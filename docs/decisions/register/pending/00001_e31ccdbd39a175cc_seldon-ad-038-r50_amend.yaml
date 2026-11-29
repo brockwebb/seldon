@@ -1,0 +1,22 @@
+event: amend
+id: seldon:AD-038-R50
+date: '2026-11-29'
+decided_by: cc:bd13a536
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md:70: AD-038-R50 built'
+- cc_tasks/2026-11-29_SEL-069_the_reconciler_commits_a_desktop_sessions_untracked_governed_write_once_it_has_been_quiet.md
+reason: 'SEL-069 (task bd13a536): R50 built as ruled; statement unchanged; desktop_write class in seldon/core/reconcile.py through commit_governed, reconcile.desktop_quiet_s 600 s'
+amendment:
+  clause: consumer
+  text: R50 is built by SEL-069; its consumer list names the build
+changes:
+  consumer:
+  - cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+  - cc_tasks/2026-11-29_SEL-069_the_reconciler_commits_a_desktop_sessions_untracked_governed_write_once_it_has_been_quiet.md
+  - seldon/core/reconcile.py
+  - seldon/commands/dispatch.py
+  - seldon.yaml
+  - tests/test_sel069_r50_desktop_write_reconciled.py
+written_by: seldon decision 0.1.0
+provisional_id: e31ccdbd39a175ccccda9bea1e52d606f59ce92244790724ce39afa240dbeff2

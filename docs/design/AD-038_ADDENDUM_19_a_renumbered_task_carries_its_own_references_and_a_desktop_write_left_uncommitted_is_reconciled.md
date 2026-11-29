@@ -67,6 +67,12 @@ This task's Network line is `none`, so none of these was fetched for it. They ar
   and render landed within five). A tracked file edited in place stays c7's: an edit may be half a session's work,
   and the tool that wrote it can commit it. A follow-up task builds it, with a red test of HB-230's shape (an
   untracked design-note addendum under `docs/design/`) and of a refusal that stays on c7.
+- *Erratum (2026-11-29, SEL-069, task bd13a536): AD-038-R50 built.* Statement unchanged. The reconciler's
+  `desktop_write` class, last in `CLASSES`, in `seldon/core/reconcile.py` (`desktop_quiet_s`, `_desktop_allowlist`,
+  `_commit_desktop_write`), reads the allowlist with `desktop_commit.settings` and `kind_of` (R49's one matcher) and
+  commits through `commit_governed` unchanged; `seldon/commands/dispatch.py` (`_reconcile`) prints
+  `desktop_write_committed:`. `reconcile.desktop_quiet_s` is in `seldon.yaml` at the code default, 600 s (twice
+  HB-230's five-minute span). Tests: `tests/test_sel069_r50_desktop_write_reconciled.py`.
 
 ## 4. What this does not change
 
