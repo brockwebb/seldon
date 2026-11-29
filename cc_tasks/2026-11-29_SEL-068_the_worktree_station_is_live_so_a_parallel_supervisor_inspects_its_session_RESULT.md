@@ -80,7 +80,7 @@ showed it: `part_complete` and `stop_gate` were in the primary's store, and no `
 
 ## Spend
 
-Agent tokens are not metered from inside the session. Estimated about 0.3M, against the task's 0.45M. Zero model
+131,506 agent tokens at Part A's `part_complete` (its own reading), against the task's 0.45M estimate. Zero model
 calls in code.
 
 ## Open
