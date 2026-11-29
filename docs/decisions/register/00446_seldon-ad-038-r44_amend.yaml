@@ -1,3 +1,4 @@
+seq: 446
 event: amend
 id: seldon:AD-038-R44
 date: '2026-11-29'
@@ -20,3 +21,5 @@ changes:
   - tests/test_sel070_part_b.py
 written_by: seldon decision 0.1.0
 provisional_id: b12898afc427423b8f72470c15dbb72ded5893e1e25480ee17a93e98d273a4c7
+prev_hash: 772cda2e0f8dc5cec31d21efd719829296d5d684c79db9645e682ad828745542
+record_hash: a36c6e6c0567b2656a8df2a6b9099b76c115b3aeb3af0743cca740a017a57b06
