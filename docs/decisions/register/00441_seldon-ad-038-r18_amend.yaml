@@ -1,3 +1,4 @@
+seq: 441
 event: amend
 id: seldon:AD-038-R18
 date: '2026-11-29'
@@ -17,3 +18,5 @@ changes:
   - tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py
 written_by: seldon decision 0.1.0
 provisional_id: 8051d15dac109797672df4646e6af23ac4cb1f28e06d27567b39c7858e0551b6
+prev_hash: 3d069196d4fafefa775ad79c54ff3764107cad5714336722232255e64c01a642
+record_hash: 06025ebdd7df1fef106b5ecec97e033541a4931245d8120bf4a1fb206659b3a8
