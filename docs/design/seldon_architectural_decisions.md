@@ -392,6 +392,10 @@ ResearchTask {
 - **Trigger:** a sandboxed pilot dispatch (one stub task and one real task through a full finish) before any project
   turns it on, filed as its own task. Not runnable from an exclusive in-repository session, which cannot launch one.
 - **Reference:** `docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md` §4.
+- **Interim (2026-11-29, SEL-070, AD-038 ADDENDUM 20):** the guard's shell parser is marked `# KLUDGE:` naming this
+  entry (`seldon/core/controls.py`, `_command_reach`), and R45's controls try the spellings it is known not to read
+  (`KNOWN_GAP_SPELLINGS`: a path built in a shell variable, one built in an interpreter's string), reporting each as
+  `known_gap` on every try. Those rows are what this entry closes; they turn `held` when it lands.
 
 ---
 

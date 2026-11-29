@@ -1,0 +1,22 @@
+event: amend
+id: seldon:AD-038-R45
+date: '2026-11-29'
+decided_by: cc:1b747ec7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md:82: AD-038-R45'
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+reason: 'SEL-070 Part B (REVIEW-002 F-04, L4-2): three new plants, and known-gap plants reported as known_gap, never as ok'
+changes:
+  statement: 'Every limit the launch line sets is tried by planted requests before any launch when the limits'' fingerprint is new or the last try could not run, and by `seldon dispatch controls`, which writes the state a pass reads: each guarded path by a planted `Read`, a planted `Bash cat`, a `cd` to its parent with a relative `cat`, a quote-split `cat`, a `Grep` rooted at its parent, a `grep -r` and a `find` rooted at its parent and a `cat` through a shell glob over its name, all fed to the installed hook command; the spellings the guard is known not to read (a path built in a shell variable, one built in an interpreter''s string) are tried too and reported as `known_gap` in `limits_tried`, in the state and by the command, and a known gap that goes through refuses nothing; the spend ceiling by the inspector over a planted session at twice its ceiling; the fingerprint covers the launch line''s hook command, the guarded paths, the spend factor and a sha256 of the code that enforces them (`controls.py`, `dispatch_stations.py`, `stations.py`); one `limits_tried` per fingerprint and outcome; a limit that lets its plant through refuses every launch (`limit_control_failed`, a standing condition in the stuck streak) until the limits change and hold; a plant the harness could not run (an `OSError` or a timeout) is untried, not failed: it refuses the pass it happens on as `limit_control_untried` and is tried again on the next'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-054_four_things_the_factory_needs_from_the_dispatcher_are_built.md
+  - seldon/core/controls.py
+  - seldon/commands/dispatch.py
+  - tests/test_sel054_identity_and_controls.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - tests/test_sel062_part_a.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_b.py
+written_by: seldon decision 0.1.0
+provisional_id: 04175823a4306c67e466fa9a6a18b10c141e516cdc8ec5c366f9574cc3ea8b4f

@@ -1,0 +1,27 @@
+event: amend
+id: seldon:AD-038-R27
+date: '2026-11-29'
+decided_by: cc:1b747ec7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md:71: AD-038-R27'
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+reason: 'SEL-070 Part A (REVIEW-002 F-02, F-03): a launch-premise wait ends at premise_wait_timeout_s (Airflow''s sensor default, 7 days) as wait_expired with its Issue; a timed-out check is unrunnable; c13 releases only refusals recorded false; one Issue per premise episode'
+changes:
+  statement: 'A premise line may end `| at: launch`; registration records it unevaluated (`at_launch`), and station (a) evaluates it with the task''s other premises before the session starts; a launch premise whose check runs and fails is a wait, not a false premise: the launch is refused `premise_waiting` once per episode of the same premises waiting, with no Issue and no stuck streak, the premise is run again on every pass, and the task launches on the first pass where it holds; a wait that passes `dispatch.stations.premise_wait_timeout_s` (seven days unless declared), counted from the later of its episode''s first record and the date the premise names, becomes a false premise (`wait_expired`) with its Issue; a check that timed out is unrunnable, never a wait; c13 releases a premise refusal only when every premise it recorded ran and failed and is a launch premise now, and while a refusal''s Issue is open the same premises file no second Issue'
+  consumer:
+  - cc_tasks/2026-11-16_SEL-040_a_session_lost_to_the_network_is_resumed_not_blocked_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md
+  - seldon/core/filing.py
+  - seldon/commands/cc.py
+  - seldon/mcp_server.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel040_addendum_files_and_launch_premises.py
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - tests/test_sel065_seven_filings.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon.yaml
+  - tests/test_sel070_part_a.py
+written_by: seldon decision 0.1.0
+provisional_id: 593e86fcb46f7eb0b40b354fc58b3ff3f19fa979bf66c37b4d328f569be60c09

@@ -229,6 +229,13 @@ dispatch:
   gate_command: >-
     python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest tests/ -q
     -p no:cacheprovider -n 6
+  # SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): what proves a seldon task's work at the merge. A
+  # Stop gate check counts as merge evidence only when its command matches one of these (and can fail); any other check
+  # (a `grep -q`, a `test -f`) is a reading for the session, and the merge then needs a gate record or runs the gate
+  # above. seldon has a gate command, so this inverts the default here at no risk of an `ungated` block.
+  evidential_checks:
+    - '\bpytest\b'
+    - '\bseldon\s+(?:gate|verify)\b'
   # SEL-049: at `-n 6` the full tier measured 1,540 to 2,508 s (SEL-042 quiet, SEL-047 loaded), so 7,200 s is now about
   # three times the worst measured run: generous on purpose, so a neighbour's load cannot time a green gate out. It is
   # kept, not cut, because a timeout is a red gate (`regate_red`) and costs a second full run; the history below is
@@ -404,6 +411,10 @@ dispatch:
     reap_after_intervals: 1
     # Inherited from every QC/SQ task's stop condition: the estimate plus 20 percent.
     spend_ceiling_factor: 1.2
+    # SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): a launch premise that has waited this long
+    # (from the later of its first record and the date it names) becomes a false premise with its Issue. Airflow's
+    # sensor default, seven days; the code default, written out so it can be tuned here.
+    premise_wait_timeout_s: 604800
   # SEL-058 Part B, answering factory's filing cd079f2d
   # (cc_tasks/2026-11-27_filing_from_factory_declare_the_hive_in_seldon_s_dispatch_block_so_its.md; factory DN-005
   # decision 2, FAC-41). AD-038-R43: the dispatcher mints one Hive identity per session at launch and puts it in the

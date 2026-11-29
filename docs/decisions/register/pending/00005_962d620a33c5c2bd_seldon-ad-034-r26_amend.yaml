@@ -1,0 +1,27 @@
+event: amend
+id: seldon:AD-034-R26
+date: '2026-11-29'
+decided_by: cc:1b747ec7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_17_a_check_that_cannot_fail_is_no_evidence_a_refused_scheduled_run_rings_and_r41_reads_the_dispatchers_own_blocks.md:50: AD-034-R26'
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+reason: 'SEL-070 Part A (REVIEW-002 F-10): a check that cannot fail is no evidence; dispatch.evidential_checks inverts the default for a project that declares it'
+changes:
+  statement: 'A branch shall merge only on recorded evidence that a gate passed for its tip (a declared pass record, the round''s re-gate, a kept branch''s regate, or a Stop gate that ran an evidential check: in a project declaring `dispatch.evidential_checks`, a check whose command matches one of its patterns and can fail; otherwise any check that can fail, which excludes one made only of constant commands, one ending `|| <constant>` and one that only reads the task''s own RESULT); with none the round shall run the project''s gate command, and with no gate command the task shall be blocked ungated'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-042_a_stopped_session_is_never_merged_or_completed_the_merge_round_cannot_refuse_itself_and_verify_reads_pending_records.md
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch.py
+  - seldon/core/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel042_stopped_session_never_merges.py
+  - tests/dispatch_scaffold.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - seldon/core/returns.py
+  - tests/test_sel062_part_c.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon.yaml
+  - tests/test_sel070_part_a.py
+written_by: seldon decision 0.1.0
+provisional_id: 962d620a33c5c2bd998f2a60f186bd5f6ebd0731d494779a728a47c3c1541a7c

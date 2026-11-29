@@ -1,0 +1,26 @@
+event: amend
+id: seldon:AD-034-R41
+date: '2026-11-29'
+decided_by: cc:1b747ec7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_17_a_check_that_cannot_fail_is_no_evidence_a_refused_scheduled_run_rings_and_r41_reads_the_dispatchers_own_blocks.md:55: AD-034-R41'
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+reason: 'SEL-070 (REVIEW-002 F-07, F-08): R41 holds only a task the dispatcher launched; the merge completion needs its evidence and records it'
+changes:
+  statement: 'A ResearchTask the dispatcher launched and blocked (blocked now, or blocked after its newest launch) moves into `completed` only through a guard on that transition, met by every path (`seldon cc complete` and the MCP `seldon_cc_complete`, `seldon task close` and `seldon_task_close`, `seldon task update`, any walk): it passes on a passing, clean, full `gate_run` record of the tree the dispatch branch holds at that moment (a scheduled run, `seldon gate main`, or a full `seldon gate run` there) when the task''s own dispatch branch on record has every commit''s patch on that branch (`git cherry`), and records that record''s id on the task as `completion_gate`; otherwise it refuses as `blocked_ungated` (no evidence) or `branch_not_on_main` (naming the branch and its unmerged commits) and writes nothing. The dispatcher''s own completion after a merge passes only with that merge''s R26 evidence and records its source on the task as `completion_evidence`, and its record''s id as `completion_gate` when it names one. The operator''s `seldon cc complete --ungated "<reason>"` completes it anyway and records the reason on the task as `completed_ungated`. A project with no dispatch block has no gate to require'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-058_three_open_filings_from_hazbrief_and_factory_are_answered.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/cc.py
+  - seldon/domain/research.yaml
+  - tests/test_sel058_hazbrief_filings.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - seldon/core/artifacts.py
+  - tests/test_sel062_part_c.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon/core/completion_gate.py
+  - tests/test_sel070_part_a.py
+  - tests/test_sel070_part_b.py
+written_by: seldon decision 0.1.0
+provisional_id: 770f2461cb093b9dbde00080c2523c1dc2067129dd73a96f835efd243fd2c109

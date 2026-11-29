@@ -1,0 +1,37 @@
+event: accept
+id: seldon:AD-038-R51
+date: '2026-11-29'
+decided_by: cc:1b747ec7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md:85: AD-038-R51'
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+reason: 'SEL-070 Part B (REVIEW-002 F-01): a Desktop deletion needs a declared deletable pattern, never a governed record, a gated note or a registered source file'
+kind: decision
+status: accepted
+statement: '`commit_governed` commits the deletion of a tracked path only when a pattern in the project''s `desktop_commit.deletable` (git `wildmatch`, R49''s matcher) names it; never a path under the governed roots (`docs/design/`, `cc_tasks/`, `handoffs/`, `issues/`, `ontology/`), and a `deletable` pattern that may match one refuses at load; never a gated design note; never the `source_file` of an artifact in the project''s graph, and a graph it cannot read refuses the deletion'
+source:
+  path: docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md
+  lines:
+  - 85
+  - 88
+  sha256: 6de9a4a2c065982046319969bf12b96d67ee8728b49372f9844785f305dc1255
+  text: |
+    - **AD-038-R51. `commit_governed` commits the deletion of a tracked path only when a pattern in the project's `desktop_commit.deletable` (git `wildmatch`, R49's matcher) names it; never a path under the governed roots (`docs/design/`, `cc_tasks/`, `handoffs/`, `issues/`, `ontology/`), and a `deletable` pattern that may match one refuses at load; never a gated design note; never the `source_file` of an artifact in the project's graph, and a graph it cannot read refuses the deletion.**
+      F-01. The pre-commit hook's filter is unchanged: it guards every commit, the operator's own `git rm` included,
+      and that deletion is the operator's authority (git keeps the bytes). The tool's admission is what this ruling
+      narrows, because the tool is the Desktop session's commit path.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md
+  anchor: AD-038-R51
+consumer:
+- cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+- seldon/core/desktop_commit.py
+- seldon/domain/research.yaml
+- tests/test_sel070_part_b.py
+- tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 1850cb3cfbe240fb026715843534e56971a23b2b3e1da069a43afc9bd9461673
