@@ -941,6 +941,55 @@ def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
     )
 
 
+def check_evidence_receipts(driver, database: str, project_dir: Path) -> CheckResult:
+    """Each verified Result's evidence receipt against the file it names (SEL-071, REVIEW-002 F-15).
+
+    `seldon result verify --evidence` stores the path and the file's sha256 (`result.evidence_receipt`). A receipt
+    whose file was edited or deleted since fails: the Result still reads "verified on evidence X" while X is not what
+    was read. A receipt with a path and no sha256 was recorded before SEL-071 sealed them; it is counted as a warning,
+    because there is nothing to compare it with. Nothing is fixable here: the remedy is a re-verification, by a person
+    or a re-derivation, not a rewrite of the receipt.
+    """
+    from seldon.commands.result import EVIDENCE_KEY, EVIDENCE_SHA_KEY
+
+    with driver.session(database=database) as session:
+        records = session.run(
+            "MATCH (r:Artifact:Result) WHERE r[$key] IS NOT NULL "
+            "RETURN r.artifact_id AS id, r.name AS name, r[$key] AS path, r[$sha] AS sha",
+            key=EVIDENCE_KEY, sha=EVIDENCE_SHA_KEY,
+        ).data()
+
+    drifted, missing, unsealed = [], [], []
+    for rec in records:
+        label = f"{rec['path']} (Result {rec.get('name') or str(rec['id'])[:8]})"
+        path = Path(project_dir) / rec["path"]
+        if not path.is_file():
+            missing.append(label)
+        elif not rec.get("sha"):
+            unsealed.append(label)
+        elif _sha256(path) != rec["sha"]:
+            drifted.append(label)
+
+    if drifted or missing:
+        parts = []
+        if drifted:
+            parts.append(f"{len(drifted)} changed since verification: {', '.join(drifted)}")
+        if missing:
+            parts.append(f"{len(missing)} missing: {', '.join(missing)}")
+        if unsealed:
+            parts.append(f"{len(unsealed)} with no sha256 (recorded before SEL-071)")
+        return CheckResult(name="Evidence receipts", symbol="fail",
+                           summary=" — ".join(parts) + " — re-verify the Result on its current evidence",
+                           details=drifted + missing + unsealed)
+    if unsealed:
+        return CheckResult(name="Evidence receipts", symbol="warn",
+                           summary=f"{len(unsealed)} receipt(s) with no sha256 (recorded before SEL-071): "
+                                   f"{', '.join(unsealed)}",
+                           details=unsealed)
+    return CheckResult(name="Evidence receipts", symbol="pass",
+                       summary=f"All {len(records)} evidence receipt(s) match their files")
+
+
 # ---------------------------------------------------------------------------
 # Check 2: Ontology freshness
 # ---------------------------------------------------------------------------
@@ -2225,6 +2274,7 @@ def _run_all_checks(
     """
     return [
         check_file_hashes(driver, database, project_dir),
+        check_evidence_receipts(driver, database, project_dir),   # SEL-071 (REVIEW-002 F-15)
         check_ontology_freshness(driver, database, config),
         check_glossary(project_dir, config=config),
         check_references(driver, database, project_dir),

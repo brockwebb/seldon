@@ -181,7 +181,7 @@ def _parse(data: bytes, path: Path, seen_ids: set, ordinal: int, lineno: int) ->
 # unchanged. When it has only grown, and its first N bytes still hash to what was parsed, only the tail is parsed:
 # the append-only property, checked the way RFC 9162's consistency check takes a log's prefix as its evidence. Any
 # other change (a rebase, a union merge, a rewrite) is parsed again in full. Each caller gets its own copy of the list,
-# of each event and of each payload, so a caller that mutates what it read changes nothing for the next.
+# of each event at every depth (SEL-071 F-16), so a caller that mutates what it read changes nothing for the next.
 
 _SCOPE: "contextvars.ContextVar[Optional[dict]]" = contextvars.ContextVar("seldon_events_pass_scope", default=None)
 
@@ -202,8 +202,21 @@ def pass_scope():
         _SCOPE.reset(token)
 
 
+def _json_copy(value):
+    """A copy of a parsed JSON value down to its leaves (SEL-071, REVIEW-002 F-16). A parsed event holds only dicts,
+    lists and immutable scalars, so this is `copy.deepcopy` without its memo and dispatch, which a pass pays for on
+    every event of every read."""
+    if isinstance(value, dict):
+        return {k: _json_copy(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_copy(v) for v in value]
+    return value
+
+
 def _copy(events: list) -> list:
-    return [{**e, "payload": dict(e["payload"])} if isinstance(e.get("payload"), dict) else dict(e) for e in events]
+    """Each caller's own copy of the cached events, at every depth: a one-level copy shared nested lists (`parts`,
+    `checks`, `waiting`) with the cache, so one reader's mutation changed what every later read in the pass saw."""
+    return [_json_copy(e) for e in events]
 
 
 def _scoped_read(scope: dict, project_path: Path) -> List[Dict[str, Any]]:

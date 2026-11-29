@@ -210,7 +210,8 @@ def test_all_checks_include_the_two_new_ones(neo4j_driver, project_dir, clean_te
     # tracked-dirs check; 19 since AD-038-R9 (SEL-008) added the blocks-and-waits check; 20 since
     # squiddy SQ-096 (DN-052 R-237) added the pass-ledger check; 21 since AD-013-R3 (SEL-033) added the
     # requirements check; 22 since AD-036-R27 (SEL-039) added the prior-art own-graphs check; 23 since AD-034-R36
-    # (SEL-041) added the gate check; 24 since AD-038-R49 (SEL-066) added the protected-paths check.
+    # (SEL-041) added the gate check; 24 since AD-038-R49 (SEL-066) added the protected-paths check; 25 since SEL-071
+    # (REVIEW-002 F-15) added the evidence-receipts check.
     assert "Binding constraints" in names
     assert "Prior-art own graphs" in names
     assert "Decision register" in names
@@ -222,4 +223,5 @@ def test_all_checks_include_the_two_new_ones(neo4j_driver, project_dir, clean_te
     assert "Requirements" in names
     assert "Gate" in names
     assert "Protected paths" in names
-    assert len(results) == 24
+    assert "Evidence receipts" in names
+    assert len(results) == 25

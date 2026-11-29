@@ -57,10 +57,48 @@ class HiveConfigError(ValueError):
 PYTHON_WORD = "{python}"
 
 
+def _is_relative_path_word(word: str, *, program: bool) -> bool:
+    """Whether a command word names a file relative to the checkout (SEL-071, REVIEW-002 F-13).
+
+    The program word is one when it holds a `/` and is not absolute, as `execvp` reads it: a slash makes it a path, no
+    slash makes it a name looked up on `PATH` (POSIX `exec`, "If the file argument contains a slash character, it is
+    used as the pathname"). An argument is opaque to the shell and to `exec`, so only one written as relative on its
+    face, `./x` or `../x`, is made a path; a URL, a `key=a/b` value or a `project/unit` id is left as written."""
+    if os.path.isabs(word):
+        return False
+    if program:
+        return "/" in word
+    return word.startswith("./") or word.startswith("../")
+
+
+def resolve_argv(words: list, base: Path | None) -> list:
+    """A command's words as they run on this machine: `{python}` is `sys.executable`, a leading `~` is expanded, and a
+    relative path word (`_is_relative_path_word`) is joined to `base`, the project's primary checkout, as
+    `project_new.kit_relative` does for the kit's commands. Without `base` a relative word is kept.
+
+    The join is lexical (`os.path.normpath`), never `resolve()`: a venv's `bin/python` is a symlink to its base
+    interpreter, and the resolved path cannot import the venv's packages (DESK-003, `desktop_commit.settings`).
+
+    One resolver for every command `seldon.yaml` names to run: the hive's (`load_hive`), the project premises
+    (`lane.load_premises`), the reference class (`reference_class.settings`) and the secret scan
+    (`desktop_commit.settings`), so a tracked `seldon.yaml` names no one machine's paths (SEL-063 F-29, SEL-071 F-17,
+    F-21)."""
+    out = []
+    for i, w in enumerate(words):
+        w = str(w)
+        if w == PYTHON_WORD:
+            w = sys.executable
+        elif w.startswith("~"):
+            w = os.path.expanduser(w)
+        elif base is not None and _is_relative_path_word(w, program=(i == 0)):
+            w = os.path.normpath(os.path.join(str(base), w))
+        out.append(w)
+    return out
+
+
 def resolve_command(command: str, base: Path | None) -> str:
-    """A `mint_command` or `notices_hook` as it runs on this machine: `{python}` is `sys.executable`, `~` is expanded,
-    and a relative path-shaped word (one with a `/` and no leading `-`) is made absolute against `base`, the project's
-    primary checkout, as `project_new.kit_relative` does for the kit's commands. Without `base` a relative word is kept.
+    """A shell-string command (`mint_command`, `notices_hook`, a premise `check:`) as it runs on this machine: its
+    words through `resolve_argv`, joined back.
 
     Raises:
         HiveConfigError: The command does not split as shell words.
@@ -69,16 +107,7 @@ def resolve_command(command: str, base: Path | None) -> str:
         words = shlex.split(command)
     except ValueError as exc:
         raise HiveConfigError(f"dispatch.{HIVE_KEY} command {command!r} does not split: {exc}") from exc
-    out = []
-    for w in words:
-        if w == PYTHON_WORD:
-            w = sys.executable
-        elif w.startswith("~"):
-            w = os.path.expanduser(w)
-        elif base is not None and "/" in w and not w.startswith("-") and not os.path.isabs(w):
-            w = str((Path(base) / w).resolve())
-        out.append(w)
-    return shlex.join(out)
+    return shlex.join(resolve_argv(words, base))
 
 
 def load_hive(value, base: Path | None = None) -> dict | None:

@@ -240,6 +240,8 @@ def paper_sync(register_untracked, dry_run, auto_stale):
             detail = f" ({', '.join(parts)})" if parts else ""
             prefix = "[dry-run] " if dry_run else ""
             click.echo(f"  {name_col} {prefix}UPDATED{detail}")
+            for ref in r.refs_retired:
+                click.echo(f"  {'':>{col_width}} note: {ref} is retired; the reference resolves to it")
             if r.suspected_oob:
                 click.echo(
                     f"  {'':>{col_width}} ⚠ SUSPECTED OUT-OF-BAND EDIT "
@@ -460,7 +462,7 @@ def paper_impact_command(artifact_name, depth):
     Traverses all incoming dependency edges up to --depth hops and displays a tree
     of affected artifacts plus a blast-radius summary by type.
     """
-    from seldon.core.graph import find_any_artifact_by_name
+    from seldon.core.graph import resolve_any_artifact_by_name, retired_state
 
     config = load_project_config()
     driver = get_neo4j_driver(config)
@@ -469,7 +471,9 @@ def paper_impact_command(artifact_name, depth):
     try:
         with driver.session(database=database) as session:
             try:
-                artifact = find_any_artifact_by_name(session, artifact_name)
+                # SEL-071 (REVIEW-002 F-14): a retired artifact still has a downstream; it is resolved when no
+                # live one holds the name, and its state is said.
+                artifact = resolve_any_artifact_by_name(session, artifact_name)
             except ValueError as e:
                 click.echo(f"Error: {e}", err=True)
                 raise SystemExit(1)
@@ -478,6 +482,11 @@ def paper_impact_command(artifact_name, depth):
                     f"Error: no artifact with name='{artifact_name}' found.", err=True
                 )
                 raise SystemExit(1)
+            state = retired_state(artifact)
+            if state:
+                click.echo(f"Note: '{artifact_name}' is {state} "
+                           f"({artifact.get('artifact_type', 'artifact')} {str(artifact['artifact_id'])[:8]}); "
+                           f"no live artifact holds the name.")
 
             tree = _get_downstream_tree(session, artifact["artifact_id"], max_depth=depth)
     finally:

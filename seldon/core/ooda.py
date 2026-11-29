@@ -475,24 +475,39 @@ def retitled(text: str, old_token: str, new_token: str) -> tuple:
 #: quote.
 _GLOB_WORD_RE = re.compile(r"[^\s`'\"]*\*[^\s`'\"]*")
 
+#: The suffixes a task file's own companions add to its stem (`<stem>_RESULT.md`, `<stem>_ADDENDUM_01.md`,
+#: `<stem>_SUBRESULT_...`). Any other continuation of the stem names another file.
+_OWN_SUFFIXES = ("RESULT", "ADDENDUM", "SUBRESULT")
+
+
+def _own_stem_re(stem: str) -> "re.Pattern":
+    """The stem where it names this file and no other (SEL-071, REVIEW-002 F-12): not preceded by a stem character,
+    and followed by an own companion's suffix (`_RESULT`, `_ADDENDUM`, `_SUBRESULT`, ending there) or by anything that
+    cannot continue a stem (`.md`, a quote, a space, the line's end). A plain substring replace also rewrote
+    `<stem>_more_RESULT.md`, a sibling whose stem starts with this one."""
+    own = "|".join(_OWN_SUFFIXES)
+    return re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(stem)}(?=_(?:{own})(?![A-Za-z0-9])|[^A-Za-z0-9_-]|$)")
+
 
 def rereferenced(text: str, old_stem: str, new_stem: str, old_token: str, new_token: str) -> tuple:
     """The file's references to its OWN old name, carried to the new one: `(text, changes)` (SEL-066, factory
     8a575457; AD-038-R18 as amended).
 
-    Two forms can only mean this file, and only they change: its old stem anywhere (the RESULT path in a check,
-    `<stem>_ADDENDUM_*`), and the old number inside a glob word (`*SEL-059*ADDENDUM*.md`, the sibling glob a task tells
+    Two forms can only mean this file, and only they change: its old stem where it ends there or carries an own
+    companion's suffix (the RESULT path in a check, `<stem>_ADDENDUM_*`; `_own_stem_re`, so a sibling whose stem starts
+    with this one is left alone, SEL-071 F-12), and the old number inside a glob word (`*SEL-059*ADDENDUM*.md`, the sibling glob a task tells
     its session to read). A bare `SEL-059` is left alone: after `number_taken` that number belongs to another task, and
     a body that names it (an `**After:**`, a citation) means that one. Prior art: an IDE's Rename refactoring updates the
     references that resolve to the renamed symbol and no other occurrence of the same text (Fowler, *Refactoring*,
     "Rename"); the title line is `retitled`'s."""
     token_re = re.compile(rf"(?<![A-Za-z0-9]){re.escape(old_token)}(?![0-9A-Za-z])")
+    stem_re = _own_stem_re(old_stem)
     lines = text.splitlines(keepends=True)
     changes = []
     for i, ln in enumerate(lines):
         if ln.startswith("# "):
             continue
-        new = ln.replace(old_stem, new_stem) if old_stem != new_stem else ln
+        new = stem_re.sub(lambda _m: new_stem, ln) if old_stem != new_stem else ln
         new = _GLOB_WORD_RE.sub(lambda m: token_re.sub(new_token, m.group(0)), new)
         if new != ln:
             lines[i] = new

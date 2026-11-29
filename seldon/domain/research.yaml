@@ -65,6 +65,12 @@ artifact_types:
       methodology_note:
         category: documentation
         description: "Brief note on how it was computed"
+      verified_evidence:
+        category: system
+        description: "The file `seldon result verify --evidence` was verified on, relative to the project root and inside it (SEL-067; SEL-071, REVIEW-002 F-15)."
+      verified_evidence_sha256:
+        category: system
+        description: "The sha256 of `verified_evidence` when the Result was verified (SEL-071, REVIEW-002 F-15). `seldon verify`'s Evidence receipts check fails when the file no longer matches it or is gone."
 
   DataFile:
     properties:

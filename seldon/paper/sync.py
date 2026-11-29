@@ -58,6 +58,9 @@ class SyncResult:
     artifact_id: Optional[str] = None
     suspected_oob: bool = False   # True when review/published section changed without --auto-stale
     prior_state: Optional[str] = None  # State before the hash change, for diagnostic output
+    # SEL-071 (REVIEW-002 F-14): references that resolved to a superseded or withdrawn artifact, as
+    # "<type>:<name> (<state>)". They are linked, as before SEL-067 hid retired artifacts, and reported here.
+    refs_retired: list = field(default_factory=list)
 
 
 def compute_file_hash(path: Path) -> str:
@@ -459,9 +462,27 @@ def _get_ref_edges(driver: Driver, database: str, artifact_id: str, rel_type: st
 
 
 def _find_artifact_by_name(driver: Driver, database: str, name: str) -> Optional[dict]:
-    """Find any artifact by its name property. Returns artifact dict or None."""
+    """Find any artifact by its name property: the live one, else a retired one (SEL-071, REVIEW-002 F-14). A paper
+    that names a superseded Result still cites it; `_retired_references` reports it. Returns artifact dict or None."""
     with driver.session(database=database) as session:
-        return graph_module.find_any_artifact_by_name(session, name)
+        return graph_module.resolve_any_artifact_by_name(session, name)
+
+
+def _retired_references(driver: Driver, database: str, keys) -> list:
+    """`"<type>:<name> (<state>)"` for each reference key (`type:name`) whose artifact is retired, sorted."""
+    out = []
+    for key in sorted(set(keys)):
+        _type, name = key.split(":", 1)
+        state = graph_module.retired_state(_find_artifact_by_name(driver, database, name))
+        if state:
+            out.append(f"{key} ({state})")
+    return out
+
+
+def _subsection_reference_keys(subsections: list) -> list:
+    """Every `type:name` a set of parsed subsections references, in the form `scan_references` gives."""
+    kinds = (("results", "result"), ("cites", "cite"), ("figures", "figure"), ("tables", "table"))
+    return [f"{kind}:{name}" for sub in subsections for field_, kind in kinds for name in sub["tokens"][field_]]
 
 
 def _extract_title(section_path: Path) -> str:
@@ -560,6 +581,8 @@ def sync_section(
                 filename=filename,
                 status="registered",
                 artifact_id=artifact_id,
+                refs_retired=_retired_references(driver, database,
+                                                 scan_references(section_path.read_text())),
             )
         return SyncResult(filename=filename, status="untracked")
 
@@ -680,6 +703,8 @@ def sync_section(
         artifact_id=artifact["artifact_id"],
         suspected_oob=suspected_oob,
         prior_state=current_state,
+        refs_retired=_retired_references(driver, database,
+                                         [*current_refs, *_subsection_reference_keys(subsections)]),
     )
 
 

@@ -7,6 +7,7 @@ real unit of measurement. See docs/conventions/result_units_vocabulary.md.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -389,14 +390,40 @@ def result_register(name, value, units, description, script_id, data_ids, script
         driver.close()
 
 
+#: SEL-071 (REVIEW-002 F-15): a verification's evidence receipt, the path and the content's sha256 beside it.
+EVIDENCE_KEY = "verified_evidence"
+EVIDENCE_SHA_KEY = "verified_evidence_sha256"
+
+
+def evidence_receipt(project_dir: Path, evidence: str) -> dict:
+    """`{verified_evidence, verified_evidence_sha256}` for an evidence file, or ValueError naming why not.
+
+    The path must resolve to a file inside the project (SEL-071, REVIEW-002 F-15): an absolute or `../` path named a
+    file no reader of the graph can retrieve. It is stored as written relative to the project root, normalized, and
+    sealed with its content's sha256, so a later edit or deletion is visible (`seldon verify`'s "Evidence receipts",
+    `verify.check_evidence_receipts`). Prior art: a content address beside the name, as git names a blob by its
+    hash and Subresource Integrity pins a fetched file's digest."""
+    root = Path(project_dir).resolve()
+    target = (root / evidence).resolve()
+    try:
+        rel = target.relative_to(root)
+    except ValueError:
+        raise ValueError(f"--evidence '{evidence}' resolves to {target}, which is not inside the project "
+                         f"({root}); name a file inside the project") from None
+    if not target.is_file():
+        raise ValueError(f"--evidence '{evidence}' is not a file inside the project ({root})")
+    return {EVIDENCE_KEY: rel.as_posix(), EVIDENCE_SHA_KEY: hashlib.sha256(target.read_bytes()).hexdigest()}
+
+
 @result_group.command("verify")
 @click.argument("result_id")
 @click.option("--actor", default="human", show_default=True,
               help="Who verified it, as the event records it: `cc` for a machine re-derivation (SEL-067).")
 @click.option("--evidence", "evidence", default=None, metavar="PATH",
               help="The file that justifies the verification (a re-derivation report), relative to the project "
-                   "root. It must exist; it is stored on the Result as `verified_evidence` in the same commit as "
-                   "the state change.")
+                   "root. It must exist inside the project; its path and sha256 are stored on the Result as "
+                   "`verified_evidence` and `verified_evidence_sha256` in the same commit as the state change, and "
+                   "`seldon verify` flags the file if it changes or goes.")
 def result_verify(result_id, actor, evidence):
     """Mark a Result as verified (proposed → verified).
 
@@ -419,11 +446,14 @@ def result_verify(result_id, actor, evidence):
         driver.close()
         raise SystemExit(1)
 
-    if evidence is not None and not (project_dir / evidence).is_file():
-        click.echo(f"Error: --evidence '{evidence}' is not a file under {project_dir}. Nothing was written.",
-                   err=True)
-        driver.close()
-        raise SystemExit(1)
+    receipt = None
+    if evidence is not None:
+        try:
+            receipt = evidence_receipt(project_dir, evidence)
+        except ValueError as exc:
+            click.echo(f"Error: {exc}. Nothing was written.", err=True)
+            driver.close()
+            raise SystemExit(1)
 
     try:
         writes = [plan_state_change(
@@ -431,11 +461,11 @@ def result_verify(result_id, actor, evidence):
             current_state=node["state"], new_state="verified", actor=actor, authority="accepted",
             session_id=session_id,
         )]
-        if evidence is not None:
+        if receipt is not None:
             # Same commit as the move: a verification and the evidence it names are one record, or neither.
             writes.append(plan_update_artifact(
                 project_dir=project_dir, driver=driver, database=database, artifact_id=result_id,
-                properties={"verified_evidence": evidence}, actor=actor, authority="accepted",
+                properties=receipt, actor=actor, authority="accepted",
                 session_id=session_id,
             ))
         commit_writes(project_dir, driver, database, writes)
@@ -444,7 +474,8 @@ def result_verify(result_id, actor, evidence):
         click.echo(f"Verified Result: {result_id}")
         click.echo(f"  value: {value} {units}")
         click.echo(f"  state: {node['state']} → verified")
-        click.echo(f"  actor: {actor}" + (f", evidence: {evidence}" if evidence else ""))
+        click.echo(f"  actor: {actor}" + (f", evidence: {receipt[EVIDENCE_KEY]} "
+                                            f"(sha256 {receipt[EVIDENCE_SHA_KEY][:12]})" if receipt else ""))
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
         raise SystemExit(1)

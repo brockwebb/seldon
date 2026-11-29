@@ -12,7 +12,7 @@ from seldon.config import (
 from seldon.core.artifacts import (
     commit_writes, plan_artifact, plan_link, plan_state_change, plan_update_artifact,
 )
-from seldon.core.graph import get_artifact, find_any_artifact_by_name
+from seldon.core.graph import get_artifact, resolve_any_artifact_by_name, retired_state
 from seldon.core.issue_utils import (
     ISSUE_ENUMS, eisenhower_quadrant, validate_issue_enum,
 )
@@ -27,13 +27,14 @@ def _get_domain_config(config: dict):
 
 
 def _resolve_artifact(driver, database, identifier: str) -> dict | None:
-    """Resolve an artifact by UUID or name."""
+    """Resolve an artifact by UUID or name. A name resolves to the live artifact, else to a retired one (SEL-071,
+    REVIEW-002 F-14): an Issue may well concern a superseded section; the caller says its state."""
     with driver.session(database=database) as session:
         node = get_artifact(session, identifier)
         if node is not None:
             return node
         try:
-            return find_any_artifact_by_name(session, identifier)
+            return resolve_any_artifact_by_name(session, identifier)
         except ValueError:
             return None
 
@@ -116,6 +117,11 @@ def issue_create(description, issue_type, importance, urgency, detection, target
             target_node = _resolve_artifact(driver, database, ref)
             if target_node is None:
                 raise ValueError(f"artifact '{ref}' not found for AFFECTS; nothing written")
+            state = retired_state(target_node)
+            if state:
+                click.echo(f"Note: AFFECTS '{ref}' resolves to a {state} "
+                           f"{target_node.get('artifact_type', 'artifact')} "
+                           f"({str(target_node['artifact_id'])[:8]}); no live artifact holds the name.")
             try:
                 validate_relationship(domain_config, "affects", "Issue",
                                       target_node["artifact_type"])

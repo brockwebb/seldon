@@ -447,6 +447,30 @@ def find_any_artifact_by_name(
     return dict(records[0]["a"])
 
 
+def resolve_any_artifact_by_name(session: Session, name: str) -> Optional[Dict[str, Any]]:
+    """An artifact named ``name``: the live one, or, when no live artifact holds the name, a retired one
+    (SEL-071, REVIEW-002 F-14).
+
+    For a caller that resolves a name it did not choose (a paper's ``{{result:NAME}}``, ``seldon paper impact NAME``,
+    an Issue's ``--affects NAME``). SEL-067 hid retired artifacts from ``find_any_artifact_by_name`` so a live
+    replacement and its superseded twin are not ambiguous; for these callers that turned a retired artifact into
+    "not found". A live hit still wins, so the twins stay unambiguous, and a retired hit is returned for the caller to
+    report by its state (``retired_state``).
+
+    Raises ValueError if several live artifacts, or (with none live) several retired ones, hold the name.
+    """
+    live = find_any_artifact_by_name(session, name)
+    if live is not None:
+        return live
+    return find_any_artifact_by_name(session, name, include_superseded=True)
+
+
+def retired_state(artifact: Optional[Dict[str, Any]]) -> Optional[str]:
+    """The artifact's state when it is one of ``RETIRED_STATES``, else None."""
+    state = (artifact or {}).get("state")
+    return state if state in RETIRED_STATES else None
+
+
 def live_namesakes(
     session: Session,
     artifact_type: str,
