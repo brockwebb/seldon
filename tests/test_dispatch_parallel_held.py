@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 import yaml
 
 from seldon.core import decisions, qc
@@ -105,19 +106,99 @@ def test_opt_ins_are_read_from_seldons_register_for_a_project_with_none(tmp_path
 def test_r6_stations_are_live_in_the_code_path_before_any_project_may_opt_in(tmp_path, monkeypatch):
     """AD-037-R9: R6 (a) to (d) live, and the disk preflight, before a parallel opt-in counts. Each station's records
     are written by code that exists (`stations.STATION_RECORDS`, `stations_live`), and the worktree path, where a
-    parallel session runs, does not inspect yet: so no record opts a project in today."""
+    parallel session runs, is read from the supervisor's inspector (SEL-068, the tests below)."""
     from seldon.core import dispatch as D
     from seldon.core import stations as S
     live = S.stations_live()
     assert all(live[k] for k in "abcd"), live
     assert set(S.STATION_RECORDS) == set("abcd")
     assert {"premise_false", "environment_in_flight"} <= set(D.REFUSAL_REASONS)
-    assert live["worktree"] is False and live["all"] is False
     assert callable(D.disk_state), "the disk preflight (SQ-010 ADDENDUM 02 D3.4) stays the second condition"
 
-    # With the stations not live for worktrees, an opt-in record does not opt a project in ...
+    # With a station not live, an opt-in record does not opt a project in ...
     monkeypatch.setattr(qc, "parallel_opt_ins", lambda recs: {_project(tmp_path).resolve().name})
+    monkeypatch.setattr(S, "stations_live", lambda: {**live, "worktree": False, "all": False})
     assert qc.parallel_opted_in(tmp_path / "proj", {}) is False
     # ... and once they are, the record decides.
     monkeypatch.setattr(S, "stations_live", lambda: {"all": True})
     assert qc.parallel_opted_in(tmp_path / "proj", {}) is True
+
+
+# --------------------------------------------------------------------------------- SEL-068: the worktree station
+
+PARTS = "**Parts:** A 1.0.\n\n## Part A: the work\n\nAcceptance:\n- `check: test -f out/a.txt`\n"
+#: How long the stub session stays alive waiting for the supervisor's `milestone` (the scaffold's `await_event`).
+#: A ceiling, not a window: with `poll_interval_s: 1` a met wait costs about one inspection interval.
+MILESTONE_CEILING_S = 45
+#: How long the test waits for the detached supervisor to finish and release its worktree lease.
+SETTLE_CEILING_S = 120
+
+
+def _scratch_opt_in(monkeypatch):
+    """A scratch accepted record anchored at AD-037-R9 naming the scaffold project, read by the real reader."""
+    real = qc.parallel_opt_ins
+    monkeypatch.setattr(qc, "parallel_opt_ins",
+                        lambda recs: real([_rec("seldon:OPT-SCRATCH", "AD-037-R9", ["proj"])]))
+
+
+@pytest.mark.usefixtures("neo4j_available")
+def test_a_session_a_parallel_pass_launched_is_inspected_by_its_supervisor(tmp_path, neo4j_driver, clean_test_db,
+                                                                          monkeypatch):
+    """SEL-068 (AD-037-R9): a parallel pass's supervisor inspects its session as the serial pass's holder does. The
+    stub session declares Part A, appends `part_complete` and runs its Stop hook (both reach the primary's store,
+    AD-038-R4), then stays alive until a `milestone` answers it. Only the supervisor can write that milestone: no
+    pass runs while the test waits. Before SEL-068 the pass refused (the worktree station not live); with only the
+    literal flipped, the session's wait ran out with no milestone."""
+    import time
+    from seldon.commands.dispatch import dispatch_group
+    from seldon.core import dispatch as D
+    from seldon.core import stations as S
+    from seldon.core.events import read_events
+    from seldon.domain.loader import load_domain_config
+    from tests.dispatch_scaffold import (RESEARCH_YAML, add_task, make_project, register, run_cli, task_states,
+                                         write_stub)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    _scratch_opt_in(monkeypatch)
+    p = make_project(tmp_path, dispatch_extra={"max_parallel": 2, "poll_interval_s": 1,
+                                               "resources": {"neo4j": {"paths": []}},
+                                               "merge_lock_timeout_s": 60, "gate_timeout_s": 60})
+    marks = tmp_path / "marks.txt"
+    add_task(p, "a", "**Exclusive:** no\n**Touches:** out/\n" + PARTS)
+    write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}, "part_complete": ["A"], "stop_hook": True,
+                         "await_event": {"type": S.EVENT_MILESTONE, "ceiling_s": MILESTONE_CEILING_S},
+                         "mark": str(marks), "worktree_name": "a"}})
+    tid = register(p, neo4j_driver, load_domain_config(RESEARCH_YAML), "a", "2026-11-29T00:00:01Z")
+    res = run_cli(p, dispatch_group, ["once"])
+    assert res.exit_code == 0 and res.output.count("launching") == 1, res.output
+
+    def busy():
+        return (task_states(neo4j_driver).get("a") == "in_progress"
+                or any(x["held"] for x in D.worktree_leases(p, {"lease_dir": ".seldon/leases"})))
+    deadline = time.monotonic() + SETTLE_CEILING_S
+    while busy() and time.monotonic() < deadline:
+        time.sleep(0.25)
+    sup = p / "logs" / "dispatch" / "a.supervisor.log"
+    diag = sup.read_text() if sup.exists() else "(no supervisor log)"
+    events = read_events(p)
+    kinds = [e["event_type"] for e in events if (e.get("payload") or {}).get("task_id") == tid]
+    assert marks.exists() and "await_met" in marks.read_text(), f"no milestone while the session ran; {kinds}\n{diag}"
+    (pc,) = [e for e in events if e["event_type"] == S.EVENT_PART_COMPLETE]
+    (ms,) = [e for e in events if e["event_type"] == S.EVENT_MILESTONE]
+    assert ms["payload"]["task_id"] == tid and ms["payload"]["answers"] == pc["event_id"], ms
+    assert ms["payload"]["part"] == "A" and ms["payload"]["defect"] is False, ms
+    fin = [e for e in events if e["event_type"] == D.EVENT_FINISHED][-1]
+    assert events.index(ms) < events.index(fin), "the milestone is written while the session runs, not after"
+    assert fin["payload"]["outcome"] == "merged", fin
+
+
+def test_the_worktree_station_is_read_from_the_supervisors_inspector(monkeypatch):
+    """SEL-068: `stations_live()['worktree']` reads whether the parallel supervisor builds its session's inspector
+    from the serial holder's (`dispatch_stations.holder_inspector`), so `all` is true only while it does."""
+    from seldon.commands import dispatch_worktree as W
+    from seldon.core import stations as S
+    live = S.stations_live()
+    assert live["worktree"] is True and live["all"] is True, live
+    monkeypatch.setattr(W, "SUPERVISOR_INSPECTOR", lambda *a: (lambda: {"reap": None}), raising=False)
+    live = S.stations_live()
+    assert live["worktree"] is False and live["all"] is False, live

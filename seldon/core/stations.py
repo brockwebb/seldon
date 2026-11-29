@@ -1854,15 +1854,17 @@ def stations_live() -> dict:
     import seldon.core.dispatch as D
     from seldon.commands import dispatch as cmd
     from seldon.commands import dispatch_stations as st
+    from seldon.commands import dispatch_worktree as wt
     live = {
         "a": (hasattr(cmd, "_premise_review") and REFUSED_PREMISE_FALSE in D.REFUSAL_REASONS
               and REFUSED_ENVIRONMENT_IN_FLIGHT in D.REFUSAL_REASONS),
         "b": hasattr(st, "first_article_command") and hasattr(st, "inspect_in_flight"),
         "c": hasattr(st, "part_complete_command") and hasattr(st, "holder_inspector"),
         "d": all(hasattr(st, n) for n in ("stop_command", "huddle_command", "boundary_command", "record_reap")),
-        # The worktree supervisor (SEL-004) does not inspect its session yet: its session writes to the worktree's
-        # event store, which the primary's inspector does not read. Parallel dispatch is what R9 gates, so the
-        # stations are not live for it until this is True.
-        "worktree": False,
+        # SEL-068: the parallel supervisor (SEL-004) inspects its session with the serial holder's inspector. Its
+        # session's records reach the primary's store (AD-038-R4 for part-complete, boundary and first-article;
+        # AD-037-R25 for stop and huddle), and `dispatch_worktree._supervise` builds its `_run` inspector from
+        # `SUPERVISOR_INSPECTOR`. Parallel dispatch is what R9 gates, so this reads that binding.
+        "worktree": getattr(wt, "SUPERVISOR_INSPECTOR", None) is st.holder_inspector,
     }
     return {**live, "all": all(live.values())}

@@ -282,6 +282,19 @@ if spec.get("stop_hook"):
                        input=json.dumps({{"hook_event_name": "Stop", "cwd": str(Path.cwd()),
                                          "stop_hook_active": False}}))
     print("stub stop hook:", r.stdout.strip() or "(allowed)")
+if spec.get("await_event"):
+    # SEL-068: stay alive until the primary checkout's store holds an event of this type (a station's answer to what
+    # the session wrote), up to `ceiling_s`, then mark which way it ended. A ceiling, not a sleep: a met wait costs one
+    # inspection interval, and a missed one never hangs the test.
+    from seldon.core.events import read_events
+    aw = spec["await_event"]
+    primary = Path(os.environ["SELDON_PRIMARY_CHECKOUT"])
+    deadline = time.monotonic() + aw["ceiling_s"]
+    def seen():
+        return any(e.get("event_type") == aw["type"] for e in read_events(primary))
+    while not seen() and time.monotonic() < deadline:
+        time.sleep(0.1)
+    mark("await_met" if seen() else "await_missed")
 if spec.get("print"):
     print(spec["print"])
 if spec.get("tail"):

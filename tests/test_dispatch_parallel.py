@@ -394,10 +394,15 @@ def test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept(
           and _leases(p)["a"]["body"].get("supervising"), "session start", timeout=20)
     _wait(pidfile.exists, "session pid", timeout=20)
     session = int(pidfile.read_text())
-    pid = _leases(p)["a"]["body"]["pid"]
+    body = _leases(p)["a"]["body"]
+    pid = body["pid"]
     os.killpg(pid, signal.SIGKILL)
+    # SEL-068: the supervisor inspects its session, which therefore runs in a process group of its own (so a reap ends
+    # its children), recorded in the lease at spawn. Killing "the supervisor and its session" is both groups.
+    from seldon.commands.dispatch_worktree import SESSION_PGID_FIELD
+    os.killpg(body[SESSION_PGID_FIELD], signal.SIGKILL)
     os.waitpid(pid, 0)   # this test process is its parent; in production launchd reaps it
-    # SEL-049: the session runs in the supervisor's group, so the kill took it too. Wait for that, under a ceiling.
+    # SEL-049: wait for the session to be gone, under a ceiling.
     _wait(lambda: not D.pid_alive(session), "killed session to exit", timeout=SESSION_GONE_CEILING_S)
 
     out = run_cli(p, dispatch_group, ["once"]).output

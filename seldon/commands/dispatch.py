@@ -2448,7 +2448,8 @@ INIT_POLL_S = 0.2
 
 def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
          network_allowlist: list | None = None, extra_env: dict | None = None,
-         inspector=None, inspect_every_s: float | None = None, on_reap=None, on_init=None) -> int:
+         inspector=None, inspect_every_s: float | None = None, on_reap=None, on_init=None,
+         on_spawn=None) -> int:
     """Detached, logged, `EXIT=$?` appended.
 
     Working directory is the PROJECT ROOT, so `CLAUDE.md` loads — the exact inverse of
@@ -2486,11 +2487,13 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
         # QC-002 (AD-037-R6): the holder waits in slices of `inspect_every_s` and inspects the session between them.
         # An inspected session gets its own process group, so a reap (a hard stop the session did not answer within
         # the reap interval) ends its children too; the holder is the only process that reaps (DN-006 decision 6).
-        # An uninspected one (the worktree supervisor's) stays in its caller's group, which
-        # `dispatch_worktree._terminate_orphaned_session` relies on.
+        # An uninspected one stays in its caller's group. Since SEL-068 the worktree supervisor inspects its session
+        # too, so it records the new group through `on_spawn` for `dispatch_worktree._terminate_orphaned_session`.
         start = fh.tell()
         proc = subprocess.Popen(cmd, cwd=project_dir, stdout=fh, stderr=subprocess.STDOUT, env=env,
                                 start_new_session=inspector is not None)
+        if on_spawn is not None:
+            on_spawn(proc)
         if on_init is not None:
             # DISP-001R Part A: the CLI names the worktree, so the dispatcher learns it from the session's `init`
             # record and hands it to `on_init` (link, record) while the session runs.

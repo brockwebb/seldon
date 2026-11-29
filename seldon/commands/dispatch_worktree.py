@@ -46,6 +46,7 @@ import click
 
 import seldon
 from seldon.commands import dispatch as S
+from seldon.commands import dispatch_stations as ST
 from seldon.core import dispatch as D
 from seldon.core import gate_record as GR
 from seldon.core import interruption as INT
@@ -78,6 +79,16 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
                     # SEL-054 (AD-038-R40): a coordination-lane task, whose finish waits longer for the pass lease and
                     # whose merge refuses what its lane does not declare (R41).
                     "lane")
+
+#: SEL-068 (AD-037-R9): the inspector `_supervise` gives its session's `_run`, the serial holder's own. The supervisor
+#: inspects the session a parallel pass launched as the serial pass's holder inspects its own: milestone, first
+#: article, spend and disk ceilings, and the reap of an unanswered hard stop. `stations.stations_live()['worktree']`
+#: reads this binding, so the stations are live for parallel dispatch only while it is the holder's. The holder's
+#: tick also pushes (AD-038-R21) because no pass runs beside a serial session; passes run beside a supervisor and
+#: push, so the supervisor's tick does not.
+SUPERVISOR_INSPECTOR = ST.holder_inspector
+#: SEL-068: the worktree lease's field naming the inspected session's own process group.
+SESSION_PGID_FIELD = "session_pgid"
 
 #: `dispatch_finished.outcome` values this module writes, beside the serial `ok` boolean.
 OUTCOMES = ("merged", "session_failed", "merge_blocked", "worktree_add_failed",
@@ -490,22 +501,27 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
 
 
 def _terminate_orphaned_session(body: dict) -> bool:
-    """SIGTERM the process group of a supervisor that died under its session.
+    """SIGTERM the process groups of a supervisor that died under its session.
 
-    The session runs in the supervisor's group (the supervisor is started with `setsid` and
-    runs `claude` without a new session), so a supervisor killed alone leaves a session that
-    nothing will merge, still writing to the kept worktree and still spending. Only a group a
-    supervisor recorded is signalled, only once its flock is gone, and never this process's
-    own group. Returns whether a signal was delivered.
+    The supervisor is started with `setsid` (`pgid`); since SEL-068 it inspects its session,
+    which `_run` then starts in a group of its own (`session_pgid`, recorded at spawn). A
+    supervisor killed alone leaves a session that nothing will merge, still writing to the
+    kept worktree and still spending. Only groups a supervisor recorded are signalled, only
+    once its flock is gone, and never this process's own group. Returns whether a signal was
+    delivered.
     """
-    pgid = body.get("pgid")
-    if not body.get("supervising") or not isinstance(pgid, int) or pgid == os.getpgrp():
+    if not body.get("supervising"):
         return False
-    try:
-        os.killpg(pgid, signal.SIGTERM)
-    except (ProcessLookupError, PermissionError):
-        return False
-    return True
+    delivered = False
+    for pgid in (body.get("pgid"), body.get(SESSION_PGID_FIELD)):
+        if not isinstance(pgid, int) or pgid == os.getpgrp():
+            continue
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            continue
+        delivered = True
+    return delivered
 
 
 def _commit_shared(project_dir: Path, cfg: dict) -> None:
@@ -716,23 +732,37 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
 
     def named(init: dict) -> None:
         # The lease says which worktree it guards once the CLI has named it (`_reap_stale`, `_classify` read it).
-        # Rewritten in place: this process's flock is on the file's inode.
         name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"], emit=False)
-        with lease_path.open("r+", encoding="utf-8") as fh:
-            body = {**json.loads(fh.read() or "{}"), **{k: extra[k] for k in ("worktree", "branch", "base", "linked")}}
-            fh.seek(0)
-            fh.truncate()
-            fh.write(json.dumps(body, indent=1) + "\n")
+        _lease_update(lease_path, {k: extra[k] for k in ("worktree", "branch", "base", "linked")})
+
+    def spawned(proc) -> None:
+        # SEL-068: an inspected session runs in its own process group (so a reap ends its children), not in this
+        # supervisor's; the lease records it so a pass that finds this supervisor dead can still end the session.
+        _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid})
     # Started in the PRIMARY checkout: the CLI cuts its worktree in the repository it starts in.
     code = S._run(cmd, project_dir, log_path, extra["child_session_id"], network_allowlist=allow,
                   extra_env={**S._worktree_env(project_dir, spec, cfg),
                              # SEL-054 (AD-038-R43): minted here, by the supervisor, never by the session.
                              **S._hive_env(project_dir, config, cfg, session_id, task_id, None,
                                            extra["child_session_id"])},
-                  on_init=named)
+                  # SEL-068 (AD-037-R9): inspected as the serial pass's worktree launch is.
+                  inspector=SUPERVISOR_INSPECTOR(project_dir, cfg, task_id),
+                  inspect_every_s=cfg["poll_interval_s"],
+                  on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, task_id, reap, pid, sig),
+                  on_init=named, on_spawn=spawned)
     wall = round(time.monotonic() - started, 3)
     finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
                    code, wall, log_path, offset, spec)
+
+
+def _lease_update(lease_path: Path, fields: dict) -> None:
+    """Merge `fields` into the worktree lease's body, rewritten in place: this process's flock is on the file's
+    inode, so the file is never replaced."""
+    with lease_path.open("r+", encoding="utf-8") as fh:
+        body = {**json.loads(fh.read() or "{}"), **fields}
+        fh.seek(0)
+        fh.truncate()
+        fh.write(json.dumps(body, indent=1) + "\n")
 
 
 def _merge_phased(project_dir: Path, cfg: dict, task_id: str, lease_cm):

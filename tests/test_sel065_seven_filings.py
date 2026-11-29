@@ -337,7 +337,10 @@ def test_file_return_applies_the_producer_wait():
 
 # ================================================================== 5cf5bdaf: what holds parallel dispatch
 
-def test_status_names_the_station_that_holds_parallel_dispatch(tmp_path):
+def test_status_names_the_station_that_holds_parallel_dispatch(tmp_path, monkeypatch):
+    # SEL-068 made the worktree station live; the plant takes it down again by rebinding the supervisor's inspector.
+    from seldon.commands import dispatch_worktree as W
+    monkeypatch.setattr(W, "SUPERVISOR_INSPECTOR", lambda *a: (lambda: {"reap": None}))
     hold = S.parallel_hold(tmp_path, {})
     assert hold["held_by"] == "stations" and hold["stations_not_live"] == ["worktree"], hold
     assert "worktree" in hold["line"] and "AD-037-R9" in hold["line"]
