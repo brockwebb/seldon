@@ -92,6 +92,15 @@ re-runs the gate on any overlap with main.
   session's dispatch log, against the 1.0M estimate (0.26 of it; the class's median actual is 245k). 27.5M cache
   reads are not counted. The two full gates were about 107 minutes of wall clock and no tokens.
 
+## Returns filed
+
+One return to factory: `factory/cc_tasks/2026-11-29_FAC-96_seven_open_filings_about_filing_governed_commits_the_reconciler_and_th.md`
+(task `b885aa6d`). It was filed with `seldon cc return <this task> --answers seldon:<filing stem>`, once per filing.
+The first call (for `fe6517a8`) wrote and registered it, and each later call closed its filing against it. All seven
+filings (`8a575457`, `7647be0f`, `687837e8`, `fe6517a8`, `b4951088`, `9ba1d312`, `47a3f64a`) read `completed` in
+seldon's graph, read back after the calls. The return's `After:` includes `seldon:a91b2ef7`, so under AD-036-R35 it
+launches only once this task is on main.
+
 ## For the consumer
 
 Seven filings from factory are answered: six fixed, one ruled. Each is closed by the return below, and the table above
