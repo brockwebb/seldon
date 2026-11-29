@@ -138,4 +138,7 @@ What factory does: add these fourteen dispositions to `site/never_built.html` an
 
 ## The returns, as run
 
-RETURNS_BLOCK
+1. `seldon cc return 7012fa57 --to factory --answers seldon:2026-11-27_filing_from_factory_declare_the_grant_premise_in_seldons_dispatch_block` was dry-run first, then run (exit 0). It wrote and registered `factory/cc_tasks/2026-11-29_FAC-97_seldon_declares_its_grant_premise_and_its_review_places_the_14_things.md` (task `c498022c`, committed in factory as `673e3dd` by its registration), and reported `filing 7b556bc3 closed by its return (proposed -> completed; AD-036-R17)`.
+2. The same command with `--answers seldon:2026-11-28_filing_from_factory_declare_review_so_merged_code_is_reviewed_by_a_session_that_did_not_write_it`, and then with `--answers seldon:2026-11-27_filing_from_factory_fac62_what_the_operator_said_here_that_nothing_cites`. Each printed `return already filed: … (task c498022c)` and exited 0.
+3. Graph states read afterwards (`seldon task show`): `7b556bc3`, `622120f9` and `cdfa601d` are all `completed`, as are `814e95d7` and `066e5b69`. `83134297` is `proposed`. Factory's `cc_tasks/` has nothing untracked.
+4. Not run, as the session's instructions say: `seldon cc complete`, merge and push. The dispatcher does those.
