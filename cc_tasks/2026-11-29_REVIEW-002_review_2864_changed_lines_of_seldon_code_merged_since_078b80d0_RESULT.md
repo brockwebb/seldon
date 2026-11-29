@@ -77,7 +77,7 @@ The stop gate's scoped Part gate (`documents, event_store, task_records`) ran in
 
 This task may not fix that test. It may change code only for the three fixable classes, and this test falls outside them. Its flakiness is already recorded on main (SEL-068), and it passed once when run alone on this branch.
 
-The branch is left for the gate to run again: a green run merges it. If a later round repeats this output, the gate releases the session as `no_progress` and does not merge the branch. In that case the operator's recipe, run in the primary checkout's shell, is:
+Round 2 failed the same way, on the same test: 1 failed, 679 passed, 1 skipped in 1,309 s. Under the gate's load this test fails on every run, so this session cannot turn the gate green; fixing it belongs to SEL-068's flake, not to this review. The branch is left for the gate to run again: a green run merges it. If a later round repeats this output, the gate releases the session as `no_progress` and does not merge the branch. In that case the operator's recipe, run in the primary checkout's shell, is:
 1. Rerun the gate.
 2. Once it passes, let the dispatcher redrive the merge.
 
