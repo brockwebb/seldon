@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import click
@@ -7,7 +8,8 @@ import click
 from seldon.config import load_project_config, get_neo4j_driver
 from seldon.core.artifacts import create_artifact as do_create_artifact
 from seldon.core.artifacts import update_artifact as do_update_artifact
-from seldon.core.graph import get_artifacts_by_type, get_artifacts_by_state
+from seldon.core.artifacts import terminal_states
+from seldon.core.graph import get_artifacts_by_type, get_artifacts_by_state, live_namesakes
 from seldon.domain.loader import load_domain_config
 
 
@@ -79,8 +81,17 @@ def artifact_group():
 @click.option("--actor", default="human", show_default=True)
 @click.option("--authority", default="accepted", show_default=True,
               type=click.Choice(["proposed", "accepted"]))
-def artifact_create(artifact_type: str, properties: tuple, actor: str, authority: str):
-    """Create a new artifact of the given type."""
+@click.option("--allow-duplicate-name", is_flag=True, default=False,
+              help="Create even when an artifact of this type already holds the name (a deliberate twin).")
+def artifact_create(artifact_type: str, properties: tuple, actor: str, authority: str,
+                    allow_duplicate_name: bool):
+    """Create a new artifact of the given type.
+
+    A `name` already held by a live artifact of the same type is refused, and the holder's id is printed on stdout so
+    a script can use it instead (SEL-067, seldon 814e95d7: a re-run minted four twin Figures that then broke name
+    resolution). A namesake in a terminal or retired (`superseded`, `withdrawn`) state releases the name. A Result's
+    name is unique per graph in every state (AD-028), as `seldon result register` already holds it.
+    """
     config = load_project_config()
     project_dir = Path.cwd()
     driver = get_neo4j_driver(config)
@@ -89,6 +100,18 @@ def artifact_create(artifact_type: str, properties: tuple, actor: str, authority
     props = _parse_properties(properties)
 
     try:
+        name = props.get("name")
+        if name is not None and not allow_duplicate_name:
+            holder = _name_holder(driver, config["neo4j"]["database"], domain_config, artifact_type, str(name))
+            if holder is not None:
+                click.echo(holder.get("artifact_id", "?"))
+                click.echo(
+                    f"Error: a {artifact_type} named '{name}' already exists: {holder.get('artifact_id')} "
+                    f"(state {holder.get('state')}). Nothing was created. Use that id, retire it first, or pass "
+                    f"--allow-duplicate-name for a deliberate twin.",
+                    err=True,
+                )
+                raise SystemExit(1)
         artifact_id = do_create_artifact(
             project_dir=project_dir,
             driver=driver,
@@ -107,11 +130,42 @@ def artifact_create(artifact_type: str, properties: tuple, actor: str, authority
         driver.close()
 
 
+def _name_holder(driver, database: str, domain_config, artifact_type: str, name: str):
+    """The live artifact of ``artifact_type`` that already holds ``name``, or None (SEL-067).
+
+    Result: any namesake, whatever its state (AD-028's per-graph uniqueness). Other types: a namesake in a
+    non-terminal state of the type's state machine, never one in ``graph.RETIRED_STATES``. A type with no state
+    machine counts every non-retired namesake.
+    """
+    if artifact_type == "Result":
+        from seldon.commands.result import find_result_by_name
+        with driver.session(database=database) as session:
+            return find_result_by_name(session, name)
+    machine = domain_config.state_machines.get(artifact_type)
+    holding = None
+    if machine is not None:
+        holding = sorted(set(machine) - set(terminal_states(domain_config, artifact_type)))
+    with driver.session(database=database) as session:
+        found = live_namesakes(session, artifact_type, name, holding)
+    return found[0] if found else None
+
+
 @artifact_group.command("list")
 @click.option("--type", "artifact_type", default=None, help="Filter by artifact type")
 @click.option("--state", default=None, help="Filter by state")
-def artifact_list(artifact_type: str, state: str):
-    """List artifacts, optionally filtered by type and/or state."""
+@click.option("--names-only", is_flag=True, default=False,
+              help="Print one name per line (artifacts with no name are skipped).")
+@click.option("--json", "as_json", is_flag=True, default=False,
+              help="Print a JSON list of {artifact_id, artifact_type, name, state}.")
+def artifact_list(artifact_type: str, state: str, names_only: bool, as_json: bool):
+    """List artifacts, optionally filtered by type and/or state.
+
+    The table carries each artifact's name (SEL-067, seldon 066e5b69: without it, a caller's
+    `name in $(seldon artifact list ...)` guard was always false and every run minted a twin).
+    """
+    if names_only and as_json:
+        click.echo("Error: --names-only and --json are exclusive; pick one.", err=True)
+        raise SystemExit(2)
     config = load_project_config()
     driver = get_neo4j_driver(config)
     database = config["neo4j"]["database"]
@@ -127,17 +181,29 @@ def artifact_list(artifact_type: str, state: str):
 
     driver.close()
 
+    if as_json:
+        rows = [{"artifact_id": a.get("artifact_id"), "artifact_type": a.get("artifact_type"),
+                 "name": a.get("name"), "state": a.get("state")} for a in artifacts]
+        click.echo(json.dumps(rows, indent=1))
+        return
+    if names_only:
+        for a in artifacts:
+            if a.get("name") is not None:
+                click.echo(a["name"])
+        return
+
     if not artifacts:
         click.echo("No artifacts found.")
         return
 
-    click.echo(f"{'TYPE':<20} {'STATE':<15} {'ID'}")
-    click.echo("-" * 70)
+    click.echo(f"{'TYPE':<20} {'STATE':<15} {'ID':<37} {'NAME'}")
+    click.echo("-" * 100)
     for a in artifacts:
         click.echo(
             f"{a.get('artifact_type', '?'):<20} "
             f"{a.get('state', '?'):<15} "
-            f"{a.get('artifact_id', '?')}"
+            f"{a.get('artifact_id', '?'):<37} "
+            f"{a.get('name', '')}"
         )
 
 

@@ -967,7 +967,12 @@ relationship_types:
   computed_from:
     # DataFile -> DataFile added (AD-028): a derived data file is computed from
     # upstream data files, which is how provenance chains through intermediates.
-    from_types: [Result, DataFile]
+    # Figure origin added (SEL-067, seldon 814e95d7; ai-readiness-kg
+    # cc_tasks/2026-09-07_eda_and_charts_RESULT.md section 7.7, where all 124 of a
+    # run's Figure -> DataFile links were refused): a figure drawn from a data file
+    # is computed from it as a Result is (PROV-O `used`), and AD-028's reason for
+    # the DataFile origin holds for it. Its provenance was a `data_source` string.
+    from_types: [Result, DataFile, Figure]
     to_types: [DataFile]
   implements:
     from_types: [Script, Result]
@@ -1145,8 +1150,13 @@ relationship_types:
     # task that was overtaken to the artifact that overtook it. Direction is the
     # inverse of `supersedes` on purpose — the transition is authored on the
     # losing side, and the replacement may not exist as an AD at all.
-    from_types: [ResearchTask]
-    to_types: [ResearchTask, ArchitecturalDecision, DesignNote, Result]
+    # Figure and Result origins, and the Figure target, added (SEL-067, seldon
+    # 814e95d7; ai-readiness-kg eda_and_charts RESULT section 7.7): a retired twin
+    # Figure or Result had to carry its successor as a `superseded_by_artifact_id`
+    # property. The edge is written with `seldon link create`; neither type's state
+    # machine has a `superseded` state, and adding one is SEL-067 ADDENDUM 01's.
+    from_types: [ResearchTask, Figure, Result]
+    to_types: [ResearchTask, ArchitecturalDecision, DesignNote, Result, Figure]
 
   corrects:
     # AD-028: an erratum note that corrects an earlier note or a published Result.

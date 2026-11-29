@@ -18,7 +18,8 @@ import click
 import yaml
 
 from seldon.config import load_project_config, get_neo4j_driver, get_current_session
-from seldon.core.artifacts import create_artifact, create_link, transition_state, update_artifact
+from seldon.core.artifacts import (commit_writes, create_artifact, create_link, plan_state_change,
+                                   plan_update_artifact, update_artifact)
 from seldon.core.graph import get_artifact, get_artifacts_by_type, get_artifacts_by_state, get_provenance_chain, get_stale_artifacts, get_dependents, find_artifact_by_property
 from seldon.domain.loader import load_domain_config
 from seldon.domain.units_vocabulary import load_units_vocabulary
@@ -169,7 +170,10 @@ def result_group():
 @click.option("--data-name", default=None, help="Comma-separated names of DataFile artifacts")
 @click.option("--requirement-id", default=None, help="UUID of SRS_Requirement this implements")
 @click.option("--input-hash", default=None, help="SHA256 hash of input data")
-def result_register(name, value, units, description, script_id, data_ids, script_name, script_path, data_name, requirement_id, input_hash):
+@click.option("--include-superseded", is_flag=True, default=False,
+              help="Let --script-name/--script-path/--data-name resolve to a superseded or withdrawn artifact too "
+                   "(SEL-067; by default they are skipped, so a retired twin does not make a name ambiguous).")
+def result_register(name, value, units, description, script_id, data_ids, script_name, script_path, data_name, requirement_id, input_hash, include_superseded):
     """Register a new Result artifact with optional provenance links.
 
     Every reference supplied on the command line is resolved and validated
@@ -223,16 +227,30 @@ def result_register(name, value, units, description, script_id, data_ids, script
 
     if resolved_script_id is None and script_name:
         with driver.session(database=database) as sess:
-            node = find_artifact_by_property(sess, "Script", "name", script_name)
-        if node is None:
+            try:
+                node = find_artifact_by_property(sess, "Script", "name", script_name,
+                                                 include_superseded=include_superseded)
+            except ValueError as e:
+                unresolved.append(f"--script-name '{script_name}': {e}")
+                node = False
+        if node is False:
+            pass
+        elif node is None:
             unresolved.append(f"--script-name '{script_name}': no Script with that name")
         else:
             resolved_script_id = node["artifact_id"]
 
     if resolved_script_id is None and script_path:
         with driver.session(database=database) as sess:
-            node = find_artifact_by_property(sess, "Script", "path", script_path)
-        if node is None:
+            try:
+                node = find_artifact_by_property(sess, "Script", "path", script_path,
+                                                 include_superseded=include_superseded)
+            except ValueError as e:
+                unresolved.append(f"--script-path '{script_path}': {e}")
+                node = False
+        if node is False:
+            pass
+        elif node is None:
             unresolved.append(f"--script-path '{script_path}': no Script with that path")
         else:
             resolved_script_id = node["artifact_id"]
@@ -259,7 +277,12 @@ def result_register(name, value, units, description, script_id, data_ids, script
             if not dname:
                 continue
             with driver.session(database=database) as sess:
-                node = find_artifact_by_property(sess, "DataFile", "name", dname)
+                try:
+                    node = find_artifact_by_property(sess, "DataFile", "name", dname,
+                                                     include_superseded=include_superseded)
+                except ValueError as e:
+                    unresolved.append(f"--data-name '{dname}': {e}")
+                    continue
             if node is None:
                 unresolved.append(f"--data-name '{dname}': no DataFile with that name")
             else:
@@ -368,8 +391,19 @@ def result_register(name, value, units, description, script_id, data_ids, script
 
 @result_group.command("verify")
 @click.argument("result_id")
-def result_verify(result_id):
-    """Mark a Result as verified (proposed → verified)."""
+@click.option("--actor", default="human", show_default=True,
+              help="Who verified it, as the event records it: `cc` for a machine re-derivation (SEL-067).")
+@click.option("--evidence", "evidence", default=None, metavar="PATH",
+              help="The file that justifies the verification (a re-derivation report), relative to the project "
+                   "root. It must exist; it is stored on the Result as `verified_evidence` in the same commit as "
+                   "the state change.")
+def result_verify(result_id, actor, evidence):
+    """Mark a Result as verified (proposed → verified).
+
+    SEL-067 (seldon 83134297; ai-readiness-kg `cc_tasks/2026-09-12_publish_l0_RESULT.md` section 1): the event used to
+    say `actor=human` for every verification, so a machine re-derivation had to bypass this command to record itself
+    truthfully. `--actor` and `--evidence` record who did it and on what.
+    """
     config = load_project_config()
     project_dir = Path.cwd()
     driver = get_neo4j_driver(config)
@@ -385,19 +419,32 @@ def result_verify(result_id):
         driver.close()
         raise SystemExit(1)
 
+    if evidence is not None and not (project_dir / evidence).is_file():
+        click.echo(f"Error: --evidence '{evidence}' is not a file under {project_dir}. Nothing was written.",
+                   err=True)
+        driver.close()
+        raise SystemExit(1)
+
     try:
-        transition_state(
-            project_dir=project_dir, driver=driver, database=database,
-            domain_config=domain_config, artifact_id=result_id,
-            artifact_type="Result", current_state=node["state"], new_state="verified",
-            actor="human", authority="accepted",
+        writes = [plan_state_change(
+            domain_config=domain_config, artifact_id=result_id, artifact_type="Result",
+            current_state=node["state"], new_state="verified", actor=actor, authority="accepted",
             session_id=session_id,
-        )
+        )]
+        if evidence is not None:
+            # Same commit as the move: a verification and the evidence it names are one record, or neither.
+            writes.append(plan_update_artifact(
+                project_dir=project_dir, driver=driver, database=database, artifact_id=result_id,
+                properties={"verified_evidence": evidence}, actor=actor, authority="accepted",
+                session_id=session_id,
+            ))
+        commit_writes(project_dir, driver, database, writes)
         value = node.get("value", "?")
         units = node.get("units", "")
         click.echo(f"Verified Result: {result_id}")
         click.echo(f"  value: {value} {units}")
         click.echo(f"  state: {node['state']} → verified")
+        click.echo(f"  actor: {actor}" + (f", evidence: {evidence}" if evidence else ""))
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
         raise SystemExit(1)

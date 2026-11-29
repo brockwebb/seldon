@@ -372,14 +372,25 @@ def graph_stats(session: Session) -> Dict[str, Any]:
 
 ALLOWED_LOOKUP_PROPERTIES = {"name", "path", "description", "term_id"}
 
+#: SEL-067 (seldon 066e5b69; ai-readiness-kg `cc_tasks/2026-09-07_scan_run_2_RESULT.md` section 7.5): the states that
+#: say an artifact was overtaken (`superseded`) or its premise failed (`withdrawn`), the same pair AD-028 asks a reason
+#: for (`artifacts.REASON_REQUIRED_STATES`). Name resolution skips an artifact in one of them unless the caller widens
+#: it, because a twin that was retired must not keep its name unresolvable for ever. They are matched on the node's
+#: `state` whether or not the type's state machine declares them: ai-readiness-kg retired Figure and Script twins by
+#: setting `state=superseded` as a property (its RESULT section 7.7), and those nodes are what resolution has to skip.
+RETIRED_STATES = ("superseded", "withdrawn")
+
 
 def find_artifact_by_property(
     session: Session,
     artifact_type: str,
     property_name: str,
     property_value: str,
+    include_superseded: bool = False,
 ) -> Optional[Dict[str, Any]]:
     """Find a single artifact by type and a unique property value.
+
+    An artifact in a ``RETIRED_STATES`` state is not a candidate unless ``include_superseded`` is true (SEL-067).
 
     Returns the artifact dict, or None if not found.
     Raises ValueError if multiple matches found.
@@ -395,9 +406,11 @@ def find_artifact_by_property(
     cypher = (
         f"MATCH (a:Artifact:{artifact_type}) "
         f"WHERE a.{property_name} = $value "
+        f"AND ($widen OR NOT coalesce(a.state, '') IN $retired) "
         f"RETURN a"
     )
-    records = session.run(cypher, value=property_value).data()
+    records = session.run(cypher, value=property_value, widen=include_superseded,
+                          retired=list(RETIRED_STATES)).data()
     if len(records) == 0:
         return None
     if len(records) > 1:
@@ -411,15 +424,19 @@ def find_artifact_by_property(
 def find_any_artifact_by_name(
     session: Session,
     name: str,
+    include_superseded: bool = False,
 ) -> Optional[Dict[str, Any]]:
     """Find any artifact by its 'name' property across all types.
+
+    An artifact in a ``RETIRED_STATES`` state is not a candidate unless ``include_superseded`` is true (SEL-067).
 
     Returns the artifact dict, or None if not found.
     Raises ValueError if multiple matches found.
     """
     records = session.run(
-        "MATCH (a:Artifact) WHERE a.name = $name RETURN a",
-        name=name,
+        "MATCH (a:Artifact) WHERE a.name = $name "
+        "AND ($widen OR NOT coalesce(a.state, '') IN $retired) RETURN a",
+        name=name, widen=include_superseded, retired=list(RETIRED_STATES),
     ).data()
     if len(records) == 0:
         return None
@@ -428,6 +445,31 @@ def find_any_artifact_by_name(
             f"Multiple artifacts with name='{name}'. Use --from-id with the exact UUID."
         )
     return dict(records[0]["a"])
+
+
+def live_namesakes(
+    session: Session,
+    artifact_type: str,
+    name: str,
+    open_states: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Artifacts of ``artifact_type`` already named ``name`` that still hold the name (SEL-067, seldon 814e95d7).
+
+    ``open_states`` None: any state but ``RETIRED_STATES`` holds it (a type such as Figure has no terminal state, so
+    every live twin is a duplicate). A list: only those states hold it, for a caller that has the type's state machine
+    and wants a terminal namesake (a deprecated Script) to release the name too. Oldest first, so the first is the
+    one a refused caller is pointed at.
+    """
+    if not re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', artifact_type):
+        raise ValueError(f"Invalid artifact_type: '{artifact_type}'")
+    records = session.run(
+        f"MATCH (a:Artifact:{artifact_type}) WHERE a.name = $name "
+        f"AND NOT coalesce(a.state, '') IN $retired "
+        f"AND ($any_open OR a.state IN $open) "
+        f"RETURN a ORDER BY a.created_at",
+        name=name, retired=list(RETIRED_STATES), any_open=open_states is None, open=list(open_states or []),
+    ).data()
+    return [dict(r["a"]) for r in records]
 
 
 def create_indexes(session: Session) -> None:

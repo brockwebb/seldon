@@ -34,7 +34,10 @@ def link_group():
 @click.option("--actor", default="human", show_default=True)
 @click.option("--authority", default="accepted", show_default=True,
               type=click.Choice(["proposed", "accepted"]))
-def link_create(from_id, rel_type, to_id, from_id_opt, to_id_opt, from_name, to_name, rel_type_opt, actor, authority):
+@click.option("--include-superseded", is_flag=True, default=False,
+              help="Let --from-name/--to-name resolve to a superseded or withdrawn artifact too (SEL-067).")
+def link_create(from_id, rel_type, to_id, from_id_opt, to_id_opt, from_name, to_name, rel_type_opt, actor, authority,
+                include_superseded):
     """
     Create a directed relationship between two artifacts.
 
@@ -54,7 +57,12 @@ def link_create(from_id, rel_type, to_id, from_id_opt, to_id_opt, from_name, to_
 
     if resolved_from is None and from_name:
         with driver.session(database=database) as session:
-            node = find_any_artifact_by_name(session, from_name)
+            try:
+                node = find_any_artifact_by_name(session, from_name, include_superseded=include_superseded)
+            except ValueError as e:
+                click.echo(f"Error: --from-name '{from_name}': {e}", err=True)
+                driver.close()
+                raise SystemExit(1)
         if node is None:
             click.echo(f"Error: no artifact with name='{from_name}' found", err=True)
             driver.close()
@@ -63,7 +71,12 @@ def link_create(from_id, rel_type, to_id, from_id_opt, to_id_opt, from_name, to_
 
     if resolved_to is None and to_name:
         with driver.session(database=database) as session:
-            node = find_any_artifact_by_name(session, to_name)
+            try:
+                node = find_any_artifact_by_name(session, to_name, include_superseded=include_superseded)
+            except ValueError as e:
+                click.echo(f"Error: --to-name '{to_name}': {e}", err=True)
+                driver.close()
+                raise SystemExit(1)
         if node is None:
             click.echo(f"Error: no artifact with name='{to_name}' found", err=True)
             driver.close()
