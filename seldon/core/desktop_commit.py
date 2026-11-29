@@ -469,7 +469,9 @@ def registered_source(project_dir: Path, config: dict, rel: str) -> Optional[str
     driver = get_neo4j_driver(config)
     try:
         with driver.session(database=config["neo4j"]["database"]) as s:
-            rec = s.run("MATCH (a) WHERE a.source_file = $rel RETURN a.artifact_id AS id LIMIT 1", rel=rel).single()
+            # `:Artifact`, every Seldon node's label (AD-029 addendum: a co-tenant's node is never read as ours).
+            rec = s.run("MATCH (a:Artifact) WHERE a.source_file = $rel RETURN a.artifact_id AS id LIMIT 1",
+                        rel=rel).single()
     finally:
         driver.close()
     return rec["id"] if rec else None
