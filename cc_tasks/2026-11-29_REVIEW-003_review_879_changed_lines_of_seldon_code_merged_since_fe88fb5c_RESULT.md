@@ -46,4 +46,4 @@ No other finding is of a fixable class; each call is grounded in `review.md` ("C
 ## Departures from the letter
 
 - **The follow-ups were filed and F-05 was fixed before the Issues were created**, so each Issue was created once with its final disposition (the checker's key hashes the whole row; a later re-disposition would make a second Issue). The Part B re-run of `issues` therefore had nothing to do.
-- **Spend:** the Part A boundary recorded 297,670 tokens against the 0.5 share of a 1.4M estimate; the reviewer took 163k of it.
+- **Spend:** the Part A boundary recorded 297,670 tokens against the 0.5 share of a 1.4M estimate; the reviewer took 163k of it. At the Part B boundary the total was 304,535 tokens against the 1.4M estimate (wall 4,002 s, most of it the 44-minute suite).
