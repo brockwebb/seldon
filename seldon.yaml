@@ -434,9 +434,11 @@ dispatch:
   # `project_premise_false` while merges and redrives go on. The check is the one
   # `cost_manager.py premise --project seldon --unit seldon_sessions` printed on 2026-11-29 (the filing's own).
   # No budget of seldon's own; the bank and its cost manager are factory's and are not copied here.
+  # SEL-071 (REVIEW-002 F-17): no one machine's paths, as `hive` above: `{python}` is the interpreter running seldon
+  # and `../factory` the factory checkout beside the primary (`lane.load_premises`, `hive.resolve_command`).
   premises:
   - statement: "seldon's seldon_sessions grant has room"
-    check: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/cost_manager.py status --project seldon --unit seldon_sessions --stop-only
+    check: "{python} ../factory/scripts/cost_manager.py status --project seldon --unit seldon_sessions --stop-only"
 
 # SEL-067 Part A, answering factory's filing 622120f9
 # (cc_tasks/2026-11-28_filing_from_factory_declare_review_so_merged_code_is_reviewed_by_a_session_that_did_not_write_it.md;
@@ -470,6 +472,8 @@ desktop_commit:
     handoffs/: handoff
     issues/: issue
     ontology/: ontology
+  # The scan command resolves against the primary checkout, so `../squiddy` is the checkout beside it from a
+  # worktree too (SEL-071, REVIEW-002 F-21; `hive.resolve_argv`).
   scan:
     roots: [handoffs/]
     command: [../squiddy/.venv/bin/python, -m, squiddy.secret_scan]
@@ -642,11 +646,11 @@ qc:
 
 # SEL-066 (factory filing 9ba1d312): registration prints a task's reference class beside its own **Spend:**, from
 # factory's own command, so seldon owns no copy of factory's class rules. Printing only: nothing is refused on it, and
-# an exit 2 ("cannot read") is printed as `not read`. Relative paths resolve against the primary checkout. Code:
-# seldon/core/reference_class.py.
+# an exit 2 ("cannot read") is printed as `not read`. Relative paths resolve against the primary checkout, and
+# `{python}` is the interpreter running seldon (SEL-071, REVIEW-002 F-17). Code: seldon/core/reference_class.py.
 registration:
   reference_class:
-    command: ["/opt/anaconda3/bin/python", "../factory/scripts/estimate.py", "{task}", "--from-state"]
+    command: ["{python}", "../factory/scripts/estimate.py", "{task}", "--from-state"]
     timeout_s: 30
 
 # RECALL-001 (AD-031-R1; squiddy DN-009 R-40): `seldon cc register` searches this repository's history and its

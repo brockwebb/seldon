@@ -31,8 +31,20 @@ Put the Neo4j credentials in a `.env` at the repository root (gitignored; `NEO4J
 python -m dotenv -f .env run -- python -m pytest tests/ -q -n 6
 ```
 
-Do not `source .env` first: it does not source cleanly in zsh, and the Neo4j tests then fail rather than run. Some
-tests read sibling checkouts (squiddy beside this one, and factory for the prior-art portfolio); see `CLAUDE.md`.
+Do not `source .env` first: it does not source cleanly in zsh, and the Neo4j tests then fail rather than run. They
+fail, never skip, when Neo4j is unreachable or its credentials are unresolved (`tests/conftest.py`); set
+`SELDON_TESTS_ALLOW_NEO4J_SKIP=1` only to excuse that tier on purpose.
+
+Some tests need a checkout or an install beside this one:
+
+| Needs | Test files | Without it |
+|---|---|---|
+| squiddy installed in this environment | `test_pa002_release_resolve.py` | fails; `SELDON_TESTS_ALLOW_NO_SQUIDDY=1` excuses it on purpose (`tests/squiddy_premise.py`) |
+| a squiddy new enough for its module | `test_sel038_journals_and_held_releases.py`, `test_sel043_release_rows.py` | the dependent tests skip (`importorskip`) |
+| `../squiddy` with its `.venv` (the kit's `squiddy_command`) | `test_sel019_project_new.py` | its real-kit test skips |
+| `../factory` | `test_sel052_prior_art_reach.py` | its live-portfolio test skips |
+| the consumer projects beside seldon | `test_parts_gate_in_projects.py` | each project not checked out skips by name |
+
 `seldon go` lists every command.
 
 ## What Seldon Guarantees

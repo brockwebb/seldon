@@ -280,7 +280,7 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         running = running + LANE.unclaimed_lane_leases(project_dir, cfg, {r["task_id"] for r in running})
     # AD-038-R46 (SEL-062, REVIEW-001 F-15): the serial pass's evaluation and alarm stages, so c13, c15 and the held
     # alarm (F-07) act here as they do there.
-    band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, inplace_claim, lease_body, view="pass",
+    band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, inplace_claim, lease_body,
                                   running_ids=ids, lane_running=[r for r in running if r["lane"]])
     S.pass_alarms(project_dir, session_id, cfg, rows, tree, inplace_claim, driver, database, dry_run)
     # AD-038-R20: the queue is evaluated; a filer may write now, before any launch.
@@ -385,7 +385,7 @@ def survey(project_dir, cfg, driver, database, lease_body) -> dict:
     if lane:
         from seldon.commands import dispatch_lane as LANE
         running = running + LANE.unclaimed_lane_leases(project_dir, cfg, {r["task_id"] for r in running})
-    band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, view="status",
+    band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
                                   running_ids=ids, lane_running=[r for r in running if r["lane"]])
     ready = [r for r in rows if r["eligible"]]
     plan = _plan(ready, running, cfg, lane)

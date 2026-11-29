@@ -89,7 +89,8 @@ def test_sel071_part_b_reference_class_resolves_the_interpreter_and_a_kit_relati
 def _sibling_dependent_tests() -> list:
     """Test files that need a checkout or an install beside seldon: squiddy (`squiddy_premise.require`, an
     `importorskip` of a squiddy module, the real kit's squiddy) or factory."""
-    marks = ("squiddy_premise", 'importorskip("squiddy', "REAL_SQUIDDY", "not checked out beside seldon")
+    marks = ("from tests.squiddy_premise import require", 'pytest.importorskip("squiddy', "REAL_SQUIDDY",
+             "not checked out beside seldon")
     return sorted(p.name for p in TESTS.glob("test_*.py") if any(m in p.read_text(encoding="utf-8") for m in marks)
                   and p.name != Path(__file__).name)
 

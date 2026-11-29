@@ -77,7 +77,6 @@ command that clears each.
 """
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -172,8 +171,13 @@ def settings(project_dir: Path, config: dict) -> Settings:
     # sibling repositories, e.g. `../squiddy/...`); a bare name is looked up on PATH. Absolutized
     # lexically, never with resolve(): a venv's `bin/python` is a symlink, and following it lands
     # on the bare interpreter, which runs outside the venv (DESK-003).
-    if command and ("/" in command[0]) and not Path(command[0]).is_absolute():
-        command = [os.path.normpath(Path(project_dir) / command[0])] + list(command[1:])
+    if command:
+        # SEL-071 (REVIEW-002 F-21): against the PRIMARY checkout (`worktree.anchor`), not `project_dir`: from a
+        # worktree under `.claude/worktrees/`, `../squiddy/...` named a directory that does not exist. The resolver is
+        # the hive's (`hive.resolve_argv`): lexical, so the venv interpreter's symlink is kept (DESK-003).
+        from seldon.core import hive as HV
+        from seldon.core import worktree as WT
+        command = HV.resolve_argv(list(command), WT.anchor(Path(project_dir)))
     return Settings(roots=roots, scan_roots=scan_roots, scan_command=[str(c) for c in command],
                     files=files, scan_all=declared, globs=globs, deletable=_deletable(block.get("deletable")))
 

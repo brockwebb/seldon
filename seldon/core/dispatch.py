@@ -1053,7 +1053,10 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     from seldon.core import lane as LN
     try:
         block[LN.LANE_KEY] = LN.load_lane(block.get(LN.LANE_KEY))
-        block[LN.PREMISES_KEY] = LN.load_premises(block.get(LN.PREMISES_KEY))
+        # SEL-071 (F-17): a premise's `{python}` and kit-relative words resolve against the primary, as the hive's do.
+        premises_block = block.get(LN.PREMISES_KEY)
+        block[LN.PREMISES_KEY] = LN.load_premises(premises_block,
+                                                  base=WT.anchor(Path(project_dir)) if premises_block else None)
         block[LN.PROTECTED_KEY] = LN.load_protected(block.get(LN.PROTECTED_KEY))   # SEL-066 (AD-038-R49)
         # SEL-063 (F-29): `{python}` and kit-relative words resolve here, against the primary checkout.
         hive_block = block.get(HV.HIVE_KEY)

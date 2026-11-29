@@ -24,9 +24,10 @@ dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.21",
     # SEL-063 (REVIEW-001 F-31): `dispatch.gate_command` in seldon.yaml runs `-n 6` (pytest-xdist), and its comment
-    # relies on pytest-randomly reordering every run. Floors are the majors that measured gate ran on (3.8, 3.16).
-    "pytest-xdist>=3.0",
-    "pytest-randomly>=3.12",
+    # relies on pytest-randomly reordering every run. Floors are the versions the measured gate ran on (3.8, 3.16):
+    # SEL-071 (REVIEW-002 F-19) raised the floors to them; the older ones were never measured here.
+    "pytest-xdist>=3.8",
+    "pytest-randomly>=3.16",
 ]
 
 [tool.setuptools.packages.find]

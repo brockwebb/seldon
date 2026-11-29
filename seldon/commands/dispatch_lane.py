@@ -98,7 +98,7 @@ def launch_beside(project_dir, config, driver, database, domain_config, session_
         tree = D.tree_state(project_dir)
         lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
         # AD-038-R46 (SEL-062, REVIEW-001 F-15): the passes' evaluation stage over the lane's own tasks.
-        _band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, None, lease_body, view="lane",
+        _band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, None, lease_body,
                                        lane_running=lane_running, tasks=tasks)
         eligible = [r for r in rows if r["eligible"]]
         if not eligible:

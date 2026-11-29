@@ -4,15 +4,17 @@
     # seldon.yaml
     registration:
       reference_class:
-        command: ["/opt/anaconda3/bin/python", "../factory/scripts/estimate.py", "{task}", "--from-state"]
+        command: ["{python}", "../factory/scripts/estimate.py", "{task}", "--from-state"]
         timeout_s: 30          # optional
 
 **Why a declared command.** factory owns the rules that class a task and the record of actuals they are read
 against (`factory/scripts/estimate.py`, `lessons.yaml`); seldon owns no copy of them, and its code neither imports nor
 names factory. The command is opaque, exactly as `dispatch.premises` checks and `desktop_commit.scan.command` are:
 the project's configuration says what to run, and seldon runs it with the task file's absolute path in place of
-`{task}`, from the primary checkout, so a relative path (`../factory/...`) names a sibling checkout as the hive's
-commands do.
+`{task}`, from the primary checkout. Its words resolve as the hive's commands do (`hive.resolve_argv`; SEL-071,
+REVIEW-002 F-17): `{python}` is the interpreter running seldon, and a relative path (`../factory/...`, as the program
+or as a `./` / `../` argument) names a sibling of the primary checkout, so the tracked block names no machine's
+paths.
 
 **Printing only.** factory's ask, and reference class forecasting's own caution (Flyvbjerg 2006, "From Nobel Prize
 to project management"; from memory and unverified): the class's figures are shown beside the author's estimate and
@@ -22,7 +24,6 @@ A malformed block is printed as such, never raised: a typo in a printing aid mus
 """
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
 
@@ -55,14 +56,14 @@ def settings(project_dir: Path, config: dict) -> dict | None:
     timeout = block.get("timeout_s", TIMEOUT_S_DEFAULT)
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
         raise ValueError(f"{BLOCK_KEY}.{KEY}.timeout_s must be a positive number of seconds, got {timeout!r}")
-    # Lexically absolutized, never resolve(): a venv's interpreter is a symlink (desktop_commit.settings, DESK-003).
     # Against the PRIMARY checkout (`worktree.anchor`), as the hive's commands are (SEL-063 F-29): `../factory` names
-    # the sibling checkout beside the primary, and a worktree under `.claude/worktrees/` has no such sibling.
+    # the sibling checkout beside the primary, and a worktree under `.claude/worktrees/` has no such sibling. One
+    # resolver (`hive.resolve_argv`, lexical, so a venv interpreter's symlink is kept) for `{python}`, the program word
+    # and `./` / `../` arguments (SEL-071 F-17); before, only the program word was resolved.
+    from seldon.core import hive as HV
     from seldon.core import worktree as WT
     base = WT.anchor(Path(project_dir))
-    if "/" in command[0] and not Path(command[0]).is_absolute():
-        command = [os.path.normpath(base / command[0]), *command[1:]]
-    return {"command": list(command), "timeout_s": timeout, "cwd": str(base)}
+    return {"command": HV.resolve_argv(command, base), "timeout_s": timeout, "cwd": str(base)}
 
 
 def render(project_dir: Path, config: dict, task_path: Path, run=subprocess.run) -> str | None:

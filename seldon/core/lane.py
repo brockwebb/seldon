@@ -157,8 +157,14 @@ def unmatched_protected(patterns: list, tracked: list) -> list:
     return [p for p in patterns if not any(WM.match(p, t) for t in tracked)]
 
 
-def load_premises(value) -> list:
-    """`dispatch.premises`, validated: `[{statement, check}]`. Absent is none."""
+def load_premises(value, base=None) -> list:
+    """`dispatch.premises`, validated: `[{statement, check}]`. Absent is none.
+
+    Each `check` is resolved against `base`, the project's primary checkout, by `hive.resolve_command` (SEL-071,
+    REVIEW-002 F-17): `{python}` is the interpreter running seldon and a kit-relative word (`../factory/...`) is the
+    checkout beside the primary, so a tracked `seldon.yaml` names no one machine's paths. Without `base` (a caller
+    with no project) the check is kept as written."""
+    from seldon.core import hive as HV
     if value is None:
         return []
     if not isinstance(value, list):
@@ -172,7 +178,11 @@ def load_premises(value) -> list:
             raise LaneConfigError(f"dispatch.{PREMISES_KEY}[{i}].statement must be a non-empty string")
         if not isinstance(check, str) or not check.strip():
             raise LaneConfigError(f"dispatch.{PREMISES_KEY}[{i}].check must be a non-empty shell command")
-        out.append({"statement": statement.strip(), "check": check.strip()})
+        try:
+            resolved = HV.resolve_command(check.strip(), base) if base is not None else check.strip()
+        except HV.HiveConfigError as exc:
+            raise LaneConfigError(f"dispatch.{PREMISES_KEY}[{i}].check does not split as shell words: {exc}") from exc
+        out.append({"statement": statement.strip(), "check": resolved})
     return out
 
 

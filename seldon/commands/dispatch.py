@@ -220,15 +220,15 @@ def _claims_in_flight(driver, database) -> list:
         return [dict(r) for r in s.run(q)]
 
 
-def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, *, view: str,
+def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, *,
                    running_ids: list | None = None, lane_running=(), tasks: list | None = None) -> tuple:
     """AD-038-R46 (SEL-062, REVIEW-001 F-15): the one evaluation stage every pass (serial and parallel), the lane's
     look and every status view runs, so a criterion added here reaches all of them. Returns `(band, rows)`.
 
     The stage: the standing band, c13's premise holds, c15's launch holds, the union state, cross-project waits, the
     OODA's waits, every task through `dispatch.evaluate`, FIFO with the lane first, and the lane's c6 on lane rows.
-    `view` names the caller (`pass`, `status` or `lane`); it changes nothing here and is what a reader of a trace, or a
-    test, sees. `running_ids` is the parallel pass's worktree tasks in flight (None in the serial views, where c6 is
+    The stage does not know its caller: it took a label naming one that nothing read, and SEL-071 (REVIEW-002 F-20)
+    dropped it. `running_ids` is the parallel pass's worktree tasks in flight (None in the serial views, where c6 is
     the in-place claim); `lane_running` the lane tasks in flight; `tasks` the lane's look's own candidate list.
 
     Before this, the serial pass, the parallel pass, the lane's look and the two status views each built the rows by
@@ -236,7 +236,6 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     lane c6 in either status view (F-13). Prior art: pipes and filters (Shaw and Garlan 1996); the launch policy is
     the variable, the filters are shared."""
     from seldon.commands import dispatch_lane as LANE
-    del view
     lane = LANE.lane_of(cfg)
     band = D.resolve_standing_band(project_dir, cfg["standing_band_ref"])
     tasks = _tasks(driver, database) if tasks is None else tasks
@@ -305,7 +304,7 @@ def _survey(project_dir, config, driver, database):
         claim = ({k: inplace[0].get(k) for k in ("artifact_id", "claimed_by", "claimed_at")} if inplace else None)
     else:
         claim = _claim_in_flight(driver, database)
-    band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, view="status",
+    band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
                                 lane_running=lane_running)
     return cfg, band, tree, lease_body, claim, rows
 
@@ -1668,7 +1667,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         tree["unreconciled"] = _unreconciled(project_dir, config, driver, database, done)
     lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
     # AD-038-R46: the one evaluation stage and the one alarm stage, shared with the parallel pass and the status views.
-    band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, view="pass",
+    band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
                                 lane_running=lane_running)
     # The staleness alarm, before the eligible/ineligible split so a candidate that has been
     # refused for hours is heard about whether or not some OTHER task launched this pass.

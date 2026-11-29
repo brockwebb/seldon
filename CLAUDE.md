@@ -7,7 +7,7 @@ Orient with `seldon go`; it lists every command and MCP tool from the code. Ever
 
 ## Environment
 
-**Neo4j credentials are in `.env`.** CC: you have the password. Load it with `dotenv` or read `.env` directly. Do NOT skip Neo4j-dependent tests. Do NOT ask for the password. Run the suite via python-dotenv: `python -m dotenv -f .env run -- python -m pytest tests/ -v`. Do NOT use `source .env && pytest` — line 4 of `.env` does not `source` cleanly in zsh, so that form silently skips every DB test (recorded in `cc_tasks/2026-09-02_snapshot_artifacts_verify_RESULT.md`). Passing `NEO4J_PASSWORD` explicitly also works.
+**Neo4j credentials are in `.env`.** CC: you have the password. Load it with `dotenv` or read `.env` directly. Do NOT skip Neo4j-dependent tests. Do NOT ask for the password. Run the suite via python-dotenv: `python -m dotenv -f .env run -- python -m pytest tests/ -v`. Do NOT use `source .env && pytest` — line 4 of `.env` does not `source` cleanly in zsh, so the credentials go unresolved (recorded in `cc_tasks/2026-09-02_snapshot_artifacts_verify_RESULT.md`), and every DB test then fails, not skips, unless `SELDON_TESTS_ALLOW_NEO4J_SKIP=1` excuses the tier (`tests/conftest.py`). Passing `NEO4J_PASSWORD` explicitly also works. Tests that need a sibling checkout or squiddy installed are listed in `README.md`.
 
 **Python:** Seldon is pip-installed in the active environment; `seldon` is on PATH.
 

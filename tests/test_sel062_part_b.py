@@ -77,19 +77,23 @@ def test_part_b_the_held_alarm_rings_in_the_parallel_pass_too(project, neo4j_dri
 def test_part_b_every_pass_and_status_view_evaluates_through_one_stage(project, neo4j_driver, domain_config,
                                                                       monkeypatch):
     # No task: a registered one would launch; the stage runs over an empty queue all the same.
-    seen = []
+    # SEL-071 (REVIEW-002 F-20): the stage took a `view` label it never read; it is gone, so each command is counted.
+    calls = []
     real = dispatch_cmd.evaluate_queue
 
     def spy(*a, **k):
-        seen.append(k.get("view"))
+        calls.append(1)
         return real(*a, **k)
     monkeypatch.setattr(dispatch_cmd, "evaluate_queue", spy)
-    assert _run(project, ["once"]).exit_code == 0
-    assert _run(project, ["status"]).exit_code == 0
-    _parallel(project, monkeypatch)
-    assert _run(project, ["once"]).exit_code == 0
-    assert _run(project, ["status"]).exit_code == 0
-    assert seen == ["pass", "status", "pass", "status"], seen
+    seen = []
+    for parallel in (False, True):
+        if parallel:
+            _parallel(project, monkeypatch)
+        for command in ("once", "status"):
+            calls.clear()
+            assert _run(project, [command]).exit_code == 0
+            seen.append((command, len(calls)))
+    assert seen == [("once", 1), ("status", 1), ("once", 1), ("status", 1)], seen
 
 
 @pytest.mark.usefixtures("clean_test_db")
