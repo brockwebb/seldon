@@ -66,6 +66,15 @@ addendum and a record, and is not built here. Each names the red test its follow
   addendum's labels would need an erratum.
 - **Spend:** 316k tokens (input, cache writes and output) at the RESULT, read by `stations.session_tokens` from this session's dispatch log, against the 1.0M estimate; 33.1M cache reads are not counted.
 
+## Returns filed
+
+One return to factory: `factory/cc_tasks/2026-11-29_FAC-93_seven_open_filings_about_the_dispatcher_s_launches_merges_and_stations.md`
+(task `ee4020a0`). It was filed with `seldon cc return <this task> --answers seldon:<filing stem>` once per filing.
+The first call wrote and registered it, and each later call closed its filing against it. All seven filings
+(`009d7ff2`, `294f6326`, `b251a249`, `bd6d853d`, `5cf5bdaf`, `29aca810`, `12dc162d`) read `completed` in seldon's
+graph. The return's `After:` is `2026-11-29_FAC-92_..., seldon:f7334e26`, which is AD-036-R35 working on its own
+return.
+
 ## For the consumer
 
 Seven filings from factory are answered. Each is closed by the return below, and the table above says what answered
