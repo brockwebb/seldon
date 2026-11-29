@@ -417,6 +417,32 @@ dispatch:
     mint_command: "{python} ../factory/scripts/hive.py mint"
     notices_hook: "{python} ../factory/scripts/hive.py notices --hook"
     secrets_dir: ~/.factory/hive/secrets
+  # SEL-067 Part A, answering factory's filing 7b556bc3
+  # (cc_tasks/2026-11-27_filing_from_factory_declare_the_grant_premise_in_seldons_dispatch_block.md; factory FAC-48
+  # item 2, F-045), seldon AD-038-R42: checked before every launch; a false check refuses the launch as
+  # `project_premise_false` while merges and redrives go on. The check is the one
+  # `cost_manager.py premise --project seldon --unit seldon_sessions` printed on 2026-11-29 (the filing's own).
+  # No budget of seldon's own; the bank and its cost manager are factory's and are not copied here.
+  premises:
+  - statement: "seldon's seldon_sessions grant has room"
+    check: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/cost_manager.py status --project seldon --unit seldon_sessions --stop-only
+
+# SEL-067 Part A, answering factory's filing 622120f9
+# (cc_tasks/2026-11-28_filing_from_factory_declare_review_so_merged_code_is_reviewed_by_a_session_that_did_not_write_it.md;
+# factory FAC-63, F-048, DN-007): seats this repository for factory's REVIEW step. Factory's coordinator tick reads this
+# block (`factory/scripts/review_due.py`, module docstring, defines each field) and files a REVIEW task here when the
+# merged, unreviewed code on `branch` reaches its line or age threshold. `since` is the head REVIEW-001 covered
+# (e42c25bc..078b80d0), so the first seated review starts where that one ended. `code` and `exclude` empty: the tick's
+# defaults. Nothing in seldon reads these five keys; `seldon go`'s audit section reads only `review.document_type`, which
+# is not set, so that section still prints "Not configured".
+review:
+  enabled: true
+  since: 078b80d07b3f9f1f0feecb94487e8f6110601161
+  branch: main
+  code: []
+  exclude: []
+  governing:
+    - CLAUDE.md
 
 # DESK-001: `seldon commit-governed` / the `seldon_commit_governed` MCP tool, the commit path for
 # what a Desktop session writes (seldon/core/desktop_commit.py). `roots` maps each directory the
