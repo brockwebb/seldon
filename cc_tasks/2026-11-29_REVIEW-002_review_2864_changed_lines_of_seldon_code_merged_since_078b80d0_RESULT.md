@@ -75,4 +75,4 @@ The one failure is `tests/test_dispatch_parallel.py::test_union_merge_of_two_eve
 
 - **The follow-ups were filed before the Issues were created**, so each Issue was created once with its final disposition. This is REVIEW-001's recorded reason: the checker's key hashes the whole row, so a later re-disposition would make a second Issue for the same finding. The Part B re-run of `issues` therefore had nothing to do.
 - **Part B ran no red-then-green cycle**, because no finding is of a fixable class.
-- **Spend:** the Part A boundary recorded 361,904 tokens against the 0.5 share of a 1.4M estimate. The reviewer took 238k of that.
+- **Spend:** the Part A boundary recorded 361,904 tokens against the 0.5 share of a 1.4M estimate. The reviewer took 238k of that. At the Part B boundary the total was 372,402 tokens against the 1.4M estimate (wall 5,892 s, most of it the 73-minute suite).
