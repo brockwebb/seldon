@@ -4,7 +4,7 @@ Covers the edge types extended or introduced by AD-028 (Lane B of the
 2026-09-03 defect sweep):
 
     generated_by   Result | Figure | Table | DataFile  ->  Script
-    computed_from  Result | DataFile                   ->  DataFile
+    computed_from  Result | DataFile | Figure          ->  DataFile   (Figure: SEL-067)
     corrects       DesignNote                          ->  DesignNote | Result
     annotates      Issue                               ->  Result
     disputes       Issue                               ->  Result
@@ -95,6 +95,8 @@ ACCEPTED = [
     # computed_from — DataFile -> DataFile added by AD-028.
     ("computed_from", "Result", "DataFile"),
     ("computed_from", "DataFile", "DataFile"),
+    # computed_from — Figure -> DataFile added by SEL-067 (seldon 814e95d7).
+    ("computed_from", "Figure", "DataFile"),
     # corrects — erratum authored as a DesignNote.
     ("corrects", "DesignNote", "DesignNote"),
     ("corrects", "DesignNote", "Result"),
@@ -138,7 +140,8 @@ REJECTED = [
     # computed_from: targets are data, never code. This is the distinction
     # `generated_by` carries, and collapsing them would lose it.
     ("computed_from", "DataFile", "Script", "cannot target"),
-    ("computed_from", "Figure", "DataFile", "cannot originate"),
+    # A Figure may originate it since SEL-067; a Table still may not.
+    ("computed_from", "Table", "DataFile", "cannot originate"),
     # corrects: an erratum is authored as a DesignNote. A Result correcting a
     # Result is rejected on purpose — see the module docstring in the
     # sub-RESULT and `test_corrects_result_to_result_is_rejected` below.
@@ -232,7 +235,7 @@ def _make(project_dir, driver, domain_config, artifact_type):
 
 @pytest.mark.parametrize("rel_type,from_types,to_types", [
     ("generated_by", {"Result", "Figure", "Table", "DataFile"}, {"Script"}),
-    ("computed_from", {"Result", "DataFile"}, {"DataFile"}),
+    ("computed_from", {"Result", "DataFile", "Figure"}, {"DataFile"}),
     ("corrects", {"DesignNote"}, {"DesignNote", "Result"}),
     ("annotates", {"Issue"}, {"Result"}),
     ("disputes", {"Issue"}, {"Result"}),
