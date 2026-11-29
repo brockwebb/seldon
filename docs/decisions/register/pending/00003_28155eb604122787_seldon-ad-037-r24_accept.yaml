@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-037-R24
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:67: AD-037-R24'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part A: factory b251a249: a bare Part heading is read; checks no Part owns are refused'
+kind: decision
+status: accepted
+statement: A Part's heading is `#`-marked `Part <name>` followed by `:`, `.`, `—` or `-`, or by the end of its line; a task file whose declared Part has no section while the file carries `check:` criteria no found Part section owns is refused at registration (`parts_section_missing`), and a Stop gate whose declared-complete Part has no section while such checks exist fails on it, naming them
+source:
+  path: docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md
+  lines:
+  - 67
+  - 70
+  sha256: fc1f56c5439488ddee4dcf8ba4290d1c913d88be0c341dc820a83399f567f1b8
+  text: |-
+    - **AD-037-R24. A Part's heading is `#`-marked `Part <name>` followed by `:`, `.`, `—` or `-`, or by the end of its line; a task file whose declared Part has no section while the file carries `check:` criteria no found Part section owns is refused at registration (`parts_section_missing`), and a Stop gate whose declared-complete Part has no section while such checks exist fails on it, naming them.**
+      A declared Part with no section and no orphaned check loses nothing, and is not refused (the 43 files of section 1).
+      The refusal applies wherever the Parts gate applies (`qc.parts_baseline`). The Stop gate's failure is like any
+      failing check, under the same ceiling and no-progress rules.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md
+  anchor: AD-037-R24
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+- seldon/core/stations.py
+- tests/test_sel065_seven_filings.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 28155eb604122787c99c07ca04dfab57eab97f76fcd8b5f513220efc9299cbe5

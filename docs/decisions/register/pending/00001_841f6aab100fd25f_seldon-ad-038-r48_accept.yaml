@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-038-R48
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md:75: AD-038-R48'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part A: factory 29aca810 item 2: the merge''s spec_modified refused at the tool'
+kind: decision
+status: accepted
+statement: The session's PreToolUse gate refuses an `Edit`, `Write` or `MultiEdit` call that would change the spec region of the dispatched task's own file (what the merge round's `spec_modified` hashes), and lets through a change below the spec, the RESULT and every other file
+source:
+  path: docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md
+  lines:
+  - 75
+  - 78
+  sha256: c550310d542775e7f83a713400f5e0d49d96a07db4c791bdb1160d7b9d7d820f
+  text: |-
+    - **AD-038-R48. The session's PreToolUse gate refuses an `Edit`, `Write` or `MultiEdit` call that would change the spec region of the dispatched task's own file (what the merge round's `spec_modified` hashes), and lets through a change below the spec, the RESULT and every other file.**
+      The refusal says where to write instead (the RESULT, or a Findings section below the spec). The task's addenda are
+      not guarded, because the merge does not refuse a change to them. A Bash write is not read: the guard is a denylist of
+      spellings (AD-038-R44 as amended), and PL-018 holds the OS-enforced form.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md
+  anchor: AD-038-R48
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+- seldon/core/controls.py
+- seldon/commands/dispatch_stations.py
+- tests/test_sel065_seven_filings.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 841f6aab100fd25fe5c7267c48e80e284361da9de8fb962793c2668b4665246d

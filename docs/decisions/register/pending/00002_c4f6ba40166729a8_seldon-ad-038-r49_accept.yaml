@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-038-R49
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md:79: AD-038-R49'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part B: factory 12dc162d: protected paths ruled, not built (SEL-065''s rule for a new decision)'
+kind: decision
+status: accepted
+statement: A project may declare `dispatch.protected_paths`, a list of git `wildmatch` patterns (`*` does not cross `/`, `**` does), that no dispatched branch may change in any lane; the merge round refuses such a branch as `protected_path_written`, naming the paths, before any gate runs
+source:
+  path: docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md
+  lines:
+  - 79
+  - 84
+  sha256: c550310d542775e7f83a713400f5e0d49d96a07db4c791bdb1160d7b9d7d820f
+  text: |-
+    - **AD-038-R49. A project may declare `dispatch.protected_paths`, a list of git `wildmatch` patterns (`*` does not cross `/`, `**` does), that no dispatched branch may change in any lane; the merge round refuses such a branch as `protected_path_written`, naming the paths, before any gate runs.**
+      Not built here (SEL-065's rule: a fix needing a decision none held gets its ruling and is not built in the same
+      task). The patterns are matched by one function for every lane. The lane's own `writes` are left on their current
+      `fnmatch` reading until a task moves them deliberately, so no lane's meaning changes in passing. `seldon verify`
+      should warn on a protected pattern that matches no tracked path. A follow-up task builds it, with a red test of
+      factory's `for_operator/done/**` case.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md
+  anchor: AD-038-R49
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: c4f6ba40166729a871959e73f1c5cf71d1ea5d53f223bb0a4d81ae55dc72e0d4

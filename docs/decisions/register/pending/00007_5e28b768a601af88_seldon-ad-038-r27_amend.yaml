@@ -1,0 +1,24 @@
+event: amend
+id: seldon:AD-038-R27
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md:69: AD-038-R27'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part A (factory 009d7ff2): a launch premise that does not hold yet waits, with no Issue; SEL-061 held forever by Issue 0e13405d'
+changes:
+  statement: 'A premise line may end `| at: launch`; registration records it unevaluated (`at_launch`), and station (a) evaluates it with the task''s other premises before the session starts; a launch premise whose check runs and fails is a wait, not a false premise: the launch is refused `premise_waiting` once per episode of the same premises waiting, with no Issue and no stuck streak, the premise is run again on every pass, and the task launches on the first pass where it holds'
+  consumer:
+  - cc_tasks/2026-11-16_SEL-040_a_session_lost_to_the_network_is_resumed_not_blocked_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md
+  - seldon/core/filing.py
+  - seldon/commands/cc.py
+  - seldon/mcp_server.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel040_addendum_files_and_launch_premises.py
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - tests/test_sel065_seven_filings.py
+written_by: seldon decision 0.1.0
+provisional_id: 5e28b768a601af886e3bb60dc3f9e168bb59086ebfd19daba277b3903c3ffe30

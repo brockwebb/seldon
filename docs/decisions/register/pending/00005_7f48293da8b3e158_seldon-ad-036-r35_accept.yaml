@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R35
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md:38: AD-036-R35'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part A: factory 294f6326 item 1: a return waits on its open answering task'
+kind: decision
+status: accepted
+statement: A return written while its answering task is not in a satisfying state (`completed` or `verified`) in the producer's graph also carries `<producer>:<id8>` in its `**After:**`, beside the consumer's latest open task, so it does not launch before the work it applies is on the producer's main
+source:
+  path: docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md
+  lines:
+  - 38
+  - 40
+  sha256: 397238b85e68d162748f955db54cd68e62be2f47493304ba61b0f769263620c9
+  text: |-
+    - **AD-036-R35. A return written while its answering task is not in a satisfying state (`completed` or `verified`) in the producer's graph also carries `<producer>:<id8>` in its `**After:**`, beside the consumer's latest open task, so it does not launch before the work it applies is on the producer's main.**
+      A nothing-to-build return (completed at filing) waits on nothing, as before. When the producer's state cannot be read,
+      the return is written as before: a return is never refused for want of a wait it could have carried.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md
+  anchor: AD-036-R35
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+- seldon/core/returns.py
+- tests/test_sel065_seven_filings.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 7f48293da8b3e158608869a435ea1904b48548f0228b8ab0c01a3879c228e48f

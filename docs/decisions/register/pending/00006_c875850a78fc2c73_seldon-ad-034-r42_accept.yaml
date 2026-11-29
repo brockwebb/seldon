@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R42
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md:39: AD-034-R42'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part B: factory 29aca810 item 3: a regate_red on a red main redriven once main is green; ruled, not built'
+kind: decision
+status: accepted
+statement: A task blocked `regate_red` whose merge recorded `main_red` (main's newest scheduled run was red at the base it rebased onto) is redriven by the pass once a later scheduled run on main is green; a task that is red again on a green main is left blocked for a person, and is never redriven by this rule a second time
+source:
+  path: docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md
+  lines:
+  - 39
+  - 42
+  sha256: da5d157ba7897dac955166260cb9aa72326200d7fd9e3f08d65033c3fc326cdc
+  text: |-
+    - **AD-034-R42. A task blocked `regate_red` whose merge recorded `main_red` (main's newest scheduled run was red at the base it rebased onto) is redriven by the pass once a later scheduled run on main is green; a task that is red again on a green main is left blocked for a person, and is never redriven by this rule a second time.**
+      This applies only where the project declares a schedule. With no schedule there is no record of main's own colour,
+      so nothing is redriven. A follow-up task builds it, with a red test of the HB-217 shape: red on a red main, green on
+      the redrive with the branch unchanged.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md
+  anchor: AD-034-R42
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: c875850a78fc2c7319fcbf424d3c8d0a174fa647e87302ed004f35ce186d9404

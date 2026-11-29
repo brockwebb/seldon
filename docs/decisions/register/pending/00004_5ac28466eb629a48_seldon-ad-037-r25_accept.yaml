@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-037-R25
+date: '2026-11-29'
+decided_by: cc:f7334e26
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:71: AD-037-R25'
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+reason: 'SEL-065 Part A: factory 294f6326 item 2: the andon keeps a launch off main, read from both stores'
+kind: decision
+status: accepted
+statement: 'A launch on which an andon was pulled (`session_stop` of kind `andon`, by the session or the operator) is never merged or completed: its finish is `session_stopped`, the task is blocked with the stop''s reason, and `seldon dispatch redrive` can run it again; the stop is read from the primary''s store and from the branch''s committed store, and `seldon dispatch stop` run from a linked worktree writes to the primary''s'
+source:
+  path: docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md
+  lines:
+  - 71
+  - 73
+  sha256: fc1f56c5439488ddee4dcf8ba4290d1c913d88be0c341dc820a83399f567f1b8
+  text: |-
+    - **AD-037-R25. A launch on which an andon was pulled (`session_stop` of kind `andon`, by the session or the operator) is never merged or completed: its finish is `session_stopped`, the task is blocked with the stop's reason, and `seldon dispatch redrive` can run it again; the stop is read from the primary's store and from the branch's committed store, and `seldon dispatch stop` run from a linked worktree writes to the primary's.**
+      Station stops (`line`) are left to the Stop gate, where their failing checks already refuse the end, so a kept
+      branch blocked `stop_gate_unpassed` keeps its regate path.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md
+  anchor: AD-037-R25
+consumer:
+- cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+- seldon/commands/dispatch_worktree.py
+- seldon/commands/dispatch_stations.py
+- tests/test_sel065_seven_filings.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 5ac28466eb629a48ba623d87e5f66b5191bc886d3138742805040552b1a84a8e
