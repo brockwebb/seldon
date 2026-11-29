@@ -408,11 +408,30 @@ def _unreconciled(project_dir, config, driver, database, done: dict | None) -> l
     flight), the paths it would not commit."""
     from seldon.core import reconcile as R
     if done is not None and "skipped" not in done:
-        return done["unreconciled"]
+        return done["unreconciled"] + _written_after(project_dir, config, driver, database, done)
     try:
         return R.classify(project_dir, config, _registered_files(driver, database))["unreconciled"]
     except RuntimeError:
         return []
+
+
+def _written_after(project_dir, config, driver, database, done: dict) -> list:
+    """SEL-066 (factory b4951088 item 2): the dirty paths of a governed class that this pass's reconcile did not see,
+    because they were written after it ran, each named with that reason.
+
+    hazbrief HB-230 (2026-11-25): the reconciler committed register record 00580 at 14:03:29Z; a Desktop session's
+    `seldon decision` then rendered `REGISTER.md` (and wrote 00581, 00582), and c7 read the tree at 14:03:34Z and named
+    `REGISTER.md` with no reason, which read as a class the reconciler does not admit. It does: the next pass committed
+    all three (`1f1a20c7`, 14:08:42Z). Named here, the refusal says it clears itself."""
+    from seldon.core import reconcile as R
+    seen = {u["path"] for u in done.get("unreconciled") or []}
+    try:
+        now = R.classify(project_dir, config, _registered_files(driver, database))
+    except RuntimeError:
+        return []
+    return [{"path": p, "why": f"written after this pass reconciled (class {cls}); the next pass commits it "
+                               f"(AD-038-R1)"}
+            for cls, entry in now["classes"].items() for p in entry["paths"] if p not in seen]
 
 
 def _breaker_and_stale(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
@@ -2086,6 +2105,9 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
                    "threshold": D.stuck_threshold(cfg, entry["criterion"]),
                    "first_seen": entry["first_seen"], "dirty_paths": dirty,
                    "dirty_count": tree.get("dirty_count"),
+                   # SEL-066 (b4951088 item 2): why each path was left, so a reader of the record (factory's
+                   # lessons recount) need not guess whether the reconciler admits it.
+                   "unreconciled": list(tree.get("unreconciled") or [])[:STUCK_DIRTY_PATHS_SHOWN],
                    "branch": tree.get("branch"), "configured_branch": cfg["branch"],
                    "poll_interval_s": cfg.get("poll_interval_s")}
         _emit(project_dir, session_id, D.EVENT_STUCK, payload)

@@ -337,6 +337,60 @@ def collect_filesystem(conn: sqlite3.Connection, ts: str, projects: list[dict]) 
 # Token attribution from ~/.claude/projects/
 # ---------------------------------------------------------------------------
 
+#: The usage fields summed, by the dashboard's name for each.
+USAGE_FIELDS = {"input": "input_tokens", "output": "output_tokens",
+                "cache_creation": "cache_creation_input_tokens", "cache_read": "cache_read_input_tokens"}
+
+
+def message_key(rec: dict):
+    """What identifies one assistant message in a transcript: `message.id`, else the line's `requestId`, else its
+    `uuid`; None when the line carries none (it is then counted as its own message)."""
+    msg = rec.get("message") or {}
+    return msg.get("id") or rec.get("requestId") or rec.get("uuid")
+
+
+def transcript_tokens(lines, since: datetime | None = None) -> dict:
+    """One transcript's token totals, each assistant MESSAGE counted once (SEL-066, factory 47a3f64a).
+
+    Claude Code writes one transcript line per content block of an assistant message (text, thinking, each tool use)
+    and repeats the whole message's `usage` on every one of them; summing every `type: assistant` line counted a
+    five-block message five times (factory FAC-84 measured the stored figure at 1.99 times its bank's over the same
+    week). The key is `message_key`, within this transcript; the LAST line of a message supplies its usage (the
+    repeated values were identical on every line of SEL-065's transcript, 113 multi-line messages; the last is the
+    one written once the message was complete if they ever differ). A line older than `since` is skipped, as before.
+    """
+    by_key: dict = {}
+    unkeyed: list = []
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(rec, dict) or rec.get("type") != "assistant":
+            continue
+        ts_str = rec.get("timestamp")
+        if ts_str and since is not None:
+            try:
+                if datetime.fromisoformat(ts_str.replace("Z", "+00:00")) < since:
+                    continue
+            except ValueError:
+                pass
+        usage = (rec.get("message") or {}).get("usage") or {}
+        if not usage:
+            continue
+        key = message_key(rec)
+        if key is None:
+            unkeyed.append(usage)
+        else:
+            by_key[key] = usage
+    out = {name: 0 for name in USAGE_FIELDS}
+    for usage in [*by_key.values(), *unkeyed]:
+        for name, field in USAGE_FIELDS.items():
+            value = usage.get(field) or 0
+            out[name] += value if isinstance(value, int) else 0
+    return out
+
+
 def collect_tokens(conn: sqlite3.Connection, ts: str, projects: list[dict]) -> None:
     if not CLAUDE_PROJECTS_ROOT.exists():
         print("  [info] ~/.claude/projects/ absent — token metrics skipped", file=sys.stderr)
@@ -374,32 +428,12 @@ def collect_tokens(conn: sqlite3.Connection, ts: str, projects: list[dict]) -> N
         for jsonl_file in proj_dir.glob("*.jsonl"):
             try:
                 with open(jsonl_file, "r", errors="replace") as fh:
-                    for line in fh:
-                        try:
-                            rec = json.loads(line)
-                        except json.JSONDecodeError:
-                            continue
-                        if rec.get("type") != "assistant":
-                            continue
-                        ts_str = rec.get("timestamp")
-                        if ts_str:
-                            try:
-                                rec_ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
-                                if rec_ts < week_ago:
-                                    continue
-                            except ValueError:
-                                pass
-                        usage = rec.get("message", {}).get("usage", {})
-                        if not usage:
-                            continue
-                        totals[slug]["input"] += usage.get("input_tokens", 0)
-                        totals[slug]["output"] += usage.get("output_tokens", 0)
-                        totals[slug]["cache_creation"] += usage.get(
-                            "cache_creation_input_tokens", 0)
-                        totals[slug]["cache_read"] += usage.get(
-                            "cache_read_input_tokens", 0)
-            except Exception as e:
+                    tok = transcript_tokens(fh, week_ago)
+            except OSError as e:
                 print(f"  [warn] Token parse error in {jsonl_file.name}: {e}", file=sys.stderr)
+                continue
+            for k, v in tok.items():
+                totals[slug][k] += v
 
     # Write metrics
     insert_metric(conn, ts, "tokens.attribution_mode", 1, "aggregate",

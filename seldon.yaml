@@ -594,6 +594,15 @@ qc:
   toil:
     dispatch_log: logs/seldon_dispatch.log
 
+# SEL-066 (factory filing 9ba1d312): registration prints a task's reference class beside its own **Spend:**, from
+# factory's own command, so seldon owns no copy of factory's class rules. Printing only: nothing is refused on it, and
+# an exit 2 ("cannot read") is printed as `not read`. Relative paths resolve against the primary checkout. Code:
+# seldon/core/reference_class.py.
+registration:
+  reference_class:
+    command: ["/opt/anaconda3/bin/python", "../factory/scripts/estimate.py", "{task}", "--from-state"]
+    timeout_s: 30
+
 # RECALL-001 (AD-031-R1; squiddy DN-009 R-40): `seldon cc register` searches this repository's history and its
 # `decisions.repositories` siblings' (RESULTs, Issues, decision records, kept or superseded tasks), prints the hits
 # under `Recall:`, records them (`recall_listed`) and puts them ahead of CLAUDE.md in the launch prompt. Code:

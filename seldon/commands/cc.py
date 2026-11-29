@@ -1680,7 +1680,16 @@ def register_task_file(
     say(render_rulings(matches, written))
     say("")
     say(recall_text)
+    # SEL-066 (factory 9ba1d312): the task's reference class beside its own Spend, from the command the project
+    # declares; printing only. A filing carries no Spend and launches nothing, so it has none.
+    from seldon.core import reference_class as RC
+    reference_text = None if is_filing else RC.render(
+        project_dir, config, task_path if Path(task_path).is_absolute() else Path(project_dir) / task_path)
+    if reference_text:
+        say("")
+        say(reference_text)
     return {"artifact_id": artifact_id, "name": name, "rel_path": rel_path, "recall": recall_text,
+            "reference_class": reference_text,
             "description": description, "existing": False, "rulings": matches,
             "edges_written": written, "warning": warning, "source_commit": source_commit,
             "after": predecessors, "after_edges": after_edges,

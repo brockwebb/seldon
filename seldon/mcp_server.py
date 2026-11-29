@@ -1745,6 +1745,8 @@ def seldon_cc_register(
     lines.extend(["", render_rulings(outcome["rulings"], outcome["edges_written"])])
     if outcome.get("recall"):
         lines.extend(["", outcome["recall"]])
+    if outcome.get("reference_class"):
+        lines.extend(["", outcome["reference_class"]])     # SEL-066 (factory 9ba1d312)
     return "\n".join(lines)
 
 
@@ -1794,6 +1796,8 @@ def seldon_cc_file(
         lines.append(retry_line(out))
     if out.get("recall"):
         lines.extend(["", out["recall"]])
+    if out.get("reference_class"):
+        lines.extend(["", out["reference_class"]])     # SEL-066 (factory 9ba1d312)
     return "\n".join(lines)
 
 
