@@ -71,6 +71,16 @@ The project's gate command (`python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env"
 
 The one failure is `tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid`: task `a` ended `blocked`, not `completed`. Run alone it failed once and then passed once (61 s). This is the flake REVIEW-001 and SEL-068 recorded, including on main. This task changed no code: only the review record, two task files, its RESULT and the event store. Nothing on the test's path changed.
 
+## Stop gate
+
+The stop gate's scoped Part gate (`documents, event_store, task_records`) ran in round 1. Result: 1 failed, 685 passed, 1 skipped in 1,235 s. The one failure was the same test, `test_union_merge_of_two_event_appends_is_valid`.
+
+This task may not fix that test. It may change code only for the three fixable classes, and this test falls outside them. Its flakiness is already recorded on main (SEL-068), and it passed once when run alone on this branch.
+
+The branch is left for the gate to run again: a green run merges it. If a later round repeats this output, the gate releases the session as `no_progress` and does not merge the branch. In that case the operator's recipe, run in the primary checkout's shell, is:
+1. Rerun the gate.
+2. Once it passes, let the dispatcher redrive the merge.
+
 ## Departures from the letter
 
 - **The follow-ups were filed before the Issues were created**, so each Issue was created once with its final disposition. This is REVIEW-001's recorded reason: the checker's key hashes the whole row, so a later re-disposition would make a second Issue for the same finding. The Part B re-run of `issues` therefore had nothing to do.
