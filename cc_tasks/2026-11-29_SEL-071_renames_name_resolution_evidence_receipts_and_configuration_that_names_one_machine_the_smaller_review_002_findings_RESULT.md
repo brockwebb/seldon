@@ -61,8 +61,8 @@ Part checks: `-k "sel071 and part_a"`: 15 passed. `-k "sel071 and part_b"`: 10 p
 ## Spend
 
 - Part A's boundary: 167,453 tokens (planned share 0.5 of the 600k estimate, so 300k).
-- Part B's boundary is recorded by `seldon dispatch part-complete --part B` after this RESULT is committed. The final
-  figure is the dispatcher's. Wall time was mostly the 55-minute full suite.
+- Part B's boundary: 209,248 tokens cumulative against the 600k estimate; wall 4,656 s, most of it the 55-minute
+  full suite. The final figure is the dispatcher's.
 
 ## Open, for the operator or a later task
 
