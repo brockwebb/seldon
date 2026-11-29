@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-038-R50
+date: '2026-11-29'
+decided_by: cc:a91b2ef7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md:64: AD-038-R50'
+- cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+reason: 'SEL-066 Part B: factory b4951088 item 1: a Desktop write left uncommitted is reconciled after a quiet period; ruled, not built (SEL-066''s governing line)'
+kind: decision
+status: accepted
+statement: The lease holder commits an untracked file under the project's `desktop_commit` allowlist whose modification time is older than a declared quiet period, one commit per file, through `commit_governed` with its refusals unchanged (the secret scan, the hooks, `draft:` for an unverified note); a refusal stays on c7 with its reason
+source:
+  path: docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md
+  lines:
+  - 64
+  - 70
+  sha256: 07859abcac19d8cb62d02d11251bdbea66993b2ef50fb6f7f2b53f2351dc4fd5
+  text: |
+    - **AD-038-R50. The lease holder commits an untracked file under the project's `desktop_commit` allowlist whose modification time is older than a declared quiet period, one commit per file, through `commit_governed` with its refusals unchanged (the secret scan, the hooks, `draft:` for an unverified note); a refusal stays on c7 with its reason.**
+      Not built here (SEL-066's governing line). The quiet period is configuration (`reconcile.desktop_quiet_s`), sized
+      from the record: a Desktop session writes a note and its register records within minutes (HB-230's three records
+      and render landed within five). A tracked file edited in place stays c7's: an edit may be half a session's work,
+      and the tool that wrote it can commit it. A follow-up task builds it, with a red test of HB-230's shape (an
+      untracked design-note addendum under `docs/design/`) and of a refusal that stays on c7.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md
+  anchor: AD-038-R50
+consumer:
+- cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 58ed9c7dfd268554b3d959745ded325454bce8edc2a6528c31f6089b7f248ead

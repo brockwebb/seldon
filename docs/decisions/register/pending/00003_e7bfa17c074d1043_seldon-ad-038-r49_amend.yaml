@@ -1,0 +1,21 @@
+event: amend
+id: seldon:AD-038-R49
+date: '2026-11-29'
+decided_by: cc:a91b2ef7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md:6: AD-038-R49 built'
+- cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered_ADDENDUM_01_ad_038_r49_holds_the_protected_path_decision_so_fe6517a8_is_built_here.md
+reason: 'SEL-066 ADDENDUM 01 item 1: R49 built (factory fe6517a8); statement unchanged; its one matcher also reads desktop_commit.paths globs (687837e8)'
+changes:
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+  - seldon/core/wildmatch.py
+  - seldon/core/lane.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/verify.py
+  - seldon/core/desktop_commit.py
+  - tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py
+written_by: seldon decision 0.1.0
+provisional_id: e7bfa17c074d104311573c36c14ecef5256b0a01f9f2bd35fe73104ea25dca47

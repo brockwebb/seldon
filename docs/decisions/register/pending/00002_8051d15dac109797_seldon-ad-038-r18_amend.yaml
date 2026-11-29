@@ -1,0 +1,19 @@
+event: amend
+id: seldon:AD-038-R18
+date: '2026-11-29'
+decided_by: cc:a91b2ef7
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md:61: AD-038-R18'
+- cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+reason: 'SEL-066 Part A (factory 8a575457): a renumbered task''s own RESULT path and addendum glob follow its new number; SEL-060''s check could not pass as registered'
+changes:
+  statement: 'seldon cc register and seldon_cc_register shall retry a refused registration once after applying each applicable mechanical rule: number_taken renames the file to the allocator''s next number (title line too, git mv when tracked) and carries the file''s references to its own old name to the new one, its old stem wherever it appears and the old number inside a glob word, leaving a bare occurrence of the old number, which names the task that holds it; a premise check using shell syntax not under sh -c is wrapped in sh -c; a test -e/-f/-d/-s or ls premise whose path is absent in a sibling repository the task names outside its premises is marked stale_evidence and narrowed to the nearest existing ancestor directory, and a path in the project''s own repository is never narrowed (AD-038-R5''s refusal stands); any other refusal, or a second one, is reported as today; each retry is one registration_retried record with the rules, the changed lines, the first refusal, the outcome and the task id; no model call.'
+  consumer:
+  - cc_tasks/2026-10-28_SEL-014R_the_ooda_is_a_knowledge_source_the_dispatcher_launches.md
+  - seldon/core/ooda.py
+  - tests/test_sel014r_registration_retry.py
+  - cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered.md
+  - tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py
+written_by: seldon decision 0.1.0
+provisional_id: 8051d15dac109797672df4646e6af23ac4cb1f28e06d27567b39c7858e0551b6
