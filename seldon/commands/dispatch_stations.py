@@ -376,8 +376,10 @@ def stop_command(task, reason, hard):
 @click.option("--id", "huddle_id", default=None, help="fill and close an open huddle (8+ character prefix)")
 def huddle_command(task, reading, cause, gate, huddle_id):
     """FC-29's huddle record for TASK: the reading, the cause one level down, the gate. With `--id`, an open
-    huddle (one a station opened with its reading) is closed by naming its cause and gate."""
-    project_dir = Path.cwd()
+    huddle (one a station opened with its reading) is closed by naming its cause and gate.
+
+    SEL-065: written to the primary checkout's store from a linked worktree, as `stop` and `part-complete` are."""
+    project_dir = _session_tree(Path.cwd())["primary"]
     events = read_events(project_dir)
     actor = resolve_cli_actor()
     if huddle_id:
