@@ -247,6 +247,62 @@ def refusal(hook: dict, paths: list) -> str | None:
     return None
 
 
+#: SEL-065 (factory 29aca810 item 2, AD-038-R48): the file tools whose call can change the session's own task file.
+_WRITE_TOOLS = ("Edit", "Write", "MultiEdit")
+
+
+def _proposed_text(tool: str, tool_input: dict, current: str) -> str | None:
+    """The file's text if the call went through, or None when the call's shape is not one this reads."""
+    if tool == "Write":
+        content = tool_input.get("content")
+        return content if isinstance(content, str) else None
+    edits = tool_input.get("edits") if tool == "MultiEdit" else [tool_input]
+    if not isinstance(edits, list):
+        return None
+    text = current
+    for e in edits:
+        if not isinstance(e, dict) or not isinstance(e.get("old_string"), str) \
+                or not isinstance(e.get("new_string"), str):
+            return None
+        text = (text.replace(e["old_string"], e["new_string"]) if e.get("replace_all")
+                else text.replace(e["old_string"], e["new_string"], 1))
+    return text
+
+
+def own_task_refusal(hook: dict, source_file: str | None) -> str | None:
+    """Why the tool gate refuses a file tool's call that would change the dispatched task's own spec, or None.
+
+    SEL-065 (factory 29aca810 item 2, AD-038-R48): the merge round refuses `spec_modified` after the session has exited
+    (hazbrief HB-64, HB-106, HB-107, HB-232; factory FAC-55), when it can no longer undo the edit. The same rule is
+    applied here, at the tool, while it can: the call is refused when the task file's spec region (`cc._split_spec`,
+    what `_spec_modified` hashes) would differ, and a findings append below the spec, which the merge allows, goes
+    through. Poka-yoke at the source (Shingo 1986), not a new rule. The task's addenda are not guarded: the merge does
+    not refuse a change to them, so a refusal here would be a rule no decision holds. A Bash write is not read (the
+    guard's denylist limit, PL-018)."""
+    if not source_file:
+        return None
+    tool = hook.get("tool_name")
+    tool_input = hook.get("tool_input") or {}
+    if tool not in _WRITE_TOOLS or not isinstance(tool_input, dict):
+        return None
+    value = tool_input.get("file_path")
+    if not isinstance(value, str) or not value:
+        return None
+    resolved = _resolve(value, Path(hook.get("cwd") or os.getcwd()))
+    own = Path(source_file)
+    if resolved is None or Path(resolved).name != own.name or Path(resolved).parent.name != own.parent.name:
+        return None
+    from seldon.commands.cc import _split_spec
+    path = Path(resolved)
+    current = path.read_text(encoding="utf-8", errors="surrogateescape") if path.is_file() else ""
+    proposed = _proposed_text(tool, tool_input, current)
+    if proposed is not None and _split_spec(proposed)[0] == _split_spec(current)[0]:
+        return None
+    return (f"GUARD: this {tool} call would change the spec of this session's own task file ({source_file}). The "
+            f"merge round refuses that branch as `spec_modified` after the session ends (AD-038-R48). Write what you "
+            f"found in the RESULT, or append it below the spec (a `## Findings` heading), which the merge allows.")
+
+
 def _reason(tool: str | None, root: str) -> str:
     return (f"GUARD: this {tool or 'tool'} call names {root}, which the dispatcher's session guard refuses "
             f"(seldon.yaml dispatch.guard.deny_paths or dispatch.hive.secrets_dir; AD-038-R44). Nothing a dispatched "

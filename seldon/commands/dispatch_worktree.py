@@ -89,7 +89,9 @@ OUTCOMES = ("merged", "session_failed", "merge_blocked", "worktree_add_failed",
             # ceiling ended it with a check failing, or it declared Parts and no gate ran).
             "stop_gate_unpassed",
             # SEL-040 Part B (AD-034-R21, R22): the session's transport cut it off; redriven, or, the third time, not.
-            INT.INTERRUPTED, INT.INTERRUPTED_THRICE)
+            INT.INTERRUPTED, INT.INTERRUPTED_THRICE,
+            # SEL-065 (AD-037-R25): the andon was pulled on the launch; blocked with its reason, never merged.
+            "session_stopped")
 
 #: The notify outcome of a merged finish whose cross-repo push was refused somewhere (DISP-004R, AD-034-R12).
 CROSS_REPO_PUSH_REFUSED = "cross_repo_push_refused"
@@ -849,6 +851,16 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                                  {**finish, "hard_stop": {"reasons": [s.get("reason") for s in stops],
                                                           "stops": stops}}, name, HARD_STOPPED)
             return
+        andon = launch_andon_stops(project_dir, config, task_id, extra["child_session_id"], branch)
+        if andon:
+            # SEL-065 (factory 294f6326, AD-037-R25): the andon was pulled on this launch (by the session or the
+            # operator), so the session said its work must not land, whatever the Stop gate then read. Blocked with
+            # the stop's reason, never merged or completed, so `seldon dispatch redrive` can run it again.
+            with lease_cm():
+                _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                 {**finish, "andon": {"reasons": [s.get("reason") for s in andon], "stops": andon}},
+                                 name, SESSION_STOPPED)
+            return
         if not gate["passed"] or code != 0:
             # SEL-040 Part B (AD-034-R21): how the session ended is classed before a block is recorded. A session its
             # transport cut off is `interrupted`, which the dispatcher redrives into its kept worktree once the API
@@ -913,6 +925,46 @@ def launch_hard_stops(project_dir: Path, task_id: str, child_session_id: str) ->
             for e in events if e.get("event_type") == QS.EVENT_SESSION_STOP
             and (e.get("payload") or {}).get("task_id") == task_id
             and (e.get("payload") or {}).get("kind") == "hard" and str(e.get("timestamp") or "") >= since]
+
+
+#: SEL-065 (AD-037-R25): the outcome of a session whose launch carries an andon (`seldon dispatch stop`). Never merged.
+SESSION_STOPPED = "session_stopped"
+
+
+def launch_andon_stops(project_dir: Path, config: dict, task_id: str, child_session_id: str,
+                       branch: str | None) -> list:
+    """The andon stops (`session_stop` of kind `andon`, written by `seldon dispatch stop`) for `task_id` since this
+    launch, oldest first, read from the primary's event store AND from the branch's committed one.
+
+    The branch's store is read because a stop written from a worktree by a `seldon` that predates SEL-065 lands in
+    the worktree's own store (AP-08's did), which reaches the primary only by the merge this refuses. Station stops
+    (`line`, from the milestone and first-article stations) are not read here: their failing checks already fail the
+    Stop gate, and a kept branch blocked `stop_gate_unpassed` keeps its regate path."""
+    from seldon.core import stations as QS
+    from seldon.core.events import read_events
+
+    events = read_events(project_dir)
+    launch = next((e for e in reversed(events) if e.get("event_type") == D.EVENT_LAUNCHED
+                   and (e.get("payload") or {}).get("child_session_id") == child_session_id), None)
+    since = str((launch or {}).get("timestamp") or "")
+    store = (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
+    data = WT.show(project_dir, branch, store) if branch else None
+    for raw in (data or b"").decode("utf-8", errors="replace").split("\n"):
+        if not raw.strip():
+            continue
+        try:
+            events.append(json.loads(raw))
+        except json.JSONDecodeError:
+            continue
+    out, seen = [], set()
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") != QS.EVENT_SESSION_STOP or p.get("task_id") != task_id or p.get("kind") != "andon" \
+                or str(e.get("timestamp") or "") < since or e.get("event_id") in seen:
+            continue
+        seen.add(e.get("event_id"))
+        out.append({"event_id": e.get("event_id"), "timestamp": e.get("timestamp"), **p})
+    return sorted(out, key=lambda s: str(s.get("timestamp") or ""))
 
 
 def evidential_check(command: str, task_rel: str | None) -> bool:
@@ -1942,7 +1994,9 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
         record["graph_completed_unmerged"] = True
     # SEL-042 (AD-034-R25): a hard-stopped task is blocked with the stop's own reason (`hard_stopped: disk_ceiling`).
     label = (f"{HARD_STOPPED}: {', '.join(str(r) for r in finish['hard_stop']['reasons'])}"
-             if outcome == HARD_STOPPED else outcome)
+             if outcome == HARD_STOPPED else
+             f"{SESSION_STOPPED}: {'; '.join(str(r) for r in finish['andon']['reasons'])}"[:300]
+             if outcome == SESSION_STOPPED else outcome)
     S._emit(project_dir, session_id, D.EVENT_FINISHED, record)
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state,
              finish.get("exit_code"), finish["log_path"],

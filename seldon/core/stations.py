@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shlex
@@ -178,8 +179,11 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
     for key in ("cpi_huddle_below", "inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
                 "check_timeout_s"):
         v = out[key]
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
-            raise StationsConfigError(f"dispatch.stations.{key} must be a positive number, got {v!r}")
+        # SEL-065 (factory bd6d853d): IEEE 754 NaN compares false with everything, so `nan <= 0` is False and a YAML
+        # `.nan` passed this check; `.inf` passed too. A non-finite ceiling never binds and a non-finite timeout lets a
+        # check hang the gate, so both are refused here as any other bad value is.
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+            raise StationsConfigError(f"dispatch.stations.{key} must be a positive finite number, got {v!r}")
     for key in ("first_article_polls", "reap_after_intervals", "stop_gate_timeout_s", "floor_launches"):
         v = out[key]
         if isinstance(v, bool) or not isinstance(v, int) or v < 1:
@@ -238,7 +242,11 @@ def interpreter_env(interpreter: str, env: dict) -> dict:
 
 _PARTS_RE = re.compile(r"^\s*\*\*Parts:\*\*\s*(?P<v>.+?)\s*$", re.MULTILINE)
 _PART_ITEM_RE = re.compile(r"^(?:Part\s+)?(?P<name>[A-Za-z0-9][A-Za-z0-9_-]*)\s*[:=]?\s+(?P<share>\d*\.?\d+)$")
-_PART_HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})\s+Part\s+(?P<name>[A-Za-z0-9][A-Za-z0-9_-]*?)\s*[:.—-]", re.MULTILINE)
+#: A Part's heading: `## Part A: title`, `## Part A. title`, `## Part A — title`, or `## Part A` alone on its line.
+#: SEL-065 (factory b251a249): the bare form was not matched, so critical-thinking-ai CTAI-023's `## Part A` had no
+#: section, its four checks were read by no station, and the Stop gate passed it with `checks: []`.
+_PART_HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})[ \t]+Part[ \t]+(?P<name>[A-Za-z0-9][A-Za-z0-9_-]*?)[ \t]*(?:[:.—-]|$)",
+                              re.MULTILINE)
 _ANY_HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})\s", re.MULTILINE)
 _PREMISES_HEADER_RE = re.compile(r"^\s*\*\*Premises:\*\*\s*(?P<rest>.*)$")
 _PREMISE_RE = re.compile(r"^\s*(?:[-*]\s+)?premise:\s*(?P<statement>.+?)\s*\|\s*(?P<kind>check|judgment):\s*(?P<rest>.+?)\s*$")
@@ -377,6 +385,48 @@ def part_criteria(text: str, name: str) -> dict:
     return {"checks": once(check_command(c) for c in found),
             "judgments": once(judgment_criterion(c) for c in found),
             "section_found": True}
+
+
+#: SEL-065 (factory b251a249): registration's refusal of a file whose declared Part has no section while the file
+#: carries `check:` criteria no found Part section owns: those checks would be run by no station.
+PARTS_SECTION_MISSING = "parts_section_missing"
+
+
+def unowned_checks(text: str, names: list) -> dict:
+    """`{missing: [Part names with no section], checks: [commands no found section owns]}` for the given Parts.
+
+    A check is owned when it sits in a found Part's section (the reading `part_criteria` gives the stations). One in an
+    Acceptance list or on a bare line outside every found section is run by nobody: the Stop gate reads Parts only.
+    Parts missing with no unowned check is not a defect: a task whose Parts are named in prose and carries no check
+    loses nothing (43 of 456 November task files across six repositories, measured 2026-11-29 for SEL-065)."""
+    missing = [n for n in names if part_section(text, n) is None]
+    if not missing:
+        return {"missing": [], "checks": []}
+    owned = {c for n in names if n not in missing for c in part_criteria(text, n)["checks"]}
+    every = [check_command(c) for _, c in criteria.acceptance_criteria(text)] + \
+        [check_command(c) for c in bare_marked_lines(text)]
+    seen = []
+    for c in every:
+        if c and c not in owned and c not in seen:
+            seen.append(c)
+    return {"missing": missing, "checks": seen}
+
+
+def parts_section_refusal(text: str) -> str | None:
+    """`parts_section_missing` when a declared Part has no section and the file's checks would be run by no station
+    (`unowned_checks`), else None. Fail-safe defaults (AD-034-R26): an absent check denies, so a check nobody runs is
+    refused where its author can still fix it, not found at the merge round (AD-037-R24)."""
+    parsed = parse_parts(text)
+    if not parsed["declared"] or parsed["error"]:
+        return None
+    found = unowned_checks(text, [p["name"] for p in parsed["parts"]])
+    if not found["checks"]:
+        return None
+    return (f"{PARTS_SECTION_MISSING}: Part(s) {', '.join(found['missing'])} declared in `**Parts:**` have no section "
+            f"(a heading `## Part <name>: <title>` or `## Part <name>` alone on its line), so {len(found['checks'])} "
+            f"check(s) in this file would be run by no station: "
+            + "; ".join(f"`{c}`" for c in found["checks"][:5])
+            + ". Put each Part's Acceptance list under its own Part heading (AD-037-R1, R24).")
 
 
 def parse_premises(text: str) -> dict:
@@ -1140,6 +1190,15 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                    for cmd in crit["checks"]]
         parts.append({"part": name, "answers": answers, "checks": results, "section_found": crit["section_found"]})
         failed += [{"part": name, **r} for r in results if r["outcome"] == "fail"]
+    # SEL-065 (factory b251a249, AD-037-R24): a declared-complete Part whose section is not found while the file holds
+    # checks no found section owns is a defect, not a pass with zero checks: CTAI-023's four checks were run by nobody.
+    orphans = unowned_checks(text, list(declared)) if text else {"missing": [], "checks": []}
+    if orphans["checks"]:
+        row = {"command": f"part_section (Part {', '.join(orphans['missing'])})", "exit": 1, "outcome": "fail",
+               "tail": (f"no section found for Part {', '.join(orphans['missing'])}; {len(orphans['checks'])} check(s) "
+                        f"in the task file are run by no station: " + "; ".join(orphans["checks"][:5]))}
+        parts.append({"part": "sections", "answers": [], "checks": [row], "section_found": False})
+        failed.append({"part": "sections", **row})
     rounds = list(parts)
     if gate and gate.get("outcome"):
         row = {"command": f"seldon gate run (scoped; {gate.get('reason')})", "exit": gate.get("exit_code"),
@@ -1527,15 +1586,52 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
             rows.append({**p, "outcome": "at_launch", "evaluated_by": "station (a), before the session starts"})
         elif p["kind"] == "check":
             r = run(p["command"], Path(project_dir), scfg["check_timeout_s"], **interpreter_kw(scfg))
-            rows.append({**p, "outcome": "true" if r["outcome"] == "pass" else
-                         ("false" if r["outcome"] == "fail" else "unrunnable"), "check": r})
+            outcome = "true" if r["outcome"] == "pass" else ("false" if r["outcome"] == "fail" else "unrunnable")
+            if outcome == "false" and p.get("at") == "launch" and stage == "launch":
+                # SEL-065 (factory 009d7ff2, AD-038-R47): a launch premise that does not hold yet is a wait, not a
+                # factual error. Only a check that RAN and failed waits; an unrunnable one is a defect as before.
+                rows.append({**p, "outcome": WAITING, "until": premise_until(p), "check": r})
+                continue
+            rows.append({**p, "outcome": outcome, "check": r})
         else:
             rows.append({**p, "outcome": "not_evaluated", "evaluated_by": "R2 checker (QC-003)"})
     for err in parsed["errors"]:
         rows.append({"line": err["line"], "statement": err["text"], "kind": "unreadable", "outcome": "unreadable"})
     false = [r for r in rows if r["outcome"] in ("false", "unrunnable", "unreadable")]
-    return {"declared": parsed["declared"], "premises": rows, "false": false,
-            "judgment": [r for r in rows if r["kind"] == "judgment"], "ok": not false}
+    waiting = [r for r in rows if r["outcome"] == WAITING]
+    return {"declared": parsed["declared"], "premises": rows, "false": false, "waiting": waiting,
+            "judgment": [r for r in rows if r["kind"] == "judgment"], "ok": not false and not waiting}
+
+
+#: SEL-065 (AD-038-R47): the outcome of a launch premise that does not hold yet, and station (a)'s refusal reason for
+#: a task whose only unmet premises are such waits. No Issue is filed; the premise is run again on every pass.
+WAITING = "waiting"
+REFUSED_PREMISE_WAITING = "premise_waiting"
+#: A date a waiting premise names, in its statement or its command: ISO `2026-12-05` or the compact `20261205` that
+#: `date +%Y%m%d` compares against (SEL-061's form). Shown as the date the wait expects to end; never evaluated.
+_ISO_DATE_RE = re.compile(r"\b(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})\b")
+_COMPACT_DATE_RE = re.compile(r"\b(?P<y>20\d{2})(?P<m>\d{2})(?P<d>\d{2})\b")
+
+
+def premise_until(premise: dict) -> str | None:
+    """The date a waiting premise names (`YYYY-MM-DD`), or None: the statement first, then the command. Display only:
+    whether the wait is over is the check's to say, run every pass, not this reading's."""
+    for text in (premise.get("statement") or "", premise.get("command") or ""):
+        for rx in (_ISO_DATE_RE, _COMPACT_DATE_RE):
+            for m in rx.finditer(text):
+                try:
+                    return datetime(int(m["y"]), int(m["m"]), int(m["d"])).date().isoformat()
+                except ValueError:
+                    continue
+    return None
+
+
+def is_wait_premise(premises: list, row: dict) -> bool:
+    """Whether a recorded false premise `row` (line and statement) is a `check:` premise marked `at: launch` in the
+    task file's current `premises`: one AD-038-R47 reads as a wait. c13 uses it to release a task held by an Issue
+    station (a) filed for such a premise before R47 (SEL-061's Issue 0e13405d)."""
+    return any(p.get("kind") == "check" and p.get("at") == "launch" and p.get("statement") == row.get("statement")
+               for p in premises)
 
 
 # ------------------------------------------------------------------------------------------- R8's chart
@@ -1660,9 +1756,11 @@ def parts_registration_refusal(task_path: Path, project_dir: Path, config: dict)
         rel = str(task_path)
     if rel in parts_baseline(project_dir, config):
         return None
-    parsed = parse_parts(Path(task_path).read_text(encoding="utf-8", errors="replace"))
+    text = Path(task_path).read_text(encoding="utf-8", errors="replace")
+    parsed = parse_parts(text)
     if parsed["declared"] and not parsed["error"]:
-        return None
+        # SEL-065 (factory b251a249, AD-037-R24): a declared Part whose checks no station would run is refused too.
+        return parts_section_refusal(text)
     why = parsed["error"] or "no `**Parts:**` header"
     return (f"{PARTS_REFUSAL}: {why}. A task lists each Part's share of its estimate, e.g. "
             f"`**Parts:** A 0.35, B 0.25, C 0.25, D 0.15.`, so station (c) can compute CPI (AD-037-R6 c, QC-002). "

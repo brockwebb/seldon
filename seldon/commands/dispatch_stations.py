@@ -163,10 +163,15 @@ def _sibling_lease(repo: Path) -> dict | None:
     return D.read_lease(D.config_path(repo, cfg["lease_file"]))
 
 
-def premise_holds(events: list, issue_state) -> dict:
+def premise_holds(events: list, issue_state, premises_of=None) -> dict:
     """`{task_id: {issue_id, issue_state, premises}}` for tasks whose last `premise_false` refusal filed an Issue that
     is still open: c13 refuses them until the Issue is resolved (AD-037-R6 a: "a false premise blocks the task
-    with an Issue naming it"). `issue_state(id)` reads the Issue's state from the graph."""
+    with an Issue naming it"). `issue_state(id)` reads the Issue's state from the graph.
+
+    SEL-065 (AD-038-R47): `premises_of(source_file)` reads the task file's current premises. A refusal every one of
+    whose false premises is now a wait (a `check:` premise marked `at: launch`) does not hold its task: R47 reads such a
+    premise as a wait, so the task is reviewed again each pass instead of waiting on a person to resolve an Issue whose
+    text calls a correct premise wrong (SEL-061, Issue 0e13405d)."""
     last = {}
     for e in events:
         p = e.get("payload") or {}
@@ -176,6 +181,11 @@ def premise_holds(events: list, issue_state) -> dict:
             last.pop(p["task_id"], None)
     out = {}
     for tid, p in last.items():
+        false = p.get("false") or []
+        if premises_of is not None and false and p.get("source_file"):
+            current = premises_of(p["source_file"])
+            if all(S.is_wait_premise(current, f) for f in false):
+                continue
         state = issue_state(p.get("issue_id")) if p.get("issue_id") else None
         if state in S.ISSUE_OPEN_STATES:
             out[tid] = {"issue_id": p.get("issue_id"), "issue_state": state,
@@ -343,8 +353,12 @@ def first_article_command(loop, output, task, wait, poll_s):
                    "within the reap interval")
 def stop_command(task, reason, hard):
     """The andon (FC-28): write a stop for TASK (id, 8+ character prefix, or stem). The session halts at its next
-    Part or loop boundary; nothing is killed by hand."""
-    project_dir = Path.cwd()
+    Part or loop boundary; nothing is killed by hand.
+
+    SEL-065 (factory 294f6326): written to the PRIMARY checkout's event store when run from a linked worktree, as
+    `part-complete` is (AD-038-R4). aacps-ai-policy AP-08's session pulled the andon from its worktree; the stop sat in
+    the worktree's store, the dispatcher's finish never read it, and the branch merged and completed."""
+    project_dir = _session_tree(Path.cwd())["primary"]
     events = read_events(project_dir)
     launch = _session_task(project_dir, events, task)
     task_id = launch["payload"]["task_id"]
@@ -647,6 +661,12 @@ def tool_gate_command(project, deny_paths):
     if launch is None:
         return
     if _terminal_gate(project_dir, hook, launch, events, state_lines):
+        return
+    # SEL-065 (factory 29aca810 item 2, AD-038-R48): the merge's `spec_modified`, refused at the tool while the session
+    # can still act on the refusal.
+    own = CT.own_task_refusal(hook, launch["payload"].get("source_file"))
+    if own:
+        _deny(own)
         return
     task_id = launch["payload"]["task_id"]
     stop = S.pending_hard_stop(S.task_records(events, task_id, S._ts(launch)))

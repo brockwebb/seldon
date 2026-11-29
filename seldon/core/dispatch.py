@@ -837,6 +837,9 @@ REFUSAL_REASONS = ("lease_held", "stop_file", "disabled", "dirty_tree", "above_b
                    # QC-002 (AD-037-R6 a): a false premise, and a sibling dispatcher's lease on this project's
                    # environment.
                    "premise_false", "environment_in_flight",
+                   # SEL-065 (AD-038-R47): a launch premise that does not hold yet. A wait, with no Issue; re-run on
+                   # every pass, and the task launches on the first pass where it holds.
+                   "premise_waiting",
                    # DESK-001 (AD-036 ADDENDUM 05): a governing design note without a passing
                    # prior-art verdict, committed as a draft. R4's gate moved here from the commit.
                    "governing_unverified",

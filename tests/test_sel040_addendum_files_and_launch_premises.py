@@ -153,7 +153,9 @@ def test_a_premise_may_wait_for_launch_and_registration_does_not_evaluate_it(tmp
     assert reg["ok"], reg["false"]
     assert [r["outcome"] for r in reg["premises"]] == ["at_launch", "true"]
     launch = Q.review_premises(tmp_path, text, dict(Q.STATIONS_DEFAULTS))
-    assert not launch["ok"] and launch["false"][0]["statement"] == "the predecessor's export is on disk"
+    # SEL-065 (AD-038-R47 amends R27): a launch premise that does not hold yet waits; it is not a false premise.
+    assert not launch["ok"] and launch["false"] == []
+    assert launch["waiting"][0]["statement"] == "the predecessor's export is on disk"
 
 
 def test_registration_refuses_nothing_for_a_launch_premise_and_station_a_still_does(tmp_path):
@@ -211,8 +213,9 @@ def test_a_launch_premise_is_evaluated_by_station_a_before_the_session_starts(pr
     write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}}})
     assert run_cli(p, dispatch_group, ["once"]).exit_code == 0
     refused = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_REFUSED
-               and (e.get("payload") or {}).get("reason") == Q.REFUSED_PREMISE_FALSE]
-    assert refused and refused[-1]["false"][0]["statement"] == "the predecessor wrote its export"
+               and (e.get("payload") or {}).get("reason") == Q.REFUSED_PREMISE_WAITING]
+    # SEL-065 (AD-038-R47 amends R27): refused as a wait, with no Issue; it launches on the pass where it holds.
+    assert refused and refused[-1]["waiting"][0]["statement"] == "the predecessor wrote its export"
     assert not [e for e in read_events(p) if e["event_type"] == D.EVENT_LAUNCHED]
 
 

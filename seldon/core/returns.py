@@ -408,6 +408,33 @@ def latest_open(driver, database: str) -> Optional[str]:
     return None
 
 
+def producer_state(project_dir: Path, config: Optional[dict], task_id: str) -> Optional[str]:
+    """The answering task's state in the producer's own graph, or None when it cannot be read (no config, no node)."""
+    if not (config or {}).get("neo4j"):
+        return None
+    from seldon.config import get_neo4j_driver
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database=config["neo4j"]["database"]) as s:
+            row = s.run("MATCH (t:Artifact:ResearchTask {artifact_id: $id}) RETURN t.state AS st", id=task_id).single()
+        return row["st"] if row else None
+    finally:
+        driver.close()
+
+
+def _with_producer_wait(after: Optional[str], producer: str, task_id: str, state: Optional[str]) -> Optional[str]:
+    """SEL-065 (factory 294f6326 item 1, AD-036-R35): a return filed while its answering task is not yet finished also
+    waits on that task, `<producer>:<id8>`, a cross-project wait (AD-038-R8) released when the producer's graph says it
+    finished. SEL-060 filed four returns from its worktree before it merged; aacps AP-08 launched at once and found the
+    code it applied absent. A task already in a satisfying state (or unreadable, as None: the return is filed as
+    before) adds nothing."""
+    from seldon.core.cross_project import SATISFIED_STATES
+    if state is None or state in SATISFIED_STATES:
+        return after
+    ref = f"{producer}:{task_id[:8]}"
+    return f"{after}, {ref}" if after else ref
+
+
 def _prefix_for(answered: Answered, prefix: Optional[str], driver=None, database: Optional[str] = None) -> str:
     if prefix:
         return prefix.strip().upper()
@@ -613,6 +640,8 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
                               f"say why {answered.project} has nothing to build")
         if nothing:
             after = None            # completed at filing: it waits on nothing
+        else:
+            after = _with_producer_wait(after, producer, task_id, producer_state(project_dir, config, task_id))
         body = render(token=token, title=title, producer=producer, task_id=task_id,
                       task_token=str(task_token) if task_token else None, task_rel=task_rel,
                       result_rel=_rel(project_dir, result_path), commit=commit, where=where, answered=answered,

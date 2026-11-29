@@ -685,6 +685,10 @@ def dispatch_status(as_json):
                "worktree_leases": D.worktree_leases(project_dir, cfg),
                # QC-002: station (a)'s outcome on the last pass that reviewed premises, and open huddles (d).
                "last_premise_review": _stations_mod().last_premise_review(project_dir, cfg),
+               # SEL-065 (AD-038-R47): tasks waiting on a launch premise, each with the date it names.
+               "premise_waits": _open_premise_waits(project_dir, rows),
+               # SEL-065 (factory 5cf5bdaf items 2, 3): what holds parallel dispatch, named.
+               "parallel": parallel_hold(project_dir, config),
                "open_huddles": _open_huddles(project_dir),
                # SEL-062 (AD-034-R38 amended, F-18): the schedule's age is shown when no pass runs to act on it.
                "full_gate": _full_gate_age(project_dir, cfg),
@@ -722,6 +726,12 @@ def dispatch_status(as_json):
     click.echo(f"  claim        : {claim['artifact_id'][:8] + ' by ' + claim['claimed_by'] if claim else 'none'}")
     click.echo(f"  max_parallel : {cfg['max_parallel']}  (every task in a worktree under "
                f"{D.CLI_WORKTREE_DIR}/, gate: {cfg['gate_command']})")
+    click.echo(f"  parallel     : {payload['parallel']['line']}")
+    for tid, w in payload["premise_waits"].items():
+        for r in w.get("waiting") or []:
+            click.echo(f"  waiting      : {tid[:8]} " + (f"until {r['until']}" if r.get("until") else "until it holds")
+                       + f" (since {w.get('since')}): line {r.get('line')}: {r.get('statement')} "
+                         f"[premise_waiting, AD-038-R47; run again every pass, no Issue]")
     for wl in payload["worktree_leases"]:
         b = wl["body"]
         held = (f"{b.get('holder')} ({'alive' if wl['alive'] else 'GONE — `seldon dispatch '}"
@@ -1568,10 +1578,12 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # AD-037-R9: parallel dispatch stays at 1 until R6's stations and the disk preflight are live; a project
         # opts in only by an accepted record anchored at AD-037-R9 naming it. The dispatcher refuses the pass (no
         # launch), the way it refuses an inherited API key: exit 0, a refusal event, and the reason on stderr.
+        hold = parallel_hold(project_dir, config)
         _emit(project_dir, session_id, D.EVENT_REFUSED,
-              {"task_id": None, "reason": "parallel_not_opted_in", "max_parallel": cfg["max_parallel"]})
-        click.echo(f"refused: dispatch.max_parallel is {cfg['max_parallel']} and no accepted record anchored at "
-                   f"AD-037-R9 names {Path(project_dir).resolve().name!r} (AD-037-R9: parallel dispatch stays at 1)",
+              {"task_id": None, "reason": "parallel_not_opted_in", "max_parallel": cfg["max_parallel"],
+               "held_by": hold["held_by"], "stations_not_live": hold["stations_not_live"]})
+        click.echo(f"refused: dispatch.max_parallel is {cfg['max_parallel']}: parallel dispatch is {hold['line']} "
+                   f"(project {Path(project_dir).resolve().name!r}; AD-037-R9: parallel dispatch stays at 1)",
                    err=True)
         return
     if cfg["max_parallel"] > 1:
@@ -2584,11 +2596,68 @@ def _premise_holds(project_dir: Path, driver, database) -> dict:
     """Tasks held by an open `premise_false` Issue (c13), read from the event store and the Issue's graph state."""
     from seldon.core.events import read_events
 
+    from seldon.core import stations as S
+
     def issue_state(issue_id):
         with driver.session(database=database) as s:
             r = s.run("MATCH (i:Issue {artifact_id: $id}) RETURN i.state AS state", id=issue_id).single()
         return r["state"] if r else None
-    return _stations_mod().premise_holds(read_events(project_dir), issue_state)
+
+    def premises_of(rel):
+        # SEL-065 (AD-038-R47): the task file's premises as they read now; a file gone reads as none, so it holds.
+        path = Path(project_dir) / rel
+        if not path.is_file():
+            return []
+        return S.parse_premises(path.read_text(encoding="utf-8", errors="surrogateescape"))["premises"]
+    return _stations_mod().premise_holds(read_events(project_dir), issue_state, premises_of)
+
+
+def _open_premise_waits(project_dir: Path, rows: list) -> dict:
+    """`premise_waits` for the tasks still open in `rows`, so a wait of a task since completed is not shown."""
+    from seldon.core.events import read_events
+    open_ids = {r.get("task_id") for r in rows}
+    return {k: v for k, v in premise_waits(read_events(project_dir)).items() if k in open_ids}
+
+
+def parallel_hold(project_dir: Path, config: dict) -> dict:
+    """SEL-065 (factory 5cf5bdaf items 2 and 3): what holds this project's parallel dispatch, as AD-037-R9 reads it.
+
+    `{held_by, stations_not_live, opted_in, line}`: `stations` when a station R9 needs is not live (named), `opt_in`
+    when the stations are live and no accepted record opts this project in, `None` when it is opted in. Before this, a
+    consumer found the station hold only by reading `stations_live`; an opt-in record written meanwhile is ignored."""
+    from seldon.core import qc, stations
+    live = stations.stations_live()
+    down = [k for k, v in live.items() if k != "all" and not v]
+    if down:
+        return {"held_by": "stations", "stations_not_live": down, "opted_in": False,
+                "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
+                         f"effect until every station is live; `seldon.core.stations.stations_live`)")}
+    opted = qc.parallel_opted_in(project_dir, config)
+    if not opted:
+        return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False,
+                "line": ("every station is live; held only by the absence of an accepted record anchored at "
+                         "AD-037-R9 naming this project (one written now takes effect)")}
+    return {"held_by": None, "stations_not_live": [], "opted_in": True,
+            "line": "opted in (AD-037-R9); max_parallel above 1 takes effect"}
+
+
+def premise_waits(events: list) -> dict:
+    """SEL-065 (AD-038-R47): `{task_id: payload}` of each task's newest `premise_waiting` refusal not followed by a
+    launch or a `premise_false` refusal of it: the waits `seldon dispatch status` shows, with the date each expects to
+    end, and the episode station (a) compares a new wait with (one record per episode, as R42's project premises)."""
+    from seldon.core import stations as S
+    last = {}
+    for e in events:
+        p = e.get("payload") or {}
+        tid = p.get("task_id")
+        if not tid:
+            continue
+        if e.get("event_type") == D.EVENT_REFUSED and p.get("reason") in (S.REFUSED_PREMISE_WAITING,
+                                                                          S.REFUSED_PREMISE_FALSE):
+            last[tid] = {**p, "since": e.get("timestamp")} if p.get("reason") == S.REFUSED_PREMISE_WAITING else None
+        elif e.get("event_type") == D.EVENT_LAUNCHED:
+            last[tid] = None
+    return {k: v for k, v in last.items() if v}
 
 
 def launcher_fingerprint(project_dir: Path, rel: str) -> dict:
@@ -2683,6 +2752,9 @@ def _premise_review(project_dir, config, driver, database, domain_config, sessio
         _environment_wait(project_dir, session_id, cfg, env["held"])
         return review
     false = review["false"]
+    if not false and review.get("waiting"):
+        _premise_wait(project_dir, config, session_id, cfg, row, review["waiting"])
+        return review
     names = "; ".join(f"line {f.get('line')}: {f.get('statement')} ({f.get('outcome')})" for f in false)
     issue_id = _file_premise_issue(project_dir, driver, database, domain_config, session_id, row, names)
     _emit(project_dir, session_id, D.EVENT_REFUSED,
@@ -2692,6 +2764,28 @@ def _premise_review(project_dir, config, driver, database, domain_config, sessio
     click.echo(f"refused {row['task_id'][:8]}: {S.REFUSED_PREMISE_FALSE}: {names} (Issue {str(issue_id)[:8]})",
                err=True)
     return review
+
+
+def _premise_wait(project_dir, config, session_id, cfg, row, waiting: list) -> None:
+    """SEL-065 (factory 009d7ff2, AD-038-R47 amending R27): a task whose only unmet premises are launch premises that do
+    not hold yet waits. One `dispatch_refused` (reason `premise_waiting`) per episode of the same premises waiting, no
+    Issue and no stuck streak; station (a) runs the premises again on every pass and the task launches on the first
+    pass where they hold. Prior art: Airflow's sensors in `mode="reschedule"` (a condition not yet true releases its
+    slot and is poked again; it fails only at its timeout) and SQL-92 deferred constraints (R27's own)."""
+    from seldon.core import stations as S
+    from seldon.core.events import read_events
+    rows = [{k: w.get(k) for k in ("line", "statement", "kind", "command", "at", "until")} for w in waiting]
+    shown = "; ".join(f"line {w['line']}: {w['statement']}" + (f" (until {w['until']})" if w.get("until") else "")
+                      for w in rows)
+    prior = premise_waits(read_events(project_dir)).get(row["task_id"])
+    if prior is None or [(w.get("line"), w.get("statement")) for w in prior.get("waiting") or []] != \
+            [(w["line"], w["statement"]) for w in rows]:
+        _emit(project_dir, session_id, D.EVENT_REFUSED,
+              {"task_id": row["task_id"], "reason": S.REFUSED_PREMISE_WAITING, "waiting": rows,
+               "source_file": row["source_file"]})
+        _record_and_push(project_dir, config, cfg)
+    click.echo(f"waiting {row['task_id'][:8]}: {S.REFUSED_PREMISE_WAITING}: {shown}; run again next pass "
+               f"(AD-038-R47, no Issue)", err=True)
 
 
 def _environment_wait(project_dir, session_id, cfg, held: dict) -> bool:
