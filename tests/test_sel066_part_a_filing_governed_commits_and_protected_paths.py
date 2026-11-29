@@ -187,6 +187,8 @@ def test_an_operators_move_is_one_governed_commit(repo, tmp_path):
     """factory's case: the item is moved to `done/`; the deletion and the new file go in one commit, the tree is
     clean, and nothing else is staged."""
     cfg = _for_operator_cfg(repo, tmp_path)
+    # SEL-070 (REVIEW-002 F-01, AD-038-R51): a tracked deletion is committed only for a declared deletable path.
+    cfg["desktop_commit"]["deletable"] = ["for_operator/[0-9]*.md"]
     _track(repo, "for_operator/2026-11-27_item.md")
     (repo["dir"] / "for_operator" / "done").mkdir()
     (repo["dir"] / "for_operator" / "2026-11-27_item.md").rename(repo["dir"] / "for_operator/done/2026-11-27_item.md")

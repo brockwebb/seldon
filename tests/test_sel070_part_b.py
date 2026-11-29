@@ -162,7 +162,10 @@ def test_part_b_the_guard_lets_through_what_does_not_reach_the_guarded_directory
     assert C.refusal(hook, [str(vault / "secrets")]) is None, cmd
 
 
-def test_part_b_the_controls_try_the_new_spellings_and_report_the_known_gaps(tmp_path):
+def test_part_b_the_controls_try_the_new_spellings_and_report_the_known_gaps(tmp_path, monkeypatch):
+    # The plants run the installed hook command (`python -P -m seldon dispatch tool-gate`) in the project's directory,
+    # so a relative PYTHONPATH would import the editable install, not the code under test.
+    monkeypatch.setenv("PYTHONPATH", str(Path(C.__file__).resolve().parents[2]))
     p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     out = S.try_limits(p, D.load_dispatch_config(p))
     assert out["ok"], out["failed"]

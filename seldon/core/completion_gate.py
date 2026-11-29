@@ -167,6 +167,23 @@ def r41_completion(project_dir: Path, config: dict, artifact_id: str, current_st
     return blocked_completion(project_dir, config, artifact_id, ungated)
 
 
+def merge_completion(evidence: dict | None) -> dict:
+    """SEL-070 (REVIEW-002 F-08, AD-034-R41 as amended by ADDENDUM 17): the dispatcher's `by: merge` completion. It
+    needs the merge's R26 evidence and records it on the task: `completion_evidence` (its source) and, when the
+    evidence names a record, `completion_gate` (a `gate_run` event's id, a kept regate's id, a pass record's or the
+    round's gate's event id). Before, it passed with nothing checked or recorded, so the chain from a completed task to
+    its gate ran only through the finish event. The only caller is the merge round, which never merges without
+    evidence, so a refusal here is a defect in the caller, raised loud."""
+    from seldon.core.artifacts import R41Refused
+    if not isinstance(evidence, dict) or not evidence.get("source"):
+        raise R41Refused(f"{REFUSED_UNGATED}: a merge completion carries no gate evidence ({evidence!r}); the "
+                         f"dispatcher merges only on AD-034-R26 evidence, so this completion is refused")
+    record = evidence.get("record") if isinstance(evidence.get("record"), dict) else {}
+    gate = evidence.get("gate") if isinstance(evidence.get("gate"), dict) else {}
+    ref = (evidence.get("event_id") or evidence.get("regate_id") or record.get("event_id") or gate.get("gate_run"))
+    return {"completion_evidence": evidence["source"], **({"completion_gate": ref} if ref else {})}
+
+
 def guard(project_dir: Path, artifact_id: str, current_state: str, completion: dict | None) -> dict:
     """The guard on a ResearchTask's move into `completed`: the properties to record with the move, or `R41Refused`.
 
@@ -179,7 +196,7 @@ def guard(project_dir: Path, artifact_id: str, current_state: str, completion: d
 
     by = (completion or {}).get("by")
     if by == "merge":
-        return {}
+        return merge_completion(completion.get("evidence"))
     if by not in (None, "ungated"):
         raise R41Refused(f"{REFUSED_UNGATED}: unknown completion {completion!r} (expected `merge` or `ungated`)")
     try:

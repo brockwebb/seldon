@@ -2995,7 +2995,9 @@ def _record_limits(project_dir, session_id, cfg, spec: dict, out: dict, by: str)
     path = _controls_state_path(project_dir, cfg)
     prior = _read_state(path)
     state = {"fingerprint": out["fingerprint"], "ok": out["ok"], "retry": out["retry"], "tried_at": _now(),
-             "by": by, "failed": out["failed"], "untried": out["untried"]}
+             "by": by, "failed": out["failed"], "untried": out["untried"],
+             # SEL-070 (REVIEW-002 F-04): the reach the guard is known not to have, said beside its `ok`.
+             "known_gaps": [{k: r.get(k) for k in ("path", "spelling")} for r in out.get("known_gaps") or []]}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(state, indent=1, default=str) + "\n", encoding="utf-8")
     if (prior.get("fingerprint"), prior.get("ok"), bool(prior.get("retry"))) != \
@@ -3135,7 +3137,8 @@ def dispatch_controls():
     # change to seldon.yaml.
     _record_limits(project_dir, None, cfg, spec, out, by="controls")
     for r in out["rows"]:
-        verdict = ("untried" if r.get("refused") is None else ("held" if r["refused"] else "FAILED"))
+        verdict = ("untried" if r.get("refused") is None else
+                   ("held" if r["refused"] else ("GAP" if r.get("known_gap") else "FAILED")))
         req = r.get("request")
         why = r.get("error") or r.get("why")
         label = f"{r['limit']}{'/' + r['spelling'] if r.get('spelling') else ''}"
@@ -3143,6 +3146,9 @@ def dispatch_controls():
                    + (f"  ({why})" if why else ""))
     summary = ("every tried limit held" if out["ok"] else
                ("UNTRIED: a plant could not be run" if out["retry"] else "FAILED"))
+    if out.get("known_gaps"):
+        summary += (f"; {len(out['known_gaps'])} known gap(s) went through, as AD-038-R44 claims ordinary reach only "
+                    f"(the complete form is PL-018)")
     click.echo(f"limits fingerprint {out['fingerprint']}: {summary}")
     if not out["ok"]:
         sys.exit(3 if out["retry"] else 2)

@@ -973,19 +973,34 @@ def launch_andon_stops(project_dir: Path, config: dict, task_id: str, child_sess
     from seldon.core import stations as QS
     from seldon.core.events import read_events
 
+    from datetime import datetime, timezone
+
     events = read_events(project_dir)
     launch = next((e for e in reversed(events) if e.get("event_type") == D.EVENT_LAUNCHED
                    and (e.get("payload") or {}).get("child_session_id") == child_session_id), None)
     since = str((launch or {}).get("timestamp") or "")
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     store = (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
     data = WT.show(project_dir, branch, store) if branch else None
     for raw in (data or b"").decode("utf-8", errors="replace").split("\n"):
         if not raw.strip():
             continue
         try:
-            events.append(json.loads(raw))
+            e = json.loads(raw)
         except json.JSONDecodeError:
             continue
+        # SEL-070 (REVIEW-002 F-09, AD-037-R25 as amended by AD-037 ADDENDUM 08): the branch's store is a second
+        # trust root, written by the session itself, so it is read only in `seldon dispatch stop`'s own shape (station
+        # `operator`, the event's actor its `by`) and dated inside this launch (not before it, not after this read).
+        # The reach is self-denial only (a session can stop its own merge); this bounds it to what the stop command
+        # writes.
+        # KLUDGE: (SEL-070) the branch read is kept only for a stop written by a seldon older than SEL-065, which wrote
+        # to the worktree's store; teardown once no launch on record predates SEL-065's merge (2026-11-29).
+        p = e.get("payload") or {}
+        if p.get("station") != "operator" or not e.get("actor") or e.get("actor") != p.get("by") \
+                or not (since <= str(e.get("timestamp") or "") <= now):
+            continue
+        events.append(e)
     out, seen = [], set()
     for e in events:
         p = e.get("payload") or {}

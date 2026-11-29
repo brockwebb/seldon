@@ -57,10 +57,17 @@ pattern, read by the one matcher AD-038-R49 names (`seldon.core.wildmatch`: `*` 
 `for_operator/[0-9]*.md` takes the dated items the tick files and leaves `for_operator/done/` out. Every exact file
 and `dir/` entry means what it meant: an entry is matched as an exact path first.
 
-**A tracked deletion (SEL-066, factory 7647be0f).** A path under the roots that git tracks and the working tree has
-deleted is committed as a deletion (`git rm --cached`) in the same pathspec-limited commit as the call's other paths,
-so an operator's move to `done/` is one governed commit. It has no bytes, so it is not scanned, read or registered; a
-path git does not track still refuses as `not_found`.
+**A tracked deletion (SEL-066, factory 7647be0f; AD-038-R51, SEL-070).** A path that git tracks and the working tree
+has deleted is committed as a deletion (`git rm --cached`) in the same pathspec-limited commit as the call's other
+paths, so an operator's move to `done/` is one governed commit, ONLY when a declared `desktop_commit.deletable`
+pattern (git `wildmatch`, R49's matcher) names it. REVIEW-002 F-01: SEL-066 admitted any tracked path under the roots,
+so a Desktop session could commit the deletion of a gated AD note, a registered task file or a RESULT with no judge,
+and the pre-commit hook reads additions only. Never deletable, whatever is declared: a path under the governed roots
+(`DEFAULT_ROOTS`, the record itself; a `deletable` pattern that can reach one refuses at load), a gated design note,
+and a registered artifact's `source_file` (read from the graph; a graph that cannot be read refuses the deletion,
+since nothing then shows the path is not one). A deletion has no bytes, so it is not scanned, read or registered; a
+path git does not track still refuses as `not_found`. The hook's filter is unchanged: it guards every commit, the
+operator's own `git rm` included, and that deletion is the operator's authority (git keeps the bytes).
 
 **Drafts.** A gated design note with no passing prior-art verdict for its bytes is committed with
 `draft:` in the subject (`desktop: draft: design: <name>`), which the commit-msg hook admits
@@ -101,6 +108,8 @@ SECRET_FOUND = "secret_found"
 SCAN_FAILED = "scan_failed"
 HOOK_REFUSED = "hook_refused"
 NO_PATHS = "no_paths"
+#: SEL-070 (AD-038-R51): a tracked deletion no declaration admits, or one of a governed record.
+DELETION_REFUSED = "deletion_refused"
 
 #: The kind a register file or REGISTER.md is named by in the commit message (DESK-002).
 REGISTER_KIND = "register"
@@ -126,6 +135,7 @@ class Settings:
     files: dict = field(default_factory=dict)     # {"decisions.md": "file"}; declared `paths` only (SEL-020)
     scan_all: bool = False                        # declared `paths`: every committed path is scanned
     globs: dict = field(default_factory=dict)     # {"for_operator/[0-9]*.md": "for_operator"}; SEL-066 (687837e8)
+    deletable: list = field(default_factory=list)  # wildmatch patterns a tracked deletion may match; SEL-070 (R51)
 
 
 def settings(project_dir: Path, config: dict) -> Settings:
@@ -165,7 +175,32 @@ def settings(project_dir: Path, config: dict) -> Settings:
     if command and ("/" in command[0]) and not Path(command[0]).is_absolute():
         command = [os.path.normpath(Path(project_dir) / command[0])] + list(command[1:])
     return Settings(roots=roots, scan_roots=scan_roots, scan_command=[str(c) for c in command],
-                    files=files, scan_all=declared, globs=globs)
+                    files=files, scan_all=declared, globs=globs, deletable=_deletable(block.get("deletable")))
+
+
+def _deletable(value) -> list:
+    """`desktop_commit.deletable` (SEL-070, AD-038-R51): git `wildmatch` patterns of the tracked paths whose deletion
+    this tool may commit. Absent is none. A pattern that may match a path under a governed root (`DEFAULT_ROOTS`) is
+    refused here: the overlap test is `dispatch.globs_may_overlap`, sound and one-sided, so a doubtful pattern refuses
+    rather than admitting a record's deletion."""
+    from seldon.core import wildmatch as WM
+    if value is None:
+        return []
+    if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):
+        raise CommitConfigError(f"desktop_commit.deletable must be a non-empty list of project-relative wildmatch "
+                                f"patterns, got {value!r}")
+    for pattern in value:
+        if Path(pattern).is_absolute() or ".." in Path(pattern).parts:
+            raise CommitConfigError(f"desktop_commit.deletable entry {pattern!r} must be inside the project")
+        try:
+            WM.compile_pattern(pattern)
+        except WM.PatternError as exc:
+            raise CommitConfigError(f"desktop_commit.deletable entry: {exc}") from exc
+        hit = [root for root in DEFAULT_ROOTS if D.globs_may_overlap(pattern, root)]
+        if hit:
+            raise CommitConfigError(f"desktop_commit.deletable entry {pattern!r} may match a path under {hit[0]}, a "
+                                    f"governed record no Desktop deletion may remove (AD-038-R51)")
+    return list(value)
 
 
 def _declared_paths(project_dir: Path, paths) -> tuple:
@@ -424,6 +459,57 @@ def _tracked(project_dir: Path, rel: str) -> bool:
     return D.git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode == 0
 
 
+def registered_source(project_dir: Path, config: dict, rel: str) -> Optional[str]:
+    """The id of an artifact whose `source_file` is `rel` in this project's graph, or None. A project with no `neo4j:`
+    block has no graph, so nothing in it is registered. Raises when the graph is declared and cannot be read: the
+    caller refuses the deletion rather than guess (SEL-070, AD-038-R51)."""
+    if not (config or {}).get("neo4j"):
+        return None
+    from seldon.config import get_neo4j_driver
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database=config["neo4j"]["database"]) as s:
+            rec = s.run("MATCH (a) WHERE a.source_file = $rel RETURN a.artifact_id AS id LIMIT 1", rel=rel).single()
+    finally:
+        driver.close()
+    return rec["id"] if rec else None
+
+
+def deletion_refusal(project_dir: Path, config: dict, s: Settings, rel: str) -> Optional[str]:
+    """Why this tool may not commit the deletion of tracked `rel`, or None (SEL-070, AD-038-R51; REVIEW-002 F-01)."""
+    from seldon.core import wildmatch as WM
+    root = next((r for r in DEFAULT_ROOTS if rel.startswith(r)), None)
+    if root is not None:
+        return (f"{rel} is under {root}, the governed record (a task file, its RESULT, a design note, a handoff); "
+                f"its deletion is not committed through this tool, whose judges read additions only. Restore it "
+                f"(`git restore -- {rel}`), or retire it through its own command (AD-038-R51)")
+    if not any(WM.match(p, rel) for p in s.deletable):
+        return (f"{rel} matches no `desktop_commit.deletable` pattern"
+                + (f" ({', '.join(s.deletable)})" if s.deletable else " (none is declared)")
+                + "; a tracked deletion is committed here only for a path the project declared deletable "
+                  "(AD-038-R51)")
+    gated = _gated_note(project_dir, config, rel)
+    if gated:
+        return f"{rel} is a gated design note; its deletion is a decision's, not this tool's (AD-038-R51)"
+    try:
+        aid = registered_source(project_dir, config, rel)
+    except Exception as exc:                                         # noqa: BLE001 -- returned as the refusal
+        return (f"the graph could not be read to show {rel} is not a registered artifact's source file "
+                f"({type(exc).__name__}: {exc}); nothing is deleted (AD-038-R51)")
+    if aid:
+        return (f"{rel} is the source file of registered artifact {aid}; the graph would keep a `source_file` that no "
+                f"longer exists, so its deletion is not committed through this tool (AD-038-R51)")
+    return None
+
+
+def _gated_note(project_dir: Path, config: dict, rel: str) -> bool:
+    """Whether `rel` is a design note the prior-art gate governs (AD-036). No `prior_art:` block is no gate."""
+    from seldon.core import prior_art as pa
+    if not isinstance((config or {}).get("prior_art"), dict):
+        return False
+    return bool(pa.is_gated(pa.settings(project_dir, config), rel))
+
+
 def _unstage(project_dir: Path, rels: list) -> None:
     """Put the index back for exactly these paths after a refused commit."""
     if D.git(project_dir, "rev-parse", "--verify", "-q", "HEAD").returncode == 0:
@@ -523,6 +609,9 @@ def commit_governed(project_dir: Path, paths: list, config: Optional[dict] = Non
                     return _refuse(NOT_FOUND, f"{rel} is deleted; a register file or the verdict ledger is not "
                                               f"deleted through this tool (AD-033-R2: `seldon decision` writes them)",
                                    [rel])
+                why = deletion_refusal(project_dir, config, s, rel)
+                if why:
+                    return _refuse(DELETION_REFUSED, why, [rel])
                 deleted.append(rel)
                 rels.append(rel)
                 continue

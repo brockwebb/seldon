@@ -254,7 +254,10 @@ artifact_types:
         description: "One line: why the prune kept this FUTURE proposal (its trigger is still plausible, or an open task points at it)."
       completion_gate:
         category: system
-        description: "The `gate_run` event a blocked task was completed on by `seldon cc complete`: a passing, clean gate of the tree the dispatch branch held then. See AD-034-R41."
+        description: "The `gate_run` event a blocked task was completed on by `seldon cc complete`: a passing, clean gate of the tree the dispatch branch held then; or, for the dispatcher's merge completion, the id of the evidence record it merged on (SEL-070). See AD-034-R41."
+      completion_evidence:
+        category: system
+        description: "The source of the AD-034-R26 evidence the dispatcher's merge completed this task on (`gate_run`, `regate`, `kept_regate`, `gate_record`, `stop_gate`, `merge_gate`); `completion_gate` names its record when it has one. See AD-034-R41 as amended by ADDENDUM 17 (SEL-070)."
       completed_ungated:
         category: system
         description: "The operator's reason for completing a blocked task with no passing gate on the dispatch branch's tip (`seldon cc complete --ungated`). See AD-034-R41."

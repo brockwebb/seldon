@@ -297,10 +297,13 @@ def _repo_with_launch(tmp_path: Path) -> Path:
 
 def test_an_andon_committed_on_the_branch_is_read_by_the_finish(tmp_path):
     """AP-08's stop was in its worktree's store, which reached main only through the merge it should have refused."""
+    from datetime import datetime, timezone
     p = _repo_with_launch(tmp_path)
     _git(p, "checkout", "-q", "-b", "wt")
+    # SEL-070 (REVIEW-002 F-09): a branch andon is read only when dated inside the launch (after it, not after the
+    # read); this test's 2099 date stood for "after the launch" before that bound existed.
     with (p / "seldon_events.jsonl").open("a") as fh:
-        fh.write(_andon_line("task-0001-t", "2099-01-01T00:00:00Z"))
+        fh.write(_andon_line("task-0001-t", datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")))
     _git(p, "commit", "-q", "-am", "session")
     _git(p, "checkout", "-q", "main")
     assert W.launch_andon_stops(p, {}, "task-0001-t", CHILD, None) == []
