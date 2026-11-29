@@ -52,6 +52,16 @@ apply as before. `roots` and `paths` together are refused: one project has one a
 named by a default root keep its kind in the message (`task`, `handoff`); any other directory is named by
 itself (`docs`), an exact file by `file`.
 
+**A glob in the declared list (SEL-066, factory 687837e8).** An entry holding `*`, `?` or `[` is a git `wildmatch`
+pattern, read by the one matcher AD-038-R49 names (`seldon.core.wildmatch`: `*` does not cross `/`, `**` does), so
+`for_operator/[0-9]*.md` takes the dated items the tick files and leaves `for_operator/done/` out. Every exact file
+and `dir/` entry means what it meant: an entry is matched as an exact path first.
+
+**A tracked deletion (SEL-066, factory 7647be0f).** A path under the roots that git tracks and the working tree has
+deleted is committed as a deletion (`git rm --cached`) in the same pathspec-limited commit as the call's other paths,
+so an operator's move to `done/` is one governed commit. It has no bytes, so it is not scanned, read or registered; a
+path git does not track still refuses as `not_found`.
+
 **Drafts.** A gated design note with no passing prior-art verdict for its bytes is committed with
 `draft:` in the subject (`desktop: draft: design: <name>`), which the commit-msg hook admits
 (AD-036 ADDENDUM 05). Verification is not run here: it costs library searches, and registration
@@ -115,6 +125,7 @@ class Settings:
     scan_command: list = field(default_factory=list)
     files: dict = field(default_factory=dict)     # {"decisions.md": "file"}; declared `paths` only (SEL-020)
     scan_all: bool = False                        # declared `paths`: every committed path is scanned
+    globs: dict = field(default_factory=dict)     # {"for_operator/[0-9]*.md": "for_operator"}; SEL-066 (687837e8)
 
 
 def settings(project_dir: Path, config: dict) -> Settings:
@@ -123,12 +134,13 @@ def settings(project_dir: Path, config: dict) -> Settings:
     if not isinstance(block, dict):
         raise CommitConfigError("desktop_commit must be a mapping")
     files: dict = {}
+    globs: dict = {}
     declared = "paths" in block
     if declared:
         if "roots" in block:
             raise CommitConfigError("desktop_commit declares both `paths` and `roots`; one project has one "
                                     "allowlist, so keep `paths` (SEL-020) or `roots`, not both")
-        roots, files = _declared_paths(project_dir, block["paths"])
+        roots, files, globs = _declared_paths(project_dir, block["paths"])
     else:
         roots = block.get("roots", DEFAULT_ROOTS)
         if not isinstance(roots, dict) or not roots or not all(
@@ -153,30 +165,67 @@ def settings(project_dir: Path, config: dict) -> Settings:
     if command and ("/" in command[0]) and not Path(command[0]).is_absolute():
         command = [os.path.normpath(Path(project_dir) / command[0])] + list(command[1:])
     return Settings(roots=roots, scan_roots=scan_roots, scan_command=[str(c) for c in command],
-                    files=files, scan_all=declared)
+                    files=files, scan_all=declared, globs=globs)
 
 
 def _declared_paths(project_dir: Path, paths) -> tuple:
-    """`desktop_commit.paths` as `(directory roots {dir/: kind}, exact files {path: "file"})`. Each entry is a
-    project-relative path; a directory is written with a trailing `/`, and one written without it is refused
-    (it would match only a file of that name, so every write under it would refuse as outside_roots)."""
+    """`desktop_commit.paths` as `(directory roots {dir/: kind}, exact files {path: "file"}, globs {pattern: kind})`.
+    Each entry is a project-relative path; a directory is written with a trailing `/`, and one written without it is
+    refused (it would match only a file of that name, so every write under it would refuse as outside_roots).
+
+    SEL-066 (factory 687837e8): an entry holding `*`, `?` or `[` is also a git `wildmatch` pattern, read by R49's one
+    matcher (`seldon.core.wildmatch`: `*` does not cross `/`, `**` does), so `for_operator/[0-9]*.md` takes the dated
+    items and leaves `for_operator/done/` out. It stays an exact file as well, so a name that holds a glob character
+    and was committed as itself before still is. A glob written as a directory (`a/*/`) is refused: a pattern names
+    files, and `a/*/**` says the other thing explicitly."""
+    from seldon.core import wildmatch as WM
     if not isinstance(paths, list) or not paths:
         raise CommitConfigError("desktop_commit.paths must be a non-empty list of project-relative paths")
     roots: dict = {}
     files: dict = {}
+    globs: dict = {}
     for entry in paths:
         if not isinstance(entry, str) or not entry.strip("/ "):
             raise CommitConfigError(f"desktop_commit.paths entry {entry!r} is not a path")
         if Path(entry).is_absolute() or ".." in Path(entry).parts:
             raise CommitConfigError(f"desktop_commit.paths entry {entry!r} must be inside the project, "
                                     f"relative to it")
-        if entry.endswith("/"):
+        if WM.is_glob(entry):
+            if entry.endswith("/"):
+                raise CommitConfigError(f"desktop_commit.paths entry {entry!r} is a glob written as a directory; a "
+                                        f"pattern names files: write {entry}** for everything below it")
+            try:
+                WM.compile_pattern(entry)
+            except WM.PatternError as exc:
+                raise CommitConfigError(f"desktop_commit.paths entry: {exc}") from exc
+            files[entry] = FILE_KIND
+            globs[entry] = _glob_kind(entry)
+        elif entry.endswith("/"):
             roots[entry] = DEFAULT_ROOTS.get(entry, entry.rstrip("/"))
         elif (Path(project_dir) / entry).is_dir():
             raise CommitConfigError(f"desktop_commit.paths entry {entry!r} is a directory: write it {entry}/")
         else:
             files[entry] = FILE_KIND
-    return roots, files
+    return roots, files, globs
+
+
+def _glob_kind(pattern: str) -> str:
+    """The kind a glob's files are named by in the message: the default root's kind when the pattern lies under one,
+    else its literal leading directory (`for_operator`), as a declared directory is named by itself; `file` when the
+    glob is at the top level."""
+    head = pattern.split("/")
+    literal = []
+    for part in head[:-1]:
+        if any(c in part for c in "*?["):
+            break
+        literal.append(part)
+    if not literal:
+        return FILE_KIND
+    root = "/".join(literal) + "/"
+    for known, kind in DEFAULT_ROOTS.items():
+        if root.startswith(known):
+            return kind
+    return "/".join(literal)
 
 
 @dataclass
@@ -190,6 +239,7 @@ class Outcome:
     detail: str = ""                                # human text; the hook's verbatim on HOOK_REFUSED
     registered: list = field(default_factory=list)  # [{"path", "artifact_id"}], SEL-023 Part C (AD-038-R20)
     unregistered: list = field(default_factory=list)  # [{"path", "refusal"}]: committed, registration refused
+    deleted: list = field(default_factory=list)     # tracked deletions the commit carries (SEL-066, 7647be0f)
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -217,6 +267,11 @@ def kind_of(rel: str, s: Settings) -> Optional[str]:
     for root in sorted(s.roots, key=len, reverse=True):
         if rel.startswith(root):
             return s.roots[root]
+    if s.globs:
+        from seldon.core import wildmatch as WM
+        for pattern, kind in s.globs.items():
+            if WM.match(pattern, rel):
+                return kind
     return None
 
 
@@ -361,6 +416,14 @@ def _register_path(project_dir: Path, config: dict, rel: str) -> bool:
                                   and "/" not in rel[len(prefix):])
 
 
+def _tracked(project_dir: Path, rel: str) -> bool:
+    """`rel` is in the index or in HEAD: a deletion of it is a change git can commit (a `git rm` already staged
+    leaves it in HEAD only)."""
+    if D.git(project_dir, "ls-files", "--error-unmatch", "--", rel).returncode == 0:
+        return True
+    return D.git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode == 0
+
+
 def _unstage(project_dir: Path, rels: list) -> None:
     """Put the index back for exactly these paths after a refused commit."""
     if D.git(project_dir, "rev-parse", "--verify", "-q", "HEAD").returncode == 0:
@@ -438,7 +501,7 @@ def commit_governed(project_dir: Path, paths: list, config: Optional[dict] = Non
         return _refuse("config_invalid", str(exc))
     if not paths:
         return _refuse(NO_PATHS, "name at least one path")
-    rels, register_rels, ledger_rels = [], [], []
+    rels, register_rels, ledger_rels, deleted = [], [], [], []
     ledger = _ledger_rel(project_dir, config)
     for raw in paths:
         rel = _normalize(project_dir, str(raw))
@@ -452,7 +515,19 @@ def commit_governed(project_dir: Path, paths: list, config: Optional[dict] = Non
             return _refuse(OUTSIDE_ROOTS, f"{rel} is under none of {', '.join([*s.files, *s.roots])}; this tool "
                                           f"commits only what a Desktop session writes", [rel])
         if not (project_dir / rel).is_file():
-            return _refuse(NOT_FOUND, f"{rel} is not a file", [rel])
+            # SEL-066 (factory 7647be0f): a path git tracks and the working tree has deleted is a deletion to commit,
+            # under the same roots. It is not read, scanned or registered (there are no bytes), and it is staged with
+            # `git rm --cached` in the same pathspec-limited commit, so an operator's move is one governed commit.
+            if not (project_dir / rel).exists() and _tracked(project_dir, rel):
+                if kind_of(rel, s) is None:
+                    return _refuse(NOT_FOUND, f"{rel} is deleted; a register file or the verdict ledger is not "
+                                              f"deleted through this tool (AD-033-R2: `seldon decision` writes them)",
+                                   [rel])
+                deleted.append(rel)
+                rels.append(rel)
+                continue
+            why = "" if (project_dir / rel).exists() else ", and git does not track it"
+            return _refuse(NOT_FOUND, f"{rel} is not a file{why}", [rel])
         if D.git(project_dir, "check-ignore", "-q", "--", rel).returncode == 0:
             return _refuse(IGNORED, f"{rel} is gitignored; the project has said it does not track it",
                            [rel])
@@ -461,34 +536,35 @@ def commit_governed(project_dir: Path, paths: list, config: Optional[dict] = Non
             return _refuse(UNCHANGED, f"{rel} has nothing to commit (git holds these bytes)", [rel])
         rels.append(rel)
     rels = list(dict.fromkeys(rels))
-    refused = _addendum_refusal(project_dir, s, rels)
+    present = [r for r in rels if r not in deleted]   # every check below reads bytes; a deletion has none
+    refused = _addendum_refusal(project_dir, s, present)
     if refused is not None:
         return refused
     if register_rels:
-        refused = _register_refusal(project_dir, config, rels, register_rels)
+        refused = _register_refusal(project_dir, config, present, register_rels)
         if refused is not None:
             return refused
     if ledger_rels:
-        refused = _ledger_refusal(project_dir, config, rels, ledger_rels[0])
+        refused = _ledger_refusal(project_dir, config, present, ledger_rels[0])
         if refused is not None:
             return refused
-    scanned = _scan(project_dir, s, rels)
+    scanned = _scan(project_dir, s, present)
     if scanned is not None:
         return scanned
-    drafts = unverified_notes(project_dir, config, rels)
+    drafts = unverified_notes(project_dir, config, present)
     # The ledger travels with its note but is not named in the message: `desktop: design: <basename>` (SEL-029 B).
     message = message_for([r for r in rels if r not in ledger_rels], s, draft=bool(drafts))
-    out = D.commit_paths(project_dir, rels, message)
+    out = D.commit_paths(project_dir, rels, message, deletions=tuple(deleted))
     if not out.get("committed"):
         _unstage(project_dir, rels)
         return Outcome(committed=False, refusal=HOOK_REFUSED, paths=rels, drafts=drafts,
-                       message=message,
+                       message=message, deleted=deleted,
                        detail=f"{HOOK_REFUSED}: {out.get('reason')}: {out.get('stderr', '')}".rstrip())
     sha = D.git(project_dir, "rev-parse", "HEAD").stdout.strip()
-    registered, unregistered = (register_committed_tasks(project_dir, config, rels, actor) if register_tasks
+    registered, unregistered = (register_committed_tasks(project_dir, config, present, actor) if register_tasks
                                 else ([], []))
     return Outcome(committed=True, sha=sha, message=message, paths=rels, drafts=drafts, registered=registered,
-                   unregistered=unregistered)
+                   unregistered=unregistered, deleted=deleted)
 
 
 def render(outcome: Outcome) -> str:

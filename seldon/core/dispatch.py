@@ -1031,6 +1031,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     try:
         block[LN.LANE_KEY] = LN.load_lane(block.get(LN.LANE_KEY))
         block[LN.PREMISES_KEY] = LN.load_premises(block.get(LN.PREMISES_KEY))
+        block[LN.PROTECTED_KEY] = LN.load_protected(block.get(LN.PROTECTED_KEY))   # SEL-066 (AD-038-R49)
         # SEL-063 (F-29): `{python}` and kit-relative words resolve here, against the primary checkout.
         hive_block = block.get(HV.HIVE_KEY)
         block[HV.HIVE_KEY] = HV.load_hive(hive_block, base=WT.anchor(Path(project_dir)) if hive_block else None)
@@ -1652,7 +1653,7 @@ def stage(project_dir: Path, paths: list) -> subprocess.CompletedProcess:
     return git(project_dir, "add", "--", *[str(p) for p in paths])
 
 
-def commit_paths(project_dir: Path, paths: list, message: str) -> dict:
+def commit_paths(project_dir: Path, paths: list, message: str, deletions: tuple = ()) -> dict:
     """Commit exactly these paths, and report what happened as values.
 
     **Why the dispatcher commits at all.** DN-006 decision 8 says the rendered task "flows
@@ -1673,14 +1674,23 @@ def commit_paths(project_dir: Path, paths: list, message: str) -> dict:
     # is an error, and it would abort a commit for a file the project has deliberately said it
     # does not track (a test project ignores its event store; the real one tracks it). What is
     # skipped is reported, so the difference is visible rather than assumed.
+    #
+    # `deletions` (SEL-066, factory 7647be0f): paths the CALLER has established git tracks and the working tree has
+    # deleted. They are staged with `git rm --cached` and committed in the same pathspec-limited commit, so a move is
+    # one commit. Only a caller that checked them passes any: every other caller's absent path is still skipped.
     wanted = [str(p) for p in paths]
+    gone = [str(p) for p in deletions if str(p) in wanted]
     keep = [p for p in wanted
-            if (Path(project_dir) / p).exists()
+            if p not in gone and (Path(project_dir) / p).exists()
             and git(project_dir, "check-ignore", "-q", "--", p).returncode != 0]
-    skipped = [p for p in wanted if p not in keep]
-    if not keep:
+    skipped = [p for p in wanted if p not in keep and p not in gone]
+    if not keep and not gone:
         return {"committed": False, "reason": "nothing_to_commit", "skipped": skipped}
-    added = stage(project_dir, keep)
+    added = stage(project_dir, keep) if keep else None
+    if added is None or added.returncode == 0:
+        if gone:
+            added = git(project_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", *gone)
+    keep = keep + gone
     if added.returncode != 0:
         return {"committed": False, "reason": "git_add_failed", "stderr": added.stderr.strip(),
                 "skipped": skipped}

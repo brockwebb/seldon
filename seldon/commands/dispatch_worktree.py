@@ -1309,6 +1309,14 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         main_sha = WT.rev(project_dir, cfg["branch"])
         fork = WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip()
         writes = WT.changed_files(wt, fork, "HEAD")
+        protected = cfg.get("protected_paths")
+        if protected:
+            # SEL-066 (AD-038-R49): a path the project protects is refused for every lane, before the rebase can
+            # re-gate. The branch's own changes are read (fork..HEAD), so a change main made is never charged to it.
+            from seldon.core import lane as LN
+            hit = LN.protected_written(writes, protected)
+            if hit:
+                return blocked(LN.MERGE_PROTECTED_PATH_WRITTEN, hit, protected_paths=list(protected))
         union = set(WT.union_files(wt, writes))
         if fork != main_sha:
             moved = WT.changed_files(wt, fork, main_sha)

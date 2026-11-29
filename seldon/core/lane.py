@@ -39,6 +39,10 @@ REFUSED_PROJECT_PREMISE = "project_premise_false"
 DEFERRED_LANE_SLOTS = "lane_slots"
 #: The merge round's reason for a lane branch that changed a path its lane does not declare.
 MERGE_LANE_WROTE_OUTSIDE = "lane_wrote_outside"
+#: The `seldon.yaml` key for the paths no dispatched branch may change, in any lane (AD-038-R49, SEL-066).
+PROTECTED_KEY = "protected_paths"
+#: The merge round's reason for a branch that changed a protected path, before any gate runs (R49).
+MERGE_PROTECTED_PATH_WRITTEN = "protected_path_written"
 
 
 class LaneConfigError(ValueError):
@@ -125,6 +129,32 @@ def outside_writes(writes: list, lane: dict, exempt: set) -> list:
     """The paths a lane branch changed that its lane does not declare (R41). `exempt`: the task's own RESULT, the
     `merge=union` files (append-only, merged by design) and the gate record ledger."""
     return sorted(w for w in writes if w not in exempt and not any(path_matches(w, g) for g in lane["writes"]))
+
+
+def load_protected(value) -> list:
+    """`dispatch.protected_paths` (AD-038-R49), validated: a list of git `wildmatch` patterns. Absent is none."""
+    from seldon.core import wildmatch as WM
+    if value is None:
+        return []
+    try:
+        return WM.validate(value, f"dispatch.{PROTECTED_KEY}")
+    except WM.PatternError as exc:
+        raise LaneConfigError(str(exc)) from exc
+
+
+def protected_written(writes: list, patterns: list) -> list:
+    """The paths a dispatched branch changed that `dispatch.protected_paths` names (AD-038-R49). The one matcher for
+    every lane: a coordination-lane branch whose `writes` list the path is refused all the same, because R49 narrows a
+    lane's `writes` and does not give way to them. Nothing is exempt: the project declared the list."""
+    from seldon.core import wildmatch as WM
+    return WM.matching(writes, patterns)
+
+
+def unmatched_protected(patterns: list, tracked: list) -> list:
+    """The protected patterns that match no tracked path: `seldon verify` warns on each (R49), since a misspelt
+    pattern would protect nothing and say nothing."""
+    from seldon.core import wildmatch as WM
+    return [p for p in patterns if not any(WM.match(p, t) for t in tracked)]
 
 
 def load_premises(value) -> list:

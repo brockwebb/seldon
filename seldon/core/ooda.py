@@ -471,6 +471,36 @@ def retitled(text: str, old_token: str, new_token: str) -> tuple:
     return text, None
 
 
+#: A word holding a glob (`*SEL-059*ADDENDUM*.md`), delimited as a task file writes a path: by space, a backtick or a
+#: quote.
+_GLOB_WORD_RE = re.compile(r"[^\s`'\"]*\*[^\s`'\"]*")
+
+
+def rereferenced(text: str, old_stem: str, new_stem: str, old_token: str, new_token: str) -> tuple:
+    """The file's references to its OWN old name, carried to the new one: `(text, changes)` (SEL-066, factory
+    8a575457; AD-038-R18 as amended).
+
+    Two forms can only mean this file, and only they change: its old stem anywhere (the RESULT path in a check,
+    `<stem>_ADDENDUM_*`), and the old number inside a glob word (`*SEL-059*ADDENDUM*.md`, the sibling glob a task tells
+    its session to read). A bare `SEL-059` is left alone: after `number_taken` that number belongs to another task, and
+    a body that names it (an `**After:**`, a citation) means that one. Prior art: an IDE's Rename refactoring updates the
+    references that resolve to the renamed symbol and no other occurrence of the same text (Fowler, *Refactoring*,
+    "Rename"); the title line is `retitled`'s."""
+    token_re = re.compile(rf"(?<![A-Za-z0-9]){re.escape(old_token)}(?![0-9A-Za-z])")
+    lines = text.splitlines(keepends=True)
+    changes = []
+    for i, ln in enumerate(lines):
+        if ln.startswith("# "):
+            continue
+        new = ln.replace(old_stem, new_stem) if old_stem != new_stem else ln
+        new = _GLOB_WORD_RE.sub(lambda m: token_re.sub(new_token, m.group(0)), new)
+        if new != ln:
+            lines[i] = new
+            changes.append({"rule": RULE_NEXT_NUMBER, "line": i + 1, "before": ln.rstrip("\n"),
+                            "after": new.rstrip("\n")})
+    return "".join(lines), changes
+
+
 def today_iso() -> str:
     return date.today().isoformat()
 
@@ -520,6 +550,8 @@ def repair(project_dir: Path, task_path: Path, *, holders: Callable[[], list], a
             changes.append({"rule": RULE_NEXT_NUMBER, "line": None, "before": rel, "after": new_rel})
             if title:
                 changes.append(title)
+            text, refs = rereferenced(text, Path(rel).stem, Path(new_rel).stem, str(tok), new_token)
+            changes.extend(refs)
     if not changes:
         return None
     tracked = _tracked(project_dir, rel)

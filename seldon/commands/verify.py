@@ -452,6 +452,36 @@ def check_gate(project_dir: Path, config: dict) -> CheckResult:
                                 "no gate command declared") + "; no gate warning (AD-034-R36)")
 
 
+def check_protected_paths(project_dir: Path, config: dict) -> CheckResult:
+    """SEL-066 (AD-038-R49): warn, never fail, on a `dispatch.protected_paths` pattern that matches no tracked path. A
+    misspelt pattern protects nothing and says nothing; a pattern for a file not yet written (a week's grants before
+    the first week) is legitimate, so this is a warning to read, not a refusal."""
+    from seldon.core import dispatch as D
+    from seldon.core import lane as LN
+
+    name = "Protected paths"
+    if not config.get("dispatch"):
+        return CheckResult(name=name, symbol="pass", summary="no dispatch block: no protected paths")
+    try:
+        cfg = D.load_dispatch_config(project_dir, config)
+    except D.DispatchConfigError as exc:
+        return CheckResult(name=name, symbol="warn", summary=f"not checked: the dispatch block: {str(exc)[:200]}")
+    patterns = cfg.get(LN.PROTECTED_KEY) or []
+    if not patterns:
+        return CheckResult(name=name, symbol="pass", summary="none declared (AD-038-R49)")
+    r = D.git(project_dir, "ls-files", "-z")
+    if r.returncode != 0:
+        return CheckResult(name=name, symbol="warn", summary=f"not checked: git ls-files: {r.stderr.strip()[:200]}")
+    unmatched = LN.unmatched_protected(patterns, [t for t in r.stdout.split("\0") if t])
+    if unmatched:
+        details = [f"{p} matches no tracked path" for p in unmatched]
+        return CheckResult(name=name, symbol="warn", summary=f"{len(unmatched)} of {len(patterns)} protected "
+                                                             f"pattern(s) match no tracked path (AD-038-R49): "
+                                                             f"{', '.join(unmatched)[:200]}", details=details)
+    return CheckResult(name=name, symbol="pass", summary=f"{len(patterns)} protected pattern(s), each matching a "
+                                                         f"tracked path (AD-038-R49)")
+
+
 def _fix_prior_art(project_dir: Path, quiet: bool = False) -> None:
     """Run `seldon prior-art verify` on every gated note with no verdict for its current bytes."""
     from seldon.core import prior_art as pa
@@ -2213,6 +2243,7 @@ def _run_all_checks(
         check_prior_art(project_dir, config),
         check_own_graphs(project_dir, config),
         check_gate(project_dir, config),
+        check_protected_paths(project_dir, config),   # SEL-066 (AD-038-R49)
         check_commit_hook(project_dir, config),
         check_tracked_dirs(project_dir, config),
         check_pass_ledger(project_dir, config),
