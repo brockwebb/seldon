@@ -36,6 +36,10 @@ ISSUE_MAIN_RED = "main_red"
 #: SEL-062 (AD-034-R38 amended, REVIEW-001 F-12): a scheduled run that raised something other than a busy checkout or a
 #: configuration error. Recorded once per failing pass with the reason it was due; the next pass asks again.
 EVENT_SCHEDULED_ERROR = "gate_scheduled_error"
+#: SEL-070 (REVIEW-002 F-06, AD-034-R38 as amended by ADDENDUM 17): the standing condition of a scheduled run the
+#: configuration refuses (a checkout the run did not create, a gate that cannot be checked out). Recorded once per
+#: episode as `gate_scheduled_error` with `refused: true`, and counted in the stuck streak under this key so it rings.
+REFUSED_SCHEDULED_CHECKOUT = "gate_scheduled_refused"
 #: How many failed files a notification and an Issue name (the record holds them all).
 NAMED_FILES_CAP = 10
 
@@ -194,10 +198,14 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
     if why is None:
         return None
     try:
-        return run_scheduled(project_dir, cfg, why, session_id=session_id, driver=driver, database=database,
-                             domain_config=domain_config)
-    except (ScheduledBusy, GP.GateConfigError) as exc:
+        out = run_scheduled(project_dir, cfg, why, session_id=session_id, driver=driver, database=database,
+                            domain_config=domain_config)
+    except ScheduledBusy as exc:
         click.echo(f"scheduled gate: not run ({why}): {exc}", err=True)
+        return None
+    except GP.GateConfigError as exc:
+        click.echo(f"scheduled gate: not run ({why}): {exc}", err=True)
+        _refused_streak(project_dir, cfg, session_id, why, str(exc))
         return None
     except Exception as exc:  # noqa: BLE001 -- recorded and printed, never swallowed: the pass goes on (R38)
         # SEL-062 (AD-034-R38 as amended by ADDENDUM 15, REVIEW-001 F-12): the docstring's promise, kept. An OSError
@@ -208,4 +216,26 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
         append_event(project_dir, make_event(EVENT_SCHEDULED_ERROR, ACTOR, "accepted",
                                              {"why": why, "error": err[:500]}, session_id=session_id))
         return None
+    from seldon.commands import dispatch as S
+    S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
+    return out
+
+
+def _refused_streak(project_dir: Path, cfg: dict, session_id: str | None, why: str, error: str) -> None:
+    """SEL-070 (REVIEW-002 F-06): a scheduled run the configuration refuses is a standing condition of the project. One
+    leftover `.seldon/gate_main` with no ownership marker stops every scheduled run, and with stderr alone nothing
+    told a person, while R41 completions failed for want of a full gate far from the cause. One `gate_scheduled_error`
+    (`refused: true`) per episode of the same error, and one pass of the stuck streak per pass, so it rings once at its
+    threshold (`_standing_streak`, as `api_key_present` and `lease_held` do)."""
+    from seldon.commands import dispatch as S
+    from seldon.core.events import append_event, make_event
+    key = D.standing_key(REFUSED_SCHEDULED_CHECKOUT)
+    if (D.read_stuck_state(project_dir, cfg).get(key) or {}).get("identity") != error:
+        append_event(project_dir, make_event(EVENT_SCHEDULED_ERROR, ACTOR, "accepted",
+                                             {"why": why, "error": error[:500], "refused": True},
+                                             session_id=session_id))
+    S._standing_streak(project_dir, session_id, cfg, REFUSED_SCHEDULED_CHECKOUT, identity=error,
+                       detail={"error": error[:500]},
+                       remedy=f"the scheduled full gate cannot start: {error[:300]}. Until it runs, R41 completions "
+                              f"lack a full gate of main (AD-034-R38)")
 

@@ -12,7 +12,8 @@ state-machine transitions: OMG SysML v2 and KerML, UML statecharts). `artifacts.
 planner every ResearchTask move goes through, calls `guard` for every move into `completed`:
 
 * A task is held when it is `blocked` now, or when its newest move into `blocked` comes after its newest
-  `dispatch_launched` (REVIEW-001 F-04), in a project with a dispatch block.
+  `dispatch_launched` (REVIEW-001 F-04), in a project with a dispatch block, and only when the dispatcher launched it
+  (REVIEW-002 F-07, SEL-070): a person's block of a task never launched is not the dispatcher's.
 * A held task passes on a passing, clean, full `gate_run` of the tree the dispatch branch holds now (F-03), AND when
   its own dispatch branch on record has every commit's patch on that branch (`git cherry`: a rebased or cherry-picked
   commit is recognised by its patch id, the way work reaches main by hand). The record's id is stored on the task as
@@ -56,6 +57,20 @@ def blocked_since_launch(events: list, artifact_id: str) -> bool:
         elif e.get("event_type") == "dispatch_launched" and q.get("task_id") == artifact_id:
             launched_at = i
     return blocked_at > launched_at
+
+
+def r41_held(events: list, artifact_id: str, current_state: str | None) -> bool:
+    """SEL-070 (REVIEW-002 F-07, AD-034-R41 as amended by ADDENDUM 17): whether R41 holds this task's completion.
+
+    R41 is about a task the DISPATCHER blocked, so only a task with a `dispatch_launched` on record is held: blocked
+    now, or blocked after its newest launch (F-04). A task a person blocked for an external reason and the dispatcher
+    never launched was held before (a block with no launch read as `blocked_at > -1`), asking a full gate of main or
+    `--ungated` for a block the dispatcher did not make."""
+    launched = any(e.get("event_type") == "dispatch_launched" and (e.get("payload") or {}).get("task_id") == artifact_id
+                   for e in events)
+    if not launched:
+        return False
+    return current_state == "blocked" or blocked_since_launch(events, artifact_id)
 
 
 def task_branch(events: list, artifact_id: str) -> str | None:
@@ -136,15 +151,17 @@ def r41_completion(project_dir: Path, config: dict, artifact_id: str, current_st
                    ungated: str | None) -> tuple[dict, str | None]:
     """AD-034-R41 for every completion: `(properties to record, refusal or None)`.
 
-    Held when the task is `blocked` now, or was blocked after its newest launch (F-04). A project with no dispatch block
-    has no dispatcher to have blocked anything, so nothing is read."""
+    Held when the dispatcher launched the task and it is `blocked` now, or was blocked after its newest launch (F-04;
+    `r41_held`, SEL-070 F-07). A project with no dispatch block has no dispatcher to have blocked anything, so nothing
+    is read."""
     if not config.get("dispatch"):
         return {}, None
-    held = current_state == "blocked"
-    if not held and artifact_id:
+    if not artifact_id:
+        held = current_state == "blocked"
+    else:
         from seldon.core import worktree as WT
         from seldon.core.events import read_events
-        held = blocked_since_launch(read_events(WT.anchor(Path(project_dir).resolve())), artifact_id)
+        held = r41_held(read_events(WT.anchor(Path(project_dir).resolve())), artifact_id, current_state)
     if not held:
         return {}, None
     return blocked_completion(project_dir, config, artifact_id, ungated)

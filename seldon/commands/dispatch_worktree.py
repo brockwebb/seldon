@@ -821,7 +821,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     result_rel = f"cc_tasks/{stem}_RESULT.md"
     committed = WT.show(project_dir, branch, result_rel) is not None
     classifier = S._classifier_reading(project_dir, extra["child_session_id"], log_path, offset)
-    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"])
+    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get("evidential_checks"))
     db_failure = None
     try:
         graph_state = S._state_of(driver, database, task_id)
@@ -997,25 +997,67 @@ def launch_andon_stops(project_dir: Path, config: dict, task_id: str, child_sess
     return sorted(out, key=lambda s: str(s.get("timestamp") or ""))
 
 
-def evidential_check(command: str, task_rel: str | None) -> bool:
-    """SEL-062 (AD-034-R26 as amended by ADDENDUM 15, REVIEW-001 F-08): whether a passing check proves anything the
-    finish does not already require. A check whose whole command is a test that the task's own RESULT exists
-    (`test -f|-e|-s|-r <stem>_RESULT.md`, or the same in `[ ... ]`) cannot fail on a branch the round would merge, so it
-    is not evidence. Any other command, a compound one included, is."""
+#: SEL-070 (REVIEW-002 F-10): programs whose exit does not depend on the branch they run on (POSIX `true` and `:`,
+#: `echo` and `printf`). A command made only of these cannot fail, so it proves nothing.
+_CONSTANT_PROGRAMS = ("true", ":", "echo", "printf")
+#: Programs that only read a file they are given. Given only the task's own RESULT, which the finish already requires,
+#: they prove nothing either (SEL-062's `test -f`, generalised to every reader of that one file).
+_RESULT_READERS = ("test", "[", "ls", "cat", "stat", "wc", "head", "tail", "file")
+#: The shell's list operators. `a || b` exits 0 whenever `b` does, so a constant after `||` makes the list constant.
+_LIST_OPERATORS = ("&&", "||", ";", "|", "&")
+
+
+def evidential_check(command: str, task_rel: str | None, patterns: list | None = None) -> bool:
+    """Whether a passing stop-gate check is merge evidence (AD-034-R26 as amended by ADDENDUM 17).
+
+    SEL-062 (REVIEW-001 F-08) excluded one form, a presence test of the task's own RESULT. REVIEW-002 F-10 named the
+    root cause: a check was evidence by default, so `true`, `echo ok` or `ls <RESULT>` counted. Two rules now:
+
+    * **Declared (the inverted default).** A project that declares `dispatch.evidential_checks` (regular expressions,
+      `re.search` over the command) counts a check only when it matches one of them and is not vacuous. The project
+      says what proves its work (its test runner, its verifier); anything else needs the project's gate (R26).
+    * **Undeclared.** A check is evidence unless it is vacuous: every simple command in it runs a constant program
+      (`_CONSTANT_PROGRAMS`, `exit 0`) or only reads the task's own RESULT (`_RESULT_READERS`), or it ends in
+      `|| <constant>`. The default is not inverted for every project because a project with no gate command would then
+      block `ungated` every merge whose checks match no pattern; that project opts in by declaring its patterns.
+
+    A command that does not parse is evidence (its exit is the reading) unless the declared patterns exclude it."""
+    import re
     import shlex
-    if not task_rel:
-        return True
-    own = (task_rel[:-3] if task_rel.endswith(".md") else task_rel) + "_RESULT.md"
+    if patterns is not None and not any(re.search(p, command) for p in patterns):
+        return False
+    own = None
+    if task_rel:
+        own = (task_rel[:-3] if task_rel.endswith(".md") else task_rel) + "_RESULT.md"
+    lex = shlex.shlex(command, posix=True, punctuation_chars="&|;")
+    lex.whitespace_split = True
     try:
-        words = shlex.split(command)
+        words = list(lex)
     except ValueError:
         return True
-    if words[:1] == ["["] and words[-1:] == ["]"]:
-        words = ["test"] + words[1:-1]
-    if len(words) != 3 or words[0] != "test" or words[1] not in ("-f", "-e", "-s", "-r"):
-        return True
-    path = words[2][2:] if words[2].startswith("./") else words[2]
-    return path != own
+    segments, ops, cur = [], [], []
+    for w in words:
+        if w in _LIST_OPERATORS:
+            segments.append(cur)
+            ops.append(w)
+            cur = []
+        else:
+            cur.append(w)
+    segments.append(cur)
+
+    def constant(seg: list) -> bool:
+        return bool(seg) and (seg[0] in _CONSTANT_PROGRAMS or seg == ["exit", "0"])
+
+    def vacuous(seg: list) -> bool:
+        if constant(seg):
+            return True
+        if not seg or seg[0] not in _RESULT_READERS or own is None:
+            return False
+        operands = [w[2:] if w.startswith("./") else w for w in seg[1:] if not w.startswith("-") and w != "]"]
+        return bool(operands) and all(o == own for o in operands)
+    if any(op == "||" and constant(seg) for op, seg in zip(ops, segments[1:])):
+        return False
+    return not all(vacuous(seg) for seg in segments)
 
 
 def gate_evidence(finish: dict, regate: dict | None, record: dict | None,

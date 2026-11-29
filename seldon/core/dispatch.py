@@ -659,8 +659,9 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     slot, and is exempt from exclusive holds only: it is not held by an exclusive task, running or waiting, and holds
     none back. For every other hold its declaration is its lane's `writes` (what the merge lets it change, R41): it
     waits as `overlap` on a non-exclusive task, running or waiting, that touches them, and running or waiting it holds
-    them for the rest (REVIEW-001 F-10: it used to skip the overlap check and hold nothing). A full lane defers it as
-    `lane_slots`. Without `lane` the flag is ignored and every row is planned as before.
+    them for the rest (REVIEW-001 F-10: it used to skip the overlap check and hold nothing). Other lane tasks do not
+    hold it: the lane's `slots` bound them (REVIEW-002 F-05). A full lane defers it as `lane_slots`. Without `lane` the
+    flag is ignored and every row is planned as before.
     """
     from seldon.core import lane as LN
     lane_held: list = []
@@ -675,8 +676,12 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     for cand in candidates:
         c = cand["concurrency"]
         if lane and cand.get("lane"):
+            # SEL-070 (REVIEW-002 F-05, AD-038-R40 as amended by ADDENDUM 20): another lane task is not an overlap.
+            # Every lane task holds the same `writes`, so checking it against `lane_held` made two lane tasks always
+            # overlap and `slots` above 1 never act. Lane tasks are bounded by `slots`; the merge is serial and refuses
+            # a lane branch's write outside `writes` (R41), so two lane branches meet only at the rebase.
             hits = [(h["task_id"], touches_overlap(h["concurrency"], lane_decl, resources))
-                    for h in held + lane_held if not h["concurrency"]["exclusive"] and h["task_id"] != cand["task_id"]]
+                    for h in held if not h["concurrency"]["exclusive"] and h["task_id"] != cand["task_id"]]
             hits = [(tid, ov) for tid, ov in hits if ov]
             if len(lane_running) >= lane["slots"]:
                 deferred[cand["task_id"]] = {"reason": LN.DEFERRED_LANE_SLOTS, "with": list(lane_running),
@@ -901,6 +906,24 @@ class DispatchConfigError(ValueError):
 FORBIDDEN_DISPATCH_KEYS = ("cli", "model")
 
 
+def load_evidential_checks(value) -> list | None:
+    """SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): `dispatch.evidential_checks`, a list of regular
+    expressions a stop-gate check's command must match (`re.search`) to count as merge evidence. None when absent: a
+    check is then evidence unless it cannot fail (`dispatch_worktree.evidential_check`). A malformed list refuses here,
+    since a pattern that never compiles would otherwise make every check non-evidential, silently."""
+    if value is None:
+        return None
+    if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):
+        raise DispatchConfigError(f"dispatch.evidential_checks must be a non-empty list of regular expressions, got "
+                                  f"{value!r}")
+    for x in value:
+        try:
+            re.compile(x)
+        except re.error as exc:
+            raise DispatchConfigError(f"dispatch.evidential_checks: {x!r} does not compile: {exc}") from exc
+    return list(value)
+
+
 def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     """The project's `dispatch:` block, validated. Read at call time, never cached.
 
@@ -1040,6 +1063,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         raise DispatchConfigError(str(exc)) from exc
     block["candidacy_headers"] = load_candidacy_headers(block.get("candidacy_headers"))
     block["allow"] = _load_allow(block.get("allow"))
+    block["evidential_checks"] = load_evidential_checks(block.get("evidential_checks"))
     _load_parallel_config(block)
     # SEL-041 (AD-034-R29 to R37): the gate's two tiers. Validated at load, after `gate_command` (the full tier), so a
     # malformed slice refuses here and not at the first gate. Absent is no slices: every gate is full, as before.

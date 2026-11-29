@@ -1906,7 +1906,7 @@ def _classifier_reading(project_dir: Path, child_session_id: str, log_path: Path
             "breaker": QS.CLASSIFIER_BREAKER_TEXT in text}
 
 
-def _gate_reading(project_dir: Path, task_id: str, child_session_id: str) -> dict:
+def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, evidential: list | None = None) -> dict:
     """FRICTION-002 Part C at the finish: did the session's Stop gate pass when it ended?
 
     `passed` is True when the last `stop_gate` record of this launch says `pass`, or when the session declared no
@@ -1932,9 +1932,11 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str) -> dic
         # only check is that the task's own RESULT exists, which the finish already requires.
         checks = [c for p in (last.get("parts") or []) if isinstance(p, dict) for c in (p.get("checks") or [])]
         checks_run = len(checks)
-        evidential = sum(1 for c in checks if W.evidential_check(str((c or {}).get("command") or ""), task_rel))
+        # SEL-070 (REVIEW-002 F-10): `evidential` is the project's `dispatch.evidential_checks`, when it declares them.
+        counted = sum(1 for c in checks
+                      if W.evidential_check(str((c or {}).get("command") or ""), task_rel, evidential))
         return {"passed": last["verdict"] == "pass", "verdict": last["verdict"], "runs": len(gates),
-                "checks_run": checks_run, "checks_evidential": evidential,
+                "checks_run": checks_run, "checks_evidential": counted,
                 "why": None if last["verdict"] == "pass" else f"{last['verdict']}: {', '.join(last['failed'])}"}
     if declared:
         return {"passed": False, "verdict": None, "runs": 0, "why": "Parts declared and no stop gate ran"}
@@ -2786,9 +2788,22 @@ def _premise_review(project_dir, config, driver, database, domain_config, sessio
         return review
     false = review["false"]
     if not false and review.get("waiting"):
-        _premise_wait(project_dir, config, session_id, cfg, row, review["waiting"])
-        return review
+        expired = _premise_wait_expired(project_dir, cfg, row, review["waiting"])
+        if expired is None:
+            _premise_wait(project_dir, config, session_id, cfg, row, review["waiting"])
+            return review
+        # SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): the wait passed its timeout, so its premises
+        # are false now, with the Issue R6 (a) requires; c13 holds the task on it until a person resolves it.
+        false = [{**w, "outcome": S.WAIT_EXPIRED, "waited_since": expired} for w in review["waiting"]]
+        review = {**review, "false": false}
     names = "; ".join(f"line {f.get('line')}: {f.get('statement')} ({f.get('outcome')})" for f in false)
+    held = _open_premise_issue(project_dir, driver, database, row["task_id"], false)
+    if held is not None:
+        # SEL-070 (REVIEW-002 F-03): one Issue per premise episode. The same premises are false since the last
+        # refusal, no launch came between, and its Issue is open: that Issue still names them, so none is filed again.
+        click.echo(f"refused {row['task_id'][:8]}: {S.REFUSED_PREMISE_FALSE}: {names} (held on open Issue "
+                   f"{str(held)[:8]})", err=True)
+        return review
     issue_id = _file_premise_issue(project_dir, driver, database, domain_config, session_id, row, names)
     _emit(project_dir, session_id, D.EVENT_REFUSED,
           {"task_id": row["task_id"], "reason": S.REFUSED_PREMISE_FALSE, "issue_id": issue_id,
@@ -2819,6 +2834,51 @@ def _premise_wait(project_dir, config, session_id, cfg, row, waiting: list) -> N
         _record_and_push(project_dir, config, cfg)
     click.echo(f"waiting {row['task_id'][:8]}: {S.REFUSED_PREMISE_WAITING}: {shown}; run again next pass "
                f"(AD-038-R47, no Issue)", err=True)
+
+
+def _premise_wait_expired(project_dir, cfg, row, waiting: list) -> str | None:
+    """SEL-070 (REVIEW-002 F-02): the start of this task's wait when the same premises have waited past
+    `dispatch.stations.premise_wait_timeout_s` (from the later of the episode's first record and the date a premise
+    names), else None. A changed set of waiting premises is a new episode, so its clock starts again."""
+    from datetime import datetime, timezone
+
+    from seldon.core import stations as S
+    from seldon.core.events import read_events
+    prior = premise_waits(read_events(project_dir)).get(row["task_id"])
+    if prior is None or [(w.get("line"), w.get("statement")) for w in prior.get("waiting") or []] != \
+            [(w.get("line"), w.get("statement")) for w in waiting]:
+        return None
+    timeout = S.load_stations_config(cfg)["premise_wait_timeout_s"]
+    now = datetime.now(timezone.utc)
+    if all(not S.premise_wait_expired(prior.get("since"), w.get("until"), timeout, now) for w in waiting):
+        return None
+    return prior.get("since")
+
+
+def _open_premise_issue(project_dir, driver, database, task_id: str, false: list) -> str | None:
+    """SEL-070 (REVIEW-002 F-03): the open Issue of this task's newest `premise_false` refusal, when that refusal named
+    the same premises with the same outcomes and no launch came after it; else None (a new episode files its own)."""
+    from seldon.core import stations as S
+    from seldon.core.events import read_events
+    last = None
+    for e in read_events(project_dir):
+        p = e.get("payload") or {}
+        if p.get("task_id") != task_id:
+            continue
+        if e.get("event_type") == D.EVENT_REFUSED and p.get("reason") == S.REFUSED_PREMISE_FALSE:
+            last = p
+        elif e.get("event_type") == D.EVENT_LAUNCHED:
+            last = None
+    if not last or not last.get("issue_id"):
+        return None
+
+    def key(rows):
+        return [(f.get("line"), f.get("statement"), f.get("outcome")) for f in rows or []]
+    if key(last.get("false")) != key(false):
+        return None
+    with driver.session(database=database) as s:
+        rec = s.run("MATCH (i:Issue {artifact_id: $id}) RETURN i.state AS state", id=last["issue_id"]).single()
+    return last["issue_id"] if rec and rec["state"] in S.ISSUE_OPEN_STATES else None
 
 
 def _environment_wait(project_dir, session_id, cfg, held: dict) -> bool:

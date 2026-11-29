@@ -133,6 +133,11 @@ STATIONS_DEFAULTS = {
         r"pytest-\d+",
         r"\btmp[A-Za-z0-9_]{6,}\b",
     ],
+    # SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): how long a launch premise may wait before it is
+    # a false premise with its Issue, counted from the later of the wait's first record and the date the premise
+    # names. Airflow's `BaseSensorOperator.timeout` default, 60 * 60 * 24 * 7 seconds: the prior art R27's wait cites
+    # fails at its timeout, and seven days is that sensor's own default. No measured basis of seldon's own.
+    "premise_wait_timeout_s": 7 * 24 * 3600,
     # Where the projects this task's environment includes are named (premise `environment_in_flight`): a
     # `path#key` reference to a list of sibling repository names (squiddy: `squiddy/kit.yaml#environment_packages`).
     # Unset means `decisions.repositories` in this project's seldon.yaml.
@@ -177,7 +182,7 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
         raise StationsConfigError(f"dispatch.stations has unknown key(s) {unknown}; known: {sorted(STATIONS_DEFAULTS)}")
     out = {**STATIONS_DEFAULTS, **block}
     for key in ("cpi_huddle_below", "inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
-                "check_timeout_s"):
+                "check_timeout_s", "premise_wait_timeout_s"):
         v = out[key]
         # SEL-065 (factory bd6d853d): IEEE 754 NaN compares false with everything, so `nan <= 0` is False and a YAML
         # `.nan` passed this check; `.inf` passed too. A non-finite ceiling never binds and a non-finite timeout lets a
@@ -852,7 +857,9 @@ def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stre
         if stream_to is not None:
             code, merged = _streamed(argv, cwd, run_env, timeout_s, stream_to, stream_header, command)
             if code is None:
+                # SEL-070 (F-02): `timed_out` says the check gave no reading; a premise reads it as unrunnable.
                 return {**row, "outcome": "fail", "exit": None, "seconds": round(time.monotonic() - started, 3),
+                        "timed_out": True,
                         "tail": f"timed out after {timeout_s}s; output so far in {stream_to}: "
                                 f"{merged[-_TAIL_CHARS // 2:]}"}
             stdout, stderr = merged, ""
@@ -864,7 +871,7 @@ def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stre
                 "tail": str(exc)}
     except subprocess.TimeoutExpired:
         return {**row, "outcome": "fail", "exit": None, "seconds": round(time.monotonic() - started, 3),
-                "tail": f"timed out after {timeout_s}s"}
+                "timed_out": True, "tail": f"timed out after {timeout_s}s"}
     text = (stdout or "") + (stderr or "")
     if code == 0:
         outcome = "pass"
@@ -1587,6 +1594,10 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
         elif p["kind"] == "check":
             r = run(p["command"], Path(project_dir), scfg["check_timeout_s"], **interpreter_kw(scfg))
             outcome = "true" if r["outcome"] == "pass" else ("false" if r["outcome"] == "fail" else "unrunnable")
+            if r.get("timed_out"):
+                # SEL-070 (REVIEW-002 F-02): a check killed at `check_timeout_s` gave no reading, so the premise is
+                # unrunnable (a defect with its Issue), not false and never a wait that hangs every pass.
+                outcome = "unrunnable"
             if outcome == "false" and p.get("at") == "launch" and stage == "launch":
                 # SEL-065 (factory 009d7ff2, AD-038-R47): a launch premise that does not hold yet is a wait, not a
                 # factual error. Only a check that RAN and failed waits; an unrunnable one is a defect as before.
@@ -1629,10 +1640,41 @@ def premise_until(premise: dict) -> str | None:
     return None
 
 
+#: SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): the outcome a waiting launch premise is recorded
+#: with when its wait passed `premise_wait_timeout_s`: a false premise with its Issue, which c13 holds.
+WAIT_EXPIRED = "wait_expired"
+
+
+def premise_wait_expired(since: str | None, until: str | None, timeout_s: float, now: datetime) -> bool:
+    """Whether a launch-premise wait that began at `since` (the episode's first `premise_waiting` record) has passed
+    `timeout_s`. A premise that names a date (`until`) is expected to wait until then, so its timeout counts from that
+    date when it is later than `since`. Prior art: Airflow's sensor `timeout`, measured from the sensor's first poke.
+    A wait with no recorded start has not started, so it has not expired."""
+    start = _parse_ts(since)
+    if start is None:
+        return False
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if until:
+        try:
+            named = datetime.fromisoformat(until).replace(tzinfo=timezone.utc)
+        except ValueError:
+            named = None
+        if named is not None and named > start:
+            start = named
+    return (now - start).total_seconds() > timeout_s
+
+
 def is_wait_premise(premises: list, row: dict) -> bool:
     """Whether a recorded false premise `row` (line and statement) is a `check:` premise marked `at: launch` in the
     task file's current `premises`: one AD-038-R47 reads as a wait. c13 uses it to release a task held by an Issue
-    station (a) filed for such a premise before R47 (SEL-061's Issue 0e13405d)."""
+    station (a) filed for such a premise before R47 (SEL-061's Issue 0e13405d).
+
+    SEL-070 (REVIEW-002 F-03): only a row recorded `false` (its check ran and failed) reads as a wait. An `unrunnable`
+    row is a defect R47 never made a wait, and a `wait_expired` row is a wait that ended; releasing either made station
+    (a) refuse it again and file a fresh Issue on every pass."""
+    if row.get("outcome") != "false":
+        return False
     return any(p.get("kind") == "check" and p.get("at") == "launch" and p.get("statement") == row.get("statement")
                for p in premises)
 

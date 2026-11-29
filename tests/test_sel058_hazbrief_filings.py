@@ -154,6 +154,9 @@ def _block(root: Path, neo4j_driver) -> str:
                           properties={"name": "HB-221 probe", "description": "a task the round blocked",
                                       "source_file": REL},
                           actor="cc", authority="accepted")
+    # SEL-070 (REVIEW-002 F-07, AD-034-R41 as amended by ADDENDUM 17): the round blocks only a task the dispatcher
+    # launched, and R41 now holds only such a task, so the fixture records the launch its block follows.
+    append_event(root, make_event("dispatch_launched", "dispatcher", "accepted", {"task_id": tid}))
     res = _in(root, task_group, ["update", tid, "--state", "blocked", "--reason", "merge_blocked: regate_red"])
     assert res.exit_code == 0, res.output
     return tid
