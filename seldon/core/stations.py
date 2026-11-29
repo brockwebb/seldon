@@ -1599,7 +1599,10 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
         rows.append({"line": err["line"], "statement": err["text"], "kind": "unreadable", "outcome": "unreadable"})
     false = [r for r in rows if r["outcome"] in ("false", "unrunnable", "unreadable")]
     waiting = [r for r in rows if r["outcome"] == WAITING]
-    return {"declared": parsed["declared"], "premises": rows, "false": false, "waiting": waiting,
+    # `waiting` only when a premise waits: `dispatch_launched` records this review, and a launch with nothing waiting
+    # is recorded byte for byte as before (`tests/test_dispatch_serial_transcript.py`).
+    return {"declared": parsed["declared"], "premises": rows, "false": false,
+            **({"waiting": waiting} if waiting else {}),
             "judgment": [r for r in rows if r["kind"] == "judgment"], "ok": not false and not waiting}
 
 

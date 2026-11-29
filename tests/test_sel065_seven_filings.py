@@ -178,18 +178,18 @@ def test_sel061s_premise_is_a_wait_until_its_date_not_a_false_premise(tmp_path):
     assert wait["until"] == "2026-12-05" and wait["at"] == "launch"
     passed = Q.review_premises(tmp_path, text, dict(Q.STATIONS_DEFAULTS),
                                run=lambda *_a, **_k: {"outcome": "pass", "exit": 0, "tail": ""})
-    assert passed["ok"] is True and passed["waiting"] == []
+    assert passed["ok"] is True and not passed.get("waiting")
 
 
 def test_a_premise_with_no_at_is_still_false_and_an_unrunnable_wait_is_a_defect(tmp_path):
     fail = lambda *_a, **_k: {"outcome": "fail", "exit": 1, "tail": ""}  # noqa: E731
     plain = Q.review_premises(tmp_path, "**Premises:**\n- premise: x | check: false\n", dict(Q.STATIONS_DEFAULTS),
                               run=fail)
-    assert plain["false"] and not plain["waiting"]
+    assert plain["false"] and not plain.get("waiting")
     broken = Q.review_premises(tmp_path, "**Premises:**\n- premise: x | check: false | at: launch\n",
                                dict(Q.STATIONS_DEFAULTS),
                                run=lambda *_a, **_k: {"outcome": "error", "exit": None, "tail": "timeout"})
-    assert broken["false"] and broken["false"][0]["outcome"] == "unrunnable" and not broken["waiting"]
+    assert broken["false"] and broken["false"][0]["outcome"] == "unrunnable" and not broken.get("waiting")
 
 
 def test_the_date_a_wait_names_is_read_from_its_statement_or_command():
