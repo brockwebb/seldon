@@ -84,6 +84,8 @@ Part B's code.
 ## Spend
 
 - Part A's boundary: 277,904 tokens (planned share 0.5 of the 900k estimate, so 450k).
+- Part B's boundary: 387,209 tokens cumulative against the 900k estimate. Wall time was 7,826 s, most of it the
+  68-minute full suite.
 - The final figure is the dispatcher's.
 
 ## Open, for the operator or a later task
