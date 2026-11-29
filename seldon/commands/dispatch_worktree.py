@@ -750,16 +750,20 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
                   inspect_every_s=cfg["poll_interval_s"],
                   on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, task_id, reap, pid, sig),
                   on_init=named, on_spawn=spawned)
+    # REVIEW-003 F-05: `_run` has waited for the session, so its pid is free for the kernel to reuse. The finish and
+    # merge that follow can run for an hour; a pass that found this supervisor dead in that window would `killpg` a
+    # stranger's group. Before this line the pid is the live or unreaped child, and cannot have been reused.
+    _lease_update(lease_path, {}, drop=(SESSION_PGID_FIELD,))
     wall = round(time.monotonic() - started, 3)
     finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
                    code, wall, log_path, offset, spec)
 
 
-def _lease_update(lease_path: Path, fields: dict) -> None:
-    """Merge `fields` into the worktree lease's body, rewritten in place: this process's flock is on the file's
-    inode, so the file is never replaced."""
+def _lease_update(lease_path: Path, fields: dict, drop: tuple = ()) -> None:
+    """Merge `fields` into the worktree lease's body, and remove the keys in `drop`, rewritten in place: this
+    process's flock is on the file's inode, so the file is never replaced."""
     with lease_path.open("r+", encoding="utf-8") as fh:
-        body = {**json.loads(fh.read() or "{}"), **fields}
+        body = {k: v for k, v in {**json.loads(fh.read() or "{}"), **fields}.items() if k not in drop}
         fh.seek(0)
         fh.truncate()
         fh.write(json.dumps(body, indent=1) + "\n")
