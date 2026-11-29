@@ -380,6 +380,11 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
     _declare_union(project_dir, config)
     try:
         out = R.reconcile(project_dir, config, _registered_files(driver, database))
+    except R.ReconcileConfigError as exc:
+        # AD-038-R50 (SEL-069): a malformed `reconcile:` block is never replaced by a default. Nothing is committed,
+        # and a dirty tree stays on c7.
+        click.echo(f"reconcile: NOT run: {exc}", err=True)
+        return {"commits": [], "unreconciled": [], "skipped": "config_invalid"}
     except RuntimeError as exc:
         # git status failed: c7's own read reports it as tree_unreadable.
         click.echo(f"reconcile: NOT run: {exc}", err=True)
@@ -389,6 +394,9 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
             # AD-038-R23 (SEL-025): named on the pass line as its own outcome, so the log shows which report the
             # pass took in rather than one more `record:` line.
             click.echo(f"filing_committed: {', '.join(c['paths'])} -> {c['commit']} ({c['message']})")
+        elif c.get("committed") and c["class"] == "desktop_write":
+            # AD-038-R50 (SEL-069): a Desktop session's write it left uncommitted, taken in once quiet.
+            click.echo(f"desktop_write_committed: {', '.join(c['paths'])} -> {c['commit']} ({c['message']})")
         elif c.get("committed"):
             click.echo(f"record: {c['message']} -> {c['commit']}")
         else:

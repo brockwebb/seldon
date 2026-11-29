@@ -29,11 +29,24 @@ class                     paths                                                 
                           filing, and an untracked addendum to such a file (AD-038-R23)
 ``hooks``                 ``.githooks/pre-commit`` and ``.githooks/commit-msg``           bytes exactly seldon's text
                           (AD-038-R15)
+``desktop_write``         an untracked file under the project's ``desktop_commit``        unmodified for
+                          allowlist that no class above admits (AD-038-R50)               ``reconcile.desktop_quiet_s``
 ========================  ==============================================================  ==========================
 
 Anything else (a source file, a ledger edited in place, a deleted file, a hook refusal) is left for c7, which names
 the path and the reason. One commit per class, path-scoped, hooks on (R11's gate is kept). The ``filing`` class is
 the exception: one commit per filing, subject ``dispatcher: filing: <basename>``, so `git log` names each report.
+
+**A Desktop session's write left uncommitted (AD-038-R50, SEL-069).** A Desktop note is not a machine write, so R1
+does not admit it; six `stuck:dirty_tree` episodes (hazbrief HB-91, HB-148, HB-230 among them; AD-038 ADDENDUM 19
+§1) showed that a rule depending on each session running `seldon commit-governed` did not change the rate. The
+``desktop_write`` class is the backstop: an untracked file under the ``desktop_commit`` allowlist whose mtime is
+older than the quiet period is committed one file per commit through
+:func:`seldon.core.desktop_commit.commit_governed`, unchanged (the allowlist, the secret scan, the hooks, ``draft:``
+for an unverified note), and a refusal stays on c7 with its reason. A file still inside the quiet period is left and
+named with that reason; the guard is Watchman's ``settle`` and lsyncd's ``delay``. A tracked file edited in place is
+never this class's: an edit may be half a session's work. The class is last, so the register records a note's labels
+need (``decision_register``) are committed before the note's own commit is gated on them.
 
 The caller holds the lease and has no claim in flight: a `git commit` beside a working dispatched session is DD-019's
 class and an `index.lock` collision besides. This module checks neither; `seldon.commands.dispatch._reconcile` does.
@@ -43,11 +56,47 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import time
 from pathlib import Path
 
 #: The classes, in the order their commits are made. The event store first: every other class's writer also appended
-#: to it, and a reader of `git log` finds each record before the files it records.
-CLASSES = ("event_store", "prior_art", "decision_register", "cadence", "task_files", "filing", "hooks")
+#: to it, and a reader of `git log` finds each record before the files it records. `desktop_write` last (R50).
+CLASSES = ("event_store", "prior_art", "decision_register", "cadence", "task_files", "filing", "hooks",
+           "desktop_write")
+
+#: AD-038-R50 (SEL-069): seldon.yaml's block for the reconciler's own settings, and the quiet period's key.
+CONFIG_BLOCK = "reconcile"
+DESKTOP_QUIET_KEY = "desktop_quiet_s"
+
+#: The seconds an untracked Desktop write must have been unmodified before the reconciler commits it (R50). Basis:
+#: hazbrief HB-230 (AD-038 ADDENDUM 19 §1 item 3), where a Desktop session's note, its three register records and the
+#: render landed within five minutes. Twice that span, so a session still writing a note and the records that answer
+#: its labels is not committed mid-write; at the 300 s poll a forgotten write is committed within three passes.
+DESKTOP_QUIET_S_DEFAULT = 600
+
+
+class ReconcileConfigError(RuntimeError):
+    """seldon.yaml's `reconcile:` block does not parse. A RuntimeError, so the pass reports it as it reports an
+    unreadable tree (`reconcile: NOT run: ...`) and c7 refuses: a quiet period that cannot be read is never replaced
+    by a default."""
+
+
+def desktop_quiet_s(config: dict | None) -> float:
+    """`reconcile.desktop_quiet_s`, or :data:`DESKTOP_QUIET_S_DEFAULT` when the key is absent.
+
+    Raises:
+        ReconcileConfigError: The block is not a mapping, or the value is not a number of seconds, 0 or more.
+    """
+    block = (config or {}).get(CONFIG_BLOCK)
+    if block is None:
+        block = {}
+    if not isinstance(block, dict):
+        raise ReconcileConfigError(f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}")
+    value = block.get(DESKTOP_QUIET_KEY, DESKTOP_QUIET_S_DEFAULT)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        raise ReconcileConfigError(f"{CONFIG_BLOCK}.{DESKTOP_QUIET_KEY} must be a number of seconds, 0 or more, got "
+                                   f"{value!r} (AD-038-R50)")
+    return value
 
 #: AD-034-R19 (SEL-038): the classes whose files are system-written append-only JOURNALS, which a Desktop tool may
 #: append to in main while a dispatched session holds the lease, and which that session's branch may append to as
@@ -212,6 +261,28 @@ def filing_path(project_dir: Path, rel: str) -> bool:
     return is_filing_text(target.read_text(encoding="utf-8", errors="replace"))
 
 
+def _desktop_allowlist(project_dir: Path, config: dict) -> dict:
+    """`{matches, error}`: the project's `desktop_commit` allowlist as `commit_governed` reads it
+    (`desktop_commit.settings` and `kind_of`: one matcher, R49's glob dialect). A block that does not parse gives
+    `error`; every untracked path under the default roots is then named with it rather than committed, since
+    `commit_governed` would refuse each as `config_invalid`."""
+    from seldon.core import desktop_commit as DC
+    try:
+        s = DC.settings(project_dir, config)
+    except DC.CommitConfigError as exc:
+        return {"matches": lambda rel: any(rel.startswith(r) for r in DC.DEFAULT_ROOTS), "error": str(exc)}
+    return {"matches": lambda rel: DC.kind_of(rel, s) is not None, "error": None}
+
+
+def _quiet_for(path: Path, now: float) -> float | None:
+    """Seconds since `path` was last modified, or None when it cannot be stat'ed (removed between git status and
+    here). An mtime in the future (clock skew) reads as 0: not quiet."""
+    try:
+        return max(0.0, now - path.stat().st_mtime)
+    except OSError:
+        return None
+
+
 def classify(project_dir: Path, config: dict, registered: set, entries: list | None = None) -> dict:
     """Sort every dirty path into a class, or into `unreconciled` with the reason.
 
@@ -225,6 +296,7 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
         `{"classes": {class: {"paths": [...], "writers": [...], "rows": [...]}}, "unreconciled": [{path, why}]}`.
     """
     project_dir = Path(project_dir)
+    quiet_s = desktop_quiet_s(config)       # read first: a malformed value is reported by every pass, not a dirty one
     entries = dirty_entries(project_dir) if entries is None else entries
     gp = governed_paths(project_dir, config)
     jsonl = {gp["event_store"]: "event_store"}
@@ -236,6 +308,8 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
     unreconciled = []
     from seldon.core.hooks import seldon_hook_scripts
     hook_scripts = seldon_hook_scripts()
+    desktop = _desktop_allowlist(project_dir, config)
+    now = time.time()
 
     def admit(cls, path, writers, rows=()):
         classes[cls]["paths"].append(path)
@@ -302,6 +376,22 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
             else:
                 unreconciled.append({"path": path, "why": "a hook file that is not seldon's text"})
             continue
+        if not e["tracked"] and desktop["matches"](path):
+            # AD-038-R50 (SEL-069): a Desktop session's governed write it did not commit, committed once quiet.
+            if desktop["error"]:
+                unreconciled.append({"path": path, "why": f"a Desktop write under a desktop_commit block that does "
+                                                          f"not parse: {desktop['error']} (AD-038-R50)"})
+                continue
+            age = _quiet_for(project_dir / path, now)
+            if age is None:
+                unreconciled.append({"path": path, "why": "a Desktop write that cannot be read (AD-038-R50)"})
+            elif age >= quiet_s:
+                admit("desktop_write", path, ["desktop session (uncommitted)"])
+            else:
+                unreconciled.append({"path": path, "why": f"a Desktop write inside its quiet period ({int(age)} s of "
+                                                          f"reconcile.desktop_quiet_s {quiet_s:g} s); a later pass "
+                                                          f"commits it once it is quiet (AD-038-R50)"})
+            continue
         unreconciled.append({"path": path, "why": "not machine-written governed state"
                                                   + (" (untracked)" if not e["tracked"] else "")})
     return {"classes": {c: v for c, v in classes.items() if v["paths"]}, "unreconciled": unreconciled}
@@ -348,7 +438,13 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
 
     Returns:
         `{"commits": [{class, paths, writers, committed, commit?, reason?, stderr?}], "unreconciled": [{path, why}]}`.
-        A class whose commit fails (a hook refusal) contributes its paths to `unreconciled` with git's reason.
+        A class whose commit fails (a hook refusal) contributes its paths to `unreconciled` with git's reason. A
+        `desktop_write` (AD-038-R50) is one commit per file through `commit_governed`; a refusal contributes its
+        path with the refusal's text.
+
+    Raises:
+        ReconcileConfigError: `reconcile.desktop_quiet_s` is malformed (a RuntimeError, which the pass reports).
+        RuntimeError: git status failed.
     """
     if commit is None:
         from seldon.core.dispatch import commit_paths as commit
@@ -359,6 +455,14 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
         if cls not in classes or cls not in found["classes"]:
             continue
         whole = found["classes"][cls]
+        if cls == "desktop_write":
+            # AD-038-R50: one file per commit, through commit_governed with its refusals unchanged.
+            for path in whole["paths"]:
+                got = _commit_desktop_write(project_dir, config, path)
+                commits.append(got)
+                if not got["committed"]:
+                    unreconciled.append({"path": path, "why": f"commit_governed refused: {got['why']} (AD-038-R50)"})
+            continue
         # A filing is committed alone, so each report is one commit a reader finds by name (AD-038-R23); an addendum
         # that arrived with its base rides in the base's commit.
         for entry in (_filing_groups(whole) if cls == "filing" else [whole]):
@@ -371,6 +475,25 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
                 why = f"commit refused ({outcome.get('reason')})" + (f": {stderr[-1][:200]}" if stderr else "")
                 unreconciled.extend({"path": p, "why": why} for p in entry["paths"])
     return {"commits": commits, "unreconciled": unreconciled}
+
+
+def _commit_desktop_write(project_dir: Path, config: dict, path: str) -> dict:
+    """AD-038-R50: one Desktop write committed alone through `commit_governed`, unchanged, as a commit record in the
+    other classes' shape: `{class, paths, writers, message, committed, commit?, reason?, why?, stderr?, drafts}`.
+
+    `register_tasks` keeps the tool's default (False): R50 commits what a session left, and a base task file it
+    commits is then registered by `seldon cc register`, as one whose registration `commit_governed` refused is
+    (SEL-023 Part C). The graph is not touched from the reconciler."""
+    from seldon.core import desktop_commit as DC
+    out = DC.commit_governed(project_dir, [path], config)
+    rec = {"class": "desktop_write", "paths": [path], "writers": ["desktop session (uncommitted)"],
+           "message": out.message, "committed": out.committed, "drafts": [d["note"] for d in out.drafts]}
+    if out.committed:
+        rec["commit"] = out.sha
+    else:
+        detail = " ".join((out.detail or out.refusal or "unknown").split())
+        rec.update(reason=out.refusal, why=detail[:300], stderr=out.detail)
+    return rec
 
 
 def _filing_groups(entry: dict) -> list:

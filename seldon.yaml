@@ -463,6 +463,15 @@ desktop_commit:
     roots: [handoffs/]
     command: [../squiddy/.venv/bin/python, -m, squiddy.secret_scan]
 
+# AD-038-R50 (SEL-069): the lease holder commits an untracked file under the `desktop_commit` allowlist above once
+# it has been unmodified for `desktop_quiet_s` seconds, one commit per file, through `commit_governed` with its
+# refusals unchanged; a fresh file or a refusal stays on c7 with its reason. Basis: hazbrief HB-230 (AD-038 ADDENDUM
+# 19 §1), where a Desktop note, its three register records and the render landed within five minutes; twice that.
+# Prior art: Watchman's `settle`, lsyncd's `delay`. The code default (`reconcile.DESKTOP_QUIET_S_DEFAULT`), written
+# out so it can be tuned here. A malformed value stops the reconciler and is printed on every pass.
+reconcile:
+  desktop_quiet_s: 600
+
 # SEL-023 (AD-036-R17, AD-038-R20): `seldon cc file` / `seldon_cc_file` write, commit and register a task file while
 # holding `lock_file`; the dispatcher's pass holds it while it reads the tree, so neither sees the other's half-state.
 # Each side waits up to `lock_wait_s` (NO MEASURED BASIS beyond: a registration and a pass's tree-reading half each

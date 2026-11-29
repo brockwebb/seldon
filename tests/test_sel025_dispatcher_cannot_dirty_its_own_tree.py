@@ -237,7 +237,8 @@ def test_an_untracked_scratch_file_still_refuses_and_is_named(project):
     assert out.exit_code == 0, out.output
     assert "launching" not in out.output, out.output
     assert "dirty_tree" in out.output, out.output
-    assert "unreconciled: cc_tasks/scratch.md: not machine-written governed state (untracked)" in out.output, \
-        out.output
+    # SEL-069 (AD-038-R50): cc_tasks/ is a default `desktop_commit` root, so a fresh non-filing there is a Desktop
+    # write inside its quiet period, named with that reason; it is still not committed as a filing.
+    assert "unreconciled: cc_tasks/scratch.md: a Desktop write inside its quiet period" in out.output, out.output
     assert "filing_committed" not in out.output, out.output
     assert git(project, "rev-parse", "HEAD").stdout.strip() == head
