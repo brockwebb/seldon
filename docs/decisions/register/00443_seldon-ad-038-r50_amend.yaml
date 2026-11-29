@@ -1,3 +1,4 @@
+seq: 443
 event: amend
 id: seldon:AD-038-R50
 date: '2026-11-29'
@@ -20,3 +21,5 @@ changes:
   - tests/test_sel069_r50_desktop_write_reconciled.py
 written_by: seldon decision 0.1.0
 provisional_id: e31ccdbd39a175ccccda9bea1e52d606f59ce92244790724ce39afa240dbeff2
+prev_hash: 02a92d020b3d1bf1c88ede083dfda324df9cbef94be0d03f8bffb5850c1d3482
+record_hash: 1518decffec138026af31a36cc562d31fe1d25ff9eb86d884547a0e4eed5da66
