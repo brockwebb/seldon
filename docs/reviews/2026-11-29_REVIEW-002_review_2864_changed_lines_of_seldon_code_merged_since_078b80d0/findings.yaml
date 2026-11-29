@@ -1,0 +1,257 @@
+review:
+  repo: seldon
+  task: 2026-11-29_REVIEW-002_review_2864_changed_lines_of_seldon_code_merged_since_078b80d0
+  review_file: docs/reviews/2026-11-29_REVIEW-002_review_2864_changed_lines_of_seldon_code_merged_since_078b80d0/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/desktop_commit.py:521
+  summary: commit_governed now commits the deletion of any tracked file under the Desktop roots (a gated AD note, a registered
+    task file, a RESULT) with no judge; the addendum, register, ledger and secret checks run over present paths only, and
+    the pre-commit hook reads --diff-filter=ACM
+  sources:
+  - part1:L1-1
+  - part1:L4-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:1590
+  summary: 'an at: launch premise whose check ran and failed waits with no timeout, Issue, streak or alarm; the Airflow reschedule-mode
+    prior art it cites fails at a timeout'
+  sources:
+  - part1:L1-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:1636
+  summary: 'is_wait_premise compares only the statement, so c13 releases an at: launch premise refused as unrunnable; station
+    (a) refuses it again and _file_premise_issue (no dedup, seldon/commands/dispatch.py:2784) files a new factual_error Issue
+    every pass'
+  sources:
+  - part1:L2-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:204
+  summary: 'the session guard still passes grep -r and find rooted at a parent and a shell glob over the secrets directory
+    (probe: all three not refused), and PLANTED_SPELLINGS tries only the spellings the guard was patched for, so limits_tried
+    reports ok over a known gap; the root cause is a userspace denylist in place of complete mediation (PL-018)'
+  sources:
+  - part1:L3-1
+  - part1:L4-2
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-05
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:678
+  summary: every lane task holds the same lane_decl and a lane candidate is overlap-checked against it, so two lane tasks
+    always overlap and dispatch.coordination_lane.slots above 1 never acts
+  sources:
+  - part1:L2-1
+  - part1:L8-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_gate.py:200
+  summary: a leftover scheduled checkout with no ownership marker makes _clear raise GateConfigError, which maybe_run reports
+    on stderr only, every pass; no event or stuck streak records it
+  sources:
+  - part1:L2-7
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/completion_gate.py:58
+  summary: blocked_since_launch holds a task a person blocked that was never launched (launched_at -1), so R41 asks a full
+    gate or --ungated for a block the dispatcher did not make
+  sources:
+  - part1:L1-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-08
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/completion_gate.py:164
+  summary: 'the dispatcher''s by: merge completion records no completion_gate on the task and does not refuse evidence None;
+    the chain from task to gate runs only through the finish event'
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-09
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:964
+  summary: launch_andon_stops trusts andon events read from the branch's own committed store, a second trust root for events
+    (bounded to self-denial)
+  sources:
+  - part1:L3-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1000
+  summary: evidential_check treats every passing stop-gate check as merge evidence except a presence test of the task's own
+    RESULT; true, echo or ls of the RESULT count
+  sources:
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-11
+  severity: major
+  verdict: PLAUSIBLE
+  location: tests/
+  summary: no test covers lane slots above 1, an unrunnable launch premise across passes, rereferenced with a stem-prefix
+    sibling, hive words that are not paths, or a refused Desktop deletion of a task file or AD note; F-01, F-03, F-05 and
+    F-12 are invisible to the suite
+  sources:
+  - part1:L4-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say
+- id: F-12
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/ooda.py:495
+  summary: rereferenced replaces the old stem as a plain substring, so it also rewrites references to a sibling whose stem
+    starts with it
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-13
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/hive.py:78
+  summary: resolve_command resolves every word holding / against the base, so a URL or a key=a/b argument is rewritten as
+    a path
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-14
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/graph.py:409
+  summary: find_any_artifact_by_name now excludes superseded and withdrawn artifacts for every caller; paper sync, seldon
+    paper and issue lookup were not given include_superseded and now report not found for a retired artifact
+  sources:
+  - part1:L2-5
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-15
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/result.py:422
+  summary: result verify --evidence accepts an absolute or ../ path and stores only the path, with no content hash, so the
+    receipt can name a file outside the repository or one edited since
+  sources:
+  - part1:L3-2
+  - part1:L5-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-16
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/events.py:205
+  summary: the pass-scope cache copies payloads one level deep; nested lists are shared with the cache, so a caller's mutation
+    changes later reads in the pass
+  sources:
+  - part1:L2-6
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-17
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon.yaml:428
+  summary: the project premise and reference_class.command (seldon.yaml:629, seldon/core/reference_class.py:7) name /opt/anaconda3
+    and /Users/brock paths, added by the same delta that removed one machine's paths from dispatch.hive
+  sources:
+  - part1:L6-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-18
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md:34
+  summary: the README says the Neo4j tests fail when .env is sourced, CLAUDE.md says they are silently skipped, and neither
+    lists the tests that need sibling checkouts
+  sources:
+  - part1:L6-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-19
+  severity: note
+  verdict: CONFIRMED
+  location: pyproject.toml:27
+  summary: the comment says the floors are the measured 3.8 and 3.16; the floors are pytest-xdist>=3.0 and pytest-randomly>=3.12
+  sources:
+  - part1:L6-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-20
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:239
+  summary: evaluate_queue takes a view parameter it deletes, while its docstring says a trace reader sees it
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-21
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon.yaml:464
+  summary: desktop_commit.scan.command is resolved against the working directory, not WT.anchor as reference_class and hive
+    now are, so in a worktree it names a path that does not exist (pre-existing)
+  sources:
+  - part1:L8-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings
+- id: F-22
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:438
+  summary: 'the top-level review: key is factory''s review seat while seldon go reads review.document_type from the same key,
+    so review.enabled: true reads as if seldon''s audit were on'
+  sources:
+  - part1:L8-2
+  class: other
+  disposition: wont_fix
+  evidence: 'The key is factory DN-007''s declared contract (factory''s coordinator reads seldon.yaml''s review: block to
+    file REVIEW tasks; this task was generated from it), and seldon.yaml:436-437 already says on its face that seldon reads
+    none of these five keys and that seldon go''s audit section prints Not configured. Renaming it changes factory''s contract,
+    which this task may not touch. Recorded in review.md.'
