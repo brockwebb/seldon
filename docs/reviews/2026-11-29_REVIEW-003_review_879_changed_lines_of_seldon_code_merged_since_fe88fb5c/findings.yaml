@@ -1,0 +1,253 @@
+review:
+  repo: seldon
+  task: 2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c
+  review_file: docs/reviews/2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1029
+  summary: evidential_check parses a check as a shell list, but stations.check_argv runs it as argv with no shell (seldon/core/stations.py:681,
+    shlex.split); `true && pytest tests/` counts as merge evidence and exits 0 (runs /usr/bin/true with arguments); the declared
+    dispatch.evidential_checks patterns are re.search over the raw text, so `grep -q pytest <RESULT>` and `seldon gate plan`
+    count; the SEL-070 tests check the parser against itself, never through run_check
+  sources:
+  - part1:L1-1
+  - part1:L2-1
+  - part1:L4-1
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1936
+  summary: _gate_reading counts a Stop-gate check as evidential without reading its outcome; an `unrunnable` check never blocks
+    the Stop gate (seldon/core/stations.py:1163), so a gate whose only check never ran reads pass with checks_evidential >=
+    1 and the merge takes it as R26 evidence
+  sources:
+  - part1:L1-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:95
+  summary: the read guard does not refuse brace expansion (`cat parent/{secrets,x}/f`), `$'...'` quoting, a nested `sh -c`,
+    or `$(...)` substitution, and KNOWN_GAP_SPELLINGS lists only shell_variable and interpreter_string, so try_limits reports
+    ok while these pass; the denylist parser cannot converge (PL-018's OS-enforced deny is the fix)
+  sources:
+  - part1:L3-1
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:213
+  summary: command_paths takes the word after `cd` as its target, so `cd -P parent && cat secrets/f` and `cd -- parent`, and
+    `pushd parent`, are not refused; the cd_relative control plants none of them
+  sources:
+  - part1:L3-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:741
+  summary: the worktree lease keeps session_pgid (the session's pid) after _run has reaped the session; the finish and merge
+    run afterwards (up to a full gate), and a pass that finds the supervisor dead in that window killpg()s the pid, which
+    the kernel may have reused for an unrelated process group (another dispatched session, an operator's shell job)
+  sources:
+  - part1:L2-3
+  class: data_loss
+  disposition: fixed
+  task: 2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c
+  test: tests/test_review003_session_pgid.py::test_the_lease_stops_naming_the_session_group_once_the_session_has_exited
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/reconcile.py:96
+  summary: 'desktop_quiet_s accepts NaN and inf (NaN makes every Desktop write wait forever) and the `reconcile:` block accepts
+    unknown keys silently (`desktop_quiet_seconds: 5` reads as the 600 s default); SEL-065 fixed the same two defects in load_stations_config'
+  sources:
+  - part1:L2-2
+  - part1:L8-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/reconcile.py:299
+  summary: classify reads desktop_quiet_s first for every class, so a malformed `reconcile:` block also stops the event-store
+    and journal commits of the merge round (_record_own_lines), leaving a dirty journal that refuses the fast-forward
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:421
+  summary: _unreconciled catches RuntimeError (ReconcileConfigError is one) and returns [], so c7 refuses a dirty tree naming
+    no path and not the configuration error
+  sources:
+  - part1:L2-5
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-09
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:1920
+  summary: merge_completion's R41Refused is raised inside walk_to_completed after the fast-forward, so if it ever fires the
+    code is on main and the task is left in_progress with the worktree and push steps skipped; latent today (every merge path
+    sets gate_evidence)
+  sources:
+  - part1:L2-6
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-10
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/controls.py:307
+  summary: the guard expands `$VAR` and `~` with the hook process's environment, not the session shell's, so a variable set
+    earlier in the same command line resolves differently (false refusals and misses)
+  sources:
+  - part1:L3-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-11
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1001
+  summary: the KLUDGE that keeps reading the branch's event store for a pre-SEL-065 stop names its teardown as 2026-11-29
+    (today) with no task to remove it; the filter it applies checks only fields the session writes
+  sources:
+  - part1:L3-4
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-12
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/completion_gate.py:178
+  summary: 'merge_completion accepts any truthy evidence.source, not one of the gate_evidence sources, and does not check
+    the record it names exists; only the dispatcher passes by: merge today'
+  sources:
+  - part1:L3-5
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-13
+  severity: minor
+  verdict: CONFIRMED
+  location: tests/
+  summary: 'no test covers NaN/inf desktop_quiet_s, brace/ANSI-C/cd -P guard spellings, session_pgid after exit, a malformed
+    reconcile: block in the merge round, or a Stop gate of only unrunnable checks'
+  sources:
+  - part1:L4-2
+  class: other
+  disposition: duplicate
+  evidence: 'Each case is the test half of another finding and is owed by that finding''s fix: F-05''s red test (tests/test_review003_session_pgid.py)
+    covers session_pgid; F-02 and the F-03/F-04/F-06/F-07 rows are queued to SEL-072 and SEL-073, whose task files require
+    a red test per finding.'
+- id: F-14
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:1910
+  summary: stations_live()['worktree'] is an identity test on a module binding (SUPERVISOR_INSPECTOR is holder_inspector),
+    so R9's liveness reads true whether or not a supervisor's inspector ever ran
+  sources:
+  - part1:L4-3
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-15
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/completion_gate.py:182
+  summary: completion_gate holds one of four kinds of id under one name, and a stop_gate completion records no reference at
+    all, so the chain from a completed task to its gate breaks at the weakest evidence
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-16
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/reconcile.py:484
+  summary: the reconciler commits a quiet Desktop task file through commit_governed without registering it, and nothing reports
+    a committed-but-unregistered task file, so it may never become a candidate
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-17
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:113
+  summary: README's Current State says Phase A (markdown files) is active and Neo4j and parallel dispatch are future; Neo4j
+    is required and parallel dispatch ships
+  sources:
+  - part1:L1-3
+  - part1:L6-1
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-18
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:468
+  summary: desktop_commit.deletable (SEL-070) appears in no example in seldon.yaml; a consumer learns the key only from a
+    refusal message
+  sources:
+  - part1:L6-2
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships
+- id: F-19
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/dispatch.py:686
+  summary: lane tasks are no longer checked against each other's writes, so two lane tasks editing one file meet only at the
+    rebase (rebase_conflict) instead of being deferred
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: wont_fix
+  evidence: 'Deliberate: AD-038-R40 as amended by ADDENDUM 20 (SEL-070, REVIEW-002 F-05) bounds lane tasks by slots and leaves
+    their overlap to the serial merge, whose rebase conflict blocks the task with its branch kept (nothing lost). The reviewer''s
+    alternative (per-task concurrency.paths inside the lane) changes that ruling, which a review may not do; recorded in review.md.'
+- id: F-20
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:1597
+  summary: a launch premise check that times out once is now unrunnable (an Issue and a c13 hold) rather than a wait, so one
+    slow pass under load needs a person to resolve an Issue
+  sources:
+  - part1:L7-4
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
+- id: F-21
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/stations.py:1571
+  summary: _parse_ts is defined twice in stations.py; the second (None on a bad value) replaces the first (raising) for every
+    caller, so callers at lines 571, 746 and 775 subtract None (TypeError) on a malformed timestamp
+  sources:
+  - part1:lint
+  class: other
+  disposition: queued
+  task: 2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings
