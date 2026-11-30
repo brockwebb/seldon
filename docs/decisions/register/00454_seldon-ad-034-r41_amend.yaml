@@ -1,3 +1,4 @@
+seq: 454
 event: amend
 id: seldon:AD-034-R41
 date: '2026-11-29'
@@ -27,3 +28,5 @@ changes:
   - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
 written_by: seldon decision 0.1.0
 provisional_id: c9086a250c9c9bfb2f5af732c3d3042ba2e8a7fd160c5e0c018dd1aa667d8b8e
+prev_hash: d084ad16716f5fc14ac66f4df20f7a872519a6de736588098d3eb4690f8c76e0
+record_hash: c20e15b0a165e1316387de66f14741bd6d92539090649d09ff12c796f1adddf4
