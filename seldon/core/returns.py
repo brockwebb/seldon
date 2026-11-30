@@ -510,7 +510,9 @@ def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, 
             row = s.run("MATCH (t:Artifact:ResearchTask {artifact_id: $id}) RETURN t.state AS st",
                         id=answered.artifact_id).single()
         state = row["st"] if row else None
-        if state is None or state in terminal_states(domain_config, "ResearchTask"):
+        # SEL-074: `completed` is not terminal (`verified` follows it) but is closed; walking it again only reported a
+        # "completed -> completed" closure that changed nothing (aacps AP-10's re-run).
+        if state is None or state == "completed" or state in terminal_states(domain_config, "ResearchTask"):
             return None
         walk_to_completed(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                           artifact_id=answered.artifact_id, current_state=state, actor=actor, session_id=None)

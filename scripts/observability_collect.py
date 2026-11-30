@@ -398,8 +398,8 @@ CLAUDE_WORKTREE_DIR = ".claude/worktrees"
 
 def claude_dir_key(path: Path) -> str:
     """The name Claude Code gives `~/.claude/projects/<key>` for a working directory: every character that is not a
-    letter or a digit becomes `-` (observed: `/Users/b/GitHub/seldon/.claude/worktrees/x` ->
-    `-Users-b-GitHub-seldon--claude-worktrees-x`, `icsp_notebook` -> `icsp-notebook`). Lossy, so it is the fallback;
+    letter or a digit becomes `-` (observed: `/r/GitHub/seldon/.claude/worktrees/x` ->
+    `-r-GitHub-seldon--claude-worktrees-x`, `icsp_notebook` -> `icsp-notebook`). Lossy, so it is the fallback;
     a transcript's own `cwd` is read first (`project_of`)."""
     return re.sub(r"[^A-Za-z0-9]", "-", str(path))
 

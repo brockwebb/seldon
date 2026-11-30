@@ -245,6 +245,8 @@ def test_a_second_filing_named_after_the_return_is_closed_by_that_return(pair, n
     second = _invoke("return", rel, "--answers", "producer:2026-11-28_consumer_filing_two")
     assert second.exit_code == 0, second.output
     assert "already filed" in second.output and f"filing {two[:8]} closed by its return" in second.output
+    # A filing an earlier run closed is reported as closed, not walked "completed -> completed" (seen on aacps AP-10).
+    assert f"filing {one[:8]} was already closed" in second.output, second.output
     assert _prop(neo4j_driver, two, "state", TEST_DATABASE) == "completed"
     assert _returns_in(consumer) == written, "no second return"
 
