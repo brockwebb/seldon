@@ -9,6 +9,23 @@ pending register records), `deea558` (a completed filing re-run reads "already c
 and SEL-065/SEL-066 as format models. QC-001's hit (AD-037, `qc.py`) is the FC-26-L1 consumer the task already
 names. None changed the approach.
 
+## Round two (ADDENDUM 02)
+
+The merge gate's one red was `tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid`
+(`main_kept_moving`). Round two redid neither Part and filed no return or filing.
+
+- Replay: noted this branch's tip `049253d` (main at round-two launch), `git reset --hard worktree-proud-imagining-lake`
+  (`c60ae5f`), `git rebase 049253d`: all 10 commits applied with no stop. Replayed tip before this section: `09ddaf8`.
+- Step 4, the test alone five times (`python -m dotenv run -- env PYTHONPATH=. python -m pytest "tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid" -q -p no:cacheprovider`):
+  1. `1 failed in 89.78s`. Task `a` `merge_blocked`, reason `main_kept_moving`, attempts 3; task `b` merged. Load 13.44 9.64 13.76.
+  2. `1 passed in 45.36s`. Load 10.64 9.85 13.41.
+  3. `1 passed in 41.77s`. Load 11.15 10.07 13.30.
+  4. `1 passed in 42.07s`. Load 9.66 9.81 13.04.
+  5. `1 passed in 39.78s`. Load 9.17 9.74 12.86.
+- Step 5 judgement: one red in five, and its reason is `main_kept_moving`. That is the known intermittent at its known
+  rate (SEL-048: 2 of 20 alone; Issue `88c9f4d8`). The red came on the run with the highest load. No comparison run on
+  main was needed. The merge gate re-runs.
+
 ## What was done
 
 All five filings are answered. The four code filings are fixed, each with a test that failed on the base first. FC-26
