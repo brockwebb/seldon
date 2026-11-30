@@ -1,0 +1,181 @@
+review:
+  repo: seldon
+  task: 2026-11-30_REVIEW-004_review_884_changed_lines_of_seldon_code_merged_since_3b2d2be1
+  review_file: docs/reviews/2026-11-30_REVIEW-004_review_884_changed_lines_of_seldon_code_merged_since_3b2d2be1/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1100
+  summary: evidential_check still counts commands that run no test as merge evidence. With seldon.yaml's declared patterns,
+    `pytest --version`, `pytest --co -q`, `pytest-watch`, `bash x.sh -c pytest` (a -c after a script operand, _shell_string
+    :1092) and `sh -c "cd .. && pytest"` all return True; undeclared, `grep -e x cc_tasks/x_RESULT.md` returns True (:1144).
+    This is the fourth review round on the same deny-list parser (REVIEW-001 F-08, REVIEW-002 F-10, REVIEW-003 F-01); the
+    tests check the classifier only against forms its author thought of
+  sources:
+  - part1:L2-1
+  - part1:L2-2
+  - part1:L2-3
+  - part1:L2-4
+  - part1:L4-1
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/result.py:398
+  summary: evidence_receipt requires only that the evidence file is inside the project and exists; nothing requires it to
+    be tracked, so an untracked or gitignored file seals a receipt into the shared graph that every other checkout's
+    `seldon verify` (seldon/commands/verify.py:966) reports missing, including dispatched worktrees whose Stop gates
+    run `seldon verify`
+  sources:
+  - part1:L5-1
+  - part1:L4-3
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file
+- id: F-03
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/verify.py:957
+  summary: check_evidence_receipts checks every Result with a receipt in any state, so a stale Result whose evidence file
+    later changes fails `seldon verify` until it is re-verified; the reviewer's "no remedy" is wrong (stale -> verified
+    is an edge, seldon/domain/research.yaml:1315), but a Result nobody means to use keeps the check red
+  sources:
+  - part1:L1-1
+  - part1:L4-3
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:93
+  summary: recorded_inspector records supervisor_inspected after its first call even when inspect_in_flight returned
+    a skipped result ("another inspector holds the stations lock", seldon/commands/dispatch_stations.py:79) and inspected
+    nothing, so `seldon dispatch status` can report an inspection that never ran (the failure REVIEW-003 F-14 set out to
+    prevent); the test covers no skipped first call
+  sources:
+  - part1:L2-5
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-05
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/stations.py:1708
+  summary: premise_timeout_streaks ends every premise's timeout streak on any premise_false refusal for the task, so a
+    timed-out premise B restarts its count whenever an unrelated premise A is refused false; the docstring states the
+    episode rule but not why it should cover premises the refusal does not name
+  sources:
+  - part1:L2-6
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-06
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/lane.py:189
+  summary: review_project_premises reads a project premise whose check did not pass as false at once, while task premises
+    now wait premise_timeouts_before_unrunnable consecutive timeouts (seldon/commands/dispatch.py:2855); two premise paths,
+    two timeout policies
+  sources:
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2605
+  summary: _parse_ts is defined twice in seldon/core/dispatch.py (:2041 and :2605, pyflakes F811), the defect class
+    REVIEW-003 F-21 fixed in stations.py; the two are compatible today, and stations._parse_ts (seldon/core/stations.py:979)
+    does not make a naive timestamp UTC, so `now - written` (:1469) would raise TypeError on one
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-08
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/hive.py:71
+  summary: a command argument is joined to the checkout only when it starts with ./ or ../ (SEL-071, POSIX exec reading);
+    a consumer's bare `{python} scripts/hive.py` that was resolved before is not now, and no config load warns about it
+  sources:
+  - part1:L7-4
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-09
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/completion_gate.py:183
+  summary: EVIDENCE_SOURCES labels gate_record's coverage.recorded as ledger_commit even when the deciding line came from a
+    gate_recorded event under branch_line discard (seldon/commands/dispatch_worktree.py:1676), which no ledger commit holds
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/paper.py:243
+  summary: paper sync prints refs_retired only for UPDATED sections; sync_section computes it for a REGISTERED section and
+    it is never shown (seldon/paper/sync.py:584), and an UNCHANGED section never computes it, so a section citing a Result
+    retired after its last edit is linked to it with no note
+  sources:
+  - part1:L5-3
+  class: other
+  disposition: queued
+  task: 2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings
+- id: F-11
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:782
+  summary: the reviewer's claim that a _run that raises after reaping its child leaves session_pgid in the worktree lease,
+    reopening the pid-reuse window REVIEW-003 F-05 closed
+  sources:
+  - part1:L2-7
+  - part1:L4-4
+  class: other
+  disposition: rejected
+  evidence: shown wrong on reading. An exception out of _supervise unwinds through dispatch_supervise's finally
+    (seldon/commands/dispatch_worktree.py:727-728), whose lease.__exit__ (seldon/core/dispatch.py:2312-2330) rewrites the
+    lease body whole (Lease.write truncates, :2298) to holder/pid/task None, last_holder, acquired_at, released_at and the
+    launch extras; `supervising`, `pgid` and `session_pgid` are not among them, and _terminate_orphaned_session
+    (dispatch_worktree.py:537) returns False without `supervising`. A supervisor killed hard runs no Python at all, so
+    the try/finally the reviewer proposes would not run either; that case is F-05's own window, before _run returns.
+- id: F-12
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:994
+  summary: launch_andon_stops no longer reads the branch's committed store; the teardown rests on a 2026-11-29 survey that
+    no pre-SEL-065 launch was unfinished in any repository, with no executable check
+  sources:
+  - part1:L1-2
+  class: other
+  disposition: wont_fix
+  evidence: the removal is the decided teardown of REVIEW-003 F-11's KLUDGE (AD-037 ADDENDUM 09, applied by SEL-072). The
+    premise is about launches made by a seldon older than SEL-065; every launch since then writes stops to the primary's
+    store, so the set it covers can only shrink, and a check for it would test a population that no code path can grow.
+- id: F-13
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:449
+  summary: the project premise runs factory's cost_manager.py under `{python}`, the interpreter running seldon, from a
+    sibling checkout `../factory`; a machine whose seldon interpreter lacks factory's dependencies, or a clone without
+    factory beside it, has every launch refused project_premise_false
+  sources:
+  - part1:L3-1
+  - part1:L6-1
+  class: other
+  disposition: wont_fix
+  evidence: seldon.yaml is seldon's own project configuration on the operator's portfolio, not a shipped default; a
+    consumer project writes its own `dispatch.project_premises` (`seldon project new`). The hive's mint_command
+    (seldon.yaml:436) already runs factory's scripts under `{python}` the same way, and a missing script fails closed
+    (no launch), which is the premise's purpose (no launch on a grant not shown unspent).
