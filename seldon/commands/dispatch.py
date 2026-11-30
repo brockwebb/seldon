@@ -1961,7 +1961,7 @@ def _classifier_reading(project_dir: Path, child_session_id: str, log_path: Path
             "breaker": QS.CLASSIFIER_BREAKER_TEXT in text}
 
 
-def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, evidential: list | None = None) -> dict:
+def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, evidential=None) -> dict:
     """FRICTION-002 Part C at the finish: did the session's Stop gate pass when it ended?
 
     `passed` is True when the last `stop_gate` record of this launch says `pass`, or when the session declared no
@@ -1971,7 +1971,7 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
     when the session declared a Part but no gate ran (a hook that never ran is not a pass)."""
     from seldon.commands import dispatch_worktree as W
     from seldon.core.events import read_events
-    gates, declared, task_rel, last_id = [], False, None, None
+    gates, declared, last_id = [], False, None
     for e in read_events(project_dir):
         p = e.get("payload") or {}
         if e.get("event_type") == QS.EVENT_STOP_GATE and p.get("child_session_id") == child_session_id:
@@ -1979,8 +1979,6 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
             last_id = e.get("event_id")
         elif e.get("event_type") == QS.EVENT_PART_COMPLETE and p.get("task_id") == task_id:
             declared = True
-        elif e.get("event_type") == D.EVENT_LAUNCHED and p.get("child_session_id") == child_session_id:
-            task_rel = p.get("source_file")
     if gates:
         last = gates[-1]
         # SEL-042 (AD-034-R26): how many checks the last gate ran. A pass that ran none verified nothing, and the
@@ -1988,11 +1986,12 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
         # only check is that the task's own RESULT exists, which the finish already requires.
         checks = [c for p in (last.get("parts") or []) if isinstance(p, dict) for c in (p.get("checks") or [])]
         checks_run = len(checks)
-        # SEL-070 (REVIEW-002 F-10): `evidential` is the project's `dispatch.evidential_checks`, when it declares them.
-        # SEL-072 (REVIEW-003 F-02): only a check that ran and passed counts. An `unrunnable` check never blocks the
-        # Stop gate (`stations.stop_gate`), so a gate whose only check never ran passes, and it proved nothing.
+        # SEL-076 (REVIEW-004 F-01): `evidential` is the project's `dispatch.evidence_commands` (None: the default),
+        # the allow-list a check's executed argv must begin with. SEL-072 (REVIEW-003 F-02): only a check that ran and
+        # passed counts. An `unrunnable` check never blocks the Stop gate (`stations.stop_gate`), so a gate whose only
+        # check never ran passes, and it proved nothing.
         counted = sum(1 for c in checks if (c or {}).get("outcome") == "pass"
-                      and W.evidential_check(str((c or {}).get("command") or ""), task_rel, evidential))
+                      and W.evidential_check(str((c or {}).get("command") or ""), evidential))
         # SEL-072 (REVIEW-003 F-15): `event_id` names the `stop_gate` event read, so a merge on this gate's evidence
         # records which gate (`completion_gate`, kind `stop_gate`).
         return {"passed": last["verdict"] == "pass", "verdict": last["verdict"], "runs": len(gates),

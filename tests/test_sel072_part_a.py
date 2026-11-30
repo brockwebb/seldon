@@ -30,10 +30,11 @@ from seldon.core.events import append_event, make_event
 OWN = "cc_tasks/2026-11-29_x.md"
 RESULT = "cc_tasks/2026-11-29_x_RESULT.md"
 PY = sys.executable
-#: seldon's own `dispatch.evidential_checks` (seldon.yaml), read from the file so this test follows the declaration.
-SELDON_PATTERNS = D.load_evidential_checks(
+#: seldon's own `dispatch.evidence_commands` (seldon.yaml), read from the file so this test follows the declaration.
+#: SEL-076 (AD-034 ADDENDUM 19): the regular expressions became command templates; the name is kept for the diff.
+SELDON_PATTERNS = D.load_evidence_commands(
     __import__("yaml").safe_load((Path(__file__).resolve().parent.parent / "seldon.yaml").read_text())
-    ["dispatch"]["evidential_checks"])
+    ["dispatch"]["evidence_commands"])
 
 
 @pytest.fixture
@@ -73,7 +74,7 @@ RUN_ON_RED = [
 def test_part_a_a_check_classified_evidence_does_not_pass_on_a_red_tree(red_tree, command, patterns):
     """REVIEW-003 F-01 (L4-1): the classifier is checked against the runner, not against its own shell model."""
     r = Q.run_check(command, red_tree, 120)
-    if W.evidential_check(command, OWN, patterns):
+    if W.evidential_check(command, patterns):
         assert r["outcome"] != "pass", (command, r.get("tail"))
 
 
@@ -85,15 +86,16 @@ def test_part_a_a_check_classified_evidence_does_not_pass_on_a_red_tree(red_tree
 def test_part_a_the_reported_vacuous_checks_pass_on_a_red_tree_and_are_no_evidence(red_tree, command, patterns):
     """The negative half: each of these passes on the red tree (so it proves nothing), and none counts."""
     assert Q.run_check(command, red_tree, 120)["outcome"] == "pass", command
-    assert not W.evidential_check(command, OWN, patterns), command
+    assert not W.evidential_check(command, patterns), command
 
 
 @pytest.mark.parametrize("command,evidential", [
     ("seldon gate plan", False),                    # F-01: prints a plan and exits 0 whatever the tree holds
     ("seldon gate main", False),                    # gates main, not this branch
     ("seldon gate run --full", True),
-    ("seldon verify", True),
-    ("env PYTHONPATH=. seldon verify", True),
+    # SEL-076 (AD-034 ADDENDUM 19): `seldon verify` checks the graph, not the branch's code; no longer evidence.
+    ("seldon verify", False),
+    ("env PYTHONPATH=. seldon verify", False),
     ("python -m pytest tests/ -q", True),
     ("pytest tests/", True),
     ("grep -q pytest " + RESULT, False),            # F-01: matched `\bpytest\b` anywhere in the text
@@ -102,11 +104,12 @@ def test_part_a_the_reported_vacuous_checks_pass_on_a_red_tree_and_are_no_eviden
     ("true && pytest tests/", False),
     ('python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest tests/ -q '
      '-p no:cacheprovider -k "sel072 and part_a"', True),     # this task's own acceptance check
-    ("bash -o pipefail -c 'pytest tests/ && seldon verify'", True),
+    ("bash -o pipefail -c 'pytest tests/ && seldon verify'", False),   # SEL-076: every command in the chain
+    ("bash -o pipefail -c 'pytest tests/ && seldon gate run'", True),
     ("sh -c 'grep -q pytest x; pytest tests/'", False),   # only an `&&` chain is classified (conservative)
 ])
 def test_part_a_declared_patterns_match_the_executed_program_and_subcommand(command, evidential):
-    assert W.evidential_check(command, OWN, SELDON_PATTERNS) is evidential, command
+    assert W.evidential_check(command, SELDON_PATTERNS) is evidential, command
 
 
 def test_part_a_the_executed_command_is_what_check_argv_runs():

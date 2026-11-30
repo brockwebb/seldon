@@ -199,17 +199,25 @@ def coverage(repo: Path, tip: str, decl: dict, housekeeping, read: tuple | list 
 
     `{covered, tip, recorded, reason}`: `recorded` is the commit of the line that decided, `reason` is None when
     covered, `no_line` when no line covers the tip's tree, `recorded_fail` when the newest such line is not a pass.
+
+    SEL-076 (REVIEW-004 F-09): when a line decided, `recorded_kind` says where it came from: `ledger_commit` (the
+    ledger at `tip` holds it) or `gate_recorded` (a line in `read`, which no ledger commit holds: `branch_line:
+    discard`), and for the latter `recorded_event` names the `gate_recorded` event, when `read`'s entry carries its id
+    as a third element (`dispatch_worktree._read_lines`).
     """
-    lines = ledger_lines(repo, tip, decl) + [tuple(x) for x in read]
-    for commit, passed in reversed(lines):
+    lines = [(c, p, None) for c, p in ledger_lines(repo, tip, decl)] + \
+        [(x[0], x[1], {"event_id": x[2] if len(x) > 2 else None}) for x in read]
+    for commit, passed, read_from in reversed(lines):
         diff = tree_differences(repo, commit, tip, decl.get("tree_paths"))
         if diff is None:
             continue
         rest = set(diff) - {decl["ledger"]}
         if rest and not rest <= set(housekeeping(sorted(rest))):
             continue
+        origin = {"recorded_kind": "ledger_commit"} if read_from is None else \
+            {"recorded_kind": "gate_recorded", "recorded_event": read_from["event_id"]}
         return {"covered": passed, "tip": tip, "recorded": commit, "lines": len(lines),
-                "reason": None if passed else "recorded_fail"}
+                "reason": None if passed else "recorded_fail", **origin}
     return {"covered": False, "tip": tip, "recorded": None, "lines": len(lines), "reason": "no_line"}
 
 

@@ -873,7 +873,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     result_rel = f"cc_tasks/{stem}_RESULT.md"
     committed = WT.show(project_dir, branch, result_rel) is not None
     classifier = S._classifier_reading(project_dir, extra["child_session_id"], log_path, offset)
-    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get("evidential_checks"))
+    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get(D.EVIDENCE_COMMANDS_KEY))
     db_failure = None
     try:
         graph_state = S._state_of(driver, database, task_id)
@@ -1043,35 +1043,37 @@ def launch_andon_stops(project_dir: Path, task_id: str, child_session_id: str) -
     return sorted(out, key=lambda s: str(s.get("timestamp") or ""))
 
 
-#: SEL-070 (REVIEW-002 F-10): programs whose exit does not depend on the branch they run on (POSIX `true` and `:`,
-#: `echo` and `printf`). A command made only of these cannot fail, so it proves nothing. `exit` is a shell builtin,
-#: met only inside a `sh -c` string.
-_CONSTANT_PROGRAMS = ("true", ":", "echo", "printf")
-#: Programs that only read a file they are given. Given only the task's own RESULT, which the finish already requires,
-#: they prove nothing either (SEL-062's `test -f`, generalised to every reader of that one file).
-_RESULT_READERS = ("test", "[", "ls", "cat", "stat", "wc", "head", "tail", "file")
-#: SEL-072 (REVIEW-003 F-01): readers whose first operand is a pattern, not a file (unless `-e` or `-f` names it):
-#: `grep -q pytest <RESULT>` reads only the RESULT, which the session wrote.
-_PATTERN_READERS = ("grep", "egrep", "fgrep", "rg")
-#: The shell's list operators, read only inside a `sh -c` string (SEL-072: outside one they are argv words).
-_LIST_OPERATORS = ("&&", "||", ";", "|", "&")
 #: SEL-072 (REVIEW-003 F-01): programs that run a string as a shell list when given `-c`.
 _SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 #: `python`, `python3`, `python3.12` and the like: an interpreter whose `-m <module>` is the program that runs.
 _PYTHON_RE = re.compile(r"python(?:\d+(?:\.\d+)*)?$")
-#: `env`'s options that take a value (POSIX `-u`; GNU and BSD `-C`, `-P`). `-S` splits a string into argv, which this
-#: reading does not model, so a command using it is read as `env` itself.
-_ENV_VALUE_OPTIONS = ("-u", "-C", "-P")
+#: `env`'s options that take a value (POSIX `-u`; BSD `-P`). SEL-076 (REVIEW-004 F-01): `-C`/`--chdir` (GNU) runs the
+#: program in another directory and `-S`/`--split-string` splits a string into argv, which this reading does not
+#: model; a command using either is read as `env` itself, which is never an evidence command.
+_ENV_VALUE_OPTIONS = ("-u", "-P")
+_ENV_OPAQUE_OPTIONS = ("-C", "--chdir", "-S", "--split-string")
+#: SEL-076 (REVIEW-004 F-01): variables pytest reads as extra arguments or plugins (`PYTEST_ADDOPTS=--co`, pytest's
+#: "Environment variables" reference). A launcher that sets one is read as the launcher itself.
+_PYTEST_ARGV_VARS = ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")
 #: python-dotenv's CLI options that take a value, before `run` (`dotenv --help`, python-dotenv 1.x).
 _DOTENV_VALUE_OPTIONS = ("-f", "--file", "-q", "--quote", "-e", "--export")
+#: SEL-076 (REVIEW-004 F-01): options that make any program print and exit 0 without doing its work (click's and
+#: argparse's help, the usual version flags). Never evidence, whatever the template.
+_NEVER_ANY = ("--help", "-h", "--version", "-V")
+#: SEL-076 (REVIEW-004 F-01): pytest's options that run no test (`pytest --help`, pytest 8.x): help and version,
+#: collection only, the fixture, marker and cache listings, the setup plan, and `--pyargs` (tests of an installed
+#: package, not the tree). pytest refuses abbreviated long options, so these exact spellings are the whole set.
+_PYTEST_NEVER = ("--version", "-V", "--help", "-h", "--co", "--collect-only", "--fixtures", "--funcargs",
+                 "--fixtures-per-test", "--markers", "--cache-show", "--setup-plan", "--setup-only", "--pyargs")
+#: pytest's short options that take a value (`-k EXPRESSION`, `-m MARKEXPR`, `-r chars`, `-W`, `-c FILE`, `-p name`,
+#: `-o OVERRIDE_INI`, xdist's `-n`). In a cluster such as `-qk x`, the rest of the word or the next word is the value.
+_PYTEST_VALUE_SHORTS = "kmrWcpon"
+#: SEL-076: an `-o`/`--override-ini` value that names pytest's `addopts` adds arguments this reading cannot see.
+_PYTEST_ADDOPTS_INI = "addopts"
 
 
-def executed_command(command: str, interpreter: str | None = None) -> list | None:
-    """SEL-072 (REVIEW-003 F-01): the program a check runs and its arguments, as `stations.check_argv` executes it: no
-    shell, so `&&` and `||` are argv words. Launchers whose exit is their child's are read through: `env [-i] [-u V]
-    [NAME=VALUE...]`, `<python> -m <module>` (the module is the program, as `check_argv` maps `pytest` and `seldon`)
-    and `python -m dotenv [options] run [--override|--no-override] [--]`. None when the command does not parse, which
-    the runner records `unrunnable`."""
+def _launch_reading(command: str, interpreter: str | None = None) -> list | None:
+    """`executed_command`'s reading; see there."""
     from seldon.core.stations import check_argv
     try:
         argv = check_argv(command, interpreter)
@@ -1086,105 +1088,188 @@ def executed_command(command: str, interpreter: str | None = None) -> list | Non
         elif prog == "env":
             rest, i = argv[1:], 0
             while i < len(rest) and (rest[i].startswith("-") or "=" in rest[i]):
-                if rest[i] == "-S" or rest[i].startswith("--split-string"):
-                    return argv
-                i += 2 if rest[i] in _ENV_VALUE_OPTIONS else 1
+                word = rest[i]
+                if word.split("=", 1)[0] in _ENV_OPAQUE_OPTIONS or word.startswith(("-C", "-S")) \
+                        or word.split("=", 1)[0] in _PYTEST_ARGV_VARS:
+                    return ["env", *rest]
+                i += 2 if word in _ENV_VALUE_OPTIONS else 1
             if i >= len(rest):
-                return argv
+                return ["env", *rest]
             argv = rest[i:]
         elif prog == "dotenv":
             rest, i = argv[1:], 0
             while i < len(rest) and rest[i].startswith("-"):
                 i += 2 if rest[i] in _DOTENV_VALUE_OPTIONS else 1
             if i >= len(rest) or rest[i] != "run":
-                return argv
+                return ["dotenv", *rest]
             i += 1
             while i < len(rest) and rest[i] in ("--override", "--no-override"):
                 i += 1
             if i < len(rest) and rest[i] == "--":
                 i += 1
             if i >= len(rest):
-                return argv
+                return ["dotenv", *rest]
             argv = rest[i:]
         else:
             return [prog, *argv[1:]]
-    return argv
+    return [Path(argv[0]).name, *argv[1:]] if argv else argv
+
+
+def executed_command(command: str, interpreter: str | None = None) -> list | None:
+    """SEL-072 (REVIEW-003 F-01): the program a check runs and its arguments, as `stations.check_argv` executes it: no
+    shell, so `&&` and `||` are argv words. Launchers whose exit is their child's are read through: `env [-i] [-u V]
+    [NAME=VALUE...]`, `<python> -m <module>` (the module is the program, as `check_argv` maps `pytest` and `seldon`)
+    and `python -m dotenv [options] run [--override|--no-override] [--]`. None when the command does not parse, which
+    the runner records `unrunnable`.
+
+    SEL-076 (REVIEW-004 F-01): a launcher this reading cannot follow is returned as itself (`env`, `dotenv`): `env -C`
+    (another directory), `env -S` (a split string), `env PYTEST_ADDOPTS=...` (arguments pytest reads from its
+    environment), `dotenv` without `run`. No evidence command starts with a launcher (`NO_EVIDENCE_PROGRAMS`), so each
+    is no evidence: the fail-safe reading of a form not modelled."""
+    return _launch_reading(command, interpreter)
 
 
 def _shell_string(argv: list) -> str | None:
-    """The string a `sh -c <string>` (options before `-c` allowed, as `bash -o pipefail -c`) runs, else None."""
-    if not argv or argv[0] not in _SHELLS or "-c" not in argv:
+    """The string a `sh -c <string>` runs, else None. SEL-076 (REVIEW-004 F-01): only options may come before `-c`
+    (`bash -o pipefail -c`, `-o` and `+o` taking a value): in `bash x.sh -c pytest` the shell runs the script `x.sh`
+    with `-c` as its argument, so that is not a `-c` invocation."""
+    if not argv or argv[0] not in _SHELLS:
         return None
-    i = argv.index("-c")
-    return argv[i + 1] if i + 1 < len(argv) else None
+    i = 1
+    while i < len(argv):
+        w = argv[i]
+        if w == "-c":
+            return argv[i + 1] if i + 1 < len(argv) else None
+        if w in ("-o", "+o"):
+            i += 2
+        elif w.startswith(("-", "+")) and w not in ("-", "--"):
+            i += 1
+        else:
+            return None     # an operand: a script, run with what follows as its arguments
+    return None
 
 
-def evidential_check(command: str, task_rel: str | None, patterns: list | None = None) -> bool:
-    """Whether a passing stop-gate check is merge evidence (AD-034-R26 as amended by ADDENDUMs 17 and 18).
+def evidential_check(command: str, templates=None) -> bool:
+    """Whether a passing Stop gate check is merge evidence (AD-034-R26 as amended by ADDENDUMs 17, 18 and 19).
 
-    SEL-062 (REVIEW-001 F-08) excluded one form, a presence test of the task's own RESULT. SEL-070 (REVIEW-002 F-10)
-    excluded a check that cannot fail. SEL-072 (REVIEW-003 F-01): the reading is of the argv the runner executes
-    (`executed_command`), not of a shell the runner never starts: `true && pytest tests/` runs `true` with three
-    arguments. Only a `sh -c <string>` check runs a shell, and its string is read as one: an `&&` chain is evidence when
-    one of its commands is; any other list (`;`, `||`, `|`, `&`) is not, conservatively (its exit is not every
-    command's). Two rules for one command:
+    SEL-076 (REVIEW-004 F-01): an allow-list. A check counts only when the argv its runner executes
+    (`executed_command`) begins with one of the project's declared evidence command templates word for word
+    (`dispatch.evidence_commands`, `templates` here as `load_evidence_commands` returns them; None is
+    `DEFAULT_EVIDENCE_COMMANDS`), and its remaining arguments (`_arguments_run_the_tree`):
 
-    * **Declared (the inverted default).** A project that declares `dispatch.evidential_checks` counts a command only
-      when one of its regular expressions matches at the START of the executed command (program, then arguments,
-      joined by spaces: `pytest tests/ -q`, `seldon gate run --full`), and it is not vacuous. A pattern names the
-      program and subcommand that prove the project's work; `grep -q pytest <RESULT>` and `seldon gate plan` match
-      none of seldon's.
-    * **Undeclared.** A command is evidence unless it is vacuous: it runs a constant program (`_CONSTANT_PROGRAMS`,
-      `exit 0`), or it only reads the task's own RESULT (`_RESULT_READERS`, and `_PATTERN_READERS` past their pattern).
+    * hold none of `_NEVER_ANY` (help, version), nor, under a template naming pytest, any of `_PYTEST_NEVER` (pytest's
+      options that run no test) or an `-o addopts=` override;
+    * name no path outside the tree (absolute, `~` or escaping by `..`): `pytest /elsewhere/tests` passes on a red
+      tree.
 
-    A command that does not parse is no evidence: the runner records it `unrunnable` and it never passes."""
-    own = None
-    if task_rel:
-        own = (task_rel[:-3] if task_rel.endswith(".md") else task_rel) + "_RESULT.md"
+    A `sh -c <string>` (options only before `-c`) is read as a shell list: it counts only when the string is an `&&`
+    chain every command of which is an evidence command, and holds no expansion, redirection, grouping or glob
+    (`$`, a backquote, `(`, `)`, `<`, `>`, `{`, `}`, `*`, `?`, `[`, `~`) and no assignment before a program. So
+    `sh -c "cd .. && pytest"` is no evidence (`cd` is no evidence command). Every other form is no evidence: the merge
+    then needs a gate record or runs the project's gate, the fail-safe direction (Saltzer and Schroeder 1975).
+
+    SEL-062 to SEL-072 classified free text by a deny-list (constant programs, readers of the task's own RESULT, list
+    operators); REVIEW-001 F-08, REVIEW-002 F-10, REVIEW-003 F-01 and REVIEW-004 F-01 each found a form it missed.
+    `tests/test_sel076_part_a.py` runs every command this accepts through `stations.run_check` on a green tree and on
+    a planted-red tree (DeMillo, Lipton and Sayward 1978): it must pass on the first and fail on the second."""
+    if isinstance(templates, str):
+        # The pre-SEL-076 call passed the task's path here; a string iterated as templates would match nothing.
+        raise TypeError(f"evidential_check takes evidence command templates, not {templates!r}")
+    templates = D.DEFAULT_EVIDENCE_COMMANDS if templates is None else templates
     argv = executed_command(command)
-    if argv is None:
+    if not argv:
         return False
     inner = _shell_string(argv)
     if inner is not None:
-        return _shell_list_evidential(inner, own, patterns)
-    return _argv_evidential(argv, own, patterns)
+        return _shell_chain_evidential(inner, templates)
+    return _argv_evidential(argv, templates)
 
 
-def _argv_evidential(argv: list, own: str | None, patterns: list | None) -> bool:
-    """One executed command (`executed_command`'s argv): evidence unless vacuous, and matching a declared pattern."""
-    if not argv:
-        return False
-    if patterns is not None and not any(re.match(p, " ".join(argv)) for p in patterns):
-        return False
-    prog = argv[0]
-    if prog in _CONSTANT_PROGRAMS or argv == ["exit", "0"]:
-        return False
-    if own is None:
+def _argv_evidential(argv: list, templates) -> bool:
+    """One executed command: it begins with a template's words and its remaining arguments run the tree."""
+    for t in templates:
+        t = tuple(t)
+        if tuple(argv[:len(t)]) == t:
+            return _arguments_run_the_tree(list(argv[len(t):]), pytest="pytest" in t)
+    return False
+
+
+def _escapes_tree(word: str) -> bool:
+    """A path argument naming something outside the check's working tree: absolute, home-relative or `..`-escaping."""
+    if word.startswith(("/", "~")):
         return True
-    operands = [w for w in argv[1:] if not w.startswith("-") and w != "]"]
-    if prog in _PATTERN_READERS:
-        if any(w in ("-e", "-f") or w.startswith(("--regexp", "--file")) for w in argv[1:]):
-            return True
-        operands = operands[1:]
-    elif prog not in _RESULT_READERS:
-        return True
-    operands = [w[2:] if w.startswith("./") else w for w in operands]
-    return not (operands and all(o == own for o in operands))
+    norm = os.path.normpath(word) if word else word
+    return norm == ".." or norm.startswith("../")
 
 
-def _shell_list_evidential(inner: str, own: str | None, patterns: list | None) -> bool:
-    """A `sh -c` string: an `&&` chain of commands is evidence when one of them is (the chain exits nonzero when that
-    one does). Any other list operator makes it no evidence, conservatively; the merge then needs a gate record or
-    runs the project's gate (R26), which is the fail-safe direction."""
+def _arguments_run_the_tree(args: list, pytest: bool) -> bool:
+    """The arguments after an evidence template: no help or version, no path outside the tree and, for pytest, no
+    option that runs no test (`_PYTEST_NEVER`) and no `addopts` override. Fail-safe: a word this cannot place (a
+    value it took for an option) can only make the check no evidence, never evidence."""
+    never = _PYTEST_NEVER if pytest else _NEVER_ANY
+    i, operands_only = 0, False
+    while i < len(args):
+        w = args[i]
+        i += 1
+        if operands_only or not w.startswith("-") or w == "-":
+            # A shell list operator as an argv word (`pytest tests/ || true`): the author meant a shell the runner
+            # does not start, so the check is not the command it reads as (it runs pytest on a file named `||`).
+            if _escapes_tree(w) or w in ("&&", "||", ";", "|", "&"):
+                return False
+            continue
+        if w == "--":
+            operands_only = True
+            continue
+        if w.startswith("--"):
+            name, _, value = w.partition("=")
+            if name in never or name in _NEVER_ANY:
+                return False
+            if value and _escapes_tree(value):
+                return False
+            if pytest and name == "--override-ini":
+                if not value and i < len(args):
+                    value, i = args[i], i + 1
+                if value.strip().startswith(_PYTEST_ADDOPTS_INI):
+                    return False
+            continue
+        # A short option, or a cluster of them (`-qx`, `-qk expr`).
+        if w in never or w in _NEVER_ANY:
+            return False
+        if not pytest:
+            continue
+        for j, ch in enumerate(w[1:], start=1):
+            if ch in "hV":
+                return False
+            if ch in _PYTEST_VALUE_SHORTS:
+                value = w[j + 1:]
+                if not value and i < len(args):
+                    value, i = args[i], i + 1
+                if _escapes_tree(value) or (ch == "o" and value.strip().startswith(_PYTEST_ADDOPTS_INI)):
+                    return False
+                break
+    return True
+
+
+#: SEL-076: characters that make a `sh -c` word something other than a literal argv word (expansion, redirection,
+#: grouping, globbing, home expansion), so the string's argv cannot be read from its text.
+_SHELL_SPECIAL = set("$`()<>{}*?[~")
+
+
+def _shell_chain_evidential(inner: str, templates) -> bool:
+    """A `sh -c` string: evidence only when it is an `&&` chain of literal commands, every one an evidence command
+    (the chain then exits nonzero when any does). Any other list operator, an expansion, a redirection or an assignment
+    makes it no evidence, conservatively; the merge then needs a gate record or runs the project's gate (R26)."""
     lex = shlex.shlex(inner, posix=True, punctuation_chars="&|;")
     lex.whitespace_split = True
     try:
         words = list(lex)
     except ValueError:
         return False
+    if any(_SHELL_SPECIAL & set(w) for w in words):
+        return False
     segments, cur = [], []
     for w in words:
-        if w in _LIST_OPERATORS:
+        if w in ("&&", "||", ";", "|", "&") or set(w) <= set("&|;"):
             if w != "&&":
                 return False
             segments.append(cur)
@@ -1193,10 +1278,12 @@ def _shell_list_evidential(inner: str, own: str | None, patterns: list | None) -
             cur.append(w)
     segments.append(cur)
     for seg in segments:
-        argv = executed_command(shlex.join(seg)) if seg else []
-        if argv and _argv_evidential(argv, own, patterns):
-            return True
-    return False
+        if not seg or ("=" in seg[0] and not seg[0].startswith("-")):
+            return False
+        argv = executed_command(shlex.join(seg))
+        if not argv or _shell_string(argv) is not None or not _argv_evidential(argv, templates):
+            return False
+    return True
 
 
 def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
@@ -1714,7 +1801,9 @@ def _tree_of(wt: Path, rev: str) -> str:
 
 def _read_lines(project_dir: Path, task_id: str, gr: dict) -> list:
     """`branch_line: discard`: the lines this task's gate runs appended and the round read and did not commit, from
-    their `gate_recorded` events, oldest first. Under `commit` the ledger alone is the record, so none."""
+    their `gate_recorded` events, oldest first, each `(commit, passed, event_id)`: SEL-076 (REVIEW-004 F-09) carries
+    the event's id, so the coverage names the record a merge on it rests on. Under `commit` the ledger alone is the
+    record, so none."""
     if gr.get("branch_line") != "discard":
         return []
     from seldon.core.events import read_events
@@ -1722,7 +1811,7 @@ def _read_lines(project_dir: Path, task_id: str, gr: dict) -> list:
     for e in read_events(project_dir):
         p = e.get("payload") or {}
         if e.get("event_type") == GR.EVENT_RECORDED and p.get("task_id") == task_id:
-            out.extend(tuple(x) for x in p.get("lines") or [])
+            out.extend((*tuple(x)[:2], e.get("event_id")) for x in p.get("lines") or [])
     return out
 
 

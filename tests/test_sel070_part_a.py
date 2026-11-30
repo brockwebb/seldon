@@ -234,33 +234,38 @@ OWN = "cc_tasks/2026-11-29_x.md"
     "sh -c 'python -m pytest tests/ || true'", "test -f ./cc_tasks/2026-11-29_x_RESULT.md",
 ])
 def test_part_a_a_check_that_cannot_fail_is_no_evidence(command):
-    assert not W.evidential_check(command, OWN), command
+    assert not W.evidential_check(command), command
 
 
-@pytest.mark.parametrize("command", [
-    "python -m pytest tests/ -q -k x", "grep -q needle seldon/core/x.py", "test -f docs/other.md",
-    "test -f cc_tasks/2026-11-29_x_RESULT.md && grep -q 'Recall used' cc_tasks/2026-11-29_x_RESULT.md",
+# SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 19): the default is no longer "any check that can fail" but an allow-list
+# (`dispatch.evidence_commands`, default `pytest`). A check that can fail and runs no test of the tree (a grep, a
+# presence test) is now no evidence; the merge then needs a gate record or runs the project's gate.
+@pytest.mark.parametrize("command,evidential", [
+    ("python -m pytest tests/ -q -k x", True), ("grep -q needle seldon/core/x.py", False),
+    ("test -f docs/other.md", False),
+    ("test -f cc_tasks/2026-11-29_x_RESULT.md && grep -q 'Recall used' cc_tasks/2026-11-29_x_RESULT.md", False),
 ])
-def test_part_a_a_check_that_can_fail_is_evidence_by_default(command):
-    assert W.evidential_check(command, OWN), command
+def test_part_a_a_check_that_can_fail_is_evidence_by_default(command, evidential):
+    assert W.evidential_check(command) is evidential, command
 
 
 def test_part_a_declared_evidential_patterns_invert_the_default():
-    patterns = [r"(^|\s)(python -m )?pytest\b", r"\bseldon verify\b"]
-    assert W.evidential_check("python -m pytest tests/ -q", OWN, patterns)
-    assert W.evidential_check("env PYTHONPATH=. seldon verify", OWN, patterns)
-    assert not W.evidential_check("grep -q needle seldon/core/x.py", OWN, patterns)
+    templates = D.load_evidence_commands(["pytest", "seldon verify"])
+    assert W.evidential_check("python -m pytest tests/ -q", templates)
+    assert W.evidential_check("env PYTHONPATH=. seldon verify", templates)
+    assert not W.evidential_check("grep -q needle seldon/core/x.py", templates)
     # SEL-072 (REVIEW-003 F-01): with no shell, `||` and `true` are pytest's file arguments and the check fails; only
     # inside `sh -c` is `|| true` the constant tail.
-    assert not W.evidential_check("sh -c 'python -m pytest tests/ || true'", OWN, patterns)
+    assert not W.evidential_check("sh -c 'python -m pytest tests/ || true'", templates)
 
 
 def test_part_a_evidential_checks_is_validated_at_load(tmp_path):
-    p = make_project(tmp_path, dispatch_extra={"evidential_checks": ["pytest("]})
+    # SEL-076: the regular-expression key is retired and refused; its successor is validated at load.
+    p = make_project(tmp_path, dispatch_extra={"evidential_checks": [r"\bpytest\b"]})
     with pytest.raises(D.DispatchConfigError, match="evidential_checks"):
         D.load_dispatch_config(p)
-    q = make_project(tmp_path / "ok", dispatch_extra={"evidential_checks": [r"\bpytest\b"]})
-    assert D.load_dispatch_config(q)["evidential_checks"] == [r"\bpytest\b"]
+    q = make_project(tmp_path / "ok", dispatch_extra={"evidence_commands": ["pytest"]})
+    assert D.load_dispatch_config(q)["evidence_commands"] == (("pytest",),)
 
 
 def test_part_a_the_finish_counts_only_declared_evidence(tmp_path):
@@ -274,5 +279,7 @@ def test_part_a_the_finish_counts_only_declared_evidence(tmp_path):
                                 "parts": [{"part": "A", "checks": [{"command": "grep -q x y.py", "outcome": "pass"},
                                                                    {"command": "python -m pytest tests/",
                                                                     "outcome": "pass"}]}]}))
-    assert S._gate_reading(p, "t", "c")["checks_evidential"] == 2
-    assert S._gate_reading(p, "t", "c", [r"\bpytest\b"])["checks_evidential"] == 1
+    # SEL-076: the default allow-list (`pytest`) already excludes the grep.
+    assert S._gate_reading(p, "t", "c")["checks_evidential"] == 1
+    assert S._gate_reading(p, "t", "c", (("pytest",),))["checks_evidential"] == 1
+    assert S._gate_reading(p, "t", "c", (("seldon", "gate", "run"),))["checks_evidential"] == 0

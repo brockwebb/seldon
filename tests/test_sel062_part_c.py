@@ -47,11 +47,13 @@ def test_part_c_a_stop_gate_whose_only_check_is_its_own_results_presence_is_not_
     ("[ -f cc_tasks/2026-11-28_X-1_a_thing_RESULT.md ]", False),
     ("test -s ./cc_tasks/2026-11-28_X-1_a_thing_RESULT.md", False),
     ("python -m pytest tests/test_x.py -q", True),
-    ("test -f docs/evidence/x1/table.csv", True),
-    ("test -f cc_tasks/2026-11-28_X-1_a_thing_RESULT.md && grep -q 'Recall used' cc_tasks/x_RESULT.md", True),
+    # SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 19): an allow-list. A presence test of any file runs no test of the
+    # tree, so neither of these is evidence now (each was under SEL-062's deny-list).
+    ("test -f docs/evidence/x1/table.csv", False),
+    ("test -f cc_tasks/2026-11-28_X-1_a_thing_RESULT.md && grep -q 'Recall used' cc_tasks/x_RESULT.md", False),
 ])
 def test_part_c_only_a_check_of_the_tasks_own_result_presence_is_tautological(command, evidential):
-    assert W.evidential_check(command, "cc_tasks/2026-11-28_X-1_a_thing.md") is evidential
+    assert W.evidential_check(command) is evidential
 
 
 def test_part_c_the_gate_reading_counts_evidential_checks(tmp_path):

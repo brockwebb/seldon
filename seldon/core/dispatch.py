@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import shlex
 import socket
 import subprocess
 from datetime import datetime, timezone
@@ -939,24 +940,68 @@ class DispatchConfigError(ValueError):
 FORBIDDEN_DISPATCH_KEYS = ("cli", "model")
 
 
-def load_evidential_checks(value) -> list | None:
-    """SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): `dispatch.evidential_checks`, a list of regular
-    expressions a stop-gate check must match to count as merge evidence. SEL-072 (REVIEW-003 F-01, AD-034 ADDENDUM 18):
-    matched (`re.match`) at the start of the command the runner executes (`dispatch_worktree.executed_command`), so a
-    pattern names a program and subcommand, not a word anywhere in the text. None when absent: a check is then evidence
-    unless it cannot fail (`dispatch_worktree.evidential_check`). A malformed list refuses here, since a pattern that
-    never compiles would otherwise make every check non-evidential, silently."""
+#: SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 19): the key naming the commands whose passing run is
+#: merge evidence. It replaced `dispatch.evidential_checks` (regular expressions, SEL-070/SEL-072), which is refused.
+EVIDENCE_COMMANDS_KEY = "evidence_commands"
+RETIRED_EVIDENCE_KEY = "evidential_checks"
+#: The evidence commands of a project that declares none: pytest, the test runner every Python consumer's gate runs
+#: (seldon, factory, squiddy, aacps-ai-policy). A default allow-list, not a deny-list: any other program is no evidence
+#: until a project names it, and the merge then needs a gate record or runs the project's gate (R26, fail-safe).
+DEFAULT_EVIDENCE_COMMANDS = (("pytest",),)
+#: Programs no evidence command may start with, because a template naming one would allow anything: a shell runs any
+#: string, a launcher (`env`, `dotenv`) or a bare interpreter runs any program, a constant program cannot fail, and a
+#: reader (`test`, `grep`, ...) reads a file the session wrote. Each is refused at load, loud.
+NO_EVIDENCE_PROGRAMS = ("sh", "bash", "zsh", "dash", "ksh", "env", "dotenv", "xargs", "time", "nohup", "nice",
+                        "true", "false", ":", "echo", "printf", "exit",
+                        "test", "[", "ls", "cat", "stat", "wc", "head", "tail", "file", "grep", "egrep", "fgrep",
+                        "rg", "cd")
+_BARE_INTERPRETER_RE = re.compile(r"python(?:\d+(?:\.\d+)*)?$")
+#: A template word that is a shell list operator: the runner runs no shell, so it would be an argv word.
+_TEMPLATE_OPERATORS = ("&&", "||", ";", "|", "&")
+
+
+def load_evidence_commands(value) -> tuple:
+    """SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 19): `dispatch.evidence_commands`, the allow-list of
+    command templates whose passing Stop gate run is merge evidence. Each template is a command line, split as the
+    runner splits it (`shlex`): its program, subcommand and any fixed arguments (`pytest`, `seldon gate run`,
+    `uv run pytest`). A check counts only when the argv it executes (`dispatch_worktree.executed_command`) begins with
+    one template's words exactly (`dispatch_worktree.evidential_check`). Absent: `DEFAULT_EVIDENCE_COMMANDS`.
+
+    Fail-safe defaults by allow-list (Saltzer and Schroeder 1975) replace the regular expressions of SEL-070 and
+    SEL-072, a deny-list parser that four review rounds extended. A malformed list, a template that would allow any
+    program (`NO_EVIDENCE_PROGRAMS`, a bare interpreter) and the retired key all refuse here, at load."""
     if value is None:
-        return None
-    if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):
-        raise DispatchConfigError(f"dispatch.evidential_checks must be a non-empty list of regular expressions, got "
-                                  f"{value!r}")
+        return DEFAULT_EVIDENCE_COMMANDS
+
+    def split(x) -> tuple | None:
+        # A template already split (a block this loader returned, loaded again) is taken as its words.
+        if isinstance(x, (tuple, list)) and x and all(isinstance(w, str) and w for w in x):
+            return tuple(x)
+        if isinstance(x, str) and x.strip():
+            return None
+        raise DispatchConfigError(f"dispatch.{EVIDENCE_COMMANDS_KEY} must be a non-empty list of command templates "
+                                  f"(e.g. ['pytest', 'seldon gate run']), got {value!r}")
+
+    if not isinstance(value, (list, tuple)) or not value:
+        raise DispatchConfigError(f"dispatch.{EVIDENCE_COMMANDS_KEY} must be a non-empty list of command templates "
+                                  f"(e.g. ['pytest', 'seldon gate run']), got {value!r}")
+    out = []
     for x in value:
+        words = split(x)
         try:
-            re.compile(x)
-        except re.error as exc:
-            raise DispatchConfigError(f"dispatch.evidential_checks: {x!r} does not compile: {exc}") from exc
-    return list(value)
+            words = words if words is not None else tuple(shlex.split(x))
+        except ValueError as exc:
+            raise DispatchConfigError(f"dispatch.{EVIDENCE_COMMANDS_KEY}: {x!r} does not parse: {exc}") from exc
+        prog = Path(words[0]).name if words else ""
+        if not words or prog in NO_EVIDENCE_PROGRAMS or (_BARE_INTERPRETER_RE.fullmatch(prog) and len(words) == 1):
+            raise DispatchConfigError(
+                f"dispatch.{EVIDENCE_COMMANDS_KEY}: {x!r} names no program that proves the project's work (a shell, a "
+                f"launcher, a bare interpreter, a constant program or a file reader allows anything or cannot fail)")
+        if any(w in _TEMPLATE_OPERATORS for w in words):
+            raise DispatchConfigError(f"dispatch.{EVIDENCE_COMMANDS_KEY}: {x!r} holds a shell list operator; the "
+                                      f"runner runs no shell, so name one command")
+        out.append((prog, *words[1:]))
+    return tuple(out)
 
 
 def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
@@ -1126,7 +1171,12 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         raise DispatchConfigError(str(exc)) from exc
     block["candidacy_headers"] = load_candidacy_headers(block.get("candidacy_headers"))
     block["allow"] = _load_allow(block.get("allow"))
-    block["evidential_checks"] = load_evidential_checks(block.get("evidential_checks"))
+    if RETIRED_EVIDENCE_KEY in block:
+        raise DispatchConfigError(
+            f"dispatch.{RETIRED_EVIDENCE_KEY} (regular expressions) was replaced by dispatch.{EVIDENCE_COMMANDS_KEY} "
+            f"(command templates matched word for word, SEL-076, AD-034 ADDENDUM 19); declare e.g. "
+            f"{EVIDENCE_COMMANDS_KEY}: ['pytest', 'seldon gate run']")
+    block[EVIDENCE_COMMANDS_KEY] = load_evidence_commands(block.get(EVIDENCE_COMMANDS_KEY))
     _load_parallel_config(block)
     # SEL-041 (AD-034-R29 to R37): the gate's two tiers. Validated at load, after `gate_command` (the full tier), so a
     # malformed slice refuses here and not at the first gate. Absent is no slices: every gate is full, as before.

@@ -175,14 +175,39 @@ def _dict(x) -> dict:
 #: record it names and how to read that record's id. `completion_gate` held four kinds of id under one name, and a
 #: Stop gate's completion none; `completion_gate_kind` now says which record `completion_gate` is: a `gate_run` event,
 #: a `dispatch_regated` record's `regate_id`, the declared pass ledger's commit, or a `stop_gate` event.
+#:
+#: SEL-076 (REVIEW-004 F-09): a kind may depend on the evidence. `gate_record`'s deciding line is a ledger commit's,
+#: or, under `branch_line: discard`, a `gate_recorded` event's, which no ledger commit holds; `GR.coverage` says which
+#: (`recorded_kind`), and the id recorded is then that event's. Coverage recorded before SEL-076 names no kind and is
+#: read as it was, a ledger commit.
 EVIDENCE_SOURCES = {
     "gate_run": ("gate_run", lambda ev: ev.get("event_id")),
     "merge_gate": ("gate_run", lambda ev: _dict(ev.get("gate")).get("gate_run")),
     "regate": ("gate_run", lambda ev: _dict(ev.get("gate")).get("gate_run")),
     "kept_regate": ("regate", lambda ev: ev.get("regate_id")),
-    "gate_record": ("ledger_commit", lambda ev: _dict(_dict(ev.get("record")).get("coverage")).get("recorded")),
+    "gate_record": (lambda ev: _gate_record_kind(ev), lambda ev: _gate_record_ref(ev)),
     "stop_gate": ("stop_gate", lambda ev: ev.get("event_id")),
 }
+
+
+def _coverage(ev) -> dict:
+    return _dict(_dict(ev.get("record")).get("coverage"))
+
+
+def _gate_record_kind(ev) -> str:
+    return "gate_recorded" if _coverage(ev).get("recorded_kind") == "gate_recorded" else "ledger_commit"
+
+
+def _gate_record_ref(ev):
+    cov = _coverage(ev)
+    return cov.get("recorded_event") if _gate_record_kind(ev) == "gate_recorded" else cov.get("recorded")
+
+
+def evidence_kind(evidence: dict) -> str:
+    """The kind of record `evidence` names (`EVIDENCE_SOURCES`): a name, or for `gate_record` where its line came
+    from (SEL-076)."""
+    kind = EVIDENCE_SOURCES[evidence["source"]][0]
+    return kind(evidence) if callable(kind) else kind
 
 
 def evidence_refusal(evidence) -> str | None:
@@ -197,9 +222,9 @@ def evidence_refusal(evidence) -> str | None:
     if source not in EVIDENCE_SOURCES:
         return (f"gate evidence of source {source!r} is not one the merge round produces "
                 f"({', '.join(sorted(EVIDENCE_SOURCES))})")
-    kind, ref = EVIDENCE_SOURCES[source]
+    ref = EVIDENCE_SOURCES[source][1]
     if not ref(evidence):
-        return f"gate evidence of source {source!r} names no {kind} record"
+        return f"gate evidence of source {source!r} names no {evidence_kind(evidence)} record"
     return None
 
 
@@ -214,8 +239,9 @@ def merge_completion(evidence: dict | None) -> dict:
     if why:
         raise R41Refused(f"{REFUSED_UNGATED}: {why}; the dispatcher merges only on AD-034-R26 evidence it can record, "
                          f"so this completion is refused")
-    kind, ref = EVIDENCE_SOURCES[evidence["source"]]
-    return {"completion_evidence": evidence["source"], "completion_gate": ref(evidence), "completion_gate_kind": kind}
+    ref = EVIDENCE_SOURCES[evidence["source"]][1]
+    return {"completion_evidence": evidence["source"], "completion_gate": ref(evidence),
+            "completion_gate_kind": evidence_kind(evidence)}
 
 
 def guard(project_dir: Path, artifact_id: str, current_state: str, completion: dict | None) -> dict:
