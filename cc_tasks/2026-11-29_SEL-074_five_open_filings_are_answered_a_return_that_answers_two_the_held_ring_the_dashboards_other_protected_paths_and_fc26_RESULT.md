@@ -9,6 +9,22 @@ pending register records), `deea558` (a completed filing re-run reads "already c
 and SEL-065/SEL-066 as format models. QC-001's hit (AD-037, `qc.py`) is the FC-26-L1 consumer the task already
 names. None changed the approach.
 
+## Round three (ADDENDUM 03)
+
+Round three redid neither Part and ran no `seldon return` or `seldon cc file`.
+
+- Step 1: `seldon task show dec54b2d` (SEL-078) reads `state: completed`.
+- Replay: noted this branch's tip `e50dce8` (main at round-three launch), `git reset --hard worktree-wild-humming-teapot`
+  (`ff53c50`), `git rebase e50dce8`: all 11 commits applied with no stop. Replayed tip before this section: `c9bc3f2`.
+- Step 5, the formerly failing test alone five times (`python -m dotenv run -- env PYTHONPATH=. python -m pytest "tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid" -q -p no:cacheprovider`):
+  1. `1 passed in 65.07s`. Load 13.18 16.68 27.82.
+  2. `1 passed in 63.08s`. Load 12.23 15.79 26.67.
+  3. `1 passed in 63.75s`. Load 14.92 15.94 25.92.
+  4. `1 passed in 68.56s`. Load 13.71 15.28 24.93.
+  5. `1 passed in 62.78s`. Load 15.25 15.47 24.24.
+- Five of five green, under more load than any round-two run. If the merge gate is red again on this test, ADDENDUM 03
+  says the next check-in files it against SEL-078's RESULT, not a fourth round here.
+
 ## Round two (ADDENDUM 02)
 
 The merge gate's one red was `tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid`
