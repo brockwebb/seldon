@@ -228,8 +228,10 @@ OWN = "cc_tasks/2026-11-29_x.md"
 
 @pytest.mark.parametrize("command", [
     "true", ":", "echo ok", "printf done", "exit 0", "ls cc_tasks/2026-11-29_x_RESULT.md",
-    "cat cc_tasks/2026-11-29_x_RESULT.md", "test -f cc_tasks/2026-11-29_x_RESULT.md && true",
-    "python -m pytest tests/ || true", "test -f ./cc_tasks/2026-11-29_x_RESULT.md",
+    # SEL-072 (REVIEW-003 F-01): the runner executes argv with no shell, so `&&` and `||` are list operators only
+    # inside `sh -c`; `tests/test_sel072_part_a.py` runs the unwrapped forms through `run_check`.
+    "cat cc_tasks/2026-11-29_x_RESULT.md", "sh -c 'test -f cc_tasks/2026-11-29_x_RESULT.md && true'",
+    "sh -c 'python -m pytest tests/ || true'", "test -f ./cc_tasks/2026-11-29_x_RESULT.md",
 ])
 def test_part_a_a_check_that_cannot_fail_is_no_evidence(command):
     assert not W.evidential_check(command, OWN), command
@@ -248,7 +250,9 @@ def test_part_a_declared_evidential_patterns_invert_the_default():
     assert W.evidential_check("python -m pytest tests/ -q", OWN, patterns)
     assert W.evidential_check("env PYTHONPATH=. seldon verify", OWN, patterns)
     assert not W.evidential_check("grep -q needle seldon/core/x.py", OWN, patterns)
-    assert not W.evidential_check("python -m pytest tests/ || true", OWN, patterns)
+    # SEL-072 (REVIEW-003 F-01): with no shell, `||` and `true` are pytest's file arguments and the check fails; only
+    # inside `sh -c` is `|| true` the constant tail.
+    assert not W.evidential_check("sh -c 'python -m pytest tests/ || true'", OWN, patterns)
 
 
 def test_part_a_evidential_checks_is_validated_at_load(tmp_path):
@@ -266,7 +270,9 @@ def test_part_a_the_finish_counts_only_declared_evidence(tmp_path):
                                {"task_id": "t", "child_session_id": "c", "source_file": OWN}))
     append_event(p, make_event(Q.EVENT_STOP_GATE, "dispatcher", "accepted",
                                {"child_session_id": "c", "verdict": "pass", "failed": [],
-                                "parts": [{"part": "A", "checks": [{"command": "grep -q x y.py"},
-                                                                   {"command": "python -m pytest tests/"}]}]}))
+                                # SEL-072 (REVIEW-003 F-02): only a check that passed is counted.
+                                "parts": [{"part": "A", "checks": [{"command": "grep -q x y.py", "outcome": "pass"},
+                                                                   {"command": "python -m pytest tests/",
+                                                                    "outcome": "pass"}]}]}))
     assert S._gate_reading(p, "t", "c")["checks_evidential"] == 2
     assert S._gate_reading(p, "t", "c", [r"\bpytest\b"])["checks_evidential"] == 1

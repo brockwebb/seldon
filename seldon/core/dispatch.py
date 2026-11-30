@@ -908,9 +908,11 @@ FORBIDDEN_DISPATCH_KEYS = ("cli", "model")
 
 def load_evidential_checks(value) -> list | None:
     """SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): `dispatch.evidential_checks`, a list of regular
-    expressions a stop-gate check's command must match (`re.search`) to count as merge evidence. None when absent: a
-    check is then evidence unless it cannot fail (`dispatch_worktree.evidential_check`). A malformed list refuses here,
-    since a pattern that never compiles would otherwise make every check non-evidential, silently."""
+    expressions a stop-gate check must match to count as merge evidence. SEL-072 (REVIEW-003 F-01, AD-034 ADDENDUM 18):
+    matched (`re.match`) at the start of the command the runner executes (`dispatch_worktree.executed_command`), so a
+    pattern names a program and subcommand, not a word anywhere in the text. None when absent: a check is then evidence
+    unless it cannot fail (`dispatch_worktree.evidential_check`). A malformed list refuses here, since a pattern that
+    never compiles would otherwise make every check non-evidential, silently."""
     if value is None:
         return None
     if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):

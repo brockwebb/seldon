@@ -233,9 +233,13 @@ dispatch:
   # Stop gate check counts as merge evidence only when its command matches one of these (and can fail); any other check
   # (a `grep -q`, a `test -f`) is a reading for the session, and the merge then needs a gate record or runs the gate
   # above. seldon has a gate command, so this inverts the default here at no risk of an `ungated` block.
+  # SEL-072 (REVIEW-003 F-01, AD-034 ADDENDUM 18): each pattern is matched at the START of the command the runner
+  # executes (`dispatch_worktree.executed_command`: no shell; `env`, `python -m` and `dotenv run` read through), so it
+  # names a program and subcommand. `grep -q pytest <RESULT>` and `true && pytest` match neither; `seldon gate plan`
+  # (prints a plan, exits 0) and `seldon gate main` (gates main, not the branch) are not `gate run`.
   evidential_checks:
-    - '\bpytest\b'
-    - '\bseldon\s+(?:gate|verify)\b'
+    - 'pytest\b'
+    - 'seldon (?:gate run|verify)\b'
   # SEL-049: at `-n 6` the full tier measured 1,540 to 2,508 s (SEL-042 quiet, SEL-047 loaded), so 7,200 s is now about
   # three times the worst measured run: generous on purpose, so a neighbour's load cannot time a green gate out. It is
   # kept, not cut, because a timeout is a red gate (`regate_red`) and costs a second full run; the history below is

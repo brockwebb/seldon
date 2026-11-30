@@ -1932,8 +1932,10 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
         checks = [c for p in (last.get("parts") or []) if isinstance(p, dict) for c in (p.get("checks") or [])]
         checks_run = len(checks)
         # SEL-070 (REVIEW-002 F-10): `evidential` is the project's `dispatch.evidential_checks`, when it declares them.
-        counted = sum(1 for c in checks
-                      if W.evidential_check(str((c or {}).get("command") or ""), task_rel, evidential))
+        # SEL-072 (REVIEW-003 F-02): only a check that ran and passed counts. An `unrunnable` check never blocks the
+        # Stop gate (`stations.stop_gate`), so a gate whose only check never ran passes, and it proved nothing.
+        counted = sum(1 for c in checks if (c or {}).get("outcome") == "pass"
+                      and W.evidential_check(str((c or {}).get("command") or ""), task_rel, evidential))
         return {"passed": last["verdict"] == "pass", "verdict": last["verdict"], "runs": len(gates),
                 "checks_run": checks_run, "checks_evidential": counted,
                 "why": None if last["verdict"] == "pass" else f"{last['verdict']}: {', '.join(last['failed'])}"}
