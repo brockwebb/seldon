@@ -1,0 +1,29 @@
+event: amend
+id: seldon:AD-038-R27
+date: '2026-11-29'
+decided_by: cc:e4352732
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_21_a_premise_check_that_times_out_waits_until_it_has_timed_out_three_passes_running.md:31: AD-038-R27'
+- cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+reason: 'SEL-072 Part B (REVIEW-003 F-20): a timed-out premise check waits until premise_timeouts_before_unrunnable consecutive timeouts (Kubernetes failureThreshold, 3)'
+changes:
+  statement: 'A premise line may end `| at: launch`; registration records it unevaluated (`at_launch`), and station (a) evaluates it with the task''s other premises before the session starts; a launch premise whose check runs and fails is a wait, not a false premise: the launch is refused `premise_waiting` once per episode of the same premises waiting, with no Issue and no stuck streak, the premise is run again on every pass, and the task launches on the first pass where it holds; a wait that passes `dispatch.stations.premise_wait_timeout_s` (seven days unless declared), counted from the later of its episode''s first record and the date the premise names, becomes a false premise (`wait_expired`) with its Issue; a premise check that timed out is a wait until it has timed out on `dispatch.stations.premise_timeouts_before_unrunnable` (three unless declared) consecutive passes in one episode (each pass''s timeouts recorded as `premise_timed_out`; a pass on which it gave a reading, a launch or the escalation itself ends the count), and then it is unrunnable with its Issue; c13 releases a premise refusal only when every premise it recorded ran and failed and is a launch premise now, and while a refusal''s Issue is open the same premises file no second Issue'
+  consumer:
+  - cc_tasks/2026-11-16_SEL-040_a_session_lost_to_the_network_is_resumed_not_blocked_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md
+  - seldon/core/filing.py
+  - seldon/commands/cc.py
+  - seldon/mcp_server.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel040_addendum_files_and_launch_premises.py
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - tests/test_sel065_seven_filings.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon.yaml
+  - tests/test_sel070_part_a.py
+  - tests/test_sel072_part_b.py
+  - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+written_by: seldon decision 0.1.0
+provisional_id: 7ccbf85f448b79e0f74116d3127cffa517deb959338542c2625592236e345a25

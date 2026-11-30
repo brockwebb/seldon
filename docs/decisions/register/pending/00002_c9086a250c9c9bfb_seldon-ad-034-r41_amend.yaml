@@ -1,0 +1,29 @@
+event: amend
+id: seldon:AD-034-R41
+date: '2026-11-29'
+decided_by: cc:e4352732
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_18_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_completion_records_what_it_names.md:53: AD-034-R41'
+- cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+reason: 'SEL-072 Part B (REVIEW-003 F-09, F-12, F-15): the merge completion takes only the merge round''s sources, needs the record each names, records its kind, and the round asks it before the fast-forward'
+changes:
+  statement: 'A ResearchTask the dispatcher launched and blocked (blocked now, or blocked after its newest launch) moves into `completed` only through a guard on that transition, met by every path (`seldon cc complete` and the MCP `seldon_cc_complete`, `seldon task close` and `seldon_task_close`, `seldon task update`, any walk): it passes on a passing, clean, full `gate_run` record of the tree the dispatch branch holds at that moment (a scheduled run, `seldon gate main`, or a full `seldon gate run` there) when the task''s own dispatch branch on record has every commit''s patch on that branch (`git cherry`), and records that record''s id on the task as `completion_gate`; otherwise it refuses as `blocked_ungated` (no evidence) or `branch_not_on_main` (naming the branch and its unmerged commits) and writes nothing. The dispatcher''s own completion after a merge passes only with that merge''s R26 evidence, of a source the merge round produces and naming the record that source refers to, and records its source as `completion_evidence`, the record''s id as `completion_gate` and the record''s kind as `completion_gate_kind` (`gate_run`, `regate`, `ledger_commit` or `stop_gate`); the merge round asks the same of its evidence before the fast-forward, and evidence it cannot record is no evidence. The operator''s `seldon cc complete --ungated "<reason>"` completes it anyway and records the reason on the task as `completed_ungated`. A project with no dispatch block has no gate to require'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-058_three_open_filings_from_hazbrief_and_factory_are_answered.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/cc.py
+  - seldon/domain/research.yaml
+  - tests/test_sel058_hazbrief_filings.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - seldon/core/artifacts.py
+  - tests/test_sel062_part_c.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon/core/completion_gate.py
+  - tests/test_sel070_part_a.py
+  - tests/test_sel070_part_b.py
+  - seldon/commands/dispatch_worktree.py
+  - tests/test_sel072_part_b.py
+  - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+written_by: seldon decision 0.1.0
+provisional_id: c9086a250c9c9bfb2f5af732c3d3042ba2e8a7fd160c5e0c018dd1aa667d8b8e

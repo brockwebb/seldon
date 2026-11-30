@@ -1,0 +1,22 @@
+event: amend
+id: seldon:AD-037-R25
+date: '2026-11-29'
+decided_by: cc:e4352732
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_09_the_branch_andon_read_is_torn_down_and_status_shows_the_supervisors_inspection.md:36: AD-037-R25'
+- cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+reason: 'SEL-072 Part B (REVIEW-003 F-11): the branch-store andon read, a KLUDGE dated 2026-11-29, is torn down; no unfinished launch predates SEL-065 in seldon or any consumer'
+changes:
+  statement: 'A launch on which an andon was pulled (`session_stop` of kind `andon`, by the session or the operator) is never merged or completed: its finish is `session_stopped`, the task is blocked with the stop''s reason, and `seldon dispatch redrive` can run it again; the stop is read from the primary''s store only; `seldon dispatch stop` run from a linked worktree writes to the primary''s'
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel065_seven_filings.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_b.py
+  - tests/test_sel072_part_b.py
+  - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+written_by: seldon decision 0.1.0
+provisional_id: af83dba23ab207ccc641a28e40069bfc0fa53939b1cc5cedf6d1ae308de70273

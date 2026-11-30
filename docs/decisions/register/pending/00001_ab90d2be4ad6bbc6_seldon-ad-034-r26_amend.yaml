@@ -1,0 +1,29 @@
+event: amend
+id: seldon:AD-034-R26
+date: '2026-11-29'
+decided_by: cc:e4352732
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_18_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_completion_records_what_it_names.md:51: AD-034-R26'
+- cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+reason: 'SEL-072 Part A (REVIEW-003 F-01, F-02): a check is judged on the argv its runner executes, and only a check that ran and passed counts'
+changes:
+  statement: 'A branch shall merge only on recorded evidence that a gate passed for its tip (a declared pass record, the round''s re-gate, a kept branch''s regate, or a Stop gate that ran and passed an evidential check); a check is judged on the argv its runner executes (no shell: `env`, `python -m` and `dotenv run` read through; a `sh -c` string read as a shell list, of which only an `&&` chain can be evidence): in a project declaring `dispatch.evidential_checks`, a check whose executed command a pattern matches at its start and that can fail; otherwise any check that can fail, which excludes one running only a constant program and one that only reads the task''s own RESULT; a check recorded `unrunnable` is never evidence; with none the round shall run the project''s gate command, and with no gate command the task shall be blocked ungated'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-042_a_stopped_session_is_never_merged_or_completed_the_merge_round_cannot_refuse_itself_and_verify_reads_pending_records.md
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch.py
+  - seldon/core/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel042_stopped_session_never_merges.py
+  - tests/dispatch_scaffold.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - seldon/core/returns.py
+  - tests/test_sel062_part_c.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon.yaml
+  - tests/test_sel070_part_a.py
+  - tests/test_sel072_part_a.py
+  - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+written_by: seldon decision 0.1.0
+provisional_id: ab90d2be4ad6bbc6280f9544a4cc64542695537c00b00c080de252d0e5c8899d
