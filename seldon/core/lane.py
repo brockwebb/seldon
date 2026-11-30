@@ -188,12 +188,17 @@ def load_premises(value, base=None) -> list:
 
 def review_project_premises(premises: list, run, cwd, timeout_s: float, **run_kw) -> dict:
     """Run every project premise's check. `run` is `stations.run_check`. `outcome` is `true` when all pass (or none
-    is declared), else `false`; each false row carries its check's exit, stdout and stderr tails."""
+    is declared), else `false`; each false row carries its check's exit, stdout and stderr tails.
+
+    Each row's outcome is `stations.check_outcome`'s, the task premises' rule (SEL-077, REVIEW-004 F-06): a check
+    killed at its timeout gave no reading, so it is `unrunnable` with `timed_out`, where this path read it `false`.
+    The dispatcher's gate (`_project_premise_gate`) says why it does not count timeouts as station (a) does."""
+    from seldon.core import stations as QS
     rows = []
     for p in premises:
         r = run(p["check"], cwd, timeout_s, **run_kw)
-        outcome = "true" if r.get("outcome") == "pass" else ("false" if r.get("outcome") == "fail" else "unrunnable")
-        rows.append({"statement": p["statement"], "command": p["check"], "outcome": outcome,
+        rows.append({"statement": p["statement"], "command": p["check"], "outcome": QS.check_outcome(r),
+                     "timed_out": bool(r.get("timed_out")),
                      "exit_code": r.get("exit"), "output": (r.get("tail") or "").strip()[-500:]})
     false = [r for r in rows if r["outcome"] != "true"]
     return {"source": "project", "premises": rows, "false": false, "outcome": "false" if false else "true"}

@@ -3127,7 +3127,17 @@ def _project_premise_gate(project_dir, config, session_id, cfg, dry_run) -> bool
     """AD-038-R42: `dispatch.premises`, evaluated before any launch. A false one refuses this pass's launches and names
     itself and its check's output; one `dispatch_refused` per episode (the same premises false), the stuck streak, no
     Issue; the first pass on which every premise holds ends the episode. Nothing here touches a running session, a
-    merge or a redrive: they ran earlier in the pass."""
+    merge or a redrive: they ran earlier in the pass.
+
+    A project premise's outcome is the task premises' (`stations.check_outcome`: a check killed at its timeout is
+    `unrunnable`), but a timeout is not counted toward `premise_timeouts_before_unrunnable` here, as station (a) counts
+    it (SEL-077, REVIEW-004 F-06). That count exists because a task premise that is unrunnable files an Issue and c13
+    holds the task until a person resolves it, so one slow pass under load needed a person (AD-038 ADDENDUM 21). A
+    project premise files no Issue and holds nothing: whatever its outcome, this pass launches nothing and the next
+    pass runs the check again, which is already the wait ADDENDUM 21 gives a timed-out task premise. Its escalation is
+    the stuck streak below, which rings after `stuck_after_passes` consecutive refused passes of one episode: the same
+    consecutive-pass threshold (Kubernetes' probe `failureThreshold`), counted where this path escalates. Counting
+    timeouts here as well would only delay that alarm."""
     from seldon.core import lane as LN
     premises = cfg.get(LN.PREMISES_KEY) or []
     if not premises:
@@ -3142,7 +3152,8 @@ def _project_premise_gate(project_dir, config, session_id, cfg, dry_run) -> bool
         return True
     identity = LN.episode_identity(review)
     for f in review["false"]:
-        click.echo(f"refused: {LN.REFUSED_PROJECT_PREMISE}: {f['statement']} ({f['outcome']}, exit "
+        click.echo(f"refused: {LN.REFUSED_PROJECT_PREMISE}: {f['statement']} ({f['outcome']}"
+                   f"{', timed out' if f.get('timed_out') else ''}, exit "
                    f"{f['exit_code']}): `{f['command']}`: {f['output']}", err=True)
     if dry_run:
         return False

@@ -95,7 +95,11 @@ def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session
     """SEL-072 (REVIEW-003 F-14): `inspector`, recording `supervisor_inspected` once, after its first inspection of
     this launch, with the error that inspection returned (`holder_inspector` records an exception as `station_error`
     and returns it as `error`). `stations_live()['worktree']` says the supervisor's code path builds an inspector; this
-    record says one ran, and `seldon dispatch status` shows the newest. None stays None (no inspector)."""
+    record says one ran, and `seldon dispatch status` shows the newest. None stays None (no inspector).
+
+    SEL-077 (REVIEW-004 F-04): a call `inspect_in_flight` skipped (`{"skipped": ...}`, another inspector held the
+    stations lock) inspected nothing, so it is not the first inspection; the record waits for the first call that ran.
+    A call that raised and came back as `error` did run, and is recorded with its error."""
     if inspector is None:
         return None
     from seldon.core import stations as QS
@@ -103,6 +107,8 @@ def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session
 
     def inspect_once():
         out = inspector()
+        if isinstance(out, dict) and out.get("skipped"):
+            return out
         if not done:
             done.append(True)
             ST._emit(project_dir, QS.EVENT_SUPERVISOR_INSPECTED,

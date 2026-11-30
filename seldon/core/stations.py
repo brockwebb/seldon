@@ -1607,6 +1607,18 @@ def gate_progress(gate: dict | None, now: str | None = None) -> dict | None:
             "last_output_age_s": age, "finished": any(x.startswith("EXIT=") for x in lines)}
 
 
+def check_outcome(r: dict) -> str:
+    """A premise's outcome from its check's run (`run_check`'s row): `true` (it passed), `false` (it ran and failed) or
+    `unrunnable` (it gave no reading). The one rule for task premises (`review_premises`) and project premises
+    (`lane.review_project_premises`); what each path then does with an outcome is its ruling's (AD-038-R27, R42).
+
+    SEL-070 (REVIEW-002 F-02): a check killed at `check_timeout_s` gave no reading, so it is `unrunnable`, not `false`,
+    though `run_check` records it `fail` with `timed_out`. SEL-077 (REVIEW-004 F-06): the project path read it `false`."""
+    if r.get("timed_out"):
+        return "unrunnable"
+    return "true" if r.get("outcome") == "pass" else ("false" if r.get("outcome") == "fail" else "unrunnable")
+
+
 def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[..., dict] = run_check,
                     stage: str = "launch") -> dict:
     """Station (a) over the task's own `**Premises:**` block. `check:` premises run; `judgment:` ones are listed for
@@ -1623,11 +1635,7 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
             rows.append({**p, "outcome": "at_launch", "evaluated_by": "station (a), before the session starts"})
         elif p["kind"] == "check":
             r = run(p["command"], Path(project_dir), scfg["check_timeout_s"], **interpreter_kw(scfg))
-            outcome = "true" if r["outcome"] == "pass" else ("false" if r["outcome"] == "fail" else "unrunnable")
-            if r.get("timed_out"):
-                # SEL-070 (REVIEW-002 F-02): a check killed at `check_timeout_s` gave no reading, so the premise is
-                # unrunnable (a defect with its Issue), not false and never a wait that hangs every pass.
-                outcome = "unrunnable"
+            outcome = check_outcome(r)
             if outcome == "false" and p.get("at") == "launch" and stage == "launch":
                 # SEL-065 (factory 009d7ff2, AD-038-R47): a launch premise that does not hold yet is a wait, not a
                 # factual error. Only a check that RAN and failed waits; an unrunnable one is a defect as before.
@@ -1708,18 +1716,30 @@ def timed_out_premise(row: dict) -> bool:
 def premise_timeout_streaks(events: list, task_id: str) -> dict:
     """SEL-072 (REVIEW-003 F-20): `{premise_key: n}`, the consecutive passes on which each of `task_id`'s premise checks
     timed out, from its newest `premise_timed_out` record after its newest launch. A record with empty `counts` (a pass
-    on which every check gave a reading) ends every streak; a launch ends the episode, and so does a `premise_false`
-    refusal (the escalation itself: once its Issue is resolved, a timeout starts a new count)."""
+    on which every check gave a reading) ends every streak, and a launch ends the episode.
+
+    A `premise_false` refusal is the escalation of the premises it names (its `false` rows): it ends THEIR counts, so
+    once its Issue is resolved a timeout of one of them starts a new count. SEL-077 (REVIEW-004 F-05): it ended every
+    premise's count, so premise B's consecutive timeouts started again whenever an unrelated premise A was refused
+    false, and B's escalation was put off by A's. Each premise's streak is its own count, as each Kubernetes probe's
+    `failureThreshold` counts that probe's consecutive failures alone (AD-038 ADDENDUM 21's prior art). A refusal
+    recorded without `false` rows cannot say whose escalation it was, so it still ends every count."""
     last = None
     for e in events:
         p = e.get("payload") or {}
         if p.get("task_id") != task_id:
             continue
         if e.get("event_type") == EVENT_PREMISE_TIMED_OUT:
-            last = p.get("counts") or {}
-        elif e.get("event_type") == "dispatch_launched" or (
-                e.get("event_type") == "dispatch_refused" and p.get("reason") == REFUSED_PREMISE_FALSE):
+            last = dict(p.get("counts") or {})
+        elif e.get("event_type") == "dispatch_launched":
             last = None
+        elif e.get("event_type") == "dispatch_refused" and p.get("reason") == REFUSED_PREMISE_FALSE:
+            named = p.get("false")
+            if not named or last is None:
+                last = None
+            else:
+                for row in named:
+                    last.pop(premise_key(row), None)
     return dict(last or {})
 
 
