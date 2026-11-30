@@ -25,6 +25,13 @@ def test_a_parameter_the_server_did_not_send_is_named():
 
 
 def test_the_child_appends_the_note_before_its_code_line(monkeypatch):
+    # SEL-078: `mcp-call` marks its process as the MCP child (`os.environ[CHILD_ENV] = "1"`), which is right in the
+    # child it is written for and wrong here, where CliRunner runs it in the test process. Left set, every later
+    # mutating tool on this xdist worker ran in process instead of in a fresh child, and
+    # `test_friction001_mcp_head.py::test_the_mutating_tool_runs_the_checkouts_current_code` failed whenever it ran
+    # after this test (SEL-078's full suite; reproduced in order on main). Registered with monkeypatch, so it is undone.
+    monkeypatch.setenv(MC.CHILD_ENV, "0")
+    monkeypatch.delenv(MC.CHILD_ENV)
     monkeypatch.setitem(M.RAW_TOOLS, "seldon_fake_go", _tool)
     res = CliRunner().invoke(MC.mcp_call_command, ["seldon_fake_go"],
                              input=json.dumps({"project_dir": ".", "brief": True}))
