@@ -1,0 +1,31 @@
+event: amend
+id: seldon:AD-034-R26
+date: '2026-11-30'
+decided_by: cc:68107b7d
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_19_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md:58: AD-034-R26'
+- cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
+reason: 'SEL-076 Part A (REVIEW-004 F-01): merge evidence is an allow-list of declared evidence command templates (dispatch.evidence_commands, default pytest) matched word for word on the executed argv, replacing the deny-list classifier four reviews extended; fail-safe defaults (Saltzer and Schroeder 1975)'
+changes:
+  statement: 'A branch shall merge only on recorded evidence that a gate passed for its tip (a declared pass record, the round''s re-gate, a kept branch''s regate, or a Stop gate that ran and passed an evidential check); a check is evidential only when the argv its runner executes (no shell: `env`, `python -m` and `dotenv run` read through, and a launcher form it cannot follow read as the launcher itself) begins word for word with one of the project''s declared evidence command templates (`dispatch.evidence_commands`; `pytest` when undeclared; never a shell, launcher, bare interpreter, constant program or file reader) and its remaining arguments name no path outside the tree, no help or version option, no shell list operator and, under a pytest template, no option that runs no test; a `sh -c` string is evidential only as an `&&` chain of literal commands each of which is; a check recorded `unrunnable` is never evidence; with none the round shall run the project''s gate command, and with no gate command the task shall be blocked ungated'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-042_a_stopped_session_is_never_merged_or_completed_the_merge_round_cannot_refuse_itself_and_verify_reads_pending_records.md
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch.py
+  - seldon/core/dispatch.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel042_stopped_session_never_merges.py
+  - tests/dispatch_scaffold.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - seldon/core/returns.py
+  - tests/test_sel062_part_c.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - seldon.yaml
+  - tests/test_sel070_part_a.py
+  - tests/test_sel072_part_a.py
+  - cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md
+  - tests/test_sel076_part_a.py
+  - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
+written_by: seldon decision 0.1.0
+provisional_id: 9727d6a902a7d9ffc602d1e534ebba80d92a2de14ad86d32660b4e9076617389
