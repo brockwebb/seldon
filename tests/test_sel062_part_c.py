@@ -166,7 +166,8 @@ def test_part_c_the_dispatchers_merge_and_the_operators_override_pass_the_guard(
                     current_state="blocked", new_state="in_progress", actor="dispatcher", authority="accepted")
     walk_to_completed(project_dir=p, driver=neo4j_driver, database=NEO4J_DB, domain_config=dc, artifact_id=tid,
                       current_state="in_progress", actor="dispatcher",
-                      completion={"by": "merge", "evidence": {"source": "regate"}})
+                      # SEL-072 (REVIEW-003 F-12): the evidence names the record its source refers to.
+                      completion={"by": "merge", "evidence": {"source": "regate", "gate": {"gate_run": "g-1"}}})
     other = _blocked_task(p, neo4j_driver, dc, "T-r41override")
     walk_to_completed(project_dir=p, driver=neo4j_driver, database=NEO4J_DB, domain_config=dc, artifact_id=other,
                       current_state="blocked", actor="cc", completion={"by": "ungated", "reason": "landed by hand"})

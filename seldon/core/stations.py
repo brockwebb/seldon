@@ -61,6 +61,14 @@ EVENT_HUDDLE_CLOSED = "huddle_closed"
 EVENT_STOP_GATE = "stop_gate"
 #: FRICTION-002 Part D: one action the auto-mode classifier blocked, from the session's `PermissionDenied` hook.
 EVENT_CLASSIFIER_BLOCK = "classifier_block"
+#: SEL-072 (REVIEW-003 F-14, AD-037-R9 as read by AD-037 ADDENDUM 09): the parallel supervisor's inspector ran on its
+#: session, recorded once per launch at its first inspection (`dispatch_worktree.recorded_inspector`), with the error
+#: that inspection recorded, if any. `stations_live()['worktree']` reads the code path; this is the run on record, which
+#: `seldon dispatch status` shows (`supervisor_inspection`).
+EVENT_SUPERVISOR_INSPECTED = "supervisor_inspected"
+#: SEL-072 (REVIEW-003 F-20, AD-038-R27 as amended by AD-038 ADDENDUM 21): one pass's premise checks that timed out,
+#: with each one's consecutive count (`premise_timeout_streaks`); an empty `counts` ends every streak of the task.
+EVENT_PREMISE_TIMED_OUT = "premise_timed_out"
 #: How much of a blocked tool call's input `classifier_block` keeps: enough to judge a false positive by, bounded so a
 #: blocked heredoc does not grow the tracked event store by its size.
 CLASSIFIER_INPUT_CHARS = 500
@@ -138,6 +146,12 @@ STATIONS_DEFAULTS = {
     # names. Airflow's `BaseSensorOperator.timeout` default, 60 * 60 * 24 * 7 seconds: the prior art R27's wait cites
     # fails at its timeout, and seven days is that sensor's own default. No measured basis of seldon's own.
     "premise_wait_timeout_s": 7 * 24 * 3600,
+    # SEL-072 (REVIEW-003 F-20, AD-038-R27 as amended by AD-038 ADDENDUM 21): consecutive passes on which a premise's
+    # check timed out (no reading) before station (a) records it `unrunnable`, with its Issue; fewer is a wait. One slow
+    # pass under load is not a defect a person must resolve. Kubernetes' probe `failureThreshold` default, 3 ("when a
+    # probe fails, Kubernetes tries failureThreshold times before giving up"): the same question, a check that gave no
+    # answer in time. No measured basis of seldon's own.
+    "premise_timeouts_before_unrunnable": 3,
     # Where the projects this task's environment includes are named (premise `environment_in_flight`): a
     # `path#key` reference to a list of sibling repository names (squiddy: `squiddy/kit.yaml#environment_packages`).
     # Unset means `decisions.repositories` in this project's seldon.yaml.
@@ -189,7 +203,8 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
         # check hang the gate, so both are refused here as any other bad value is.
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
             raise StationsConfigError(f"dispatch.stations.{key} must be a positive finite number, got {v!r}")
-    for key in ("first_article_polls", "reap_after_intervals", "stop_gate_timeout_s", "floor_launches"):
+    for key in ("first_article_polls", "reap_after_intervals", "stop_gate_timeout_s", "floor_launches",
+                "premise_timeouts_before_unrunnable"):
         v = out[key]
         if isinstance(v, bool) or not isinstance(v, int) or v < 1:
             raise StationsConfigError(f"dispatch.stations.{key} must be a whole number of at least 1, got {v!r}")
@@ -548,6 +563,9 @@ def tokens_at(log_path: Path, launched_at: str, within_s: float) -> int | None:
     if not Path(log_path).is_file():
         return None
     start = _parse_ts(launched_at)
+    if start is None:
+        # SEL-072 (F-21): no launch time to find the session's segment by, so no reading (never a guessed one).
+        return None
     header, usage = None, {}
     with Path(log_path).open("r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -556,7 +574,7 @@ def tokens_at(log_path: Path, launched_at: str, within_s: float) -> int | None:
                 if header is not None:
                     break
                 ts = _parse_ts(m.group("ts"))
-                if ts >= start:
+                if ts is not None and ts >= start:
                     header = ts
                 continue
             if header is None or not line.startswith("{"):
@@ -568,7 +586,8 @@ def tokens_at(log_path: Path, launched_at: str, within_s: float) -> int | None:
             msg = obj.get("message") if obj.get("type") == "assistant" else None
             if not (isinstance(msg, dict) and isinstance(msg.get("usage"), dict) and obj.get("timestamp")):
                 continue
-            if (_parse_ts(obj["timestamp"]) - header).total_seconds() <= within_s:
+            at = _parse_ts(obj["timestamp"])
+            if at is not None and (at - header).total_seconds() <= within_s:
                 usage[msg.get("id") or obj.get("uuid") or str(len(usage))] = msg["usage"]
     if header is None:
         return None
@@ -631,8 +650,9 @@ def floor_by_week(project_dir: Path, events: list, within_s: float, launches: in
     Part B step 1). `[{week, value, n}]`, oldest first."""
     weeks: dict[str, str] = {}
     for e in events:
-        if e.get("event_type") == "dispatch_finished" and _ts(e):
-            y, w, _ = _parse_ts(_ts(e)).isocalendar()
+        at = _parse_ts(_ts(e)) if e.get("event_type") == "dispatch_finished" else None
+        if at is not None:
+            y, w, _ = at.isocalendar()
             key = f"{y}-W{w:02d}"
             weeks[key] = max(weeks.get(key, ""), _ts(e))
     out = []
@@ -744,6 +764,8 @@ def asleep_seconds(start: str, end: str, log_text: str | None) -> float | None:
     if log_text is None:
         return None
     a, b = _parse_ts(start), _parse_ts(end)
+    if a is None or b is None:
+        return None     # SEL-072 (F-21): no window to clip to
     first = None
     marks = []
     for line in log_text.splitlines():
@@ -772,7 +794,11 @@ def asleep_seconds(start: str, end: str, log_text: str | None) -> float | None:
 def wall_fields(started_at: str, ended_at: str, monotonic_s: float) -> dict:
     """What a gate record carries beside its monotonic `seconds` (AD-037-R21): wall-clock start and end, wall seconds,
     and `asleep_s` from the power log, read only when the two clocks disagree by more than `ASLEEP_PROBE_MIN_S`."""
-    wall = round((_parse_ts(ended_at) - _parse_ts(started_at)).total_seconds(), 3)
+    start, end = _parse_ts(started_at), _parse_ts(ended_at)
+    if start is None or end is None:
+        # SEL-072 (F-21): no wall reading, so neither seconds nor sleep is claimed.
+        return {"started_at": started_at, "ended_at": ended_at, "wall_seconds": None, "asleep_s": None}
+    wall = round((end - start).total_seconds(), 3)
     asleep = 0.0 if wall - monotonic_s <= ASLEEP_PROBE_MIN_S else \
         asleep_seconds(started_at, ended_at, power_log_text())
     return {"started_at": started_at, "ended_at": ended_at, "wall_seconds": wall, "asleep_s": asleep}
@@ -950,8 +976,18 @@ def _ts(event: dict) -> str:
     return event.get("timestamp") or ""
 
 
-def _parse_ts(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+def _parse_ts(value) -> datetime | None:
+    """An ISO 8601 timestamp (a `Z` suffix read as UTC), or None when `value` is empty or does not parse.
+
+    SEL-072 (REVIEW-003 F-21): the one definition. A second one further down (None on a bad value) silently replaced
+    this one (which raised) for every caller, so the callers that subtracted its result raised `TypeError` on a
+    malformed timestamp. Each such caller now handles None itself, as its own reading requires."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
 
 
 def last_launch(events: list, task_id: str) -> dict | None:
@@ -1427,7 +1463,10 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
     for e in records:
         p = e.get("payload") or {}
         if e.get("event_type") == EVENT_SESSION_STOP and p.get("kind") == "hard" and e.get("event_id") not in halted:
-            age = (now - _parse_ts(_ts(e))).total_seconds()
+            written = _parse_ts(_ts(e))
+            # SEL-072 (F-21): a hard stop whose time does not parse cannot be waited out, and it is still unanswered:
+            # it is due now (the wait exists for the tool gate to deliver it, and a hard stop is the dispatcher's own).
+            age = wait_s if written is None else (now - written).total_seconds()
             if age < wait_s:
                 continue
             growth = log_growth_s(log, now)
@@ -1568,15 +1607,6 @@ def gate_progress(gate: dict | None, now: str | None = None) -> dict | None:
             "last_output_age_s": age, "finished": any(x.startswith("EXIT=") for x in lines)}
 
 
-def _parse_ts(s: str | None):
-    if not s:
-        return None
-    try:
-        return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
 def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[..., dict] = run_check,
                     stage: str = "launch") -> dict:
     """Station (a) over the task's own `**Premises:**` block. `check:` premises run; `judgment:` ones are listed for
@@ -1663,6 +1693,34 @@ def premise_wait_expired(since: str | None, until: str | None, timeout_s: float,
         if named is not None and named > start:
             start = named
     return (now - start).total_seconds() > timeout_s
+
+
+def premise_key(row: dict) -> str:
+    """A premise's identity across passes (`line|statement`), as the wait and Issue episodes compare it."""
+    return f"{row.get('line')}|{row.get('statement')}"
+
+
+def timed_out_premise(row: dict) -> bool:
+    """Whether a reviewed premise row is `unrunnable` because its check was killed at `check_timeout_s`."""
+    return row.get("outcome") == "unrunnable" and bool((row.get("check") or {}).get("timed_out"))
+
+
+def premise_timeout_streaks(events: list, task_id: str) -> dict:
+    """SEL-072 (REVIEW-003 F-20): `{premise_key: n}`, the consecutive passes on which each of `task_id`'s premise checks
+    timed out, from its newest `premise_timed_out` record after its newest launch. A record with empty `counts` (a pass
+    on which every check gave a reading) ends every streak; a launch ends the episode, and so does a `premise_false`
+    refusal (the escalation itself: once its Issue is resolved, a timeout starts a new count)."""
+    last = None
+    for e in events:
+        p = e.get("payload") or {}
+        if p.get("task_id") != task_id:
+            continue
+        if e.get("event_type") == EVENT_PREMISE_TIMED_OUT:
+            last = p.get("counts") or {}
+        elif e.get("event_type") == "dispatch_launched" or (
+                e.get("event_type") == "dispatch_refused" and p.get("reason") == REFUSED_PREMISE_FALSE):
+            last = None
+    return dict(last or {})
 
 
 def is_wait_premise(premises: list, row: dict) -> bool:

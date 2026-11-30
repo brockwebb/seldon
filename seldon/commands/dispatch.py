@@ -1915,11 +1915,12 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
     when the session declared a Part but no gate ran (a hook that never ran is not a pass)."""
     from seldon.commands import dispatch_worktree as W
     from seldon.core.events import read_events
-    gates, declared, task_rel = [], False, None
+    gates, declared, task_rel, last_id = [], False, None, None
     for e in read_events(project_dir):
         p = e.get("payload") or {}
         if e.get("event_type") == QS.EVENT_STOP_GATE and p.get("child_session_id") == child_session_id:
             gates.append(p)
+            last_id = e.get("event_id")
         elif e.get("event_type") == QS.EVENT_PART_COMPLETE and p.get("task_id") == task_id:
             declared = True
         elif e.get("event_type") == D.EVENT_LAUNCHED and p.get("child_session_id") == child_session_id:
@@ -1936,8 +1937,10 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
         # Stop gate (`stations.stop_gate`), so a gate whose only check never ran passes, and it proved nothing.
         counted = sum(1 for c in checks if (c or {}).get("outcome") == "pass"
                       and W.evidential_check(str((c or {}).get("command") or ""), task_rel, evidential))
+        # SEL-072 (REVIEW-003 F-15): `event_id` names the `stop_gate` event read, so a merge on this gate's evidence
+        # records which gate (`completion_gate`, kind `stop_gate`).
         return {"passed": last["verdict"] == "pass", "verdict": last["verdict"], "runs": len(gates),
-                "checks_run": checks_run, "checks_evidential": counted,
+                "event_id": last_id, "checks_run": checks_run, "checks_evidential": counted,
                 "why": None if last["verdict"] == "pass" else f"{last['verdict']}: {', '.join(last['failed'])}"}
     if declared:
         return {"passed": False, "verdict": None, "runs": 0, "why": "Parts declared and no stop gate ran"}
@@ -2662,19 +2665,32 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
     when the stations are live and no accepted record opts this project in, `None` when it is opted in. Before this, a
     consumer found the station hold only by reading `stations_live`; an opt-in record written meanwhile is ignored."""
     from seldon.core import qc, stations
+    from seldon.core.events import read_events
     live = stations.stations_live()
+    # SEL-072 (REVIEW-003 F-14): `stations_live()['worktree']` reads the supervisor's code path (a binding), not a run;
+    # the newest `supervisor_inspected` record is the run on record, shown beside it, or said to be absent.
+    seen = next((e for e in reversed(read_events(project_dir))
+                 if e.get("event_type") == stations.EVENT_SUPERVISOR_INSPECTED), None)
+    inspection = None if seen is None else {"event_id": seen.get("event_id"), "timestamp": seen.get("timestamp"),
+                                            **{k: (seen.get("payload") or {}).get(k)
+                                               for k in ("task_id", "child_session_id", "error")}}
+    said = ("no supervisor inspection on record (the worktree station is live by its code path only)"
+            if inspection is None else
+            f"last supervisor inspection {inspection['timestamp']} ({str(inspection['task_id'] or '')[:8]}"
+            + (f", error: {inspection['error']}" if inspection["error"] else "") + ")")
     down = [k for k, v in live.items() if k != "all" and not v]
     if down:
         return {"held_by": "stations", "stations_not_live": down, "opted_in": False,
+                "supervisor_inspection": inspection,
                 "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
-                         f"effect until every station is live; `seldon.core.stations.stations_live`)")}
+                         f"effect until every station is live; `seldon.core.stations.stations_live`); {said}")}
     opted = qc.parallel_opted_in(project_dir, config)
     if not opted:
-        return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False,
+        return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
                 "line": ("every station is live; held only by the absence of an accepted record anchored at "
-                         "AD-037-R9 naming this project (one written now takes effect)")}
-    return {"held_by": None, "stations_not_live": [], "opted_in": True,
-            "line": "opted in (AD-037-R9); max_parallel above 1 takes effect"}
+                         f"AD-037-R9 naming this project (one written now takes effect); {said}")}
+    return {"held_by": None, "stations_not_live": [], "opted_in": True, "supervisor_inspection": inspection,
+            "line": f"opted in (AD-037-R9); max_parallel above 1 takes effect; {said}"}
 
 
 def premise_waits(events: list) -> dict:
@@ -2787,6 +2803,7 @@ def _premise_review(project_dir, config, driver, database, domain_config, sessio
             click.echo(f"refused: {S.REFUSED_ENVIRONMENT_IN_FLIGHT}: {line}", err=True)
         _environment_wait(project_dir, session_id, cfg, env["held"])
         return review
+    review = _premise_timeouts(project_dir, session_id, cfg, row, review)
     false = review["false"]
     if not false and review.get("waiting"):
         expired = _premise_wait_expired(project_dir, cfg, row, review["waiting"])
@@ -2813,6 +2830,36 @@ def _premise_review(project_dir, config, driver, database, domain_config, sessio
     click.echo(f"refused {row['task_id'][:8]}: {S.REFUSED_PREMISE_FALSE}: {names} (Issue {str(issue_id)[:8]})",
                err=True)
     return review
+
+
+def _premise_timeouts(project_dir, session_id, cfg, row, review: dict) -> dict:
+    """SEL-072 (REVIEW-003 F-20, AD-038-R27 as amended by AD-038 ADDENDUM 21): a premise whose check timed out gave no
+    reading. Since SEL-070 it was `unrunnable` at once (an Issue, and c13's hold), so one slow pass under load needed a
+    person. Now each pass's timeouts are recorded with their consecutive count (`premise_timed_out`), and a premise is
+    `unrunnable` only at `dispatch.stations.premise_timeouts_before_unrunnable` consecutive timeouts in one episode;
+    before that it waits as a launch premise that does not hold yet waits (no Issue, run again next pass). A pass on
+    which every check gave a reading ends the streaks (recorded once, with empty `counts`). Prior art: Kubernetes'
+    probe `failureThreshold` (a probe is failed only after that many consecutive failures)."""
+    from seldon.core import stations as S
+    from seldon.core.events import read_events
+    prior = S.premise_timeout_streaks(read_events(project_dir), row["task_id"])
+    timed = [r for r in review["false"] if S.timed_out_premise(r)]
+    if not timed:
+        if prior:
+            _emit(project_dir, session_id, S.EVENT_PREMISE_TIMED_OUT, {"task_id": row["task_id"], "counts": {}})
+        return review
+    counts = {S.premise_key(r): prior.get(S.premise_key(r), 0) + 1 for r in timed}
+    _emit(project_dir, session_id, S.EVENT_PREMISE_TIMED_OUT,
+          {"task_id": row["task_id"], "counts": counts, "source_file": row["source_file"]})
+    limit = S.load_stations_config(cfg)["premise_timeouts_before_unrunnable"]
+    unrunnable = [{**r, "timeouts": counts[S.premise_key(r)]} for r in timed if counts[S.premise_key(r)] >= limit]
+    waiting = [{**r, "outcome": S.WAITING, "until": S.premise_until(r), "timeouts": counts[S.premise_key(r)]}
+               for r in timed if counts[S.premise_key(r)] < limit]
+    for w in waiting:
+        click.echo(f"waiting {row['task_id'][:8]}: line {w.get('line')}: {w.get('statement')} timed out "
+                   f"({w['timeouts']} of {limit} consecutive before it is unrunnable)", err=True)
+    return {**review, "false": [r for r in review["false"] if not S.timed_out_premise(r)] + unrunnable,
+            "waiting": (review.get("waiting") or []) + waiting}
 
 
 def _premise_wait(project_dir, config, session_id, cfg, row, waiting: list) -> None:

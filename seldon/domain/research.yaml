@@ -263,7 +263,10 @@ artifact_types:
         description: "The `gate_run` event a blocked task was completed on by `seldon cc complete`: a passing, clean gate of the tree the dispatch branch held then; or, for the dispatcher's merge completion, the id of the evidence record it merged on (SEL-070). See AD-034-R41."
       completion_evidence:
         category: system
-        description: "The source of the AD-034-R26 evidence the dispatcher's merge completed this task on (`gate_run`, `regate`, `kept_regate`, `gate_record`, `stop_gate`, `merge_gate`); `completion_gate` names its record when it has one. See AD-034-R41 as amended by ADDENDUM 17 (SEL-070)."
+        description: "The source of the AD-034-R26 evidence the dispatcher's merge completed this task on (`gate_run`, `regate`, `kept_regate`, `gate_record`, `stop_gate`, `merge_gate`); `completion_gate` names its record (SEL-072: always, since a source naming no record is refused). See AD-034-R41 as amended by ADDENDUMs 17 and 18 (SEL-070, SEL-072)."
+      completion_gate_kind:
+        category: system
+        description: "Which kind of record the dispatcher's merge completion's `completion_gate` names (`completion_gate.EVIDENCE_SOURCES`): `gate_run` (a `gate_run` event, for the sources `gate_run`, `merge_gate` and `regate`), `regate` (a `dispatch_regated` record's `regate_id`), `ledger_commit` (the declared pass ledger's commit, for `gate_record`) or `stop_gate` (a `stop_gate` event). Absent on a `seldon cc complete` completion, whose `completion_gate` is always a `gate_run` event. See AD-034-R41 as amended by ADDENDUM 18 (SEL-072, REVIEW-003 F-15)."
       completed_ungated:
         category: system
         description: "The operator's reason for completing a blocked task with no passing gate on the dispatch branch's tip (`seldon cc complete --ungated`). See AD-034-R41."

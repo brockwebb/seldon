@@ -193,7 +193,9 @@ def test_part_b_a_merge_completion_without_evidence_is_refused(tmp_path):
 @pytest.mark.parametrize("evidence,ref", [
     ({"source": "gate_run", "event_id": "e-123"}, "e-123"),
     ({"source": "kept_regate", "regate_id": "r-9", "checks": 2}, "r-9"),
-    ({"source": "stop_gate", "checks_run": 3, "checks_evidential": 2}, None),
+    # SEL-072 (REVIEW-003 F-15): a Stop gate's evidence names its `stop_gate` event; one naming none is refused
+    # (`tests/test_sel072_part_b.py`).
+    ({"source": "stop_gate", "checks_run": 3, "checks_evidential": 2, "event_id": "sg-1"}, "sg-1"),
 ])
 def test_part_b_a_merge_completion_records_its_evidence_on_the_task(tmp_path, evidence, ref):
     props = CG.guard(tmp_path, "t", "in_progress", {"by": "merge", "evidence": evidence})
@@ -244,10 +246,11 @@ def _now(delta_s: int = 0) -> str:
     return (datetime.now(timezone.utc) + timedelta(seconds=delta_s)).isoformat().replace("+00:00", "Z")
 
 
-def test_part_b_a_branch_andon_in_the_stop_commands_shape_is_read(tmp_path):
+def test_part_b_a_branch_andon_in_the_stop_commands_shape_is_no_longer_read(tmp_path):
+    """SEL-072 (REVIEW-003 F-11): the branch-store read was a KLUDGE torn down on its date; `seldon dispatch stop`
+    writes the primary's store since SEL-065, so an andon only on the branch is the session's own line, not read."""
     p = _branch_with(tmp_path, [_andon("task-0001-t", _now(-5))])
-    (stop,) = W.launch_andon_stops(p, {}, "task-0001-t", CHILD, "wt")
-    assert stop["kind"] == "andon"
+    assert W.launch_andon_stops(p, "task-0001-t", CHILD) == []
 
 
 @pytest.mark.parametrize("line", [
@@ -258,4 +261,4 @@ def test_part_b_a_branch_andon_in_the_stop_commands_shape_is_read(tmp_path):
 ], ids=["after_the_read", "before_the_launch", "another_actor", "another_station"])   # event ids are random: xdist
 def test_part_b_a_branch_andon_outside_the_shape_or_the_launchs_time_is_not_read(tmp_path, line):
     p = _branch_with(tmp_path, [line])
-    assert W.launch_andon_stops(p, {}, "task-0001-t", CHILD, "wt") == []
+    assert W.launch_andon_stops(p, "task-0001-t", CHILD) == []

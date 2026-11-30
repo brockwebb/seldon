@@ -167,21 +167,55 @@ def r41_completion(project_dir: Path, config: dict, artifact_id: str, current_st
     return blocked_completion(project_dir, config, artifact_id, ungated)
 
 
-def merge_completion(evidence: dict | None) -> dict:
-    """SEL-070 (REVIEW-002 F-08, AD-034-R41 as amended by ADDENDUM 17): the dispatcher's `by: merge` completion. It
-    needs the merge's R26 evidence and records it on the task: `completion_evidence` (its source) and, when the
-    evidence names a record, `completion_gate` (a `gate_run` event's id, a kept regate's id, a pass record's or the
-    round's gate's event id). Before, it passed with nothing checked or recorded, so the chain from a completed task to
-    its gate ran only through the finish event. The only caller is the merge round, which never merges without
-    evidence, so a refusal here is a defect in the caller, raised loud."""
-    from seldon.core.artifacts import R41Refused
+def _dict(x) -> dict:
+    return x if isinstance(x, dict) else {}
+
+
+#: SEL-072 (REVIEW-003 F-12, F-15): `dispatch_worktree.gate_evidence`'s vocabulary, and for each source the kind of
+#: record it names and how to read that record's id. `completion_gate` held four kinds of id under one name, and a
+#: Stop gate's completion none; `completion_gate_kind` now says which record `completion_gate` is: a `gate_run` event,
+#: a `dispatch_regated` record's `regate_id`, the declared pass ledger's commit, or a `stop_gate` event.
+EVIDENCE_SOURCES = {
+    "gate_run": ("gate_run", lambda ev: ev.get("event_id")),
+    "merge_gate": ("gate_run", lambda ev: _dict(ev.get("gate")).get("gate_run")),
+    "regate": ("gate_run", lambda ev: _dict(ev.get("gate")).get("gate_run")),
+    "kept_regate": ("regate", lambda ev: ev.get("regate_id")),
+    "gate_record": ("ledger_commit", lambda ev: _dict(_dict(ev.get("record")).get("coverage")).get("recorded")),
+    "stop_gate": ("stop_gate", lambda ev: ev.get("event_id")),
+}
+
+
+def evidence_refusal(evidence) -> str | None:
+    """SEL-072 (REVIEW-003 F-09, F-12, F-15): why a merge's R26 evidence cannot be recorded on the completion, or None.
+
+    The source must be one `gate_evidence` produces, and the evidence must name the record that source refers to. The
+    merge round asks this BEFORE its fast-forward (`dispatch_worktree`), so a refusal leaves main as it was; the
+    completion's guard asks it again, so no in-process caller passes `by: merge` with a made-up source."""
     if not isinstance(evidence, dict) or not evidence.get("source"):
-        raise R41Refused(f"{REFUSED_UNGATED}: a merge completion carries no gate evidence ({evidence!r}); the "
-                         f"dispatcher merges only on AD-034-R26 evidence, so this completion is refused")
-    record = evidence.get("record") if isinstance(evidence.get("record"), dict) else {}
-    gate = evidence.get("gate") if isinstance(evidence.get("gate"), dict) else {}
-    ref = (evidence.get("event_id") or evidence.get("regate_id") or record.get("event_id") or gate.get("gate_run"))
-    return {"completion_evidence": evidence["source"], **({"completion_gate": ref} if ref else {})}
+        return f"a merge completion carries no gate evidence ({evidence!r})"
+    source = evidence["source"]
+    if source not in EVIDENCE_SOURCES:
+        return (f"gate evidence of source {source!r} is not one the merge round produces "
+                f"({', '.join(sorted(EVIDENCE_SOURCES))})")
+    kind, ref = EVIDENCE_SOURCES[source]
+    if not ref(evidence):
+        return f"gate evidence of source {source!r} names no {kind} record"
+    return None
+
+
+def merge_completion(evidence: dict | None) -> dict:
+    """SEL-070 (REVIEW-002 F-08, AD-034-R41 as amended by ADDENDUMs 17 and 18): the dispatcher's `by: merge`
+    completion. It needs the merge's R26 evidence and records it on the task: `completion_evidence` (its source),
+    `completion_gate` (the id of the record it names) and, since SEL-072 (REVIEW-003 F-15), `completion_gate_kind`
+    (`EVIDENCE_SOURCES`: which kind of record that id is). Evidence `evidence_refusal` refuses is refused here, raised
+    loud: the merge round asserts the same before its fast-forward, so a refusal here is a defect in the caller."""
+    from seldon.core.artifacts import R41Refused
+    why = evidence_refusal(evidence)
+    if why:
+        raise R41Refused(f"{REFUSED_UNGATED}: {why}; the dispatcher merges only on AD-034-R26 evidence it can record, "
+                         f"so this completion is refused")
+    kind, ref = EVIDENCE_SOURCES[evidence["source"]]
+    return {"completion_evidence": evidence["source"], "completion_gate": ref(evidence), "completion_gate_kind": kind}
 
 
 def guard(project_dir: Path, artifact_id: str, current_state: str, completion: dict | None) -> dict:

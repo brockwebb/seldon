@@ -181,7 +181,8 @@ def test_part_b_an_andon_in_the_primarys_store_is_still_read(tmp_path):
 
 
 def test_part_b_the_kludge_is_gone():
-    assert "KLUDGE" not in inspect.getsource(W.launch_andon_stops)
+    src = inspect.getsource(W.launch_andon_stops)
+    assert "# KLUDGE:" not in src and "WT.show" not in src
 
 
 # ================================================================== F-14: the supervisor's inspection on record

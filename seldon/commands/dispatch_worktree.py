@@ -88,6 +88,29 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
 #: tick also pushes (AD-038-R21) because no pass runs beside a serial session; passes run beside a supervisor and
 #: push, so the supervisor's tick does not.
 SUPERVISOR_INSPECTOR = ST.holder_inspector
+
+
+def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session_id: str):
+    """SEL-072 (REVIEW-003 F-14): `inspector`, recording `supervisor_inspected` once, after its first inspection of
+    this launch, with the error that inspection returned (`holder_inspector` records an exception as `station_error`
+    and returns it as `error`). `stations_live()['worktree']` says the supervisor's code path builds an inspector; this
+    record says one ran, and `seldon dispatch status` shows the newest. None stays None (no inspector)."""
+    if inspector is None:
+        return None
+    from seldon.core import stations as QS
+    done = []
+
+    def inspect_once():
+        out = inspector()
+        if not done:
+            done.append(True)
+            ST._emit(project_dir, QS.EVENT_SUPERVISOR_INSPECTED,
+                     {"task_id": task_id, "child_session_id": child_session_id,
+                      "error": (out or {}).get("error") if isinstance(out, dict) else None})
+        return out
+    return inspect_once
+
+
 #: SEL-068: the worktree lease's field naming the inspected session's own process group.
 SESSION_PGID_FIELD = "session_pgid"
 
@@ -747,7 +770,9 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
                              **S._hive_env(project_dir, config, cfg, session_id, task_id, None,
                                            extra["child_session_id"])},
                   # SEL-068 (AD-037-R9): inspected as the serial pass's worktree launch is.
-                  inspector=SUPERVISOR_INSPECTOR(project_dir, cfg, task_id),
+                  # SEL-072 (REVIEW-003 F-14): its first inspection is recorded, so status can say one ran.
+                  inspector=recorded_inspector(SUPERVISOR_INSPECTOR(project_dir, cfg, task_id), project_dir, task_id,
+                                               extra["child_session_id"]),
                   inspect_every_s=cfg["poll_interval_s"],
                   on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, task_id, reap, pid, sig),
                   on_init=named, on_spawn=spawned)
@@ -886,7 +911,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                                  {**finish, "hard_stop": {"reasons": [s.get("reason") for s in stops],
                                                           "stops": stops}}, name, HARD_STOPPED)
             return
-        andon = launch_andon_stops(project_dir, config, task_id, extra["child_session_id"], branch)
+        andon = launch_andon_stops(project_dir, task_id, extra["child_session_id"])
         if andon:
             # SEL-065 (factory 294f6326, AD-037-R25): the andon was pulled on this launch (by the session or the
             # operator), so the session said its work must not land, whatever the Stop gate then read. Blocked with
@@ -966,46 +991,25 @@ def launch_hard_stops(project_dir: Path, task_id: str, child_session_id: str) ->
 SESSION_STOPPED = "session_stopped"
 
 
-def launch_andon_stops(project_dir: Path, config: dict, task_id: str, child_session_id: str,
-                       branch: str | None) -> list:
+def launch_andon_stops(project_dir: Path, task_id: str, child_session_id: str) -> list:
     """The andon stops (`session_stop` of kind `andon`, written by `seldon dispatch stop`) for `task_id` since this
-    launch, oldest first, read from the primary's event store AND from the branch's committed one.
+    launch, oldest first, read from the primary's event store, where `seldon dispatch stop` writes them since SEL-065
+    (AD-037-R25), from a worktree too.
 
-    The branch's store is read because a stop written from a worktree by a `seldon` that predates SEL-065 lands in
-    the worktree's own store (AP-08's did), which reaches the primary only by the merge this refuses. Station stops
-    (`line`, from the milestone and first-article stations) are not read here: their failing checks already fail the
-    Stop gate, and a kept branch blocked `stop_gate_unpassed` keeps its regate path."""
+    SEL-072 (REVIEW-003 F-11, AD-037-R25 as amended by AD-037 ADDENDUM 09): the branch's committed store is no longer
+    read. It was kept (SEL-070, a KLUDGE dated 2026-11-29) only for a stop written by a `seldon` older than SEL-065,
+    which wrote to the worktree's store (AP-08's did); on 2026-11-29 no launch on record in seldon, factory, squiddy,
+    hazbrief-mcp, aacps-ai-policy or ai-readiness-kg predated SEL-065's merge and was still unfinished, and the
+    branch's store is written by the session itself, a second trust root. Station stops (`line`, from the milestone
+    and first-article stations) are not read here: their failing checks already fail the Stop gate, and a kept branch
+    blocked `stop_gate_unpassed` keeps its regate path."""
     from seldon.core import stations as QS
     from seldon.core.events import read_events
-
-    from datetime import datetime, timezone
 
     events = read_events(project_dir)
     launch = next((e for e in reversed(events) if e.get("event_type") == D.EVENT_LAUNCHED
                    and (e.get("payload") or {}).get("child_session_id") == child_session_id), None)
     since = str((launch or {}).get("timestamp") or "")
-    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-    store = (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
-    data = WT.show(project_dir, branch, store) if branch else None
-    for raw in (data or b"").decode("utf-8", errors="replace").split("\n"):
-        if not raw.strip():
-            continue
-        try:
-            e = json.loads(raw)
-        except json.JSONDecodeError:
-            continue
-        # SEL-070 (REVIEW-002 F-09, AD-037-R25 as amended by AD-037 ADDENDUM 08): the branch's store is a second
-        # trust root, written by the session itself, so it is read only in `seldon dispatch stop`'s own shape (station
-        # `operator`, the event's actor its `by`) and dated inside this launch (not before it, not after this read).
-        # The reach is self-denial only (a session can stop its own merge); this bounds it to what the stop command
-        # writes.
-        # KLUDGE: (SEL-070) the branch read is kept only for a stop written by a seldon older than SEL-065, which wrote
-        # to the worktree's store; teardown once no launch on record predates SEL-065's merge (2026-11-29).
-        p = e.get("payload") or {}
-        if p.get("station") != "operator" or not e.get("actor") or e.get("actor") != p.get("by") \
-                or not (since <= str(e.get("timestamp") or "") <= now):
-            continue
-        events.append(e)
     out, seen = [], set()
     for e in events:
         p = e.get("payload") or {}
@@ -1202,7 +1206,11 @@ def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
     # `checks_evidential` and is read as it was, by `checks_run`.
     evidential = sg.get("checks_evidential", sg.get("checks_run")) or 0
     if sg.get("verdict") == "pass" and evidential > 0:
-        return {"source": "stop_gate", "checks_run": sg["checks_run"], "checks_evidential": evidential}
+        # SEL-072 (REVIEW-003 F-15): the `stop_gate` event the reading came from. A reading recorded before SEL-072
+        # names none; the merge round then cannot record its evidence (`completion_gate.evidence_refusal`), so it
+        # runs the project's gate instead (fail-safe).
+        return {"source": "stop_gate", "checks_run": sg["checks_run"], "checks_evidential": evidential,
+                **({"event_id": sg["event_id"]} if sg.get("event_id") else {})}
     return None
 
 
@@ -1561,17 +1569,29 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             # R39: main is red, and this evidence was made without the closure (a session's checks, a kept regate, a
             # scoped record planned before main went red). The round runs its own evidence gate under the closure.
             evidence = None
+        # SEL-072 (REVIEW-003 F-09, AD-034-R41 as amended by ADDENDUM 18): the completion after the fast-forward records
+        # this evidence (`completion_gate.merge_completion`), and refuses evidence it cannot record. Asked here, before
+        # anything reaches main: evidence the completion would refuse is no evidence, so the round runs its own gate.
+        from seldon.core import completion_gate as CG
+        unrecordable = CG.evidence_refusal(evidence) if evidence is not None else None
+        if unrecordable:
+            evidence = None
         if evidence is None:
             if not cfg.get("gate_command"):
                 return blocked(UNGATED, [], attempt=attempt,
-                               why="no Stop gate check ran, no re-gate ran and no pass record is declared, and the "
-                                   "project declares no `dispatch.gate_command` to run")
+                               why=(f"{unrecordable}; " if unrecordable else "")
+                               + "no Stop gate check ran, no re-gate ran and no pass record is declared, and the "
+                                 "project declares no `dispatch.gate_command` to run")
             gate = _gate(project_dir, cfg, wt, stem, call_site="merge_gate", base=main_sha,
                          task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked, closure=red,
                          lane=is_lane)
             if not gate["ok"]:
                 return blocked("regate_red", [], gate=gate, attempt=attempt, evidence_gate=True)
             evidence = {"source": "merge_gate", "gate": gate}
+            unrecordable_gate = CG.evidence_refusal(evidence)
+            if unrecordable_gate:
+                # A green gate that left no `gate_run` record to name: a defect in `_gate`, refused before main moves.
+                return blocked(UNGATED, [], attempt=attempt, gate=gate, why=unrecordable_gate)
         with lease_cm():
             # What a pass would commit first, committed first here: a line a Desktop tool
             # appended while a pass held the lease would otherwise make the fast-forward

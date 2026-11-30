@@ -419,6 +419,10 @@ dispatch:
     # (from the later of its first record and the date it names) becomes a false premise with its Issue. Airflow's
     # sensor default, seven days; the code default, written out so it can be tuned here.
     premise_wait_timeout_s: 604800
+    # SEL-072 (REVIEW-003 F-20, AD-038-R27 as amended by ADDENDUM 21): consecutive passes a premise check may time out
+    # (no reading) before it is unrunnable with its Issue; fewer is a wait. Kubernetes' probe `failureThreshold`
+    # default; the code default, written out so it can be tuned here.
+    premise_timeouts_before_unrunnable: 3
   # SEL-058 Part B, answering factory's filing cd079f2d
   # (cc_tasks/2026-11-27_filing_from_factory_declare_the_hive_in_seldon_s_dispatch_block_so_its.md; factory DN-005
   # decision 2, FAC-41). AD-038-R43: the dispatcher mints one Hive identity per session at launch and puts it in the
