@@ -2,7 +2,18 @@
 
 # RESULT: REVIEW-003, a review of seldon's code merged from fe88fb5c to 3b2d2be1 by a session that did not write it
 
-Recall used: none. None of the eight hits changed the approach: the task fixed the method, the harness is factory's, and REVIEW-002's RESULT and record (not a recall hit) were the precedent this run followed, including filing the follow-ups before creating the Issues.
+Recall used: none. None of the eight hits changed the approach: the task fixed the method, the harness is factory's, and REVIEW-002's RESULT and record (not a recall hit) were the precedent this run followed, including filing the follow-ups before creating the Issues. Round two's recall hits (the same eight plus SEL-019's RESULT) changed nothing either: ADDENDUM_01 fixed the round's steps.
+
+## Round two (ADDENDUM_01)
+
+- **Replayed tip.** This branch's tip before any commit was `94789f8d` (main's dispatcher record commit). `git reset --hard worktree-shimmering-soaring-snowglobe` (`5ce9f24a`), then `git rebase 94789f8d`: clean, 11 commits replayed, two registration-record commits dropped as already upstream (SEL-072's `b35e9ab`, SEL-073's `15d0d60`). Parts A and B were not redone.
+- **Five isolated runs** of `tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid` (`python -m dotenv run -- env PYTHONPATH=. python -m pytest ... -q -p no:cacheprovider`, the linked `.env`), 2026-11-29 local:
+  1. `1 passed in 40.02s`; load averages 8.91 5.76 7.24
+  2. `1 passed in 44.27s`; load averages 7.92 5.89 7.21
+  3. `1 passed in 42.53s`; load averages 8.01 6.31 7.30
+  4. `1 passed in 39.00s`; load averages 9.63 6.91 7.47
+  5. `1 passed in 39.08s`; load averages 6.75 6.51 7.29
+- **Judgement.** 0 red in 5, within the addendum's "at most one red, each `main_kept_moving`" rule: the merge gate's one red is the known intermittent at its known rate (SEL-047/SEL-048 2 of 20; `docs/evidence/sel055/README.md` line 25), not a regression from F-05. No comparison run on `main` was needed. The merge gate re-runs.
 
 ## Coverage
 
