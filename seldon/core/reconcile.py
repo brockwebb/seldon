@@ -54,6 +54,7 @@ class and an `index.lock` collision besides. This module checks neither; `seldon
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import time
@@ -67,6 +68,8 @@ CLASSES = ("event_store", "prior_art", "decision_register", "cadence", "task_fil
 #: AD-038-R50 (SEL-069): seldon.yaml's block for the reconciler's own settings, and the quiet period's key.
 CONFIG_BLOCK = "reconcile"
 DESKTOP_QUIET_KEY = "desktop_quiet_s"
+#: SEL-073 (REVIEW-003 F-06): every key the `reconcile:` block may hold; any other is refused, not ignored.
+CONFIG_KEYS = (DESKTOP_QUIET_KEY,)
 
 #: The seconds an untracked Desktop write must have been unmodified before the reconciler commits it (R50). Basis:
 #: hazbrief HB-230 (AD-038 ADDENDUM 19 §1 item 3), where a Desktop session's note, its three register records and the
@@ -85,15 +88,24 @@ def desktop_quiet_s(config: dict | None) -> float:
     """`reconcile.desktop_quiet_s`, or :data:`DESKTOP_QUIET_S_DEFAULT` when the key is absent.
 
     Raises:
-        ReconcileConfigError: The block is not a mapping, or the value is not a number of seconds, 0 or more.
+        ReconcileConfigError: The block is not a mapping, names a key this module does not read, or the value is not
+            a finite number of seconds, 0 or more.
+
+    SEL-073 (REVIEW-003 F-06): NaN and inf were accepted (NaN made every Desktop write wait forever), and an unknown key
+    was ignored (`desktop_quiet_seconds: 5` read as the 600 s default). Both are refused, as SEL-065's
+    `stations.load_stations_config` refuses them.
     """
     block = (config or {}).get(CONFIG_BLOCK)
     if block is None:
         block = {}
     if not isinstance(block, dict):
         raise ReconcileConfigError(f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}")
+    unknown = sorted(str(k) for k in set(block) - set(CONFIG_KEYS))
+    if unknown:
+        raise ReconcileConfigError(f"seldon.yaml `{CONFIG_BLOCK}:` has unknown key(s) {unknown}; known: "
+                                   f"{sorted(CONFIG_KEYS)} (AD-038-R50)")
     value = block.get(DESKTOP_QUIET_KEY, DESKTOP_QUIET_S_DEFAULT)
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
         raise ReconcileConfigError(f"{CONFIG_BLOCK}.{DESKTOP_QUIET_KEY} must be a number of seconds, 0 or more, got "
                                    f"{value!r} (AD-038-R50)")
     return value
@@ -283,7 +295,8 @@ def _quiet_for(path: Path, now: float) -> float | None:
         return None
 
 
-def classify(project_dir: Path, config: dict, registered: set, entries: list | None = None) -> dict:
+def classify(project_dir: Path, config: dict, registered: set, entries: list | None = None,
+             classes=CLASSES) -> dict:
     """Sort every dirty path into a class, or into `unreconciled` with the reason.
 
     Args:
@@ -291,12 +304,22 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
         config: The parsed seldon.yaml.
         registered: The `source_file` of every registered ResearchTask (relative paths).
         entries: `dirty_entries(project_dir)`, when the caller already has it.
+        classes: The classes the caller asks about. SEL-073 (REVIEW-003 F-07): `reconcile.desktop_quiet_s` is read
+            only when `desktop_write` is one of them, so a malformed `reconcile:` block cannot stop the merge round's
+            event-store and journal commits (`_record_own_lines`), which ask for those classes alone. A Desktop write
+            met when `desktop_write` was not asked about goes to `unreconciled`, as any path of an unasked class is
+            ignored by `reconcile`.
 
     Returns:
         `{"classes": {class: {"paths": [...], "writers": [...], "rows": [...]}}, "unreconciled": [{path, why}]}`.
+
+    Raises:
+        ReconcileConfigError: `desktop_write` is asked about and the `reconcile:` block is malformed.
     """
     project_dir = Path(project_dir)
-    quiet_s = desktop_quiet_s(config)       # read first: a malformed value is reported by every pass, not a dirty one
+    want_desktop = "desktop_write" in classes
+    # Read first when asked: a malformed value is reported by every full pass, not only a dirty one.
+    quiet_s = desktop_quiet_s(config) if want_desktop else None
     entries = dirty_entries(project_dir) if entries is None else entries
     gp = governed_paths(project_dir, config)
     jsonl = {gp["event_store"]: "event_store"}
@@ -378,6 +401,10 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
             continue
         if not e["tracked"] and desktop["matches"](path):
             # AD-038-R50 (SEL-069): a Desktop session's governed write it did not commit, committed once quiet.
+            if not want_desktop:
+                unreconciled.append({"path": path, "why": "a Desktop write; this call did not ask about the "
+                                                          "desktop_write class (AD-038-R50)"})
+                continue
             if desktop["error"]:
                 unreconciled.append({"path": path, "why": f"a Desktop write under a desktop_commit block that does "
                                                           f"not parse: {desktop['error']} (AD-038-R50)"})
@@ -443,13 +470,14 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
         path with the refusal's text.
 
     Raises:
-        ReconcileConfigError: `reconcile.desktop_quiet_s` is malformed (a RuntimeError, which the pass reports).
+        ReconcileConfigError: `desktop_write` is in `classes` and the `reconcile:` block is malformed (a
+            RuntimeError, which the pass reports). A call for other classes never reads the block (F-07).
         RuntimeError: git status failed.
     """
     if commit is None:
         from seldon.core.dispatch import commit_paths as commit
     project_dir = Path(project_dir)
-    found = classify(project_dir, config, registered)
+    found = classify(project_dir, config, registered, classes=classes)
     commits, unreconciled = [], list(found["unreconciled"]) if set(classes) == set(CLASSES) else []
     for cls in CLASSES:
         if cls not in classes or cls not in found["classes"]:
@@ -479,21 +507,40 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
 
 def _commit_desktop_write(project_dir: Path, config: dict, path: str) -> dict:
     """AD-038-R50: one Desktop write committed alone through `commit_governed`, unchanged, as a commit record in the
-    other classes' shape: `{class, paths, writers, message, committed, commit?, reason?, why?, stderr?, drafts}`.
+    other classes' shape: `{class, paths, writers, message, committed, commit?, reason?, why?, stderr?, drafts,
+    registered, unregistered}`.
 
-    `register_tasks` keeps the tool's default (False): R50 commits what a session left, and a base task file it
-    commits is then registered by `seldon cc register`, as one whose registration `commit_governed` refused is
-    (SEL-023 Part C). The graph is not touched from the reconciler."""
+    SEL-073 (REVIEW-003 F-16): a committed base task file is registered (`_register_committed`), as `commit_governed`
+    does for the CLI and the MCP tool with `register_tasks=True` (AD-038-R20, SEL-023 Part C). A base task file
+    committed here and left unregistered was a clean tree with nothing dispatchable and nothing that said so.
+    Registered under the lease the caller holds, it is a candidate on the next pass; a registration refused
+    (no headers, the graph down) leaves the commit and comes back in `unregistered` with its refusal, which the pass
+    prints (`desktop_write_unregistered:`). Neither is ever an exception that would hide the commit that landed."""
     from seldon.core import desktop_commit as DC
     out = DC.commit_governed(project_dir, [path], config)
     rec = {"class": "desktop_write", "paths": [path], "writers": ["desktop session (uncommitted)"],
-           "message": out.message, "committed": out.committed, "drafts": [d["note"] for d in out.drafts]}
+           "message": out.message, "committed": out.committed, "drafts": [d["note"] for d in out.drafts],
+           "registered": [], "unregistered": []}
     if out.committed:
         rec["commit"] = out.sha
+        rec["registered"], rec["unregistered"] = _register_committed(project_dir, config, out.paths)
     else:
         detail = " ".join((out.detail or out.refusal or "unknown").split())
         rec.update(reason=out.refusal, why=detail[:300], stderr=out.detail)
     return rec
+
+
+def _register_committed(project_dir: Path, config: dict, paths: list) -> tuple:
+    """SEL-073 (F-16): `desktop_commit.register_committed_tasks` after the commit (R20's own step), as `desktop`, the
+    actor that wrote the file. It reports a graph it cannot open as one `unregistered` row per file; a graph that
+    opens and then fails a query (the driver connects lazily) raises from inside it, and that is turned into the same
+    rows here, because the commit has already landed and must not be hidden by an exception."""
+    from seldon.core import desktop_commit as DC
+    try:
+        return DC.register_committed_tasks(project_dir, config, list(paths), "desktop")
+    except Exception as exc:                                    # noqa: BLE001 -- reported per file, never swallowed
+        why = f"registration did not run ({type(exc).__name__}: {exc})"
+        return [], [{"path": p, "refusal": why} for p in paths if DC.is_base_task_file(p)]
 
 
 def _filing_groups(entry: dict) -> list:

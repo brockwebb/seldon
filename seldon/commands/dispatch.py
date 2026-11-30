@@ -396,6 +396,14 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
         elif c.get("committed") and c["class"] == "desktop_write":
             # AD-038-R50 (SEL-069): a Desktop session's write it left uncommitted, taken in once quiet.
             click.echo(f"desktop_write_committed: {', '.join(c['paths'])} -> {c['commit']} ({c['message']})")
+            # SEL-073 (REVIEW-003 F-16): a committed base task file is registered under this lease (AD-038-R20), or
+            # its refusal is named here: committed and unregistered, it is otherwise a clean tree nothing reports.
+            for r in c.get("registered") or []:
+                click.echo(f"desktop_write_registered: {r['path']} (task {r['artifact_id'][:8]}; AD-038-R20)")
+            for r in c.get("unregistered") or []:
+                click.echo(f"desktop_write_unregistered: {r['path']} is committed and NOT registered: "
+                           f"{r['refusal']} (register it with `seldon cc register {r['path']}` once the cause is "
+                           f"gone; AD-038-R20)", err=True)
         elif c.get("committed"):
             click.echo(f"record: {c['message']} -> {c['commit']}")
         else:
@@ -412,12 +420,23 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
 
 def _unreconciled(project_dir, config, driver, database, done: dict | None) -> list:
     """What c7 names for a dirty tree: the reconciler's leftovers, or, when it did not run (a dry run, a claim in
-    flight), the paths it would not commit."""
+    flight), the paths it would not commit.
+
+    SEL-073 (REVIEW-003 F-08): a malformed `reconcile:` block (`ReconcileConfigError`) used to return [] here, so c7
+    refused a dirty tree naming no reason. Each dirty path is now named with the configuration error: nothing was
+    reconciled because the block does not parse, and that is what clears it. A git failure still returns []: c7's own
+    read reports an unreadable tree."""
     from seldon.core import reconcile as R
     if done is not None and "skipped" not in done:
         return done["unreconciled"] + _written_after(project_dir, config, driver, database, done)
     try:
         return R.classify(project_dir, config, _registered_files(driver, database))["unreconciled"]
+    except R.ReconcileConfigError as exc:
+        try:
+            entries = R.dirty_entries(project_dir)
+        except RuntimeError:
+            return []
+        return [{"path": e["path"], "why": f"not reconciled: {exc}"} for e in entries]
     except RuntimeError:
         return []
 

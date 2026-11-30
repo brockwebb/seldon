@@ -112,15 +112,30 @@ You (Product Manager) ──→ Specifications
 
 ## Current State
 
-**Phase A (active):** Skills and conventions. The Seldon workflow is encoded as Claude Code skills (`briefing`, `closeout`, `result-register`, `task-track`). The "database" is structured markdown files. This works for small projects.
+What ships, as of the code in this repository (`seldon go` lists every command and MCP tool from the code itself):
 
-**Phase B (next):** CLI engine. NetworkX + JSONL replaces markdown files. Skills call the CLI instead of reading/writing files directly. Graph queries replace grep.
+- **The store.** Every mutation is an event appended to a tracked JSONL log (`seldon_events.jsonl`); Neo4j 5 holds
+  the graph built from it and is required (see Install). `seldon rebuild` rebuilds the graph from the log.
+- **The CLI and the MCP server.** `seldon` is the CLI (AD-003). `seldon-mcp` exposes the same functions to Claude
+  Desktop. Artifacts, links, results, tasks, issues, the decision register, requirements, governed documents, the
+  ontology, the prior-art search with receipts, the paper build and audit, and `verify` are all commands.
+- **The commit gate.** `seldon hooks` installs a pre-commit and commit-msg gate. `seldon commit-governed` is the
+  one path for a Desktop session's governed writes.
+- **The standing dispatcher.** `seldon dispatch` runs under launchd. It reconciles the system's own uncommitted
+  writes, judges each registered task against its candidacy criteria, and launches it headless in its own git
+  worktree. It runs the project's gate, merges on green and completes the task. It also runs the stations: spend
+  ceilings, Part checks, the stop gate and the session guard. Parallel dispatch is built, but every project holds
+  `max_parallel: 1` until AD-037-R9's conditions are met. A coordination lane for small tasks is opt-in (factory
+  uses it).
+- **Consumers.** `seldon project new` makes a consumer project in one command. squiddy, factory, hazbrief-mcp,
+  aacps-ai-policy, ai-readiness-kg and critical-thinking-ai run on seldon.
 
-**Phase C (target):** Graph-driven context generation. `seldon context generate` auto-produces CC task files from graph state. Agents receive context slices, not hand-written tasks. The graph orchestrates.
+Not built: graph-generated task files (agents still receive hand-written task files, not graph slices), and
+cross-project queries through Wintermute.
 
-**Phase D (future):** Neo4j for production scale. Parallel agent dispatch. Cross-project queries via Wintermute.
-
-**Proof of concept:** The [SAS Graph Code Conversion](https://github.com/brockwebb/sas_graph_code_conversion) project. Phase 0 complete — 49 tests passing, reference pipeline graph (65 nodes, 91 edges), context generation experiment validated.
+**History.** Seldon began as skills over structured markdown files (the "Phase A" this section once described). The
+[SAS Graph Code Conversion](https://github.com/brockwebb/sas_graph_code_conversion) project was its first proof of
+concept.
 
 ## Relationship to Other Systems
 

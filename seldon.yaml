@@ -485,6 +485,15 @@ desktop_commit:
   scan:
     roots: [handoffs/]
     command: [../squiddy/.venv/bin/python, -m, squiddy.secret_scan]
+  # SEL-070 (AD-038-R51): `deletable:` lists git wildmatch patterns of the tracked paths whose deletion this tool may
+  # commit (an operator's move of an item to done/ is then one governed commit). Absent is none. A pattern that may
+  # reach a governed root (docs/design/, cc_tasks/, handoffs/, issues/, ontology/) refuses at load, so seldon, whose
+  # roots are all governed, declares none. A consumer declaring `paths:` writes it like this (factory's form):
+  # example-begin (SEL-073, REVIEW-003 F-18; tests/test_sel073_part_b.py loads it uncommented)
+  #   paths: [for_operator/]
+  #   deletable:
+  #     - for_operator/[0-9]*.md
+  # example-end
 
 # AD-038-R50 (SEL-069): the lease holder commits an untracked file under the `desktop_commit` allowlist above once
 # it has been unmodified for `desktop_quiet_s` seconds, one commit per file, through `commit_governed` with its
