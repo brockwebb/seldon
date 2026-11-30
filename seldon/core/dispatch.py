@@ -37,6 +37,7 @@ import yaml
 
 from seldon import models
 from seldon.core import cadence as C
+from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 from seldon.core import review_findings as RF
 from seldon.core import worktree as WT
 from seldon.core.moving import is_future
@@ -2038,16 +2039,6 @@ def write_held_state(project_dir: Path, cfg: dict, state: dict) -> None:
     path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _parse_ts(ts: str | None) -> datetime | None:
-    if not ts:
-        return None
-    try:
-        out = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return out if out.tzinfo else out.replace(tzinfo=timezone.utc)
-
-
 def advance_held(previous: dict, blocked: dict, now: datetime, after_s: float, repeat_s: float) -> tuple:
     """One pass's blocked tasks against the rings so far: `(state, rings)` (SEL-052). Pure, like `advance_stuck`.
 
@@ -2600,18 +2591,6 @@ def ooda_file(source_file: str | None) -> str | None:
         return None
     p = Path(source_file)
     return str(p.with_name(p.stem + OODA_FILE_SUFFIX))
-
-
-def _parse_ts(value) -> datetime | None:
-    if not value:
-        return None
-    if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-    try:
-        ts = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
 
 
 def ooda_index(events: list) -> dict:

@@ -28,6 +28,9 @@ dev = [
     # SEL-071 (REVIEW-002 F-19) raised the floors to them; the older ones were never measured here.
     "pytest-xdist>=3.8",
     "pytest-randomly>=3.16",
+    # SEL-077 (REVIEW-004 F-07): `tests/test_sel077_part_b.py` runs pyflakes' F811 (a name redefined before it was
+    # used) over `seldon/`. The floor is the version installed where that test was written.
+    "pyflakes>=3.2",
 ]
 
 [tool.setuptools.packages.find]

@@ -240,14 +240,16 @@ def paper_sync(register_untracked, dry_run, auto_stale):
             detail = f" ({', '.join(parts)})" if parts else ""
             prefix = "[dry-run] " if dry_run else ""
             click.echo(f"  {name_col} {prefix}UPDATED{detail}")
-            for ref in r.refs_retired:
-                click.echo(f"  {'':>{col_width}} note: {ref} is retired; the reference resolves to it")
             if r.suspected_oob:
                 click.echo(
                     f"  {'':>{col_width}} ⚠ SUSPECTED OUT-OF-BAND EDIT "
                     f"(section was '{r.prior_state}') — was this change tracked via a CC task?",
                     err=True,
                 )
+        # SEL-077 (REVIEW-004 F-10): a retired reference is noted whatever the section's status; it was printed for
+        # an updated section only, so a registered or unchanged section linked to a retired Result said nothing.
+        for ref in r.refs_retired:
+            click.echo(f"  {'':>{col_width}} note: {ref} is retired; the reference resolves to it")
 
     click.echo()
     summary_parts = []

@@ -485,6 +485,17 @@ def _subsection_reference_keys(subsections: list) -> list:
     return [f"{kind}:{name}" for sub in subsections for field_, kind in kinds for name in sub["tokens"][field_]]
 
 
+def _section_retired(driver: Driver, database: str, section_path: Path, artifact: Optional[dict]) -> list:
+    """A section file's retired references (`_retired_references`), whatever its sync status (SEL-077, REVIEW-004
+    F-10): the references an updated section reconciles, read the same way for one that is unchanged, a snapshot,
+    just registered or untracked. A section with `##` subsections is read at subsection level, as the update reads it;
+    one without, by `scan_references` over its text."""
+    name = (artifact or {}).get("name") or section_path.stem
+    subsections = _parse_subsections(section_path, name, (artifact or {}).get("depth") or 0)
+    own = set() if subsections else scan_references(section_path.read_text())
+    return _retired_references(driver, database, [*own, *_subsection_reference_keys(subsections)])
+
+
 def _extract_title(section_path: Path) -> str:
     """Extract the first # heading from a markdown file, or use stem as fallback."""
     text = section_path.read_text()
@@ -581,10 +592,10 @@ def sync_section(
                 filename=filename,
                 status="registered",
                 artifact_id=artifact_id,
-                refs_retired=_retired_references(driver, database,
-                                                 scan_references(section_path.read_text())),
+                refs_retired=_section_retired(driver, database, section_path, None),
             )
-        return SyncResult(filename=filename, status="untracked")
+        return SyncResult(filename=filename, status="untracked",
+                          refs_retired=_section_retired(driver, database, section_path, None))
 
     # AD-027: a snapshot artifact's content_hash is the identity of the file as it
     # stood at registration. Sync (and therefore `verify --fix`) must never rewrite it.
@@ -593,16 +604,20 @@ def sync_section(
             filename=filename,
             status="snapshot",
             artifact_id=artifact["artifact_id"],
+            refs_retired=_section_retired(driver, database, section_path, artifact),
         )
 
     current_hash = compute_file_hash(section_path)
     stored_hash = artifact.get("content_hash")
 
     if stored_hash == current_hash:
+        # SEL-077 (REVIEW-004 F-10): an unchanged section still cites what it cited, and a Result retired since its
+        # last edit is linked to it all the same, so its retired references are reported as an updated section's are.
         return SyncResult(
             filename=filename,
             status="unchanged",
             artifact_id=artifact["artifact_id"],
+            refs_retired=_section_retired(driver, database, section_path, artifact),
         )
 
     # Hash changed — reconcile references and subsections

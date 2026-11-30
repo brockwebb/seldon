@@ -45,6 +45,7 @@ import socket
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 
 #: The finish outcomes this module adds (`dispatch_worktree.OUTCOMES`) and the stop reasons a finish carries in
 #: `failure`, which `seldon.core.redrive.answered_stop` reads.
@@ -141,16 +142,6 @@ def _text_of(obj: dict) -> str:
     msg = obj.get("message") or {}
     parts = msg.get("content") or []
     return " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and p.get("type") == "text")
-
-
-def _parse_ts(value) -> datetime | None:
-    if not value:
-        return None
-    try:
-        ts = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
 
 
 def read_tail(lines: list, settings: dict) -> dict:

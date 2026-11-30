@@ -261,9 +261,12 @@ def test_part_b_a_premise_that_times_out_waits_twice_and_is_unrunnable_on_the_th
 # ================================================================== F-21: one _parse_ts
 
 def test_part_b_parse_ts_is_defined_once_with_one_contract():
+    # SEL-077 (REVIEW-004 F-07): the one definition is now `seldon.core.timestamps.parse_ts`, which stations binds as
+    # `_parse_ts`; stations defines none of its own.
+    from seldon.core.timestamps import parse_ts
     tree = ast.parse(Path(Q.__file__).read_text(encoding="utf-8"))
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_parse_ts"]
-    assert len(defs) == 1
+    assert defs == [] and Q._parse_ts is parse_ts
     assert Q._parse_ts("2026-11-29T00:00:00Z") == datetime(2026, 11, 29, tzinfo=timezone.utc)
     assert Q._parse_ts("not a time") is None and Q._parse_ts(None) is None and Q._parse_ts("") is None
 

@@ -177,7 +177,8 @@ def settings(project_dir: Path, config: dict) -> Settings:
         # the hive's (`hive.resolve_argv`): lexical, so the venv interpreter's symlink is kept (DESK-003).
         from seldon.core import hive as HV
         from seldon.core import worktree as WT
-        command = HV.resolve_argv(list(command), WT.anchor(Path(project_dir)))
+        command = HV.resolve_argv(list(command), WT.anchor(Path(project_dir)),
+                                  "desktop_commit.scan.command")
     return Settings(roots=roots, scan_roots=scan_roots, scan_command=[str(c) for c in command],
                     files=files, scan_all=declared, globs=globs, deletable=_deletable(block.get("deletable")))
 

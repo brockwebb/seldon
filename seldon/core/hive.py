@@ -71,7 +71,33 @@ def _is_relative_path_word(word: str, *, program: bool) -> bool:
     return word.startswith("./") or word.startswith("../")
 
 
-def resolve_argv(words: list, base: Path | None) -> list:
+class BareRelativeArgumentWarning(UserWarning):
+    """A configured command passes a bare relative path argument (`scripts/x.py`, not `./scripts/x.py`) that names a
+    file under the checkout. `resolve_argv` leaves it as written (SEL-071), so it is read against the command's
+    working directory, not the checkout `seldon.yaml` meant."""
+
+
+def _warn_bare_relative(words: list, base: Path, where: str) -> None:
+    """SEL-077 (REVIEW-004 F-08): warn about each argument that SEL-071 stopped joining to the checkout and that names
+    a file there. Before SEL-071 an argument with a `/` was joined; since, only `./x` and `../x` are (POSIX `exec`:
+    an argument is opaque), so a consumer's `{python} scripts/hive.py` now runs against the command's working directory
+    and nothing said so. A word that names no file under the checkout (a URL, `key=a/b`, a `project/unit` id) is not
+    warned about: it is the case SEL-071 meant to leave alone. A warning, not a rewrite: the remedy is the consumer's
+    (write `./scripts/hive.py`), and guessing that a word is a path is what SEL-071 removed."""
+    import warnings
+    for i, w in enumerate(words):
+        w = str(w)
+        if i == 0 or w == PYTHON_WORD or w.startswith("~") or "/" not in w or os.path.isabs(w) \
+                or _is_relative_path_word(w, program=False):
+            continue
+        if os.path.isfile(os.path.join(str(base), w)):
+            warnings.warn(
+                f"{where}: argument {w!r} names {os.path.join(str(base), w)} but is not joined to the checkout "
+                f"(only ./ and ../ arguments are, SEL-071); it is read against the command's working directory. "
+                f"Write './{w}' to name the checkout's file.", BareRelativeArgumentWarning, stacklevel=3)
+
+
+def resolve_argv(words: list, base: Path | None, where: str | None = None) -> list:
     """A command's words as they run on this machine: `{python}` is `sys.executable`, a leading `~` is expanded, and a
     relative path word (`_is_relative_path_word`) is joined to `base`, the project's primary checkout, as
     `project_new.kit_relative` does for the kit's commands. Without `base` a relative word is kept.
@@ -82,7 +108,12 @@ def resolve_argv(words: list, base: Path | None) -> list:
     One resolver for every command `seldon.yaml` names to run: the hive's (`load_hive`), the project premises
     (`lane.load_premises`), the reference class (`reference_class.settings`) and the secret scan
     (`desktop_commit.settings`), so a tracked `seldon.yaml` names no one machine's paths (SEL-063 F-29, SEL-071 F-17,
-    F-21)."""
+    F-21).
+
+    `where` names the config key the command came from; given with `base`, a bare relative argument naming a file
+    under `base` is warned about (`BareRelativeArgumentWarning`, SEL-077 F-08)."""
+    if base is not None and where:
+        _warn_bare_relative(words, base, where)
     out = []
     for i, w in enumerate(words):
         w = str(w)
@@ -96,9 +127,9 @@ def resolve_argv(words: list, base: Path | None) -> list:
     return out
 
 
-def resolve_command(command: str, base: Path | None) -> str:
+def resolve_command(command: str, base: Path | None, where: str | None = None) -> str:
     """A shell-string command (`mint_command`, `notices_hook`, a premise `check:`) as it runs on this machine: its
-    words through `resolve_argv`, joined back.
+    words through `resolve_argv` (`where` as there), joined back.
 
     Raises:
         HiveConfigError: The command does not split as shell words.
@@ -107,7 +138,7 @@ def resolve_command(command: str, base: Path | None) -> str:
         words = shlex.split(command)
     except ValueError as exc:
         raise HiveConfigError(f"dispatch.{HIVE_KEY} command {command!r} does not split: {exc}") from exc
-    return shlex.join(resolve_argv(words, base))
+    return shlex.join(resolve_argv(words, base, where))
 
 
 def load_hive(value, base: Path | None = None) -> dict | None:
@@ -129,7 +160,7 @@ def load_hive(value, base: Path | None = None) -> dict | None:
         out[key] = v.strip() if v else None
     for key in ("mint_command", "notices_hook"):
         if out[key]:
-            out[key] = resolve_command(out[key], base)
+            out[key] = resolve_command(out[key], base, f"dispatch.{HIVE_KEY}.{key}")
     if out["secrets_dir"] and not os.path.isabs(os.path.expanduser(out["secrets_dir"])):
         raise HiveConfigError(f"dispatch.{HIVE_KEY}.secrets_dir must be an absolute path (or start with ~), got "
                               f"{out['secrets_dir']!r}")

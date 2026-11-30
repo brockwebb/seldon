@@ -179,7 +179,7 @@ def load_premises(value, base=None) -> list:
         if not isinstance(check, str) or not check.strip():
             raise LaneConfigError(f"dispatch.{PREMISES_KEY}[{i}].check must be a non-empty shell command")
         try:
-            resolved = HV.resolve_command(check.strip(), base) if base is not None else check.strip()
+            resolved = HV.resolve_command(check.strip(), base, f"dispatch.{PREMISES_KEY}[{i}].check") if base is not None else check.strip()
         except HV.HiveConfigError as exc:
             raise LaneConfigError(f"dispatch.{PREMISES_KEY}[{i}].check does not split as shell words: {exc}") from exc
         out.append({"statement": statement.strip(), "check": resolved})

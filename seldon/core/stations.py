@@ -45,6 +45,7 @@ from typing import Callable
 import yaml
 
 from seldon.core import criteria
+from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 
 # ------------------------------------------------------------------------------------------- the records
 
@@ -974,20 +975,6 @@ def run_station_check(command: str, cwd: Path, timeout_s: float, branch: str | N
 
 def _ts(event: dict) -> str:
     return event.get("timestamp") or ""
-
-
-def _parse_ts(value) -> datetime | None:
-    """An ISO 8601 timestamp (a `Z` suffix read as UTC), or None when `value` is empty or does not parse.
-
-    SEL-072 (REVIEW-003 F-21): the one definition. A second one further down (None on a bad value) silently replaced
-    this one (which raised) for every caller, so the callers that subtracted its result raised `TypeError` on a
-    malformed timestamp. Each such caller now handles None itself, as its own reading requires."""
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def last_launch(events: list, task_id: str) -> dict | None:
