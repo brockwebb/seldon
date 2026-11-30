@@ -1,0 +1,18 @@
+SEL-078: the same test on a git-archive copy of main 518e4aa, alone: one run at a time, no burners (the host's own load only).
+
+run 0 rc=0 secs=47.1 load1=26.0
+run 1 rc=0 secs=43.9 load1=19.1
+run 2 rc=0 secs=47.5 load1=15.8
+run 3 rc=0 secs=41.7 load1=15.1
+run 4 rc=0 secs=41.4 load1=13.0
+run 5 rc=0 secs=39.1 load1=10.8
+run 6 rc=0 secs=40.9 load1=10.1
+run 7 rc=0 secs=41.6 load1=12.3
+runs=8 failures=0
+EXIT=0
+
+Each task's merge, from dispatch_finished:
+task a: merged on attempt 1: 7 run(s)
+task a: merged on attempt 3: 1 run(s)
+task b: merged on attempt 1: 7 run(s)
+task b: merged on attempt 2: 1 run(s)

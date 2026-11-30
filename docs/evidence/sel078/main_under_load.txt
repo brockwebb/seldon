@@ -18,3 +18,10 @@ run 13 rc=1 secs=141.1 load1=34.0
 run 14 rc=1 secs=141.1 load1=34.0
 run 15 rc=0 secs=143.4 load1=32.0
 runs 16-19 killed at 12:44 (tree edited under them); counted: runs 0-15
+
+Each task's merge, from dispatch_finished in runs 0-15's scratch stores:
+task a: merge_blocked on attempt 3: 11 run(s)
+task a: merged on attempt 2: 3 run(s)
+task a: merged on attempt 3: 2 run(s)
+task b: merged on attempt 1: 12 run(s)
+task b: merged on attempt 2: 4 run(s)

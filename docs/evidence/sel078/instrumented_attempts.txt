@@ -16,16 +16,6 @@ SEL078 attempt 1: ff_refused 'error: Your local changes to the following files w
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
 --- bt_0 b.supervisor.log
---- bt_0 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_0 b.supervisor.log
---- bt_1 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_1 b.supervisor.log
 --- bt_1 a.supervisor.log
 SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
@@ -36,16 +26,6 @@ SEL078 attempt 1: ff_refused 'error: Your local changes to the following files w
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
 --- bt_2 b.supervisor.log
---- bt_2 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_2 b.supervisor.log
---- bt_3 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_3 b.supervisor.log
 --- bt_3 a.supervisor.log
 SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
@@ -56,22 +36,9 @@ SEL078 attempt 1: ff_refused 'error: Your local changes to the following files w
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
 --- bt_4 b.supervisor.log
---- bt_4 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_4 b.supervisor.log
 --- bt_5 a.supervisor.log
 SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 --- bt_5 b.supervisor.log
-SEL078 attempt 1: main_kept_moving arrived=['cc_tasks/a_RESULT.md', 'seldon_events.jsonl']
---- bt_5 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
---- bt_5 b.supervisor.log
-SEL078 attempt 1: main_kept_moving arrived=['cc_tasks/a_RESULT.md', 'seldon_events.jsonl']
---- bt_6 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
---- bt_6 b.supervisor.log
 SEL078 attempt 1: main_kept_moving arrived=['cc_tasks/a_RESULT.md', 'seldon_events.jsonl']
 --- bt_6 a.supervisor.log
 SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
@@ -82,8 +49,9 @@ SEL078 attempt 1: ff_refused 'error: Your local changes to the following files w
 SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
 SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
 --- bt_7 b.supervisor.log
---- bt_7 a.supervisor.log
-SEL078 attempt 1: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 2: ff_refused 'error: Your local changes to the following files would be overwritten by merge:\n\tseldon_events.jsonl\nPlease commit your changes or stash them before you merge.\nAborting'
-SEL078 attempt 3: main_kept_moving arrived=['cc_tasks/b_RESULT.md', 'seldon_events.jsonl']
---- bt_7 b.supervisor.log
+
+Each task's merge, from dispatch_finished:
+task a: merge_blocked on attempt 3: 6 run(s)
+task a: merged on attempt 2: 2 run(s)
+task b: merged on attempt 1: 6 run(s)
+task b: merged on attempt 2: 2 run(s)
