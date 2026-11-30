@@ -14,6 +14,7 @@ Each test was run red against main before the fix (SEL-067 RESULT, Part B).
 """
 import json
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -235,6 +236,9 @@ def test_result_verify_records_the_actor_and_its_evidence(neo4j_driver, clean_te
                 {"name": "r_five", "value": 5, "units": "count", "description": "d"})
     report = cli_project / "rederive.json"
     report.write_text('{"gate": "PASS"}')
+    # SEL-076 (REVIEW-004 F-02): a receipt needs evidence git tracks.
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cli_project, check=True)
+    subprocess.run(["git", "add", "rederive.json"], cwd=cli_project, check=True)
     result = CliRunner().invoke(main, ["result", "verify", rid, "--actor", "cc", "--evidence", "rederive.json"])
     assert result.exit_code == 0, result.output
     events = [e for e in read_events(cli_project) if e["payload"].get("artifact_id") == rid]

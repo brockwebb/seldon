@@ -940,7 +940,12 @@ def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
 
 
 def check_evidence_receipts(driver, database: str, project_dir: Path) -> CheckResult:
-    """Each verified Result's evidence receipt against the file it names (SEL-071, REVIEW-002 F-15).
+    """Each live Result's evidence receipt against the file it names (SEL-071, REVIEW-002 F-15).
+
+    SEL-076 (REVIEW-004 F-03): only Results in a live state (`result.LIVE_RESULT_STATES`: `verified`, `published`)
+    are checked, because only their verification is in force. A `stale` Result whose evidence changed or went is
+    reported as a note on a passing check: it is re-verified (`stale -> verified`) on its current evidence when it is
+    used again, and until then it keeps no one's `seldon verify` red.
 
     `seldon result verify --evidence` stores the path and the file's sha256 (`result.evidence_receipt`). A receipt
     whose file was edited or deleted since fails: the Result still reads "verified on evidence X" while X is not what
@@ -948,25 +953,32 @@ def check_evidence_receipts(driver, database: str, project_dir: Path) -> CheckRe
     because there is nothing to compare it with. Nothing is fixable here: the remedy is a re-verification, by a person
     or a re-derivation, not a rewrite of the receipt.
     """
-    from seldon.commands.result import EVIDENCE_KEY, EVIDENCE_SHA_KEY
+    from seldon.commands.result import EVIDENCE_KEY, EVIDENCE_SHA_KEY, LIVE_RESULT_STATES
 
     with driver.session(database=database) as session:
         records = session.run(
             "MATCH (r:Artifact:Result) WHERE r[$key] IS NOT NULL "
-            "RETURN r.artifact_id AS id, r.name AS name, r[$key] AS path, r[$sha] AS sha",
+            "RETURN r.artifact_id AS id, r.name AS name, r.state AS state, r[$key] AS path, r[$sha] AS sha",
             key=EVIDENCE_KEY, sha=EVIDENCE_SHA_KEY,
         ).data()
 
-    drifted, missing, unsealed = [], [], []
+    drifted, missing, unsealed, retired = [], [], [], []
+    live = [rec for rec in records if rec.get("state") in LIVE_RESULT_STATES]
     for rec in records:
         label = f"{rec['path']} (Result {rec.get('name') or str(rec['id'])[:8]})"
         path = Path(project_dir) / rec["path"]
+        if rec.get("state") not in LIVE_RESULT_STATES:
+            if not path.is_file() or (rec.get("sha") and _sha256(path) != rec["sha"]):
+                retired.append(f"{label}, {rec.get('state')}")
+            continue
         if not path.is_file():
             missing.append(label)
         elif not rec.get("sha"):
             unsealed.append(label)
         elif _sha256(path) != rec["sha"]:
             drifted.append(label)
+    note = (f" — note: {len(retired)} receipt(s) of Results not live (stale, not checked) no longer match: "
+            f"{', '.join(retired)}") if retired else ""
 
     if drifted or missing:
         parts = []
@@ -977,15 +989,15 @@ def check_evidence_receipts(driver, database: str, project_dir: Path) -> CheckRe
         if unsealed:
             parts.append(f"{len(unsealed)} with no sha256 (recorded before SEL-071)")
         return CheckResult(name="Evidence receipts", symbol="fail",
-                           summary=" — ".join(parts) + " — re-verify the Result on its current evidence",
+                           summary=" — ".join(parts) + " — re-verify the Result on its current evidence" + note,
                            details=drifted + missing + unsealed)
     if unsealed:
         return CheckResult(name="Evidence receipts", symbol="warn",
                            summary=f"{len(unsealed)} receipt(s) with no sha256 (recorded before SEL-071): "
-                                   f"{', '.join(unsealed)}",
+                                   f"{', '.join(unsealed)}" + note,
                            details=unsealed)
     return CheckResult(name="Evidence receipts", symbol="pass",
-                       summary=f"All {len(records)} evidence receipt(s) match their files")
+                       summary=f"All {len(live)} live evidence receipt(s) match their files" + note)
 
 
 # ---------------------------------------------------------------------------

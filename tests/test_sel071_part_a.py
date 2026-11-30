@@ -226,6 +226,14 @@ def test_sel071_part_a_issue_affects_resolves_a_retired_section_and_names_its_st
 
 # ------------------------------------------------------------------------------------------------ F-15
 
+def _track(project, *rels):
+    """SEL-076 (REVIEW-004 F-02): a receipt needs evidence git tracks; make the project a repository and stage it."""
+    import subprocess
+    if not (project / ".git").exists():
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=project, check=True)
+    subprocess.run(["git", "add", "--", *rels], cwd=project, check=True)
+
+
 def _result(driver, project, domain_config, name):
     return _make(driver, project, domain_config, "Result",
                  {"name": name, "value": 5, "units": "count", "description": "d"})
@@ -260,6 +268,7 @@ def test_sel071_part_a_result_verify_records_the_evidences_sha256(
     report = cli_project / "reports" / "rederive.json"
     report.parent.mkdir()
     report.write_text('{"gate": "PASS"}')
+    _track(cli_project, "reports/rederive.json")
     out = CliRunner().invoke(main, ["result", "verify", rid, "--actor", "cc", "--evidence",
                                     "./reports/../reports/rederive.json"])
     assert out.exit_code == 0, out.output
@@ -280,6 +289,7 @@ def test_sel071_part_a_verify_flags_an_evidence_file_edited_or_deleted_since(
     gone = _result(neo4j_driver, cli_project, domain_config, "r_gone_file")
     for rid, name in ((held, "held.json"), (edited, "edited.json"), (gone, "gone.json")):
         (cli_project / name).write_text(f'{{"r": "{name}"}}')
+        _track(cli_project, name)
         out = CliRunner().invoke(main, ["result", "verify", rid, "--evidence", name])
         assert out.exit_code == 0, out.output
     clean = V.check_evidence_receipts(neo4j_driver, DB, cli_project)

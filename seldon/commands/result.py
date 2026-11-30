@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -393,16 +394,32 @@ def result_register(name, value, units, description, script_id, data_ids, script
 #: SEL-071 (REVIEW-002 F-15): a verification's evidence receipt, the path and the content's sha256 beside it.
 EVIDENCE_KEY = "verified_evidence"
 EVIDENCE_SHA_KEY = "verified_evidence_sha256"
+#: SEL-076 (REVIEW-004 F-02): the evidence's git blob id (`git hash-object`), which any clone of the project resolves.
+EVIDENCE_BLOB_KEY = "verified_evidence_blob"
+#: SEL-076 (REVIEW-004 F-03): the Result states whose verification is in force, read against the Result state machine
+#: (`seldon/domain/research.yaml`, `state_machines.Result`): `verified`, and `published` (reached only from it). `stale`
+#: is retired until it is re-verified; `proposed` and `rejected` carry no verification.
+LIVE_RESULT_STATES = ("verified", "published")
+
+
+def _git_out(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
 
 def evidence_receipt(project_dir: Path, evidence: str) -> dict:
-    """`{verified_evidence, verified_evidence_sha256}` for an evidence file, or ValueError naming why not.
+    """`{verified_evidence, verified_evidence_sha256, verified_evidence_blob}` for an evidence file, or ValueError
+    naming why not.
 
     The path must resolve to a file inside the project (SEL-071, REVIEW-002 F-15): an absolute or `../` path named a
     file no reader of the graph can retrieve. It is stored as written relative to the project root, normalized, and
     sealed with its content's sha256, so a later edit or deletion is visible (`seldon verify`'s "Evidence receipts",
     `verify.check_evidence_receipts`). Prior art: a content address beside the name, as git names a blob by its
-    hash and Subresource Integrity pins a fetched file's digest."""
+    hash and Subresource Integrity pins a fetched file's digest.
+
+    SEL-076 (REVIEW-004 F-02): the receipt is sealed into the shared graph, which every checkout reads, so the file
+    must be one every checkout can have: tracked by git (`git ls-files --error-unmatch`; an untracked or gitignored
+    file exists in one checkout only), and its working copy must be what git holds for it (the index entry), so the
+    blob id recorded (`git hash-object`) is the one a commit carries. Stage or commit the evidence first."""
     root = Path(project_dir).resolve()
     target = (root / evidence).resolve()
     try:
@@ -412,7 +429,20 @@ def evidence_receipt(project_dir: Path, evidence: str) -> dict:
                          f"({root}); name a file inside the project") from None
     if not target.is_file():
         raise ValueError(f"--evidence '{evidence}' is not a file inside the project ({root})")
-    return {EVIDENCE_KEY: rel.as_posix(), EVIDENCE_SHA_KEY: hashlib.sha256(target.read_bytes()).hexdigest()}
+    rel_posix = rel.as_posix()
+    tracked = _git_out(root, "ls-files", "--error-unmatch", "--", rel_posix)
+    if tracked.returncode != 0:
+        raise ValueError(f"--evidence '{evidence}' is not tracked by git in {root} (untracked, gitignored, or not in a "
+                         f"repository): a receipt in the shared graph must name a file every checkout has; "
+                         f"`git add` it (and commit it with the verification)")
+    staged = _git_out(root, "ls-files", "-s", "--", rel_posix).stdout.split()
+    blob = _git_out(root, "hash-object", "--", rel_posix).stdout.strip()
+    if len(staged) < 2 or not blob or staged[1] != blob:
+        raise ValueError(f"--evidence '{evidence}' differs from what git holds for it (index blob "
+                         f"{staged[1] if len(staged) > 1 else 'none'}, working copy {blob or 'unhashed'}): stage the "
+                         f"version the verification read, so its blob id is the one a commit carries")
+    return {EVIDENCE_KEY: rel_posix, EVIDENCE_SHA_KEY: hashlib.sha256(target.read_bytes()).hexdigest(),
+            EVIDENCE_BLOB_KEY: blob}
 
 
 @result_group.command("verify")
@@ -421,9 +451,10 @@ def evidence_receipt(project_dir: Path, evidence: str) -> dict:
               help="Who verified it, as the event records it: `cc` for a machine re-derivation (SEL-067).")
 @click.option("--evidence", "evidence", default=None, metavar="PATH",
               help="The file that justifies the verification (a re-derivation report), relative to the project "
-                   "root. It must exist inside the project; its path and sha256 are stored on the Result as "
-                   "`verified_evidence` and `verified_evidence_sha256` in the same commit as the state change, and "
-                   "`seldon verify` flags the file if it changes or goes.")
+                   "root. It must exist inside the project and be tracked by git, staged as read (SEL-076); its "
+                   "path, sha256 and git blob id are stored on the Result as `verified_evidence`, "
+                   "`verified_evidence_sha256` and `verified_evidence_blob` in the same commit as the state change, "
+                   "and `seldon verify` flags the file if it changes or goes while the Result is live.")
 def result_verify(result_id, actor, evidence):
     """Mark a Result as verified (proposed → verified).
 
