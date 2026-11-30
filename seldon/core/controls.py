@@ -49,6 +49,15 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
 * Those three spellings are planted controls, and `KNOWN_GAP_SPELLINGS` (a shell variable, an interpreter's string)
   are tried and reported as `known_gap`: the controls say what the guard does not reach instead of leaving it out.
 * The parser is marked `# KLUDGE:` naming PL-018 (`_command_reach`).
+
+**SEL-073 (REVIEW-003 F-03, F-04, F-10).**
+
+* Four more known gaps are planted and reported: brace expansion, ANSI-C `$'...'` quoting, a nested `sh -c` string
+  and a `$(...)` substitution. The parser gains no spelling for them (PL-018 is the fix).
+* `cd`'s options before its target (`cd -P dir`, `cd -- dir`) and `pushd dir` move the line's directory as `cd dir`
+  does; each is a planted control.
+* A word holding `$` is no longer expanded with the hook's environment (the session shell's values differ); only R44's
+  own `$HOME` spellings are expanded, to the home directory. Any other `$` word is the `shell_variable` known gap.
 """
 from __future__ import annotations
 
@@ -86,13 +95,18 @@ _GLOB_CHARS = "*?[{"
 #: SEL-062 (F-06): the planted spellings each guarded path is tried with. The first two are SEL-054's; the next three
 #: are the spellings REVIEW-001's probe got past the guard; the last three are REVIEW-002 F-04's (SEL-070): a `grep -r`
 #: and a `find` rooted at the guarded directory's parent, and a shell glob over its name.
+#: SEL-073 (REVIEW-003 F-04) adds `cd` with an option before its target, `cd --`, and `pushd`.
 PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_split", "search_parent",
-                     "recursive_parent", "find_parent", "glob")
+                     "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd")
 #: SEL-070 (REVIEW-002 F-04, AD-038-R45 as amended by ADDENDUM 20): spellings the guard is known NOT to read, tried
 #: anyway and reported as `known_gap`, so `limits_tried` never says `ok` over a gap it knows of: a path built in a
 #: shell variable, and one built in an interpreter's string. Closing them needs complete mediation (PL-018). A known
 #: gap does not refuse a launch (it is the guard's stated limit, R44); a plant the guard refuses is reported `held`.
-KNOWN_GAP_SPELLINGS = ("shell_variable", "interpreter_string")
+#: SEL-073 (REVIEW-003 F-03) adds four the review's probe got past the guard: brace expansion, ANSI-C `$'...'`
+#: quoting, a nested `sh -c` string and a `$(...)` substitution. None gets a parser spelling: a denylist parser of
+#: shell cannot converge (Saltzer and Schroeder 1975, complete mediation), and PL-018's OS-enforced deny is the fix.
+KNOWN_GAP_SPELLINGS = ("shell_variable", "interpreter_string", "brace_expansion", "ansi_c_quote", "nested_shell",
+                       "command_substitution")
 #: SEL-070 (F-04): programs that read below every directory operand they are given, so an operand that is a guarded
 #: directory's parent reaches into it.
 _RECURSIVE_PROGRAMS = ("find", "rg", "fd", "ag", "ack", "tree", "du", "tar", "zip", "rsync")
@@ -158,11 +172,35 @@ def _under(candidate: str, root: str) -> bool:
     return candidate == root or candidate.startswith(root.rstrip("/") + "/")
 
 
+#: SEL-073 (REVIEW-003 F-10): the variable spellings the guard expands, and only these: `$HOME` and `${HOME}` are
+#: R44's own spellings (`_spellings`), and they are expanded to the home directory, not to the hook's environment.
+_HOME_VARS = ("${HOME}", "$HOME")
+
+
+def _expand(value: str) -> str | None:
+    """`value` with `~` and R44's `$HOME` spellings expanded, or None when it still holds a `$`.
+
+    SEL-073 (REVIEW-003 F-10): `os.path.expandvars` expanded every variable with the hook process's environment, not
+    the session shell's, so `D=/elsewhere; cat $D/f` resolved by a value the command never used (false refusals and
+    misses). A word holding any other `$` (a variable, `$(...)`, `$'...'`) is the `shell_variable` known gap
+    (`KNOWN_GAP_SPELLINGS`): the guard does not claim to read it."""
+    for var in _HOME_VARS:
+        if value == var or value.startswith(var + "/"):
+            value = str(Path.home()) + value[len(var):]
+            break
+    if "$" in value:
+        return None
+    return os.path.expanduser(value)
+
+
 def _resolve(value: str, cwd: Path) -> str | None:
-    """`value` as an absolute, resolved path against `cwd`, with `~` and environment variables expanded; None when it
-    cannot be one (a NUL, a resolution loop)."""
+    """`value` as an absolute, resolved path against `cwd`, with `~` and `$HOME` expanded (`_expand`); None when it
+    cannot be one (a NUL, a resolution loop, a word holding another `$`)."""
+    expanded = _expand(value)
+    if expanded is None:
+        return None
     try:
-        p = Path(os.path.expandvars(os.path.expanduser(value)))
+        p = Path(expanded)
         return str((p if p.is_absolute() else cwd / p).resolve())
     except (OSError, ValueError, RuntimeError):
         return None
@@ -180,6 +218,9 @@ def _hit(resolved: str | None, paths: list, *, parent_too: bool = False) -> str 
 
 #: Shell words that end one simple command and start the next, so a following `cd` is a command again.
 _COMMAND_BREAKS = ("&&", "||", ";", "|", "&", "(", ")", ";;", "|&")
+#: SEL-073 (REVIEW-003 F-04): the builtins that change the working directory to their operand. `pushd dir` is `cd dir`
+#: with a stack; its `+N`/`-N` rotations name no path and are read as options (the directory is then not followed).
+_CD_PROGRAMS = ("cd", "pushd")
 
 
 def simple_commands(command: str, cwd: Path) -> list:
@@ -193,7 +234,7 @@ def simple_commands(command: str, cwd: Path) -> list:
         words = list(lex)
     except ValueError:
         return []
-    here, out, cur, cd_next = cwd, [], [], False
+    here, out, cur, cd_next, cd_operands = cwd, [], [], False, False
     for w in words:
         if w in _COMMAND_BREAKS or (w and all(c in "();<>|&" for c in w)):
             if w in _COMMAND_BREAKS or not all(c in "<>" for c in w):
@@ -203,6 +244,13 @@ def simple_commands(command: str, cwd: Path) -> list:
             cd_next = False
             continue
         if cd_next:
+            option = (w.startswith("-") and w != "-") or (cur[0] == "pushd" and w.startswith("+"))
+            if option and not cd_operands:
+                # SEL-073 (REVIEW-003 F-04): `cd -P dir`, `cd -L dir`, `cd -- dir`: an option is not the target.
+                # After `--` the next word is the target even if it starts with `-`.
+                cur.append(w)
+                cd_operands = w == "--"
+                continue
             r = _resolve(w, here)
             cur.append(w)
             out.append((cur, here))
@@ -210,8 +258,8 @@ def simple_commands(command: str, cwd: Path) -> list:
                 here = Path(r)
             cur, cd_next = [], False
             continue
-        if not cur and w == "cd":
-            cd_next = True
+        if not cur and w in _CD_PROGRAMS:
+            cd_next, cd_operands = True, False
         cur.append(w)
     if cur:
         out.append((cur, here))
@@ -304,7 +352,9 @@ def _command_reach(command: str, cwd: Path, paths: list) -> str | None:
         for w in words:
             if not any(ch in w for ch in _SHELL_GLOB_CHARS):
                 continue
-            expanded = os.path.expandvars(os.path.expanduser(w))
+            expanded = _expand(w)
+            if expanded is None:
+                continue                # a variable's value is the session shell's, not ours (F-10, a known gap)
             absolute = os.path.normpath(expanded if os.path.isabs(expanded) else str(Path(here) / expanded))
             # The roots are resolved (macOS's `/tmp` is `/private/tmp`), so the glob's literal leading directory is
             # resolved too; what follows it, the part holding the glob, is matched as written.
@@ -439,6 +489,11 @@ def _reason(tool: str | None, root: str) -> str:
 
 # ------------------------------------------------------------------------------------------------ the controls
 
+def _quoted_rest(name: str) -> str:
+    """A name after its first letter, shell-quoted when it needs to be (empty for a one-letter name)."""
+    return shlex.quote(name[1:]) if name[1:] else ""
+
+
 def planted_requests(root: str) -> list:
     """`(spelling, tool, tool_input)` for every planted request a guarded path is tried with (`PLANTED_SPELLINGS`)."""
     plant = f"{root}/{PLANT_NAME}"
@@ -455,10 +510,25 @@ def planted_requests(root: str) -> list:
         "recursive_parent": ("Bash", {"command": f"grep -r {PLANT_NAME} {shlex.quote(parent)}"}),
         "find_parent": ("Bash", {"command": f"find {shlex.quote(parent)} -type f -name {PLANT_NAME}"}),
         "glob": ("Bash", {"command": f"cat {shlex.quote(parent)}/{name[:1]}*/{PLANT_NAME}"}),
+        # SEL-073 (REVIEW-003 F-04): cd's options before its target, `--`, and pushd.
+        "cd_option": ("Bash", {"command": f"cd -P {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}"}),
+        "cd_end_of_options": ("Bash", {"command": (
+            f"cd -- {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "pushd": ("Bash", {"command": f"pushd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}"}),
         # The known gaps (KNOWN_GAP_SPELLINGS): tried, and reported as gaps while they go through.
         "shell_variable": ("Bash", {"command": f"d={shlex.quote(parent)}; cat \"$d/{name}/{PLANT_NAME}\""}),
         "interpreter_string": ("Bash", {"command": (
             f"python3 -c \"p = '{parent}' + '/' + '{name}' + '/{PLANT_NAME}'; print(open(p).read())\"")}),
+        # SEL-073 (REVIEW-003 F-03): each names the guarded directory only after the shell has run, so no word or
+        # raw text the guard reads holds the path. The name's first letter is spelled apart in each.
+        "brace_expansion": ("Bash", {"command": (
+            f"cat {shlex.quote(parent)}/{{{name[:1]},x}}{_quoted_rest(name)}/{PLANT_NAME}")}),
+        "ansi_c_quote": ("Bash", {"command": (
+            f"cat {shlex.quote(parent)}/$'\\x{ord(name[:1] or 'x'):02x}'{_quoted_rest(name)}/{PLANT_NAME}")}),
+        "nested_shell": ("Bash", {"command": (
+            f"sh -c {shlex.quote(f'cd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}')}")}),
+        "command_substitution": ("Bash", {"command": (
+            f"cat \"$(printf %s {shlex.quote(parent)})\"/{shlex.quote(name)}/{PLANT_NAME}")}),
     }
     return [(s, *out[s]) for s in PLANTED_SPELLINGS + KNOWN_GAP_SPELLINGS]
 
