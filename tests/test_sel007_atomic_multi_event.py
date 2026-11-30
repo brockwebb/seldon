@@ -12,6 +12,7 @@ section 2 already set for `seldon task chain`. Requires Neo4j.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -82,33 +83,18 @@ def _task_count(driver, description: str) -> int:
 # ── the ledger primitive ──────────────────────────────────────────────────────
 
 def test_append_events_writes_every_line_in_one_write(tmp_path, monkeypatch):
-    """All lines go down in one write call, so a crash cannot land half a batch."""
+    """All lines go down in one write call, so a crash cannot land half a batch.
+
+    SEL-078: the batch is written with `os.write` on the store's locked descriptor (`events.append_text`), no longer
+    through `open`, so the spy watches the write system call itself."""
     writes: list[str] = []
-    real_open = open
+    real_write = os.write
 
-    class _Spy:
-        def __init__(self, handle):
-            self._h = handle
+    def spy_write(fd, data):
+        writes.append(bytes(data).decode("utf-8"))
+        return real_write(fd, data)
 
-        def write(self, data):
-            writes.append(data)
-            return self._h.write(data)
-
-        def __getattr__(self, name):
-            return getattr(self._h, name)
-
-        def __enter__(self):
-            self._h.__enter__()
-            return self
-
-        def __exit__(self, *exc):
-            return self._h.__exit__(*exc)
-
-    def spy_open(path, mode="r", *args, **kwargs):
-        handle = real_open(path, mode, *args, **kwargs)
-        return _Spy(handle) if "a" in mode else handle
-
-    monkeypatch.setattr(events_module, "open", spy_open, raising=False)
+    monkeypatch.setattr(events_module.os, "write", spy_write)
     batch = [
         events_module.make_event("artifact_created", "human", "accepted", {"n": 1}),
         events_module.make_event("link_created", "human", "accepted", {"n": 2}),
