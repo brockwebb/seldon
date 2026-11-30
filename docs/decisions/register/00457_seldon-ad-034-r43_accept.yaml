@@ -1,3 +1,4 @@
+seq: 457
 event: accept
 id: seldon:AD-034-R43
 date: '2026-11-30'
@@ -26,3 +27,5 @@ consumer:
 - cc_tasks/2026-11-30_SEL-078_the_parallel_union_merge_test_stops_failing_under_load_so_finished_work_is_not_kept_off_main_by_it.md
 written_by: seldon decision 0.1.0
 provisional_id: 54adeff2399a89f96725a04ae6b2b844410a73a26c3dca4a39f6e3d23d51f550
+prev_hash: 01c71103071e8ed2915f6e3253f33651b70337f50bbdc6653bf36fbcc9c5bffb
+record_hash: 33b65d0648f981828758780ab617677dca28594d87279a266cedeada23e586e1
