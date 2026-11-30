@@ -19,6 +19,14 @@ every append to the store and the round's commit-to-fast-forward window now shar
 here: the dispatcher merges on green and completes.
 **Addenda:** none exist (`*parallel_union_merge_test_stops_failing_under_load*ADDENDUM*.md` matched nothing).
 
+**Commits:**
+- `0af1ead`: the fix (`events.store_lock`, the round holding it), `tests/test_sel078_store_lock.py`, AD-034 ADDENDUM 19
+  with its register record, the red proof and the baseline evidence.
+- `f579bae`: this RESULT's first version and the evidence files.
+- `2104901`: SEL-007's one-write spy now watches `os.write` (see Suite).
+- `68a197f`: the SEL-052 test no longer leaks `SELDON_MCP_CHILD`. This was the one red in the full suite (see Suite).
+- Last commit: this RESULT, completed.
+
 Recall used: none. The SEL-047, SEL-049, SEL-060, SEL-065 and SEL-068 RESULTs only repeat the failure counts the
 task quotes. SEL-049's note that "record commits moved main during b's merge" turned out to be wrong: the
 instrumented runs below show the moves were not commits but uncommitted appends. AD-034-R42 and AD-037-R6 were read
@@ -128,16 +136,41 @@ limit. None of those is touched here. It stays ruled and not built, as ADDENDUM 
 
 - Part A: `sh -c "grep -q 'test_union_merge_of_two_event_appends_is_valid' cc_tasks/*parallel_union_merge_test_stops_failing_under_load*_RESULT.md"`
   passes (this file).
-- Part B: `python -m dotenv run -- python -m pytest tests/test_dispatch_parallel.py -q -p no:cacheprovider`:
-  PARALLEL_FILE.
+- Part B: `python -m dotenv run -- python -m pytest tests/test_dispatch_parallel.py -q -p no:cacheprovider`
+  passes on this branch: **14 passed in 555 s** (`EXIT=0`, run at `2104901`).
 
 ## Suite
 
-SUITE
+The project's gate command ran on this branch at `2104901`, which holds every code change: `pytest tests/ -q -p
+no:cacheprovider -n 6`, under dotenv, with `PYTHONPATH` set to this worktree.
+
+Result: **4,174 passed, 8 skipped, 1 failed in 3,505 s** (58 min, `EXIT=1`).
+
+The one failure was `tests/test_friction001_mcp_head.py::test_the_mutating_tool_runs_the_checkouts_current_code`.
+The tool answered without the marker, so it ran in process, not in a fresh child. The cause is another test, not
+this branch. `tests/test_sel052_mcp_stale_schema.py` runs `mcp-call` in the test process through CliRunner, and
+`mcp-call` sets `os.environ["SELDON_MCP_CHILD"] = "1"`. That leaves every later tool on the same xdist worker
+running in process. Run in that order with `-p no:randomly`, the pair fails on main `518e4aa` and failed on this
+branch the same way. Alone, the file passed (4 passed).
+
+It is the same kind of defect this task exists for: a gate red the branch did not cause, which can block any
+merge. The fix is test-only, so it is made here, in commit `68a197f`. The SEL-052 test registers the variable with
+monkeypatch, so it is undone. The ordered pair then passes (6 passed). No product code changed for it.
+
+Before the full run, these ran on the branch:
+- `tests/test_events.py`, `test_sel007_atomic_multi_event.py`, `test_legacy_events.py` and
+  `test_verify_event_log.py`: 100 tests.
+- `tests/test_sel078_store_lock.py`: 4 passed.
+
+One SEL-007 test spied on `open` to prove a batch goes down in one write. The batch is now one `os.write` on the
+locked descriptor, so the spy now watches `os.write` (commit `2104901`). The behaviour it asserts is unchanged.
 
 ## Spend
 
-SPEND
+- Part A's boundary: 208,066 tokens and 2,377 s of wall time, against a planned 400k (0.5 of the 0.8M estimate).
+- Part B's boundary: 236,368 tokens cumulative and 6,771 s, against the 0.8M estimate.
+- The final figure is the dispatcher's. Most of the wall time went to the loaded runs: 52 runs of the test, plus the
+  58-minute suite. No model calls were made outside this session.
 
 ## Open, for the operator or a later task
 
