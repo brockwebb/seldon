@@ -1,0 +1,18 @@
+event: amend
+id: seldon:AD-032-FC-29
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: false
+receipts:
+- 'docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md:53: AD-032-R1'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: 'SEL-074 Part B (factory 993778c4 item 2; factory F-052: a test that fails on the old code is the validation F-052 keeps; a standing gate for every fix is what it says no to)'
+amendment:
+  clause: (4) recording the fix as a gate under FC-26; and the incident closes only with a linked gate id and its control run
+  text: '(4) reads: the fix validated by a planted control that fails on the old code, and a gate only where AD-032-R1 requires one; the incident closes with the fix''s validation and its run (AD-032-R1, superseding FC-26)'
+  by: seldon:AD-032-R1
+changes:
+  consumer:
+  - cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+written_by: seldon decision 0.1.0
+provisional_id: 6c08da9488cf13eee6b54718570d58ffdb42172b42f613849d02997021c2a0b9

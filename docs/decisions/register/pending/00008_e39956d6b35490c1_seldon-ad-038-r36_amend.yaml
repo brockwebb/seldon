@@ -1,0 +1,24 @@
+event: amend
+id: seldon:AD-038-R36
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md:46: AD-038-R52'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: SEL-074 (factory b5456536)
+amendment:
+  clause: a task in blocked rings notify
+  text: 'a held coordination-lane task is the coordinator''s: its ring is recorded with owner coordinator and notify is not run; other held tasks ring notify with owner person (AD-038-R52)'
+  by: seldon:AD-038-R52
+changes:
+  consumer:
+  - cc_tasks/2026-11-26_SEL-052_what_factory_reported_this_week_is_answered.md
+  - seldon/core/dispatch.py
+  - seldon/commands/dispatch.py
+  - seldon.yaml
+  - tests/test_sel052_held_alarm.py
+  - cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+  - tests/test_sel074_four_filings.py
+written_by: seldon decision 0.1.0
+provisional_id: e39956d6b35490c1a61f514f6dce35204c8f9dd5d2c0e793124d1667f9efae0e

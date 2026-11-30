@@ -1534,7 +1534,7 @@ def register_task_file(
     from seldon.core.dispatch import _header_value
     if is_filing:
         # AD-036-R17: no other header a filing sets is read, so none of them can refuse it or wait it on anything.
-        predecessors, external_waits, answered = [], [], None
+        predecessors, external_waits, answered, answered_all = [], [], None, []
         found_in = {"found_in": None}
     else:
         predecessors = read_after(text, driver, database)
@@ -1544,7 +1544,9 @@ def register_task_file(
         # SEL-013R (AD-036-R16): an `**Answers:**` header names a filing in another repository's graph, resolved
         # there now (read, never written) and recorded on the created task; one that does not resolve refuses here,
         # with nothing created, as an unresolvable After ref does.
-        answered = returns_mod.resolve_answers(text, project_dir, config)
+        # SEL-074 (AD-036 ADDENDUM 19): every filing the header names, each resolved; the first is the return's address.
+        answered_all = returns_mod.resolve_all(text, project_dir, config)
+        answered = answered_all[0] if answered_all else None
         # SEL-021 (factory F-011): the optional `**Found in:**` header names the review finding this task fixes. Its
         # grammar was checked by `registration_static_refusal` above (`found_in_unparsable` refuses there, quoting
         # the grammar, before anything is created); the parsed value is recorded on the created task.
@@ -1603,7 +1605,7 @@ def register_task_file(
             "hash_scope": HASH_SCOPE_SPEC,
             "source_commit": source_commit,
             **({"waits_on_external": external_waits} if external_waits else {}),
-            **({returns_mod.PROPERTY: answered.qualified} if answered else {}),
+            **({returns_mod.PROPERTY: ", ".join(a.qualified for a in answered_all)} if answered else {}),
             **({"found_in": found_in["found_in"]} if found_in["found_in"] else {}),
             **kind_props,
         },
@@ -1629,7 +1631,8 @@ def register_task_file(
         from seldon.core.precedence import short
         say(f"  waits on (other projects): {', '.join(short(w) for w in external_waits)}")
     if answered:
-        say(f"  answers: {answered.label} ({answered.artifact_id[:8]}); `seldon cc complete` refuses it until its "
+        say(f"  answers: {', '.join(f'{a.label} ({a.artifact_id[:8]})' for a in answered_all)}; `seldon cc complete` "
+            f"refuses it until its "
             f"return is filed there (`seldon cc return`, AD-036-R16)")
     if is_filing:
         say(f"  kind: filing{' (filed by ' + kind_props['filed_by'] + ')' if kind_props.get('filed_by') else ''}; "
@@ -1894,10 +1897,12 @@ def cc_file(project, content_file, name, actor):
 @click.option("--prefix", default=None,
               help="The consumer's task prefix (default: the answered filing's own, e.g. HB for hazbrief-mcp:HB-37).")
 @click.option("--dry-run", is_flag=True, default=False, help="Print the return task; write and register nothing.")
-@click.option("--answers", "answers", default=None, metavar="<repo>:<ref>",
-              help="The filing TASK answers, for a task file written with no **Answers:** header (one filed before "
-                   "its filing could be registered, SEL-023). A header naming another filing is refused, not "
-                   "overridden. `<repo>` may be this repository, for a **Kind:** filing registered here "
+@click.option("--answers", "answers", multiple=True, metavar="<repo>:<ref>",
+              help="A filing TASK answers, repeatable: for a task file written with no **Answers:** header (one "
+                   "filed before its filing could be registered, SEL-023), or one whose header names fewer filings "
+                   "than it answered. Each adds to the header's filings, never replaces them, and all share one "
+                   "consumer; a filing named after the return was filed is closed by that same return (SEL-074, "
+                   "AD-036 ADDENDUM 19). `<repo>` may be this repository, for a **Kind:** filing registered here "
                    "(AD-036-R18).")
 def cc_return(task, to, prefix, dry_run, answers):
     """File TASK's return task in the repository its **Answers:** header names (AD-036-R16).
@@ -1946,7 +1951,7 @@ def cc_return(task, to, prefix, dry_run, answers):
     try:
         out = returns_mod.write_return(project_dir, config, task_path, task_id, to=to, prefix=prefix,
                                        dry_run=dry_run, emit=lambda m: click.echo(f"  {m}" if m else m),
-                                       answers=answers)
+                                       answers=list(answers) or None)
     except returns_mod.ReturnError as exc:
         click.echo(f"ERROR: {exc}", err=True)
         raise SystemExit(1)

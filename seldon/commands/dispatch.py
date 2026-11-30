@@ -2213,15 +2213,25 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
     repeat_s = cfg.get("held_repeat_s", D.HELD_REPEAT_S_DEFAULT)
     state, rings = D.advance_held(D.read_held_state(project_dir, cfg), blocked, now, after_s, repeat_s)
     D.write_held_state(project_dir, cfg, state)
+    from seldon.core import lane as LN
+    lane = cfg.get(LN.LANE_KEY)
     for task_id, age in rings:
         row, entry = blocked[task_id], state[task_id]
         remedy = D.held_remedy(task_id, row.get("reason"))
+        # SEL-074 (factory b5456536, AD-038-R36 as amended by AD-038 ADDENDUM 22): a coordination-lane task waits on
+        # the coordinator that owns the lane, not on a person. Its ring is the recorded event, which the coordinator
+        # reads; the operator's notifier is not run for it: a page its reader cannot act on is noise (Google SRE book
+        # ch. 6, "every page should be actionable").
+        owner = D.HELD_OWNER_COORDINATOR if LN.is_lane(row.get("name"), lane) else D.HELD_OWNER_PERSON
         payload = {"task_id": task_id, "name": row.get("name"), "source_file": row.get("source_file"),
                    "reason": row.get("reason"), "blocked_at": entry["blocked_at"], "age_s": int(age),
-                   "ring": entry["rings"], "remedy": remedy,
+                   "ring": entry["rings"], "remedy": remedy, "owner": owner,
                    "held_alarm_after_s": after_s, "held_repeat_s": repeat_s}
         _emit(project_dir, session_id, D.EVENT_HELD, payload)
         message = f"held {D.human_age(age)}: {row.get('reason') or 'blocked'}; clears when: {remedy}"
+        if owner == D.HELD_OWNER_COORDINATOR:
+            click.echo(f"HELD (the coordinator's, not notified): {str(task_id)[:8]} {message}", err=True)
+            continue
         click.echo(f"HELD: {str(task_id)[:8]} {message}", err=True)
         _run_notifier(project_dir, session_id, cfg, {
             "SELDON_NOTIFY_TASK_ID": str(task_id),
@@ -2613,7 +2623,7 @@ def _state_of(driver, database, task_id) -> str | None:
 def block_reason(outcome: str, code, log_rel) -> str:
     """The reason a dispatcher block stores (AD-038-R7): the finish's outcome, its exit code and its log, so the
     task says why it stopped without a reader opening the event store."""
-    return f"dispatcher: {outcome} (exit {code}; log {log_rel})"
+    return f"{D.BLOCK_REASON_PREFIX}{outcome} (exit {code}; log {log_rel})"
 
 
 def _block(project_dir, driver, database, domain_config, session_id, task_id, state, code,

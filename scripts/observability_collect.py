@@ -17,6 +17,7 @@ Schema contract (see cc4_dashboard_design.md):
 
 import json
 import os
+import re
 import sqlite3
 import sys
 from datetime import datetime, timezone, timedelta
@@ -391,6 +392,53 @@ def transcript_tokens(lines, since: datetime | None = None) -> dict:
     return out
 
 
+#: The directory Claude Code puts a `claude --worktree` session in, under its repository (the dispatcher's worktrees).
+CLAUDE_WORKTREE_DIR = ".claude/worktrees"
+
+
+def claude_dir_key(path: Path) -> str:
+    """The name Claude Code gives `~/.claude/projects/<key>` for a working directory: every character that is not a
+    letter or a digit becomes `-` (observed: `/Users/b/GitHub/seldon/.claude/worktrees/x` ->
+    `-Users-b-GitHub-seldon--claude-worktrees-x`, `icsp_notebook` -> `icsp-notebook`). Lossy, so it is the fallback;
+    a transcript's own `cwd` is read first (`project_of`)."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(path))
+
+
+def _tap_cwd(lines, seen: list):
+    """Pass `lines` through, appending the first line's `cwd` to `seen`: the transcript is read once."""
+    for line in lines:
+        if not seen and '"cwd"' in line:
+            try:
+                cwd = json.loads(line).get("cwd")
+            except (json.JSONDecodeError, AttributeError):
+                cwd = None
+            if isinstance(cwd, str) and cwd:
+                seen.append(cwd)
+        yield line
+
+
+def project_of(cwd: Optional[str], dir_name: str, projects: list[dict]) -> str:
+    """The slug of the registered project a transcript's session ran in, else `other` (SEL-074, factory 4d672464).
+
+    A dispatched session runs in `<repo>/.claude/worktrees/<name>`, whose transcript directory matched no project's
+    key, so most of each project's work was counted under `other`. Prior art: factory `scripts/bank_statement.py`
+    `repository_of`, the deepest registered directory that holds the session's `cwd` (`Path.is_relative_to`). With no
+    `cwd` on any line, the directory's name: a project's key exactly, or its key followed by the encoded worktree
+    directory; the longest key wins, as the deepest directory does."""
+    if cwd:
+        holders = [p for p in projects if Path(cwd).is_relative_to(Path(p["project_dir"]))]
+        if holders:
+            return max(holders, key=lambda p: len(Path(p["project_dir"]).parts))["slug"]
+        return "other"
+    best = None
+    for p in projects:
+        key = claude_dir_key(Path(p["project_dir"]))
+        if dir_name == key or dir_name.startswith(key + claude_dir_key(Path("/") / CLAUDE_WORKTREE_DIR) + "-"):
+            if best is None or len(key) > len(best[0]):
+                best = (key, p["slug"])
+    return best[1] if best else "other"
+
+
 def collect_tokens(conn: sqlite3.Connection, ts: str, projects: list[dict]) -> None:
     if not CLAUDE_PROJECTS_ROOT.exists():
         print("  [info] ~/.claude/projects/ absent — token metrics skipped", file=sys.stderr)
@@ -398,16 +446,6 @@ def collect_tokens(conn: sqlite3.Connection, ts: str, projects: list[dict]) -> N
                       {"mode": "unavailable", "reason": "~/.claude/projects/ absent"})
         return
 
-    # Build project path → slug mapping
-    # Claude uses path-encoded dir names: every "/" in the absolute project path
-    # becomes "-", e.g. /a/b/seldon -> -a-b-seldon
-    def path_to_claude_dir(project_dir: Path) -> str:
-        return str(project_dir).replace("/", "-")
-
-    proj_by_claude_key: dict[str, str] = {}
-    for proj in projects:
-        key = path_to_claude_dir(proj["project_dir"])
-        proj_by_claude_key[key] = proj["slug"]
 
     # One week window
     now_utc = datetime.now(timezone.utc)
@@ -422,16 +460,15 @@ def collect_tokens(conn: sqlite3.Connection, ts: str, projects: list[dict]) -> N
     for proj_dir in CLAUDE_PROJECTS_ROOT.iterdir():
         if not proj_dir.is_dir():
             continue
-        dir_key = proj_dir.name
-        slug = proj_by_claude_key.get(dir_key, "other")
-
         for jsonl_file in proj_dir.glob("*.jsonl"):
+            cwd_seen: list = []
             try:
                 with open(jsonl_file, "r", errors="replace") as fh:
-                    tok = transcript_tokens(fh, week_ago)
+                    tok = transcript_tokens(_tap_cwd(fh, cwd_seen), week_ago)
             except OSError as e:
                 print(f"  [warn] Token parse error in {jsonl_file.name}: {e}", file=sys.stderr)
                 continue
+            slug = project_of(cwd_seen[0] if cwd_seen else None, proj_dir.name, projects)
             for k, v in tok.items():
                 totals[slug][k] += v
 

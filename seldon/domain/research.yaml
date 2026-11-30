@@ -287,7 +287,7 @@ artifact_types:
       answers_external:
         # `system`: absent on every task that answers no filing from another repository.
         category: system
-        description: "The filing in ANOTHER project's graph this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16."
+        description: "The filing (or, comma-separated, the filings with one consumer; SEL-074, AD-036 ADDENDUM 19) this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16."
       found_in:
         # `system`: absent on every task that answers no review finding.
         category: system

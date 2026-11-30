@@ -1,0 +1,41 @@
+event: supersede
+id: seldon:AD-032-R1
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: true
+receipts:
+- factory:docs/2026-11-29_operator_dictation_fix_the_cause_log_the_defect_validate_the_fix.md:23
+- factory:docs/2026-11-29_operator_dictation_fix_the_cause_log_the_defect_validate_the_fix.md:25
+- factory:docs/decisions/register/00079_factory-f-052_accept.yaml
+- 'docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md:53: AD-032-R1'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: 'SEL-074 Part B (factory 993778c4): the operator, FCT-9 2026-11-29 07:33 EST: "That should be superseded with, we fix the root cause first. And where checks and gates are built, they are only put there because they''re absolutely required." (factory F-052). FC-26 was proposed, never accepted and never built'
+kind: decision
+status: accepted
+statement: A lesson (a defect, an incident, an inherited DI row, or a board post confirmed by reuse) closes first by a fix of its cause, logged and validated by a test that fails on the code before the fix; a gate, a check or a dispatcher criterion is added only where one is required because the cause cannot be fixed or a required test, evaluation, verification and validation loop needs it, and the record of the lesson says which; this ruling says nothing about what a required gate contains. It supersedes AD-032 FC-26, and FC-29 item (4) reads "the fix validated by a planted control that fails on the old code, and a gate only where AD-032-R1 requires one"
+source:
+  path: docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md
+  lines:
+  - 53
+  - 57
+  sha256: 75485a3dccbcced2484dd483679c34d352dc4687d5ceca129eb2164383824e85
+  text: |
+    - **AD-032-R1. A lesson (a defect, an incident, an inherited DI row, or a board post confirmed by reuse) closes first by a fix of its cause, logged and validated by a test that fails on the code before the fix; a gate, a check or a dispatcher criterion is added only where one is required because the cause cannot be fixed or a required test, evaluation, verification and validation loop needs it, and the record of the lesson says which; this ruling says nothing about what a required gate contains. It supersedes AD-032 FC-26, and FC-29 item (4) reads "the fix validated by a planted control that fails on the old code, and a gate only where AD-032-R1 requires one".**
+      FC-26's coverage report (lessons with a mechanism over all lessons) is not carried over: a lesson closed by a fix of
+      its cause has no mechanism beside its test, and a coverage figure that counted only gates would count the band-aids
+      F-052 ends. FC-29's closing clause ("shall not permit an incident to close without a linked gate id and its control
+      run") reads "without the fix's validation and its run".
+scope:
+- seldon
+- squiddy
+- arnold
+rationale:
+  path: docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md
+  anchor: AD-032-R1
+consumer:
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+review_only: none
+supersedes:
+- seldon:AD-032-FC-26
+written_by: seldon decision 0.1.0
+provisional_id: 54721f148abef3d7104a150be3049816c3f0ed6a65aba397597402fd5930c13d

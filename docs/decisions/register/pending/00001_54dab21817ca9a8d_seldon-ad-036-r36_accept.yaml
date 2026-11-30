@@ -1,0 +1,39 @@
+event: accept
+id: seldon:AD-036-R36
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:47: AD-036-R36'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: 'SEL-074 Part A (aacps-ai-policy d1a92cfa; hazbrief-mcp fcb996b5, ADDENDUM 01): a return is found by its answering task''s id, so a second return to one consumer could never be written; one return now answers and closes every filing its task answers'
+kind: decision
+status: accepted
+statement: A task's `Answers:` header may name several filings, `<repo>:<ref>, <repo>:<ref>`, that return to one consumer; registration resolves each and records them all in `answers_external`, and refuses filings with two consumers (`answers_unresolved`); `seldon cc return --answers` is repeatable and each value adds to the header's filings, never replaces them; the one return names every filing it answers and closes each still-open filing in the producer's graph (AD-036-R17), and a filing named after the return was filed is closed by that same return, with no second return written
+source:
+  path: docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md
+  lines:
+  - 47
+  - 50
+  sha256: f0a8110101f75e111aa18f19f54512f9638f9e70c2c5569103351324252d5118
+  text: |
+    - **AD-036-R36. A task's `Answers:` header may name several filings, `<repo>:<ref>, <repo>:<ref>`, that return to one consumer; registration resolves each and records them all in `answers_external`, and refuses filings with two consumers (`answers_unresolved`); `seldon cc return --answers` is repeatable and each value adds to the header's filings, never replaces them; the one return names every filing it answers and closes each still-open filing in the producer's graph (AD-036-R17), and a filing named after the return was filed is closed by that same return, with no second return written.**
+      This amends R16, whose header named one filing, and R18's last clause, which refused an `--answers` value that
+      differed from the header: that refusal guarded against an override, and an addition overrides nothing. Two consumers
+      stay two tasks, because a task has one return written from one `For <consumer>` section.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md
+  anchor: AD-036-R36
+consumer:
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+- seldon/core/dispatch.py
+- seldon/core/returns.py
+- seldon/commands/cc.py
+- seldon/domain/research.yaml
+- tests/test_sel074_four_filings.py
+- tests/test_sel013r_answers_files_its_return.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 54dab21817ca9a8dd819123f309b624f996136071b475b005c6871a7cc0f6c0b

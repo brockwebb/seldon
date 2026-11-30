@@ -21,6 +21,7 @@ holder is identified and whose release is never inferred from age alone.
 """
 from __future__ import annotations
 
+import copy
 import fcntl
 import fnmatch
 import json
@@ -352,29 +353,41 @@ def after_ref_is_id(ref: str) -> bool:
 #: exists in that repository's graph is read by registration, which may open another graph.
 HEADER_ANSWERS = "Answers"
 ANSWERS_UNRESOLVED = "answers_unresolved"
-ANSWERS_GRAMMAR = ("`**Answers:** <repo>:<ref>`, one filing: the consumer repository's name (its directory, or "
-                   "seldon.yaml `tasks.projects`) and the filing's task number (`HB-37`), cc_tasks file stem or "
-                   "artifact id prefix")
+ANSWERS_GRAMMAR = ("`**Answers:** <repo>:<ref>[, <repo>:<ref> ...]`, one filing or several with one consumer: the "
+                   "repository's name (its directory, or seldon.yaml `tasks.projects`) and the filing's task number "
+                   "(`HB-37`), cc_tasks file stem or artifact id prefix")
 
 
 def parse_answers(value: str | None) -> dict:
-    """The Answers header against :data:`ANSWERS_GRAMMAR`: `{kind, project, ref, error}`.
+    """The Answers header against :data:`ANSWERS_GRAMMAR`: `{kind, project, ref, refs, error}`.
 
-    `kind` is `absent` (no header), `ref` (parses) or None (does not, and `error` says why). One filing per task: a
-    task that answers two filings files two returns, and a list would leave which RESULT section feeds which return
-    to an ordering rule nobody can see.
+    `kind` is `absent` (no header), `ref` (parses) or None (does not, and `error` says why). `refs` is every
+    `(project, ref)` the header names, in order, once each; `project` and `ref` are the first.
+
+    SEL-074 (aacps-ai-policy d1a92cfa, AD-036 ADDENDUM 19, AD-036-R16 and R18 amended): a list. The rule before it
+    was "one filing per task: a task that answers two filings files two returns", but a return is found by the
+    answering task's id (`returns.find_return`), so a second return to the same consumer could never be written, and
+    the second filing stayed open with its work done (aacps AP-10, hazbrief-mcp HB-249). The filings a task answers
+    share ONE consumer (`returns.resolve_all` refuses two), so one RESULT section feeds one return and no ordering rule
+    is needed.
     """
     if value is None:
-        return {"kind": "absent", "project": None, "ref": None, "error": None}
-    item = value.strip()
-    item = item[:-1] if item.endswith(".") else item
-    item = item.strip().strip("`").strip()
-    x = _AFTER_XREF_RE.match(item)
-    m = _AFTER_REF_RE.match(x.group("ref")) if x else None
-    if not x or not m:
-        return {"kind": None, "project": None, "ref": None,
-                "error": f"Answers header {value.strip()!r} is not one qualified ref; expected {ANSWERS_GRAMMAR}"}
-    return {"kind": "ref", "project": x.group("project"), "ref": m.group("stem"), "error": None}
+        return {"kind": "absent", "project": None, "ref": None, "refs": [], "error": None}
+    refs = []
+    for raw in value.split(","):
+        item = raw.strip()
+        item = item[:-1] if item.endswith(".") else item
+        item = item.strip().strip("`").strip()
+        x = _AFTER_XREF_RE.match(item)
+        m = _AFTER_REF_RE.match(x.group("ref")) if x else None
+        if not x or not m:
+            return {"kind": None, "project": None, "ref": None, "refs": [],
+                    "error": f"Answers header {value.strip()!r}: {raw.strip()!r} is not a qualified ref; expected "
+                             f"{ANSWERS_GRAMMAR}"}
+        pair = (x.group("project"), m.group("stem"))
+        if pair not in refs:
+            refs.append(pair)
+    return {"kind": "ref", "project": refs[0][0], "ref": refs[0][1], "refs": refs, "error": None}
 
 
 # ------------------------------------------------------- SEL-023: what a file is, and who launches it
@@ -793,6 +806,15 @@ STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1,
 #: SRE book ch. 6, "Monitoring Distributed Systems"); an unacknowledged page is re-sent on a fixed interval (the
 #: re-notification interval of Nagios `notification_interval` and Alertmanager `repeat_interval`).
 EVENT_HELD = "dispatch_held"
+#: The writer's prefix on every block reason the dispatcher stores (`commands.dispatch.block_reason`); `held_remedy`
+#: reads past it (SEL-074, factory b5456536).
+BLOCK_REASON_PREFIX = "dispatcher: "
+#: SEL-074 (factory b5456536, AD-038-R36 as amended by AD-038 ADDENDUM 22): who a held task waits on. A
+#: coordination-lane task (AD-038-R40) is the project's coordinator's, not a person's: its ring is recorded
+#: (`dispatch_held`, `owner: coordinator`), which is the channel the coordinator reads, and `notify`, the
+#: operator's notifier, is not run for it.
+HELD_OWNER_PERSON = "person"
+HELD_OWNER_COORDINATOR = "coordinator"
 #: Seconds a task stays blocked before the first ring. NO MEASURED BASIS: the stuck alarm's own grace at the standing
 #: 300 s poll (three passes); the one observation, CTAI-006R, sat 1,200 s before a person looked.
 HELD_ALARM_AFTER_S_DEFAULT = 900
@@ -941,6 +963,11 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         raise DispatchConfigError(
             f"{project_dir}/seldon.yaml has no `dispatch:` block; the dispatcher is opt-in per "
             f"project and refuses to guess one")
+    # SEL-074 (factory 029f48fe): a copy. The loader normalises what it returns, and it used to do so in the caller's
+    # dict, so a second load of the same parsed config read its own output: the loaded lane's compiled `_re` is not a
+    # key `load_lane` accepts, and `seldon verify`'s protected-paths check, loaded after an earlier check, was refused in
+    # every project with a coordination lane. Deep, because the nested blocks are loaded into in turn (`stations`).
+    block = copy.deepcopy(block)
     for key in ("enabled", "branch", "standing_band_ref", "poll_interval_s", "permission_mode",
                 "stop_file", "log_dir", "lease_file"):
         if key not in block:
@@ -2081,6 +2108,10 @@ def held_remedy(task_id: str, reason: str | None) -> str:
     """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052)."""
     short = str(task_id)[:8]
     r = reason or ""
+    # SEL-074 (factory b5456536): the dispatcher writes its block reasons as `dispatcher: <outcome> (exit ...)`
+    # (`commands.dispatch.block_reason`), so a match on the bare outcome never fired and every ring showed the generic
+    # remedy. The prefix is the writer's, not the outcome's; it is read past.
+    r = r.removeprefix(BLOCK_REASON_PREFIX)
     if r.startswith("merge_blocked"):
         return (f"resolve what its merge_blocked Issue names in the kept worktree, then "
                 f"`seldon dispatch redrive {short}`")

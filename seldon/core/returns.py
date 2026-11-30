@@ -157,34 +157,66 @@ def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, val
     `**Filed by:**` repository, or to `to` when it names none.
 
     Args:
-        value: The Answers value to resolve instead of the file's header (`seldon cc return --answers`), for an
-            answering task written before its filing could be registered. A file whose header names another filing
-            is refused rather than overridden.
+        value: Answers values (`seldon cc return --answers`), a string or a list, for an answering task written
+            before its filing could be registered, or one whose header names fewer filings than it answered. Since
+            SEL-074 they add to the header's filings and never replace them (`resolve_all`).
         to: The consumer, for a filing in this graph that names no `**Filed by:**`.
 
     Returns:
-        None when the task carries no Answers header and no `value` is given.
+        The first filing the task answers (the header's first); None when the task carries no Answers header and
+        no `value` is given. `resolve_all` returns every one.
 
     Raises:
         ValueError: carrying `answers_unresolved`, when the header does not parse, the repository is not a Seldon
             project, the ref names no task or more than one, or names a task in this graph that is not a filing or
             has no consumer to return to.
     """
-    from seldon.core import cross_project as X
+    every = resolve_all(text, project_dir, config, values=value, to=to)
+    return every[0] if every else None
 
+
+def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=None,
+                to: Optional[str] = None) -> list:
+    """Every filing the task answers, resolved: the header's refs, then each `values` ref it does not already name.
+
+    SEL-074 (AD-036 ADDENDUM 19; AD-036-R16 and R18 amended). `values` (`seldon cc return --answers`, repeatable; a
+    string or a list) ADDS to the header and never replaces it: the header still stands, so R18's reason for refusing
+    a value that differs from it (an override) no longer arises. The filings must share one consumer, because a task
+    has one return (`find_return` keys it on the answering task) written from one `For <consumer>` section; two
+    consumers are refused with `answers_unresolved`.
+
+    Returns:
+        `[Answered, ...]`, the header's first; empty when the task carries no header and no value is given.
+    """
     parsed = answers_of(text)
-    if value is not None:
-        given = parse_answers(value)
-        if parsed["kind"] == "ref" and given["kind"] == "ref" and (given["project"], given["ref"]) != (
-                parsed["project"], parsed["ref"]):
-            raise ValueError(f"{ANSWERS_UNRESOLVED}: --answers {value!r} differs from the task file's own "
-                             f"`**Answers:** {parsed['project']}:{parsed['ref']}`; the file's header stands")
-        parsed = given
-    if parsed["kind"] == "absent":
-        return None
     if parsed["kind"] is None:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: {parsed['error']}")
-    project, ref = parsed["project"], parsed["ref"]
+    refs = list(parsed["refs"])
+    for v in ([values] if isinstance(values, str) else list(values or [])):
+        given = parse_answers(v)
+        if given["kind"] != "ref":
+            raise ValueError(f"{ANSWERS_UNRESOLVED}: --answers {v!r}: {given['error'] or 'empty'}")
+        refs += [r for r in given["refs"] if r not in refs]
+    every = [_resolve_one(project, ref, project_dir, config, to) for project, ref in refs]
+    roots = {Path(a.root).resolve() for a in every}
+    if len(roots) > 1:
+        raise ValueError(f"{ANSWERS_UNRESOLVED}: the filings this task answers ({', '.join(a.label for a in every)}) "
+                         f"return to {len(roots)} repositories; a task has one return, so the filings it answers "
+                         f"share one consumer (AD-036-R16 as amended by AD-036 ADDENDUM 19). Answer the others in a "
+                         f"task of their own")
+    seen, out = set(), []
+    for a in every:                      # one filing named twice (a number and its stem) is answered once
+        if a.artifact_id not in seen:
+            seen.add(a.artifact_id)
+            out.append(a)
+    return out
+
+
+def _resolve_one(project: str, ref: str, project_dir: Path, config: Optional[dict],
+                 to: Optional[str]) -> Answered:
+    """One `<repo>:<ref>`, resolved as `resolve_answers` describes."""
+    from seldon.core import cross_project as X
+
     try:
         driver, database, root = X._open(project, project_dir, config)
     except ValueError as exc:
@@ -489,18 +521,22 @@ def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, 
 
 def render(*, token: str, title: str, producer: str, task_id: str, task_token: Optional[str], task_rel: str,
            result_rel: str, commit: Optional[str], where: str, answered: Answered, after: Optional[str],
-           headers: dict, body: str, date: str, task_file_stem: str = "") -> str:
-    """The return task file's text. `task_file_stem` is the return's own file stem, which its check names."""
+           headers: dict, body: str, date: str, task_file_stem: str = "", also: Optional[list] = None) -> str:
+    """The return task file's text. `task_file_stem` is the return's own file stem, which its check names; `also`
+    is every other filing the one return answers (SEL-074, AD-036 ADDENDUM 19)."""
     named = task_token or task_id[:8]
+    labels = " and ".join([answered.label] + [a.label for a in also or []])
+    filed = " and ".join(f"{a.label} ({a.artifact_id[:8]})" for a in [answered, *(also or [])])
+    were = "were" if also else "was"
     out = [f"# {token}: {title}", "",
            "**Status:** proposed",
            f"**Author:** `seldon cc return`, {date}, for {producer} {named} ({task_id[:8]}), which answered "
-           f"{answered.label} (AD-036-R16).",
+           f"{labels} (AD-036-R16).",
            f"**{HEADER_RETURNS}:** {producer}:{task_id} ({named})",
            f"**After:** {after or 'none'}"]
     out += [f"**{k}:** {v}" for k, v in headers.items()]
-    out += ["", f"{answered.label} ({answered.artifact_id[:8]}) was filed into {producer}; {producer} task {named} "
-                f"({task_id[:8]}) answered it. This task is that answer's return, filed by the answering task "
+    out += ["", f"{filed} {were} filed into {producer}; {producer} task {named} "
+                f"({task_id[:8]}) answered {'them' if also else 'it'}. This task is that answer's return, filed by the answering task "
                 f"rather than pasted by hand (AD-036-R16).", "",
             "## What landed, and where", "",
             f"- The answering task: `{producer}/{task_rel}`.",
@@ -579,12 +615,13 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     task_path = Path(task_path)
     text = task_path.read_text(encoding="utf-8", errors="replace")
     try:
-        answered = resolve_answers(text, project_dir, config, value=answers, to=to)
+        every = resolve_all(text, project_dir, config, values=answers, to=to)
     except ValueError as exc:
         raise ReturnError(str(exc)) from exc
-    if answered is None:
+    if not every:
         raise ReturnError(f"{_rel(project_dir, task_path)} carries no `**{HEADER_ANSWERS}:**` header, so it answers "
                           f"no filing and has no consumer to return to. Grammar: {ANSWERS_GRAMMAR}.")
+    answered = every[0]
     if to and to not in (answered.project, Path(answered.root).name):
         raise ReturnError(f"--to {to} is not the repository the task answers ({answered.label})")
     producer = producer_name(project_dir)
@@ -592,10 +629,12 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     if existing is not None:
         out = {"status": "existing", "rel_path": existing.rel_path, "consumer": str(answered.root),
                "artifact_id": existing.registered, "problems": existing.problems, "token": None, "text": None}
-        if answered.local and not existing.problems and not dry_run:
-            # A re-run after a return whose filing was not closed (the close failed, or predates AD-036-R17).
-            out["filing_closed"] = close_filing(project_dir, config, answered, existing.rel_path, actor=actor) \
-                is not None
+        if not existing.problems and not dry_run:
+            # A re-run after a return whose filing was not closed (the close failed, or predates AD-036-R17), or,
+            # since SEL-074, one naming a filing the task answered that its first run did not: the one return the
+            # task has answers it too (AD-036 ADDENDUM 19), so no second return is written.
+            out["filings_closed"] = _close_each(project_dir, config, every, existing.rel_path, actor, say)
+            out["filing_closed"] = bool(out["filings_closed"])
         return out
 
     task_rel = _rel(project_dir, task_path)
@@ -645,7 +684,8 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         body = render(token=token, title=title, producer=producer, task_id=task_id,
                       task_token=str(task_token) if task_token else None, task_rel=task_rel,
                       result_rel=_rel(project_dir, result_path), commit=commit, where=where, answered=answered,
-                      after=after, headers=headers, body=section["body"], date=date, task_file_stem=Path(rel).stem)
+                      after=after, headers=headers, body=section["body"], date=date, task_file_stem=Path(rel).stem,
+                      also=every[1:])
         # SEL-042 Part E (AD-038-R30): refused before anything is written, the dry run included.
         from seldon.core import filing as F
         too_long = F.name_refusal(answered.root / "cc_tasks", Path(rel).name)
@@ -686,9 +726,22 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     found = find_return(answered.root, producer, task_id)
     out.update(status="written", artifact_id=reg["artifact_id"],
                problems=found.problems if found else [f"{rel} was written but is not found as a return"])
-    if answered.local and found and not found.problems:
-        walked = close_filing(project_dir, config, answered, rel, actor=actor)
-        out["filing_closed"] = walked is not None
-        say(f"filing {answered.artifact_id[:8]} closed by its return ({walked} -> completed; AD-036-R17)" if walked
-            else f"filing {answered.artifact_id[:8]} was already closed")
+    if found and not found.problems:
+        out["filings_closed"] = _close_each(project_dir, config, every, rel, actor, say)
+        out["filing_closed"] = bool(out["filings_closed"])
     return out
+
+
+def _close_each(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say) -> list:
+    """AD-036-R17 for every filing in this graph the one return answers: each still open is walked to `completed`.
+    Returns the ids walked. A filing in the consumer's own graph is the consumer's to close (R16), so it is skipped."""
+    walked_ids = []
+    for a in every:
+        if not a.local:
+            continue
+        walked = close_filing(project_dir, config, a, rel_path, actor=actor)
+        if walked:
+            walked_ids.append(a.artifact_id)
+        say(f"filing {a.artifact_id[:8]} closed by its return {rel_path} ({walked} -> completed; AD-036-R17)"
+            if walked else f"filing {a.artifact_id[:8]} was already closed")
+    return walked_ids

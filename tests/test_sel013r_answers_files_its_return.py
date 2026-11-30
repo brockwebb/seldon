@@ -151,10 +151,14 @@ def _today() -> str:
     ("seldon:abcdef12", "seldon", "abcdef12"),
 ])
 def test_the_answers_grammar_is_one_qualified_ref(value, project, ref):
-    assert D.parse_answers(value) == {"kind": "ref", "project": project, "ref": ref, "error": None}
+    # SEL-074 (AD-036 ADDENDUM 19): `refs` lists every filing the header names; a one-filing header lists one.
+    assert D.parse_answers(value) == {"kind": "ref", "project": project, "ref": ref, "refs": [(project, ref)],
+                                      "error": None}
 
 
-@pytest.mark.parametrize("bad", ["HB-37", "", "a:b, c:d", ":HB-37", "squiddy:"])
+# SEL-074 (AD-036 ADDENDUM 19) took "a:b, c:d" off this list: a header may name several filings with one consumer
+# (tests/test_sel074_four_filings.py holds the list's grammar).
+@pytest.mark.parametrize("bad", ["HB-37", "", ":HB-37", "squiddy:"])
 def test_an_answers_value_that_is_not_one_qualified_ref_is_refused(bad):
     parsed = D.parse_answers(bad)
     assert parsed["kind"] is None and "<repo>:<ref>" in parsed["error"]

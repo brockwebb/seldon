@@ -1,0 +1,23 @@
+event: amend
+id: seldon:AD-036-R16
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:47: AD-036-R36'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: SEL-074 (aacps-ai-policy d1a92cfa)
+amendment:
+  clause: the header names one filing
+  text: '`**Answers:**` may name several filings that return to one consumer; one return answers and closes them all (AD-036-R36)'
+  by: seldon:AD-036-R36
+changes:
+  consumer:
+  - cc_tasks/2026-10-28_SEL-013R_a_consumer_filings_answer_files_its_own_return.md
+  - tests/test_sel013r_answers_files_its_return.py
+  - cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+  - seldon/core/dispatch.py
+  - seldon/core/returns.py
+  - tests/test_sel074_four_filings.py
+written_by: seldon decision 0.1.0
+provisional_id: c9b24e5d07f89c245644bcd71f1dcf8f74e1412693b81d72ae264adb957279e0

@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-038-R52
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md:46: AD-038-R52'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: 'SEL-074 Part A (factory b5456536): factory OODA-030 (000702ad), a coordination-lane check-in held lane_wrote_outside, rang the operator''s notifier twice; a lane task is the coordinator''s, so its ring is recorded for the coordinator and notify is not run'
+kind: decision
+status: accepted
+statement: 'A held task in the project''s coordination lane (its graph name matches `dispatch.coordination_lane.name_pattern`) is the coordinator''s: its ring is recorded as `dispatch_held` with `owner: coordinator`, which is what the coordinator reads, and `notify` is not run for it; every other held task''s ring carries `owner: person` and rings `notify` as R36 says; the ring''s remedy reads a dispatcher block reason past its `dispatcher: ` prefix'
+source:
+  path: docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md
+  lines:
+  - 46
+  - 49
+  sha256: 506d90898e3f80e5b0dec5967a2bdb3173af85337d3b1e37c637ebc2de940a77
+  text: |
+    - **AD-038-R52. A held task in the project's coordination lane (its graph name matches `dispatch.coordination_lane.name_pattern`) is the coordinator's: its ring is recorded as `dispatch_held` with `owner: coordinator`, which is what the coordinator reads, and `notify` is not run for it; every other held task's ring carries `owner: person` and rings `notify` as R36 says; the ring's remedy reads a dispatcher block reason past its `dispatcher: ` prefix.**
+      This amends R36, which rang `notify` for every blocked task. Whether `lane_wrote_outside` waits on a person: no. It
+      is the lane's own session writing outside its declaration, and the coordinator that owns the lane is the one that
+      clears it, as factory did in FAC-87R. Its timing, age and repeat stay R36's.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md
+  anchor: AD-038-R52
+consumer:
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+- seldon/commands/dispatch.py
+- seldon/core/dispatch.py
+- tests/test_sel074_four_filings.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: f0d3e0c15317184407764aa6ffe800c6fba187b5c8bac70fd9ad09d7f96087c1

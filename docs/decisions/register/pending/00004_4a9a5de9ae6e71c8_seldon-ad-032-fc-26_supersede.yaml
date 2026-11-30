@@ -1,0 +1,15 @@
+event: supersede
+id: seldon:AD-032-FC-26
+date: '2026-11-30'
+decided_by: cc:247c3b91
+operator_stated: true
+receipts:
+- factory:docs/2026-11-29_operator_dictation_fix_the_cause_log_the_defect_validate_the_fix.md:23
+- factory:docs/2026-11-29_operator_dictation_fix_the_cause_log_the_defect_validate_the_fix.md:25
+- factory:docs/decisions/register/00079_factory-f-052_accept.yaml
+- 'docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md:53: AD-032-R1'
+- cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+reason: 'SEL-074 Part B (factory 993778c4): the operator, FCT-9 2026-11-29 07:33 EST: "That should be superseded with, we fix the root cause first. And where checks and gates are built, they are only put there because they''re absolutely required." (factory F-052). FC-26 was proposed, never accepted and never built'
+superseded_by: seldon:AD-032-R1
+written_by: seldon decision 0.1.0
+provisional_id: 4a9a5de9ae6e71c8c5c4979961259bc9be904a5f250d481c04a8126230649d79
