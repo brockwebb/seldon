@@ -92,7 +92,7 @@ on `PYTHONPATH`):
   `test_sel023`, `test_sel052_returns`, `test_sel065`, `test_sel066_part_b`) gave 170 passed. Before the first full run,
   the held-alarm, lane, protected-path and SEL-062 files gave 196 passed and 4 failed. All 4 failures were the
   single-ref grammar pins this task amends, and `0685a44` updated them.
-- @@GATE2@@
+- **Confirming full run, on `b3e6ba2` (everything but this line):** **4,185 passed, 8 skipped, 0 failed** in 3,682 s (61 min), EXIT=0 (`/tmp/sel074/full2.log`).
 
 ## The two closures ADDENDUM 01 and Part A ask for
 
