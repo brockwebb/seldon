@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextvars
+import fcntl
 import hashlib
 import json
 import logging
@@ -71,15 +72,111 @@ def append_events(project_path: Path, events: List[Dict[str, Any]]) -> None:
     single ``write`` followed by one fsync. A command validates everything,
     builds its events, then calls this once; a refusal at any step before it
     leaves the log exactly as it was. An empty list writes nothing.
+
+    The write is made under the store's lock (`store_lock`, SEL-078), so it
+    waits while a merge round is between committing the store and its
+    fast-forward.
     """
     if not events:
         return
     payload = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events)
-    path = _events_path(project_path)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(payload)
-        f.flush()
-        os.fsync(f.fileno())
+    append_text(_events_path(project_path), payload)
+
+
+# ------------------------------------------------------------------ the store's lock (SEL-078, AD-034-R43)
+#
+# The merge round commits the store under the pass lease and then fast-forwards main (AD-034-R19). Every other
+# process appends to the same file without the lease (a parallel session's supervisor, its gate's `gate_run`, a
+# station, a session writing to the primary store). One line landing between that commit and the fast-forward leaves
+# the store modified in the primary, and git refuses to fast-forward over a branch that also appended to it
+# (`ff_refused`): SEL-078 measured it as the cause of `test_union_merge_of_two_event_appends_is_valid`'s failures.
+#
+# Prior art: POSIX advisory record locking, as `worktree.locked` already applies it to a shared ledger (DD-022, the
+# spend guard of ai-readiness-kg): writers and the committer take one exclusive `flock` on the file, so no append
+# lands inside the committer's critical section. A lock on a file that is replaced while a waiter blocks is the
+# known hazard of that discipline (git's checkout writes a new inode); the standard answer, used here, is to compare
+# the locked descriptor's inode with the path's after the lock is granted and to retry on the new file when they
+# differ, so no line is written to an unlinked inode.
+
+#: The stores this process holds the lock on (realpath -> depth). An append from the holding process writes without
+#: taking the lock again: a second `flock` on a fresh descriptor would wait on its own holder forever.
+_HELD: Dict[str, int] = {}
+
+
+def _lock_key(path: Path) -> str:
+    return os.path.realpath(path)
+
+
+def _open_locked(path: Path) -> int:
+    """An O_APPEND descriptor on `path` holding an exclusive `flock`, re-opened until the locked inode is the one at
+    the path (the file can be replaced while this waits)."""
+    while True:
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            held, here = os.fstat(fd), os.stat(path)
+        except FileNotFoundError:
+            os.close(fd)
+            continue
+        except BaseException:
+            os.close(fd)
+            raise
+        if (held.st_dev, held.st_ino) == (here.st_dev, here.st_ino):
+            return fd
+        os.close(fd)
+
+
+def append_text(path: Path, text: str) -> None:
+    """Append `text` to the journal at `path` in one write followed by an fsync, under its lock unless this process
+    already holds it."""
+    if not text:
+        return
+    path = Path(path)
+    data = text.encode("utf-8")
+    if _HELD.get(_lock_key(path)):
+        with open(path, "ab") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        return
+    fd = _open_locked(path)
+    try:
+        view = memoryview(data)
+        while view:
+            view = view[os.write(fd, view):]
+        os.fsync(fd)
+    finally:
+        os.close(fd)   # closing the descriptor releases its flock
+
+
+@contextmanager
+def store_lock(path: Path):
+    """Hold the lock every `append_text` to `path` takes, for the body of the `with`. Re-entrant in the holding
+    process. Yields a `release()` that ends the hold early (idempotent), for a caller whose body goes on to run
+    something that may append from another process (a notifier, a hook), which would otherwise wait on this one."""
+    path = Path(path)
+    key = _lock_key(path)
+    if _HELD.get(key):
+        _HELD[key] += 1
+        state = {"fd": None, "done": False}
+    else:
+        state = {"fd": _open_locked(path), "done": False}
+        _HELD[key] = 1
+
+    def release() -> None:
+        if state["done"]:
+            return
+        state["done"] = True
+        _HELD[key] -= 1
+        if not _HELD[key]:
+            del _HELD[key]
+        if state["fd"] is not None:
+            os.close(state["fd"])
+
+    try:
+        yield release
+    finally:
+        release()
 
 
 def read_events(project_path: Path) -> List[Dict[str, Any]]:

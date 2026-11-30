@@ -49,6 +49,7 @@ import seldon
 from seldon.commands import dispatch as S
 from seldon.commands import dispatch_stations as ST
 from seldon.core import dispatch as D
+from seldon.core import events as EV
 from seldon.core import gate_record as GR
 from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
@@ -1442,7 +1443,18 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     red = GP.main_red(_read_events(project_dir)) if GP.declared(cfg.get(GP.CONFIG_KEY)) else None
     is_lane = bool(extra.get("lane") and cfg.get("coordination_lane"))
 
+    # SEL-078 (AD-034-R43): the store's lock, held from the journal commit to the fast-forward (below). Released
+    # before anything that records the finish: those steps commit, notify and push, and a process they start that
+    # appends to the store would wait on this one.
+    store_held: dict = {"release": None}
+
+    def release_store():
+        if store_held["release"] is not None:
+            store_held["release"]()
+            store_held["release"] = None
+
     def unmerged(reason, files, **detail):
+        release_store()
         flush_deduped()
         _finish_unmerged(project_dir, config, driver, database, domain_config, session_id,
                          cfg, finish, name, "merge_blocked",
@@ -1592,7 +1604,13 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if unrecordable_gate:
                 # A green gate that left no `gate_run` record to name: a defect in `_gate`, refused before main moves.
                 return blocked(UNGATED, [], attempt=attempt, gate=gate, why=unrecordable_gate)
-        with lease_cm():
+        with lease_cm(), EV.store_lock(project_dir / S._store_rel(config)) as release:
+            # SEL-078 (AD-034-R43): the lease keeps other merges and passes out, not the processes that append to the
+            # store without it (a parallel session's supervisor and its gate, a station, a session writing to the
+            # primary's store). One of their lines landing between the commit below and the fast-forward left the
+            # store modified, git refused the fast-forward (`ff_refused`), and three such rounds blocked finished
+            # work `main_kept_moving`. Every append to the store takes this lock, so none lands inside this window.
+            store_held["release"] = release
             # What a pass would commit first, committed first here: a line a Desktop tool
             # appended while a pass held the lease would otherwise make the fast-forward
             # refuse to overwrite the store. Every journal class, not the store alone (AD-034-R19, SEL-038):
@@ -1630,6 +1648,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 last = ("primary_wrong_branch", [], {"attempts": attempt})
                 continue
             ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)
+            release_store()
             if ff.returncode != 0:
                 said = (ff.stderr or ff.stdout).strip()
                 # AD-034-R20 (SEL-038): the files git named, so the Issue names them (HB-155's said "none named").

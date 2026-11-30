@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-034-R43
+date: '2026-11-30'
+decided_by: cc:dec54b2d
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:75: AD-034-R43'
+- cc_tasks/2026-11-30_SEL-078_the_parallel_union_merge_test_stops_failing_under_load_so_finished_work_is_not_kept_off_main_by_it.md
+reason: 'SEL-078: union_merge test failed 11/16 on main under load; each failing round was ff_refused over seldon_events.jsonl by another process''s append between the journal commit and the fast-forward'
+kind: decision
+status: accepted
+statement: Every append to the event store takes an exclusive lock on the store file, and the merge round holds that lock from its journal commit through its fast-forward, so no line lands in between.
+source:
+  path: docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md
+  lines:
+  - 75
+  - 75
+  sha256: ebd7b2be51612a8b93614a7e25bb4c8900f086b823b45e5f3dd4d301405d6ff5
+  text: '- **AD-034-R43. Every append to the event store takes an exclusive lock on the store file, and the merge round holds that lock from its journal commit through its fast-forward, so no line lands in between.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md
+  anchor: AD-034-R43
+consumer:
+- cc_tasks/2026-11-30_SEL-078_the_parallel_union_merge_test_stops_failing_under_load_so_finished_work_is_not_kept_off_main_by_it.md
+written_by: seldon decision 0.1.0
+provisional_id: 54adeff2399a89f96725a04ae6b2b844410a73a26c3dca4a39f6e3d23d51f550

@@ -125,14 +125,11 @@ def missing_from_main(project_dir: Path, lines: list, store_rel: str) -> list:
 
 def append_raw(project_dir: Path, store_rel: str, raws: list) -> None:
     """Append lines to main's store byte for byte (one write, one fsync, as `events.append_events`), so a later merge
-    of the same branch can recognise them exactly."""
+    of the same branch can recognise them exactly. Under the store's lock (SEL-078), as every append to it is."""
     if not raws:
         return
-    path = Path(project_dir) / store_rel
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write("".join(r + "\n" for r in raws))
-        fh.flush()
-        os.fsync(fh.fileno())
+    from seldon.core.events import append_text
+    append_text(Path(project_dir) / store_rel, "".join(r + "\n" for r in raws))
 
 
 def touched(ev: dict) -> set:

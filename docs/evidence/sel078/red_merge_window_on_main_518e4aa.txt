@@ -1,0 +1,49 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2360/test_an_append_inside_the_merg0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x138b12a20>
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.4', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward(tmp_path, neo4j_driver, clean_test_db,
+                                                                                dc):
+        """With one merge attempt, a line another process appends to the primary's store right after the round's journal
+        commit must not cost the round: before SEL-078 git refused the fast-forward (`ff_refused`) because the store was
+        modified and the branch had appended to it too."""
+        p = _project(tmp_path, merge_attempts=1)
+        top = os.path.realpath(p)
+        marks, fired, done = tmp_path / "marks.txt", tmp_path / "fired", tmp_path / "desktop.done"
+        hook = p / ".githooks" / "post-commit"
+        hook.write_text(POST_COMMIT.format(top=top, marks=marks, fired=fired, python=sys.executable,
+                                           appender=_appender(tmp_path), done=done, ticks=HOOK_TICKS))
+        hook.chmod(0o755)
+        git(p, "add", ".githooks/post-commit")
+        git(p, "commit", "-q", "-m", "post-commit hook")
+        git(p, "push", "-q")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        write_stub(p, {"a": {"append_event": True, "mark": str(marks)}})
+        register(p, neo4j_driver, dc, "a", "2026-11-30T00:00:01Z")
+    
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+        _wait_for(done.exists, "the appender's line to land")
+    
+        assert (fired / "subject").read_text().startswith("record:"), "the hook fired on the round's journal commit"
+        fin = _finished(p, "a")[-1]
+>       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin.get("merge")
+E       AssertionError: {'attempts': 1, 'files': ['seldon_events.jsonl'], 'reason': 'ff_refused', 'stderr': 'error: Your local changes to the ...be overwritten by merge:
+E         \tseldon_events.jsonl
+E         Please commit your changes or stash them before you merge.
+E         Aborting'}
+E       assert ('merge_blocked' == 'merged'
+E         
+E         - merged
+E         + merge_blocked)
+
+tests/test_sel078_store_lock.py:165: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel078_store_lock.py::test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward
+1 failed in 34.04s
