@@ -94,6 +94,11 @@ on the missing `disk_reserved`, `disk_recheck`, `parallel_baseline` and `baselin
 `tests/test_dispatch_serial_transcript.py` and `tests/test_dispatch_parallel_held.py`), with Neo4j:
 **495 passed in 1262 s**, `-n 6`. The whole suite was not run here; the dispatcher's merge gate runs it.
 
+**The return.** `seldon cc return ... --to factory --answers seldon:2026-11-30_filing_from_factory_ad037_r9s_demand_condition_cannot_be_met_where_queues_are_refilled_daily`
+filed `factory/cc_tasks/2026-12-01_FAC-143_ad_037_r9_s_demand_condition_is_withdrawn_factory_may_opt_into_paralle.md`
+(task `ea0070c9`), registered there, and closed filing `195f99d3` (proposed -> completed, AD-036-R17). The body is
+`### For factory` below.
+
 **Not done, by the task's "What not to do":** no opt-in record for any project; no `max_parallel` changed; the AD-037
 base document's R9 text is left as written (editing it would move the source digest of every record sourced there);
 the register and ADDENDUM 10 carry the amendment, as ADDENDUM 09 did for R25.
