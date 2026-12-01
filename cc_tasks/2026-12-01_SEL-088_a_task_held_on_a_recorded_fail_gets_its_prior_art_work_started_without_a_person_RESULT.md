@@ -13,7 +13,7 @@ Recall used: seldon:AD-036-R37, seldon:2026-12-01_SEL-082_ad034_addendum_19_gets
 - R52's `owner` split is why the escalation carries `owner: person` and rings `notify`.
 - AD-036-R16, AD-038-R17 and AD-028 were read. They are cited as prior art but did not change the approach.
 
-Spend: not measured in-session (no token counter is readable from inside the session); the dispatcher's log carries it.
+Spend: 311,065 tokens by `seldon dispatch part-complete --part B` (wall 5,514 s), against the 1.0M estimate.
 
 ## Part A: a task held on a recorded FAIL
 
