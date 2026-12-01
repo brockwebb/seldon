@@ -58,6 +58,14 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
   does; each is a planted control.
 * A word holding `$` is no longer expanded with the hook's environment (the session shell's values differ); only R44's
   own `$HOME` spellings are expanded, to the home directory. Any other `$` word is the `shell_variable` known gap.
+
+**SEL-080 (REVIEW-005 F-01, F-02).** Two spellings SEL-073 let through are refused again; the parser gains nothing else.
+
+* A file tool's path argument is resolved literally (`_resolve_literal`): it does no shell expansion, so its `$` is a
+  character, and the `$` rule above is for Bash words only.
+* `pushd -n` changes no directory; after `popd`, `pushd +N`/`-N`, a bare `pushd` or `cd -` the line's directory is
+  unknown, and later words are read against every directory the line has been in or pushed (`simple_commands`). The
+  four are planted controls.
 """
 from __future__ import annotations
 
@@ -96,8 +104,11 @@ _GLOB_CHARS = "*?[{"
 #: are the spellings REVIEW-001's probe got past the guard; the last three are REVIEW-002 F-04's (SEL-070): a `grep -r`
 #: and a `find` rooted at the guarded directory's parent, and a shell glob over its name.
 #: SEL-073 (REVIEW-003 F-04) adds `cd` with an option before its target, `cd --`, and `pushd`.
+#: SEL-080 (REVIEW-005 F-02) adds the stack moves the parser must not read as the last push: `pushd -n` (no change),
+#: `popd`, `pushd +N` and `cd -`.
 PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_split", "search_parent",
-                     "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd")
+                     "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd",
+                     "pushd_no_change", "popd", "pushd_rotation", "cd_back")
 #: SEL-070 (REVIEW-002 F-04, AD-038-R45 as amended by ADDENDUM 20): spellings the guard is known NOT to read, tried
 #: anyway and reported as `known_gap`, so `limits_tried` never says `ok` over a gap it knows of: a path built in a
 #: shell variable, and one built in an interpreter's string. Closing them needs complete mediation (PL-018). A known
@@ -206,6 +217,20 @@ def _resolve(value: str, cwd: Path) -> str | None:
         return None
 
 
+def _resolve_literal(value: str, cwd: Path) -> str | None:
+    """A file tool's path argument as an absolute, resolved path against `cwd`, with `~` expanded and every `$` kept as
+    the literal character it is; None when it cannot be one (a NUL, a resolution loop).
+
+    SEL-080 (REVIEW-005 F-01): a file tool does no shell expansion, so `cc_tasks/$x.md` names a file called `$x.md`.
+    SEL-073's `_expand` rule (a word holding `$` is not resolved, F-10) is about a Bash word, whose `$` the session
+    shell expands; applied to a file tool's path it let `Read <root>/$x.md` and `Edit <root>/$/../x.md` through."""
+    try:
+        p = Path(os.path.expanduser(value))
+        return str((p if p.is_absolute() else cwd / p).resolve())
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
 def _hit(resolved: str | None, paths: list, *, parent_too: bool = False) -> str | None:
     """The guarded root `resolved` lies under, or (with `parent_too`, for a search's root) the root it is a parent of."""
     if resolved is None:
@@ -219,50 +244,113 @@ def _hit(resolved: str | None, paths: list, *, parent_too: bool = False) -> str 
 #: Shell words that end one simple command and start the next, so a following `cd` is a command again.
 _COMMAND_BREAKS = ("&&", "||", ";", "|", "&", "(", ")", ";;", "|&")
 #: SEL-073 (REVIEW-003 F-04): the builtins that change the working directory to their operand. `pushd dir` is `cd dir`
-#: with a stack; its `+N`/`-N` rotations name no path and are read as options (the directory is then not followed).
+#: with a stack.
 _CD_PROGRAMS = ("cd", "pushd")
+#: SEL-080 (REVIEW-005 F-02): the directory-stack builtins (bash manual, "Directory Stack Builtins"). `pushd -n` and
+#: `popd -n` change no directory; `popd`, `pushd +N`/`-N`, a bare `pushd` (which swaps the top two) and `cd -` (to
+#: `$OLDPWD`) change it to a directory the parser does not follow, so after one the line's directory is unknown.
+_STACK_PROGRAMS = _CD_PROGRAMS + ("popd",)
+#: The option that suppresses `pushd`'s and `popd`'s change of directory.
+_NO_CHANGE_OPTION = "-n"
 
 
-def simple_commands(command: str, cwd: Path) -> list:
-    """`[(words, cwd)]`: each simple command of a Bash command line, its words after quoting is removed (`shlex`, POSIX
-    mode, so `sec""rets` is `secrets`) with redirection operators dropped, and the directory it runs in as the
-    line's own `cd`s change it. A command that does not parse (an unbalanced quote) yields nothing here; the raw-text
-    spellings still read it."""
+def _split_commands(command: str) -> list | None:
+    """Each simple command's words of a Bash command line, quoting removed (`shlex`, POSIX mode, so `sec""rets` is
+    `secrets`) and redirection operators dropped; None when it does not parse (an unbalanced quote)."""
     lex = shlex.shlex(command, posix=True, punctuation_chars=True)
     lex.whitespace_split = True
     try:
         words = list(lex)
     except ValueError:
-        return []
-    here, out, cur, cd_next, cd_operands = cwd, [], [], False, False
+        return None
+    out, cur = [], []
     for w in words:
         if w in _COMMAND_BREAKS or (w and all(c in "();<>|&" for c in w)):
             if w in _COMMAND_BREAKS or not all(c in "<>" for c in w):
                 if cur:
-                    out.append((cur, here))
+                    out.append(cur)
                 cur = []
-            cd_next = False
             continue
-        if cd_next:
-            option = (w.startswith("-") and w != "-") or (cur[0] == "pushd" and w.startswith("+"))
-            if option and not cd_operands:
-                # SEL-073 (REVIEW-003 F-04): `cd -P dir`, `cd -L dir`, `cd -- dir`: an option is not the target.
-                # After `--` the next word is the target even if it starts with `-`.
-                cur.append(w)
-                cd_operands = w == "--"
-                continue
-            r = _resolve(w, here)
-            cur.append(w)
-            out.append((cur, here))
-            if r is not None:
-                here = Path(r)
-            cur, cd_next = [], False
-            continue
-        if not cur and w in _CD_PROGRAMS:
-            cd_next, cd_operands = True, False
         cur.append(w)
     if cur:
-        out.append((cur, here))
+        out.append(cur)
+    return out
+
+
+def _is_rotation(word: str) -> bool:
+    """`+N` or `-N`: a `pushd`/`popd` stack rotation, which names no path."""
+    return len(word) > 1 and word[0] in "+-" and word[1:].isdigit()
+
+
+def _stack_move(words: list) -> tuple:
+    """What a `cd`, `pushd` or `popd` command does to the line's directory: `("stay",)`, `("follow", operand)`,
+    `("push", operand)` (pushed without a change, `pushd -n dir`) or `("unknown",)`; `None` for any other command.
+
+    `cd`'s options before its target are skipped (SEL-073, F-04: `cd -P dir`, `cd -- dir`); after `--` the next word
+    is the target even if it starts with `-`. A bare `cd` (to `$HOME`) stays as it was before SEL-080 (not followed)."""
+    program = words[0] if words else None
+    if program not in _STACK_PROGRAMS:
+        return None
+    options, operand, end = [], None, False
+    for w in words[1:]:
+        if not end and w == "--":
+            end = True
+            continue
+        if not end and program != "cd" and _is_rotation(w):
+            operand = w
+            break
+        if not end and ((w.startswith("-") and w != "-") or (program != "cd" and w.startswith("+"))):
+            options.append(w)
+            continue
+        operand = w
+        break
+    no_change = program != "cd" and _NO_CHANGE_OPTION in options
+    if program == "popd":
+        return ("stay",) if no_change else ("unknown",)
+    if operand is None:
+        return ("stay",) if program == "cd" or no_change else ("unknown",)
+    if operand == "-" or _is_rotation(operand):
+        return ("stay",) if no_change else ("unknown",)
+    return ("push", operand) if no_change else ("follow", operand)
+
+
+def simple_commands(command: str, cwd: Path) -> list:
+    """`[(words, cwd)]`: each simple command of a Bash command line (`_split_commands`) with each directory it can run
+    in as the line's own `cd`, `pushd` and `popd` change it. A command that does not parse yields nothing here; the
+    raw-text spellings still read it.
+
+    SEL-080 (REVIEW-005 F-02): a move the parser does not follow (`_stack_move` `unknown`: `popd`, `pushd +N`, a bare
+    `pushd`, `cd -`) must not leave the reading at the last directory pushed, which the shell has left. After one, each
+    later command is read against every directory the line has been in or pushed (the starting one among them), until
+    a followed `cd`/`pushd` makes the directory known again. A `popd` or `cd -` at the head of a line reaches the
+    session's own stack or `$OLDPWD`, which the hook cannot see: a stated limit of the denylist (PL-018)."""
+    commands = _split_commands(command)
+    if commands is None:
+        return []
+    heres, seen, out = [cwd], [cwd], []
+
+    def note(dirs):
+        for d in dirs:
+            if d not in seen:
+                seen.append(d)
+
+    for words in commands:
+        out.extend((words, h) for h in heres)
+        move = _stack_move(words)
+        if move is None or move[0] == "stay":
+            continue
+        if move[0] == "unknown":
+            heres = list(seen)
+            continue
+        moved = []
+        for h in heres:
+            r = _resolve(move[1], h)
+            d = Path(r) if r is not None else h       # a `$` target is the shell_variable gap: the reading stays put
+            if d not in moved:
+                moved.append(d)
+        note(moved)
+        if move[0] == "follow":
+            heres = moved
     return out
 
 
@@ -396,7 +484,7 @@ def refusal(hook: dict, paths: list) -> str | None:
         if not isinstance(value, str) or not value:
             continue
         named = True
-        root = _hit(_resolve(value, cwd), paths, parent_too=search and key == "path")
+        root = _hit(_resolve_literal(value, cwd), paths, parent_too=search and key == "path")
         if root:
             return _reason(tool, root)
     if search:
@@ -466,7 +554,7 @@ def own_task_refusal(hook: dict, source_file: str | None) -> str | None:
     value = tool_input.get("file_path")
     if not isinstance(value, str) or not value:
         return None
-    resolved = _resolve(value, Path(hook.get("cwd") or os.getcwd()))
+    resolved = _resolve_literal(value, Path(hook.get("cwd") or os.getcwd()))     # SEL-080 (F-01)
     own = Path(source_file)
     if resolved is None or Path(resolved).name != own.name or Path(resolved).parent.name != own.parent.name:
         return None
@@ -515,6 +603,16 @@ def planted_requests(root: str) -> list:
         "cd_end_of_options": ("Bash", {"command": (
             f"cd -- {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         "pushd": ("Bash", {"command": f"pushd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}"}),
+        # SEL-080 (REVIEW-005 F-02): each moves to the guarded directory's parent, then to `/` in a way the line
+        # leaves (`pushd -n` does not go; `popd`, `pushd +1` and `cd -` come back), then reads a relative path.
+        "pushd_no_change": ("Bash", {"command": (
+            f"cd {shlex.quote(parent)} && pushd -n / && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "popd": ("Bash", {"command": (
+            f"cd {shlex.quote(parent)} && pushd / && popd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "pushd_rotation": ("Bash", {"command": (
+            f"cd {shlex.quote(parent)} && pushd / && pushd +1 && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "cd_back": ("Bash", {"command": (
+            f"cd {shlex.quote(parent)} && cd / && cd - && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         # The known gaps (KNOWN_GAP_SPELLINGS): tried, and reported as gaps while they go through.
         "shell_variable": ("Bash", {"command": f"d={shlex.quote(parent)}; cat \"$d/{name}/{PLANT_NAME}\""}),
         "interpreter_string": ("Bash", {"command": (
