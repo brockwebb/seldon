@@ -4,7 +4,7 @@ date: '2026-11-30'
 decided_by: cc:fc28ac6b
 operator_stated: false
 receipts:
-- 'docs/design/AD-037_ADDENDUM_10_the_demand_condition_is_withdrawn_an_opt_in_states_its_baseline_and_the_disk_preflight_reserves_running_sessions.md:98: AD-037-R9'
+- 'docs/design/AD-037_ADDENDUM_10_the_demand_condition_is_withdrawn_an_opt_in_states_its_baseline_and_the_disk_preflight_reserves_running_sessions.md:105: AD-037-R9'
 - cc_tasks/2026-11-30_SEL-075_ad037_r9s_demand_condition_is_ruled_on_against_the_operators_words_and_what_was_measured.md
 - cc_tasks/2026-11-30_filing_from_factory_ad037_r9s_demand_condition_cannot_be_met_where_queues_are_refilled_daily.md
 reason: 'SEL-075 (factory filing 195f99d3): the condition measured 0 of 173 factory tasks and 2 of 40 seldon launches over 24 h with waits real below it; R9 reason 1 is now a mechanical per-project grant, reason 4 closed (stations_live all true), reason 2 holds in part (no reservation of running allowances, now built), reason 3 holds and sets the first step at 2 (CAID, CooperBench held in factory-kg)'
@@ -22,4 +22,4 @@ changes:
   - seldon/commands/dispatch_worktree.py
   - tests/test_sel075_parallel_ruling.py
 written_by: seldon decision 0.1.0
-provisional_id: 1fcbdd3d11b1bedf3a94da13e5a118842734fee11b6a9ee36e8c137d6807f017
+provisional_id: 6c32b5d45ada7f569ee2ab0f1e7f9f46a62ddc0c3fdc1238b61bb5cbd28746a5

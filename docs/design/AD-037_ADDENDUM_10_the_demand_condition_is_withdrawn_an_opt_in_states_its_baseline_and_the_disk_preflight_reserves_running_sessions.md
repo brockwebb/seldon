@@ -50,10 +50,10 @@ project opt in "only on measured demand: on 3 of 7 days, two or more gate-clean 
    supervisor's inspection on record in `seldon dispatch status`).
 
 **The demand condition itself.** It measured 0 of 173 factory tasks over 24 hours (FAC-93, in the filing). In seldon's
-own store, of the 40 tasks first launched in the 7 days to 2026-11-30, 2 waited over 24 hours from creation; the
-median wait was 3.5 hours and the 80th percentile 6.4. Factory: 264 launches, median 0.1 h, p80 3.1 h, none over 24;
-critical-thinking-ai: 67, median 4.7 h, p80 8.2 h, none over 24 (SEL-075 RESULT, from each repository's
-`seldon_events.jsonl`). Waiting is real and sits below the bar on most tasks; a 24-hour wait would mean a coordinator
+own store, of the 40 tasks first launched in the 7 days to 2026-12-01T00:50Z, 2 waited over 24 hours from creation;
+the median wait was 3.4 hours and the 80th percentile 6.1. As `qc.parallel_baseline` reads each consumer's store
+(SEL-075 RESULT, the table there): factory 268 launches, median 0.1 h, p80 3.1 h, none over 24; critical-thinking-ai
+68, 4.7 h, 8.2 h, none; squiddy 35, 2.5 h, 5.3 h, one; hazbrief-mcp 28, 0.5 h, 6.4 h, one. Waiting is real and sits below the bar on most tasks; a 24-hour wait would mean a coordinator
 stopped feeding the queue, so the bar measures the refill cadence rather than demand. R9 recorded that it had no
 measured basis.
 
