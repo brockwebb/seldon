@@ -4,7 +4,7 @@
 
 Recall used: none. None of the eight hits changed the approach. The task set the method, and the harness is factory's. REVIEW-005's record (not a hit) was the precedent for the format and for the class rulings.
 
-Spend: about 300k tokens. 236,216 were counted at Part A's `part_complete`, and the reviewer subagent used 130,704 of them. Part B was the issues re-run, the suite and this file. No session was interrupted. No addendum existed.
+Spend: 242,504 tokens counted at Part B's `part_complete` (236,216 at Part A's), against an estimate of 900k; the reviewer subagent used 130,704 of them. Part B was the issues re-run, the suite and this file. No session was interrupted. No addendum existed.
 
 ## Coverage
 
