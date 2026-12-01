@@ -1,3 +1,4 @@
+seq: 463
 event: amend
 id: seldon:AD-036-R18
 date: '2026-11-30'
@@ -20,3 +21,5 @@ changes:
   - tests/test_sel074_four_filings.py
 written_by: seldon decision 0.1.0
 provisional_id: 7be58de6e00e2c92469582cebc59185423173f45d72d755f50dc6b82297aca64
+prev_hash: 89189fe4083b98a980a62c0881e28ca61cd15a604912bb8b779b08bb4796a63c
+record_hash: cb4670203fcd5281376901a390e290bfadd841323d3239debfbfaa6e60f1a9ac

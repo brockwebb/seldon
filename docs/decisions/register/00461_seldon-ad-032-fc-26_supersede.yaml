@@ -1,3 +1,4 @@
+seq: 461
 event: supersede
 id: seldon:AD-032-FC-26
 date: '2026-11-30'
@@ -13,3 +14,5 @@ reason: 'SEL-074 Part B (factory 993778c4): the operator, FCT-9 2026-11-29 07:33
 superseded_by: seldon:AD-032-R1
 written_by: seldon decision 0.1.0
 provisional_id: 4a9a5de9ae6e71c8c5c4979961259bc9be904a5f250d481c04a8126230649d79
+prev_hash: 6f68a4ee81872776a257875acafca10a1fe590f0c572bba47d8d3ff447f49ff4
+record_hash: b9aa89546af07f2702c612e0161b3230a6de08734eafdf41eab4a4df8499e4af
