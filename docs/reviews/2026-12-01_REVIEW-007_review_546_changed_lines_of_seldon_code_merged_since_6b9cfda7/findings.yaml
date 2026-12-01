@@ -1,0 +1,169 @@
+review:
+  repo: seldon
+  task: 2026-12-01_REVIEW-007_review_546_changed_lines_of_seldon_code_merged_since_6b9cfda7
+  review_file: docs/reviews/2026-12-01_REVIEW-007_review_546_changed_lines_of_seldon_code_merged_since_6b9cfda7/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch.py:223
+  summary: >-
+    SEL-083's live_launches (the set disk_reserved now reads the store against) holds dispatcher claims in flight,
+    live worktree leases' tasks and running_ids, but not the task the serial pass names in its own pass lease
+    (lease.heartbeat(task=...), dispatch.py:1847; a serial launch writes no per-worktree lease). A serially launched
+    session whose task leaves in_progress while it still runs is reported stale and reserves nothing, so a lane launch
+    beside it is admitted by c12 against disk that session can still fill; before SEL-083 the store-only reading never
+    released a running session's reservation
+  sources:
+  - part1:L2-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:292
+  summary: >-
+    _stack_move reads only words[0] and leaves a bare cd unfollowed, so `cd && cat <guarded>`, `builtin cd ~ && cat
+    <guarded>` and `command cd ~; cat <guarded>` pass the guard while `cd ~ && cat <guarded>` is refused (probe in
+    review.md); none of the three is planted or listed in KNOWN_GAP_SPELLINGS, so limits_tried reports ok over a gap the
+    parser can see. The bare cd was a stated choice before SEL-080; the wrapped forms are unrecorded. Root cause is the
+    denylist parser (PL-018)
+  sources:
+  - part1:L3-1
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-087_the_session_guard_follows_a_bare_cd_and_a_wrapped_cd_or_lists_them_as_known_gaps
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:2767
+  summary: >-
+    A project opted in by a first record but configured above PARALLEL_FIRST_MAX is held (`first_max`) and _pass
+    (dispatch.py:1649) refuses every launch, while the hold line reads "opted in (AD-037-R9) at max_parallel: 2 until a
+    comparison record exists ... configured 3" and never says that nothing launches; no test drives _pass at
+    max_parallel 3 with a valid opt-in
+  sources:
+  - part1:L1-1
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/qc.py:362
+  summary: >-
+    parse_baseline_words accepts a baseline line over any window ("last 1 days: ...") and nothing compares its days with
+    PARALLEL_BASELINE_DAYS, so an opt-in or comparison measured over a window other than the 7 days AD-037-R9 as amended
+    fixes is accepted
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-05
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/qc.py:243
+  summary: >-
+    parallel_readings sorts readings by their date string with "" for a missing date, and parallel_cap returns
+    PARALLEL_FIRST_MAX when the first stated reading's date does not parse, so one undated or malformed record pins the
+    cap at 2 whatever comparison exists, and no finding names it
+  sources:
+  - part1:L2-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: tests/test_sel083_held_reservation_remedy.py:293
+  summary: >-
+    test_sel083_the_unfiled_block_is_written_with_the_prefix_constant asserts on inspect.getsource text, not on the
+    block reason _finish_merged_unreturned stores, so it passes for any spelling avoiding the literal and fails on a
+    harmless refactor (~/GitHub/CLAUDE.md section 5)
+  sources:
+  - part1:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-07
+  severity: note
+  verdict: CONFIRMED
+  location: scripts/sel083_measure_read_events.py:25
+  summary: >-
+    The F-09 measurement script hardcodes "seldon_events.jsonl" where SEL-081 made events.EVENTS_FILENAME (and
+    event_store.path) the one name of the store
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_SEL-086_the_serial_launch_keeps_its_disk_reservation_and_the_r9_cap_reads_its_window_and_dates
+- id: F-08
+  severity: major
+  verdict: PLAUSIBLE
+  location: seldon/core/qc.py:247
+  summary: >-
+    The reviewer holds that requiring the printed baseline line in an AD-037-R9 opt-in record is retroactive and can
+    silently revoke an existing consumer opt-in whose statement paraphrases or wraps the line
+  sources:
+  - part1:L1-2
+  class: other
+  disposition: rejected
+  evidence: >-
+    Run against the live registers: factory is the only consumer configured above 1 (factory/seldon.yaml:75,
+    max_parallel 2; every other consumer's seldon.yaml is 1), and its one record anchored at AD-037-R9, factory:F-061,
+    parses under this snapshot's qc.parallel_readings (days 7, 278 launches, 13 merge-blocked) and qc.parallel_opt_ins
+    returns {'factory'}; no opt-in is revoked. A wrapped line in a future record is refused loudly by parallel_findings
+    (qc.py:421, "states no baseline ... opts nothing in"), not silently; the record states the line as printed, which is
+    the amended rule (AD-037 ADDENDUM 10)
+- id: F-09
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/controls.py:487
+  summary: >-
+    SEL-080 reads a file tool's path literally (_resolve_literal), so `Read $HOME/<guarded>` is no longer refused; the
+    reviewer asks that either reading (literal or shell-expanded) refuse
+  sources:
+  - part1:L3-2
+  class: other
+  disposition: rejected
+  evidence: >-
+    A file tool does no shell expansion: `$HOME/<guarded>` names a directory literally called `$HOME` under the session's
+    cwd, not the guarded path, which is SEL-080's accepted premise (REVIEW-005 F-01, _resolve_literal's docstring at
+    controls.py:220-226, tests/test_sel080_part_a.py). Refusing on the expanded reading would refuse paths that do not
+    reach the guarded root, the over-refusal SEL-080 removed; the finding rests on a hypothetical tool that expands `$`
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/qc.py:255
+  summary: >-
+    An opt-in's and a comparison's baseline are parsed from the record's text and never traced to a measurement in the
+    event store, so a record may state figures nothing measured; the reviewer asks for an event reference on each
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    AD-037-R9 as amended (AD-037 ADDENDUM 10, register 00466_seldon-ad-037-r9_amend.yaml) requires the record to state
+    the baseline as `seldon dispatch status` prints it, and the record carries its receipt (factory:F-061 cites
+    docs/evidence/fac143/dispatch_status_2026-12-01T0916Z.txt#L9). Requiring an event reference that code checks is a
+    new decision this task may not take; it goes to the operator only if a misstated baseline is ever seen
+- id: F-11
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2136
+  summary: >-
+    held_remedy picks a remedy by prefix-matching free-text block reasons, with a legacy "merged, " branch; the reviewer
+    asks for a structured block_outcome property beside block_reason
+  sources:
+  - part1:L7-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    held_remedy's docstring (dispatch.py:2136-2142) records SEL-083's choice: the outcome leads the one stored property
+    (block_reason, AD-038-R7) after BLOCK_REASON_PREFIX, with every writer using the constant; a second graph property
+    changes AD-038-R7's record and is a new decision this task may not take. The legacy branch reads blocks already in
+    graphs and is tested (tests/test_sel083_held_reservation_remedy.py)
