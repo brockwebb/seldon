@@ -1,0 +1,141 @@
+{
+ "repositories": {
+  "seldon": {
+   "gate": true,
+   "verdicts": 112,
+   "keys": 57,
+   "keys_verified_more_than_once": 14
+  },
+  "squiddy": {
+   "gate": true,
+   "verdicts": 89,
+   "keys": 71,
+   "keys_verified_more_than_once": 11
+  },
+  "hazbrief-mcp": {
+   "gate": true,
+   "verdicts": 101,
+   "keys": 75,
+   "keys_verified_more_than_once": 15
+  },
+  "ai-readiness-kg": {
+   "gate": true,
+   "verdicts": 24,
+   "keys": 17,
+   "keys_verified_more_than_once": 5
+  },
+  "icsp_notebook": {
+   "gate": true,
+   "verdicts": 0,
+   "keys": 0,
+   "keys_verified_more_than_once": 0
+  },
+  "arnold": {
+   "gate": true,
+   "verdicts": 0,
+   "keys": 0,
+   "keys_verified_more_than_once": 0
+  },
+  "aacps-ai-policy": {
+   "gate": true,
+   "verdicts": 0,
+   "keys": 0,
+   "keys_verified_more_than_once": 0
+  },
+  "critical-thinking-ai": {
+   "gate": true,
+   "verdicts": 2,
+   "keys": 2,
+   "keys_verified_more_than_once": 0
+  },
+  "factory": {
+   "gate": true,
+   "verdicts": 45,
+   "keys": 42,
+   "keys_verified_more_than_once": 3
+  }
+ },
+ "flips": [
+  {
+   "repository": "seldon",
+   "note": "docs/design/AD-036_prior_art_receipts_gate.md",
+   "sha256": "1e88beac53c6",
+   "pass_at": "2026-10-10T02:11:26.966738+00:00",
+   "fail_at": "2026-10-20T02:42:42.816542+00:00",
+   "ended_by_pass_at": "2026-10-20T14:51:12.694815+00:00",
+   "same_addenda": false,
+   "tool_pass": "prior-art/1",
+   "tool_fail": "prior-art/1",
+   "failing_statuses": [
+    "id_not_returned",
+    "release_unavailable"
+   ],
+   "only_unrunnable_receipts": false,
+   "problems": [
+    "docs/design/AD-036_ADDENDUM_01_self_test.md:77 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_01_self_test.md:78 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_01_self_test.md:79 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_01_self_test.md:80 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_02_commit_hook.md:93 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:93 library receipt release_unavailable: release library_graph_20260930_m002_2026-09-30.json sha256:fc7f31737a68... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:71 library receipt release_unavailable: release library_graph_20261012_sq013_01_2026-10-12.json sha256:0989759c402c... is not the one the index serves (library_graph_20261017_sq018_02_2026-10-17.json sha256:99984ba3da90...)",
+    "docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:106 internal receipt id_not_returned: not in the result: docs/design/AD-036_prior_art_receipts_gate.md:95 (the note being verified, which the internal arm leaves out: a note is not prior art for itself)"
+   ]
+  },
+  {
+   "repository": "hazbrief-mcp",
+   "note": "docs/design/2026-11-04_DN-019_the_brief_as_a_live_view_what_is_on_by_default_and_what_the_held_screens_teach.md",
+   "sha256": "5daea972e2a2",
+   "pass_at": "2026-11-05T01:44:57.666911+00:00",
+   "fail_at": "2026-11-06T02:04:09.518172+00:00",
+   "ended_by_pass_at": null,
+   "same_addenda": true,
+   "tool_pass": "prior-art/1",
+   "tool_fail": "prior-art/1",
+   "failing_statuses": [
+    "release_unavailable"
+   ],
+   "only_unrunnable_receipts": true,
+   "problems": [
+    "docs/design/2026-11-04_DN-019_the_brief_as_a_live_view_what_is_on_by_default_and_what_the_held_screens_teach.md:62 library receipt release_unavailable: release_unavailable: release sha256:99984ba3da90... cannot be rebuilt: the `index:` block of /Users/brock/GitHub/squiddy/graphs/library/extract/cont"
+   ]
+  },
+  {
+   "repository": "hazbrief-mcp",
+   "note": "docs/design/2026-11-04_DN-019_the_brief_as_a_live_view_what_is_on_by_default_and_what_the_held_screens_teach.md",
+   "sha256": "e26b39634eea",
+   "pass_at": "2026-11-06T02:06:40.490535+00:00",
+   "fail_at": "2026-11-08T17:48:16.197036+00:00",
+   "ended_by_pass_at": "2026-11-08T22:11:09.129836+00:00",
+   "same_addenda": false,
+   "tool_pass": "prior-art/1",
+   "tool_fail": "prior-art/1",
+   "failing_statuses": [
+    "release_unavailable"
+   ],
+   "only_unrunnable_receipts": true,
+   "problems": [
+    "docs/design/2026-11-04_DN-019_the_brief_as_a_live_view_what_is_on_by_default_and_what_the_held_screens_teach.md:62 library receipt release_unavailable: release_unavailable: release sha256:7b72aaa89fe0... cannot be rebuilt: no commit of /Users/brock/GitHub/squiddy/graphs/library/exports/EXPORT_VERSIO"
+   ]
+  },
+  {
+   "repository": "ai-readiness-kg",
+   "note": "docs/design/2026-10-15_DN-016_readiness_diagnostic_package_and_client_ladder.md",
+   "sha256": "0758b0535056",
+   "pass_at": "2026-10-15T17:57:11.191290+00:00",
+   "fail_at": "2026-10-15T18:00:33.331911+00:00",
+   "ended_by_pass_at": null,
+   "same_addenda": true,
+   "tool_pass": "prior-art/1",
+   "tool_fail": "prior-art/1",
+   "failing_statuses": [
+    "id_not_returned"
+   ],
+   "only_unrunnable_receipts": false,
+   "problems": [
+    "docs/design/2026-10-15_DN-016_readiness_diagnostic_package_and_client_ladder.md:72 internal receipt id_not_returned: not in the result: docs/design/2026-10-15_DN-014_ADDENDUM_02_page_two_is_the_instrument.md:33",
+    "docs/design/2026-10-15_DN-016_readiness_diagnostic_package_and_client_ladder.md:73 internal receipt id_not_returned: not in the result: docs/design/2026-10-15_DN-014_ADDENDUM_02_page_two_is_the_instrument.md:26"
+   ]
+  }
+ ]
+}

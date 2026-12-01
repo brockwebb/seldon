@@ -319,6 +319,9 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     if inplace_claim is None and not dry_run:
         # AD-034-R18: a declared gate command runs only here, outside the filing lock.
         S._record_pending(project_dir, config, driver, database, session_id, cfg)
+    if inplace_claim is None:
+        # SEL-088 (AD-036-R38): the serial pass's verdict work, at the same point.
+        S._verdict_work(project_dir, session_id, cfg, rows, driver, database, dry_run=dry_run)
 
     ready = [r for r in rows if r["eligible"]]
     if inplace_claim is None and not running and not dry_run:

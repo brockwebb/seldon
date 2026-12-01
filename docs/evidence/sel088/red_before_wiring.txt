@@ -1,0 +1,27 @@
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x1115c8110>('2026-12-01_SEL-999_ad_098_addendum_1_gets_a_passing_prior_art_verdict')
+E        +    where <built-in method startswith of str object at 0x1115c8110> = '2026-12-01_SEL-999_ad_098_gets_a_passing_prior_art_verdict.md'.startswith
+E        +      where '2026-12-01_SEL-999_ad_098_gets_a_passing_prior_art_verdict.md' = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-3089/test_sel088_the_verdict_task_n0/2026-12-01_SEL-999_ad_098_gets_a_passing_prior_art_verdict.md').name
+E       AssertionError: assert 'AD-034' == 'AD-034 ADDENDUM 19'
+E         
+E         - AD-034 ADDENDUM 19
+E         + AD-034
+E       KeyError: 'verdict_work'
+E       AssertionError: assert '_verdict_work(' in 'def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,\n          dry_run, filing=No...h_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,\n                    lease, chosen)\n'
+E        +  where 'def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,\n          dry_run, filing=No...h_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,\n                    lease, chosen)\n' = <function getsource at 0x105029d00>(<function _pass at 0x127b77560>)
+E        +    where <function getsource at 0x105029d00> = inspect.getsource
+E        +    and   <function _pass at 0x127b77560> = <module 'seldon.commands.dispatch' from '/Users/brock/GitHub/seldon/.claude/worktrees/nested-popping-pond/seldon/commands/dispatch.py'>._pass
+E       AssertionError: assert {'prior_art_w...work_refused'} <= frozenset({'c...signed', ...})
+E         
+E         Extra items in the left set:
+E         'prior_art_work_exhausted'
+E         'prior_art_work_filed'
+E         'prior_art_work_refused'
+E           AttributeError: module 'seldon.commands.dispatch' has no attribute '_verdict_work'
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_the_verdict_task_never_names_the_held_note_on_its_governing_line
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_the_label_reads_an_addendum_an_erratum_and_a_base_note
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_the_dispatch_block_validates_verdict_work
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_both_passes_run_the_verdict_work_stage
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_the_new_events_are_audit_only_for_replay
+FAILED tests/test_sel088_held_fail_gets_verdict_work.py::test_sel088_a_held_fail_gets_one_registered_verdict_task_then_is_escalated_after_the_cap
+6 failed, 7 passed in 10.33s

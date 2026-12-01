@@ -1055,6 +1055,13 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise DispatchConfigError(f"dispatch.{key} must be a number of seconds, 0 or more, got {value!r}")
         block[key] = value
+    # SEL-088 (AD-036-R38): the verdict work the pass files for a task c14 holds. Optional with defaults (on), so
+    # installing this build changes no config file; a value that IS there is validated here, not at the first hold.
+    from seldon.core import verdict_work as VW
+    try:
+        block[VW.CONFIG_KEY] = VW.load_settings(block.get(VW.CONFIG_KEY))
+    except VW.VerdictWorkConfigError as exc:
+        raise DispatchConfigError(str(exc)) from exc
     # SEL-083 (REVIEW-006 F-03, AD-038-R52 as amended by AD-038 ADDENDUM 23): the ring at which a coordinator's held
     # task escalates to the operator. Optional with a default; 0 never escalates; 1 would page on a lane task's first
     # ring, which is the page ADDENDUM 22 removed, so it is refused. Rings past the first need `held_repeat_s`.

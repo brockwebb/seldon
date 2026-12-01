@@ -97,6 +97,11 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         # them; there is no graph node to project.
         "recall_listed",
         "recall_used",
+        # SEL-088 (AD-036-R38): the verdict work the dispatcher filed for a held note, a filing registration refused,
+        # and a note still held once its filings ran out. The filed task's own `artifact_created` is its node.
+        "prior_art_work_filed",
+        "prior_art_work_refused",
+        "prior_art_work_exhausted",
     }
 )
 

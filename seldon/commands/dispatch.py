@@ -1730,6 +1730,10 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     if claim is None and not dry_run:
         # AD-034-R18: a declared gate command runs only here, outside the filing lock.
         _record_pending(project_dir, config, driver, database, session_id, cfg)
+    if claim is None:
+        # SEL-088 (AD-036-R38): a task c14 holds gets the work that produces its note's verdict filed, outside the
+        # filing lock (the filing takes it) and before any launch.
+        _verdict_work(project_dir, session_id, cfg, rows, driver, database, dry_run=dry_run)
 
     eligible = [r for r in rows if r["eligible"]]
     if claim is None and not dry_run and not lane_running:
@@ -2298,6 +2302,67 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
         # message says it was escalated and the label names it in the dispatcher's log.
         }, task_id=task_id, label="held_escalated" if escalated else "held")
     return [t for t, _ in rings]
+
+
+def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_run) -> dict:
+    """SEL-088 (AD-036-R38): file the verdict work for every note c14 holds a candidate on, bounded per note, and
+    escalate a note whose filings ran out to a person. The rule is `seldon.core.verdict_work`; this wires its side
+    effects: `filing.file_task` (the call `seldon cc file` makes, under the filing lock, written, committed and
+    registered), the event store, the numbering allocator and the notifier.
+
+    Nothing on a dry run (it observes on another's behalf). A failure to read or file is printed and the pass goes on:
+    this files work, it is not a gate (as `_held`). A filing registration refuses is recorded once per note bytes."""
+    from seldon.config import load_project_config
+    from seldon.core import filing as F
+    from seldon.core import numbering as N
+    from seldon.core import verdict_work as VW
+    from seldon.core.events import read_events
+
+    settings = cfg.get(VW.CONFIG_KEY) or VW.load_settings(None)
+    empty = {"file": [], "open": [], "exhausted": [], "refused": [], "filed": []}
+    if dry_run or not settings["enabled"] or not VW.any_held(rows):
+        # Nothing held on c14 (every pass in a project without the gate): nothing is read, nothing is printed.
+        return empty
+
+    def states(ids: list) -> dict:
+        q = "MATCH (t:ResearchTask) WHERE t.artifact_id IN $ids RETURN t.artifact_id AS id, t.state AS state"
+        with driver.session(database=database) as s:
+            return {r["id"]: r["state"] for r in s.run(q, ids=ids)}
+
+    def file(content: str, name: str) -> dict:
+        try:
+            return F.file_task(project_dir, content, name=name, actor="dispatcher", session_id=session_id)
+        except F.FilingError as exc:
+            raise VW.FilingRefused(str(exc)) from exc
+
+    def escalate(payload: dict) -> None:
+        first = str(payload["held_tasks"][0]) if payload["held_tasks"] else ""
+        tasks = ", ".join(str(t)[:8] for t in payload["held_tasks"])
+        _run_notifier(project_dir, session_id, cfg, {
+            "SELDON_NOTIFY_TASK_ID": first,
+            "SELDON_NOTIFY_TASK_NAME": payload["note"],
+            "SELDON_NOTIFY_OK": "false",
+            "SELDON_NOTIFY_OUTCOME": "held",
+            "SELDON_NOTIFY_CRITERION": "governing_unverified",
+            "SELDON_NOTIFY_MESSAGE": (f"{payload['note']} still holds {tasks} after {len(payload['filed'])} verdict "
+                                      f"task(s) ended without a pass; the retry budget is spent (AD-036-R38)"),
+            "SELDON_NOTIFY_RESULT_PATH": "",
+            "SELDON_NOTIFY_LOG_PATH": "",
+            "SELDON_NOTIFY_WALL_SECONDS": "0",
+        }, task_id=first, label="prior_art_work_exhausted")
+
+    try:
+        return VW.act(Path(project_dir), load_project_config(Path(project_dir)), settings, rows,
+                      events=read_events(project_dir), states=states,
+                      allocate=lambda prefix: N.allocate(project_dir, driver, database, prefix)["token"],
+                      prefix=lambda: VW.prefix_from_graph(driver, database),
+                      file=file, emit=lambda t, p: _emit(project_dir, session_id, t, p),
+                      escalate=escalate, say=lambda line: click.echo(line, err=True))
+    except Exception as exc:                                        # noqa: BLE001
+        # As `_held`: this files work and is not a gate, so a graph or store read that failed is printed and the pass
+        # goes on to launch what is eligible; the next pass tries again.
+        click.echo(f"verdict work: not run; {type(exc).__name__}: {exc}", err=True)
+        return empty
 
 
 def _stuck_refusals(rows: list) -> dict:
