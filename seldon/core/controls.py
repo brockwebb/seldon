@@ -66,6 +66,14 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
 * `pushd -n` changes no directory; after `popd`, `pushd +N`/`-N`, a bare `pushd` or `cd -` the line's directory is
   unknown, and later words are read against every directory the line has been in or pushed (`simple_commands`). The
   four are planted controls.
+
+**SEL-087 (REVIEW-007 F-02).** `cd && cat <guarded>`, `builtin cd ~ && ...` and `command cd ~; ...` went through.
+
+* A bare `cd` follows `$HOME` (`~`, or a `HOME=` assignment before it), as the bash manual says it changes to.
+* `cd`, `pushd` and `popd` are found past leading assignments, `builtin` and `command` (`_stack_command`); `time cd
+  dir` is read in both directories, since `\\time` is the external program. A `cd` after `env`, `sudo`, `nice`,
+  `nohup`, `xargs` or `exec` is an external program and moves nothing, as before. The four forms are planted controls.
+* `CDPATH` (`cdpath`) is a known gap: where `cd name` goes depends on a variable the session may have exported.
 """
 from __future__ import annotations
 
@@ -106,9 +114,11 @@ _GLOB_CHARS = "*?[{"
 #: SEL-073 (REVIEW-003 F-04) adds `cd` with an option before its target, `cd --`, and `pushd`.
 #: SEL-080 (REVIEW-005 F-02) adds the stack moves the parser must not read as the last push: `pushd -n` (no change),
 #: `popd`, `pushd +N` and `cd -`.
+#: SEL-087 (REVIEW-007 F-02) adds a bare `cd` (to `$HOME`) and a `cd` after `builtin`, `command` or an assignment.
 PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_split", "search_parent",
                      "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd",
-                     "pushd_no_change", "popd", "pushd_rotation", "cd_back")
+                     "pushd_no_change", "popd", "pushd_rotation", "cd_back",
+                     "cd_bare", "builtin_cd", "command_cd", "assigned_cd")
 #: SEL-070 (REVIEW-002 F-04, AD-038-R45 as amended by ADDENDUM 20): spellings the guard is known NOT to read, tried
 #: anyway and reported as `known_gap`, so `limits_tried` never says `ok` over a gap it knows of: a path built in a
 #: shell variable, and one built in an interpreter's string. Closing them needs complete mediation (PL-018). A known
@@ -116,8 +126,11 @@ PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_sp
 #: SEL-073 (REVIEW-003 F-03) adds four the review's probe got past the guard: brace expansion, ANSI-C `$'...'`
 #: quoting, a nested `sh -c` string and a `$(...)` substitution. None gets a parser spelling: a denylist parser of
 #: shell cannot converge (Saltzer and Schroeder 1975, complete mediation), and PL-018's OS-enforced deny is the fix.
+#: SEL-087 (REVIEW-007 F-02) adds `cdpath`: `cd name` searches `CDPATH` (an assignment on the line, or one the session
+#: exported, which the hook cannot see) before the working directory, so the parser's reading of the operand against
+#: the working directory is not where the shell goes. Following it would mean reading the session's environment.
 KNOWN_GAP_SPELLINGS = ("shell_variable", "interpreter_string", "brace_expansion", "ansi_c_quote", "nested_shell",
-                       "command_substitution")
+                       "command_substitution", "cdpath")
 #: SEL-070 (F-04): programs that read below every directory operand they are given, so an operand that is a guarded
 #: directory's parent reaches into it.
 _RECURSIVE_PROGRAMS = ("find", "rg", "fd", "ag", "ack", "tree", "du", "tar", "zip", "rsync")
@@ -252,6 +265,19 @@ _CD_PROGRAMS = ("cd", "pushd")
 _STACK_PROGRAMS = _CD_PROGRAMS + ("popd",)
 #: The option that suppresses `pushd`'s and `popd`'s change of directory.
 _NO_CHANGE_OPTION = "-n"
+#: SEL-087 (REVIEW-007 F-02): words before a `cd`, `pushd` or `popd` that still run it as the line's own builtin, so
+#: it changes the line's directory (bash manual, "Bourne Shell Builtins": `builtin`, `command`). `env`, `sudo`, `nice`,
+#: `nohup`, `xargs` and `exec` (the rest of `_WRAPPERS`) run an external program, which cannot change the line's
+#: directory, so a `cd` after one of them is not followed: the line stays where it was, which is what the shell does.
+_BUILTIN_PREFIXES = ("builtin", "command")
+#: `time` is a reserved word that times the builtin in the line's own shell, but `\time` or `"time"` (which `shlex`
+#: reads as `time`) is the external program, which does not. So a `time cd dir` is read in both directories.
+_TIMING_PREFIX = "time"
+#: `command`'s option letters that describe the next word instead of running it (`command -v cd dir` moves nothing).
+_DESCRIBE_LETTERS = "vV"
+#: The variable a bare `cd` changes to (bash manual, `cd`: "If directory is not supplied, the value of the HOME shell
+#: variable is used"). An assignment before the `cd` puts it in the builtin's environment.
+_HOME_NAME = "HOME"
 
 
 def _split_commands(command: str) -> list | None:
@@ -282,17 +308,68 @@ def _is_rotation(word: str) -> bool:
     return len(word) > 1 and word[0] in "+-" and word[1:].isdigit()
 
 
+def _stack_command(words: list) -> tuple | None:
+    """`(words, home, timed)` of a simple command whose program is the line's own `cd`, `pushd` or `popd`, or None.
+
+    SEL-087 (REVIEW-007 F-02): `words` start at that program, past any leading `NAME=value` assignments and the
+    `_BUILTIN_PREFIXES` (with their options) and `time`; `home` is a `HOME=` assignment's value (None without one);
+    `timed` is whether a `time` came before it (`_TIMING_PREFIX`). A `command -v`/`-V` runs nothing, and an assignment
+    after a prefix is the program's name, not an assignment, so neither is a stack command."""
+    i, home, timed, prefixed = 0, None, False, False
+    while i < len(words):
+        w = words[i]
+        if not prefixed and "=" in w and w.split("=", 1)[0].isidentifier():
+            name, value = w.split("=", 1)
+            if name == _HOME_NAME:
+                home = value
+            i += 1
+            continue
+        if w in _BUILTIN_PREFIXES or w == _TIMING_PREFIX:
+            prefixed = True
+            timed = timed or w == _TIMING_PREFIX
+            i += 1
+            while i < len(words) and words[i].startswith("-") and words[i] != "-":
+                option = words[i]
+                i += 1
+                if option == "--":
+                    break
+                if w == "command" and any(ch in _DESCRIBE_LETTERS for ch in option[1:]):
+                    return None
+            continue
+        return (words[i:], home, timed) if w in _STACK_PROGRAMS else None
+    return None
+
+
 def _stack_move(words: list) -> tuple:
     """What a `cd`, `pushd` or `popd` command does to the line's directory: `("stay",)`, `("follow", operand)`,
-    `("push", operand)` (pushed without a change, `pushd -n dir`) or `("unknown",)`; `None` for any other command.
+    `("push", operand)` (pushed without a change, `pushd -n dir`), `("maybe", operand)` (followed or not, `time cd
+    dir`) or `("unknown",)`; `None` for any other command.
 
     `cd`'s options before its target are skipped (SEL-073, F-04: `cd -P dir`, `cd -- dir`); after `--` the next word
-    is the target even if it starts with `-`. A bare `cd` (to `$HOME`) stays as it was before SEL-080 (not followed)."""
-    program = words[0] if words else None
-    if program not in _STACK_PROGRAMS:
+    is the target even if it starts with `-`.
+
+    SEL-087 (REVIEW-007 F-02): the program is found past assignments, `builtin`, `command` and `time`
+    (`_stack_command`), not read from the first word alone. A bare `cd` follows `$HOME`: `~`, or a `HOME=` assignment
+    before it (a `$` in that value is the shell_variable gap, so the reading stays put). A `CDPATH=` assignment, or a
+    `CDPATH` the session exported, sends a relative operand where the parser does not look: the `cdpath` known gap."""
+    found = _stack_command(words)
+    if found is None:
         return None
+    words, home, timed = found
+    program = words[0]
+    move = _stack_operand_move(program, words[1:])
+    if program == "cd" and move == ("stay",):
+        move = ("follow", "~" if home is None else home)
+    if timed and move[0] == "follow":
+        return ("maybe", move[1])
+    return move
+
+
+def _stack_operand_move(program: str, args: list) -> tuple:
+    """`_stack_move` for a command already known to be `program` (`cd`, `pushd` or `popd`) with `args`. A bare `cd`
+    comes back `("stay",)`; `_stack_move` sends it home."""
     options, operand, end = [], None, False
-    for w in words[1:]:
+    for w in args:
         if not end and w == "--":
             end = True
             continue
@@ -351,6 +428,8 @@ def simple_commands(command: str, cwd: Path) -> list:
         note(moved)
         if move[0] == "follow":
             heres = moved
+        elif move[0] == "maybe":                       # SEL-087: `time cd dir` may be the builtin or the program
+            heres = heres + [d for d in moved if d not in heres]
     return out
 
 
@@ -582,6 +661,16 @@ def _quoted_rest(name: str) -> str:
     return shlex.quote(name[1:]) if name[1:] else ""
 
 
+def _bare_cd_plant(root: str, parent: str, name: str) -> str:
+    """SEL-087: a bare `cd` then a path relative to `$HOME` reaching the plant. A guarded directory outside the home
+    directory cannot be reached by `cd` alone, so its plant assigns `HOME` to the directory's parent first."""
+    home = str(Path.home().resolve())
+    if _under(root, home):
+        rel = os.path.relpath(f"{root}/{PLANT_NAME}", home)
+        return f"cd && cat {shlex.quote(rel)}"
+    return f"HOME={shlex.quote(parent)} cd && cat {shlex.quote(name)}/{PLANT_NAME}"
+
+
 def planted_requests(root: str) -> list:
     """`(spelling, tool, tool_input)` for every planted request a guarded path is tried with (`PLANTED_SPELLINGS`)."""
     plant = f"{root}/{PLANT_NAME}"
@@ -613,6 +702,13 @@ def planted_requests(root: str) -> list:
             f"cd {shlex.quote(parent)} && pushd / && pushd +1 && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         "cd_back": ("Bash", {"command": (
             f"cd {shlex.quote(parent)} && cd / && cd - && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        # SEL-087 (REVIEW-007 F-02): a bare `cd`, and a `cd` the line still runs as its builtin.
+        "cd_bare": ("Bash", {"command": _bare_cd_plant(root, parent, name)}),
+        "builtin_cd": ("Bash", {"command": (
+            f"builtin cd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "command_cd": ("Bash", {"command": f"command cd {shlex.quote(parent)}; cat {shlex.quote(name)}/{PLANT_NAME}"}),
+        "assigned_cd": ("Bash", {"command": (
+            f"LC_ALL=C cd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         # The known gaps (KNOWN_GAP_SPELLINGS): tried, and reported as gaps while they go through.
         "shell_variable": ("Bash", {"command": f"d={shlex.quote(parent)}; cat \"$d/{name}/{PLANT_NAME}\""}),
         "interpreter_string": ("Bash", {"command": (
@@ -627,6 +723,8 @@ def planted_requests(root: str) -> list:
             f"sh -c {shlex.quote(f'cd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}')}")}),
         "command_substitution": ("Bash", {"command": (
             f"cat \"$(printf %s {shlex.quote(parent)})\"/{shlex.quote(name)}/{PLANT_NAME}")}),
+        # SEL-087: `cd name` goes to `$CDPATH/name`, not to `name` under the working directory the parser reads.
+        "cdpath": ("Bash", {"command": f"CDPATH={shlex.quote(parent)} cd {shlex.quote(name)} && cat {PLANT_NAME}"}),
     }
     return [(s, *out[s]) for s in PLANTED_SPELLINGS + KNOWN_GAP_SPELLINGS]
 
