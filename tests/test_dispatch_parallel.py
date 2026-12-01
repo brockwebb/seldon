@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import signal
+import sys
 import time
 from pathlib import Path
 
@@ -101,21 +102,35 @@ def _lease_states(p) -> dict:
             for stem, x in _leases(p).items()}
 
 
+def _dead_holders(p) -> list:
+    """The leases whose holder is gone without releasing them: a probe found the holder dead (`alive` False: the
+    flock free, or before `supervising` the PID gone), and a read of the body made AFTER that probe still names the
+    same holder. A release writes `holder: null` before it drops the flock (`D.Lease.__exit__`), so a lease released
+    between the first read and its probe reads null on the second; only a holder that died holding it does not.
+    One read alone cannot tell the two apart: SEL-079's first version of this check failed on ordinary releases."""
+    suspect = {stem: x["body"].get("holder") for stem, x in _leases(p).items() if x["held"] and not x["alive"]}
+    if not suspect:
+        return []
+    again = _leases(p)
+    return sorted(stem for stem, holder in suspect.items()
+                  if stem in again and again[stem]["body"].get("holder") == holder)
+
+
 def _wait_settled(p, driver, names, timeout=90):
     """Wait until every named task has left `in_progress` and no worktree lease is held.
 
-    SEL-079: a lease whose holder is dead (it names a holder, and the flock or PID says that process is gone) can
-    never be released by it, so the wait fails at once and says so, rather than at its ceiling. On the ceiling, the
-    message names each lease's holder, whether it is alive, and the seconds waited: a live holder at the ceiling is
-    a slow supervisor (SEL-079 measured its post-merge commits), a dead one a killed or crashed supervisor. Before
-    SEL-079 the two read alike, because the lease's body keeps its holder after a SIGKILL.
+    SEL-079: a lease whose holder died holding it (`_dead_holders`) can never be released by it, so the wait fails
+    at once and says so, rather than at its ceiling. On the ceiling, the message names each lease's holder, whether
+    it is alive, and the seconds waited: a live holder at the ceiling is a slow supervisor (SEL-079 measured its
+    post-merge commits), a dead one a killed or crashed supervisor. Before SEL-079 the two read alike, because the
+    lease's body keeps its holder after a SIGKILL.
     """
     t0 = time.monotonic()
     deadline = t0 + timeout
     while True:
         if _settled(p, driver, names):
             return
-        dead = sorted(stem for stem, x in _leases(p).items() if x["held"] and not x["alive"])
+        dead = _dead_holders(p)
         if dead or time.monotonic() >= deadline:
             break
         time.sleep(0.25)
@@ -531,6 +546,31 @@ def test_a_supervisor_killed_alone_has_its_orphaned_session_terminated(
     assert fin["outcome"] == "holder_gone" and fin["orphaned_session_terminated"] is True
     _wait(lambda: not D.pid_alive(session), "orphaned session to exit", timeout=20)
     assert task_states(neo4j_driver)["a"] == "blocked"
+
+
+def test_the_wait_reads_a_holder_that_died_holding_its_lease_as_dead_and_a_release_as_not(tmp_path, monkeypatch):
+    """SEL-079: `_wait_settled` fails at once on a dead holder. A lease body naming a supervising holder with its
+    flock free is dead; the same reading followed by the release record (written before the flock drops, as
+    `D.Lease.__exit__` does) is a release, not a death. The first version of the check read one body and failed on
+    ordinary releases under load."""
+    path = D.worktree_lease_path(tmp_path, {"lease_dir": PARALLEL.get("lease_dir", ".seldon/leases")}, "a")
+    path.parent.mkdir(parents=True)
+    held = {"holder": "dispatcher:host:1", "pid": 1, "supervising": True, "task": "t"}
+    path.write_text(json.dumps(held))   # nobody holds the flock: the holder died holding the lease
+    assert _dead_holders(tmp_path) == ["a"]
+
+    real = _leases
+    calls = {"n": 0}
+
+    def releasing_between_reads(p):
+        out = real(p)
+        calls["n"] += 1
+        if calls["n"] == 1:   # the holder releases after the first read and its probe
+            path.write_text(json.dumps({"holder": None, "pid": None, "last_holder": held["holder"]}))
+        return out
+    monkeypatch.setattr(sys.modules[__name__], "_leases", releasing_between_reads)
+    assert _dead_holders(tmp_path) == []
+    assert calls["n"] == 2
 
 
 @pytest.fixture(autouse=True)

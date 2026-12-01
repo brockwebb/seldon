@@ -4,10 +4,13 @@ SEL-079: the subcommands load on first use, not at start. A git hook is `python 
 commit in a seldon repository runs three of them; with each subcommand imported here at start, every hook paid for
 the whole CLI (35 command modules and the Neo4j driver), about 2 s idle and 6 to 12 s under a gate's load, while
 the hook needs `seldon.commands.hooks` alone. The dispatcher commits under the pass lease, so a merged task held
-both leases for those imports (SEL-079 RESULT). The pattern is Click's own, "Lazily Loading Subcommands"
-(https://click.palletsprojects.com/en/stable/complex/#lazily-loading-subcommands): a group subclass that overrides
-`list_commands` and `get_command`. Click's documented trade-off applies: an import error in one command module
-surfaces when that command is used, not at every start; `tests/test_sel079_lazy_cli.py` resolves every name.
+both leases for those imports (SEL-079 RESULT). The pattern is Click's own: a group subclass that overrides
+`list_commands` and `get_command`, the two methods `click.MultiCommand` declares for resolving subcommands (held
+copy: the installed Click 8.1.7, `click/core.py`, `MultiCommand.get_command`/`list_commands`, which `Group`
+implements over its `commands` dict). Click's documentation describes it as "Lazily Loading Subcommands"
+(https://click.palletsprojects.com/en/stable/complex/#lazily-loading-subcommands); SEL-079's Network line was
+`none`, so that page is cited from memory and was not fetched. Its trade-off applies: an import error in one command
+module surfaces when that command is used, not at every start; `tests/test_sel079_lazy_cli.py` resolves every name.
 
 Read the commands through `list_commands`/`get_command` (Click's API for any group), not `main.commands`, which
 holds only the ones loaded so far.
