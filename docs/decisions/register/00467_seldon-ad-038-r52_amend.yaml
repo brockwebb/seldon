@@ -1,3 +1,4 @@
+seq: 467
 event: amend
 id: seldon:AD-038-R52
 date: '2026-12-01'
@@ -22,3 +23,5 @@ changes:
   - tests/test_sel083_held_reservation_remedy.py
 written_by: seldon decision 0.1.0
 provisional_id: 5c5c4f23d106fc8a6935d99b4e53fb0198eb44ed4a5061bafd2e53ac39874055
+prev_hash: bfc5679769cfd4bbf88f74cf5f1bb311b22621a2c678661f4c57b592701d3631
+record_hash: d3c942784fc8a5ae99ee123169680b4a3326adc7aaefdd6aa5ddf7cac355de41
