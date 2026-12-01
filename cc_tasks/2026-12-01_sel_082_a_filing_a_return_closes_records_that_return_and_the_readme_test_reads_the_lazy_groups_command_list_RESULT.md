@@ -76,4 +76,4 @@ Before the fix, against `4ea60082` plus the new test file:
 
 ## Spend
 
-About 0.15M tokens, against an estimate of 300k. No model calls of its own; no network.
+117k tokens at `part-complete --part A` (its measured reading; wall 1,835 s), against an estimate of 300k. No model calls of its own; no network.
