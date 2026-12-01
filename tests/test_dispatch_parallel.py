@@ -93,12 +93,36 @@ def _supervisor_log(p, stem):
     return path.read_text() if path.exists() else "(no supervisor log)"
 
 
+def _lease_states(p) -> dict:
+    """Each worktree lease as the timeout message prints it: held, its holder alive (the flock, `alive`), and when
+    it was taken and released."""
+    return {stem: {"held": x["held"], "alive": x["alive"],
+                   **{k: x["body"].get(k) for k in ("holder", "pid", "acquired_at", "last_holder", "released_at")}}
+            for stem, x in _leases(p).items()}
+
+
 def _wait_settled(p, driver, names, timeout=90):
-    try:
-        _wait(lambda: _settled(p, driver, names), f"{names} to settle", timeout)
-    except AssertionError:
-        logs = "\n".join(f"--- {n}\n{_supervisor_log(p, n)}" for n in names)
-        raise AssertionError(f"timed out; states {task_states(driver)}\n{logs}")
+    """Wait until every named task has left `in_progress` and no worktree lease is held.
+
+    SEL-079: a lease whose holder is dead (it names a holder, and the flock or PID says that process is gone) can
+    never be released by it, so the wait fails at once and says so, rather than at its ceiling. On the ceiling, the
+    message names each lease's holder, whether it is alive, and the seconds waited: a live holder at the ceiling is
+    a slow supervisor (SEL-079 measured its post-merge commits), a dead one a killed or crashed supervisor. Before
+    SEL-079 the two read alike, because the lease's body keeps its holder after a SIGKILL.
+    """
+    t0 = time.monotonic()
+    deadline = t0 + timeout
+    while True:
+        if _settled(p, driver, names):
+            return
+        dead = sorted(stem for stem, x in _leases(p).items() if x["held"] and not x["alive"])
+        if dead or time.monotonic() >= deadline:
+            break
+        time.sleep(0.25)
+    logs = "\n".join(f"--- {n}\n{_supervisor_log(p, n)}" for n in names)
+    why = f"holder dead for {dead}" if dead else f"timed out after {time.monotonic() - t0:.1f} s"
+    raise AssertionError(f"{why}; states {task_states(driver)}\nleases "
+                         f"{json.dumps(_lease_states(p), indent=1)}\n{logs}")
 
 
 def _marks(path: Path) -> dict:

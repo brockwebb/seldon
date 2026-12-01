@@ -1,0 +1,10 @@
+E       AssertionError: ['seldon.commands.artifact', 'seldon.commands.audit_dispatch', 'seldon.commands.cadence', 'seldon.commands.cc', 'seldon.commands.commit_governed', 'seldon.commands.decision', ...]
+E       assert ['seldon.comm...ecision', ...] == []
+E         
+E         Left contains 34 more items, first extra item: 'seldon.commands.artifact'
+E         Use -v to get more diff
+E       assert not True
+E        +  where True = any(<generator object test_the_pre_commit_hook_of_a_store_line_imports_no_graph_driver.<locals>.<genexpr> at 0x105108450>)
+FAILED tests/test_sel079_lazy_cli.py::test_a_hook_command_imports_neither_the_other_commands_nor_the_graph_driver
+FAILED tests/test_sel079_lazy_cli.py::test_the_pre_commit_hook_of_a_store_line_imports_no_graph_driver
+2 failed, 1 passed in 19.51s

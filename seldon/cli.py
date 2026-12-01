@@ -1,78 +1,92 @@
+"""The `seldon` command group: every subcommand, by name, and the module that defines it.
+
+SEL-079: the subcommands load on first use, not at start. A git hook is `python -m seldon hooks <name>`, and every
+commit in a seldon repository runs three of them; with each subcommand imported here at start, every hook paid for
+the whole CLI (35 command modules and the Neo4j driver), about 2 s idle and 6 to 12 s under a gate's load, while
+the hook needs `seldon.commands.hooks` alone. The dispatcher commits under the pass lease, so a merged task held
+both leases for those imports (SEL-079 RESULT). The pattern is Click's own, "Lazily Loading Subcommands"
+(https://click.palletsprojects.com/en/stable/complex/#lazily-loading-subcommands): a group subclass that overrides
+`list_commands` and `get_command`. Click's documented trade-off applies: an import error in one command module
+surfaces when that command is used, not at every start; `tests/test_sel079_lazy_cli.py` resolves every name.
+
+Read the commands through `list_commands`/`get_command` (Click's API for any group), not `main.commands`, which
+holds only the ones loaded so far.
+"""
+from __future__ import annotations
+
+import importlib
+
 import click
 
-from seldon.commands.init import init_command
-from seldon.commands.status import status_command
-from seldon.commands.rebuild import rebuild_command
-from seldon.commands.artifact import artifact_group
-from seldon.commands.cadence import cadence_group
-from seldon.commands.link import link_group
-from seldon.commands.result import result_group
-from seldon.commands.task import task_group
-from seldon.commands.session import briefing_command, closeout_command
-from seldon.commands.paper import paper_group
-from seldon.commands.docs import docs_group
-from seldon.commands.go import go_command
-from seldon.commands.governed import governed_group
-from seldon.commands.handoff import handoff_command
-from seldon.commands.ontology import ontology_group
-from seldon.commands.verify import verify_command
-from seldon.commands.issue import issue_group
-from seldon.commands.cc import cc_group
-from seldon.commands.decision import decision_group
-from seldon.commands.glossary import glossary_group
-from seldon.commands.audit_dispatch import audit_dispatch_command
-from seldon.commands.events import events_group
-from seldon.commands.dispatch import dispatch_group
-from seldon.commands.models import models_group
-from seldon.commands.prior_art import prior_art_group
-from seldon.commands.qc import qc_group
-from seldon.commands.hooks import hooks_group
-from seldon.commands.commit_governed import commit_governed_command
-from seldon.commands.mcp_call import mcp_call_command
-from seldon.commands.prune import prune_group
-from seldon.commands.project import project_group
-from seldon.commands.req import req_group
-from seldon.commands.gate import gate_group
+#: Each subcommand's name and the `module:attribute` that defines it. One entry per command, as `main.add_command`
+#: lines were before SEL-079; the names are the CLI's contract and do not change with how they load.
+SUBCOMMANDS = {
+    "init": "seldon.commands.init:init_command",
+    "status": "seldon.commands.status:status_command",
+    "rebuild": "seldon.commands.rebuild:rebuild_command",
+    "artifact": "seldon.commands.artifact:artifact_group",
+    "link": "seldon.commands.link:link_group",
+    "result": "seldon.commands.result:result_group",
+    "task": "seldon.commands.task:task_group",
+    "briefing": "seldon.commands.session:briefing_command",
+    "closeout": "seldon.commands.session:closeout_command",
+    "paper": "seldon.commands.paper:paper_group",
+    "docs": "seldon.commands.docs:docs_group",
+    "go": "seldon.commands.go:go_command",
+    "governed": "seldon.commands.governed:governed_group",
+    "handoff": "seldon.commands.handoff:handoff_command",
+    "ontology": "seldon.commands.ontology:ontology_group",
+    "verify": "seldon.commands.verify:verify_command",
+    "issue": "seldon.commands.issue:issue_group",
+    "decision": "seldon.commands.decision:decision_group",
+    "cc": "seldon.commands.cc:cc_group",
+    "glossary": "seldon.commands.glossary:glossary_group",
+    "audit-dispatch": "seldon.commands.audit_dispatch:audit_dispatch_command",
+    "events": "seldon.commands.events:events_group",
+    "dispatch": "seldon.commands.dispatch:dispatch_group",
+    "cadence": "seldon.commands.cadence:cadence_group",
+    "models": "seldon.commands.models:models_group",
+    "prior-art": "seldon.commands.prior_art:prior_art_group",
+    "hooks": "seldon.commands.hooks:hooks_group",
+    "commit-governed": "seldon.commands.commit_governed:commit_governed_command",
+    "qc": "seldon.commands.qc:qc_group",
+    "mcp-call": "seldon.commands.mcp_call:mcp_call_command",
+    "prune": "seldon.commands.prune:prune_group",
+    "project": "seldon.commands.project:project_group",
+    "req": "seldon.commands.req:req_group",
+    "gate": "seldon.commands.gate:gate_group",
+}
 
 
-@click.group()
+class LazyGroup(click.Group):
+    """A click group whose subcommands are imported when first named (Click's documented pattern).
+
+    A command added with `add_command` (a test's probe) is listed and resolved as before; a lazy one is imported
+    once, then held in `commands` like any other.
+    """
+
+    def __init__(self, *args, lazy_subcommands: dict | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lazy_subcommands = dict(lazy_subcommands or {})
+
+    def list_commands(self, ctx):
+        return sorted(set(super().list_commands(ctx)) | set(self.lazy_subcommands))
+
+    def get_command(self, ctx, cmd_name):
+        if cmd_name not in self.commands and cmd_name in self.lazy_subcommands:
+            self.add_command(self._load(cmd_name), cmd_name)
+        return super().get_command(ctx, cmd_name)
+
+    def _load(self, cmd_name: str) -> click.Command:
+        module, attr = self.lazy_subcommands[cmd_name].split(":")
+        cmd = getattr(importlib.import_module(module), attr)
+        if not isinstance(cmd, click.Command):
+            raise TypeError(f"seldon {cmd_name}: {module}:{attr} is {type(cmd).__name__}, not a click command")
+        return cmd
+
+
+@click.group(cls=LazyGroup, lazy_subcommands=SUBCOMMANDS)
 @click.version_option()
 def main():
     """Seldon — AI-assisted research artifact tracker."""
     pass
-
-
-main.add_command(init_command, name="init")
-main.add_command(status_command, name="status")
-main.add_command(rebuild_command, name="rebuild")
-main.add_command(artifact_group, name="artifact")
-main.add_command(link_group, name="link")
-main.add_command(result_group, name="result")
-main.add_command(task_group, name="task")
-main.add_command(briefing_command, name="briefing")
-main.add_command(closeout_command, name="closeout")
-main.add_command(paper_group, name="paper")
-main.add_command(docs_group, name="docs")
-main.add_command(go_command, name="go")
-main.add_command(governed_group, name="governed")
-main.add_command(handoff_command, name="handoff")
-main.add_command(ontology_group, name="ontology")
-main.add_command(verify_command, name="verify")
-main.add_command(issue_group, name="issue")
-main.add_command(decision_group, name="decision")
-main.add_command(cc_group, name="cc")
-main.add_command(glossary_group, name="glossary")
-main.add_command(audit_dispatch_command, name="audit-dispatch")
-main.add_command(events_group, name="events")
-main.add_command(dispatch_group, name="dispatch")
-main.add_command(cadence_group, name="cadence")
-main.add_command(models_group, name="models")
-main.add_command(prior_art_group, name="prior-art")
-main.add_command(hooks_group, name="hooks")
-main.add_command(commit_governed_command, name="commit-governed")
-main.add_command(qc_group, name="qc")
-main.add_command(mcp_call_command, name="mcp-call")
-main.add_command(prune_group, name="prune")
-main.add_command(project_group, name="project")
-main.add_command(req_group, name="req")
-main.add_command(gate_group, name="gate")

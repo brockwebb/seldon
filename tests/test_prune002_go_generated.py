@@ -21,7 +21,9 @@ _TOOL_RE = re.compile(r"^- `(seldon_\w+)\(")
 def _walk(cmd, path=()):
     """The test's own walk of the click tree, independent of go's."""
     if isinstance(cmd, click.Group):
-        return {p for name, sub in cmd.commands.items() for p in _walk(sub, path + (name,))}
+        # SEL-079: the top group loads its subcommands lazily, so its `.commands` holds only those loaded so far.
+        ctx = click.Context(cmd)
+        return {p for name in cmd.list_commands(ctx) for p in _walk(cmd.get_command(ctx, name), path + (name,))}
     return {" ".join(path)}
 
 

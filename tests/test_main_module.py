@@ -62,11 +62,16 @@ def test_python_m_seldon_exposes_the_same_commands_as_the_console_script():
     grows its own group, ``python -m seldon`` and the ``seldon`` console script
     start disagreeing — the failure this shim exists to prevent.
     """
+    import click
+
     from seldon.cli import main
 
     result = _run_module("--help")
     assert result.returncode == 0, result.stderr
-    for command, cmd in main.commands.items():
+    # SEL-079: every registered name, through Click's API; `main.commands` holds only the subcommands loaded so far.
+    ctx = click.Context(main)
+    for command in main.list_commands(ctx):
+        cmd = main.get_command(ctx, command)
         # A hidden command (`mcp-call`, the MCP server's child half, AD-038-R3) is not listed by
         # `--help` by design; that it resolves under `-m` is what the MCP server itself relies on.
         if cmd.hidden:

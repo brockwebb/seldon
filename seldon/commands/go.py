@@ -79,8 +79,12 @@ def registered_commands() -> list[tuple[str, str]]:
     from seldon.cli import main
 
     def walk(cmd, path):
+        # SEL-079: `list_commands`/`get_command`, Click's API for any group, not `.commands`: the top group loads
+        # its subcommands on first use (`seldon.cli.LazyGroup`), so `.commands` holds only those loaded so far.
         if isinstance(cmd, _click.Group):
-            return [row for name in sorted(cmd.commands) for row in walk(cmd.commands[name], path + [name])]
+            ctx = _click.Context(cmd)
+            return [row for name in sorted(cmd.list_commands(ctx))
+                    for row in walk(cmd.get_command(ctx, name), path + [name])]
         return [(" ".join(path), cmd.get_short_help_str(limit=COMMAND_HELP_LIMIT))]
     return walk(main, [])
 
