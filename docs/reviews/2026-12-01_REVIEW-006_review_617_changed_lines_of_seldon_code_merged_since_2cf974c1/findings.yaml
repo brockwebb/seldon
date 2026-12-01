@@ -1,0 +1,138 @@
+review:
+  repo: seldon
+  task: 2026-12-01_REVIEW-006_review_617_changed_lines_of_seldon_code_merged_since_2cf974c1
+  review_file: docs/reviews/2026-12-01_REVIEW-006_review_617_changed_lines_of_seldon_code_merged_since_2cf974c1/review.md
+findings:
+- id: F-01
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/returns.py:199
+  summary: >-
+    SEL-074 made `seldon cc return --answers` add to the task's Answers header instead of refusing a value that
+    differs from it, so a re-run with `--answers <any local filing with the same consumer>` walks that filing to
+    completed (returns.py:196-199, 633-639); a mistyped ref closes an unrelated filing. The reviewer asks for the
+    refusal back
+  sources:
+  - part1:L1-1
+  - part1:L4-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    The behaviour is the accepted rule, not a defect of its code. AD-036-R18 as amended by AD-036-R36
+    (docs/decisions/register/00463_seldon-ad-036-r18_amend.yaml) reads "--answers is repeatable and adds to the
+    header's filings, never replaces them, all with one consumer; a filing named after the return was filed is closed
+    by that return", and tests/test_sel074_four_filings.py:229 pins it (hazbrief-mcp HB-249's shape). Restoring the
+    refusal is a new decision this task may not take. The provenance gap the reviewer pairs with it (no receipt of
+    the return on the closed filing) is F-02, queued to SEL-082, which keeps the rule and records it.
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/returns.py:497
+  summary: >-
+    close_filing takes rel_path and never uses it, and walk_to_completed records no link to the return, so a filing
+    closed by a return carries no receipt of the document that answered it. On the existing-return path a filing
+    added by --answers is closed by a return written before it was named, whose text does not mention it, and the
+    answering task's answers_external (cc.py:1608, set once at registration) never names it
+  sources:
+  - part1:L5-1
+  - part1:L5-2
+  - part1:L1-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_082_a_filing_a_return_closes_records_that_return_and_the_readme_test_reads_the_lazy_groups_command_list
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:2238
+  summary: >-
+    A coordination-lane task's held ring is recorded as dispatch_held with owner coordinator and the operator's
+    notifier is skipped; the comment says the coordinator reads that event, but nothing in seldon/ reads
+    dispatch_held or its owner, and grep finds no reader in factory's scripts/. A lane task blocked while its
+    coordinator is down or stuck rings into nothing for as long as it stays blocked, with no escalation
+  sources:
+  - part1:L1-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_lane.py:101
+  summary: >-
+    The lane look calls evaluate_queue with running_ids None, and evaluate_queue adds the SEL-075 disk reservation
+    only when running_ids is given (dispatch.py:251), so a lane launch is admitted by c12 against free space with no
+    reservation for the worktree, in-place and lane launches still running; no test drives the lane look's c12
+  sources:
+  - part1:L2-1
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
+- id: F-05
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/dispatch.py:2525
+  summary: >-
+    disk_reserved counts a launch as running from the event store alone (newest dispatch_launched with no later
+    dispatch_finished), not cross-checked with the pass's live claims and leases; a launch that ends without a
+    dispatch_finished (dispatcher killed after the launch event, a task walked by hand) reserves its allowance on
+    every later pass, holding parallel launches back
+  sources:
+  - part1:L2-2
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/qc.py:240
+  summary: >-
+    PARALLEL_FIRST_MAX is read only by a status message (dispatch.py:2732); parallel_findings (qc.py:332) accepts any
+    max_parallel once a repository has an opt-in record, and nothing checks that the record states the baseline
+    AD-037-R9 as amended requires, so the first-opt-in cap of 2 exists only in prose
+  sources:
+  - part1:L1-3
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2108
+  summary: >-
+    held_remedy picks its remedy by parsing free-text block reasons and has no branch for return_unfiled, whose block
+    (dispatch_worktree.py:2168) hardcodes the "dispatcher: " prefix instead of BLOCK_REASON_PREFIX; a merged task with
+    an unfiled return is told to `seldon dispatch redrive` when its fix is `seldon cc return`, then `seldon cc
+    complete`. (The reviewer's second site, reconcile.py:442, is a commit message, not a block reason.)
+  sources:
+  - part1:L2-3
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: tests/test_sel073_part_b.py:244
+  summary: >-
+    test_part_b_every_command_the_readme_names_ships asserts against set(cli.commands), which under SEL-079's
+    LazyGroup holds only the commands already loaded; run alone (-p no:randomly -p no:xdist) it fails with six
+    commands missing, and it passes in the suite only when an earlier test in the same worker loaded them
+  sources:
+  - part1:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_082_a_filing_a_return_closes_records_that_return_and_the_readme_test_reads_the_lazy_groups_command_list
+- id: F-09
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/dispatch.py:2525
+  summary: >-
+    read_events(project_dir) now runs in evaluate_queue's reservation, disk_recheck and the status view, parsing the
+    whole event store again each time in a pass; the cost grows with the store and was not measured
+  sources:
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk
