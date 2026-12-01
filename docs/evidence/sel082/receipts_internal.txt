@@ -1,0 +1,105 @@
+# SEL-082 internal arm: every query, one at a time, --note ADDENDUM 19, all registered repositories
+
+## query: flock (total hits 47)
+- internal receipt: query "flock" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits docs/design/AD-034_worktree_per_task_dispatch.md:43, docs/decisions/register/00212_seldon-ad-034-r8_accept.yaml:1, docs/design/2026-09-16_cadence.md:182, docs/design/2026-09-15_standing_dispatcher.md:116, docs/design/AD-034_worktree_per_task_dispatch.md:45, docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md:35, docs/design/AD-035_ADDENDUM_03_a_run_holds_the_lock_and_a_project_declares_its_pilot.md:91, docs/decisions/register/00213_seldon-ad-034-r9_accept.yaml:1, docs/design/AD-038_ADDENDUM_12_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md:39, docs/design/AD-034_worktree_per_task_dispatch.md:19, docs/decisions/register/00303_seldon-ad-035-r13_accept.yaml:1, docs/design/AD-035_ADDENDUM_03_a_run_holds_the_lock_and_a_project_declares_its_pilot.md:34, docs/decisions/REGISTER.md:9
+- internal receipt: query "flock" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits docs/decisions/register/00471_squiddy-di-214_amend.yaml:1, docs/design/2026-10-04_DN-042_spend_governor_reserve_bands_measured_estimates.md:58, docs/kg_construction_methodology.md:63, docs/decisions/register/00335_squiddy-di-214_accept.yaml:1, docs/design/2026-10-10_DN-043_governed_admission_in_seconds_tiered_tests_holder_leases.md:67, docs/decisions/register/00923_squiddy-r-182_accept.yaml:1, docs/decisions/register/00930_squiddy-r-182_amend.yaml:1, docs/decisions/register/00176_squiddy-r-176_accept.yaml:1, docs/design/2026-10-10_DN-043_governed_admission_in_seconds_tiered_tests_holder_leases.md:52, docs/design/2026-10-04_DN-042_spend_governor_reserve_bands_measured_estimates.md:20, docs/EXTRACTION_DESIGN_SPEC.md:200, docs/KIT_BOUNDARY.md:14, docs/EXTRACTION_DESIGN_SPEC.md:91, docs/DECISIONS_INHERITED.md:381, docs/EXTRACTION_DESIGN_SPEC.md:67, docs/decisions/REGISTER.md:9
+- internal receipt: query "flock" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits docs/design_decisions.md:199, docs/design/2026-09-15_DN-006_standing_dispatcher.md:46, docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_02.md:159, docs/research/kg_construction_methodology.md:37, docs/design_decisions.md:205, handoffs/2026-08-27_desktop_session_close.md:7, docs/design/2026-09-15_DN-006_standing_dispatcher.md:15
+- internal receipt: query "flock" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "flock" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "flock" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/superpowers/plans/2026-08-01-control-plane-truth-metering.md:395, docs/superpowers/plans/2026-08-01-control-plane-truth-metering.md:457, docs/superpowers/plans/2026-08-01-control-plane-truth-metering.md:399, handoffs/2026-07-12_desktop-task-authoring-book-pipeline-hive.md:13, docs/runbooks/book-pipeline-failure-modes.md:55, docs/tevv/context/A1.txt:1
+- internal receipt: query "flock" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits cross_project/synthesis/G4_operations.md:585#sha256=450610d40d9a, cross_project/synthesis/G4_operations.md:577#sha256=450610d40d9a, cross_project/synthesis/G4_operations.md:107#sha256=450610d40d9a, probe/conflicts.md:481#sha256=88bdd64fa65d, cross_project/synthesis/G4_operations.md:90#sha256=450610d40d9a
+- internal receipt: query "flock" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "flock" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "flock" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "flock" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: ff_refused (total hits 9)
+- internal receipt: query "ff_refused" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:15, docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml:1, docs/decisions/register/00350_seldon-ad-034-r20_accept.yaml:1, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:52, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17, handoffs/2026-11-24_desktop_sld2_final_gate_work_not_yet_on_main_and_what_the_thread_got_wrong.md:53
+- internal receipt: query "ff_refused" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits none
+- internal receipt: query "ff_refused" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "ff_refused" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "ff_refused" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "ff_refused" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "ff_refused" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "ff_refused" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits docs/design/2026-11-11_DN-027_the_operators_review_of_2026-11-11_what_was_decided_and_which_task_carries_each_decision.md:28, handoffs/2026-11-11_desktop_operator_review_engine_by_physics_tevv_page_scichem_probe_parallel_gate_and_hb155_awaiting_landing.md:69, handoffs/2026-11-11_desktop_hz16_start_hb164_merged_hb166_landing_hb155_and_the_hz15_thread_s_leftovers_parked.md:38
+- internal receipt: query "ff_refused" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "ff_refused" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "ff_refused" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: store_lock (total hits 0)
+- internal receipt: query "store_lock" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits none
+- internal receipt: query "store_lock" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits none
+- internal receipt: query "store_lock" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "store_lock" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "store_lock" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "store_lock" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "store_lock" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "store_lock" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "store_lock" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "store_lock" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "store_lock" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: advisory file lock (total hits 3)
+- internal receipt: query "advisory file lock" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md:35, docs/decisions/REGISTER.md:9
+- internal receipt: query "advisory file lock" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits none
+- internal receipt: query "advisory file lock" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits docs/design/2026-09-15_DN-006_standing_dispatcher.md:15
+- internal receipt: query "advisory file lock" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "advisory file lock" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "advisory file lock" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "advisory file lock" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "advisory file lock" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "advisory file lock" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "advisory file lock" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "advisory file lock" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: fast-forward refused local changes would be overwritten (total hits 1)
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "fast-forward refused local changes would be overwritten" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: check-then-act race (total hits 0)
+- internal receipt: query "check-then-act race" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits none
+- internal receipt: query "check-then-act race" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits none
+- internal receipt: query "check-then-act race" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "check-then-act race" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "check-then-act race" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "check-then-act race" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "check-then-act race" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "check-then-act race" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "check-then-act race" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "check-then-act race" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "check-then-act race" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
+
+## query: file replaced while waiting for the lock (total hits 3)
+- internal receipt: query "file replaced while waiting for the lock" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits docs/decisions/REGISTER.md:9, docs/EXTRACTION_DESIGN_SPEC.md:542
+- internal receipt: query "file replaced while waiting for the lock" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "file replaced while waiting for the lock" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits docs/decisions/REGISTER.md:9
+
+## query: mutual exclusion (total hits 3)
+- internal receipt: query "mutual exclusion" | repo seldon@4b36d4aa213a2b27d9526d5584a9f43d86308595 | hits docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md:35
+- internal receipt: query "mutual exclusion" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits docs/DECISIONS_INHERITED.md:251
+- internal receipt: query "mutual exclusion" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "mutual exclusion" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "mutual exclusion" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "mutual exclusion" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/tevv/context/A1.txt:1
+- internal receipt: query "mutual exclusion" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "mutual exclusion" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "mutual exclusion" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "mutual exclusion" | repo critical-thinking-ai@5fa1ad9284200f35e4b51a865879d82143fbc766 | hits none
+- internal receipt: query "mutual exclusion" | repo factory@1956790350a50dda246552fa3be581f57493e9dd | hits none
