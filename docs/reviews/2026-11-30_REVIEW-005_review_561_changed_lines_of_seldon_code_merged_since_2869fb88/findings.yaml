@@ -1,0 +1,191 @@
+review:
+  repo: seldon
+  task: 2026-11-30_REVIEW-005_review_561_changed_lines_of_seldon_code_merged_since_2869fb88
+  review_file: docs/reviews/2026-11-30_REVIEW-005_review_561_changed_lines_of_seldon_code_merged_since_2869fb88/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:191
+  summary: >-
+    SEL-073 made _expand return None for any value holding `$`, and refusal resolves a file tool's path argument
+    through it, so `Read file_path=<root>/cc_tasks/$x.md` and `Edit file_path=<root>/cc_tasks/$/../x.md` are no longer
+    refused (both were at 2869fb88; probe in review.md). A file tool does no shell expansion, so F-10's reason does not
+    apply to it; no plant or known gap covers it, so limits_tried reports ok over it
+  sources:
+  - part1:L1-1
+  - part1:L3-1
+  - part1:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_080_the_session_guard_refuses_again_the_paths_sel_073_let_through
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:247
+  summary: >-
+    simple_commands now follows pushd's operand (_CD_PROGRAMS) but not `pushd -n`, popd or `pushd +N`, so
+    `pushd -n /tmp && cat cc_tasks/x.md`, `pushd /tmp && popd && cat cc_tasks/x.md` and `pushd /tmp && pushd +1 && cat
+    cc_tasks/x.md` pass the guard; all three were refused at 2869fb88 (`cd -` passed before and after). None is planted
+    or tested; the guard's parser cannot converge (PL-018 is the root-cause fix)
+  sources:
+  - part1:L2-1
+  - part1:L3-2
+  - part1:L4-2
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_080_the_session_guard_refuses_again_the_paths_sel_073_let_through
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1624
+  summary: >-
+    the merge window locks project_dir / _store_rel(config) (event_store.path) while every appender locks
+    events._events_path (seldon/core/events.py:52, the hardcoded EVENTS_FILENAME); they are one lock only while the
+    key holds its default, and event_store.path is otherwise ignored by every writer and reader
+  sources:
+  - part1:L1-2
+  - part1:L8-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-04
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/events.py:116
+  summary: >-
+    _open_locked takes flock(LOCK_EX) with no deadline and no diagnostic, so every append waits silently through
+    the merge window, and an appending process the window started would wait forever; the repository's commit hooks
+    (.githooks/) append nothing today, and tests/test_sel078_store_lock.py's hook gives up at HOOK_TICKS, which hides
+    the shape
+  sources:
+  - part1:L2-2
+  - part1:L4-3
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-05
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/events.py:129
+  summary: >-
+    a long-lived process started before SEL-078 (an MCP server, Desktop's) appends without the store lock until
+    it restarts, so AD-034-R43's every append takes this lock holds only after a restart, and nothing tells the operator
+  sources:
+  - part1:L3-3
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/reconcile.py:540
+  summary: >-
+    _register_committed registers a Desktop task file as actor desktop under the dispatcher's session id, so the
+    record says Desktop registered what the reconciler registered on its behalf
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-07
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/reconcile.py:66
+  summary: >-
+    desktop_write is the last reconcile class, and the registration it now makes appends to the store after
+    event_store was committed in the same pass (register_committed_tasks commits nothing), so c7 names the store
+    written after this pass reconciled and refuses; each Desktop task file costs one refused pass
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md:23
+  summary: >-
+    the README's list of the dev extras omits pyflakes, which pyproject.toml:33 added for SEL-077's F811 test
+  sources:
+  - part1:L6-1
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: pyproject.toml:33
+  summary: >-
+    the suite's only lint is pyflakes F811; pyflakes reports unused imports at seldon/commands/paper.py:782, and
+    SEL-077 added lines past 120 columns (seldon/core/lane.py:182, seldon/core/reference_class.py:66)
+  sources:
+  - part1:L4-4
+  - part1:lint
+  class: other
+  disposition: queued
+  task: 2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task
+- id: F-10
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/stations.py:1724
+  summary: >-
+    a premise_false refusal now ends only the counts of the premises it names, so premise B's timeout count
+    survives a hold on premise A's Issue, and B's first slow pass after the hold may reach the limit
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    the behaviour is SEL-077's ruling on REVIEW-004 F-05, stated in premise_timeout_streaks' docstring
+    (seldon/core/stations.py:1703-1714) with its prior art: each Kubernetes probe's failureThreshold counts that
+    probe's consecutive failures, across any interval between them. A count spanning a hold is that rule, not a defect.
+- id: F-11
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/reconcile.py:541
+  summary: >-
+    _register_committed's broad except reports every base file in the call unregistered, so a multi-file call
+    that registered one file before raising would misreport it
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    its one caller, _commit_desktop_write (seldon/core/reconcile.py:526), commits one Desktop write per call and
+    passes the paths of that one commit (out.paths), so the case the finding describes has no caller; the reviewer
+    calls it latent. Recorded here; a caller that passes several files is the change that must fix it.
+- id: F-12
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/events.py:86
+  summary: >-
+    the store lock is the third mechanism around one race (R19's journals committed first, R20's named
+    ff_refused files, R43's flock); the root cause is an append-only log that is a git-tracked working-tree file
+    shared by unsynchronised writers and by git's checkout; per-writer segments or a single-writer daemon would remove it
+  sources:
+  - part1:L7-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    AD-034-R43 (docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md,
+    register 00457) is the accepted decision on this race, made on POSIX advisory locking as prior art; replacing the
+    store's design is a new decision, which a review task may not make (its Governing line). SEL-081's What-not
+    names this.
+- id: F-13
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/reconcile.py:72
+  summary: >-
+    unknown-key refusal is hand-coded per seldon.yaml block (reconcile's CONFIG_KEYS, stations'
+    load_stations_config), so a block that no review has reached still ignores a misspelt key; one schema validated
+    at load would cover every block
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    validating all of seldon.yaml against one schema is a configuration design change across every block, a
+    new decision this review task may not make (its Governing line, no new decision), and no finding here shows a
+    block that ignores a key today; recorded in this review for whoever proposes that decision.
