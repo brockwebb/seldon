@@ -1,0 +1,21 @@
+# SEL-089 checkpoint plan (CLAUDE.md section 15), read by scripts/sel089/verify_all.py.
+# Every tunable of the run is here; the script holds none.
+
+# The command run once per unit, in the note's own repository, with the note's repository-relative path appended.
+# `prior-art verify` records the verdict in that repository's ledger and commits it there (AD-036-R10, R11).
+# {python} is the interpreter running verify_all.py.
+verify_argv: ["{python}", "-m", "seldon", "prior-art", "verify", "--json"]
+
+# Files, relative to the seldon repository root (the directory holding scripts/).
+checkpoint: docs/evidence/sel089/verify_checkpoint.jsonl
+progress_log: docs/evidence/sel089/verify_progress.log
+
+pilot_units: 5                 # the task's pilot: measure seconds per unit on these, then project the run
+progress_every_s: 60           # progress line to stdout and progress_log at least this often
+wall_clock_ceiling_s: 18000    # 5 h, the task's ceiling: no new unit starts past it; exits 3 naming it
+model_call_ceiling: 0          # verify is deterministic; the script makes no model call (recorded, not enforced)
+unit_timeout_s: 2400           # one verify that rebuilds old library releases has taken >10 min (SEL-039); 40 min
+                               # bounds a hung one, which is then an error row, never a crash
+attempts: 2                    # a unit that errors is retried once (the task's checkpoint plan)
+lanes: 1                       # repositories verified at once; each repository's notes stay serial (one ledger,
+                               # one commit at a time). Raised only on the pilot's measured projection.
