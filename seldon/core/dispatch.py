@@ -2485,6 +2485,19 @@ def worktree_state(project_dir: Path, cfg: dict) -> dict:
 CLI_NAME_PROBE = "cli-named"
 
 
+def pass_lease_task(project_dir: Path, cfg: dict) -> str | None:
+    """The task the pass lease names while its holder is alive, or None (SEL-086, REVIEW-007 F-01).
+
+    A serial launch writes no per-worktree lease: its pass names the task on the pass lease (`Lease.heartbeat(task=)`)
+    and holds that lease for the session's whole run. Liveness is the status view's rule for this lease (a holder and
+    a live PID, `seldon go`; DD-022: never age), so a body left by a killed holder names nothing live."""
+    body = read_lease(config_path(project_dir, cfg["lease_file"]))
+    pid = body.get("pid")
+    if body.get("holder") and isinstance(pid, int) and pid_alive(pid):
+        return body.get("task")
+    return None
+
+
 def read_lease(path: Path) -> dict:
     if not path.is_file():
         return {}

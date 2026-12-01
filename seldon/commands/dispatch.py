@@ -224,9 +224,15 @@ def live_launches(project_dir, cfg, driver, database, running_ids=None) -> set:
     """SEL-083 (REVIEW-006 F-05): the tasks this pass sees running: every dispatcher claim in flight (the in-place
     task, a worktree task, a lane task), every live worktree lease's task (a lane session that moved its own task still
     holds its slot, `dispatch_lane.unclaimed_lane_leases`), and the caller's `running_ids`. What `disk_reserved` reads
-    the store against."""
+    the store against.
+
+    SEL-086 (REVIEW-007 F-01): and the task the pass lease names while its holder is alive (`D.pass_lease_task`). A
+    serial launch writes no per-worktree lease, so a serial session whose task left `in_progress` while it still ran
+    was otherwise named stale and reserved nothing. The Kubernetes scheduler releases a pod's request only when the pod
+    is observed gone, never because one source missed it."""
     live = {c["artifact_id"] for c in _claims_in_flight(driver, database)}
     live |= {lease["body"].get("worktree_task") for lease in D.worktree_leases(project_dir, cfg) if lease["alive"]}
+    live.add(D.pass_lease_task(project_dir, cfg))
     live |= set(running_ids or ())
     return live - {None}
 
@@ -2766,9 +2772,12 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
     measured = qc.baseline_words(base)
     if not opted and Path(project_dir).resolve().name in qc.parallel_opt_ins(qc.parallel_records(project_dir, config)):
         # SEL-083 (REVIEW-006 F-06): opted in, but above the first opt-in's `max_parallel` with no comparison record.
+        # SEL-086 (REVIEW-007 F-03): `_pass` then refuses every launch, so the line leads with that.
         return {"held_by": "first_max", "stations_not_live": [], "opted_in": False,
                 "supervisor_inspection": inspection, "baseline": base,
-                "line": (f"opted in (AD-037-R9) at max_parallel: {qc.PARALLEL_FIRST_MAX} until a comparison record "
+                "line": (f"held: the pass launches nothing until max_parallel is at most {qc.PARALLEL_FIRST_MAX} or "
+                         f"a comparison record exists; "
+                         f"opted in (AD-037-R9) at max_parallel: {qc.PARALLEL_FIRST_MAX} until a comparison record "
                          f"exists: the same reading recorded {qc.PARALLEL_BASELINE_DAYS} days after the opt-in "
                          f"(AD-037 ADDENDUM 10); configured {qc.configured_max_parallel(config)}; {measured}; {said}")}
     if not opted:

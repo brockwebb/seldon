@@ -1,0 +1,25 @@
+    def test_sel086_the_measurement_script_reads_the_stores_name_from_seldon_core_events(tmp_path):
+        from seldon.core.events import EVENTS_FILENAME
+        script = ROOT / "scripts" / "sel083_measure_read_events.py"
+>       assert '"seldon_events.jsonl"' not in script.read_text(encoding="utf-8")
+E       assert '"seldon_events.jsonl"' not in '"""SEL-083 ...sys.argv))\n'
+E         
+E         '"seldon_events.jsonl"' is contained here:
+E           project / "seldon_events.jsonl"
+E               if not store.is_file():
+E                   print(f"no event store at {store}", file=sys.stderr)
+E                   return 2
+E               reads, reserves, events = [], [], []...
+E         
+E         ...Full output truncated (16 lines hidden), use '-vv' to show
+
+tests/test_sel086_part_a.py:211: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel086_part_a.py::test_sel086_a_serial_launch_named_by_a_live_pass_lease_reserves_its_need_and_is_not_stale
+FAILED tests/test_sel086_part_a.py::test_sel086_above_the_first_max_with_only_an_opt_in_the_pass_launches_nothing_and_says_so
+FAILED tests/test_sel086_part_a.py::test_sel086_a_baseline_over_another_window_opts_nothing_in_and_is_named
+FAILED tests/test_sel086_part_a.py::test_sel086_a_comparison_over_another_window_does_not_lift_the_cap
+FAILED tests/test_sel086_part_a.py::test_sel086_an_undated_record_beside_an_opt_in_and_a_comparison_leaves_the_cap_lifted_and_is_named
+FAILED tests/test_sel086_part_a.py::test_sel086_an_undated_record_alone_opts_nothing_in
+FAILED tests/test_sel086_part_a.py::test_sel086_the_measurement_script_reads_the_stores_name_from_seldon_core_events
+7 failed, 2 passed in 3.33s

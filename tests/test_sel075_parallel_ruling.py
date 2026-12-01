@@ -91,7 +91,7 @@ def test_the_parallel_evaluation_passes_the_reservation_and_the_serial_one_does_
     # but the parallel pass's own `running_ids`, so the serial call sees "r" as stale and reserves 0 for it.
     monkeypatch.setattr(S, "_claims_in_flight", lambda *_a: [])
     monkeypatch.setattr(D, "worktree_leases", lambda *_a: [])
-    cfg = {"standing_band_ref": "x"}
+    cfg = {"standing_band_ref": "x", "lease_file": ".seldon/dispatch.lock"}
     S.evaluate_queue(tmp_path, cfg, None, None, {}, None, {}, running_ids=["r"], tasks=[{"artifact_id": "t"}])
     S.evaluate_queue(tmp_path, cfg, None, None, {}, None, {}, tasks=[{"artifact_id": "t"}])
     assert seen == [900, 0], seen  # SEL-083: the serial call names "r" stale; no claim or lease holds it
@@ -104,7 +104,8 @@ def test_a_launch_later_in_the_same_parallel_pass_reserves_the_ones_before_it(mo
     monkeypatch.setenv(D.DISK_FREE_ENV, "5000")
     monkeypatch.setattr(S, "_claims_in_flight", lambda *_a: [{"artifact_id": "first"}])
     monkeypatch.setattr(D, "worktree_leases", lambda *_a: [])
-    again = W.disk_recheck(tmp_path, {"branch": "main", "disk_need_factor": 2}, None, None)
+    again = W.disk_recheck(tmp_path, {"branch": "main", "disk_need_factor": 2, "lease_file": ".seldon/dispatch.lock"},
+                           None, None)
     assert again["reserved_bytes"] == 4_000 and again["ok"] is False, again
     assert "disk_recheck(" in inspect.getsource(W.pass_parallel)
 

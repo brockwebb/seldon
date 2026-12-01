@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from seldon.core import dispatch as D
-from seldon.core.events import read_events
+from seldon.core.events import EVENTS_FILENAME, read_events
 
 
 def main(argv: list[str]) -> int:
@@ -22,7 +22,9 @@ def main(argv: list[str]) -> int:
         return 2
     project = Path(argv[1])
     repeats = int(argv[2]) if len(argv) > 2 else 10
-    store = project / "seldon_events.jsonl"
+    # SEL-086 (REVIEW-007 F-07): the store's one name, as `seldon.core.events` reads it; SEL-081 pins
+    # `event_store.path` to it at config load, so no project names another.
+    store = project / EVENTS_FILENAME
     if not store.is_file():
         print(f"no event store at {store}", file=sys.stderr)
         return 2

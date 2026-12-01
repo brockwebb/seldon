@@ -27,6 +27,7 @@ import json
 import math
 import re
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -220,11 +221,31 @@ PARALLEL_RULING = "seldon:AD-037-R9"
 MAX_PARALLEL_DEFAULT = 1
 
 
+#: Why a reading anchored at AD-037-R9 counts for nothing (`parallel_readings`' `problem`); each is named by
+#: `parallel_findings`. None of them changes R9: each is a record that does not say what R9 asks it to say.
+READING_NO_BASELINE = "no_baseline"   # SEL-083 (REVIEW-006 F-06): no baseline line as status prints it
+READING_WINDOW = "window"             # SEL-086 (REVIEW-007 F-04): a line over a window other than the 7 days
+READING_UNDATED = "undated"           # SEL-086 (REVIEW-007 F-05): no date that parses, so no order and no comparison
+
+
+def _reading_day(raw) -> date | None:
+    """A record's `date` as a calendar day (its first ten characters, ISO 8601), or None when it does not parse."""
+    try:
+        return date.fromisoformat(str(raw or "")[:10])
+    except ValueError:
+        return None
+
+
 def parallel_readings(records) -> dict:
-    """`{repo: [reading, ...]}`, oldest first: every accepted record, other than AD-037-R9 itself, whose
-    `rationale.anchor` is `AD-037-R9`, under each repository its scope names. A reading is `{id, date, baseline}`;
-    `baseline` is the figures its statement states as `seldon dispatch status` prints them (`parse_baseline_words`),
-    or None when it states none (SEL-083, REVIEW-006 F-06).
+    """`{repo: [reading, ...]}`: every accepted record, other than AD-037-R9 itself, whose `rationale.anchor` is
+    `AD-037-R9`, under each repository its scope names. A reading is `{id, date, day, baseline, problem}`; `baseline`
+    is the figures its statement states as `seldon dispatch status` prints them (`parse_baseline_words`), or None when
+    it states none (SEL-083, REVIEW-006 F-06); `day` its date parsed; `problem` None for a reading that counts, else
+    why not (`READING_*`).
+
+    SEL-086 (REVIEW-007 F-04, F-05): a reading counts only when its baseline is measured over
+    `PARALLEL_BASELINE_DAYS` and its date parses. Dated readings come first, oldest first; an undated one sorts last,
+    never first on an empty string, so it cannot stand as the opt-in a comparison is measured from.
 
     AD-037-R9 as amended (ADDENDUM 10): the first such record is the opt-in and states the project's baseline; the
     same reading recorded after `PARALLEL_BASELINE_DAYS` at `max_parallel: 2` is the comparison."""
@@ -235,43 +256,48 @@ def parallel_readings(records) -> dict:
             continue
         if ((r.get("rationale") or {}).get("anchor") or "") != anchor:
             continue
-        reading = {"id": r.id, "date": str(r.get("date") or ""),
-                   "baseline": parse_baseline_words(str(r.get("statement") or ""))}
+        baseline = parse_baseline_words(str(r.get("statement") or ""))
+        day = _reading_day(r.get("date"))
+        problem = (READING_NO_BASELINE if not baseline
+                   else READING_WINDOW if baseline["days"] != PARALLEL_BASELINE_DAYS
+                   else READING_UNDATED if day is None else None)
+        reading = {"id": r.id, "date": str(r.get("date") or ""), "day": day, "baseline": baseline,
+                   "problem": problem}
         for repo in r.get("scope") or []:
             out.setdefault(repo, []).append(reading)
     for rs in out.values():
-        rs.sort(key=lambda x: x["date"])
+        rs.sort(key=lambda x: (x["day"] is None, x["day"] or "", x["id"]))
     return out
 
 
+def _counts(reading: dict) -> bool:
+    """A reading R9 reads: a 7-day baseline as status prints it, on a date that parses (`parallel_readings`)."""
+    return reading["problem"] is None
+
+
 def parallel_opt_ins(records) -> set[str]:
-    """Repositories opted into parallel dispatch: those with a reading (`parallel_readings`) that states its baseline.
+    """Repositories opted into parallel dispatch: those with a reading (`parallel_readings`) that counts.
 
     SEL-083 (REVIEW-006 F-06): AD-037-R9 as amended requires the opt-in record to state the project's baseline; a
-    record anchored at AD-037-R9 that states none opts nothing in, and `parallel_findings` names it."""
-    return {repo for repo, rs in parallel_readings(records).items() if any(r["baseline"] for r in rs)}
+    record anchored at AD-037-R9 that states none (or, SEL-086, states one over another window or carries no date that
+    parses) opts nothing in, and `parallel_findings` names it."""
+    return {repo for repo, rs in parallel_readings(records).items() if any(_counts(r) for r in rs)}
 
 
 def parallel_cap(readings: list) -> int | None:
     """The highest `max_parallel` a repository's readings allow (SEL-083, REVIEW-006 F-06; AD-037-R9 as amended):
-    `MAX_PARALLEL_DEFAULT` with no reading that states a baseline, `PARALLEL_FIRST_MAX` until a comparison exists (a
-    second baseline-stating reading dated at least `PARALLEL_BASELINE_DAYS` after the first), and None (no cap from
-    R9) once one does. The return rule (back to 1 if the comparison's merge-blocked share is above the baseline's) is
-    the project's to apply by its own record, as R9 says; it is not read here."""
-    stated = [r for r in readings if r["baseline"]]
+    `MAX_PARALLEL_DEFAULT` with no reading that counts (`_counts`), `PARALLEL_FIRST_MAX` until a comparison exists (a
+    second counting reading dated at least `PARALLEL_BASELINE_DAYS` after the first), and None (no cap from R9) once
+    one does. The return rule (back to 1 if the comparison's merge-blocked share is above the baseline's) is the
+    project's to apply by its own record, as R9 says; it is not read here. A reading that does not count is left out
+    here and named by `parallel_findings` (SEL-086), so one bad record neither pins nor lifts the cap."""
+    from datetime import timedelta
+    stated = sorted((r for r in readings if _counts(r)), key=lambda r: r["day"])
     if not stated:
         return MAX_PARALLEL_DEFAULT
-    from datetime import date, timedelta
-    try:
-        first = date.fromisoformat(stated[0]["date"][:10])
-    except ValueError:
-        return PARALLEL_FIRST_MAX
-    for later in stated[1:]:
-        try:
-            if date.fromisoformat(later["date"][:10]) >= first + timedelta(days=PARALLEL_BASELINE_DAYS):
-                return None
-        except ValueError:
-            continue
+    first = stated[0]["day"]
+    if any(later["day"] >= first + timedelta(days=PARALLEL_BASELINE_DAYS) for later in stated[1:]):
+        return None
     return PARALLEL_FIRST_MAX
 
 
@@ -422,7 +448,9 @@ def parallel_findings(seldon_yaml: Path, readings: dict) -> list[str]:
     """AD-037-R9 as amended over one `seldon.yaml`, given the portfolio's `parallel_readings`: a `max_parallel` above 1
     for a repository with no opt-in record that states its baseline; above `PARALLEL_FIRST_MAX` with no comparison
     record (SEL-083, REVIEW-006 F-06); and any record anchored at AD-037-R9 naming the repository that states no
-    baseline, whatever its `max_parallel`, since that record opts nothing in and says nothing it was written to say."""
+    baseline, whatever its `max_parallel`, since that record opts nothing in and says nothing it was written to say.
+    SEL-086 (REVIEW-007 F-04, F-05): likewise a record whose baseline is over a window other than
+    `PARALLEL_BASELINE_DAYS`, or whose date does not parse."""
     cfg = yaml.safe_load(Path(seldon_yaml).read_text(encoding="utf-8")) or {}
     block = cfg.get("dispatch")
     if not isinstance(block, dict):
@@ -430,9 +458,7 @@ def parallel_findings(seldon_yaml: Path, readings: dict) -> list[str]:
     n = block.get("max_parallel", MAX_PARALLEL_DEFAULT)
     repo = Path(seldon_yaml).resolve().parent.name
     mine = readings.get(repo, [])
-    out = [f"{seldon_yaml}: {r['id']} is anchored at AD-037-R9 and names {repo!r}, but its statement states no "
-           f"baseline as `seldon dispatch status` prints it (\"last 7 days: N launch(es), wait median ...\"; AD-037 "
-           f"ADDENDUM 10), so it opts nothing in" for r in mine if not r["baseline"]]
+    out = [_reading_finding(seldon_yaml, repo, r) for r in mine if not _counts(r)]
     if isinstance(n, int) and not isinstance(n, bool) and n <= 1:
         return out
     cap = parallel_cap(mine)
@@ -443,6 +469,21 @@ def parallel_findings(seldon_yaml: Path, readings: dict) -> list[str]:
     if cap is not None and not (isinstance(n, int) and not isinstance(n, bool) and n <= cap):
         return out + [f"{seldon_yaml}: dispatch.max_parallel is {n!r}, above the first opt-in's {cap}, and no "
                       f"comparison record exists ({PARALLEL_BASELINE_DAYS} days after "
-                      f"{next(r['id'] for r in mine if r['baseline'])}, stating the "
+                      f"{next(r['id'] for r in mine if _counts(r))}, stating the "
                       f"same reading; AD-037-R9 as amended, ADDENDUM 10)"]
     return out
+
+
+def _reading_finding(seldon_yaml: Path, repo: str, r: dict) -> str:
+    """The finding for a reading that does not count (`parallel_readings`' `problem`), naming the record and why."""
+    head = f"{seldon_yaml}: {r['id']} is anchored at AD-037-R9 and names {repo!r}, but "
+    if r["problem"] == READING_WINDOW:
+        return (head + f"its baseline is measured over the last {r['baseline']['days']} days, not the "
+                f"{PARALLEL_BASELINE_DAYS} days AD-037-R9 as amended fixes (ADDENDUM 10), so it neither opts in nor "
+                f"compares")
+    if r["problem"] == READING_UNDATED:
+        return (head + f"its date {r['date']!r} does not parse as an ISO date, so it has no place in the opt-in's "
+                f"order and is not read as an opt-in or a comparison")
+    return (head + f"its statement states no baseline as `seldon dispatch status` prints it (\"last "
+            f"{PARALLEL_BASELINE_DAYS} days: N launch(es), wait median ...\"; AD-037 ADDENDUM 10), so it opts nothing "
+            f"in")

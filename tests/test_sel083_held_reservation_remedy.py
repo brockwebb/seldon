@@ -158,7 +158,7 @@ def _evaluation_harness(monkeypatch, events, claims, leases=()):
     monkeypatch.setattr(D, "fifo", lambda rows, _lane: rows)
 
 
-CFG = {"standing_band_ref": "x", "branch": "main", "disk_need_factor": 2}
+CFG = {"standing_band_ref": "x", "branch": "main", "disk_need_factor": 2, "lease_file": ".seldon/dispatch.lock"}
 
 
 def test_sel083_the_lane_look_refuses_c12_against_a_running_launchs_allowance(monkeypatch, tmp_path):
@@ -290,10 +290,8 @@ def test_sel083_a_return_unfiled_block_rings_with_cc_return_then_cc_complete(mon
     assert "seldon cc return" in notified[0][2]["SELDON_NOTIFY_MESSAGE"]
 
 
-def test_sel083_the_unfiled_block_is_written_with_the_prefix_constant():
-    src = inspect.getsource(W._finish_merged_unreturned)
-    assert '"dispatcher: ' not in src and "unfiled_block_reason(" in src
-    assert "D.BLOCK_REASON_PREFIX" in inspect.getsource(W.unfiled_block_reason)
+# SEL-086 (REVIEW-007 F-06): the source-text test of the unfiled block's prefix was replaced by one that drives
+# `_finish_merged_unreturned` and reads the stored reason: tests/test_sel086_part_a.py.
 
 
 def test_sel083_the_measurement_script_for_f09_is_runnable():
