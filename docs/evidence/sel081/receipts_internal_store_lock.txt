@@ -1,0 +1,27 @@
+internal search: 'store lock wait timeout holder'  (2 hit(s), 22.931 s)
+  seldon@d1f3518993d8: 660 file(s)
+  squiddy@dba286f156ab: 1371 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@d7cdb4e4e9a8: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@872f38ce4a24: 25 file(s)
+  factory@05556a2a2e8b: 160 file(s)
+     2.993  seldon:docs/decisions/REGISTER.md:9  (lines 9-544)
+     0.802  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1287)
+
+Receipts:
+- internal receipt: query "store lock wait timeout holder" | repo seldon@d1f3518993d860fd1d7e6a46e1af952425bb32a5 | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "store lock wait timeout holder" | repo squiddy@dba286f156abaee0a6997770e70dbd66a4f768bf | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "store lock wait timeout holder" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "store lock wait timeout holder" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo hazbrief-mcp@d7cdb4e4e9a8f634fd9eae9b796f993461f62001 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo critical-thinking-ai@872f38ce4a24fb4fdfe29d005f8ef63f6496a208 | hits none
+- internal receipt: query "store lock wait timeout holder" | repo factory@05556a2a2e8b09e76c5bea4c7f81d72e36a73e4c | hits none

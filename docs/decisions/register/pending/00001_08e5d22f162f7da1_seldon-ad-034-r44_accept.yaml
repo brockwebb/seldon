@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R44
+date: '2026-12-01'
+decided_by: cc:7ddfd29e
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md:69: AD-034-R44'
+- cc_tasks/2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task.md
+reason: 'SEL-081: REVIEW-005 F-03 (the merge round locked event_store.path while every appender wrote EVENTS_FILENAME) and F-04 (a bare flock(LOCK_EX), red on base d1f3518: an appender still waiting at 60 s)'
+kind: decision
+status: accepted
+statement: 'The event store has one path, `seldon_events.jsonl`, and every wait for its lock is bounded: an `event_store.path` naming another file is refused at load, an append that is not granted the lock within `event_store.lock_wait_s` fails naming the holder, and no step inside the merge window may start a process that appends to the store.'
+source:
+  path: docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md
+  lines:
+  - 69
+  - 69
+  sha256: 3121413fdefe8d1cf9a7968b91897ec88a4c74a6f2c2f709782e8c485f91058f
+  text: '- **AD-034-R44. The event store has one path, `seldon_events.jsonl`, and every wait for its lock is bounded: an `event_store.path` naming another file is refused at load, an append that is not granted the lock within `event_store.lock_wait_s` fails naming the holder, and no step inside the merge window may start a process that appends to the store.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md
+  anchor: AD-034-R44
+consumer:
+- cc_tasks/2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task.md
+- seldon/core/events.py
+- seldon/config.py
+- tests/test_sel081_store_lock_and_reconcile.py
+written_by: seldon decision 0.1.0
+provisional_id: 08e5d22f162f7da1b311cd6504e8cdcd7459c216e0213aa128aae405b2982889
