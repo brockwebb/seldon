@@ -392,7 +392,7 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
             # launched since has written a tree. Measured again, so a pass that launches several cannot spend
             # the same free space on each. A shortfall here waits for a later pass, as c12 would make it.
             # SEL-075: with each launch of this pass reserved, not only the tree it has checked out so far.
-            again = disk_recheck(project_dir, cfg)
+            again = disk_recheck(project_dir, cfg, driver, database)
             if not again["ok"]:
                 r["criteria"]["c12"] = again
                 r["eligible"], r["failed"] = False, list(r["failed"]) + ["c12"]
@@ -403,14 +403,15 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                          cfg, r)
 
 
-def disk_recheck(project_dir: Path, cfg: dict) -> dict:
+def disk_recheck(project_dir: Path, cfg: dict, driver, database) -> dict:
     """c12 measured again between two launches of one parallel pass (SQ-010 ADDENDUM 02 D3.4), with the allowance of
     every launch still running reserved (SEL-075, AD-037-R9 as amended). A launch earlier in this pass has written
-    its `dispatch_launched` (with its c12 need) before the next is checked, so it is reserved whole, not only the tree
-    it has checked out so far."""
-    from seldon.core.events import read_events
-    return D.disk_state(project_dir, cfg, worktree=True,
-                        reserved_bytes=D.disk_reserved(read_events(project_dir))["bytes"])
+    its `dispatch_launched` (with its c12 need) and its claim before the next is checked, so it is reserved whole, not
+    only the tree it has checked out so far. SEL-083 (REVIEW-006 F-05): read against the launches the pass sees live
+    (`dispatch.disk_reservation`), as `evaluate_queue` reads it, so a launch that ended with no `dispatch_finished`
+    does not hold this pass back."""
+    r = S.disk_reservation(project_dir, cfg, driver, database)
+    return D.disk_state(project_dir, cfg, worktree=True, reserved_bytes=r["bytes"], reserved_stale=r["stale"])
 
 
 def survey(project_dir, cfg, driver, database, lease_body) -> dict:
@@ -2153,6 +2154,16 @@ def _file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict
     return result
 
 
+def unfiled_block_reason(refusal: str) -> str:
+    """SEL-083 (REVIEW-006 F-07): the block reason of a merged task whose return is not filed, written as every other
+    dispatcher block reason is: the writer's `D.BLOCK_REASON_PREFIX`, then the outcome (`return_unfiled`), then its
+    detail, so `D.held_remedy` reads the outcome first. Before, this site wrote `dispatcher: merged, ...` by hand and
+    the ring told the operator to redrive merged work."""
+    from seldon.core import returns as RT
+    detail = refusal.removeprefix(f"{RT.RETURN_UNFILED}: ")
+    return f"{D.BLOCK_REASON_PREFIX}{RT.RETURN_UNFILED} (merged): {detail[:400]}"
+
+
 def _finish_merged_unreturned(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
                               merge, state, refusal) -> None:
     """Merged, but its return cannot be filed: the task is blocked with the refusal as its reason, never completed.
@@ -2165,7 +2176,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
                     properties={MERGE_PROPERTY: "merged"}, actor=S.ACTOR, authority="accepted",
                     session_id=session_id)
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state, finish.get("exit_code"),
-             finish["log_path"], reason=f"dispatcher: merged, {refusal[:400]}")
+             finish["log_path"], reason=unfiled_block_reason(refusal))
     done = {**finish, "ok": False, "outcome": "return_unfiled", "graph_state_observed": S._state_of(
         driver, database, task_id), "merge": {k: v for k, v in merge.items() if k != "writes"}}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)

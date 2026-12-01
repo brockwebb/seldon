@@ -220,6 +220,23 @@ def _claims_in_flight(driver, database) -> list:
         return [dict(r) for r in s.run(q)]
 
 
+def live_launches(project_dir, cfg, driver, database, running_ids=None) -> set:
+    """SEL-083 (REVIEW-006 F-05): the tasks this pass sees running: every dispatcher claim in flight (the in-place
+    task, a worktree task, a lane task), every live worktree lease's task (a lane session that moved its own task still
+    holds its slot, `dispatch_lane.unclaimed_lane_leases`), and the caller's `running_ids`. What `disk_reserved` reads
+    the store against."""
+    live = {c["artifact_id"] for c in _claims_in_flight(driver, database)}
+    live |= {lease["body"].get("worktree_task") for lease in D.worktree_leases(project_dir, cfg) if lease["alive"]}
+    live |= set(running_ids or ())
+    return live - {None}
+
+
+def disk_reservation(project_dir, cfg, driver, database, running_ids=None) -> dict:
+    """`D.disk_reserved` over this project's store, against the launches this pass sees live (SEL-083 F-05)."""
+    from seldon.core.events import read_events
+    return D.disk_reserved(read_events(project_dir), live_launches(project_dir, cfg, driver, database, running_ids))
+
+
 def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, *,
                    running_ids: list | None = None, lane_running=(), tasks: list | None = None) -> tuple:
     """AD-038-R46 (SEL-062, REVIEW-001 F-15): the one evaluation stage every pass (serial and parallel), the lane's
@@ -245,12 +262,16 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     cross = _cross_waits(project_dir, tasks)
     ooda = _ooda_waits(project_dir, cfg, tasks)
     running = {} if running_ids is None else {"running": running_ids}
-    if running_ids is not None:
-        # SEL-075 (AD-037-R9 as amended, ADDENDUM 10): a parallel pass admits a launch against free space less the
-        # allowances of every launch still running, read from the store (so an in-place exclusive task and a lane
-        # task count as well as the worktree tasks in `running_ids`). The serial views pass none.
-        from seldon.core.events import read_events
-        running["disk_reserved"] = D.disk_reserved(read_events(project_dir))["bytes"]
+    # SEL-075 (AD-037-R9 as amended, ADDENDUM 10): a launch is admitted against free space less the allowances of every
+    # launch still running, read from the store (so an in-place exclusive task and a lane task count as well as the
+    # worktree tasks in `running_ids`). SEL-083 (REVIEW-006 F-04): whenever any launch is running, not only when the
+    # caller passed `running_ids`; the lane's look passes none and launches beside a running exclusive task. F-05: only
+    # the launches this pass sees live reserve; the store's others are named stale. With nothing running and nothing
+    # stale the serial reading is unchanged (no `reserved_bytes`).
+    reservation = disk_reservation(project_dir, cfg, driver, database, running_ids)
+    if running_ids is not None or reservation["by_task"] or reservation["unmeasured"] or reservation["stale"]:
+        running["disk_reserved"] = reservation["bytes"]
+        running["disk_stale"] = reservation["stale"]
     rows = D.fifo([D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
                               launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running)
                    for t in tasks], lane)
@@ -2206,6 +2227,9 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
     still blocked is waiting on a person. Independent of the tree and of a claim in flight: a block does not stop
     waiting because another task is running. One `dispatch_held` per ring, never one per pass (DN-006 decision 7).
     Nothing on a dry run. A failure to read the graph is printed and the pass goes on: this is an alarm, not a gate.
+
+    A coordination-lane task's rings are the coordinator's (AD-038-R52), save the one ring that escalates to the
+    operator (`held_coordinator_escalate_ring`, AD-038 ADDENDUM 23, SEL-083).
     """
     if dry_run:
         return []
@@ -2223,22 +2247,36 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
     lane = cfg.get(LN.LANE_KEY)
     for task_id, age in rings:
         row, entry = blocked[task_id], state[task_id]
-        remedy = D.held_remedy(task_id, row.get("reason"))
+        remedy = D.held_remedy(task_id, row.get("reason"), row.get("source_file"))
         # SEL-074 (factory b5456536, AD-038-R36 as amended by AD-038 ADDENDUM 22): a coordination-lane task waits on
         # the coordinator that owns the lane, not on a person. Its ring is the recorded event, which the coordinator
         # reads; the operator's notifier is not run for it: a page its reader cannot act on is noise (Google SRE book
         # ch. 6, "every page should be actionable").
         owner = D.HELD_OWNER_COORDINATOR if LN.is_lane(row.get("name"), lane) else D.HELD_OWNER_PERSON
+        # SEL-083 (REVIEW-006 F-03, AD-038-R52 as amended by AD-038 ADDENDUM 23): a coordinator's hold that reaches
+        # `held_coordinator_escalate_ring` (one ring of one block, so once) escalates to the operator's notifier, an
+        # escalation policy's next receiver, so a coordinator that is down or stuck is not a silence. Only a block the
+        # dispatcher wrote (`BLOCK_REASON_PREFIX`): a declared hold was placed on purpose and is lifted by whoever
+        # placed it (factory's coordinator settles it so, FAC-132 `held_ooda_fact`), so paging it is noise.
+        escalate = cfg.get("held_coordinator_escalate_ring", D.HELD_COORDINATOR_ESCALATE_RING_DEFAULT)
+        escalated = (owner == D.HELD_OWNER_COORDINATOR and bool(escalate) and entry["rings"] == escalate
+                     and str(row.get("reason") or "").startswith(D.BLOCK_REASON_PREFIX))
         payload = {"task_id": task_id, "name": row.get("name"), "source_file": row.get("source_file"),
                    "reason": row.get("reason"), "blocked_at": entry["blocked_at"], "age_s": int(age),
                    "ring": entry["rings"], "remedy": remedy, "owner": owner,
                    "held_alarm_after_s": after_s, "held_repeat_s": repeat_s}
+        if owner == D.HELD_OWNER_COORDINATOR:
+            payload.update(escalated=escalated, escalate_ring=escalate)
         _emit(project_dir, session_id, D.EVENT_HELD, payload)
         message = f"held {D.human_age(age)}: {row.get('reason') or 'blocked'}; clears when: {remedy}"
-        if owner == D.HELD_OWNER_COORDINATOR:
+        if owner == D.HELD_OWNER_COORDINATOR and not escalated:
             click.echo(f"HELD (the coordinator's, not notified): {str(task_id)[:8]} {message}", err=True)
             continue
-        click.echo(f"HELD: {str(task_id)[:8]} {message}", err=True)
+        if escalated:
+            message = (f"the coordinator has not cleared this coordination-lane task after {entry['rings']} rings "
+                       f"(is it running?); {message}")
+        click.echo(f"HELD{' (escalated from the coordinator)' if escalated else ''}: {str(task_id)[:8]} {message}",
+                   err=True)
         _run_notifier(project_dir, session_id, cfg, {
             "SELDON_NOTIFY_TASK_ID": str(task_id),
             "SELDON_NOTIFY_TASK_NAME": str(row.get("name") or row.get("source_file") or "?"),
@@ -2250,7 +2288,9 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
             "SELDON_NOTIFY_RESULT_PATH": "",
             "SELDON_NOTIFY_LOG_PATH": "",
             "SELDON_NOTIFY_WALL_SECONDS": "0",
-        }, task_id=task_id, label="held")
+        # The outcome stays `held` for an escalation, so a `notify` template keyed on it needs no new branch; the
+        # message says it was escalated and the label names it in the dispatcher's log.
+        }, task_id=task_id, label="held_escalated" if escalated else "held")
     return [t for t, _ in rings]
 
 
@@ -2724,12 +2764,20 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
     # baseline, sets `max_parallel: 2`, and the first window at 2 is compared with it; status shows it both ways.
     base = qc.parallel_baseline(read_events(project_dir))
     measured = qc.baseline_words(base)
+    if not opted and Path(project_dir).resolve().name in qc.parallel_opt_ins(qc.parallel_records(project_dir, config)):
+        # SEL-083 (REVIEW-006 F-06): opted in, but above the first opt-in's `max_parallel` with no comparison record.
+        return {"held_by": "first_max", "stations_not_live": [], "opted_in": False,
+                "supervisor_inspection": inspection, "baseline": base,
+                "line": (f"opted in (AD-037-R9) at max_parallel: {qc.PARALLEL_FIRST_MAX} until a comparison record "
+                         f"exists: the same reading recorded {qc.PARALLEL_BASELINE_DAYS} days after the opt-in "
+                         f"(AD-037 ADDENDUM 10); configured {qc.configured_max_parallel(config)}; {measured}; {said}")}
     if not opted:
         return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
                 "baseline": base,
                 "line": ("every station is live; held only by the absence of an accepted record anchored at "
                          "AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the "
-                         f"record states this baseline and sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
+                         "record's statement carries this baseline line as printed here, which SEL-083 checks, and "
+                         f"sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
                          f"{measured}; {said}")}
     return {"held_by": None, "stations_not_live": [], "opted_in": True, "supervisor_inspection": inspection,
             "baseline": base,

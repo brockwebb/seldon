@@ -821,6 +821,16 @@ HELD_ALARM_AFTER_S_DEFAULT = 900
 #: Seconds between rings while the task stays blocked; 0 rings once. NO MEASURED BASIS: one day, so FAC-06's ten
 #: days would have rung ten times rather than once at its finish (Alertmanager's own `repeat_interval` default is 4 h).
 HELD_REPEAT_S_DEFAULT = 86400
+#: SEL-083 (REVIEW-006 F-03, AD-038 ADDENDUM 23): the ring of one block at which a coordinator's held task runs the
+#: operator's notifier, once, saying the coordinator did not clear it. Nothing in seldon or factory's `scripts/` reads
+#: `dispatch_held` (REVIEW-006), so without this a lane task blocked while its coordinator is down rings into nothing.
+#: Prior art: an escalation policy (PagerDuty; Alertmanager's `repeat_interval` re-sends to the same receiver, the
+#: escalation sends to the next). Ring 2 is the second ring: the coordinator has had its first ring and one whole
+#: `held_repeat_s` (a day by default) to clear it. NO MEASURED BASIS beyond that. The one observation (AD-038
+#: ADDENDUM 22's evidence): of factory's four held lane tasks three rang once and OODA-030 rang twice, at 900 s and at
+#: a day; under this default OODA-030 alone would have reached the operator, once, as "its coordinator has not
+#: cleared this in a day", which is the operator's to act on (is the coordinator running?), not its check-in's ask.
+HELD_COORDINATOR_ESCALATE_RING_DEFAULT = 2
 #: Where the held rings are remembered, beside the streak file (gitignored local state; the EVENT is the record).
 HELD_STATE_FILE = "dispatch_held.json"
 #: Test override of the held-state path, as `STUCK_STATE_ENV` is for the streak file.
@@ -1045,6 +1055,19 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise DispatchConfigError(f"dispatch.{key} must be a number of seconds, 0 or more, got {value!r}")
         block[key] = value
+    # SEL-083 (REVIEW-006 F-03, AD-038-R52 as amended by AD-038 ADDENDUM 23): the ring at which a coordinator's held
+    # task escalates to the operator. Optional with a default; 0 never escalates; 1 would page on a lane task's first
+    # ring, which is the page ADDENDUM 22 removed, so it is refused. Rings past the first need `held_repeat_s`.
+    esc = block.get("held_coordinator_escalate_ring", HELD_COORDINATOR_ESCALATE_RING_DEFAULT)
+    if isinstance(esc, bool) or not isinstance(esc, int) or esc < 0 or esc == 1:
+        raise DispatchConfigError(
+            f"dispatch.held_coordinator_escalate_ring must be 0 (never) or a whole ring number of 2 or more (a lane "
+            f"task's first ring is the coordinator's alone, AD-038 ADDENDUM 22), got {esc!r}")
+    if esc and not block["held_repeat_s"]:
+        raise DispatchConfigError(
+            f"dispatch.held_coordinator_escalate_ring is {esc} but dispatch.held_repeat_s is 0, so a held task rings "
+            f"once and ring {esc} never comes: set held_repeat_s above 0 or the escalation ring to 0")
+    block["held_coordinator_escalate_ring"] = esc
     # SQ-010 ADDENDUM 02 D3.4. Optional with a default, so installing this build changes no config file.
     factor = block.get("disk_need_factor", DISK_NEED_FACTOR_DEFAULT)
     if isinstance(factor, bool) or not isinstance(factor, (int, float)) or factor < 1:
@@ -2104,8 +2127,20 @@ def advance_held(previous: dict, blocked: dict, now: datetime, after_s: float, r
     return state, rings
 
 
-def held_remedy(task_id: str, reason: str | None) -> str:
-    """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052)."""
+#: SEL-083 (REVIEW-006 F-07): how `_finish_merged_unreturned` wrote its block reason before SEL-083, by hand and with
+#: the merge first (`dispatcher: merged, return_unfiled: ...`). Blocks written then are still in graphs; `held_remedy`
+#: reads them as `return_unfiled` too.
+BLOCK_REASON_MERGED_LEGACY = "merged, "
+
+
+def held_remedy(task_id: str, reason: str | None, source_file: str | None = None) -> str:
+    """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052).
+
+    Every block reason the dispatcher stores leads with its outcome after `BLOCK_REASON_PREFIX`
+    (`commands.dispatch.block_reason`, and `dispatch_worktree._finish_merged_unreturned` for `return_unfiled` since
+    SEL-083), so the outcome is the reason's first word: the same field an RFC 7807 problem's `type` is beside its
+    `detail`, read from the one property the graph stores (`block_reason`, AD-038-R7) rather than a second one."""
+    from seldon.core.returns import RETURN_UNFILED
     short = str(task_id)[:8]
     r = reason or ""
     # SEL-074 (factory b5456536): the dispatcher writes its block reasons as `dispatcher: <outcome> (exit ...)`
@@ -2117,6 +2152,11 @@ def held_remedy(task_id: str, reason: str | None) -> str:
                 f"`seldon dispatch redrive {short}`")
     if r.startswith("stop_gate_unpassed"):
         return f"make the RESULT and its checks pass in the kept worktree, then `seldon dispatch regate {short}`"
+    if r.startswith(RETURN_UNFILED) or r.startswith(BLOCK_REASON_MERGED_LEGACY):
+        # SEL-083 (REVIEW-006 F-07): merged, its return not filed. A redrive would launch merged work again; the fix
+        # is the return, then the completion (`_finish_merged_unreturned`'s own words).
+        return (f"its merge stands; file its return with `seldon cc return {short}`, then "
+                f"`seldon cc complete {source_file or '<its task file>'}`")
     return f"clear the cause, then `seldon dispatch redrive {short}` (`seldon dispatch status` shows the block)"
 
 
@@ -2522,13 +2562,21 @@ def tree_bytes(project_dir: Path, ref: str) -> int:
     return total
 
 
-def disk_reserved(events: list) -> dict:
+def disk_reserved(events: list, live: set | None = None) -> dict:
     """SEL-075 (AD-037-R9 as amended, ADDENDUM 10): the disk the launches still running may yet write.
 
     A launch's c12 reading admitted it with `need_bytes`, its allowance (`disk_in_run`). A launch is running while its
-    task's newest `dispatch_launched` has no later `dispatch_finished`. `{bytes, by_task, unmeasured}`: the sum of
-    the running launches' allowances, each task's, and the running tasks whose launch recorded no need (launched
-    before c12; they reserve nothing, and are named so the reading says so).
+    task's newest `dispatch_launched` has no later `dispatch_finished`. `{bytes, by_task, unmeasured, stale}`: the sum
+    of the running launches' allowances, each task's, the running tasks whose launch recorded no need (launched
+    before c12; they reserve nothing, and are named so the reading says so), and the stale ones below.
+
+    `live` (SEL-083, REVIEW-006 F-05): the tasks the pass itself sees running, a dispatcher claim in flight or a live
+    worktree lease (`commands.dispatch.live_launches`). The store alone cannot tell a running launch from one that
+    ended with no `dispatch_finished` (a dispatcher killed after `dispatch_launched`, a task walked by hand), and such
+    a launch would reserve its allowance on every later pass. With `live` given, a launch the store calls running but
+    the pass does not see is `stale`: named, and reserving nothing. The Kubernetes scheduler reconciles the same way: a
+    bound pod's request is released once the pod is gone, whatever was last written about it. `live=None` reads the
+    store alone, as before.
 
     Each running allowance is reserved whole, although the session has already written part of it (that part is
     gone from the volume's free space too). That over-reserves by what the running sessions have written, which errs
@@ -2547,19 +2595,23 @@ def disk_reserved(events: list) -> dict:
             finished_after[tid] = False
         elif e.get("event_type") == EVENT_FINISHED and tid in last_launch:
             finished_after[tid] = True
-    by_task, unmeasured = {}, []
+    by_task, unmeasured, stale = {}, [], []
     for tid, p in last_launch.items():
         if finished_after[tid]:
+            continue
+        if live is not None and tid not in live:
+            stale.append(tid)
             continue
         need = ((p.get("criteria") or {}).get("c12") or {}).get("need_bytes")
         if isinstance(need, int):
             by_task[tid] = need
         else:
             unmeasured.append(tid)
-    return {"bytes": sum(by_task.values()), "by_task": by_task, "unmeasured": unmeasured}
+    return {"bytes": sum(by_task.values()), "by_task": by_task, "unmeasured": unmeasured, "stale": stale}
 
 
-def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int | None = None) -> dict:
+def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int | None = None,
+               reserved_stale: list | None = None) -> dict:
     """Criterion c12: is there room for this launch? SQ-010 ADDENDUM 02 D3.4.
 
     **What a launch writes, measured at launch time.** A worktree launch (SEL-004; every launch since
@@ -2585,7 +2637,11 @@ def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int
     `reserved_bytes` (SEL-075, AD-037-R9 as amended): under `max_parallel` above 1 the caller passes
     `disk_reserved(...)["bytes"]`, the allowances of the launches still running, and the launch is admitted only when
     `free - reserved >= need`. The serial pass passes None and its reading is unchanged (no `reserved_bytes` key):
-    the one session it runs is the one being admitted."""
+    the one session it runs is the one being admitted.
+
+    `reserved_stale` (SEL-083, REVIEW-006 F-05): the launches the store calls running that the pass does not see
+    (`disk_reserved(..., live)["stale"]`). They reserve nothing; a non-empty list is shown as `reserved_stale` so the
+    reading says what it left out."""
     factor = cfg.get("disk_need_factor", DISK_NEED_FACTOR_DEFAULT)
     ref = cfg["branch"]
     where = Path(project_dir) / CLI_WORKTREE_DIR if worktree \
@@ -2601,8 +2657,9 @@ def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int
     if reserved_bytes is None:
         return {**out, "footprint_bytes": footprint, "need_bytes": need, "free_bytes": free, "probe": probe,
                 "ok": free >= need}
+    stale = {"reserved_stale": list(reserved_stale)} if reserved_stale else {}
     return {**out, "footprint_bytes": footprint, "need_bytes": need, "free_bytes": free, "probe": probe,
-            "reserved_bytes": reserved_bytes, "ok": free - reserved_bytes >= need}
+            "reserved_bytes": reserved_bytes, **stale, "ok": free - reserved_bytes >= need}
 
 
 def disk_in_run(now: dict, launch: dict | None) -> dict:
@@ -2804,7 +2861,8 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
              claim_in_flight: dict | None, lease_body: dict, running=None,
              premise_holds: dict | None = None, launch_holds: dict | None = None,
              union: dict | None = None, cross_waits: dict | None = None,
-             ooda: dict | None = None, disk_reserved: int | None = None) -> dict:
+             ooda: dict | None = None, disk_reserved: int | None = None,
+             disk_stale: list | None = None) -> dict:
     """The eight criteria of DN-006 decision 2, each evaluated to a recorded VALUE.
 
     Never a boolean summary: a pass that says "ineligible" and nothing else is a pass a
@@ -2924,8 +2982,10 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
         c["c11"] = worktree_state(project_dir, cfg)
     # SQ-010 ADDENDUM 02 D3.4: free space against this launch's own measured need, before any claim. Every
     # launch checks a tree out into a worktree. SEL-075 (AD-037-R9 as amended): under parallel dispatch the caller
-    # passes the allowances of the launches still running (`disk_reserved`); the serial pass passes None.
-    c["c12"] = disk_state(project_dir, cfg, worktree=conc["error"] is None, reserved_bytes=disk_reserved)
+    # passes the allowances of the launches still running (`disk_reserved`); the serial pass passes None. SEL-083
+    # (REVIEW-006 F-04, F-05): any evaluation with a launch running passes it, and the stale launches it left out.
+    c["c12"] = disk_state(project_dir, cfg, worktree=conc["error"] is None, reserved_bytes=disk_reserved,
+                          reserved_stale=disk_stale)
 
     # QC-002 (AD-037-R6 a): a task whose last premise review filed an Issue that is still open waits on it. Absent
     # for every other task, so the criteria vector the serial transcript holds is unchanged.

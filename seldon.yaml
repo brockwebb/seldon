@@ -364,6 +364,11 @@ dispatch:
   # NO MEASURED BASIS: the stuck alarm's fifteen minutes; one day between rings.
   held_alarm_after_s: 900
   held_repeat_s: 86400
+  # SEL-083 (REVIEW-006 F-03, AD-038 ADDENDUM 23): a coordination-lane task's rings are the coordinator's (ADDENDUM 22)
+  # until this ring of one block, which runs `notify` once, saying the coordinator has not cleared it. 0 never
+  # escalates; 1 is refused (the page ADDENDUM 22 removed). NO MEASURED BASIS: the second ring, one `held_repeat_s`
+  # (a day) after the first, so a coordinator that answers within a day is never escalated.
+  held_coordinator_escalate_ring: 2
   # DISP-004R (AD-034-R12): a task whose `**Repo:**` L4 clause names other repositories has their main pushed at its
   # merged finish. A bare name in that line is a checkout under this directory (relative to the project); the
   # governed repositories are seldon's siblings, as `prior_art.internal_roots` reads them. A repository not on

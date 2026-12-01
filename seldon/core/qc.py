@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -219,16 +220,59 @@ PARALLEL_RULING = "seldon:AD-037-R9"
 MAX_PARALLEL_DEFAULT = 1
 
 
-def parallel_opt_ins(records) -> set[str]:
-    """Repositories opted into parallel dispatch: the scope of every accepted record, other than AD-037-R9 itself,
-    whose `rationale.anchor` is `AD-037-R9` (the measured-demand opt-in R9 allows once its stations are live)."""
-    out: set[str] = set()
+def parallel_readings(records) -> dict:
+    """`{repo: [reading, ...]}`, oldest first: every accepted record, other than AD-037-R9 itself, whose
+    `rationale.anchor` is `AD-037-R9`, under each repository its scope names. A reading is `{id, date, baseline}`;
+    `baseline` is the figures its statement states as `seldon dispatch status` prints them (`parse_baseline_words`),
+    or None when it states none (SEL-083, REVIEW-006 F-06).
+
+    AD-037-R9 as amended (ADDENDUM 10): the first such record is the opt-in and states the project's baseline; the
+    same reading recorded after `PARALLEL_BASELINE_DAYS` at `max_parallel: 2` is the comparison."""
+    anchor = PARALLEL_RULING.split(":", 1)[1]
+    out: dict = {}
     for r in records:
         if r.status != "accepted" or r.id == PARALLEL_RULING:
             continue
-        if ((r.get("rationale") or {}).get("anchor") or "") == PARALLEL_RULING.split(":", 1)[1]:
-            out |= set(r.get("scope") or [])
+        if ((r.get("rationale") or {}).get("anchor") or "") != anchor:
+            continue
+        reading = {"id": r.id, "date": str(r.get("date") or ""),
+                   "baseline": parse_baseline_words(str(r.get("statement") or ""))}
+        for repo in r.get("scope") or []:
+            out.setdefault(repo, []).append(reading)
+    for rs in out.values():
+        rs.sort(key=lambda x: x["date"])
     return out
+
+
+def parallel_opt_ins(records) -> set[str]:
+    """Repositories opted into parallel dispatch: those with a reading (`parallel_readings`) that states its baseline.
+
+    SEL-083 (REVIEW-006 F-06): AD-037-R9 as amended requires the opt-in record to state the project's baseline; a
+    record anchored at AD-037-R9 that states none opts nothing in, and `parallel_findings` names it."""
+    return {repo for repo, rs in parallel_readings(records).items() if any(r["baseline"] for r in rs)}
+
+
+def parallel_cap(readings: list) -> int | None:
+    """The highest `max_parallel` a repository's readings allow (SEL-083, REVIEW-006 F-06; AD-037-R9 as amended):
+    `MAX_PARALLEL_DEFAULT` with no reading that states a baseline, `PARALLEL_FIRST_MAX` until a comparison exists (a
+    second baseline-stating reading dated at least `PARALLEL_BASELINE_DAYS` after the first), and None (no cap from
+    R9) once one does. The return rule (back to 1 if the comparison's merge-blocked share is above the baseline's) is
+    the project's to apply by its own record, as R9 says; it is not read here."""
+    stated = [r for r in readings if r["baseline"]]
+    if not stated:
+        return MAX_PARALLEL_DEFAULT
+    from datetime import date, timedelta
+    try:
+        first = date.fromisoformat(stated[0]["date"][:10])
+    except ValueError:
+        return PARALLEL_FIRST_MAX
+    for later in stated[1:]:
+        try:
+            if date.fromisoformat(later["date"][:10]) >= first + timedelta(days=PARALLEL_BASELINE_DAYS):
+                return None
+        except ValueError:
+            continue
+    return PARALLEL_FIRST_MAX
 
 
 #: AD-037-R9 as amended (ADDENDUM 10): the window an opt-in record's baseline is measured over, and the window its
@@ -305,20 +349,40 @@ def baseline_words(b: dict) -> str:
     return out
 
 
+#: `baseline_words`'s measured line, read back (SEL-083, REVIEW-006 F-06). The opt-in record states the baseline "as
+#: `seldon dispatch status` prints it" (AD-037-R9 as amended), so the record's statement carries that line and this is
+#: its one reader. A median or p80 of `None` is a window with finishes and no first launch.
+_BASELINE_RE = re.compile(
+    r"last (?P<days>\d+) days: (?P<launches>\d+) launch\(es\), wait median (?P<wait_h_median>None|[\d.]+) h, "
+    r"p80 (?P<wait_h_p80>None|[\d.]+) h, (?P<over_24h>\d+) over 24 h; (?P<merged>\d+) merged, "
+    r"(?P<merge_blocked>\d+) merge-blocked")
+
+
+def parse_baseline_words(text: str) -> dict | None:
+    """The figures of the first `baseline_words` line in `text`, or None when it holds none.
+
+    `seldon dispatch status`'s "no launch in the last N days" is not a baseline: it measured nothing, and the
+    comparison R9 asks for (the merge-blocked share of finishes) has nothing to compare with."""
+    m = _BASELINE_RE.search(text or "")
+    if not m:
+        return None
+    g = m.groupdict()
+    out = {k: int(g[k]) for k in ("days", "launches", "over_24h", "merged", "merge_blocked")}
+    for k in ("wait_h_median", "wait_h_p80"):
+        out[k] = None if g[k] == "None" else float(g[k])
+    finishes = out["merged"] + out["merge_blocked"]
+    out["blocks_per_finish"] = None if not finishes else out["merge_blocked"] / finishes
+    return out
+
+
 #: This repository: AD-037 and its register live here, so the dispatcher of any project reads its opt-ins from here too.
 SELDON_ROOT = Path(__file__).resolve().parents[2]
 
 
-def parallel_opted_in(project_dir: Path, config: dict) -> bool:
-    """AD-037-R9 AT THE DISPATCHER (QC-001 premise 7: the hold was a test, not a refusal). True when an accepted record
-    anchored at AD-037-R9 names this project in its scope. Records are read from this project's register and its
-    imports, and from seldon's register, where AD-037 lives; a project with no register of its own reads seldon's."""
-    from seldon.core import decisions, stations
-    # R9's first condition, read from the code path (QC-002 Part D): R6 (a) to (d) are live for the sessions a
-    # parallel pass would launch. Until they are, no record opts a project in.
-    if not stations.stations_live()["all"]:
-        return False
-    repo = Path(project_dir).resolve().name
+def parallel_records(project_dir: Path, config: dict) -> list:
+    """Every record a project's opt-in is read from: this project's register and its imports, and seldon's register,
+    where AD-037 lives; a project with no register of its own reads seldon's."""
+    from seldon.core import decisions
     seldon_cfg = yaml.safe_load((SELDON_ROOT / "seldon.yaml").read_text(encoding="utf-8")) or {}
     recs = []
     for root, cfg in ((Path(project_dir), config or {}), (SELDON_ROOT, seldon_cfg)):
@@ -326,20 +390,59 @@ def parallel_opted_in(project_dir: Path, config: dict) -> bool:
             continue
         u = decisions.universe(root, cfg)
         recs += [r for rp in u.scope_repos() for r in u.records(rp).values()]
-    return repo in parallel_opt_ins(recs)
+    return recs
 
 
-def parallel_findings(seldon_yaml: Path, opted_in: set[str]) -> list[str]:
-    """A `dispatch:` block whose `max_parallel` is above 1 for a repository with no opt-in record (AD-037-R9)."""
+def configured_max_parallel(config: dict | None) -> int:
+    """`dispatch.max_parallel` as the project's `seldon.yaml` states it, `MAX_PARALLEL_DEFAULT` when absent."""
+    n = ((config or {}).get("dispatch") or {}).get("max_parallel", MAX_PARALLEL_DEFAULT)
+    return n if isinstance(n, int) and not isinstance(n, bool) else MAX_PARALLEL_DEFAULT
+
+
+def parallel_opted_in(project_dir: Path, config: dict) -> bool:
+    """AD-037-R9 AT THE DISPATCHER (QC-001 premise 7: the hold was a test, not a refusal). True when an accepted record
+    anchored at AD-037-R9 names this project in its scope and states its baseline (`parallel_opt_ins`), and the
+    project's configured `max_parallel` is within what its records allow (SEL-083, REVIEW-006 F-06: above
+    `PARALLEL_FIRST_MAX` only once a comparison record exists, `parallel_cap`). Records: `parallel_records`."""
+    from seldon.core import stations
+    # R9's first condition, read from the code path (QC-002 Part D): R6 (a) to (d) are live for the sessions a
+    # parallel pass would launch. Until they are, no record opts a project in.
+    if not stations.stations_live()["all"]:
+        return False
+    repo = Path(project_dir).resolve().name
+    recs = parallel_records(project_dir, config)
+    if repo not in parallel_opt_ins(recs):
+        return False
+    if configured_max_parallel(config) > PARALLEL_FIRST_MAX:
+        return parallel_cap(parallel_readings(recs).get(repo, [])) is None
+    return True
+
+
+def parallel_findings(seldon_yaml: Path, readings: dict) -> list[str]:
+    """AD-037-R9 as amended over one `seldon.yaml`, given the portfolio's `parallel_readings`: a `max_parallel` above 1
+    for a repository with no opt-in record that states its baseline; above `PARALLEL_FIRST_MAX` with no comparison
+    record (SEL-083, REVIEW-006 F-06); and any record anchored at AD-037-R9 naming the repository that states no
+    baseline, whatever its `max_parallel`, since that record opts nothing in and says nothing it was written to say."""
     cfg = yaml.safe_load(Path(seldon_yaml).read_text(encoding="utf-8")) or {}
     block = cfg.get("dispatch")
     if not isinstance(block, dict):
         return []
     n = block.get("max_parallel", MAX_PARALLEL_DEFAULT)
     repo = Path(seldon_yaml).resolve().parent.name
+    mine = readings.get(repo, [])
+    out = [f"{seldon_yaml}: {r['id']} is anchored at AD-037-R9 and names {repo!r}, but its statement states no "
+           f"baseline as `seldon dispatch status` prints it (\"last 7 days: N launch(es), wait median ...\"; AD-037 "
+           f"ADDENDUM 10), so it opts nothing in" for r in mine if not r["baseline"]]
     if isinstance(n, int) and not isinstance(n, bool) and n <= 1:
-        return []
-    if repo in opted_in:
-        return []
-    return [f"{seldon_yaml}: dispatch.max_parallel is {n!r} with no accepted record anchored at AD-037-R9 naming "
-            f"{repo!r} in its scope (AD-037-R9: parallel dispatch stays at 1)"]
+        return out
+    cap = parallel_cap(mine)
+    if cap == MAX_PARALLEL_DEFAULT:
+        return out + [f"{seldon_yaml}: dispatch.max_parallel is {n!r} with no accepted record anchored at AD-037-R9 "
+                      f"naming {repo!r} in its scope and stating its baseline (AD-037-R9: parallel dispatch stays "
+                      f"at 1)"]
+    if cap is not None and not (isinstance(n, int) and not isinstance(n, bool) and n <= cap):
+        return out + [f"{seldon_yaml}: dispatch.max_parallel is {n!r}, above the first opt-in's {cap}, and no "
+                      f"comparison record exists ({PARALLEL_BASELINE_DAYS} days after "
+                      f"{next(r['id'] for r in mine if r['baseline'])}, stating the "
+                      f"same reading; AD-037-R9 as amended, ADDENDUM 10)"]
+    return out

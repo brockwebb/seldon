@@ -1,0 +1,24 @@
+event: amend
+id: seldon:AD-038-R52
+date: '2026-12-01'
+decided_by: cc:1a74cdad
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_23_a_coordinators_held_task_escalates_to_the_operator_once_at_its_second_ring.md:48: Amends AD-038-R52'
+- cc_tasks/2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk.md
+reason: 'SEL-083 (REVIEW-006 F-03): nothing in seldon read dispatch_held; factory''s coordinator tick reads the blocked state (FAC-132) but a coordinator that is down or does not clear a block left it ringing into nothing; an escalation policy''s next receiver, once per block, at the second ring'
+amendment:
+  clause: a coordination-lane task's ring runs no notifier
+  text: the ring numbered dispatch.held_coordinator_escalate_ring (default 2) of a dispatcher-written block runs notify once, saying the coordinator has not cleared it (AD-038 ADDENDUM 23)
+changes:
+  statement: 'A held task in the project''s coordination lane is the coordinator''s: its ring is recorded as `dispatch_held` with `owner: coordinator` and `notify` is not run for it, except that the ring numbered `dispatch.held_coordinator_escalate_ring` (default 2; 0 never; 1 refused) of a block the dispatcher wrote runs `notify` once, saying the coordinator has not cleared it; every other held task''s ring carries `owner: person` and rings `notify` as R36 says; the ring''s remedy reads a dispatcher block reason past its `dispatcher: ` prefix'
+  consumer:
+  - cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26.md
+  - cc_tasks/2026-12-01_sel_083_a_coordinators_held_task_has_a_reader_or_a_page_the_lane_look_reserves_running_launches_disk.md
+  - seldon/commands/dispatch.py
+  - seldon/core/dispatch.py
+  - seldon.yaml
+  - tests/test_sel074_four_filings.py
+  - tests/test_sel083_held_reservation_remedy.py
+written_by: seldon decision 0.1.0
+provisional_id: 5c5c4f23d106fc8a6935d99b4e53fb0198eb44ed4a5061bafd2e53ac39874055
