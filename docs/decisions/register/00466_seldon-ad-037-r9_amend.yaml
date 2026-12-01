@@ -1,3 +1,4 @@
+seq: 466
 event: amend
 id: seldon:AD-037-R9
 date: '2026-11-30'
@@ -23,3 +24,5 @@ changes:
   - tests/test_sel075_parallel_ruling.py
 written_by: seldon decision 0.1.0
 provisional_id: 6c32b5d45ada7f569ee2ab0f1e7f9f46a62ddc0c3fdc1238b61bb5cbd28746a5
+prev_hash: f91046f5b425d740490c240a2efc45aabe392aa0b9ad8621e450f544a02dba74
+record_hash: bfc5679769cfd4bbf88f74cf5f1bb311b22621a2c678661f4c57b592701d3631
