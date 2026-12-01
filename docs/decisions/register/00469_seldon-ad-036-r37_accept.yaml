@@ -1,3 +1,4 @@
+seq: 469
 event: accept
 id: seldon:AD-036-R37
 date: '2026-12-01'
@@ -36,3 +37,5 @@ consumer:
 - tests/test_sel084_registration_records_a_missing_verdict.py
 written_by: seldon decision 0.1.0
 provisional_id: 0644c75175c37837408dfe186e1a6d82f856f9c8ef3572b832dd70f5aec48446
+prev_hash: df0753ffa241ddb1e4d31eb6f44a8be77a7c2eaceb2261204f0ac63d4b88734f
+record_hash: a483b3c03cd7ba6af12ffdb9d1d9dbdef0c95568c378a1c30acccad283ea9a71
