@@ -49,6 +49,9 @@ class StubLibrary:
     def search(self, query, k=None):
         return {"query": query, "release": "lib.json", "sha256": self.sha, "rows": self.rows, "hits": []}
 
+    def close(self):
+        """`Library.close`'s stand-in: `verify_note` closes an arm it built itself (SEL-084's registration verify)."""
+
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}

@@ -1576,6 +1576,20 @@ def register_task_file(
     # commit this file" rather than as a field an older writer never knew about.
     artifact_id = str(uuid.uuid4())
     source_commit = None
+    # SEL-084 (factory filing 1e0c0dea): a governing note held for having NO verdict for its bytes gets one now, after
+    # every refusal, so nothing is recorded for a registration that then refuses. A committed addendum reached main
+    # with none (the commit gate exempts addenda; a baseline base is never verified), and the first task naming it
+    # was refused at the dispatcher and waited for a person. A FAIL is recorded and still holds the task.
+    pa_before = (prior_art.append_state(project_dir, prior_art.prior_art_paths(project_dir, config))
+                 if holds and not is_filing else {})
+    verified_now = gc.verify_missing(project_dir, config, holds) if holds and not is_filing else []
+    if verified_now:
+        holds = prior_art.registration_holds(task_path, project_dir, config)
+        if plan is not None:
+            ledger, refusal = gc.ledger_paths(project_dir, config, verified_now)
+            if refusal:
+                raise ValueError(f"{refusal} File: {rel_path}")
+            plan.ledger_paths = list(dict.fromkeys([*plan.ledger_paths, *ledger]))
     if plan is not None:
         # SEL-006 Part A: the notes, their rulings' records, the verdict and the task file in ONE commit,
         # through the hooks. A refused commit is a refused registration: nothing is created.
@@ -1597,6 +1611,17 @@ def register_task_file(
         if failure:
             say(f"Warning: {rel_path} was not committed at registration ({failure}); "
                 "the standing dispatcher's next pass commits it.")
+    if verified_now and plan is None:
+        # The verdict commits as `seldon prior-art verify`'s own does (AD-036-R11): path-scoped, through the hooks,
+        # only the lines this run appended. Never silently left dirty: a reason is said, as the CLI says it.
+        notes = ", ".join(n for n, _v in verified_now)
+        outcome = prior_art.commit_appends(project_dir, config, pa_before,
+                                           f"record: prior-art verify {notes} at the registration of {rel_path} "
+                                           f"(AD-036-R11, SEL-084)")
+        if not outcome.get("committed") and outcome.get("reason") not in ("nothing_to_commit", "not_a_work_tree"):
+            say(f"Warning: the verdict for {notes} was NOT committed ({outcome.get('reason')}"
+                f"{': ' + outcome['stderr'] if outcome.get('stderr') else ''})"
+                + ("; the dispatcher's next pass commits it" if outcome.get("reason") == "lease_held" else ""))
     artifact_id = create_artifact(
         project_dir=project_dir,
         driver=driver,
@@ -1684,6 +1709,8 @@ def register_task_file(
             f"{': ' + ', '.join(record_commit['foreign_actors']) if record_commit.get('foreign_actors') else ''}"
             f"{': ' + record_commit['stderr'] if record_commit.get('stderr') else ''}); "
             f"the dispatcher refuses every task on c7 until they are")
+    for note, v in verified_now:
+        say(gc.verified_line(note, v["verdict"], v["sha256"]))
     for h in holds:
         say(gc.hold_line(h["note"], h["why"]))
     say("")
@@ -1704,6 +1731,8 @@ def register_task_file(
             "edges_written": written, "warning": warning, "source_commit": source_commit,
             "after": predecessors, "after_edges": after_edges,
             "sequencing_warning": sequencing_warning, "holds": holds, "record_commit": record_commit,
+            "verified_at_registration": [{"note": n, "verdict": v["verdict"], "sha256": v["sha256"]}
+                                         for n, v in verified_now],
             "refiles": [h.artifact_id for h in refiled], "name_warning": name_warning}
 
 

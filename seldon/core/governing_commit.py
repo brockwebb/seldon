@@ -114,6 +114,12 @@ def hold_line(note: str, why: str) -> str:
             f"as governing_unverified until `seldon prior-art verify {note}` passes (AD-036 ADDENDUM 05).")
 
 
+def verified_line(note: str, verdict: str, sha256: str) -> str:
+    """The one line registration prints for a verdict it produced for a governing note that had none (SEL-084).
+    Shared by `seldon cc register` and the MCP tool, as `hold_line` is."""
+    return f"  verified at registration: {note}: {verdict} (sha256 {sha256[:12]}, AD-036-R4, SEL-084)"
+
+
 def _design_settings(project_dir: Path, config: dict) -> tuple[str, tuple]:
     pa_block = config.get("prior_art")
     if isinstance(pa_block, dict):
@@ -231,6 +237,44 @@ def verify(project_dir: Path, config: dict, pending: list[Pending], library=None
             refusals.append(f"{UNVERIFIED}: {pn.note}: prior-art verdict is fail (recorded): "
                             + "; ".join(v.problems))
     return done, refusals
+
+
+def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -> list:
+    """Produce the verdict a held governing note is MISSING: verify each note c14 would hold for having no verdict at
+    all for its current bytes, and record what the receipts say (SEL-084, factory filing 1e0c0dea).
+
+    `holds` are `prior_art.registration_holds` rows, the rows the dispatcher's c14 refuses on, so the note verified
+    is the path c14 judges (an addendum named on a Governing line is verified as itself, as `seldon prior-art verify`
+    does). A note with a recorded verdict for these bytes is skipped: a recorded FAIL is work for an agent (complete
+    the prior-art section), not for a re-run. The verdict is never waived: a FAIL is recorded and the task stays held.
+
+    Why: an addendum is exempt from the commit gate (AD-036-R7: it completes its base note's section) and a baseline
+    base note is never verified, so an addendum reached main with no verdict and the first task naming it was refused
+    and waited for a person. Three of the four addenda the census found held tasks that way pass unchanged
+    (`docs/evidence/sel084/unverified_notes.md`). Registration is the one point every task passes through, Desktop's
+    included (the reconciler registers through the same function), and the first at which a note is governing.
+
+    Returns ``[(note, verdict payload)]`` for the notes verified here.
+    """
+    from seldon.core import prior_art as pa
+
+    if not isinstance(config.get("prior_art"), dict) or not holds:
+        return []
+    have = pa.verdicts(project_dir, config)
+    missing = [h for h in holds if h.get("note") and h.get("sha256")
+               and (have.get(h["note"]) or {}).get(h["sha256"]) is None]
+    if not missing:
+        return []
+    s = pa.settings(project_dir, config)
+    internal = pa.Internal(s)
+    done = []
+    for h in missing:
+        # `library=None` lets `verify_note` own the arm and close it (a rebuilt release's temporary index goes with
+        # it); a caller's arm (tests) is the caller's to close.
+        v = pa.verify_note(Path(project_dir) / h["note"], s, internal=internal, library=library)
+        pa.record_verdict(v, project_dir, config)
+        done.append((h["note"], v.as_payload()))
+    return done
 
 
 # ----------------------------------------------------------------------------------------- plan

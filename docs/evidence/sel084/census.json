@@ -1,0 +1,1418 @@
+{
+ "refusals": [
+  {
+   "repo": "seldon",
+   "task_id": "7ddfd29e-f687-485b-8155-b74dde7da3b4",
+   "source_file": "cc_tasks/2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task.md",
+   "first_seen": "2026-12-01T08:08:49.631721Z",
+   "stuck_at": "2026-12-01T09:32:16.205393Z",
+   "launched_after": "2026-12-01T11:01:10.622004Z",
+   "states": [
+    [
+     "2026-12-01T11:01:04.527470Z",
+     "accepted"
+    ],
+    [
+     "2026-12-01T11:01:04.612019Z",
+     "in_progress"
+    ],
+    [
+     "2026-12-01T12:21:59.249978Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [
+    "docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md"
+   ],
+   "notes": [
+    {
+     "note": "docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+     "added": "e398b1c8e471b508c53cb49905a6d2607126cdbd 2026-11-30T12:56:19-05:00 fix: no append lands in the event store between the merge round's journal commit and its fast-forward (SEL-078, AD-034-R43)",
+     "verdicts": [
+      {
+       "ts": "2026-12-01T10:38:54.560541+00:00",
+       "as": "own",
+       "sha": "062ee3a4216b",
+       "verdict": "fail"
+      },
+      {
+       "ts": "2026-12-01T10:50:15.174461+00:00",
+       "as": "own",
+       "sha": "2b2254436474",
+       "verdict": "pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "seldon",
+   "task_id": "b0ce4240-130f-4a1f-99ca-e811cfe4ff99",
+   "source_file": "cc_tasks/2026-12-01_sel_082_a_filing_a_return_closes_records_that_return_and_the_readme_test_reads_the_lazy_groups_command_list.md",
+   "first_seen": "2026-12-01T09:32:16.166216Z",
+   "stuck_at": "2026-12-01T11:00:49.311621Z",
+   "launched_after": null,
+   "states": [],
+   "governing_paths": [
+    "docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md"
+   ],
+   "notes": [
+    {
+     "note": "docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md",
+     "added": "1e2c9f049179222faeb0f332d6f03dc9e3ee3133 2026-11-30T01:25:32-05:00 fix: SEL-074 Part A, four filings answered (d1a92cfa, b5456536, 4d672464, 029f48fe); FC-26 superseded (993778c4)",
+     "verdicts": []
+    }
+   ]
+  },
+  {
+   "repo": "seldon",
+   "task_id": "e9911bb1-ff6a-4c83-9e1c-7e053fec8458",
+   "source_file": null,
+   "first_seen": null,
+   "stuck_at": null,
+   "terminal_reason": null,
+   "held_at": "2026-10-15T12:13:05.110583Z",
+   "launched_after": null,
+   "states": [
+    [
+     "2026-10-09T19:23:35.814329Z",
+     "accepted"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "seldon",
+   "task_id": "ac82552e-f9d0-45a2-9611-d54da55c8a7b",
+   "source_file": "cc_tasks/2026-10-19_STD-001_tracked_dirs_everywhere.md",
+   "first_seen": null,
+   "stuck_at": null,
+   "terminal_reason": "Held governing_unverified: the task text named the AD-036 self-test addendum by path as a file to correct, and registration took it as a governing note; its library receipts fail against the current library release (PA-002). Re-issued as STD-001R naming it without the path.",
+   "held_at": "2026-10-20T02:43:54.069148Z",
+   "launched_after": null,
+   "states": [
+    [
+     "2026-10-20T02:43:54.077875Z",
+     "superseded"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "seldon",
+   "task_id": "7f5de59e-2ed2-42eb-96f9-9356e87b3de0",
+   "source_file": "cc_tasks/2026-10-20_DISP-003_gate_runs_the_branch_code.md",
+   "first_seen": null,
+   "stuck_at": null,
+   "terminal_reason": "Held governing_unverified for naming the addendum it repairs in a premise. Re-issued as DISP-003R with the path removed and the registration heuristic itself added as a fourth defect to fix.",
+   "held_at": "2026-10-20T20:57:19.285529Z",
+   "launched_after": null,
+   "states": [
+    [
+     "2026-10-20T20:57:19.311558Z",
+     "superseded"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "squiddy",
+   "task_id": "89aa7486-a92b-416c-aad1-40e4a421c7e8",
+   "source_file": "cc_tasks/2026-11-26_SQ-146_init_refuses_a_spec_its_emitter_cannot_write_and_an_acquire_halt_from_a_missing_archive_directory_clears_when_the_directory_exists.md",
+   "first_seen": "2026-11-26T13:16:50.410614Z",
+   "stuck_at": "2026-11-26T13:27:03.129616Z",
+   "launched_after": "2026-11-26T18:06:19.519276Z",
+   "states": [
+    [
+     "2026-11-26T18:06:15.663474Z",
+     "accepted"
+    ],
+    [
+     "2026-11-26T18:06:15.964500Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-26T20:10:10.017782Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "task_id": "69440348-f75c-40bc-983f-ad4e98a4129d",
+   "source_file": "cc_tasks/2026-11-07_HB-130R_the_event_stream_and_the_live_page_the_blackboard_served_over_sse_and_the_final_page_hashes_to_the_static_render.md",
+   "first_seen": "2026-11-08T19:01:15.096830Z",
+   "stuck_at": "2026-11-08T19:11:54.148064Z",
+   "launched_after": "2026-11-08T22:35:15.963490Z",
+   "states": [
+    [
+     "2026-11-08T22:35:13.617357Z",
+     "accepted"
+    ],
+    [
+     "2026-11-08T22:35:13.677451Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-08T23:20:26.746441Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "task_id": "e04e3e92-6875-4096-a71f-d323eee333a3",
+   "source_file": "cc_tasks/2026-11-08_HB-134R2_the_view_requirements_every_panel_and_layer_as_a_requirement_traced_to_its_design_note_its_test_and_its_review_finding.md",
+   "first_seen": "2026-11-08T19:01:15.096830Z",
+   "stuck_at": "2026-11-08T19:11:54.581465Z",
+   "launched_after": "2026-11-08T23:25:41.267078Z",
+   "states": [
+    [
+     "2026-11-08T23:25:38.876847Z",
+     "accepted"
+    ],
+    [
+     "2026-11-08T23:25:38.952191Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-09T00:02:24.268552Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "task_id": "86830c40-e13e-4b49-8aed-1a7c80862f80",
+   "source_file": "cc_tasks/2026-11-24_HB-225_dn030_addendum_03_is_in_the_register_and_main_is_green.md",
+   "first_seen": "2026-11-24T07:54:06.892363Z",
+   "stuck_at": "2026-11-24T08:04:15.008281Z",
+   "launched_after": "2026-11-24T09:20:27.753078Z",
+   "states": [
+    [
+     "2026-11-24T09:20:24.477289Z",
+     "accepted"
+    ],
+    [
+     "2026-11-24T09:20:24.529875Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-24T12:51:48.900990Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [
+    "docs/design/2026-11-23_DN-030_ADDENDUM_03_what_hz24_decided_and_what_the_submission_night_showed.md"
+   ],
+   "notes": [
+    {
+     "note": "docs/design/2026-11-23_DN-030_ADDENDUM_03_what_hz24_decided_and_what_the_submission_night_showed.md",
+     "added": "4599ee351dd83204bad34c5d3ab66db15e701c0b 2026-11-23T23:47:31-05:00 desktop: design: 2026-11-23_DN-030_ADDENDUM_03_what_hz24_decided_and_what_the_submission_night_showed.md",
+     "verdicts": [
+      {
+       "ts": "2026-11-24T09:19:44.261394+00:00",
+       "as": "own",
+       "sha": "6bf801012167",
+       "verdict": "pass"
+      },
+      {
+       "ts": "2026-11-25T14:04:09.116162+00:00",
+       "as": "addendum of docs/design/2026-11-25_DN-030_ADDENDUM_04_what_hz25_decided_on_the_test_regime_and_the_warning_panel.md",
+       "sha": "6bf801012167",
+       "verdict": "pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "critical-thinking-ai",
+   "task_id": "52db96cd-7594-44b3-8a77-004c2cd5a4e0",
+   "source_file": "cc_tasks/2026-11-29_REVIEW-001-F1R_glaser_1941_leaves_the_graph_by_the_kits_retirement_and_a_release_is_cut.md",
+   "first_seen": "2026-11-30T01:13:58.856788Z",
+   "stuck_at": "2026-11-30T02:18:11.822032Z",
+   "launched_after": "2026-11-30T07:30:35.208876Z",
+   "states": [
+    [
+     "2026-11-30T07:30:28.562485Z",
+     "accepted"
+    ],
+    [
+     "2026-11-30T07:30:28.611522Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-30T09:05:26.849746Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [
+    "docs/design/DN-001_ADDENDUM_07_a_citation_is_verified_by_linking_one_record_under_one_rule_for_every_row.md"
+   ],
+   "notes": [
+    {
+     "note": "docs/design/DN-001_ADDENDUM_07_a_citation_is_verified_by_linking_one_record_under_one_rule_for_every_row.md",
+     "added": "f9cc0516951ba1fcd8565a7de94c6a00a77a4264 2026-11-29T19:46:43-05:00 register: draft: cc_tasks/2026-11-29_REVIEW-001-F1R_glaser_1941_leaves_the_graph_by_the_kits_retirement_and_a_release_is_cut.md with its governing note(s) docs/design/DN-001_book_and_course_design.md \u2014 task 52db96cd (REVIEW-001-F1R glaser 1941 leaves the graph by the kits retirement and a release is cut) committed by its registration (SEL-006, DESK-001)",
+     "verdicts": [
+      {
+       "ts": "2026-11-30T07:21:19.727330+00:00",
+       "as": "own",
+       "sha": "f4ba1d28485f",
+       "verdict": "pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "critical-thinking-ai",
+   "task_id": "e656ec3e-f038-4a35-8ff3-535d7fd19fa1",
+   "source_file": "cc_tasks/2026-11-30_REVIEW-002-F1R_the_1984_jasa_item_leaves_the_graph_by_the_kits_retirement_and_a_release_is_cut.md",
+   "first_seen": "2026-11-30T05:57:21.582379Z",
+   "stuck_at": "2026-11-30T07:11:18.092664Z",
+   "launched_after": "2026-11-30T12:19:17.400344Z",
+   "states": [
+    [
+     "2026-11-30T12:19:10.371502Z",
+     "accepted"
+    ],
+    [
+     "2026-11-30T12:19:10.438866Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-30T13:44:15.604660Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [
+    "docs/design/DN-001_ADDENDUM_07_a_citation_is_verified_by_linking_one_record_under_one_rule_for_every_row.md"
+   ],
+   "notes": [
+    {
+     "note": "docs/design/DN-001_ADDENDUM_07_a_citation_is_verified_by_linking_one_record_under_one_rule_for_every_row.md",
+     "added": "f9cc0516951ba1fcd8565a7de94c6a00a77a4264 2026-11-29T19:46:43-05:00 register: draft: cc_tasks/2026-11-29_REVIEW-001-F1R_glaser_1941_leaves_the_graph_by_the_kits_retirement_and_a_release_is_cut.md with its governing note(s) docs/design/DN-001_book_and_course_design.md \u2014 task 52db96cd (REVIEW-001-F1R glaser 1941 leaves the graph by the kits retirement and a release is cut) committed by its registration (SEL-006, DESK-001)",
+     "verdicts": [
+      {
+       "ts": "2026-11-30T07:21:19.727330+00:00",
+       "as": "own",
+       "sha": "f4ba1d28485f",
+       "verdict": "pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "factory",
+   "task_id": "6429918d-d2de-4dc1-b7d1-5e1417e91970",
+   "source_file": "cc_tasks/2026-11-29_FAC-81_review003_queued_findings_in_the_one_shot_after_action_search_and_extraction_tools.md",
+   "first_seen": "2026-11-29T00:43:45.345803Z",
+   "stuck_at": "2026-11-29T00:59:14.997936Z",
+   "launched_after": "2026-11-29T04:07:09.505336Z",
+   "states": [
+    [
+     "2026-11-29T04:07:05.503664Z",
+     "accepted"
+    ],
+    [
+     "2026-11-29T04:07:05.582735Z",
+     "in_progress"
+    ],
+    [
+     "2026-11-29T04:32:23.342635Z",
+     "completed"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "factory",
+   "task_id": "1e730ba2-f243-487e-a050-c178d84dc073",
+   "source_file": "cc_tasks/2026-12-01_FAC-155_the_orchestration_design_note_is_written_from_the_held_scheduling_works_from_a_dependency_and_blast_radius_graph.md",
+   "first_seen": "2026-12-01T13:03:34.580935Z",
+   "stuck_at": "2026-12-01T13:17:31.583281Z",
+   "launched_after": null,
+   "states": [],
+   "governing_paths": [],
+   "notes": []
+  },
+  {
+   "repo": "factory",
+   "task_id": "2ac39bc3-a431-4d84-90c9-5ed96ba1cbea",
+   "source_file": "cc_tasks/2026-11-30_FAC-122_where_the_disk_went_inside_the_repositories_is_measured_and_factorys_merged_worktrees_are_removed.md",
+   "first_seen": null,
+   "stuck_at": null,
+   "terminal_reason": "Refused governing_unverified: its Governing line named factory DN-009, a draft with no prior-art verdict. Re-filed unchanged without that line as FAC-122R.",
+   "held_at": "2026-11-30T03:52:32.175188Z",
+   "launched_after": null,
+   "states": [
+    [
+     "2026-11-30T03:52:32.175237Z",
+     "superseded"
+    ]
+   ],
+   "governing_paths": [],
+   "notes": []
+  }
+ ],
+ "unverified": {
+  "seldon": {
+   "count": 59,
+   "baseline": 56,
+   "rows": [
+    {
+     "note": "docs/design/AD-013_ADDENDUM_03_a_requirement_carries_its_disposition_and_a_desktop_thread_can_write_one.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0fa4a1fc1f7c); run `seldon prior-art verify docs/design/AD-013_ADDENDUM_03_a_requirement_carries_its_disposit",
+     "added": "2026-11-26T21:41:52-05:00 docs(decisions): AD-036 ADDENDUM 16, AD-038 ADDENDUM 15, AD-013 ADDENDUM 03 with their records (SEL-052)"
+    },
+    {
+     "note": "docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 75485a3dccbc); run `seldon prior-art verify docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix",
+     "added": "2026-11-30T01:25:32-05:00 fix: SEL-074 Part A, four filings answered (d1a92cfa, b5456536, 4d672464, 029f48fe); FC-26 superseded (993778c4)"
+    },
+    {
+     "note": "docs/design/AD-033_ADDENDUM_01_register_numbers_at_merge.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 f60f49c6bd9c); run `seldon prior-art verify docs/design/AD-033_ADDENDUM_01_register_numbers_at_merge.md` (AD-",
+     "added": "2026-10-20T22:40:58-04:00 LOOP-001: Stop gate ends on no progress; register numbers branch records at merge"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_01_worktree_is_the_only_mode.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 028b0c9c9f61); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_01_worktree_is_the_only_mode.md` (AD-",
+     "added": "2026-10-17T14:54:20-04:00 feat: FRICTION-002 Parts B-D \u2014 every task in a Claude Code worktree, Stop-hook completion gate, auto mode with the"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_02_breaker_does_not_veto_green.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4284e1d07454); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_02_breaker_does_not_veto_green.md` (A",
+     "added": "2026-10-19T20:09:15-04:00 docs(AD-034): ADDENDUM 02, three rules amending R5/R6 and ADDENDUM 01; kill rule applied: permission_mode back to "
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_03_kept_work_is_regated_in_place.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 2b1424ed8568); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_03_kept_work_is_regated_in_place.md` ",
+     "added": "2026-10-20T17:41:15-04:00 docs: AD-034 ADDENDUM 03, kept work blocked by its Stop gate is re-gated in place (AD-034-R10)"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_04_stop_gate_ends_on_no_progress.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 8efe2b924196); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_04_stop_gate_ends_on_no_progress.md` ",
+     "added": "2026-10-20T22:40:58-04:00 LOOP-001: Stop gate ends on no progress; register numbers branch records at merge"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b13516ffb1bb); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_",
+     "added": "2026-10-23T20:41:10-04:00 feat: every governed repo declares its append-only logs merge=union (ATTR-001, AD-034 ADDENDUM 05)"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_08_the_merge_requires_the_declared_pass_record.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 5bd5eefba222); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_08_the_merge_requires_the_declared_pa",
+     "added": "2026-11-06T09:45:16-05:00 feat(dispatch): the merge requires the project's declared pass record; unrunnable is a refusal (SEL-024 A, B)"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 8b5d253e9f68); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_",
+     "added": "2026-11-12T01:23:38-05:00 docs(SEL-038 Part A): AD-034 ADDENDUM 09 (R19, R20) and AD-036 ADDENDUM 13 (R23, R24), with their register records"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 da5d157ba789); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redr",
+     "added": "2026-11-29T01:09:44-05:00 decision: SEL-065 AD-038 ADDENDUM 18, AD-037 ADDENDUM 07, AD-036 ADDENDUM 18, AD-034 ADDENDUM 16; seven pending re"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_17_a_check_that_cannot_fail_is_no_evidence_a_refused_scheduled_run_rings_and_r41_reads_the_dispatchers_own_blocks.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 c501a672f605); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_17_a_check_that_cannot_fail_is_no_evi",
+     "added": "2026-11-29T14:14:39-05:00 docs: SEL-070 rulings, AD-038 ADDENDUM 20, AD-034 ADDENDUM 17, AD-037 ADDENDUM 08, and their register records"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_18_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_completion_records_what_it_names.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 cf735bdfa47b); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_18_merge_evidence_is_judged_on_the_ar",
+     "added": "2026-11-29T21:12:48-05:00 docs: SEL-072 rulings, AD-034 ADDENDUM 18, AD-037 ADDENDUM 09, AD-038 ADDENDUM 21, and their register records"
+    },
+    {
+     "note": "docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e46495046a4f); run `seldon prior-art verify docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_e",
+     "added": "2026-12-01T06:53:08-05:00 docs(SEL-081): AD-034 ADDENDUM 20 and AD-034-R44, one store path and a bounded lock wait"
+    },
+    {
+     "note": "docs/design/AD-035_ADDENDUM_01_prior_art_verified.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b0d71a1bfb20); run `seldon prior-art verify docs/design/AD-035_ADDENDUM_01_prior_art_verified.md` (AD-036-R4)",
+     "added": "2026-10-09T15:34:41-04:00 PA-001 Part G (AD-036-R7): AD-036 and AD-035 verified as written (both FAIL: prose, no receipts), then completed b"
+    },
+    {
+     "note": "docs/design/AD-035_ADDENDUM_02_pinned_roles.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e40cd03bc8f2); run `seldon prior-art verify docs/design/AD-035_ADDENDUM_02_pinned_roles.md` (AD-036-R4)",
+     "added": "2026-10-13T22:19:06-04:00 MODEL-003: a role names a family or a model; per-model parameter catalog (AD-035 ADDENDUM 02, R9-R12)"
+    },
+    {
+     "note": "docs/design/AD-035_ADDENDUM_03_a_run_holds_the_lock_and_a_project_declares_its_pilot.md",
+     "exempt_at_commit": true,
+     "ever_verdict": true,
+     "why": "prior-art verdict is fail: docs/design/AD-035_ADDENDUM_01_prior_art_verified.md:30 library receipt release_unavailable: release_unavailable: release sha256:fc7f",
+     "added": "2026-10-24T10:08:57-04:00 feat(SEL-009): models refresh defers while a run holds the lock (AD-035-R13, R14, R15)"
+    },
+    {
+     "note": "docs/design/AD-035_erratum_01_prior_art_overstated.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 c5a96263a4eb); run `seldon prior-art verify docs/design/AD-035_erratum_01_prior_art_overstated.md` (AD-036-R4",
+     "added": "2026-10-09T15:05:57-04:00 docs: AD-036 (prior-art receipts gate) and AD-035 erratum 01, as authored by Desktop 2026-10-09; the events of MOD"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_01_self_test.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 9b40ff3a4c63); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_01_self_test.md` (AD-036-R4)",
+     "added": "2026-10-09T15:34:41-04:00 PA-001 Part G (AD-036-R7): AD-036 and AD-035 verified as written (both FAIL: prose, no receipts), then completed b"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_02_commit_hook.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e0057e385995); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_02_commit_hook.md` (AD-036-R4)",
+     "added": "2026-10-09T22:25:58-04:00 HOOK-001 Part A: the commit gate of AD-036-R4 is a tracked git hook (seldon hooks install|status|pre-commit)"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4a91d1503e41); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md` (AD-036",
+     "added": "2026-10-11T07:34:49-04:00 SQ-010 Part 0: a prior_art block may be a ref to seldon's one definition; a verdict ledger for a project with no g"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_04_query_log_in_the_calling_repo.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 de7a731f12e7); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_04_query_log_in_the_calling_repo.md` ",
+     "added": "2026-10-14T11:37:42-04:00 DISP-c7 Parts A-B: the prior-art query log is the calling repo's and a run commits it (AD-036 ADDENDUM 04, R10-R12"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 dfaf19eed9a5); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_t",
+     "added": "2026-10-15T07:39:55-04:00 feat(DESK-001): the tool that writes a governed file commits it"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 95e24108c896); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release",
+     "added": "2026-10-20T11:38:56-04:00 docs(AD-036): ADDENDUM 06, a library receipt is re-run against the release it names; ten notes re-verified (PA-002"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 42de2be3af15); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_he",
+     "added": "2026-10-20T17:26:52-04:00 feat: self-citation receipts, and governing is the Governing header (DISP-003R Part B, AD-036 ADDENDUM 07)"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0bc9ea1cc09e); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md` (AD",
+     "added": "2026-10-22T21:19:20-04:00 fix(prior_art): a prior_art.ref resolves at the primary checkout (HOOK-002, AD-036 ADDENDUM 08)"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md",
+     "exempt_at_commit": true,
+     "ever_verdict": true,
+     "why": "prior-art verdict is fail: docs/design/AD-036_ADDENDUM_01_self_test.md:79 library receipt release_unavailable: release_unavailable: release sha256:fc7f31737a68.",
+     "added": "2026-10-28T10:31:44-04:00 docs: AD-036 ADDENDUM 09 (AD-036-R16), an answer files its own return; the paste section is retired"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 91b2a8f1f3fe); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_",
+     "added": "2026-11-06T08:38:23-05:00 design(SEL-023): AD-036 ADDENDUM 10 (R17, R18) and AD-038 ADDENDUM 08 (R19-R21), with their records"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_the_ledger_commits_with_its_note.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b1f77e8aba63); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_",
+     "added": "2026-11-08T13:40:05-05:00 feat(SEL-029 A): a receipt against a release the library no longer carries verifies against one it does"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e8ed08f702a6); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of",
+     "added": "2026-11-09T18:37:29-05:00 docs(SEL-036 Part E): AD-036 ADDENDUM 12, R21 and R22, with their register records"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 03cee3ae6e64); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union",
+     "added": "2026-11-12T01:23:38-05:00 docs(SEL-038 Part A): AD-034 ADDENDUM 09 (R19, R20) and AD-036 ADDENDUM 13 (R23, R24), with their register records"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 bc24e366fe7b); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the",
+     "added": "2026-11-26T21:41:52-05:00 docs(decisions): AD-036 ADDENDUM 16, AD-038 ADDENDUM 15, AD-013 ADDENDUM 03 with their records (SEL-052)"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 397238b85e68); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_f",
+     "added": "2026-11-29T01:09:44-05:00 decision: SEL-065 AD-038 ADDENDUM 18, AD-037 ADDENDUM 07, AD-036 ADDENDUM 18, AD-034 ADDENDUM 16; seven pending re"
+    },
+    {
+     "note": "docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 f0a8110101f7); run `seldon prior-art verify docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_it",
+     "added": "2026-11-30T01:25:32-05:00 fix: SEL-074 Part A, four filings answered (d1a92cfa, b5456536, 4d672464, 029f48fe); FC-26 superseded (993778c4)"
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_01_spend_floor_tool_boundary_liveness.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 a693e8273ec3); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_01_spend_floor_tool_boundary_liveness",
+     "added": "2026-10-19T10:55:40-04:00 docs(AD-037): ADDENDUM 01 R11-R13 spend floor, tool-boundary stop, reap liveness; redrive RECALL-001 and MCP-001 ("
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_02_a_check_runs_the_branch_code.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 108da05bd807); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_02_a_check_runs_the_branch_code.md` (",
+     "added": "2026-10-20T17:14:59-04:00 docs: AD-037 ADDENDUM 02, a station's check runs the tree's own code (AD-037-R14)"
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_04_a_terminal_task_stops_its_session.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0ce2116ec744); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_04_a_terminal_task_stops_its_session.",
+     "added": "2026-11-09T11:28:07-05:00 docs: AD-037 ADDENDUM 04 (R16) and AD-038 ADDENDUM 11 (R25), SEL-034's rulings"
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 fc1f56c54394); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_run",
+     "added": "2026-11-29T01:09:44-05:00 decision: SEL-065 AD-038 ADDENDUM 18, AD-037 ADDENDUM 07, AD-036 ADDENDUM 18, AD-034 ADDENDUM 16; seven pending re"
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_08_a_branch_andon_counts_in_the_stop_commands_shape_and_inside_its_launch.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 76c2117bbff2); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_08_a_branch_andon_counts_in_the_stop_",
+     "added": "2026-11-29T14:14:39-05:00 docs: SEL-070 rulings, AD-038 ADDENDUM 20, AD-034 ADDENDUM 17, AD-037 ADDENDUM 08, and their register records"
+    },
+    {
+     "note": "docs/design/AD-037_ADDENDUM_09_the_branch_andon_read_is_torn_down_and_status_shows_the_supervisors_inspection.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 23eaf955febb); run `seldon prior-art verify docs/design/AD-037_ADDENDUM_09_the_branch_andon_read_is_torn_down",
+     "added": "2026-11-29T21:12:48-05:00 docs: SEL-072 rulings, AD-034 ADDENDUM 18, AD-037 ADDENDUM 09, AD-038 ADDENDUM 21, and their register records"
+    },
+    {
+     "note": "docs/design/AD-037_erratum_01_the_environment_wait_threshold_rang_inside_a_producers_normal_window.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0616486e74da); run `seldon prior-art verify docs/design/AD-037_erratum_01_the_environment_wait_threshold_rang",
+     "added": "2026-11-28T01:40:35-05:00 decision: SEL-062 AD-038 ADDENDUM 17, AD-034 ADDENDUM 15, AD-037 erratum 01; ten pending records; PL-018"
+    },
+    {
+     "note": "docs/design/AD-037_erratum_02_the_disk_reservation_reads_every_look_and_live_launches_and_the_first_opt_in_cap_is_enforced.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 a0b0805753c5); run `seldon prior-art verify docs/design/AD-037_erratum_02_the_disk_reservation_reads_every_lo",
+     "added": "2026-12-01T05:01:35-05:00 fix: SEL-083 Part A, REVIEW-006 F-03 to F-07 and F-09"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_01_every_tool_runs_fresh.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 16f03528127c); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_01_every_tool_runs_fresh.md` (AD-036-",
+     "added": "2026-10-20T09:37:25-04:00 docs: AD-038 ADDENDUM 01, R3 extended to every MCP tool; CLAUDE.md drops the restart rule (MCP-001 Part B)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_03_the_ooda_between_chained_tasks_and_adoption.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 ef2b44401d26); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_03_the_ooda_between_chained_tasks_and",
+     "added": "2026-10-26T12:37:18-04:00 feat(dispatch): the Desktop OODA's MCP surface, its convention, and AD-038 ADDENDUM 03 (R10, R11)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_04_registration_runs_the_dispatchers_static_checks.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 7e201954ee62); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_04_registration_runs_the_dispatchers_",
+     "added": "2026-10-26T13:21:11-04:00 feat(dispatch,cc): registration runs the dispatcher's static checks; every non-candidate gets a reason line"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_05_task_numbers_allocated_and_headers_read_from_the_header_block.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 6797a5a0b936); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_05_task_numbers_allocated_and_headers",
+     "added": "2026-10-27T10:10:37-04:00 docs(decision): AD-038 ADDENDUM 05, rulings AD-038-R13 (task numbers allocated) and R14 (header block)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_06_the_hooks_installer_commits_what_it_writes.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 76ff2eae6d6b); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_06_the_hooks_installer_commits_what_i",
+     "added": "2026-10-27T11:03:17-04:00 docs(decision): AD-038 ADDENDUM 06, ruling AD-038-R15 (the hooks installer commits what it writes)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 aceb0a201f7b); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_",
+     "added": "2026-11-06T08:38:23-05:00 design(SEL-023): AD-036 ADDENDUM 10 (R17, R18) and AD-038 ADDENDUM 08 (R19-R21), with their records"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_09_the_dispatcher_cannot_dirty_its_own_tree.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 7828f3c840ee); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_09_the_dispatcher_cannot_dirty_its_ow",
+     "added": "2026-11-06T12:22:33-05:00 fix(dispatch): the rotated log is ignored and an untracked filing is committed by the pass (SEL-025 A, B)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_10_an_addendum_cannot_carry_a_candidacy_header.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0b287e1b1b4e); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_10_an_addendum_cannot_carry_a_candida",
+     "added": "2026-11-08T13:40:20-05:00 feat(SEL-029 B, C): the verdict ledger commits beside its note; an addendum cannot carry a candidacy header"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4253c6fad40c); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_main",
+     "added": "2026-11-09T11:28:07-05:00 docs: AD-037 ADDENDUM 04 (R16) and AD-038 ADDENDUM 11 (R25), SEL-034's rulings"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 2fafeec6dcc9); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_",
+     "added": "2026-11-26T21:41:52-05:00 docs(decisions): AD-036 ADDENDUM 16, AD-038 ADDENDUM 15, AD-013 ADDENDUM 03 with their records (SEL-052)"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 c550310d5427); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_",
+     "added": "2026-11-29T01:09:44-05:00 decision: SEL-065 AD-038 ADDENDUM 18, AD-037 ADDENDUM 07, AD-036 ADDENDUM 18, AD-034 ADDENDUM 16; seven pending re"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md",
+     "exempt_at_commit": true,
+     "ever_verdict": true,
+     "why": "no prior-art verdict for its current bytes (sha256 598976e4c2a6); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_",
+     "added": "2026-11-29T03:10:39-05:00 decision: SEL-066 AD-038 ADDENDUM 19; three pending records"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 6de9a4a2c065); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_",
+     "added": "2026-11-29T14:14:39-05:00 docs: SEL-070 rulings, AD-038 ADDENDUM 20, AD-034 ADDENDUM 17, AD-037 ADDENDUM 08, and their register records"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_21_a_premise_check_that_times_out_waits_until_it_has_timed_out_three_passes_running.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d02251645aef); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_21_a_premise_check_that_times_out_wai",
+     "added": "2026-11-29T21:12:48-05:00 docs: SEL-072 rulings, AD-034 ADDENDUM 18, AD-037 ADDENDUM 09, AD-038 ADDENDUM 21, and their register records"
+    },
+    {
+     "note": "docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 506d90898e3f); run `seldon prior-art verify docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_t",
+     "added": "2026-11-30T01:25:32-05:00 fix: SEL-074 Part A, four filings answered (d1a92cfa, b5456536, 4d672464, 029f48fe); FC-26 superseded (993778c4)"
+    },
+    {
+     "note": "docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 35bfaa6db2e7); run `seldon prior-art verify docs/design/evolution_burst_2026-04/cc5_sleep_function_architectu",
+     "added": "2026-11-11T22:01:44-05:00 SEL-037 D: errata for the Saga DOI and cc5's four misattributed works"
+    },
+    {
+     "note": "docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4e14fdfc71bc); run `seldon prior-art verify docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md",
+     "added": "2026-11-11T22:01:44-05:00 SEL-037 D: errata for the Saga DOI and cc5's four misattributed works"
+    }
+   ]
+  },
+  "squiddy": {
+   "count": 32,
+   "baseline": 42,
+   "rows": [
+    {
+     "note": "docs/design/2026-10-10_DN-043_ADDENDUM_01_r181_renumbered_r188.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 014c14f58dd4); run `seldon prior-art verify docs/design/2026-10-10_DN-043_ADDENDUM_01_r181_renumbered_r188.md",
+     "added": "2026-10-11T08:06:28-04:00 SQ-010 Part 0 and Part 8 (squiddy): the prior-art gate reaches squiddy; DN-043 and its ADDENDUM 01 land with a pas"
+    },
+    {
+     "note": "docs/design/2026-10-11_DN-043_ADDENDUM_02_recovery_of_abandoned_admissions.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 650ea1bf20da); run `seldon prior-art verify docs/design/2026-10-11_DN-043_ADDENDUM_02_recovery_of_abandoned_a",
+     "added": "2026-10-11T18:34:39-04:00 fix: abandoned admissions are recovered in one pass; presence counts live admissions; a repin stops at the first i"
+    },
+    {
+     "note": "docs/design/2026-10-21_DN-043_ADDENDUM_03_revision_retirement_and_holds.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 77ea5ba8036f); run `seldon prior-art verify docs/design/2026-10-21_DN-043_ADDENDUM_03_revision_retirement_and",
+     "added": "2026-10-21T23:37:08-04:00 feat(admission): SQ-023 a changed unit re-admits as a revision, squiddy retire, holds exit 0"
+    },
+    {
+     "note": "docs/design/2026-10-22_DN-025_ADDENDUM_01_one_text_of_record.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 ec4f09d86477); run `seldon prior-art verify docs/design/2026-10-22_DN-025_ADDENDUM_01_one_text_of_record.md` ",
+     "added": "2026-10-22T11:29:03-04:00 feat(index,serve): SQ-028R one text of record; claims and receipts share it (R-216)"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-050_ADDENDUM_01_r230_identifier.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 6727942a50af); run `seldon prior-art verify docs/design/2026-10-25_DN-050_ADDENDUM_01_r230_identifier.md` (AD",
+     "added": "2026-10-26T00:37:29-04:00 feat(SQ-043R): search fills a document's places with claim-bearing rows; a declared derivative is listed under its"
+    },
+    {
+     "note": "docs/design/2026-10-27_DN-042_ADDENDUM_01_graph_scoped_approval_and_the_quota_pause.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 9d63bffe2313); run `seldon prior-art verify docs/design/2026-10-27_DN-042_ADDENDUM_01_graph_scoped_approval_a",
+     "added": "2026-10-27T14:03:20-04:00 SQ-036: the burn survives the quota window (R-218 b), a graph's budget opens once (R-218 a), extract_document chec"
+    },
+    {
+     "note": "docs/design/2026-11-15_DN-062_ADDENDUM_01_the_escaping_test_errors_by_name_and_the_keys_are_set_before_the_pass.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 2bab49fcdfa9); run `seldon prior-art verify docs/design/2026-11-15_DN-062_ADDENDUM_01_the_escaping_test_error",
+     "added": "2026-11-15T07:36:25-05:00 kit: AD-036-R9's check is the session's own run; the nested re-run goes; RESULT halted at the spend ceiling before"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-034_ADDENDUM_01_a_private_graph_takes_free_copies_and_a_new_graph_is_private.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 c3ebdfe041d9); run `seldon prior-art verify docs/design/2026-11-26_DN-034_ADDENDUM_01_a_private_graph_takes_f",
+     "added": "2026-11-26T21:33:09-05:00 fix: SQ-148 Part B: an inbox copy is an item of its work, a private graph takes free copies, a new graph is privat"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e98e4864a474); run `seldon prior-art verify docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captu",
+     "added": "2026-11-26T21:33:09-05:00 fix: SQ-148 Part B: an inbox copy is an item of its work, a private graph takes free copies, a new graph is privat"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-042_ADDENDUM_02_a_lanes_breaker_closes_again_by_a_timed_trial_call.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 5dc467258642); run `seldon prior-art verify docs/design/2026-11-26_DN-042_ADDENDUM_02_a_lanes_breaker_closes_",
+     "added": "2026-11-26T18:31:35-05:00 docs(SQ-147): DN-042 ADDENDUM 02, R-275: an open breaker lets one trial call through after a cool-down"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-049_ADDENDUM_02_an_inbox_copy_of_an_entry_the_graph_holds_is_an_item_of_that_work.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 26eff9973276); run `seldon prior-art verify docs/design/2026-11-26_DN-049_ADDENDUM_02_an_inbox_copy_of_an_ent",
+     "added": "2026-11-26T21:33:09-05:00 fix: SQ-148 Part B: an inbox copy is an item of its work, a private graph takes free copies, a new graph is privat"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-056_ADDENDUM_01_an_archive_root_refusal_is_the_machines_fault_not_the_entrys_answer.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 74c02f9873ea); run `seldon prior-art verify docs/design/2026-11-26_DN-056_ADDENDUM_01_an_archive_root_refusal",
+     "added": "2026-11-26T13:32:43-05:00 docs(SQ-146): DN-056 ADDENDUM 01, R-274: an archive root refusal is the machine's fault, not the entry's answer"
+    },
+    {
+     "note": "docs/design/2026-11-26_DN-063_ADDENDUM_01_the_served_index_manifest_is_a_record_of_the_served_release.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 215079fa77e4); run `seldon prior-art verify docs/design/2026-11-26_DN-063_ADDENDUM_01_the_served_index_manife",
+     "added": "2026-11-26T07:36:16-05:00 SQ-143R Part C: release_rows on every library, hazbrief-corpus and seldon-biblio release; served manifest as a rec"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-025_ADDENDUM_03_a_coarse_entry_is_searchable_when_its_text_is_cut_and_its_dense_shard_follows_the_release.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d1774ab51d97); run `seldon prior-art verify docs/design/2026-11-27_DN-025_ADDENDUM_03_a_coarse_entry_is_searc",
+     "added": "2026-11-27T20:12:18-05:00 feat: SQ-156 Part A: F-30 parses markdown texts in batches and the manifest is read with libyaml (R-312)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-026_ADDENDUM_01_f30_parses_a_markdown_text_in_a_batch_and_the_manifest_is_read_with_libyaml.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e11cd7fe7b18); run `seldon prior-art verify docs/design/2026-11-27_DN-026_ADDENDUM_01_f30_parses_a_markdown_t",
+     "added": "2026-11-27T20:12:18-05:00 feat: SQ-156 Part A: F-30 parses markdown texts in batches and the manifest is read with libyaml (R-312)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-043_ADDENDUM_04_the_kits_own_governed_graph_is_cataloged_and_swept_under_its_pinned_checkout.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d7970d814695); run `seldon prior-art verify docs/design/2026-11-27_DN-043_ADDENDUM_04_the_kits_own_governed_g",
+     "added": "2026-11-27T20:57:58-05:00 feat: SQ-156 Part B: six open filings answered (R-314 to R-319)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-049_ADDENDUM_03_an_inbox_copy_whose_stub_was_filled_after_it_was_cataloged_is_folded_by_the_build.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 f9e71ab30dac); run `seldon prior-art verify docs/design/2026-11-27_DN-049_ADDENDUM_03_an_inbox_copy_whose_stu",
+     "added": "2026-11-27T20:57:58-05:00 feat: SQ-156 Part B: six open filings answered (R-314 to R-319)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-050_ADDENDUM_04_a_cited_passage_is_located_in_its_cited_pages_with_no_whole_document_parse.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 8f8a6cb2f69e); run `seldon prior-art verify docs/design/2026-11-27_DN-050_ADDENDUM_04_a_cited_passage_is_loca",
+     "added": "2026-11-27T20:57:58-05:00 feat: SQ-156 Part B: six open filings answered (R-314 to R-319)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-056_ADDENDUM_02_held_bytes_are_found_by_their_hash_and_bytes_a_killed_acquire_fetched_are_attached.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 968926e3fbff); run `seldon prior-art verify docs/design/2026-11-27_DN-056_ADDENDUM_02_held_bytes_are_found_by",
+     "added": "2026-11-27T20:57:58-05:00 feat: SQ-156 Part B: six open filings answered (R-314 to R-319)"
+    },
+    {
+     "note": "docs/design/2026-11-27_DN-063_ADDENDUM_02_what_search_serves_before_its_release_is_sealed_says_so.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d2a78cae770f); run `seldon prior-art verify docs/design/2026-11-27_DN-063_ADDENDUM_02_what_search_serves_befo",
+     "added": "2026-11-27T20:57:58-05:00 feat: SQ-156 Part B: six open filings answered (R-314 to R-319)"
+    },
+    {
+     "note": "docs/design/2026-11-28_DN-042_ADDENDUM_04_a_unit_approval_caps_the_document_a_spent_grant_holds_the_breakers_restart_cost.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b51582aa964a); run `seldon prior-art verify docs/design/2026-11-28_DN-042_ADDENDUM_04_a_unit_approval_caps_th",
+     "added": "2026-11-28T04:25:12-05:00 fix: REVIEW-001-F1: a unit approval caps the document, a spent grant holds it, the protocol stage keeps the docume"
+    },
+    {
+     "note": "docs/design/2026-11-28_DN-050_ADDENDUM_05_a_rows_file_is_one_document_ingested_only_when_declared_and_a_reparsed_passage_is_anchored_by_its_quote.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 26dba14cd491); run `seldon prior-art verify docs/design/2026-11-28_DN-050_ADDENDUM_05_a_rows_file_is_one_docu",
+     "added": "2026-11-28T07:19:54-05:00 fix: REVIEW-001-F2: a link reads both graphs' visibility and is a clone, a decline is no holder, one catalog per r"
+    },
+    {
+     "note": "docs/design/2026-11-28_DN-065_ADDENDUM_01_a_link_reads_both_graphs_visibility_a_decline_is_no_holder_one_catalog_per_run_and_a_clone.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e3ad4cd9da22); run `seldon prior-art verify docs/design/2026-11-28_DN-065_ADDENDUM_01_a_link_reads_both_graph",
+     "added": "2026-11-28T07:19:54-05:00 fix: REVIEW-001-F2: a link reads both graphs' visibility and is a clone, a decline is no holder, one catalog per r"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-025_ADDENDUM_05_r333_and_r334_decided_on_the_count_and_the_text_of_record_stays.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 3161baa6a855); run `seldon prior-art verify docs/design/2026-11-29_DN-025_ADDENDUM_05_r333_and_r334_decided_o",
+     "added": "2026-11-29T08:06:26-05:00 SQ-159 Part B: R-330, R-331, R-333, R-334 accepted on their measurement and built; R-337 added"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 459b6d2eeb2b); run `seldon prior-art verify docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_",
+     "added": "2026-11-29T22:34:46-05:00 fix: SQ-161 answers factory's four filings (kit-changed early cutoff, ledger diff base, zero-claim extract, seldon"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-035_ADDENDUM_01_a_node_may_have_its_own_disk_floor_and_a_measured_need_is_proposed.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 925884f09ef4); run `seldon prior-art verify docs/design/2026-11-29_DN-035_ADDENDUM_01_a_node_may_have_its_own",
+     "added": "2026-11-29T04:11:21-05:00 SQ-158 Part A: DN-035 ADDENDUM 01 (per-node floor built; R-335 proposed) and DN-064 ADDENDUM 02 (R-336 proposed, a"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-050_ADDENDUM_06_three_code_built_layers_need_a_row_shape_proposed.md",
+     "exempt_at_commit": true,
+     "ever_verdict": true,
+     "why": "no prior-art verdict for its current bytes (sha256 d57c9448f6ad); run `seldon prior-art verify docs/design/2026-11-29_DN-050_ADDENDUM_06_three_code_built_layers",
+     "added": "2026-11-29T01:26:22-05:00 docs: SQ-157 Part B, two addenda and R-330 to R-334 registered proposed (not built)"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-050_ADDENDUM_07_r330_and_r331_decided_on_their_dry_runs_and_a_rows_key_is_unique.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 92dbd16d456e); run `seldon prior-art verify docs/design/2026-11-29_DN-050_ADDENDUM_07_r330_and_r331_decided_o",
+     "added": "2026-11-29T08:06:26-05:00 SQ-159 Part B: R-330, R-331, R-333, R-334 accepted on their measurement and built; R-337 added"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-059_ADDENDUM_02_the_diff_base_is_the_release_the_checkouts_own_ledger_sealed_last.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d6088f60c0c7); run `seldon prior-art verify docs/design/2026-11-29_DN-059_ADDENDUM_02_the_diff_base_is_the_re",
+     "added": "2026-11-29T22:34:46-05:00 fix: SQ-161 answers factory's four filings (kit-changed early cutoff, ledger diff base, zero-claim extract, seldon"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-064_ADDENDUM_02_a_repositorys_own_file_is_held_by_its_commit_and_path_proposed.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 901bc20ff4ce); run `seldon prior-art verify docs/design/2026-11-29_DN-064_ADDENDUM_02_a_repositorys_own_file_",
+     "added": "2026-11-29T04:11:21-05:00 SQ-158 Part A: DN-035 ADDENDUM 01 (per-node floor built; R-335 proposed) and DN-064 ADDENDUM 02 (R-336 proposed, a"
+    },
+    {
+     "note": "docs/design/2026-11-30_DN-050_ADDENDUM_09_r332_decided_on_ctai034s_agreement_and_three_filings_answered.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 79890b9ca5bc); run `seldon prior-art verify docs/design/2026-11-30_DN-050_ADDENDUM_09_r332_decided_on_ctai034",
+     "added": "2026-11-30T02:55:55-05:00 SQ-162: critical-thinking-ai's three filings answered; R-332 accepted as ClaimLink and built"
+    },
+    {
+     "note": "docs/design/2026-12-01_DN-035_ADDENDUM_02_the_kits_default_floor_is_15_gb_on_the_operators_word.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 55a24d54140c); run `seldon prior-art verify docs/design/2026-12-01_DN-035_ADDENDUM_02_the_kits_default_floor_",
+     "added": "2026-12-01T03:29:29-05:00 SQ-165: the kit's default disk floor is 15 GB on the operator's word (R-163 amended, operator-stated; DN-035 ADDEN"
+    }
+   ]
+  },
+  "hazbrief-mcp": {
+   "count": 26,
+   "baseline": 1,
+   "rows": [
+    {
+     "note": "docs/design/2026-10-24_DN-008_ADDENDUM_00_v2_measured_not_served.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 98a39804e25f); run `seldon prior-art verify docs/design/2026-10-24_DN-008_ADDENDUM_00_v2_measured_not_served.",
+     "added": "2026-10-25T06:08:04-04:00 desktop: design: 2026-10-24_DN-008_ADDENDUM_00_v2_measured_not_served.md"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-009_ADDENDUM_00_e4_moved_up_deck_demoted_tevv_parked.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 31eb85b17691); run `seldon prior-art verify docs/design/2026-10-25_DN-009_ADDENDUM_00_e4_moved_up_deck_demote",
+     "added": "2026-10-25T08:37:09-04:00 desktop: draft: design: 2026-10-25_DN-011_the_orchestrator_and_its_harness.md, 2026-10-25_DN-009_ADDENDUM_00_e4_mo"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-009_ADDENDUM_01_deck_parked_brief_verdict_data_layer_first.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d7b355ae3f30); run `seldon prior-art verify docs/design/2026-10-25_DN-009_ADDENDUM_01_deck_parked_brief_verdi",
+     "added": "2026-10-25T16:27:43-04:00 desktop: design: 2026-10-25_DN-009_ADDENDUM_01_deck_parked_brief_verdict_data_layer_first.md; task: 2026-10-25_HB-"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-010_ADDENDUM_00_caller_supplied_values.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 556d438bafd2); run `seldon prior-art verify docs/design/2026-10-25_DN-010_ADDENDUM_00_caller_supplied_values.",
+     "added": "2026-10-25T09:36:03-04:00 desktop: design: 2026-10-25_DN-010_ADDENDUM_00_caller_supplied_values.md; task: 2026-10-25_HB-41_ADDENDUM_00_what_"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-011_ADDENDUM_00_d3_as_built.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 347808341dcf); run `seldon prior-art verify docs/design/2026-10-25_DN-011_ADDENDUM_00_d3_as_built.md` (AD-036",
+     "added": "2026-10-25T10:42:45-04:00 desktop: design: 2026-10-25_DN-011_ADDENDUM_00_d3_as_built.md; task: 2026-10-25_HB-42_ADDENDUM_00_what_hb39_to_hb4"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-012_ADDENDUM_00_what_the_held_sources_say.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 2a915b47ddcd); run `seldon prior-art verify docs/design/2026-10-25_DN-012_ADDENDUM_00_what_the_held_sources_s",
+     "added": "2026-10-25T21:35:22-04:00 HB-46: acquire what DN-012 cites; DN-012 ADDENDUM-00 corrects section 2"
+    },
+    {
+     "note": "docs/design/2026-10-26_DN-013_ADDENDUM_00_what_the_held_sources_say.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 f896ee104e0b); run `seldon prior-art verify docs/design/2026-10-26_DN-013_ADDENDUM_00_what_the_held_sources_s",
+     "added": "2026-10-26T23:03:46-04:00 feat(HB-48): hold what DN-013 cites; the bare point renders from its location record"
+    },
+    {
+     "note": "docs/design/2026-10-27_DN-012_ADDENDUM_01_data_first_the_brief_is_assembly.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4474d75b8bdc); run `seldon prior-art verify docs/design/2026-10-27_DN-012_ADDENDUM_01_data_first_the_brief_is",
+     "added": "2026-10-27T11:56:19-04:00 desktop: design: 2026-10-27_DN-012_ADDENDUM_01_data_first_the_brief_is_assembly.md"
+    },
+    {
+     "note": "docs/design/2026-10-27_DN-016_ADDENDUM_00_what_the_held_sources_say_about_the_stability_class.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b5ba84324f60); run `seldon prior-art verify docs/design/2026-10-27_DN-016_ADDENDUM_00_what_the_held_sources_s",
+     "added": "2026-10-27T18:57:11-04:00 HB-57: the Pasquill-Gifford class by Turner's key, printed beside the strip and read by nothing; hb01b_26, hb01b_2"
+    },
+    {
+     "note": "docs/design/2026-10-28_DN-017_ADDENDUM_00_the_external_references_are_held_or_reference_only.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 bbceac9a01da); run `seldon prior-art verify docs/design/2026-10-28_DN-017_ADDENDUM_00_the_external_references",
+     "added": "2026-10-28T20:33:42-04:00 desktop: design: 2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_engine_premise_corrected_and_the_quantity_is_g"
+    },
+    {
+     "note": "docs/design/2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_engine_premise_corrected_and_the_quantity_is_given_not_defaulted.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 dfa2b14e091f); run `seldon prior-art verify docs/design/2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_en",
+     "added": "2026-10-28T20:33:42-04:00 desktop: design: 2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_engine_premise_corrected_and_the_quantity_is_g"
+    },
+    {
+     "note": "docs/design/2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_display_design_and_four_conduct_corrections.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 7a8d34e267a8); run `seldon prior-art verify docs/design/2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_di",
+     "added": "2026-10-30T23:01:02-04:00 desktop: design: 2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_display_design_and_four_conduct_corrections.md"
+    },
+    {
+     "note": "docs/design/2026-11-01_DN-009_ADDENDUM_02_e6_timing_amended_by_dn018_and_the_puff_disclosed.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 71a3eb412d6d); run `seldon prior-art verify docs/design/2026-11-01_DN-009_ADDENDUM_02_e6_timing_amended_by_dn",
+     "added": "2026-11-01T02:08:48-05:00 HB-87R Parts A and B: disclose and fence the puff; the judge's first ten minutes"
+    },
+    {
+     "note": "docs/design/2026-11-03_DN-005_ADDENDUM_00_the_licence_route_is_the_kits_text_record_revision.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 6f5d92add247); run `seldon prior-art verify docs/design/2026-11-03_DN-005_ADDENDUM_00_the_licence_route_is_th",
+     "added": "2026-11-03T22:15:06-05:00 desktop: task: 2026-11-03_HB-93_every_review_finding_is_an_issue_in_the_graph_with_its_disposition_ADDENDUM_00_lin"
+    },
+    {
+     "note": "docs/design/2026-11-04_DN-009_ADDENDUM_03_the_modelled_tier_moves_up_the_brief_becomes_live_and_weather_is_a_layer.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 bd1303522d7e); run `seldon prior-art verify docs/design/2026-11-04_DN-009_ADDENDUM_03_the_modelled_tier_moves",
+     "added": "2026-11-04T07:21:12-05:00 desktop: design: 2026-11-04_DN-009_ADDENDUM_03_the_modelled_tier_moves_up_the_brief_becomes_live_and_weather_is_a_"
+    },
+    {
+     "note": "docs/design/2026-11-04_DN-009_ADDENDUM_04_erratum_the_1991_evaluation_and_slabs_licence_and_the_order_to_submission.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 986b11786d55); run `seldon prior-art verify docs/design/2026-11-04_DN-009_ADDENDUM_04_erratum_the_1991_evalua",
+     "added": "2026-11-04T16:29:48-05:00 desktop: design: 2026-11-04_DN-009_ADDENDUM_04_erratum_the_1991_evaluation_and_slabs_licence_and_the_order_to_subm"
+    },
+    {
+     "note": "docs/design/2026-11-04_DN-019_ADDENDUM_01_the_wind_record_has_three_sources_forecast_observed_or_stated_chosen_in_configuration_and_named_on_the_first_screen.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 076efd005d2f); run `seldon prior-art verify docs/design/2026-11-04_DN-019_ADDENDUM_01_the_wind_record_has_thr",
+     "added": "2026-11-08T12:48:35-05:00 desktop: design: 2026-11-04_DN-019_ADDENDUM_01_the_wind_record_has_three_sources_forecast_observed_or_stated_chose"
+    },
+    {
+     "note": "docs/design/2026-11-06_DN-009_ADDENDUM_05_the_standing_band_is_ten_million_tokens_for_the_submission_window_and_the_manifest_logs_every_rejection.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0a378f32d078); run `seldon prior-art verify docs/design/2026-11-06_DN-009_ADDENDUM_05_the_standing_band_is_te",
+     "added": "2026-11-06T17:58:40-05:00 desktop: design: 2026-11-06_DN-009_ADDENDUM_05_the_standing_band_is_ten_million_tokens_for_the_submission_window_a"
+    },
+    {
+     "note": "docs/design/2026-11-06_DN-020_ADDENDUM_00_a_python_slab_is_tried_before_the_fortran_container_and_a_ports_tolerance.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 b6293a4381f7); run `seldon prior-art verify docs/design/2026-11-06_DN-020_ADDENDUM_00_a_python_slab_is_tried_",
+     "added": "2026-11-06T17:09:08-05:00 desktop: design: 2026-11-06_DN-020_ADDENDUM_00_a_python_slab_is_tried_before_the_fortran_container_and_a_ports_tol"
+    },
+    {
+     "note": "docs/design/2026-11-06_DN-020_ADDENDUM_01_four_classes_not_one_a_footprint_per_class_a_level_of_concern_per_class_and_the_fixtures_carry_quantities.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 435339badf66); run `seldon prior-art verify docs/design/2026-11-06_DN-020_ADDENDUM_01_four_classes_not_one_a_",
+     "added": "2026-11-06T17:25:36-05:00 desktop: design: 2026-11-06_DN-020_ADDENDUM_01_four_classes_not_one_a_footprint_per_class_a_level_of_concern_per_c"
+    },
+    {
+     "note": "docs/design/2026-11-06_DN-020_ADDENDUM_02_any_material_not_a_seed_set_properties_resolved_at_runtime_every_guide_routed_and_the_fixtures_are_demonstrations.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 14825943eb60); run `seldon prior-art verify docs/design/2026-11-06_DN-020_ADDENDUM_02_any_material_not_a_seed",
+     "added": "2026-11-06T17:40:27-05:00 desktop: design: 2026-11-06_DN-020_ADDENDUM_02_any_material_not_a_seed_set_properties_resolved_at_runtime_every_gu"
+    },
+    {
+     "note": "docs/design/2026-11-11_DN-027_ADDENDUM_00_a_proposed_answer_on_the_harm_bands_aegl_tiers_matched_to_exposure_duration_not_adopted.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 18eac380449f); run `seldon prior-art verify docs/design/2026-11-11_DN-027_ADDENDUM_00_a_proposed_answer_on_th",
+     "added": "2026-11-11T15:51:33-05:00 desktop: design: 2026-11-11_DN-027_ADDENDUM_00_a_proposed_answer_on_the_harm_bands_aegl_tiers_matched_to_exposure_"
+    },
+    {
+     "note": "docs/design/2026-11-12_DN-024_ADDENDUM_00_a_passive_puff_follows_every_hours_wind_dn025.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0654bc79fcb1); run `seldon prior-art verify docs/design/2026-11-12_DN-024_ADDENDUM_00_a_passive_puff_follows_",
+     "added": "2026-11-12T10:04:27-05:00 feat(HB-162R): a passive release's puff follows the forecast wind of every hour it travels, and draws the cloud by"
+    },
+    {
+     "note": "docs/design/2026-11-12_DN-026_ADDENDUM_00_the_display_science_hbd147_names_for_the_levels_colours_and_patterns.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0ca9b42fe83d); run `seldon prior-art verify docs/design/2026-11-12_DN-026_ADDENDUM_00_the_display_science_hbd",
+     "added": "2026-11-12T06:56:14-05:00 fix(HB-163): the cloud refuses a stated or observed wind (one wind); puff-engine tests on a seeded passive class; "
+    },
+    {
+     "note": "docs/design/2026-11-12_DN-028_ADDENDUM_01_the_night_gap_traced_the_stable_class_layer_and_what_a_night_brief_draws.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 5fc87faa77f0); run `seldon prior-art verify docs/design/2026-11-12_DN-028_ADDENDUM_01_the_night_gap_traced_th",
+     "added": "2026-11-12T08:35:02-05:00 DN-028 ADDENDUM-01: the night gap traced, stable-class PGT layer, the planning shape under a stable layer"
+    },
+    {
+     "note": "docs/design/2026-11-12_DN-028_ADDENDUM_02_every_citation_checked_against_the_held_text_and_what_the_held_evaluations_say.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 c385211fda4b); run `seldon prior-art verify docs/design/2026-11-12_DN-028_ADDENDUM_02_every_citation_checked_",
+     "added": "2026-11-12T13:53:02-05:00 HB-170 Parts A and B: SCICHEM's manuals, the inbox and HB-169's papers held (release hb01b_61); 56 citations check"
+    }
+   ]
+  },
+  "ai-readiness-kg": {
+   "count": 13,
+   "baseline": 19,
+   "rows": [
+    {
+     "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_01.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 8ba311886c98); run `seldon prior-art verify docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_",
+     "added": "2026-09-17T12:23:16-04:00 feat: every indicator carries a measurement tier or a reason; tool map verdicts derived from the record"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_02.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 44196f274e55); run `seldon prior-art verify docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_",
+     "added": "2026-09-17T18:18:38-04:00 feat: 12 of the 20 unassigned indicators take a tier; 8 keep a sourced reason"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_03.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 f6dad09890f9); run `seldon prior-art verify docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_",
+     "added": "2026-09-17T19:04:00-04:00 feat: every effort and cost band takes a notional relative value, tagged by technique class"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_01.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 163fbc31de4f); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_01.md`",
+     "added": "2026-09-15T10:59:28-04:00 feat: the standing dispatcher \u2014 a registered task with a clean gate no longer waits for a person"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_02.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 dc9709f2a239); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_02.md`",
+     "added": "2026-09-16T00:14:06-04:00 feat: cycle 5 and every later cycle are created by a schedule; dispatch is on"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 5ba22d8b7b27); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md`",
+     "added": "2026-09-16T07:54:51-04:00 feat: the dispatcher's gate is green, because a pass is idempotent"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 4e4594ef05ca); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md`",
+     "added": "2026-09-16T12:00:51-04:00 feat: the dispatcher commits and pushes its own record; cycle 5 cannot be blocked by it"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_05.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 fb70b5c8c63c); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_05.md`",
+     "added": "2026-09-17T23:49:55-04:00 feat: network allowlist \u2014 the session-side fetch helper, DN-006 ADDENDUM_05, CLAUDE.md grammar"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_06.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e913001d0427); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_06.md`",
+     "added": "2026-09-18T06:39:17-04:00 feat: one shared protected-paths exclusion; DN-006 ADDENDUM_06"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_07.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d0cb4a58e9ce); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_07.md`",
+     "added": "2026-09-18T09:04:18-04:00 feat: turn the scan cadence off; a cycle is rendered on request (cadence_off)"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_08.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 711ef29882f5); run `seldon prior-art verify docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_08.md`",
+     "added": "2026-10-10T10:28:46-04:00 fix: the suite's real dispatcher passes count only toward their own stuck-streak copy; the daily job names, update"
+    },
+    {
+     "note": "docs/design/2026-10-04_DN-011_dcat_us_3_intake_ADDENDUM_01.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 7972488f742f); run `seldon prior-art verify docs/design/2026-10-04_DN-011_dcat_us_3_intake_ADDENDUM_01.md` (A",
+     "added": "2026-10-06T15:50:01Z DN-011 ADDENDUM 01: the plain-language brief, the five-outcome rule for what FCSM asked for, the live demonstration"
+    },
+    {
+     "note": "docs/design/2026-10-07_DN-013_ADDENDUM_01_split_r1_and_r3_premise.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 75b34ecdbd4a); run `seldon prior-art verify docs/design/2026-10-07_DN-013_ADDENDUM_01_split_r1_and_r3_premise",
+     "added": "2026-10-07T11:58:34Z DN-013 ADDENDUM 01: R1 in two parts, R3 independence declared by resource, R6 banned list created, two unparseable head"
+    }
+   ]
+  },
+  "icsp_notebook": {
+   "count": 0,
+   "baseline": 0,
+   "rows": []
+  },
+  "arnold": {
+   "count": 0,
+   "baseline": 2,
+   "rows": []
+  },
+  "aacps-ai-policy": {
+   "count": 0,
+   "baseline": 3,
+   "rows": []
+  },
+  "critical-thinking-ai": {
+   "count": 6,
+   "baseline": 1,
+   "rows": [
+    {
+     "note": "docs/design/DN-001_ADDENDUM_01_the_authors_vision_of_2026-11-25_and_what_it_changes.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 3359aad00841); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_01_the_authors_vision_of_2026-11-25_a",
+     "added": "2026-11-25T16:50:40-05:00 desktop: design: DN-001_ADDENDUM_01_the_authors_vision_of_2026-11-25_and_what_it_changes.md"
+    },
+    {
+     "note": "docs/design/DN-001_ADDENDUM_02_licence_working_title_the_so_what_and_where_the_opportunity_is.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 7c98c4feac4f); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_02_licence_working_title_the_so_what_",
+     "added": "2026-11-25T17:16:11-05:00 desktop: design: DN-001_ADDENDUM_02_licence_working_title_the_so_what_and_where_the_opportunity_is.md"
+    },
+    {
+     "note": "docs/design/DN-001_ADDENDUM_03_every_free_to_read_copy_is_held_whatever_licence_is_on_record.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 5979d9c8b438); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_03_every_free_to_read_copy_is_held_wh",
+     "added": "2026-11-26T18:27:48-05:00 CTAI-007 Part A: DN-001 ADDENDUM 03, a free-to-read copy is held whatever licence is on record; register record DN"
+    },
+    {
+     "note": "docs/design/DN-001_ADDENDUM_04_a_works_status_travels_with_its_citation.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d063d70ef8a7); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_04_a_works_status_travels_with_its_ci",
+     "added": "2026-11-27T22:34:54-05:00 CTAI-014: concepts (1,107 from Cognitive Atlas, ERIC, UNESCO, LCSH; exact matches only), FReD (3 of 462 works in i"
+    },
+    {
+     "note": "docs/design/DN-001_ADDENDUM_05_claim_links_are_measured_where_a_link_is_not_rare.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0e852a493895); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_05_claim_links_are_measured_where_a_l",
+     "added": "2026-11-29T11:48:10-05:00 CTAI-030: claim-link pilot re-drawn where links are not rare (26% linked, was 4.7%); kappa 0.558 < 0.6, so nothing"
+    },
+    {
+     "note": "docs/design/DN-001_ADDENDUM_06_the_claim_link_verdicts_get_boundary_rules.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 0b2d3b936f32); run `seldon prior-art verify docs/design/DN-001_ADDENDUM_06_the_claim_link_verdicts_get_bounda",
+     "added": "2026-11-29T16:10:39-05:00 feat(CTAI-034): claim-link verdicts get boundary rules; revised judge passes the bar on fresh pairs"
+    }
+   ]
+  },
+  "factory": {
+   "count": 6,
+   "baseline": 0,
+   "rows": [
+    {
+     "note": "docs/design/2026-11-27_DN-005_ADDENDUM_02_a_blocked_request_code_cannot_settle_gets_an_answerer_task_and_no_request_rides_in_a_start_context.md",
+     "exempt_at_commit": true,
+     "ever_verdict": true,
+     "why": "no prior-art verdict for its current bytes (sha256 800410fc8ed3); run `seldon prior-art verify docs/design/2026-11-27_DN-005_ADDENDUM_02_a_blocked_request_code_",
+     "added": "2026-11-27T19:47:29-05:00 FAC-60 Part B: DN-005 ADDENDUM 02, F-046 and F-045 amended, the evidence page, the squiddy filing's draft"
+    },
+    {
+     "note": "docs/design/2026-11-28_DN-004_ADDENDUM_02_a_new_weeks_grants_are_issued_by_code.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 8c2717e1aabd); run `seldon prior-art verify docs/design/2026-11-28_DN-004_ADDENDUM_02_a_new_weeks_grants_are_",
+     "added": "2026-11-28T02:29:10-05:00 FAC-67: the FAC-63 findings N4-N15 on live code, confirmed and fixed test-first or rejected; RESULT"
+    },
+    {
+     "note": "docs/design/2026-11-28_DN-004_ADDENDUM_03_every_grant_line_is_rechecked_on_read.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 779d904cb93f); run `seldon prior-art verify docs/design/2026-11-28_DN-004_ADDENDUM_03_every_grant_line_is_rec",
+     "added": "2026-11-28T04:24:24-05:00 FAC-69: REVIEW-001's 41 queued findings settled; every grant line re-checked on read (F-06, F-045 amended, DN-004 "
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-004_ADDENDUM_04_the_top_up_answer_path_stays_event_recorded_and_why.md",
+     "exempt_at_commit": true,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 d697f1ab3953); run `seldon prior-art verify docs/design/2026-11-29_DN-004_ADDENDUM_04_the_top_up_answer_path_",
+     "added": "2026-11-28T21:14:54-05:00 fix: FAC-82, REVIEW-004's 16 queued findings: 13 fixed test-first, F-08 rejected, F-15 and F-18 declined with evid"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-009_what_fct9_settled_spend_root_cause_parallel_work_and_what_the_after_action_found.md",
+     "exempt_at_commit": false,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 e067ae4b1d88); run `seldon prior-art verify docs/design/2026-11-29_DN-009_what_fct9_settled_spend_root_cause_",
+     "added": "2026-11-29T18:16:52-05:00 desktop: draft: docs: 2026-11-29_DN-009_what_fct9_settled_spend_root_cause_parallel_work_and_what_the_after_action"
+    },
+    {
+     "note": "docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md",
+     "exempt_at_commit": false,
+     "ever_verdict": false,
+     "why": "no prior-art verdict for its current bytes (sha256 1d04c5e38781); run `seldon prior-art verify docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_",
+     "added": "2026-11-30T09:40:08-05:00 desktop: draft: docs: 2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_"
+    }
+   ]
+  }
+ },
+ "no_gate": []
+}

@@ -1,0 +1,38 @@
+event: accept
+id: seldon:AD-036-R37
+date: '2026-12-01'
+decided_by: cc:36b028f5
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md:103: AD-036-R37'
+- cc_tasks/2026-12-01_SEL-084_a_third_task_is_refused_for_a_governing_note_with_no_prior_art_verdict_so_the_note_gets_its_verdict_and_the_cause_filed_as_1e0c0dea_is_found_and_fixed.md
+reason: 'SEL-084 Part B (factory 1e0c0dea): nine of fourteen governing_unverified refusals were for a verdict nobody had recorded; registration now records it, docs/evidence/sel084/unverified_notes.md'
+kind: decision
+status: accepted
+statement: When a task's Governing line names a note of this project that has no prior-art verdict at all for its current bytes, the note c14 would hold the task on, judged as c14 judges it (an addendum named by path is verified as itself), registration runs that note's `seldon prior-art verify`, records the verdict and commits it with the registration; a note that passes then holds nothing, and one that fails is held as R13 rules with its recorded problems in the HOLD line; a recorded verdict is never re-run by registration and no verdict is waived
+source:
+  path: docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md
+  lines:
+  - 103
+  - 108
+  sha256: 8fcd0a1166b3273e6f93693e9aff969e5f0650299622225d387b923e85567805
+  text: |
+    - **AD-036-R37. When a task's Governing line names a note of this project that has no prior-art verdict at all for its current bytes, the note c14 would hold the task on, judged as c14 judges it (an addendum named by path is verified as itself), registration runs that note's `seldon prior-art verify`, records the verdict and commits it with the registration; a note that passes then holds nothing, and one that fails is held as R13 rules with its recorded problems in the HOLD line; a recorded verdict is never re-run by registration and no verdict is waived.**
+      Why at registration: it is the first point at which a note governs a task, and the one every task passes,
+      Desktop's included. Why not at the commit: a refused commit left the tree dirty and stalled the queue, the
+      condition R13 exists to remove, and F-054 rules out a new refusal earlier in the line. A recorded FAIL is work for
+      an agent, not for a re-run. That work, and a FAIL that overturns a PASS on the same bytes, are filed separately
+      (SEL-084's RESULT).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md
+  anchor: AD-036-R37
+consumer:
+- cc_tasks/2026-12-01_SEL-084_a_third_task_is_refused_for_a_governing_note_with_no_prior_art_verdict_so_the_note_gets_its_verdict_and_the_cause_filed_as_1e0c0dea_is_found_and_fixed.md
+- seldon/core/governing_commit.py
+- seldon/commands/cc.py
+- seldon/mcp_server.py
+- tests/test_sel084_registration_records_a_missing_verdict.py
+written_by: seldon decision 0.1.0
+provisional_id: 0644c75175c37837408dfe186e1a6d82f856f9c8ef3572b832dd70f5aec48446

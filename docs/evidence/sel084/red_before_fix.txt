@@ -1,0 +1,51 @@
+SEL-084 Part B step 3: the new tests run against HEAD 17b9e77's code (before the fix), from a git-archive copy
+
+E       AssertionError: Registered: SEL-T governed by an addendum
+E           source_file: cc_tasks/2026-12-01_SEL-T_governed_by_an_addendum.md
+E           id: f5ca2d89...
+E           state: proposed
+E         HOLD: docs/design/AD-098_ADDENDUM_01_a_later_ruling.md: no prior-art verdict for its current bytes (sha256 c155be10e29e); run `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` (AD-036-R4). Registered and committed as a draft; the dispatcher refuses this task as governing_unverified until `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` passes (AD-036 ADDENDUM 05).
+E         
+E         No ruling in the graph constrains this task. If that is wrong, the ruling is not ingested — run `seldon governed sync`.
+E         
+E         Recall: not configured (seldon.yaml has no `recall:` block; RECALL-001)
+E       assert 'HOLD:' not in 'Registered:... RECALL-001)'
+E         
+E         'HOLD:' is contained here:
+E            proposed
+E           HOLD: docs/design/AD-098_ADDENDUM_01_a_later_ruling.md: no prior-art verdict for its current bytes (sha256 c155be10e29e); run `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` (AD-036-R4). Registered and committed as a draft; the dispatcher refuses this task as governing_unverified until `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` passes (AD-036 ADDENDUM 05).
+E         ? +++++
+E           
+E           No ruling in the graph constrains this task. If that is wrong, the ruling is not ingested — run `seldon governed sync`.
+E           
+E           Recall: not configured (seldon.yaml has no `recall:` block; RECALL-001)
+tests/test_sel084_registration_records_a_missing_verdict.py:85: AssertionError
+E       AssertionError: Registered: SEL-T governed by an addendum
+E           source_file: cc_tasks/2026-12-01_SEL-T_governed_by_an_addendum.md
+E           id: 541929a2...
+E           state: proposed
+E           source_commit: 44f1e1d35db7bf6f631f608332f7cd5a6770de8b
+E         HOLD: docs/design/AD-098_ADDENDUM_01_a_later_ruling.md: no prior-art verdict for its current bytes (sha256 d7de3bbfab29); run `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` (AD-036-R4). Registered and committed as a draft; the dispatcher refuses this task as governing_unverified until `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` passes (AD-036 ADDENDUM 05).
+E         
+E         No ruling in the graph constrains this task. If that is wrong, the ruling is not ingested — run `seldon governed sync`.
+E         
+E         Recall: not configured (seldon.yaml has no `recall:` block; RECALL-001)
+E       assert (True and 'HOLD:' not in 'Registered:... RECALL-001)'
+E        +  where True = <built-in method startswith of str object at 0x139996000>('Registered:')
+E        +    where <built-in method startswith of str object at 0x139996000> = 'Registered: SEL-T governed by an addendum\n  source_file: cc_tasks/2026-12-01_SEL-T_governed_by_an_addendum.md\n  id:... not ingested — run `seldon governed sync`.\n\nRecall: not configured (seldon.yaml has no `recall:` block; RECALL-001)'.startswith
+E         
+E         'HOLD:' is contained here:
+E           a6770de8b
+E           HOLD: docs/design/AD-098_ADDENDUM_01_a_later_ruling.md: no prior-art verdict for its current bytes (sha256 d7de3bbfab29); run `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` (AD-036-R4). Registered and committed as a draft; the dispatcher refuses this task as governing_unverified until `seldon prior-art verify docs/design/AD-098_ADDENDUM_01_a_later_ruling.md` passes (AD-036 ADDENDUM 05).
+E         ? +++++
+E           
+E           No ruling in the graph constrains this task. If that is wrong, the ruling is not ingested — run `seldon governed sync`.
+E           
+E           Recall: not configured (seldon.yaml has no `recall:` block; RECALL-001))
+tests/test_sel084_registration_records_a_missing_verdict.py:102: AssertionError
+E       AssertionError: assert ('HOLD: docs/design/AD-098_ADDENDUM_01_a_later_ruling.md' in 'Registered: SEL-T governed by an addendum\n  source_file: cc_tasks/2026-12-01_SEL-T_governed_by_an_addendum.md\n  id:... not ingested — run `seldon governed sync`.\n\nRecall: not configured (seldon.yaml has no `recall:` block; RECALL-001)' and 'prior-art verdict is fail' in 'Registered: SEL-T governed by an addendum\n  source_file: cc_tasks/2026-12-01_SEL-T_governed_by_an_addendum.md\n  id:... not ingested — run `seldon governed sync`.\n\nRecall: not configured (seldon.yaml has no `recall:` block; RECALL-001)')
+tests/test_sel084_registration_records_a_missing_verdict.py:115: AssertionError
+FAILED tests/test_sel084_registration_records_a_missing_verdict.py::test_registration_records_and_commits_the_missing_verdict_so_the_task_is_not_held
+FAILED tests/test_sel084_registration_records_a_missing_verdict.py::test_an_untracked_task_file_gets_the_verdict_committed_too
+FAILED tests/test_sel084_registration_records_a_missing_verdict.py::test_a_failing_note_is_held_with_its_recorded_problems_never_waived
+3 failed, 2 passed in 21.85s

@@ -1,0 +1,223 @@
+===== query 'something missing is work' (arm internal) exit 0
+internal search: 'something missing is work'  (20 hit(s), 5.813 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+    10.683  factory:docs/decisions/register/00083_factory-f-054_accept.yaml:1  (lines 1-40)
+     9.137  factory:docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:20  (lines 20-26)
+     9.111  wintermute:docs/p2_spike/calibration_batch_001.md:495  (lines 495-513)
+     9.111  wintermute:docs/p2_spike/calibration_batch_001.md:1288  (lines 1288-1306)
+     9.111  wintermute:docs/p2_spike/calibration_batch_001.md:1468  (lines 1468-1486)
+
+Receipts:
+- internal receipt: query "something missing is work" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/register/00009_seldon-ad-020_accept.yaml:1, docs/decisions/REGISTER.md:9
+- internal receipt: query "something missing is work" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/EXTRACTION_DESIGN_SPEC.md:315, docs/decisions/REGISTER.md:1301, docs/DECISIONS_INHERITED.md:251, docs/DECISIONS_INHERITED.md:270, docs/decisions/REGISTER.md:9
+- internal receipt: query "something missing is work" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "something missing is work" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "something missing is work" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "something missing is work" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/p2_spike/calibration_batch_001.md:495, docs/p2_spike/calibration_batch_001.md:1288, docs/p2_spike/calibration_batch_001.md:1468
+- internal receipt: query "something missing is work" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "something missing is work" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "something missing is work" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "something missing is work" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "something missing is work" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits docs/decisions/register/00083_factory-f-054_accept.yaml:1, docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:20, docs/decisions/register/00083_factory-f-054_accept.yaml:42, CLAUDE.md:100, docs/se/strs.md:84
+EXIT=0
+
+===== query 'governing_unverified' (arm internal) exit 0
+internal search: 'governing_unverified'  (13 hit(s), 2.962 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+     9.024  factory:docs/2026-11-29_operator_dictation_a_refusal_is_work_to_do_and_trivial_items_are_decided.md:8  (lines 8-10)
+     8.638  seldon:docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:3  (lines 3-7)
+     7.608  factory:handoffs/2026-11-30_FCT-10_a_missing_piece_is_work_he_is_one_node_the_disk_was_in_the_worktrees_published_reading_on_stops_and_the_parallel_condition_filed.md:241  (lines 241-244)
+     7.074  seldon:docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md:17  (lines 17-22)
+     6.368  factory:docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:3  (lines 3-5)
+
+Receipts:
+- internal receipt: query "governing_unverified" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:3, docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md:17, docs/decisions/register/00285_seldon-ad-036-r4_amend.yaml:1, docs/decisions/register/00297_seldon-ad-036-r15_accept.yaml:1, docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:28
+- internal receipt: query "governing_unverified" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "governing_unverified" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "governing_unverified" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "governing_unverified" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "governing_unverified" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "governing_unverified" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "governing_unverified" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits none
+- internal receipt: query "governing_unverified" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "governing_unverified" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "governing_unverified" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits docs/2026-11-29_operator_dictation_a_refusal_is_work_to_do_and_trivial_items_are_decided.md:8, handoffs/2026-11-30_FCT-10_a_missing_piece_is_work_he_is_one_node_the_disk_was_in_the_worktrees_published_reading_on_stops_and_the_parallel_condition_filed.md:241, docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:3, docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:30, docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md:9
+EXIT=0
+
+===== query 'a refusal names the command' (arm internal) exit 0
+internal search: 'a refusal names the command'  (38 hit(s), 5.13 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+    11.198  seldon:docs/decisions/register/00382_seldon-ad-037-r18_accept.yaml:1  (lines 1-44)
+    11.020  seldon:docs/design/AD-033_decision_register.md:117  (lines 117-124)
+    10.977  seldon:docs/decisions/register/00047_seldon-ad-033-r2_accept.yaml:1  (lines 1-52)
+    10.888  seldon:docs/decisions/register/00444_seldon-ad-038-r27_amend.yaml:1  (lines 1-30)
+    10.025  seldon:docs/decisions/register/00384_seldon-ad-037-r20_accept.yaml:1  (lines 1-45)
+
+Receipts:
+- internal receipt: query "a refusal names the command" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/register/00382_seldon-ad-037-r18_accept.yaml:1, docs/design/AD-033_decision_register.md:117, docs/decisions/register/00047_seldon-ad-033-r2_accept.yaml:1, docs/decisions/register/00444_seldon-ad-038-r27_amend.yaml:1, docs/decisions/register/00384_seldon-ad-037-r20_accept.yaml:1
+- internal receipt: query "a refusal names the command" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/decisions/register/00905_squiddy-r-21_amend.yaml:1, docs/decisions/register/00920_squiddy-r-122_amend.yaml:1, docs/EXTRACTION_DESIGN_SPEC.md:133, docs/decisions/register/01069_squiddy-r-275_accept.yaml:20, docs/design/2026-11-26_DN-042_ADDENDUM_02_a_lanes_breaker_closes_again_by_a_timed_trial_call.md:28
+- internal receipt: query "a refusal names the command" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "a refusal names the command" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "a refusal names the command" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "a refusal names the command" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "a refusal names the command" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "a refusal names the command" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits docs/REQUIREMENTS_TRACE.md:58, docs/decisions/REGISTER.md:10
+- internal receipt: query "a refusal names the command" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "a refusal names the command" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "a refusal names the command" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits docs/design/2026-11-27_DN-006_the_factory_learns_from_its_own_record_recurring_failures_become_rules_and_estimates_come_from_actuals.md:19, CLAUDE.md:156, docs/gaps.md:6, docs/decisions/REGISTER.md:9
+EXIT=0
+
+===== query 'exempt_globs addendum' (arm internal) exit 0
+internal search: 'exempt_globs addendum'  (1 hit(s), 6.744 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+     8.685  seldon:docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_the_ledger_commits_with_its_note.md:84  (lines 84-95)
+
+Receipts:
+- internal receipt: query "exempt_globs addendum" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_the_ledger_commits_with_its_note.md:84
+- internal receipt: query "exempt_globs addendum" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "exempt_globs addendum" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "exempt_globs addendum" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "exempt_globs addendum" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "exempt_globs addendum" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "exempt_globs addendum" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "exempt_globs addendum" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits none
+- internal receipt: query "exempt_globs addendum" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "exempt_globs addendum" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "exempt_globs addendum" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits none
+EXIT=0
+
+===== query 'draft: marker verdict' (arm internal) exit 0
+internal search: 'draft: marker verdict'  (1 hit(s), 5.994 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+     0.880  seldon:docs/decisions/REGISTER.md:9  (lines 9-546)
+
+Receipts:
+- internal receipt: query "draft: marker verdict" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "draft: marker verdict" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "draft: marker verdict" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "draft: marker verdict" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "draft: marker verdict" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "draft: marker verdict" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "draft: marker verdict" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "draft: marker verdict" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits none
+- internal receipt: query "draft: marker verdict" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "draft: marker verdict" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "draft: marker verdict" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits none
+EXIT=0
+
+===== query 'build systems a la carte' (arm internal) exit 0
+internal search: 'build systems a la carte'  (7 hit(s), 5.938 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+    22.042  squiddy:docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md:26  (lines 26-29)
+    21.450  squiddy:docs/design/2026-11-27_DN-032_ADDENDUM_01_a_route_derived_text_expectation_follows_its_route.md:26  (lines 26-28)
+    16.154  squiddy:docs/design/2026-11-27_DN-025_ADDENDUM_02_item_40_outside_a_release_reads_the_releases_recorded_run.md:28  (lines 28-34)
+    16.146  squiddy:docs/design/2026-10-30_DN-054_an_extraction_that_grounds_nothing_is_recorded.md:25  (lines 25-26)
+    13.923  squiddy:docs/design/2026-10-13_DN-046_completion_is_a_verifying_trace.md:26  (lines 26-26)
+
+Receipts:
+- internal receipt: query "build systems a la carte" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits none
+- internal receipt: query "build systems a la carte" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md:26, docs/design/2026-11-27_DN-032_ADDENDUM_01_a_route_derived_text_expectation_follows_its_route.md:26, docs/design/2026-11-27_DN-025_ADDENDUM_02_item_40_outside_a_release_reads_the_releases_recorded_run.md:28, docs/design/2026-10-30_DN-054_an_extraction_that_grounds_nothing_is_recorded.md:25, docs/design/2026-10-13_DN-046_completion_is_a_verifying_trace.md:26
+- internal receipt: query "build systems a la carte" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "build systems a la carte" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "build systems a la carte" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "build systems a la carte" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/rebuild_probe/manifest_v2.yaml:3507
+- internal receipt: query "build systems a la carte" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "build systems a la carte" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits none
+- internal receipt: query "build systems a la carte" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "build systems a la carte" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "build systems a la carte" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits docs/2026-11-29_burn_plan_to_tuesday_noon.md:135
+EXIT=0
+
+===== query 'jidoka' (arm internal) exit 0
+internal search: 'jidoka'  (16 hit(s), 3.02 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@e4b09a8f86e6: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@e55de1aaec6e: 25 file(s)
+  factory@049bdc8c8d9c: 161 file(s)
+     7.284  squiddy:docs/design/2026-10-04_DN-042_spend_governor_reserve_bands_measured_estimates.md:52  (lines 52-56)
+     7.196  squiddy:handoffs/2026-10-04_desktop_audit_and_planning_to_decision_layer_design.md:39  (lines 39-39)
+     7.006  factory:docs/design/2026-11-27_DN-006_the_factory_learns_from_its_own_record_recurring_failures_become_rules_and_estimates_come_from_actuals.md:170  (lines 170-183)
+     6.901  seldon:docs/design/AD-032_factory_control_design.md:211  (lines 211-214)
+     6.901  workbench-audit:design/2026-10-03_factory_control_design_DRAFT.md:210#sha256=6e77a0631484  (lines 210-213)
+
+Receipts:
+- internal receipt: query "jidoka" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-032_factory_control_design.md:211, docs/decisions/register/00082_seldon-ad-032-fc-28_propose.yaml:1, docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:47, docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:42, docs/design/AD-032_factory_control_design.md:86
+- internal receipt: query "jidoka" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/design/2026-10-04_DN-042_spend_governor_reserve_bands_measured_estimates.md:52, handoffs/2026-10-04_desktop_audit_and_planning_to_decision_layer_design.md:39
+- internal receipt: query "jidoka" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "jidoka" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "jidoka" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "jidoka" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "jidoka" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits design/2026-10-03_factory_control_design_DRAFT.md:210#sha256=6e77a0631484, design/2026-10-03_factory_control_design_DRAFT.md:85#sha256=6e77a0631484, 2026-10-03_SESSION_NOTEBOOK.md:5#sha256=457205a3d8b9
+- internal receipt: query "jidoka" | repo hazbrief-mcp@e4b09a8f86e614fbd82b43529f5507d2ed7b5041 | hits none
+- internal receipt: query "jidoka" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "jidoka" | repo critical-thinking-ai@e55de1aaec6e1d587d355bf4715ee971c3912f36 | hits none
+- internal receipt: query "jidoka" | repo factory@049bdc8c8d9cbbbb0a019031b0c2b4230de3f51f | hits docs/design/2026-11-27_DN-006_the_factory_learns_from_its_own_record_recurring_failures_become_rules_and_estimates_come_from_actuals.md:170, docs/design/2026-11-26_DN-003_the_coordinators_check_in_is_a_zero_token_tick_and_judgment_is_a_dispatched_ooda_task.md:186, docs/architecture.md:159, docs/design/2026-11-27_DN-006_the_factory_learns_from_its_own_record_recurring_failures_become_rules_and_estimates_come_from_actuals.md:53, docs/decisions/register/00068_factory-f-047_accept.yaml:28
+EXIT=0
+

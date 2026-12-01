@@ -1740,6 +1740,9 @@ def seldon_cc_register(
     if outcome.get("sequencing_warning"):
         lines.append(outcome["sequencing_warning"])
     from seldon.core import governing_commit as gc
+    # SEL-084: a verdict registration produced for a governing note that had none.
+    for v in outcome.get("verified_at_registration") or []:
+        lines.append(gc.verified_line(v["note"], v["verdict"], v["sha256"]))
     for h in outcome.get("holds") or []:
         lines.append(gc.hold_line(h["note"], h["why"]))
     lines.extend(["", render_rulings(outcome["rulings"], outcome["edges_written"])])
