@@ -15,7 +15,7 @@ A note that cannot be verified by its author merges as governing because nothing
 
 Recall used: none. I read the eight hits. SEL-082's RESULT set Part A's shape, but the task file had already named that shape. None of the hits changed the approach.
 
-**Spend:** see the Part B `part_complete` line (Part A closed at 136,504 tokens, 869 s). No addendum to this task existed. `Network: none`; nothing was fetched.
+**Spend:** 296,708 tokens at Part B's `part_complete` (estimate 1.0M); Part A closed at 136,504. Wall time 3,794 s. No addendum to this task existed. `Network: none`; nothing was fetched.
 
 ## Part A: AD-036 ADDENDUM 19 gets its verdict
 
