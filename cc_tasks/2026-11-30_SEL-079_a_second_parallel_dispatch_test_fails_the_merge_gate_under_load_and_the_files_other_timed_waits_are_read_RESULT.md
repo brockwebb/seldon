@@ -395,7 +395,8 @@ full suite before it merges.
 ## Spend
 
 - Part A's boundary: 262,503 tokens and 4,428 s of wall time, against a planned 400k (0.5 of the 0.8M estimate).
-- Part B's boundary: PART_B_SPEND.
+- Part B's boundary: 323,794 tokens cumulative and 13,518 s of wall time, against the 0.8M estimate. The final
+  figure is the dispatcher's.
 - No model calls were made outside this session. Most of the wall time went to the loaded runs:
   - 16 × 3 runs of the failing test on three bases;
   - 32 runs of the union-merge test;
