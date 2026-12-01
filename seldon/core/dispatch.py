@@ -2522,7 +2522,44 @@ def tree_bytes(project_dir: Path, ref: str) -> int:
     return total
 
 
-def disk_state(project_dir: Path, cfg: dict, worktree: bool) -> dict:
+def disk_reserved(events: list) -> dict:
+    """SEL-075 (AD-037-R9 as amended, ADDENDUM 10): the disk the launches still running may yet write.
+
+    A launch's c12 reading admitted it with `need_bytes`, its allowance (`disk_in_run`). A launch is running while its
+    task's newest `dispatch_launched` has no later `dispatch_finished`. `{bytes, by_task, unmeasured}`: the sum of
+    the running launches' allowances, each task's, and the running tasks whose launch recorded no need (launched
+    before c12; they reserve nothing, and are named so the reading says so).
+
+    Each running allowance is reserved whole, although the session has already written part of it (that part is
+    gone from the volume's free space too). That over-reserves by what the running sessions have written, which errs
+    toward a launch waiting for a later pass, never toward two sessions sharing the same free space. The Kubernetes
+    scheduler places a pod against the node's allocatable less the requests of the pods already bound, not against
+    their current use, for the same reason."""
+    last_launch: dict = {}
+    finished_after: dict = {}
+    for e in events:
+        p = e.get("payload") or {}
+        tid = p.get("task_id")
+        if not tid:
+            continue
+        if e.get("event_type") == EVENT_LAUNCHED:
+            last_launch[tid] = p
+            finished_after[tid] = False
+        elif e.get("event_type") == EVENT_FINISHED and tid in last_launch:
+            finished_after[tid] = True
+    by_task, unmeasured = {}, []
+    for tid, p in last_launch.items():
+        if finished_after[tid]:
+            continue
+        need = ((p.get("criteria") or {}).get("c12") or {}).get("need_bytes")
+        if isinstance(need, int):
+            by_task[tid] = need
+        else:
+            unmeasured.append(tid)
+    return {"bytes": sum(by_task.values()), "by_task": by_task, "unmeasured": unmeasured}
+
+
+def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int | None = None) -> dict:
     """Criterion c12: is there room for this launch? SQ-010 ADDENDUM 02 D3.4.
 
     **What a launch writes, measured at launch time.** A worktree launch (SEL-004; every launch since
@@ -2543,7 +2580,12 @@ def disk_state(project_dir: Path, cfg: dict, worktree: bool) -> dict:
       (D3.4: squiddy's record-pass and governed repin), rather than the dispatcher pretending to know the
       session's.
 
-    A tree git cannot measure refuses (`disk_unmeasured`) rather than assuming a need of zero."""
+    A tree git cannot measure refuses (`disk_unmeasured`) rather than assuming a need of zero.
+
+    `reserved_bytes` (SEL-075, AD-037-R9 as amended): under `max_parallel` above 1 the caller passes
+    `disk_reserved(...)["bytes"]`, the allowances of the launches still running, and the launch is admitted only when
+    `free - reserved >= need`. The serial pass passes None and its reading is unchanged (no `reserved_bytes` key):
+    the one session it runs is the one being admitted."""
     factor = cfg.get("disk_need_factor", DISK_NEED_FACTOR_DEFAULT)
     ref = cfg["branch"]
     where = Path(project_dir) / CLI_WORKTREE_DIR if worktree \
@@ -2556,8 +2598,11 @@ def disk_state(project_dir: Path, cfg: dict, worktree: bool) -> dict:
         return {**out, "read_error": str(exc), "ok": False}
     free, probe = free_bytes(where)
     need = int(footprint * factor)
+    if reserved_bytes is None:
+        return {**out, "footprint_bytes": footprint, "need_bytes": need, "free_bytes": free, "probe": probe,
+                "ok": free >= need}
     return {**out, "footprint_bytes": footprint, "need_bytes": need, "free_bytes": free, "probe": probe,
-            "ok": free >= need}
+            "reserved_bytes": reserved_bytes, "ok": free - reserved_bytes >= need}
 
 
 def disk_in_run(now: dict, launch: dict | None) -> dict:
@@ -2759,7 +2804,7 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
              claim_in_flight: dict | None, lease_body: dict, running=None,
              premise_holds: dict | None = None, launch_holds: dict | None = None,
              union: dict | None = None, cross_waits: dict | None = None,
-             ooda: dict | None = None) -> dict:
+             ooda: dict | None = None, disk_reserved: int | None = None) -> dict:
     """The eight criteria of DN-006 decision 2, each evaluated to a recorded VALUE.
 
     Never a boolean summary: a pass that says "ineligible" and nothing else is a pass a
@@ -2878,8 +2923,9 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
     if conc["error"] is None:
         c["c11"] = worktree_state(project_dir, cfg)
     # SQ-010 ADDENDUM 02 D3.4: free space against this launch's own measured need, before any claim. Every
-    # launch checks a tree out into a worktree.
-    c["c12"] = disk_state(project_dir, cfg, worktree=conc["error"] is None)
+    # launch checks a tree out into a worktree. SEL-075 (AD-037-R9 as amended): under parallel dispatch the caller
+    # passes the allowances of the launches still running (`disk_reserved`); the serial pass passes None.
+    c["c12"] = disk_state(project_dir, cfg, worktree=conc["error"] is None, reserved_bytes=disk_reserved)
 
     # QC-002 (AD-037-R6 a): a task whose last premise review filed an Issue that is still open waits on it. Absent
     # for every other task, so the criteria vector the serial transcript holds is unchanged.

@@ -391,7 +391,8 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
             # SQ-010 ADDENDUM 02 D3.4: c12 was measured before this pass launched anything, and every worktree
             # launched since has written a tree. Measured again, so a pass that launches several cannot spend
             # the same free space on each. A shortfall here waits for a later pass, as c12 would make it.
-            again = D.disk_state(project_dir, cfg, worktree=True)
+            # SEL-075: with each launch of this pass reserved, not only the tree it has checked out so far.
+            again = disk_recheck(project_dir, cfg)
             if not again["ok"]:
                 r["criteria"]["c12"] = again
                 r["eligible"], r["failed"] = False, list(r["failed"]) + ["c12"]
@@ -400,6 +401,16 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                 continue
         _launch_worktree(project_dir, config, driver, database, domain_config, session_id,
                          cfg, r)
+
+
+def disk_recheck(project_dir: Path, cfg: dict) -> dict:
+    """c12 measured again between two launches of one parallel pass (SQ-010 ADDENDUM 02 D3.4), with the allowance of
+    every launch still running reserved (SEL-075, AD-037-R9 as amended). A launch earlier in this pass has written
+    its `dispatch_launched` (with its c12 need) before the next is checked, so it is reserved whole, not only the tree
+    it has checked out so far."""
+    from seldon.core.events import read_events
+    return D.disk_state(project_dir, cfg, worktree=True,
+                        reserved_bytes=D.disk_reserved(read_events(project_dir))["bytes"])
 
 
 def survey(project_dir, cfg, driver, database, lease_body) -> dict:

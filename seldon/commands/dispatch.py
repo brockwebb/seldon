@@ -245,6 +245,12 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     cross = _cross_waits(project_dir, tasks)
     ooda = _ooda_waits(project_dir, cfg, tasks)
     running = {} if running_ids is None else {"running": running_ids}
+    if running_ids is not None:
+        # SEL-075 (AD-037-R9 as amended, ADDENDUM 10): a parallel pass admits a launch against free space less the
+        # allowances of every launch still running, read from the store (so an in-place exclusive task and a lane
+        # task count as well as the worktree tasks in `running_ids`). The serial views pass none.
+        from seldon.core.events import read_events
+        running["disk_reserved"] = D.disk_reserved(read_events(project_dir))["bytes"]
     rows = D.fifo([D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
                               launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running)
                    for t in tasks], lane)
@@ -2714,12 +2720,21 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
                 "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
                          f"effect until every station is live; `seldon.core.stations.stations_live`); {said}")}
     opted = qc.parallel_opted_in(project_dir, config)
+    # SEL-075 (AD-037-R9 as amended, ADDENDUM 10): the demand condition is withdrawn. An opt-in record states this
+    # baseline, sets `max_parallel: 2`, and the first window at 2 is compared with it; status shows it both ways.
+    base = qc.parallel_baseline(read_events(project_dir))
+    measured = qc.baseline_words(base)
     if not opted:
         return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
+                "baseline": base,
                 "line": ("every station is live; held only by the absence of an accepted record anchored at "
-                         f"AD-037-R9 naming this project (one written now takes effect); {said}")}
+                         "AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the "
+                         f"record states this baseline and sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
+                         f"{measured}; {said}")}
     return {"held_by": None, "stations_not_live": [], "opted_in": True, "supervisor_inspection": inspection,
-            "line": f"opted in (AD-037-R9); max_parallel above 1 takes effect; {said}"}
+            "baseline": base,
+            "line": (f"opted in (AD-037-R9); max_parallel above 1 takes effect; compare with the record's baseline "
+                     f"(AD-037 ADDENDUM 10): {measured}; {said}")}
 
 
 def premise_waits(events: list) -> dict:

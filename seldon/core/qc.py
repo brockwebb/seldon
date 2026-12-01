@@ -231,6 +231,80 @@ def parallel_opt_ins(records) -> set[str]:
     return out
 
 
+#: AD-037-R9 as amended (ADDENDUM 10): the window an opt-in record's baseline is measured over, and the window its
+#: first reading after opting in is compared on. Seven days is the window R9's withdrawn demand condition used and one
+#: allowance week (factory F-045), so a reading spans every day of the week's work once. No measured basis beyond that.
+PARALLEL_BASELINE_DAYS = 7
+
+#: AD-037-R9 as amended: the `max_parallel` a project's first opt-in sets (ADDENDUM 10 §3).
+PARALLEL_FIRST_MAX = 2
+
+
+def _quantile(sorted_vals: list, q: float):
+    """The nearest-rank quantile (the smallest value with at least `q` of the sample at or below it), or None."""
+    if not sorted_vals:
+        return None
+    import math
+    return sorted_vals[max(0, math.ceil(q * len(sorted_vals)) - 1)]
+
+
+def parallel_baseline(events: list, now=None, days: int = PARALLEL_BASELINE_DAYS) -> dict:
+    """AD-037-R9 as amended (SEL-075, ADDENDUM 10): what a project's opt-in record states and what it compares its
+    first `days` at `max_parallel: 2` with, read from the project's own event store.
+
+    * **Wait**: hours from a task's `artifact_created` to its first `dispatch_launched`, for each task whose first
+      launch falls in the window (a relaunch is not a second wait); the median, the 80th percentile (nearest rank)
+      and how many waited over 24 hours (the withdrawn condition's bar, kept as a count).
+    * **Merge blocks**: `dispatch_finished` records in the window with outcome `merged` or `merge_blocked`, and
+      `blocks_per_finish`, the blocked share of the two. The integration risk the literature names (CooperBench,
+      CAID) shows here first: a rebase conflict, a red re-gate, an invalid union.
+
+    An empty window gives None for every figure, never a zero that reads as a measurement."""
+    from datetime import datetime, timedelta, timezone
+    from seldon.core.timestamps import parse_ts
+    now = now or datetime.now(timezone.utc)
+    since = now - timedelta(days=days)
+    created, first_launch = {}, {}
+    merged = blocked = 0
+    for e in events:
+        p = e.get("payload") or {}
+        kind = e.get("event_type")
+        if kind == "artifact_created" and p.get("artifact_id"):
+            created.setdefault(p["artifact_id"], e.get("timestamp"))
+        elif kind == "dispatch_launched" and p.get("task_id"):
+            first_launch.setdefault(p["task_id"], e.get("timestamp"))
+        elif kind == "dispatch_finished" and p.get("outcome") in ("merged", "merge_blocked"):
+            at = parse_ts(e.get("timestamp"))
+            if at is not None and since <= at <= now:
+                merged += p["outcome"] == "merged"
+                blocked += p["outcome"] == "merge_blocked"
+    waits = []
+    for tid, launched in first_launch.items():
+        # An unparseable timestamp is left out of the sample, not read as zero (`parse_ts` gives None).
+        at, made = parse_ts(launched), parse_ts(created.get(tid))
+        if at is not None and made is not None and since <= at <= now:
+            waits.append((at - made).total_seconds() / 3600)
+    waits.sort()
+    finishes = merged + blocked
+    return {"days": days, "since": since.isoformat().replace("+00:00", "Z"), "launches": len(waits),
+            "wait_h_median": None if not waits else round(_quantile(waits, 0.5), 1),
+            "wait_h_p80": None if not waits else round(_quantile(waits, 0.8), 1),
+            "over_24h": sum(w > 24 for w in waits), "merged": merged, "merge_blocked": blocked,
+            "blocks_per_finish": None if not finishes else blocked / finishes}
+
+
+def baseline_words(b: dict) -> str:
+    """One line of `parallel_baseline` for `seldon dispatch status`."""
+    if not b["launches"] and not (b["merged"] + b["merge_blocked"]):
+        return f"no launch in the last {b['days']} days"
+    out = (f"last {b['days']} days: {b['launches']} launch(es), wait median {b['wait_h_median']} h, "
+           f"p80 {b['wait_h_p80']} h, {b['over_24h']} over 24 h; {b['merged']} merged, "
+           f"{b['merge_blocked']} merge-blocked")
+    if b["blocks_per_finish"] is not None:
+        out += f" ({b['blocks_per_finish']:.0%} of finishes)"
+    return out
+
+
 #: This repository: AD-037 and its register live here, so the dispatcher of any project reads its opt-ins from here too.
 SELDON_ROOT = Path(__file__).resolve().parents[2]
 
