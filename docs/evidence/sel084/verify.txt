@@ -1,0 +1,156 @@
+<All keys matched successfully>
+<All keys matched successfully>
+release_rows: read 1000 checkpoint lines, 90 MB, 1s
+release_rows: read 2000 checkpoint lines, 174 MB, 2s
+release_rows: read 3000 checkpoint lines, 243 MB, 2s
+release_rows: read 4000 checkpoint lines, 363 MB, 3s
+release_rows: read 5000 checkpoint lines, 433 MB, 4s
+release_rows: read 6000 checkpoint lines, 563 MB, 5s
+prior-art verify docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md (sha256 1deb975d4c1e): PASS
+  with addendum docs/design/AD-036_ADDENDUM_01_self_test.md
+  with addendum docs/design/AD-036_ADDENDUM_02_commit_hook.md
+  with addendum docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md
+  with addendum docs/design/AD-036_ADDENDUM_04_query_log_in_the_calling_repo.md
+  with addendum docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md
+  with addendum docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md
+  with addendum docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md
+  with addendum docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md
+  with addendum docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md
+  with addendum docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md
+  with addendum docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_the_ledger_commits_with_its_note.md
+  with addendum docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md
+  with addendum docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md
+  with addendum docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md
+  with addendum docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md
+  with addendum docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md
+  with addendum docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md
+  with addendum docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:91  'correlation identifier request reply messaging'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:92  'correlation identifier request reply messaging'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:93  'aggregator combine related messages into one'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:94  'aggregator combine related messages into one'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:95  'Enterprise Integration Patterns Hohpe Woolf'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:96  'Enterprise Integration Patterns Hohpe Woolf'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:97  'one response answers several requests'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:98  'one response answers several requests'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:99  'closing keywords one pull request closes several issues'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:100  'closing keywords one pull request closes several issues'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:101  'return address reply channel'
+  pass                 External library  docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:102  'return address reply channel'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_01_self_test.md:79  'checklist compliance enforced gate pre-registration systematic review protocol reduces errors'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_01_self_test.md:80  'LLM agents fail to follow instructions in long context, constraints ignored, instruction adherence degrades'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_01_self_test.md:81  'PRISMA-S reporting literature search strategy databases search strings dates reproducible search'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_01_self_test.md:82  'LLM behavior drift over time model version changes reproducibility of results'
+  pass                 External web      docs/design/AD-036_ADDENDUM_01_self_test.md:83  'https://code.claude.com/docs/en/model-config'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_02_commit_hook.md:93  'hard enforcement outside the agent versus prompt instructions compliance guardrail'
+  pass                 External web      docs/design/AD-036_ADDENDUM_02_commit_hook.md:100  'https://git-scm.com/docs/git-config'
+  pass                 External web      docs/design/AD-036_ADDENDUM_02_commit_hook.md:101  'https://git-scm.com/docs/githooks'
+  pass                 External web      docs/design/AD-036_ADDENDUM_02_commit_hook.md:107  'https://pre-commit.com/'
+  pass                 External web      docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:88  'https://www.typescriptlang.org/tsconfig/extends.html'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:93  'configuration duplicated across repositories drift single source of truth'
+  pass                 External web      docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:64  'https://git-scm.com/docs/githooks'
+  pass                 External web      docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:68  'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:71  'draft work in progress commit allowed gate at merge or integration instead of commit'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:109  'reproducible build rebuild an artifact from recorded inputs and checksums'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md:44  'self-citation excluded from citation counts'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md:45  'closing keywords issue reference mention'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:72  'linked working trees share one repository configuration'
+  pass (superseded)    External library  docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:45  'request reply return address correlation identifier messaging'
+  pass                 External library  docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md:38  'federated search across multiple collections result merging'
+  pass                 External library  docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:57  'distributed information retrieval resource selection federated search'
+  pass                 External library  docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:58  'distributed information retrieval resource selection federated search'
+  pass                 External library  docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md:47  'test instrument measurement system analysis'
+  pass                 External library  docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md:53  'git hooks shared configuration per worktree'
+  pass                 External library  docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:35  'graceful degradation when an optional input is missing, reported not fatal'
+  pass                 External library  docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:36  'graceful degradation when an optional input is missing, reported not fatal'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:41  'Correlation Identifier'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:43  'correlation identifier reply answers several requests'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:55  'Correlation Identifier'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:56  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:57  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:58  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:59  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:60  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:61  'Aggregator'
+  self_citation        Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:62  'Request-Reply'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:63  'answers two filings'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:64  'answers two filings'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:65  'answers two filings'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:66  'answers two filings'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:67  'answers_unresolved'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:68  'closes several issues'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:69  'closes several issues'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:70  'closes several issues'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:71  'Hohpe'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:72  'Hohpe'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:73  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:74  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:75  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:76  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:77  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:78  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:79  'one return per consumer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md:80  'Aggregator'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:88  'internal prior art searched'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:91  'model identity gate'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:94  'product facts pinning'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:97  'positive-controlled instrument verdict'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:100  'internal search gate'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:103  'frozen questions p95'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:106  'design note citation register refuses'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:109  'label pattern decisions'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_01_self_test.md:112  'governed pin stale'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:113  'closure hooks installer'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:117  'ingest runs on commit'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:118  'pre-commit hook'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:121  'hooksPath'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:122  'hooksPath'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_02_commit_hook.md:123  'hooksPath'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:98  'reference never a copied number'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:99  'reference never a copied number'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:102  'symlink'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:106  'verdict governed ledger beside the note'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:107  'verdict governed ledger beside the note'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:108  'verdict governed ledger beside the note'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:117  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:118  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:119  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:120  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:121  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:122  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:123  'release_unavailable rebuild'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md:124  'reproducible builds second party re-derives'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md:60  'self-citation'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:80  'prior_art ref by reference'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:81  'prior_art ref by reference'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:82  'prior_art ref by reference'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:37  'return path for a consumer filing answered in another repository'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:38  'return path for a consumer filing answered in another repository'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md:42  'ExternalReference pointer outside the graph'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md:43  'library receipt names the release'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md:44  'library receipt names the release'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:52  'union driver'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:53  'held compressed'
+  self_citation        Internal internal docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:62  'corpus paths resolve from seldon'
+  self_citation        Internal internal docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:63  'library graph list seldon-biblio'
+  self_citation        Internal internal docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:64  'own corpus first'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md:65  'seldon-biblio'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md:51  'PATH shim that records invocations'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md:52  'release_unavailable'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md:53  'zero model calls PATH shim recording claude invocations'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_15_the_zero_model_calls_instrument_runs_on_the_outer_session_and_a_release_reader_error_is_release_unavailable.md:54  "the pass's own run is the measurement"
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md:57  'hooksPath worktree'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md:58  'requirements elicitation'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:44  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:45  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:46  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:47  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:48  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:49  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:50  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:51  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:52  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:53  'internal_roots_from portfolio repositories'
+  pass                 Internal internal docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md:54  'internal_roots_from portfolio repositories'
+  verdict recorded in the governed ledger: event c759f1da55ba4989b1cfeb4da15ebc79
+EXIT=0

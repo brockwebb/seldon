@@ -1,0 +1,257 @@
+===== query 'Correlation Identifier' (arm internal) exit 0
+internal search: 'Correlation Identifier'  (3 hit(s), 14.799 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+    15.398  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:45  (lines 45-45)
+    14.563  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21  (lines 21-33)
+     1.130  seldon:docs/decisions/REGISTER.md:550  (lines 550-591)
+
+Receipts:
+- internal receipt: query "Correlation Identifier" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:45, docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21, docs/decisions/REGISTER.md:550
+- internal receipt: query "Correlation Identifier" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "Correlation Identifier" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "Correlation Identifier" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "Correlation Identifier" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "Correlation Identifier" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "Correlation Identifier" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Correlation Identifier" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits none
+- internal receipt: query "Correlation Identifier" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "Correlation Identifier" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "Correlation Identifier" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits none
+EXIT=0
+
+===== query 'Aggregator' (arm internal) exit 0
+internal search: 'Aggregator'  (34 hit(s), 32.555 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+    10.489  wintermute:docs/architecture_literature_map.md:61  (lines 61-72)
+    10.453  squiddy:docs/CANDIDATE_KITS.md:124  (lines 124-125)
+    10.261  squiddy:docs/decisions/register/00515_squiddy-di-170_amend.yaml:1  (lines 1-17)
+     9.881  workbench-audit:probe/conflicts.md:307#sha256=88bdd64fa65d  (lines 307-314)
+     9.522  hazbrief-mcp:docs/ARCHITECTURE.md:67  (lines 67-69)
+
+Receipts:
+- internal receipt: query "Aggregator" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits none
+- internal receipt: query "Aggregator" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/CANDIDATE_KITS.md:124, docs/decisions/register/00515_squiddy-di-170_amend.yaml:1, docs/S-001_delivery_report.md:120, docs/KIT_BOUNDARY.md:177, docs/design/2026-09-21_decontextualization_instrument_repair.md:75
+- internal receipt: query "Aggregator" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits docs/research/writeup_draft_v1.md:185, docs/research/2026-08-27_chunked_vs_wholedoc_verdict.md:7, docs/design/mcp_over_the_graph.md:861, docs/design_decisions.md:272, docs/research/candidate_register_summary.md:50
+- internal receipt: query "Aggregator" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits docs/2026-05-03_analytics-inventory-and-sparky-gap-audit.md:257, docs/2026-05-03_analytics-inventory-and-sparky-gap-audit.md:181, handoffs/2026-06-29_analytics-briefing-diagnosis-findings.md:69
+- internal receipt: query "Aggregator" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "Aggregator" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/architecture_literature_map.md:61, handoffs/2026-06-13_evening_tbox_consolidation_and_architecture_map_handoff.md:62, handoffs/2026-06-13_evening_tbox_consolidation_and_architecture_map_handoff.md:7, docs/specs/2026-06-14-review-loop-closure-design.md:90
+- internal receipt: query "Aggregator" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits probe/conflicts.md:307#sha256=88bdd64fa65d, 2026-10-02_squiddy_seldon_audit.md:111#sha256=fa6347788ab9
+- internal receipt: query "Aggregator" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits docs/ARCHITECTURE.md:67, CLAUDE.md:196
+- internal receipt: query "Aggregator" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "Aggregator" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "Aggregator" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits none
+EXIT=0
+
+===== query 'Request-Reply' (arm internal) exit 0
+internal search: 'Request-Reply'  (2 hit(s), 4.421 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+     5.593  seldon:docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:36  (lines 36-46)
+     5.220  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21  (lines 21-33)
+
+Receipts:
+- internal receipt: query "Request-Reply" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:36, docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21
+- internal receipt: query "Request-Reply" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "Request-Reply" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "Request-Reply" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "Request-Reply" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "Request-Reply" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "Request-Reply" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Request-Reply" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits none
+- internal receipt: query "Request-Reply" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "Request-Reply" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "Request-Reply" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits none
+EXIT=0
+
+===== query 'answers two filings' (arm internal) exit 0
+internal search: 'answers two filings'  (13 hit(s), 5.05 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+    16.119  seldon:docs/decisions/register/00458_seldon-ad-036-r36_accept.yaml:1  (lines 1-42)
+     7.693  factory:docs/2026-11-29_burn_plan_to_tuesday_noon.md:135  (lines 135-146)
+     7.107  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:65  (lines 65-82)
+     6.702  hazbrief-mcp:handoffs/2026-11-06_desktop_ooda_hb91_to_hb118_dense_gas_tier_any_material_chain_to_hb123.md:15  (lines 15-15)
+     6.273  seldon:docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:18  (lines 18-32)
+
+Receipts:
+- internal receipt: query "answers two filings" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/register/00458_seldon-ad-036-r36_accept.yaml:1, docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:65, docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:18, handoffs/2026-11-25_desktop_sld3_final_gate_work_on_main_thread_retires_to_factory.md:108, docs/decisions/REGISTER.md:9
+- internal receipt: query "answers two filings" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/EXTRACTION_DESIGN_SPEC.md:91, docs/EXTRACTION_DESIGN_SPEC.md:542
+- internal receipt: query "answers two filings" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "answers two filings" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "answers two filings" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "answers two filings" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "answers two filings" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "answers two filings" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits handoffs/2026-11-06_desktop_ooda_hb91_to_hb118_dense_gas_tier_any_material_chain_to_hb123.md:15, handoffs/2026-11-09_desktop_dn022_gui_one_wind_review_scope_three_weather_sources_dispatcher_unblocked_seldon_filings_answered.md:97
+- internal receipt: query "answers two filings" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "answers two filings" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "answers two filings" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits docs/2026-11-29_burn_plan_to_tuesday_noon.md:135, handoffs/2026-11-29_FCT-9_after_action_read_against_held_work_spend_is_the_coordinators_root_cause_first_five_queues_in_parallel_burn_to_tuesday_noon.md:19, handoffs/2026-11-28_FCT-7_the_factory_runs_itself_tick_bank_hive_review_and_lessons_built_the_books_graph_at_4364_claims.md:19, docs/gaps.md:6
+EXIT=0
+
+===== query 'answers_unresolved' (arm internal) exit 0
+internal search: 'answers_unresolved'  (7 hit(s), 4.984 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+     6.857  seldon:docs/decisions/register/00463_seldon-ad-036-r18_amend.yaml:1  (lines 1-25)
+     5.370  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:53  (lines 53-61)
+     5.163  seldon:docs/decisions/register/00458_seldon-ad-036-r36_accept.yaml:1  (lines 1-42)
+     4.912  seldon:docs/decisions/register/00316_seldon-ad-036-r16_accept.yaml:1  (lines 1-40)
+     3.212  seldon:docs/decisions/register/00324_seldon-ad-036-r18_accept.yaml:1  (lines 1-39)
+
+Receipts:
+- internal receipt: query "answers_unresolved" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/register/00463_seldon-ad-036-r18_amend.yaml:1, docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:53, docs/decisions/register/00458_seldon-ad-036-r36_accept.yaml:1, docs/decisions/register/00316_seldon-ad-036-r16_accept.yaml:1, docs/decisions/register/00324_seldon-ad-036-r18_accept.yaml:1
+- internal receipt: query "answers_unresolved" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits none
+- internal receipt: query "answers_unresolved" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "answers_unresolved" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "answers_unresolved" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "answers_unresolved" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "answers_unresolved" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "answers_unresolved" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits none
+- internal receipt: query "answers_unresolved" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "answers_unresolved" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "answers_unresolved" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits none
+EXIT=0
+
+===== query 'closes several issues' (arm internal) exit 0
+internal search: 'closes several issues'  (3 hit(s), 4.934 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+     1.010  factory:docs/decisions/REGISTER.md:9  (lines 9-157)
+     0.411  seldon:docs/decisions/REGISTER.md:9  (lines 9-546)
+     0.196  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1288)
+
+Receipts:
+- internal receipt: query "closes several issues" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "closes several issues" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "closes several issues" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "closes several issues" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "closes several issues" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "closes several issues" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "closes several issues" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "closes several issues" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits none
+- internal receipt: query "closes several issues" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "closes several issues" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "closes several issues" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits docs/decisions/REGISTER.md:9
+EXIT=0
+
+===== query 'Hohpe' (arm internal) exit 0
+internal search: 'Hohpe'  (5 hit(s), 4.335 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+     6.524  squiddy:docs/decisions/register/01074_squiddy-r-279_accept.yaml:1  (lines 1-18)
+     6.524  squiddy:docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md:37  (lines 37-43)
+     5.230  seldon:docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:36  (lines 36-46)
+     4.882  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21  (lines 21-33)
+     4.499  seldon:docs/design/AD-038_ADDENDUM_14_one_brief_and_one_handoff_read_every_repository_the_portfolio_project_declares.md:37  (lines 37-46)
+
+Receipts:
+- internal receipt: query "Hohpe" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md:36, docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:21, docs/design/AD-038_ADDENDUM_14_one_brief_and_one_handoff_read_every_repository_the_portfolio_project_declares.md:37
+- internal receipt: query "Hohpe" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/decisions/register/01074_squiddy-r-279_accept.yaml:1, docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md:37
+- internal receipt: query "Hohpe" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits none
+- internal receipt: query "Hohpe" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "Hohpe" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "Hohpe" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "Hohpe" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Hohpe" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits none
+- internal receipt: query "Hohpe" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "Hohpe" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "Hohpe" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits none
+EXIT=0
+
+===== query 'one return per consumer' (arm internal) exit 0
+internal search: 'one return per consumer'  (46 hit(s), 5.429 s)
+  seldon@edbfa1e0e3ec: 662 file(s)
+  squiddy@6b278c775093: 1373 file(s)
+  ai-readiness-kg@f3ef4a311c8b: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b62913d6ee63: 708 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@4714d4c9d18e: 25 file(s)
+  factory@d0510f66d931: 161 file(s)
+    11.882  seldon:docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:65  (lines 65-82)
+    11.877  squiddy:docs/decisions/register/00066_squiddy-r-71_accept.yaml:23  (lines 23-35)
+     9.891  squiddy:docs/decisions/register/01066_squiddy-r-273_accept.yaml:22  (lines 22-36)
+     9.415  squiddy:docs/decisions/register/01014_squiddy-r-227_accept.yaml:22  (lines 22-36)
+     8.772  squiddy:docs/decisions/register/00128_squiddy-r-114_accept.yaml:1  (lines 1-37)
+
+Receipts:
+- internal receipt: query "one return per consumer" | repo seldon@edbfa1e0e3ec0f106a6261e9bd5a7b75206cdd96 | hits docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md:65, docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md:19, handoffs/2026-10-28_desktop_sq11_the_factory_runs_without_the_desktop_work_order.md:7, docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md:71, docs/decisions/REGISTER.md:9
+- internal receipt: query "one return per consumer" | repo squiddy@6b278c775093104d8dc7aa9b09e56d43ec5aedac | hits docs/decisions/register/00066_squiddy-r-71_accept.yaml:23, docs/decisions/register/01066_squiddy-r-273_accept.yaml:22, docs/decisions/register/01014_squiddy-r-227_accept.yaml:22, docs/decisions/register/00128_squiddy-r-114_accept.yaml:1, docs/decisions/register/00147_squiddy-r-152_accept.yaml:1
+- internal receipt: query "one return per consumer" | repo ai-readiness-kg@f3ef4a311c8b10d6c4f7c28ced718302ae2cf6c1 | hits docs/design/scan_tool_map.md:27, docs/design/scan_tool_map.md:104
+- internal receipt: query "one return per consumer" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "one return per consumer" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "one return per consumer" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/2026-07-04_federation_control_plane_DESIGN_CONTRACT.md:210
+- internal receipt: query "one return per consumer" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "one return per consumer" | repo hazbrief-mcp@b62913d6ee6377a886168c4a90a2cbf0fab8b74f | hits docs/decisions/REGISTER.md:10, docs/decisions/register/00169_hazbrief-mcp-hbd-160_accept.yaml:24, docs/decisions/register/00170_hazbrief-mcp-hbd-161_accept.yaml:23
+- internal receipt: query "one return per consumer" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "one return per consumer" | repo critical-thinking-ai@4714d4c9d18ea622af4d116b653f204d3284c503 | hits none
+- internal receipt: query "one return per consumer" | repo factory@d0510f66d9317d2e39c1e4a49c8bced6767c46f0 | hits docs/se/strs.md:115, docs/decisions/REGISTER.md:9, docs/gaps.md:6, docs/se/strs.md:84
+EXIT=0
+
