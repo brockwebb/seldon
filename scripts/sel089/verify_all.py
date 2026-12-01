@@ -200,7 +200,7 @@ class Run:
 
     def progress(self) -> None:
         with self.lock:
-            done, secs, fails, errors = self.done_now, self.seconds_now, self.fails, self.errors
+            done, fails, errors = self.done_now, self.fails, self.errors
         elapsed = time.monotonic() - self.t0
         left = len(self.todo) - done
         rate = done / elapsed * 60 if elapsed and done else 0.0

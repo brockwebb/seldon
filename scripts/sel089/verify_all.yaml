@@ -17,5 +17,5 @@ model_call_ceiling: 0          # verify is deterministic; the script makes no mo
 unit_timeout_s: 2400           # one verify that rebuilds old library releases has taken >10 min (SEL-039); 40 min
                                # bounds a hung one, which is then an error row, never a crash
 attempts: 2                    # a unit that errors is retried once (the task's checkpoint plan)
-lanes: 1                       # repositories verified at once; each repository's notes stay serial (one ledger,
+lanes: 3                       # repositories verified at once; each repository's notes stay serial (one ledger,
                                # one commit at a time). Raised only on the pilot's measured projection.

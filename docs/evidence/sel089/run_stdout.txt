@@ -1,0 +1,234 @@
+2026-12-01T22:17:50+00:00 start: 139 unit(s), 0 already in the checkpoint, 139 to run, 1 lane(s), ceiling 18000 s, model calls 0
+2026-12-01T22:18:50+00:00 progress: 0/139 done (0 from the checkpoint), 0.00 units/min, ETA unknown (no unit done yet), fails 0, errors 0, model calls 0
+2026-12-01T22:19:27+00:00 seldon: docs/design/AD-013_ADDENDUM_03_a_requirement_carries_its_disposition_and_a_desktop_thread_can_write_one.md: PASS (0 problem(s), 97.6 s, event 5f4b4fc8d0334b19b3ea5af244feb4d8)
+2026-12-01T22:19:30+00:00 seldon: docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md: FAIL (1 problem(s), 3.0 s, event 64599d404b6045f485a8392e7577fa79)
+2026-12-01T22:19:50+00:00 progress: 2/139 done (0 from the checkpoint), 1.00 units/min, ETA 137 min, fails 1, errors 0, model calls 0
+2026-12-01T22:20:08+00:00 seldon: docs/design/AD-033_ADDENDUM_01_register_numbers_at_merge.md: PASS (0 problem(s), 37.1 s, event 3e4a2cc48b8d4a1f976a94f21bfb825d)
+2026-12-01T22:20:50+00:00 progress: 3/139 done (0 from the checkpoint), 1.00 units/min, ETA 136 min, fails 1, errors 0, model calls 0
+2026-12-01T22:21:08+00:00 seldon: docs/design/AD-034_ADDENDUM_01_worktree_is_the_only_mode.md: PASS (0 problem(s), 60.3 s, event 0e71703cc88e4fa99cbda555a42e6fad)
+2026-12-01T22:21:50+00:00 progress: 4/139 done (0 from the checkpoint), 1.00 units/min, ETA 135 min, fails 1, errors 0, model calls 0
+2026-12-01T22:22:07+00:00 seldon: docs/design/AD-034_ADDENDUM_02_breaker_does_not_veto_green.md: PASS (0 problem(s), 59.5 s, event 34b2823885f84e9ca856bdec63bab8ff)
+2026-12-01T22:22:07+00:00 pilot: 5 unit(s), 51.5 s per unit measured; 134 left; projected wall clock 115 min at 1 lane(s) (ceiling 300 min)
+2026-12-01T22:22:50+00:00 progress: 5/139 done (0 from the checkpoint), 1.00 units/min, ETA 134 min, fails 1, errors 0, model calls 0
+2026-12-01T22:23:08+00:00 seldon: docs/design/AD-034_ADDENDUM_03_kept_work_is_regated_in_place.md: PASS (0 problem(s), 60.8 s, event 4e51a8e07bfb4a44bacb5c176cb52350)
+2026-12-01T22:23:50+00:00 progress: 6/139 done (0 from the checkpoint), 1.00 units/min, ETA 133 min, fails 1, errors 0, model calls 0
+2026-12-01T22:24:10+00:00 seldon: docs/design/AD-034_ADDENDUM_04_stop_gate_ends_on_no_progress.md: PASS (0 problem(s), 61.5 s, event 5266a7ef524046fcb1ed9b4f29524938)
+2026-12-01T22:24:50+00:00 progress: 7/139 done (0 from the checkpoint), 1.00 units/min, ETA 132 min, fails 1, errors 0, model calls 0
+2026-12-01T22:25:13+00:00 seldon: docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md: PASS (0 problem(s), 63.5 s, event c8859b8fb6104e3d8f285cff57991d8f)
+2026-12-01T22:25:50+00:00 progress: 8/139 done (0 from the checkpoint), 1.00 units/min, ETA 131 min, fails 1, errors 0, model calls 0
+2026-12-01T22:26:18+00:00 seldon: docs/design/AD-034_ADDENDUM_08_the_merge_requires_the_declared_pass_record.md: PASS (0 problem(s), 64.6 s, event e4719cc3663949edba38e00d2ae08ce0)
+2026-12-01T22:26:50+00:00 progress: 9/139 done (0 from the checkpoint), 1.00 units/min, ETA 130 min, fails 1, errors 0, model calls 0
+2026-12-01T22:27:17+00:00 seldon: docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md: PASS (0 problem(s), 58.7 s, event 7021e9dd85114b5c88d4e6dfbf6faf18)
+2026-12-01T22:27:50+00:00 progress: 10/139 done (0 from the checkpoint), 1.00 units/min, ETA 129 min, fails 1, errors 0, model calls 0
+2026-12-01T22:28:14+00:00 seldon: docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md: PASS (0 problem(s), 57.6 s, event 37734ce29e4648bc8e1a41248941a3e0)
+2026-12-01T22:28:51+00:00 progress: 11/139 done (0 from the checkpoint), 1.00 units/min, ETA 128 min, fails 1, errors 0, model calls 0
+2026-12-01T22:29:13+00:00 seldon: docs/design/AD-034_ADDENDUM_17_a_check_that_cannot_fail_is_no_evidence_a_refused_scheduled_run_rings_and_r41_reads_the_dispatchers_own_blocks.md: PASS (0 problem(s), 58.5 s, event 81b33920cb1741c78004ec78d093e143)
+2026-12-01T22:29:51+00:00 progress: 12/139 done (0 from the checkpoint), 1.00 units/min, ETA 127 min, fails 1, errors 0, model calls 0
+2026-12-01T22:30:13+00:00 seldon: docs/design/AD-034_ADDENDUM_18_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_completion_records_what_it_names.md: PASS (0 problem(s), 60.6 s, event 88bc344581ef45fe87f02f521360ac19)
+2026-12-01T22:30:51+00:00 progress: 13/139 done (0 from the checkpoint), 1.00 units/min, ETA 126 min, fails 1, errors 0, model calls 0
+2026-12-01T22:30:57+00:00 seldon: docs/design/AD-035_ADDENDUM_01_prior_art_verified.md: PASS (0 problem(s), 44.1 s, event db51b850c9c24f34ab9ba09185b622ca)
+2026-12-01T22:31:51+00:00 progress: 14/139 done (0 from the checkpoint), 1.00 units/min, ETA 125 min, fails 1, errors 0, model calls 0
+2026-12-01T22:32:00+00:00 seldon: docs/design/AD-035_ADDENDUM_02_pinned_roles.md: PASS (0 problem(s), 62.4 s, event 4a5e28ec27554f71b946479b38a67e61)
+2026-12-01T22:32:34+00:00 seldon: docs/design/AD-035_ADDENDUM_03_a_run_holds_the_lock_and_a_project_declares_its_pilot.md: PASS (0 problem(s), 34.4 s, event 3f50cccfe9054efc8f42eec9688daf6b)
+2026-12-01T22:32:51+00:00 progress: 16/139 done (0 from the checkpoint), 1.07 units/min, ETA 115 min, fails 1, errors 0, model calls 0
+2026-12-01T22:33:11+00:00 seldon: docs/design/AD-035_erratum_01_prior_art_overstated.md: PASS (0 problem(s), 36.4 s, event 2d67fea21a2a4390a85059a72a90ae43)
+2026-12-01T22:33:51+00:00 progress: 17/139 done (0 from the checkpoint), 1.06 units/min, ETA 115 min, fails 1, errors 0, model calls 0
+2026-12-01T22:34:51+00:00 progress: 17/139 done (0 from the checkpoint), 1.00 units/min, ETA 122 min, fails 1, errors 0, model calls 0
+2026-12-01T22:35:15+00:00 seldon: docs/design/AD-036_ADDENDUM_01_self_test.md: PASS (0 problem(s), 124.5 s, event 22fc1c10852049e48c87c56ec1ed56e8)
+2026-12-01T22:35:51+00:00 progress: 18/139 done (0 from the checkpoint), 1.00 units/min, ETA 121 min, fails 1, errors 0, model calls 0
+2026-12-01T22:36:51+00:00 progress: 18/139 done (0 from the checkpoint), 0.95 units/min, ETA 128 min, fails 1, errors 0, model calls 0
+2026-12-01T22:37:20+00:00 seldon: docs/design/AD-036_ADDENDUM_02_commit_hook.md: PASS (0 problem(s), 125.0 s, event c2a15fa6555e4e3cb2580458833ba471)
+2026-12-01T22:37:51+00:00 progress: 19/139 done (0 from the checkpoint), 0.95 units/min, ETA 126 min, fails 1, errors 0, model calls 0
+2026-12-01T22:38:52+00:00 progress: 19/139 done (0 from the checkpoint), 0.90 units/min, ETA 133 min, fails 1, errors 0, model calls 0
+2026-12-01T22:39:25+00:00 seldon: docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md: PASS (0 problem(s), 124.8 s, event 18dd01e2f1ea4766855dc090cfd6305f)
+2026-12-01T22:39:52+00:00 progress: 20/139 done (0 from the checkpoint), 0.91 units/min, ETA 131 min, fails 1, errors 0, model calls 0
+2026-12-01T22:40:52+00:00 progress: 20/139 done (0 from the checkpoint), 0.87 units/min, ETA 137 min, fails 1, errors 0, model calls 0
+2026-12-01T22:41:28+00:00 seldon: docs/design/AD-036_ADDENDUM_04_query_log_in_the_calling_repo.md: PASS (0 problem(s), 122.8 s, event c1be77b5e8c1444cbdc5269167084788)
+2026-12-01T22:41:52+00:00 progress: 21/139 done (0 from the checkpoint), 0.87 units/min, ETA 135 min, fails 1, errors 0, model calls 0
+2026-12-01T22:42:52+00:00 progress: 21/139 done (0 from the checkpoint), 0.84 units/min, ETA 141 min, fails 1, errors 0, model calls 0
+2026-12-01T22:43:37+00:00 seldon: docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md: PASS (0 problem(s), 129.5 s, event f0ffd5e13bbb4492944b33dc0857f34a)
+2026-12-01T22:43:52+00:00 progress: 22/139 done (0 from the checkpoint), 0.84 units/min, ETA 138 min, fails 1, errors 0, model calls 0
+2026-12-01T22:44:52+00:00 progress: 22/139 done (0 from the checkpoint), 0.81 units/min, ETA 144 min, fails 1, errors 0, model calls 0
+2026-12-01T22:45:45+00:00 seldon: docs/design/AD-036_ADDENDUM_06_receipts_resolve_the_named_release.md: PASS (0 problem(s), 127.8 s, event f22a48cb1f754131bf0563c4420dc85d)
+2026-12-01T22:45:52+00:00 progress: 23/139 done (0 from the checkpoint), 0.82 units/min, ETA 141 min, fails 1, errors 0, model calls 0
+2026-12-01T22:46:52+00:00 progress: 23/139 done (0 from the checkpoint), 0.79 units/min, ETA 146 min, fails 1, errors 0, model calls 0
+2026-12-01T22:47:52+00:00 progress: 23/139 done (0 from the checkpoint), 0.77 units/min, ETA 152 min, fails 1, errors 0, model calls 0
+2026-12-01T22:48:48+00:00 seldon: docs/design/AD-036_ADDENDUM_07_self_citation_and_the_governing_header.md: PASS (0 problem(s), 182.7 s, event 8f47ae437f1b4caa9710e917718bac73)
+2026-12-01T22:48:52+00:00 progress: 24/139 done (0 from the checkpoint), 0.77 units/min, ETA 149 min, fails 1, errors 0, model calls 0
+EXIT 137
+2026-12-01T22:50:12+00:00 start: 139 unit(s), 24 already in the checkpoint, 115 to run, 3 lane(s), ceiling 18000 s, model calls 0
+2026-12-01T22:50:16+00:00 hazbrief-mcp: docs/design/2026-10-24_DN-008_ADDENDUM_00_v2_measured_not_served.md: FAIL (1 problem(s), 4.7 s, event 196b572db8f447858243e08a89740ae1)
+2026-12-01T22:50:22+00:00 hazbrief-mcp: docs/design/2026-10-25_DN-009_ADDENDUM_00_e4_moved_up_deck_demoted_tevv_parked.md: FAIL (1 problem(s), 5.4 s, event f377f8c54b0842b2a6d7efa640082753)
+2026-12-01T22:50:27+00:00 hazbrief-mcp: docs/design/2026-10-25_DN-009_ADDENDUM_01_deck_parked_brief_verdict_data_layer_first.md: FAIL (1 problem(s), 4.8 s, event d3572094255c484eaf517bc9b1b57cce)
+2026-12-01T22:50:32+00:00 hazbrief-mcp: docs/design/2026-10-25_DN-010_ADDENDUM_00_caller_supplied_values.md: FAIL (1 problem(s), 5.0 s, event 4c78bf6fd16f4cfb967017c99dc346b7)
+2026-12-01T22:50:35+00:00 hazbrief-mcp: docs/design/2026-10-25_DN-011_ADDENDUM_00_d3_as_built.md: FAIL (1 problem(s), 3.4 s, event 6616eae1f8df4e69b030d252832cfff2)
+2026-12-01T22:50:35+00:00 pilot: 5 unit(s), 4.7 s per unit measured; 110 left; projected wall clock 3 min at 3 lane(s) (ceiling 300 min)
+2026-12-01T22:50:39+00:00 hazbrief-mcp: docs/design/2026-10-25_DN-012_ADDENDUM_00_what_the_held_sources_say.md: FAIL (1 problem(s), 3.8 s, event 5d0518beb5804d22bad40af568b7f2d9)
+2026-12-01T22:50:43+00:00 hazbrief-mcp: docs/design/2026-10-26_DN-013_ADDENDUM_00_what_the_held_sources_say.md: FAIL (1 problem(s), 4.0 s, event 3ac732638f9e4ce2af22871faedcd4bc)
+2026-12-01T22:50:46+00:00 hazbrief-mcp: docs/design/2026-10-27_DN-012_ADDENDUM_01_data_first_the_brief_is_assembly.md: FAIL (1 problem(s), 3.6 s, event b9b90ec3530247e3b842958ed92c39f8)
+2026-12-01T22:50:51+00:00 hazbrief-mcp: docs/design/2026-10-27_DN-016_ADDENDUM_00_what_the_held_sources_say_about_the_stability_class.md: FAIL (1 problem(s), 4.1 s, event 19ed58d3bcd5479aacb3f86a8b57185b)
+2026-12-01T22:50:56+00:00 hazbrief-mcp: docs/design/2026-10-28_DN-017_ADDENDUM_00_the_external_references_are_held_or_reference_only.md: FAIL (1 problem(s), 5.6 s, event f620c7a7f2a04d4aad1ea058cccde2f1)
+2026-12-01T22:51:02+00:00 hazbrief-mcp: docs/design/2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_engine_premise_corrected_and_the_quantity_is_given_not_defaulted.md: FAIL (1 problem(s), 6.2 s, event c7fb6df011514f6484d8a1c104d08bdb)
+2026-12-01T22:51:07+00:00 hazbrief-mcp: docs/design/2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_display_design_and_four_conduct_corrections.md: FAIL (1 problem(s), 4.7 s, event 2310c06ef4aa44a3af8d16c6b3660e76)
+2026-12-01T22:51:12+00:00 hazbrief-mcp: docs/design/2026-11-01_DN-009_ADDENDUM_02_e6_timing_amended_by_dn018_and_the_puff_disclosed.md: FAIL (1 problem(s), 4.5 s, event 0e388f06516f4d97ae0954de06040a7f)
+2026-12-01T22:51:12+00:00 progress: 37/139 done (24 from the checkpoint), 12.99 units/min, ETA 8 min, fails 13, errors 0, model calls 0
+2026-12-01T22:51:15+00:00 hazbrief-mcp: docs/design/2026-11-03_DN-005_ADDENDUM_00_the_licence_route_is_the_kits_text_record_revision.md: FAIL (1 problem(s), 3.8 s, event 801bd5e395a5434a824c41788a8263ea)
+2026-12-01T22:51:19+00:00 hazbrief-mcp: docs/design/2026-11-04_DN-009_ADDENDUM_03_the_modelled_tier_moves_up_the_brief_becomes_live_and_weather_is_a_layer.md: FAIL (1 problem(s), 4.0 s, event b6c901996c52488589cc3654ca41a35e)
+2026-12-01T22:51:24+00:00 hazbrief-mcp: docs/design/2026-11-04_DN-009_ADDENDUM_04_erratum_the_1991_evaluation_and_slabs_licence_and_the_order_to_submission.md: FAIL (1 problem(s), 4.4 s, event e372b9bb59fa402ea44c45a3fe12b60c)
+2026-12-01T22:52:12+00:00 progress: 40/139 done (24 from the checkpoint), 7.99 units/min, ETA 12 min, fails 16, errors 0, model calls 0
+2026-12-01T22:53:12+00:00 progress: 40/139 done (24 from the checkpoint), 5.32 units/min, ETA 19 min, fails 16, errors 0, model calls 0
+2026-12-01T22:53:33+00:00 squiddy: docs/design/2026-10-10_DN-043_ADDENDUM_01_r181_renumbered_r188.md: FAIL (4 problem(s), 201.6 s, event 514b4b2bb47a45df929af2d158bafb22)
+2026-12-01T22:54:12+00:00 progress: 41/139 done (24 from the checkpoint), 4.24 units/min, ETA 23 min, fails 17, errors 0, model calls 0
+2026-12-01T22:54:17+00:00 seldon: docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md: PASS (0 problem(s), 245.5 s, event 27577c3f3496467a83558dd704607ddc)
+2026-12-01T22:54:57+00:00 hazbrief-mcp: docs/design/2026-11-04_DN-019_ADDENDUM_01_the_wind_record_has_three_sources_forecast_observed_or_stated_chosen_in_configuration_and_named_on_the_first_screen.md: PASS (0 problem(s), 213.7 s, event be0baa6e000348928ac12151be28367b)
+2026-12-01T22:55:00+00:00 hazbrief-mcp: docs/design/2026-11-06_DN-009_ADDENDUM_05_the_standing_band_is_ten_million_tokens_for_the_submission_window_and_the_manifest_logs_every_rejection.md: FAIL (1 problem(s), 2.4 s, event e7e197c82e644c5fb3efe4215b30dc0a)
+2026-12-01T22:55:03+00:00 hazbrief-mcp: docs/design/2026-11-06_DN-020_ADDENDUM_00_a_python_slab_is_tried_before_the_fortran_container_and_a_ports_tolerance.md: FAIL (1 problem(s), 3.3 s, event de024e9767ad4db3aa8e47eaf6433041)
+2026-12-01T22:55:08+00:00 hazbrief-mcp: docs/design/2026-11-06_DN-020_ADDENDUM_01_four_classes_not_one_a_footprint_per_class_a_level_of_concern_per_class_and_the_fixtures_carry_quantities.md: FAIL (1 problem(s), 4.5 s, event 5ec99e9520c242b99fd3367dbf947018)
+2026-12-01T22:55:12+00:00 hazbrief-mcp: docs/design/2026-11-06_DN-020_ADDENDUM_02_any_material_not_a_seed_set_properties_resolved_at_runtime_every_guide_routed_and_the_fixtures_are_demonstrations.md: FAIL (1 problem(s), 4.4 s, event 8c61017c4227467db1599440353be2f6)
+2026-12-01T22:55:12+00:00 progress: 47/139 done (24 from the checkpoint), 4.59 units/min, ETA 20 min, fails 21, errors 0, model calls 0
+2026-12-01T22:55:17+00:00 hazbrief-mcp: docs/design/2026-11-11_DN-027_ADDENDUM_00_a_proposed_answer_on_the_harm_bands_aegl_tiers_matched_to_exposure_duration_not_adopted.md: FAIL (1 problem(s), 4.7 s, event d1733fc61f8f4b8db8e23495da51299a)
+2026-12-01T22:56:12+00:00 progress: 48/139 done (24 from the checkpoint), 3.99 units/min, ETA 23 min, fails 22, errors 0, model calls 0
+2026-12-01T22:56:43+00:00 hazbrief-mcp: docs/design/2026-11-12_DN-024_ADDENDUM_00_a_passive_puff_follows_every_hours_wind_dn025.md: PASS (0 problem(s), 86.4 s, event 49dff8aa5811491ab06171901f97fc90)
+2026-12-01T22:56:46+00:00 hazbrief-mcp: docs/design/2026-11-12_DN-026_ADDENDUM_00_the_display_science_hbd147_names_for_the_levels_colours_and_patterns.md: FAIL (1 problem(s), 3.2 s, event 30ee506fe8114fd799f85b8e005ee535)
+2026-12-01T22:56:49+00:00 squiddy: docs/design/2026-10-11_DN-043_ADDENDUM_02_recovery_of_abandoned_admissions.md: FAIL (4 problem(s), 195.8 s, event 86964d5966154a9991d2761a89aa228c)
+2026-12-01T22:57:12+00:00 progress: 51/139 done (24 from the checkpoint), 3.85 units/min, ETA 23 min, fails 24, errors 0, model calls 0
+2026-12-01T22:57:48+00:00 seldon: docs/design/AD-036_ADDENDUM_09_an_answer_files_its_own_return.md: PASS (0 problem(s), 211.1 s, event 0bcb7f07f4824739b8b19962f09fe653)
+2026-12-01T22:58:12+00:00 progress: 52/139 done (24 from the checkpoint), 3.49 units/min, ETA 25 min, fails 24, errors 0, model calls 0
+2026-12-01T22:59:12+00:00 progress: 52/139 done (24 from the checkpoint), 3.11 units/min, ETA 28 min, fails 24, errors 0, model calls 0
+2026-12-01T22:59:51+00:00 squiddy: docs/design/2026-10-21_DN-043_ADDENDUM_03_revision_retirement_and_holds.md: FAIL (4 problem(s), 181.8 s, event ff34964f8dc049ef8ecfce57ae57181f)
+2026-12-01T23:00:00+00:00 hazbrief-mcp: docs/design/2026-11-12_DN-028_ADDENDUM_01_the_night_gap_traced_the_stable_class_layer_and_what_a_night_brief_draws.md: PASS (0 problem(s), 193.8 s, event 9adac77295dc4f559da92f9572a1279a)
+2026-12-01T23:00:12+00:00 progress: 54/139 done (24 from the checkpoint), 3.00 units/min, ETA 28 min, fails 25, errors 0, model calls 0
+2026-12-01T23:00:52+00:00 squiddy: docs/design/2026-10-22_DN-025_ADDENDUM_01_one_text_of_record.md: PASS (0 problem(s), 61.2 s, event 211708c4541e43df8583633f6bb7f90a)
+2026-12-01T23:00:58+00:00 seldon: docs/design/AD-036_ADDENDUM_10_a_filing_is_a_kind_and_a_consumer_reports.md: PASS (0 problem(s), 189.8 s, event 6c6c10f2625a4aed97f566707a49c9bd)
+2026-12-01T23:01:12+00:00 progress: 56/139 done (24 from the checkpoint), 2.91 units/min, ETA 29 min, fails 25, errors 0, model calls 0
+2026-12-01T23:02:13+00:00 progress: 56/139 done (24 from the checkpoint), 2.66 units/min, ETA 31 min, fails 25, errors 0, model calls 0
+2026-12-01T23:02:26+00:00 squiddy: docs/design/2026-10-25_DN-050_ADDENDUM_01_r230_identifier.md: PASS (0 problem(s), 93.8 s, event 5f05cf6318a14f76ae257c29be7452d8)
+2026-12-01T23:03:13+00:00 progress: 57/139 done (24 from the checkpoint), 2.54 units/min, ETA 32 min, fails 25, errors 0, model calls 0
+2026-12-01T23:03:26+00:00 squiddy: docs/design/2026-10-27_DN-042_ADDENDUM_01_graph_scoped_approval_and_the_quota_pause.md: FAIL (2 problem(s), 59.9 s, event 20cfd60e25b048fabef0d4cce97f56e1)
+2026-12-01T23:03:28+00:00 squiddy: docs/design/2026-11-15_DN-062_ADDENDUM_01_the_escaping_test_errors_by_name_and_the_keys_are_set_before_the_pass.md: FAIL (1 problem(s), 1.8 s, event d6225ad870f94d0dbbbc0c02e4a20fdf)
+2026-12-01T23:03:29+00:00 hazbrief-mcp: docs/design/2026-11-12_DN-028_ADDENDUM_02_every_citation_checked_against_the_held_text_and_what_the_held_evaluations_say.md: PASS (0 problem(s), 209.1 s, event f9202ab422094695a4c1678227f99c25)
+2026-12-01T23:03:29+00:00 squiddy: docs/design/2026-11-26_DN-034_ADDENDUM_01_a_private_graph_takes_free_copies_and_a_new_graph_is_private.md: FAIL (2 problem(s), 1.7 s, event 00cf2af59e2d424ba8c17fdd6bdfd35c)
+2026-12-01T23:03:31+00:00 squiddy: docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md: FAIL (2 problem(s), 1.8 s, event 88201328fdfa45fda416d870e528f123)
+2026-12-01T23:03:34+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_01.md: FAIL (1 problem(s), 5.1 s, event ab2b987308c8473f91e2402e6bfa10ed)
+2026-12-01T23:03:37+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_02.md: FAIL (1 problem(s), 3.0 s, event ee0d8a1bb29547fa9b097a3610ac26b7)
+2026-12-01T23:03:41+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_03.md: FAIL (1 problem(s), 3.2 s, event 3c0c26def1ac4ae88731c2684b560507)
+2026-12-01T23:03:44+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_01.md: FAIL (2 problem(s), 3.5 s, event aead22f91b7c4e2395583d027313c692)
+2026-12-01T23:03:47+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_02.md: FAIL (2 problem(s), 3.0 s, event 6c12c134d7214097ac7fc445fd1be5bc)
+2026-12-01T23:03:50+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md: FAIL (2 problem(s), 3.1 s, event 5ebf1ad0478e4ed682fa652eca268960)
+2026-12-01T23:03:54+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md: FAIL (2 problem(s), 3.3 s, event b27bc1ad75164fa48755fe3293989ad6)
+2026-12-01T23:03:57+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_05.md: FAIL (2 problem(s), 3.4 s, event 4a20d956c9cd443bb2d9be5cd3f6fd43)
+2026-12-01T23:04:01+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_06.md: FAIL (2 problem(s), 4.1 s, event c9122fc66e4947f0b18fa59c6d500e0d)
+2026-12-01T23:04:05+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_07.md: FAIL (2 problem(s), 3.6 s, event 2ca28fe0c3384b38bdd8c7295c0f553b)
+2026-12-01T23:04:06+00:00 seldon: docs/design/AD-036_ADDENDUM_11_a_superseded_release_verifies_and_the_ledger_commits_with_its_note.md: PASS (0 problem(s), 188.2 s, event 391001473ac74e37b4a3a537962e5a9f)
+2026-12-01T23:04:08+00:00 ai-readiness-kg: docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_08.md: FAIL (2 problem(s), 2.8 s, event b98dcf04bb9344379f3d8a2f696f0be7)
+2026-12-01T23:04:10+00:00 ai-readiness-kg: docs/design/2026-10-04_DN-011_dcat_us_3_intake_ADDENDUM_01.md: FAIL (2 problem(s), 2.4 s, event 3a6bafb196f546b1a8374ed53157f1a6)
+2026-12-01T23:04:13+00:00 ai-readiness-kg: docs/design/2026-10-07_DN-013_ADDENDUM_01_split_r1_and_r3_premise.md: FAIL (1 problem(s), 2.8 s, event e57372e105bf40cba13aeee102989be9)
+2026-12-01T23:04:13+00:00 progress: 76/139 done (24 from the checkpoint), 3.71 units/min, ETA 17 min, fails 42, errors 0, model calls 0
+2026-12-01T23:05:04+00:00 squiddy: docs/design/2026-11-26_DN-042_ADDENDUM_02_a_lanes_breaker_closes_again_by_a_timed_trial_call.md: FAIL (2 problem(s), 93.1 s, event 3e617604683949519162eb3ff73b0523)
+2026-12-01T23:05:13+00:00 progress: 77/139 done (24 from the checkpoint), 3.53 units/min, ETA 18 min, fails 43, errors 0, model calls 0
+2026-12-01T23:05:16+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_01_the_authors_vision_of_2026-11-25_and_what_it_changes.md: PASS (0 problem(s), 63.2 s, event 28fe026c5f924062868f2640348ea541)
+2026-12-01T23:06:13+00:00 progress: 78/139 done (24 from the checkpoint), 3.37 units/min, ETA 18 min, fails 43, errors 0, model calls 0
+2026-12-01T23:06:24+00:00 squiddy: docs/design/2026-11-26_DN-049_ADDENDUM_02_an_inbox_copy_of_an_entry_the_graph_holds_is_an_item_of_that_work.md: PASS (0 problem(s), 79.6 s, event c62881db594a4e8faa51323662691bae)
+2026-12-01T23:06:25+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_02_licence_working_title_the_so_what_and_where_the_opportunity_is.md: PASS (0 problem(s), 68.9 s, event ee45597b5a3b490b9d55024179ee2457)
+2026-12-01T23:07:13+00:00 progress: 80/139 done (24 from the checkpoint), 3.29 units/min, ETA 18 min, fails 43, errors 0, model calls 0
+2026-12-01T23:07:20+00:00 squiddy: docs/design/2026-11-26_DN-056_ADDENDUM_01_an_archive_root_refusal_is_the_machines_fault_not_the_entrys_answer.md: PASS (0 problem(s), 56.2 s, event 020fc94c49ba436192b30e1f40365a0c)
+2026-12-01T23:07:20+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_03_every_free_to_read_copy_is_held_whatever_licence_is_on_record.md: PASS (0 problem(s), 55.3 s, event 855b3cbed21c4e3fa16e3657e401106e)
+2026-12-01T23:07:47+00:00 seldon: docs/design/AD-036_ADDENDUM_12_the_library_arm_searches_a_list_of_graphs_and_a_citation_resolves_to_its_work.md: PASS (0 problem(s), 220.7 s, event f8a2bc22280f48e2a24109e0e88dee6c)
+2026-12-01T23:08:04+00:00 squiddy: docs/design/2026-11-26_DN-063_ADDENDUM_01_the_served_index_manifest_is_a_record_of_the_served_release.md: PASS (0 problem(s), 43.8 s, event 51b028c12f0a4dfaa27140353b74ee58)
+2026-12-01T23:08:04+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_04_a_works_status_travels_with_its_citation.md: PASS (0 problem(s), 44.1 s, event 852b8fef8731489e8987eba8852719f9)
+2026-12-01T23:08:13+00:00 progress: 85/139 done (24 from the checkpoint), 3.38 units/min, ETA 16 min, fails 43, errors 0, model calls 0
+2026-12-01T23:09:13+00:00 progress: 85/139 done (24 from the checkpoint), 3.21 units/min, ETA 17 min, fails 43, errors 0, model calls 0
+2026-12-01T23:09:18+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_05_claim_links_are_measured_where_a_link_is_not_rare.md: PASS (0 problem(s), 73.3 s, event 83e0fec018d04e718d028ca94bc309c1)
+2026-12-01T23:09:18+00:00 squiddy: docs/design/2026-11-27_DN-025_ADDENDUM_03_a_coarse_entry_is_searchable_when_its_text_is_cut_and_its_dense_shard_follows_the_release.md: PASS (0 problem(s), 74.0 s, event 5d49df6819da484fb78d68c2a9566e45)
+2026-12-01T23:10:13+00:00 progress: 87/139 done (24 from the checkpoint), 3.15 units/min, ETA 17 min, fails 43, errors 0, model calls 0
+2026-12-01T23:10:53+00:00 squiddy: docs/design/2026-11-27_DN-026_ADDENDUM_01_f30_parses_a_markdown_text_in_a_batch_and_the_manifest_is_read_with_libyaml.md: PASS (0 problem(s), 95.0 s, event 9053b6521bd9472e82a7069ea10a91dc)
+2026-12-01T23:10:59+00:00 critical-thinking-ai: docs/design/DN-001_ADDENDUM_06_the_claim_link_verdicts_get_boundary_rules.md: PASS (0 problem(s), 101.4 s, event 18a8ec9361754e8f989021a430bd9494)
+2026-12-01T23:11:14+00:00 progress: 89/139 done (24 from the checkpoint), 3.09 units/min, ETA 16 min, fails 43, errors 0, model calls 0
+2026-12-01T23:11:40+00:00 factory: docs/design/2026-11-27_DN-005_ADDENDUM_02_a_blocked_request_code_cannot_settle_gets_an_answerer_task_and_no_request_rides_in_a_start_context.md: PASS (0 problem(s), 41.4 s, event 4fb85469292b48ba986c48370f6371f3)
+2026-12-01T23:11:52+00:00 seldon: docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md: PASS (0 problem(s), 244.6 s, event a2323addb16d415c96814ba665a6477c)
+2026-12-01T23:12:14+00:00 progress: 91/139 done (24 from the checkpoint), 3.04 units/min, ETA 16 min, fails 43, errors 0, model calls 0
+2026-12-01T23:13:14+00:00 progress: 91/139 done (24 from the checkpoint), 2.91 units/min, ETA 17 min, fails 43, errors 0, model calls 0
+2026-12-01T23:13:43+00:00 factory: docs/design/2026-11-28_DN-004_ADDENDUM_02_a_new_weeks_grants_are_issued_by_code.md: PASS (0 problem(s), 123.0 s, event dd5d612aa6474ef49716e66b98ae8e8f)
+2026-12-01T23:14:14+00:00 progress: 92/139 done (24 from the checkpoint), 2.83 units/min, ETA 17 min, fails 43, errors 0, model calls 0
+2026-12-01T23:14:53+00:00 squiddy: docs/design/2026-11-27_DN-043_ADDENDUM_04_the_kits_own_governed_graph_is_cataloged_and_swept_under_its_pinned_checkout.md: FAIL (4 problem(s), 240.4 s, event ccfcf6b4148f4b03b8c192ac27627aad)
+2026-12-01T23:15:14+00:00 progress: 93/139 done (24 from the checkpoint), 2.76 units/min, ETA 17 min, fails 44, errors 0, model calls 0
+2026-12-01T23:16:13+00:00 factory: docs/design/2026-11-28_DN-004_ADDENDUM_03_every_grant_line_is_rechecked_on_read.md: PASS (0 problem(s), 149.1 s, event 52f96c8978d343f4b7cb9d7e153d9609)
+2026-12-01T23:16:14+00:00 progress: 94/139 done (24 from the checkpoint), 2.69 units/min, ETA 17 min, fails 44, errors 0, model calls 0
+2026-12-01T23:16:16+00:00 squiddy: docs/design/2026-11-27_DN-049_ADDENDUM_03_an_inbox_copy_whose_stub_was_filled_after_it_was_cataloged_is_folded_by_the_build.md: PASS (0 problem(s), 82.9 s, event c495858693704ee0b99301496a09bf72)
+2026-12-01T23:17:15+00:00 progress: 95/139 done (24 from the checkpoint), 2.62 units/min, ETA 17 min, fails 44, errors 0, model calls 0
+2026-12-01T23:17:18+00:00 seldon: docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md: PASS (0 problem(s), 326.4 s, event 791741abd4d145ba8a5fc4b1987b9488)
+2026-12-01T23:17:44+00:00 factory: docs/design/2026-11-29_DN-004_ADDENDUM_04_the_top_up_answer_path_stays_event_recorded_and_why.md: PASS (0 problem(s), 91.0 s, event 0c9e70b6939047829d6638b85cc3c64e)
+2026-12-01T23:17:45+00:00 factory: docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md: FAIL (2 problem(s), 1.9 s, event e49d341718cc4febb955a25a8ec4c348)
+2026-12-01T23:17:58+00:00 squiddy: docs/design/2026-11-27_DN-050_ADDENDUM_04_a_cited_passage_is_located_in_its_cited_pages_with_no_whole_document_parse.md: PASS (0 problem(s), 101.5 s, event 6b791292c15f4cbbbbc7ccd2e2c82566)
+2026-12-01T23:18:15+00:00 progress: 99/139 done (24 from the checkpoint), 2.67 units/min, ETA 15 min, fails 45, errors 0, model calls 0
+2026-12-01T23:18:49+00:00 squiddy: docs/design/2026-11-27_DN-056_ADDENDUM_02_held_bytes_are_found_by_their_hash_and_bytes_a_killed_acquire_fetched_are_attached.md: PASS (0 problem(s), 51.2 s, event 2006c7f03bcb4ec98a0ca594ec7c9edd)
+2026-12-01T23:19:15+00:00 progress: 100/139 done (24 from the checkpoint), 2.62 units/min, ETA 15 min, fails 45, errors 0, model calls 0
+2026-12-01T23:19:30+00:00 squiddy: docs/design/2026-11-27_DN-063_ADDENDUM_02_what_search_serves_before_its_release_is_sealed_says_so.md: PASS (0 problem(s), 40.6 s, event 51ca13cbe0874b019150d5813ca459d4)
+2026-12-01T23:20:01+00:00 seldon: docs/design/AD-036_ADDENDUM_18_a_return_filed_before_its_answer_finishes_waits_on_it.md: PASS (0 problem(s), 162.8 s, event 93e2ee1a611f43119651460acbc063c4)
+2026-12-01T23:20:15+00:00 progress: 102/139 done (24 from the checkpoint), 2.60 units/min, ETA 14 min, fails 45, errors 0, model calls 0
+2026-12-01T23:20:15+00:00 squiddy: docs/design/2026-11-28_DN-042_ADDENDUM_04_a_unit_approval_caps_the_document_a_spent_grant_holds_the_breakers_restart_cost.md: FAIL (2 problem(s), 45.7 s, event df247f3bfb3d45e584348512d1edfdb5)
+2026-12-01T23:21:15+00:00 progress: 103/139 done (24 from the checkpoint), 2.54 units/min, ETA 14 min, fails 46, errors 0, model calls 0
+2026-12-01T23:22:15+00:00 progress: 103/139 done (24 from the checkpoint), 2.46 units/min, ETA 15 min, fails 46, errors 0, model calls 0
+2026-12-01T23:22:22+00:00 seldon: docs/design/AD-037_ADDENDUM_01_spend_floor_tool_boundary_liveness.md: PASS (0 problem(s), 141.5 s, event 65ec485f407d4ef39af3174e4228e783)
+2026-12-01T23:22:41+00:00 squiddy: docs/design/2026-11-28_DN-050_ADDENDUM_05_a_rows_file_is_one_document_ingested_only_when_declared_and_a_reparsed_passage_is_anchored_by_its_quote.md: PASS (0 problem(s), 145.5 s, event ee30ed931e0e46cf9671f67f2ae13aa3)
+2026-12-01T23:23:16+00:00 progress: 105/139 done (24 from the checkpoint), 2.45 units/min, ETA 14 min, fails 46, errors 0, model calls 0
+2026-12-01T23:23:35+00:00 squiddy: docs/design/2026-11-28_DN-065_ADDENDUM_01_a_link_reads_both_graphs_visibility_a_decline_is_no_holder_one_catalog_per_run_and_a_clone.md: PASS (0 problem(s), 54.1 s, event e5120a846f7a460589e28bdd3f7a6a08)
+2026-12-01T23:23:48+00:00 seldon: docs/design/AD-037_ADDENDUM_02_a_check_runs_the_branch_code.md: PASS (0 problem(s), 85.5 s, event 705f0aa685cf4f22955884d7ffe1e945)
+2026-12-01T23:24:16+00:00 progress: 107/139 done (24 from the checkpoint), 2.44 units/min, ETA 13 min, fails 46, errors 0, model calls 0
+2026-12-01T23:24:18+00:00 squiddy: docs/design/2026-11-29_DN-025_ADDENDUM_05_r333_and_r334_decided_on_the_count_and_the_text_of_record_stays.md: PASS (0 problem(s), 43.1 s, event 8f147159999c45d280e1453711642967)
+2026-12-01T23:24:20+00:00 squiddy: docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md: FAIL (1 problem(s), 2.2 s, event 56155b192d05447e8dc66aaf99dc0f44)
+2026-12-01T23:24:22+00:00 squiddy: docs/design/2026-11-29_DN-035_ADDENDUM_01_a_node_may_have_its_own_disk_floor_and_a_measured_need_is_proposed.md: FAIL (2 problem(s), 1.5 s, event 57e0bb555f064c2eadc5134235770430)
+2026-12-01T23:25:16+00:00 progress: 110/139 done (24 from the checkpoint), 2.45 units/min, ETA 12 min, fails 48, errors 0, model calls 0
+2026-12-01T23:25:21+00:00 seldon: docs/design/AD-037_ADDENDUM_04_a_terminal_task_stops_its_session.md: PASS (0 problem(s), 93.5 s, event a132d13beaf14dd7843746b7a0c2d631)
+2026-12-01T23:25:44+00:00 squiddy: docs/design/2026-11-29_DN-050_ADDENDUM_06_three_code_built_layers_need_a_row_shape_proposed.md: PASS (0 problem(s), 82.1 s, event 98b2cc076c254e03a4e65de6f3687fbb)
+2026-12-01T23:26:17+00:00 progress: 112/139 done (24 from the checkpoint), 2.44 units/min, ETA 11 min, fails 48, errors 0, model calls 0
+2026-12-01T23:26:50+00:00 seldon: docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md: PASS (0 problem(s), 88.9 s, event a233290016c84032a6fe1737f765fc4f)
+2026-12-01T23:27:16+00:00 squiddy: docs/design/2026-11-29_DN-050_ADDENDUM_07_r330_and_r331_decided_on_their_dry_runs_and_a_rows_key_is_unique.md: PASS (0 problem(s), 92.0 s, event ed1b873ae8b9483da8b4e8c3582fa288)
+2026-12-01T23:27:17+00:00 progress: 114/139 done (24 from the checkpoint), 2.43 units/min, ETA 10 min, fails 48, errors 0, model calls 0
+2026-12-01T23:28:17+00:00 progress: 114/139 done (24 from the checkpoint), 2.36 units/min, ETA 11 min, fails 48, errors 0, model calls 0
+2026-12-01T23:28:33+00:00 squiddy: docs/design/2026-11-29_DN-059_ADDENDUM_02_the_diff_base_is_the_release_the_checkouts_own_ledger_sealed_last.md: PASS (0 problem(s), 76.5 s, event 6bb0c8e6e08743c69f72d66f8b75c826)
+2026-12-01T23:29:17+00:00 progress: 115/139 done (24 from the checkpoint), 2.33 units/min, ETA 10 min, fails 48, errors 0, model calls 0
+2026-12-01T23:29:40+00:00 seldon: docs/design/AD-037_ADDENDUM_08_a_branch_andon_counts_in_the_stop_commands_shape_and_inside_its_launch.md: PASS (0 problem(s), 170.1 s, event 8d948d32d89e487bb862926d55e0f756)
+2026-12-01T23:29:51+00:00 squiddy: docs/design/2026-11-29_DN-064_ADDENDUM_02_a_repositorys_own_file_is_held_by_its_commit_and_path_proposed.md: PASS (0 problem(s), 78.1 s, event 4dd8e56812554872bd1c4e9707501f42)
+2026-12-01T23:30:17+00:00 progress: 117/139 done (24 from the checkpoint), 2.32 units/min, ETA 9 min, fails 48, errors 0, model calls 0
+2026-12-01T23:31:18+00:00 progress: 117/139 done (24 from the checkpoint), 2.26 units/min, ETA 10 min, fails 48, errors 0, model calls 0
+2026-12-01T23:32:13+00:00 seldon: docs/design/AD-037_ADDENDUM_09_the_branch_andon_read_is_torn_down_and_status_shows_the_supervisors_inspection.md: PASS (0 problem(s), 152.3 s, event 4d51deada78a484597f6d24a9d43a1e5)
+2026-12-01T23:32:18+00:00 progress: 118/139 done (24 from the checkpoint), 2.23 units/min, ETA 9 min, fails 48, errors 0, model calls 0
+2026-12-01T23:32:20+00:00 squiddy: docs/design/2026-11-30_DN-050_ADDENDUM_09_r332_decided_on_ctai034s_agreement_and_three_filings_answered.md: PASS (0 problem(s), 149.6 s, event bb1ba17b910c416d93df0861a0260d07)
+2026-12-01T23:32:23+00:00 squiddy: docs/design/2026-12-01_DN-035_ADDENDUM_02_the_kits_default_floor_is_15_gb_on_the_operators_word.md: FAIL (2 problem(s), 2.0 s, event 6ba37d4fbd8144d49663039fe3166fef)
+2026-12-01T23:33:18+00:00 progress: 120/139 done (24 from the checkpoint), 2.23 units/min, ETA 9 min, fails 49, errors 0, model calls 0
+2026-12-01T23:33:47+00:00 seldon: docs/design/AD-037_erratum_01_the_environment_wait_threshold_rang_inside_a_producers_normal_window.md: PASS (0 problem(s), 94.5 s, event 7461523325634a2a970ed9a78e097ff9)
+2026-12-01T23:34:18+00:00 progress: 121/139 done (24 from the checkpoint), 2.20 units/min, ETA 8 min, fails 49, errors 0, model calls 0
+2026-12-01T23:35:18+00:00 progress: 121/139 done (24 from the checkpoint), 2.15 units/min, ETA 8 min, fails 49, errors 0, model calls 0
+2026-12-01T23:35:34+00:00 seldon: docs/design/AD-037_erratum_02_the_disk_reservation_reads_every_look_and_live_launches_and_the_first_opt_in_cap_is_enforced.md: PASS (0 problem(s), 106.6 s, event 149e579935a74bec98fc42fc2e4bbcf2)
+2026-12-01T23:36:18+00:00 progress: 122/139 done (24 from the checkpoint), 2.13 units/min, ETA 8 min, fails 49, errors 0, model calls 0
+2026-12-01T23:36:40+00:00 seldon: docs/design/AD-038_ADDENDUM_01_every_tool_runs_fresh.md: PASS (0 problem(s), 66.2 s, event 5ea57428b7774070906a629a4287dd0a)
+2026-12-01T23:37:18+00:00 progress: 123/139 done (24 from the checkpoint), 2.10 units/min, ETA 8 min, fails 49, errors 0, model calls 0
+2026-12-01T23:37:29+00:00 seldon: docs/design/AD-038_ADDENDUM_03_the_ooda_between_chained_tasks_and_adoption.md: PASS (0 problem(s), 49.1 s, event c058fec447c64e5087dbd23d56d62f3f)
+2026-12-01T23:38:18+00:00 seldon: docs/design/AD-038_ADDENDUM_04_registration_runs_the_dispatchers_static_checks.md: PASS (0 problem(s), 49.1 s, event 9684c55c715e40649c073f940e8cb052)
+2026-12-01T23:38:18+00:00 progress: 125/139 done (24 from the checkpoint), 2.10 units/min, ETA 7 min, fails 49, errors 0, model calls 0
+2026-12-01T23:39:06+00:00 seldon: docs/design/AD-038_ADDENDUM_05_task_numbers_allocated_and_headers_read_from_the_header_block.md: PASS (0 problem(s), 48.3 s, event 400a1af64b61448aa26d51143809759c)
+2026-12-01T23:39:18+00:00 progress: 126/139 done (24 from the checkpoint), 2.08 units/min, ETA 6 min, fails 49, errors 0, model calls 0
+2026-12-01T23:40:12+00:00 seldon: docs/design/AD-038_ADDENDUM_06_the_hooks_installer_commits_what_it_writes.md: PASS (0 problem(s), 65.6 s, event 27c5a8b16bbe45efbea8bbf44a075373)
+2026-12-01T23:40:18+00:00 progress: 127/139 done (24 from the checkpoint), 2.06 units/min, ETA 6 min, fails 49, errors 0, model calls 0
+2026-12-01T23:41:19+00:00 progress: 127/139 done (24 from the checkpoint), 2.01 units/min, ETA 6 min, fails 49, errors 0, model calls 0
+2026-12-01T23:41:25+00:00 seldon: docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md: PASS (0 problem(s), 72.6 s, event 34b1909c92bf4f1880acd6f512cf79f7)
+2026-12-01T23:42:18+00:00 seldon: docs/design/AD-038_ADDENDUM_09_the_dispatcher_cannot_dirty_its_own_tree.md: PASS (0 problem(s), 53.6 s, event f0483cf6df6c469c9fc828afec5f6854)
+2026-12-01T23:42:19+00:00 progress: 129/139 done (24 from the checkpoint), 2.01 units/min, ETA 5 min, fails 49, errors 0, model calls 0
+2026-12-01T23:43:06+00:00 seldon: docs/design/AD-038_ADDENDUM_10_an_addendum_cannot_carry_a_candidacy_header.md: PASS (0 problem(s), 47.6 s, event 36786617bce24e5597b1c4079e49233f)
+2026-12-01T23:43:19+00:00 progress: 130/139 done (24 from the checkpoint), 2.00 units/min, ETA 5 min, fails 49, errors 0, model calls 0
+2026-12-01T23:43:52+00:00 seldon: docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md: PASS (0 problem(s), 46.2 s, event ffa45e8713484395bbb6b71e3e11ff49)
+2026-12-01T23:44:19+00:00 progress: 131/139 done (24 from the checkpoint), 1.98 units/min, ETA 4 min, fails 49, errors 0, model calls 0
+2026-12-01T23:44:33+00:00 seldon: docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md: PASS (0 problem(s), 40.6 s, event ecba6429974242589c7f73bfa5a44fcc)
+2026-12-01T23:45:15+00:00 seldon: docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md: PASS (0 problem(s), 42.3 s, event 3611ff49c95e4654997205c6f41d10ff)
+2026-12-01T23:45:19+00:00 progress: 133/139 done (24 from the checkpoint), 1.98 units/min, ETA 3 min, fails 49, errors 0, model calls 0
+2026-12-01T23:45:56+00:00 seldon: docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md: PASS (0 problem(s), 40.9 s, event ac8dda9fa2d64bf78db62ecd2a03a9b3)
+2026-12-01T23:46:19+00:00 progress: 134/139 done (24 from the checkpoint), 1.96 units/min, ETA 3 min, fails 49, errors 0, model calls 0
+2026-12-01T23:46:40+00:00 seldon: docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md: PASS (0 problem(s), 44.2 s, event 8b00495c516043728e969bb4556389eb)
+2026-12-01T23:47:19+00:00 progress: 135/139 done (24 from the checkpoint), 1.94 units/min, ETA 2 min, fails 49, errors 0, model calls 0
+2026-12-01T23:47:23+00:00 seldon: docs/design/AD-038_ADDENDUM_21_a_premise_check_that_times_out_waits_until_it_has_timed_out_three_passes_running.md: PASS (0 problem(s), 42.7 s, event d36dd96b54d044b0b22e95ffcf047970)
+2026-12-01T23:48:07+00:00 seldon: docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md: PASS (0 problem(s), 44.3 s, event b37a37c315824d2f9297cac3e6a743ea)
+2026-12-01T23:48:09+00:00 seldon: docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md: FAIL (1 problem(s), 2.3 s, event 408a00aae19f41609b67a2640a1f1500)
+2026-12-01T23:48:11+00:00 seldon: docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md: FAIL (1 problem(s), 2.1 s, event 567eb39911a1477f8f06be88e515e6a3)
+2026-12-01T23:48:11+00:00 progress: 139/139 done (24 from the checkpoint), 1.98 units/min, ETA 0 min, fails 51, errors 0, model calls 0
+EXIT 0
