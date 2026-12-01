@@ -34,7 +34,6 @@ from seldon.core.projects import (
     DEFAULT_SCAN_DEPTH,
     PROJECT_ROOTS_ENV_VAR,
     ProjectRef,
-    load_project_ref,
     resolve_projects,
 )
 

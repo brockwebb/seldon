@@ -11,7 +11,7 @@ from seldon.config import (
 from seldon.core.artifacts import create_artifact, open_states
 from seldon.core.events import read_events
 from seldon.core.graph import graph_stats, get_stale_artifacts
-from seldon.core.precedence import chain_lines, precedence_view, render_node, short
+from seldon.core.precedence import chain_lines, precedence_view, render_node
 from seldon.core.staleness import (
     partition_stale,
     resolver_for_session,
@@ -351,7 +351,7 @@ def closeout_command(summary):
     width = 50
     border = "═" * width
     click.echo(f"\n{border}")
-    click.echo(f"  SELDON CLOSEOUT")
+    click.echo("  SELDON CLOSEOUT")
     click.echo(f"{border}")
     click.echo(f"Session: {started_at}")
     click.echo(f"       → {ended_at}\n")
@@ -361,5 +361,5 @@ def closeout_command(summary):
     click.echo(f"\nSUMMARY: \"{summary}\"")
     click.echo(f"\nLogged as LabNotebookEntry: {entry_id}")
     click.echo(f"{border}")
-    click.echo(f"Tip: Run `seldon verify` to check project integrity before committing.")
+    click.echo("Tip: Run `seldon verify` to check project integrity before committing.")
     click.echo(f"{border}\n")

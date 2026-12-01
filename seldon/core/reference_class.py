@@ -63,7 +63,8 @@ def settings(project_dir: Path, config: dict) -> dict | None:
     from seldon.core import hive as HV
     from seldon.core import worktree as WT
     base = WT.anchor(Path(project_dir))
-    return {"command": HV.resolve_argv(command, base, f"{BLOCK_KEY}.{KEY}.command"), "timeout_s": timeout, "cwd": str(base)}
+    return {"command": HV.resolve_argv(command, base, f"{BLOCK_KEY}.{KEY}.command"), "timeout_s": timeout,
+            "cwd": str(base)}
 
 
 def render(project_dir: Path, config: dict, task_path: Path, run=subprocess.run) -> str | None:

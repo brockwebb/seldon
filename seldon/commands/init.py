@@ -232,7 +232,7 @@ def initialize_project(
         }
     config_path = project_dir / "seldon.yaml"
     if config_path.exists():
-        click.echo(f"seldon.yaml already exists. Aborting.")
+        click.echo("seldon.yaml already exists. Aborting.")
         raise SystemExit(1)
 
     with open(config_path, "w") as f:
@@ -350,7 +350,7 @@ def initialize_project(
     click.echo(f"  Template:   {template_name}")
     click.echo(f"  Database:   {database}")
     click.echo(f"  Events:     {events_path}")
-    click.echo(f"  Config:     seldon.yaml")
+    click.echo("  Config:     seldon.yaml")
     click.echo(f"  {neo4j_status}")
     if ontology_status:
         click.echo(f"  {ontology_status}")

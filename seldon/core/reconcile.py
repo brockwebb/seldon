@@ -490,6 +490,15 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
                 commits.append(got)
                 if not got["committed"]:
                     unreconciled.append({"path": path, "why": f"commit_governed refused: {got['why']} (AD-038-R50)"})
+            if "event_store" in classes and any(c["committed"] for c in commits if c["class"] == "desktop_write"):
+                # SEL-081 (REVIEW-005 F-07): a committed Desktop task file is registered (`_register_committed`), and
+                # registration appends to the store after this pass committed it; its own commit of those lines
+                # (`cc._commit_registration_lines`) skips them when another writer's line is among them (the model
+                # lock's refresh is). Left there, c7 refused the pass as "written after this pass reconciled", one
+                # refused pass per Desktop task file. The store is committed again, here, in the same reconcile.
+                again = reconcile(project_dir, config, registered, classes=("event_store",), commit=commit)
+                commits.extend(again["commits"])
+                unreconciled.extend(again["unreconciled"])
             continue
         # A filing is committed alone, so each report is one commit a reader finds by name (AD-038-R23); an addendum
         # that arrived with its base rides in the base's commit.
@@ -530,14 +539,24 @@ def _commit_desktop_write(project_dir: Path, config: dict, path: str) -> dict:
     return rec
 
 
+#: SEL-081 (REVIEW-005 F-06): the reconciler registers a Desktop task file as itself, on Desktop's behalf. The record
+#: was `actor: desktop` under the dispatcher's session id, which said Desktop registered what the reconciler did. W3C
+#: PROV's `prov:actedOnBehalfOf` is the shape: the agent that acted is the actor, the one it acted for is named beside
+#: it (`on_behalf_of`, a property of the registered task, so it is in the `artifact_created` payload).
+REGISTER_ACTOR = "dispatcher"
+REGISTER_ON_BEHALF_OF = "desktop"
+
+
 def _register_committed(project_dir: Path, config: dict, paths: list) -> tuple:
-    """SEL-073 (F-16): `desktop_commit.register_committed_tasks` after the commit (R20's own step), as `desktop`, the
-    actor that wrote the file. It reports a graph it cannot open as one `unregistered` row per file; a graph that
-    opens and then fails a query (the driver connects lazily) raises from inside it, and that is turned into the same
-    rows here, because the commit has already landed and must not be hidden by an exception."""
+    """SEL-073 (F-16): `desktop_commit.register_committed_tasks` after the commit (R20's own step), as the dispatcher
+    on behalf of `desktop`, the writer of the file (SEL-081 F-06). It reports a graph it cannot open as one
+    `unregistered` row per file; a graph that opens and then fails a query (the driver connects lazily) raises from
+    inside it, and that is turned into the same rows here, because the commit has already landed and must not be
+    hidden by an exception."""
     from seldon.core import desktop_commit as DC
     try:
-        return DC.register_committed_tasks(project_dir, config, list(paths), "desktop")
+        return DC.register_committed_tasks(project_dir, config, list(paths), REGISTER_ACTOR,
+                                           on_behalf_of=REGISTER_ON_BEHALF_OF)
     except Exception as exc:                                    # noqa: BLE001 -- reported per file, never swallowed
         why = f"registration did not run ({type(exc).__name__}: {exc})"
         return [], [{"path": p, "refusal": why} for p in paths if DC.is_base_task_file(p)]

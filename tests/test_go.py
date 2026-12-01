@@ -125,6 +125,8 @@ def test_go_json_output_has_expected_keys(tmp_path):
         "project_state",
         # AD-033-R13 (SEL-033): the missing-register notice, None for a project that declares one.
         "decision_register",
+        # SEL-081 (REVIEW-005 F-05): a lease holder running the store's older write path, None when there is none.
+        "store_lock",
         "audit_pipeline",
         # The standing dispatcher's state (DN-006 decision 5 of the cadence task). Present for
         # every project and None for one with no `dispatch:` block — a key that appeared only

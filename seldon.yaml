@@ -1,4 +1,7 @@
 event_store:
+  # SEL-081 (AD-034-R44): the only store path the writers, readers and the merge round's lock use; any other is
+  # refused at load. `lock_wait_s` (default 300) bounds an append's wait for the store's lock before it fails naming
+  # the holder; it is left at its default here.
   path: seldon_events.jsonl
 neo4j:
   database: seldon-seldon-self

@@ -630,6 +630,56 @@ def _get_register_notice(project_dir: str) -> Optional[str]:
     return f"## Decision register\n\n**⚠ {notice}.** To fix: {dr.NO_REGISTER_REMEDY}."
 
 
+#: SEL-081 (REVIEW-005 F-05): the modules that make up the event store's write path. A process that imported them
+#: before their file last changed appends the way the old code did (before SEL-078, with no lock at all) until it ends.
+STORE_WRITE_PATH_MODULES = ("seldon.core.events", "seldon.core.kept_events")
+
+
+def _store_code_changed_at() -> Optional[datetime]:
+    """When the store's write path last changed on disk (the newest mtime of `STORE_WRITE_PATH_MODULES`' files): the
+    moment a process importing seldon began to get the current code."""
+    import importlib
+
+    times = []
+    for name in STORE_WRITE_PATH_MODULES:
+        path = Path(importlib.import_module(name).__file__)
+        times.append(path.stat().st_mtime)
+    return datetime.fromtimestamp(max(times), tz=timezone.utc) if times else None
+
+
+def _get_store_lock_notice(project_dir: str) -> Optional[str]:
+    """A notice when the dispatcher pass holding the lease began before the store's write path changed on disk, so
+    it appends with older code than AD-034-R43 and R44 describe (SEL-081, REVIEW-005 F-05), with the command that ends
+    it. The MCP server is not such a process: every tool runs in a fresh child on the checkout's code (AD-038-R3,
+    MCP-001), so the server itself appends nothing. None when there is no live holder or it is current. Never raises:
+    `seldon go` must render."""
+    from seldon.core import dispatch as D
+    try:
+        cfg = D.load_dispatch_config(Path(project_dir))
+        lease = D.read_lease(D.config_path(Path(project_dir), cfg["lease_file"]))
+        pid, acquired = lease.get("pid"), lease.get("acquired_at")
+        if not lease.get("holder") or not isinstance(pid, int) or not acquired:
+            return None
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return None
+        except PermissionError:
+            pass
+        since = datetime.fromisoformat(str(acquired).replace("Z", "+00:00"))
+        changed = _store_code_changed_at()
+    except Exception as exc:                                        # noqa: BLE001 -- reported in the briefing
+        return f"## Event store lock\n\n**⚠ the lease holder could not be checked against the store's code:** {exc}"
+    if changed is None or since >= changed:
+        return None
+    label = cfg.get("launchd_label") or "<dispatch.launchd_label>"
+    return (f"## Event store lock\n\n**⚠ The dispatcher pass holding the lease (pid {pid}, since {acquired}) started "
+            f"before the event store's write path changed on disk ({changed.isoformat(timespec='seconds')}).** Until "
+            f"it ends, it and the supervisors it started append with the older code, not under AD-034-R43/R44's lock "
+            f"as written now. It ends with its pass. To end it now (this stops the pass and the "
+            f"session it runs): `launchctl kickstart -k gui/$(id -u)/{label}`")
+
+
 def _get_own_graph_notice(project_dir: str) -> Optional[str]:
     """AD-036-R27 (SEL-039): the `## Prior-art own graphs` section when the project has a graph of its own that the
     prior-art library arm cannot read, so its library searches never reach its own literature; else None. Never
@@ -1154,6 +1204,11 @@ def assemble_go_context(
     if own_graphs is not None:
         sections.append(own_graphs)
 
+    # Section 5.3 — a lease holder running the store's older write path (SEL-081 F-05), only when there is one
+    store_lock = _get_store_lock_notice(project_dir)
+    if store_lock is not None:
+        sections.append(store_lock)
+
     # Section 5.5 — Audit Pipeline
     pipeline = _get_pipeline_section(project_dir)
     if pipeline is not None:
@@ -1245,6 +1300,7 @@ def assemble_go_context_as_dict(
         "r9_notice": _get_r9_notice(project_dir),
         "project_state": project_state,
         "decision_register": _get_register_notice(project_dir),
+        "store_lock": _get_store_lock_notice(project_dir),
         "audit_pipeline": _get_pipeline_section(project_dir),
         "dispatch": _get_dispatch_section(project_dir),
         "dispatch_state": _dispatch_state(project_dir),

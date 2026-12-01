@@ -292,6 +292,10 @@ artifact_types:
         # `system`: absent on every task that answers no review finding.
         category: system
         description: "The review finding this task fixes, as `<repo>:<path>#<finding id>`, from the task file's optional `**Found in:**` header at registration; an unparsable header refuses registration (SEL-021)."
+      on_behalf_of:
+        # `system`: absent on every task registered by its own writer.
+        category: system
+        description: "The writer a registration was made for when the registering actor (`created_by`) is not that writer: `desktop` on a Desktop task file the standing dispatcher's reconciler committed and registered (`created_by: dispatcher`; W3C PROV actedOnBehalfOf). See SEL-081 (REVIEW-005 F-06) and AD-038-R20."
       task_kind:
         # `system`: absent on every ordinary task (absent reads as `task`).
         category: system

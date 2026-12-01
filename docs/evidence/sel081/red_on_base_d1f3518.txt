@@ -1,0 +1,345 @@
+F.FFFFFFF.FFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+______ test_sel081_a_store_path_other_than_the_writers_is_refused_at_load ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_store_path_other0')
+
+    def test_sel081_a_store_path_other_than_the_writers_is_refused_at_load(tmp_path):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, {"path": "elsewhere.jsonl"})
+>       with pytest.raises(EV.EventStoreConfigError, match=r"event_store\.path is 'elsewhere\.jsonl'"):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:52: AttributeError
+____ test_sel081_a_malformed_event_store_block_is_refused_at_load[unknown] _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_malformed_event_0')
+block = {'lock_wait': 5, 'path': 'seldon_events.jsonl'}, needle = 'unknown key'
+
+    @pytest.mark.parametrize("block, needle", [
+        ({"path": STORE, "lock_wait": 5}, "unknown key"),
+        ({"path": STORE, "lock_wait_s": 0}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": float("nan")}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": "5"}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": True}, "lock_wait_s"),
+    ], ids=["unknown", "zero", "nan", "string", "bool"])
+    def test_sel081_a_malformed_event_store_block_is_refused_at_load(tmp_path, block, needle):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, block)
+>       with pytest.raises(EV.EventStoreConfigError, match=needle):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:74: AttributeError
+______ test_sel081_a_malformed_event_store_block_is_refused_at_load[zero] ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_malformed_event_1')
+block = {'lock_wait_s': 0, 'path': 'seldon_events.jsonl'}
+needle = 'lock_wait_s'
+
+    @pytest.mark.parametrize("block, needle", [
+        ({"path": STORE, "lock_wait": 5}, "unknown key"),
+        ({"path": STORE, "lock_wait_s": 0}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": float("nan")}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": "5"}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": True}, "lock_wait_s"),
+    ], ids=["unknown", "zero", "nan", "string", "bool"])
+    def test_sel081_a_malformed_event_store_block_is_refused_at_load(tmp_path, block, needle):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, block)
+>       with pytest.raises(EV.EventStoreConfigError, match=needle):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:74: AttributeError
+______ test_sel081_a_malformed_event_store_block_is_refused_at_load[nan] _______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_malformed_event_2')
+block = {'lock_wait_s': nan, 'path': 'seldon_events.jsonl'}
+needle = 'lock_wait_s'
+
+    @pytest.mark.parametrize("block, needle", [
+        ({"path": STORE, "lock_wait": 5}, "unknown key"),
+        ({"path": STORE, "lock_wait_s": 0}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": float("nan")}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": "5"}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": True}, "lock_wait_s"),
+    ], ids=["unknown", "zero", "nan", "string", "bool"])
+    def test_sel081_a_malformed_event_store_block_is_refused_at_load(tmp_path, block, needle):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, block)
+>       with pytest.raises(EV.EventStoreConfigError, match=needle):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:74: AttributeError
+_____ test_sel081_a_malformed_event_store_block_is_refused_at_load[string] _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_malformed_event_3')
+block = {'lock_wait_s': '5', 'path': 'seldon_events.jsonl'}
+needle = 'lock_wait_s'
+
+    @pytest.mark.parametrize("block, needle", [
+        ({"path": STORE, "lock_wait": 5}, "unknown key"),
+        ({"path": STORE, "lock_wait_s": 0}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": float("nan")}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": "5"}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": True}, "lock_wait_s"),
+    ], ids=["unknown", "zero", "nan", "string", "bool"])
+    def test_sel081_a_malformed_event_store_block_is_refused_at_load(tmp_path, block, needle):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, block)
+>       with pytest.raises(EV.EventStoreConfigError, match=needle):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:74: AttributeError
+______ test_sel081_a_malformed_event_store_block_is_refused_at_load[bool] ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_malformed_event_4')
+block = {'lock_wait_s': True, 'path': 'seldon_events.jsonl'}
+needle = 'lock_wait_s'
+
+    @pytest.mark.parametrize("block, needle", [
+        ({"path": STORE, "lock_wait": 5}, "unknown key"),
+        ({"path": STORE, "lock_wait_s": 0}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": float("nan")}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": "5"}, "lock_wait_s"),
+        ({"path": STORE, "lock_wait_s": True}, "lock_wait_s"),
+    ], ids=["unknown", "zero", "nan", "string", "bool"])
+    def test_sel081_a_malformed_event_store_block_is_refused_at_load(tmp_path, block, needle):
+        from seldon.config import load_project_config
+        _write_yaml(tmp_path, block)
+>       with pytest.raises(EV.EventStoreConfigError, match=needle):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'EventStoreConfigError'
+
+tests/test_sel081_store_lock_and_reconcile.py:74: AttributeError
+___ test_sel081_a_configured_wait_is_read_and_the_default_stands_without_one ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_configured_wait_0')
+
+    def test_sel081_a_configured_wait_is_read_and_the_default_stands_without_one(tmp_path):
+        _write_yaml(tmp_path, {"path": STORE, "lock_wait_s": 2.5})
+>       assert EV.lock_wait_s(tmp_path / STORE) == 2.5
+               ^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute 'lock_wait_s'
+
+tests/test_sel081_store_lock_and_reconcile.py:80: AttributeError
+_ test_sel081_an_appender_waiting_on_a_held_lock_gets_the_named_error_at_the_deadline _
+
+proc = <Popen: returncode: -9 args: ['/opt/anaconda3/bin/python', '/private/var/fol...>
+
+    def _finish(proc: subprocess.Popen) -> tuple:
+        try:
+>           out, err = proc.communicate(timeout=CHILD_TIMEOUT_S)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel081_store_lock_and_reconcile.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/anaconda3/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/opt/anaconda3/bin/python', '/private/var/fol...>
+endtime = 4952563.486371375, orig_timeout = 60, stdout_seq = [b'']
+stderr_seq = [b''], skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/opt/anaconda3/bin/python', '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_an_appender_waitin0/appender.py', '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_an_appender_waitin0/proj']' timed out after 60 seconds
+
+/opt/anaconda3/lib/python3.12/subprocess.py:1253: TimeoutExpired
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_an_appender_waitin0')
+
+    def test_sel081_an_appender_waiting_on_a_held_lock_gets_the_named_error_at_the_deadline(tmp_path):
+        project = tmp_path / "proj"
+        project.mkdir()
+        _write_yaml(project, {"path": STORE, "lock_wait_s": 0.5})
+        store = project / STORE
+        store.write_text("", encoding="utf-8")
+        with EV.store_lock(store):
+>           rc, _out, err = _finish(_appender(project, tmp_path))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel081_store_lock_and_reconcile.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+proc = <Popen: returncode: -9 args: ['/opt/anaconda3/bin/python', '/private/var/fol...>
+
+    def _finish(proc: subprocess.Popen) -> tuple:
+        try:
+            out, err = proc.communicate(timeout=CHILD_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+>           pytest.fail(f"the appender waited on the held lock for {CHILD_TIMEOUT_S} s without a deadline: {err[-500:]}")
+E           Failed: the appender waited on the held lock for 60 s without a deadline:
+
+tests/test_sel081_store_lock_and_reconcile.py:118: Failed
+____ test_sel081_the_holder_record_is_removed_when_the_merge_round_releases ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_the_holder_record_0')
+
+    def test_sel081_the_holder_record_is_removed_when_the_merge_round_releases(tmp_path):
+        store = tmp_path / STORE
+        store.write_text("", encoding="utf-8")
+        with EV.store_lock(store) as release:
+>           record = json.loads(EV._holder_path(store).read_text(encoding="utf-8"))
+                                ^^^^^^^^^^^^^^^
+E           AttributeError: module 'seldon.core.events' has no attribute '_holder_path'
+
+tests/test_sel081_store_lock_and_reconcile.py:159: AttributeError
+______ test_sel081_a_stale_holder_record_says_its_process_is_not_running _______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_a_stale_holder_rec0')
+
+    def test_sel081_a_stale_holder_record_says_its_process_is_not_running(tmp_path):
+        store = tmp_path / STORE
+        store.write_text("", encoding="utf-8")
+        dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
+>       target = EV._holder_path(store)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.events' has no attribute '_holder_path'
+
+tests/test_sel081_store_lock_and_reconcile.py:170: AttributeError
+_ test_sel081_go_names_a_lease_holder_that_started_before_the_store_code_changed _
+
+dispatch_project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_go_names_a_lease_h0/proj')
+
+    def test_sel081_go_names_a_lease_holder_that_started_before_the_store_code_changed(dispatch_project):
+        from seldon.commands import go as G
+        _lease(dispatch_project, os.getpid(), datetime(2020, 1, 1, tzinfo=timezone.utc))
+>       notice = G._get_store_lock_notice(str(dispatch_project))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.go' has no attribute '_get_store_lock_notice'
+
+tests/test_sel081_store_lock_and_reconcile.py:197: AttributeError
+____________ test_sel081_go_is_silent_for_a_current_or_dead_holder _____________
+
+dispatch_project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_go_is_silent_for_a0/proj')
+
+    def test_sel081_go_is_silent_for_a_current_or_dead_holder(dispatch_project):
+        from seldon.commands import go as G
+        _lease(dispatch_project, os.getpid(), datetime.now(timezone.utc) + timedelta(hours=1))
+>       assert G._get_store_lock_notice(str(dispatch_project)) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.go' has no attribute '_get_store_lock_notice'
+
+tests/test_sel081_store_lock_and_reconcile.py:206: AttributeError
+_ test_sel081_one_reconcile_of_a_quiet_desktop_task_file_leaves_the_tree_clean _
+
+proj = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_one_reconcile_of_a0/proj')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x15051a480>
+
+    def test_sel081_one_reconcile_of_a_quiet_desktop_task_file_leaves_the_tree_clean(proj, monkeypatch):
+        from seldon.core import reconcile as R
+        rel = _desktop_task(proj, "quiet_desktop_task")
+        _foreign_line_at_registration(monkeypatch, proj)
+        cfg = yaml.safe_load((proj / "seldon.yaml").read_text(encoding="utf-8"))
+        out = R.reconcile(proj, cfg, set())
+        rec = [c for c in out["commits"] if c["class"] == "desktop_write"]
+        assert rec and rec[0]["committed"] and [r["path"] for r in rec[0]["registered"]] == [rel], out
+>       assert _git(proj, "status", "--porcelain").stdout == "", out
+E       AssertionError: {'commits': [{'class': 'desktop_write', 'commit': '0492e6ca8fafc9f66649ee4f677766e45c28d7c7', 'committed': True, 'drafts': [], ...}], 'unreconciled': []}
+E       assert ' M seldon_events.jsonl\n' == ''
+E         
+E         +  M seldon_events.jsonl
+
+tests/test_sel081_store_lock_and_reconcile.py:270: AssertionError
+_ test_sel081_the_reconciler_registers_a_desktop_task_file_as_itself_on_desktops_behalf _
+
+proj = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-2899/test_sel081_the_reconciler_reg0/proj')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x15051a720>
+
+    def test_sel081_the_reconciler_registers_a_desktop_task_file_as_itself_on_desktops_behalf(proj, neo4j_driver):
+        from seldon.core import reconcile as R
+        from tests.dispatch_scaffold import NEO4J_DB
+        rel = _desktop_task(proj, "on_behalf")
+        cfg = yaml.safe_load((proj / "seldon.yaml").read_text(encoding="utf-8"))
+        R.reconcile(proj, cfg, set())
+        created = [e for e in EV.read_events(proj) if e["event_type"] == "artifact_created"
+                   and e["payload"]["properties"].get("source_file") == rel]
+        assert len(created) == 1, created
+>       assert created[0]["actor"] == "dispatcher", created[0]
+E       AssertionError: {'actor': 'desktop', 'authority': 'accepted', 'event_id': '4d54a118-cc0c-488f-8882-4dd6670b387f', 'event_type': 'artifact_created', ...}
+E       assert 'desktop' == 'dispatcher'
+E         
+E         - dispatcher
+E         + desktop
+
+tests/test_sel081_store_lock_and_reconcile.py:283: AssertionError
+_________________ test_sel081_the_readme_names_every_dev_extra _________________
+
+    def test_sel081_the_readme_names_every_dev_extra():
+        import tomllib
+        extras = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        para = readme.split("The `dev` extras carry", 1)[1].split("\n\n", 1)[0]
+        import re
+        for req in extras["dev"]:
+            name = re.split(r"[<>=!~\[; ]", req, maxsplit=1)[0]
+>           assert name in para, (name, para)
+E           AssertionError: ('pyflakes', " what the test suite and the dispatcher's gate command (`dispatch.gate_command` in
+E             `seldon.yaml`) need:...est, pytest-asyncio, pytest-xdist (the gate runs `-n 6`) and pytest-randomly (every run is in a
+E             fresh random order).")
+E           assert 'pyflakes' in " what the test suite and the dispatcher's gate command (`dispatch.gate_command` in\n`seldon.yaml`) need: pytest, pytest-asyncio, pytest-xdist (the gate runs `-n 6`) and pytest-randomly (every run is in a\nfresh random order)."
+
+tests/test_sel081_store_lock_and_reconcile.py:301: AssertionError
+________________ test_sel081_no_pyflakes_message_in_the_package ________________
+
+    def test_sel081_no_pyflakes_message_in_the_package():
+        """Every pyflakes message over `seldon/`, not F811 alone (SEL-077's test): REVIEW-005 F-09 found unused imports,
+        an undefined name (`mcp_server.py`'s `Optional`, harmless only because annotations are lazy) and placeholder-less
+        f-strings that F811 does not see. Line length is not gated: the project declares no limit (no `[tool.*]` line
+        length in pyproject.toml), and the two lines F-09 named were wrapped by hand."""
+        from pyflakes import checker
+    
+        found = []
+        for path in sorted(SELDON_PKG.rglob("*.py")):
+            text = path.read_text(encoding="utf-8")
+            lines = text.splitlines()
+            for m in checker.Checker(ast.parse(text, filename=str(path)), filename=str(path)).messages:
+                if _excused(lines[m.lineno - 1], m):
+                    continue
+                found.append(f"{path.relative_to(ROOT)}:{m.lineno}: {m.message % m.message_args}")
+>       assert found == []
+E       assert ['seldon/comm... unused', ...] == []
+E         
+E         Left contains 39 more items, first extra item: "seldon/commands/audit_dispatch.py:8: 'json' imported but unused"
+E         Use -v to get more diff
+
+tests/test_sel081_store_lock_and_reconcile.py:340: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_store_path_other_than_the_writers_is_refused_at_load
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[unknown]
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[zero]
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[nan]
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[string]
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[bool]
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_configured_wait_is_read_and_the_default_stands_without_one
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_an_appender_waiting_on_a_held_lock_gets_the_named_error_at_the_deadline
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_the_holder_record_is_removed_when_the_merge_round_releases
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_a_stale_holder_record_says_its_process_is_not_running
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_go_names_a_lease_holder_that_started_before_the_store_code_changed
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_go_is_silent_for_a_current_or_dead_holder
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_one_reconcile_of_a_quiet_desktop_task_file_leaves_the_tree_clean
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_the_reconciler_registers_a_desktop_task_file_as_itself_on_desktops_behalf
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_the_readme_names_every_dev_extra
+FAILED tests/test_sel081_store_lock_and_reconcile.py::test_sel081_no_pyflakes_message_in_the_package
+16 failed, 2 passed in 79.94s (0:01:19)

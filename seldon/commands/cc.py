@@ -1219,7 +1219,7 @@ def cc_complete(filepath, note, allow_untracked, ungated):
             click.echo(f"Completed: {name}")
             click.echo(f"  source_file: {rel_path}")
             click.echo(f"  id: {existing_id[:8]}...")
-            click.echo(f"  state: completed")
+            click.echo("  state: completed")
             if used is not None:
                 click.echo(f"  recall used: {', '.join(used['used']) or 'none'} ({used['result_path']})")
         finally:
@@ -1275,7 +1275,7 @@ def cc_complete(filepath, note, allow_untracked, ungated):
         click.echo(f"Recorded: {name}")
         click.echo(f"  source_file: {rel_path}")
         click.echo(f"  id: {artifact_id[:8]}...")
-        click.echo(f"  state: completed")
+        click.echo("  state: completed")
     finally:
         driver.close()
 
@@ -1336,6 +1336,7 @@ def register_task_file(
     actor: str = "cc",
     allow_untracked: bool = False,
     emit=None,
+    on_behalf_of: str | None = None,
 ) -> dict:
     """Register a task FILE as a proposed ResearchTask, and return what was done.
 
@@ -1361,6 +1362,11 @@ def register_task_file(
         allow_untracked: Proceed although git cannot recover the file.
         emit: Callable for human-readable progress, or None for silence. The
             cadence runs unattended and has an event log instead.
+        on_behalf_of: The writer ``actor`` registers this file for (W3C PROV
+            ``actedOnBehalfOf``), recorded as the task's ``on_behalf_of``
+            property, so it is in the ``artifact_created`` payload. The
+            reconciler registers a Desktop task file as ``dispatcher`` on behalf
+            of ``desktop`` (SEL-081, REVIEW-005 F-06). None records nothing.
 
     Returns:
         ``{"artifact_id", "name", "rel_path", "description", "existing",
@@ -1607,6 +1613,7 @@ def register_task_file(
             **({"waits_on_external": external_waits} if external_waits else {}),
             **({returns_mod.PROPERTY: ", ".join(a.qualified for a in answered_all)} if answered else {}),
             **({"found_in": found_in["found_in"]} if found_in["found_in"] else {}),
+            **({"on_behalf_of": on_behalf_of} if on_behalf_of else {}),
             **kind_props,
         },
         actor=actor,

@@ -182,7 +182,7 @@ def issue_create(description, issue_type, importance, urgency, detection, target
         click.echo(f"  target: {target}")
         for key, value in review.items():
             click.echo(f"  {key}: {value}")
-        click.echo(f"  state: open")
+        click.echo("  state: open")
         if links_created:
             click.echo(f"  links: {', '.join(links_created)}")
 
@@ -458,7 +458,7 @@ def issue_show(issue_id):
             aname = a.get("name") or a.get("artifact_id", "?")[:8]
             click.echo(f"    → [{atype}] {aname}")
     else:
-        click.echo(f"\n  Affects: none")
+        click.echo("\n  Affects: none")
 
     if blocked_by:
         click.echo(f"\n  Blocked by ({len(blocked_by)}):")

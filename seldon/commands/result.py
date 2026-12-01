@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +20,8 @@ import yaml
 from seldon.config import load_project_config, get_neo4j_driver, get_current_session
 from seldon.core.artifacts import (commit_writes, create_artifact, create_link, plan_state_change,
                                    plan_update_artifact, update_artifact)
-from seldon.core.graph import get_artifact, get_artifacts_by_type, get_artifacts_by_state, get_provenance_chain, get_stale_artifacts, get_dependents, find_artifact_by_property
+from seldon.core.graph import (get_artifact, get_provenance_chain, get_stale_artifacts, get_dependents,
+                                find_artifact_by_property)
 from seldon.domain.loader import load_domain_config
 from seldon.domain.units_vocabulary import load_units_vocabulary
 from seldon.paper.build import REFERENCE_PATTERN
@@ -379,7 +379,7 @@ def result_register(name, value, units, description, script_id, data_ids, script
         click.echo(f"Registered Result: {result_id}")
         click.echo(f"  name: {name}")
         click.echo(f"  value: {value} {units}")
-        click.echo(f"  state: proposed")
+        click.echo("  state: proposed")
         if links_created:
             click.echo(f"  links: {', '.join(links_created)}")
 
@@ -567,7 +567,7 @@ def result_trace(result_id):
     click.echo(f"  value: {val} {units}  state: {node.get('state', '?')}")
 
     if upstream:
-        click.echo(f"\nProvenance (upstream):")
+        click.echo("\nProvenance (upstream):")
         for a in upstream:
             atype = a.get("artifact_type", "?")
             aid = a.get("artifact_id", "?")[:8]

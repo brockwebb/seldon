@@ -179,7 +179,7 @@ def task_create(description, blocks, depends_on):
 
     click.echo(f"Created ResearchTask: {task_id}")
     click.echo(f"  description: {description}")
-    click.echo(f"  state: proposed")
+    click.echo("  state: proposed")
     if written:
         click.echo("  links: " + ", ".join(
             f"{rel.upper()} {target[:8]}..." for rel, target in written
@@ -280,12 +280,12 @@ def task_list(state, open_only, show_all, stale_claims):
             tid = t["artifact_id"]
             t["blocks_count"] = session.run(
                 "MATCH (t:Artifact:ResearchTask {artifact_id: $id})"
-                f"-[:BLOCKS]->(x:Artifact) RETURN count(x) AS c",
+                "-[:BLOCKS]->(x:Artifact) RETURN count(x) AS c",
                 id=tid,
             ).single()["c"]
             t["depends_count"] = session.run(
                 "MATCH (t:Artifact:ResearchTask {artifact_id: $id})"
-                f"-[:DEPENDS_ON]->(x:Artifact) RETURN count(x) AS c",
+                "-[:DEPENDS_ON]->(x:Artifact) RETURN count(x) AS c",
                 id=tid,
             ).single()["c"]
 
@@ -773,7 +773,7 @@ def task_show(task_id):
             bstate = b.get("state", "?")
             click.echo(f"    → [{btype}] {bid}... ({bstate})")
     else:
-        click.echo(f"\n  Blocks: none")
+        click.echo("\n  Blocks: none")
 
     if deps:
         click.echo(f"\n  Depends on ({len(deps)}):")
@@ -783,7 +783,7 @@ def task_show(task_id):
             dstate = d.get("state", "?")
             click.echo(f"    ← [{dtype}] {did}... ({dstate})")
     else:
-        click.echo(f"\n  Depends on: none")
+        click.echo("\n  Depends on: none")
 
 
 @task_group.command("number")

@@ -11,7 +11,6 @@ to regenerate after changing ontology terms via `seldon ontology ingest` +
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Optional
 
@@ -155,7 +154,7 @@ def generate_command(output: Optional[str], dry_run: bool):
 
     if dry_run:
         click.echo(f"[DRY RUN] Would write {len(terms)} terms to: {out_path}")
-        click.echo(f"\n--- Preview (first 20 lines) ---")
+        click.echo("\n--- Preview (first 20 lines) ---")
         for line in content.splitlines()[:20]:
             click.echo(line)
         click.echo("---")

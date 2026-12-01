@@ -71,7 +71,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List
 
 #: Literal prefix that makes a derived id structurally un-confusable with uuid4.
 LEGACY_EVENT_ID_PREFIX = "legacy-"

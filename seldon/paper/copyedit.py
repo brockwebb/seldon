@@ -10,7 +10,6 @@ All checks are purely mechanical — no LLM needed.
 from __future__ import annotations
 
 import re
-from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
@@ -23,7 +22,6 @@ from seldon.paper.qc import (
     _split_sentences,
     _strip_skipped_regions,
     _truncate,
-    format_violations,
 )
 
 # ---------------------------------------------------------------------------

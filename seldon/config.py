@@ -42,9 +42,13 @@ def load_project_config(project_dir: Optional[Path] = None) -> dict:
     Load seldon.yaml from the given directory (or cwd if not specified).
     Also loads .env from the same directory if present (override=False so
     shell env vars always win).
-    Raises FileNotFoundError if seldon.yaml does not exist.
+    Raises FileNotFoundError if seldon.yaml does not exist, and
+    `seldon.core.events.EventStoreConfigError` if its `event_store:` block names a store
+    path other than the one every writer and the merge round's lock use, an unknown key, or
+    an unusable lock wait (SEL-081, REVIEW-005 F-03, AD-034-R44).
     """
     from dotenv import load_dotenv
+    from seldon.core.events import EventStoreConfigError, event_store_refusal
 
     base = Path(project_dir) if project_dir else Path.cwd()
 
@@ -58,7 +62,11 @@ def load_project_config(project_dir: Optional[Path] = None) -> dict:
             f"Run `seldon init <project-name>` to create one."
         )
     with open(config_path) as f:
-        return yaml.safe_load(f)
+        config = yaml.safe_load(f)
+    refusal = event_store_refusal(config if isinstance(config, dict) else None)
+    if refusal:
+        raise EventStoreConfigError(f"{config_path}: {refusal}")
+    return config
 
 
 #: Environment variable pairs that carry Neo4j credentials, in priority order. The first pair

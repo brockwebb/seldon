@@ -779,7 +779,6 @@ def paper_fix(file, find_text, replace_text, confirm, no_build):
     runs the paper build cycle.
     """
     import subprocess
-    from datetime import datetime, timezone
     from seldon.core.events import append_event, make_event
 
     file_path = Path(file)

@@ -26,7 +26,6 @@ from pathlib import Path
 
 from seldon.ontology.parser import (
     ParsedTerm,
-    ParsedRelationship,
     ParsedVocabulary,
     _extract_citations,
     _strip_markdown,

@@ -1377,7 +1377,7 @@ def seldon_issue_update(
 def _mcp_git_tracking_error(
     project_dir: Path, task_path: Path, rel_path: str,
     tool: str, allow_untracked: bool,
-) -> Optional[str]:
+) -> str | None:
     """Return an error string when an untracked task file must be refused.
 
     MCP mirror of ``seldon.commands.cc._enforce_git_tracking``. That function is
@@ -1717,7 +1717,7 @@ def seldon_cc_register(
         f"Registered: {outcome['name']}",
         f"  source_file: {outcome['rel_path']}",
         f"  id: {outcome['artifact_id'][:8]}...",
-        f"  state: proposed",
+        "  state: proposed",
     ]
     if outcome["source_commit"]:
         lines.append(f"  source_commit: {outcome['source_commit']}")

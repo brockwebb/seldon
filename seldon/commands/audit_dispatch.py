@@ -5,13 +5,11 @@ step runs on a different model family than the orchestrating agent.
 """
 from __future__ import annotations
 
-import json
-import sys
 from pathlib import Path
 
 import click
 
-from seldon.paper.audit_dispatch import DEFAULT_MODEL, dispatch, resolve_audit_model
+from seldon.paper.audit_dispatch import dispatch, resolve_audit_model
 
 
 @click.command("audit-dispatch")

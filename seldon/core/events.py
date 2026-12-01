@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import os
+import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -102,6 +103,181 @@ def append_events(project_path: Path, events: List[Dict[str, Any]]) -> None:
 #: taking the lock again: a second `flock` on a fresh descriptor would wait on its own holder forever.
 _HELD: Dict[str, int] = {}
 
+# ------------------------------------------------------------------ one store path, a bounded wait (SEL-081, AD-034-R44)
+#
+# REVIEW-005 F-03: the merge round locked `event_store.path` while every appender wrote `EVENTS_FILENAME`; they were one
+# lock only while the key held its default, and every other reader of the store read the key. The key is therefore
+# pinned to `EVENTS_FILENAME` at load (`event_store_refusal`, called by `seldon.config.load_project_config`): every
+# repository on this machine already holds the default (22 of 22, 2026-12-01), so the refusal costs none of them, where
+# threading a configured path through every `append_event(project_dir, ...)` caller would be a second store design.
+#
+# REVIEW-005 F-04: the lock was taken with a bare `flock(LOCK_EX)`, so a waiter waited silently and without end. It is
+# now taken the way git bounds its own ref lock (`core.filesRefLockTimeout`: poll a non-blocking lock to a deadline,
+# then fail naming the lock): `flock(LOCK_EX | LOCK_NB)` polled every `LOCK_POLL_S` until `event_store.lock_wait_s`,
+# then `StoreLockTimeout`, which names the store, the wait, and the holder the merge round recorded.
+
+#: seldon.yaml's block for the store, and its keys. Any other key is refused, not ignored (the SEL-073 precedent).
+CONFIG_BLOCK = "event_store"
+PATH_KEY = "path"
+LOCK_WAIT_KEY = "lock_wait_s"
+CONFIG_KEYS = (PATH_KEY, LOCK_WAIT_KEY)
+
+#: The seconds an append waits for the store's lock before it raises `StoreLockTimeout`. Basis: the longest holder is
+#: the merge round, from its journal commit through its fast-forward (a commit, at most a rebase over housekeeping, a
+#: register check and `git merge --ff-only`); an append holds the lock for one write. Five minutes is well past any
+#: such window this repository has recorded, and short enough that a deadlocked appender (a process the window
+#: started, which AD-034-R44 forbids) fails loud within one dispatcher poll. NO MEASURED DISTRIBUTION of the window's
+#: length exists; tune `event_store.lock_wait_s` from the error's own report if it is ever reached.
+LOCK_WAIT_S_DEFAULT = 300.0
+
+#: The interval between non-blocking attempts while the lock is held elsewhere. Short against an append (one write)
+#: and long enough that a waiter costs nothing measurable.
+LOCK_POLL_S = 0.05
+
+#: Where a long holder (`store_lock`, the merge round) records itself, so a waiter that times out can name it. Not in
+#: the project tree: an untracked file there dirties the primary and c7 refuses every task (AD-038-R22). The system
+#: temp directory is per user and per machine, as the lock itself is.
+HOLDER_DIR_NAME = "seldon_store_locks"
+
+
+class EventStoreConfigError(ValueError):
+    """seldon.yaml's `event_store:` block names a store path other than `EVENTS_FILENAME`, an unknown key, or a lock
+    wait that is not a positive finite number of seconds."""
+
+
+class StoreLockTimeout(RuntimeError):
+    """The store's lock was not granted within `event_store.lock_wait_s` (AD-034-R44). The message names the store,
+    the wait and the recorded holder."""
+
+
+def event_store_refusal(config: Optional[dict]) -> Optional[str]:
+    """Why `config`'s `event_store:` block cannot be used, or None (SEL-081, REVIEW-005 F-03 and F-04)."""
+    import math
+
+    block = (config or {}).get(CONFIG_BLOCK)
+    if block is None:
+        return None
+    if not isinstance(block, dict):
+        return f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}"
+    unknown = sorted(str(k) for k in set(block) - set(CONFIG_KEYS))
+    if unknown:
+        return f"seldon.yaml `{CONFIG_BLOCK}:` has unknown key(s) {unknown}; known: {list(CONFIG_KEYS)} (AD-034-R44)"
+    path = block.get(PATH_KEY, EVENTS_FILENAME)
+    if path != EVENTS_FILENAME:
+        return (f"{CONFIG_BLOCK}.{PATH_KEY} is {path!r}, and every writer, reader and the merge round's lock use "
+                f"{EVENTS_FILENAME!r}: a store elsewhere would be written to one file and locked on another. Set it to "
+                f"{EVENTS_FILENAME!r} (AD-034-R44)")
+    wait = block.get(LOCK_WAIT_KEY, LOCK_WAIT_S_DEFAULT)
+    if isinstance(wait, bool) or not isinstance(wait, (int, float)) or not math.isfinite(wait) or wait <= 0:
+        return f"{CONFIG_BLOCK}.{LOCK_WAIT_KEY} must be a number of seconds above 0, got {wait!r} (AD-034-R44)"
+    return None
+
+
+#: (seldon.yaml path, its mtime_ns) -> the wait it configures; read only when a lock is contended.
+_WAIT_CACHE: Dict[tuple, float] = {}
+
+
+def lock_wait_s(store: Path) -> float:
+    """`event_store.lock_wait_s` from the seldon.yaml beside `store` (the store is at the project's top level), or
+    `LOCK_WAIT_S_DEFAULT` when there is no seldon.yaml or no key.
+
+    Raises:
+        EventStoreConfigError: The block is malformed: a wait that cannot be read is never replaced by a default.
+    """
+    import yaml
+
+    cfg_path = Path(store).parent / "seldon.yaml"
+    try:
+        key = (str(cfg_path), cfg_path.stat().st_mtime_ns)
+    except FileNotFoundError:
+        return LOCK_WAIT_S_DEFAULT
+    if key not in _WAIT_CACHE:
+        config = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        refusal = event_store_refusal(config)
+        if refusal:
+            raise EventStoreConfigError(f"{cfg_path}: {refusal}")
+        _WAIT_CACHE[key] = float((config.get(CONFIG_BLOCK) or {}).get(LOCK_WAIT_KEY, LOCK_WAIT_S_DEFAULT))
+    return _WAIT_CACHE[key]
+
+
+def _holder_path(path: Path) -> Path:
+    import tempfile
+
+    digest = hashlib.sha256(_lock_key(path).encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / HOLDER_DIR_NAME / f"{digest}.json"
+
+
+def _record_holder(path: Path) -> None:
+    """Write who holds the lock on `path` (this process), for a waiter that times out to name."""
+    import sys
+
+    target = _holder_path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    body = {"pid": os.getpid(), "store": _lock_key(path), "argv": sys.argv[:4],
+            "since": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}
+    tmp = target.with_name(f"{target.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(body), encoding="utf-8")
+    os.replace(tmp, target)
+
+
+def _clear_holder(path: Path) -> None:
+    """Remove the holder record if it is still this process's (a later holder's record is left alone)."""
+    target = _holder_path(path)
+    try:
+        if json.loads(target.read_text(encoding="utf-8")).get("pid") == os.getpid():
+            target.unlink()
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError) as exc:
+        logger.warning("store lock holder record %s could not be cleared: %s", target, exc)
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def holder_of(path: Path) -> str:
+    """The recorded holder of `path`'s lock, as one phrase for an error message."""
+    target = _holder_path(path)
+    try:
+        body = json.loads(target.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return ("no holder is recorded: only the merge round records itself, so the holder is an append (one write) "
+                "or a process running code from before SEL-081")
+    except (OSError, ValueError) as exc:
+        return f"the holder record {target} is unreadable ({exc})"
+    pid = body.get("pid")
+    state = "running" if isinstance(pid, int) and _alive(pid) else "NOT running (its record is stale)"
+    return f"pid {pid} ({' '.join(map(str, body.get('argv') or []))}), holding since {body.get('since')}, {state}"
+
+
+def _acquire(fd: int, path: Path, deadline: list) -> None:
+    """`flock(LOCK_EX)` on `fd`, polled non-blocking to the deadline. `deadline` is a one-item list holding the
+    monotonic deadline, or None until the first contention (the configuration is read only then)."""
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            pass
+        now = time.monotonic()
+        if deadline[0] is None:
+            deadline[0] = now + lock_wait_s(path)
+        if now >= deadline[0]:
+            wait = lock_wait_s(path)
+            raise StoreLockTimeout(
+                f"the event store's lock on {path} was not granted in {wait:g} s ({CONFIG_BLOCK}.{LOCK_WAIT_KEY}). "
+                f"Holder: {holder_of(path)}. Nothing was written. A step inside the merge window that started this "
+                f"process would deadlock it (AD-034-R44); otherwise, if the holder is not running, its lock is gone "
+                f"with it and a retry proceeds")
+        time.sleep(min(LOCK_POLL_S, max(deadline[0] - now, 0.0)))
+
 
 def _lock_key(path: Path) -> str:
     return os.path.realpath(path)
@@ -109,11 +285,18 @@ def _lock_key(path: Path) -> str:
 
 def _open_locked(path: Path) -> int:
     """An O_APPEND descriptor on `path` holding an exclusive `flock`, re-opened until the locked inode is the one at
-    the path (the file can be replaced while this waits)."""
+    the path (the file can be replaced while this waits). The wait is bounded (`_acquire`); one deadline spans every
+    re-open.
+
+    Raises:
+        StoreLockTimeout: The lock was not granted within `event_store.lock_wait_s`.
+        EventStoreConfigError: The lock was contended and seldon.yaml's `event_store:` block is malformed.
+    """
+    deadline: list = [None]
     while True:
         fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            _acquire(fd, path, deadline)
             held, here = os.fstat(fd), os.stat(path)
         except FileNotFoundError:
             os.close(fd)
@@ -162,6 +345,11 @@ def store_lock(path: Path):
     else:
         state = {"fd": _open_locked(path), "done": False}
         _HELD[key] = 1
+        # SEL-081 (F-04): the long holder names itself, so an appender that times out on it can say who it was.
+        try:
+            _record_holder(path)
+        except OSError as exc:
+            logger.warning("store lock holder record for %s not written: %s", path, exc)
 
     def release() -> None:
         if state["done"]:
@@ -171,6 +359,7 @@ def store_lock(path: Path):
         if not _HELD[key]:
             del _HELD[key]
         if state["fd"] is not None:
+            _clear_holder(path)
             os.close(state["fd"])
 
     try:

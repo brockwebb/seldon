@@ -746,7 +746,6 @@ def sync(
             continue
         children_by_doc.setdefault(payload.get("doc_id") or "", []).append((cls, payload))
 
-    wanted_docs = {d["id"] for d in documents}
     # AD-033-R7: once the repository keeps a decision register, a positional Ruling is searchable
     # content, never binding. The parse's verdict is kept beside it in `positional_force`.
     from seldon.core.decisions import SEARCHABLE, register_exists

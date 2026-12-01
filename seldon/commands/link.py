@@ -6,7 +6,7 @@ import click
 
 from seldon.config import load_project_config, get_neo4j_driver, get_current_session
 from seldon.core.artifacts import create_link as do_create_link
-from seldon.core.graph import get_artifact, find_artifact_by_property, find_any_artifact_by_name
+from seldon.core.graph import get_artifact, find_any_artifact_by_name
 from seldon.domain.loader import load_domain_config
 
 

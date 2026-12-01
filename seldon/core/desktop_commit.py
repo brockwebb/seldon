@@ -534,13 +534,15 @@ def is_base_task_file(rel: str) -> bool:
     return bool(_BASE_TASK_RE.match(rel))
 
 
-def register_committed_tasks(project_dir: Path, config: dict, rels: list, actor: str) -> tuple:
+def register_committed_tasks(project_dir: Path, config: dict, rels: list, actor: str,
+                             on_behalf_of: Optional[str] = None) -> tuple:
     """SEL-023 Part C (AD-038-R20): register each committed base task file no task holds yet.
 
     Called after the commit, so a refusal leaves a committed, unregistered file (a clean tree, nothing dispatchable)
     rather than an untracked one that stalls the queue on c7, which is what a refusal before the commit did
     (DESK-001). Returns `(registered, unregistered)`; a registration that cannot run at all (the graph down) is one
     `unregistered` row per file carrying the error, never an exception that would hide the commit that landed.
+    `on_behalf_of` names the writer `actor` registers for (SEL-081 F-06; `register_task_file`).
     """
     rels = [r for r in rels if is_base_task_file(r)]
     if not rels:
@@ -560,7 +562,7 @@ def register_committed_tasks(project_dir: Path, config: dict, rels: list, actor:
                     continue
                 out = register_task_file(project_dir=project_dir, config=config, driver=driver, database=database,
                                          domain_config=_get_domain_config(config), session_id=None,
-                                         task_path=project_dir / rel, actor=actor)
+                                         task_path=project_dir / rel, actor=actor, on_behalf_of=on_behalf_of)
                 registered.append({"path": rel, "artifact_id": out["artifact_id"]})
             except (ValueError, FileNotFoundError) as exc:
                 unregistered.append({"path": rel, "refusal": str(exc)})
