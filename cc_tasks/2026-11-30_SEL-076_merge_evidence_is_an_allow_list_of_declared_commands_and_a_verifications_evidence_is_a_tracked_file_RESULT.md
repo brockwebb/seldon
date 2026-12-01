@@ -1,5 +1,39 @@
 # RESULT: SEL-076, merge evidence is an allow-list of declared commands, and a verification's evidence is a tracked file
 
+## Round two (2026-12-01, branch `worktree-velvety-wondering-sunrise`)
+
+**Addenda read:** two files numbered 01. `..._ADDENDUM_01_round_two_replays_after_a_red_that_was_not_this_branchs.md`
+(FCT-11) and `..._ADDENDUM_01_round_two_replays_after_sel079_merged.md` (OODA-123). They agree: replay the kept
+branch onto main and redo neither Part. I followed OODA-123's steps because they are the more specific of the two
+and they also cover FCT-11's.
+
+1. SEL-079 merged first: `seldon task show 5320cbf4` reports `state: completed`.
+2. This branch's tip before the replay was `1b75aec` (main).
+3. `git reset --hard worktree-woolly-stargazing-matsumoto` moved the branch to `811ca52`.
+4. `git rebase 1b75aec` replayed all five commits without a conflict. The new tip before this section is `18b7885`.
+   Nothing conflicted with SEL-078's store lock (AD-034-R43) or with SEL-079.
+5. I ran the test that failed in round one five times by itself,
+   `tests/test_dispatch_parallel.py::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge`,
+   with `PYTHONPATH` set to this worktree and the environment loaded by dotenv:
+
+   | Run | Summary | `uptime` load averages (1, 5, 15 min) |
+   |---|---|---|
+   | 1 | 1 passed in 28.07s | 12.53 11.84 21.99 |
+   | 2 | 1 passed in 28.34s | 11.93 11.76 21.61 |
+   | 3 | 1 passed in 26.09s | 11.31 11.62 21.22 |
+   | 4 | 1 passed in 31.20s | 13.65 12.18 21.09 |
+   | 5 | 1 passed in 29.70s | 13.52 12.26 20.76 |
+
+6. Neither Part was redone. The acceptance checks passed on the replayed tip: `-k "sel076 and part_a"` gave
+   149 passed, and `-k "sel076 and part_b"` gave 11 passed.
+
+I did not run the full suite in this round. The dispatcher's merge gate runs it on the replayed tip. If that gate is
+red again on the same test, OODA-123 has this task parked on its kept branch (F-027 item 2), and the failure goes
+against SEL-079's RESULT.
+
+Recall used for round two: none. The hits cover rulings and results that round one already read. None of them
+changed how I replayed the branch.
+
 **Task:** `cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md`
 (`68107b7d`). **Branch:** `worktree-woolly-stargazing-matsumoto`, base `f03cfbc`. This session did not merge or
 complete the task. The dispatcher merges on green and completes it.
