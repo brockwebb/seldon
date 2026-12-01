@@ -1,3 +1,4 @@
+seq: 468
 event: accept
 id: seldon:AD-034-R44
 date: '2026-12-01'
@@ -29,3 +30,5 @@ consumer:
 - tests/test_sel081_store_lock_and_reconcile.py
 written_by: seldon decision 0.1.0
 provisional_id: 08e5d22f162f7da1b311cd6504e8cdcd7459c216e0213aa128aae405b2982889
+prev_hash: d3c942784fc8a5ae99ee123169680b4a3326adc7aaefdd6aa5ddf7cac355de41
+record_hash: df0753ffa241ddb1e4d31eb6f44a8be77a7c2eaceb2261204f0ac63d4b88734f

@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 284 records: accepted 261, deprecated 1, proposed 20, superseded 2.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 285 records: accepted 262, deprecated 1, proposed 20, superseded 2.
 
-## Accepted (261)
+## Accepted (262)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -269,6 +269,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 284 records: accept
   - source `docs/design/AD-034_ADDENDUM_16_a_regate_red_on_a_red_main_is_redriven_once_main_is_green.md`:39-42; decided by cc:f7334e26; consumer cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
 - **seldon:AD-034-R43** Every append to the event store takes an exclusive lock on the store file, and the merge round holds that lock from its journal commit through its fast-forward, so no line lands in between.
   - source `docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md`:75-75; decided by cc:dec54b2d; consumer cc_tasks/2026-11-30_SEL-078_the_parallel_union_merge_test_stops_failing_under_load_so_finished_work_is_not_kept_off_main_by_it.md
+- **seldon:AD-034-R44** The event store has one path, `seldon_events.jsonl`, and every wait for its lock is bounded: an `event_store.path` naming another file is refused at load, an append that is not granted the lock within `event_store.lock_wait_s` fails naming the holder, and no step inside the merge window may start a process that appends to the store.
+  - source `docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md`:69-69; decided by cc:7ddfd29e; consumer cc_tasks/2026-12-01_sel_081_the_store_lock_is_one_lock_with_a_bounded_wait_a_desktop_task.md, seldon/core/events.py, seldon/config.py, tests/test_sel081_store_lock_and_reconcile.py
 - **seldon:AD-035-R1** The repository shall keep one machine-wide model registry and one machine-wide lock: models/registry.yaml holds intent (role to family, plus effort, with roles named by use such as primary, extractor, rater, adjudicator, teacher, judge and background), and models/models.lock.yaml holds the resolved model id per family, the CLI version that resolved it, the date and the evidence file. The command `seldon models show` shall print both files, and the Python accessor `seldon.models.resolve(role)` shall be the only way any code on the machine obtains a model id.
   - source `docs/design/AD-035_config_driven_model_selection.md`:46-50; decided by operator; operator-stated; consumer seldon/core/decisions.py
 - **seldon:AD-035-R2** When `seldon models refresh` runs, it shall resolve "latest in family" using Anthropic's own resolver, the newest Claude Code CLI, by installing the newest Claude Code into a versioned prefix with `npm install --prefix` and never the global install, running one minimal `-p --model <alias> --output-format json` call per family and recording the `modelUsage` model id, writing the lock, appending a `models_lock_bumped` event naming the old and new ids, and committing. The refresh shall cost four short calls, shall run when a task is authored and when a run starts, and its result shall be cached f [...]
