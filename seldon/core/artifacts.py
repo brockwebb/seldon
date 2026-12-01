@@ -15,7 +15,7 @@ from seldon.domain.loader import (
     validate_relationship_properties,
 )
 from seldon.core.state import validate_transition
-from seldon.core.events import append_event, append_events, make_event
+from seldon.core.events import append_events, make_event
 from seldon.core import graph, precedence
 
 # AD-028 — ResearchTask lifecycle semantics.
@@ -1062,6 +1062,25 @@ def remove_link(
     session_id: Optional[str] = None,
 ) -> None:
     """Write JSONL event then delete Neo4j relationship."""
+    commit_writes(project_dir, driver, database, [plan_remove_link(
+        from_id=from_id, to_id=to_id, rel_type=rel_type, actor=actor, authority=authority,
+        session_id=session_id)])
+
+
+def plan_remove_link(
+    from_id: str,
+    to_id: str,
+    rel_type: str,
+    actor: str,
+    authority: str,
+    session_id: Optional[str] = None,
+) -> PlannedWrite:
+    """The `link_removed` event and its projection, written by nothing until :func:`commit_writes`.
+
+    The projection (`graph.remove_link`) deletes every `rel_type` edge from `from_id` to `to_id`, as replay does, so
+    a pair holding the edge twice ends with none. A command that collapses a repeated edge plans this and then one
+    :func:`plan_link` in the same commit (SEL-085).
+    """
     event = make_event(
         event_type="link_removed",
         actor=actor,
@@ -1073,7 +1092,8 @@ def remove_link(
         },
         session_id=session_id,
     )
-    append_event(project_dir, event)
 
-    with driver.session(database=database) as session:
+    def project(session) -> None:
         graph.remove_link(session, from_id, to_id, rel_type.upper())
+
+    return PlannedWrite(event=event, project=project)

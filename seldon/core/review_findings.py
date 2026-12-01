@@ -190,6 +190,11 @@ def plan_trace_writes(*, project_dir: Path, driver, database: str, domain_config
     A test reference resolves to the Script that stands for it (`test_node` equal to the reference), created in the
     same append when there is none. Nothing is written here; the caller commits the writes with its own.
 
+    A link the Issue already has, or one this call has already planned, is not planned again; its label says
+    `(already present)` (SEL-085). Re-running a trace command is then a no-op for its links, as W3C PROV-O has one
+    assertion per relation: REVIEW-005 F-03 to F-09 each held `REMEDIATED_BY` SEL-081 twice, once from the review that
+    created them and once from SEL-081's own `issue update --remediated-by`.
+
     Raises:
         ValueError: on the first ref that does not resolve or parse, before any write is planned.
     """
@@ -197,6 +202,9 @@ def plan_trace_writes(*, project_dir: Path, driver, database: str, domain_config
 
     tasks, tests, decisions = [], [], []
     with driver.session(database=database) as session:
+        present = {(r["rel"], r["to"]) for r in _single(
+            session, "MATCH (i:Artifact {artifact_id: $id})-[r]->(t:Artifact) "
+                     "RETURN type(r) AS rel, t.artifact_id AS to", id=issue_id)}
         for ref in remediated_by:
             tasks.append((ref, resolve_task(session, ref)))
         for ref in verified_by:
@@ -210,15 +218,22 @@ def plan_trace_writes(*, project_dir: Path, driver, database: str, domain_config
 
     writes, labels = [], []
 
-    def link(rel: str, to_id: str, to_type: str) -> None:
+    def link(rel: str, to_id: str, to_type: str, label: str) -> None:
+        key = (rel.upper(), to_id)
+        if key in present:
+            labels.append(f"{label} (already present)")
+            return
+        present.add(key)
         writes.append(plan_link(driver=driver, database=database, domain_config=domain_config,
                                 from_id=issue_id, to_id=to_id, from_type="Issue", to_type=to_type,
                                 rel_type=rel, actor=actor, authority="accepted", session_id=session_id))
+        labels.append(label)
 
     for ref, node in tasks:
-        link(REL_REMEDIATED_BY, node["artifact_id"], "ResearchTask")
-        labels.append(f"REMEDIATED_BY {ref}")
+        link(REL_REMEDIATED_BY, node["artifact_id"], "ResearchTask", f"REMEDIATED_BY {ref}")
+    planned_scripts: dict = {}
     for parsed, script_id in tests:
+        script_id = script_id or planned_scripts.get(parsed["value"])
         if script_id is None:
             script_id, creation = plan_artifact(
                 project_dir=project_dir, domain_config=domain_config, artifact_type="Script",
@@ -226,11 +241,45 @@ def plan_trace_writes(*, project_dir: Path, driver, database: str, domain_config
                             "description": "A test node a review finding is verified by (SEL-021)."},
                 actor=actor, authority="accepted", session_id=session_id)
             writes.append(creation)
-        link(REL_VERIFIED_BY, script_id, "Script")
-        labels.append(f"VERIFIED_BY {parsed['value']}")
+            planned_scripts[parsed["value"]] = script_id
+        link(REL_VERIFIED_BY, script_id, "Script", f"VERIFIED_BY {parsed['value']}")
     for ref, node in decisions:
-        link(REL_CHANGES, node["artifact_id"], node["artifact_type"])
-        labels.append(f"CHANGES {ref}")
+        link(REL_CHANGES, node["artifact_id"], node["artifact_type"], f"CHANGES {ref}")
+    return writes, labels
+
+
+#: The trace edges `plan_duplicate_link_collapse` collapses: the ones this module writes from an Issue, with no
+#: properties (`verified_by`'s optional `source` is set only from an SRS_Requirement, seldon/domain/research.yaml), so
+#: two copies of one are one assertion made twice.
+TRACE_RELS = (REL_REMEDIATED_BY, REL_VERIFIED_BY, REL_CHANGES)
+
+
+def plan_duplicate_link_collapse(*, driver, database: str, domain_config, issue_id: str, actor: str,
+                                 session_id: Optional[str] = None) -> tuple[list, list]:
+    """Planned writes that leave one copy of every trace edge the Issue holds more than once; `(writes, labels)`.
+
+    Each repeated `(rel, target)` gets a `link_removed`, whose projection (and replay) ends every copy, then one
+    `link_created`, in the order the caller commits them. The store keeps both lines, so the history of the duplicate
+    stays readable and a replay ends where the live graph does (AD-001). Labels read `REL <target id> n -> 1`.
+    Nothing is written here.
+    """
+    from seldon.core.artifacts import plan_link, plan_remove_link
+
+    with driver.session(database=database) as session:
+        rows = _single(session,
+                       "MATCH (i:Artifact {artifact_id: $id})-[r]->(t:Artifact) WHERE type(r) IN $rels "
+                       "WITH type(r) AS rel, t, count(r) AS n WHERE n > 1 "
+                       "RETURN rel, t.artifact_id AS to, t.artifact_type AS type, n ORDER BY rel, to",
+                       id=issue_id, rels=[r.upper() for r in TRACE_RELS])
+    writes, labels = [], []
+    for row in rows:
+        rel = row["rel"].lower()
+        writes.append(plan_remove_link(from_id=issue_id, to_id=row["to"], rel_type=rel, actor=actor,
+                                       authority="accepted", session_id=session_id))
+        writes.append(plan_link(driver=driver, database=database, domain_config=domain_config,
+                                from_id=issue_id, to_id=row["to"], from_type="Issue", to_type=row["type"],
+                                rel_type=rel, actor=actor, authority="accepted", session_id=session_id))
+        labels.append(f"{row['rel']} {row['to']} {row['n']} -> 1")
     return writes, labels
 
 

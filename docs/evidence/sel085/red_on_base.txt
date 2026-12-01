@@ -1,0 +1,35 @@
+E       AssertionError: assert 'already present' in 'Updated Issue: f3a9cb88...\n  disposition: fixed\n  links: REMEDIATED_BY 80bf4c38-916b-40d9-8d5f-ec2084370093, VERIFIED_BY tests/test_fix.py::test_the_fix_holds, CHANGES test:AD-900-R1\n'
+E        +  where 'Updated Issue: f3a9cb88...\n  disposition: fixed\n  links: REMEDIATED_BY 80bf4c38-916b-40d9-8d5f-ec2084370093, VERIFIED_BY tests/test_fix.py::test_the_fix_holds, CHANGES test:AD-900-R1\n' = <Result okay>.output
+E       AssertionError: assert {('REMEDIATED...62894830'): 2} == {('REMEDIATED...62894830'): 1}
+E         
+E         Differing items:
+E         {('REMEDIATED_BY', 'a06f19ab-1421-4b32-aeeb-60a862894830'): 2} != {('REMEDIATED_BY', 'a06f19ab-1421-4b32-aeeb-60a862894830'): 1}
+E         Use -v to get more diff
+E       assert (2, 2) == (1, 1)
+E         
+E         At index 0 diff: 2 != 1
+E         Use -v to get more diff
+E       AssertionError: Usage: issue [OPTIONS] COMMAND [ARGS]...
+E         Try 'issue --help' for help.
+E         
+E         Error: No such command 'dedupe-links'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+E       AssertionError: Usage: issue [OPTIONS] COMMAND [ARGS]...
+E         Try 'issue --help' for help.
+E         
+E         Error: No such command 'dedupe-links'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+E       assert (2 == 1)
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_update_naming_links_the_issue_already_has_adds_no_edge_and_no_event
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_update_naming_one_task_twice_in_one_call_adds_one_edge
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_create_naming_the_same_test_twice_creates_one_script_and_one_edge
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_dedupe_links_collapses_a_repeated_edge_and_a_replay_agrees
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_dedupe_links_on_an_issue_with_no_duplicate_writes_nothing
+FAILED tests/test_sel085_trace_links_idempotent.py::test_sel085_dedupe_links_refuses_an_unknown_issue
+6 failed in 6.70s
+EXIT 1

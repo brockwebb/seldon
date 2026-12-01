@@ -379,6 +379,44 @@ def issue_update(issue_id, state, urgency, resolution_notes, description,
         driver.close()
 
 
+@issue_group.command("dedupe-links")
+@click.argument("issue_ids", nargs=-1, required=True)
+def issue_dedupe_links(issue_ids):
+    """Collapse a trace edge (REMEDIATED_BY, VERIFIED_BY, CHANGES) an Issue holds more than once to one copy (SEL-085).
+
+    Each repeat is written to the event store as a `link_removed` then one `link_created`, so a replay agrees with the
+    graph. An Issue with no repeated edge writes nothing. Every id is checked before the first write."""
+    config = load_project_config()
+    project_dir = Path.cwd()
+    driver = get_neo4j_driver(config)
+    domain_config = _get_domain_config(config)
+    database = config["neo4j"]["database"]
+    session_id = get_current_session(project_dir)
+    actor = resolve_cli_actor()
+    try:
+        nodes = []
+        with driver.session(database=database) as sess:
+            for issue_id in issue_ids:
+                node = get_artifact(sess, issue_id)
+                if node is None or node.get("artifact_type") != "Issue":
+                    click.echo(f"Error: Issue '{issue_id}' not found", err=True)
+                    raise SystemExit(1)
+                nodes.append(node)
+        writes, report = [], []
+        for node in nodes:
+            planned, labels = RF.plan_duplicate_link_collapse(
+                driver=driver, database=database, domain_config=domain_config, issue_id=node["artifact_id"],
+                actor=actor, session_id=session_id)
+            writes.extend(planned)
+            report.append((node["artifact_id"], labels))
+        if writes:
+            commit_writes(project_dir, driver, database, writes)
+        for issue_id, labels in report:
+            click.echo(f"Issue {issue_id[:8]}: " + (", ".join(labels) if labels else "no repeated edge"))
+    finally:
+        driver.close()
+
+
 @issue_group.command("show")
 @click.argument("issue_id")
 def issue_show(issue_id):
