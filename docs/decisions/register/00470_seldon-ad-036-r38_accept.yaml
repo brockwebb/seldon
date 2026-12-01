@@ -1,3 +1,4 @@
+seq: 470
 event: accept
 id: seldon:AD-036-R38
 date: '2026-12-01'
@@ -38,3 +39,5 @@ consumer:
 - tests/test_sel088_held_fail_gets_verdict_work.py
 written_by: seldon decision 0.1.0
 provisional_id: 25d9c07d4112b5edb19e1d4f494713272f4fb3f46712b7a5c02cbb88870cd0db
+prev_hash: a483b3c03cd7ba6af12ffdb9d1d9dbdef0c95568c378a1c30acccad283ea9a71
+record_hash: 521bfe02128ed9299afb8d1e7b18aa647cfb868b7e444fd250d5ccab2df97062
