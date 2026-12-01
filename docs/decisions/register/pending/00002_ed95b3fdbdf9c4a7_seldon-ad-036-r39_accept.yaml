@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-036-R39
+date: '2026-12-01'
+decided_by: cc:31da7781
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md:162: AD-036-R39'
+- cc_tasks/2026-12-01_SEL-088_a_task_held_on_a_recorded_fail_gets_its_prior_art_work_started_without_a_person.md
+reason: 'SEL-088 Part B: every PASS-then-FAIL flip in the nine ledgers was the receipts'' evidence changing, never the note or the tool; kept, docs/evidence/sel088/held_fail_cases.md section 2'
+kind: decision
+status: accepted
+statement: 'The newest verdict recorded for a note''s bytes governs it, as `prior_art.verdicts` reads the ledger: a later FAIL on the same bytes overturns an earlier PASS and holds the tasks the note governs, and a later PASS ends that hold'
+source:
+  path: docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md
+  lines:
+  - 162
+  - 167
+  sha256: e5d6d9b51171f658dc8f02c15be1b991c54b4173fc493a2b0a8cd2568c73c50d
+  text: |
+    - **AD-036-R39. The newest verdict recorded for a note's bytes governs it, as `prior_art.verdicts` reads the ledger: a later FAIL on the same bytes overturns an earlier PASS and holds the tasks the note governs, and a later PASS ends that hold.**
+      Kept, not changed (SEL-088 Part B). A verdict re-runs receipts against the evidence they name, and every flip in
+      the nine ledgers was that evidence changing or becoming unreadable. A PASS that outlived its evidence would let a
+      note govern on evidence nobody can reach. It would also apply only to the notes someone re-verified, and it would not
+      have released DN-019, whose FAIL verified a set an addendum had joined. The time the flip cost was the time nobody
+      started the work, which R38 now starts.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md
+  anchor: AD-036-R39
+consumer:
+- cc_tasks/2026-12-01_SEL-088_a_task_held_on_a_recorded_fail_gets_its_prior_art_work_started_without_a_person.md
+- seldon/core/prior_art.py
+- tests/test_sel088_held_fail_gets_verdict_work.py
+written_by: seldon decision 0.1.0
+provisional_id: ed95b3fdbdf9c4a7f7dcac71d4ea9bd8c203713df994eaddd1a529f319834125

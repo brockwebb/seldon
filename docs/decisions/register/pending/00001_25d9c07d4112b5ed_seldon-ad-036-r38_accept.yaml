@@ -1,0 +1,40 @@
+event: accept
+id: seldon:AD-036-R38
+date: '2026-12-01'
+decided_by: cc:31da7781
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md:156: AD-036-R38'
+- cc_tasks/2026-12-01_SEL-088_a_task_held_on_a_recorded_fail_gets_its_prior_art_work_started_without_a_person.md
+reason: 'SEL-088 Part A: seven of SEL-084''s fourteen governing_unverified refusals were held on a recorded FAIL until a person filed the work; docs/evidence/sel088/held_fail_cases.md'
+kind: decision
+status: accepted
+statement: On every pass with no claim in flight, after the queue is evaluated, the dispatcher files one verdict task for each note c14 holds a candidate on (a recorded FAIL for the note's current bytes, or no verdict for them), through `seldon cc file`'s call and in the SEL-082 shape, with a Governing line that names AD-036 and never the held note; it files none while a verdict task it filed for that note has not ended, none again for note bytes whose filing registration refused, and none past `dispatch.verdict_work.max_filings_per_note` filings for the note, after which it records `prior_art_work_exhausted` and rings `notify` once per note bytes; it waives no verdict, edits no held task's file and refuses nothing
+source:
+  path: docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md
+  lines:
+  - 156
+  - 161
+  sha256: e5d6d9b51171f658dc8f02c15be1b991c54b4173fc493a2b0a8cd2568c73c50d
+  text: |
+    - **AD-036-R38. On every pass with no claim in flight, after the queue is evaluated, the dispatcher files one verdict task for each note c14 holds a candidate on (a recorded FAIL for the note's current bytes, or no verdict for them), through `seldon cc file`'s call and in the SEL-082 shape, with a Governing line that names AD-036 and never the held note; it files none while a verdict task it filed for that note has not ended, none again for note bytes whose filing registration refused, and none past `dispatch.verdict_work.max_filings_per_note` filings for the note, after which it records `prior_art_work_exhausted` and rings `notify` once per note bytes; it waives no verdict, edits no held task's file and refuses nothing.**
+      Why the dispatcher, on the pass: c14 is evaluated there, so it is the first point that knows a task is held and on
+      which note, and the line already turns held states into work there (the OODA, AD-038-R52). Why a filed task and not
+      a re-run: R37 leaves a recorded verdict to an agent, and the task's first step is the re-run, recorded by an agent
+      who reads why it now passes. Why bounded: section 2's escalation rule. `dispatch.verdict_work.enabled: false` turns
+      it off for a project.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md
+  anchor: AD-036-R38
+consumer:
+- cc_tasks/2026-12-01_SEL-088_a_task_held_on_a_recorded_fail_gets_its_prior_art_work_started_without_a_person.md
+- seldon/core/verdict_work.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/core/dispatch.py
+- seldon/core/sync.py
+- tests/test_sel088_held_fail_gets_verdict_work.py
+written_by: seldon decision 0.1.0
+provisional_id: 25d9c07d4112b5edb19e1d4f494713272f4fb3f46712b7a5c02cbb88870cd0db
