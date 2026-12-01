@@ -287,7 +287,15 @@ artifact_types:
       answers_external:
         # `system`: absent on every task that answers no filing from another repository.
         category: system
-        description: "The filing (or, comma-separated, the filings with one consumer; SEL-074, AD-036 ADDENDUM 19) this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16."
+        description: "The filing (or, comma-separated, the filings with one consumer; SEL-074, AD-036 ADDENDUM 19) this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16. A filing `seldon cc return --answers` adds is appended when the return closes it (SEL-082)."
+      closed_by_return:
+        # `system`: absent on every task no return closed.
+        category: system
+        description: "On a filing closed by a return (AD-036-R17): that return's task file, as `<consumer>:<cc_tasks/...md>`, written in the same ledger append as the walk to `completed`. A filing named after its return was filed (AD-036-R36) is closed by a return whose text does not mention it; this says which one (PROV-O prov:wasInvalidatedBy). See SEL-082."
+      closed_by_task:
+        # `system`: absent on every task no return closed.
+        category: system
+        description: "On a filing closed by a return (AD-036-R17): the task that answered it, as `<producer>:<artifact_id>`, beside `closed_by_return`. See SEL-082."
       found_in:
         # `system`: absent on every task that answers no review finding.
         category: system

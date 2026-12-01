@@ -46,6 +46,14 @@ HEADER_RETURNS = "Returns"
 #: The ResearchTask property registration records the resolved filing in (`seldon/domain/research.yaml`).
 PROPERTY = "answers_external"
 
+#: SEL-082 (REVIEW-006 F-02): the properties a filing closed by a return carries, naming what closed it, as W3C PROV-O's
+#: `prov:wasInvalidatedBy` names the activity that ended an entity. `closed_by_return` is the return task's file as
+#: `<consumer>:<cc_tasks/...md>`; `closed_by_task` is the answering task as `<producer>:<artifact_id>`. A filing named
+#: after its return was filed (`seldon cc return --answers`, AD-036-R36) is closed by a return whose text does not
+#: mention it, so without these the graph could not say which return closed it.
+CLOSED_BY_RETURN = "closed_by_return"
+CLOSED_BY_TASK = "closed_by_task"
+
 #: `cc complete`'s refusal code, and the dispatcher's block reason, when no return is filed.
 RETURN_UNFILED = "return_unfiled"
 
@@ -495,12 +503,16 @@ def _consumer_prefix(answered: Answered, driver, database: Optional[str]) -> str
 
 
 def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, rel_path: str,
-                 actor: str = "cc") -> Optional[str]:
+                 actor: str = "cc", *, task_id: str) -> Optional[str]:
     """AD-036-R17: a filing in this repository's graph closes when its return is filed. Returns the state it walked
-    from, or None when it was already terminal (a re-run, or a withdrawn filing)."""
+    from, or None when it was already closed (a re-run, or a withdrawn filing).
+
+    The walk's ledger append also records what closed it (SEL-082, REVIEW-006 F-02): `rel_path`, the return's file in
+    the consumer, as :data:`CLOSED_BY_RETURN`, and the answering task `task_id` as :data:`CLOSED_BY_TASK`. One append,
+    so a filing is never `completed` by a return without them."""
     from seldon.commands.cc import _get_domain_config
     from seldon.config import get_neo4j_driver
-    from seldon.core.artifacts import terminal_states, walk_to_completed
+    from seldon.core.artifacts import plan_update_artifact, terminal_states, walk_to_completed
 
     driver = get_neo4j_driver(config)
     database = config["neo4j"]["database"]
@@ -514,9 +526,49 @@ def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, 
         # "completed -> completed" closure that changed nothing (aacps AP-10's re-run).
         if state is None or state == "completed" or state in terminal_states(domain_config, "ResearchTask"):
             return None
+        provenance = plan_update_artifact(
+            project_dir=project_dir, driver=driver, database=database, artifact_id=answered.artifact_id,
+            properties={CLOSED_BY_RETURN: f"{answered.project}:{rel_path}",
+                        CLOSED_BY_TASK: f"{producer_name(project_dir)}:{task_id}"},
+            actor=actor, authority="accepted")
         walk_to_completed(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                          artifact_id=answered.artifact_id, current_state=state, actor=actor, session_id=None)
+                          artifact_id=answered.artifact_id, current_state=state, actor=actor, session_id=None,
+                          after=[provenance])
         return state
+    finally:
+        driver.close()
+
+
+def merge_answers(existing: Optional[str], qualified: list) -> tuple:
+    """`answers_external`'s value with `qualified` appended, in order, none twice. Returns `(value, added)`."""
+    have = [q.strip() for q in (existing or "").split(",") if q.strip()]
+    added = [q for q in dict.fromkeys(qualified) if q not in have]
+    return ", ".join(have + added), added
+
+
+def record_answers(project_dir: Path, config: Optional[dict], task_id: str, every: list, actor: str = "cc") -> list:
+    """SEL-082 (REVIEW-006 F-02): the answering task's :data:`PROPERTY` names every filing its one return answers.
+
+    Registration records the header's filings. A filing `seldon cc return --answers` adds (a task written before its
+    filing was registered, SEL-023, or one whose header named fewer, AD-036-R36) was closed by the return but left off
+    the task. Returns the qualified ids added; nothing is written when none is."""
+    from seldon.config import get_neo4j_driver
+    from seldon.core.artifacts import update_artifact
+
+    driver = get_neo4j_driver(config)
+    database = config["neo4j"]["database"]
+    try:
+        with driver.session(database=database) as s:
+            row = s.run(f"MATCH (t:Artifact:ResearchTask {{artifact_id: $id}}) RETURN t.{PROPERTY} AS v",
+                        id=task_id).single()
+        if row is None:
+            raise ReturnError(f"the answering task {task_id[:8]} is not in this repository's graph, so the filings "
+                              f"its return answers cannot be recorded on it")
+        value, added = merge_answers(row["v"], [a.qualified for a in every])
+        if added:
+            update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
+                            properties={PROPERTY: value}, actor=actor, authority="accepted")
+        return added
     finally:
         driver.close()
 
@@ -635,7 +687,7 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
             # A re-run after a return whose filing was not closed (the close failed, or predates AD-036-R17), or,
             # since SEL-074, one naming a filing the task answered that its first run did not: the one return the
             # task has answers it too (AD-036 ADDENDUM 19), so no second return is written.
-            out["filings_closed"] = _close_each(project_dir, config, every, existing.rel_path, actor, say)
+            out["filings_closed"] = _close_each(project_dir, config, every, existing.rel_path, actor, say, task_id)
             out["filing_closed"] = bool(out["filings_closed"])
         return out
 
@@ -729,21 +781,27 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     out.update(status="written", artifact_id=reg["artifact_id"],
                problems=found.problems if found else [f"{rel} was written but is not found as a return"])
     if found and not found.problems:
-        out["filings_closed"] = _close_each(project_dir, config, every, rel, actor, say)
+        out["filings_closed"] = _close_each(project_dir, config, every, rel, actor, say, task_id)
         out["filing_closed"] = bool(out["filings_closed"])
     return out
 
 
-def _close_each(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say) -> list:
-    """AD-036-R17 for every filing in this graph the one return answers: each still open is walked to `completed`.
-    Returns the ids walked. A filing in the consumer's own graph is the consumer's to close (R16), so it is skipped."""
+def _close_each(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say,
+                task_id: str) -> list:
+    """AD-036-R17 for every filing in this graph the one return answers: each still open is walked to `completed`,
+    recording `rel_path` and `task_id` as what closed it. Returns the ids walked. A filing in the consumer's own graph
+    is the consumer's to close (R16), so it is skipped. The answering task then names every filing the return answers
+    (:func:`record_answers`, SEL-082)."""
     walked_ids = []
     for a in every:
         if not a.local:
             continue
-        walked = close_filing(project_dir, config, a, rel_path, actor=actor)
+        walked = close_filing(project_dir, config, a, rel_path, actor=actor, task_id=task_id)
         if walked:
             walked_ids.append(a.artifact_id)
         say(f"filing {a.artifact_id[:8]} closed by its return {rel_path} ({walked} -> completed; AD-036-R17)"
             if walked else f"filing {a.artifact_id[:8]} was already closed")
+    added = record_answers(project_dir, config, task_id, every, actor=actor)
+    if added:
+        say(f"task {task_id[:8]} now answers {', '.join(added)} ({PROPERTY}, SEL-082)")
     return walked_ids

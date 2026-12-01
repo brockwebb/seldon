@@ -238,10 +238,15 @@ def test_part_b_the_readme_does_not_call_shipped_work_future():
 
 
 def test_part_b_every_command_the_readme_names_ships():
+    import click
+
     from seldon.cli import main as cli
     names = set(re.findall(r"`seldon ([a-z][a-z-]*)", _current_state()))
     assert names, "the section names the commands that ship"
-    assert names <= set(cli.commands), sorted(names - set(cli.commands))
+    # SEL-082 (REVIEW-006 F-08): `cli.commands` on SEL-079's LazyGroup holds only the commands loaded so far, so this
+    # failed when run alone; `list_commands` is Click's enumeration of every registered name.
+    shipped = set(cli.list_commands(click.Context(cli)))
+    assert names <= shipped, sorted(names - shipped)
 
 
 # ================================================================== F-18: a deletable example that loads
