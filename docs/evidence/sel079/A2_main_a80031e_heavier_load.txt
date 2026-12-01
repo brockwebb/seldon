@@ -1,0 +1,32 @@
+SEL-079 A2: test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge on main a80031e, instrumented copy, 4 at a time beside 12 burners (the heavier recipe), 2026-11-30 23:45-23:51 EST.
+Runner: /tmp/sel079/runner.py (copied beside this file's task as the RESULT says); tree, node and load in the first line.
+
+tree=/tmp/sel079/main rev=a80031e3bb0c9c3a798a28a9f7d5298290ea39f3 node=tests/test_dispatch_parallel.py::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge runs=8 conc=4 burners=12 untracked=False started=2026-11-30T23:45:11
+run 0 rc=0 secs=176.1 load1=40.1
+run 1 rc=0 secs=176.1 load1=40.1
+run 2 rc=0 secs=176.1 load1=40.1
+run 3 rc=0 secs=176.1 load1=40.1
+run 4 rc=0 secs=162.3 load1=66.5
+run 5 rc=0 secs=162.3 load1=66.5
+run 6 rc=0 secs=162.2 load1=66.5
+run 7 rc=0 secs=162.2 load1=66.5
+runs=8 failures=0
+EXIT=0
+
+Reading (/tmp/sel079/analyze.py: each supervisor's timestamped steps, from the instrumented copy where present):
+runs 8, failed 0, load1 40-66
+settle (passing waits) n=8 median 73.4 max 74.8
+test_two_disjoint_non_exclus/a: main_kept_moving > merged: 8
+test_two_disjoint_non_exclus/b: merged: 8
+a first lease wanted -> worktree lease released: n=8 median 35.6 max 36.2 s
+a journal commit .. ff: n=16 median 0.9 max 1.8 s
+a lease wait: n=16 median 6.5 max 13.8 s
+a push: n=8 median 0.7 max 0.8 s
+a record commit: n=8 median 14.0 max 15.0 s
+a sweep: n=8 median 0.6 max 0.9 s
+b first lease wanted -> worktree lease released: n=8 median 31.4 max 32.5 s
+b journal commit .. ff: n=8 median 18.6 max 19.5 s
+b lease wait: n=8 median 0.2 max 0.4 s
+b push: n=8 median 0.5 max 0.6 s
+b record commit: n=8 median 11.3 max 11.8 s
+b sweep: n=8 median 0.7 max 0.7 s

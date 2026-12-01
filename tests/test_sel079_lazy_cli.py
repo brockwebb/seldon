@@ -2,7 +2,7 @@
 
 Every commit in a seldon repository runs three hooks (`.githooks/pre-commit`, `prepare-commit-msg`, `commit-msg`),
 each `python -m seldon hooks <name>`. With every subcommand imported by `seldon/cli.py` at start, each hook paid
-for the whole CLI (35 command modules and the Neo4j driver): measured 2026-11-30, `import seldon.cli` took 6.5 s at
+for the whole CLI (33 command modules and the Neo4j driver): measured 2026-11-30, `import seldon.cli` took 6.5 s at
 load 35 against 0.4 to 1.0 s for `seldon.commands.hooks`, and one hooked commit of one store line took 8 to 13 s at
 load 77 against 0.1 s for the same commit without hooks. The dispatcher makes such commits under the pass lease
 (the merge round's journal commit, the finish's record commit), so under load a merged task held both leases for

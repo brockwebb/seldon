@@ -1,0 +1,136 @@
+                                 f"{late} s\nleases at deadline {json.dumps(at_deadline, indent=1)}\n"
+                                 f"leases after {json.dumps(after, indent=1)}\n{logs}")
+E           AssertionError: timed out; states {'a': 'completed', 'b': 'completed'}
+E           SEL079 deadline at 4920941.400 mono, wall 1796092151.001; settled late after 103.80891841650009 s
+E           leases at deadline {
+E            "a": {
+E             "held": true,
+E             "alive": true,
+E             "body": {
+E              "holder": "dispatcher:HexagonMBP.local:92941",
+E              "pid": 92941,
+E              "acquired_at": "2026-12-01T02:27:20.420043Z",
+E              "heartbeat_at": "2026-12-01T02:27:20.445908Z",
+E              "task": "2a85541c-1c1f-411f-b336-214f2c88d5d5",
+E              "phase": "pass",
+E              "phase_since": "2026-12-01T02:27:20.420043Z",
+E              "worktree_task": "2a85541c-1c1f-411f-b336-214f2c88d5d5",
+E              "stem": "a",
+E              "source_file": "cc_tasks/a.md",
+E              "worktree": ".claude/worktrees/a",
+E              "branch": "worktree-a",
+E              "base": "daa40359f026402dc13f66995fde693bc95a88ec",
+E              "child_session_id": "d3085287-1555-4311-920f-cb6f1b6f678c",
+E              "linked": [],
+E               },
+E                "--model",
+E                "claude-opus-5-5",
+E                "--settings",
+E                "{\"switchModelsOnFlag\":false}",
+E                "--effort",
+E                "medium"
+E               ],
+E               "settings": {
+E                "switchModelsOnFlag": false
+E               }
+E              },
+E              "push_repos": [],
+E              "resume": null,
+E              "supervising": true,
+E              "pgid": 92941
+E             }
+E            },
+E            "b": {
+E             "held": false,
+E             "alive": false,
+E             "body": {
+E              "holder": null,
+E              "pid": null,
+E              "task": null,
+E              "last_holder": "dispatcher:HexagonMBP.local:93344",
+E              "acquired_at": "2026-12-01T02:27:38.823368Z",
+E              "released_at": "2026-12-01T02:28:59.421906Z",
+E              "worktree_task": "012d1b58-3dcd-4ced-8740-5f1a5e99ba94",
+E              "stem": "b",
+E              "source_file": "cc_tasks/b.md",
+E              "worktree": null,
+E              "branch": null,
+E              "base": "ce8ef240513624fbf27dcc31a3a46eda0a0b6cc1",
+E              "child_session_id": "8c4ca99d-f9af-480f-b7fc-727eaf06307d",
+E              "linked": [],
+E               },
+E                "--model",
+E                "claude-opus-5-5",
+E                "--settings",
+E                "{\"switchModelsOnFlag\":false}",
+E                "--effort",
+E                "medium"
+E               ],
+E               "settings": {
+E                "switchModelsOnFlag": false
+E               }
+E              },
+E              "push_repos": [],
+E              "resume": null
+E             }
+E            }
+E           }
+E           leases after {
+E            "a": {
+E             "held": false,
+E             "alive": false,
+E             "body": {
+E              "holder": null,
+E              "pid": null,
+E              "task": null,
+E              "last_holder": "dispatcher:HexagonMBP.local:92941",
+E              "acquired_at": "2026-12-01T02:27:20.420043Z",
+E              "released_at": "2026-12-01T02:29:24.356384Z",
+E              "worktree_task": "2a85541c-1c1f-411f-b336-214f2c88d5d5",
+E              "stem": "a",
+E              "source_file": "cc_tasks/a.md",
+E              "worktree": null,
+E              "branch": null,
+E              "base": "daa40359f026402dc13f66995fde693bc95a88ec",
+E              "child_session_id": "d3085287-1555-4311-920f-cb6f1b6f678c",
+E              "linked": [],
+E               },
+E                "--model",
+E                "claude-opus-5-5",
+E                "--settings",
+E                "{\"switchModelsOnFlag\":false}",
+E                "--effort",
+E                "medium"
+E               ],
+E               "settings": {
+E                "switchModelsOnFlag": false
+E               }
+E              },
+E              "push_repos": [],
+E              "resume": null
+E             }
+E            },
+E            "b": {
+E             "held": false,
+E             "alive": false,
+E             "body": {
+E              "holder": null,
+E              "pid": null,
+E              "task": null,
+E              "last_holder": "dispatcher:HexagonMBP.local:93344",
+E              "acquired_at": "2026-12-01T02:27:38.823368Z",
+E              "released_at": "2026-12-01T02:28:59.421906Z",
+E              "worktree_task": "012d1b58-3dcd-4ced-8740-5f1a5e99ba94",
+E              "stem": "b",
+E              "source_file": "cc_tasks/b.md",
+E              "worktree": null,
+E              "branch": null,
+E              "base": "ce8ef240513624fbf27dcc31a3a46eda0a0b6cc1",
+E              "child_session_id": "8c4ca99d-f9af-480f-b7fc-727eaf06307d",
+E              "linked": [],
+E               },
+E                "--model",
+E                "claude-opus-5-5",
+E                "--settings",
+E                "{\"switchModelsOnFlag\":false}",
+E                "--effort",

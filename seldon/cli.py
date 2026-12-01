@@ -2,7 +2,7 @@
 
 SEL-079: the subcommands load on first use, not at start. A git hook is `python -m seldon hooks <name>`, and every
 commit in a seldon repository runs three of them; with each subcommand imported here at start, every hook paid for
-the whole CLI (35 command modules and the Neo4j driver), about 2 s idle and 6 to 12 s under a gate's load, while
+the whole CLI (33 command modules and the Neo4j driver), about 2 s idle and 6 to 12 s under a gate's load, while
 the hook needs `seldon.commands.hooks` alone. The dispatcher commits under the pass lease, so a merged task held
 both leases for those imports (SEL-079 RESULT). The pattern is Click's own: a group subclass that overrides
 `list_commands` and `get_command`, the two methods `click.MultiCommand` declares for resolving subcommands (held
