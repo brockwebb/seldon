@@ -98,7 +98,15 @@ Filed with `seldon cc return` answering `seldon:2026-11-30_filing_from_factory_a
 
 ## Full suite
 
-(filled in below when the detached run ends)
+`pytest tests/ -n 6` on this branch at `f4681ef3`, with this worktree's code: **4,294 passed, 8 skipped, 1 failed** in
+24 min 38 s. The failure is `tests/test_sel073_part_b.py::test_part_b_every_command_the_readme_names_ships`
+(`set(cli.commands)` empty on that worker). That is REVIEW-006 F-08, the load-order defect `b0ce4240` exists to fix.
+It touches nothing this task changed. Every `sel084`, `cc_register`, `desk001` and `disp003` test passes.
+
+## The return
+
+Factory FAC-158 (`4ad66cc9`), `factory/cc_tasks/2026-12-01_FAC-158_a_third_task_is_refused_for_a_governing_note_with_no_prior_art_verdict.md`.
+It closed seldon's filing `1e0c0dea` (store lines committed as their own commit on this branch).
 
 ## For factory
 
