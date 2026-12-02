@@ -88,9 +88,38 @@ def _names_store(obj) -> bool:
     return STORE in s or "event_store" in s or "prior_art_queries" in s or "prior_art_verdicts" in s
 
 
+def store_of(repo: Path) -> Path:
+    """The repository's store under its placement (SEL-103): the tracked file, or `<git common dir>/seldon/events.jsonl`
+    once the repository has cut over (AD-040-R1). `events.store_path` is the one path function seldon's code uses."""
+    from seldon.core.events import store_path
+    return store_path(repo)
+
+
+def seal_readings(repo: Path) -> dict:
+    """SEL-103 Part C (AD-040 section 8): the seal's compare-and-swap, read from the dispatcher's logs in the primary
+    (`logs/`, gitignored), the only place the pass reports it (`dispatch._seal_store` prints; it records no event). A
+    seal that took more than one attempt lost a swap and retried; `NOT sealed` is a refusal. Per day, so "more than once a
+    day" can be read off."""
+    import re
+    retries, refused = collections.Counter(), collections.Counter()
+    logs = sorted((repo / "logs").rglob("*.log")) if (repo / "logs").is_dir() else []
+    day = re.compile(r"(20\d\d-\d\d-\d\d)")
+    for log in logs:
+        last = "undated"
+        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = day.search(line)
+            if m:
+                last = m.group(1)
+            if line.startswith("seal: ") and "(attempt " in line:
+                retries[last] += 1
+            if "refs/seldon/events NOT sealed" in line:
+                refused[last] += 1
+    return {"logs": len(logs), "retries": dict(sorted(retries.items())), "refused": dict(sorted(refused.items()))}
+
+
 def blocks(repo: Path) -> list[dict]:
     out = []
-    path = repo / STORE
+    path = store_of(repo)
     for n, line in enumerate(path.open(encoding="utf-8"), 1):
         try:
             e = json.loads(line)
@@ -133,7 +162,7 @@ def blocks(repo: Path) -> list[dict]:
 def timing_fields(repo: Path) -> list[str]:
     """Any payload key that could carry a hooked commit's duration."""
     keys = set()
-    for line in (repo / STORE).open(encoding="utf-8"):
+    for line in store_of(repo).open(encoding="utf-8"):
         try:
             e = json.loads(line)
         except json.JSONDecodeError:
@@ -152,9 +181,13 @@ def main() -> int:
             continue
         tracked = subprocess.run(["git", "-C", str(repo), "ls-files", "--error-unmatch", STORE],
                                  capture_output=True).returncode == 0
-        if not tracked:
+        from seldon.core.events import store_in_tree
+        cut_over = not store_in_tree(repo)
+        if not tracked and not cut_over:
             print(f"{STORE} is not tracked here; nothing to count")
             continue
+        if cut_over:
+            print(f"placement common_dir: the store is {store_of(repo)} (cut over; SEL-103)")
         first = entered(repo)
         print(f"store entered git: {first[0]} on {first[1]}" if first else "store entered git: not found on main")
         rows = weekly(repo, first[1] if first else "2026-01-01")
@@ -169,6 +202,10 @@ def main() -> int:
         for x in b:
             print(f"- {x['date']} {x['type']} {x['reason']} task {x['task']} files {x['files']}"
                   + (f" attempts {x['attempts']}" if x.get("attempts") else "") + f" (store line {x['line']})")
+        if cut_over:
+            seals = seal_readings(repo)
+            print(f"seal compare-and-swap, from {seals['logs']} dispatcher log(s): retries by day {seals['retries'] or 'none'}; "
+                  f"refusals by day {seals['refused'] or 'none'}")
         tf = timing_fields(repo)
         print("payload keys that could time a hooked commit: " + (", ".join(tf) if tf else "none"))
     return 0

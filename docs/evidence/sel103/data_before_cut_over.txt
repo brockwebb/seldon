@@ -1,0 +1,218 @@
+
+## seldon (seldon)
+store entered git: cecc3e12 on 2026-03-15
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W11 | 24 | 0 | 0% | 0 | 0% |
+| 2026-W12 | 10 | 0 | 0% | 0 | 0% |
+| 2026-W13 | 45 | 0 | 0% | 0 | 0% |
+| 2026-W14 | 20 | 0 | 0% | 3 | 15% |
+| 2026-W15 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W16 | 19 | 0 | 0% | 0 | 0% |
+| 2026-W17 | 2 | 0 | 0% | 0 | 0% |
+| 2026-W19 | 3 | 0 | 0% | 0 | 0% |
+| 2026-W25 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W28 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W30 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W33 | 3 | 0 | 0% | 0 | 0% |
+| 2026-W34 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W36 | 17 | 0 | 0% | 2 | 12% |
+| 2026-W37 | 14 | 0 | 0% | 3 | 21% |
+| 2026-W38 | 31 | 0 | 0% | 0 | 0% |
+| 2026-W40 | 24 | 0 | 0% | 1 | 4% |
+| 2026-W41 | 57 | 1 | 2% | 6 | 11% |
+| 2026-W42 | 211 | 66 | 31% | 104 | 49% |
+| 2026-W43 | 281 | 163 | 58% | 184 | 65% |
+| 2026-W44 | 199 | 99 | 50% | 109 | 55% |
+| 2026-W45 | 71 | 22 | 31% | 31 | 44% |
+| 2026-W46 | 221 | 125 | 57% | 146 | 66% |
+| 2026-W47 | 111 | 54 | 49% | 64 | 58% |
+| 2026-W48 | 605 | 268 | 44% | 342 | 57% |
+| 2026-W49 | 732 | 495 | 68% | 502 | 69% |
+| total | 2705 | 1293 | 48% | 1497 | 55% |
+store-related blocks, stuck entries, kept worktrees, refusals: 8
+- 2026-11-24 dispatch_finished union_invalid task 8315cc7a files ['seldon_events.jsonl'] (store line 13989)
+- 2026-11-27 dispatch_finished regate_red (newest gate log of the task) task e32c45ea files ['test_union_merge_of_two_event_appends_is_valid'] (store line 14438)
+- 2026-11-27 dispatch_finished regate_red (newest gate log of the task) task e32c45ea files ['test_union_merge_of_two_event_appends_is_valid'] (store line 14482)
+- 2026-11-29 dispatch_finished regate_red (newest gate log of the task) task 32e90ff1 files ['test_union_merge_of_two_event_appends_is_valid'] (store line 15706)
+- 2026-11-30 dispatch_finished regate_red (newest gate log of the task) task 247c3b91 files ['test_union_merge_of_two_event_appends_is_valid'] (store line 16029)
+- 2026-11-30 dispatch_finished regate_red (newest gate log of the task) task 247c3b91 files ['test_union_merge_of_two_event_appends_is_valid'] (store line 16172)
+- 2026-11-30 dispatch_finished regate_red (newest gate log of the task) task 68107b7d files ['test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge'] (store line 16197)
+- 2026-12-01 dispatch_finished regate_red (newest gate log of the task) task 68107b7d files ['test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge'] (store line 16443)
+payload keys that could time a hooked commit: none
+
+## squiddy (squiddy)
+store entered git: eec7ff41 on 2026-09-11
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W37 | 51 | 0 | 0% | 9 | 18% |
+| 2026-W38 | 147 | 0 | 0% | 24 | 16% |
+| 2026-W39 | 123 | 0 | 0% | 17 | 14% |
+| 2026-W40 | 196 | 0 | 0% | 27 | 14% |
+| 2026-W41 | 57 | 2 | 4% | 3 | 5% |
+| 2026-W42 | 129 | 32 | 25% | 43 | 33% |
+| 2026-W43 | 227 | 98 | 43% | 128 | 56% |
+| 2026-W44 | 211 | 107 | 51% | 116 | 55% |
+| 2026-W45 | 195 | 83 | 43% | 116 | 59% |
+| 2026-W46 | 123 | 58 | 47% | 74 | 60% |
+| 2026-W48 | 553 | 254 | 46% | 282 | 51% |
+| 2026-W49 | 258 | 97 | 38% | 113 | 44% |
+| total | 2270 | 731 | 32% | 952 | 42% |
+store-related blocks, stuck entries, kept worktrees, refusals: 6
+- 2026-10-16 dispatch_stuck dirty_tree:event_log task 3944bfc2 files ['seldon_events.jsonl'] (store line 8380)
+- 2026-10-23 dispatch_finished rebase_conflict task 00203aed files ['seldon_events.jsonl'] (store line 8964)
+- 2026-11-05 dispatch_stuck dirty_tree:event_log task a0ecbe41 files ['seldon_events.jsonl'] (store line 10053)
+- 2026-11-05 dispatch_stuck dirty_tree:event_log task 9d368f6c files ['seldon_events.jsonl'] (store line 10054)
+- 2026-11-05 dispatch_stuck dirty_tree:event_log task 57050003 files ['seldon_events.jsonl'] (store line 10055)
+- 2026-11-26 dispatch_stuck dirty_tree:event_log task 89aa7486 files ['state/prior_art_queries.jsonl'] (store line 10809)
+payload keys that could time a hooked commit: none
+
+## hazbrief-mcp (hazbrief-mcp)
+store entered git: 40dcebc0 on 2026-10-19
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W43 | 338 | 129 | 38% | 179 | 53% |
+| 2026-W44 | 324 | 127 | 39% | 172 | 53% |
+| 2026-W45 | 442 | 195 | 44% | 240 | 54% |
+| 2026-W46 | 794 | 382 | 48% | 423 | 53% |
+| 2026-W47 | 653 | 176 | 27% | 237 | 36% |
+| 2026-W48 | 326 | 127 | 39% | 167 | 51% |
+| 2026-W49 | 177 | 102 | 58% | 120 | 68% |
+| total | 3054 | 1238 | 41% | 1538 | 50% |
+store-related blocks, stuck entries, kept worktrees, refusals: 6
+- 2026-11-09 dispatch_stuck dirty_tree:event_log task 1daf117b files ['state/prior_art_queries.jsonl'] (store line 7699)
+- 2026-11-09 dispatch_stuck dirty_tree:event_log task f0d4d910 files ['state/prior_art_queries.jsonl'] (store line 7700)
+- 2026-11-09 dispatch_stuck dirty_tree:event_log task 24491e99 files ['state/prior_art_queries.jsonl'] (store line 7701)
+- 2026-11-11 dispatch_finished ff_refused task 49768b52 files [] attempts 3 (store line 9276)
+- 2026-11-16 dispatch_finished ff_refused task f61999a7 files ['seldon_events.jsonl'] attempts 3 (store line 11933)
+- 2026-11-18 dispatch_finished uncommitted_changes task b56a61a4 files ['seldon_events.jsonl'] (store line 12450)
+payload keys that could time a hooked commit: none
+
+## ai-readiness-kg (ai-readiness-kg)
+store entered git: b3aa1f84 on 2026-07-02
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W27 | 29 | 0 | 0% | 6 | 21% |
+| 2026-W28 | 10 | 0 | 0% | 0 | 0% |
+| 2026-W29 | 3 | 0 | 0% | 0 | 0% |
+| 2026-W33 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W34 | 8 | 0 | 0% | 1 | 12% |
+| 2026-W35 | 53 | 0 | 0% | 0 | 0% |
+| 2026-W36 | 116 | 0 | 0% | 3 | 3% |
+| 2026-W37 | 91 | 0 | 0% | 15 | 16% |
+| 2026-W38 | 135 | 62 | 46% | 63 | 47% |
+| 2026-W39 | 69 | 27 | 39% | 32 | 46% |
+| 2026-W40 | 66 | 29 | 44% | 32 | 48% |
+| 2026-W41 | 126 | 40 | 32% | 43 | 34% |
+| 2026-W42 | 178 | 127 | 71% | 135 | 76% |
+| 2026-W43 | 42 | 15 | 36% | 18 | 43% |
+| 2026-W44 | 4 | 0 | 0% | 0 | 0% |
+| 2026-W45 | 87 | 41 | 47% | 51 | 59% |
+| 2026-W46 | 20 | 9 | 45% | 11 | 55% |
+| 2026-W47 | 2 | 2 | 100% | 2 | 100% |
+| 2026-W48 | 2 | 0 | 0% | 0 | 0% |
+| 2026-W49 | 20 | 17 | 85% | 17 | 85% |
+| total | 1062 | 369 | 35% | 429 | 40% |
+store-related blocks, stuck entries, kept worktrees, refusals: 1
+- 2026-10-11 dispatch_stuck dirty_tree:event_log task 93333bc9 files ['state/prior_art_queries.jsonl'] (store line 50502)
+payload keys that could time a hooked commit: none
+
+## icsp_notebook (icsp_notebook)
+store entered git: 5a36ae1 on 2026-04-17
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W16 | 33 | 0 | 0% | 0 | 0% |
+| 2026-W17 | 2 | 0 | 0% | 0 | 0% |
+| 2026-W18 | 3 | 0 | 0% | 0 | 0% |
+| 2026-W24 | 8 | 0 | 0% | 0 | 0% |
+| 2026-W25 | 71 | 0 | 0% | 9 | 13% |
+| 2026-W26 | 32 | 0 | 0% | 0 | 0% |
+| 2026-W27 | 12 | 0 | 0% | 1 | 8% |
+| 2026-W28 | 11 | 0 | 0% | 1 | 9% |
+| 2026-W29 | 70 | 0 | 0% | 3 | 4% |
+| 2026-W30 | 58 | 0 | 0% | 3 | 5% |
+| 2026-W31 | 12 | 0 | 0% | 2 | 17% |
+| 2026-W33 | 23 | 0 | 0% | 4 | 17% |
+| 2026-W37 | 51 | 0 | 0% | 13 | 25% |
+| 2026-W38 | 6 | 0 | 0% | 1 | 17% |
+| 2026-W40 | 9 | 0 | 0% | 0 | 0% |
+| 2026-W41 | 18 | 0 | 0% | 0 | 0% |
+| 2026-W42 | 1 | 1 | 100% | 1 | 100% |
+| 2026-W43 | 1 | 0 | 0% | 0 | 0% |
+| 2026-W48 | 6 | 0 | 0% | 3 | 50% |
+| 2026-W49 | 2 | 0 | 0% | 1 | 50% |
+| total | 429 | 1 | 0% | 42 | 10% |
+store-related blocks, stuck entries, kept worktrees, refusals: 0
+payload keys that could time a hooked commit: none
+
+## arnold (arnold)
+seldon_events.jsonl is not tracked here; nothing to count
+
+## aacps-ai-policy (aacps-ai-policy)
+store entered git: 8869c47 on 2026-11-01
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W44 | 9 | 0 | 0% | 1 | 11% |
+| 2026-W48 | 92 | 30 | 33% | 47 | 51% |
+| 2026-W49 | 3 | 0 | 0% | 2 | 67% |
+| total | 104 | 30 | 29% | 50 | 48% |
+store-related blocks, stuck entries, kept worktrees, refusals: 0
+payload keys that could time a hooked commit: none
+
+## critical-thinking-ai (critical-thinking-ai)
+store entered git: c60fb02 on 2026-11-25
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W48 | 359 | 164 | 46% | 195 | 54% |
+| 2026-W49 | 407 | 220 | 54% | 249 | 61% |
+| total | 766 | 384 | 50% | 444 | 58% |
+store-related blocks, stuck entries, kept worktrees, refusals: 0
+payload keys that could time a hooked commit: none
+
+## factory (factory)
+store entered git: daa31d7b on 2026-11-01
+| week | commits | record: | share | journal-only | share |
+|---|---|---|---|---|---|
+| 2026-W44 | 32 | 5 | 16% | 7 | 22% |
+| 2026-W45 | 9 | 4 | 44% | 5 | 56% |
+| 2026-W46 | 30 | 10 | 33% | 17 | 57% |
+| 2026-W47 | 18 | 3 | 17% | 5 | 28% |
+| 2026-W48 | 1812 | 952 | 53% | 1097 | 61% |
+| 2026-W49 | 1394 | 762 | 55% | 896 | 64% |
+| total | 3295 | 1736 | 53% | 2027 | 62% |
+store-related blocks, stuck entries, kept worktrees, refusals: 34
+- 2026-11-02 dispatch_stuck dirty_tree:event_log task 7a9a839d files ['seldon_events.jsonl'] (store line 33)
+- 2026-11-25 dispatch_finished union_invalid task 30c47f60 files ['tests/fixtures/bank/beta/seldon_events.jsonl'] (store line 690)
+- 2026-11-27 dispatch_stuck dirty_tree:event_log task 3038b082 files ['seldon_events.jsonl'] (store line 3010)
+- 2026-11-27 dispatch_stuck dirty_tree:event_log task dbc64f31 files ['seldon_events.jsonl'] (store line 3011)
+- 2026-11-28 dispatch_stuck dirty_tree:event_log task 43645a21 files ['seldon_events.jsonl'] (store line 4840)
+- 2026-11-28 dispatch_stuck dirty_tree:event_log task 50fbc006 files ['seldon_events.jsonl'] (store line 4841)
+- 2026-12-01 dispatch_stuck dirty_tree:event_log task 0aa169b2 files ['seldon_events.jsonl'] (store line 10033)
+- 2026-12-01 dispatch_stuck dirty_tree:event_log task a9701752 files ['seldon_events.jsonl'] (store line 10034)
+- 2026-12-01 dispatch_stuck dirty_tree:event_log task 73a45538 files ['seldon_events.jsonl'] (store line 10035)
+- 2026-12-01 dispatch_stuck dirty_tree:event_log task 21f73563 files ['seldon_events.jsonl'] (store line 10036)
+- 2026-12-01 dispatch_stuck dirty_tree:event_log task dbed3242 files ['seldon_events.jsonl'] (store line 10037)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 730d6457 files ['seldon_events.jsonl'] (store line 12187)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 214e4656 files ['seldon_events.jsonl'] (store line 12188)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task d59adbeb files ['seldon_events.jsonl'] (store line 12189)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 25640f35 files ['seldon_events.jsonl'] (store line 12190)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task a302191e files ['seldon_events.jsonl'] (store line 12191)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task bdf34301 files ['seldon_events.jsonl'] (store line 12192)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 65726456 files ['seldon_events.jsonl'] (store line 12193)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task ac894aa9 files ['seldon_events.jsonl'] (store line 12194)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 39850782 files ['seldon_events.jsonl'] (store line 12195)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 15e61728 files ['seldon_events.jsonl'] (store line 12196)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 01abd278 files ['seldon_events.jsonl'] (store line 12197)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 214e4656 files ['seldon_events.jsonl'] (store line 12353)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task d59adbeb files ['seldon_events.jsonl'] (store line 12354)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 25640f35 files ['seldon_events.jsonl'] (store line 12355)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task a302191e files ['seldon_events.jsonl'] (store line 12356)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task bdf34301 files ['seldon_events.jsonl'] (store line 12357)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 65726456 files ['seldon_events.jsonl'] (store line 12358)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task ac894aa9 files ['seldon_events.jsonl'] (store line 12359)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 39850782 files ['seldon_events.jsonl'] (store line 12360)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 15e61728 files ['seldon_events.jsonl'] (store line 12361)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 01abd278 files ['seldon_events.jsonl'] (store line 12362)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 077d11bd files ['seldon_events.jsonl'] (store line 12363)
+- 2026-12-02 dispatch_stuck dirty_tree:event_log task 67c6d553 files ['seldon_events.jsonl'] (store line 12364)
+payload keys that could time a hooked commit: none

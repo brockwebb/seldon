@@ -377,7 +377,47 @@ def _check_ready(project_dir: Path, cfg: dict, want_placement: str) -> list:
     if live:
         why.append(f"{len(live)} dispatched session(s) in flight ({', '.join(live)}): each appends to the store, "
                    f"which may not move under them")
+    if want_placement == EV.PLACEMENT_WORKING_TREE:
+        unreconciled = [f"{t['path'].name} ({n})" for t, n, _touches in kept_trees(project_dir) if n]
+        if unreconciled:
+            why.append(f"{len(unreconciled)} linked worktree(s) hold store lines main's store lacks "
+                       f"({', '.join(unreconciled)}): under common_dir a kept tree's tracked-file lines are not "
+                       f"carried (AD-040 ADDENDUM 01 section 1), so run `seldon dispatch reconcile-kept <task>` for "
+                       f"each first")
     return why
+
+
+def kept_trees(project_dir: Path) -> list:
+    """`[(tree, missing, touches)]` for each linked worktree of the repository (the primary excluded): `tree` is
+    `{path, branch}`, `missing` how many of its tracked store's lines (on disk, then on its branch) main's store lacks
+    (`kept_events.missing_from_main`, which counts an earlier discard as present), `touches` whether its branch changed
+    the store since its merge base with HEAD (a rebase of it onto a main that removed the file stops on a
+    modify/delete conflict; SEL-103, AD-040 ADDENDUM 02 section 3)."""
+    from seldon.core import events as EV
+    from seldon.core import kept_events as K
+
+    project_dir = Path(project_dir)
+    rel = EV.store_relpath(_yaml(project_dir))
+    top = Path(_out(_git(project_dir, "rev-parse", "--show-toplevel"))).resolve()
+    trees, cur = [], {}
+    for line in _out(_git(project_dir, "worktree", "list", "--porcelain")).splitlines() + [""]:
+        if not line:
+            if cur.get("worktree") and Path(cur["worktree"]).resolve() != top:
+                trees.append({"path": Path(cur["worktree"]).resolve(),
+                              "branch": cur.get("branch", "").removeprefix("refs/heads/") or None})
+            cur = {}
+            continue
+        key, _, val = line.partition(" ")
+        cur[key] = val
+    out = []
+    for t in trees:
+        missing = K.missing_from_main(top, K.worktree_lines(top, str(t["path"]), t["branch"], rel), rel)
+        touches = False
+        if t["branch"]:
+            base = _out(_git(top, "merge-base", "HEAD", t["branch"]))
+            touches = bool(base) and bool(_out(_git(top, "diff", "--name-only", base, t["branch"], "--", rel)))
+        out.append((t, len(missing), touches))
+    return out
 
 
 def _commit_cut(project_dir: Path, message: str, paths: list) -> str:
@@ -422,7 +462,7 @@ def cut_over_plan(project_dir: Path, back: bool = False) -> list:
     """The steps `cut_over` makes, in order, as lines for `--dry-run`."""
     from seldon.core import events as EV
 
-    rel, remote = EV.EVENTS_FILENAME, remote_of(project_dir)
+    rel, remote = EV.store_relpath(_yaml(project_dir)), remote_of(project_dir)
     common = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
     first = "take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch"
     if back:
@@ -483,6 +523,7 @@ def _forward(project_dir: Path, cfg: dict) -> dict:
     if _git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode != 0 or not tracked.is_file():
         raise CutOverRefused(f"{rel} is not a tracked file at HEAD: there is no tracked store to cut over")
     store = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
+    touching = [t["branch"] for t, _n, touches in kept_trees(project_dir) if touches]
     with EV.store_lock(tracked):
         try:
             sealed = seal(project_dir, store_path=tracked)
@@ -528,7 +569,7 @@ def _forward(project_dir: Path, cfg: dict) -> dict:
     remote = remote_of(project_dir)
     step = refspec_step(project_dir)
     return {"commit": commit, "ref": ref_commit, "lines": lines, "bytes": len(data), "stragglers": carried,
-            "refspec": f"{step.status}: {step.detail}",
+            "refspec": f"{step.status}: {step.detail}", "kept_branches_touching_store": touching,
             "push_branch": _push_branch(project_dir, remote, cfg["branch"]), "push_ref": push(project_dir, remote)}
 
 

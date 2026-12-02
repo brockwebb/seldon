@@ -311,3 +311,27 @@ def test_a_straggler_append_to_the_tracked_path_is_carried_into_the_common_store
     from seldon.core import event_ref as ER
     assert ER.blob_bytes(p, ER.rev(p)) == _common_store(p).read_bytes()
     assert git(p, "status", "--porcelain").stdout == ""
+
+
+def test_refuses_a_kept_worktree_whose_lines_main_lacks_and_reports_branches_that_change_the_store(tmp_path):
+    """A tree kept before the cut-over carries nothing afterwards (under common_dir the kept-events reconcile withdraws
+    in place and reads no branch file), so its unreconciled lines would never reach the store: refused, naming
+    `reconcile-kept`. Once main holds them, the cut-over goes on and names the branch that changed the store."""
+    from seldon.core.events import append_event, make_event
+    p = _tracked_project(tmp_path)
+    wt = tmp_path / "kept"
+    git(p, "worktree", "add", "-q", "-b", "worktree-kept", str(wt), "HEAD")
+    ev = make_event("note_recorded", "cc", "accepted", {"stem": "kept"})
+    append_event(wt, ev)
+    git(wt, "commit", "-q", "-m", "kept: a line", "--", STORE)
+    head = git(p, "rev-parse", "HEAD").stdout.strip()
+    res = _cut(p)
+    assert res.exit_code != 0
+    assert "kept (1)" in res.output and "reconcile-kept" in res.output, res.output
+    _unchanged(p, head)
+    # Main takes the line (what reconcile-kept's union branch does), and the cut-over proceeds.
+    append_event(p, ev)
+    git(p, "commit", "-q", "-m", "test: reconciled", "--", STORE)
+    res = _cut(p)
+    assert res.exit_code == 0, res.output
+    assert "worktree-kept" in res.output and "modify/delete" in res.output, res.output

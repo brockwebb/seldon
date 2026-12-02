@@ -450,6 +450,11 @@ def events_cut_over(project_dir_opt, back, dry_run):
     if out["stragglers"]:
         click.echo(f"  straggler append(s) carried: {out['stragglers']} byte(s)")
     click.echo(f"  refspec: {out['refspec']}")
+    touching = out.get("kept_branches_touching_store") or []
+    if touching:
+        click.echo(f"  {len(touching)} kept branch(es) changed the store since their merge base; a rebase of one onto "
+                   f"this commit stops on a modify/delete of the store, resolved by `git rm` of it (its lines are "
+                   f"already in the store; AD-040 ADDENDUM 02 section 3): {', '.join(touching)}")
     failed = []
     for name, pushed in (("branch", out["push_branch"]), ("ref", out["push_ref"])):
         click.echo(f"  push {name}: {pushed['reason'] or 'pushed'} {pushed.get('stderr', '')}".rstrip())
