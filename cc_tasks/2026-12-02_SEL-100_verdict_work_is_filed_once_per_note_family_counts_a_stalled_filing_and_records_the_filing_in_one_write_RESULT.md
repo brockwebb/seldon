@@ -20,6 +20,8 @@ Recall used: seldon:2026-12-01_SEL-095_c14_judges_a_governing_addendum_by_its_fa
 - AD-036-R38 is the ruling being fixed.
 - SEL-088's and SEL-084's RESULTs, AD-036-R37, AD-038-R16 and AD-021 were read and did not change the approach.
 
+Spend: 183,087 tokens by `seldon dispatch part-complete --part A` (wall 2,169 s), against the 400k estimate.
+
 ## Prior art
 
 - **Transactional outbox / idempotency key (F-05).** A side effect and the record that it happened are written in one
