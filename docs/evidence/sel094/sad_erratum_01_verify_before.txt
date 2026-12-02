@@ -1,0 +1,5 @@
+$ seldon prior-art verify  docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md
+prior-art verify docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md (sha256 4e14fdfc71bc): FAIL
+  PROBLEM: missing: no `## Prior art` section (AD-036-R1)
+  verdict recorded in the governed ledger: event a65522f092c645f5b92d2c44b0138192
+EXIT=2

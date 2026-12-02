@@ -1,0 +1,5 @@
+$ seldon prior-art verify  docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md
+prior-art verify docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md (sha256 35bfaa6db2e7): FAIL
+  PROBLEM: missing: no `## Prior art` section (AD-036-R1)
+  verdict recorded in the governed ledger: event 50b0f47bf5c744e084a6e3eb35faea2a
+EXIT=2

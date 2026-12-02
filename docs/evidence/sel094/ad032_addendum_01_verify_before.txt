@@ -1,0 +1,7 @@
+$ seldon prior-art verify  docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md
+prior-art verify docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md (sha256 75485a3dccbc): FAIL
+  pass                 Internal internal docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md:36  'lesson closes fix root cause gate only where required'
+  pass                 Internal internal docs/design/AD-032_ADDENDUM_01_a_lesson_closes_by_a_validated_fix_of_its_cause_and_a_gate_only_where_required.md:37  'lesson closes fix root cause gate only where required'
+  PROBLEM: empty: `### External` carries no receipt (AD-036-R1)
+  verdict recorded in the governed ledger: event e83a85ca30bb47ac920142b9855f3ac6
+EXIT=2
