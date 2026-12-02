@@ -228,7 +228,9 @@ def test_sel100_registration_passes_its_configured_bound_to_the_verify():
     import inspect
 
     from seldon.commands import cc
-    src = inspect.getsource(cc.register_task_file)
+    # SEL-101 (REVIEW-008 F-11): `register_task_file` opens the append capture and calls `_register_task_file`, which
+    # holds the body this pin reads.
+    src = inspect.getsource(cc._register_task_file)
     assert "registration_verify_timeout_s" in src and "timeout_s=" in src
 
 

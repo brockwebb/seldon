@@ -84,9 +84,12 @@ class TestFindNoncanonicalRelTypes:
         assert find_noncanonical_rel_types(test_db_session) == []
 
     def test_lowercase_type_is_reported_with_count(self, test_db_session):
+        # SEL-101 (REVIEW-008 F-13): `create_link` projects one edge per (from, rel, to), so the two offending edges
+        # the count is checked on join two different pairs.
         _seed_pair(test_db_session, "a", "b")
+        _seed_pair(test_db_session, "c", "d")
         create_link(test_db_session, "a", "b", "informs", {})
-        create_link(test_db_session, "a", "b", "informs", {})
+        create_link(test_db_session, "c", "d", "informs", {})
 
         found = find_noncanonical_rel_types(test_db_session)
 
