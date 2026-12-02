@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-040-R1
+date: '2026-12-01'
+decided_by: cc:85065453
+operator_stated: false
+receipts:
+- 'docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md:81: AD-040-R1'
+- cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+reason: 'SEL-092: 16 fixes of the tracked-store class in 11 weeks, the class still open after AD-034-R43 (factory dirty_tree on the store 2026-12-01); no reader needs the store at a past commit of main (docs/evidence/sel091/data.md); held sources in docs/evidence/sel091/prior_art.md'
+kind: decision
+status: accepted
+statement: Each repository's event store is one file in the repository's common git directory, shared by the primary checkout and every linked worktree, and every append to it takes the store lock.
+source:
+  path: docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md
+  lines:
+  - 81
+  - 81
+  sha256: 221a8ac324a8b020f2d2dafadcee4866c2d843f1e9d30cf18c3cd2788b0b65df
+  text: '- **AD-040-R1. Each repository''s event store is one file in the repository''s common git directory, shared by the primary checkout and every linked worktree, and every append to it takes the store lock.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md
+  anchor: AD-040-R1
+consumer:
+- cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+written_by: seldon decision 0.1.0
+provisional_id: 661427b8ac83d27a847fd48fc8c83c25a428a315e6b781a951f605bd0d17ece4
