@@ -405,7 +405,7 @@ def proposals(attempts: list, depth: int, hot_min: int) -> None:
     for rows in by_repo.values():
         rows.sort(key=lambda a: a["launch"] or a["finish"])
         for a in rows:
-            files, hot_kind, count = set(), set(), defaultdict(set)
+            files, count = set(), defaultdict(set)
             for b in rows:
                 if b is a or b["task_id"] == a["task_id"] or not (a["launch"] and b["finish"] < a["launch"]):
                     continue
