@@ -1,3 +1,4 @@
+seq: 491
 event: amend
 id: seldon:AD-034-R44
 date: '2026-12-02'
@@ -11,3 +12,5 @@ amendment:
   text: 'The merge round records its pid, argv and start time in /tmp/seldon_store_locks-<uid>/ (events.holder_dir), a directory private to the user whatever the process''s TMPDIR; an event_store: block given as null is refused at load naming the key; every reader takes the store''s path from events.store_relpath (AD-034 ADDENDUM 24 section 3).'
 written_by: seldon decision 0.1.0
 provisional_id: 28aa1ea57c3aef33a5691249a51284bfedbb4ac025a6308eddd2a798668051a1
+prev_hash: 42f58c0e3918391c4b6ec62c48fbfcd75ad2722fb18e4de08a0ee74ca05d3318
+record_hash: ffdfa20b1008a09a3d967af7a66f2bf85dd684b8fb832121bee81c1c3cb876a3
