@@ -100,3 +100,13 @@ Acceptance:
 - `test -d docs/evidence/sel094` passes.
 - The three `python -m seldon prior-art verify --no-record <note>` checks pass; their exit-0 dry runs were taken before recording.
 - The Part A station ran the checks in this worktree and recorded `part_complete` with exit 0.
+
+## ADDENDUM 01
+
+This replay ran only to give the merge gate evidence that covers the tip. It changed no code, no test, no design note and no `seldon.yaml` line.
+
+The dispatcher relaunched the task in a new worktree (`jiggly-pondering-nautilus`, branch `worktree-jiggly-pondering-nautilus`, created from main at `88280a0d`). It did not resume the kept tree `magical-sauteeing-brooks`. The session's worktree guard refuses git aimed at another worktree. So the kept branch's tip `c76cd6fa` was merged into this task branch as merge commit `1411647d`. That merge applied cleanly: main had moved 25 commits past the kept branch, and none of them conflicted. Main was not touched. This branch now holds every commit of the earlier session, including `c0e7eb46` (the gate-command fix) and the RESULT above.
+
+Re-checked on this branch before the gate, with the branch's code first on PYTHONPATH: `test -d docs/evidence/sel094` passes, and all three `python -m seldon prior-art verify --no-record <note>` checks exit 0.
+
+The last step is `seldon gate run --full --task 7fcf79f7`, run after this section is committed. Nothing is committed after it, so its `gate_run` record's `tree` is this commit's tree. Its outcome is in the event store, not in this file.
