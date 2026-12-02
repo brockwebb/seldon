@@ -486,11 +486,12 @@ def pairs(attempts: list, edge_set: set) -> list:
                 shared = sorted(set(a["writes"]) & set(b["writes"]))
                 hv = hunk_verdicts(a, b, shared) if shared else {}
                 rows.append({
-                    "textual": ("conflict" if "conflict" in hv.values() else "unknown" if "unknown" in hv.values()
+                    "_hv": hv,
+                    "textual":("conflict" if "conflict" in hv.values() else "unknown" if "unknown" in hv.values()
                                 else "clean") if hv else None,
                     "conflict_files": sorted(f for f, v in hv.items() if v == "conflict"),
                     "file_verdicts": Counter(hv.values()),
-                    "repo": repo, "a": a["label"], "b": b["label"],
+                    "repo": repo, "a": a["label"], "b": b["label"], "_a": a, "_b": b,
                     "ran_together": overlapping_windows(a, b, "launch"),
                     "ordered": (a["task_id"], b["task_id"]) in edge_set or (b["task_id"], a["task_id"]) in edge_set,
                     "declared_conflict": declared_conflict(a, b),
@@ -591,6 +592,87 @@ def hunk_verdicts(a: dict, b: dict, files: list[str]) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ rules
+
+def is_ledger(path: str) -> bool:
+    """An append-only JSON-lines file: the class AD-034-R7 merges by union once `.gitattributes` names it."""
+    return path.endswith(".jsonl")
+
+
+def textual_after_union(p: dict) -> str | None:
+    """The pair's textual verdict once every `.jsonl` file merges by union: its ledger conflicts drop out."""
+    hv = {f: v for f, v in p["_hv"].items() if not is_ledger(f)}
+    if not hv:
+        return None if not p["_hv"] else "clean"
+    vals = set(hv.values())
+    return "conflict" if "conflict" in vals else "unknown" if "unknown" in vals else "clean"
+
+
+def resources_from(pairs_: list, res_min: int) -> dict:
+    """Per repository, the non-ledger files at least `res_min` conflicting pairs conflicted on."""
+    n = Counter((p["repo"], f) for p in pairs_ for f, v in p["_hv"].items() if v == "conflict" and not is_ledger(f))
+    out = defaultdict(set)
+    for (r, f), k in n.items():
+        if k >= res_min:
+            out[r].add(f)
+    return out
+
+
+def predicted(a: dict, res: dict) -> set:
+    """The named resources a task is predicted to write before it runs: those earlier tasks of its kind wrote, or
+    its task file (or Touches) names."""
+    named = list(a["touches_paths"]) + a["mentioned"]
+    kind = set(a["kind_files"])
+    return {r for r in res.get(a["repo"], set()) if r in kind or covered(r, named)}
+
+
+def resource_rules(cfg: dict, atts: list, prs: list, begin: datetime, end: datetime) -> dict:
+    """Each launch rule judged by what it would let run together that conflicts, once `.jsonl` ledgers merge by
+    union: over the whole window, and on a holdout (resources named from the first half, judged on pairs both of
+    whose attempts launched in the second)."""
+    res_min = cfg["report"]["resource_min_pairs"]
+    mid = begin + (end - begin) / 2
+    un = [p for p in prs if not p["ordered"] and p["measured_complete"]]
+    first = [p for p in un if max(p["_a"]["finish"], p["_b"]["finish"]) < mid]
+    second = [p for p in un if p["_a"]["launch"] and p["_b"]["launch"] and min(p["_a"]["launch"], p["_b"]["launch"]) >= mid]
+    r_all, r_first = resources_from(un, res_min), resources_from(first, res_min)
+
+    def rule_set(res):
+        cache = {}
+
+        def held(p):
+            for k in ("_a", "_b"):
+                if id(p[k]) not in cache:
+                    cache[id(p[k])] = predicted(p[k], res)
+            return bool(cache[id(p["_a"])] & cache[id(p["_b"])])
+        return held
+
+    rules = {
+        "planner as declared (Exclusive, Touches)": lambda p: p["declared_conflict"],
+        "touches only": lambda p: p["proposal_conflict"]["touches"],
+        "kind_files": lambda p: p["proposal_conflict"]["kind_files"],
+        "hot_kind": lambda p: p["proposal_conflict"]["hot_kind"],
+        "none (every pair runs; the merge round decides)": lambda p: False,
+    }
+
+    def judge(xs, rule):
+        held = [p for p in xs if rule(p)]
+        run = [p for p in xs if not rule(p)]
+        return {"pairs": len(xs), "held": len(held), "held_disjoint": sum(not p["measured_overlap"] for p in held),
+                "run_conflict": sum(textual_after_union(p) == "conflict" for p in run),
+                "run_unknown": sum(textual_after_union(p) == "unknown" for p in run)}
+
+    whole = {k: judge(un, r) for k, r in rules.items()}
+    whole["named resources (in-sample), predicted by kind or text"] = judge(un, rule_set(r_all))
+    hold = {k: judge(second, r) for k, r in rules.items()}
+    hold["named resources (from the first half), predicted by kind or text"] = judge(second, rule_set(r_first))
+    raw_conf = sum(p["textual"] == "conflict" for p in un)
+    after_conf = sum(textual_after_union(p) == "conflict" for p in un)
+    return {"mid": mid, "whole": whole, "holdout": hold, "r_all": {r: sorted(v) for r, v in r_all.items()},
+            "r_first": {r: sorted(v) for r, v in r_first.items()}, "raw_conflicts": raw_conf,
+            "after_union_conflicts": after_conf, "res_min": res_min, "n_first": len(first), "n_second": len(second)}
+
+
 # ------------------------------------------------------------------------------------------------ reporting
 
 def build(cfg: dict, begin: datetime, end: datetime) -> dict:
@@ -606,6 +688,7 @@ def build(cfg: dict, begin: datetime, end: datetime) -> dict:
         a["coverage"] = coverage(a, shared)
     edge_set = {(e["from"], e["to"]) for e in data["edges"] if not e["removed"]}
     prs = pairs(atts, edge_set)
+    rules = resource_rules(cfg, atts, prs, begin, end)
     blocks = blocks_against_overlap(atts)
     # Edges against measured writes.
     label_by = {(a["repo"], a["task_id"]): a["label"] for a in atts}
@@ -618,7 +701,8 @@ def build(cfg: dict, begin: datetime, end: datetime) -> dict:
                           "measured": measured,
                           "same_paths": sorted(tw[fa] & tw[ta])[:10] if measured else None,
                           "removed": e["removed"]})
-    return {"data": data, "attempts": atts, "writers": writers, "pairs": prs, "blocks": blocks, "edges": edge_rows}
+    return {"data": data, "attempts": atts, "writers": writers, "pairs": prs, "blocks": blocks, "edges": edge_rows,
+            "rules": rules}
 
 
 def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]) -> str:
@@ -847,6 +931,36 @@ def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]
       f"{pct(len(conflict_pairs) + sum(p['textual'] == 'unknown' for p in ovp), sum(1 for p in prs if not p['ordered']))}"
       " with every unknown counted as a conflict.")
     w("")
+    # 4c. rules judged by the conflicts they let through
+    rl = res["rules"]
+    w("### Each launch rule, judged by the conflicts it would let run together")
+    w("")
+    w(f"Once every `.jsonl` ledger merges by union, {rl['raw_conflicts']} known textual conflicts among the unordered "
+      f"pairs become {rl['after_union_conflicts']}. Each rule below is judged on that basis: how many pairs it holds "
+      "apart, how many of those wrote nothing in common, and how many pairs it lets run together that would conflict "
+      "(known) or might (unknown). A conflict let through costs a `rebase_conflict` block and a redrive (factory "
+      "DN-012 section 5: a repeat attempt costs 50k to 80k tokens); a pair held apart costs waiting. **named "
+      f"resources**: the non-ledger files at least {rl['res_min']} conflicting pairs conflicted on, held only between "
+      "two tasks predicted to write the same one (by kind history or by the task file's text).")
+    w("")
+    for title, key, n in (("Whole window (resources named in-sample)", "whole", None),
+                          (f"Holdout: resources named from pairs that finished before {fmt(rl['mid'])} "
+                           f"({rl['n_first']} pairs), judged on pairs both launched after it", "holdout",
+                           rl["n_second"])):
+        w(f"**{title}.**")
+        w("")
+        w("| rule | pairs | held apart | held, wrote nothing in common | run together, conflict | run together, unknown |")
+        w("|---|---|---|---|---|---|")
+        for k, v in rl[key].items():
+            w(f"| {k} | {v['pairs']} | {v['held']} ({pct(v['held'], v['pairs'])}) | {v['held_disjoint']} | "
+              f"{v['run_conflict']} | {v['run_unknown']} |")
+        w("")
+    w("Resources named from the first half: " + "; ".join(
+        f"{r}: " + ", ".join(f"`{f}`" for f in fs) for r, fs in sorted(rl["r_first"].items())) + ".")
+    w("")
+    w("Resources named from the whole window: " + "; ".join(
+        f"{r}: " + ", ".join(f"`{f}`" for f in fs) for r, fs in sorted(rl["r_all"].items())) + ".")
+    w("")
     # 5. blocks
     w("## 5. Merge blocks, and who wrote the files they named")
     w("")
@@ -970,7 +1084,8 @@ def to_json(res: dict, begin: datetime, end: datetime) -> dict:
             "attempts": [clean(a) for a in res["attempts"]],
             # The pairs that carry evidence: those that wrote a common path or ran together. The rest are counted
             # in the report and recomputed by a rerun.
-            "pairs": [p for p in res["pairs"] if p["measured_overlap"] or p["ran_together"]],
+            "pairs": [{k: v for k, v in p.items() if not k.startswith("_")} for p in res["pairs"]
+                      if p["measured_overlap"] or p["ran_together"]],
             "blocks": res["blocks"],
             "edges": [{k: (fmt(v) if isinstance(v, datetime) else v) for k, v in e.items()} for e in res["edges"]]}
 

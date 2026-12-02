@@ -206,6 +206,36 @@ The paths that conflicted, by pairs (the measured candidates for each repository
 
 Of the 123 conflicting pairs, 17 conflict only on `.jsonl` files that are not `merge=union` in their repository (23 files; most pairs: squiddy `kit/ledger/passes.jsonl` 16, factory `corpus/receipts.jsonl` 6, critical-thinking-ai `graphs/critical-thinking-evidence/cost_ledger.jsonl` 3, factory `docs/reviews/2026-11-28_REVIEW-001_review_9191_changed_lines_of_factory_code_merged_since_2f3e45bf/issues.jsonl` 2, factory `graphs/factory-kg/catalog_basis.jsonl` 1): two appends at one end of a file conflict in git's line merge and merge by union. Over all 1888 unordered co-pending pairs, the conflicting share is 7% known, at most 13% with every unknown counted as a conflict.
 
+### Each launch rule, judged by the conflicts it would let run together
+
+Once every `.jsonl` ledger merges by union, 123 known textual conflicts among the unordered pairs become 106. Each rule below is judged on that basis: how many pairs it holds apart, how many of those wrote nothing in common, and how many pairs it lets run together that would conflict (known) or might (unknown). A conflict let through costs a `rebase_conflict` block and a redrive (factory DN-012 section 5: a repeat attempt costs 50k to 80k tokens); a pair held apart costs waiting. **named resources**: the non-ledger files at least 2 conflicting pairs conflicted on, held only between two tasks predicted to write the same one (by kind history or by the task file's text).
+
+**Whole window (resources named in-sample).**
+
+| rule | pairs | held apart | held, wrote nothing in common | run together, conflict | run together, unknown |
+|---|---|---|---|---|---|
+| planner as declared (Exclusive, Touches) | 1888 | 1821 (96%) | 1514 | 2 | 2 |
+| touches only | 1888 | 86 (5%) | 35 | 83 | 87 |
+| kind_files | 1888 | 1844 (98%) | 1537 | 1 | 2 |
+| hot_kind | 1888 | 1819 (96%) | 1521 | 6 | 3 |
+| none (every pair runs; the merge round decides) | 1888 | 0 (0%) | 0 | 106 | 105 |
+| named resources (in-sample), predicted by kind or text | 1888 | 1888 (100%) | 1573 | 0 | 0 |
+
+**Holdout: resources named from pairs that finished before 2026-11-25T04:00Z (44 pairs), judged on pairs both launched after it.**
+
+| rule | pairs | held apart | held, wrote nothing in common | run together, conflict | run together, unknown |
+|---|---|---|---|---|---|
+| planner as declared (Exclusive, Touches) | 1831 | 1765 (96%) | 1487 | 2 | 2 |
+| touches only | 1831 | 63 (3%) | 22 | 78 | 79 |
+| kind_files | 1831 | 1787 (98%) | 1510 | 1 | 2 |
+| hot_kind | 1831 | 1784 (97%) | 1508 | 1 | 2 |
+| none (every pair runs; the merge round decides) | 1831 | 0 (0%) | 0 | 93 | 97 |
+| named resources (from the first half), predicted by kind or text | 1831 | 127 (7%) | 93 | 91 | 85 |
+
+Resources named from the first half: hazbrief-mcp: `docs/briefs/csx-point-of-rocks-crossing/tevv.html`, `docs/briefs/csx-point-of-rocks-day/tevv.html`, `docs/briefs/csx-point-of-rocks-night/tevv.html`, `docs/briefs/i495-wilson-bridge-address/tevv.html`, `docs/briefs/i495-wilson-bridge-cross-streets/tevv.html`, `docs/briefs/i495-wilson-bridge-day/tevv.html`, `docs/briefs/i495-wilson-bridge-night/tevv.html`, `docs/briefs/i81-md-pa-line-day/tevv.html`, `docs/briefs/i81-md-pa-line-milepost/tevv.html`, `docs/briefs/i81-md-pa-line-night/tevv.html`, `docs/briefs/i83-md-pa-line-day/tevv.html`, `docs/briefs/i83-md-pa-line-night/tevv.html`, `docs/briefs/un1005-i81/tevv.html`, `docs/evidence/hb178/material_keyed_audit.tsv`, `docs/submission/EVALUATION.md`, `docs/submission/PACKAGE.md`, `docs/submission/deck.html`, `docs/submission/deck.yaml`; seldon: `seldon/commands/dispatch_worktree.py`, `seldon/core/gate_plan.py`, `tests/fixtures/dispatch_serial_transcript.txt`, `tests/test_dispatch_serial_transcript.py`.
+
+Resources named from the whole window: critical-thinking-ai: `docs/data_dictionary.md`, `docs/evidence/ctai015/candidates.json`, `docs/evidence/ctai015/candidates_sheet.md`, `docs/evidence/ctai015/evidence.json`, `docs/evidence/ctai015/evidence.md`, `docs/evidence/ctai015/targeted_read.txt`, `docs/evidence/ctai038/verdicts.md`, `docs/reports/chapter_1_evidence.html`, `docs/reports/graph_quality.html`, `graphs/critical-thinking-evidence/corpus/manifest.yaml`, `graphs/critical-thinking-evidence/exports/EXPORT_VERSIONS.md`, `graphs/critical-thinking-evidence/factory/control.yaml`, `graphs/critical-thinking-evidence/ledger/index.json`; factory: `.gitignore`, `README.md`, `decisions.md`, `docs/se/strs.md`, `docs/se/syrs.md`, `friction-log.md`, `graphs/factory-kg/.env.example`, `graphs/factory-kg/.squiddy_init.json`, `graphs/factory-kg/config.yaml`, `graphs/factory-kg/corpus/manifest.yaml`, `graphs/factory-kg/graph.yaml`, `scripts/coordinator_tick.py`, `scripts/coordinator_tick.yaml`, `scripts/fac88_open_copies.py`, `scripts/hive.py`, `seldon.yaml`, `spec/factory_spec.yaml`, `tests/test_fac46_pages_and_jobs.py`; hazbrief-mcp: `docs/briefs/csx-point-of-rocks-crossing/tevv.html`, `docs/briefs/csx-point-of-rocks-day/tevv.html`, `docs/briefs/csx-point-of-rocks-night/tevv.html`, `docs/briefs/i495-wilson-bridge-address/tevv.html`, `docs/briefs/i495-wilson-bridge-cross-streets/tevv.html`, `docs/briefs/i495-wilson-bridge-day/tevv.html`, `docs/briefs/i495-wilson-bridge-night/tevv.html`, `docs/briefs/i81-md-pa-line-day/tevv.html`, `docs/briefs/i81-md-pa-line-milepost/tevv.html`, `docs/briefs/i81-md-pa-line-night/tevv.html`, `docs/briefs/i83-md-pa-line-day/tevv.html`, `docs/briefs/i83-md-pa-line-night/tevv.html`, `docs/briefs/un1005-i81/tevv.html`, `docs/evidence/hb178/material_keyed_audit.tsv`, `docs/submission/EVALUATION.md`, `docs/submission/PACKAGE.md`, `docs/submission/deck.html`, `docs/submission/deck.yaml`; seldon: `seldon/commands/dispatch_worktree.py`, `seldon/core/gate_plan.py`, `tests/fixtures/dispatch_serial_transcript.txt`, `tests/test_dispatch_serial_transcript.py`; squiddy: `docs/EXTRACTION_DESIGN_SPEC.md`.
+
 ## 5. Merge blocks, and who wrote the files they named
 
 For each merge-blocked finish: its reason, the files the block named, and who changed those files on main between the branch's fork and the block (read from main's reflog, each move diffed): another task's merge (named by its label) or another writer class (section 6). The last column names tasks merged while it ran whose writes overlap the branch's.

@@ -50,6 +50,10 @@ rollup_depth = 2
 # candidates for a repository's named shared resources. NO MEASURED BASIS beyond section 2's ranking, where the
 # files most tasks wrote sit far above 3; the report states the hot-only proposals' misses, so a reader can judge it.
 hot_min_tasks = 3
+# A non-ledger file becomes a named resource candidate when at least this many pairs conflicted on it (section 4's
+# rule table). NO MEASURED BASIS: two is the smallest count that is a repetition, not one event; the holdout row
+# in the report is what judges it.
+resource_min_pairs = 2
 # Rows shown in each ranked table.
 top_files = 30
 top_dirs = 30
