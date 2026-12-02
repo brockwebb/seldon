@@ -31,6 +31,9 @@ import shutil
 import shlex
 import socket
 import subprocess
+import sys
+import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -2381,6 +2384,22 @@ def mark_phase(path: Path, phase: str, *, task: str | None = None, gate: dict | 
     return prev
 
 
+#: SEL-094 Part B: the dispatcher's three locks, as the lock journal names them. The merge lock is
+#: the pass lease taken waiting (`dispatch_worktree._pass_lease`, up to `merge_lock_timeout_s`) by a merge round, a
+#: re-gate or a reconcile; the pass lease is a pass's own non-waiting take; the worktree lease is a supervisor's.
+LOCK_PASS_LEASE, LOCK_MERGE, LOCK_WORKTREE_LEASE = "pass_lease", "merge_lock", "worktree_lease"
+LOCK_KINDS = (LOCK_PASS_LEASE, LOCK_MERGE, LOCK_WORKTREE_LEASE)
+#: The lock journal: one JSON row per request, acquisition, refusal and release, appended beside the pass lease
+#: (`.seldon/`, ignored runtime state). Enough to compute each lock's wait (acquired - requested) and hold
+#: (released - acquired), which factory DN-013 section 4.6 found no record of ("SEL-079 measured holds once, by hand").
+LOCK_JOURNAL_FILE = "lock_journal.jsonl"
+
+
+def lock_journal_path(project_dir: Path, cfg: dict) -> Path:
+    """The project's lock journal, beside its pass lease."""
+    return config_path(project_dir, cfg["lease_file"]).parent / LOCK_JOURNAL_FILE
+
+
 class Lease:
     """`fcntl.flock` on `<project>/.seldon/dispatch.lock`, with an identified holder.
 
@@ -2390,7 +2409,8 @@ class Lease:
     at runner grain, and that one cost 22.0M tokens against a 12M ceiling.
     """
 
-    def __init__(self, path: Path, extra: dict | None = None):
+    def __init__(self, path: Path, extra: dict | None = None, *, kind: str | None = None,
+                 journal: Path | None = None):
         self.path = path
         self._fh = None
         #: Fields every body this lease writes carries, including the release record. A
@@ -2398,8 +2418,60 @@ class Lease:
         #: a released or orphaned lease still says which task it was; the global lease has
         #: none, and its bodies are byte-for-byte what they were before.
         self.extra = dict(extra or {})
+        #: SEL-094 Part B: which of the dispatcher's locks this is (`LOCK_KINDS`) and the lock
+        #: journal its waits and holds go to (beside the lease when not given). A lease given no kind (a test's, the
+        #: filing lock's) journals nothing.
+        if kind is not None and kind not in LOCK_KINDS:
+            raise ValueError(f"lease kind must be one of {LOCK_KINDS}, got {kind!r}")
+        self.kind = kind
+        self.journal = Path(journal) if journal is not None else (
+            Path(path).parent / LOCK_JOURNAL_FILE if kind else None)
+        self._request: dict | None = None
+        self._acquired_mono: float | None = None
+
+    def _log(self, event: str, **fields) -> None:
+        """Append one row to the lock journal: which lock, `requested` / `acquired` / `refused` / `released`, when
+        (wall clock, microseconds), who (holder id and pid), the task a worktree lease guards, and the request it
+        belongs to. Bookkeeping: a journal that cannot be written is said on stderr and never fails the lock."""
+        if not self.kind:
+            return
+        now = time.monotonic()
+        if event == "requested":
+            self._request = {"id": uuid.uuid4().hex, "mono": now}
+        if event == "acquired":
+            self._acquired_mono = now
+        row = {"lock": self.kind, "event": event, "request_id": (self._request or {}).get("id"),
+               "at": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+               "holder": holder_id(), "pid": os.getpid(), "path": str(self.path),
+               "task": self.extra.get("worktree_task"), **fields}
+        try:
+            self.journal.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(self.journal, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+            try:
+                os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except OSError as exc:
+            print(f"lease: the lock journal {self.journal} was not written ({exc}); the lock itself is unaffected",
+                  file=sys.stderr)
+
+    def _since(self, mono: float | None) -> float | None:
+        return None if mono is None else round(time.monotonic() - mono, 6)
 
     def __enter__(self) -> "Lease":
+        self._log("requested")
+        try:
+            self._take()
+        except LeaseHeld as held:
+            self._log("refused", held_by=held.body.get("holder"),
+                      waited_s=self._since((self._request or {}).get("mono")))
+            raise
+        self._log("acquired", waited_s=self._since((self._request or {}).get("mono")))
+        return self
+
+    def _take(self) -> None:
+        """One non-blocking try at the flock; on success the body names this process. Raises `LeaseHeld`."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._fh = self.path.open("a+", encoding="utf-8")
         try:
@@ -2412,7 +2484,6 @@ class Lease:
         # SEL-043 (AD-037-R17): a lease starts in the pass phase; the holder marks the others (`mark_phase`).
         self.write({"holder": holder_id(), "pid": os.getpid(), "acquired_at": now,
                     "heartbeat_at": now, "task": None, "phase": PHASE_PASS, "phase_since": now, **self.extra})
-        return self
 
     def write(self, body: dict) -> None:
         self._fh.seek(0)
@@ -2446,6 +2517,8 @@ class Lease:
                         "acquired_at": body.get("acquired_at"),
                         "released_at": datetime.now(timezone.utc).isoformat()
                         .replace("+00:00", "Z"), **self.extra})
+            # SEL-094: journaled before the flock drops, so a release never reads after the next holder's acquire.
+            self._log("released", held_s=self._since(self._acquired_mono))
             fcntl.flock(self._fh.fileno(), fcntl.LOCK_UN)
             self._fh.close()
             self._fh = None
@@ -2453,7 +2526,8 @@ class Lease:
 
 
 def acquire_waiting(path: Path, timeout_s: float, poll_s: float = 0.5,
-                    extra: dict | None = None) -> "Lease":
+                    extra: dict | None = None, *, kind: str | None = None,
+                    journal: Path | None = None) -> "Lease":
     """Take a lease, waiting up to `timeout_s` for its holder to release it.
 
     For the worktree supervisor's finish (SEL-004 decision 3): the merge into main, the events
@@ -2464,13 +2538,19 @@ def acquire_waiting(path: Path, timeout_s: float, poll_s: float = 0.5,
     Raises:
         LeaseHeld: the lease was still held when `timeout_s` ran out.
     """
-    import time
     deadline = time.monotonic() + timeout_s
+    # SEL-094 Part B: one `requested` row for the whole wait, then `acquired` or `refused`, never a row per poll.
+    lease = Lease(path, extra=extra, kind=kind, journal=journal)
+    lease._log("requested")
     while True:
         try:
-            return Lease(path, extra=extra).__enter__()
-        except LeaseHeld:
+            lease._take()
+            lease._log("acquired", waited_s=lease._since(lease._request and lease._request["mono"]))
+            return lease
+        except LeaseHeld as held:
             if time.monotonic() >= deadline:
+                lease._log("refused", held_by=held.body.get("holder"),
+                           waited_s=lease._since(lease._request and lease._request["mono"]))
                 raise
             time.sleep(poll_s)
 

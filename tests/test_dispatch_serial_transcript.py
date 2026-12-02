@@ -182,6 +182,12 @@ def _scenario(tmp_path, driver, dispatch_extra) -> str:
     text = re.sub(r'"seconds": [0-9.]+', '"seconds": <SECONDS>', text)
     # SEL-043 (AD-037-R21): the record's wall seconds and the power log's sleep are wall clock too.
     text = re.sub(r'"(wall_seconds|asleep_s)": (?:[0-9.]+|null)', r'"\1": <SECONDS>', text)
+    # SEL-094: the machine's load and CPU count on gate, launch and finish records, and each gate
+    # run's id (its record's `run_id` and the log's `gate run` line), are the machine's and the clock's, not the
+    # serial behaviour this test holds.
+    text = re.sub(r'"(load1|load1_start|load1_end)": (?:[0-9.]+|null)', r'"\1": <LOAD>', text)
+    text = re.sub(r'"cpu_count": (?:\d+|null)', '"cpu_count": <CPUS>', text)
+    text = re.sub(r'\d{8}T\d{6}Z-[0-9a-f]{8}', '<RUN>', text)
     return normalize(text, p) + "\n"
 
 

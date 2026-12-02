@@ -734,7 +734,8 @@ def dispatch_supervise(task_id, extra_json):
                                        f"not {task_id!r}")
         lease_path = D.worktree_lease_path(project_dir, cfg, extra["stem"])
         try:
-            lease = D.Lease(lease_path, extra=extra).__enter__()
+            lease = D.Lease(lease_path, extra=extra, kind=D.LOCK_WORKTREE_LEASE,
+                            journal=D.lock_journal_path(project_dir, cfg)).__enter__()
         except D.LeaseHeld as held:
             # Two supervisors for one worktree is the defect the lease exists for.
             raise click.ClickException(f"worktree lease held by {held.body.get('holder')}")
@@ -754,7 +755,9 @@ def dispatch_supervise(task_id, extra_json):
 
 @contextmanager
 def _pass_lease(project_dir: Path, cfg: dict, timeout_s: float | None = None):
-    lease = D.acquire_waiting(D.config_path(project_dir, cfg["lease_file"]), timeout_s or cfg["merge_lock_timeout_s"])
+    # SEL-094 Part B: the merge lock's wait and hold go to the lock journal (`D.LOCK_MERGE`).
+    lease = D.acquire_waiting(D.config_path(project_dir, cfg["lease_file"]), timeout_s or cfg["merge_lock_timeout_s"],
+                              kind=D.LOCK_MERGE, journal=D.lock_journal_path(project_dir, cfg))
     try:
         yield lease
     finally:

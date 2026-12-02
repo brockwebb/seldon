@@ -353,7 +353,35 @@ def _full_gate_age(project_dir, cfg) -> dict:
     return GP.full_gate_age(read_events(project_dir), cfg.get(GP.CONFIG_KEY))
 
 
+def _launch_load(project_dir, payload: dict) -> float | None:
+    """The `load1` the newest `dispatch_launched` of this finish's session (by `child_session_id`, else `task_id`)
+    recorded, or None (a launch recorded before SEL-094, or none found)."""
+    from seldon.core.events import read_events
+    sid, tid = payload.get("child_session_id"), payload.get("task_id")
+    for e in reversed(read_events(project_dir)):
+        if e.get("event_type") != D.EVENT_LAUNCHED:
+            continue
+        q = e.get("payload") or {}
+        if (sid and q.get("child_session_id") == sid) or (not sid and tid and q.get("task_id") == tid):
+            return q.get("load1")
+    return None
+
+
+def _with_load(project_dir, event_type, payload):
+    """SEL-094: a launch records the machine's `load1` and `cpu_count` as its session starts;
+    the session's finish records `load1_start` (the launch's reading) and `load1_end` (now). Any other record is
+    returned as given. Fields the caller already set are kept."""
+    from seldon.core import host_load
+    if event_type == D.EVENT_LAUNCHED:
+        return {"load1": host_load.load1(), "cpu_count": host_load.cpu_count(), **payload}
+    if event_type == D.EVENT_FINISHED:
+        return {"load1_start": _launch_load(project_dir, payload), "load1_end": host_load.load1(),
+                "cpu_count": host_load.cpu_count(), **payload}
+    return payload
+
+
 def _emit(project_dir, session_id, event_type, payload):
+    payload = _with_load(project_dir, event_type, payload)
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
                                          authority="accepted", payload=payload,
                                          session_id=session_id))
@@ -909,7 +937,8 @@ def dispatch_once(dry_run):
             return
 
         try:
-            lease = D.Lease(D.config_path(project_dir, cfg["lease_file"])).__enter__()
+            lease = D.Lease(D.config_path(project_dir, cfg["lease_file"]), kind=D.LOCK_PASS_LEASE,
+                            journal=D.lock_journal_path(project_dir, cfg)).__enter__()
         except D.LeaseHeld as held:
             # ONE event per lease ACQUISITION, and never one per pass — the STOP file's
             # treatment three lines above, for the STOP file's reason. A held lease is a

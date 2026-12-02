@@ -859,9 +859,13 @@ def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None
     `started_at`, `ended_at`, `wall_seconds` and `asleep_s` (AD-037-R21) beside the monotonic `seconds`."""
     if volatile is None:
         volatile = STATIONS_DEFAULTS["no_progress_volatile"]
+    from seldon.core import host_load
     started_at = _iso_now()
+    # SEL-094: the machine's load around the check (`load1_start`, `load1_end`, `cpu_count`).
+    # Not part of the round's fingerprint, which is over `output_sha256` and the exit (LOOP-001).
+    load = host_load.start()
     row = _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header)
-    return {**row, **wall_fields(started_at, _iso_now(), row.get("seconds") or 0.0)}
+    return {**row, **wall_fields(started_at, _iso_now(), row.get("seconds") or 0.0), **host_load.end(load)}
 
 
 def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header) -> dict:

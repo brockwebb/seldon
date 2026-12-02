@@ -34,16 +34,22 @@ import json
 import os
 import posixpath
 import re
+import secrets
 import shlex
+import shutil
 import signal
 import statistics
 import subprocess
+import sys
+import tempfile
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
 
+from seldon.core import host_load
 from seldon.core import worktree as WT
 
 CONFIG_KEY = "gate"
@@ -654,27 +660,182 @@ def parse_output(text: str) -> dict:
     return {"failed_files": failed, "tests_run": ran if _SUMMARY_RE.search(text) else None}
 
 
+#: SEL-094: the module name the recorder is copied under, alone in a scratch directory that the
+#: runner puts first on the gate's `PYTHONPATH`, so nothing else of seldon becomes importable by a top-level name.
+RECORDER_MODULE = "seldon_gate_recorder"
+#: The recorder's source. Read as a file, never imported here: it imports pytest, which the dispatcher's own interpreter
+#: need not have. Its environment names are repeated below and pinned equal by a test (`test_sel094_gate_records`).
+RECORDER_SOURCE = Path(__file__).with_name("gate_recorder_plugin.py")
+REC_PREFIX_ENV = "SELDON_GATE_RECORD_PREFIX"
+REC_SEED_ENV = "SELDON_GATE_SEED"
+REC_ORIG_ADDOPTS_ENV = "SELDON_GATE_ORIG_PYTEST_ADDOPTS"
+REC_ORIG_PYTHONPATH_ENV = "SELDON_GATE_ORIG_PYTHONPATH"
+REC_UNSET = "<seldon:unset>"
+#: The second header line of each run in a gate log: the run's boundary (Part A step 3), which `gate_run` names.
+RUN_LINE = "gate run"
+PER_TEST_RECORDED, PER_TEST_PARTIAL, PER_TEST_UNAVAILABLE = "recorded", "partial", "unavailable"
+
+
+def new_run_id(stamp: str) -> str:
+    """A gate run's id: its start, to the second, and 8 random hex digits. Sorts by time; unique per run."""
+    return f"{stamp[:19].replace('-', '').replace(':', '')}Z-{uuid.uuid4().hex[:8]}"
+
+
+def record_prefix(log_path: Path, run_id: str) -> Path:
+    """Where a run's per-test files go: beside its log, `<log name without .log>.<run id>`. A gate log lives in the
+    project's `dispatch.log_dir`, which is ignored runtime state, so the files are never committed."""
+    log_path = Path(log_path)
+    stem = log_path.name[:-4] if log_path.name.endswith(".log") else log_path.name
+    return log_path.parent / f"{stem}.{run_id}"
+
+
+def _recorder_env(env: dict, plugdir: Path, prefix: Path, seed: int) -> dict:
+    """The gate's environment with the recorder loaded into every pytest it starts (`PYTEST_ADDOPTS`, `PYTHONPATH`),
+    and what both held before, which the recorder restores in its controller (`gate_recorder_plugin`)."""
+    out = dict(env)
+    addopts, pypath = env.get("PYTEST_ADDOPTS"), env.get("PYTHONPATH")
+    out[REC_ORIG_ADDOPTS_ENV] = REC_UNSET if addopts is None else addopts
+    out[REC_ORIG_PYTHONPATH_ENV] = REC_UNSET if pypath is None else pypath
+    out["PYTEST_ADDOPTS"] = " ".join(x for x in (addopts, f"-p {RECORDER_MODULE}") if x)
+    out["PYTHONPATH"] = os.pathsep.join(x for x in (str(plugdir), pypath) if x)
+    out[REC_PREFIX_ENV] = str(prefix)
+    out[REC_SEED_ENV] = str(seed)
+    return out
+
+
+def _sha256(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def collect_per_test(prefix: Path, steps_run: int) -> dict:
+    """What the recorder left for one run: `{status, reason, processes}`, one process per pytest the gate started.
+
+    `unavailable` (with the reason) when no step ran or no pytest loaded the recorder, never a silent absence (Part A
+    step 1). `partial` when a process's JUnit XML is missing (a gate killed at its deadline: pytest writes the XML at
+    its end, while the order file is written test by test and survives) or its meta file does not read."""
+    if not steps_run:
+        return {"status": PER_TEST_UNAVAILABLE, "reason": "no step ran: the plan selected nothing to run",
+                "processes": []}
+    prefix = Path(prefix)
+    metas = sorted(prefix.parent.glob(f"{prefix.name}.p*.meta.json"))
+    if not metas:
+        return {"status": PER_TEST_UNAVAILABLE,
+                "reason": "no pytest process loaded the gate's recorder: the gate command ran no pytest, or started "
+                          "it in an environment without the runner's PYTEST_ADDOPTS or PYTHONPATH",
+                "processes": []}
+    procs, partial = [], False
+    for meta_path in metas:
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            procs.append({"meta": str(meta_path), "error": f"meta unreadable: {exc}"})
+            partial = True
+            continue
+        base = str(meta_path)[:-len(".meta.json")]
+        junit = Path((meta.get("junit") or {}).get("path") or f"{base}.junit.xml")
+        order = Path(f"{base}.order.jsonl")
+        junit_sha = _sha256(junit)
+        rows = sum(1 for ln in order.read_text(encoding="utf-8").splitlines() if ln.strip()) \
+            if order.is_file() else 0
+        partial = partial or junit_sha is None
+        procs.append({"pid": meta.get("pid"), "args": meta.get("args"), "exitstatus": meta.get("exitstatus"),
+                      "junit": {"path": str(junit), "sha256": junit_sha,
+                                "set_by": (meta.get("junit") or {}).get("set_by")},
+                      "order": {"path": str(order), "sha256": _sha256(order), "rows": rows},
+                      "seed": meta.get("seed"), "seed_source": meta.get("seed_source"),
+                      "workers": meta.get("workers"), "worker_ids": meta.get("worker_ids") or [],
+                      "meta": str(meta_path)})
+    out = {"status": PER_TEST_PARTIAL if partial else PER_TEST_RECORDED, "processes": procs}
+    if partial:
+        out["reason"] = "a pytest process left no JUnit XML (killed before its end) or an unreadable meta file"
+    return out
+
+
+def seed_record(per_test: dict, chosen: int) -> dict:
+    """ADDENDUM 01 step 1a: the seed the run's pytest used and who chose it, read from what the recorder saw, never
+    the runner's choice assumed. `{seed, source}`: `runner`, `gate_command` (the command set one, or `last`),
+    `randomly_not_loaded` (`-p no:randomly`, or no randomly installed: no seed), `no_pytest`. Several pytest processes
+    that agree read as one; several that disagree are `mixed`, each process's own in `per_test.processes`."""
+    seen = {(q.get("seed"), q.get("seed_source")) for q in per_test.get("processes") or [] if "seed_source" in q}
+    if not seen:
+        return {"seed": None, "source": "no_pytest"}
+    if len(seen) == 1:
+        seed, source = next(iter(seen))
+        return {"seed": seed, "source": source}
+    return {"seed": None, "source": "mixed", "runner_seed": chosen}
+
+
 def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s: float, log_path: Path,
         primary: Path) -> dict:
     """Run a plan's steps in `tree`, appending their output to `log_path`. Every step runs, in order, until one fails
     or the shared deadline passes: `{ok, outcome, exit_code, timed_out, seconds, steps, tests_run, failed_files,
     tail, log_path}`. A scoped plan with nothing to run passes at once (R34's `declared_none`). pytest's exit 5 (no
-    test collected) passes a marker step: the marker selected nothing, which is what the slice said."""
+    test collected) passes a marker step: the marker selected nothing, which is what the slice said.
+
+    SEL-094: each run has a run id, written as its second header line (`=== <time> | gate run |
+    <id>`); `log_offset` is where the run's first header starts, its boundary in a log several runs share. Every pytest
+    the steps start loads the recorder (`gate_recorder_plugin`), which writes the JUnit XML, each worker's order and
+    the pytest-randomly seed (chosen here) beside the log: `per_test` and `randomly_seed`. `load1_start`, `load1_end`
+    and `cpu_count` are the machine's load around the run."""
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, WT.PRIMARY_CHECKOUT_ENV: str(primary)}
     steps = _steps(p, gcfg, gate_command)
+    load = host_load.start()
     start = time.monotonic()
     deadline = start + timeout_s
     offset = log_path.stat().st_size if log_path.is_file() else 0
-    done, code, timed_out = [], 0, False
+    done = []
     stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    run_id = new_run_id(stamp)
+    prefix = record_prefix(log_path, run_id)
+    seed = secrets.randbits(32)
+    plugdir = Path(tempfile.mkdtemp(prefix="seldon-gate-recorder-"))
+    try:
+        shutil.copyfile(RECORDER_SOURCE, plugdir / f"{RECORDER_MODULE}.py")
+        env = _recorder_env(env, plugdir, prefix, seed)
+        code, timed_out = _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done)
+    finally:
+        try:
+            shutil.rmtree(plugdir)
+        except OSError as exc:
+            # Said, not swallowed: a scratch copy left in the temp directory costs nothing the gate's verdict needs.
+            print(f"gate: the recorder's scratch directory {plugdir} was not removed ({exc})", file=sys.stderr)
+    seconds = round(time.monotonic() - start, 3)
+    load = host_load.end(load)
+    text = _read_from(log_path, offset)
+    parsed = parse_output(text)
+    ok = code == 0 and not timed_out
+    per_test = collect_per_test(prefix, len(done))
+    # SEL-043 (AD-037-R21): `seconds` is monotonic and leaves out sleep; the wall clock and the power log's sleep are
+    # recorded beside it, and wall time is what a person is shown.
+    from seldon.core import stations as Q
+    wall = Q.wall_fields(stamp, Q._iso_now(), seconds)
+    return {"ok": ok, "outcome": OUTCOME_PASS if ok else (OUTCOME_TIMEOUT if timed_out else OUTCOME_FAIL),
+            "exit_code": code, "timed_out": timed_out, "seconds": seconds, **wall, "steps": done,
+            "tests_run": parsed["tests_run"], "failed_files": parsed["failed_files"],
+            "tail": "" if ok else text[-TAIL_BYTES:], "log_path": str(log_path), "run_id": run_id,
+            "log_offset": offset, "per_test": per_test, "randomly_seed": seed_record(per_test, seed), **load}
+
+
+def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done) -> tuple:
+    """The steps, in order, until one fails or the deadline passes, appended to the log: `(exit code, timed_out)`.
+    Each finished step is appended to `done`."""
+    code, timed_out = 0, False
     with log_path.open("a", encoding="utf-8") as fh:
         if p["tier"] == TIER_FULL:
             # The full tier's log is the gate log as it was before the addendum: one header line naming the command.
             fh.write(f"=== {stamp} | gate | {gate_command}\n")
         else:
             fh.write(f"=== {stamp} | gate scoped | {p['reason']}\n")
+        # SEL-094 Part A step 3: the run's boundary, a header line (`=== `) so the log's readers skip it as one.
+        fh.write(f"=== {stamp} | {RUN_LINE} | {run_id}\n")
         for kind, cmd in steps:
             if kind != "full":
                 fh.write(f"--- {kind}: {cmd}\n")
@@ -693,18 +854,7 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
             if code != 0 or timed_out:
                 break
         fh.write(f"\nEXIT={code}\n")
-    seconds = round(time.monotonic() - start, 3)
-    text = _read_from(log_path, offset)
-    parsed = parse_output(text)
-    ok = code == 0 and not timed_out
-    # SEL-043 (AD-037-R21): `seconds` is monotonic and leaves out sleep; the wall clock and the power log's sleep are
-    # recorded beside it, and wall time is what a person is shown.
-    from seldon.core import stations as Q
-    wall = Q.wall_fields(stamp, Q._iso_now(), seconds)
-    return {"ok": ok, "outcome": OUTCOME_PASS if ok else (OUTCOME_TIMEOUT if timed_out else OUTCOME_FAIL),
-            "exit_code": code, "timed_out": timed_out, "seconds": seconds, **wall, "steps": done,
-            "tests_run": parsed["tests_run"], "failed_files": parsed["failed_files"],
-            "tail": "" if ok else text[-TAIL_BYTES:], "log_path": str(log_path)}
+    return code, timed_out
 
 
 # ================================================================================================ the record
@@ -744,7 +894,38 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
             "wall_seconds": result.get("wall_seconds"), "asleep_s": result.get("asleep_s"),
             "steps": result.get("steps") or [], "outcome": result["outcome"], "exit_code": result["exit_code"],
             "failed_files": result.get("failed_files") or [], "log_path": log_rel or result.get("log_path"),
-            "escapes": escapes(events, p, result)}
+            "escapes": escapes(events, p, result),
+            # SEL-094: the run's boundary in its log, its per-test record, its seed and the load.
+            "run_id": result.get("run_id"), "log_offset": result.get("log_offset"),
+            "per_test": _per_test_rel(result.get("per_test"), result.get("log_path"), log_rel),
+            "randomly_seed": result.get("randomly_seed"),
+            "load1_start": result.get("load1_start"), "load1_end": result.get("load1_end"),
+            "cpu_count": result.get("cpu_count")}
+
+
+def _per_test_rel(per_test: dict | None, log_path: str | None, log_rel: str | None) -> dict:
+    """`per_test` with each file named as the record names its log: beside `log_rel` when one is given (the files
+    are written beside the log), else as written. A file a gate command put elsewhere keeps its own path."""
+    if per_test is None:
+        return {"status": PER_TEST_UNAVAILABLE, "reason": "the runner returned no per-test record", "processes": []}
+    if not (log_rel and log_path):
+        return per_test
+    here, there = Path(log_path).parent, Path(log_rel).parent
+
+    def rel(path: str | None) -> str | None:
+        if not path or Path(path).parent != here:
+            return path
+        return str(there / Path(path).name)
+    procs = []
+    for q in per_test.get("processes") or []:
+        q = dict(q)
+        for k in ("junit", "order"):
+            if isinstance(q.get(k), dict):
+                q[k] = {**q[k], "path": rel(q[k].get("path"))}
+        if "meta" in q:
+            q["meta"] = rel(q["meta"])
+        procs.append(q)
+    return {**per_test, "processes": procs}
 
 
 def emit(primary: Path, payload: dict, actor: str, session_id: str | None = None) -> dict:
