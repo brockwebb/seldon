@@ -1895,17 +1895,66 @@ def parse_note(path: Path, display: str | None = None) -> Parsed:
     return out
 
 
+#: The name markers of a note's family members (SEL-095, AD-036-R40): an addendum (`_ADDENDUM_`, DN-006 decision 3)
+#: completes a committed note's section and an erratum (`_erratum_`, `_ERRATUM_`) corrects it; neither edits it
+#: (AD-036-R7). The gate's `exempt_globs` exempt the same two names for the same reason: they are verified WITH their
+#: note. A naming convention, not a tunable.
+FAMILY_MARKERS = ("_ADDENDUM_", "_erratum_", "_ERRATUM_")
+
+
+def _member_split(name: str) -> int:
+    """Where the first family marker starts in `name`, or -1 for a base note's name."""
+    found = [i for i in (name.find(m) for m in FAMILY_MARKERS) if i >= 0]
+    return min(found) if found else -1
+
+
+def is_family_member(name: str) -> bool:
+    """Is this file name an addendum's or an erratum's (SEL-095)?"""
+    return _member_split(name) >= 0
+
+
 def addenda_of(note: Path) -> list[Path]:
-    """A note's addenda: `<AD-NNN or DN-NNN>_ADDENDUM_*.md` beside it (or `<stem>_ADDENDUM_*.md`
-    for a note without an identifier). A note is immutable once committed, so its prior-art
-    section is completed, never edited, by an addendum (AD-036-R7)."""
+    """A note's addenda and errata: `<AD-NNN or DN-NNN>_ADDENDUM_*.md` (or `_erratum_`, `_ERRATUM_`) beside it, or
+    `<stem>_ADDENDUM_*.md` (and the erratum forms) for a note without an identifier. A note is immutable once
+    committed, so its prior-art section is completed, never edited, by an addendum, and corrected by an erratum
+    (AD-036-R7; errata joined the family in SEL-095, AD-036-R40)."""
     m = _NOTE_ID_RE.match(note.name)
     if m is None:
-        return sorted(p for p in note.parent.glob(f"{note.stem}_ADDENDUM_*.md") if p != note)
+        return sorted({p for mark in FAMILY_MARKERS for p in note.parent.glob(f"{note.stem}{mark}*.md")
+                       if p != note})
     # Same identifier, with or without a date prefix: an addendum is dated the day it is written,
     # which is rarely the base note's date.
-    return sorted(p for p in note.parent.glob("*_ADDENDUM_*.md")
-                  if p != note and (a := _NOTE_ID_RE.match(p.name)) and a.group(1) == m.group(1))
+    return sorted({p for mark in FAMILY_MARKERS for p in note.parent.glob(f"*{mark}*.md")
+                   if p != note and (a := _NOTE_ID_RE.match(p.name)) and a.group(1) == m.group(1)})
+
+
+def base_of(note: Path) -> Path | None:
+    """The base note of an addendum or erratum, or None: for a base note, and for a member whose base does not resolve
+    to exactly one file (SEL-095, AD-036-R40).
+
+    Resolution, first that answers: the file named by the member's name up to its first marker
+    (`<stem>_ADDENDUM_01_x.md` -> `<stem>.md`); then, for a member with an AD-/DN- identifier, the one non-member note
+    beside it with the same identifier (`2026-10-24_DN-008_ADDENDUM_00_x.md` -> `2026-09-30_DN-008_y.md`, the dated
+    form squiddy and hazbrief-mcp use). Two candidates are not guessed between: the member is judged as itself."""
+    note = Path(note)
+    cut = _member_split(note.name)
+    if cut < 0:
+        return None
+    exact = note.parent / f"{note.name[:cut]}.md"
+    if exact.is_file() and exact != note:
+        return exact
+    m = _NOTE_ID_RE.match(note.name)
+    if m is None:
+        return None
+    cands = [p for p in note.parent.glob(f"*{m.group(1)}_*.md")
+             if p != note and not is_family_member(p.name)
+             and (a := _NOTE_ID_RE.match(p.name)) and a.group(1) == m.group(1)]
+    return cands[0] if len(cands) == 1 else None
+
+
+def family_root(note: Path) -> Path:
+    """The note whose verify reads the whole family `note` belongs to: its base when it resolves, else `note`."""
+    return base_of(note) or Path(note)
 
 
 # ----------------------------------------------------------------------------- verification
@@ -1936,10 +1985,17 @@ def _rel(s: Settings, p: Path) -> str:
 
 def verify_note(note: Path, s: Settings, internal: Internal | None = None,
                 library: "Libraries | Library | None" = None, include_addenda: bool = True) -> Verdict:
-    """Re-run every receipt in a note (and its addenda) and judge the section (AD-036-R1, R2)."""
+    """Re-run every receipt in a note (and its addenda and errata) and judge the section (AD-036-R1, R2).
+
+    An addendum or erratum is verified as its family (SEL-095, AD-036-R40): the verify reads its base note with every
+    member, and the verdict is the base's, recorded under the base's path. Before, an addendum was read with its
+    siblings but without its base, so the base's section never counted for it (R7). A member whose base does not
+    resolve (`base_of`) is verified as itself, with its siblings, as before."""
     note = Path(note).resolve()
     if not note.is_file():
         raise PriorArtError(f"no such note: {note}")
+    if include_addenda:
+        note = family_root(note).resolve()
     internal = internal or Internal(s)
     owned = library is None
     library = library or Libraries(s)
@@ -2271,7 +2327,9 @@ def design_notes(s: Settings) -> list[str]:
 def gate_status(project_dir: Path, config: dict, notes: Iterable[str] | None = None) -> list[dict]:
     """For each gated note outside the baseline: does a passing verdict exist for its bytes?
 
-    Returns one row per note checked: {note, sha256, ok, why}. A baseline note is not listed.
+    Returns one row per note checked: {note, sha256, ok, recorded, why}; an addendum or erratum named in `notes` is
+    judged by its family's verdict and its row also carries {family, family_sha256, members} (`judge_path`, SEL-095).
+    A baseline note is not listed.
     """
     s = settings(project_dir, config)
     base = baseline(s)
@@ -2284,8 +2342,51 @@ def gate_status(project_dir: Path, config: dict, notes: Iterable[str] | None = N
         if not p.is_file():
             rows.append({"note": rel, "sha256": None, "ok": False, "why": "file does not exist"})
             continue
-        rows.append(judge(rel, _sha(p.read_bytes()), have))
+        rows.append(judge_path(s, rel, have))
     return rows
+
+
+def judge_path(s: Settings, rel: str, have: dict) -> dict:
+    """One working-tree note's gate row: `judge` for a base note, `judge_family` for an addendum or erratum whose
+    base resolves (SEL-095, AD-036-R40). Shared by `gate_status` and the dispatcher's verdict work, so c14 and the
+    work it files read one rule."""
+    p = s.project_dir / rel
+    root = base_of(p)
+    if root is None:
+        return judge(rel, _sha(p.read_bytes()), have)
+    files = [root] + addenda_of(root)
+    return judge_family(rel, _sha(p.read_bytes()), _rel(s, root), _sha(root.read_bytes()),
+                        [{"path": _rel(s, f), "sha256": _sha(f.read_bytes())} for f in files[1:]], have)
+
+
+def judge_family(rel: str, sha: str, base_rel: str, base_sha: str, members: list, have: dict) -> dict:
+    """The gate row of an addendum or erratum: its family's verdict (SEL-095, AD-036-R40).
+
+    AD-036-R7: a committed note's section is completed by its addenda, so an addendum's prior art is its family's. The
+    verdict read is the base note's (a family is verified, and recorded, under its base), and it counts only when it
+    read the family's current bytes: the base's sha256 and every member's path and sha256, no more and no fewer. A
+    base verdict recorded before a member joined or changed did not read that member, so it clears nothing; the row
+    says the family has no verdict, and registration produces one (R37).
+
+    Args:
+        rel: The member named (the row's `note`, what the Governing line named).
+        sha: That member's own sha256.
+        base_rel, base_sha: The family's base note and its bytes.
+        members: `[{path, sha256}]`, every addendum and erratum of the base on disk now.
+        have: `verdicts(...)`.
+    """
+    row = {"note": rel, "sha256": sha, "family": base_rel, "family_sha256": base_sha, "members": members}
+    v = (have.get(base_rel) or {}).get(base_sha)
+    want = sorted((m["path"], m["sha256"]) for m in members)
+    if v is None or sorted((a.get("path"), a.get("sha256")) for a in v.get("addenda") or []) != want:
+        why = (f"no prior-art verdict for its family's current bytes (base {base_rel} sha256 {base_sha[:12]}, "
+               f"{len(members)} addenda and errata); run `seldon prior-art verify {base_rel}` (AD-036-R4, R40)")
+        return {**row, "ok": False, "recorded": False, "why": why}
+    if v.get("verdict") != "pass":
+        return {**row, "ok": False, "recorded": True,
+                "why": f"prior-art verdict is fail for its family (base {base_rel}): "
+                       + "; ".join(v.get("problems", [])[:3]) + " (AD-036-R4, R40)"}
+    return {**row, "ok": True, "recorded": True, "why": "pass"}
 
 
 def judge(rel: str, sha: str, have: dict) -> dict:
@@ -2298,12 +2399,12 @@ def judge(rel: str, sha: str, have: dict) -> dict:
     if v is None:
         why = (f"no prior-art verdict for its current bytes (sha256 {sha[:12]}); run "
                f"`seldon prior-art verify {rel}` (AD-036-R4)")
-        return {"note": rel, "sha256": sha, "ok": False, "why": why}
+        return {"note": rel, "sha256": sha, "ok": False, "recorded": False, "why": why}
     if v.get("verdict") != "pass":
-        return {"note": rel, "sha256": sha, "ok": False,
+        return {"note": rel, "sha256": sha, "ok": False, "recorded": True,
                 "why": "prior-art verdict is fail: " + "; ".join(v.get("problems", [])[:3])
                        + " (AD-036-R4)"}
-    return {"note": rel, "sha256": sha, "ok": True, "why": "pass"}
+    return {"note": rel, "sha256": sha, "ok": True, "recorded": True, "why": "pass"}
 
 
 _GOVERNING_BLOCK_RE = re.compile(r"^\*\*Governing:\*\*(.*?)(?=^\*\*[A-Z][^*]*:\*\*|^#|\Z)",

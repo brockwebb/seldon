@@ -185,7 +185,7 @@ def test_a_project_with_no_governed_graph_records_and_reads_its_verdict_in_the_f
     assert fallback.is_file()
     rows = pa.gate_status(proj, config)
     assert rows == [{"note": "docs/design/AD-099_x.md", "sha256": rows[0]["sha256"], "ok": True,
-                     "why": "pass"}]
+                     "recorded": True, "why": "pass"}]
 
 
 def test_a_project_with_a_governed_graph_still_records_in_the_governed_ledger(machine):

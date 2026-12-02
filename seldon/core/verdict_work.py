@@ -127,16 +127,21 @@ def held_notes(rows: Iterable[dict], project_dir: Path, config: dict) -> list[di
     if not by_note:
         return []
     have = pa.verdicts(project_dir, config)
+    s = pa.settings(project_dir, config)
     out = []
     for note, tasks in sorted(by_note.items()):
         path = Path(project_dir) / note
         if not path.is_file():
             continue
-        sha = pa._sha(path.read_bytes())
-        v = (have.get(note) or {}).get(sha)
-        if v is not None and v.get("verdict") == "pass":
+        # The rule c14 reads (`judge_path`): an addendum or erratum is judged by its family's verdict (SEL-095,
+        # AD-036-R40), so the work filed is the family's, not the member's alone.
+        row = pa.judge_path(s, note, have)
+        if row["ok"]:
             continue                    # passed since the rows were evaluated
-        out.append({"note": note, "sha256": sha, "state": "missing" if v is None else "fail",
+        v = None
+        if row["recorded"]:
+            v = (have.get(row.get("family") or note) or {}).get(row.get("family_sha256") or row["sha256"])
+        out.append({"note": note, "sha256": row["sha256"], "state": "missing" if v is None else "fail",
                     "problems": list((v or {}).get("problems") or []), "tasks": tasks})
     return out
 

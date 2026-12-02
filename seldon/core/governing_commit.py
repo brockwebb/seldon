@@ -244,9 +244,11 @@ def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -
     all for its current bytes, and record what the receipts say (SEL-084, factory filing 1e0c0dea).
 
     `holds` are `prior_art.registration_holds` rows, the rows the dispatcher's c14 refuses on, so the note verified
-    is the path c14 judges (an addendum named on a Governing line is verified as itself, as `seldon prior-art verify`
-    does). A note with a recorded verdict for these bytes is skipped: a recorded FAIL is work for an agent (complete
-    the prior-art section), not for a re-run. The verdict is never waived: a FAIL is recorded and the task stays held.
+    is the one c14 judges: for an addendum or erratum named on a Governing line, its family's base, whose verify reads
+    every member (SEL-095, AD-036-R40; before, the addendum was verified as itself and its base's section never
+    counted). Two holds in one family are verified once. A hold whose verdict is recorded for these bytes (the
+    family's, for a member) is skipped: a recorded FAIL is work for an agent (complete the prior-art section), not for
+    a re-run. The verdict is never waived: a FAIL is recorded and the task stays held.
 
     Why: an addendum is exempt from the commit gate (AD-036-R7: it completes its base note's section) and a baseline
     base note is never verified, so an addendum reached main with no verdict and the first task naming it was refused
@@ -260,20 +262,27 @@ def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -
 
     if not isinstance(config.get("prior_art"), dict) or not holds:
         return []
-    have = pa.verdicts(project_dir, config)
-    missing = [h for h in holds if h.get("note") and h.get("sha256")
-               and (have.get(h["note"]) or {}).get(h["sha256"]) is None]
-    if not missing:
-        return []
     s = pa.settings(project_dir, config)
+    have = pa.verdicts(project_dir, config)
+    targets: dict = {}
+    for h in holds:
+        rel = h.get("note")
+        if not rel or not h.get("sha256") or not (s.project_dir / rel).is_file():
+            continue
+        # Judged again here, against the ledger as it is now, by the rule c14 used (`judge_path`).
+        if pa.judge_path(s, rel, have)["recorded"]:
+            continue
+        targets.setdefault(h.get("family") or rel, rel)
+    if not targets:
+        return []
     internal = pa.Internal(s)
     done = []
-    for h in missing:
+    for target in targets:
         # `library=None` lets `verify_note` own the arm and close it (a rebuilt release's temporary index goes with
         # it); a caller's arm (tests) is the caller's to close.
-        v = pa.verify_note(Path(project_dir) / h["note"], s, internal=internal, library=library)
+        v = pa.verify_note(Path(project_dir) / target, s, internal=internal, library=library)
         pa.record_verdict(v, project_dir, config)
-        done.append((h["note"], v.as_payload()))
+        done.append((v.note, v.as_payload()))
     return done
 
 

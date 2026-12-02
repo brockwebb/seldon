@@ -199,7 +199,9 @@ def test_sel088_a_held_fail_gets_one_registered_verdict_task_then_is_escalated_a
         # The filed task is registered and NOT held by c14; the held task is still held: nothing is waived.
         assert D.governing_unverified(d, d / filed["rel_path"]) == []
         assert [r["note"] for r in D.governing_unverified(d, d / TASK)] == [ADDENDUM]
-        assert pa.verdicts(d, repo["config"])[ADDENDUM][sha]["verdict"] == "fail"
+        # SEL-095 (AD-036-R40): the addendum's verdict is its family's, recorded under its base note.
+        fam = pa.verdicts(d, repo["config"])[BASE][pa._sha((d / BASE).read_bytes())]
+        assert fam["verdict"] == "fail" and {"path": ADDENDUM, "sha256": sha} in fam["addenda"]
         assert (d / TASK).read_text(encoding="utf-8").count(ADDENDUM) == 1, "the held task's file is untouched"
         [ev] = kinds(VW.EVENT_FILED)
         assert ev["payload"]["note"] == ADDENDUM and ev["payload"]["sha256"] == sha

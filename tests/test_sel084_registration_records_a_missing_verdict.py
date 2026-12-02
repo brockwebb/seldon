@@ -65,6 +65,15 @@ def _task(repo, commit: bool = True) -> None:
         _git(repo["dir"], "commit", "-qm", "a task file")
 
 
+def _family_verdict(repo, sha: str) -> dict:
+    """SEL-095 (AD-036-R40): an addendum's verdict is its family's, recorded under its base note, and it read the
+    addendum's current bytes."""
+    d = repo["dir"]
+    v = pa.verdicts(d, repo["config"])[BASE][pa._sha((d / BASE).read_bytes())]
+    assert {"path": ADDENDUM, "sha256": sha} in v["addenda"], v["addenda"]
+    return v
+
+
 def test_the_premise_an_addendum_merges_with_no_verdict_and_holds_the_task_that_names_it(repo):
     """The condition as found: the hook let the addendum in, nothing recorded a verdict, and c14 refuses."""
     sha = _addendum(repo, passing=True)
@@ -83,9 +92,8 @@ def test_registration_records_and_commits_the_missing_verdict_so_the_task_is_not
 
     assert out.startswith("Registered:"), out
     assert "HOLD:" not in out, out
-    assert f"verified at registration: {ADDENDUM}" in out and "pass" in out
-    have = pa.verdicts(repo["dir"], repo["config"])
-    assert have[ADDENDUM][sha]["verdict"] == "pass"
+    assert f"verified at registration: {BASE}" in out and "pass" in out
+    assert _family_verdict(repo, sha)["verdict"] == "pass"
     # The verdict is committed, so the dispatcher's c7 sees a clean ledger and its c14 reads a pass.
     assert _status(repo, "governed") == ""
     assert _head(repo) != before
@@ -100,7 +108,7 @@ def test_an_untracked_task_file_gets_the_verdict_committed_too(repo):
     out = seldon_cc_register(TASK, project_dir=str(repo["dir"]), allow_untracked=True)
 
     assert out.startswith("Registered:") and "HOLD:" not in out, out
-    assert pa.verdicts(repo["dir"], repo["config"])[ADDENDUM][sha]["verdict"] == "pass"
+    assert _family_verdict(repo, sha)["verdict"] == "pass"
     assert _status(repo, "governed", "cc_tasks") == ""
     assert D.governing_unverified(repo["dir"], repo["dir"] / TASK) == []
 
@@ -114,7 +122,7 @@ def test_a_failing_note_is_held_with_its_recorded_problems_never_waived(repo):
     assert out.startswith("Registered:"), out
     assert f"HOLD: {ADDENDUM}" in out and "prior-art verdict is fail" in out
     assert "missing: no `## Prior art` section" in out
-    assert pa.verdicts(repo["dir"], repo["config"])[ADDENDUM][sha]["verdict"] == "fail"
+    assert _family_verdict(repo, sha)["verdict"] == "fail"
     assert _status(repo, "governed") == ""
     rows = D.governing_unverified(repo["dir"], repo["dir"] / TASK)
     assert [r["note"] for r in rows] == [ADDENDUM] and "verdict is fail" in rows[0]["why"]

@@ -1,0 +1,16 @@
+tests/test_sel095_addendum_family_verdict.py:202: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_an_addendum_resolves_to_its_base_note
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_a_member_with_no_single_base_is_judged_as_itself
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_an_erratum_is_a_family_member
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_verifying_an_addendum_verifies_its_family
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_an_addendum_with_no_section_whose_base_passes_is_not_held
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_an_addendum_whose_family_does_not_pass_is_held
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_a_bad_receipt_in_any_member_still_fails_the_family
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_a_base_verdict_that_did_not_read_the_member_clears_nothing
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_registration_verifies_the_family_once_and_the_hold_clears
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_verdict_work_reads_the_family_verdict
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_family_member_names[AD-097_ADDENDUM_01_x.md]
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_family_member_names[x_erratum_01_y.md]
+FAILED tests/test_sel095_addendum_family_verdict.py::test_sel095_family_member_names[x_ERRATUM_01_y.md]
+13 failed, 1 passed in 5.58s
