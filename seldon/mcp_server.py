@@ -736,7 +736,7 @@ def seldon_task_list(
 # surfaces.
 # ---------------------------------------------------------------------------
 
-def _mcp_add_chain(task_ids: list[str], reason: str, project_dir: str, verb: str) -> str:
+def _mcp_add_chain(task_ids: list[str], reason: str, project_dir: str, verb: str, kind: str = "") -> str:
     """Shared body for seldon_task_precede and seldon_task_chain.
 
     Args:
@@ -744,6 +744,7 @@ def _mcp_add_chain(task_ids: list[str], reason: str, project_dir: str, verb: str
         reason: Optional free text stored on every edge written.
         project_dir: Path to project root.
         verb: Word used in the result line ('Precedes' or 'Chained').
+        kind: AD-034-R48's `reads`, `writes` or `order`; empty stores no kind, which reads as `order`.
 
     Returns:
         A human-readable result, or an "Error: ..." line. The whole call is
@@ -759,6 +760,7 @@ def _mcp_add_chain(task_ids: list[str], reason: str, project_dir: str, verb: str
             project_dir=p, driver=driver, database=database,
             domain_config=domain_config, task_ids=task_ids,
             reason=reason or None, actor=MCP_ACTOR, authority="accepted",
+            kind=kind or None,
         )
     except ValueError as exc:
         return f"Error: {exc}"
@@ -775,6 +777,8 @@ def _mcp_add_chain(task_ids: list[str], reason: str, project_dir: str, verb: str
     )
     if reason and result.created:
         lines.append(f"  reason: {reason}")
+    if kind and result.created:
+        lines.append(f"  kind: {kind}")
     return "\n".join(lines)
 
 
@@ -917,6 +921,7 @@ def seldon_task_precede(
     after_id: str,
     project_dir: str = ".",
     reason: str = "",
+    kind: str = "",
 ) -> str:
     """Record that one ResearchTask must finish before another starts.
 
@@ -931,8 +936,10 @@ def seldon_task_precede(
         after_id: Successor ResearchTask id (full UUID or prefix)
         project_dir: Path to project root
         reason: Optional free text stored on the edge
+        kind: AD-034-R48: `reads` or `order` (finish-to-start), or `writes` (never run at once, either first);
+            empty stores no kind, which reads as `order`
     """
-    return _mcp_add_chain([before_id, after_id], reason, project_dir, "Precedes")
+    return _mcp_add_chain([before_id, after_id], reason, project_dir, "Precedes", kind)
 
 
 @_tool()

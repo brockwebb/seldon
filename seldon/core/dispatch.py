@@ -291,10 +291,12 @@ _HOSTNAME_RE = re.compile(
 #: not a docstring. Every one of them puts the ordering in the machine-read place and leaves
 #: the comment as a comment. The name is taken from systemd for that reason.
 HEADER_AFTER = "After"
-AFTER_GRAMMAR = ("`**After:** none`, or `**After:** <ref>[, <ref> ...]` where each ref is a "
+AFTER_GRAMMAR = ("`**After:** none`, or `**After:** <ref>[ (reads|writes|order)][, <ref> ...]` where each ref is a "
                  "cc_tasks file stem (with or without `.md`) or an artifact id prefix of 8 or "
                  "more hex characters, optionally qualified `<project>:<ref>` for a task in "
-                 "another project's graph (a cross-project wait, AD-038-R8)")
+                 "another project's graph (a cross-project wait, AD-038-R8), and the optional "
+                 "parenthesised kind says why the order exists (AD-034-R48; a bare ref is `order`, "
+                 "and a cross-project ref cannot be `writes`)")
 #: `none` must LEAD the value, for the reason `_NETWORK_NONE_RE` gives: a `none` matched
 #: anywhere would read "after the scan, none of the report tasks" as declaring no predecessor.
 _AFTER_NONE_RE = re.compile(r"^[\s`*_]*none\b", re.IGNORECASE)
@@ -309,41 +311,68 @@ _AFTER_ID_RE = re.compile(r"^[0-9a-f]{%d,}$" % AFTER_ID_MIN_HEX)
 #: cross-project wait on the created task (the other graph is read, never written); the ref is resolved there by the
 #: same rule a local ref is. The project is a directory-style name, so no `:` or `/` inside it.
 _AFTER_XREF_RE = re.compile(r"^(?P<project>[A-Za-z0-9][A-Za-z0-9._-]*):(?P<ref>.+)$")
+#: SEL-097 (AD-034-R48): an entry's trailing `(<kind>)`. Any parenthesised text is taken as a kind and checked against
+#: the vocabulary, so `X (later)` is refused as an unknown kind, naming the entry, not read as part of a ref.
+_AFTER_KIND_RE = re.compile(r"^(?P<item>.*?)\s*\(\s*(?P<kind>[^()]*?)\s*\)$")
 
 
 def parse_after(value: str | None) -> dict:
-    """The After header against :data:`AFTER_GRAMMAR`: `{kind, refs, error}`.
+    """The After header against :data:`AFTER_GRAMMAR`: `{kind, refs, edge_kinds, error}`.
 
     `kind` is `none` or `refs` when the value parses, and `None` when it does not — in which
     case `error` says which part failed and quotes the grammar. The header is OPTIONAL: a
     `value` of None is `{"kind": "absent"}`, which means no edges, as before this existed.
+
+    `edge_kinds` (SEL-097, AD-034-R48) maps each ref to the kind its entry named, `reads`, `writes` or `order`, and
+    to None for a bare entry, which reads as `order` and is written with no kind, as every edge before it was. An
+    unknown kind, a `writes` on a cross-project ref (it names another repository, which shares no path with this
+    one), or one ref given two kinds is refused, naming the entry.
     """
+    from seldon.core.precedence import EDGE_KINDS, KIND_WRITES
     if value is None:
-        return {"kind": "absent", "refs": [], "error": None}
+        return {"kind": "absent", "refs": [], "edge_kinds": {}, "error": None}
     stripped = value.strip()
     if not stripped:
-        return {"kind": None, "refs": [],
+        return {"kind": None, "refs": [], "edge_kinds": {},
                 "error": f"After header is empty; expected {AFTER_GRAMMAR}"}
     if _AFTER_NONE_RE.match(stripped):
-        return {"kind": "none", "refs": [], "error": None}
+        return {"kind": "none", "refs": [], "edge_kinds": {}, "error": None}
     # A trailing sentence period is prose, the way it is in the Network header's allowlist.
     stripped = stripped[:-1] if stripped.endswith(".") else stripped
     items = [r.strip().strip("`").strip() for r in stripped.split(",")]
-    refs, bad = [], []
+    refs, bad, wrong_kind, edge_kinds = [], [], [], {}
     for item in items:
+        entry, kind = item, None
+        k = _AFTER_KIND_RE.match(item)
+        if k:
+            item, kind = k.group("item").strip().strip("`").strip(), k.group("kind")
+            if kind not in EDGE_KINDS:
+                wrong_kind.append(f"{entry!r} names kind {kind!r}, not one of {', '.join(EDGE_KINDS)}")
+                continue
         x = _AFTER_XREF_RE.match(item)
         m = _AFTER_REF_RE.match(x.group("ref") if x else item)
         if not item or not m:
-            bad.append(item)
+            bad.append(entry)
             continue
         stem = f"{x.group('project')}:{m.group('stem')}" if x else m.group("stem")
+        if x and kind == KIND_WRITES:
+            wrong_kind.append(f"{entry!r} is a cross-project wait, which cannot be `{KIND_WRITES}`: another "
+                              f"repository shares no path with this one")
+            continue
+        if stem in edge_kinds and edge_kinds[stem] != kind:
+            wrong_kind.append(f"{entry!r} gives {stem!r} a second kind (it was {edge_kinds[stem] or 'bare'})")
+            continue
         if stem not in refs:
             refs.append(stem)
+            edge_kinds[stem] = kind
+    if wrong_kind:
+        return {"kind": None, "refs": [], "edge_kinds": {},
+                "error": f"After header kinds refused: {'; '.join(wrong_kind)}; expected {AFTER_GRAMMAR}"}
     if bad:
-        return {"kind": None, "refs": [],
+        return {"kind": None, "refs": [], "edge_kinds": {},
                 "error": (f"After header entries are not refs: "
                           f"{', '.join(repr(b) for b in bad)}; expected {AFTER_GRAMMAR}")}
-    return {"kind": "refs", "refs": refs, "error": None}
+    return {"kind": "refs", "refs": refs, "edge_kinds": edge_kinds, "error": None}
 
 
 def after_ref_is_id(ref: str) -> bool:
@@ -654,7 +683,7 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
 
     Args:
         candidates: `{task_id, concurrency}` rows in FIFO order (decision 9), each eligible
-            on every criterion except concurrency.
+            on every criterion except concurrency. A row may carry `writes_with` (SEL-097).
         running: `{task_id, concurrency}` for every task a dispatcher claim holds.
         max_parallel: `dispatch.max_parallel`.
         resources: `dispatch.resources`.
@@ -663,7 +692,13 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         `{"launch": [task_id, ...], "deferred": {task_id: {reason, with, overlap}}}`.
         `reason` is `exclusive_waits` (an exclusive task waiting for others to finish),
         `exclusive` (something exclusive holds or is waiting for everything), `overlap`
-        (shared Touches) or `max_parallel`.
+        (shared Touches), `writes_edge` (SEL-097) or `max_parallel`.
+
+    **A `writes` pair is held apart, not ordered (SEL-097, AD-034-R48).** A candidate whose `writes_with` names a task
+    that is running, or that this pass has already chosen to launch, waits as `writes_edge`, whatever either one
+    declared. A waiting partner holds nothing back: either may go first, so the first of the two in FIFO order that is
+    otherwise free launches (Bernstein's output dependence needs exclusion, not order). The check is made before every
+    other one, lane rows included, so a lane slot cannot run a pair together either.
 
     **Waiting tasks hold their resources.** A candidate deferred for any reason reserves what
     it declared, so a later candidate that overlaps it cannot overtake it when a slot frees:
@@ -691,8 +726,19 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     held = [{"task_id": r["task_id"], "concurrency": r["concurrency"]} for r in running]
     slots = max_parallel - len(running)
     launch, deferred = [], {}
+    # SEL-097: everything in flight, lane tasks included, for the `writes` pair check.
+    in_flight = [r["task_id"] for r in running] + [h["task_id"] for h in lane_held]
     for cand in candidates:
         c = cand["concurrency"]
+        partners = [t for t in in_flight + launch if t in set(cand.get("writes_with") or ())]
+        if partners:
+            deferred[cand["task_id"]] = {"reason": DEFERRED_WRITES_EDGE, "with": partners, "overlap": []}
+            # It reserves what it declared, as every waiting candidate does, so the FIFO order above it stands.
+            if lane and cand.get("lane"):
+                lane_held.append({"task_id": cand["task_id"], "concurrency": lane_decl})
+            else:
+                held.append(cand)
+            continue
         if lane and cand.get("lane"):
             # SEL-070 (REVIEW-002 F-05, AD-038-R40 as amended by ADDENDUM 20): another lane task is not an overlap.
             # Every lane task holds the same `writes`, so checking it against `lane_held` made two lane tasks always
@@ -744,6 +790,9 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         held.append(cand)
     return {"launch": launch, "deferred": deferred}
 
+
+#: SEL-097 (AD-034-R48): `plan_launches`' deferral of a candidate whose `writes` partner is running or launching.
+DEFERRED_WRITES_EDGE = "writes_edge"
 
 #: Predecessor states that let a successor run (DN-006 decision 2, c2). `blocked` and `rejected`
 #: are deliberately absent: a successor whose predecessor is blocked is a successor whose
@@ -3053,6 +3102,10 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
            "framework_layer": cand["headers"].get(HEADER_LAYER),
            # AD-035: what the header asked for (a role, an id) and, when refused, why.
            "model": cand.get("model")}
+    if task.get("writes_with"):
+        # SEL-097 (AD-034-R48): the tasks a `writes` edge joins to this one, which `plan_launches` never runs beside
+        # it. Absent when there are none, so every row without such an edge is the row it was.
+        out["writes_with"] = list(task["writes_with"])
     if not cand["candidate"]:
         out["criteria"] = {}
         out["eligible"] = False
@@ -3070,11 +3123,19 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
                "ok": (task["state"] in DISPATCHABLE_STATES and task_file.is_file()
                       and is_tracked(project_dir, task_file))}
     preds = task.get("predecessors") or []
-    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED]
+    # SEL-097 (AD-034-R48): a `writes` edge is an output dependence, not an order: c2 does not wait for that
+    # predecessor's completion, and `plan_launches` holds the two apart instead. `reads` and `order` (and an edge
+    # with no kind) keep finish-to-start.
+    from seldon.core.precedence import KIND_WRITES, edge_kind
+    writes_preds = [p for p in preds if edge_kind(p.get("kind")) == KIND_WRITES]
+    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED and p not in writes_preds]
     c["c2"] = {"predecessors": len(preds),
                "unsatisfied": [{"id": p.get("artifact_id"), "state": p.get("state")}
                                for p in unsatisfied],
                "ok": not unsatisfied}
+    if writes_preds:
+        # Present only when the task has a `writes` predecessor, so a task with none records c2 exactly as before.
+        c["c2"]["writes_not_waited"] = [{"id": p.get("artifact_id"), "state": p.get("state")} for p in writes_preds]
     c["c3"] = {"addenda": [p.name for p in addenda_for(task_file)],
                "superseding": sup.name if sup else None, "ok": sup is None}
     c["c4"] = {"spend_header": headers[HEADER_SPEND], "declared_tokens": tokens,

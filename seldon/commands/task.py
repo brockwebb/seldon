@@ -537,13 +537,14 @@ def task_supersede(task_id, reason, superseded_by):
     _terminal_transition(task_id, "superseded", reason, superseded_by)
 
 
-def _precede_body(task_ids, reason, verb):
+def _precede_body(task_ids, reason, verb, kind=None):
     """Shared body for `task precede` and `task chain`.
 
     Args:
         task_ids: Two or more task ids or unambiguous prefixes, in execution order.
         reason: Optional free text stored on every edge written by this call.
         verb: Word used in the output line ('Precedes' or 'Chained').
+        kind: AD-034-R48's `reads`, `writes` or `order`, stored on every edge written; None stores none (`order`).
 
     Raises:
         SystemExit: With a diagnostic on stderr on any validation failure. The
@@ -555,7 +556,7 @@ def _precede_body(task_ids, reason, verb):
         result = precedence.add_chain(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, task_ids=list(task_ids), reason=reason,
-            actor=CLI_ACTOR, authority="accepted", session_id=session_id,
+            actor=CLI_ACTOR, authority="accepted", session_id=session_id, kind=kind,
         )
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
@@ -573,6 +574,14 @@ def _precede_body(task_ids, reason, verb):
         )
     if reason and result.created:
         click.echo(f"  reason: {reason}")
+    if kind and result.created:
+        click.echo(f"  kind: {kind}")
+
+
+#: SEL-097 (AD-034-R48): `--kind` on `task precede` and `task chain`. Unset writes no kind, which reads as `order`.
+_KIND_HELP = ("Why the order exists (AD-034-R48): `reads` (the successor reads what the predecessor writes) and "
+              "`order` wait finish-to-start; `writes` (both write the same paths, neither needs the other's result) "
+              "is never run at once and either may go first. Unset stores no kind, which reads as `order`.")
 
 
 @task_group.command("precede")
@@ -582,18 +591,20 @@ def _precede_body(task_ids, reason, verb):
     "--reason", default=None,
     help="Why the successor waits on the predecessor. Stored on the edge.",
 )
-def task_precede(before_id, after_id, reason):
+@click.option("--kind", type=click.Choice(precedence.EDGE_KINDS), default=None, help=_KIND_HELP)
+def task_precede(before_id, after_id, reason, kind):
     """Record that BEFORE_ID must finish before AFTER_ID starts.
 
     Finish-to-start ordering (AD-029). Advisory: nothing is blocked, but the
     successor is reported as waiting until the predecessor is completed,
-    verified, superseded or withdrawn.
+    verified, superseded or withdrawn. With `--kind writes` (AD-034-R48) the two
+    are held apart instead: never run at once, and either may go first.
 
     The `precedes` subgraph must stay acyclic — an edge that would close a cycle
     is refused and the error names the cycle. Re-running an edge that already
-    exists is a no-op.
+    exists is a no-op; re-running it with a different kind is refused.
     """
-    _precede_body([before_id, after_id], reason, "Precedes")
+    _precede_body([before_id, after_id], reason, "Precedes", kind)
 
 
 @task_group.command("chain")
@@ -602,7 +613,8 @@ def task_precede(before_id, after_id, reason):
     "--reason", default=None,
     help="Why the tasks are ordered this way. Stored on every edge written.",
 )
-def task_chain(task_ids, reason):
+@click.option("--kind", type=click.Choice(precedence.EDGE_KINDS), default=None, help=_KIND_HELP)
+def task_chain(task_ids, reason, kind):
     """Order a whole sequence of tasks: TASK_IDS in execution order.
 
     `seldon task chain A B C` writes A → B and B → C. All-or-nothing: if any
@@ -614,7 +626,7 @@ def task_chain(task_ids, reason):
             "Error: a chain needs at least two tasks.", err=True
         )
         raise SystemExit(1)
-    _precede_body(task_ids, reason, "Chained")
+    _precede_body(task_ids, reason, "Chained", kind)
 
 
 @task_group.command("unprecede")

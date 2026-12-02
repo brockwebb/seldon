@@ -13,9 +13,12 @@ def research_config():
 def test_load_domain_config(research_config):
     assert research_config.domain == "research"
     # 0.3 — AD-029 added the `precedes` relationship type.
+    # 0.5 — AD-034-R48 (SEL-097) added `kind` (reads | writes | order) on `precedes`.
     # The exact value moves with every schema change; what this test is about is
-    # that the config declares a parseable version at all.
-    assert tuple(int(part) for part in research_config.version.split(".")) >= (0, 3)
+    # that the config declares a parseable version at all, and at least the last one pinned.
+    assert tuple(int(part) for part in research_config.version.split(".")) >= (0, 5)
+    kind = research_config.get_relationship_properties("precedes")["kind"]
+    assert kind.values == ["reads", "writes", "order"] and kind.default == "order"
     assert "Result" in research_config.artifact_types
     assert "ResearchTask" in research_config.artifact_types
     # AD-030: + Document, Section, Ruling, Passage. The count is pinned in

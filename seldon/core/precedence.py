@@ -57,6 +57,32 @@ SATISFIED_PREDECESSOR_STATES = frozenset(
 #: How a task is rendered inside an error message or a chain.
 SHORT_ID = 8
 
+#: AD-034-R48 (SEL-097): the edge's `kind`, why the order exists, in Bernstein's (1966) terms. `reads` is a flow
+#: dependence and `order` an order with no data reason: both are finish-to-start (AD-029). `writes` is an output
+#: dependence: the two tasks are never run at once, either may go first, and the successor does not wait on the
+#: predecessor's completion. The vocabulary is declared on the relationship in `seldon/domain/research.yaml`
+#: (`values`, `default`); `tests/test_sel097_precedes_kind.py` pins these names to it.
+KIND_READS = "reads"
+KIND_WRITES = "writes"
+KIND_ORDER = "order"
+EDGE_KINDS = (KIND_READS, KIND_WRITES, KIND_ORDER)
+#: An edge with no stored kind: every edge written before AD-034-R48, which no migration rewrites.
+KIND_DEFAULT = KIND_ORDER
+
+
+def edge_kind(stored: Optional[str]) -> str:
+    """The kind an edge reads as: its stored `kind`, or `order` when it has none (AD-034-R48)."""
+    return stored if stored else KIND_DEFAULT
+
+
+def check_kind(kind: Optional[str]) -> Optional[str]:
+    """`kind` when it is one of :data:`EDGE_KINDS` (or None, for no kind given); raises ValueError otherwise."""
+    if kind is not None and kind not in EDGE_KINDS:
+        raise ValueError(
+            f"Unknown '{REL_TYPE}' kind {kind!r}; expected one of {', '.join(EDGE_KINDS)} (AD-034-R48)."
+        )
+    return kind
+
 Pair = Tuple[str, str]
 
 
@@ -78,10 +104,16 @@ class PrecedesEdge:
     from_type: Optional[str]
     to_type: Optional[str]
     reason: Optional[str] = None
+    #: The stored `kind` (AD-034-R48), None on an edge that has none; :attr:`effective_kind` is how it reads.
+    kind: Optional[str] = None
 
     @property
     def pair(self) -> Pair:
         return (self.from_id or "", self.to_id or "")
+
+    @property
+    def effective_kind(self) -> str:
+        return edge_kind(self.kind)
 
 
 def read_edges(session) -> List[PrecedesEdge]:
@@ -116,7 +148,7 @@ def read_edges(session) -> List[PrecedesEdge]:
         f"MATCH (a:Artifact)-[r:{REL_TYPE_UPPER}]->(b:Artifact) "
         "RETURN a.artifact_id AS from_id, b.artifact_id AS to_id, "
         "       a.artifact_type AS from_type, b.artifact_type AS to_type, "
-        "       r.reason AS reason "
+        "       r.reason AS reason, r.kind AS kind "
         "ORDER BY a.created_at, b.created_at"
     ).data()
     return [
@@ -126,6 +158,7 @@ def read_edges(session) -> List[PrecedesEdge]:
             from_type=r["from_type"],
             to_type=r["to_type"],
             reason=r["reason"],
+            kind=r["kind"],
         )
         for r in records
     ]
@@ -193,6 +226,16 @@ def read_pairs(session) -> List[Pair]:
         Pairs for every edge whose endpoints both carry an artifact_id.
     """
     return [e.pair for e in read_edges(session) if e.from_id and e.to_id]
+
+
+def read_waiting_pairs(session) -> List[Pair]:
+    """The pairs whose successor waits for its predecessor to finish: every edge but a `writes` one (AD-034-R48).
+
+    A `writes` edge holds its two tasks apart and orders neither, so the readiness surfaces (`task list`, `seldon go`,
+    the start warning) do not report its successor as waiting, which is what the dispatcher's c2 does with it.
+    """
+    return [e.pair for e in read_edges(session)
+            if e.from_id and e.to_id and e.effective_kind != KIND_WRITES]
 
 
 def read_task_states(session) -> Dict[str, str]:
@@ -779,6 +822,7 @@ def add_chain(
     actor: str = "human",
     authority: str = "accepted",
     session_id: Optional[str] = None,
+    kind: Optional[str] = None,
 ) -> ChainResult:
     """Write the consecutive `precedes` pairs of a chain of tasks.
 
@@ -803,6 +847,10 @@ def add_chain(
         actor: Actor string written to the events.
         authority: Authority string written to the events.
         session_id: Optional Seldon session id recorded on the events.
+        kind: AD-034-R48's `reads`, `writes` or `order`, stored on every edge this call writes. None stores no kind,
+            which reads as `order`, exactly as every edge written before the kind existed. An existing pair whose
+            kind reads differently is refused, not skipped: the call would otherwise report "already recorded" for
+            an edge that does not say what was asked.
 
     Returns:
         A :class:`ChainResult` describing what was written and what was skipped.
@@ -810,12 +858,14 @@ def add_chain(
     Raises:
         ValueError: If fewer than two ids are given, an id is unknown or
             ambiguous, an endpoint is not a ResearchTask, a pair is a self-loop,
-            or a pair would close a cycle. Nothing is written in any of those
-            cases.
+            or a pair would close a cycle, an unknown kind is given, or an existing
+            pair's kind differs from the one asked for. Nothing is written in any
+            of those cases.
     """
     from seldon.core.artifacts import commit_writes, plan_link, resolve_artifact_id
     from seldon.core.graph import get_artifact
 
+    check_kind(kind)
     if len(task_ids) < 2:
         raise ValueError(
             f"'{REL_TYPE}' needs at least two tasks; got {len(task_ids)}."
@@ -834,12 +884,19 @@ def add_chain(
                     f"'{short(full_id)}' is a {actual}, not a {ARTIFACT_TYPE}: "
                     f"'{REL_TYPE}' orders tasks only."
                 )
-        working = set(read_pairs(session))
+        stored = {e.pair: e.effective_kind for e in read_edges(session) if e.from_id and e.to_id}
+        working = set(stored)
 
     created: List[Pair] = []
     skipped: List[Pair] = []
     for before, after in zip(resolved, resolved[1:]):
         if (before, after) in working:
+            if kind is not None and stored.get((before, after), edge_kind(kind)) != kind:
+                raise ValueError(
+                    f"{short(before)} → {short(after)} is already recorded as "
+                    f"'{stored[(before, after)]}', not '{kind}'. Remove it with "
+                    f"`seldon task unprecede {short(before)} {short(after)}` and record it again."
+                )
             skipped.append((before, after))
             continue
         cycle = cycle_if_added(working, before, after)
@@ -857,6 +914,8 @@ def add_chain(
     # the per-edge checks, and every edge then goes down in one ledger append
     # (SEL-007), so a chain cannot land half-written.
     rel_properties = {"reason": reason} if reason else {}
+    if kind is not None:
+        rel_properties["kind"] = kind
     writes = [
         plan_link(
             driver=driver,
@@ -976,11 +1035,14 @@ def precedence_view(session, open_state_set: Iterable[str]) -> Dict[str, Any]:
     # satisfied ones. A surface that skips the overlay can under-report what is ready, never over-report it.
     external = {r["id"]: list(r["external"]) for r in records if r["id"] and r["external"]}
 
-    pairs = read_pairs(session)
+    edges = [e for e in read_edges(session) if e.from_id and e.to_id]
+    pairs = [e.pair for e in edges]
+    # AD-034-R48: a `writes` edge orders neither task, so its successor is not waiting on it.
+    waiting = [e.pair for e in edges if e.effective_kind != KIND_WRITES]
     open_set = set(open_state_set)
 
     waits_on = {
-        tid: unsatisfied_predecessors(tid, pairs, states) + external.get(tid, [])
+        tid: unsatisfied_predecessors(tid, waiting, states) + external.get(tid, [])
         for tid in states
     }
     ready = [
@@ -1031,7 +1093,7 @@ def transition_warnings(
         return []
 
     with driver.session(database=database) as session:
-        pairs = read_pairs(session)
+        pairs = read_waiting_pairs(session)
         states = read_task_states(session)
 
     unmet = unsatisfied_predecessors(artifact_id, pairs, states)

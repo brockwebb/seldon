@@ -1,5 +1,5 @@
 domain: research
-version: "0.4"
+version: "0.5"
 
 # System properties set automatically on every artifact, regardless of type:
 #   artifact_id    — UUID, set at creation
@@ -1029,6 +1029,17 @@ relationship_types:
       reason:
         required: false
         description: "Why the successor waits on the predecessor (free text)"
+      kind:
+        # AD-034-R48 (SEL-097): why the order exists, Bernstein's (1966) data dependences. `reads` is a flow
+        # dependence (the successor reads what the predecessor writes; finish-to-start, as AD-029). `writes` is an
+        # output dependence (both write the same paths and neither needs the other's result): the planner never runs
+        # the two at once, either may go first, and the successor's c2 does not wait on the predecessor. `order` is an
+        # order with no data reason (finish-to-start). An edge with no kind reads as `order`, so every edge written
+        # before 0.5 keeps its meaning and none is rewritten.
+        required: false
+        values: [reads, writes, order]
+        default: order
+        description: "reads | writes | order (AD-034-R48); absent reads as order"
   validates:
     from_types: [Result]
     to_types: [Result]

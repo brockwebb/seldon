@@ -442,13 +442,27 @@ def read_after(text: str, driver, database: str) -> list:
     Raises:
         ValueError: The header does not parse, or a ref does not resolve to exactly one task.
     """
+    return [pred for pred, _ in read_after_edges(text, driver, database)]
+
+
+def read_after_edges(text: str, driver, database: str) -> list:
+    """`(predecessor id, kind)` for each local entry of the After header, in the order given (SEL-097).
+
+    `kind` is the entry's `reads`, `writes` or `order` (AD-034-R48), or None for a bare entry, which is written with
+    no kind and reads as `order`, as every edge registered before the kind existed.
+
+    Raises:
+        ValueError: The header does not parse (an unknown kind included, naming the entry), or a ref does not resolve
+            to exactly one task.
+    """
     parsed = parse_after(_header_value(text, HEADER_AFTER))
     if parsed["kind"] is None:
         raise ValueError(f"{AFTER_UNRESOLVED}: {parsed['error']} Nothing was written.")
     local = [r for r in parsed["refs"] if ":" not in r]
     if not local:
         return []
-    return resolve_after_refs(driver, database, local, refuse_filings=True)
+    ids = resolve_after_refs(driver, database, local, refuse_filings=True)
+    return [(pred, parsed["edge_kinds"].get(ref)) for ref, pred in zip(local, ids)]
 
 
 def read_after_waits(text: str, project_dir: Path, config: dict) -> list:
@@ -478,21 +492,26 @@ def read_after_waits(text: str, project_dir: Path, config: dict) -> list:
 
 
 def write_after_edges(*, project_dir, driver, database, domain_config, session_id,
-                      predecessor_ids, task_id, actor) -> int:
+                      predecessor_ids, task_id, actor, kinds: dict | None = None) -> int:
     """One `precedes` edge per declared predecessor, through `add_chain`.
 
     Idempotent: `add_chain` skips a pair that already exists, which is what makes
     re-registering a task file a no-op rather than a second edge.
+
+    `kinds` (SEL-097, AD-034-R48) maps a predecessor id to the kind its After entry named; an id it does not name, or
+    names as None, is written with no kind, which reads as `order`.
     """
     from seldon.core.precedence import add_chain
 
+    kinds = kinds or {}
     written = 0
     for pred in predecessor_ids:
         result = add_chain(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, task_ids=[pred, task_id],
             reason="declared in the task file's **After:** header",
-            actor=actor, authority="accepted", session_id=session_id)
+            actor=actor, authority="accepted", session_id=session_id,
+            kind=kinds.get(pred))
         written += len(result.created)
     return written
 
@@ -1546,9 +1565,13 @@ def register_task_file(
     if is_filing:
         # AD-036-R17: no other header a filing sets is read, so none of them can refuse it or wait it on anything.
         predecessors, external_waits, answered, answered_all = [], [], None, []
+        after_kinds: dict = {}
         found_in = {"found_in": None}
     else:
-        predecessors = read_after(text, driver, database)
+        # SEL-097 (AD-034-R48): each entry's kind rides to its edge; a bare entry writes none.
+        after_edges_declared = read_after_edges(text, driver, database)
+        predecessors = [pred for pred, _ in after_edges_declared]
+        after_kinds = {pred: kind for pred, kind in after_edges_declared if kind}
         # SEL-008: `<project>:<ref>` entries are waits on tasks in other projects' graphs, resolved there now and
         # recorded on the created task in its one `artifact_created` line.
         external_waits = read_after_waits(text, project_dir, config)
@@ -1660,9 +1683,9 @@ def register_task_file(
     after_edges = write_after_edges(
         project_dir=project_dir, driver=driver, database=database,
         domain_config=domain_config, session_id=session_id,
-        predecessor_ids=predecessors, task_id=artifact_id, actor=actor)
+        predecessor_ids=predecessors, task_id=artifact_id, actor=actor, kinds=after_kinds)
     if predecessors:
-        say(f"  after: {', '.join(p[:8] for p in predecessors)} "
+        say(f"  after: {', '.join(p[:8] + (f' ({after_kinds[p]})' if p in after_kinds else '') for p in predecessors)} "
             f"({after_edges} precedes edge(s) written)")
     if external_waits:
         from seldon.core.precedence import short

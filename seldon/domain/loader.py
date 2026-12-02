@@ -12,11 +12,23 @@ class PropertyDef(BaseModel):
     description: str = ""
     required: bool = False
     category: str = "documentation"
+    #: The closed vocabulary of the property, when it has one (SEL-097: a `precedes` edge's `kind`, AD-034-R48).
+    #: `None` is free text, which is every property declared before 0.5.
+    values: Optional[List[str]] = None
+    #: How an absent value reads. Declared beside `values` so a reader never invents the default itself.
+    default: Optional[str] = None
 
     @model_validator(mode="after")
     def set_category_from_required(self) -> "PropertyDef":
         if self.required:
             self.category = "required"
+        return self
+
+    @model_validator(mode="after")
+    def default_is_a_value(self) -> "PropertyDef":
+        # A default outside the vocabulary would make every absent value read as one the writer refuses.
+        if self.default is not None and self.values is not None and self.default not in self.values:
+            raise ValueError(f"default {self.default!r} is not one of the declared values {self.values}")
         return self
 
 
@@ -262,3 +274,11 @@ def validate_relationship_properties(
         raise ValueError(
             f"'{rel_type}' requires propert{'ies' if len(missing) > 1 else 'y'} {missing}."
         )
+
+    # SEL-097 (AD-034-R48): a property with a closed vocabulary accepts only its declared values.
+    for name in sorted(supplied):
+        allowed = declared[name].values
+        if allowed is not None and properties[name] not in allowed:
+            raise ValueError(
+                f"'{rel_type}' property '{name}' must be one of {allowed}; got {properties[name]!r}."
+            )
