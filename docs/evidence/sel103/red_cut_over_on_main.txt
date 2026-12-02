@@ -1,0 +1,81 @@
+main 03261deb7b4a8459f9ce630035ec357584cec5c2
+E         Error: No such command 'cut-over'.
+E         
+E       assert 'append' in "Usage: events [OPTIONS] COMMAND [ARGS]...\nTry 'events --help' for help.\n\nError: No such command 'cut-over'.\n"
+E        +  where "Usage: events [OPTIONS] COMMAND [ARGS]...\nTry 'events --help' for help.\n\nError: No such command 'cut-over'.\n" = <Result SystemExit(2)>.output
+
+tests/test_sel103_cut_over.py:267: AssertionError
+_______________ test_cut_over_then_two_parallel_tasks_then_back ________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-3779/test_cut_over_then_two_paralle0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x16af75f70>
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_cut_over_then_two_parallel_tasks_then_back(tmp_path, neo4j_driver, clean_test_db, dc):
+        p = make_project(tmp_path, dispatch_extra=PARALLEL)
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+        _seed(p)   # commits the registrations' lines too: a clean tree, as the cut-over requires
+        before = (p / STORE).read_bytes()
+        assert git(p, "status", "--porcelain").stdout == ""
+    
+        res = run_cli(p, events_group, ["cut-over"])
+>       assert res.exit_code == 0, res.output
+E       AssertionError: Usage: events [OPTIONS] COMMAND [ARGS]...
+E         Try 'events --help' for help.
+E         
+E         Error: No such command 'cut-over'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_sel103_cut_over.py:123: AssertionError
+_______________ test_dry_run_prints_the_steps_and_writes_nothing _______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-3779/test_dry_run_prints_the_steps_0')
+
+    def test_dry_run_prints_the_steps_and_writes_nothing(tmp_path):
+        p = _tracked_project(tmp_path)
+        head = git(p, "rev-parse", "HEAD").stdout.strip()
+        res = _cut(p, "--dry-run")
+>       assert res.exit_code == 0, res.output
+E       AssertionError: Usage: events [OPTIONS] COMMAND [ARGS]...
+E         Try 'events --help' for help.
+E         
+E         Error: No such command 'cut-over'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_sel103_cut_over.py:216: AssertionError
+_ test_a_straggler_append_to_the_tracked_path_is_carried_into_the_common_store _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-3779/test_a_straggler_append_to_the0')
+
+    def test_a_straggler_append_to_the_tracked_path_is_carried_into_the_common_store(tmp_path):
+        """A process that resolved the tracked path before the placement changed and appends after the file is removed
+        re-creates it (`events._open_locked` opens with O_CREAT). The cut-over carries such lines into the common store and
+        removes the file, so no line is lost and the tree is left clean."""
+        from seldon.core import event_ref as CE
+        from seldon.core import events as EV
+        p = _tracked_project(tmp_path)
+        tracked = p / STORE
+>       real = CE._commit_cut
+               ^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.event_ref' has no attribute '_commit_cut'
+
+tests/test_sel103_cut_over.py:295: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel103_cut_over.py::test_refuses_the_wrong_branch_and_a_second_cut_over
+FAILED tests/test_sel103_cut_over.py::test_refuses_a_session_in_flight - Asse...
+FAILED tests/test_sel103_cut_over.py::test_refuses_a_held_pass_lease - Assert...
+FAILED tests/test_sel103_cut_over.py::test_refuses_a_dirty_tree - AssertionEr...
+FAILED tests/test_sel103_cut_over.py::test_refuses_a_store_that_is_not_an_append_to_the_ref
+FAILED tests/test_sel103_cut_over.py::test_cut_over_then_two_parallel_tasks_then_back
+FAILED tests/test_sel103_cut_over.py::test_dry_run_prints_the_steps_and_writes_nothing
+FAILED tests/test_sel103_cut_over.py::test_a_straggler_append_to_the_tracked_path_is_carried_into_the_common_store
+8 failed in 22.40s

@@ -302,3 +302,285 @@ def origin_findings(project_dir: Path, config: dict | None = None) -> list:
                 f"lines this store does not hold. A store has one writer machine (AD-040-R1); find the other sealer"]
     return [f"{remote}'s {REF} ({there[:12]}) and the local seal ({local[:12]}) have diverged: two stores were sealed "
             f"to one ref, and neither is an append of the other"]
+
+
+# ------------------------------------------------------------------ the cut-over (SEL-103, AD-040-R5, section 8)
+#
+# A repository moves from the tracked placement to the common directory by one cut-over that keeps its history
+# (AD-040-R5), and moves back by the reversal AD-040 section 8 names. Both run under the pass lease, with no dispatched
+# session in flight, on a clean tree on the configured branch: the store is the file every session appends to, so no
+# one may be appending through the old path while it moves (SEL-103's `**Exclusive:** yes`).
+
+#: The comment the cut-over writes above the placement line it adds to seldon.yaml's `event_store:` block.
+PLACEMENT_COMMENT = ("  # SEL-103 (AD-040-R5): written by `seldon events cut-over`; `seldon events cut-over --back` "
+                     "sets it to working_tree (AD-040 section 8).\n")
+
+
+class CutOverRefused(RuntimeError):
+    """The cut-over (or its reversal) was not made. The message names why; nothing was written unless it says so."""
+
+
+def _set_placement(text: str, value: str) -> str:
+    """seldon.yaml's text with `event_store.placement` set to `value`, every other byte kept (comments included).
+
+    Text, not a parse-and-dump: seldon.yaml's comments are its documentation, and a yaml dump drops them. The caller
+    reads the placement back, so an edit that did not land as intended is refused."""
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, ln in enumerate(lines) if ln.rstrip() == "event_store:"), None)
+    if start is None:
+        sep = "" if not text or text.endswith("\n") else "\n"
+        return text + sep + "event_store:\n" + PLACEMENT_COMMENT + f"  placement: {value}\n"
+    end = start + 1
+    while end < len(lines) and (not lines[end].strip() or lines[end][0] in " \t"):
+        end += 1
+    for i in range(start + 1, end):
+        if lines[i].strip().startswith("placement:"):
+            indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+            lines[i] = f"{indent}placement: {value}\n"
+            return "".join(lines)
+    # After the block's last non-blank line, so the block's own comments stay at its head.
+    last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
+    lines[last + 1:last + 1] = [PLACEMENT_COMMENT, f"  placement: {value}\n"]
+    return "".join(lines)
+
+
+def _attributes(text: str, rel: str, union: bool) -> str:
+    """`.gitattributes` text with the store's `merge=union` line dropped (`union` False) or present (True)."""
+    out = "".join(ln for ln in text.splitlines(keepends=True) if ln.split() != [rel, "merge=union"])
+    if union:
+        if out and not out.endswith("\n"):
+            out += "\n"
+        out += f"{rel} merge=union\n"
+    return out
+
+
+def _check_ready(project_dir: Path, cfg: dict, want_placement: str) -> list:
+    """Why the repository is not ready for a cut-over (or its reversal), the pass lease aside: empty when it is."""
+    from seldon.core import dispatch as D
+    from seldon.core import events as EV
+
+    why = []
+    have = EV.placement(project_dir)
+    if have != want_placement:
+        why.append(f"event_store.placement is {have!r}, not {want_placement!r}: "
+                   + ("the repository is already cut over" if have == EV.PLACEMENT_COMMON_DIR
+                      else "the repository is not cut over, so there is nothing to put back"))
+    branch = _out(_git(project_dir, "symbolic-ref", "--quiet", "--short", "HEAD"))
+    if branch != cfg["branch"]:
+        why.append(f"the checkout is on {branch or 'a detached HEAD'!r}, not the configured branch {cfg['branch']!r} "
+                   f"(dispatch.branch)")
+    dirty = _out(_git(project_dir, "status", "--porcelain", "--untracked-files=all")).splitlines()
+    if dirty:
+        why.append(f"the tree is not clean ({len(dirty)} path(s): {', '.join(d[3:] for d in dirty[:5])}): the "
+                   f"cut-over commits its own change alone, on a clean tree")
+    live = [x["stem"] for x in D.worktree_leases(project_dir, cfg) if x["held"] and x["alive"]]
+    if live:
+        why.append(f"{len(live)} dispatched session(s) in flight ({', '.join(live)}): each appends to the store, "
+                   f"which may not move under them")
+    return why
+
+
+def _commit_cut(project_dir: Path, message: str, paths: list) -> str:
+    """Commit the staged cut-over through the hooks (the tree was clean, so the index holds only it). Returns the
+    commit."""
+    done = _git(project_dir, "commit", "-q", "-m", message)
+    if done.returncode != 0:
+        raise CutOverRefused(f"the commit of {', '.join(paths)} was refused: {_err(done)}. The files are staged as "
+                             f"the cut-over left them; the common directory's store and {REF} are kept")
+    return _out(_git(project_dir, "rev-parse", "HEAD"))
+
+
+def _push_branch(project_dir: Path, remote: str, branch: str) -> dict:
+    """Push the branch by name, not forced. Never raises: the commit is made, and a failed push is reported."""
+    if _git(project_dir, "remote", "get-url", remote).returncode != 0:
+        return {"pushed": False, "reason": "no_remote"}
+    done = _git(project_dir, "push", "--quiet", remote, f"{branch}:{branch}", env={"GIT_TERMINAL_PROMPT": "0"})
+    if done.returncode != 0:
+        return {"pushed": False, "reason": "push_failed", "stderr": _err(done)[-500:]}
+    return {"pushed": True, "reason": None}
+
+
+def _stragglers(tracked: Path, store: Path) -> int:
+    """Carry lines appended to the tracked path after it was removed into the common store, and remove the file.
+
+    A process that resolved the store's path before seldon.yaml changed, and waited on the store's lock while the
+    cut-over held it, re-creates the tracked file when the lock frees (`events._open_locked` opens with O_CREAT). Its
+    line is carried, never dropped (AD-040-R4: a store line is never removed). Returns the bytes carried."""
+    from seldon.core.events import append_text, store_lock
+
+    if not tracked.exists():
+        return 0
+    with store_lock(tracked):
+        data = tracked.read_bytes()
+        if data:
+            append_text(store, data.decode("utf-8"))
+        tracked.unlink()
+    return len(data)
+
+
+def cut_over_plan(project_dir: Path, back: bool = False) -> list:
+    """The steps `cut_over` makes, in order, as lines for `--dry-run`."""
+    from seldon.core import events as EV
+
+    rel, remote = EV.EVENTS_FILENAME, remote_of(project_dir)
+    common = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
+    first = "take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch"
+    if back:
+        return [first,
+                f"seal {common} to {REF} (append-only proof against the ref's blob)",
+                f"copy the ref's blob to {rel}",
+                f"commit: {rel} added, `{rel} merge=union` restored in .gitattributes, event_store.placement: "
+                f"working_tree in seldon.yaml; the message names {REF} and its commit; {REF} is kept",
+                f"push the branch to {remote}"]
+    return [first,
+            f"seal {rel} to {REF} (refused unless the file is an append to the ref's blob, when the ref exists)",
+            f"copy {rel} byte for byte to {common}",
+            f"commit: {rel} removed, its `merge=union` line dropped from .gitattributes, event_store.placement: "
+            f"common_dir in seldon.yaml; the message names {REF} and its commit",
+            f"carry any straggler append to {rel} into {common}, and seal again",
+            f"declare the fetch refspec {FETCH_REFSPEC.format(remote=remote)}",
+            f"push the branch and {REF} to {remote}"]
+
+
+def cut_over(project_dir: Path, *, back: bool = False) -> dict:
+    """Move the event store to git's common directory (AD-040-R5), or back to the tracked file (`back`, section 8).
+
+    Returns `{commit, ref, lines, bytes, stragglers, refspec, push_branch, push_ref}`.
+
+    Raises:
+        CutOverRefused: The pass lease is held, a session is in flight, the tree is dirty, the checkout is not on the
+            configured branch, the placement is already the target, the store is not an append to the existing ref,
+            or the commit was refused. Nothing is written before the readiness checks pass.
+    """
+    from seldon.core import dispatch as D
+
+    project_dir = Path(project_dir)
+    cfg = D.load_dispatch_config(project_dir)
+    lease_path = D.config_path(project_dir, cfg["lease_file"])
+    lease = D.Lease(lease_path, kind=D.LOCK_PASS_LEASE, journal=D.lock_journal_path(project_dir, cfg))
+    try:
+        lease.__enter__()
+    except D.LeaseHeld as held:
+        raise CutOverRefused(f"the pass lease {lease_path} is held by {held.body.get('holder')!r} (pid "
+                             f"{held.body.get('pid')}): a pass or a serial session is running. Set the stop file "
+                             f"({cfg['stop_file']}), wait for it to end, and run this again") from None
+    try:
+        from seldon.core import events as EV
+        why = _check_ready(project_dir, cfg, EV.PLACEMENT_COMMON_DIR if back else EV.PLACEMENT_WORKING_TREE)
+        if why:
+            raise CutOverRefused("; ".join(why))
+        return _back(project_dir, cfg) if back else _forward(project_dir, cfg)
+    finally:
+        lease.__exit__(None, None, None)
+
+
+def _forward(project_dir: Path, cfg: dict) -> dict:
+    from seldon.core import events as EV
+    from seldon.core.project_new import refspec_step
+
+    rel = EV.store_relpath(_yaml(project_dir))
+    tracked = project_dir / rel
+    if _git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode != 0 or not tracked.is_file():
+        raise CutOverRefused(f"{rel} is not a tracked file at HEAD: there is no tracked store to cut over")
+    store = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
+    with EV.store_lock(tracked):
+        try:
+            sealed = seal(project_dir, store_path=tracked)
+        except SealRefused as exc:
+            raise CutOverRefused(f"the tracked store is not an append to the existing {REF}: {exc}") from None
+        if sealed["commit"] is None:
+            raise CutOverRefused(f"{rel} is empty and {REF} does not exist: there is no history to seal")
+        data = tracked.read_bytes()
+        if store.exists() and store.stat().st_size and not data.startswith(store.read_bytes()):
+            raise CutOverRefused(f"{store} already holds lines that are not the head of {rel}: two stores, and "
+                                 f"neither is an append of the other. Nothing was moved")
+        store.parent.mkdir(parents=True, exist_ok=True)
+        tmp = store.with_name(store.name + ".cut-over")
+        with tmp.open("wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, store)
+        cfg_file = project_dir / "seldon.yaml"
+        cfg_file.write_text(_set_placement(cfg_file.read_text(encoding="utf-8"), EV.PLACEMENT_COMMON_DIR),
+                            encoding="utf-8")
+        if EV.placement(project_dir) != EV.PLACEMENT_COMMON_DIR:
+            raise CutOverRefused("seldon.yaml did not read back as placement common_dir after the edit")
+        attrs = project_dir / ".gitattributes"
+        paths = ["seldon.yaml", rel]
+        if attrs.is_file():
+            attrs.write_text(_attributes(attrs.read_text(encoding="utf-8"), rel, union=False), encoding="utf-8")
+            paths.append(".gitattributes")
+        _git(project_dir, "rm", "-q", "--cached", "--", rel)
+        tracked.unlink()
+        _git(project_dir, "add", "--", *[x for x in paths if x != rel])
+    ref_commit = sealed["commit"]
+    lines = data.count(b"\n")
+    message = (f"chore: the event store cuts over to git's common directory (AD-040-R5, SEL-103)\n\n"
+               f"{rel} leaves main's tree. Its {lines} line(s), {len(data)} byte(s), are sealed to {REF} at "
+               f"{ref_commit} and are the store at <git common dir>/{EV.COMMON_DIR_SUBDIR}/{EV.COMMON_DIR_FILENAME}. "
+               f"event_store.placement is common_dir; the store's merge=union line is dropped. Main's history keeps "
+               f"every earlier version of the file. Reversed by `seldon events cut-over --back` (AD-040 section 8).\n")
+    commit = _commit_cut(project_dir, message, paths)
+    carried = _stragglers(tracked, store)
+    if carried:
+        seal(project_dir)
+    remote = remote_of(project_dir)
+    step = refspec_step(project_dir)
+    return {"commit": commit, "ref": ref_commit, "lines": lines, "bytes": len(data), "stragglers": carried,
+            "refspec": f"{step.status}: {step.detail}",
+            "push_branch": _push_branch(project_dir, remote, cfg["branch"]), "push_ref": push(project_dir, remote)}
+
+
+def _back(project_dir: Path, cfg: dict) -> dict:
+    from seldon.core import events as EV
+
+    rel = EV.store_relpath(_yaml(project_dir))
+    tracked = project_dir / rel
+    if tracked.exists() or _git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode == 0:
+        raise CutOverRefused(f"{rel} is in the tree already: there is a tracked store, so nothing to put back")
+    store = EV.store_path(project_dir)
+    if not store.exists():
+        raise EV._missing(project_dir, store)
+    with EV.store_lock(store):
+        try:
+            sealed = seal(project_dir)
+        except SealRefused as exc:
+            raise CutOverRefused(f"the store could not be sealed before the reversal: {exc}") from None
+        ref_commit = sealed["commit"]
+        if ref_commit is None:
+            raise CutOverRefused(f"{store} is empty and {REF} does not exist: there is nothing to put back")
+        data = blob_bytes(project_dir, ref_commit)
+        if store.read_bytes() != data:
+            raise CutOverRefused(f"{store} differs from {REF}'s blob after the seal; nothing was moved")
+        tracked.write_bytes(data)
+        cfg_file = project_dir / "seldon.yaml"
+        cfg_file.write_text(_set_placement(cfg_file.read_text(encoding="utf-8"), EV.PLACEMENT_WORKING_TREE),
+                            encoding="utf-8")
+        if EV.placement(project_dir) != EV.PLACEMENT_WORKING_TREE:
+            raise CutOverRefused("seldon.yaml did not read back as placement working_tree after the edit")
+        attrs = project_dir / ".gitattributes"
+        attrs.write_text(_attributes(attrs.read_text(encoding="utf-8") if attrs.is_file() else "", rel, union=True),
+                         encoding="utf-8")
+        paths = ["seldon.yaml", ".gitattributes", rel]
+        _git(project_dir, "add", "--", *paths)
+    lines = data.count(b"\n")
+    message = (f"chore: the event store returns to the tracked file (AD-040 section 8, SEL-103)\n\n"
+               f"{rel} is {REF}'s blob at {ref_commit}: {lines} line(s), {len(data)} byte(s). "
+               f"event_store.placement is working_tree; the store's merge=union line is restored. {REF} is kept as "
+               f"history, and the common directory's file is left in place, unread.\n")
+    commit = _commit_cut(project_dir, message, paths)
+    # A line appended to the common store after the copy (a writer that resolved its path before the edit) is carried
+    # into the tracked file, as the forward cut-over carries stragglers; the pass commits it as its own line.
+    grown = store.read_bytes()[len(data):]
+    if grown:
+        EV.append_text(tracked, grown.decode("utf-8"))
+    remote = remote_of(project_dir)
+    return {"commit": commit, "ref": ref_commit, "lines": lines, "bytes": len(data), "stragglers": len(grown),
+            "refspec": "unchanged", "push_branch": _push_branch(project_dir, remote, cfg["branch"]),
+            "push_ref": push(project_dir, remote)}
+
+
+def _yaml(project_dir: Path) -> dict:
+    import yaml
+    return yaml.safe_load((Path(project_dir) / "seldon.yaml").read_text(encoding="utf-8")) or {}

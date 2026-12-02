@@ -413,3 +413,49 @@ def events_seal(project_dir_opt, push):
         click.echo(f"push: {pushed['reason'] or 'pushed'} {pushed.get('stderr', '')}".rstrip())
         if pushed["reason"] in ("push_failed", "no_remote"):
             raise SystemExit(1)
+
+
+@events_group.command("cut-over")
+@click.option("--project-dir", "project_dir_opt", default=None,
+              help="Project root (default: the current directory).")
+@click.option("--back", is_flag=True, default=False,
+              help="Reverse it (AD-040 section 8): commit the ref's blob as the tracked store again.")
+@click.option("--dry-run", is_flag=True, default=False, help="Print the steps and change nothing.")
+def events_cut_over(project_dir_opt, back, dry_run):
+    """Move the event store to git's common directory and its ref (SEL-103, AD-040-R5), or back with `--back`.
+
+    Under the pass lease, with no dispatched session in flight and a clean tree on the configured branch: seal the
+    tracked `seldon_events.jsonl` to `refs/seldon/events`, copy it byte for byte to `<git common dir>/seldon/
+    events.jsonl`, and in ONE commit set `event_store.placement: common_dir`, remove the file from the tree and drop its
+    `merge=union` line; then declare the fetch refspec and push the branch and the ref. Refuses, naming why, on a held
+    lease, a session in flight, a dirty tree, another branch, or a store that is not an append to the existing ref.
+    `--back` commits the ref's blob as `seldon_events.jsonl`, restores the union line and sets the placement to
+    `working_tree`; the ref is kept.
+    """
+    from seldon.core import event_ref as ER
+
+    project_dir = Path(project_dir_opt) if project_dir_opt else Path.cwd()
+    if dry_run:
+        click.echo(f"dry run: `seldon events cut-over{' --back' if back else ''}` would, in {project_dir}:")
+        for i, step in enumerate(ER.cut_over_plan(project_dir, back=back), 1):
+            click.echo(f"  {i}. {step}")
+        return
+    try:
+        out = ER.cut_over(project_dir, back=back)
+    except ER.CutOverRefused as exc:
+        raise click.ClickException(f"cut-over refused: {exc}")
+    verb = "returned to the tracked file" if back else "cut over to the common directory"
+    click.echo(f"event store {verb}: commit {out['commit']}")
+    click.echo(f"  {ER.REF} {out['ref']}: {out['lines']} line(s), {out['bytes']} byte(s)")
+    if out["stragglers"]:
+        click.echo(f"  straggler append(s) carried: {out['stragglers']} byte(s)")
+    click.echo(f"  refspec: {out['refspec']}")
+    failed = []
+    for name, pushed in (("branch", out["push_branch"]), ("ref", out["push_ref"])):
+        click.echo(f"  push {name}: {pushed['reason'] or 'pushed'} {pushed.get('stderr', '')}".rstrip())
+        if pushed["reason"] in ("push_failed", "no_remote"):
+            failed.append(name)
+    if failed:
+        click.echo("  the commit is made; push it by hand: `git push <remote> <branch>` and "
+                   "`seldon events seal --push`", err=True)
+        raise SystemExit(1)
