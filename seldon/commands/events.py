@@ -145,7 +145,8 @@ def migrate_legacy_ids(dry_run, project_dir_opt, actor, authority):
     appends nothing.
     """
     project_dir = Path(project_dir_opt) if project_dir_opt else Path.cwd()
-    log_path = project_dir / "seldon_events.jsonl"
+    from seldon.core.events import store_path
+    log_path = store_path(project_dir)
 
     if not log_path.exists():
         click.echo(f"No event log at {log_path}. Nothing to migrate.")

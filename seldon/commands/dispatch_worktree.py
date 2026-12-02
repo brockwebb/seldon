@@ -1596,7 +1596,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     session_tree = _tree_of(wt, "HEAD")
     # SEL-046 (AD-038-R25): every task's reconciled ids, not only this task's. A branch that merged another task's
     # kept branch carries lines main already holds under that task's `kept_events_reconciled` record.
-    reconciled = KE.reconciled_ids(project_dir, S._store_rel(config))
+    # SEL-096 (AD-040-R1, R5): under `common_dir` no branch carries store lines, so there is nothing to dedupe and the
+    # round never names the store; the tracked placement keeps all of it.
+    in_tree = EV.store_in_tree(project_dir, config)
+    reconciled = KE.reconciled_ids(project_dir, S._store_rel(config)) if in_tree else set()
     # SEL-042 Part C (AD-034-R27): the `kept_events_deduped` records this round owes, written to main's store only
     # once nothing stands between it and its fast-forward any more (`flush_deduped`). Appended under the lease between
     # the journal commit and `git merge --ff-only`, the line made git refuse the fast-forward over main's own store
@@ -1720,7 +1723,11 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if unrecordable_gate:
                 # A green gate that left no `gate_run` record to name: a defect in `_gate`, refused before main moves.
                 return blocked(UNGATED, [], attempt=attempt, gate=gate, why=unrecordable_gate)
-        with lease_cm(), EV.store_lock(project_dir / S._store_rel(config)) as release:
+        # SEL-096 (AD-040-R1): under `common_dir` the fast-forward cannot touch the store, so the round does not lock it
+        # and appenders never wait on a merge.
+        store_cm = (EV.store_lock(project_dir / S._store_rel(config)) if in_tree
+                    else nullcontext(lambda: None))
+        with lease_cm(), store_cm as release:
             # SEL-078 (AD-034-R43): the lease keeps other merges and passes out, not the processes that append to the
             # store without it (a parallel session's supervisor and its gate, a station, a session writing to the
             # primary's store). One of their lines landing between the commit below and the fast-forward left the
@@ -2496,10 +2503,11 @@ def reconcile_kept_events(project_dir: Path, config: dict, driver, database: str
     `seldon dispatch reconcile-kept` for a tree kept before this build. Idempotent: a line main now holds, or one an
     earlier discard named, is not taken again."""
     from seldon.core import kept_events as K
-    from seldon.core.artifacts import remove_link, transition_state
     from seldon.core.events import read_events
 
     task_id = finish["task_id"]
+    if not EV.store_in_tree(project_dir, config):
+        return _withdraw_in_store(project_dir, config, driver, database, domain_config, session_id, finish, outcome)
     store = S._store_rel(config)
     lines = K.worktree_lines(project_dir, finish.get("worktree"), finish.get("branch"), store)
     missing = K.missing_from_main(project_dir, lines, store)
@@ -2523,6 +2531,95 @@ def reconcile_kept_events(project_dir: Path, config: dict, driver, database: str
     stem = Path(finish.get("source_file") or finish.get("worktree") or task_id).stem
     evidence = K.write_evidence(project_dir, stem, parts["discarded"])
     logged = K.log_state(read_events(project_dir))
+    name = _task_name(driver, database, task_id) or stem
+    done, unreconciled, closed = _compensate_discard(project_dir, driver, database, domain_config, session_id,
+                                                     task_id, name, state, parts, logged)
+    committed = commit_paths_on_main(project_dir, [evidence],
+                                     f"evidence: {len(parts['discarded'])} event line(s) of {name} discarded "
+                                     f"({state}; SEL-034, AD-038-R25)\n\nThe kept worktree {finish.get('worktree')} "
+                                     f"wrote them while its task was {state}; `events_discarded` names them.")
+    record = {**base, "count": len(parts["discarded"]),
+              "event_ids": [(ev or {}).get("event_id") for _, ev in parts["discarded"]],
+              "evidence": evidence, "evidence_commit": committed.get("commit"),
+              "carried_ids": [ev.get("event_id") for _, ev in parts["carried"]],
+              "created": parts["created"], "issues_closed": closed, "compensations": done,
+              "unreconciled": unreconciled, "malformed": malformed}
+    S._emit(project_dir, session_id, K.EVENT_DISCARDED, record)
+    click.echo(f"reconcile: {record['count']} event line(s) of kept {finish.get('worktree')} discarded to {evidence} "
+               f"(task {state}); {len(record['carried_ids'])} carried, {len(done)} compensation(s), "
+               f"{len(closed)} Issue(s) closed, {len(unreconciled)} unreconciled", err=bool(unreconciled))
+    return record
+
+
+def _withdraw_in_store(project_dir: Path, config: dict, driver, database: str, domain_config, session_id,
+                       finish: dict, outcome: str) -> dict | None:
+    """SEL-096 Part C (AD-040-R4): the kept finish's reconcile when the store lives in git's common directory.
+
+    The session appended to the one shared store, so there is no branch copy to carry or discard. A task whose work is
+    wanted needs nothing: its lines are already in the store. A withdrawn, superseded or rejected task's lines stay
+    where they are, and one compensating `events_discarded` record names them (`withdrawn_in_store: true`); replay
+    skips their effects (`sync.withdrawn_ids`), and AD-038-R25's compensation of the live graph is kept as it is.
+    `events_discarded` is reused rather than a new type: its payload already names the discarded ids, every
+    compensation and what was carried, and its replay meaning (those ids are not projected) is unchanged; only where
+    the lines are differs, which the flag says.
+
+    The session's lines are the store's lines carrying its `child_session_id` (the dispatcher sets `SELDON_SESSION_ID`
+    for the session it launches) that act on an artifact (`kept_events.touched`). Lines on an artifact the session
+    created are carried, as under the tracked placement: a node cannot be removed by an event. Idempotent: a line an
+    earlier record withdrew is not withdrawn twice."""
+    from seldon.core import kept_events as K
+    from seldon.core.events import read_events
+    from seldon.core.sync import WITHDRAWN_IN_STORE_KEY, withdrawn_ids
+
+    task_id = finish["task_id"]
+    state = S._state_of(driver, database, task_id)
+    if state not in K.DISCARD_STATES:
+        return None
+    sid = finish.get("child_session_id")
+    if not sid:
+        raise ValueError(f"the kept finish of {task_id[:8]} names no child_session_id, so its session's lines in the "
+                         f"shared store cannot be told from others' (SEL-096, AD-040-R4)")
+    events = read_events(project_dir)
+    already = withdrawn_ids(events)
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") == K.EVENT_DISCARDED and p.get("task_id") == task_id:
+            already.update(p.get("carried_ids") or [])
+    mine = [(json.dumps(e, ensure_ascii=False), e) for e in events
+            if e.get("session_id") == sid and K.touched(e) and e.get("event_id") not in already]
+    if not mine:
+        return None
+    parts = K.split(mine)
+    gone = {ev.get("event_id") for _, ev in parts["discarded"]}
+    # What the log projects without the withdrawn lines: the state each compensation walks the live graph back to.
+    logged = K.log_state([e for e in events if e.get("event_id") not in gone and e.get("event_id") not in already])
+    stem = Path(finish.get("source_file") or finish.get("worktree") or task_id).stem
+    name = _task_name(driver, database, task_id) or stem
+    done, unreconciled, closed = _compensate_discard(project_dir, driver, database, domain_config, session_id,
+                                                     task_id, name, state, parts, logged)
+    record = {"task_id": task_id, "worktree": finish.get("worktree"), "branch": finish.get("branch"),
+              "outcome": outcome, "task_state": state, "count": len(parts["discarded"]),
+              "event_ids": [ev.get("event_id") for _, ev in parts["discarded"]],
+              WITHDRAWN_IN_STORE_KEY: True, "placement": EV.PLACEMENT_COMMON_DIR, "child_session_id": sid,
+              "evidence": None, "evidence_commit": None,
+              "carried_ids": [ev.get("event_id") for _, ev in parts["carried"]],
+              "created": parts["created"], "issues_closed": closed, "compensations": done,
+              "unreconciled": unreconciled, "malformed": []}
+    S._emit(project_dir, session_id, K.EVENT_DISCARDED, record)
+    click.echo(f"reconcile: {record['count']} event line(s) of kept {finish.get('worktree')} withdrawn in the store "
+               f"(task {state}); {len(record['carried_ids'])} carried, {len(done)} compensation(s), "
+               f"{len(closed)} Issue(s) closed, {len(unreconciled)} unreconciled", err=bool(unreconciled))
+    return record
+
+
+def _compensate_discard(project_dir, driver, database, domain_config, session_id, task_id: str, name: str,
+                        state: str, parts: dict, logged: dict) -> tuple:
+    """AD-038-R25's compensation of the live graph for discarded lines: each effect still standing is walked back to
+    the state `logged` (the log without them) holds, and each Issue the session created is closed `premise_false`.
+    Returns `(done, unreconciled, closed)`; a compensation that fails is recorded in `unreconciled`, never raised."""
+    from seldon.core import kept_events as K
+    from seldon.core.artifacts import remove_link, transition_state
+
     ids = set().union(*(K.touched(ev) for _, ev in parts["discarded"] + parts["carried"] if ev is not None))
     live = _live_nodes(driver, database, ids | set(parts["created"]))
     plan = K.plan_compensations(parts["discarded"], logged, live)
@@ -2549,7 +2646,6 @@ def reconcile_kept_events(project_dir: Path, config: dict, driver, database: str
         attempt("unlink", row, lambda r=row: remove_link(
             project_dir=project_dir, driver=driver, database=database, from_id=r["from_id"], to_id=r["to_id"],
             rel_type=r["rel_type"], actor=RECONCILE_ACTOR, authority="accepted", session_id=session_id))
-    name = _task_name(driver, database, task_id) or stem
     note = (f"{K.PREMISE_FALSE}: created by the dispatched session of task {name} ({task_id[:8]}), which was "
             f"{state} while the session ran; its work is not wanted, so this Issue is closed (SEL-034, AD-038-R25).")
     closed = []
@@ -2560,21 +2656,7 @@ def reconcile_kept_events(project_dir: Path, config: dict, driver, database: str
         attempt("close_issue", {"artifact_id": aid},
                 lambda a=aid, n=node: closed.append(_close_created_issue(
                     project_dir, driver, database, domain_config, session_id, a, n, note)), sink=[])
-    committed = commit_paths_on_main(project_dir, [evidence],
-                                     f"evidence: {len(parts['discarded'])} event line(s) of {name} discarded "
-                                     f"({state}; SEL-034, AD-038-R25)\n\nThe kept worktree {finish.get('worktree')} "
-                                     f"wrote them while its task was {state}; `events_discarded` names them.")
-    record = {**base, "count": len(parts["discarded"]),
-              "event_ids": [(ev or {}).get("event_id") for _, ev in parts["discarded"]],
-              "evidence": evidence, "evidence_commit": committed.get("commit"),
-              "carried_ids": [ev.get("event_id") for _, ev in parts["carried"]],
-              "created": parts["created"], "issues_closed": closed, "compensations": done,
-              "unreconciled": unreconciled, "malformed": malformed}
-    S._emit(project_dir, session_id, K.EVENT_DISCARDED, record)
-    click.echo(f"reconcile: {record['count']} event line(s) of kept {finish.get('worktree')} discarded to {evidence} "
-               f"(task {state}); {len(record['carried_ids'])} carried, {len(done)} compensation(s), "
-               f"{len(closed)} Issue(s) closed, {len(unreconciled)} unreconciled", err=bool(unreconciled))
-    return record
+    return done, unreconciled, closed
 
 
 def commit_paths_on_main(project_dir: Path, paths: list, message: str) -> dict:

@@ -388,7 +388,10 @@ def _emit(project_dir, session_id, event_type, payload):
 
 
 def _store_rel(config) -> str:
-    return config.get("event_store", {}).get("path", "seldon_events.jsonl")
+    """The tracked store's path relative to the project (`working_tree` placement only: under `common_dir` the store
+    is not in the tree, and callers ask `events.store_in_tree` before using this)."""
+    from seldon.core.events import EVENTS_FILENAME
+    return config.get("event_store", {}).get("path", EVENTS_FILENAME)
 
 
 def _registered_files(driver, database) -> set:
@@ -476,6 +479,10 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
     for u in out["unreconciled"]:
         if not u["why"].startswith("not machine-written"):
             click.echo(f"record: {u['path']} NOT committed: {u['why']}", err=True)
+    from seldon.core.events import store_in_tree
+    if not store_in_tree(project_dir, config):
+        # SEL-096 (AD-040-R2): the reconcile has no `event_store` class under `common_dir`; the seal stands in its place.
+        _seal_store(project_dir, config)
     return out
 
 
@@ -594,6 +601,11 @@ def _record_own_lines(project_dir, config, cfg) -> dict:
     append-only against HEAD, or a line that does not parse; c7 names it.
     """
     from seldon.core import reconcile as R
+    from seldon.core.events import store_in_tree
+    if not store_in_tree(project_dir, config):
+        # SEL-096 (AD-040-R2): the store is not in the tree, so there is nothing to commit; its lines go to
+        # `refs/seldon/events` by the seal, at the same points a tracked store was committed.
+        return _seal_store(project_dir, config)
     store = _store_rel(config)
     if D.tree_state(project_dir)["branch"] != cfg["branch"]:
         return {"committed": False, "reason": "wrong_branch"}
@@ -614,6 +626,38 @@ def _record_own_lines(project_dir, config, cfg) -> dict:
     else:
         click.echo(f"record: {store} NOT committed ({c.get('reason')}): {c.get('stderr', '')}", err=True)
     return c
+
+
+def _seal_store(project_dir, config) -> dict:
+    """SEL-096 (AD-040-R2): seal a `common_dir` store's new lines to `refs/seldon/events`. Never commits, so it needs no
+    branch and no clean tree. A refusal (not an append, the compare-and-swap lost every attempt) is printed and
+    returned, never raised, as a refused record commit is: the lines stay in the store and the next seal takes them."""
+    from seldon.core import event_ref as ER
+    try:
+        out = ER.seal(project_dir, config=config)
+    except ER.SealRefused as exc:
+        click.echo(f"seal: {ER.REF} NOT sealed: {exc}", err=True)
+        return {"committed": False, "reason": "seal_refused", "error": str(exc)}
+    if out["sealed"]:
+        click.echo(f"seal: {out['lines']} line(s) -> {ER.REF} {out['commit'][:12]}"
+                   + (f" (attempt {out['attempts']})" if out["attempts"] > 1 else ""))
+    return {"committed": False, "reason": "sealed" if out["sealed"] else out["reason"], "seal": out}
+
+
+def _push_store_ref(project_dir) -> dict | None:
+    """SEL-096 (AD-040-R2): push `refs/seldon/events` when the store lives in the common directory and the ref differs
+    from the remote's copy as last seen. A failure is printed and retried by the next pass, as a failed push of main
+    is."""
+    from seldon.core import event_ref as ER
+    from seldon.core.events import store_in_tree
+    if store_in_tree(project_dir):
+        return None
+    out = ER.push(project_dir)
+    if out["pushed"]:
+        click.echo(f"push: {ER.REF} {out['commit'][:12]}")
+    elif out["reason"] in ("push_failed", "no_remote"):
+        click.echo(f"push: {ER.REF} NOT pushed ({out['reason']}; retried next pass): {out.get('stderr', '')}")
+    return out
 
 
 def _record_journals(project_dir, config, cfg) -> list:
@@ -664,6 +708,7 @@ def _push(project_dir, cfg) -> dict:
                    f"{out.get('stderr', '')}")
     elif out["reason"] == "no_upstream":
         click.echo(f"push: branch {cfg['branch']} has no upstream; nothing pushed")
+    _push_store_ref(project_dir)
     return out
 
 
@@ -742,6 +787,8 @@ def _push_unless_tried(project_dir, cfg) -> dict | None:
     at whatever merge happens next (squiddy's filing, observation 6). `git push` touches no working tree and takes
     no index lock, so it is safe beside a session working in its own worktree."""
     if _PUSH_TRIED_AT.get(str(project_dir)) == _head(project_dir):
+        # SEL-096: a seal moves the ref without moving HEAD, so the ref is pushed whatever main did.
+        _push_store_ref(project_dir)
         return None
     return _push(project_dir, cfg)
 
@@ -1249,7 +1296,17 @@ def dispatch_reconcile_kept(task, dry_run):
                        if e.get("event_type") == D.EVENT_LAUNCHED and (e.get("payload") or {}).get("task_id") == task_id),
                       {})
         finish = {"task_id": task_id, "worktree": k.get("worktree"), "branch": k.get("branch"),
-                  "source_file": launch.get("source_file")}
+                  "source_file": launch.get("source_file"),
+                  # SEL-096 (AD-040-R4): under `common_dir` the session's lines are told apart by its session id.
+                  "child_session_id": launch.get("child_session_id")}
+        from seldon.core.events import store_in_tree
+        if dry_run and not store_in_tree(project_dir, config):
+            state = _state_of(driver, database, task_id)
+            click.echo(json.dumps({"task_id": task_id, "task_state": state, "worktree": k.get("worktree"),
+                                   "branch": k.get("branch"), "placement": "common_dir",
+                                   "branch_taken": "withdraw_in_store" if state in K.DISCARD_STATES else "none",
+                                   "child_session_id": finish["child_session_id"]}, indent=1))
+            return
         if dry_run:
             store = _store_rel(config)
             missing = K.missing_from_main(project_dir, K.worktree_lines(project_dir, k.get("worktree"),
@@ -1664,8 +1721,9 @@ def _create_instance(project_dir, config, driver, database, domain_config, sessi
                "next_due": C.next_due_instants(entry["rule"], now, 3)[0]
                            .isoformat().replace("+00:00", "Z")}
     _emit(project_dir, session_id, D.EVENT_CADENCE_CREATED, payload)
-    paths = [rel, config.get("event_store", {}).get("path", "seldon_events.jsonl"),
-             "seldon.yaml"]
+    from seldon.core.events import store_in_tree
+    # SEL-096 (AD-040-R5): under `common_dir` the store is not a path of this commit.
+    paths = [rel, *([_store_rel(config)] if store_in_tree(project_dir, config) else []), "seldon.yaml"]
     commit = D.commit_paths(project_dir, paths,
                             f"chore(cadence): {entry['name']} {period} — "
                             f"{rel} created by the standing dispatcher")

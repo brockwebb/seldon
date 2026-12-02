@@ -992,9 +992,9 @@ def _holder_key(rows: list) -> list:
 
 def _already_deferred(root: Path, today: str, rows: list) -> bool:
     """Has this cache day already recorded a deferral on exactly these holders? Keeps R13 to one line per set."""
-    from seldon.core.events import EVENTS_FILENAME
+    from seldon.core.events import store_path
 
-    store = root / EVENTS_FILENAME
+    store = store_path(root)
     if not store.is_file():
         return False
     last = None
@@ -1192,7 +1192,10 @@ def refresh(*, home: Path | None = None, force: bool = False, version: str | Non
             # AD-035-R13: `--force` refreshed while these runs held the lock; the bump says whose run it moved under.
             event["payload"]["forced_over_holders"] = holders
         append_event(root, event)
-        touched.append("seldon_events.jsonl")
+        from seldon.core.events import EVENTS_FILENAME, store_in_tree
+        if store_in_tree(root):
+            # SEL-096 (AD-040-R1): a common-directory store is sealed by the pass, never committed with the lock.
+            touched.append(EVENTS_FILENAME)
     committed = None
     msgs = []
     if commit:

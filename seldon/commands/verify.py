@@ -1959,8 +1959,21 @@ def check_event_log(project_dir: Path) -> CheckResult:
         verify_assignments,
     )
 
-    log_path = project_dir / "seldon_events.jsonl"
+    from seldon.core.events import store_in_tree, store_path
+
+    # SEL-096 (AD-040-R3): under `event_store.placement: common_dir` the store is in git's common directory and its
+    # history on `refs/seldon/events`; a repository whose origin lacks the ref, or holds it behind the local seal,
+    # fails here, beside the store's own readability (one check: the store's).
+    ref_findings: list = []
+    if not store_in_tree(project_dir):
+        from seldon.core import event_ref
+        ref_findings = event_ref.origin_findings(project_dir)
+    log_path = store_path(project_dir)
     if not log_path.exists():
+        if ref_findings:
+            return CheckResult(name="Event log", symbol="fail",
+                               summary=f"No event log, and {event_ref.REF} is not on its origin",
+                               details=ref_findings)
         return CheckResult(
             name="Event log",
             symbol="pass",
@@ -1991,6 +2004,14 @@ def check_event_log(project_dir: Path) -> CheckResult:
         )
 
     legacy = scan_legacy_records(events)
+    if ref_findings:
+        # Before the legacy warning: a fail outranks a warn, and a warn would hide it.
+        return CheckResult(
+            name="Event log",
+            symbol="fail",
+            summary=f"{len(events)} events readable; the store's ref is not on its origin (AD-040-R3)",
+            details=ref_findings,
+        )
     pending = unassigned_ordinals(events)
     if pending:
         return CheckResult(
@@ -2068,7 +2089,9 @@ def check_replay(
 
     from seldon.core.replay_check import replay_check
 
-    if not (project_dir / "seldon_events.jsonl").exists():
+    from seldon.core.events import store_path as _store_path
+
+    if not _store_path(project_dir).exists():
         return CheckResult(
             name="Replay", symbol="pass", summary="No event log (nothing to replay)"
         )

@@ -51,7 +51,139 @@ def make_event(
 
 
 def _events_path(project_path: Path) -> Path:
-    return Path(project_path) / EVENTS_FILENAME
+    """The event store of the project at `project_path`: the one path function every writer and reader uses.
+
+    `event_store.placement` chooses it (SEL-096, AD-040-R1): `working_tree` (the default, today's placement) is
+    `<project>/seldon_events.jsonl`; `common_dir` is `<git common dir>/seldon/events.jsonl`, the one file the primary
+    and every linked worktree share. Under `common_dir` a missing file is restored from `refs/seldon/events` when the
+    ref (or origin's copy of it) is present (AD-040-R3); with neither, the returned path does not exist and a reader
+    that needs the store refuses (`StoreMissing`).
+    """
+    project_path = Path(project_path)
+    if placement(project_path) != PLACEMENT_COMMON_DIR:
+        return project_path / EVENTS_FILENAME
+    path = common_dir_store(project_path)
+    if not path.exists():
+        from seldon.core import event_ref
+        event_ref.restore(project_path, path)
+    return path
+
+
+def store_path(project_path: Path) -> Path:
+    """The public name of `_events_path`: where this project's event store is, under its placement."""
+    return _events_path(project_path)
+
+
+# ------------------------------------------------------------------ the store's placement (SEL-096, AD-040-R1)
+#
+# AD-040 moves the store out of the working tree into git's common directory, which `git rev-parse --git-common-dir`
+# names and which every linked worktree shares (git-worktree(1): "all refs starting with refs/ are shared"; the
+# common directory is where they live, gitrepository-layout(5)). The move is behind a switch whose default is today's
+# placement, so nothing changes in any repository until its cut-over sets it (AD-040-R5).
+
+PLACEMENT_KEY = "placement"
+PLACEMENT_WORKING_TREE = "working_tree"
+PLACEMENT_COMMON_DIR = "common_dir"
+PLACEMENTS = (PLACEMENT_WORKING_TREE, PLACEMENT_COMMON_DIR)
+PLACEMENT_DEFAULT = PLACEMENT_WORKING_TREE
+#: The directory under git's common directory that holds seldon's files, and the store's name in it (AD-040-R1).
+COMMON_DIR_SUBDIR = "seldon"
+COMMON_DIR_FILENAME = "events.jsonl"
+
+#: (seldon.yaml path, mtime_ns) -> its validated `event_store:` block. One stat per lookup; a re-read on any edit.
+_BLOCK_CACHE: Dict[tuple, dict] = {}
+#: realpath(project) -> realpath(git common dir). A repository's common directory does not move while it runs.
+_COMMON_CACHE: Dict[str, Path] = {}
+#: realpath(common-dir store) -> the seldon.yaml that configures it, so `lock_wait_s` reads the project's block for a
+#: store that has no seldon.yaml beside it.
+_STORE_CONFIG: Dict[str, Path] = {}
+
+
+class StoreMissing(RuntimeError):
+    """`event_store.placement: common_dir`, and neither the store file nor `refs/seldon/events` exists (AD-040-R3): a
+    reader that needs the store refuses, naming the repository, rather than reading nothing."""
+
+
+def store_block(project_path: Path, config: Optional[dict] = None) -> dict:
+    """The project's `event_store:` block, validated: from `config` when the caller has it, else from the seldon.yaml
+    at the project's top level ({} when there is none).
+
+    Raises:
+        EventStoreConfigError: The block is malformed (`event_store_refusal`).
+    """
+    if config is not None:
+        refusal = event_store_refusal(config)
+        if refusal:
+            raise EventStoreConfigError(refusal)
+        return (config or {}).get(CONFIG_BLOCK) or {}
+    import yaml
+
+    cfg_path = Path(project_path) / "seldon.yaml"
+    try:
+        key = (str(cfg_path), cfg_path.stat().st_mtime_ns)
+    except (FileNotFoundError, NotADirectoryError):
+        return {}
+    if key not in _BLOCK_CACHE:
+        loaded = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        refusal = event_store_refusal(loaded if isinstance(loaded, dict) else None)
+        if refusal:
+            raise EventStoreConfigError(f"{cfg_path}: {refusal}")
+        _BLOCK_CACHE[key] = (loaded.get(CONFIG_BLOCK) or {}) if isinstance(loaded, dict) else {}
+    return _BLOCK_CACHE[key]
+
+
+def placement(project_path: Path, config: Optional[dict] = None) -> str:
+    """`event_store.placement` for the project: `working_tree` (default) or `common_dir`."""
+    return store_block(project_path, config).get(PLACEMENT_KEY, PLACEMENT_DEFAULT)
+
+
+def store_in_tree(project_path: Path, config: Optional[dict] = None) -> bool:
+    """Is the store a file in the working tree (`working_tree`), so that git's commits, merges and the reconcile must
+    carry it? Under `common_dir` every such path is skipped by the placement, not deleted (AD-040-R5)."""
+    return placement(project_path, config) == PLACEMENT_WORKING_TREE
+
+
+def git_common_dir(project_path: Path) -> Path:
+    """`git rev-parse --git-common-dir` for the project, absolute. Cached per project.
+
+    Raises:
+        EventStoreConfigError: The project is not in a git repository: `common_dir` has no meaning there.
+    """
+    import subprocess
+
+    key = os.path.realpath(project_path)
+    hit = _COMMON_CACHE.get(key)
+    if hit is not None:
+        return hit
+    out = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=project_path, capture_output=True, text=True)
+    if out.returncode != 0 or not out.stdout.strip():
+        raise EventStoreConfigError(
+            f"{CONFIG_BLOCK}.{PLACEMENT_KEY} is {PLACEMENT_COMMON_DIR!r} but {project_path} is not in a git repository "
+            f"({(out.stderr or out.stdout).strip()}): the store has no common directory to live in (AD-040-R1)")
+    common = Path(out.stdout.strip())
+    if not common.is_absolute():
+        common = Path(project_path) / common
+    common = Path(os.path.realpath(common))
+    _COMMON_CACHE[key] = common
+    return common
+
+
+def common_dir_store(project_path: Path) -> Path:
+    """`<git common dir>/seldon/events.jsonl`, its directory created (AD-040-R1). The project's seldon.yaml is
+    remembered for the store, so `lock_wait_s` reads that project's block."""
+    path = git_common_dir(project_path) / COMMON_DIR_SUBDIR / COMMON_DIR_FILENAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _STORE_CONFIG[os.path.realpath(path)] = Path(project_path) / "seldon.yaml"
+    return path
+
+
+def _missing(project_path: Path, path: Path) -> StoreMissing:
+    return StoreMissing(
+        f"the event store of {Path(project_path).resolve().name} ({project_path}) is missing: "
+        f"{CONFIG_BLOCK}.{PLACEMENT_KEY} is {PLACEMENT_COMMON_DIR!r}, {path} does not exist, and neither "
+        f"refs/seldon/events nor origin's copy of it is in the repository. Fetch the ref "
+        f"(`git fetch origin 'refs/seldon/*:refs/remotes/origin/seldon/*'`) or put the placement back to "
+        f"{PLACEMENT_WORKING_TREE!r} (AD-040-R3)")
 
 
 def append_event(project_path: Path, event: Dict[str, Any]) -> None:
@@ -120,7 +252,20 @@ _HELD: Dict[str, int] = {}
 CONFIG_BLOCK = "event_store"
 PATH_KEY = "path"
 LOCK_WAIT_KEY = "lock_wait_s"
-CONFIG_KEYS = (PATH_KEY, LOCK_WAIT_KEY)
+#: SEL-096 (AD-040): `placement` (`working_tree` or `common_dir`, defined with the placement below), `seal_attempts`
+#: and `remote` (`seldon.core.event_ref`'s seal and push).
+SEAL_ATTEMPTS_KEY = "seal_attempts"
+REMOTE_KEY = "remote"
+CONFIG_KEYS = (PATH_KEY, LOCK_WAIT_KEY, "placement", SEAL_ATTEMPTS_KEY, REMOTE_KEY)  # "placement": PLACEMENT_KEY
+
+#: How many times a seal tries its compare-and-swap before it refuses. A lost swap means another sealer moved the ref
+#: between this one's read and its `update-ref`; each retry re-reads the ref and re-proves the append. Sealers are the
+#: pass (under the lease) and a person running `seldon events seal`, so two at once is rare and three in a row would
+#: mean something is sealing in a loop. NO MEASURED RATE of lost swaps exists; AD-040 section 8 counts them once a
+#: repository cuts over, and this is tuned from that count.
+SEAL_ATTEMPTS_DEFAULT = 3
+#: The remote the pass pushes the ref to and `seldon verify` compares it with: git's own default remote name.
+REMOTE_DEFAULT = "origin"
 
 #: The seconds an append waits for the store's lock before it raises `StoreLockTimeout`. Basis: the longest holder is
 #: the merge round, from its journal commit through its fast-forward (a commit, at most a rebase over housekeeping, a
@@ -170,6 +315,17 @@ def event_store_refusal(config: Optional[dict]) -> Optional[str]:
     wait = block.get(LOCK_WAIT_KEY, LOCK_WAIT_S_DEFAULT)
     if isinstance(wait, bool) or not isinstance(wait, (int, float)) or not math.isfinite(wait) or wait <= 0:
         return f"{CONFIG_BLOCK}.{LOCK_WAIT_KEY} must be a number of seconds above 0, got {wait!r} (AD-034-R44)"
+    where = block.get(PLACEMENT_KEY, PLACEMENT_DEFAULT)
+    if where not in PLACEMENTS:
+        return (f"{CONFIG_BLOCK}.{PLACEMENT_KEY} must be one of {list(PLACEMENTS)} (default {PLACEMENT_DEFAULT!r}), "
+                f"got {where!r} (AD-040-R1)")
+    attempts = block.get(SEAL_ATTEMPTS_KEY, SEAL_ATTEMPTS_DEFAULT)
+    if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 1:
+        return (f"{CONFIG_BLOCK}.{SEAL_ATTEMPTS_KEY} must be a whole number of attempts above 0, got {attempts!r} "
+                f"(AD-040-R2)")
+    remote = block.get(REMOTE_KEY, REMOTE_DEFAULT)
+    if not isinstance(remote, str) or not remote.strip():
+        return f"{CONFIG_BLOCK}.{REMOTE_KEY} must name a git remote, got {remote!r} (AD-040-R3)"
     return None
 
 
@@ -186,7 +342,8 @@ def lock_wait_s(store: Path) -> float:
     """
     import yaml
 
-    cfg_path = Path(store).parent / "seldon.yaml"
+    # A common-directory store has no seldon.yaml beside it; its project's is the one `common_dir_store` recorded.
+    cfg_path = _STORE_CONFIG.get(os.path.realpath(store)) or Path(store).parent / "seldon.yaml"
     try:
         key = (str(cfg_path), cfg_path.stat().st_mtime_ns)
     except FileNotFoundError:
@@ -402,6 +559,8 @@ def read_events_uncached(project_path: Path) -> List[Dict[str, Any]]:
     """`read_events` with no pass scope: the whole file parsed now."""
     path = _events_path(project_path)
     if not path.exists():
+        if not store_in_tree(project_path):
+            raise _missing(project_path, path)
         return []
     with open(path, "rb") as f:
         data = f.read()
@@ -513,6 +672,8 @@ def _scoped_read(scope: dict, project_path: Path) -> List[Dict[str, Any]]:
         st = path.stat()
     except FileNotFoundError:
         cache.pop(key, None)
+        if not store_in_tree(project_path):
+            raise _missing(project_path, path)
         return []
     entry = cache.get(key)
     if entry and (st.st_size, st.st_mtime_ns, st.st_ino) == (entry["size"], entry["mtime_ns"], entry["ino"]):
@@ -573,6 +734,8 @@ def event_count(project_path: Path) -> int:
     """
     path = _events_path(project_path)
     if not path.exists():
+        if not store_in_tree(project_path):
+            raise _missing(project_path, path)
         return 0
     count = 0
     with open(path, "r", encoding="utf-8") as f:

@@ -39,6 +39,7 @@ from typing import Iterable, Optional
 import yaml
 
 from seldon.core import recall as RC
+from seldon.core.events import store_path as _store_path
 
 #: A launch header the dispatcher writes before each session's transcript (`seldon/commands/dispatch.py`,
 #: `dispatch_worktree.py`): `=== <iso timestamp> | <mode> | <command line, the prompt quoted inside it>`.
@@ -316,7 +317,7 @@ def audit_repository(name: str, root: Path, universe: frozenset = frozenset()) -
 
     notes: list = []
     out = {"repo": name, "root": str(root), "recall_on_since": None, "log_dir": None, "sessions": [], "notes": notes}
-    if not (root / "seldon_events.jsonl").is_file():
+    if not _store_path(root).is_file():
         notes.append("no event store")
         return out
     events = read_events(root)
@@ -579,7 +580,7 @@ def replay_repository(name: str, root: Path, recall_block: dict, new_selection: 
     digest = hashlib.sha256(json.dumps({"recall": recall_block, "selection": new_selection}, sort_keys=True,
                                        default=str).encode()).hexdigest()[:12]
     done = checkpoint_rows(checkpoint)
-    events = read_events(root) if (root / "seldon_events.jsonl").is_file() else []
+    events = read_events(root) if _store_path(root).is_file() else []
     listed = _listed_by_stem(events)
     s = RC.settings(config, root)
     repos = RC.repositories(root, config)

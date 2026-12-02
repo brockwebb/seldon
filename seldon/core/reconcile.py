@@ -228,11 +228,15 @@ def cadence_only(project_dir: Path, rel: str) -> bool:
 
 def governed_paths(project_dir: Path, config: dict) -> dict:
     """The path of each single-file class, relative to the project: `{event_store, query_log, verdict_ledger,
-    register_dir, rendered}`. A project without a `prior_art:` block has neither prior-art path (None)."""
+    register_dir, rendered}`. A project without a `prior_art:` block has neither prior-art path (None). Under
+    `event_store.placement: common_dir` the store is not in the tree, so the `event_store` class has no path (None):
+    the reconcile has nothing of the store's to commit, and the pass seals it instead (SEL-096, AD-040-R1, R2)."""
     from seldon.core import decisions as DEC
+    from seldon.core.events import EVENTS_FILENAME, store_in_tree
 
     project_dir = Path(project_dir)
-    out = {"event_store": (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl"),
+    in_tree = store_in_tree(project_dir, config)
+    out = {"event_store": (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME) if in_tree else None,
            "query_log": None, "verdict_ledger": None,
            "register_dir": ((config or {}).get("decisions") or {}).get("register_dir", DEC.DEFAULT_REGISTER_DIR),
            "rendered": ((config or {}).get("decisions") or {}).get("rendered", DEC.DEFAULT_RENDERED)}
@@ -322,7 +326,7 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
     quiet_s = desktop_quiet_s(config) if want_desktop else None
     entries = dirty_entries(project_dir) if entries is None else entries
     gp = governed_paths(project_dir, config)
-    jsonl = {gp["event_store"]: "event_store"}
+    jsonl = {gp["event_store"]: "event_store"} if gp["event_store"] else {}
     for key in ("query_log", "verdict_ledger"):
         if gp[key]:
             jsonl[gp[key]] = "prior_art"

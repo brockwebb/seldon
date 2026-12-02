@@ -65,6 +65,8 @@ from typing import Iterable, Optional
 
 import yaml
 
+from seldon.core.events import store_path as _store_path
+
 #: Event types this module writes. Audit-only (`seldon.core.sync`): no graph node is projected.
 EVENT_LISTED = "recall_listed"
 EVENT_USED = "recall_used"
@@ -388,7 +390,7 @@ def _from_events(repo: str, root: Path, s: Settings) -> list[Candidate]:
     """Issues and dead-end tasks, folded from the repository's event store."""
     from seldon.core.events import read_events
 
-    if not (root / "seldon_events.jsonl").is_file():
+    if not _store_path(root).is_file():
         return []
     events = read_events(root)
     arts = _fold_artifacts(events)

@@ -225,6 +225,24 @@ def _tracked_ignore_rule(project_dir: Path, probe: str) -> bool:
     return not os.path.isabs(source) and Path(source).name == ".gitignore"
 
 
+def refspec_step(project_dir: Path) -> Step:
+    """SEL-096 (AD-040-R3): the fetch refspec for `refs/seldon/*` on the store's remote, so a clone or another machine
+    fetches the store's sealed history by name (git-clone(1): a ref outside branches and tags needs its own refspec).
+    With no remote yet there is nothing to write it on; the step says so and is re-run by `seldon project new` once
+    the remote exists. It writes no tracked file."""
+    from seldon.core import event_ref as ER
+    out = ER.ensure_refspec(project_dir)
+    if out["reason"] == "no_remote":
+        return Step("refspec", "skipped", f"no remote {out['remote']!r} yet; once it exists, re-run `seldon project "
+                                          f"new` or `git config --add remote.{out['remote']}.fetch '{out['refspec']}'`")
+    if out["reason"] == "present":
+        return Step("refspec", "ok", f"remote.{out['remote']}.fetch carries {out['refspec']}")
+    if out["added"]:
+        return Step("refspec", "changed", f"remote.{out['remote']}.fetch += {out['refspec']}")
+    return Step("refspec", "refused", f"could not add {out['refspec']} to remote.{out['remote']}.fetch: "
+                                      f"{out.get('stderr', '')}")
+
+
 def ignore_step(project_dir: Path) -> Step:
     """`.seldon/` ignored by the project's own `.gitignore`, appended when absent (SEL-020 Part A). Without it, the
     first dispatcher pass leaves `.seldon/` files untracked, and a dirty tree holds every task (c7)."""

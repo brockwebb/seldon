@@ -102,6 +102,9 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
         #     .git/info/exclude, which no worktree or clone inherits.
         steps.append(PN.ignore_step(project_dir))
 
+        # 1b'. SEL-096 (AD-040-R3): the fetch refspec for the store's ref, `refs/seldon/*`.
+        steps.append(PN.refspec_step(project_dir))
+
         # 1c. the prior-art gate by reference, and this project's baseline (AD-036 ADDENDUM 03, SEL-057). Before the
         #     hooks, so `declare_union` sees the query log and the verdict ledger the block names.
         steps.append(PN.prior_art_step(project_dir, cfg, kit_dir))

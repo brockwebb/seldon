@@ -1669,7 +1669,8 @@ def _lease_defers(project_dir: Path, config: dict) -> bool:
     if not sid or not body.get("task"):
         return True
     from seldon.core import stations
-    store = Path(project_dir) / (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
+    from seldon.core.events import store_path
+    store = store_path(Path(project_dir))
     events = []
     if store.is_file():
         with store.open(encoding="utf-8") as fh:

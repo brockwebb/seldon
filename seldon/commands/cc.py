@@ -730,7 +730,11 @@ def _commit_registration_lines(project_dir: Path, config: dict, rel_path: str, t
     """
     from seldon.core import dispatch as D
 
-    store = (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
+    from seldon.core.events import EVENTS_FILENAME
+    store = (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME)
+    if store_before.get("reason") == "store_not_in_tree":
+        # SEL-096 (AD-040-R1): the store is in git's common directory; registration has no store line to commit.
+        return {"committed": False, "reason": "store_not_in_tree"}
     if store_before.get("reason") == "untracked":
         return {"committed": False, "reason": "untracked"}
     if store_before.get("reason") != "clean":
@@ -1394,8 +1398,9 @@ def register_task_file(
         raise FileNotFoundError(f"file not found: {task_path}")
     # DESK-002 Part B: the store as registration found it, so the lines it appends can be committed by it.
     from seldon.core import dispatch as _D
-    store_before = _D.appended_events(
-        project_dir, (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl"))
+    from seldon.core.events import EVENTS_FILENAME, store_in_tree
+    store_before = (_D.appended_events(project_dir, (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME))
+                    if store_in_tree(project_dir, config) else {"ok": False, "reason": "store_not_in_tree"})
     try:
         rel_path = str(task_path.relative_to(project_dir))
     except ValueError:

@@ -2070,11 +2070,15 @@ def commit_journal_append(project_dir: Path, config: dict, by: str, actor: str =
         `lease_held`, `wrong_branch`, or whatever `appended_events` / `commit_paths`
         reported. **Never raises**: a tool that did its work must not fail on its bookkeeping.
     """
+    from seldon.core.events import EVENTS_FILENAME, store_in_tree
+    if not store_in_tree(Path(project_dir), config):
+        # SEL-096 (AD-040-R1): the store is in git's common directory, not the tree: no line of it is ever committed.
+        return {"committed": False, "reason": "store_not_in_tree"}
     try:
         cfg = load_dispatch_config(Path(project_dir), config)
     except (DispatchConfigError, OSError):
         return {"committed": False, "reason": "no_dispatch_block"}
-    store = (config or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
+    store = (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME)
     if lease_is_held(project_dir, cfg):
         return {"committed": False, "reason": "lease_held"}
     if tree_state(project_dir)["branch"] != cfg["branch"]:

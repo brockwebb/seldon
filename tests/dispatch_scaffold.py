@@ -55,8 +55,13 @@ def install_commit_gate(p: Path) -> None:
 
 
 def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
-                 track_store: bool = True, union_store: bool = True) -> Path:
-    """A git project with a dispatch block, a tracked event store and a bare origin."""
+                 track_store: bool = True, union_store: bool = True, placement: str | None = None) -> Path:
+    """A git project with a dispatch block, a tracked event store and a bare origin.
+
+    `placement="common_dir"` (SEL-096, AD-040-R1) declares `event_store.placement: common_dir`: the store is
+    `<git common dir>/seldon/events.jsonl`, so no store file is written, tracked or declared `merge=union` here."""
+    if placement == "common_dir":
+        track_store, union_store = True, False   # nothing of the store's is ignored or declared: it is not in the tree
     p = tmp_path / "proj"
     (p / "cc_tasks").mkdir(parents=True)
     (p / "bin").mkdir()
@@ -87,13 +92,14 @@ def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
     # monkeypatched SELDON_MODELS_HOME.
     use_stub_lock(tmp_path, p)
     (p / "seldon.yaml").write_text(yaml.safe_dump({
-        "event_store": {"path": "seldon_events.jsonl"},
+        "event_store": {"path": "seldon_events.jsonl", **({"placement": placement} if placement else {})},
         "neo4j": {"database": NEO4J_DB, "uri": os.getenv("NEO4J_URI",
                                                          "bolt://localhost:7687")},
         "project": {"domain": "research", "name": "t", "slug": "t"},
         "dispatch": dispatch,
     }), encoding="utf-8")
-    (p / "seldon_events.jsonl").write_text("", encoding="utf-8")
+    if placement != "common_dir":
+        (p / "seldon_events.jsonl").write_text("", encoding="utf-8")
     install_commit_gate(p)
     git(p, "add", "-A")
     git(p, "commit", "-q", "-m", "init")
@@ -257,7 +263,10 @@ if spec.get("complete"):
 if spec.get("commit", True) and spec.get("result", True):
     paths = ([f"cc_tasks/{{stem}}_RESULT.md"] + list((spec.get("write") or {{}}).keys())
              + list((spec.get("replace") or {{}}).keys()))
-    if spec.get("append_event") or spec.get("complete"):
+    if (spec.get("append_event") or spec.get("complete")) and subprocess.run(
+            ["git", "ls-files", "--error-unmatch", "seldon_events.jsonl"], capture_output=True).returncode == 0:
+        # SEL-096: a session commits the store only where it is a tracked file (`working_tree`); under `common_dir`
+        # its lines are already in the one shared store.
         paths.append("seldon_events.jsonl")
     subprocess.run(["git", "add", "--", *paths], check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"{{stem}}: result", "--", *paths],

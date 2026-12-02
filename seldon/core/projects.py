@@ -62,9 +62,9 @@ class ProjectRef:
     @property
     def event_log(self) -> Path:
         """Path to this project's JSONL event log (may not exist)."""
-        from seldon.core.events import EVENTS_FILENAME
+        from seldon.core.events import store_path
 
-        return self.path / EVENTS_FILENAME
+        return store_path(self.path)
 
 
 def roots_from_env(env: Optional[dict] = None) -> List[Path]:

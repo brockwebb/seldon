@@ -624,9 +624,13 @@ def _complete_at_filing(consumer: Path, ccfg: dict, driver, database: str, artif
     walk_to_completed(project_dir=consumer, driver=driver, database=database, domain_config=_get_domain_config(ccfg),
                       artifact_id=artifact_id, current_state=row["st"] if row else "proposed", actor=actor,
                       session_id=None)
-    store = (ccfg or {}).get("event_store", {}).get("path", "seldon_events.jsonl")
-    appended = D.appended_events(consumer, store)
-    if not appended["ok"]:
+    from seldon.core.events import EVENTS_FILENAME, store_in_tree
+    store = (ccfg or {}).get("event_store", {}).get("path", EVENTS_FILENAME)
+    appended = D.appended_events(consumer, store) if store_in_tree(consumer, ccfg) else None
+    if appended is None:
+        # SEL-096 (AD-040-R1): the consumer's store is in its common directory; there is nothing to commit.
+        done = {"committed": False, "reason": "store_not_in_tree"}
+    elif not appended["ok"]:
         done = {"committed": False, "reason": appended["reason"]}
     elif {str(e.get("actor")) for e in appended["events"]} - {actor}:
         done = {"committed": False, "reason": "foreign_lines"}

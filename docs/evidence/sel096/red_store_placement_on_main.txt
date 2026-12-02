@@ -1,0 +1,62 @@
+main 0390a7d635aacffa74f11219e9400007f6750648
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:898: in dispatch_once
+    project_dir, config, driver, database, domain_config, session_id = _open_project()
+                                                                       ^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:121: in _open_project
+    config = load_project_config()
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = None
+
+    def load_project_config(project_dir: Optional[Path] = None) -> dict:
+        """
+        Load seldon.yaml from the given directory (or cwd if not specified).
+        Also loads .env from the same directory if present (override=False so
+        shell env vars always win).
+        Raises FileNotFoundError if seldon.yaml does not exist, and
+        `seldon.core.events.EventStoreConfigError` if its `event_store:` block names a store
+        path other than the one every writer and the merge round's lock use, an unknown key, or
+        an unusable lock wait (SEL-081, REVIEW-005 F-03, AD-034-R44).
+        """
+        from dotenv import load_dotenv
+        from seldon.core.events import EventStoreConfigError, event_store_refusal
+    
+        base = Path(project_dir) if project_dir else Path.cwd()
+    
+        # Load .env from project directory (no-op if file doesn't exist)
+        load_dotenv(base / ".env", override=False)
+    
+        config_path = base / "seldon.yaml"
+        if not config_path.exists():
+            raise FileNotFoundError(
+                f"No seldon.yaml found in {base}. "
+                f"Run `seldon init <project-name>` to create one."
+            )
+        with open(config_path) as f:
+            config = yaml.safe_load(f)
+        refusal = event_store_refusal(config if isinstance(config, dict) else None)
+        if refusal:
+>           raise EventStoreConfigError(f"{config_path}: {refusal}")
+E           seldon.core.events.EventStoreConfigError: /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-3461/test_two_parallel_tasks_append0/proj/seldon.yaml: seldon.yaml `event_store:` has unknown key(s) ['placement']; known: ['path', 'lock_wait_s'] (AD-034-R44)
+
+seldon/config.py:68: EventStoreConfigError
+=========================== short test summary info ============================
+FAILED tests/test_sel096_store_placement.py::test_two_parallel_tasks_append_to_the_common_dir_store_and_merge_without_the_round_naming_it
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 5.56s
+EXIT 0

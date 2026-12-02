@@ -362,6 +362,10 @@ def initialize_project(
         click.echo("  .gitignore: already ignores .env and carries the AD-039 stanza")
     for f in gitignore_findings:
         click.echo(f"  WARNING: {tracked_dirs.describe(f)}", err=True)
+    # SEL-096 (AD-040-R3): the fetch refspec for the store's ref, `refs/seldon/*`, on a repository with a remote.
+    from seldon.core.project_new import refspec_step
+    ref_step = refspec_step(project_dir)
+    click.echo(f"  Store ref:  {ref_step.detail}", err=ref_step.status == "refused")
     # AD-033-R13 (SEL-033): init writes no register (its template has none), and says so. `seldon project new`
     # declares one after this step.
     from seldon.core import decisions as dr

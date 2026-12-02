@@ -102,8 +102,35 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         "prior_art_work_filed",
         "prior_art_work_refused",
         "prior_art_work_exhausted",
+        # SEL-034 (AD-038-R25) and SEL-096 (AD-040-R4): a kept session's lines were discarded. The record projects
+        # nothing itself; under `common_dir` replay applies it by skipping the lines it withdraws (`withdrawn_ids`).
+        "events_discarded",
     }
 )
+
+#: The `events_discarded` payload key that says its `event_ids` are lines still in the store, withdrawn by this record
+#: rather than kept out of it (SEL-096, AD-040-R4). Only such a record makes replay skip lines: under the tracked
+#: placement the discarded lines never reached main's store, so the same rule there skips nothing.
+WITHDRAWN_IN_STORE_KEY = "withdrawn_in_store"
+
+
+def withdrawn_ids(events) -> set:
+    """The ids of store lines a compensating `events_discarded` record withdrew (AD-040-R4).
+
+    A store line is never removed. When a withdrawn, superseded or rejected task's session wrote to the shared store
+    (`event_store.placement: common_dir`), its lines stay, and one `events_discarded` record carrying
+    `withdrawn_in_store: true` names them; replay skips their effects, so a rebuild equals the rebuild of a store that
+    never held them. Helland, "Immutability Changes Everything" (CIDR 2015): "Corrections can be made but only by
+    making new entries in the ledger"; Fowler, "Retroactive Event" (2005), for an event that reverses earlier ones.
+    The record may follow the lines it names, so replay reads the whole log for these ids before it applies any."""
+    out: set = set()
+    for e in events:
+        if e.get("event_type") != "events_discarded":
+            continue
+        p = e.get("payload") or {}
+        if p.get(WITHDRAWN_IN_STORE_KEY):
+            out.update(x for x in (p.get("event_ids") or []) if x)
+    return out
 
 
 def get_sync_point(session: Session) -> Optional[str]:
@@ -280,7 +307,10 @@ def full_replay(
         )
 
         needs_ontology_restore = False
+        skip = withdrawn_ids(events)
         for event in events:
+            if event.get("event_id") in skip:
+                continue
             if _apply_event(session, event):
                 needs_ontology_restore = True
 
@@ -319,9 +349,14 @@ def incremental_sync(
         logger.info("incremental_sync: no new events since '%s'", sync_point)
         return 0
 
+    # A withdrawn line already applied before its record arrived stays applied here; the live compensation the record
+    # was written with (AD-038-R25's transitions, updates and unlinks, themselves events) is what walks it back.
+    skip = withdrawn_ids(read_events(project_path))
     with driver.session(database=database) as session:
         needs_ontology_restore = False
         for event in new_events:
+            if event.get("event_id") in skip:
+                continue
             if _apply_event(session, event):
                 needs_ontology_restore = True
         set_sync_point(session, new_events[-1]["event_id"])
