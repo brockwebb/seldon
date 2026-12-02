@@ -1,3 +1,4 @@
+seq: 488
 event: accept
 id: seldon:AD-034-R53
 date: '2026-12-02'
@@ -29,3 +30,5 @@ consumer:
 - tests/test_sel095_check_limit.py
 written_by: seldon decision 0.1.0
 provisional_id: fe80ef9139b9003c2a6409858e01e282c16663e7ecad6cb31c9850c9d7a123dc
+prev_hash: 61d259d3aa522cc869598cb7127cda9b088d48fa204535775281529241074d99
+record_hash: b8119c769f64f0939b40c9e731d479b50a93476637573cf82dc2dc37205ad51f

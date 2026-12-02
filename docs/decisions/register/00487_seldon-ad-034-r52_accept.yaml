@@ -1,3 +1,4 @@
+seq: 487
 event: accept
 id: seldon:AD-034-R52
 date: '2026-12-02'
@@ -30,3 +31,5 @@ consumer:
 - seldon/commands/dispatch.py
 written_by: seldon decision 0.1.0
 provisional_id: 61dbef5cfd9b8cc48caf621d8afa563e435a54cdf81b50290976e25d736d9650
+prev_hash: 66de1798e51119f6c14798ebf93fe2d0e5baf23810dee288a41fadeda321d443
+record_hash: 61d259d3aa522cc869598cb7127cda9b088d48fa204535775281529241074d99

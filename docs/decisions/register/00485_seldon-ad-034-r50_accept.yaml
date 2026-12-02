@@ -1,3 +1,4 @@
+seq: 485
 event: accept
 id: seldon:AD-034-R50
 date: '2026-12-02'
@@ -30,3 +31,5 @@ consumer:
 - seldon/commands/dispatch_worktree.py
 written_by: seldon decision 0.1.0
 provisional_id: 83123c310a8c209be064ea696e5895d05ca9ef7f6a3f8130b7ce32aa45124e04
+prev_hash: 2403474a882a2c6772d57006d24892bfd80554689d01b0adf80e5851ad5520e9
+record_hash: 0e553f3eb97461d3ea60350222fd511623870b883c36c2227a61d526f76f28fe
