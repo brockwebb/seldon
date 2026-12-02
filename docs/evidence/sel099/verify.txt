@@ -1,0 +1,32 @@
+<All keys matched successfully>
+<All keys matched successfully>
+prior-art verify docs/design/AD-031_rulings_reach_the_task_by_retrieval.md (sha256 6d9469d7893f): PASS
+  with addendum docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:61  'click-through data as implicit relevance feedback for retrieval'
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:62  'click-through data as implicit relevance feedback for retrieval'
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:63  'irrelevant distracting passages in the context lower answer accuracy'
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:64  'irrelevant distracting passages in the context lower answer accuracy'
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:65  "recommending past artifacts from version history to a developer's current task"
+  pass                 External library  docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:66  "recommending past artifacts from version history to a developer's current task"
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:70  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:71  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:72  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:73  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:74  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:75  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:76  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:77  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:78  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:79  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:80  'recall hits opened used'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:81  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:82  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:83  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:84  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:85  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:86  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:87  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:88  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:89  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:90  'earlier tasks that changed the same files'
+  pass                 Internal internal docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md:91  'earlier tasks that changed the same files'
