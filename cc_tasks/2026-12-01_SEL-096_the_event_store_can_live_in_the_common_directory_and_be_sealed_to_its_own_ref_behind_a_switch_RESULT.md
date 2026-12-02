@@ -112,5 +112,5 @@ hashes and writes the whole file, as the commit's `git add` does).
 
 ## Spend
 
-About 0.35M tokens of the 1.0M estimate (by this session's context use; no metered count is available in-session).
-Wall clock: about 2.5 hours, 22 minutes of it the full suite.
+311,634 tokens at the last `part_complete` (the dispatch log's count: input, cache writes and output), of the 1.0M estimate;
+wall clock 2,902 s since launch at that point, 1,328 s of it the full suite.
