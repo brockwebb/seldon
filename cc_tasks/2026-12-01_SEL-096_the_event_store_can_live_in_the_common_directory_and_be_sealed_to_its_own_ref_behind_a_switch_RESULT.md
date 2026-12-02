@@ -97,7 +97,7 @@ hashes and writes the whole file, as the commit's `git add` does).
 ## Filed
 
 - **SEL-103**, seldon's cut-over (AD-040-R5, plan step 2):
-  `cc_tasks/2026-12-02_SEL-103_seldons_event_store_cuts_over_to_the_common_directory_and_its_ref.md`, **After:** this
+  `cc_tasks/2026-12-02_SEL-103_seldons_event_store_cuts_over_to_the_common_directory_and_its_ref.md` (task `f024376c`), **After:** this
   task. It adds `seldon events cut-over` (and `--back`), runs it in seldon under the pass lease, and reads AD-040
   section 8 after seven days.
 
