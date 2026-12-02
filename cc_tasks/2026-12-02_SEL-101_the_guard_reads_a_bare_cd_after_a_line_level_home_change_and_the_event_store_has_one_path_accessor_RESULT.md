@@ -71,7 +71,18 @@ sel087 or sel081 or sel085"`: 109 passed, 4,655 deselected, 83 s (at `8ec284e2`)
 
 ## Full suite
 
-SUITE_LINE
+`-n 6`, detached (`start_new_session` launcher), 2026-12-02.
+
+- First run, at `8ec284e2`: 4,754 passed, 8 skipped, **2 failed**, 24 min 35 s, `EXIT=1`. Both failures were tests
+  pinned to what this task changed: `tests/test_verify_reltype_case.py::TestFindNoncanonicalRelTypes::test_lowercase_type_is_reported_with_count`
+  made its two offending edges as two identical `create_link` calls on one pair, which F-13 now projects as one (it
+  now uses two pairs), and `tests/test_sel100_verdict_work_per_family.py::test_sel100_registration_passes_its_configured_bound_to_the_verify`
+  read `register_task_file`'s source, whose body F-11 moved into `_register_task_file` (it now reads that).
+- Second run, at `d4a6074f` (those two edits committed): **4,756 passed, 8 skipped, 0 failed**, 28 min 5 s, `EXIT=0`.
+
+`seldon verify` on the branch: the decision register verifies with the one pending amend; prior art passes. Its two
+✗ rows name files this task did not touch (`File hashes`: three design docs outside this diff) and the worktree's
+missing, gitignored governed catalog (`Governed docs`).
 
 ## Limits stated, not fixed
 
