@@ -18,6 +18,8 @@ root = "~/GitHub"
 names = ["seldon", "factory", "squiddy", "hazbrief-mcp", "critical-thinking-ai"]
 # The event store's path inside each repository (AD-040 moves it; until SEL-096 lands it is this file).
 store = "seldon_events.jsonl"
+# The dispatch branch, whose history the ledger table reads (`git log --numstat`).
+branch = "main"
 # The reflog of the dispatch branch, read as a file: each fast-forward a merge round made is one line
 # `<old> <new> ... merge <branch>: Fast-forward`, so `old..new` is exactly the branch's own commits.
 reflog = ".git/logs/refs/heads/main"

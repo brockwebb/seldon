@@ -594,14 +594,40 @@ def hunk_verdicts(a: dict, b: dict, files: list[str]) -> dict:
 
 # ------------------------------------------------------------------------------------------------ rules
 
-def is_ledger(path: str) -> bool:
-    """An append-only JSON-lines file: the class AD-034-R7 merges by union once `.gitattributes` names it."""
-    return path.endswith(".jsonl")
+#: `(repository, path)` of the JSON-lines files main's history in the window only appended to (set by `build` from
+#: `ledger_stats`): the class AD-034-R7 merges by union once `.gitattributes` names it.
+_APPEND_ONLY: set = set()
+
+
+def ledger_stats(cfg: dict, prs: list, begin: datetime, end: datetime) -> dict:
+    """For every `.jsonl` file a pair conflicted on: commits, lines added and lines deleted on the dispatch branch
+    in the window (`git log --numstat`, read only)."""
+    root = Path(cfg["repos"]["root"]).expanduser()
+    out = {}
+    for p in prs:
+        for f, v in p["_hv"].items():
+            if v != "conflict" or not f.endswith(".jsonl") or (p["repo"], f) in out:
+                continue
+            log = git(root / p["repo"], "log", "--numstat", "--format=%H", f"--since={begin.isoformat()}",
+                      f"--until={end.isoformat()}", cfg["repos"]["branch"], "--", f).stdout
+            s = {"commits": 0, "added": 0, "deleted": 0}
+            for line in log.splitlines():
+                parts = line.split("\t")
+                if len(parts) == 3 and parts[0].isdigit():
+                    s["commits"] += 1
+                    s["added"] += int(parts[0])
+                    s["deleted"] += int(parts[1])
+            out[(p["repo"], f)] = s
+    return out
+
+
+def is_ledger(repo: str, path: str) -> bool:
+    return (repo, path) in _APPEND_ONLY
 
 
 def textual_after_union(p: dict) -> str | None:
-    """The pair's textual verdict once every `.jsonl` file merges by union: its ledger conflicts drop out."""
-    hv = {f: v for f, v in p["_hv"].items() if not is_ledger(f)}
+    """The pair's textual verdict once every append-only `.jsonl` file merges by union: its conflicts drop out."""
+    hv = {f: v for f, v in p["_hv"].items() if not is_ledger(p["repo"], f)}
     if not hv:
         return None if not p["_hv"] else "clean"
     vals = set(hv.values())
@@ -610,7 +636,8 @@ def textual_after_union(p: dict) -> str | None:
 
 def resources_from(pairs_: list, res_min: int) -> dict:
     """Per repository, the non-ledger files at least `res_min` conflicting pairs conflicted on."""
-    n = Counter((p["repo"], f) for p in pairs_ for f, v in p["_hv"].items() if v == "conflict" and not is_ledger(f))
+    n = Counter((p["repo"], f) for p in pairs_ for f, v in p["_hv"].items()
+                if v == "conflict" and not is_ledger(p["repo"], f))
     out = defaultdict(set)
     for (r, f), k in n.items():
         if k >= res_min:
@@ -688,6 +715,9 @@ def build(cfg: dict, begin: datetime, end: datetime) -> dict:
         a["coverage"] = coverage(a, shared)
     edge_set = {(e["from"], e["to"]) for e in data["edges"] if not e["removed"]}
     prs = pairs(atts, edge_set)
+    lstats = ledger_stats(cfg, prs, begin, end)
+    _APPEND_ONLY.clear()
+    _APPEND_ONLY.update(k for k, s in lstats.items() if s["deleted"] == 0)
     rules = resource_rules(cfg, atts, prs, begin, end)
     blocks = blocks_against_overlap(atts)
     # Edges against measured writes.
@@ -702,7 +732,7 @@ def build(cfg: dict, begin: datetime, end: datetime) -> dict:
                           "same_paths": sorted(tw[fa] & tw[ta])[:10] if measured else None,
                           "removed": e["removed"]})
     return {"data": data, "attempts": atts, "writers": writers, "pairs": prs, "blocks": blocks, "edges": edge_rows,
-            "rules": rules}
+            "rules": rules, "ledger_stats": lstats}
 
 
 def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]) -> str:
@@ -922,6 +952,16 @@ def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]
     conflict_pairs = [p for p in ovp if p["textual"] == "conflict"]
     ledger_only = [p for p in conflict_pairs if all(f.endswith(".jsonl") for f in p["conflict_files"])]
     ledgers = Counter((p["repo"], f) for p in conflict_pairs for f in p["conflict_files"] if f.endswith(".jsonl"))
+    w("Each `.jsonl` file a pair conflicted on, and whether main's history in the window only appended to it "
+      "(`git log --numstat` on the dispatch branch: lines added and deleted). `merge=union` is sound only for a "
+      "file whose writers append; the rule table below counts only the append-only ones as merging by union.")
+    w("")
+    w("| repository | path | conflicting pairs | commits | lines added | lines deleted |")
+    w("|---|---|---|---|---|---|")
+    for (r, f), n in sorted(ledgers.items(), key=lambda x: (-x[1], x[0])):
+        s = res["ledger_stats"][(r, f)]
+        w(f"| {r} | `{f}` | {n} | {s['commits']} | {s['added']} | {s['deleted']} |")
+    w("")
     w(f"Of the {len(conflict_pairs)} conflicting pairs, {len(ledger_only)} conflict only on `.jsonl` files that are not "
       f"`merge=union` in their repository ({len(ledgers)} files; most pairs: "
       + ", ".join(f"{r} `{f}` {n}" for (r, f), n in ledgers.most_common(5))
@@ -935,7 +975,8 @@ def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]
     rl = res["rules"]
     w("### Each launch rule, judged by the conflicts it would let run together")
     w("")
-    w(f"Once every `.jsonl` ledger merges by union, {rl['raw_conflicts']} known textual conflicts among the unordered "
+    w(f"Once every append-only `.jsonl` ledger (the table above, no line deleted) merges by union, "
+      f"{rl['raw_conflicts']} known textual conflicts among the unordered "
       f"pairs become {rl['after_union_conflicts']}. Each rule below is judged on that basis: how many pairs it holds "
       "apart, how many of those wrote nothing in common, and how many pairs it lets run together that would conflict "
       "(known) or might (unknown). A conflict let through costs a `rebase_conflict` block and a redrive (factory "

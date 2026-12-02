@@ -204,11 +204,39 @@ The paths that conflicted, by pairs (the measured candidates for each repository
 | factory | `friction-log.md` | 2 | 0 | 18 |
 | factory | `docs/se/syrs.md` | 2 | 2 | 11 |
 
+Each `.jsonl` file a pair conflicted on, and whether main's history in the window only appended to it (`git log --numstat` on the dispatch branch: lines added and deleted). `merge=union` is sound only for a file whose writers append; the rule table below counts only the append-only ones as merging by union.
+
+| repository | path | conflicting pairs | commits | lines added | lines deleted |
+|---|---|---|---|---|---|
+| squiddy | `kit/ledger/passes.jsonl` | 16 | 64 | 70 | 0 |
+| factory | `corpus/receipts.jsonl` | 6 | 20 | 368 | 0 |
+| critical-thinking-ai | `graphs/critical-thinking-evidence/cost_ledger.jsonl` | 3 | 16 | 169 | 0 |
+| factory | `docs/reviews/2026-11-28_REVIEW-001_review_9191_changed_lines_of_factory_code_merged_since_2f3e45bf/issues.jsonl` | 2 | 4 | 147 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-11-29_REVIEW-001_review_2717_changed_lines_of_critical-thinking-ai_code_merged_since_ac7e8349/issues.jsonl` | 1 | 3 | 56 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-11-29_REVIEW-002_review_5995_changed_lines_of_critical-thinking-ai_code_merged_since_d1dc31ca/issues.jsonl` | 1 | 4 | 54 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-11-30_REVIEW-003_review_4441_changed_lines_of_critical-thinking-ai_code_merged_since_29c147cc/issues.jsonl` | 1 | 3 | 51 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-11-30_REVIEW-004_review_4291_changed_lines_of_critical-thinking-ai_code_merged_since_6a73ea58/issues.jsonl` | 1 | 3 | 81 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-12-01_REVIEW-005_review_5487_changed_lines_of_critical-thinking-ai_code_merged_since_f7c58e5f/issues.jsonl` | 1 | 3 | 79 | 0 |
+| critical-thinking-ai | `docs/reviews/2026-12-01_REVIEW-006_review_11463_changed_lines_of_critical-thinking-ai_code_merged_since_f942d7d4/issues.jsonl` | 1 | 4 | 129 | 0 |
+| critical-thinking-ai | `graphs/critical-thinking-evidence/catalog_basis.jsonl` | 1 | 8 | 1493 | 0 |
+| factory | `docs/reviews/2026-11-28_REVIEW-002_review_987_changed_lines_of_factory_code_merged_since_70c330fc/issues.jsonl` | 1 | 4 | 38 | 0 |
+| factory | `docs/reviews/2026-11-29_REVIEW-003_review_7052_changed_lines_of_factory_code_merged_since_bbe44909/issues.jsonl` | 1 | 3 | 80 | 0 |
+| factory | `docs/reviews/2026-11-30_REVIEW-005_review_5869_changed_lines_of_factory_code_merged_since_962db5a8/issues.jsonl` | 1 | 3 | 74 | 0 |
+| factory | `docs/reviews/2026-11-30_REVIEW-006_review_1658_changed_lines_of_factory_code_merged_since_c9bc2f33/issues.jsonl` | 1 | 3 | 25 | 0 |
+| factory | `docs/reviews/2026-12-01_REVIEW-007_review_4297_changed_lines_of_factory_code_merged_since_42ff5c01/issues.jsonl` | 1 | 3 | 88 | 0 |
+| factory | `graphs/factory-kg/catalog_basis.jsonl` | 1 | 14 | 12241 | 4 |
+| factory | `graphs/factory-kg/ledger/open.jsonl` | 1 | 12 | 6494 | 6495 |
+| squiddy | `docs/reviews/2026-11-28_REVIEW-001_review_4798_changed_lines_of_squiddy_code_merged_since_90b3761d/issues.jsonl` | 1 | 3 | 45 | 0 |
+| squiddy | `docs/reviews/2026-11-29_REVIEW-002_review_468_changed_lines_of_squiddy_code_merged_since_0d4e4587/issues.jsonl` | 1 | 3 | 28 | 0 |
+| squiddy | `docs/reviews/2026-11-29_REVIEW-003_review_1949_changed_lines_of_squiddy_code_merged_since_3fd5dedd/issues.jsonl` | 1 | 3 | 25 | 0 |
+| squiddy | `docs/reviews/2026-11-30_REVIEW-004_review_530_changed_lines_of_squiddy_code_merged_since_c38903df/issues.jsonl` | 1 | 3 | 26 | 0 |
+| squiddy | `docs/reviews/2026-11-30_REVIEW-005_review_548_changed_lines_of_squiddy_code_merged_since_b599825e/issues.jsonl` | 1 | 3 | 31 | 0 |
+
 Of the 123 conflicting pairs, 17 conflict only on `.jsonl` files that are not `merge=union` in their repository (23 files; most pairs: squiddy `kit/ledger/passes.jsonl` 16, factory `corpus/receipts.jsonl` 6, critical-thinking-ai `graphs/critical-thinking-evidence/cost_ledger.jsonl` 3, factory `docs/reviews/2026-11-28_REVIEW-001_review_9191_changed_lines_of_factory_code_merged_since_2f3e45bf/issues.jsonl` 2, factory `graphs/factory-kg/catalog_basis.jsonl` 1): two appends at one end of a file conflict in git's line merge and merge by union. Over all 1888 unordered co-pending pairs, the conflicting share is 7% known, at most 13% with every unknown counted as a conflict.
 
 ### Each launch rule, judged by the conflicts it would let run together
 
-Once every `.jsonl` ledger merges by union, 123 known textual conflicts among the unordered pairs become 106. Each rule below is judged on that basis: how many pairs it holds apart, how many of those wrote nothing in common, and how many pairs it lets run together that would conflict (known) or might (unknown). A conflict let through costs a `rebase_conflict` block and a redrive (factory DN-012 section 5: a repeat attempt costs 50k to 80k tokens); a pair held apart costs waiting. **named resources**: the non-ledger files at least 2 conflicting pairs conflicted on, held only between two tasks predicted to write the same one (by kind history or by the task file's text).
+Once every append-only `.jsonl` ledger (the table above, no line deleted) merges by union, 123 known textual conflicts among the unordered pairs become 106. Each rule below is judged on that basis: how many pairs it holds apart, how many of those wrote nothing in common, and how many pairs it lets run together that would conflict (known) or might (unknown). A conflict let through costs a `rebase_conflict` block and a redrive (factory DN-012 section 5: a repeat attempt costs 50k to 80k tokens); a pair held apart costs waiting. **named resources**: the non-ledger files at least 2 conflicting pairs conflicted on, held only between two tasks predicted to write the same one (by kind history or by the task file's text).
 
 **Whole window (resources named in-sample).**
 
