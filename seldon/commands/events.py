@@ -377,3 +377,39 @@ def events_replay_check(project_dirs, roots, depth, verbose):
         click.echo(f"  {failures} project(s) did not reproduce cleanly.")
         raise SystemExit(2)
     click.echo("  All checked projects reproduce from their event log.")
+
+
+@events_group.command("seal")
+@click.option("--project-dir", "project_dir_opt", default=None,
+              help="Project root (default: the current directory).")
+@click.option("--push", is_flag=True, default=False,
+              help="Also push refs/seldon/events to the store's remote (event_store.remote).")
+def events_seal(project_dir_opt, push):
+    """Seal the event store's new lines to `refs/seldon/events` (SEL-096, AD-040-R2).
+
+    Only under `event_store.placement: common_dir`, where the pass seals the store at every point it once committed
+    it; this is the same seal by hand. The seal is plumbing alone (no working tree, index or hook) and refuses a store
+    that is not an append to what the ref holds. Under the default `working_tree` placement the store is a tracked
+    file and is committed, not sealed, so this refuses.
+    """
+    from seldon.core import event_ref as ER
+    from seldon.core.events import store_in_tree
+
+    project_dir = Path(project_dir_opt) if project_dir_opt else Path.cwd()
+    if store_in_tree(project_dir):
+        raise click.ClickException(
+            "event_store.placement is working_tree (the default): the store is a tracked file, committed by the "
+            "pass, and has no ref to seal to (AD-040-R5)")
+    try:
+        out = ER.seal(project_dir)
+    except ER.SealRefused as exc:
+        raise click.ClickException(str(exc))
+    if out["sealed"]:
+        click.echo(f"sealed {out['lines']} line(s), {out['bytes']} byte(s) -> {ER.REF} {out['commit']}")
+    else:
+        click.echo(f"nothing to seal ({out['reason']}); {ER.REF} {out['commit'] or '(none)'}")
+    if push:
+        pushed = ER.push(project_dir)
+        click.echo(f"push: {pushed['reason'] or 'pushed'} {pushed.get('stderr', '')}".rstrip())
+        if pushed["reason"] in ("push_failed", "no_remote"):
+            raise SystemExit(1)

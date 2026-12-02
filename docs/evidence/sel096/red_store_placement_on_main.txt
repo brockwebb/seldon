@@ -1,3 +1,6 @@
+# SEL-096 Part B step 3: tests/test_sel096_store_placement.py on main 0390a7d6, by red_on_main.sh, 2026-12-02.
+# Result: 1 failed (main refuses event_store.placement). The closing `EXIT 0` is the status of the script's
+# `tail`, not pytest's; the pytest summary line above it is the reading.
 main 0390a7d635aacffa74f11219e9400007f6750648
     return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

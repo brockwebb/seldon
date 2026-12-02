@@ -1,8 +1,8 @@
 #!/bin/sh
 # SEL-096 Part B step 3: run the placement test against main's code (red proof).
 set -e
-WT=/Users/brock/GitHub/seldon/.claude/worktrees/breezy-sparking-horizon
-OUT=/tmp/sel096_main
+WT=$(git rev-parse --show-toplevel)   # run from the task branch's checkout
+OUT=${TMPDIR:-/tmp}/sel096_main
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cd "$WT"
@@ -14,4 +14,4 @@ cp "$WT/.env" "$OUT/.env" 2>/dev/null || cp "$SELDON_PRIMARY_CHECKOUT/.env" "$OU
 cd "$OUT"
 echo "main $MAIN"
 PYTHONPATH="$OUT" python -m dotenv -f .env run -- python -m pytest tests/test_sel096_store_placement.py -q -p no:cacheprovider -x 2>&1 | tail -60
-echo "EXIT $?"
+# (the pytest summary line is the reading; `$?` here would be tail's status)

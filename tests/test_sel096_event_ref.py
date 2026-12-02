@@ -279,3 +279,21 @@ def test_the_tracked_placement_is_untouched_by_the_switch(tmp_path):
     assert append_only_paths(p, yaml.safe_load((p / "seldon.yaml").read_text())) == [EV.EVENTS_FILENAME]
     q = _repo(tmp_path / "q")
     assert append_only_paths(q, yaml.safe_load((q / "seldon.yaml").read_text())) == []
+
+
+# ------------------------------------------------------------------ `seldon events seal`
+
+def test_the_events_seal_command_seals_and_pushes_and_refuses_the_tracked_placement(tmp_path):
+    from click.testing import CliRunner
+
+    from seldon.commands.events import events_group
+    p = _repo(tmp_path)
+    _append(p, 2)
+    res = CliRunner().invoke(events_group, ["seal", "--project-dir", str(p), "--push"])
+    assert res.exit_code == 0, res.output
+    assert "sealed 2 line(s)" in res.output and ER.origin_findings(p) == []
+    res = CliRunner().invoke(events_group, ["seal", "--project-dir", str(p)])
+    assert res.exit_code == 0 and "nothing to seal (unchanged)" in res.output
+    q = _repo(tmp_path / "q", placement=None)
+    res = CliRunner().invoke(events_group, ["seal", "--project-dir", str(q)])
+    assert res.exit_code != 0 and "working_tree" in res.output
