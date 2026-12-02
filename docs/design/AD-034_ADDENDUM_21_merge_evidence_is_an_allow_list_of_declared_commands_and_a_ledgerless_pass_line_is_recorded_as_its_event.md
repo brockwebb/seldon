@@ -1,4 +1,4 @@
-# AD-034 ADDENDUM 19: merge evidence is an allow-list of declared commands, and a ledger-less pass line is recorded as its event
+# AD-034 ADDENDUM 21: merge evidence is an allow-list of declared commands, and a ledger-less pass line is recorded as its event
 
 **Date:** 2026-11-30. **Status:** Accepted. Implemented by SEL-076
 (`cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md`),

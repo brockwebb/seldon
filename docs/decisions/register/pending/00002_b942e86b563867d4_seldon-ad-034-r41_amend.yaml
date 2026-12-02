@@ -4,7 +4,7 @@ date: '2026-11-30'
 decided_by: cc:68107b7d
 operator_stated: false
 receipts:
-- 'docs/design/AD-034_ADDENDUM_19_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md:62: AD-034-R41'
+- 'docs/design/AD-034_ADDENDUM_21_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md:62: AD-034-R41'
 - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
 reason: 'SEL-076 Part A (REVIEW-004 F-09): a declared pass record''s deciding line read from a gate_recorded event under branch_line: discard is recorded as that event (completion_gate_kind gate_recorded), not as a ledger commit no ledger holds'
 changes:
@@ -29,4 +29,4 @@ changes:
   - tests/test_sel076_part_a.py
   - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
 written_by: seldon decision 0.1.0
-provisional_id: 5819a26baffe784af270824ceeb0dbdfeda59bb5a912b9e69ceaa3508c4f5669
+provisional_id: b942e86b563867d40d6fd9a4b95fcf03c7d0d330d8465afc5da6891ab0211f4a

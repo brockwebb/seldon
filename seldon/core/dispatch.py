@@ -940,7 +940,7 @@ class DispatchConfigError(ValueError):
 FORBIDDEN_DISPATCH_KEYS = ("cli", "model")
 
 
-#: SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 19): the key naming the commands whose passing run is
+#: SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 21): the key naming the commands whose passing run is
 #: merge evidence. It replaced `dispatch.evidential_checks` (regular expressions, SEL-070/SEL-072), which is refused.
 EVIDENCE_COMMANDS_KEY = "evidence_commands"
 RETIRED_EVIDENCE_KEY = "evidential_checks"
@@ -961,7 +961,7 @@ _TEMPLATE_OPERATORS = ("&&", "||", ";", "|", "&")
 
 
 def load_evidence_commands(value) -> tuple:
-    """SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 19): `dispatch.evidence_commands`, the allow-list of
+    """SEL-076 (REVIEW-004 F-01, AD-034-R26 as amended by ADDENDUM 21): `dispatch.evidence_commands`, the allow-list of
     command templates whose passing Stop gate run is merge evidence. Each template is a command line, split as the
     runner splits it (`shlex`): its program, subcommand and any fixed arguments (`pytest`, `seldon gate run`,
     `uv run pytest`). A check counts only when the argv it executes (`dispatch_worktree.executed_command`) begins with
@@ -1174,7 +1174,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     if RETIRED_EVIDENCE_KEY in block:
         raise DispatchConfigError(
             f"dispatch.{RETIRED_EVIDENCE_KEY} (regular expressions) was replaced by dispatch.{EVIDENCE_COMMANDS_KEY} "
-            f"(command templates matched word for word, SEL-076, AD-034 ADDENDUM 19); declare e.g. "
+            f"(command templates matched word for word, SEL-076, AD-034 ADDENDUM 21); declare e.g. "
             f"{EVIDENCE_COMMANDS_KEY}: ['pytest', 'seldon gate run']")
     block[EVIDENCE_COMMANDS_KEY] = load_evidence_commands(block.get(EVIDENCE_COMMANDS_KEY))
     _load_parallel_config(block)

@@ -31,7 +31,7 @@ OWN = "cc_tasks/2026-11-29_x.md"
 RESULT = "cc_tasks/2026-11-29_x_RESULT.md"
 PY = sys.executable
 #: seldon's own `dispatch.evidence_commands` (seldon.yaml), read from the file so this test follows the declaration.
-#: SEL-076 (AD-034 ADDENDUM 19): the regular expressions became command templates; the name is kept for the diff.
+#: SEL-076 (AD-034 ADDENDUM 21): the regular expressions became command templates; the name is kept for the diff.
 SELDON_PATTERNS = D.load_evidence_commands(
     __import__("yaml").safe_load((Path(__file__).resolve().parent.parent / "seldon.yaml").read_text())
     ["dispatch"]["evidence_commands"])
@@ -93,7 +93,7 @@ def test_part_a_the_reported_vacuous_checks_pass_on_a_red_tree_and_are_no_eviden
     ("seldon gate plan", False),                    # F-01: prints a plan and exits 0 whatever the tree holds
     ("seldon gate main", False),                    # gates main, not this branch
     ("seldon gate run --full", True),
-    # SEL-076 (AD-034 ADDENDUM 19): `seldon verify` checks the graph, not the branch's code; no longer evidence.
+    # SEL-076 (AD-034 ADDENDUM 21): `seldon verify` checks the graph, not the branch's code; no longer evidence.
     ("seldon verify", False),
     ("env PYTHONPATH=. seldon verify", False),
     ("python -m pytest tests/ -q", True),

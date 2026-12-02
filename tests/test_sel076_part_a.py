@@ -2,7 +2,7 @@
 line is recorded as what it is (REVIEW-004 F-09).
 
 `cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md`;
-ruling AD-034 ADDENDUM 19 (R26 and R41 amended). Findings:
+ruling AD-034 ADDENDUM 21 (R26 and R41 amended). Findings:
 `docs/reviews/2026-11-30_REVIEW-004_review_884_changed_lines_of_seldon_code_merged_since_3b2d2be1/review.md#F-01`, `#F-09`.
 
 * F-01: `evidential_check` classified free text by a deny-list, extended in four review rounds (REVIEW-001 F-08,

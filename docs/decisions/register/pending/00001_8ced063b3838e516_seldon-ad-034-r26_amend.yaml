@@ -4,7 +4,7 @@ date: '2026-11-30'
 decided_by: cc:68107b7d
 operator_stated: false
 receipts:
-- 'docs/design/AD-034_ADDENDUM_19_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md:58: AD-034-R26'
+- 'docs/design/AD-034_ADDENDUM_21_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md:58: AD-034-R26'
 - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
 reason: 'SEL-076 Part A (REVIEW-004 F-01): merge evidence is an allow-list of declared evidence command templates (dispatch.evidence_commands, default pytest) matched word for word on the executed argv, replacing the deny-list classifier four reviews extended; fail-safe defaults (Saltzer and Schroeder 1975)'
 changes:
@@ -28,4 +28,4 @@ changes:
   - tests/test_sel076_part_a.py
   - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
 written_by: seldon decision 0.1.0
-provisional_id: 9727d6a902a7d9ffc602d1e534ebba80d92a2de14ad86d32660b4e9076617389
+provisional_id: 8ced063b3838e51684de05a8539a3bf3751ac2f3b625ecd93769c864a394c186

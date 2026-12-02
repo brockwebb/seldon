@@ -237,7 +237,7 @@ def test_part_a_a_check_that_cannot_fail_is_no_evidence(command):
     assert not W.evidential_check(command), command
 
 
-# SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 19): the default is no longer "any check that can fail" but an allow-list
+# SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 21): the default is no longer "any check that can fail" but an allow-list
 # (`dispatch.evidence_commands`, default `pytest`). A check that can fail and runs no test of the tree (a grep, a
 # presence test) is now no evidence; the merge then needs a gate record or runs the project's gate.
 @pytest.mark.parametrize("command,evidential", [

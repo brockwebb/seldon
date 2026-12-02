@@ -240,7 +240,7 @@ dispatch:
   # executes (`dispatch_worktree.executed_command`: no shell; `env`, `python -m` and `dotenv run` read through), so it
   # names a program and subcommand. `grep -q pytest <RESULT>` and `true && pytest` match neither; `seldon gate plan`
   # (prints a plan, exits 0) and `seldon gate main` (gates main, not the branch) are not `gate run`.
-  # SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 19): the regular expressions above became an allow-list of command
+  # SEL-076 (REVIEW-004 F-01, AD-034 ADDENDUM 21): the regular expressions above became an allow-list of command
   # templates, matched word for word at the start of the executed argv (`dispatch_worktree.evidential_check`), with
   # pytest's options that run no test (`--co`, `--version`, ...) and paths outside the tree never evidence.
   # `seldon verify` is no longer listed: it checks the graph, not the branch's code, and passes on a tree whose test
