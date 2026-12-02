@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-034-R49
+date: '2026-12-02'
+decided_by: cc:ea0600b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:194: AD-034-R49'
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+reason: 'SEL-093: the write sets 590 finishes actually had (docs/evidence/sel093/write_sets.md, sections 3 and 4): the declarations held 96% of co-pending pairs apart, 80% of them with no common path; no prediction measured both frees pairs and catches conflicts; 6% to 11% of pairs would conflict once ledgers merge by union (factory DN-012 section 7, items 1 and 2)'
+kind: decision
+status: accepted
+statement: 'No repository declares a `dispatch.resources` entry on this measurement: a resource binds only a task that names it, and naming them by a task''s kind or text either held every pair apart (in-sample) or let 91 of 93 conflicts through (holdout); the conflicting files are ledgers (R47), files a tool writes whole, and hand-edited registers, and what to do with a tool-written file (regenerate it after the merge, or stop tracking it) is its repository''s decision.'
+source:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  lines:
+  - 194
+  - 194
+  sha256: 9657f1af6dd01d8da5e21a1e717184f385bfad4ae0449efb7e430883955fe174
+  text: '- **AD-034-R49. No repository declares a `dispatch.resources` entry on this measurement: a resource binds only a task that names it, and naming them by a task''s kind or text either held every pair apart (in-sample) or let 91 of 93 conflicts through (holdout); the conflicting files are ledgers (R47), files a tool writes whole, and hand-edited registers, and what to do with a tool-written file (regenerate it after the merge, or stop tracking it) is its repository''s decision.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  anchor: AD-034-R49
+consumer:
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+written_by: seldon decision 0.1.0
+provisional_id: 5cb2b7dc70910c4b037ea3226a8371ed9108fb28791732850356ff83ceee3124

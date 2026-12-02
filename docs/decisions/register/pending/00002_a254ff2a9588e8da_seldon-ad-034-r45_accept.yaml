@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-034-R45
+date: '2026-12-02'
+decided_by: cc:ea0600b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:173: AD-034-R45'
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+reason: 'SEL-093: the write sets 590 finishes actually had (docs/evidence/sel093/write_sets.md, sections 3 and 4): the declarations held 96% of co-pending pairs apart, 80% of them with no common path; no prediction measured both frees pairs and catches conflicts; 6% to 11% of pairs would conflict once ledgers merge by union (factory DN-012 section 7, items 1 and 2)'
+kind: decision
+status: accepted
+statement: 'A project may set `dispatch.concurrency: optimistic` only while an accepted record anchored at AD-034-R45 names it, that record stating the project''s baseline as AD-037-R9''s opt-in record does and that the project''s append-only ledgers merge by union (AD-034-R47); under it a task with no `Exclusive` header is not exclusive and declares no write set, a declared `Exclusive: yes` still runs alone, a declared `Touches` still defers an overlapping declared candidate, and two tasks that declare nothing are never held apart at launch but decided by the merge round on their measured write sets (rebase, re-gate on overlap, union check); after 7 days the project records the same reading and returns to `declared` if its share of finishes blocked `rebase_conflict`, or `regate_red` on overlapping files, is above the baseline''s.'
+source:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  lines:
+  - 173
+  - 173
+  sha256: 9657f1af6dd01d8da5e21a1e717184f385bfad4ae0449efb7e430883955fe174
+  text: '- **AD-034-R45. A project may set `dispatch.concurrency: optimistic` only while an accepted record anchored at AD-034-R45 names it, that record stating the project''s baseline as AD-037-R9''s opt-in record does and that the project''s append-only ledgers merge by union (AD-034-R47); under it a task with no `Exclusive` header is not exclusive and declares no write set, a declared `Exclusive: yes` still runs alone, a declared `Touches` still defers an overlapping declared candidate, and two tasks that declare nothing are never held apart at launch but decided by the merge round on their measured write sets (rebase, re-gate on overlap, union check); after 7 days the project records the same reading and returns to `declared` if its share of finishes blocked `rebase_conflict`, or `regate_red` on overlapping files, is above the baseline''s.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  anchor: AD-034-R45
+consumer:
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+written_by: seldon decision 0.1.0
+provisional_id: a254ff2a9588e8da12625c94b9dee19150d65cb6eb69e732d4c5dac47b36b2e7

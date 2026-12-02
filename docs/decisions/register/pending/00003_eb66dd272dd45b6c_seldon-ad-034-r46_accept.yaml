@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-034-R46
+date: '2026-12-02'
+decided_by: cc:ea0600b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:178: AD-034-R46'
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+reason: 'SEL-093: the write sets 590 finishes actually had (docs/evidence/sel093/write_sets.md, sections 3 and 4): the declarations held 96% of co-pending pairs apart, 80% of them with no common path; no prediction measured both frees pairs and catches conflicts; 6% to 11% of pairs would conflict once ledgers merge by union (factory DN-012 section 7, items 1 and 2)'
+kind: decision
+status: accepted
+statement: 'Under `dispatch.concurrency: optimistic` a kept branch (a task blocked with its worktree kept for a redrive) holds its measured write set, the non-union paths it changed since its fork, until it lands or is ended: another task''s merge round whose measured writes meet a held path waits and is retried each round for at most `dispatch.kept_hold_s`, after which it proceeds and the lapse is recorded with the paths, and the holding task''s redrive goes first among launches.'
+source:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  lines:
+  - 178
+  - 178
+  sha256: 9657f1af6dd01d8da5e21a1e717184f385bfad4ae0449efb7e430883955fe174
+  text: '- **AD-034-R46. Under `dispatch.concurrency: optimistic` a kept branch (a task blocked with its worktree kept for a redrive) holds its measured write set, the non-union paths it changed since its fork, until it lands or is ended: another task''s merge round whose measured writes meet a held path waits and is retried each round for at most `dispatch.kept_hold_s`, after which it proceeds and the lapse is recorded with the paths, and the holding task''s redrive goes first among launches.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  anchor: AD-034-R46
+consumer:
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+written_by: seldon decision 0.1.0
+provisional_id: eb66dd272dd45b6c3edba6d531249a1966a635e911e9c91c99511086b17d6b45

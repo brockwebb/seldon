@@ -1,0 +1,28 @@
+event: accept
+id: seldon:AD-034-R47
+date: '2026-12-02'
+decided_by: cc:ea0600b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:183: AD-034-R47'
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+reason: 'SEL-093: the write sets 590 finishes actually had (docs/evidence/sel093/write_sets.md, sections 3 and 4): the declarations held 96% of co-pending pairs apart, 80% of them with no common path; no prediction measured both frees pairs and catches conflicts; 6% to 11% of pairs would conflict once ledgers merge by union (factory DN-012 section 7, items 1 and 2)'
+kind: decision
+status: accepted
+statement: A JSON-lines file that every writer only appends to is named `merge=union` in its repository's `.gitattributes`, where AD-034-R7's check reads every line the merge adds; a file main's history rewrites is not.
+source:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  lines:
+  - 183
+  - 183
+  sha256: 9657f1af6dd01d8da5e21a1e717184f385bfad4ae0449efb7e430883955fe174
+  text: '- **AD-034-R47. A JSON-lines file that every writer only appends to is named `merge=union` in its repository''s `.gitattributes`, where AD-034-R7''s check reads every line the merge adds; a file main''s history rewrites is not.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md
+  anchor: AD-034-R47
+consumer:
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+written_by: seldon decision 0.1.0
+provisional_id: e9d2b953889bfa84aa243c301785c4e5bb51b8e23858b6f4f50d0f01972336f0

@@ -1,0 +1,17 @@
+event: amend
+id: seldon:AD-034-R1
+date: '2026-12-02'
+decided_by: cc:ea0600b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:170: Amends AD-034-R1'
+- cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
+reason: 'SEL-093: the write sets 590 finishes actually had (docs/evidence/sel093/write_sets.md, sections 3 and 4): the declarations held 96% of co-pending pairs apart, 80% of them with no common path; no prediction measured both frees pairs and catches conflicts; 6% to 11% of pairs would conflict once ledgers merge by union (factory DN-012 section 7, items 1 and 2)'
+amendment:
+  clause: statement
+  text: Independence may be validated at the merge round on measured write sets in a project that opts in under AD-034-R45; it is still never inferred from a prediction.
+changes:
+  statement: 'Independence is declared per task, by resource; in a project whose accepted record under AD-034-R45 sets `dispatch.concurrency: optimistic`, two tasks that declare nothing are instead validated at the merge round on their measured write sets; in neither case does the scheduler infer independence from a prediction of what a task will write.'
+  statement_check: null
+written_by: seldon decision 0.1.0
+provisional_id: 1a792e9ddb26bc22717417174bf6e8a9bc696a45598149230cf6a312476809f7

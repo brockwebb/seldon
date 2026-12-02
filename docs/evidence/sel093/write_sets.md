@@ -312,7 +312,7 @@ Reasons: `regate_red` 18, `rebase_conflict` 5, `ungated` 5, `lane_wrote_outside`
 | seldon | SEL-076 | `regate_red` | 0 | - | - |
 | seldon | SEL-076 | `regate_red` | 0 | - | - |
 
-Of 39 blocks, 5 name paths main changed under the branch (rebase conflicts, re-gate reds on overlap); their named files were changed on main by: desktop 3. The other 34 are not conflicts between write sets (gate reds with no path, `ungated`, a modified spec, a lane writing outside its declaration, an invalid union file, uncommitted changes).
+Of 39 blocks, 5 name paths main changed under the branch (rebase conflicts, re-gate reds on overlap). Blocks whose named files main's reflog shows changed after the fork, by writer class: desktop 2; blocks with no such change on the reflog (the conflict was with the branch's own history or with an untracked file): 3. The other 34 are not conflicts between write sets (gate reds with no path, `ungated`, a modified spec, a lane writing outside its declaration, an invalid union file, uncommitted changes).
 
 **The other side: overlaps that merged.** A merged finish whose launch base is not the commit it fast-forwarded from was rebased over main's moves; where main changed a path the branch also wrote, the rebase met a real file overlap and resolved it with no conflict (it merged).
 

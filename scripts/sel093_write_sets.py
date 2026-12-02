@@ -1021,10 +1021,13 @@ def render(cfg: dict, res: dict, begin: datetime, end: datetime, argv: list[str]
         w(f"| {b['repo']} | {b['label']} | `{b['reason']}` | {b['n_files']} | {hits} | {ov} |")
     w("")
     named = [b for b in blocks if b["n_files"] and b["reason"] in ("rebase_conflict", "regate_red")]
-    by_cls = Counter(x["cls"] for b in named for x in b["writers"])
+    by_cls = Counter(c for b in named for c in sorted({x["cls"] for x in b["writers"]}))
+    unseen = sum(1 for b in named if not b["writers"])
     w(f"Of {len(blocks)} blocks, {len(named)} name paths main changed under the branch (rebase conflicts, re-gate "
-      f"reds on overlap); their named files were changed on main by: "
-      + (", ".join(f"{k} {v}" for k, v in by_cls.most_common()) or "nothing found on the reflog")
+      f"reds on overlap). Blocks whose named files main's reflog shows changed after the fork, by writer class: "
+      + (", ".join(f"{k} {v}" for k, v in by_cls.most_common()) or "none")
+      + f"; blocks with no such change on the reflog (the conflict was with the branch's own history or with an "
+        f"untracked file): {unseen}"
       + f". The other {len(blocks) - len(named)} are not conflicts between write sets (gate reds with no path, "
       "`ungated`, a modified spec, a lane writing outside its declaration, an invalid union file, uncommitted "
       "changes).")
