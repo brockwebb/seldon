@@ -1,3 +1,4 @@
+seq: 472
 event: amend
 id: seldon:AD-034-R26
 date: '2026-11-30'
@@ -29,3 +30,5 @@ changes:
   - cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md
 written_by: seldon decision 0.1.0
 provisional_id: 8ced063b3838e51684de05a8539a3bf3751ac2f3b625ecd93769c864a394c186
+prev_hash: f5b635dbc827faa236de08c513b032b3fcc5435986d9dabf7c847690d21c9b8f
+record_hash: d9462b07bd9c16f9bc927839345c9cf2e6339c9c24a7cff82bb7af9df4b2d3c4
