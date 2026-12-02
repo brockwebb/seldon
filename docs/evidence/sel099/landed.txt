@@ -1,0 +1,52 @@
+# SEL-099 ADDENDUM 02: landed as one linear commit
+
+$ git merge-base main worktree-peppy-percolating-candle
+4bbffbb63dce6ca0d664c18129a8fa19be6dbf2b
+
+Landing commit: 40cc8fd3 land(SEL-099): the kept branch's net change as one linear commit (ADDENDUM 02)
+Followed by b32679d2, the query-log lines (state/prior_art_queries.jsonl, +28) that step 5's
+`prior-art verify --no-record` committed itself (AD-036-R11); these are the ledger lines step 4 allows.
+
+$ git log --oneline --merges main..HEAD
+(nothing)
+
+$ git diff main -- seldon.yaml
+(nothing)
+
+$ git diff worktree-peppy-percolating-candle HEAD --stat -- . ':(exclude)seldon.yaml' ':(exclude)seldon_events.jsonl' ':(exclude)cc_tasks/'
+ seldon/commands/cc.py                            |  42 +++-
+ seldon/commands/dispatch.py                      |  17 +-
+ seldon/core/filing.py                            |   9 +-
+ seldon/core/governing_commit.py                  |  47 +++-
+ seldon/core/prior_art.py                         |  18 +-
+ seldon/core/verdict_work.py                      | 220 ++++++++++++++----
+ seldon/domain/research.yaml                      |   7 +
+ state/prior_art_queries.jsonl                    |  28 +++
+ tests/test_sel088_held_fail_gets_verdict_work.py |   7 +-
+ tests/test_sel095_addendum_family_verdict.py     |   5 +-
+ tests/test_sel100_verdict_work_per_family.py     | 279 +++++++++++++++++++++++
+ 11 files changed, 620 insertions(+), 59 deletions(-)
+
+Not nothing: main gained SEL-100 (ee90efec) after the addendum measured main at 18:10Z. Proof that the
+difference above is only main's own gain, and none of the kept branch's work is missing:
+
+$ git diff --stat 4bbffbb63dce6ca0d664c18129a8fa19be6dbf2b main -- seldon/ tests/
+ seldon/commands/cc.py                            |  42 +++-
+ seldon/commands/dispatch.py                      |  17 +-
+ seldon/core/filing.py                            |   9 +-
+ seldon/core/governing_commit.py                  |  47 +++-
+ seldon/core/prior_art.py                         |  18 +-
+ seldon/core/verdict_work.py                      | 220 ++++++++++++++----
+ seldon/domain/research.yaml                      |   7 +
+ tests/test_sel088_held_fail_gets_verdict_work.py |   7 +-
+ tests/test_sel095_addendum_family_verdict.py     |   5 +-
+ tests/test_sel100_verdict_work_per_family.py     | 279 +++++++++++++++++++++++
+ 10 files changed, 592 insertions(+), 59 deletions(-)
+
+$ git diff --stat main HEAD  (this branch over main: exactly the kept branch's five files)
+ ...m_01_gets_a_passing_prior_art_verdict_RESULT.md |  50 ++++++
+ docs/evidence/sel099/verify.txt                    |  32 ++++
+ docs/evidence/sel099/verify_before.txt             |  33 ++++
+ governed/ledger/events.jsonl                       |   1 +
+ state/prior_art_queries.jsonl                      | 196 +++++++++++++++++++++
+ 5 files changed, 312 insertions(+)

@@ -48,3 +48,20 @@ The replay brought in the branch after SEL-102 had fixed main's gate command.
 - **Merge.** The kept branch `worktree-tingly-coalescing-snail` merged into this branch (merge commit `9a2c5394`). `seldon.yaml` was the only conflict, and I took main's side. Afterwards `git diff main -- seldon.yaml` is empty, so the branch's `4d4d7c75` no longer changes the gate command, and SEL-102's command stands. No other code, test or design note changed. The other merged files are the RESULT, `docs/evidence/sel099/` and the append-only ledgers `governed/ledger/events.jsonl` and `state/prior_art_queries.jsonl`.
 - **Verdict unchanged.** On the merged tree, `python -m seldon prior-art verify --no-record docs/design/AD-031_ADDENDUM_01_...` reports PASS for AD-031 (sha256 `6d9469d7893f`) together with ADDENDUM 01: 6 External library receipts and 22 Internal receipts, all pass. The verdict, the evidence and the findings above are as the first session left them.
 - The section "Outside the task's Touches: the gate commands in `seldon.yaml`" above describes `681af81c` (`4d4d7c75` on the kept branch). That change is superseded by SEL-102 and is not in the merged tree's `seldon.yaml`.
+
+## ADDENDUM 02
+
+ADDENDUM 01's merge commit did not survive the merge round's rebase. This time the net change landed as one linear commit, `seldon.yaml` is main's, and the verdict did not change. Evidence: `docs/evidence/sel099/landed.txt`.
+
+- **Premise.** `git show main:seldon.yaml | grep -cF 'PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"'` printed 2.
+- **Base.** `git merge-base main worktree-peppy-percolating-candle` printed `4bbffbb63dce`, as the addendum expected.
+- **Landing.** I wrote `git diff --binary 4bbffbb6 worktree-peppy-percolating-candle -- . ':(exclude)seldon.yaml'` to `/tmp/sel099_land.patch` and applied it with `git apply --index --3way`. There was no conflict. The staged list was exactly the five files measured (the RESULT, `docs/evidence/sel099/verify.txt`, `verify_before.txt`, `governed/ledger/events.jsonl` +1 and `state/prior_art_queries.jsonl` +168), and `seldon.yaml` was not among them. It went in as one commit, `40cc8fd3`.
+- **Checks.**
+  - `git log --oneline --merges main..HEAD` prints nothing.
+  - `git diff main -- seldon.yaml` prints nothing.
+- **One check did not print nothing as written.** `git diff worktree-peppy-percolating-candle HEAD --stat` (with the three exclusions) lists 10 files under `seldon/` and `tests/`.
+  - These are main's own gains since the addendum measured main at 18:10Z: SEL-100 (`ee90efec`) merged afterwards. `git diff --stat 4bbffbb6 main -- seldon/ tests/` lists the same 10 files with the same counts.
+  - `git diff --stat main HEAD` lists only the kept branch's five files. So nothing of the kept branch is missing, and this branch adds no code.
+  - It also lists `state/prior_art_queries.jsonl` +28. Those are the ledger lines step 5's verify committed itself (`b32679d2`, AD-036-R11), which step 4 allows.
+  - The addendum's stop list names a conflict, `seldon.yaml` in the staged list and a failing verify. This was none of those, so I recorded it and went on rather than resetting.
+- **Verdict unchanged.** `python -m seldon prior-art verify --no-record docs/design/AD-031_ADDENDUM_01_...` exits 0. AD-031 (sha256 `6d9469d7893f`) with ADDENDUM 01 is PASS: 6 External library receipts and 22 Internal receipts pass, and none fail.
