@@ -656,8 +656,11 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     spec = S._session_spec(project_dir, rel)
     # SEL-040 (AD-034-R21): an interrupted task the dispatcher redrove reopens its kept worktree.
     plan = resume_for(project_dir, tid)
+    hook_limit = S._stop_hook_limit(project_dir, cfg, rel)
+    S._emit_hook_limit(project_dir, session_id, tid, hook_limit)
     cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, tid), plan), spec,
-                        worktree=plan["name"] if plan else True, settings=S._session_settings(project_dir, cfg))
+                        worktree=plan["name"] if plan else True,
+                        settings=S._session_settings(project_dir, cfg, hook_limit))
     conc = chosen["concurrency"]
     # DISP-004R (AD-034-R12): the other repositories the Repo line says to push, with their HEADs before the session.
     push_repos = D.cross_repo_launch(project_dir, cfg, (project_dir / rel).read_text(encoding="utf-8",
@@ -773,8 +776,10 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     allow = D.parse_network(headers[D.HEADER_NETWORK])["hosts"]
     spec = extra["model_spec"]
     plan = extra.get("resume")
+    # SEL-095: the same Stop-hook limit `_start_claimed` recorded (recomputed; a raise was recorded there).
     cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, task_id), plan), spec,
-                        worktree=plan["name"] if plan else True, settings=S._session_settings(project_dir, cfg))
+                        worktree=plan["name"] if plan else True,
+                        settings=S._session_settings(project_dir, cfg, S._stop_hook_limit(project_dir, cfg, rel)))
     started = time.monotonic()
     offset = S._log_offset(log_path)
     lease_path = D.worktree_lease_path(project_dir, cfg, stem)
@@ -2826,16 +2831,27 @@ def task_checks(text: str) -> list:
 
 
 def run_task_checks(project_dir: Path, cfg: dict, tree: Path, branch: str | None, text: str,
-                    run=None) -> dict:
+                    run=None, events: list | None = None, emit=None, task_id: str | None = None) -> dict:
     """Run `task_checks(text)` in `tree` through the stations' own runner, so each check has AD-037-R14's path (the
     tree first on `PYTHONPATH`, `seldon` as `python -m seldon`) and AD-037-R15's interpreter (the project's, when it
     declares one). `{checks, failed, passed}`; a check that is not `pass` (fail or unrunnable) fails the regate:
-    nothing unverified is merged."""
+    nothing unverified is merged.
+
+    SEL-095 (AD-034 ADDENDUM 23): each check runs under its computed limit (`check_limits`), from `events` (read
+    here when not given); `emit(event_type, payload)` appends its look and outcome rows."""
+    from seldon.core import check_limits as CL
     from seldon.core import stations as Q
+    from seldon.core.events import read_events
     scfg = Q.load_stations_config(cfg, project_dir)
+    checks = task_checks(text)
+    limits = CL.limits_for([cmd for _name, cmd in checks], project_dir=Path(project_dir), scfg=scfg,
+                           events=read_events(project_dir) if events is None else events, tree=Path(tree))
     rows = [{"part": name, **Q.run_station_check(cmd, tree, scfg["check_timeout_s"], branch,
-                                                 run=run or Q.run_check, **Q.interpreter_kw(scfg))}
-            for name, cmd in task_checks(text)]
+                                                 run=run or Q.run_check, limit=limits[cmd],
+                                                 on_look=Q.look_rows(emit, task_id=task_id, part=name,
+                                                                     call_site="regate"),
+                                                 **Q.interpreter_kw(scfg))}
+            for name, cmd in checks]
     failed = [r for r in rows if r["outcome"] != "pass"]
     return {"checks": rows, "failed": failed, "passed": bool(rows) and not failed}
 
@@ -2909,7 +2925,8 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
                               stderr=rb["stderr"][-500:], checks=[], failed=[])
             else:
                 text = (wt / fin["source_file"]).read_text(encoding="utf-8", errors="surrogateescape")
-                res = run_task_checks(project_dir, cfg, wt, branch, text, run=run)
+                res = run_task_checks(project_dir, cfg, wt, branch, text, run=run,
+                                      emit=lambda t, p: S._emit(project_dir, session_id, t, p), task_id=tid)
                 record.update(outcome="pass" if res["passed"] else "fail", checks=res["checks"],
                               failed=[{"command": r["command"], "part": r["part"], "outcome": r["outcome"],
                                        "exit": r.get("exit"), "tail": (r.get("tail") or "")[-300:]}

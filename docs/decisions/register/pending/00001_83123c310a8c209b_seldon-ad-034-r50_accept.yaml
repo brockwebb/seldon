@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-034-R50
+date: '2026-12-02'
+decided_by: cc:3599df8e
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md:31: AD-034-R50'
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+reason: 'SEL-095: factory DN-013 sections 4.1 to 4.5 (RFC 6298, Berndt et al. 2024 eq. 4); the 1,800 s hand limit stopped squiddy REVIEW-006-F1 three times while 66 of 70 passing kit passes ran longer (median 3,894 s) and the kit pass has its own 10,800 s ceiling'
+kind: decision
+status: accepted
+statement: 'Each `check:` the Stop gate or the re-gate runs has a computed limit: its category is the repository and the command with paths, ids, hashes and dates masked; its samples are the category''s passing durations in the Stop-gate and re-gate records, in time order, and no stopped or timed-out run is a sample; its point to look is RFC 6298''s timer over the samples (`SRTT + 4 RTTVAR`, alpha 1/8, beta 1/4, floor 1 s), or `check_timeout_s` with no sample; its point to stop is twice the longest sample at 20 samples or more, and below 20 the larger of `check_timeout_s` and twice the longest; the stop is never below the look, and it is doubled for each limit stop of the category since its last pass.'
+source:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  lines:
+  - 31
+  - 31
+  sha256: 14d88354c4ea69cdabc055f4566ae7c5ad4b93c48525d1ca3557eb5e322d21cb
+  text: '- **AD-034-R50. Each `check:` the Stop gate or the re-gate runs has a computed limit: its category is the repository and the command with paths, ids, hashes and dates masked; its samples are the category''s passing durations in the Stop-gate and re-gate records, in time order, and no stopped or timed-out run is a sample; its point to look is RFC 6298''s timer over the samples (`SRTT + 4 RTTVAR`, alpha 1/8, beta 1/4, floor 1 s), or `check_timeout_s` with no sample; its point to stop is twice the longest sample at 20 samples or more, and below 20 the larger of `check_timeout_s` and twice the longest; the stop is never below the look, and it is doubled for each limit stop of the category since its last pass.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  anchor: AD-034-R50
+consumer:
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+- seldon/core/check_limits.py
+- seldon/core/stations.py
+- tests/test_sel095_check_limit.py
+- seldon/commands/dispatch_worktree.py
+written_by: seldon decision 0.1.0
+provisional_id: 83123c310a8c209be064ea696e5895d05ca9ef7f6a3f8130b7ce32aa45124e04

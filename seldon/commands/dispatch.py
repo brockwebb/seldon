@@ -1893,8 +1893,11 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     spec = _session_spec(project_dir, rel)
     # SEL-040 (AD-034-R21): an interrupted task the dispatcher redrove reopens its kept worktree.
     plan = W.resume_for(project_dir, chosen["task_id"])
+    hook_limit = _stop_hook_limit(project_dir, cfg, rel)
+    _emit_hook_limit(project_dir, session_id, chosen["task_id"], hook_limit)
     cmd = _launch_cmd(cfg, W.resume_prompt(W.worktree_prompt(rel, project_dir, chosen["task_id"]), plan), spec,
-                      worktree=plan["name"] if plan else True, settings=_session_settings(project_dir, cfg))
+                      worktree=plan["name"] if plan else True,
+                      settings=_session_settings(project_dir, cfg, hook_limit))
     # The child's root session id, minted here and handed down through the environment, so a
     # reader can join the session's `cc` events to this launch (decision 2).
     child_session_id = str(uuid.uuid4())
@@ -2517,7 +2520,34 @@ def _session_spec(project_dir: Path, rel: str) -> dict:
 MODEL_ROLE_DEFAULT = "primary"
 
 
-def _session_settings(project_dir: Path, cfg: dict) -> dict:
+def _stop_hook_limit(project_dir: Path, cfg: dict, rel: str | None) -> dict:
+    """SEL-095 (AD-034 ADDENDUM 23, factory DN-013 4.4): the Stop hook's timeout for the task at `rel`, never below
+    the sum of the computed stops of its checks and the scoped gate's timeout (`check_limits.stop_hook_limit`).
+    `rel` None, or a task file that is not there, is the configured `stop_gate_timeout_s`."""
+    from seldon.core import check_limits as CL
+    from seldon.core import gate_plan as GP
+    from seldon.core.events import read_events
+    scfg = QS.load_stations_config(cfg)
+    f = Path(project_dir) / rel if rel else None
+    text = f.read_text(encoding="utf-8", errors="surrogateescape") if f is not None and f.is_file() else ""
+    stops = QS.task_check_stops(project_dir, scfg, text, read_events(project_dir)) if text else []
+    gate_s = QS.scoped_gate_timeout(cfg["gate_timeout_s"], scfg["stop_gate_timeout_s"]) \
+        if GP.declared(cfg.get(GP.CONFIG_KEY)) else None
+    return CL.stop_hook_limit(scfg["stop_gate_timeout_s"], stops, gate_s)
+
+
+def _emit_hook_limit(project_dir: Path, session_id, task_id: str, hook_limit: dict) -> None:
+    """SEL-095: a raised Stop-hook limit is recorded with its reason (`stop_hook_limit_raised`); an unraised one
+    is the configured value and writes nothing."""
+    if hook_limit.get("raised"):
+        _emit(project_dir, session_id, EVENT_STOP_HOOK_LIMIT_RAISED, {"task_id": task_id, **hook_limit})
+
+
+#: SEL-095: the Stop hook's timeout was raised above `stop_gate_timeout_s` to the sum of the stops it runs.
+EVENT_STOP_HOOK_LIMIT_RAISED = "stop_hook_limit_raised"
+
+
+def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = None) -> dict:
     """The per-launch `--settings` every dispatched session gets (FRICTION-002), merged under the model lock's.
 
     * `worktree.baseRef: head`: the CLI enters the worktree the dispatcher cut from main's HEAD (which carries the
@@ -2541,7 +2571,9 @@ def _session_settings(project_dir: Path, cfg: dict) -> dict:
     # what it guards and the planted controls (`try_limits`) try exactly the command a session runs.
     from seldon.core import controls as CT
     guard = tuple(a for path in CT.guard_paths(cfg) for a in ("--deny-path", path))
-    hooks = {"Stop": [{"hooks": [hook("stop-gate", int(scfg["stop_gate_timeout_s"]))]}],
+    # SEL-095: `hook_limit` (`_stop_hook_limit`) raises the hook's timeout to the sum of the stops it runs.
+    stop_timeout = int(hook_limit["timeout_s"]) if hook_limit else int(scfg["stop_gate_timeout_s"])
+    hooks = {"Stop": [{"hooks": [hook("stop-gate", stop_timeout)]}],
              "PermissionDenied": [{"hooks": [hook("classifier-denied")]}],
              # DISP-001R Part B step 2: a hard stop is delivered at the session's next tool boundary.
              "PreToolUse": [{"matcher": "*", "hooks": [hook("tool-gate", extra=guard)]}]}

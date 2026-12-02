@@ -471,7 +471,7 @@ def _stop_gate_plan(project_dir: Path, cfg: dict, scfg: dict, tree: dict, lp: di
                 "gate_run": prior["event_id"], "reused": True}
     log = D.config_path(project_dir, cfg["log_dir"]) / f"{Path(rel or 'session').stem}.gate.log"
     # Inside the hook's own timeout, so a slow scoped gate is recorded red (`timeout`) rather than killed unrecorded.
-    timeout = min(cfg["gate_timeout_s"], max(60, int(scfg["stop_gate_timeout_s"] * 0.8)))
+    timeout = S.scoped_gate_timeout(cfg["gate_timeout_s"], scfg["stop_gate_timeout_s"])
     result = GP.run(cwd, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=timeout, log_path=log,
                     primary=project_dir)
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site="stop_gate", events=events,
@@ -540,7 +540,8 @@ def stop_gate_command(project):
     gate = _stop_gate_plan(project_dir, cfg, scfg, tree, lp, events)
     out = S.stop_gate(project_dir, launch, events, scfg, tree["cwd"], tree["branch"],
                       stop_hook_active=bool(hook.get("stop_hook_active")), floor=floor, gate=gate,
-                      dirt=_session_dirt(project_dir, cfg, tree, lp, events))
+                      dirt=_session_dirt(project_dir, cfg, tree, lp, events),
+                      emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()))
     gate = _emit(project_dir, S.EVENT_STOP_GATE, out["record"], actor=resolve_cli_actor())
     if out["hard_stop"]:
         stop = _emit(project_dir, S.EVENT_SESSION_STOP, {**out["hard_stop"], "stop_gate_event_id": gate["event_id"]})

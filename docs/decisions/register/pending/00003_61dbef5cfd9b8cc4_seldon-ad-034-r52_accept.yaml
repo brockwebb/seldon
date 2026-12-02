@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-034-R52
+date: '2026-12-02'
+decided_by: cc:3599df8e
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md:41: AD-034-R52'
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+reason: 'SEL-095: factory DN-013 sections 4.1 to 4.5 (RFC 6298, Berndt et al. 2024 eq. 4); the 1,800 s hand limit stopped squiddy REVIEW-006-F1 three times while 66 of 70 passing kit passes ran longer (median 3,894 s) and the kit pass has its own 10,800 s ceiling'
+kind: decision
+status: accepted
+statement: The Stop hook's timeout is never below the sum of the computed stops of every `check:` of the task and the scoped gate's timeout when the project declares slices; where `stop_gate_timeout_s` is below that sum, the launch raises the hook's timeout to it and records `stop_hook_limit_raised` with the configured value, the sum and the reason.
+source:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  lines:
+  - 41
+  - 41
+  sha256: 14d88354c4ea69cdabc055f4566ae7c5ad4b93c48525d1ca3557eb5e322d21cb
+  text: '- **AD-034-R52. The Stop hook''s timeout is never below the sum of the computed stops of every `check:` of the task and the scoped gate''s timeout when the project declares slices; where `stop_gate_timeout_s` is below that sum, the launch raises the hook''s timeout to it and records `stop_hook_limit_raised` with the configured value, the sum and the reason.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  anchor: AD-034-R52
+consumer:
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+- seldon/core/check_limits.py
+- seldon/core/stations.py
+- tests/test_sel095_check_limit.py
+- seldon/commands/dispatch.py
+written_by: seldon decision 0.1.0
+provisional_id: 61dbef5cfd9b8cc48caf621d8afa563e435a54cdf81b50290976e25d736d9650

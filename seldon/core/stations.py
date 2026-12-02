@@ -162,6 +162,11 @@ STATIONS_DEFAULTS = {
     # `.venv/bin/python`, PEP 405), resolved and checked at load. Unset means the dispatcher's own interpreter
     # (`sys.executable`), which is right for a project whose environment IS the dispatcher's, as seldon's is.
     "interpreter": None,
+    # SEL-095 (AD-034 ADDENDUM 23, factory DN-013): the constants of the computed check limit, a mapping validated by
+    # `check_limits.load_config` over `check_limits.CHECK_LIMIT_DEFAULTS` (each constant's basis is stated there).
+    # Unset means those defaults. The Stop gate and the re-gate run each check under its computed point to look and
+    # point to stop; `check_timeout_s` above is the hand limit a command with no recorded pass starts from.
+    "check_limit": None,
 }
 
 #: Keys an earlier build read that are withdrawn, with why. The loader names the ruling, so a seldon.yaml that still
@@ -219,6 +224,11 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
         except re.error as exc:
             raise StationsConfigError(f"dispatch.stations.no_progress_volatile: {x!r} does not compile: {exc}") from exc
     out["interpreter"] = resolve_interpreter(out["interpreter"], project_dir)
+    from seldon.core import check_limits as CL
+    try:
+        out["check_limit"] = CL.load_config(out["check_limit"])
+    except CL.CheckLimitConfigError as exc:
+        raise StationsConfigError(str(exc)) from exc
     return out
 
 
@@ -845,7 +855,8 @@ def _streamed(argv: list, cwd: Path, env: dict, timeout_s: float, log: Path, hea
 
 def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None,
               output: str | None = None, volatile: list | tuple | None = None, interpreter: str | None = None,
-              stream_to: Path | None = None, stream_header: str = "check") -> dict:
+              stream_to: Path | None = None, stream_header: str = "check", limit: dict | None = None,
+              on_look: Callable[[str, dict], None] | None = None) -> dict:
     """Run one `check:` command in `cwd`, with `cwd` first on `PYTHONPATH` (`tree_path`). `outcome` is `pass`
     (exit 0), `fail`, or `unrunnable` (no reading). The row names the interpreter and the path it ran with, and
     carries `output_sha256` (`output_fingerprint`, masking `volatile`; the configured default when None).
@@ -856,7 +867,12 @@ def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None
 
     SEL-043: `stream_to` appends the output to that log line by line while the command runs (AD-037-R20; stderr is
     then merged into stdout, so the fingerprint is over the merged text), and every row carries its wall-clock
-    `started_at`, `ended_at`, `wall_seconds` and `asleep_s` (AD-037-R21) beside the monotonic `seconds`."""
+    `started_at`, `ended_at`, `wall_seconds` and `asleep_s` (AD-037-R21) beside the monotonic `seconds`.
+
+    SEL-095 (AD-034 ADDENDUM 23): `limit` is the check's computed limit (`check_limits.limit_for`). With one, the
+    check runs under `_run_watched`: `timeout_s` is not read, a look is taken at the point to look and the check is
+    stopped at the point to stop (or earlier as a hang), and `on_look(event_type, payload)` receives each
+    `limit_look` row and the closing `limit_outcome` row. The row carries `limit` and, for a stop, `limit_reason`."""
     if volatile is None:
         volatile = STATIONS_DEFAULTS["no_progress_volatile"]
     from seldon.core import host_load
@@ -864,11 +880,13 @@ def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None
     # SEL-094: the machine's load around the check (`load1_start`, `load1_end`, `cpu_count`).
     # Not part of the round's fingerprint, which is over `output_sha256` and the exit (LOOP-001).
     load = host_load.start()
-    row = _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header)
+    row = _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header,
+                     limit, on_look)
     return {**row, **wall_fields(started_at, _iso_now(), row.get("seconds") or 0.0), **host_load.end(load)}
 
 
-def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header) -> dict:
+def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header,
+               limit=None, on_look=None) -> dict:
     started = time.monotonic()
     run_env = dict(os.environ if env is None else env)
     run_env["PYTHONPATH"] = tree_path(Path(cwd), run_env)
@@ -884,6 +902,9 @@ def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stre
         run_env.pop(var, None)
     if output:
         run_env["SELDON_FIRST_ARTICLE_OUTPUT"] = output
+    if limit is not None:
+        return _limited_row(row, argv, cwd, run_env, limit, on_look, volatile, stream_to, stream_header, command,
+                            started)
     try:
         if stream_to is not None:
             code, merged = _streamed(argv, cwd, run_env, timeout_s, stream_to, stream_header, command)
@@ -913,6 +934,184 @@ def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stre
     return {**row, "outcome": outcome, "exit": code, "seconds": round(time.monotonic() - started, 3),
             "tail": text[-_TAIL_CHARS:],
             "output_sha256": output_fingerprint(code, stdout, stderr, volatile)}
+
+
+def _outcome_of(code, text: str) -> str:
+    """`pass`, `unrunnable` or `fail` from an exit code and its output, as `_run_check` reads them."""
+    if code == 0:
+        return "pass"
+    if code in UNRUNNABLE_EXITS or (code in (2, 4) and _USAGE_LINE_RE.search(text)):
+        return "unrunnable"
+    return "fail"
+
+
+def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, log: Path | None = None,
+                 header: str = "check", command: str = "") -> dict:
+    """SEL-095 Part B (factory DN-013 4.3): run `argv` under its computed `limit`, with a look before a stop.
+
+    At the point to look (`limit["look_s"]`) the runner reads the check's signs of life: its process alive, and the
+    age of its last output line. Alive and moving: keep waiting, the next look after `backoff` times the previous
+    wait (RFC 6298 section 5.5), until the point to stop, where a check still moving is stopped (`limit_stop`). Alive
+    and not moving (no output line for `gap_stop_s` or longer): stopped as a hang (`limit_hang`). Dead (it ended
+    between the wait and the look): its exit is its reading. Each look is handed to `on_look` as a `limit_look` row,
+    and when at least one look was taken the end is handed on as a `limit_outcome` row, which closes the look.
+
+    The whole process group is stopped (a check is a shell, a pytest and its workers). With `log`, every line is
+    appended to it as it is printed and stderr is merged into stdout (AD-037-R20), as `_streamed` does.
+
+    Returns `{code (None when stopped), stdout, stderr, seconds, looks, reason, max_gap_s, started_at}`."""
+    import signal
+    import threading
+    from seldon.core import check_limits as CL
+    from seldon.core import host_load
+    backoff = limit.get("backoff") or CL.CHECK_LIMIT_DEFAULTS["backoff"]
+    fh = None
+    if log is not None:
+        log = Path(log)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        fh = log.open("a", encoding="utf-8")
+        fh.write(f"=== {_iso_now()} | {header} | {command}\n")
+        fh.flush()
+    out_chunks: list = []
+    err_chunks: list = []
+    state = {"last_at": None, "last_line": "", "max_gap": 0.0}
+    lock = threading.Lock()
+    started = time.monotonic()
+    started_at = _iso_now()
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT if fh else subprocess.PIPE, text=True, errors="replace",
+                                bufsize=1, start_new_session=True)
+    except BaseException:
+        if fh:
+            fh.close()
+        raise
+
+    def pump(stream, chunks):
+        for line in stream:
+            now = time.monotonic()
+            with lock:
+                prev = state["last_at"] if state["last_at"] is not None else started
+                state["max_gap"] = max(state["max_gap"], now - prev)
+                state["last_at"], state["last_line"] = now, line.rstrip("\n")[-200:]
+                chunks.append(line)
+                if fh:
+                    fh.write(line)
+                    fh.flush()
+    threads = [threading.Thread(target=pump, args=(proc.stdout, out_chunks), daemon=True)]
+    if not fh:
+        threads.append(threading.Thread(target=pump, args=(proc.stderr, err_chunks), daemon=True))
+    for t in threads:
+        t.start()
+
+    look_s, stop_s, gap_stop_s = float(limit["look_s"]), float(limit["stop_s"]), float(limit["gap_stop_s"])
+    wait = look_s
+    next_at = started + min(look_s, stop_s)
+    looks: list = []
+    code, reason = None, None
+    while True:
+        try:
+            code = proc.wait(timeout=max(0.0, next_at - time.monotonic()))
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        now = time.monotonic()
+        elapsed = now - started
+        alive = proc.poll() is None
+        with lock:
+            last_at, last_line = state["last_at"], state["last_line"]
+        age = now - (last_at if last_at is not None else started)
+        if not alive:
+            verdict, action = CL.VERDICT_DEAD, CL.ACTION_ENDED
+        elif age >= gap_stop_s:
+            verdict, action, reason = CL.VERDICT_NOT_MOVING, CL.ACTION_STOPPED, CL.REASON_LIMIT_HANG
+        elif elapsed >= stop_s:
+            verdict, action, reason = CL.VERDICT_MOVING, CL.ACTION_STOPPED, CL.REASON_LIMIT_STOP
+        else:
+            verdict, action = CL.VERDICT_MOVING, CL.ACTION_KEPT
+        row = {"look": len(looks) + 1, "at": _iso_now(), "repository": limit["category"].split("|", 1)[0],
+               "kind": limit.get("kind"), "category": limit["category"], "limit": limit.get("name"),
+               "site": WATCH_SITE, "command": command, "elapsed_s": round(elapsed, 3), "look_s": look_s,
+               "stop_s": stop_s, "gap_stop_s": gap_stop_s, "n": limit.get("n"), "srtt": limit.get("srtt"),
+               "rttvar": limit.get("rttvar"), "basis": limit.get("basis"), "pid": proc.pid, "alive": alive,
+               "last_output_age_s": round(age, 3), "last_output_line": last_line, "load1": host_load.load1(),
+               "verdict": verdict, "action": action}
+        if reason:
+            row["reason"] = reason
+        looks.append(row)
+        if on_look is not None:
+            on_look(CL.EVENT_LIMIT_LOOK, row)
+        if action == CL.ACTION_ENDED:
+            code = proc.wait()
+            break
+        if action == CL.ACTION_STOPPED:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+            code = None
+            break
+        wait *= backoff
+        next_at = min(now + wait, started + stop_s)
+    for t in threads:
+        t.join(timeout=10)
+    seconds = round(time.monotonic() - started, 3)
+    if fh:
+        fh.write(f"\nEXIT={code if code is not None else reason}\n")
+        fh.close()
+    with lock:
+        last_at = state["last_at"]
+        max_gap = max(state["max_gap"], time.monotonic() - (last_at if last_at is not None else started))
+    return {"code": code, "stdout": "".join(out_chunks), "stderr": "".join(err_chunks), "seconds": seconds,
+            "looks": looks, "reason": reason, "max_gap_s": round(max_gap, 3), "started_at": started_at}
+
+
+#: Where the look rows say the limit is held (`file:line`, DN-013 4.3).
+WATCH_SITE = f"seldon/core/stations.py:{_run_watched.__code__.co_firstlineno}"
+
+
+def _limited_row(row: dict, argv, cwd, env, limit, on_look, volatile, stream_to, stream_header, command,
+                 started) -> dict:
+    """`_run_check`'s row for a check run under its computed limit (`_run_watched`)."""
+    from seldon.core import check_limits as CL
+    try:
+        w = _run_watched(argv, cwd, env, limit, on_look, stream_to, stream_header, command)
+    except FileNotFoundError as exc:
+        return {**row, "outcome": "unrunnable", "exit": 127, "seconds": round(time.monotonic() - started, 3),
+                "tail": str(exc), "limit": limit}
+    stdout, stderr, code = w["stdout"], w["stderr"], w["code"]
+    text = stdout + stderr
+    out = {**row, "limit": limit, "seconds": w["seconds"]}
+    if code is None:
+        # A stop by the computed limit: a failure (`check_failed` where the record names one), never a sample
+        # (Karn), with the reason saying whether it was slow or hung.
+        what = "made no progress" if w["reason"] == CL.REASON_LIMIT_HANG else "was still running"
+        out.update(outcome="fail", exit=None, timed_out=True, limit_reason=w["reason"],
+                   # LOOP-001: the round fingerprint reads this; a stop's tail carries its seconds and output so far,
+                   # which differ each round, so the fingerprint is over what the stop says (its reason and
+                   # category), as the hand limit's constant "timed out after N s" tail was.
+                   output_sha256=output_fingerprint(None, f"{w['reason']} {limit['category']}", "", volatile),
+                   tail=(f"stopped by the computed check limit ({w['reason']}): it {what} at {w['seconds']}s "
+                         f"(look {limit['look_s']}s, stop {limit['stop_s']}s, gap stop {limit['gap_stop_s']}s, "
+                         f"n={limit['n']}, basis {limit['basis']}, category {limit['category']!r})"
+                         + (f"; output so far in {stream_to}" if stream_to else "") + ": "
+                         + text[-_TAIL_CHARS // 2:]))
+    else:
+        out.update(outcome=_outcome_of(code, text), exit=code, tail=text[-_TAIL_CHARS:],
+                   output_sha256=output_fingerprint(code, stdout, stderr, volatile))
+    if w["looks"]:
+        out["looks"] = len(w["looks"])
+        if on_look is not None:
+            closed = (CL.OUTCOME_STOPPED if code is None else
+                      CL.OUTCOME_PASSED if code == 0 else CL.OUTCOME_FAILED)
+            on_look(CL.EVENT_LIMIT_OUTCOME, {
+                "category": limit["category"], "kind": limit.get("kind"), "limit": limit.get("name"),
+                "site": WATCH_SITE, "command": command, "outcome": closed, "reason": w["reason"], "exit": code,
+                "seconds": w["seconds"], "looks": len(w["looks"]), "max_gap_s": w["max_gap_s"],
+                "look_s": limit["look_s"], "stop_s": limit["stop_s"], "n": limit.get("n"),
+                "started_at": w["started_at"], "ended_at": _iso_now()})
+    return out
 
 
 #: A huddle's reason when a check names a file its tree lacks and the session's branch holds (AD-038-R4): the station
@@ -1155,6 +1354,34 @@ def judgment_plan(judgments: list, reserve_left_share: float, base_rate: float, 
             "model_calls": 0}
 
 
+def scoped_gate_timeout(gate_timeout_s: float, stop_gate_timeout_s: int) -> int:
+    """SEL-041: the scoped gate's timeout inside the Stop hook, within the hook's configured timeout so a slow scoped
+    gate is recorded red (`timeout`) rather than killed unrecorded. The one expression `_stop_gate_plan` runs it
+    under and `stop_hook_limit`'s sum counts (SEL-095)."""
+    return min(gate_timeout_s, max(60, int(stop_gate_timeout_s * 0.8)))
+
+
+def task_check_stops(project_dir: Path, scfg: dict, text: str, events: list) -> list:
+    """SEL-095: `(command, stop_s)` for every `check:` of every Part of the task, each at its computed stop
+    (`check_limits.limits_for`): what the Stop hook runs at most, which `check_limits.stop_hook_limit` sums."""
+    from seldon.core import check_limits as CL
+    cmds = [c for part in task_parts(text)["parts"] for c in part_criteria(text, part["name"])["checks"]]
+    limits = CL.limits_for(cmds, project_dir=Path(project_dir), scfg=scfg, events=events) if cmds else {}
+    return [(c, limits[c]["stop_s"]) for c in cmds]
+
+
+def look_rows(emit: Emit | None, **context) -> Callable[[str, dict], None] | None:
+    """SEL-095: a check runner's `on_look` that appends each `limit_look` and `limit_outcome` row through `emit`,
+    with `context` (task, Part, call site) on each, so a reader can join a look to the record of the check. None
+    when nothing is recorded (`emit` None)."""
+    if emit is None:
+        return None
+
+    def on_look(event_type: str, payload: dict) -> None:
+        emit(event_type, {**context, **payload})
+    return on_look
+
+
 def round_fingerprint(parts: list) -> str:
     """sha256 over every check a Stop round ran: part, command, outcome, exit and output (`output_sha256`; for a row
     without one, a check that never produced output or a stubbed runner, its exit and `tail`). Equal fingerprints
@@ -1167,7 +1394,8 @@ def round_fingerprint(parts: list) -> str:
 
 def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Path, branch: str | None, *,
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
-              floor: dict | None = None, gate: dict | None = None, dirt: list | None = None) -> dict:
+              floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
+              emit: Emit | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
@@ -1202,6 +1430,9 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     no-progress rules, so the session that left a stray path removes or commits it instead of a person after the
     merge refused it. Judged whether or not a Part was declared: the merge refuses dirt either way. None: not judged.
 
+    SEL-095 (AD-034 ADDENDUM 23, factory DN-013): each check runs under its computed limit (`check_limits`), not
+    `check_timeout_s` alone; `emit`, when given, appends each `limit_look` and `limit_outcome` row as it happens.
+
     Returns ``{"record": <stop_gate payload>, "block": bool, "reason": str | None, "hard_stop": payload | None}``.
     """
     from seldon.core.dispatch import spend_tokens, parse_headers, HEADER_SPEND
@@ -1217,10 +1448,19 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         if e.get("event_type") == EVENT_PART_COMPLETE:
             declared.setdefault((e.get("payload") or {}).get("part"), []).append(e["event_id"])
     parts, failed = [], []
+    # SEL-095 (AD-034 ADDENDUM 23): each check runs under its computed point to look and point to stop, from its
+    # category's recorded passes; its looks and its outcome are rows in the event store (`emit`).
+    from seldon.core import check_limits as CL
+    crits = {name: part_criteria(text, name) for name in declared}
+    limits = CL.limits_for([c for crit in crits.values() for c in crit["checks"]], project_dir=Path(project_dir),
+                           scfg=scfg, events=events, tree=Path(cwd))
     for name, answers in declared.items():
-        crit = part_criteria(text, name)
+        crit = crits[name]
         results = [run_station_check(cmd, cwd, scfg["check_timeout_s"], branch, run=run,
-                                     volatile=scfg["no_progress_volatile"], **interpreter_kw(scfg))
+                                     volatile=scfg["no_progress_volatile"], limit=limits[cmd],
+                                     on_look=look_rows(emit, task_id=task_id, part=name, call_site="stop_gate",
+                                                       child_session_id=lp.get("child_session_id")),
+                                     **interpreter_kw(scfg))
                    for cmd in crit["checks"]]
         parts.append({"part": name, "answers": answers, "checks": results, "section_found": crit["section_found"]})
         failed += [{"part": name, **r} for r in results if r["outcome"] == "fail"]

@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R51
+date: '2026-12-02'
+decided_by: cc:3599df8e
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md:37: AD-034-R51'
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+reason: 'SEL-095: factory DN-013 sections 4.1 to 4.5 (RFC 6298, Berndt et al. 2024 eq. 4); the 1,800 s hand limit stopped squiddy REVIEW-006-F1 three times while 66 of 70 passing kit passes ran longer (median 3,894 s) and the kit pass has its own 10,800 s ceiling'
+kind: decision
+status: accepted
+statement: A check whose command runs work with its own declared ceiling (`dispatch.stations.check_limit.nested_ceilings`; the default names squiddy's kit pass and `squiddy/kit.yaml` `wall_clock_ceiling_seconds`) is never stopped below that ceiling, and that work's own ledger of passing runs, read only, adds samples to the check's category, except a run one of the check's own samples spans; a ceiling that cannot be read is recorded on the limit, never ignored.
+source:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  lines:
+  - 37
+  - 37
+  sha256: 14d88354c4ea69cdabc055f4566ae7c5ad4b93c48525d1ca3557eb5e322d21cb
+  text: '- **AD-034-R51. A check whose command runs work with its own declared ceiling (`dispatch.stations.check_limit.nested_ceilings`; the default names squiddy''s kit pass and `squiddy/kit.yaml` `wall_clock_ceiling_seconds`) is never stopped below that ceiling, and that work''s own ledger of passing runs, read only, adds samples to the check''s category, except a run one of the check''s own samples spans; a ceiling that cannot be read is recorded on the limit, never ignored.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  anchor: AD-034-R51
+consumer:
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+- seldon/core/check_limits.py
+- seldon/core/stations.py
+- tests/test_sel095_check_limit.py
+written_by: seldon decision 0.1.0
+provisional_id: fe5e07fdc2005cba8181b5d51ac2a196df7fc300347d1d8fccd8d7a9e8a295d8

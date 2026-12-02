@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R53
+date: '2026-12-02'
+decided_by: cc:3599df8e
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md:45: AD-034-R53'
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+reason: 'SEL-095: factory DN-013 sections 4.1 to 4.5 (RFC 6298, Berndt et al. 2024 eq. 4); the 1,800 s hand limit stopped squiddy REVIEW-006-F1 three times while 66 of 70 passing kit passes ran longer (median 3,894 s) and the kit pass has its own 10,800 s ceiling'
+kind: decision
+status: accepted
+statement: At a check's point to look the runner reads its signs of life (its process alive, and the age and text of its last output line) and appends a `limit_look` row; a check alive whose last output line is younger than its gap stop is kept, the next look after twice the previous wait, until its point to stop, where it is stopped (`limit_stop`); one with no output line for its gap stop or longer is stopped as a hang (`limit_hang`); until a check's gaps are recorded its gap stop is its point to stop; the end of a check that had a look appends a `limit_outcome` row (`passed`, `failed` or `stopped`, with its seconds and its longest gap); and a stop is a failed check carrying `limit_reason`, whose fingerprint is its reason and category.
+source:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  lines:
+  - 45
+  - 45
+  sha256: 14d88354c4ea69cdabc055f4566ae7c5ad4b93c48525d1ca3557eb5e322d21cb
+  text: '- **AD-034-R53. At a check''s point to look the runner reads its signs of life (its process alive, and the age and text of its last output line) and appends a `limit_look` row; a check alive whose last output line is younger than its gap stop is kept, the next look after twice the previous wait, until its point to stop, where it is stopped (`limit_stop`); one with no output line for its gap stop or longer is stopped as a hang (`limit_hang`); until a check''s gaps are recorded its gap stop is its point to stop; the end of a check that had a look appends a `limit_outcome` row (`passed`, `failed` or `stopped`, with its seconds and its longest gap); and a stop is a failed check carrying `limit_reason`, whose fingerprint is its reason and category.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_23_a_check_limit_is_computed_from_its_recorded_passes_with_a_look_before_a_stop.md
+  anchor: AD-034-R53
+consumer:
+- cc_tasks/2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md
+- seldon/core/check_limits.py
+- seldon/core/stations.py
+- tests/test_sel095_check_limit.py
+written_by: seldon decision 0.1.0
+provisional_id: fe80ef9139b9003c2a6409858e01e282c16663e7ecad6cb31c9850c9d7a123dc
