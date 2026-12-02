@@ -142,13 +142,16 @@ def test_the_negative_control_undeclared_the_same_check_fails_and_the_row_is_tod
 
     Erratum, SEL-043 (AD-037-R21): every row now also carries its wall clock (`started_at`, `ended_at`,
     `wall_seconds`, `asleep_s`), declared interpreter or not. What this test guards is unchanged: an undeclared
-    interpreter adds none of a declared one's keys (`pytest`)."""
+    interpreter adds none of a declared one's keys (`pytest`).
+
+    Erratum, SEL-094: every row now also carries the machine's load around the check (`load1_start`, `load1_end`,
+    `cpu_count`), declared interpreter or not. What this test guards is unchanged."""
     p, _ = _project(tmp_path, declare=False)
     r = S.run_check(UNDER_FAKE, p, 60)
     assert r["outcome"] == "fail", r
     assert r["interpreter"] == sys.executable
     assert set(r) == {"command", "interpreter", "pythonpath", "outcome", "exit", "seconds", "tail", "output_sha256",
-                      "started_at", "ended_at", "wall_seconds", "asleep_s"}
+                      "started_at", "ended_at", "wall_seconds", "asleep_s", "load1_start", "load1_end", "cpu_count"}
 
 
 # ---------------------------------------------------------------------------------------------- the stations
