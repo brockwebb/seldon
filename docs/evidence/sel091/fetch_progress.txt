@@ -1,0 +1,18 @@
+2026-12-02T03:27:30Z 0/15 units, 0 requests, 0 failed, 0.00 units/s, eta nans :: start: 0 rows in /Users/brock/GitHub/seldon/.claude/worktrees/frolicking-bouncing-snowflake/docs/evidence/sel091/fetch_units.jsonl
+2026-12-02T03:27:31Z 1/15 units, 2 requests, 0 failed, 0.90 units/s, eta 15s :: fowler2005eventsourcing: acquired
+2026-12-02T03:27:32Z 2/15 units, 4 requests, 0 failed, 0.89 units/s, eta 15s :: kreps2013log: manual
+2026-12-02T03:27:34Z 3/15 units, 6 requests, 0 failed, 0.76 units/s, eta 16s :: helland2015immutability: acquired
+2026-12-02T03:27:34Z 3/15 units, 6 requests, 0 failed, 0.76 units/s, eta 16s :: PILOT: 3 units in 4.0s, 1.32s/unit; projected 20s for 15 units
+2026-12-02T03:27:36Z 4/15 units, 8 requests, 0 failed, 0.67 units/s, eta 16s :: balakrishnan2012corfu: acquired
+2026-12-02T03:27:37Z 5/15 units, 10 requests, 0 failed, 0.70 units/s, eta 14s :: doc_git_gitattributes: acquired
+2026-12-02T03:27:38Z 6/15 units, 11 requests, 0 failed, 0.73 units/s, eta 12s :: doc_git_merge_file: acquired
+2026-12-02T03:27:39Z 7/15 units, 12 requests, 0 failed, 0.76 units/s, eta 11s :: doc_git_notes: acquired
+2026-12-02T03:27:40Z 8/15 units, 13 requests, 0 failed, 0.78 units/s, eta 9s :: doc_git_worktree: acquired
+2026-12-02T03:27:41Z 9/15 units, 14 requests, 0 failed, 0.80 units/s, eta 8s :: doc_gitrepository_layout: acquired
+2026-12-02T03:27:42Z 10/15 units, 15 requests, 0 failed, 0.81 units/s, eta 6s :: doc_git_update_ref: acquired
+2026-12-02T03:27:43Z 11/15 units, 16 requests, 0 failed, 0.82 units/s, eta 5s :: doc_git_commit_tree: acquired
+2026-12-02T03:27:45Z 12/15 units, 17 requests, 0 failed, 0.83 units/s, eta 4s :: doc_githooks: acquired
+2026-12-02T03:27:46Z 13/15 units, 18 requests, 0 failed, 0.84 units/s, eta 2s :: doc_git_clone: acquired
+2026-12-02T03:27:47Z 14/15 units, 20 requests, 0 failed, 0.84 units/s, eta 1s :: doc_sqlite_wal: acquired
+2026-12-02T03:27:48Z 15/15 units, 21 requests, 0 failed, 0.85 units/s, eta 0s :: doc_sqlite_lockingv3: acquired
+2026-12-02T03:27:48Z 15/15 units, 21 requests, 0 failed, 0.85 units/s, eta 0s :: finished

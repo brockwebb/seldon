@@ -1,0 +1,70 @@
+# docs/evidence/sel091/fetch.yaml: SEL-092 Part B's held external sources, fetched by seldon-biblio's own fetcher
+# (scripts/sel037/fetch.py: robots.txt read for every origin first, the allowlist checked on every redirect hop,
+# raw bytes and the form-feed text derivative written under the graph's archive root, each text checked against an
+# `expect` pattern taken from the work's title or first page). Run from seldon's root with squiddy's interpreter:
+#     ~/GitHub/squiddy/.venv/bin/python scripts/sel037/fetch.py --config docs/evidence/sel091/fetch.yaml
+# Re-running is the resume (one fsynced row per target in `checkpoint`). Every tunable is SEL-037's value; only the
+# targets, the allowlist (this task's Network line, verbatim), the paths and the user agent differ.
+checkpoint: docs/evidence/sel091/fetch_units.jsonl
+log: docs/evidence/sel091/fetch_progress.txt
+archive_raw_dir: docs/raw
+archive_text_dir: docs/text
+# A generic product token: no contact address, no repository URL (the operator's privacy rule for outside services).
+user_agent: "seldon-biblio/0.1"
+timeout_seconds: 60
+max_redirects: 5
+retries: 3
+retry_backoff_seconds: 4
+host_delay_seconds: {default: 1.0, arxiv.org: 3.0, api.openalex.org: 0.2}
+min_page_text_chars: 400
+min_pdf_text_chars: 1200
+evidence_first_bytes: 200
+pilot_units: 3
+progress_seconds: 30
+ceiling_requests: 120
+ceiling_wall_seconds: 1800
+# SEL-092's Network line, verbatim.
+allowlist: [api.openalex.org, api.unpaywall.org, api.crossref.org, doi.org, arxiv.org, export.arxiv.org, git-scm.com,
+            www.sqlite.org, martinfowler.com, www.cidrdb.org, www.usenix.org, dl.acm.org, engineering.linkedin.com]
+# SEL-036 drew HTTP 403 from dl.acm.org and SEL-037 forbade asking it again; nothing here needs it (Helland's paper
+# is on CIDR's own site).
+never_retry: [dl.acm.org]
+
+targets:
+  # ---- a log of record and the state it describes ----
+  - {entry: fowler2005eventsourcing, mode: on_entry, urls: ["https://martinfowler.com/eaaDev/EventSourcing.html"],
+     expect: "Event Sourcing", licence: "the author's site; no licence stated", licence_basis: "martinfowler.com"}
+  - {entry: kreps2013log, mode: on_entry,
+     urls: ["https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying"],
+     expect: "The Log", licence: "LinkedIn Engineering blog; no licence stated", licence_basis: "engineering.linkedin.com"}
+  - {entry: helland2015immutability, mode: on_entry, urls: ["https://www.cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf"],
+     expect: "Immutability Changes Everything",
+     licence: "CIDR 2015: Creative Commons Attribution License, as CIDR's papers state on their first page",
+     licence_basis: "the paper's first page"}
+  # ---- many appenders to one log ----
+  - {entry: balakrishnan2012corfu, mode: on_entry, urls: ["https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final30.pdf"],
+     expect: "CORFU", licence: "USENIX open access", licence_basis: "USENIX NSDI 2012 proceedings"}
+  # ---- git: the union driver and its limits, data beside the working tree, which commands run hooks ----
+  - {entry: doc_git_gitattributes, mode: on_entry, urls: ["https://git-scm.com/docs/gitattributes"],
+     expect: "union", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_merge_file, mode: on_entry, urls: ["https://git-scm.com/docs/git-merge-file"],
+     expect: "--union", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_notes, mode: on_entry, urls: ["https://git-scm.com/docs/git-notes"],
+     expect: "git-notes", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_worktree, mode: on_entry, urls: ["https://git-scm.com/docs/git-worktree"],
+     expect: "git-worktree", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_gitrepository_layout, mode: on_entry, urls: ["https://git-scm.com/docs/gitrepository-layout"],
+     expect: "gitrepository-layout", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_update_ref, mode: on_entry, urls: ["https://git-scm.com/docs/git-update-ref"],
+     expect: "git-update-ref", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_commit_tree, mode: on_entry, urls: ["https://git-scm.com/docs/git-commit-tree"],
+     expect: "git-commit-tree", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_githooks, mode: on_entry, urls: ["https://git-scm.com/docs/githooks"],
+     expect: "pre-commit", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  - {entry: doc_git_clone, mode: on_entry, urls: ["https://git-scm.com/docs/git-clone"],
+     expect: "git-clone", licence: "Git documentation, GPLv2", licence_basis: "git-scm.com"}
+  # ---- a single-writer journal beside the state it describes ----
+  - {entry: doc_sqlite_wal, mode: on_entry, urls: ["https://www.sqlite.org/wal.html"],
+     expect: "Write-Ahead Log", licence: "SQLite documentation, public domain", licence_basis: "www.sqlite.org/copyright.html"}
+  - {entry: doc_sqlite_lockingv3, mode: on_entry, urls: ["https://www.sqlite.org/lockingv3.html"],
+     expect: "Locking", licence: "SQLite documentation, public domain", licence_basis: "www.sqlite.org/copyright.html"}

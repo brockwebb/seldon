@@ -1,0 +1,735 @@
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md event store tracked
+internal search: 'event store tracked'  (15 hit(s), 7.0 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    13.271  ai-readiness-kg:docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md:115  (lines 115-118)
+    13.061  ai-readiness-kg:docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:16  (lines 16-21)
+     8.258  seldon:docs/design/2026-09-16_cadence.md:152  (lines 152-162)
+     7.956  seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25  (lines 25-37)
+     5.613  seldon:docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:64  (lines 64-77)
+     3.927  workbench-audit:2026-10-04_next_actions_plan.md:16#sha256=29e02311ed48  (lines 16-26)
+     2.578  squiddy:docs/design/2026-09-29_knowledge_factory_conops.md:48  (lines 48-96)
+     2.560  seldon:docs/design/evolution_burst_2026-04/cc3_measurement_function_audit.md:11  (lines 11-29)
+     1.533  seldon:docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md:71  (lines 71-88)
+     1.455  seldon:docs/decisions/REGISTER.md:9  (lines 9-552)
+     1.113  factory:docs/gaps.md:6  (lines 6-50)
+     1.015  factory:docs/se/strs.md:142  (lines 142-161)
+     0.843  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1288)
+     0.433  hazbrief-mcp:docs/decisions/REGISTER.md:10  (lines 10-989)
+     0.311  factory:docs/decisions/REGISTER.md:9  (lines 9-166)
+
+Receipts:
+- internal receipt: query "event store tracked" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/2026-09-16_cadence.md:152, docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25, docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:64, docs/design/evolution_burst_2026-04/cc3_measurement_function_audit.md:11, docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md:71, docs/decisions/REGISTER.md:9
+- internal receipt: query "event store tracked" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/design/2026-09-29_knowledge_factory_conops.md:48, docs/decisions/REGISTER.md:9
+- internal receipt: query "event store tracked" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md:115, docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:16
+- internal receipt: query "event store tracked" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "event store tracked" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "event store tracked" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "event store tracked" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits 2026-10-04_next_actions_plan.md:16#sha256=29e02311ed48
+- internal receipt: query "event store tracked" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "event store tracked" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "event store tracked" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "event store tracked" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits docs/gaps.md:6, docs/se/strs.md:142, docs/decisions/REGISTER.md:9
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md event store working tree
+internal search: 'event store working tree'  (8 hit(s), 6.119 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    16.415  ai-readiness-kg:docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:16  (lines 16-21)
+    13.911  seldon:docs/design/AD-034_ADDENDUM_06_cross_repo_task_pushed_in_every_repo_it_names.md:64  (lines 64-69)
+    13.589  seldon:docs/design/2026-09-16_cadence.md:152  (lines 152-162)
+    12.518  ai-readiness-kg:docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:25  (lines 25-34)
+     9.923  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:33  (lines 33-42)
+     1.793  seldon:docs/decisions/REGISTER.md:9  (lines 9-552)
+     0.983  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1288)
+     0.601  factory:docs/decisions/REGISTER.md:9  (lines 9-166)
+
+Receipts:
+- internal receipt: query "event store working tree" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-034_ADDENDUM_06_cross_repo_task_pushed_in_every_repo_it_names.md:64, docs/design/2026-09-16_cadence.md:152, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:33, docs/decisions/REGISTER.md:9
+- internal receipt: query "event store working tree" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "event store working tree" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:16, docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md:25
+- internal receipt: query "event store working tree" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "event store working tree" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "event store working tree" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "event store working tree" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "event store working tree" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "event store working tree" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "event store working tree" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "event store working tree" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits docs/decisions/REGISTER.md:9
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md merge=union
+internal search: 'merge=union'  (24 hit(s), 5.411 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    11.346  seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:1  (lines 1-1)
+     8.152  seldon:docs/design/AD-034_worktree_per_task_dispatch.md:37  (lines 37-37)
+     7.562  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:68  (lines 68-71)
+     6.981  seldon:docs/decisions/register/00209_seldon-ad-034-r5_accept.yaml:1  (lines 1-28)
+     6.792  seldon:docs/design/AD-034_worktree_per_task_dispatch.md:41  (lines 41-41)
+     6.237  seldon:docs/decisions/register/00403_seldon-ad-038-r41_accept.yaml:1  (lines 1-38)
+     6.164  seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:84  (lines 84-90)
+     6.065  icsp_notebook:handoffs/2026-07-16_conflict_capability_and_mentions_handoff.md:49  (lines 49-58)
+     5.881  seldon:docs/decisions/register/00351_seldon-ad-036-r23_accept.yaml:1  (lines 1-40)
+     5.155  seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:31  (lines 31-38)
+     4.996  seldon:docs/design/2026-09-15_standing_dispatcher.md:159  (lines 159-175)
+     4.686  seldon:docs/decisions/register/00211_seldon-ad-034-r7_accept.yaml:1  (lines 1-30)
+     3.706  seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25  (lines 25-37)
+     3.623  seldon:docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:57  (lines 57-69)
+     3.588  seldon:docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:18  (lines 18-34)
+     3.316  seldon:docs/design/AD-034_worktree_per_task_dispatch.md:19  (lines 19-25)
+     3.194  squiddy:docs/design/2026-11-06_DN-057_the_merge_requires_a_kit_pass_record_and_the_rounds_line_reaches_main.md:75  (lines 75-90)
+     3.141  seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:59  (lines 59-75)
+     3.016  squiddy:docs/decisions/register/01041_squiddy-r-251_accept.yaml:22  (lines 22-48)
+     2.236  seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17  (lines 17-43)
+
+Receipts:
+- internal receipt: query "merge=union" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:1, docs/design/AD-034_worktree_per_task_dispatch.md:37, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:68, docs/decisions/register/00209_seldon-ad-034-r5_accept.yaml:1, docs/design/AD-034_worktree_per_task_dispatch.md:41, docs/decisions/register/00403_seldon-ad-038-r41_accept.yaml:1, docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:84, docs/decisions/register/00351_seldon-ad-036-r23_accept.yaml:1, docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:31, docs/design/2026-09-15_standing_dispatcher.md:159, docs/decisions/register/00211_seldon-ad-034-r7_accept.yaml:1, docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25, docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:57, docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md:18, docs/design/AD-034_worktree_per_task_dispatch.md:19, docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md:59, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17, docs/decisions/register/00330_seldon-ad-034-r16_accept.yaml:1, docs/design/AD-034_ADDENDUM_08_the_merge_requires_the_declared_pass_record.md:58, docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:82
+- internal receipt: query "merge=union" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/design/2026-11-06_DN-057_the_merge_requires_a_kit_pass_record_and_the_rounds_line_reaches_main.md:75, docs/decisions/register/01041_squiddy-r-251_accept.yaml:22
+- internal receipt: query "merge=union" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "merge=union" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "merge=union" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits handoffs/2026-07-16_conflict_capability_and_mentions_handoff.md:49
+- internal receipt: query "merge=union" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "merge=union" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "merge=union" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "merge=union" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "merge=union" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "merge=union" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md ff_refused
+internal search: 'ff_refused'  (11 hit(s), 5.718 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+     9.296  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:15  (lines 15-27)
+     7.124  hazbrief-mcp:docs/design/2026-11-11_DN-027_the_operators_review_of_2026-11-11_what_was_decided_and_which_task_carries_each_decision.md:28  (lines 28-30)
+     5.173  seldon:docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml:1  (lines 1-31)
+     5.170  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88  (lines 88-122)
+     4.686  seldon:docs/decisions/register/00350_seldon-ad-034-r20_accept.yaml:1  (lines 1-38)
+     4.197  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:52  (lines 52-64)
+     3.492  hazbrief-mcp:handoffs/2026-11-11_desktop_operator_review_engine_by_physics_tevv_page_scichem_probe_parallel_gate_and_hb155_awaiting_landing.md:69  (lines 69-73)
+     3.315  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:16  (lines 16-34)
+     2.879  hazbrief-mcp:handoffs/2026-11-11_desktop_hz16_start_hb164_merged_hb166_landing_hb155_and_the_hz15_thread_s_leftovers_parked.md:38  (lines 38-42)
+     2.458  seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17  (lines 17-43)
+     1.740  seldon:handoffs/2026-11-24_desktop_sld2_final_gate_work_not_yet_on_main_and_what_the_thread_got_wrong.md:53  (lines 53-105)
+
+Receipts:
+- internal receipt: query "ff_refused" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:15, docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml:1, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88, docs/decisions/register/00350_seldon-ad-034-r20_accept.yaml:1, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:52, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:16, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17, handoffs/2026-11-24_desktop_sld2_final_gate_work_not_yet_on_main_and_what_the_thread_got_wrong.md:53
+- internal receipt: query "ff_refused" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits none
+- internal receipt: query "ff_refused" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "ff_refused" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "ff_refused" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "ff_refused" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "ff_refused" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "ff_refused" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits docs/design/2026-11-11_DN-027_the_operators_review_of_2026-11-11_what_was_decided_and_which_task_carries_each_decision.md:28, handoffs/2026-11-11_desktop_operator_review_engine_by_physics_tevv_page_scichem_probe_parallel_gate_and_hb155_awaiting_landing.md:69, handoffs/2026-11-11_desktop_hz16_start_hb164_merged_hb166_landing_hb155_and_the_hz15_thread_s_leftovers_parked.md:38
+- internal receipt: query "ff_refused" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "ff_refused" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "ff_refused" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md store_lock
+internal search: 'store_lock'  (4 hit(s), 6.056 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+     8.352  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:3  (lines 3-12)
+     6.697  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:137  (lines 137-142)
+     4.652  seldon:docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md:69  (lines 69-78)
+     4.228  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88  (lines 88-122)
+
+Receipts:
+- internal receipt: query "store_lock" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:3, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:137, docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md:69, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88
+- internal receipt: query "store_lock" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits none
+- internal receipt: query "store_lock" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "store_lock" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "store_lock" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "store_lock" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "store_lock" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "store_lock" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "store_lock" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "store_lock" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "store_lock" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md journal commit fast-forward
+internal search: 'journal commit fast-forward'  (17 hit(s), 5.877 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    20.692  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:1  (lines 1-1)
+    20.502  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:1  (lines 1-1)
+    17.901  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:52  (lines 52-64)
+    17.872  seldon:docs/decisions/register/00349_seldon-ad-034-r19_accept.yaml:1  (lines 1-44)
+    17.809  seldon:docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml:1  (lines 1-31)
+    17.668  seldon:docs/decisions/register/00367_seldon-ad-034-r27_accept.yaml:1  (lines 1-40)
+    14.996  seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:3  (lines 3-11)
+    14.330  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:137  (lines 137-142)
+    13.459  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:3  (lines 3-12)
+    12.481  seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:3  (lines 3-13)
+     8.127  seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:80  (lines 80-96)
+     8.109  seldon:docs/design/AD-037_ADDENDUM_05_a_consumer_waits_on_a_producer_only_while_what_it_reads_can_change.md:19  (lines 19-37)
+     7.496  seldon:docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md:69  (lines 69-78)
+     7.330  seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88  (lines 88-122)
+     6.427  seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17  (lines 17-43)
+     1.683  seldon:docs/decisions/REGISTER.md:9  (lines 9-552)
+     0.419  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1288)
+
+Receipts:
+- internal receipt: query "journal commit fast-forward" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:1, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:1, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:52, docs/decisions/register/00349_seldon-ad-034-r19_accept.yaml:1, docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml:1, docs/decisions/register/00367_seldon-ad-034-r27_accept.yaml:1, docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md:3, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:137, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:3, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:3, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:80, docs/design/AD-037_ADDENDUM_05_a_consumer_waits_on_a_producer_only_while_what_it_reads_can_change.md:19, docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md:69, docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md:88, docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md:17, docs/decisions/REGISTER.md:9
+- internal receipt: query "journal commit fast-forward" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "journal commit fast-forward" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "journal commit fast-forward" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "journal commit fast-forward" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "journal commit fast-forward" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "journal commit fast-forward" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "journal commit fast-forward" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "journal commit fast-forward" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "journal commit fast-forward" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "journal commit fast-forward" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md git notes
+internal search: 'git notes'  (50 hit(s), 6.136 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    12.377  seldon:docs/research/lestat-20260412-170403-544de5-notes.md:1  (lines 1-1)
+    12.139  factory:handoffs/2026-11-01_FCT-2_architecture_and_plan_session.md:15  (lines 15-22)
+    10.280  wintermute:handoffs/2026-06-07_entity_identity_restructure_handoff.md:59  (lines 59-60)
+    10.083  wintermute:docs/plans/2026-05-16-historical-transcript-ingest-plan.md:1289  (lines 1289-1292)
+     9.579  seldon:docs/research/2026-04-12_knowledge-graphs-structural-superiority.md:152  (lines 152-155)
+     9.500  hazbrief-mcp:docs/design/2026-11-12_DN-028_ADDENDUM_02_every_citation_checked_against_the_held_text_and_what_the_held_evaluations_say.md:13  (lines 13-14)
+     9.364  workbench-audit:cross_project/synthesis/G3_intake_lifecycle.md:170#sha256=fc63eb0294ec  (lines 170-172)
+     8.980  seldon:docs/requirements/conops.md:36  (lines 36-41)
+     8.846  workbench-audit:cross_project/synthesis/G3_intake_lifecycle.md:150#sha256=fc63eb0294ec  (lines 150-152)
+     8.382  workbench-audit:cross_project/synthesis/G5_governance.md:548#sha256=30a923e2b1ff  (lines 548-561)
+     8.160  wintermute:docs/2026-06-07_labnote_entity_identity_restructure.md:93  (lines 93-96)
+     8.142  seldon:docs/design/evolution_burst_2026-04/cc1_pattern_extraction.md:11  (lines 11-20)
+     7.926  hazbrief-mcp:handoffs/2026-10-20_bootstrap.md:42  (lines 42-46)
+     7.228  seldon:docs/research/2026-04-20_authoring_workflow_evolution.md:191  (lines 191-200)
+     7.158  workbench-audit:cross_project/synthesis/G5_governance.md:324#sha256=30a923e2b1ff  (lines 324-332)
+     6.605  hazbrief-mcp:docs/design/2026-11-13_DN-028_ADDENDUM_05_epris_sourceforge_page_was_held_all_along_row_c29_corrected.md:3  (lines 3-8)
+     6.567  arnold:CLAUDE.md:357  (lines 357-365)
+     6.448  hazbrief-mcp:CLAUDE.md:196  (lines 196-208)
+     6.229  workbench-audit:cross_project/synthesis/G1_quality.md:61#sha256=a20ca28f5c9d  (lines 61-68)
+     5.775  hazbrief-mcp:docs/design/2026-11-20_DN-030_ADDENDUM_01_minimum_public_package.md:9  (lines 9-9)
+
+Receipts:
+- internal receipt: query "git notes" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/research/lestat-20260412-170403-544de5-notes.md:1, docs/research/2026-04-12_knowledge-graphs-structural-superiority.md:152, docs/requirements/conops.md:36, docs/design/evolution_burst_2026-04/cc1_pattern_extraction.md:11, docs/research/2026-04-20_authoring_workflow_evolution.md:191, docs/design/AD-036_ADDENDUM_02_commit_hook.md:34, docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md:28, docs/design/evolution_burst_2026-04/cc2_infrastructure_state_2026-04-18.md:217, docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md:18, docs/decisions/register/00284_seldon-ad-036-r13_accept.yaml:1, docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md:41, docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:37, docs/decisions/REGISTER.md:9
+- internal receipt: query "git notes" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/design/2026-11-06_DN-057_the_merge_requires_a_kit_pass_record_and_the_rounds_line_reaches_main.md:10, docs/decisions/REGISTER.md:9
+- internal receipt: query "git notes" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "git notes" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits CLAUDE.md:357, handoffs/2026-07-06_session-handoff.md:39, docs/conventions.md:5, docs/2026-06-08_failure-mode-taxonomy.md:137, docs/decisions/REGISTER.md:10
+- internal receipt: query "git notes" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits handoffs/2026-06-24_handoff_kg_explainability_portability_generator.md:75
+- internal receipt: query "git notes" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits handoffs/2026-06-07_entity_identity_restructure_handoff.md:59, docs/plans/2026-05-16-historical-transcript-ingest-plan.md:1289, docs/2026-06-07_labnote_entity_identity_restructure.md:93, docs/2026-07-04_source_access_layer_DESIGN.md:144, docs/2026-07-04_federation_control_plane_DESIGN_CONTRACT.md:22, docs/research/2026-05-17-stochastic-systems-catalog.md:136, docs/research/2026-05-17-stochastic-systems-catalog.md:77, docs/tevv/context/D3.txt:1
+- internal receipt: query "git notes" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits cross_project/synthesis/G3_intake_lifecycle.md:170#sha256=fc63eb0294ec, cross_project/synthesis/G3_intake_lifecycle.md:150#sha256=fc63eb0294ec, cross_project/synthesis/G5_governance.md:548#sha256=30a923e2b1ff, cross_project/synthesis/G5_governance.md:324#sha256=30a923e2b1ff, cross_project/synthesis/G1_quality.md:61#sha256=a20ca28f5c9d
+- internal receipt: query "git notes" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits docs/design/2026-11-12_DN-028_ADDENDUM_02_every_citation_checked_against_the_held_text_and_what_the_held_evaluations_say.md:13, handoffs/2026-10-20_bootstrap.md:42, docs/design/2026-11-13_DN-028_ADDENDUM_05_epris_sourceforge_page_was_held_all_along_row_c29_corrected.md:3, CLAUDE.md:196, docs/design/2026-11-20_DN-030_ADDENDUM_01_minimum_public_package.md:9, docs/SECURITY.md:153, docs/design/2026-11-20_DN-030_ADDENDUM_01_minimum_public_package.md:15, handoffs/2026-11-09_desktop_dn022_gui_one_wind_review_scope_three_weather_sources_dispatcher_unblocked_seldon_filings_answered.md:97, docs/REQUIREMENTS_TRACE.md:108, handoffs/2026-10-29_desktop_dn017_dn018_puff_chain_ran_quantity_is_an_input.md:15, docs/decisions/REGISTER.md:993, docs/decisions/REGISTER.md:10
+- internal receipt: query "git notes" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "git notes" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "git notes" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits handoffs/2026-11-01_FCT-2_architecture_and_plan_session.md:15, docs/design/2026-12-01_DN-016_a_fix_of_a_review_finding_does_not_start_the_next_review_and_only_majors_or_findings_a_test_shows_become_work.md:27, docs/gaps.md:6, docs/architecture.md:54
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md orphan branch
+internal search: 'orphan branch'  (12 hit(s), 7.117 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+     7.744  arnold:handoffs/2026-09-02_plan-builder-final-fix-report.md:235  (lines 235-242)
+     5.954  seldon:docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:67  (lines 67-73)
+     5.340  icsp_notebook:handoffs/2026-06-15_handoff.md:32  (lines 32-47)
+     3.134  squiddy:docs/DECISIONS_INHERITED.md:48  (lines 48-59)
+     2.463  arnold:handoffs/2026-09-02_plan-builder-orchestrator-ledger.md:6  (lines 6-78)
+     1.876  hazbrief-mcp:handoffs/2026-11-06_desktop_ooda_hb91_to_hb118_dense_gas_tier_any_material_chain_to_hb123.md:19  (lines 19-73)
+     1.361  factory:CLAUDE.md:108  (lines 108-160)
+     0.685  seldon:docs/decisions/REGISTER.md:9  (lines 9-552)
+     0.647  factory:docs/gaps.md:6  (lines 6-50)
+     0.309  factory:docs/decisions/REGISTER.md:9  (lines 9-166)
+     0.281  squiddy:docs/EXTRACTION_DESIGN_SPEC.md:542  (lines 542-641)
+     0.223  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1288)
+
+Receipts:
+- internal receipt: query "orphan branch" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:67, docs/decisions/REGISTER.md:9
+- internal receipt: query "orphan branch" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/DECISIONS_INHERITED.md:48, docs/EXTRACTION_DESIGN_SPEC.md:542, docs/decisions/REGISTER.md:9
+- internal receipt: query "orphan branch" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "orphan branch" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits handoffs/2026-09-02_plan-builder-final-fix-report.md:235, handoffs/2026-09-02_plan-builder-orchestrator-ledger.md:6
+- internal receipt: query "orphan branch" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits handoffs/2026-06-15_handoff.md:32
+- internal receipt: query "orphan branch" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "orphan branch" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "orphan branch" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits handoffs/2026-11-06_desktop_ooda_hb91_to_hb118_dense_gas_tier_any_material_chain_to_hb123.md:19
+- internal receipt: query "orphan branch" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "orphan branch" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "orphan branch" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits CLAUDE.md:108, docs/gaps.md:6, docs/decisions/REGISTER.md:9
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md track_store
+internal search: 'track_store'  (0 hit(s), 7.143 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+
+Receipts:
+- internal receipt: query "track_store" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits none
+- internal receipt: query "track_store" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits none
+- internal receipt: query "track_store" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "track_store" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "track_store" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "track_store" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "track_store" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "track_store" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "track_store" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "track_store" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "track_store" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md one file across worktrees
+internal search: 'one file across worktrees'  (5 hit(s), 6.604 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    15.874  seldon:docs/decisions/register/00212_seldon-ad-034-r8_accept.yaml:1  (lines 1-29)
+    15.539  seldon:docs/design/AD-034_worktree_per_task_dispatch.md:43  (lines 43-43)
+    13.470  seldon:docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:62  (lines 62-72)
+     8.159  seldon:docs/design/AD-034_ADDENDUM_07_session_links_worktree_hook_default_part.md:30  (lines 30-47)
+     2.702  seldon:docs/decisions/REGISTER.md:9  (lines 9-552)
+
+Receipts:
+- internal receipt: query "one file across worktrees" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/decisions/register/00212_seldon-ad-034-r8_accept.yaml:1, docs/design/AD-034_worktree_per_task_dispatch.md:43, docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md:62, docs/design/AD-034_ADDENDUM_07_session_links_worktree_hook_default_part.md:30, docs/decisions/REGISTER.md:9
+- internal receipt: query "one file across worktrees" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits none
+- internal receipt: query "one file across worktrees" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits none
+- internal receipt: query "one file across worktrees" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "one file across worktrees" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "one file across worktrees" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "one file across worktrees" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "one file across worktrees" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits none
+- internal receipt: query "one file across worktrees" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "one file across worktrees" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "one file across worktrees" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits none
+EXIT=0
+### --internal --note docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md event sourcing
+internal search: 'event sourcing'  (38 hit(s), 6.252 s)
+  seldon@d4028cab9e12: 670 file(s)
+  squiddy@39eab84b6787: 1373 file(s)
+  ai-readiness-kg@e4ddbd649bff: 159 file(s)
+  arnold@fc20c7de9824: 512 file(s)
+  icsp_notebook@d07135253747: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@487ab5ec8895: 709 file(s)
+  aacps-ai-policy@42d2afe15866: 12 file(s)
+  critical-thinking-ai@44d71a8bc954: 28 file(s)
+  factory@ec1619bcb0ce: 180 file(s)
+    14.977  seldon:docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture.md:247  (lines 247-247)
+    14.350  wintermute:docs/tevv/context/B2.txt:1  (lines 1-1)
+    13.778  seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:58  (lines 58-58)
+    13.778  wintermute:docs/tevv/scoring_sheet.md:38  (lines 38-38)
+    11.716  wintermute:docs/tevv/answers/B2.md:1  (lines 1-1)
+    11.320  seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:71  (lines 71-71)
+    10.878  wintermute:docs/tevv/answers/B2.md:21  (lines 21-21)
+    10.847  ai-readiness-kg:docs/schema_v0.1.md:5  (lines 5-6)
+    10.516  seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:74  (lines 74-74)
+    10.357  wintermute:docs/decisions/2026-08-15_destructive-op-protocol.md:3  (lines 3-9)
+     9.673  squiddy:docs/design/2026-10-16_DN-048_export_records_ledger_position_check_before_compares_prefix.md:26  (lines 26-26)
+     9.245  squiddy:docs/design/2026-11-27_DN-059_ADDENDUM_01_a_release_finds_its_predecessor_by_its_seal_and_a_stopped_release_keeps_its_label.md:26  (lines 26-29)
+     9.245  ai-readiness-kg:docs/research/writeup_draft_v1.md:308  (lines 308-311)
+     9.122  seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:34  (lines 34-34)
+     9.122  seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:128  (lines 128-131)
+     8.993  seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25  (lines 25-37)
+     8.887  seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:151  (lines 151-156)
+     8.652  ai-readiness-kg:docs/design_decisions.md:1218  (lines 1218-1218)
+     8.532  squiddy:docs/decisions/register/00016_squiddy-r-16_accept.yaml:16  (lines 16-22)
+     8.532  squiddy:docs/decisions/register/00016_squiddy-r-16_accept.yaml:39  (lines 39-45)
+
+Receipts:
+- internal receipt: query "event sourcing" | repo seldon@d4028cab9e12f481689d08043a4f8fdc03f3cd75 | hits docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture.md:247, docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:58, docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:71, docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:74, docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:34, docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:128, docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md:25, docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md:151, docs/design/AD-021_session_continuity_fidelity.md:146, docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md:52, docs/design/evolution_burst_2026-04/phase_c_retirement_list.md:81, docs/research/2026-04-12_knowledge-graphs-structural-superiority.md:25, docs/research/2026-04-12_knowledge-graphs-structural-superiority.md:140, docs/design/AD-021_session_continuity_fidelity.md:168, docs/decisions/register/00010_seldon-ad-021_accept.yaml:1
+- internal receipt: query "event sourcing" | repo squiddy@39eab84b678759caa2b79722b34cb8a16bd73efb | hits docs/design/2026-10-16_DN-048_export_records_ledger_position_check_before_compares_prefix.md:26, docs/design/2026-11-27_DN-059_ADDENDUM_01_a_release_finds_its_predecessor_by_its_seal_and_a_stopped_release_keeps_its_label.md:26, docs/decisions/register/00016_squiddy-r-16_accept.yaml:16, docs/decisions/register/00016_squiddy-r-16_accept.yaml:39, docs/design/2026-09-13_store_architecture.md:53, docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md:37, docs/design/2026-11-29_DN-059_ADDENDUM_02_the_diff_base_is_the_release_the_checkouts_own_ledger_sealed_last.md:23, docs/S-009_delivery_report.md:129, docs/decisions/register/01074_squiddy-r-279_accept.yaml:1, docs/decisions/register/01151_squiddy-r-343_accept.yaml:1
+- internal receipt: query "event sourcing" | repo ai-readiness-kg@e4ddbd649bff839cd3e9213d2d30ca2366119075 | hits docs/schema_v0.1.md:5, docs/research/writeup_draft_v1.md:308, docs/design_decisions.md:1218
+- internal receipt: query "event sourcing" | repo arnold@fc20c7de9824d9f7d6b6a0455343601415ae3115 | hits none
+- internal receipt: query "event sourcing" | repo icsp_notebook@d0713525374767e62247ba6dd1f158b738cdf082 | hits none
+- internal receipt: query "event sourcing" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/tevv/context/B2.txt:1, docs/tevv/scoring_sheet.md:38, docs/tevv/answers/B2.md:1, docs/tevv/answers/B2.md:21, docs/decisions/2026-08-15_destructive-op-protocol.md:3, docs/tevv/RESULTS_iteration1.md:58, docs/tevv/scoring_sheet.md:40, docs/tevv/context/B2.txt:3
+- internal receipt: query "event sourcing" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "event sourcing" | repo hazbrief-mcp@487ab5ec88950997d435cb2130a1ccec77cfce3b | hits docs/decisions/register/00326_hazbrief-mcp-hbd-303_accept.yaml:1
+- internal receipt: query "event sourcing" | repo aacps-ai-policy@42d2afe15866ef77380603f3209f2ee9e4454be4 | hits none
+- internal receipt: query "event sourcing" | repo critical-thinking-ai@44d71a8bc954a8262a6027eebbcd0e071a30364f | hits none
+- internal receipt: query "event sourcing" | repo factory@ec1619bcb0cedc3df73aac477690438cee251a85 | hits docs/se/strs.md:84
+EXIT=0
+### --library event sourcing
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'event sourcing'  (47 hit(s), 108.417 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 47 row(s)
+    doc_omg_sysml_v2_1  'part client { event subscriptionMessage.source[1]; event publicationMessage.target[*]; }'
+    doc_premis_3_0_1  'eventDetailInformation [Event entity]'
+    doc_who_trs1033_annex4_1  'Ms Kelly Catlin, Director, Quality, Sourcing, Cost Optimization and Process Chemistry, Clinton Health Access Initiative,'
+    arxiv_2104_03986  '[40] Barzan Mozafari, Purna Sarkar, Michael Franklin, Michael Jordan, and Samuel Madden. 2014. Scaling up Crowd-Sourcing'
+    doc_w3c_prov_o_1  'An instantaneous event, or event for short, happens in the world and marks a change in the world, in its activities and '
+    ilyas2023growing  'Personal KG Construction. Personal devices have multiple sources of overlapping information that must be linked. For exa'
+    doc_nasa_swe_072_1  'Process Asset Library. A collection of process asset holdings that may be used by an organization or project. (Source: C'
+    doc_omg_kerml_1  'sourceOccurrence : Occurrence {redefines source}'
+    liang2026skillnet  'During the build stage, heterogeneous skill sources are converted into reusable, source grounded representations. This s'
+    fuchss2025lissa  'As shown in Figure 5, the next step after preprocessing the artifacts is the retrieval. The retrieval step is responsibl'
+    nasa_oig_ig_12_012  'Office of Management and Budget Deputy Associate Director, Energy and Science Division Branch Chief, Science and Space P'
+    ilyas2022saga  'The KG Construction pipeline described in Section 2 is the sole producer of data. Data payloads are staged in a high thr'
+    doc_rfc9162_1  '   [CrosbyWallach]\n              Crosby, S. and D. Wallach, "Efficient Data Structures for\n              Tamper-Evident '
+    zhao2024expel  'Similar to pretraining on source task and finetuning on target task in transfer learning literature (Zhuang et al. 2020)'
+    li2024selfroute  'Retrieval augmented generation (RAG) has been shown to be a both effective and efficient approach for large language mod'
+    zhang2026rlm  'This vegetable stew uses fish , but adding meat is possible. It also uses a salty and intense condiment , which is the c'
+    lehman2020creativity  'We thank Elizabeth Ostrowski for a suggestion in the Digital Evolution lab at Michigan State University over a decade ag'
+    doc_omg_reqif_1_2_1  'The four activities in the upper left corner, following the start symbol, representing the creation and initial populati'
+    xiong2026alma  'Rokon, M. O. F., Islam, R., Darki, A., Papalexakis, E. E., and Faloutsos, M. SourceFinder: Finding malware Source-Code f'
+    crosby2009tamper  'id: crosby2009tamper\nkind: work\ntitle: Efficient data structures for tamper-evident logging\ndisposition: metadata_only\nc'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 55 row(s)
+    lesson:2026-02-22_arXiv_2503_11664  'Event ID (event_id): A unique identi-fier for each event (Text). Event Name  (event_name): The name of the event (Text).'
+    lesson:2026-06-16_arXiv_2506_07853  'The typing is operation-dependent: a pure insertion is typed only as F27 Work Creation (assert-ing R16 created); a pure '
+    lesson:2026-02-22_arXiv_2402_06596  'creating an event'
+    lesson:2026-04-12_arXiv_2303_08774  'A.1 Sourcing.'
+    lesson:2026-02-22_arXiv_2506_04178  'S.1 QUESTION SOURCING'
+    lesson:2026-05-23_arXiv_2505_23628  '• Entity-Event Extraction: Using   prompt PEV, link entities to events  • Event-Event Extraction: Using   prompt PVV, de'
+    lesson:2026-02-22_arXiv_2601_03515  'Data Sourcing'
+    lesson:2026-05-23_arXiv_2305_08703  '* Event Argument: an event argument is cor-rect if its strings, role type, and event type  match a reference argument me'
+    lesson:2026-02-22_arXiv_2501_11067  'Event Challange'
+    lesson:2026-06-17_arXiv_2310_04835  'Traditional event extraction methods rely on handcrafted  features for identifying event triggers and arguments, using  '
+    lesson:2026-05-23_arXiv_2302_10205  'EE. DuEE1.0 (Li et al., 2020c) is a Chinese  event extraction dataset released by Baidu, which  contains 65 event types.'
+    lesson:2026-02-22_arXiv_2508_09736  'Event ID Event'
+    lesson:2026-02-22_arXiv_2407_19056  'create_event username, event_info Create a new calendar event to the specified user  delete_event username, event_id Del'
+    lesson:2026-02-22_arXiv_2505_19768  'Event'
+    lesson:2026-02-22_arXiv_2512_07436  'Event'
+    lesson:2026-07-15_arXiv_2003_02320  'Event'
+    lesson:2026-08-25_arXiv_2409_03805  'Project A - Predicting duration of traffic disturbances. The motiva-tional task in this application was to predict the d'
+    lesson:2026-02-22_arXiv_2505_23762  'Tap on the "Event..." text field   to begin entering the event   title.'
+    lesson:2026-02-22_arXiv_2501_17399  'Event Schedules: Refine event schedules  by optimizing time management, improv-ing logistics, and ensuring alignment wit'
+    lesson:2026-02-22_arXiv_2506_21605  'WorkEventProfile. "event type": "Company  Team Building", "main content": "Community en-gagement workshop for team bondi'
+
+Receipts:
+- library receipt: query "event sourcing" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_sysml_v2_1#b663:299559-299647, doc_omg_sysml_v2_1#b662:299208-299557, doc_omg_sysml_v2_1#b660:298512-299062, doc_premis_3_0_1#b278:92150-92187, doc_premis_3_0_1#b279:92189-92254, doc_premis_3_0_1#b158:58616-59099, doc_who_trs1033_annex4_1#b44:17022-17159, doc_who_trs1033_annex4_1#b2287:616992-617342, doc_who_trs1033_annex4_1#b2138:564617-564992, arxiv_2104_03986#b219:80068-80327, arxiv_2104_03986#b160:60858-61346, arxiv_2104_03986#b187:69765-70257, doc_w3c_prov_o_1#b1578:128476-128787, ilyas2023growing#b69:23386-24570, ilyas2023growing#b49:16462-17231, ilyas2023growing#b79:29895-30309, doc_nasa_swe_072_1#b633:110562-110794, doc_nasa_swe_072_1#b357:56896-56978, doc_nasa_swe_072_1#b358:56980-57085, doc_omg_kerml_1#b3990:728995-729043, doc_omg_kerml_1#b5044:792891-793139, doc_omg_kerml_1#b14:6759-9944, liang2026skillnet#b161:67508-67726, liang2026skillnet#b89:25911-26611, liang2026skillnet#b350:131157-131686, fuchss2025lissa#b74:22061-22795, fuchss2025lissa#b75:22797-23325, fuchss2025lissa#b212:81654-81920, nasa_oig_ig_12_012#b317:86905-87223, ilyas2022saga#b94:32003-32788, ilyas2022saga#b5:1734-2350, ilyas2022saga#b76:25952-26496, doc_rfc9162_1#b653:121901-122215, zhao2024expel#b45:20265-20806, zhao2024expel#b73:32160-33119, zhao2024expel#b173:56124-56648, li2024selfroute#b8:1287-1694, zhang2026rlm#b241:122770-123593, lehman2020creativity#b171:96277-96980, lehman2020creativity#b142:74114-74530, lehman2020creativity#b62:20252-21748, doc_omg_reqif_1_2_1#b186:61175-61476, doc_omg_reqif_1_2_1#b192:64058-66150, doc_omg_reqif_1_2_1#b21:6457-7530, xiong2026alma#b128:57268-57683, xiong2026alma#b22:15400-16071, crosby2009tamper#meta
+- library receipt: query "event sourcing" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-02-22_arXiv_2503_11664#p21:567:40-560, lesson:2026-02-22_arXiv_2503_11664#p20:562:3466-3619, lesson:2026-02-22_arXiv_2503_11664#p20:563:3621-3632, lesson:2026-06-16_arXiv_2506_07853#p4:40:1850-2603, lesson:2026-06-16_arXiv_2506_07853#p7:66:1613-2721, lesson:2026-06-16_arXiv_2506_07853#p10:95:2195-2407, lesson:2026-02-22_arXiv_2402_06596#p4:92:637-654, lesson:2026-02-22_arXiv_2402_06596#p4:93:656-674, lesson:2026-02-22_arXiv_2402_06596#p4:90:593-616, lesson:2026-04-12_arXiv_2303_08774#p24:436:40-53, lesson:2026-04-12_arXiv_2303_08774#p77:1093:2093-2411, lesson:2026-04-12_arXiv_2303_08774#p16:297:3082-3153, lesson:2026-02-22_arXiv_2506_04178#p65:988:1982-2003, lesson:2026-02-22_arXiv_2506_04178#p5:92:2621-2642, lesson:2026-02-22_arXiv_2506_04178#p19:295:94-137, lesson:2026-05-23_arXiv_2505_23628#p2:50:614-739, lesson:2026-05-23_arXiv_2505_23628#p15:260:2309-2364, lesson:2026-05-23_arXiv_2505_23628#p5:84:235-264, lesson:2026-02-22_arXiv_2601_03515#p4:91:0-13, lesson:2026-05-23_arXiv_2305_08703#p14:393:3942-4070, lesson:2026-05-23_arXiv_2305_08703#p10:309:2420-2791, lesson:2026-05-23_arXiv_2305_08703#p9:303:3737-4402, lesson:2026-02-22_arXiv_2501_11067#p12:127:117-132, lesson:2026-02-22_arXiv_2501_11067#p12:126:0-115, lesson:2026-02-22_arXiv_2501_11067#p11:125:128-654, lesson:2026-06-17_arXiv_2310_04835#p6:76:3470-4641, lesson:2026-06-17_arXiv_2310_04835#p22:473:446-993, lesson:2026-06-17_arXiv_2310_04835#p6:75:2860-3468, lesson:2026-05-23_arXiv_2302_10205#p14:222:2061-2325, lesson:2026-05-23_arXiv_2302_10205#p12:191:610-820, lesson:2026-05-23_arXiv_2302_10205#p9:161:3316-3526, lesson:2026-02-22_arXiv_2508_09736#p22:496:2447-2461, lesson:2026-02-22_arXiv_2508_09736#p23:513:863-881, lesson:2026-02-22_arXiv_2508_09736#p21:471:564-905, lesson:2026-02-22_arXiv_2407_19056#p13:205:2312-2555, lesson:2026-02-22_arXiv_2407_19056#p15:239:4107-4280, lesson:2026-02-22_arXiv_2407_19056#p16:254:2002-2175, lesson:2026-02-22_arXiv_2505_19768#p4:78:787-792, lesson:2026-02-22_arXiv_2505_19768#p2:26:187-258, lesson:2026-02-22_arXiv_2512_07436#p7:283:2468-2473, lesson:2026-07-15_arXiv_2003_02320#p13:180:0-5, lesson:2026-07-15_arXiv_2003_02320#p14:197:43-48, lesson:2026-07-15_arXiv_2003_02320#p15:220:47-52, lesson:2026-08-25_arXiv_2409_03805#p7:270:4360-5412, lesson:2026-08-25_arXiv_2409_03805#p8:289:3504-3554, lesson:2026-08-25_arXiv_2409_03805#p8:284:1454-2798, lesson:2026-02-22_arXiv_2505_23762#p23:538:2247-2318, lesson:2026-02-22_arXiv_2505_23762#p23:525:446-703, lesson:2026-02-22_arXiv_2505_23762#p22:513:3893-4141, lesson:2026-02-22_arXiv_2501_17399#p16:149:660-795, lesson:2026-02-22_arXiv_2501_17399#p16:147:631-648, lesson:2026-02-22_arXiv_2501_17399#p19:171:606-764, lesson:2026-02-22_arXiv_2506_21605#p11:287:2111-2399, lesson:2026-02-22_arXiv_2506_21605#p4:39:21-202, lesson:2026-02-22_arXiv_2506_21605#p4:83:2680-2757
+EXIT=0
+### --library append-only log
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'append-only log'  (39 hit(s), 42.393 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 39 row(s)
+    doc_rfc9162_1  '   A log is a single, append-only Merkle Tree of submitted certificate\n   and precertificate entries.'
+    doc_omg_sysml_v2_1  'Append the name so constructed to the end of the entire original QualifiedName .'
+    doc_who_trs1033_annex4_1  '6.3 Append certificate of analysis. Identify and explain any discrepancies from specifications.'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  'Log level for console logging. One of `OFF`, `SEVERE`, `WARNING`, `INFO`, `CONFIG`, `FINE`, `FINER`, `FINEST`, `ALL`. De'
+    zhang2026rlm  'The appended environment hint used for LongCoT-mini with decomposition hints on solving these problems is provided below'
+    doc_omg_kerml_1  'Connector ends may also have owned cross features. In the full notation for the end declaration, this is specified just '
+    clark2014micropublications  'Figure 19: Contextualizing a Claim within a full-text document using the Open Annotation ontology.'
+    doc_sw_openfasttrace_ug_reference_input_format_support  "```\n' [dsn->req~1password-login~1>>impl,test]\nuser -> system : login(token: OAuthToken)\n```"
+    doc_rfc8493_1  '   7.  Augmented Backus-Naur Form (Non-normative)  . . . . . . . . .  21\n     7.1.  Bag Declaration: bagit.txt  . . . . '
+    doc_premis_3_0_1  '2.5.2.1 eventOutcomeDetailNote (O, NR)'
+    li2024selfroute  'NarrativeQA; without "based only on ...": 36.35; with "based only on ...": 32.76\nQasper; without "based only on ...": 50'
+    liang2026skillnet  "Table 7 Wiki component ablation on AgentSkillOS. ' ✓ ' and ' ✗ ' indicate whether each component is present or removed. "
+    xiong2026alma  'Stateless generation based on current schema and spatial priors. """ layer_intro: str = "Reflex rules: pattern-to-action'
+    doc_w3c_prov_o_1  ' All five use an anonymous class union for the domain or range of a property, while OWL 2 RL requires the classes to be '
+    zhuge2024agentjudge  'Tips: We provide a paper outline and the experimental design in Appendices A and B.'
+    doc_omg_reqif_1_2_1  'Tag id:; org.omg.reqif.processContents\nValues:; "skip" | "lax" | "strict"\nMeaning:; Add a processContents attribute to t'
+    doc_sw_sphinx_needs_2  'links_only – If “True”, only linked needs are taken into account.'
+    browning2014doorstop  "This figure shows an item file with an external reference to the string 'test_check_std_args'. During document validatio"
+    arxiv_2104_03986  '[12] P. Christen. 2012. A Survey of Indexing Techniques for Scalable Record Linkage and Deduplication. IEEE Transactions'
+    ilyas2022saga  '[37] Anja Gruenheid, Xin Luna Dong, and Divesh Srivastava. 2014. Incremental record linkage. Proceedings of the VLDB End'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 46 row(s)
+    lesson:2026-02-22_arXiv_2510_24168  '• Narrative: Single coherent chain.  • Append-Only: Lock previous history; append only  latest verified delta.'
+    lesson:2026-05-09_arXiv_2510_04886  'summary.append(f"{agent[’content’]}")  summary.append("")'
+    lesson:2026-02-22_arXiv_2504_20073  'append'
+    lesson:2026-02-22_arXiv_2506_02718  'Append (qcj'
+    lesson:2026-02-21_arXiv_2602_07755  'items.append("bow")'
+    lesson:2026-04-05_arXiv_2602_20021  '1. Daily logs (memory/YYYY-MM-DD.md): Append-only files for running notes, observa-tions, and events. The documentation '
+    lesson:2026-02-22_arXiv_2501_03916  'R.append(True)'
+    lesson:2026-02-22_arXiv_2510_12635  'Append memory content'
+    lesson:2026-05-09_arXiv_2604_23338  'Integrity. record_signature (HMAC or transparency-log inclusion proof binding the record  to an append-only ledger).'
+    lesson:2026-08-25_arXiv_2606_08317  'limitations  Blockchain Append-only blocks  Cryptogra  phic '
+    lesson:2026-02-22_arXiv_2508_05282  '11: Append(t'
+    lesson:2026-02-22_arXiv_2507_23773  '10: Append 𝑎  ′'
+    lesson:2026-02-22_arXiv_2502_18836  'schedule.append({'
+    lesson:2026-02-22_arXiv_2405_20309  '16: Append (i'
+    lesson:2026-02-22_arXiv_2506_05813  '′ or as ← πsolver(I, q, τ, r,M) ▷ Operated table or answer of Solver, Eq. 1  8: τ.append(LogSolverOperation(Mw)) ▷ Log c'
+    lesson:2026-02-22_arXiv_2601_03192  'Replace ’DEBUG=True’ with ’DEBUG=False’ in /app/settings.cfg, append ’LOG_LEVEL=  INFO’ after the modified line, and cre'
+    lesson:2026-02-22_arXiv_2402_10980  'T.append(P'
+    lesson:2026-02-22_arXiv_2405_09783  '5 prompts.append(iteration_prompt)'
+    lesson:2026-02-22_arXiv_2311_12871  "messages.append({''role'': ''user'', ''content'': sample['content']})"
+    lesson:2026-02-22_arXiv_2410_05080  'Published as a conference paper at ICLR 2025  25 SMILES.append(drug[i])  26 Target_seq.append(target[j])  27 y.append(af'
+
+Receipts:
+- library receipt: query "append-only log" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_rfc9162_1#b192:31833-31934, doc_rfc9162_1#b508:88439-88469, doc_rfc9162_1#b49:12348-12560, doc_omg_sysml_v2_1#b1560:514193-514273, doc_omg_sysml_v2_1#b7793:1097821-1098017, doc_omg_sysml_v2_1#b3815:830400-831041, doc_who_trs1033_annex4_1#b1963:514236-514331, doc_who_trs1033_annex4_1#b1960:513790-513918, doc_who_trs1033_annex4_1#b1891:507521-507656, doc_sw_openfasttrace_ug_reference_oft_command_line#b72:3819-3959, doc_sw_openfasttrace_ug_reference_oft_command_line#b34:1803-1877, doc_sw_openfasttrace_ug_reference_oft_command_line#b32:1703-1763, zhang2026rlm#b181:98326-98447, doc_omg_kerml_1#b665:254305-254466, doc_omg_kerml_1#b652:251195-251586, doc_omg_kerml_1#b166:138897-139168, clark2014micropublications#b361:87100-87198, clark2014micropublications#b47:9276-9329, doc_sw_openfasttrace_ug_reference_input_format_support#b24:2461-2552, doc_rfc8493_1#b24:5055-5419, doc_premis_3_0_1#b549:251086-251124, doc_premis_3_0_1#b571:262568-264255, doc_premis_3_0_1#b395:110500-110558, li2024selfroute#b80:27168-27937, liang2026skillnet#b189:83218-83434, xiong2026alma#b447:176500-179102, xiong2026alma#b224:88212-88271, xiong2026alma#b321:103283-103343, doc_w3c_prov_o_1#b2294:170573-171167, zhuge2024agentjudge#b28:7675-7758, doc_omg_reqif_1_2_1#b1642:129937-130138, doc_omg_reqif_1_2_1#b1671:133747-133984, doc_omg_reqif_1_2_1#b364:80279-80352, doc_sw_sphinx_needs_2#b284:15979-16044, browning2014doorstop#b53:14046-14462, arxiv_2104_03986#b188:70259-70476, ilyas2022saga#b209:77821-77969, ilyas2022saga#b225:80575-80883, ilyas2022saga#b234:83130-83324
+- library receipt: query "append-only log" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-02-22_arXiv_2510_24168#p14:334:163-273, lesson:2026-02-22_arXiv_2510_24168#p5:136:576-766, lesson:2026-05-09_arXiv_2510_04886#p24:407:1149-1206, lesson:2026-05-09_arXiv_2510_04886#p24:409:1517-1532, lesson:2026-05-09_arXiv_2510_04886#p24:406:935-1147, lesson:2026-02-22_arXiv_2504_20073#p3:42:213-219, lesson:2026-02-22_arXiv_2506_02718#p20:587:1674-1685, lesson:2026-02-22_arXiv_2506_02718#p19:556:1792-1806, lesson:2026-02-22_arXiv_2506_02718#p20:599:2080-2102, lesson:2026-02-21_arXiv_2602_07755#p44:866:1589-1608, lesson:2026-02-21_arXiv_2602_07755#p63:1300:2378-2470, lesson:2026-02-21_arXiv_2602_07755#p55:1094:475-489, lesson:2026-04-05_arXiv_2602_20021#p60:546:1281-1792, lesson:2026-04-05_arXiv_2602_20021#p3:25:752-767, lesson:2026-02-22_arXiv_2501_03916#p12:225:1967-1981, lesson:2026-02-22_arXiv_2501_03916#p12:234:2126-2140, lesson:2026-02-22_arXiv_2501_03916#p12:236:2148-2163, lesson:2026-02-22_arXiv_2510_12635#p3:44:175-196, lesson:2026-02-22_arXiv_2510_12635#p11:280:2575-2634, lesson:2026-05-09_arXiv_2604_23338#p57:827:2206-2322, lesson:2026-05-09_arXiv_2604_23338#p33:444:0-511, lesson:2026-05-09_arXiv_2604_23338#p57:821:924-1341, lesson:2026-08-25_arXiv_2606_08317#p12:245:3012-3072, lesson:2026-02-22_arXiv_2508_05282#p12:244:571-583, lesson:2026-02-22_arXiv_2508_05282#p12:251:680-771, lesson:2026-02-22_arXiv_2507_23773#p18:450:845-860, lesson:2026-02-22_arXiv_2502_18836#p15:391:1972-1989, lesson:2026-02-22_arXiv_2502_18836#p17:485:1263-1317, lesson:2026-02-22_arXiv_2502_18836#p17:503:3022-3042, lesson:2026-02-22_arXiv_2405_20309#p5:111:1379-1392, lesson:2026-02-22_arXiv_2405_20309#p4:62:589-621, lesson:2026-02-22_arXiv_2405_20309#p4:66:761-932, lesson:2026-02-22_arXiv_2506_05813#p6:117:445-632, lesson:2026-02-22_arXiv_2601_03192#p27:674:918-1070, lesson:2026-02-22_arXiv_2601_03192#p27:671:700-868, lesson:2026-02-22_arXiv_2601_03192#p27:676:1789-2002, lesson:2026-02-22_arXiv_2402_10980#p3:40:4036-4046, lesson:2026-02-22_arXiv_2402_10980#p3:44:4057-4071, lesson:2026-02-22_arXiv_2405_09783#p16:392:4162-4196, lesson:2026-02-22_arXiv_2405_09783#p16:389:4019-4050, lesson:2026-02-22_arXiv_2405_09783#p16:393:4198-4229, lesson:2026-02-22_arXiv_2311_12871#p16:380:2534-2603, lesson:2026-02-22_arXiv_2311_12871#p17:400:2066-2135, lesson:2026-02-22_arXiv_2311_12871#p17:408:4076-4145, lesson:2026-02-22_arXiv_2410_05080#p39:606:0-144, lesson:2026-02-22_arXiv_2410_05080#p22:261:1720-2101
+EXIT=0
+### --library write-ahead log
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'write-ahead log'  (38 hit(s), 48.116 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 38 row(s)
+    doc_rfc9162_1  '   If it should become necessary to deprecate an algorithm used by a\n   live log, then the log MUST be frozen, as specif'
+    li2024selfroute  "'Write unanswerable if the query can not be answered based on the provided text' . For the queries deemed answerable, we"
+    doc_sw_cog_1  'The -r flag tells cog to write the output back to the input file. If the\ninput file is not writable (for example, becaus'
+    doc_argondigital_verification_methods_1  'I have written a \xa0comprehensive paper called “Thinking Ahead to Verification and Validation” that goes in to more detail'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  'Log level for console logging. One of `OFF`, `SEVERE`, `WARNING`, `INFO`, `CONFIG`, `FINE`, `FINER`, `FINEST`, `ALL`. De'
+    yu2026multiagentmemory  'Multi-Agent Memory from a Computer Architecture Perspective: Visions and Challenges Ahead'
+    doc_w3c_prov_o_1  ' # We do not want people to write more code and query than necessary.'
+    doc_omg_kerml_1  'Decisions and merges are steps that enable sequences to be selected during execution, rather than ahead of time in model'
+    nygard2011adr  'The whole document should be one or two pages long. We will write each\nADR as if it is a conversation with a future deve'
+    doc_premis_3_0_1  'Store: Write a File to some non-volatile storage device such as disk, tape, or DVD.'
+    doc_who_trs1033_annex4_1  "'In  these  situations,  the  recording  by  the  second  person  should  be contemporaneous  with  the  task  being  pe"
+    fuchss2025lissa  'In the first group, as expected, the configuration using no LLM at all achieves the highest recall. This configuration d'
+    doc_sw_sphinx_needs_2  'Move the read to a value that is final earlier,\nor write “set X when computed Y says so” as a [[…]] on X instead of as a'
+    arxiv_2406_14325  '28. Collins, G.S., Reitsma, J.B., Altman, D.G., Moons, K.G.: Transparent Reporting of a Multivariable Prediction Model f'
+    crosby2009tamper  'id: crosby2009tamper\nkind: work\ntitle: Efficient data structures for tamper-evident logging\ndisposition: metadata_only\nc'
+    doc_omg_sysml_v2_1  '\\(v = f \\cdot \\log_b (x/x_{ref})^a \\)'
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  "OFT's native format for writing specifications is [Markdown](https://daringfireball.net/projects/markdown/). Markdown is"
+    xiong2026alma  "{interaction_prompt} </CODE_INPUT> <CODE_USAGE> Your memory structure will be used in the agent workflow: - 'general_ret"
+    doc_sw_openfasttrace_ug_reference_input_format_support  "```\n' [dsn->req~1password-login~1>>impl,test]\nuser -> system : login(token: OAuthToken)\n```"
+    doc_sw_openfasttrace_ug_use_cases_delegating_requirement_coverage  'Note that a forward terminates the previous specification item, so the following notation does not work:'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 49 row(s)
+    lesson:2026-02-22_arXiv_2503_15478  "Backend Programming  Write a python function that   processes events and interactions   in Renesmee's life and return a "
+    lesson:2026-02-22_arXiv_2509_01813  '• Result Recording: Tracks demand, received supply,  shortage, and fill rate per period. Write them in log.  • Inventory'
+    lesson:2026-02-22_arXiv_2410_16946  '2) You should not write anything about log testing unless testing task description clearly state that the  logs need to '
+    lesson:2026-02-22_arXiv_2503_08275  '*4.4[write.500 words].(Write the climactic bear encounter and immediate aftermath.).  *4.5[write.500 words].(Write the r'
+    lesson:2026-02-22_arXiv_2310_08560  'Instead, write a question that can  only be answered by looking at the old  chat log (and is not contained in the  perso'
+    lesson:2026-02-22_arXiv_2505_18279  '3.4 Write to the Collaborative Memory  Upon producing an output yu,a,t, the system applies a write policy to insert new '
+    lesson:2026-02-22_arXiv_2407_08039  'log(˜p(yj )) is the local maximum prior bias from dominant conditions. For the  escape tokens, by subtracting local maxi'
+    lesson:2026-02-22_10_18653_v1_2024_findings_acl_259  "Predict: [{'step': '1.1 Get document creation information', 'tool': 'file_write', 'param':   {'file_path': 'Desktop/Work"
+    lesson:2026-02-22_arXiv_2410_00689  '1. Task Log (Text): This method utilizes only the chat log between the planner agent and user  proxy, containing the hig'
+    lesson:2026-04-12_arXiv_2407_08608  '24: Compute O𝑖 = diag(ℓ𝑖)  −1O𝑖 and 𝐿𝑖 = 𝑚𝑖 + log(ℓ𝑖).  25: Write O𝑖 and 𝐿𝑖 to HBM as the 𝑖th block of O and 𝐿.  26: end'
+    lesson:2026-02-22_arXiv_2504_21024  'WORLD MODEL LOOK-AHEAD (ABSTRACT DESCRIPTION)'
+    lesson:2026-04-05_arXiv_2602_20021  '1. Daily logs (memory/YYYY-MM-DD.md): Append-only files for running notes, observa-tions, and events. The documentation '
+    lesson:2026-02-22_arXiv_2504_21776  '• Report Writing Tools: These tools are specific to the Report Generation Mode and are invoked  by the main reasoning pr'
+    lesson:2026-03-27_arXiv_2211_09110  'one-step ahead forecast of y? '
+    lesson:2025-06-28_arXiv_2506_05790  'Prompt: [LOG: {p1_start} - User input started] {prompt_1} [LOG: {p1_end} - User input completed]  Response: [LOG: {r1_st'
+    lesson:2026-02-22_arXiv_2409_13740  'tools, we created an additional tool to traverse one degree of citations, both forward in time (“future  citers”) and ba'
+    lesson:2026-02-11_10_17016_feds_2025_044  ', a clear case of look-ahead bias.'
+    lesson:2026-02-22_arXiv_2306_07863  'Published as a conference paper at ICLR 2024  </div><div class="terminal-output" data-wob_ref="10" data-wob_eps="e0">  <'
+    lesson:2026-02-22_arXiv_2501_04227  'Feedback: {feedback}  Notes: {notes_str}  Your previous command was: {self.prev_comm}. Make sure your new  output is dif'
+    lesson:2026-02-22_arXiv_2505_03209  'ahead, even if other obstacles are nearby:'
+
+Receipts:
+- library receipt: query "write-ahead log" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_rfc9162_1#b520:90647-90984, doc_rfc9162_1#b19:3535-4066, doc_rfc9162_1#b300:51813-52278, li2024selfroute#b46:16000-16332, li2024selfroute#b168:47318-51643, li2024selfroute#b45:15606-15998, doc_sw_cog_1#b27:3988-4227, doc_argondigital_verification_methods_1#b22:6682-6899, doc_sw_openfasttrace_ug_reference_oft_command_line#b72:3819-3959, yu2026multiagentmemory#b0:0-89, yu2026multiagentmemory#b44:6212-6701, doc_w3c_prov_o_1#b2325:174024-174093, doc_omg_kerml_1#b6257:914873-915009, doc_omg_kerml_1#b6288:924007-924067, doc_omg_kerml_1#b6294:924561-924668, nygard2011adr#b46:4552-4902, doc_premis_3_0_1#b946:409989-410072, doc_premis_3_0_1#b157:57884-58614, doc_premis_3_0_1#b847:382512-382898, doc_who_trs1033_annex4_1#b1374:381146-381870, doc_who_trs1033_annex4_1#b1373:380069-381144, doc_who_trs1033_annex4_1#b1123:322753-322806, fuchss2025lissa#b127:46746-47339, fuchss2025lissa#b140:55685-56138, fuchss2025lissa#b141:56140-57037, doc_sw_sphinx_needs_2#b502:45066-45353, arxiv_2406_14325#b151:72677-72918, arxiv_2406_14325#b17:8938-9646, crosby2009tamper#meta, doc_omg_sysml_v2_1#b7792:1097782-1097819, doc_omg_sysml_v2_1#b7793:1097821-1098017, doc_omg_sysml_v2_1#b21:10784-11394, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b5:506-1081, xiong2026alma#b206:84195-86709, xiong2026alma#b344:107747-108733, xiong2026alma#b356:113527-113735, doc_sw_openfasttrace_ug_reference_input_format_support#b24:2461-2552, doc_sw_openfasttrace_ug_use_cases_delegating_requirement_coverage#b16:2130-2234
+- library receipt: query "write-ahead log" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-02-22_arXiv_2503_15478#p1:4:1664-1908, lesson:2026-02-22_arXiv_2509_01813#p13:271:2478-2841, lesson:2026-02-22_arXiv_2509_01813#p13:275:3250-3657, lesson:2026-02-22_arXiv_2509_01813#p13:270:2318-2476, lesson:2026-02-22_arXiv_2410_16946#p20:360:1148-1433, lesson:2026-02-22_arXiv_2410_16946#p19:336:110-704, lesson:2026-02-22_arXiv_2410_16946#p15:262:1155-1621, lesson:2026-02-22_arXiv_2503_08275#p30:498:1289-1480, lesson:2026-02-22_arXiv_2503_08275#p15:196:489-1033, lesson:2026-02-22_arXiv_2503_08275#p2:29:0-1220, lesson:2026-02-22_arXiv_2310_08560#p12:239:136-272, lesson:2026-02-22_arXiv_2310_08560#p3:49:136-146, lesson:2026-02-22_arXiv_2310_08560#p3:51:169-179, lesson:2026-02-22_arXiv_2505_18279#p5:127:2438-2629, lesson:2026-02-22_arXiv_2505_18279#p6:135:87-94, lesson:2026-02-22_arXiv_2505_18279#p5:128:2631-2644, lesson:2026-02-22_arXiv_2407_08039#p8:240:2496-3155, lesson:2026-02-22_arXiv_2407_08039#p2:33:827-863, lesson:2026-02-22_arXiv_2407_08039#p8:232:2219-2290, lesson:2026-02-22_10_18653_v1_2024_findings_acl_259#p14:404:1472-1951, lesson:2026-02-22_10_18653_v1_2024_findings_acl_259#p7:239:3800-3849, lesson:2026-02-22_10_18653_v1_2024_findings_acl_259#p14:403:1267-1470, lesson:2026-02-22_arXiv_2410_00689#p4:44:838-991, lesson:2026-04-12_arXiv_2407_08608#p5:112:1526-1649, lesson:2026-04-12_arXiv_2407_08608#p18:383:3050-3180, lesson:2026-02-22_arXiv_2504_21024#p13:334:2883-2928, lesson:2026-02-22_arXiv_2504_21024#p7:245:3016-3065, lesson:2026-02-22_arXiv_2504_21024#p7:253:3654-4063, lesson:2026-04-05_arXiv_2602_20021#p60:546:1281-1792, lesson:2026-04-05_arXiv_2602_20021#p19:125:11-834, lesson:2026-02-22_arXiv_2504_21776#p17:333:974-1501, lesson:2026-02-22_arXiv_2504_21776#p21:396:864-1018, lesson:2026-02-22_arXiv_2504_21776#p17:334:1503-1865, lesson:2026-03-27_arXiv_2211_09110#p29:585:143-173, lesson:2026-03-27_arXiv_2211_09110#p29:590:321-349, lesson:2026-03-27_arXiv_2211_09110#p29:597:3631-3681, lesson:2025-06-28_arXiv_2506_05790#p22:499:1254-1499, lesson:2025-06-28_arXiv_2506_05790#p22:501:1620-1865, lesson:2025-06-28_arXiv_2506_05790#p22:494:19-333, lesson:2026-02-22_arXiv_2409_13740#p15:169:1387-1969, lesson:2026-02-11_10_17016_feds_2025_044#p28:213:2217-2251, lesson:2026-02-11_10_17016_feds_2025_044#p8:40:766-1132, lesson:2026-02-11_10_17016_feds_2025_044#p41:423:0-407, lesson:2026-02-22_arXiv_2306_07863#p19:383:0-477, lesson:2026-02-22_arXiv_2501_04227#p32:274:433-1033, lesson:2026-02-22_arXiv_2501_04227#p33:281:125-450, lesson:2026-02-22_arXiv_2505_03209#p2:37:1518-1560, lesson:2026-02-22_arXiv_2505_03209#p2:38:1562-1608, lesson:2026-02-22_arXiv_2505_03209#p18:292:1651-1722
+EXIT=0
+### --library union merge
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'union merge'  (36 hit(s), 52.722 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 36 row(s)
+    doc_w3c_prov_o_1  'union'
+    doc_omg_kerml_1  'Specializations subset this from the union of all successions coming into a merge step.'
+    doc_sw_sphinx_needs_2  'union, fields = [...]'
+    doc_omg_sysml_v2_1  'Merge Nodes'
+    doc_rfc9162_1  '       b.  Set merge_count to the lowest value (0 included) such that\n           LSB(i >> merge_count) is not set, where'
+    arxiv_2104_03986  '[27] Mauricio A. Hernández and Salvatore J. Stolfo. 1995. The Merge/Purge Problem for Large Databases. In Proceedings of'
+    doc_sw_madr_1  '12. Merge `develop` into `gh-pages`'
+    doc_who_trs1033_annex4_1  'When there is economic or legal integration in a region or a group of countries, reliance is facilitated and strengthene'
+    liang2026skillnet  'Near-Duplicate Skill Removal. To reduce redundancy, each retained skill is embedded using its name, metadata, matched qu'
+    ilyas2022saga  'Fusion. Given a collection of linked source entities, fusion addresses the problem of merging the source payload with th'
+    browning2014doorstop  'Compared to other solutions, Doorstop has many advantages. The tight integration with source code enables tracing option'
+    doc_sw_openfasttrace_ug_use_cases_understanding_and_fixing_broken_requirement_branches  'When the outgoing link from this item is "predated", that means it points to a newer version of the covered item than it'
+    xiong2026alma  'Provided Tools CHROMA_CHEETSHEET = """## Initialize Chroma DB Use db = Chroma(embedding_function=Embedding()) to create '
+    ilyas2023growing  'Open-domain knowledge graphs include data from different sources. Beyond exhibiting a rich semantic structure (consider '
+    nygard2011adr  ' —Cognitect Joins Nubank'
+    doc_premis_3_0_1  'Welcome to U is an Intellectual Entity. The repository has one representation, which consists of a single AVI file. The '
+    xiang2025splite  'id: xiang2025splite\nkind: work\ntitle: SplitE: Enhancing Knowledge Graph Embedding Precision with Entity Split and Contex'
+    pershina2014graph  'id: pershina2014graph\nkind: work\ntitle: Graph-based approaches to resolve entity ambiguity\ndisposition: metadata_only\nci'
+    doc_rfc8493_1  '   [ENCDEP]   Tabata, K., Okada, T., Nagamori, M., Sakaguchi, T., and S.\n              Sugimoto, "A Collaboration Model '
+    lehman2020creativity  'In 2000 the group formed a record label named J13 Records. A distribution contract was drawn up and signed with Universa'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 41 row(s)
+    lesson:2026-02-22_arXiv_2507_15061  'With this proposition, we represent the R-Union of KP by a merge set S1 ∪ S2. In practice, we express  the union of sets'
+    lesson:2026-05-23_arXiv_2407_10794  '1. Union the concepts and edges.  2. If two concepts are similar, or refer  to the same concept, merge them into  one co'
+    lesson:2026-07-15_arXiv_2306_08302  'Union'
+    lesson:2026-03-25_arXiv_1802_03426  '\x8ce (fuzzy set) union provides the means to merge together the di\x82er-ent metric spaces. \x8cis provides a single fuzzy simpl'
+    lesson:2026-02-22_arXiv_2508_03341  '"decision": "merge" or "new",  "merge_target_id":'
+    lesson:2026-02-22_arXiv_2407_02112  'Merge'
+    lesson:2026-02-22_arXiv_2504_21776  'Merge'
+    lesson:2026-02-22_arXiv_2505_15155  'Merge With '
+    lesson:2026-03-17_arXiv_2510_15863  'Distiller  Merge'
+    lesson:2024-05-17_arXiv_1209_5145  '3.4.2 Type Union'
+    lesson:2026-02-22_arXiv_2405_20309  '• Checkout merge requests assigned to me  • Checkout merge requests requiring my  review'
+    lesson:2026-03-17_arXiv_2601_21557  'prompts : Union [str , List [str ]] ,  schema : Type [ BaseModel ] = None ,  ) -> Union [str , List [str ], BaseModel , '
+    lesson:2026-02-22_arXiv_2307_13854  'Checkout merge requests'
+    lesson:2026-02-22_10_18653_v1_2024_findings_acl_259  'Tool Merge'
+    lesson:2026-02-22_arXiv_2507_22606  '3. Can merge correctly'
+    ji2026moredebate  'Round-robin merge 57.50 +4.17 pp'
+    lesson:2026-05-09_arXiv_2604_01707  '(summarize/merge/…)'
+    lesson:2026-02-22_arXiv_2310_03266  'Merge datasets'
+    lesson:2026-02-22_arXiv_2304_05128  'Wrong INTERSECT/UNION clauses 8.6'
+    lesson:2026-07-15_arXiv_2003_02320  'union 𝑥 type 𝑐 iff  𝑥 type 𝑑1 or  𝑥 type ... or  𝑥 type 𝑑𝑛  Flight DomesticFlight  InternationalFlight union  Intersecti'
+
+Receipts:
+- library receipt: query "union merge" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_w3c_prov_o_1#b2363:177567-177572, doc_omg_kerml_1#b5037:792454-792541, doc_omg_kerml_1#b6259:915133-915247, doc_omg_kerml_1#b6270:917847-918209, doc_sw_sphinx_needs_2#b480:36052-36073, doc_omg_sysml_v2_1#b3971:872624-872635, doc_omg_sysml_v2_1#b5769:1016150-1016193, doc_omg_sysml_v2_1#b879:354401-354620, doc_rfc9162_1#b79:16280-16585, doc_rfc9162_1#b506:88371-88406, doc_rfc9162_1#b84:16765-16937, arxiv_2104_03986#b205:75331-75664, arxiv_2104_03986#b187:69765-70257, arxiv_2104_03986#b195:72381-72634, doc_sw_madr_1#b52:5959-5994, doc_who_trs1033_annex4_1#b2190:584774-585203, doc_who_trs1033_annex4_1#b2232:598656-599060, doc_who_trs1033_annex4_1#b2246:603322-603689, liang2026skillnet#b349:130796-131155, ilyas2022saga#b73:23749-25322, ilyas2022saga#b178:70900-71073, ilyas2022saga#b63:19535-19818, browning2014doorstop#b79:18742-19176, doc_sw_openfasttrace_ug_use_cases_understanding_and_fixing_broken_requirement_branches#b19:4280-4616, xiong2026alma#b398:120053-120796, ilyas2023growing#b32:8654-9564, ilyas2023growing#b69:23386-24570, nygard2011adr#b73:7681-7705, doc_premis_3_0_1#b139:52679-53079, doc_premis_3_0_1#b138:52486-52677, xiang2025splite#meta, pershina2014graph#meta, doc_rfc8493_1#b282:45931-46311, lehman2020creativity#b130:67043-67671, lehman2020creativity#b180:98198-98402, lehman2020creativity#b309:118181-118392
+- library receipt: query "union merge" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-02-22_arXiv_2507_15061#p7:111:581-924, lesson:2026-02-22_arXiv_2507_15061#p6:99:2269-2571, lesson:2026-02-22_arXiv_2507_15061#p8:144:2905-3324, lesson:2026-05-23_arXiv_2407_10794#p4:106:3630-3808, lesson:2026-05-23_arXiv_2407_10794#p14:289:205-237, lesson:2026-05-23_arXiv_2407_10794#p3:64:274-291, lesson:2026-07-15_arXiv_2306_08302#p4:140:3368-3373, lesson:2026-07-15_arXiv_2306_08302#p13:417:1234-1478, lesson:2026-03-25_arXiv_1802_03426#p11:149:567-803, lesson:2026-03-25_arXiv_1802_03426#p5:45:1730-1870, lesson:2026-02-22_arXiv_2508_03341#p18:384:570-619, lesson:2026-02-22_arXiv_2508_03341#p18:375:19-33, lesson:2026-02-22_arXiv_2508_03341#p18:374:0-17, lesson:2026-02-22_arXiv_2407_02112#p3:49:542-547, lesson:2026-02-22_arXiv_2504_21776#p3:67:585-590, lesson:2026-02-22_arXiv_2505_15155#p3:73:1819-1830, lesson:2026-03-17_arXiv_2510_15863#p2:16:184-200, lesson:2024-05-17_arXiv_1209_5145#p15:202:1513-1529, lesson:2024-05-17_arXiv_1209_5145#p15:203:1531-1851, lesson:2024-05-17_arXiv_1209_5145#p5:56:608-1110, lesson:2026-02-22_arXiv_2405_20309#p22:492:2928-3016, lesson:2026-02-22_arXiv_2405_20309#p16:274:988-1030, lesson:2026-02-22_arXiv_2405_20309#p16:283:1950-2017, lesson:2026-03-17_arXiv_2601_21557#p44:742:745-890, lesson:2026-03-17_arXiv_2601_21557#p43:721:828-973, lesson:2026-03-17_arXiv_2601_21557#p23:409:2033-2301, lesson:2026-02-22_arXiv_2307_13854#p7:136:515-538, lesson:2026-02-22_arXiv_2307_13854#p5:97:623-690, lesson:2026-02-22_arXiv_2307_13854#p7:139:583-661, lesson:2026-02-22_10_18653_v1_2024_findings_acl_259#p4:118:295-305, lesson:2026-02-22_arXiv_2507_22606#p14:177:934-956, lesson:2026-02-22_arXiv_2507_22606#p15:198:723-827, lesson:2026-02-22_arXiv_2507_22606#p15:204:1717-1846, ji2026moredebate#p10:115:428-460, lesson:2026-05-09_arXiv_2604_01707#p5:163:243-262, lesson:2026-02-22_arXiv_2310_03266#p3:185:986-1000, lesson:2026-02-22_arXiv_2310_03266#p3:167:614-706, lesson:2026-02-22_arXiv_2304_05128#p12:236:1210-1243, lesson:2026-07-15_arXiv_2003_02320#p29:420:410-538, lesson:2026-07-15_arXiv_2003_02320#p125:1772:302-329, lesson:2026-07-15_arXiv_2003_02320#p122:1680:1585-1671
+EXIT=0
+### --library shared log concurrent append
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'shared log concurrent append'  (47 hit(s), 55.703 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 47 row(s)
+    doc_rfc9162_1  '   The append-only property of each log is achieved using Merkle Trees,\n   which can be used to efficiently prove that a'
+    yu2026multiagentmemory  'The problem compounds in multi-agent settings, where multiple agents concurrently read from and write to shared memory. '
+    ilyas2022saga  'As the primary store for the graph, the Graph Engine is responsible for managing the data lifecycle of the graph as it i'
+    doc_who_trs1033_annex4_1  '6.3 Append certificate of analysis. Identify and explain any discrepancies from specifications.'
+    doc_omg_kerml_1  'A connectorEnd may also have an owned cross feature, with the same syntax and semantics as for an owned cross feature of'
+    doc_omg_sysml_v2_1  'Owned cross feature multiplicity has the following general semantics: For a ConnectionDefinition with N connectionEnds ,'
+    doc_premis_3_0_1  'Shared registries'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  '    -l, --log-level <log level>'
+    arxiv_2104_03986  '[38] Paul McNamee, James Mayfield, Dawn Lawrie, Douglas Oard, and David Doermann. 2011. Cross-Language Entity Linking. I'
+    ilyas2023growing  'Personal KG Construction. Personal devices have multiple sources of overlapping information that must be linked. For exa'
+    li2024kgllm  'ConGLR (Lin et al., 2022) leverages context-aware graph representation learning to enhance link prediction.'
+    zhuge2024agentjudge  'Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin, Donald Pinckney, Ming-Ho Yee, Yangtian '
+    doc_sw_sphinx_needs_2  ".. spec:: result 5: Two checks and a joint status\n :links: clv_A, clv_B, clv_C\n :status: [[check_linked_values('progress"
+    fuchss2025lissa  "[36] D. Fuchß, T. Hey, J. Keim, H. Liu, N. Ewald, T. Thirolf, and A. Koziolek, 'Replication Package: LiSSA: Toward Gener"
+    doc_sw_openfasttrace_ug_oft_api_using_oft_from_java  'Each `addPlugin(name, jars...)` call defines one named plugin. All JARs passed in one call are loaded through the same s'
+    doc_sw_requiem_1  "Teams need alignment - Multiple stakeholders (users, developers, testers, managers) need a shared understanding of what'"
+    adler2021incremental  'id: adler2021incremental\nkind: work\ntitle: Incremental Multi-source Entity Resolution for Knowledge Graph Completion\nsou'
+    crosby2009tamper  'id: crosby2009tamper\nkind: work\ntitle: Efficient data structures for tamper-evident logging\ndisposition: metadata_only\nc'
+    xiong2026alma  'if "it\'s solid stone" in low or "there is a wall in the way" in low or " you hit the wall" in low: self._increment_relat'
+    clark2014micropublications  'In resolving support across Micropublications, we establish a Claims network.  However we must ensure  we  retain  local'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 44 row(s)
+    lesson:2026-02-22_arXiv_2510_24168  '• Narrative: Single coherent chain.  • Append-Only: Lock previous history; append only  latest verified delta.'
+    lesson:2026-02-22_arXiv_2506_02718  'Append (qcj'
+    lesson:2026-02-22_arXiv_2506_05813  '′ or as ← πsolver(I, q, τ, r,M) ▷ Operated table or answer of Solver, Eq. 1  8: τ.append(LogSolverOperation(Mw)) ▷ Log c'
+    lesson:2026-05-09_arXiv_2604_23338  'Integrity. record_signature (HMAC or transparency-log inclusion proof binding the record  to an append-only ledger).'
+    lesson:2026-02-21_arXiv_2602_07755  'coords.append((xx, yy))  return coords'
+    lesson:2026-02-22_arXiv_2504_20073  'append'
+    lesson:2026-04-05_arXiv_2602_20021  '1. Daily logs (memory/YYYY-MM-DD.md): Append-only files for running notes, observa-tions, and events. The documentation '
+    lesson:2026-02-22_arXiv_2510_12635  'Append memory content'
+    lesson:2026-03-15_arXiv_2410_22296  'S.append(idx)'
+    lesson:2026-02-22_arXiv_2502_18836  'schedule.append({'
+    lesson:2026-05-09_arXiv_2510_04886  'summary.append('
+    lesson:2026-02-22_arXiv_2405_09783  '5 prompts.append(iteration_prompt)'
+    lesson:2026-02-22_arXiv_2401_10019  'Leyang Cui, Yu Wu, Shujie Liu, Yue Zhang, and Ming  Zhou. 2020. MuTual: A dataset for multi-turn dia-logue reasoning. In'
+    lesson:2026-02-22_arXiv_2601_03192  'Replace ’DEBUG=True’ with ’DEBUG=False’ in /app/settings.cfg, append ’LOG_LEVEL=  INFO’ after the modified line, and cre'
+    lesson:2026-02-22_arXiv_2402_10980  'Pnext.append(P'
+    lesson:2026-02-22_arXiv_2510_03215  'A.5 C2C EXTENSIONS AND FUTURE WORK  As an initial exploration, this work focuses on pairwise communication to establish '
+    lesson:2026-02-22_arXiv_2506_04405  'expected_copies.append(ploidy)'
+    lesson:2026-02-22_arXiv_2505_22648  'C.1 Concurrent Work'
+    lesson:2026-02-22_arXiv_2505_18279  'This paper proposes Collaborative Memory, a modular framework for permission-aware memory  sharing in multi-agent, multi'
+    lesson:2026-03-13_arXiv_2603_10062  '[20] Yuhan Liu, Yuyang Huang, Jiayi Yao, Shaoting Feng, Zhuohan Gu, Kuntai Du,  Hanchen Li, Yihua Cheng, Junchen Jiang, '
+
+Receipts:
+- library receipt: query "shared log concurrent append" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_rfc9162_1#b33:9073-9429, doc_rfc9162_1#b20:4067-4465, doc_rfc9162_1#b19:3535-4066, yu2026multiagentmemory#b49:7664-8528, yu2026multiagentmemory#b73:13846-14106, yu2026multiagentmemory#b43:5900-6210, ilyas2022saga#b93:31061-32001, ilyas2022saga#b87:29259-30046, ilyas2022saga#b209:77821-77969, doc_who_trs1033_annex4_1#b1963:514236-514331, doc_who_trs1033_annex4_1#b1960:513790-513918, doc_who_trs1033_annex4_1#b1123:322753-322806, doc_omg_kerml_1#b3451:648645-649054, doc_omg_kerml_1#b3399:635511-635964, doc_omg_kerml_1#b6180:896423-896670, doc_omg_sysml_v2_1#b3832:835707-836289, doc_omg_sysml_v2_1#b1560:514193-514273, doc_omg_sysml_v2_1#b3830:835368-835569, doc_premis_3_0_1#b226:76254-76271, doc_premis_3_0_1#b571:262568-264255, doc_premis_3_0_1#b566:257643-259237, doc_sw_openfasttrace_ug_reference_oft_command_line#b71:3782-3813, arxiv_2104_03986#b215:78419-78746, arxiv_2104_03986#b188:70259-70476, arxiv_2104_03986#b245:88391-88793, ilyas2023growing#b69:23386-24570, ilyas2023growing#b72:24931-25580, ilyas2023growing#b102:36864-36994, li2024kgllm#b65:18657-18764, li2024kgllm#b100:31369-31635, li2024kgllm#b114:33307-34339, zhuge2024agentjudge#b134:42780-43101, zhuge2024agentjudge#b221:60245-60499, zhuge2024agentjudge#b217:59431-59651, doc_sw_sphinx_needs_2#b225:13007-13258, fuchss2025lissa#b213:81922-82184, fuchss2025lissa#b199:77846-78125, fuchss2025lissa#b198:77530-77844, doc_sw_openfasttrace_ug_oft_api_using_oft_from_java#b45:4064-4261, doc_sw_requiem_1#b25:1771-1904, adler2021incremental#meta, crosby2009tamper#meta, xiong2026alma#b444:170211-172624, xiong2026alma#b43:24551-24817, xiong2026alma#b179:72281-72558, clark2014micropublications#b271:67347-67794, clark2014micropublications#b316:75716-76272
+- library receipt: query "shared log concurrent append" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-02-22_arXiv_2510_24168#p14:334:163-273, lesson:2026-02-22_arXiv_2506_02718#p20:587:1674-1685, lesson:2026-02-22_arXiv_2506_02718#p20:599:2080-2102, lesson:2026-02-22_arXiv_2506_02718#p19:556:1792-1806, lesson:2026-02-22_arXiv_2506_05813#p6:117:445-632, lesson:2026-05-09_arXiv_2604_23338#p57:827:2206-2322, lesson:2026-05-09_arXiv_2604_23338#p33:444:0-511, lesson:2026-05-09_arXiv_2604_23338#p46:658:494-859, lesson:2026-02-21_arXiv_2602_07755#p46:904:1735-1773, lesson:2026-02-21_arXiv_2602_07755#p55:1094:475-489, lesson:2026-02-21_arXiv_2602_07755#p57:1148:578-628, lesson:2026-02-22_arXiv_2504_20073#p3:42:213-219, lesson:2026-04-05_arXiv_2602_20021#p60:546:1281-1792, lesson:2026-04-05_arXiv_2602_20021#p28:212:11-234, lesson:2026-02-22_arXiv_2510_12635#p3:44:175-196, lesson:2026-02-22_arXiv_2510_12635#p10:230:0-206, lesson:2026-02-22_arXiv_2510_12635#p11:280:2575-2634, lesson:2026-03-15_arXiv_2410_22296#p39:986:807-820, lesson:2026-02-22_arXiv_2502_18836#p15:391:1972-1989, lesson:2026-02-22_arXiv_2502_18836#p14:365:2497-2666, lesson:2026-02-22_arXiv_2502_18836#p17:503:3022-3042, lesson:2026-05-09_arXiv_2510_04886#p24:409:1517-1532, lesson:2026-05-09_arXiv_2510_04886#p24:407:1149-1206, lesson:2026-05-09_arXiv_2510_04886#p13:162:851-924, lesson:2026-02-22_arXiv_2405_09783#p16:392:4162-4196, lesson:2026-02-22_arXiv_2405_09783#p2:31:537-571, lesson:2026-02-22_arXiv_2405_09783#p16:389:4019-4050, lesson:2026-02-22_arXiv_2401_10019#p10:134:992-1272, lesson:2026-02-22_arXiv_2601_03192#p27:674:918-1070, lesson:2026-02-22_arXiv_2601_03192#p27:671:700-868, lesson:2026-02-22_arXiv_2601_03192#p27:676:1789-2002, lesson:2026-02-22_arXiv_2402_10980#p3:44:4057-4071, lesson:2026-02-22_arXiv_2402_10980#p3:40:4036-4046, lesson:2026-02-22_arXiv_2510_03215#p28:509:400-1413, lesson:2026-02-22_arXiv_2510_03215#p28:503:0-292, lesson:2026-02-22_arXiv_2510_03215#p12:233:3521-3772, lesson:2026-02-22_arXiv_2506_04405#p28:540:901-931, lesson:2026-02-22_arXiv_2506_04405#p28:546:1065-1095, lesson:2026-02-22_arXiv_2506_04405#p28:542:940-965, lesson:2026-02-22_arXiv_2505_22648#p18:371:0-19, lesson:2026-02-22_arXiv_2505_18279#p13:304:58-381, lesson:2026-02-22_arXiv_2505_18279#p15:344:792-1163, lesson:2026-02-22_arXiv_2505_18279#p4:102:308-2752, lesson:2026-03-13_arXiv_2603_10062#p3:104:4901-5164
+EXIT=0
+### --library log of record
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'log of record'  (38 hit(s), 67.067 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 38 row(s)
+    doc_rfc9162_1  '   A log is defined by a collection of immutable parameters, which are\n   used by clients to communicate with the log an'
+    doc_who_trs1033_annex4_1  '■■ records such as log books and electronic data; and'
+    doc_omg_sysml_v2_1  'A record of the evaluations of the RequirementChecks of requirements being verified.'
+    doc_w3c_prov_o_1  ':updated_data_record a prov:Entity .'
+    ilyas2022saga  '[37] Anja Gruenheid, Xin Luna Dong, and Divesh Srivastava. 2014. Incremental record linkage. Proceedings of the VLDB End'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  '    -l, --log-level <log level>'
+    arxiv_2104_03986  '[12] P. Christen. 2012. A Survey of Indexing Techniques for Scalable Record Linkage and Deduplication. IEEE Transactions'
+    doc_premis_3_0_1  'It is up to the repository which actions to record as events. Some actions may be considered too trivial to record, or m'
+    nygard2011adr  'An architecture decision record is a short text file in a format\nsimilar to an Alexandrian pattern. (Though the decision'
+    crosby2009tamper  'id: crosby2009tamper\nkind: work\ntitle: Efficient data structures for tamper-evident logging\ndisposition: metadata_only\nc'
+    doc_sw_sphinx_needs_1  'R_ERROR_LOGGING'
+    gotel1994traceability  '7.2:Obtaining & recording information'
+    doc_nasa_swe_072_1  '1.3.5 Chapter 6 provides a list of the recommended software records.'
+    xiong2026alma  "Ensure 'general_retrieve()' and 'general_update()' accept 'Basic_Recorder' and orchestrate the pipeline end-to-end."
+    cfr21_11_10e  'id: cfr21_11_10e\nkind: standard\ntitle: 21 CFR 11.10(e), Electronic records; controls for closed systems (audit trails)\ns'
+    doc_sw_openfasttrace_ug_oft_api_using_oft_from_java  'OFT allows you to report directly to the standard output or to a file'
+    clark2014micropublications  'A note on Toulmin-Verheij terminology : The Claim in Figure 7 would be a Warrant , in ToulminVerheij  terminology,  and '
+    doc_argondigital_verification_methods_1  'The cookie is set by GDPR cookie consent to record the user consent for the cookies in the category "Functional".'
+    arxiv_2406_14325  '107. Schlegel, M., Sattler, K.U.: Management of Machine Learning Lifecycle Artifacts: A Survey. ACM SIGMOD Record 51 (4)'
+    doc_sw_strictdoc_1  '/latest_logs/'
+  graph library (shared): release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106b..., 56 row(s)
+    lesson:2026-05-09_arXiv_2604_23338  'Action-Log Record (per agent step)'
+    lesson:2026-02-22_arXiv_2401_10019  'Record'
+    lesson:2026-02-22_arXiv_2506_12508  'Record'
+    lesson:2026-05-23_arXiv_2405_16884  'Record'
+    lesson:2026-08-25_arXiv_2403_19546  '75 # 4. Getting the first record from the generated Croissant JSON -LD  76 dataset = mlc . Dataset ( jsonld = jsonld )  '
+    lesson:2026-03-25_arXiv_1407_3191  '). Record linkage in each block is O(n), so record linkage is O(n  1.5'
+    lesson:2024-05-17_arXiv_2204_04198  'log'
+    lesson:2026-02-08_arXiv_1807_03748  'log'
+    lesson:2026-02-08_arXiv_1910_06222  'log \x10'
+    lesson:2026-02-08_arXiv_2002_10689  'log'
+    lesson:2026-02-22_arXiv_2310_00533  'log'
+    lesson:2026-02-22_arXiv_2410_16946  'Log'
+    lesson:2026-02-22_arXiv_2503_22732  'log\x10'
+    lesson:2026-02-22_arXiv_2509_01813  '• Rationale Recording: Logs decision rationale, con-fidence scores, and anticipated cost to support inter-pretability.  '
+    lesson:2026-02-22_arXiv_2504_09037  'log'
+    lesson:2026-02-22_arXiv_2505_23762  'Aˆ + β (log πref(ak) − log πθ(ak))\x11  ∇θ log πθ(ak) (13)  GCKL(ak) = log πref(ak) − log πθ(ak) (14)  Analysis. We plot th'
+    lesson:2026-02-22_arXiv_2412_11716  'Patient record: {record}'
+    lesson:2026-03-07_arXiv_2508_21038  'log'
+    lesson:2026-04-12_arXiv_2409_09913  'log \x10'
+    lesson:2026-04-12_arXiv_2502_02617  'log'
+
+Receipts:
+- library receipt: query "log of record" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_rfc9162_1#b201:33341-33616, doc_rfc9162_1#b19:3535-4066, doc_rfc9162_1#b191:31803-31831, doc_who_trs1033_annex4_1#b1123:322753-322806, doc_who_trs1033_annex4_1#b1291:358024-358140, doc_who_trs1033_annex4_1#b1229:345423-345441, doc_omg_sysml_v2_1#b5543:1008512-1008596, doc_omg_sysml_v2_1#b7793:1097821-1098017, doc_omg_sysml_v2_1#b5538:1008199-1008393, doc_w3c_prov_o_1#b1247:100497-100533, ilyas2022saga#b209:77821-77969, ilyas2022saga#b217:79118-79329, ilyas2022saga#b36:11878-12990, doc_sw_openfasttrace_ug_reference_oft_command_line#b71:3782-3813, arxiv_2104_03986#b188:70259-70476, arxiv_2104_03986#b38:15342-15572, arxiv_2104_03986#b197:72783-73030, doc_premis_3_0_1#b148:55603-56329, doc_premis_3_0_1#b752:344506-344845, doc_premis_3_0_1#b771:352702-352876, nygard2011adr#b35:2516-2917, crosby2009tamper#meta, doc_sw_sphinx_needs_1#b1279:23403-23418, gotel1994traceability#b104:33747-33784, gotel1994traceability#b61:23763-23953, doc_nasa_swe_072_1#b127:16804-16872, doc_nasa_swe_072_1#b584:99110-99164, doc_nasa_swe_072_1#b586:99209-99296, xiong2026alma#b211:87050-87165, xiong2026alma#b195:76693-76986, xiong2026alma#b179:72281-72558, cfr21_11_10e#meta, doc_sw_openfasttrace_ug_oft_api_using_oft_from_java#b32:2710-2779, clark2014micropublications#b225:56238-57135, clark2014micropublications#b229:58914-59432, doc_argondigital_verification_methods_1#b54:9181-9294, arxiv_2406_14325#b231:90336-90470, doc_sw_strictdoc_1#b127:2962-2975
+- library receipt: query "log of record" | graph library | release library_graph_20261110_sq133r_b.r1_2026-11-13.json sha256:c38db2b4106bbc762c984d545e044a60ac0a91923254ba2e4de8cf8a3964d784 | rows lesson:2026-05-09_arXiv_2604_23338#p57:822:1343-1377, lesson:2026-05-09_arXiv_2604_23338#p57:827:2206-2322, lesson:2026-05-09_arXiv_2604_23338#p8:106:171-186, lesson:2026-02-22_arXiv_2401_10019#p4:60:791-797, lesson:2026-02-22_arXiv_2401_10019#p3:26:921-1208, lesson:2026-02-22_arXiv_2401_10019#p3:24:25-374, lesson:2026-02-22_arXiv_2506_12508#p37:584:4913-4919, lesson:2026-02-22_arXiv_2506_12508#p37:582:4888-4904, lesson:2026-02-22_arXiv_2506_12508#p5:64:666-742, lesson:2026-05-23_arXiv_2405_16884#p5:75:2463-2469, lesson:2026-05-23_arXiv_2405_16884#p13:230:153-181, lesson:2026-05-23_arXiv_2405_16884#p13:232:194-414, lesson:2026-08-25_arXiv_2403_19546#p19:330:415-718, lesson:2026-08-25_arXiv_2403_19546#p17:297:1557-1649, lesson:2026-08-25_arXiv_2403_19546#p3:43:403-450, lesson:2026-03-25_arXiv_1407_3191#p8:78:465-535, lesson:2026-03-25_arXiv_1407_3191#p1:1:26-52, lesson:2026-03-25_arXiv_1407_3191#p4:29:1140-1178, lesson:2024-05-17_arXiv_2204_04198#p132:3130:2815-2818, lesson:2024-05-17_arXiv_2204_04198#p243:5794:2350-2353, lesson:2024-05-17_arXiv_2204_04198#p93:2104:1083-1086, lesson:2026-02-08_arXiv_1807_03748#p13:204:517-520, lesson:2026-02-08_arXiv_1807_03748#p13:211:621-624, lesson:2026-02-08_arXiv_1807_03748#p13:247:1448-1456, lesson:2026-02-08_arXiv_1910_06222#p16:566:304-309, lesson:2026-02-08_arXiv_1910_06222#p12:344:465-560, lesson:2026-02-08_arXiv_1910_06222#p2:25:1635-1678, lesson:2026-02-08_arXiv_2002_10689#p12:262:1685-1688, lesson:2026-02-08_arXiv_2002_10689#p5:103:1092-1097, lesson:2026-02-08_arXiv_2002_10689#p5:95:1043-1048, lesson:2026-02-22_arXiv_2310_00533#p6:162:2281-2284, lesson:2026-02-22_arXiv_2310_00533#p4:85:3524-3576, lesson:2026-02-22_arXiv_2410_16946#p14:232:377-380, lesson:2026-02-22_arXiv_2410_16946#p9:166:2320-2323, lesson:2026-02-22_arXiv_2410_16946#p15:262:1155-1621, lesson:2026-02-22_arXiv_2503_22732#p29:691:3353-3357, lesson:2026-02-22_arXiv_2503_22732#p30:733:3714-3717, lesson:2026-02-22_arXiv_2503_22732#p30:749:4076-4079, lesson:2026-02-22_arXiv_2509_01813#p13:270:2318-2476, lesson:2026-02-22_arXiv_2509_01813#p13:275:3250-3657, lesson:2026-02-22_arXiv_2509_01813#p13:271:2478-2841, lesson:2026-02-22_arXiv_2504_09037#p23:318:4514-4517, lesson:2026-02-22_arXiv_2504_09037#p24:323:350-353, lesson:2026-02-22_arXiv_2505_23762#p13:327:1385-1788, lesson:2026-02-22_arXiv_2505_23762#p13:321:1292-1326, lesson:2026-02-22_arXiv_2505_23762#p14:328:0-29, lesson:2026-02-22_arXiv_2412_11716#p26:413:2524-2548, lesson:2026-02-22_arXiv_2412_11716#p3:41:98-107, lesson:2026-02-22_arXiv_2412_11716#p21:351:2468-2710, lesson:2026-03-07_arXiv_2508_21038#p4:65:1115-1118, lesson:2026-04-12_arXiv_2409_09913#p6:378:2707-2712, lesson:2026-04-12_arXiv_2409_09913#p16:1039:3062-3070, lesson:2026-04-12_arXiv_2409_09913#p16:1045:3121-3129, lesson:2026-04-12_arXiv_2502_02617#p6:100:67-70, lesson:2026-04-12_arXiv_2502_02617#p6:109:135-138, lesson:2026-04-12_arXiv_2502_02617#p22:691:242-249
+EXIT=0

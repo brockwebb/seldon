@@ -1,0 +1,40 @@
+
+## query: 'continuous integration build log storage outside repository' (26822 works; top 8)  https://api.openalex.org/works?search=continuous+integration+build+log+storage+outside+repository&per-page=8
+- W7198738299 | 2025 | Near-Duplicate Build Failure Detection from Continuous Integration Logs | doi None | oa https://helda.helsinki.fi/server/api/core/bitstreams/2eeb63dd-0f72-40a6-a1a5-e8fac629b96b/content
+- W4400832950 | 2024 | Does using Bazel help speed up continuous integration builds? | doi https://doi.org/10.1007/s10664-024-10497-x | oa https://arxiv.org/pdf/2405.00796
+- W4400313820 | 2024 | On Association of Code Change Types and CI Build Failures in Software Repositories | doi https://doi.org/10.24018/compute.2024.4.2.124 | oa https://ej-compute.org/index.php/compute/article/download/124/67
+- W2994143909 | 2019 | Improving the Robustness and Efficiency of Continuous Integration and Deployment | doi https://doi.org/10.1109/icsme.2019.00099 | oa https://escholarship.mcgill.ca/downloads/sq87c038v
+- W3217244409 | 2021 | Studying the Unfulfilled Promises of Continuous Integration | doi None | oa https://queensu.scholaris.ca/bitstreams/5dd059c9-4fd3-4b6e-9f39-43cdd2acadc1/download
+- W3086081730 | 2021 | Immutable Log Storage as a Service on Private and Public Blockchains | doi https://doi.org/10.1109/tsc.2021.3120690 | oa https://arxiv.org/pdf/2009.07834
+- W4362508182 | 2022 | Overcoming Challenges to Continuous Integration in HPC | doi https://doi.org/10.1109/mcse.2023.3263458 | oa https://arxiv.org/pdf/2303.17034
+- W3010867194 | 2020 | The uses and benefits of Splunk in continuous integration | doi None | oa https://www.theseus.fi/bitstream/10024/333929/2/Robert_Barker.pdf
+
+## query: 'event sourcing event store version control git' (19178 works; top 8)  https://api.openalex.org/works?search=event+sourcing+event+store+version+control+git&per-page=8
+- W3132826558 | 2014 | Pro Git | doi https://doi.org/10.1007/978-1-4842-0076-6 | oa https://doi.org/10.1007/978-1-4842-0076-6
+- W2788935317 | 2018 | Curating Research Assets: A Tutorial on the Git Version Control System | doi https://doi.org/10.1177/2515245918754826 | oa https://doi.org/10.31234/osf.io/6tzh8
+- W2969631758 | 2019 | A version control interface for graphical discrete-event models | doi None | oa https://www.ideals.illinois.edu/items/112063/bitstreams/367009/data.pdf
+- W4403228342 | 2022 | Mastering Git: A Comprehensive Guide to Version Control for DevOps Engineers | doi https://doi.org/10.21275/sr21323085536 | oa https://www.ijsr.net/archive/v11i9/SR21323085536.pdf
+- W7223772931 | 2026 | Gemel: Evidence-Native Version Control for Agentic Software Development - Longitudinal Engineering Memory, Residual-Aware Change Graphs, Git Interchange, and Reproducible Agent Handoffs | doi https://doi.org/10.5281/zenodo.22858925 | oa https://doi.org/10.5281/zenodo.22858925
+- W7236977164 | 2026 | Supporting Git-Based Version Control in a CRDT-Based Collaborative Editor | doi None | oa https://hdl.handle.net/11250/5545980
+- W2162050818 | 2015 | Phylesystem: a git-based data store for community-curated phylogenetic estimates | doi https://doi.org/10.1093/bioinformatics/btv276 | oa https://doi.org/10.1093/bioinformatics/btv276
+- W2151577432 | 2013 | Git can facilitate greater reproducibility and increased transparency in science | doi https://doi.org/10.1186/1751-0473-8-7 | oa https://scfbm.biomedcentral.com/counter/pdf/10.1186/1751-0473-8-7
+
+## query: 'append-only log shared by concurrent writers' (3062 works; top 8)  https://api.openalex.org/works?search=append-only+log+shared+by+concurrent+writers&per-page=8
+- W4384648091 | 2023 | 2P-BFT-Log: 2-Phase Single-Author Append-Only Log for Adversarial Environments | doi https://doi.org/10.48550/arxiv.2307.08381 | oa https://arxiv.org/pdf/2307.08381
+- W2091389843 | 2013 | Tango: distributed data structures over a shared log | doi https://doi.org/10.1145/2517349.2522732 | oa https://dl.acm.org/doi/pdf/10.1145/2517349.2522732
+- W7163667428 | 2026 | The Cascade Log: Reference-Stable Windowing over Tiered Append Sequences | doi https://doi.org/10.48550/arxiv.2606.05467 | oa https://arxiv.org/pdf/2606.05467
+- W4404400570 | 2024 | LazyLog: A New Shared Log Abstraction for Low-Latency Applications | doi https://doi.org/10.1145/3694715.3695983 | oa https://dl.acm.org/doi/pdf/10.1145/3694715.3695983
+- W2053384008 | 1989 | The family of concurrent logic programming languages | doi https://doi.org/10.1145/72551.72555 | oa https://dl.acm.org/doi/pdf/10.1145/72551.72555
+- W4366077100 | 2023 | Safe Session-Based Concurrency with Shared Linear State | doi https://doi.org/10.1007/978-3-031-30044-8_16 | oa https://link.springer.com/content/pdf/10.1007/978-3-031-30044-8_16.pdf
+- W2797124159 | 2018 | Deterministic Concurrency: A Clock-Synchronised Shared Memory Approach | doi https://doi.org/10.1007/978-3-319-89884-1_4 | oa https://doi.org/10.1007/978-3-319-89884-1_4
+- W2278461089 | 2015 | Stabilizing Logs for Eventually Linearizable Shared Objects | doi https://doi.org/10.48550/arxiv.1512.08258 | oa https://arxiv.org/pdf/1512.08258
+
+## query: 'storing metadata in git refs separate from working tree' (535 works; top 8)  https://api.openalex.org/works?search=storing+metadata+in+git+refs+separate+from+working+tree&per-page=8
+- W2546455530 | 2016 | Metagit: Decentralised metadata management with Git | doi https://doi.org/10.1016/j.is.2016.09.002 | oa https://eprints.soton.ac.uk/400283/1/paper.pdf
+- W3132826558 | 2014 | Pro Git | doi https://doi.org/10.1007/978-1-4842-0076-6 | oa https://doi.org/10.1007/978-1-4842-0076-6
+- W7236894537 | 2026 | Git-Strata. Extending Git with Change Tracking and Interdiffs to Improve Code Review Workflows | doi None | oa https://hdl.handle.net/11250/5542772
+- W3208804360 | 2016 | Puppet Librarian And Git | doi https://doi.org/10.5281/zenodo.153909 | oa https://zenodo.org/record/153909/files/CERNopenlabSummerStudentReport_Dpetruk.pdf
+- W4399569900 | 2019 | gert: Simple Git Client for R | doi https://doi.org/10.32614/cran.package.gert | oa https://cran.r-project.org/web/packages/gert/gert.pdf
+- W4287598166 | 2020 | Manage Your Code with Git and Iceberg | doi None | oa https://inria.hal.science/hal-03358628v1/file/Managing-wip.pdf
+- W4408750091 | 2025 | Rethinking Trust in Forge-Based Git Security | doi https://doi.org/10.14722/ndss.2025.241008 | oa https://doi.org/10.14722/ndss.2025.241008
+- W7213221714 | 2026 | The Essence of Git: Concepts for P2P Replication | doi https://doi.org/10.48550/arxiv.2609.13555 | oa https://arxiv.org/pdf/2609.13555
