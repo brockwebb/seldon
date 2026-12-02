@@ -130,7 +130,8 @@ def test_tasks_leaves_future_out_unless_asked(monkeypatch):
     """`_tasks` feeds every count and log line of a pass; a FUTURE row never reaches them. The
     registration commit asks for it, so a FUTURE task file is still committed."""
     from seldon.commands import dispatch as S
-    rows = [dict(r, predecessors=[]) for r in ROWS if r["state"] in D.DISPATCHABLE_STATES]
+    # The query's row shape: SEL-097 added `writes_with` (AD-034-R48), returned on every row, empty with no edge.
+    rows = [dict(r, predecessors=[], writes_with=[]) for r in ROWS if r["state"] in D.DISPATCHABLE_STATES]
     driver = _FakeDriver(rows)
     assert [r["artifact_id"] for r in S._tasks(driver, "fake")] == ["t03", "t04", "t06"]
     assert [r["artifact_id"] for r in S._tasks(driver, "fake", include_future=True)] == [
