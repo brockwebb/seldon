@@ -1,0 +1,368 @@
+review:
+  repo: seldon
+  task: 2026-12-02_REVIEW-009_review_3450_changed_lines_of_seldon_code_merged_since_e32d3b5c
+  review_file: docs/reviews/2026-12-02_REVIEW-009_review_3450_changed_lines_of_seldon_code_merged_since_e32d3b5c/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1125
+  summary: >-
+    The evidence reader takes the program by its basename (Path(argv[0]).name, also :1095), so /tmp/evil/pytest tests/
+    and ./pytest match the pytest template and count as merge evidence while check_argv executes the literal path
+    (run on this snapshot); before SEL-076 re.match("pytest", ...) refused a pathed program, so this is a regression
+  sources:
+  - part2:L3-1
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-107_merge_evidence_refuses_a_program_named_by_path_pytests_collection_and_ini_options_and_env_forms_it_cannot_follow
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1076
+  summary: >-
+    _PYTEST_NEVER omits --collectonly (pytest's alias of --collect-only; pytest --collectonly on a red test exits 0)
+    and -c FILE / --config-file is not read as an addopts override, so pytest --collectonly and pytest -c x.ini (addopts
+    = --co) count as evidence (evidential_check True, run on this snapshot), against R26's "no option that runs no test"
+  sources:
+  - part2:L1-1
+  - part2:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-107_merge_evidence_refuses_a_program_named_by_path_pytests_collection_and_ini_options_and_env_forms_it_cannot_follow
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1098
+  summary: >-
+    The env and dotenv read-through follows forms it does not model - env --unset pytest echo hi reads as pytest (env
+    runs echo), env -iu pytest true and env -iC/tmp pytest read as pytest, env PYTHONPATH=/x seldon gate run reads
+    through to another checkout's package, and python -m dotenv -f <file> run pytest reads through whatever the file
+    sets; each returned evidential_check True on this snapshot
+  sources:
+  - part2:L3-2
+  - part1:L3-1
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-107_merge_evidence_refuses_a_program_named_by_path_pytests_collection_and_ini_options_and_env_forms_it_cannot_follow
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:606
+  summary: >-
+    seldon gate run --base HEAD counts as merge evidence under seldon's own evidence_commands (seldon.yaml:254-256,
+    evidential_check True on this snapshot), yet merge-base HEAD HEAD is HEAD, the change set is empty and the plan is
+    declared_none and passes at once (gate_plan.py:499-506, :606-611); completion_evidence (:950-958) already says a
+    gate that ran nothing is not evidence
+  sources:
+  - part2:L1-2
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-107_merge_evidence_refuses_a_program_named_by_path_pytests_collection_and_ini_options_and_env_forms_it_cannot_follow
+- id: F-05
+  severity: major
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:1162
+  summary: >-
+    Root cause of F-01 to F-04 and of REVIEW-001 F-08, REVIEW-002 F-10, REVIEW-003 F-01 and REVIEW-004 F-01 - merge
+    evidence is judged from a check's command text, while what runs depends on files and environment the session
+    controls (pytest.ini, conftest.py, .env); the argument reader and NO_EVIDENCE_PROGRAMS (load-time template
+    validation) are again hand-written deny-lists, and a project may declare a template such as python -c that allows
+    anything
+  sources:
+  - part2:L7-1
+  - part2:L7-2
+  - part2:L3-3
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-107_merge_evidence_refuses_a_program_named_by_path_pytests_collection_and_ini_options_and_env_forms_it_cannot_follow
+- id: F-06
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/check_limits.py:189
+  summary: >-
+    _is_path masks any token with a slash to <path>, so python -m pytest tests/ -q and python -m pytest
+    tests/test_x.py -q share one category, and a whole sh -c string is one <path> token; run on this snapshot, 22
+    single-file passes at 5 s give the whole-directory command a computed stop_s of 10.0 (hand limit 1,800 s), so a
+    whole-suite check would be stopped as limit_stop and the Stop gate blocked
+  sources:
+  - part2:L2-1
+  - part2:L1-3
+  - part2:L4-3
+  class: other
+  disposition: queued
+  task: 2026-12-02_SEL-108_a_check_limit_category_keeps_a_commands_path_scope
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/check_limits.py:428
+  summary: >-
+    The Karn back-off multiplies a category's stop by backoff per consecutive limit stop with no ceiling; run on this
+    snapshot, nine stops and no pass take a 1,800 s hand limit to a stop of 921,600 s, and stop_hook_limit raises the
+    Stop hook's timeout to the sum
+  sources:
+  - part2:L2-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no test shows harm: each doubling needs a recorded limit stop at the
+    previous stop, so the next stop is never more than the wall clock the category has already spent stopping (the
+    geometric sum), which is RFC 6298 section 5.5 as DN-013 adopts it; section 2.5's maximum is a MAY. Not class
+    unbounded_spend: the time is a held check, not paid calls, and a task its Stop gate blocked is relaunched only by
+    seldon dispatch redrive (dispatch.py:2296). A ceiling would be a new config value with its own basis, which this task may not decide.
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/check_limits.py:337
+  summary: >-
+    ledger_samples calls row.get on every parsed line, so a ledger line that is valid JSON but not an object raises
+    AttributeError, which limit_for does not catch (only CheckLimitConfigError and OSError), crashing the Stop gate's
+    limit computation
+  sources:
+  - part2:L2-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no test shows it on a real ledger: the only ledger a nested ceiling names
+    is squiddy's kit/ledger/passes.jsonl, written only by squiddy's own record-pass as one JSON object per line.
+- id: F-09
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:784
+  summary: >-
+    The Stop hook's timeout is computed from the store at launch, while stop_gate recomputes each check's stop at Stop
+    time; a limit stop recorded in between doubles a check's stop above what the hook was sized for, so Claude Code can
+    kill the hook before the check's own stop, with nothing recorded
+  sources:
+  - part2:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - not shown by a test or a recorded run; a killed Stop hook ends the session
+    without a passing gate, and the merge then still needs gate evidence or runs the project's gate (AD-034-R26), so
+    no unverified work merges.
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/result.py:438
+  summary: >-
+    verified_evidence_blob is written on every verification but no code reads it; check_evidence_receipts compares the
+    working copy with the index (ls-files -s), so nothing checks that the recorded blob reached a commit any clone can
+    resolve
+  sources:
+  - part2:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no test shows a receipt whose blob is missing from history; grep of seldon/
+    on 2026-12-02 finds the key only where it is written (result.py) and declared (research.yaml).
+- id: F-11
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:684
+  summary: >-
+    The gate recorder's per-test JUnit, order and meta files live in dispatch.log_dir, which is ignored runtime state,
+    while the gate_run record names them by path and sha256, so the receipt names files that exist in one checkout only
+  sources:
+  - part2:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the per-test files are measurements for gate timing (SEL-094), not merge
+    evidence; the record's sha256 pins what was read, and no reader is shown to need them from another clone.
+- id: F-12
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2471
+  summary: >-
+    The store lock journal (lock_journal.jsonl) gains fsynced rows on each request, acquire and release with no
+    rotation or size bound
+  sources:
+  - part2:L7-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - on 2026-12-02 the primary checkout's .seldon/lock_journal.jsonl held 47
+    lines, 13,206 bytes; growth is a few hundred bytes per pass, not shown to matter by any test.
+- id: F-13
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:1240
+  summary: >-
+    A consumer seldon.yaml still declaring the retired dispatch.evidential_checks now fails load_dispatch_config, and
+    the dispatcher stops for that project at runtime, with no earlier report
+  sources:
+  - part2:L6-1
+  class: other
+  disposition: rejected
+  evidence: >-
+    No consumer declares the key - grep -l evidential_checks over /Users/brock/GitHub/*/seldon.yaml on 2026-12-02
+    found none, so the refusal fires on no project; a loud refusal of a retired key is the intended behaviour.
+- id: F-14
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:693
+  summary: >-
+    The test that gate commands load the recorder plugin parametrizes over seldon's own seldon.yaml only, though the
+    runner injects the recorder into every consumer's gate
+  sources:
+  - part2:L4-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the failure it guards (a gate command that assigns PYTHONPATH) occurs only
+    in seldon's own gate_command; grep of every /Users/brock/GitHub/*/seldon.yaml on 2026-12-02 found no consumer
+    gate_command assigning PYTHONPATH.
+- id: F-15
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel089/verify_all.py:64
+  summary: >-
+    For SEL-095's family re-verify the unit key and the note-changed check hash only the family root's bytes
+    (reverify.yaml:4-5, verify_all.py:162), though a family verdict (AD-036-R40) covers every member, so a resume after
+    an addendum edit would reuse the older verdict silently; reported major, downgraded to minor because the script is
+    a finished one-off evidence run
+  sources:
+  - part1:L1-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no test shows it: SEL-095's re-verify is finished and its checkpoint came
+    from one run, so no resume crossed an addendum edit; the script is not part of the seldon package and nothing
+    reruns it.
+- id: F-16
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel095/render_reverify.py:38
+  summary: >-
+    render_reverify counts a note as cleared ("their family passes for its current bytes") without comparing the
+    verdict row's sha256 with the bytes on disk; reported major, downgraded with F-15
+  sources:
+  - part1:L2-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the report was rendered once from the finished checkpoint
+    (docs/evidence/sel095/family_reverify.md); the live verdicts are what c14 reads (prior_art.judge_path), not this
+    report, so a stale render misstates evidence but gates nothing.
+- id: F-17
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel095/families.py:29
+  summary: >-
+    structural keeps the newest verdict per unit key, which includes the sha256, so a note verified at two byte
+    versions contributes two rows and a stale FAIL is kept beside a later pass
+  sources:
+  - part1:L2-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - finished one-off evidence script; no test or later run shows a duplicated
+    member in docs/evidence/sel095/families.json.
+- id: F-18
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.py:198
+  summary: >-
+    The write-set measurement splits git diff --name-only output on whitespace, so a path with a space or a quoted
+    non-ASCII path corrupts the write sets
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - git ls-files in seldon on 2026-12-02 lists 0 paths containing a space;
+    the script is a finished one-off measurement (SEL-093).
+- id: F-19
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.py:498
+  summary: >-
+    shared_paths is truncated to 20 for display and the truncated list then feeds the directory tallies and the cold and
+    top analyses (:851-852, :910-911, :946), so aggregates drop every shared path after the 20th
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - finished one-off measurement script; the design addendum it informed
+    (AD-034 ADDENDUM 22) rests on its per-pair verdicts, not these tallies.
+- id: F-20
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.py:25
+  summary: >-
+    The docstring claims a rerun with the recorded window end reproduces the output, but the script reads link removals
+    after the end (:154), branch tips as they are now (:295), and task files and addenda as they are now (:368);
+    reported major, downgraded because the claim is a script docstring and the run is finished
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no test shows a rerun diverging; the measurement's output is committed
+    (docs/evidence/sel093), so the evidence the addendum cites does not depend on a rerun.
+- id: F-21
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.py
+  summary: >-
+    About 1,330 lines of new measurement scripts (sel093_write_sets.py, sel095/families.py, sel095/render_reverify.py,
+    and verify_all.py's new {root} substitution) have no test; reported major, downgraded because they are finished
+    one-off evidence runs outside the package
+  sources:
+  - part1:L4-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the scripts are not imported by seldon and are not rerun; their outputs are
+    committed evidence. The same disposition as REVIEW-008 F-16 for the SEL-084 census.
+- id: F-22
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.py:1148
+  summary: >-
+    The one-off scripts' provenance is incomplete - the Command line omits a --config given from the shell (:1148),
+    verify_all rows record no seldon commit of the code that judged (verify_all.py:170-175), and render_reverify writes
+    literal counts and note names into generated evidence (render_reverify.py:53-56)
+  sources:
+  - part1:L5-2
+  - part1:L5-3
+  - part1:L5-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - finished one-off evidence runs; each RESULT names the branch and commit that
+    ran them, and no test shows a misattributed verdict.
+- id: F-23
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel093_write_sets.toml
+  summary: >-
+    sel093_write_sets reads each repository's seldon_events.jsonl by a configured literal path instead of the event
+    store's placement-aware accessor (events.store_relpath), so once a store moves (AD-040) a leftover file is read as
+    current; it also carries magic limits (:730, :1086, :498) and an uncaught ValueError for a base outside the
+    checkout (:53)
+  sources:
+  - part1:L7-1
+  - part1:L7-2
+  - part1:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the run finished before any store moved (AD-040's switch is off in every
+    project on 2026-12-02); the script is not rerun.
+- id: F-24
+  severity: minor
+  verdict: CONFIRMED
+  location: scripts/sel095/reverify.yaml:17
+  summary: >-
+    model_call_ceiling is declared in the SEL-095 re-verify config and read by no code (verify_all.py prints a literal
+    zero)
+  sources:
+  - part1:L8-1
+  class: other
+  disposition: duplicate
+  evidence: >-
+    REVIEW-008 F-15 recorded the same claim for the same reader (scripts/sel089/verify_all.py, whose config this file
+    is a copy of) and declined it - verify makes no model call.
