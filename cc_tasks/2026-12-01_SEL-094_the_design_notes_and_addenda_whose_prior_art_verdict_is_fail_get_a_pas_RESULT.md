@@ -110,3 +110,12 @@ The dispatcher relaunched the task in a new worktree (`jiggly-pondering-nautilus
 Re-checked on this branch before the gate, with the branch's code first on PYTHONPATH: `test -d docs/evidence/sel094` passes, and all three `python -m seldon prior-art verify --no-record <note>` checks exit 0.
 
 The last step is `seldon gate run --full --task 7fcf79f7`, run after this section is committed. Nothing is committed after it, so its `gate_run` record's `tree` is this commit's tree. Its outcome is in the event store, not in this file.
+
+## ADDENDUM 02
+
+This replay landed the branch after SEL-102 repaired main's gate command. Nothing in the work changed.
+
+- Premise: main's `seldon.yaml` carries `env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"` twice (lines 237 and 347, from `61b1cd64`, SEL-102). The addendum's own probe, `grep -c` with a basic regex, printed 0 under macOS grep because the pattern's `$`/`{` are not read literally. `grep -cF` with the same string printed 2. So SEL-102 has landed, and the replay went ahead.
+- The kept branch `worktree-jiggly-pondering-nautilus` (tip `670d7ea1`) was merged into this session's branch `worktree-unified-doodling-lake` (from main `c3fac35c`) as merge commit `0f662007`. The merge applied cleanly with no conflicts. After it, `git diff main HEAD` touches no file under `seldon/` or `tests/` and does not touch `seldon.yaml`: `c0e7eb46`'s change and its test are identical on main. The diff holds only the design-note addenda, `docs/evidence/sel094/`, the ledger and the query log.
+- Re-checked on the merged tree: `test -d docs/evidence/sel094` passes, and all three `python -m seldon prior-art verify --no-record <note>` checks exit 0. Those dry runs appended to `state/prior_art_queries.jsonl`, which is committed with this section.
+- No session gate was run. Per ADDENDUM 02, the merge gate runs main's repaired command over the tip.
