@@ -72,3 +72,15 @@ Both were checked with `stations.part_criteria(text, "A")` first, which returned
 - **Command:** `PYTHONPATH=<worktree> python -m dotenv -f .env run -- python -m pytest tests/ -q -p no:cacheprovider -n 6`, run in this worktree in its own session (`start_new_session=True`, launcher `/tmp/wk_b8x3/run_suite.py`).
 - **Result: 4605 passed, 8 skipped in 1081.93s (0:18:01), EXIT=0.** Log: `/tmp/wk_b8x3/suite.log`.
 - This branch changes no code. It adds `docs/reviews/`, two task files, this RESULT and event lines, so the run exercised main's code.
+
+## Stop gate: why the Part gate cannot pass on this branch
+
+- The Stop gate's `seldon gate run` (scoped: documents, event_store, task_records) exited 1 with `ImportError: Error importing plugin "seldon_gate_recorder": No module named 'seldon_gate_recorder'`. No test ran.
+- **Cause, on main and not in this branch:**
+  - `9c8c7d79` (task e460f42c, numbered SEL-094) makes the gate load `seldon_gate_recorder` from a directory it puts first on `PYTHONPATH` (`seldon/core/gate_plan.py:_recorder_env`).
+  - Main's `seldon.yaml` gate commands (`dispatch.gate_command`, `dispatch.gate.test_command`) both start with `env PYTHONPATH=.`. That replaces the variable and drops the directory, so every pytest the gate starts fails on import.
+  - This is SEL-094 ADDENDUM 01's finding: issue `af026d7e`, and the factory filing `cc_tasks/2026-12-02_filing_from_factory_a_change_to_the_gate_command_cannot_pass_a_merge_gate_that_runs_mains_command.md`.
+- **The fix exists.** It is `c0e7eb46`, which changes both commands to `env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"` and adds a test. It is on `worktree-magical-sauteeing-brooks` and `worktree-jiggly-pondering-nautilus`, not on main (`git branch --contains c0e7eb46`, read 2026-12-02).
+- **Not fixed here.** This task may not change code or configuration outside the three classes. A copy of another task's two-line `seldon.yaml` change would also send this branch's gate to the full tier, which runs main's same broken command.
+- **The review itself is not in question.** The full suite passed in this worktree (above). That run used the command without the recorder.
+- **What lands it:** once `c0e7eb46` (or the filing's general fix) is on main, redrive this task. Its branch needs no change.
