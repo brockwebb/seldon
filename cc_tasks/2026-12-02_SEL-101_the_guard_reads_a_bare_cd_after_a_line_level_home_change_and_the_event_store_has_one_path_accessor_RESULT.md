@@ -95,4 +95,6 @@ missing, gitignored governed catalog (`Governed docs`).
 
 ## Spend
 
-One session; est. 450k tokens in the task file. The dispatch log's stream-json is the measured figure.
+One session; est. 450k tokens in the task file. `seldon dispatch part-complete --part A` measured 513,499 tokens and
+10,328 s wall at its run, 14 percent over the estimate. Most of the wall clock was two full suites (25 and 28 min) on a
+loaded machine.
