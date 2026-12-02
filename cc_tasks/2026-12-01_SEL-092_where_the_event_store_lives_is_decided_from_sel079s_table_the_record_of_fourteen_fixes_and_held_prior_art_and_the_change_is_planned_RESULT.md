@@ -145,7 +145,8 @@ A read-only script covered the nine repositories in factory's `portfolio.reposit
 
 ## Spend
 
-- **Part boundaries:** A 209,994 tokens and B 295,822 tokens cumulative. The final figure is the dispatcher's.
+- **Part boundaries:** A 209,994 tokens, B 295,822 and C 357,365 cumulative, against the 1.2M estimate (wall
+  2,858 s at C). The final figure is the dispatcher's.
 - **Model calls:** none outside this session.
 - **Network:** 21 requests by the fetcher and 4 to OpenAlex, all on the allowlist.
 
