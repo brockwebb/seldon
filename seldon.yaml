@@ -229,8 +229,13 @@ dispatch:
   # (SEL-042) where the serial merge gates took 81 to 96 minutes. SEL-049's own `-n 6` run: docs/evidence/sel049/.
   # pytest-randomly is installed and this command does not pass `-p no:randomly`, so every gate run (and every xdist
   # worker's share) is in a fresh random order: a test that passes here passes in an order nobody chose.
+  # `.` goes FIRST on PYTHONPATH and the runner's PYTHONPATH is kept after it: `gate_plan.run` loads its per-test
+  # recorder from a scratch directory on PYTHONPATH (SEL-094's gate recorder), and a bare `PYTHONPATH=.` replaced it, so
+  # every gate stopped at pytest's start-up with "Error importing plugin seldon_gate_recorder" (found by the SEL-094
+  # prior-art task, 2026-12-02; pinned by tests/test_gate_commands_load_the_recorder.py).
   gate_command: >-
-    python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest tests/ -q
+    python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"
+    python -m pytest tests/ -q
     -p no:cacheprovider -n 6
   # SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): what proves a seldon task's work at the merge. A
   # Stop gate check counts as merge evidence only when its command matches one of these (and can fail); any other check
@@ -336,9 +341,11 @@ dispatch:
           - tests/test_sel039_own_graphs_first.py
           - tests/test_pa002_release_resolve.py
     # The selected files run as the full tier does (the worktree's own code, the primary's credentials), at -n 4: the
-    # documents slice is 23 files and about 560 tests, where xdist's start-up is repaid.
+    # documents slice is 23 files and about 560 tests, where xdist's start-up is repaid. PYTHONPATH keeps the runner's
+    # after `.`, as `gate_command` above does, so the per-test recorder loads.
     test_command: >-
-      python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest -q
+      python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"
+      python -m pytest -q
       -p no:cacheprovider -n 4 {tests}
     # Nightly, SEL-041's default. Since SEL-055 (AD-034-R38) it is the schedule of the full suite ON MAIN: an idle pass
     # runs `gate_command` in a fresh checkout of main once a day has passed since the newest full gate, and a task's own
