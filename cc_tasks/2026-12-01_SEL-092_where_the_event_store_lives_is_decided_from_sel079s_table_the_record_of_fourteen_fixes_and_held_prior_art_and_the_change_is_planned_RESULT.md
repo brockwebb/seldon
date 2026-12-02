@@ -138,7 +138,10 @@ A read-only script covered the nine repositories in factory's `portfolio.reposit
   - Prior art: ✓, with every note outside the baseline passing.
   - Two ✗ findings do not touch this branch's files: File hashes (three unrelated notes) and Governed docs (21
     never-cataloged task files). SEL-029 recorded both on main.
-- **Tests:** no code changed. The scoped gate's result is under "Gate" below.
+- **Tests:** no code changed.
+- **Gate:** `seldon gate run` at `3429773b` (scoped: documents, event_store, ledgers, task_records; 30 of 261 test
+  files) passed: 697 tests in 224 s, `EXIT=0`, `gate_run` record `298e70c0`. The full suite was not run here; the
+  dispatcher's gate runs it before the merge.
 
 ## Spend
 
