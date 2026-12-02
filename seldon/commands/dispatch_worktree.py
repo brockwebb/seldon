@@ -451,7 +451,8 @@ def _mark_running_lane(project_dir, cfg, running: list):
 def _plan(ready: list, running: list, cfg: dict, lane) -> dict:
     """The planner over the ready rows and what runs, with the lane, its deferrals written into each row's c6."""
     plan = D.plan_launches(
-        [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane"))} for r in ready],
+        [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane")),
+          "writes_with": r.get("writes_with") or []} for r in ready],
         [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane"))} for r in running],
         cfg["max_parallel"], cfg["resources"], lane=lane)
     _apply_plan(ready, plan)
@@ -1624,6 +1625,14 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         while deduped:
             S._emit(project_dir, session_id, "kept_events_deduped", deduped.pop(0))
 
+    # SEL-097 (AD-034-R48): each `precedes` edge of this task, with the other task's measured write set, read once
+    # before the rounds (outside the lease: a graph read, the store and the reflog). The meet against this branch's
+    # own writes is taken after the fast-forward, so the record holds exactly the write set that landed. A task with
+    # no edge reads nothing more here and its merge record is unchanged.
+    from seldon.core import edge_writes as EW
+    task_edges = EW.task_edges(driver, database, finish["task_id"])
+    edge_rows = EW.edge_rows(project_dir, cfg["branch"], _read_events(project_dir), task_edges) if task_edges else []
+
     for attempt in range(1, cfg["merge_attempts"] + 1):
         # Every round, not once: a gate that rewrote a tracked file would otherwise surface
         # as a rebase failure with no file named.
@@ -1789,6 +1798,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 merge["main_red"] = red.get("event_id")
             if is_lane:
                 merge["lane"] = True
+            if edge_rows:
+                merge[EW.RECORD_KEY] = EW.met(edge_rows, writes, lambda paths: WT.union_files(wt, paths))
             flush_deduped()
             numbered = number_merged_register(project_dir, config, session_id, finish["task_id"], branch,
                                               driver=driver, database=database, domain_config=domain_config)

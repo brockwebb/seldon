@@ -3060,6 +3060,25 @@ def union_state(project_dir: Path) -> dict:
     return {"required": required, "missing": missing, "ok": not missing}
 
 
+def c2_criterion(preds: list) -> dict:
+    """c2 (DN-006 decision 2): every predecessor the task waits on is satisfied.
+
+    SEL-097 (AD-034-R48): a `writes` edge is an output dependence, not an order, so c2 does not wait for that
+    predecessor's completion; `plan_launches` holds the two apart instead. `reads` and `order`, and an edge with no
+    kind, keep finish-to-start. `writes_not_waited` is present only when the task has a `writes` predecessor, so a
+    task with none records c2 exactly as before.
+    """
+    from seldon.core.precedence import KIND_WRITES, edge_kind
+    writes_preds = [p for p in preds if edge_kind(p.get("kind")) == KIND_WRITES]
+    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED and p not in writes_preds]
+    out = {"predecessors": len(preds),
+           "unsatisfied": [{"id": p.get("artifact_id"), "state": p.get("state")} for p in unsatisfied],
+           "ok": not unsatisfied}
+    if writes_preds:
+        out["writes_not_waited"] = [{"id": p.get("artifact_id"), "state": p.get("state")} for p in writes_preds]
+    return out
+
+
 def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
              claim_in_flight: dict | None, lease_body: dict, running=None,
              premise_holds: dict | None = None, launch_holds: dict | None = None,
@@ -3122,20 +3141,7 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
                "git_tracked": is_tracked(project_dir, task_file),
                "ok": (task["state"] in DISPATCHABLE_STATES and task_file.is_file()
                       and is_tracked(project_dir, task_file))}
-    preds = task.get("predecessors") or []
-    # SEL-097 (AD-034-R48): a `writes` edge is an output dependence, not an order: c2 does not wait for that
-    # predecessor's completion, and `plan_launches` holds the two apart instead. `reads` and `order` (and an edge
-    # with no kind) keep finish-to-start.
-    from seldon.core.precedence import KIND_WRITES, edge_kind
-    writes_preds = [p for p in preds if edge_kind(p.get("kind")) == KIND_WRITES]
-    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED and p not in writes_preds]
-    c["c2"] = {"predecessors": len(preds),
-               "unsatisfied": [{"id": p.get("artifact_id"), "state": p.get("state")}
-                               for p in unsatisfied],
-               "ok": not unsatisfied}
-    if writes_preds:
-        # Present only when the task has a `writes` predecessor, so a task with none records c2 exactly as before.
-        c["c2"]["writes_not_waited"] = [{"id": p.get("artifact_id"), "state": p.get("state")} for p in writes_preds]
+    c["c2"] = c2_criterion(task.get("predecessors") or [])
     c["c3"] = {"addenda": [p.name for p in addenda_for(task_file)],
                "superseding": sup.name if sup else None, "ok": sup is None}
     c["c4"] = {"spend_header": headers[HEADER_SPEND], "declared_tokens": tokens,

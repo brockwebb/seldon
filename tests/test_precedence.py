@@ -81,8 +81,10 @@ def test_domain_declares_the_inverse_read_name(domain_config):
 
 def test_domain_declares_an_optional_reason_property(domain_config):
     props = domain_config.get_relationship_properties("precedes")
-    assert set(props) == {"reason"}
+    # SEL-097 (AD-034-R48) added `kind`; it is optional too, so every edge written before it stays valid.
+    assert set(props) == {"reason", "kind"}
     assert props["reason"].required is False
+    assert props["kind"].required is False
 
 
 def test_domain_version_was_bumped(domain_config):

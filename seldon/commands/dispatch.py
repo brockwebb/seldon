@@ -139,21 +139,29 @@ def _tasks(driver, database, include_future: bool = False) -> list:
     The reconciler (`_registered_files`) reads every registered task's file instead, because a
     registered FUTURE task file still has to be committed or it leaves the tree dirty.
     """
+    # SEL-097 (AD-034-R48): each predecessor carries its edge's `kind` (None on an edge with none, read as `order`),
+    # and `writes_with` names every task a `writes` edge joins to this one in EITHER direction, so the planner can hold
+    # a candidate back from a partner that is running even when the partner is its successor (a running task is
+    # `in_progress`, so it is not a row here to carry the edge itself).
     q = ("MATCH (t:ResearchTask) WHERE t.state IN $states "
-         "OPTIONAL MATCH (p:ResearchTask)-[:PRECEDES|precedes]->(t) "
+         "OPTIONAL MATCH (p:ResearchTask)-[e:PRECEDES|precedes]->(t) "
+         "WITH t, collect({artifact_id: p.artifact_id, state: p.state, name: p.name, "
+         "                 source_file: p.source_file, updated_at: p.updated_at, kind: e.kind}) AS predecessors "
+         "OPTIONAL MATCH (t)-[w:PRECEDES|precedes]-(o:ResearchTask) WHERE w.kind = $writes "
          "RETURN t.artifact_id AS artifact_id, t.name AS name, t.state AS state, "
          "       t.source_file AS source_file, t.created_at AS created_at, "
          "       t.description AS description, t.waits_on_external AS waits_on_external, "
          # SEL-023 (AD-036-R17, AD-038-R19): what the task is and who launches it, read before its file.
          "       t.task_kind AS task_kind, t.dispatch_mode AS dispatch_mode, "
          "       t.dispatch_launcher AS dispatch_launcher, "
-         "       collect({artifact_id: p.artifact_id, state: p.state, name: p.name, "
-         "                source_file: p.source_file, updated_at: p.updated_at}) AS predecessors "
-         "ORDER BY t.created_at")
+         "       predecessors, collect(DISTINCT o.artifact_id) AS writes_with "
+         "ORDER BY created_at")
+    from seldon.core.precedence import KIND_WRITES
     with driver.session(database=database) as s:
-        rows = [dict(r) for r in s.run(q, states=list(D.DISPATCHABLE_STATES))]
+        rows = [dict(r) for r in s.run(q, states=list(D.DISPATCHABLE_STATES), writes=KIND_WRITES)]
     for r in rows:
         r["predecessors"] = [p for p in r["predecessors"] if p.get("artifact_id")]
+        r["writes_with"] = sorted(w for w in r["writes_with"] if w)
     if not include_future:
         rows = [r for r in rows if not is_future(r.get("description"))]
     return rows
