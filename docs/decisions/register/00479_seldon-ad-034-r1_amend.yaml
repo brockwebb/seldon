@@ -1,3 +1,4 @@
+seq: 479
 event: amend
 id: seldon:AD-034-R1
 date: '2026-12-02'
@@ -15,3 +16,5 @@ changes:
   statement_check: null
 written_by: seldon decision 0.1.0
 provisional_id: 1a792e9ddb26bc22717417174bf6e8a9bc696a45598149230cf6a312476809f7
+prev_hash: 2a50e7680d4a9c324b6f44b2d31c72632b8a1fc47775dfeb8a7ec7719ff9e5fb
+record_hash: 5ffa092714bbbb385fa84bd65d888390c3031ce88aec3e40efa6755715c502a3

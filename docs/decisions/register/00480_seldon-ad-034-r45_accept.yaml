@@ -1,3 +1,4 @@
+seq: 480
 event: accept
 id: seldon:AD-034-R45
 date: '2026-12-02'
@@ -26,3 +27,5 @@ consumer:
 - cc_tasks/2026-12-01_SEL-093_exclusivity_is_derived_from_measured_write_sets_and_a_precedes_edge_says_its_kind_the_design_from_factory_dn012.md
 written_by: seldon decision 0.1.0
 provisional_id: a254ff2a9588e8da12625c94b9dee19150d65cb6eb69e732d4c5dac47b36b2e7
+prev_hash: 5ffa092714bbbb385fa84bd65d888390c3031ce88aec3e40efa6755715c502a3
+record_hash: 51c8fd596494cffbc611eed52306ffa8dcdbfe597f57a9c1fe8da3dc48f57343
