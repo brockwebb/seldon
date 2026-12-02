@@ -206,6 +206,23 @@ def clean_test_db(neo4j_driver):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _neo4j_tests_start_on_an_empty_graph(request):
+    """SEL-091: every test that uses `neo4j_driver` starts on an empty graph, not only the ones that ask.
+
+    The database is per pytest process and xdist worker (`tests/testdb.py`), so every test a worker runs shares it, and
+    a test that asked for no `clean_test_db` read whatever the worker's earlier tests left. One leftover dispatcher
+    claim (`test_dispatch_launch.py`'s claim-in-flight tests leave `t1` `in_progress`, on purpose) made a later
+    `seldon dispatch once` hold on c6 and launch nothing, exit 0: SEL-076's round-two red, which passed alone. That is
+    an order-dependent test, and the repair is the cleaner in the victim's setup (Shi et al., iFixFlakies, ESEC/FSE
+    2019), here applied once to every victim. Autouse function fixtures are set up before the test's other function
+    fixtures, so a fixture that seeds the graph seeds it after the clear. No broader-scoped fixture seeds this database.
+    """
+    if "neo4j_driver" in request.fixturenames:
+        request.getfixturevalue("clean_test_db")
+    yield
+
+
 @pytest.fixture
 def test_db_session(neo4j_driver, clean_test_db):
     """Provide a session to the test database, with the db pre-cleared."""
