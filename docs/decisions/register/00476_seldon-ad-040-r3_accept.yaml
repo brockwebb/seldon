@@ -1,28 +1,31 @@
+seq: 476
 event: accept
-id: seldon:AD-040-R2
+id: seldon:AD-040-R3
 date: '2026-12-01'
 decided_by: cc:85065453
 operator_stated: false
 receipts:
-- 'docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md:86: AD-040-R2'
+- 'docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md:91: AD-040-R3'
 - cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
 reason: 'SEL-092: 16 fixes of the tracked-store class in 11 weeks, the class still open after AD-034-R43 (factory dirty_tree on the store 2026-12-01); no reader needs the store at a past commit of main (docs/evidence/sel091/data.md); held sources in docs/evidence/sel091/prior_art.md'
 kind: decision
 status: accepted
-statement: The store's history is kept in git on the ref `refs/seldon/events`, written by plumbing and never through a working tree, an index or a commit hook.
+statement: A clone restores the store from the ref, and a repository whose ref is not on its origin is refused.
 source:
   path: docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md
   lines:
-  - 86
-  - 86
+  - 91
+  - 91
   sha256: 221a8ac324a8b020f2d2dafadcee4866c2d843f1e9d30cf18c3cd2788b0b65df
-  text: '- **AD-040-R2. The store''s history is kept in git on the ref `refs/seldon/events`, written by plumbing and never through a working tree, an index or a commit hook.**'
+  text: '- **AD-040-R3. A clone restores the store from the ref, and a repository whose ref is not on its origin is refused.**'
 scope:
 - seldon
 rationale:
   path: docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md
-  anchor: AD-040-R2
+  anchor: AD-040-R3
 consumer:
 - cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
 written_by: seldon decision 0.1.0
-provisional_id: ee9efa4361e4ef74a46e385d1cb24b62bd8b8b9dde4b507bea6a29517140dd00
+provisional_id: 026a95e4d61d8b82b1b71cb45faf63a18e58749e0422894feb90713bcd55366f
+prev_hash: b704587cc34b5f208ee67cdb41eba73292763b79ec6faa010c8d38974851b585
+record_hash: 73818b52be1b528c9d4ac0cedd736eca0aeb199da5c6de8991ec145b6e63ae4a

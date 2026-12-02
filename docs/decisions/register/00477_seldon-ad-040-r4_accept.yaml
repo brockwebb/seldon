@@ -1,3 +1,4 @@
+seq: 477
 event: accept
 id: seldon:AD-040-R4
 date: '2026-12-01'
@@ -26,3 +27,5 @@ consumer:
 - cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
 written_by: seldon decision 0.1.0
 provisional_id: c004989bb8cf15ab794394d128015dff9c4ccce3b39d6ca312dfd50df4cf3599
+prev_hash: 73818b52be1b528c9d4ac0cedd736eca0aeb199da5c6de8991ec145b6e63ae4a
+record_hash: bdb9046f49cefa6a0bc03f70039190c4eee0084865a8aa7f46506599d2639281

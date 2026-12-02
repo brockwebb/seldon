@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 288 records: accepted 265, deprecated 1, proposed 20, superseded 2.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 293 records: accepted 270, deprecated 1, proposed 20, superseded 2.
 
-## Accepted (265)
+## Accepted (270)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -540,6 +540,16 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 288 records: accept
   - amended (cc:1a74cdad, 2026-12-01): a coordination-lane task's ring runs no notifier: the ring numbered dispatch.held_coordinator_escalate_ring (default 2) of a dispatcher-written block runs notify once, saying the coordinator has not cleared it (AD-038 ADDENDUM 23)
 - **seldon:AD-039-R1** ### AD-039-R1. The record directories are tracked; only blobs under them are ignored; handoffs are scanned. In every repository Seldon serves or scaffolds, `cc_tasks/` and `handoffs/` MUST be tracked. The only ignore rules that may match anything under them are `cc_tasks/*.json`, `cc_tasks/*.jsonl`, `handoffs/*.json` and `handoffs/*.jsonl` (data blobs, ignored by size). A handoff is committed only after `python -m squiddy.secret_scan` passes on it; the scan, never an ignore rule, is what keeps a secret out of a public repository. `seldon verify` refuses a repository where git would ignore `cc_ [...]
   - source `docs/design/AD-039_tracked_dirs.md`:9-16; decided by cc:729a80ba; consumer cc_tasks/2026-10-19_STD-001R_tracked_dirs_everywhere.md
+- **seldon:AD-040-R1** Each repository's event store is one file in the repository's common git directory, shared by the primary checkout and every linked worktree, and every append to it takes the store lock.
+  - source `docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md`:81-81; decided by cc:85065453; consumer cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+- **seldon:AD-040-R2** The store's history is kept in git on the ref `refs/seldon/events`, written by plumbing and never through a working tree, an index or a commit hook.
+  - source `docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md`:86-86; decided by cc:85065453; consumer cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+- **seldon:AD-040-R3** A clone restores the store from the ref, and a repository whose ref is not on its origin is refused.
+  - source `docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md`:91-91; decided by cc:85065453; consumer cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+- **seldon:AD-040-R4** A store line is never removed: a withdrawn, superseded or rejected task's lines are compensated by a new event that replay applies.
+  - source `docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md`:96-96; decided by cc:85065453; consumer cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
+- **seldon:AD-040-R5** A repository moves to this placement by one cut-over that keeps its history, and the tracked placement's code stays until every repository has run a week without a store finding.
+  - source `docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md`:101-101; decided by cc:85065453; consumer cc_tasks/2026-12-01_SEL-092_where_the_event_store_lives_is_decided_from_sel079s_table_the_record_of_fourteen_fixes_and_held_prior_art_and_the_change_is_planned.md
 - **seldon:phase_c_retirement_list-R1** The Wintermute maintainer shall delete the LightRAG packages from the wintermute .venv and delete the rag_storage/ directory, while retaining any associated source notes for their research value.
   - source `docs/design/evolution_burst_2026-04/phase_c_retirement_list.md`:24-29; decided by desktop; review only: none
 - **seldon:phase_c_retirement_list-R2** The operator shall remove the orphaned claude-mem thedotmack install (v10.5.2), marked .orphaned_at 2026-04-11 by the Claude Code plugin framework update and confirmed known broken, independent of the Phase C adopt-vs-extract decision in which the operator chose Option A to adopt claude-mem, under which a fresh supported claude-mem install will follow as part of the 15% roadmap work.
