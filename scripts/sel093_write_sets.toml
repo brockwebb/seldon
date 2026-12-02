@@ -1,0 +1,58 @@
+# SEL-093 Part A: settings for scripts/sel093_write_sets.py (measured write sets of dispatched tasks).
+# Zero tokens: reads each repository's event store and runs read-only git (diff --name-only, merge-base,
+# rev-parse) in it. Nothing outside this repository is written.
+
+[window]
+# Days back from `end`. The task asks for 14 (SEL-093 Part A step 1).
+days = 14
+# ISO 8601 UTC end of the window; empty means the moment the script starts. The output records the value used.
+# Pinned to the SEL-093 run so the numbers the design addendum cites are reproduced by a rerun, for as long as the
+# five repositories' reflogs keep their lines (git's default `gc.reflogExpire` is 90 days); the JSON beside the
+# report keeps each finish's write set after that.
+end = "2026-12-02T04:00:00Z"
+
+[repos]
+# Repository directories are `root/<name>`; `root` may start with `~`. The five dispatching repositories DN-012
+# measured (factory docs/design/2026-12-01_DN-012_...md section 2), read only outside seldon.
+root = "~/GitHub"
+names = ["seldon", "factory", "squiddy", "hazbrief-mcp", "critical-thinking-ai"]
+# The event store's path inside each repository (AD-040 moves it; until SEL-096 lands it is this file).
+store = "seldon_events.jsonl"
+# The reflog of the dispatch branch, read as a file: each fast-forward a merge round made is one line
+# `<old> <new> ... merge <branch>: Fast-forward`, so `old..new` is exactly the branch's own commits.
+reflog = ".git/logs/refs/heads/main"
+
+[outcomes]
+# `dispatch_finished` outcomes whose write set is measured (the task's wording: merged or merge-blocked).
+counted = ["merged", "merge_blocked"]
+
+[writers]
+# Writer classes of a commit on main, by the first word of its message (`commit: <word>: ...` in the reflog). A
+# merge round's fast-forward is always `task_merge`; a word in no list is `other`. Read from the five repositories'
+# reflogs on 2026-12-01 (SEL-093 RESULT): `record`, `register`, `reconcile`, `ooda` and `models` are the
+# dispatcher's and its tools' journal commits; `desktop` is `seldon desktop commit`; `addendum` and `cc` register
+# task files.
+dispatcher_journal = ["record", "register", "reconcile", "ooda", "models", "dispatch"]
+desktop = ["desktop"]
+task_file = ["addendum", "cc"]
+
+[labels]
+# A task's label is read from its file stem after the date: SEL-093, CTAI-033R2, REVIEW-006, OODA-012.
+label_regex = '^\d{4}-\d{2}-\d{2}_(?P<label>[A-Z][A-Z0-9]*-\d+[A-Z0-9]*)'
+# A task's kind is the label's letters before the first `-`; a stem with no label is `filing` when it contains
+# this text, else `other`.
+filing_marker = "filing_from"
+
+[report]
+# Directory depth for the shared-path rollup (`seldon/core`, `graphs/factory-kg`).
+rollup_depth = 2
+# A file is "hot" for a later task when at least this many distinct earlier tasks in the window wrote it: the
+# candidates for a repository's named shared resources. NO MEASURED BASIS beyond section 2's ranking, where the
+# files most tasks wrote sit far above 3; the report states the hot-only proposals' misses, so a reader can judge it.
+hot_min_tasks = 3
+# Rows shown in each ranked table.
+top_files = 30
+top_dirs = 30
+# Markdown and JSON outputs, relative to this repository's root.
+markdown = "docs/evidence/sel093/write_sets.md"
+json = "docs/evidence/sel093/write_sets.json"
