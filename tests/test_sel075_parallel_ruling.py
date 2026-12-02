@@ -86,7 +86,7 @@ def test_the_parallel_evaluation_passes_the_reservation_and_the_serial_one_does_
         return {"task_id": "t", "created_at": "", "candidate": False, "eligible": False, "failed": [],
                 "criteria": {}, "name": "t"}
     monkeypatch.setattr(D, "evaluate", fake_evaluate)
-    monkeypatch.setattr(D, "fifo", lambda rows, _lane: rows)
+    monkeypatch.setattr(D, "fifo", lambda rows, _lane, first=(): rows)
     # SEL-083 (REVIEW-006 F-05): the reservation reads the store against the launches the pass sees live; here none
     # but the parallel pass's own `running_ids`, so the serial call sees "r" as stale and reserves 0 for it.
     monkeypatch.setattr(S, "_claims_in_flight", lambda *_a: [])
