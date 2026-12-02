@@ -80,6 +80,22 @@ Commit order:
 - An earlier `--no-record` pass committed only `state/prior_art_queries.jsonl`.
 - The addenda and evidence followed in one commit, and the commit gate accepted it.
 
+## Outside the task's Touches: main's gate was red for every branch, and this fixes it
+
+The first Stop round refused the session. The Part gate's scoped run (`seldon gate run`) failed before any test ran:
+
+> ImportError: Error importing plugin "seldon_gate_recorder": No module named 'seldon_gate_recorder'
+
+The cause is on main, from the gate-recorder task `9c8c7d79` (also numbered SEL-094). `gate_plan.run` loads the recorder through a scratch directory it puts on `PYTHONPATH`. seldon.yaml's `dispatch.gate_command` and `dispatch.gate.test_command` start pytest under `env PYTHONPATH=.`, which replaces that directory. So every seldon gate, scoped or full, failed at pytest's start-up, whatever the branch held. That task's tests used scratch commands only, so they never ran seldon's own command shape.
+
+The fix is test-first:
+- `tests/test_gate_commands_load_the_recorder.py` runs each configured command's own prefix (dotenv, then env) through the real runner on a scratch repository. It requires `per_test` to be `recorded`. It was red for both commands with the ImportError above.
+- seldon.yaml now sets `env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"` in both commands. The tree's code stays first, and the runner's path follows it. The two classifier test files that quote the old form (`test_sel072_part_a`, `test_sel076_part_a`) only classify check lines, and they still pass.
+- Commit: `c0e7eb46`. The new test, `test_sel094_gate_records.py`, `test_sel072_part_a.py` and `test_sel076_part_a.py` gave 224 passed.
+- `seldon gate run`: changing seldon.yaml makes the plan full tier. **Full pass in 1,050 s: 4,593 passed, 8 skipped**, record `b894aa64`.
+
+Other projects whose gate command also starts pytest under `env PYTHONPATH=<x>` have the same break. They were not checked or changed here, because this session cannot commit to other repositories.
+
 Acceptance:
 - `test -d docs/evidence/sel094` passes.
 - The three `python -m seldon prior-art verify --no-record <note>` checks pass; their exit-0 dry runs were taken before recording.
