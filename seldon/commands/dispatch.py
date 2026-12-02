@@ -2443,9 +2443,19 @@ def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_r
         with driver.session(database=database) as s:
             return {r["id"]: r["state"] for r in s.run(q, ids=ids)}
 
-    def file(content: str, name: str) -> dict:
+    def filings_in_graph() -> list:
+        # SEL-100 (REVIEW-008 F-05): every filing is on its task's own registration, so it is read even when its
+        # `prior_art_work_filed` event never landed.
+        q = (f"MATCH (t:ResearchTask) WHERE t.{VW.PROP_FOR} IS NOT NULL "
+             f"RETURN t.artifact_id AS task_id, t.{VW.PROP_FOR} AS note, t.{VW.PROP_SHA} AS sha256, "
+             f"t.state AS state, t.created_at AS created_at")
+        with driver.session(database=database) as s:
+            return [dict(r) for r in s.run(q)]
+
+    def file(content: str, name: str, properties: dict) -> dict:
         try:
-            return F.file_task(project_dir, content, name=name, actor="dispatcher", session_id=session_id)
+            return F.file_task(project_dir, content, name=name, actor="dispatcher", session_id=session_id,
+                               properties=properties)
         except F.FilingError as exc:
             raise VW.FilingRefused(str(exc)) from exc
 
@@ -2470,7 +2480,8 @@ def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_r
                       events=read_events(project_dir), states=states,
                       allocate=lambda prefix: N.allocate(project_dir, driver, database, prefix)["token"],
                       prefix=lambda: VW.prefix_from_graph(driver, database),
-                      file=file, emit=lambda t, p: _emit(project_dir, session_id, t, p),
+                      file=file, filings_in_graph=filings_in_graph,
+                      emit=lambda t, p: _emit(project_dir, session_id, t, p),
                       escalate=escalate, say=lambda line: click.echo(line, err=True))
     except Exception as exc:                                        # noqa: BLE001
         # As `_held`: this files work and is not a gate, so a graph or store read that failed is printed and the pass

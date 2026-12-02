@@ -21,6 +21,15 @@ once that many have ended is escalated to a person once per note bytes (`prior_a
 count R, held in the library). No verdict is waived, no refused task's file is edited, and no note is removed from a
 Governing line: the work is filed, the hold stands until the note passes.
 
+**Per family, one write, a stall counted (SEL-100, REVIEW-008 F-01, F-04, F-05).** c14 judges an addendum or
+erratum by its family's verdict (AD-036-R40), so the work is keyed by the family (its base note) and two held members
+get one filing whose Touches name every file of the family. The filing is recorded on the filed task's own
+`artifact_created` (`verdict_work_for`, `verdict_work_sha256`), the write that registers it, and `plan` reads those
+back from the graph beside the `prior_art_work_filed` events: the transactional-outbox rule that a side effect and
+the record of it are one write, so an event append that fails after the filing cannot cause a second filing. A filed
+task still `proposed` or `blocked` `stalled_after_s` after it was filed counts as an ended attempt, so a stalled
+filing spends the budget and the escalation still rings.
+
 **Not a new refusal.** Nothing here refuses anything. A filing that registration refuses is printed and recorded as
 `prior_art_work_refused` (once per note bytes and reason), never retried in a loop and never blocking the pass.
 """
@@ -40,6 +49,28 @@ MAX_FILINGS_PER_NOTE_DEFAULT = 2
 #: The filed task's Spend estimate, in tokens. SEL-082 and CTAI-040, the same work for one addendum, were estimated at
 #: 0.55M by factory's build class template (`scripts/estimate.py --from-state`, 2026-11-29).
 SPEND_TOKENS_DEFAULT = 550_000
+
+#: SEL-100 (F-04): a filed verdict task still in a `STALL_STATES` state this many seconds after it was filed counts as
+#: an ended attempt. 24 h. Basis: the census (`docs/evidence/sel084/unverified_notes.md`) shows the hand recoveries
+#: this replaces ended holds 3 to 6 hours after they began, and a launchable task launches within one poll interval
+#: (`dispatch.poll_interval_s`, 300 s); four times the slowest hand recovery is past any launch delay seen. NO MEASURED
+#: BASIS for how long a verdict task legitimately stays proposed: none has been observed doing so.
+STALLED_AFTER_S_DEFAULT = 86_400
+#: SEL-100 (F-07): the seconds registration waits for the verify it runs for a note with NO verdict (AD-036-R37);
+#: past it the hold stands and this module's verdict work takes the note. 600 s. Basis: SEL-089 verified 139 notes,
+#: median 55 s, p95 211 s, max 326 s (`docs/evidence/sel089/verify_checkpoint.jsonl`); one verify that rebuilt old
+#: library releases took over 10 minutes (SEL-039, `scripts/sel089/verify_all.yaml`), and that one is left to the
+#: verdict task rather than to a registration that MCP or a pass is waiting on.
+REGISTRATION_VERIFY_TIMEOUT_S_DEFAULT = 600
+#: The states a filed task sits in with nobody working on it; `accepted` and `in_progress` are being worked.
+STALL_STATES = frozenset({"proposed", "blocked"})
+
+#: SEL-100 (F-05): the properties the filed task is registered with, read back by `plan` from the graph.
+PROP_FOR = "verdict_work_for"
+PROP_SHA = "verdict_work_sha256"
+#: SEL-100 (F-03): AD-036 is seldon's note. Qualified, so a consumer with its own `AD-036_*.md` does not resolve it
+#: (`prior_art.governing_notes` resolves a `<repository>:` id only in the repository of that name).
+GOVERNING_REF = "seldon:AD-036"
 
 EVENT_FILED = "prior_art_work_filed"
 EVENT_EXHAUSTED = "prior_art_work_exhausted"
@@ -63,17 +94,20 @@ class FilingRefused(RuntimeError):
 
 
 def load_settings(block) -> dict:
-    """`dispatch.verdict_work`, validated, with defaults: `{enabled, max_filings_per_note, spend_tokens, prefix}`.
+    """`dispatch.verdict_work`, validated, with defaults: `{enabled, max_filings_per_note, spend_tokens, prefix,
+    stalled_after_s, registration_verify_timeout_s}`.
 
     Absent means enabled with the defaults (F-054: a refusal for something an agent can produce is work; nothing
     should have to opt in to that)."""
     block = {} if block is None else block
     if not isinstance(block, dict):
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY} must be a mapping, got {block!r}")
-    unknown = set(block) - {"enabled", "max_filings_per_note", "spend_tokens", "prefix"}
+    known = ("enabled", "max_filings_per_note", "spend_tokens", "prefix", "stalled_after_s",
+             "registration_verify_timeout_s")
+    unknown = set(block) - set(known)
     if unknown:
-        raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY} has unknown key(s) {sorted(unknown)}; known: enabled, "
-                                     f"max_filings_per_note, spend_tokens, prefix")
+        raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY} has unknown key(s) {sorted(unknown)}; known: "
+                                     f"{', '.join(known)}")
     enabled = block.get("enabled", True)
     if not isinstance(enabled, bool):
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY}.enabled must be a bool, got {enabled!r}")
@@ -89,7 +123,15 @@ def load_settings(block) -> dict:
     if prefix is not None and (not isinstance(prefix, str) or not re.match(r"^[A-Z][A-Z0-9]*$", prefix)):
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY}.prefix must be a task prefix (capital letters and digits, "
                                      f"SEL, SQ, HB), got {prefix!r}")
-    return {"enabled": enabled, "max_filings_per_note": cap, "spend_tokens": spend, "prefix": prefix}
+    seconds = {}
+    for key, default in (("stalled_after_s", STALLED_AFTER_S_DEFAULT),
+                         ("registration_verify_timeout_s", REGISTRATION_VERIFY_TIMEOUT_S_DEFAULT)):
+        v = block.get(key, default)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
+            raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY}.{key} must be a positive number of seconds, "
+                                         f"got {v!r}")
+        seconds[key] = v
+    return {"enabled": enabled, "max_filings_per_note": cap, "spend_tokens": spend, "prefix": prefix, **seconds}
 
 
 # --------------------------------------------------------------------------------------------- what is held
@@ -112,12 +154,41 @@ def any_held(rows: Iterable[dict]) -> bool:
     return next(_c14_notes(rows), None) is not None
 
 
-def held_notes(rows: Iterable[dict], project_dir: Path, config: dict) -> list[dict]:
-    """The notes c14 holds candidates on, one entry per note: `{note, sha256, state, problems, tasks}`.
+def family_files(project_dir: Path, note: str) -> list[str]:
+    """The family `note` heads, as project-relative paths: the note, then its addenda and errata (`prior_art.addenda_of`,
+    the members `judge_family` reads). A note with none is a family of one."""
+    from seldon.core import prior_art as pa
 
-    `state` is `fail` (a recorded FAIL for the note's current bytes) or `missing` (no verdict for them). A gate row that
-    could not be evaluated (note None) names no note to work on and is left to the stuck alarm. The verdict is read
-    here, not taken from the row's text, so the decision rests on the ledger c14 reads."""
+    root = Path(project_dir) / note
+    return [note] + [p.resolve().relative_to(Path(project_dir).resolve()).as_posix() for p in pa.addenda_of(root)]
+
+
+def family_sha256(project_dir: Path, files: list[str]) -> str:
+    """What the family's work is keyed by for `refused` and `exhausted` (once per note bytes): the head's own sha256 for
+    a family of one, which is what every filing recorded before SEL-100 carries; otherwise the sha256 of every member's
+    path and sha256, so a change to ANY member is new bytes, as `judge_family` reads them."""
+    import hashlib
+
+    from seldon.core import prior_art as pa
+
+    shas = [(f, pa._sha((Path(project_dir) / f).read_bytes())) for f in files]
+    if len(shas) == 1:
+        return shas[0][1]
+    return hashlib.sha256("\n".join(f"{f} {h}" for f, h in shas).encode("utf-8")).hexdigest()
+
+
+def held_notes(rows: Iterable[dict], project_dir: Path, config: dict) -> list[dict]:
+    """The note families c14 holds candidates on, one entry per family:
+    `{note, members, files, sha256, state, problems, tasks}`.
+
+    `note` is the family's head (the base note an addendum or erratum belongs to, or the note itself), `members` the
+    notes c14 named on the held rows, `files` every file of the family (head first), `sha256` `family_sha256`. Keyed by
+    family because c14 judges a member by its family's verdict (SEL-095, AD-036-R40): two held members of one family
+    are one piece of work (SEL-100, REVIEW-008 F-01).
+
+    `state` is `fail` (a recorded FAIL for the family's current bytes) or `missing` (no verdict for them). A gate row
+    that could not be evaluated (note None) names no note to work on and is left to the stuck alarm. The verdict is
+    read here, not taken from the row's text, so the decision rests on the ledger c14 reads."""
     from seldon.core import prior_art as pa
 
     by_note: dict = {}
@@ -128,7 +199,7 @@ def held_notes(rows: Iterable[dict], project_dir: Path, config: dict) -> list[di
         return []
     have = pa.verdicts(project_dir, config)
     s = pa.settings(project_dir, config)
-    out = []
+    families: dict = {}
     for note, tasks in sorted(by_note.items()):
         path = Path(project_dir) / note
         if not path.is_file():
@@ -141,48 +212,95 @@ def held_notes(rows: Iterable[dict], project_dir: Path, config: dict) -> list[di
         v = None
         if row["recorded"]:
             v = (have.get(row.get("family") or note) or {}).get(row.get("family_sha256") or row["sha256"])
-        out.append({"note": note, "sha256": row["sha256"], "state": "missing" if v is None else "fail",
-                    "problems": list((v or {}).get("problems") or []), "tasks": tasks})
+        head = row.get("family") or note
+        fam = families.setdefault(head, {"note": head, "members": [], "tasks": [], "state": "missing",
+                                         "problems": [], "_family": bool(row.get("family"))})
+        fam["members"].append(note)
+        seen = {t["task_id"] for t in fam["tasks"]}
+        fam["tasks"].extend(t for t in tasks if t["task_id"] not in seen)
+        if v is not None and fam["state"] == "missing":
+            fam["state"], fam["problems"] = "fail", list(v.get("problems") or [])
+    out = []
+    for head, fam in sorted(families.items()):
+        # A member whose base does not resolve is judged as itself (`base_of`), so it is a family of one; a base note
+        # named directly is judged by `judge`, but its family's verdict is the one recorded under it, so its work is
+        # the family's.
+        head_path = Path(project_dir) / head
+        is_family = fam.pop("_family") or (not pa.is_family_member(head_path.name) and bool(pa.addenda_of(head_path)))
+        files = family_files(project_dir, head) if is_family else [head]
+        out.append({**fam, "files": files, "sha256": family_sha256(project_dir, files)})
     return out
 
 
 # ------------------------------------------------------------------------------------------------- the plan
 
-def plan(held: list[dict], events: Iterable[dict], states: dict, max_filings: int) -> dict:
-    """Decide, from the record alone, what each held note gets: `{file, open, exhausted, refused}` lists of entries.
+def plan(held: list[dict], events: Iterable[dict], states: dict, max_filings: int, *,
+         filings_in_graph: Iterable[dict] = (), now=None, stalled_after_s: Optional[float] = None) -> dict:
+    """Decide, from the record alone, what each held family gets: `{file, open, exhausted, refused}` lists of entries.
 
-    - `open`: a verdict task filed for the note has not ended (its state is not in `ENDED_STATES`). Nothing is filed:
-      one agent works on one note at a time.
-    - `refused`: this note's current bytes already had a filing refused at registration. Not re-filed every pass; a
-      change to the note (new bytes) tries again.
-    - `exhausted`: `max_filings` filings for the note have ended and it is still held. Escalated once per note bytes.
+    - `open`: a verdict task filed for the family has not ended (its state is not in `ENDED_STATES`) and has not
+      stalled. Nothing is filed: one agent works on one family at a time.
+    - `refused`: this family's current bytes already had a filing refused at registration. Not re-filed every pass; a
+      change to any of its files (new bytes) tries again.
+    - `exhausted`: `max_filings` filings for the family have ended (or stalled) and it is still held. Escalated once
+      per family bytes.
     - `file`: everything else.
 
-    `events` are the store's events (any order of types); `states` maps a filed task's id to its graph state (absent
-    or None: never registered, treated as ended).
+    A filing is the family's when it names the family's head or any member c14 named (filings recorded before SEL-100
+    name the member). Filings are read from two records, deduplicated by task id: the store's `prior_art_work_filed`
+    events, and `filings_in_graph`, the tasks registered with `verdict_work_for` (`{task_id, note, sha256, state,
+    created_at}`), which the registration itself wrote (SEL-100, F-05).
+
+    A filing still in a `STALL_STATES` state more than `stalled_after_s` after it was filed (`now` minus the event's
+    `timestamp` or the task's `created_at`) has stalled and counts as an ended attempt (SEL-100, F-04). Without `now`
+    and `stalled_after_s` no filing stalls.
+
+    `states` maps a filed task's id to its graph state (absent or None: never registered, treated as ended).
     """
-    filed: dict = {}
+    filed: dict = {}            # task_id -> {task_id, note, filed_at}
     exhausted: set = set()
     refused: set = set()
+    states = dict(states)
     for e in events:
         t, p = e.get("event_type"), e.get("payload") or {}
         if t == EVENT_FILED and p.get("note"):
-            filed.setdefault(p["note"], []).append(p)
+            key = p.get("task_id") or f"event:{len(filed)}"
+            filed.setdefault(key, {**p, "filed_at": e.get("timestamp")})
         elif t == EVENT_EXHAUSTED and p.get("note"):
             exhausted.add((p["note"], p.get("sha256")))
         elif t == EVENT_REFUSED and p.get("note"):
             refused.add((p["note"], p.get("sha256")))
+    for g in filings_in_graph:
+        if not g.get("task_id") or not g.get("note"):
+            continue
+        filed.setdefault(g["task_id"], {"task_id": g["task_id"], "note": g["note"], "sha256": g.get("sha256"),
+                                        "filed_at": g.get("created_at")})
+        if g.get("state") is not None:
+            states.setdefault(g["task_id"], g["state"])
+    from seldon.core.timestamps import parse_ts
+    now_dt = parse_ts(now)
+
+    def stalled(f: dict) -> bool:
+        if now_dt is None or stalled_after_s is None or states.get(f.get("task_id")) not in STALL_STATES:
+            return False
+        at = parse_ts(f.get("filed_at"))
+        return at is not None and (now_dt - at).total_seconds() > stalled_after_s
+
     out = {"file": [], "open": [], "exhausted": [], "refused": []}
     for h in held:
-        mine = filed.get(h["note"], [])
-        running = [f for f in mine if states.get(f.get("task_id")) not in ENDED_STATES | {None}]
+        names = {h["note"], *h.get("members", ())}
+        mine = sorted((f for f in filed.values() if f.get("note") in names),
+                      key=lambda f: str(f.get("filed_at") or ""))
+        running = [f for f in mine if states.get(f.get("task_id")) not in ENDED_STATES | {None} and not stalled(f)]
+        bytes_seen = {(n, h["sha256"]) for n in names}
         if running:
             out["open"].append({**h, "task_id": running[-1].get("task_id")})
-        elif (h["note"], h["sha256"]) in refused:
+        elif bytes_seen & refused:
             out["refused"].append(h)
         elif len(mine) >= max_filings:
-            if (h["note"], h["sha256"]) not in exhausted:
-                out["exhausted"].append({**h, "filed": [f.get("task_id") for f in mine]})
+            if not bytes_seen & exhausted:
+                out["exhausted"].append({**h, "filed": [f.get("task_id") for f in mine],
+                                         "stalled": [f.get("task_id") for f in mine if stalled(f)]})
         else:
             out["file"].append({**h, "attempt": len(mine) + 1})
     return out
@@ -214,13 +332,19 @@ def prefix_from_graph(driver, database: str) -> Optional[str]:
 def render(item: dict, *, token: str, project: str, date: str, spend_tokens: int) -> str:
     """The verdict task's text, in the SEL-082 shape (the work CTAI-040, SEL-082 and SEL-084 Part A each did by hand).
 
-    The Governing line names AD-036 (R1, R4, R38) and never the held note: c14 must not hold the work that clears it.
+    The Governing line names `seldon:AD-036` (R1, R4, R38) and never the held note: c14 must not hold the work that
+    clears it, in seldon or in a consumer with an `AD-036_*.md` of its own (SEL-100, F-03). `item` is a `held_notes`
+    entry: one per family, so `**Touches:**` names every file of the family (SEL-100, F-01).
     """
     note, sha = item["note"], item["sha256"]
+    files = item.get("files") or [note]
+    members = [m for m in item.get("members") or [] if m != note]
     label = label_of(note)
     evidence = f"docs/evidence/{token.lower().replace('-', '')}"
     held = ", ".join(f"`{str(t['task_id'])[:8]}` ({t.get('name') or t.get('source_file') or '?'})"
                      for t in item["tasks"])
+    via = (f" through {', '.join(f'`{m}`' for m in members)}, judged by its family's verdict (AD-036-R40)"
+           if members else "")
     if item["state"] == "fail":
         found = ("Its recorded verdict for these bytes is FAIL:\n\n"
                  + "\n".join(f"  - {p}" for p in item["problems"][:12])
@@ -239,8 +363,8 @@ def render(item: dict, *, token: str, project: str, date: str, spend_tokens: int
         "**Status:** proposed",
         f"**Repo:** {project}. L4: commit on the task branch; the dispatcher merges on green.",
         f"**Date:** {date}. **Authored by:** the dispatcher (AD-036-R38, SEL-088). Source: criterion c14 "
-        f"(`governing_unverified`) holds {held} on `{note}` (sha256 `{sha[:12]}`).",
-        "**Governing:** AD-036 (R1: a note carries External and Internal prior art with receipts; R4: a note governs "
+        f"(`governing_unverified`) holds {held} on `{note}`{via} (sha256 `{sha[:12]}`).",
+        f"**Governing:** {GOVERNING_REF} (R1: a note carries External and Internal prior art with receipts; R4: a note governs "
         "a task only with a passing verdict for its current bytes; R38: this filing). No new decision.",
         "**Framework layer served (DN-005 §5 rule 1):** none (machine infrastructure).",
         "**Model:** primary",
@@ -249,9 +373,9 @@ def render(item: dict, *, token: str, project: str, date: str, spend_tokens: int
         "**Parts:** A 1.",
         "**Network:** none",
         "**Exclusive:** no",
-        f"**Touches:** {note}, {evidence}/, state/",
+        f"**Touches:** {', '.join(files)}, {evidence}/, state/",
         "",
-        f"`{note}` holds {held}. {found}{again}",
+        f"`{note}`{via} holds {held}. {found}{again}",
         "",
         "## Part A: do the missing work",
         "",
@@ -296,10 +420,15 @@ def file_name(token: str, item: dict, date: str) -> str:
 
 def act(project_dir: Path, config: dict, settings: dict, rows: list, *, events: list, states: Callable[[list], dict],
         allocate: Callable[[str], str], prefix: Callable[[], Optional[str]],
-        file: Callable[[str, str], dict], emit: Callable[[str, dict], None],
-        escalate: Callable[[dict], None], say: Callable[[str], None], today: Optional[str] = None) -> dict:
+        file: Callable[[str, str, dict], dict], emit: Callable[[str, dict], None],
+        escalate: Callable[[dict], None], say: Callable[[str], None], today: Optional[str] = None,
+        filings_in_graph: Callable[[], list] = lambda: [], now=None) -> dict:
     """One pass's verdict work: read what c14 holds, plan from the record, file and escalate. Every side effect is
     injected (the pass wires `filing.file_task`, the event store, the notifier), so the rule is tested without them.
+
+    `file(content, name, properties)` writes, commits and registers the task with `properties` on its
+    `artifact_created`; `filings_in_graph()` returns the tasks registered with `verdict_work_for` (`plan`'s
+    `filings_in_graph`).
 
     Returns the plan with `filed` added: `[{note, task_id, rel_path}]`.
     """
@@ -310,7 +439,9 @@ def act(project_dir: Path, config: dict, settings: dict, rows: list, *, events: 
         return {"file": [], "open": [], "exhausted": [], "refused": [], "filed": []}
     ids = [p.get("task_id") for e in events if e.get("event_type") == EVENT_FILED
            for p in [e.get("payload") or {}] if p.get("task_id")]
-    out = plan(held, events, states(ids) if ids else {}, settings["max_filings_per_note"])
+    out = plan(held, events, states(ids) if ids else {}, settings["max_filings_per_note"],
+               filings_in_graph=filings_in_graph(), now=now or datetime.now(timezone.utc),
+               stalled_after_s=settings["stalled_after_s"])
     out["filed"] = []
     today = today or datetime.now(timezone.utc).date().isoformat()
     for item in out["open"]:
@@ -329,19 +460,28 @@ def act(project_dir: Path, config: dict, settings: dict, rows: list, *, events: 
         base = {"note": item["note"], "sha256": item["sha256"], "state": item["state"],
                 "held_tasks": [t["task_id"] for t in item["tasks"]], "attempt": item["attempt"]}
         try:
-            got = file(content, name)
+            # SEL-100 (F-05): the filing is recorded by the registration's own `artifact_created`, the write that
+            # makes the task, so the next pass's `plan` sees it whether or not the event below lands.
+            got = file(content, name, {PROP_FOR: item["note"], PROP_SHA: item["sha256"]})
         except FilingRefused as exc:
             emit(EVENT_REFUSED, {**base, "file": f"cc_tasks/{name}", "error": str(exc)[:2000]})
             say(f"verdict work: filing for {item['note']} was refused: {exc}")
             continue
-        emit(EVENT_FILED, {**base, "task_id": got.get("artifact_id"), "rel_path": got.get("rel_path"),
-                           "token": token})
+        try:
+            emit(EVENT_FILED, {**base, "task_id": got.get("artifact_id"), "rel_path": got.get("rel_path"),
+                               "token": token})
+        except Exception as exc:                                    # noqa: BLE001
+            # Not swallowed: printed, and the filing stands on its registration (`verdict_work_for`), which `plan`
+            # reads. Letting it propagate would end the pass's verdict work before the other families' filings
+            # and escalations, for an audit line the bound no longer depends on.
+            say(f"verdict work: {got.get('rel_path')} was filed and registered, but its {EVENT_FILED} event was not "
+                f"recorded ({type(exc).__name__}: {exc}); the registration's {PROP_FOR} carries the filing")
         out["filed"].append({"note": item["note"], "task_id": got.get("artifact_id"), "rel_path": got.get("rel_path")})
         say(f"verdict work: filed {got.get('rel_path')} ({str(got.get('artifact_id'))[:8]}) for {item['note']} "
             f"({item['state']}), which holds {len(item['tasks'])} task(s) (AD-036-R38)")
     for item in out["exhausted"]:
         payload = {"note": item["note"], "sha256": item["sha256"], "state": item["state"],
-                   "filed": item["filed"], "held_tasks": [t["task_id"] for t in item["tasks"]],
+                   "filed": item["filed"], "stalled": item.get("stalled", []), "held_tasks": [t["task_id"] for t in item["tasks"]],
                    "max_filings_per_note": settings["max_filings_per_note"], "owner": "person"}
         emit(EVENT_EXHAUSTED, payload)
         escalate(payload)

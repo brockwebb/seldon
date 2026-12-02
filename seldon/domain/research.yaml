@@ -307,6 +307,13 @@ artifact_types:
         # `system`: absent on every task registered by its own writer.
         category: system
         description: "The writer a registration was made for when the registering actor (`created_by`) is not that writer: `desktop` on a Desktop task file the standing dispatcher's reconciler committed and registered (`created_by: dispatcher`; W3C PROV actedOnBehalfOf). See SEL-081 (REVIEW-005 F-06) and AD-038-R20."
+      verdict_work_for:
+        # `system`: absent on every task the dispatcher's verdict work did not file.
+        category: system
+        description: "The note family (its head note's path) a verdict task the dispatcher filed is for, recorded in the task's own `artifact_created`, so the filing and its record are one write and the next pass reads it from the graph even if its `prior_art_work_filed` event never landed. See AD-036-R38 and SEL-100 (REVIEW-008 F-05)."
+      verdict_work_sha256:
+        category: system
+        description: "The family's bytes (`verdict_work.family_sha256`) when the verdict task named by `verdict_work_for` was filed. See SEL-100."
       task_kind:
         # `system`: absent on every ordinary task (absent reads as `task`).
         category: system

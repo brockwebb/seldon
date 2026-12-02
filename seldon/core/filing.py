@@ -236,13 +236,17 @@ def default_name(content: str, today: str) -> str:
 
 
 def file_task(project_dir: Path, content: str, *, name: Optional[str] = None, actor: str = "cc",
-              session_id: Optional[str] = None, emit=None) -> dict:
+              session_id: Optional[str] = None, emit=None, properties: Optional[dict] = None) -> dict:
     """Write `content` to `<project>/cc_tasks/<name>`, commit it through the hooks and register it, under the lock.
 
     The registration is `register_task_file` with `allow_untracked=True`, which commits the untracked file it accepts
     (AD-036-R12) after every gate, and applies the AD-038-R18 retry, as `seldon cc register` does. A refusal deletes
     the file again, so a refused filing leaves the project's tree as it was. The whole sequence holds the filing
     lock, which the dispatcher's pass takes before it reads the tree.
+
+    `properties` are recorded on the registered task's own `artifact_created` (`register_task_file`'s `properties`):
+    the dispatcher's verdict work records which note family a filing is for there, in the write that makes the task
+    (SEL-100). Not applied to an addendum, which creates no task.
 
     Returns:
         The registration's outcome (`register_task_file`'s dict) with `path` and `rel_path`.
@@ -283,7 +287,8 @@ def file_task(project_dir: Path, content: str, *, name: Optional[str] = None, ac
             def _register(p: Path) -> dict:
                 return register_task_file(project_dir=project_dir, config=config, driver=driver, database=database,
                                           domain_config=_get_domain_config(config), session_id=session_id,
-                                          task_path=p, actor=actor, allow_untracked=True, emit=emit)
+                                          task_path=p, actor=actor, allow_untracked=True, emit=emit,
+                                          properties=properties)
             try:
                 try:
                     out = _register(path)

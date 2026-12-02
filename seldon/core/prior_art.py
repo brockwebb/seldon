@@ -2411,13 +2411,15 @@ def judge(rel: str, sha: str, have: dict) -> dict:
 _GOVERNING_BLOCK_RE = re.compile(r"^\*\*Governing:\*\*(.*?)(?=^\*\*[A-Z][^*]*:\*\*|^#|\Z)",
                                  re.MULTILINE | re.DOTALL)
 _PATH_RE = re.compile(r"(?:^|[\s`(/])((?:[\w.\-]+/)*docs/design/[\w.\-/]+\.md)")
-_ID_RE = re.compile(r"\b((?:AD|DN)-\d{3})\b")
+#: An AD-/DN- id with an optional `<repository>:` qualifier (`seldon:AD-036`, the verdict task's Governing line, SEL-100).
+_QUALIFIED_ID_RE = re.compile(r"(?:\b([A-Za-z0-9][\w.\-]*):)?\b((?:AD|DN)-\d{3})\b")
 
 
 def governing_notes(task_text: str, project_dir: Path, s: Settings) -> list[str]:
     """The design notes in THIS project a task is governed by, read from its `**Governing:**` block only
     (AD-036-R15): every `docs/design/*.md` path in the block that resolves here, and every AD-/DN- identifier
-    in it, resolved to `docs/design/<id>_*.md` (addenda and errata excluded). A `docs/design/` path anywhere
+    in it, resolved to `docs/design/<id>_*.md` (addenda and errata excluded). An identifier qualified
+    `<repository>:AD-NNN` resolves only in the repository of that name (SEL-100). A `docs/design/` path anywhere
     else in the task (a premise, the note a task repairs) is text: STD-001 and DISP-003 were held
     `governing_unverified` for naming the note they repair."""
     project_dir = Path(project_dir).resolve()
@@ -2431,8 +2433,18 @@ def governing_notes(task_text: str, project_dir: Path, s: Settings) -> list[str]
             if (project_dir / rel).is_file():
                 found.add(rel)
     exempt = [_glob_re(g) for g in s.exempt_globs]
+    own_name = None
     for block in blocks:
-        for ident in _ID_RE.findall(block):
+        for m in _QUALIFIED_ID_RE.finditer(block):
+            repo, ident = m.group(1), m.group(2)
+            if repo is not None:
+                # SEL-100 (REVIEW-008 F-03): `<repository>:AD-NNN` names that repository's note; it resolves here only
+                # when this IS that repository (its primary checkout's name, as `returns.producer_name` gives it).
+                if own_name is None:
+                    from seldon.core.returns import producer_name
+                    own_name = producer_name(project_dir)
+                if repo != own_name:
+                    continue
             for p in sorted((project_dir / s.design_dir).glob(f"*{ident}_*.md")):
                 own = _NOTE_ID_RE.match(p.name)
                 if own and own.group(1) == ident and not any(e.match(p.name) for e in exempt):

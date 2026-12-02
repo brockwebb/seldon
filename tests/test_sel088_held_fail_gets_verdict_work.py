@@ -118,7 +118,9 @@ def test_sel088_the_label_reads_an_addendum_an_erratum_and_a_base_note():
 def test_sel088_the_dispatch_block_validates_verdict_work(tmp_path):
     config = yaml.safe_load((ROOT / "seldon.yaml").read_text(encoding="utf-8"))
     cfg = D.load_dispatch_config(ROOT, copy.deepcopy(config))
-    assert cfg[VW.CONFIG_KEY] == {"enabled": True, "max_filings_per_note": 2, "spend_tokens": 550_000, "prefix": None}
+    # SEL-100 added `stalled_after_s` and `registration_verify_timeout_s` (REVIEW-008 F-04, F-07).
+    assert cfg[VW.CONFIG_KEY] == {"enabled": True, "max_filings_per_note": 2, "spend_tokens": 550_000, "prefix": None,
+                                  "stalled_after_s": 86_400, "registration_verify_timeout_s": 600}
     for bad in ({"max_filings_per_note": 0}, {"enabled": "yes"}, {"prefix": "sel"}, {"spend": 1}, []):
         broken = copy.deepcopy(config)
         broken["dispatch"][VW.CONFIG_KEY] = bad
@@ -204,7 +206,8 @@ def test_sel088_a_held_fail_gets_one_registered_verdict_task_then_is_escalated_a
         assert fam["verdict"] == "fail" and {"path": ADDENDUM, "sha256": sha} in fam["addenda"]
         assert (d / TASK).read_text(encoding="utf-8").count(ADDENDUM) == 1, "the held task's file is untouched"
         [ev] = kinds(VW.EVENT_FILED)
-        assert ev["payload"]["note"] == ADDENDUM and ev["payload"]["sha256"] == sha
+        # SEL-100 (REVIEW-008 F-01): the work is the family's, keyed by its base and the bytes of every member.
+        assert ev["payload"]["note"] == BASE and ev["payload"]["sha256"] == VW.family_sha256(d, [BASE, ADDENDUM])
         assert ev["payload"]["task_id"] == filed["task_id"] and ev["payload"]["held_tasks"] == ["held-task"]
 
         # A second pass while the verdict task is open files nothing.

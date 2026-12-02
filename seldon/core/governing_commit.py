@@ -239,7 +239,36 @@ def verify(project_dir: Path, config: dict, pending: list[Pending], library=None
     return done, refusals
 
 
-def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -> list:
+def _bounded(fn, timeout_s: Optional[float]):
+    """`(finished, result)` of `fn()`, waiting at most `timeout_s` seconds (None: no bound).
+
+    The call runs in a DAEMON thread: Python cannot stop a thread, so one past the bound runs on and its result is
+    discarded, and a daemon thread does not hold the process open at exit (a `concurrent.futures` worker is joined at
+    exit, which would make a CLI registration wait for the verify after all). An exception in `fn` is re-raised here.
+    """
+    import threading
+
+    if timeout_s is None:
+        return True, fn()
+    box: dict = {}
+
+    def run():
+        try:
+            box["result"] = fn()
+        except BaseException as exc:                                # noqa: BLE001 — re-raised in the caller below
+            box["error"] = exc
+    t = threading.Thread(target=run, name="registration-verify", daemon=True)
+    t.start()
+    t.join(timeout_s)
+    if t.is_alive():
+        return False, None
+    if "error" in box:
+        raise box["error"]
+    return True, box["result"]
+
+
+def verify_missing(project_dir: Path, config: dict, holds: list, library=None, *,
+                   timeout_s: Optional[float] = None, say=None) -> list:
     """Produce the verdict a held governing note is MISSING: verify each note c14 would hold for having no verdict at
     all for its current bytes, and record what the receipts say (SEL-084, factory filing 1e0c0dea).
 
@@ -255,6 +284,13 @@ def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -
     and waited for a person. Three of the four addenda the census found held tasks that way pass unchanged
     (`docs/evidence/sel084/unverified_notes.md`). Registration is the one point every task passes through, Desktop's
     included (the reconciler registers through the same function), and the first at which a note is governing.
+
+    Bounded (SEL-100, REVIEW-008 F-07): each note's verify waits at most `timeout_s` seconds
+    (`dispatch.verdict_work.registration_verify_timeout_s` at registration). Past it nothing is recorded for the note,
+    `say` reports it, and the hold stands: the dispatcher's verdict work (AD-036-R38) files the work. Registration is
+    called from MCP and from the reconciler inside a pass, which should not wait on a verify that rebuilds old library
+    releases (over 10 minutes, SEL-039). A verify abandoned this way may still append to the prior-art query log as it
+    runs on; the next pass's `commit_leftovers` commits such lines.
 
     Returns ``[(note, verdict payload)]`` for the notes verified here.
     """
@@ -280,7 +316,14 @@ def verify_missing(project_dir: Path, config: dict, holds: list, library=None) -
     for target in targets:
         # `library=None` lets `verify_note` own the arm and close it (a rebuilt release's temporary index goes with
         # it); a caller's arm (tests) is the caller's to close.
-        v = pa.verify_note(Path(project_dir) / target, s, internal=internal, library=library)
+        finished, v = _bounded(lambda t=target: pa.verify_note(Path(project_dir) / t, s, internal=internal,
+                                                                library=library), timeout_s)
+        if not finished:
+            if say is not None:
+                say(f"  not verified at registration: {target} took longer than {timeout_s} s "
+                    f"(dispatch.verdict_work.registration_verify_timeout_s); nothing recorded, the hold stands and "
+                    f"the dispatcher's verdict work files it (AD-036-R38, SEL-100)")
+            continue
         pa.record_verdict(v, project_dir, config)
         done.append((v.note, v.as_payload()))
     return done

@@ -1346,6 +1346,14 @@ def retry_line(outcome: dict) -> str | None:
             + "; ".join(f"{c['before']} -> {c['after']}" for c in r["changes"]))
 
 
+#: The ResearchTask properties registration (and `create_artifact`) sets itself; `register_task_file(properties=)`
+#: refuses any of them, so a caller's extra property can never overwrite what registration recorded (SEL-100).
+_REGISTRATION_OWNED_PROPERTIES = frozenset({
+    "description", "name", "source_file", "file_hash", "hash_scope", "source_commit", "waits_on_external",
+    "answers_external", "found_in", "on_behalf_of", "task_kind", "filed_by", "dispatch_mode", "dispatch_launcher",
+    "artifact_id", "state", "authority", "created_by", "created_at", "updated_at"})
+
+
 def register_task_file(
     *,
     project_dir: Path,
@@ -1360,6 +1368,7 @@ def register_task_file(
     allow_untracked: bool = False,
     emit=None,
     on_behalf_of: str | None = None,
+    properties: dict | None = None,
 ) -> dict:
     """Register a task FILE as a proposed ResearchTask, and return what was done.
 
@@ -1390,6 +1399,11 @@ def register_task_file(
             property, so it is in the ``artifact_created`` payload. The
             reconciler registers a Desktop task file as ``dispatcher`` on behalf
             of ``desktop`` (SEL-081, REVIEW-005 F-06). None records nothing.
+        properties: Further properties the caller records on the created task,
+            in its one ``artifact_created`` line: the dispatcher's verdict work
+            records the note family a filing is for (``verdict_work_for``,
+            SEL-100), so the filing and its record are one write. A key the
+            registration sets itself refuses, before anything is created.
 
     Returns:
         ``{"artifact_id", "name", "rel_path", "description", "existing",
@@ -1415,6 +1429,11 @@ def register_task_file(
     say = emit or (lambda _msg: None)
     if not task_path.exists():
         raise FileNotFoundError(f"file not found: {task_path}")
+    extra_properties = dict(properties or {})
+    clash = sorted(set(extra_properties) & _REGISTRATION_OWNED_PROPERTIES)
+    if clash:
+        raise ValueError(f"properties {clash} are set by registration itself and cannot be passed in "
+                         f"(register_task_file properties=, SEL-100). File: {task_path}")
     # DESK-002 Part B: the store as registration found it, so the lines it appends can be committed by it.
     from seldon.core import dispatch as _D
     from seldon.core.events import EVENTS_FILENAME, store_in_tree
@@ -1604,13 +1623,25 @@ def register_task_file(
     # commit this file" rather than as a field an older writer never knew about.
     artifact_id = str(uuid.uuid4())
     source_commit = None
-    # SEL-084 (factory filing 1e0c0dea): a governing note held for having NO verdict for its bytes gets one now, after
-    # every refusal, so nothing is recorded for a registration that then refuses. A committed addendum reached main
-    # with none (the commit gate exempts addenda; a baseline base is never verified), and the first task naming it
-    # was refused at the dispatcher and waited for a person. A FAIL is recorded and still holds the task.
+    # SEL-084 (factory filing 1e0c0dea): a governing note held for having NO verdict for its bytes gets one now. A
+    # committed addendum reached main with none (the commit gate exempts addenda; a baseline base is never verified),
+    # and the first task naming it was refused at the dispatcher and waited for a person. A FAIL is recorded and still
+    # holds the task.
+    # SEL-100 (REVIEW-008 F-06): this runs after every STATIC refusal but before two that depend on it: the
+    # `ledger_paths` refusal below and the registration commit's (`gc.commit`, which must carry the verdict's ledger
+    # lines in the same commit as the note, SEL-006). A registration either of those refuses has already recorded the
+    # verdict; the lines stay in the working tree and the next pass's `commit_leftovers` commits them. A verdict is a
+    # fact about the note's bytes, true whatever became of this registration, so recording it is not undone.
+    # SEL-100 (F-07): the verify is bounded by `dispatch.verdict_work.registration_verify_timeout_s`; past it nothing
+    # is recorded, the hold stands, and the dispatcher's verdict work (AD-036-R38) files the work for the note.
     pa_before = (prior_art.append_state(project_dir, prior_art.prior_art_paths(project_dir, config))
                  if holds and not is_filing else {})
-    verified_now = gc.verify_missing(project_dir, config, holds) if holds and not is_filing else []
+    verified_now = []
+    if holds and not is_filing:
+        from seldon.core import verdict_work as _VW
+        registration_verify_timeout_s = _VW.load_settings(
+            ((config or {}).get("dispatch") or {}).get(_VW.CONFIG_KEY))["registration_verify_timeout_s"]
+        verified_now = gc.verify_missing(project_dir, config, holds, timeout_s=registration_verify_timeout_s, say=say)
     if verified_now:
         holds = prior_art.registration_holds(task_path, project_dir, config)
         if plan is not None:
@@ -1668,6 +1699,7 @@ def register_task_file(
             **({"found_in": found_in["found_in"]} if found_in["found_in"] else {}),
             **({"on_behalf_of": on_behalf_of} if on_behalf_of else {}),
             **kind_props,
+            **extra_properties,
         },
         actor=actor,
         authority="accepted",

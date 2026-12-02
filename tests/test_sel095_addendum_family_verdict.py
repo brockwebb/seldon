@@ -187,10 +187,11 @@ def test_sel095_verdict_work_reads_the_family_verdict(proj):
     rows = [{"candidate": True, "task_id": "t1", "name": "probe",
              "criteria": {"c14": {"ok": False, "unverified": [{"note": ADD1, "why": "x"}]}}}]
     got = VW.held_notes(rows, proj["dir"], proj["config"])
-    assert [(h["note"], h["state"]) for h in got] == [(ADD1, "missing")]
+    # SEL-100 (REVIEW-008 F-01): keyed by the family's base, with the held member listed.
+    assert [(h["note"], h["members"], h["state"]) for h in got] == [(BASE, [ADD1], "missing")]
     _record(proj, BASE)
     got = VW.held_notes(rows, proj["dir"], proj["config"])
-    assert [(h["note"], h["state"]) for h in got] == [(ADD1, "fail")]
+    assert [(h["note"], h["members"], h["state"]) for h in got] == [(BASE, [ADD1], "fail")]
     assert any("missing: no `## Prior art` section" in p for p in got[0]["problems"])
     _write(proj, BASE, _good_body(proj))
     _record(proj, BASE)
