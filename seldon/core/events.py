@@ -74,6 +74,56 @@ def store_path(project_path: Path) -> Path:
     return _events_path(project_path)
 
 
+#: SEL-081 (REVIEW-005 F-05): the modules that make up the event store's write path. A process that imported them
+#: before their file last changed appends the way the old code did until it ends. (Moved here from `go.py` by SEL-101,
+#: which records their digest in the lease.)
+STORE_WRITE_PATH_MODULES = ("seldon.core.events", "seldon.core.kept_events")
+
+
+def store_code(files: Optional[list] = None) -> dict:
+    """`{digest, files}`: a sha256 (16 hex) over the bytes of the store's write-path code and the absolute files it
+    was read from, by default the files this process imported `STORE_WRITE_PATH_MODULES` from.
+
+    SEL-101 (REVIEW-008 F-14): the pass lease records this at acquire, and `seldon go` digests the same files on disk
+    again; a different digest is a holder appending with code that is not on disk any more. It replaces a comparison
+    of the lease's `acquired_at` with the files' mtimes, which a checkout touching them, or `go` run from a worktree
+    importing other files, made false. A file that cannot be read is hashed as its name and the error, so the digest
+    still differs when it does (as `controls.enforcing_code_digest`). Read at acquire, seconds after the process
+    imported the modules: a change inside that window is not seen."""
+    import importlib
+
+    if files is None:
+        files = [importlib.import_module(name).__file__ for name in STORE_WRITE_PATH_MODULES]
+    files = [str(Path(f).resolve()) for f in files]
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.encode("utf-8") + b"\0")
+        try:
+            h.update(Path(f).read_bytes())
+        except OSError as exc:
+            h.update(f"unreadable: {type(exc).__name__}".encode("utf-8"))
+        h.update(b"\0")
+    return {"digest": h.hexdigest()[:16], "files": files}
+
+
+def store_relpath(config: Optional[dict] = None) -> str:
+    """The tracked store's path relative to the project top, as git's commits, diffs and the union-merge attribute name
+    it: the one accessor every such reader uses (SEL-101, REVIEW-008 F-08). Meaningful under the `working_tree`
+    placement only; a caller asks `store_in_tree` first.
+
+    `config` is the parsed seldon.yaml (None or {} for none). The key is pinned to `EVENTS_FILENAME` at load (SEL-081,
+    AD-034-R44), so this validates the block and returns that name; nine readers each carried
+    `config.get("event_store", {}).get("path", ...)`, which raised AttributeError on `event_store: null`.
+
+    Raises:
+        EventStoreConfigError: The block is malformed (`event_store_refusal`), null included.
+    """
+    refusal = event_store_refusal(config if isinstance(config, dict) else None)
+    if refusal:
+        raise EventStoreConfigError(refusal)
+    return ((config or {}).get(CONFIG_BLOCK) or {}).get(PATH_KEY, EVENTS_FILENAME)
+
+
 # ------------------------------------------------------------------ the store's placement (SEL-096, AD-040-R1)
 #
 # AD-040 moves the store out of the working tree into git's common directory, which `git rev-parse --git-common-dir`
@@ -214,6 +264,28 @@ def append_events(project_path: Path, events: List[Dict[str, Any]]) -> None:
         return
     payload = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events)
     append_text(_events_path(project_path), payload)
+    for ids in _CAPTURES.get():
+        ids.update(str(e.get("event_id")) for e in events)
+
+
+#: SEL-101 (REVIEW-008 F-11): the open `capture_appends` blocks of this context, innermost last. A context variable, so
+#: another thread of the process (which starts with an empty context) or another process is never counted.
+_CAPTURES: "contextvars.ContextVar[tuple]" = contextvars.ContextVar("seldon_events_captures", default=())
+
+
+@contextmanager
+def capture_appends():
+    """Yield the set of event ids this context appends (through `append_events`) while the block runs.
+
+    SEL-101 (REVIEW-008 F-11): a caller that commits "the lines it wrote" names them by event id, not by actor. The
+    reconciler registers Desktop task files as actor `dispatcher`, so an actor filter took a concurrent dispatcher
+    process's line for the registration's own. Nested blocks each see every append made inside them."""
+    ids: set = set()
+    token = _CAPTURES.set(_CAPTURES.get() + (ids,))
+    try:
+        yield ids
+    finally:
+        _CAPTURES.reset(token)
 
 
 # ------------------------------------------------------------------ the store's lock (SEL-078, AD-034-R43)
@@ -280,9 +352,14 @@ LOCK_WAIT_S_DEFAULT = 300.0
 LOCK_POLL_S = 0.05
 
 #: Where a long holder (`store_lock`, the merge round) records itself, so a waiter that times out can name it. Not in
-#: the project tree: an untracked file there dirties the primary and c7 refuses every task (AD-038-R22). The system
-#: temp directory is per user and per machine, as the lock itself is.
+#: the project tree: an untracked file there dirties the primary and c7 refuses every task (AD-038-R22).
+#: SEL-101 (REVIEW-008 F-09): under `HOLDER_ROOT`, in a directory named for the user (`holder_dir`), not under
+#: `tempfile.gettempdir()`, which follows `TMPDIR` and so differed between the launchd agent and a shell.
 HOLDER_DIR_NAME = "seldon_store_locks"
+#: The fixed root of `holder_dir`: `/tmp` is the path the Filesystem Hierarchy Standard (3.0, section 3.18) requires
+#: for temporary files, the same for every process of the machine whatever its environment; macOS keeps it too
+#: (`/private/tmp`). A record there is lost at reboot, as the lock it describes is.
+HOLDER_ROOT = "/tmp"
 
 
 class EventStoreConfigError(ValueError):
@@ -301,6 +378,11 @@ def event_store_refusal(config: Optional[dict]) -> Optional[str]:
 
     block = (config or {}).get(CONFIG_BLOCK)
     if block is None:
+        if CONFIG_BLOCK in (config or {}):
+            # SEL-101 (REVIEW-008 F-08): `event_store:` with nothing under it is YAML null, not an absent block; every
+            # reader then took `None.get(...)` and raised AttributeError far from the file. Say so at load instead.
+            return (f"seldon.yaml `{CONFIG_BLOCK}:` is null (the key with nothing under it); give it a mapping "
+                    f"(`{CONFIG_BLOCK}: {{{PATH_KEY}: {EVENTS_FILENAME}}}`) or remove the key (AD-034-R44)")
         return None
     if not isinstance(block, dict):
         return f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}"
@@ -357,19 +439,42 @@ def lock_wait_s(store: Path) -> float:
     return _WAIT_CACHE[key]
 
 
-def _holder_path(path: Path) -> Path:
-    import tempfile
+def holder_dir() -> Path:
+    """The per-user directory the store locks' holder records are in: `HOLDER_ROOT/<HOLDER_DIR_NAME>-<uid>`.
 
+    SEL-101 (REVIEW-008 F-09): it was `tempfile.gettempdir()`, which follows `TMPDIR`: a launchd agent with no `TMPDIR`
+    wrote under `/tmp` while an interactive shell's waiter read `/var/folders/.../T`, and reported no holder while the
+    merge round held the lock. The path now depends only on the user id."""
+    return Path(HOLDER_ROOT) / f"{HOLDER_DIR_NAME}-{os.getuid()}"
+
+
+def _holder_dir_for_writing() -> Path:
+    """`holder_dir()`, created private to this user (mode 0700, and made so if it was not). A path there that is not a
+    directory this user owns (another user's, a symlink) is refused (`OSError`, which `store_lock` logs): `/tmp` is
+    shared, and the record names a process to wait on or to look at."""
+    import stat as _stat
+
+    d = holder_dir()
+    d.mkdir(mode=0o700, exist_ok=True)
+    st = d.lstat()
+    if not _stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        raise OSError(f"store lock holder directory {d} is not a directory this user owns "
+                      f"(uid {st.st_uid}, mode {oct(st.st_mode)})")
+    if st.st_mode & 0o077:
+        os.chmod(d, 0o700)
+    return d
+
+
+def _holder_path(path: Path) -> Path:
     digest = hashlib.sha256(_lock_key(path).encode("utf-8")).hexdigest()[:16]
-    return Path(tempfile.gettempdir()) / HOLDER_DIR_NAME / f"{digest}.json"
+    return holder_dir() / f"{digest}.json"
 
 
 def _record_holder(path: Path) -> None:
     """Write who holds the lock on `path` (this process), for a waiter that times out to name."""
     import sys
 
-    target = _holder_path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    target = _holder_dir_for_writing() / _holder_path(path).name
     body = {"pid": os.getpid(), "store": _lock_key(path), "argv": sys.argv[:4],
             "since": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}
     tmp = target.with_name(f"{target.name}.{os.getpid()}.tmp")

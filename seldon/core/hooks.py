@@ -539,13 +539,11 @@ def append_only_paths(repo: Path, config: dict) -> list[str]:
             log would declare the repository done while its rebases still conflicted on it.
     """
     from seldon.core import governed, prior_art
-    from seldon.core.events import EVENTS_FILENAME
-
-    from seldon.core.events import store_in_tree
+    from seldon.core.events import store_in_tree, store_relpath
 
     repo = Path(repo).resolve()
     # SEL-096 (AD-040-R1): a store in git's common directory is never merged, so it has no union line to declare.
-    paths = [(config.get("event_store") or {}).get("path", EVENTS_FILENAME)] if store_in_tree(repo, config) else []
+    paths = [store_relpath(config)] if store_in_tree(repo, config) else []
     if governed.graph_dir(repo, config).is_dir():
         paths.append(governed.ledger_path(repo, config))
     if config.get("prior_art") is not None:

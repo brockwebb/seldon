@@ -1,0 +1,45 @@
+        EV.append_events(p, lines)
+        full_replay(p, neo4j_driver, NEO4J_DB)
+        with neo4j_driver.session(database=NEO4J_DB) as s:
+            n = s.run("MATCH (:Artifact {artifact_id: $a})-[r:PRECEDES]->(:Artifact {artifact_id: $b}) RETURN count(r) AS n",
+                      a=a, b=b).single()["n"]
+>       assert n == 1
+E       assert 2 == 1
+
+tests/test_sel101_part_a.py:387: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[export HOME={v} && cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v} && cd; cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[FOO=1 HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[export -n HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[declare -x HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[typeset HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[readonly HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[builtin export HOME={v}; cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v}; builtin cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v}; command cd; cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v}; cd /tmp && cd && cat secrets/x]
+FAILED tests/test_sel101_part_a.py::test_sel101_a_bare_cd_after_unset_home_stays_where_the_line_is
+FAILED tests/test_sel101_part_a.py::test_sel101_the_new_spellings_are_planted_and_the_tilde_word_is_a_known_gap
+FAILED tests/test_sel101_part_a.py::test_sel101_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_assigned_cd]
+FAILED tests/test_sel101_part_a.py::test_sel101_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_exported_cd]
+FAILED tests/test_sel101_part_a.py::test_sel101_the_tilde_plant_reaches_the_guarded_file_and_the_guard_does_not_refuse_it
+FAILED tests/test_sel101_part_a.py::test_sel101_the_controls_hold_each_new_plant_and_report_the_gap
+FAILED tests/test_sel101_part_a.py::test_sel101_a_guard_that_reads_only_a_prefix_home_fails_its_control
+FAILED tests/test_sel101_part_a.py::test_sel101_event_store_null_is_refused_at_load_naming_the_key
+FAILED tests/test_sel101_part_a.py::test_sel101_the_accessor_names_the_store_and_refuses_a_null_block
+FAILED tests/test_sel101_part_a.py::test_sel101_no_reader_outside_the_events_module_reads_the_store_path_key
+FAILED tests/test_sel101_part_a.py::test_sel101_the_holder_record_is_found_under_a_different_tmpdir
+FAILED tests/test_sel101_part_a.py::test_sel101_the_holder_directory_is_the_users_own
+FAILED tests/test_sel101_part_a.py::test_sel101_a_lease_records_the_store_code_it_runs
+FAILED tests/test_sel101_part_a.py::test_sel101_the_notice_is_silent_when_the_holders_store_code_is_on_disk
+FAILED tests/test_sel101_part_a.py::test_sel101_a_touched_file_with_the_same_bytes_gives_no_notice
+FAILED tests/test_sel101_part_a.py::test_sel101_a_holder_that_recorded_no_store_code_is_named
+FAILED tests/test_sel101_part_a.py::test_sel101_the_notice_says_what_kickstart_ends_and_whose_step_it_is
+FAILED tests/test_sel101_part_a.py::test_sel101_a_concurrent_line_of_the_registering_actor_is_not_the_registrations
+FAILED tests/test_sel101_part_a.py::test_sel101_the_registrations_own_lines_are_committed
+FAILED tests/test_sel101_part_a.py::test_sel101_nested_captures_each_see_their_appends
+FAILED tests/test_sel101_part_a.py::test_sel101_create_link_merges_on_from_rel_to
+FAILED tests/test_sel101_part_a.py::test_sel101_a_replay_of_two_identical_link_created_lines_is_one_edge
+34 failed, 6 passed in 35.46s

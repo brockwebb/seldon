@@ -630,30 +630,18 @@ def _get_register_notice(project_dir: str) -> Optional[str]:
     return f"## Decision register\n\n**⚠ {notice}.** To fix: {dr.NO_REGISTER_REMEDY}."
 
 
-#: SEL-081 (REVIEW-005 F-05): the modules that make up the event store's write path. A process that imported them
-#: before their file last changed appends the way the old code did (before SEL-078, with no lock at all) until it ends.
-STORE_WRITE_PATH_MODULES = ("seldon.core.events", "seldon.core.kept_events")
-
-
-def _store_code_changed_at() -> Optional[datetime]:
-    """When the store's write path last changed on disk (the newest mtime of `STORE_WRITE_PATH_MODULES`' files): the
-    moment a process importing seldon began to get the current code."""
-    import importlib
-
-    times = []
-    for name in STORE_WRITE_PATH_MODULES:
-        path = Path(importlib.import_module(name).__file__)
-        times.append(path.stat().st_mtime)
-    return datetime.fromtimestamp(max(times), tz=timezone.utc) if times else None
-
-
 def _get_store_lock_notice(project_dir: str) -> Optional[str]:
-    """A notice when the dispatcher pass holding the lease began before the store's write path changed on disk, so
-    it appends with older code than AD-034-R43 and R44 describe (SEL-081, REVIEW-005 F-05), with the command that ends
-    it. The MCP server is not such a process: every tool runs in a fresh child on the checkout's code (AD-038-R3,
-    MCP-001), so the server itself appends nothing. None when there is no live holder or it is current. Never raises:
-    `seldon go` must render."""
+    """A notice when the dispatcher pass holding the lease runs store write-path code that is no longer on disk, so it
+    appends with older code than AD-034-R43 and R44 describe (SEL-081, REVIEW-005 F-05). The MCP server is not such a
+    process: every tool runs in a fresh child on the checkout's code (AD-038-R3, MCP-001), so the server itself
+    appends nothing. None when there is no live holder or it is current. Never raises: `seldon go` must render.
+
+    SEL-101 (REVIEW-008 F-14): "no longer on disk" is the digest the lease recorded at acquire (`events.store_code`)
+    against a digest of the same files now, not the lease's `acquired_at` against this process's files' mtimes, which
+    a checkout touching them, or `go` run from a worktree, made false. A live holder that recorded no digest runs code
+    from before SEL-101, so older than this. F-10: the remedy is printed as the operator's step, with what it ends."""
     from seldon.core import dispatch as D
+    from seldon.core.events import store_code
     try:
         cfg = D.load_dispatch_config(Path(project_dir))
         lease = D.read_lease(D.config_path(Path(project_dir), cfg["lease_file"]))
@@ -666,18 +654,23 @@ def _get_store_lock_notice(project_dir: str) -> Optional[str]:
             return None
         except PermissionError:
             pass
-        since = datetime.fromisoformat(str(acquired).replace("Z", "+00:00"))
-        changed = _store_code_changed_at()
+        recorded = lease.get("store_code")
+        if isinstance(recorded, dict) and isinstance(recorded.get("files"), list) and recorded.get("digest"):
+            if store_code(recorded["files"])["digest"] == recorded["digest"]:
+                return None
+            why = "runs event store write-path code that has changed on disk since it started"
+        else:
+            why = "recorded no digest of its event store write-path code, so it runs code from before SEL-101"
     except Exception as exc:                                        # noqa: BLE001 -- reported in the briefing
         return f"## Event store lock\n\n**⚠ the lease holder could not be checked against the store's code:** {exc}"
-    if changed is None or since >= changed:
-        return None
     label = cfg.get("launchd_label") or "<dispatch.launchd_label>"
-    return (f"## Event store lock\n\n**⚠ The dispatcher pass holding the lease (pid {pid}, since {acquired}) started "
-            f"before the event store's write path changed on disk ({changed.isoformat(timespec='seconds')}).** Until "
-            f"it ends, it and the supervisors it started append with the older code, not under AD-034-R43/R44's lock "
-            f"as written now. It ends with its pass. To end it now (this stops the pass and the "
-            f"session it runs): `launchctl kickstart -k gui/$(id -u)/{label}`")
+    return (f"## Event store lock\n\n**⚠ The dispatcher pass holding the lease (pid {pid}, since {acquired}) {why}.** "
+            f"Until it ends, it and the supervisors it started append with the older code, not under "
+            f"AD-034-R43/R44's lock as written now. It ends with its pass; nothing needs doing for that.\n\n"
+            f"This is the operator's step, not an agent's: a dispatched or interactive agent reading this must not run "
+            f"it. To end the holder sooner, the operator runs `launchctl kickstart -k gui/$(id -u)/{label}`, which "
+            f"ends the running pass, the dispatched session it supervises and that session's in-flight work, and "
+            f"starts a new pass.")
 
 
 def _get_own_graph_notice(project_dir: str) -> Optional[str]:

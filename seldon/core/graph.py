@@ -73,17 +73,27 @@ def create_link(
     properties: Dict[str, Any],
 ) -> None:
     """
-    Create a directed relationship between two artifact nodes.
+    Project a directed relationship between two artifact nodes: one edge per `(from, rel_type, to)`.
 
     rel_type is validated by domain config before reaching this function.
     Uses uppercase convention (e.g., GENERATED_BY).
+
+    SEL-101 (REVIEW-008 F-13): `MERGE`, not `CREATE`. A repeated `link_created` for a pair that already has the edge
+    asserts a fact the graph holds, and projects to nothing; the first assertion's properties stay (`ON CREATE`). The
+    projection already treated the relation as a set: `remove_link` (one `link_removed`) deletes every copy. Before,
+    every repetition (a replay of a log holding two, two concurrent `issue update` runs) added a copy; SEL-085 checked
+    first in one caller (`plan_trace_writes`) and `seldon issue dedupe-links` repairs the copies an older projection
+    left. Evidence that no relation means anything by its multiplicity: the live graph's repeated pairs, 2026-12-02,
+    were 78 `REMEDIATED_BY` pairs with no properties, and no other type (`docs/evidence/sel101/`, by
+    `scripts/sel101/duplicate_edges.py`).
     """
     props = dict(properties)
     props.setdefault("created_at", _now_iso())
     cypher = (
         f"MATCH (a:Artifact {{artifact_id: $from_id}}), "
         f"(b:Artifact {{artifact_id: $to_id}}) "
-        f"CREATE (a)-[r:{rel_type} $props]->(b)"
+        f"MERGE (a)-[r:{rel_type}]->(b) "
+        f"ON CREATE SET r = $props"
     )
     session.run(cypher, from_id=from_id, to_id=to_id, props=props)
 

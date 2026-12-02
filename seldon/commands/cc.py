@@ -727,7 +727,7 @@ def _commit_registered_file(
 
 
 def _commit_registration_lines(project_dir: Path, config: dict, rel_path: str, task_id: str,
-                               store_before: dict, actors: set) -> dict:
+                               store_before: dict, own_ids: set) -> dict:
     """Commit the event-store lines this registration wrote, path-scoped, through the hooks (DESK-002 Part B).
 
     **The defect (Issue 70bf1a21, measured in `docs/evidence/desk002/registration_event_lines.md`).**
@@ -743,14 +743,18 @@ def _commit_registration_lines(project_dir: Path, config: dict, rel_path: str, t
     right after it, as the dispatcher's sweep has always placed them; only the committer changes.
 
     **What it will not commit.** Only when the store was clean before this registration began
-    (`store_before`) and every line appended since was written by `actors` (the registering actor and
-    `governed_sync`): anything else in the store is another writer's, and stays c7's business. The skip
-    is returned with its reason, never silent.
+    (`store_before`) and every line appended since is one this registration appended (`own_ids`, the event ids
+    `events.capture_appends` saw it write): anything else in the store is another writer's, and stays c7's
+    business. The skip is returned with its reason and the foreign lines' event types, never silent.
+
+    SEL-101 (REVIEW-008 F-11): the filter was by actor (the registering actor and `governed_sync`). Since the
+    reconciler registers Desktop task files as actor `dispatcher`, a concurrent dispatcher process's line had the
+    registration's actor and was committed under "written by its registration". An event id is the line's own.
     """
     from seldon.core import dispatch as D
+    from seldon.core.events import store_relpath
 
-    from seldon.core.events import EVENTS_FILENAME
-    store = (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME)
+    store = store_relpath(config)
     if store_before.get("reason") == "store_not_in_tree":
         # SEL-096 (AD-040-R1): the store is in git's common directory; registration has no store line to commit.
         return {"committed": False, "reason": "store_not_in_tree"}
@@ -761,9 +765,10 @@ def _commit_registration_lines(project_dir: Path, config: dict, rel_path: str, t
     appended = D.appended_events(project_dir, store)
     if not appended["ok"]:
         return {"committed": False, "reason": appended["reason"]}
-    foreign = sorted({str(e.get("actor")) for e in appended["events"]} - set(actors))
+    foreign = [e for e in appended["events"] if str(e.get("event_id")) not in own_ids]
     if foreign:
-        return {"committed": False, "reason": "foreign_lines", "foreign_actors": foreign}
+        return {"committed": False, "reason": "foreign_lines",
+                "foreign_events": sorted({str(e.get("event_type")) for e in foreign})}
     types = ", ".join(dict.fromkeys(str(e.get("event_type")) for e in appended["events"]))
     message = (f"register: record of {rel_path} ({task_id[:8]}) — {len(appended['events'])} line(s) "
                f"({types}) written by its registration (DESK-002)")
@@ -1426,6 +1431,23 @@ def register_task_file(
             one of those refuses BEFORE the artifact is created, so a refusal
             writes nothing.
     """
+    # SEL-101 (REVIEW-008 F-11): the event ids this registration appends, so its commit of "the lines it wrote" takes
+    # those and no other process's (`_commit_registration_lines`).
+    from seldon.core.events import capture_appends
+
+    with capture_appends() as own_ids:
+        return _register_task_file(
+            project_dir=project_dir, config=config, driver=driver, database=database, domain_config=domain_config,
+            session_id=session_id, task_path=task_path, description=description, actor=actor,
+            allow_untracked=allow_untracked, emit=emit, on_behalf_of=on_behalf_of, properties=properties,
+            own_ids=own_ids)
+
+
+def _register_task_file(*, project_dir: Path, config: dict, driver, database: str, domain_config,
+                        session_id: str | None, task_path: Path, description: str | None, actor: str,
+                        allow_untracked: bool, emit, on_behalf_of: str | None, properties: dict | None,
+                        own_ids: set) -> dict:
+    """`register_task_file`'s body, inside its `capture_appends` block (`own_ids`)."""
     say = emit or (lambda _msg: None)
     if not task_path.exists():
         raise FileNotFoundError(f"file not found: {task_path}")
@@ -1436,8 +1458,8 @@ def register_task_file(
                          f"(register_task_file properties=, SEL-100). File: {task_path}")
     # DESK-002 Part B: the store as registration found it, so the lines it appends can be committed by it.
     from seldon.core import dispatch as _D
-    from seldon.core.events import EVENTS_FILENAME, store_in_tree
-    store_before = (_D.appended_events(project_dir, (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME))
+    from seldon.core.events import store_in_tree, store_relpath
+    store_before = (_D.appended_events(project_dir, store_relpath(config))
                     if store_in_tree(project_dir, config) else {"ok": False, "reason": "store_not_in_tree"})
     try:
         rel_path = str(task_path.relative_to(project_dir))
@@ -1759,14 +1781,12 @@ def register_task_file(
         recall_mod.record_listed(project_dir, found, task_id=artifact_id, source_file=rel_path, actor=actor,
                                  session_id=session_id)
         recall_text = recall_mod.render(found)
-    from seldon.core.governed import ACTOR as GOVERNED_ACTOR
-    record_commit = _commit_registration_lines(project_dir, config, rel_path, artifact_id, store_before,
-                                               {actor, GOVERNED_ACTOR})
+    record_commit = _commit_registration_lines(project_dir, config, rel_path, artifact_id, store_before, own_ids)
     if record_commit.get("committed"):
         say(f"  event lines committed: {record_commit.get('commit')}")
     elif record_commit.get("reason") not in ("untracked", "nothing_to_commit", "clean"):
         say(f"Warning: this registration's event lines were NOT committed ({record_commit.get('reason')}"
-            f"{': ' + ', '.join(record_commit['foreign_actors']) if record_commit.get('foreign_actors') else ''}"
+            f"{': ' + ', '.join(record_commit['foreign_events']) if record_commit.get('foreign_events') else ''}"
             f"{': ' + record_commit['stderr'] if record_commit.get('stderr') else ''}); "
             f"the dispatcher refuses every task on c7 until they are")
     for note, v in verified_now:

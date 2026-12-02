@@ -1734,7 +1734,7 @@ def seldon_cc_register(
         lines.append(f"  event lines committed: {rc.get('commit')}")
     elif rc.get("reason") not in (None, "untracked", "nothing_to_commit", "clean"):
         lines.append(f"  event lines NOT committed ({rc['reason']}"
-                     f"{': ' + ', '.join(rc['foreign_actors']) if rc.get('foreign_actors') else ''}); "
+                     f"{': ' + ', '.join(rc['foreign_events']) if rc.get('foreign_events') else ''}); "
                      f"the dispatcher refuses every task on c7 until they are")
     if outcome.get("after"):
         lines.append(f"  after: {', '.join(p[:8] for p in outcome['after'])} "

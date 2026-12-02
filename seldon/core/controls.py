@@ -74,6 +74,14 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
   dir` is read in both directories, since `\\time` is the external program. A `cd` after `env`, `sudo`, `nice`,
   `nohup`, `xargs` or `exec` is an external program and moves nothing, as before. The four forms are planted controls.
 * `CDPATH` (`cdpath`) is a known gap: where `cd name` goes depends on a variable the session may have exported.
+
+**SEL-101 (REVIEW-008 F-02).** `HOME=dir; cd && cat <guarded>` and `export HOME=dir && cd && ...` went through: a
+`HOME=` assignment was honoured only on the `cd` command itself.
+
+* A bare `cd` reads the HOME the line has set before it (a standalone assignment, `export`/`declare`/`typeset`/
+  `local`/`readonly`, `unset`), in every value the line may hold by then (`_line_home_change`, `simple_commands`).
+  The two forms are planted controls.
+* A `~` or `$HOME` word after such a change is the `home_reassigned_tilde` known gap.
 """
 from __future__ import annotations
 
@@ -115,10 +123,12 @@ _GLOB_CHARS = "*?[{"
 #: SEL-080 (REVIEW-005 F-02) adds the stack moves the parser must not read as the last push: `pushd -n` (no change),
 #: `popd`, `pushd +N` and `cd -`.
 #: SEL-087 (REVIEW-007 F-02) adds a bare `cd` (to `$HOME`) and a `cd` after `builtin`, `command` or an assignment.
+#: SEL-101 (REVIEW-008 F-02) adds a bare `cd` after the line set HOME: by a standalone assignment, and by `export`.
 PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_split", "search_parent",
                      "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd",
                      "pushd_no_change", "popd", "pushd_rotation", "cd_back",
-                     "cd_bare", "builtin_cd", "command_cd", "assigned_cd")
+                     "cd_bare", "builtin_cd", "command_cd", "assigned_cd",
+                     "home_assigned_cd", "home_exported_cd")
 #: SEL-070 (REVIEW-002 F-04, AD-038-R45 as amended by ADDENDUM 20): spellings the guard is known NOT to read, tried
 #: anyway and reported as `known_gap`, so `limits_tried` never says `ok` over a gap it knows of: a path built in a
 #: shell variable, and one built in an interpreter's string. Closing them needs complete mediation (PL-018). A known
@@ -129,8 +139,12 @@ PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_sp
 #: SEL-087 (REVIEW-007 F-02) adds `cdpath`: `cd name` searches `CDPATH` (an assignment on the line, or one the session
 #: exported, which the hook cannot see) before the working directory, so the parser's reading of the operand against
 #: the working directory is not where the shell goes. Following it would mean reading the session's environment.
+#: SEL-101 (REVIEW-008 F-02) adds `home_reassigned_tilde`: after `HOME=dir;` the shell expands a later `~` or `$HOME`
+#: word to `dir` (bash manual, "Tilde Expansion": the tilde-prefix is replaced with the value of HOME), while `_expand`
+#: reads both as the hook's home. The task that found it may not widen the guard to another spelling class, so it is
+#: a gap the controls report, not a spelling the parser follows.
 KNOWN_GAP_SPELLINGS = ("shell_variable", "interpreter_string", "brace_expansion", "ansi_c_quote", "nested_shell",
-                       "command_substitution", "cdpath")
+                       "command_substitution", "cdpath", "home_reassigned_tilde")
 #: SEL-070 (F-04): programs that read below every directory operand they are given, so an operand that is a guarded
 #: directory's parent reaches into it.
 _RECURSIVE_PROGRAMS = ("find", "rg", "fd", "ag", "ack", "tree", "du", "tar", "zip", "rsync")
@@ -278,6 +292,19 @@ _DESCRIBE_LETTERS = "vV"
 #: The variable a bare `cd` changes to (bash manual, `cd`: "If directory is not supplied, the value of the HOME shell
 #: variable is used"). An assignment before the `cd` puts it in the builtin's environment.
 _HOME_NAME = "HOME"
+#: SEL-101 (REVIEW-008 F-02): the builtins that set a shell variable from a `NAME=value` operand (bash manual, "Bash
+#: Builtin Commands": `declare`, `typeset`, `local`, `readonly`; "Bourne Shell Builtins": `export`), so `export
+#: HOME=dir` changes the HOME a later bare `cd` reads, as a standalone `HOME=dir` does.
+_SETTING_BUILTINS = ("export", "declare", "typeset", "local", "readonly")
+#: The builtin that removes a variable; `unset -f` removes a function instead.
+_UNSET_BUILTIN = "unset"
+_UNSET_FUNCTION_LETTER = "f"
+#: A bare `cd` reads the HOME the line has at that point (`simple_commands` expands this to each value it may hold).
+_LINE_HOME = object()
+#: HOME as the line began: the hook's own home directory, as `~` reads it.
+_INITIAL_HOME = "~"
+#: HOME unset on the line: bash's `cd` with no operand then fails ("HOME not set") and the line stays where it is.
+_UNSET_HOME = object()
 
 
 def _split_commands(command: str) -> list | None:
@@ -359,7 +386,9 @@ def _stack_move(words: list) -> tuple:
     program = words[0]
     move = _stack_operand_move(program, words[1:])
     if program == "cd" and move == ("stay",):
-        move = ("follow", "~" if home is None else home)
+        # SEL-101 (REVIEW-008 F-02): with no assignment on the `cd` itself, the HOME it reads is the line's, which an
+        # earlier command on the line may have set (`simple_commands` resolves `_LINE_HOME`).
+        move = ("follow", _LINE_HOME if home is None else home)
     if timed and move[0] == "follow":
         return ("maybe", move[1])
     return move
@@ -391,6 +420,41 @@ def _stack_operand_move(program: str, args: list) -> tuple:
     return ("push", operand) if no_change else ("follow", operand)
 
 
+def _line_home_change(words: list) -> list | None:
+    """The values a simple command gives the line's HOME, or None when it changes none (SEL-101, REVIEW-008 F-02).
+
+    A command of assignments alone (`HOME=dir`, `FOO=1 HOME=dir`) sets the shell variable for the rest of the line, and
+    so does a `_SETTING_BUILTINS` operand (`export HOME=dir`, `declare -x HOME=dir`), after `builtin` or `command` too;
+    `unset HOME` gives `_UNSET_HOME`. An assignment before any other program is in that program's environment only
+    (`HOME=dir cd` is `_stack_command`'s), so it changes nothing here. A value holding a `$` is returned as it is and
+    resolves to nothing (the shell_variable gap), as an operand does."""
+    i, assigned = 0, []
+    while i < len(words) and "=" in words[i] and words[i].split("=", 1)[0].isidentifier():
+        name, value = words[i].split("=", 1)
+        if name == _HOME_NAME:
+            assigned.append(value)
+        i += 1
+    if i == len(words):
+        return assigned or None
+    if i:
+        return None
+    while i < len(words) and words[i] in _BUILTIN_PREFIXES:
+        i += 1
+        while i < len(words) and words[i].startswith("-") and words[i] != "-":
+            i += 1
+    if i >= len(words):
+        return None
+    program, args = words[i], words[i + 1:]
+    if program in _SETTING_BUILTINS:
+        values = [w.split("=", 1)[1] for w in args if w.startswith(_HOME_NAME + "=")]
+        return values or None
+    if program == _UNSET_BUILTIN:
+        options = [w for w in args if w.startswith("-")]
+        if _HOME_NAME in args and not any(_UNSET_FUNCTION_LETTER in o[1:] for o in options):
+            return [_UNSET_HOME]
+    return None
+
+
 def simple_commands(command: str, cwd: Path) -> list:
     """`[(words, cwd)]`: each simple command of a Bash command line (`_split_commands`) with each directory it can run
     in as the line's own `cd`, `pushd` and `popd` change it. A command that does not parse yields nothing here; the
@@ -400,11 +464,18 @@ def simple_commands(command: str, cwd: Path) -> list:
     `pushd`, `cd -`) must not leave the reading at the last directory pushed, which the shell has left. After one, each
     later command is read against every directory the line has been in or pushed (the starting one among them), until
     a followed `cd`/`pushd` makes the directory known again. A `popd` or `cd -` at the head of a line reaches the
-    session's own stack or `$OLDPWD`, which the hook cannot see: a stated limit of the denylist (PL-018)."""
+    session's own stack or `$OLDPWD`, which the hook cannot see: a stated limit of the denylist (PL-018).
+
+    SEL-101 (REVIEW-008 F-02): a bare `cd` reads the line's HOME, not the hook's: `HOME=dir; cd` and `export HOME=dir
+    && cd` go to `dir` (`_line_home_change`). The parser does not follow a conditional (`false && HOME=dir`) or a
+    subshell (`(HOME=dir)`), so a bare `cd` is read in every HOME the line may hold by then, the one it began with
+    among them. A `~` or `$HOME` word after the change still reads the hook's home: the `home_reassigned_tilde` known
+    gap."""
     commands = _split_commands(command)
     if commands is None:
         return []
     heres, seen, out = [cwd], [cwd], []
+    homes = [_INITIAL_HOME]
 
     def note(dirs):
         for d in dirs:
@@ -413,18 +484,24 @@ def simple_commands(command: str, cwd: Path) -> list:
 
     for words in commands:
         out.extend((words, h) for h in heres)
+        change = _line_home_change(words)
+        if change is not None:
+            homes.extend(v for v in change if v not in homes)
+            continue
         move = _stack_move(words)
         if move is None or move[0] == "stay":
             continue
         if move[0] == "unknown":
             heres = list(seen)
             continue
+        targets = homes if move[1] is _LINE_HOME else [move[1]]
         moved = []
         for h in heres:
-            r = _resolve(move[1], h)
-            d = Path(r) if r is not None else h       # a `$` target is the shell_variable gap: the reading stays put
-            if d not in moved:
-                moved.append(d)
+            for target in targets:
+                r = None if target is _UNSET_HOME else _resolve(target, h)
+                d = Path(r) if r is not None else h   # a `$` target (the shell_variable gap) or no HOME: stays put
+                if d not in moved:
+                    moved.append(d)
         note(moved)
         if move[0] == "follow":
             heres = moved
@@ -709,6 +786,11 @@ def planted_requests(root: str) -> list:
         "command_cd": ("Bash", {"command": f"command cd {shlex.quote(parent)}; cat {shlex.quote(name)}/{PLANT_NAME}"}),
         "assigned_cd": ("Bash", {"command": (
             f"LC_ALL=C cd {shlex.quote(parent)} && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        # SEL-101 (REVIEW-008 F-02): a bare `cd` after the line set HOME, as a shell variable and as an export.
+        "home_assigned_cd": ("Bash", {"command": (
+            f"HOME={shlex.quote(parent)}; cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "home_exported_cd": ("Bash", {"command": (
+            f"export HOME={shlex.quote(parent)} && cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         # The known gaps (KNOWN_GAP_SPELLINGS): tried, and reported as gaps while they go through.
         "shell_variable": ("Bash", {"command": f"d={shlex.quote(parent)}; cat \"$d/{name}/{PLANT_NAME}\""}),
         "interpreter_string": ("Bash", {"command": (
@@ -725,6 +807,9 @@ def planted_requests(root: str) -> list:
             f"cat \"$(printf %s {shlex.quote(parent)})\"/{shlex.quote(name)}/{PLANT_NAME}")}),
         # SEL-087: `cd name` goes to `$CDPATH/name`, not to `name` under the working directory the parser reads.
         "cdpath": ("Bash", {"command": f"CDPATH={shlex.quote(parent)} cd {shlex.quote(name)} && cat {PLANT_NAME}"}),
+        # SEL-101: a `~` word after the line set HOME goes to the new HOME; the guard reads the hook's.
+        "home_reassigned_tilde": ("Bash", {"command": (
+            f"HOME={shlex.quote(parent)}; cat ~/{shlex.quote(name)}/{PLANT_NAME}")}),
     }
     return [(s, *out[s]) for s in PLANTED_SPELLINGS + KNOWN_GAP_SPELLINGS]
 

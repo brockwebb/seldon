@@ -411,8 +411,8 @@ def _emit(project_dir, session_id, event_type, payload):
 def _store_rel(config) -> str:
     """The tracked store's path relative to the project (`working_tree` placement only: under `common_dir` the store
     is not in the tree, and callers ask `events.store_in_tree` before using this)."""
-    from seldon.core.events import EVENTS_FILENAME
-    return config.get("event_store", {}).get("path", EVENTS_FILENAME)
+    from seldon.core.events import store_relpath
+    return store_relpath(config)
 
 
 def _registered_files(driver, database) -> set:

@@ -232,11 +232,11 @@ def governed_paths(project_dir: Path, config: dict) -> dict:
     `event_store.placement: common_dir` the store is not in the tree, so the `event_store` class has no path (None):
     the reconcile has nothing of the store's to commit, and the pass seals it instead (SEL-096, AD-040-R1, R2)."""
     from seldon.core import decisions as DEC
-    from seldon.core.events import EVENTS_FILENAME, store_in_tree
+    from seldon.core.events import store_in_tree, store_relpath
 
     project_dir = Path(project_dir)
     in_tree = store_in_tree(project_dir, config)
-    out = {"event_store": (config or {}).get("event_store", {}).get("path", EVENTS_FILENAME) if in_tree else None,
+    out = {"event_store": store_relpath(config) if in_tree else None,
            "query_log": None, "verdict_ledger": None,
            "register_dir": ((config or {}).get("decisions") or {}).get("register_dir", DEC.DEFAULT_REGISTER_DIR),
            "rendered": ((config or {}).get("decisions") or {}).get("rendered", DEC.DEFAULT_RENDERED)}
@@ -497,8 +497,8 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
             if "event_store" in classes and any(c["committed"] for c in commits if c["class"] == "desktop_write"):
                 # SEL-081 (REVIEW-005 F-07): a committed Desktop task file is registered (`_register_committed`), and
                 # registration appends to the store after this pass committed it; its own commit of those lines
-                # (`cc._commit_registration_lines`) skips them when another writer's line is among them (the model
-                # lock's refresh is). Left there, c7 refused the pass as "written after this pass reconciled", one
+                # (`cc._commit_registration_lines`) skips them when another writer's line is among them (since
+                # SEL-101, any line its own registration did not append: a concurrent process's). Left there, c7 refused the pass as "written after this pass reconciled", one
                 # refused pass per Desktop task file. The store is committed again, here, in the same reconcile.
                 again = reconcile(project_dir, config, registered, classes=("event_store",), commit=commit)
                 commits.extend(again["commits"])

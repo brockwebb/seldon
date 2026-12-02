@@ -106,6 +106,12 @@ def test_sel085_dedupe_links_collapses_a_repeated_edge_and_a_replay_agrees(neo4j
     _link(cli_project, neo4j_driver, domain_config, iid, tid, "ResearchTask", "remediated_by")
     _link(cli_project, neo4j_driver, domain_config, iid, tid, "ResearchTask", "remediated_by")
     _link(cli_project, neo4j_driver, domain_config, iid, sid, "Script", "verified_by")
+    # SEL-101 (REVIEW-008 F-13): `link_created` now projects idempotently, so the second line above adds no edge. The
+    # copy `dedupe-links` exists to repair is one an older projection (`CREATE`) left in the graph: planted as that.
+    assert _edge_counts(neo4j_driver, iid)[("REMEDIATED_BY", tid)] == 1
+    with neo4j_driver.session(database=NEO4J_DB) as s:
+        s.run("MATCH (i:Artifact {artifact_id: $i}), (t:Artifact {artifact_id: $t}) CREATE (i)-[:REMEDIATED_BY]->(t)",
+              i=iid, t=tid)
     assert _edge_counts(neo4j_driver, iid)[("REMEDIATED_BY", tid)] == 2
     before = _link_events(cli_project, iid)
 

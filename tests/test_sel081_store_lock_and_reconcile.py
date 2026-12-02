@@ -184,11 +184,14 @@ def dispatch_project(tmp_path):
     return make_project(tmp_path)
 
 
-def _lease(p: Path, pid: int, acquired: datetime) -> None:
+def _lease(p: Path, pid: int, acquired: datetime, store_code: dict | None = None) -> None:
+    """SEL-101 (REVIEW-008 F-14): "current" is the store code digest the lease recorded at acquire, not its time; a
+    lease with no `store_code` is a holder from before SEL-101, so older."""
     lease = p / ".seldon" / "dispatch.lock"
     lease.parent.mkdir(parents=True, exist_ok=True)
     lease.write_text(json.dumps({"holder": f"dispatcher:h:{pid}", "pid": pid,
-                                 "acquired_at": acquired.isoformat().replace("+00:00", "Z")}), encoding="utf-8")
+                                 "acquired_at": acquired.isoformat().replace("+00:00", "Z"),
+                                 **({"store_code": store_code} if store_code else {})}), encoding="utf-8")
 
 
 def test_sel081_go_names_a_lease_holder_that_started_before_the_store_code_changed(dispatch_project):
@@ -202,7 +205,7 @@ def test_sel081_go_names_a_lease_holder_that_started_before_the_store_code_chang
 
 def test_sel081_go_is_silent_for_a_current_or_dead_holder(dispatch_project):
     from seldon.commands import go as G
-    _lease(dispatch_project, os.getpid(), datetime.now(timezone.utc) + timedelta(hours=1))
+    _lease(dispatch_project, os.getpid(), datetime.now(timezone.utc) + timedelta(hours=1), EV.store_code())
     assert G._get_store_lock_notice(str(dispatch_project)) is None
     dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
     _lease(dispatch_project, int(dead.stdout), datetime(2020, 1, 1, tzinfo=timezone.utc))

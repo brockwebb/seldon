@@ -1192,10 +1192,11 @@ def refresh(*, home: Path | None = None, force: bool = False, version: str | Non
             # AD-035-R13: `--force` refreshed while these runs held the lock; the bump says whose run it moved under.
             event["payload"]["forced_over_holders"] = holders
         append_event(root, event)
-        from seldon.core.events import EVENTS_FILENAME, store_in_tree
+        from seldon.core.events import store_in_tree, store_relpath
         if store_in_tree(root):
             # SEL-096 (AD-040-R1): a common-directory store is sealed by the pass, never committed with the lock.
-            touched.append(EVENTS_FILENAME)
+            # SEL-101 (F-08): the store's one path accessor; `store_in_tree` has validated the root's block.
+            touched.append(store_relpath())
     committed = None
     msgs = []
     if commit:
