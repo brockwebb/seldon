@@ -1,3 +1,4 @@
+seq: 489
 event: accept
 id: seldon:AD-036-R40
 date: '2026-12-02'
@@ -41,3 +42,5 @@ consumer:
 - tests/test_sel095_addendum_family_verdict.py
 written_by: seldon decision 0.1.0
 provisional_id: 3fcfe20046ffffaf06c1037f8e978753a05dc61d5b149a0dee97be2d39150d95
+prev_hash: b8119c769f64f0939b40c9e731d479b50a93476637573cf82dc2dc37205ad51f
+record_hash: 266db391e94bb84d675d68d4a5fb08daed4f5f1d533c97f66957b1ac45f0700c

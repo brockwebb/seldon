@@ -1,3 +1,4 @@
+seq: 490
 event: amend
 id: seldon:AD-036-R37
 date: '2026-12-02'
@@ -11,3 +12,5 @@ amendment:
   text: An addendum or erratum named by path is verified as its family, base note with every addendum and erratum, recorded under the base (AD-036-R40, AD-036 ADDENDUM 22 section 3); registration verifies each family once.
 written_by: seldon decision 0.1.0
 provisional_id: 6837de62a595234831a83aa1f4ebdd95a6b4d8be224ce048b26b457ad9b21193
+prev_hash: 266db391e94bb84d675d68d4a5fb08daed4f5f1d533c97f66957b1ac45f0700c
+record_hash: 42f58c0e3918391c4b6ec62c48fbfcd75ad2722fb18e4de08a0ee74ca05d3318
