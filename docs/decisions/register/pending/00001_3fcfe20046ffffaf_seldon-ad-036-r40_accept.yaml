@@ -1,0 +1,43 @@
+event: accept
+id: seldon:AD-036-R40
+date: '2026-12-02'
+decided_by: cc:da172847
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_22_c14_judges_a_governing_addendum_or_erratum_by_its_familys_verdict.md:63: AD-036-R40'
+- cc_tasks/2026-12-01_SEL-095_c14_judges_a_governing_addendum_by_its_familys_verdict_base_note_and_sibling_addenda_together.md
+reason: 'SEL-095 Part A: 44 of SEL-089''s 52 FAILs were members judged without their base (docs/evidence/sel095/family_reverify.md); R7 makes the section the family''s'
+kind: decision
+status: accepted
+statement: 'An addendum or erratum of a design note is judged, wherever a gate reads its verdict (c14, registration''s holds, the missing-verdict verify, the dispatcher''s verdict work), by its family''s verdict: its base note read together with every addendum and erratum of that base, verified and recorded under the base''s path, and counted only when that verdict read the base''s current bytes and every member''s path and current bytes, no more and no fewer; `seldon prior-art verify` on a member verifies its family; a member whose base does not resolve to exactly one note beside it is judged as itself, as before'
+source:
+  path: docs/design/AD-036_ADDENDUM_22_c14_judges_a_governing_addendum_or_erratum_by_its_familys_verdict.md
+  lines:
+  - 63
+  - 73
+  sha256: 016cd624cbc24d0526a43e4d36b56da5526b7fb041d56f2a9d5376ce006aa8b7
+  text: |
+    - **AD-036-R40. An addendum or erratum of a design note is judged, wherever a gate reads its verdict (c14,
+      registration's holds, the missing-verdict verify, the dispatcher's verdict work), by its family's verdict: its base
+      note read together with every addendum and erratum of that base, verified and recorded under the base's path, and
+      counted only when that verdict read the base's current bytes and every member's path and current bytes, no more and
+      no fewer; `seldon prior-art verify` on a member verifies its family; a member whose base does not resolve to exactly
+      one note beside it is judged as itself, as before.**
+      Why: R7 makes a note's section the family's, and `verify_note(base)` already read it that way. Why the full family
+      key: a base verdict recorded before a member joined never read that member, and must not clear it (BagIt's
+      completeness). A bad receipt in any member still fails the whole family, as it did among siblings before. The base
+      resolves by name: first the member's name up to its first marker, then the one non-member note with the same AD-/DN-
+      identifier. Two candidates are never guessed between.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_22_c14_judges_a_governing_addendum_or_erratum_by_its_familys_verdict.md
+  anchor: AD-036-R40
+consumer:
+- cc_tasks/2026-12-01_SEL-095_c14_judges_a_governing_addendum_by_its_familys_verdict_base_note_and_sibling_addenda_together.md
+- seldon/core/prior_art.py
+- seldon/core/governing_commit.py
+- seldon/core/verdict_work.py
+- tests/test_sel095_addendum_family_verdict.py
+written_by: seldon decision 0.1.0
+provisional_id: 3fcfe20046ffffaf06c1037f8e978753a05dc61d5b149a0dee97be2d39150d95

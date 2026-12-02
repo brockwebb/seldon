@@ -1,0 +1,601 @@
+{
+ "source": "docs/evidence/sel089/verify_checkpoint.jsonl",
+ "no_gate": [],
+ "members": [
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_01.md",
+   "old_event": "ab2b987308c8473f91e2402e6bfa10ed",
+   "old_sha256": "8ba311886c98c5fa957ef6171d0aec27f941b0dcfbddd66e0bc49cc4cd35772f",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_02.md",
+   "old_event": "ee0d8a1bb29547fa9b097a3610ac26b7",
+   "old_sha256": "44196f274e55f5946afe8735be409fa9b22511d47dae0de4312863a3f986848d",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal_ADDENDUM_03.md",
+   "old_event": "3c0c26def1ac4ae88731c2684b560507",
+   "old_sha256": "f6dad09890f9d4c4e8cf9df6e27dcff37a3f3ffeb42c4b065995cf3ef3536998",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_01.md",
+   "old_event": "aead22f91b7c4e2395583d027313c692",
+   "old_sha256": "163fbc31de4ff57c6081c459b2670a4aed5d6aca4a0e20b27288029ab6ee38dd",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_02.md",
+   "old_event": "6c12c134d7214097ac7fc445fd1be5bc",
+   "old_sha256": "dc9709f2a2396010a98eba56c1824bf5176d1ad87d7a73e05074a935d3da7569",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_03.md",
+   "old_event": "5ebf1ad0478e4ed682fa652eca268960",
+   "old_sha256": "5ba22d8b7b2719feefe9b64ffe27198538ad3cf60d4de733083cdc2e8a7d7caf",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_04.md",
+   "old_event": "b27bc1ad75164fa48755fe3293989ad6",
+   "old_sha256": "4e4594ef05ca48cb8db4b45d610142b36a6b41eac8d329d574def06ff4b73fa2",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_05.md",
+   "old_event": "4a20d956c9cd443bb2d9be5cd3f6fd43",
+   "old_sha256": "fb70b5c8c63cc675f9fd22b676ff76631f942a1ebd14b4c255a69ab5b6e8b07f",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_06.md",
+   "old_event": "c9122fc66e4947f0b18fa59c6d500e0d",
+   "old_sha256": "e913001d0427e9b66321373cd56d960cbf5831d407f904a504198436bbc6e247",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_07.md",
+   "old_event": "2ca28fe0c3384b38bdd8c7295c0f553b",
+   "old_sha256": "d0cb4a58e9cea7762c23e23556b406bc9a2ec2202751683b62cd72a7a29f3d7e",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-09-15_DN-006_standing_dispatcher_ADDENDUM_08.md",
+   "old_event": "b98dcf04bb9344379f3d8a2f696f0be7",
+   "old_sha256": "711ef29882f5aa88e263ef4c582298e0300adffe7d707739d19fcbb0d2bdc07a",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-09-15_DN-006_standing_dispatcher.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-10-04_DN-011_dcat_us_3_intake_ADDENDUM_01.md",
+   "old_event": "3a6bafb196f546b1a8374ed53157f1a6",
+   "old_sha256": "7972488f742fe74f1ae02ef4cb5aa962080960ab28a20c0d5b67440fed7a67ca",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-04_DN-011_dcat_us_3_intake.md",
+   "resolved": true
+  },
+  {
+   "repo": "ai-readiness-kg",
+   "note": "docs/design/2026-10-07_DN-013_ADDENDUM_01_split_r1_and_r3_premise.md",
+   "old_event": "e57372e105bf40cba13aeee102989be9",
+   "old_sha256": "75b34ecdbd4a243e9160fec4f50db29812751486823b6f6c49cbb1ff2bbfc3c0",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md",
+   "resolved": true
+  },
+  {
+   "repo": "factory",
+   "note": "docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md",
+   "old_event": "e49d341718cc4febb955a25a8ec4c348",
+   "old_sha256": "1d04c5e3878139858a2083e8df54bf0c34534f5e06798f98394d4efe0a60a84b",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md",
+   "resolved": false
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-24_DN-008_ADDENDUM_00_v2_measured_not_served.md",
+   "old_event": "196b572db8f447858243e08a89740ae1",
+   "old_sha256": "98a39804e25f6933858890bfb2a57bce0602a3ea13a2776f7826f81b06574af5",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-24_DN-008_what_a_no_verdict_means_and_does.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-25_DN-009_ADDENDUM_00_e4_moved_up_deck_demoted_tevv_parked.md",
+   "old_event": "f377f8c54b0842b2a6d7efa640082753",
+   "old_sha256": "31eb85b17691a8f9caff1bf8b33f68418ea1dc37698467224f31d4fafd2209a4",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-25_DN-009_ADDENDUM_01_deck_parked_brief_verdict_data_layer_first.md",
+   "old_event": "d3572094255c484eaf517bc9b1b57cce",
+   "old_sha256": "d7b355ae3f308b699eaeb33e240759fc5d93f54e8eb8d444d51ea99c3070b030",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-25_DN-010_ADDENDUM_00_caller_supplied_values.md",
+   "old_event": "4c78bf6fd16f4cfb967017c99dc346b7",
+   "old_sha256": "556d438bafd204b192d90689b7c415f5fc89f78b91219ad65df08a84268276d5",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-010_evidence_store_and_labels.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-25_DN-011_ADDENDUM_00_d3_as_built.md",
+   "old_event": "6616eae1f8df4e69b030d252832cfff2",
+   "old_sha256": "347808341dcfac187969986fa711b160190bdba1cccef83d3df6130818b05f61",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-011_the_orchestrator_and_its_harness.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-25_DN-012_ADDENDUM_00_what_the_held_sources_say.md",
+   "old_event": "5d0518beb5804d22bad40af568b7f2d9",
+   "old_sha256": "2a915b47ddcd0fbfb1d25c7f0d6056556313d8cc5fcfb65bce6c43746004e9ab",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-012_the_workbench_who_it_is_for_and_what_it_shows.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-26_DN-013_ADDENDUM_00_what_the_held_sources_say.md",
+   "old_event": "3ac732638f9e4ce2af22871faedcd4bc",
+   "old_sha256": "f896ee104e0b874cb4761fbdd2e9cdfb41edcbae3ec8b6df286c4af134035670",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-26_DN-013_a_location_is_a_shape_with_a_derivation_and_an_accuracy.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-27_DN-012_ADDENDUM_01_data_first_the_brief_is_assembly.md",
+   "old_event": "b9b90ec3530247e3b842958ed92c39f8",
+   "old_sha256": "4474d75b8bdc259457dcdb54bff3e7579fb23b36c504e14805bca5a901f41a0b",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-012_the_workbench_who_it_is_for_and_what_it_shows.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-27_DN-016_ADDENDUM_00_what_the_held_sources_say_about_the_stability_class.md",
+   "old_event": "19ed58d3bcd5479aacb3f86a8b57185b",
+   "old_sha256": "b5ba84324f60a92412e2126b17bf6e6da0b913217d8dcebf41e822a5fc96ed0c",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-27_DN-016_weather_over_the_response_window_radar_forecast_and_stability_class_as_data.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-28_DN-017_ADDENDUM_00_the_external_references_are_held_or_reference_only.md",
+   "old_event": "f620c7a7f2a04d4aad1ea058cccde2f1",
+   "old_sha256": "bbceac9a01da98fe46ac679a0d02adc11257bc05c5b11a00d7e285434b466413",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-28_DN-017_low_ground_probe_before_use_and_the_sunset_hour.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-28_DN-018_ADDENDUM_00_the_sources_held_the_engine_premise_corrected_and_the_quantity_is_given_not_defaulted.md",
+   "old_event": "c7fb6df011514f6484d8a1c104d08bdb",
+   "old_sha256": "dfa2b14e091f61fbec8c767d9e2d72ed334cba7da1f62a1c60ea27435601686c",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-28_DN-018_a_first_order_puff_beside_the_erg_footprint_routed_by_material_class.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_display_design_and_four_conduct_corrections.md",
+   "old_event": "2310c06ef4aa44a3af8d16c6b3660e76",
+   "old_sha256": "7a8d34e267a8c28d70f259fcbd1beda5c47d9caa14a181576b7be14707758e6e",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-012_the_workbench_who_it_is_for_and_what_it_shows.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-01_DN-009_ADDENDUM_02_e6_timing_amended_by_dn018_and_the_puff_disclosed.md",
+   "old_event": "0e388f06516f4d97ae0954de06040a7f",
+   "old_sha256": "71a3eb412d6def6149f6f4d039ee9f3e580f8861a6566e786ab21c76ac64e31e",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-03_DN-005_ADDENDUM_00_the_licence_route_is_the_kits_text_record_revision.md",
+   "old_event": "801bd5e395a5434a824c41788a8263ea",
+   "old_sha256": "6f5d92add2472df37349656ec40f2e00d2bda760971173189ce6d2e7d56a9f52",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-20_DN-005_tool_build_order.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-04_DN-009_ADDENDUM_03_the_modelled_tier_moves_up_the_brief_becomes_live_and_weather_is_a_layer.md",
+   "old_event": "b6c901996c52488589cc3654ca41a35e",
+   "old_sha256": "bd1303522d7ecea47f50b4392780d28741ddc19eeabcf49d194e882fe8a72fd2",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-04_DN-009_ADDENDUM_04_erratum_the_1991_evaluation_and_slabs_licence_and_the_order_to_submission.md",
+   "old_event": "e372b9bb59fa402ea44c45a3fe12b60c",
+   "old_sha256": "986b11786d55eda96921da6d150d12143944638f07a754959614230f085a5b94",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-06_DN-009_ADDENDUM_05_the_standing_band_is_ten_million_tokens_for_the_submission_window_and_the_manifest_logs_every_rejection.md",
+   "old_event": "e7e197c82e644c5fb3efe4215b30dc0a",
+   "old_sha256": "0a378f32d0780e86abac69796ba178d42dfa24d5d23057b9515c1b287c1eabe9",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-06_DN-020_ADDENDUM_00_a_python_slab_is_tried_before_the_fortran_container_and_a_ports_tolerance.md",
+   "old_event": "de024e9767ad4db3aa8e47eaf6433041",
+   "old_sha256": "b6293a4381f7a6d71290b469b4f00a8100675fb29fb7e95025d0791db586e1d9",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-04_DN-020_the_dense_gas_tier_slab_first_a_source_term_from_the_container_and_a_models_container_beside_the_server.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-06_DN-020_ADDENDUM_01_four_classes_not_one_a_footprint_per_class_a_level_of_concern_per_class_and_the_fixtures_carry_quantities.md",
+   "old_event": "5ec99e9520c242b99fd3367dbf947018",
+   "old_sha256": "435339badf66d12d8fe81f6fff6fe82e4f2931bf7428d50945685e679520299e",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-04_DN-020_the_dense_gas_tier_slab_first_a_source_term_from_the_container_and_a_models_container_beside_the_server.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-06_DN-020_ADDENDUM_02_any_material_not_a_seed_set_properties_resolved_at_runtime_every_guide_routed_and_the_fixtures_are_demonstrations.md",
+   "old_event": "8c61017c4227467db1599440353be2f6",
+   "old_sha256": "14825943eb60ed7f8c51082f0ed41910f55398f1b5ac702ff54991a0fb114b2b",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-04_DN-020_the_dense_gas_tier_slab_first_a_source_term_from_the_container_and_a_models_container_beside_the_server.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-11_DN-027_ADDENDUM_00_a_proposed_answer_on_the_harm_bands_aegl_tiers_matched_to_exposure_duration_not_adopted.md",
+   "old_event": "d1733fc61f8f4b8db8e23495da51299a",
+   "old_sha256": "18eac380449fb7864efaa91031316abd4bd66a05be0dcbb185ceef11ab623c6d",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-11_DN-027_the_operators_review_of_2026-11-11_what_was_decided_and_which_task_carries_each_decision.md",
+   "resolved": true
+  },
+  {
+   "repo": "hazbrief-mcp",
+   "note": "docs/design/2026-11-12_DN-026_ADDENDUM_00_the_display_science_hbd147_names_for_the_levels_colours_and_patterns.md",
+   "old_event": "30ee506fe8114fd799f85b8e005ee535",
+   "old_sha256": "0ca9b42fe83d8a71fc6843ec7be223f1731bc6b37b30ea9c5ce64af9238dfe25",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-12_DN-026_one_engine_per_release_by_the_held_criterion_and_one_cloud_drawn_by_health_effect_level.md",
+   "resolved": true
+  },
+  {
+   "repo": "seldon",
+   "note": "docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md",
+   "old_event": "408a00aae19f41609b67a2640a1f1500",
+   "old_sha256": "35bfaa6db2e7caca82b3a89c7b2a5cc8d96411aeb9f53a392d8030c4baeda222",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture.md",
+   "resolved": true
+  },
+  {
+   "repo": "seldon",
+   "note": "docs/design/seldon_architectural_decisions_erratum_01_saga_doi.md",
+   "old_event": "567eb39911a1477f8f06be88e515e6a3",
+   "old_sha256": "4e14fdfc71bc1f8b730c627b8dc4ff8c5ff897d0db3d9faad45a63b9d2aa83b7",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/seldon_architectural_decisions.md",
+   "resolved": true
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-11-15_DN-062_ADDENDUM_01_the_escaping_test_errors_by_name_and_the_keys_are_set_before_the_pass.md",
+   "old_event": "d6225ad870f94d0dbbbc0c02e4a20fdf",
+   "old_sha256": "2bab49fcdfa9d5e00fe8ee1c84163d6c9cfda44240671d3e91f790937e0c41a4",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-15_DN-062_the_no_unasked_model_call_check_reads_the_pass_s_own_run.md",
+   "resolved": true
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-11-26_DN-034_ADDENDUM_01_a_private_graph_takes_free_copies_and_a_new_graph_is_private.md",
+   "old_event": "00cf2af59e2d424ba8c17fdd6bdfd35c",
+   "old_sha256": "c3ebdfe041d9d47e3e50a18943f00e632ffc5dee44a6d1556baeb2b59bcedfc7",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-01_DN-034_licence_recorded_always_enforced_at_distribution.md",
+   "resolved": true
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-11-26_DN-041_ADDENDUM_01_a_decision_row_is_captured_once_and_a_direct_decision_is_ordered_after_it.md",
+   "old_event": "88201328fdfa45fda416d870e528f123",
+   "old_sha256": "e98e4864a4740e282841f2cb5e6e0a971f716421e318b2be3523d5a865e64c6f",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-03_DN-041_decisions_outrank_derived_fields_gates_cheap_first_report_all.md",
+   "resolved": true
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md",
+   "old_event": "56155b192d05447e8dc66aaf99dc0f44",
+   "old_sha256": "459b6d2eeb2b9df83f86b5b506bfa94bac7a8bc1a372da2e74f56bfd10bb136f",
+   "old_problems": [
+    "missing: no `## Prior art` section (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md",
+   "resolved": false
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-11-29_DN-035_ADDENDUM_01_a_node_may_have_its_own_disk_floor_and_a_measured_need_is_proposed.md",
+   "old_event": "57e0bb555f064c2eadc5134235770430",
+   "old_sha256": "925884f09ef4a44e8b06992f901e7b2f742502ca2731465964c6635480644d0e",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-02_DN-035_seed001_measured_mapping_context_screen_disk.md",
+   "resolved": true
+  },
+  {
+   "repo": "squiddy",
+   "note": "docs/design/2026-12-01_DN-035_ADDENDUM_02_the_kits_default_floor_is_15_gb_on_the_operators_word.md",
+   "old_event": "6ba37d4fbd8144d49663039fe3166fef",
+   "old_sha256": "55a24d54140c519f23f5f09a63795dcc916d482e73b2c82489510a1aa8e952ba",
+   "old_problems": [
+    "missing: no `### External` subsection (AD-036-R1)",
+    "missing: no `### Internal` subsection (AD-036-R1)"
+   ],
+   "family": "docs/design/2026-10-02_DN-035_seed001_measured_mapping_context_screen_disk.md",
+   "resolved": true
+  }
+ ],
+ "unverified": {
+  "ai-readiness-kg": {
+   "rows": [
+    {
+     "note": "docs/design/2026-09-15_DN-005_reorientation_the_framework_is_the_goal.md"
+    },
+    {
+     "note": "docs/design/2026-09-15_DN-006_standing_dispatcher.md"
+    },
+    {
+     "note": "docs/design/2026-10-04_DN-011_dcat_us_3_intake.md"
+    },
+    {
+     "note": "docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md"
+    }
+   ]
+  },
+  "factory": {
+   "rows": [
+    {
+     "note": "docs/design/2026-11-30_DN-010_what_fct10_settled_a_missing_piece_is_work_he_is_one_node_stops_by_stakes_and_the_disk.md"
+    }
+   ]
+  },
+  "hazbrief-mcp": {
+   "rows": [
+    {
+     "note": "docs/design/2026-10-24_DN-008_what_a_no_verdict_means_and_does.md"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-009_the_application_and_its_roadmap.md"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-010_evidence_store_and_labels.md"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-011_the_orchestrator_and_its_harness.md"
+    },
+    {
+     "note": "docs/design/2026-10-25_DN-012_the_workbench_who_it_is_for_and_what_it_shows.md"
+    },
+    {
+     "note": "docs/design/2026-10-26_DN-013_a_location_is_a_shape_with_a_derivation_and_an_accuracy.md"
+    },
+    {
+     "note": "docs/design/2026-10-27_DN-016_weather_over_the_response_window_radar_forecast_and_stability_class_as_data.md"
+    },
+    {
+     "note": "docs/design/2026-10-28_DN-017_low_ground_probe_before_use_and_the_sunset_hour.md"
+    },
+    {
+     "note": "docs/design/2026-10-28_DN-018_a_first_order_puff_beside_the_erg_footprint_routed_by_material_class.md"
+    },
+    {
+     "note": "docs/design/2026-10-20_DN-005_tool_build_order.md"
+    },
+    {
+     "note": "docs/design/2026-11-04_DN-020_the_dense_gas_tier_slab_first_a_source_term_from_the_container_and_a_models_container_beside_the_server.md"
+    },
+    {
+     "note": "docs/design/2026-11-11_DN-027_the_operators_review_of_2026-11-11_what_was_decided_and_which_task_carries_each_decision.md"
+    },
+    {
+     "note": "docs/design/2026-11-12_DN-026_one_engine_per_release_by_the_held_criterion_and_one_cloud_drawn_by_health_effect_level.md"
+    }
+   ]
+  },
+  "seldon": {
+   "rows": [
+    {
+     "note": "docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture.md"
+    },
+    {
+     "note": "docs/design/seldon_architectural_decisions.md"
+    }
+   ]
+  },
+  "squiddy": {
+   "rows": [
+    {
+     "note": "docs/design/2026-11-15_DN-062_the_no_unasked_model_call_check_reads_the_pass_s_own_run.md"
+    },
+    {
+     "note": "docs/design/2026-10-01_DN-034_licence_recorded_always_enforced_at_distribution.md"
+    },
+    {
+     "note": "docs/design/2026-10-03_DN-041_decisions_outrank_derived_fields_gates_cheap_first_report_all.md"
+    },
+    {
+     "note": "docs/design/2026-11-29_DN-027_ADDENDUM_01_kit_changed_fires_only_when_the_graphs_re_render_would_differ.md"
+    },
+    {
+     "note": "docs/design/2026-10-02_DN-035_seed001_measured_mapping_context_screen_disk.md"
+    }
+   ]
+  }
+ }
+}

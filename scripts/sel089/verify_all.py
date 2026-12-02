@@ -136,7 +136,9 @@ class Checkpoint:
 
 
 def run_one(u: dict, cfg: dict, checkouts: Path, attempt: int) -> dict:
-    argv = [a.replace("{python}", sys.executable) for a in cfg["verify_argv"]] + [u["note"]]
+    # {root} is the seldon checkout holding this script (SEL-095: a run of a branch's verify sets PYTHONPATH to it).
+    argv = [a.replace("{python}", sys.executable).replace("{root}", str(ROOT))
+            for a in cfg["verify_argv"]] + [u["note"]]
     started = time.monotonic()
     row = {"key": unit_key(u), "repo": u["repo"], "note": u["note"], "sha256": u["sha256"], "attempt": attempt,
            "started": now()}

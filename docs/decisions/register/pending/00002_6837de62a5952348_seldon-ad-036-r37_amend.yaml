@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-036-R37
+date: '2026-12-02'
+decided_by: cc:da172847
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_22_c14_judges_a_governing_addendum_or_erratum_by_its_familys_verdict.md:79: R37 is amended'
+reason: 'SEL-095: R40 replaces the old c14 reading that R37''s parenthetical described'
+amendment:
+  clause: (an addendum named by path is verified as itself)
+  text: An addendum or erratum named by path is verified as its family, base note with every addendum and erratum, recorded under the base (AD-036-R40, AD-036 ADDENDUM 22 section 3); registration verifies each family once.
+written_by: seldon decision 0.1.0
+provisional_id: 6837de62a595234831a83aa1f4ebdd95a6b4d8be224ce048b26b457ad9b21193

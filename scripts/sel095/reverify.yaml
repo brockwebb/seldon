@@ -1,0 +1,20 @@
+# SEL-095 Part A step 3 checkpoint plan (CLAUDE.md section 15), read by scripts/sel089/verify_all.py (reused, as the
+# task says). Every tunable of the run is here.
+#
+# Unit: one family root (`scripts/sel095/families.py` output), keyed (repository, root path, sha256 of the root's
+# bytes), in its own repository, recorded in that repository's ledger and committed there (AD-036-R10, R11), as
+# SEL-089 did. The verify must be THIS branch's: before the merge an installed `seldon` is main's, whose verify does
+# not read an erratum with its base. So PYTHONPATH names the checkout holding the script ({root}) and `-P` keeps the
+# working directory off sys.path (seldon's own primary checkout has a `seldon/` package that would shadow it).
+verify_argv: ["env", "PYTHONPATH={root}", "{python}", "-P", "-m", "seldon", "prior-art", "verify", "--json"]
+
+checkpoint: docs/evidence/sel095/reverify_checkpoint.jsonl
+progress_log: docs/evidence/sel095/reverify_progress.log
+
+pilot_units: 3                 # measure seconds per unit on these, then project the run
+progress_every_s: 60
+wall_clock_ceiling_s: 7200     # 2 h: SEL-089 measured 51.5 s per unit on its pilot; 25 units at 3 lanes is ~10 min
+model_call_ceiling: 0          # verify is deterministic; no model call (recorded, not enforced)
+unit_timeout_s: 2400           # as SEL-089: a verify that rebuilds old library releases has taken >10 min
+attempts: 2
+lanes: 3                       # one repository per lane; each repository's units stay serial (one ledger)
