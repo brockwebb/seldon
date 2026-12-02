@@ -288,9 +288,22 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
         running["disk_stale"] = reservation["stale"]
     rows = D.fifo([D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
                               launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running)
-                   for t in tasks], lane)
+                   for t in tasks], lane, first=_redrive_first(project_dir, cfg))
     LANE.mark_lane_rows(rows, list(lane_running), lane)
     return band, rows
+
+
+def _redrive_first(project_dir, cfg) -> set:
+    """SEL-098 (AD-034-R46): under `dispatch.concurrency: optimistic`, the tasks whose redrive goes first among
+    launches (each a kept branch holding paths, `optimistic.redrive_first`); empty under `declared`, which reads
+    nothing here and orders exactly as before."""
+    from seldon.core import optimistic as OP
+    if not OP.is_optimistic(cfg):
+        return set()
+    from seldon.core import worktree as WT
+    from seldon.core.events import read_events
+    return OP.redrive_first(project_dir, cfg["branch"], read_events(project_dir),
+                            lambda paths: WT.union_files(project_dir, paths))
 
 
 def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run) -> None:
@@ -850,6 +863,9 @@ def dispatch_status(as_json):
                "premise_waits": _open_premise_waits(project_dir, rows),
                # SEL-065 (factory 5cf5bdaf items 2, 3): what holds parallel dispatch, named.
                "parallel": parallel_hold(project_dir, config),
+               # SEL-098 (AD-034-R45): the concurrency in force and, under `optimistic`, R45's reading against the
+               # opt-in record's baseline.
+               "concurrency": concurrency_state(project_dir, config, cfg),
                "open_huddles": _open_huddles(project_dir),
                # SEL-062 (AD-034-R38 amended, F-18): the schedule's age is shown when no pass runs to act on it.
                "full_gate": _full_gate_age(project_dir, cfg),
@@ -888,6 +904,7 @@ def dispatch_status(as_json):
     click.echo(f"  max_parallel : {cfg['max_parallel']}  (every task in a worktree under "
                f"{D.CLI_WORKTREE_DIR}/, gate: {cfg['gate_command']})")
     click.echo(f"  parallel     : {payload['parallel']['line']}")
+    click.echo(f"  concurrency  : {payload['concurrency']['line']}")
     for tid, w in payload["premise_waits"].items():
         for r in w.get("waiting") or []:
             click.echo(f"  waiting      : {tid[:8]} " + (f"until {r['until']}" if r.get("until") else "until it holds")
@@ -2983,6 +3000,17 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
             "baseline": base,
             "line": (f"opted in (AD-037-R9); max_parallel above 1 takes effect; compare with the record's baseline "
                      f"(AD-037 ADDENDUM 10): {measured}; {said}")}
+
+
+def concurrency_state(project_dir: Path, config: dict, cfg: dict) -> dict:
+    """SEL-098 (AD-034-R45): `optimistic.state` for `seldon dispatch status`. The register is read only under
+    `optimistic`, where the opt-in record's baseline is what the reading is compared with."""
+    from seldon.core import optimistic as OP
+    from seldon.core import qc
+    from seldon.core.events import read_events
+    if not OP.is_optimistic(cfg):
+        return OP.state(project_dir, cfg, [], [])
+    return OP.state(project_dir, cfg, read_events(project_dir), qc.parallel_records(project_dir, config))
 
 
 def premise_waits(events: list) -> dict:

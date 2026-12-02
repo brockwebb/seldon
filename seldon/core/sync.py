@@ -105,6 +105,9 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         # SEL-034 (AD-038-R25) and SEL-096 (AD-040-R4): a kept session's lines were discarded. The record projects
         # nothing itself; under `common_dir` replay applies it by skipping the lines it withdraws (`withdrawn_ids`).
         "events_discarded",
+        # SEL-098 (AD-034-R46): a merge round waited on a kept branch's held paths, or waited `kept_hold_s` and went on.
+        "kept_hold_waited",
+        "kept_hold_lapsed",
     }
 )
 

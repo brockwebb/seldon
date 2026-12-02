@@ -53,6 +53,7 @@ from seldon.core import events as EV
 from seldon.core import gate_record as GR
 from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
+from seldon.core import optimistic as OP
 from seldon.core import worktree as WT
 from seldon.core.artifacts import create_artifact, create_link, update_artifact, walk_to_completed
 
@@ -477,7 +478,7 @@ def _declared(project_dir: Path, cfg: dict, source_file: str | None) -> dict:
         return D.parse_concurrency(None, None, {})
     raw = D.parse_concurrency_headers(path.read_text(encoding="utf-8", errors="surrogateescape"))
     conc = D.parse_concurrency(raw[D.HEADER_EXCLUSIVE], raw[D.HEADER_TOUCHES],
-                               cfg.get("resources") or {})
+                               cfg.get("resources") or {}, optimistic=OP.is_optimistic(cfg))
     return conc if conc["error"] is None else {**conc, "exclusive": True}
 
 
@@ -1632,6 +1633,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     from seldon.core import edge_writes as EW
     task_edges = EW.task_edges(driver, database, finish["task_id"])
     edge_rows = EW.edge_rows(project_dir, cfg["branch"], _read_events(project_dir), task_edges) if task_edges else []
+    hold = _kept_hold(project_dir, cfg, driver, database, session_id, finish["task_id"], wt)
 
     for attempt in range(1, cfg["merge_attempts"] + 1):
         # Every round, not once: a gate that rewrote a tracked file would otherwise surface
@@ -1639,6 +1641,13 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         dirt = WT.dirty_paths(wt, exclude=linked)
         if dirt:
             return blocked("uncommitted_changes", dirt, attempt=attempt)
+        if hold is not None:
+            # SEL-098 (AD-034-R46): before this round's rebase, outside the lease, the branch's own measured writes
+            # (fork..HEAD, as the round reads them below) against every kept branch's held paths. A meet waits,
+            # re-measured each poll, for at most `kept_hold_s` over the whole merge; then the round proceeds and the
+            # lapse is on record. Main is read after the wait, so a holder that landed meanwhile is rebased over.
+            own_fork = WT.git(wt, "merge-base", "HEAD", WT.rev(project_dir, cfg["branch"])).stdout.strip()
+            hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
         main_sha = WT.rev(project_dir, cfg["branch"])
         fork = WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip()
         writes = WT.changed_files(wt, fork, "HEAD")
@@ -1800,6 +1809,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 merge["lane"] = True
             if edge_rows:
                 merge[EW.RECORD_KEY] = EW.met(edge_rows, writes, lambda paths: WT.union_files(wt, paths))
+            held_record = hold.record() if hold is not None else None
+            if held_record is not None:
+                merge[OP.MERGE_KEY] = held_record
             flush_deduped()
             numbered = number_merged_register(project_dir, config, session_id, finish["task_id"], branch,
                                               driver=driver, database=database, domain_config=domain_config)
@@ -1810,6 +1822,34 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             return
     reason, files, detail = last
     return blocked(reason, files, **detail)
+
+
+def _kept_hold(project_dir: Path, cfg: dict, driver, database, session_id, task_id: str, wt: Path):
+    """SEL-098 (AD-034-R46): this merge's `optimistic.KeptHold`, or None under `declared` (where none of R46 runs).
+
+    The held paths are measured afresh at every check: the store is read again (a holder's redrive may have landed or
+    the holder been ended since), each kept branch by `edge_writes.measured_writes`, the union attribute in this
+    worktree, and the holder's graph state. Desktop commits to main are not held (ADDENDUM 22 section 5): only a
+    dispatched task's kept branch is."""
+    if not OP.is_optimistic(cfg):
+        return None
+    from seldon.core.events import read_events
+
+    def union_of(paths):
+        return WT.union_files(wt, paths)
+
+    def measure():
+        return OP.held_paths(project_dir, cfg["branch"], read_events(project_dir), union_of,
+                             lambda tid: S._state_of(driver, database, tid), exclude=task_id)
+
+    def emit(kind, payload):
+        S._emit(project_dir, session_id, kind, payload)
+        held = payload.get("holders") or {payload.get("holder"): payload.get("paths")}
+        click.echo(f"kept hold: {task_id[:8]} {kind.removeprefix('kept_hold_')} on "
+                   + "; ".join(f"{str(h)[:8]}: {', '.join(p or [])}" for h, p in held.items())
+                   + f" (kept_hold_s {cfg['kept_hold_s']})", err=True)
+
+    return OP.KeptHold(task_id, cfg["kept_hold_s"], cfg["kept_hold_poll_s"], measure, union_of, emit)
 
 
 # ====================================================== the declared pass record (SEL-024, AD-034 ADDENDUM 08)

@@ -121,6 +121,13 @@ def edge_rows(project_dir: Path, branch: str, events: list, edges: list) -> list
     return [{**e, "other": measured_writes(project_dir, branch, events, e["other_id"])} for e in edges]
 
 
+def non_union(paths, union_of) -> set:
+    """`paths` less the ones git merges by union: the write set both this audit and the kept branch's hold compare
+    (SEL-098 ADDENDUM 01 section 2: one filter, so the hold and `edge_writes_met` cannot disagree about a branch)."""
+    paths = list(paths or [])
+    return set(paths) - set(union_of(paths))
+
+
 def met(rows: list, own_writes: list, union_of) -> list:
     """The records: one per edge, `met` True/False on measured rows and None on unmeasured ones.
 
@@ -130,7 +137,7 @@ def met(rows: list, own_writes: list, union_of) -> list:
         union_of: ``paths -> the subset git merges by union`` (:func:`seldon.core.worktree.union_files` in the
             merged tree), applied to both sides.
     """
-    own = set(own_writes) - set(union_of(list(own_writes)))
+    own = non_union(own_writes, union_of)
     out = []
     for r in rows:
         other = r["other"]
@@ -138,7 +145,7 @@ def met(rows: list, own_writes: list, union_of) -> list:
         if other["paths"] is None:
             rec.update({"met": None, "why": other["why"]})
         else:
-            theirs = set(other["paths"]) - set(union_of(list(other["paths"])))
+            theirs = non_union(other["paths"], union_of)
             common = sorted(own & theirs)
             rec.update({"met": bool(common), "common": common})
         out.append(rec)

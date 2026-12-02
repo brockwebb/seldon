@@ -509,6 +509,14 @@ def hand_message(launcher: str | None) -> str:
 #:
 #: `Exclusive` defaults to `yes`: a task with neither header runs alone, exactly as every task
 #: did before this existed.
+#:
+#: **Amended by AD-034 ADDENDUM 22 (SEL-093; built by SEL-098).** AD-034-R1 now reads: independence is declared
+#: per task, by resource; in a project whose accepted record under AD-034-R45 sets `dispatch.concurrency:
+#: optimistic`, two tasks that declare nothing are instead validated at the merge round on their measured write
+#: sets; in neither case does the scheduler infer independence from a prediction of what a task will write. SEL-093
+#: measured why: every prediction tried either held as many pairs apart as the declarations (96%, 80% needlessly) or
+#: let most conflicts through. Under `optimistic` an absent `Exclusive` is `no` and an absent `Touches` declares no
+#: write set (`parse_concurrency(optimistic=True)`); `declared` is the default and is the text above, unchanged.
 HEADER_EXCLUSIVE = "Exclusive"
 HEADER_TOUCHES = "Touches"
 CONCURRENCY_HEADERS = (HEADER_EXCLUSIVE, HEADER_TOUCHES)
@@ -555,15 +563,21 @@ def _touch_item(item: str, resources: dict) -> tuple:
     return ("path", path)
 
 
-def parse_concurrency(exclusive: str | None, touches: str | None, resources: dict) -> dict:
+def parse_concurrency(exclusive: str | None, touches: str | None, resources: dict,
+                      optimistic: bool = False) -> dict:
     """The concurrency declaration against :data:`CONCURRENCY_GRAMMAR`.
 
     Returns `{declared, exclusive, resources, paths, error}`. `declared` is False when the
     task carries neither header, which is the pre-SEL-004 task: exclusive, touching
     everything. `error` names what failed and quotes the grammar, as the Network header's
     refusal does.
+
+    `optimistic` (SEL-098, AD-034-R45: the project's `dispatch.concurrency` is `optimistic`): an absent `Exclusive`
+    is not exclusive, and an absent `Touches` declares no write set, so the task holds nothing at launch and its
+    writes are decided at the merge round. `Exclusive: yes` still runs alone and a declared `Touches` still defers an
+    overlapping declared candidate.
     """
-    out = {"declared": exclusive is not None or touches is not None, "exclusive": True,
+    out = {"declared": exclusive is not None or touches is not None, "exclusive": not optimistic,
            "resources": [], "paths": [], "error": None}
 
     def fail(msg):
@@ -575,7 +589,7 @@ def parse_concurrency(exclusive: str | None, touches: str | None, resources: dic
             return fail(f"Exclusive header {exclusive!r} is not yes or no")
         out["exclusive"] = m.group("v").lower() == "yes"
     if touches is None:
-        if not out["exclusive"]:
+        if not out["exclusive"] and not optimistic:
             return fail("a non-exclusive task must declare Touches")
         return out
     raw = touches.strip()
@@ -1230,6 +1244,14 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
             f"{EVIDENCE_COMMANDS_KEY}: ['pytest', 'seldon gate run']")
     block[EVIDENCE_COMMANDS_KEY] = load_evidence_commands(block.get(EVIDENCE_COMMANDS_KEY))
     _load_parallel_config(block)
+    # SEL-098 (AD-034-R45, R46): `concurrency` and the kept branch's hold. Optional with defaults (`declared`), so
+    # installing this build changes no config file; `optimistic` is refused here unless an accepted record anchored
+    # at AD-034-R45 names the project, so the refusal comes at load and not at a launch.
+    from seldon.core import optimistic as OP
+    try:
+        OP.load_settings(block, project_dir, config)
+    except OP.OptimisticConfigError as exc:
+        raise DispatchConfigError(str(exc)) from exc
     # SEL-041 (AD-034-R29 to R37): the gate's two tiers. Validated at load, after `gate_command` (the full tier), so a
     # malformed slice refuses here and not at the first gate. Absent is no slices: every gate is full, as before.
     from seldon.core import gate_plan as GP
@@ -1712,7 +1734,8 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
                 criteria_codes.add("network_undeclared")
         raw = parse_concurrency_headers(text)
         out["concurrency"] = parse_concurrency(raw[HEADER_EXCLUSIVE], raw[HEADER_TOUCHES],
-                                               cfg.get("resources") or {})
+                                               cfg.get("resources") or {},
+                                               optimistic=cfg.get("concurrency") == "optimistic")
         if out["concurrency"]["error"]:
             failures.append({"code": "concurrency_undeclared", "message": out["concurrency"]["error"]})
             criteria_codes.add("concurrency_undeclared")
@@ -3190,10 +3213,14 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
         c["c6"] = {"in_place_claim": claim_in_flight, "running": list(running or []),
                    "max_parallel": cfg["max_parallel"],
                    "lease_holder": lease_body.get("holder"), "ok": claim_in_flight is None}
-    if conc["declared"] or parallel:
+    optimistic = cfg.get("concurrency") == "optimistic"
+    if conc["declared"] or parallel or optimistic:
         c["c10"] = {"declared": conc["declared"], "exclusive": conc["exclusive"],
                     "resources": conc["resources"], "paths": conc["paths"],
                     "ok": conc["error"] is None}
+        if optimistic:
+            # SEL-098 (AD-034-R45): said only under `optimistic`, so a `declared` project's c10 is the one it was.
+            c["c10"]["concurrency"] = "optimistic"
         if conc["error"]:
             c["c10"]["message"] = conc["error"]
     # FRICTION-002 Part B (AD-034 ADDENDUM 01): every task runs in its own worktree, exclusive or not and at any
@@ -3325,15 +3352,21 @@ def c7_reason(c7: dict) -> str:
     return "wrong_branch"
 
 
-def fifo(rows: list, lane: dict | None = None) -> list:
+def fifo(rows: list, lane: dict | None = None, first=()) -> list:
     """DN-006 decision 9: FIFO by `created_at` among eligible tasks, and nothing else. The
     Desktop orders work with `precedes` edges; a priority field would be a value nobody
     measured.
 
     SEL-054 (AD-038-R40): with a `dispatch.coordination_lane`, the tasks its pattern names go first, FIFO among
-    themselves. A class named once in configuration, not a value an author sets per task."""
+    themselves. A class named once in configuration, not a value an author sets per task.
+
+    SEL-098 (AD-034-R46): `first` names the tasks whose redrive goes first among launches, a kept branch's under
+    `optimistic` (`optimistic.redrive_first`), FIFO among themselves. Measured, not set: the branch holds paths now.
+    Empty (every `declared` project) orders exactly as before."""
     from seldon.core import lane as LN
-    return LN.order(sorted(rows, key=lambda r: (r.get("created_at") or "", r.get("task_id") or "")), lane)
+    first = set(first or ())
+    return LN.order(sorted(rows, key=lambda r: (r.get("task_id") not in first, r.get("created_at") or "",
+                                                r.get("task_id") or "")), lane)
 
 
 def api_key_present(env: dict | None = None) -> str | None:
