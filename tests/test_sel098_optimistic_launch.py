@@ -80,6 +80,9 @@ def test_optimistic_is_refused_at_load_without_a_record_naming_the_record_it_nee
     (statement(union=False), "2026-12-01", "merge by union"),
     (statement({**BASELINE, "days": 14}), "2026-12-01", "not 7"),
     (statement(), "soon", "does not parse"),
+    # SEL-119: the reading_words form status never prints for an empty window, a baseline that counted nothing
+    ("baseline: last 7 days: 0 finish(es), 0 blocked on overlapping writes (0 rebase_conflict, 0 regate_red on "
+     "overlap); merge=union", "2026-12-01", "states no baseline"),
 ])
 def test_a_record_that_does_not_say_what_r45_asks_opts_nothing_in_and_is_named(tmp_path, monkeypatch, text, date, why):
     monkeypatch.setattr(qc, "parallel_records", lambda *_a: [_rec("proj:OPT-1", ["proj"], text, date)])

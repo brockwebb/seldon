@@ -207,7 +207,9 @@ def _day(raw) -> date | None:
 def readings(records) -> dict:
     """`{repo: [reading, ...]}`: every accepted record other than R45 itself whose `rationale.anchor` is AD-034-R45,
     under each repository its scope names, oldest first. A reading is `{id, date, day, baseline, problem}`; `problem`
-    is None for a reading that counts, else why not (`READING_*`)."""
+    is None for a reading that counts, else why not (`READING_*`). A baseline that counted no finish is
+    `READING_NO_BASELINE`: it measured nothing, its share is None, and R45's return rule could never find a reading
+    above it; status prints "no finish in the last N days" for that window, never the figures (SEL-119)."""
     out: dict = {}
     for r in records:
         if r.status != "accepted" or r.id == RULING:
@@ -217,7 +219,7 @@ def readings(records) -> dict:
         statement = str(r.get("statement") or "")
         baseline = parse_reading_words(statement)
         day = _day(r.get("date"))
-        problem = (READING_NO_BASELINE if not baseline
+        problem = (READING_NO_BASELINE if not baseline or not baseline["finishes"]
                    else READING_WINDOW if baseline["days"] != READING_DAYS
                    else READING_UNDATED if day is None
                    else READING_NO_UNION if UNION_WORDS not in statement else None)
