@@ -1,3 +1,4 @@
+seq: 505
 event: accept
 id: seldon:AD-034-R54
 date: '2026-12-03'
@@ -29,3 +30,5 @@ consumer:
 - tests/test_disp002_allow.py
 written_by: seldon decision 0.1.0
 provisional_id: eab4156dd8cffa8a977c3e0629a8225ec184858d365a47ab9f0a0fe18920edb1
+prev_hash: b2496d01e98bb3ae27e400a676ee74b2a80730e401ba927c27910f3e019cdf0e
+record_hash: 6e57f50a3e5ce6d9999b0dfbdd6475fd2257c4bc2f9ff0ff92053243801f27f9
