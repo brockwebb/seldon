@@ -637,17 +637,30 @@ def spend_floor(project_dir: Path, events: list, within_s: float, launches: int,
     return {"value": value, "n": len(points), "window": launches, "within_s": within_s, "launches": points}
 
 
+#: SEL-116: why a launch has no spend ceiling (`spend_ceiling`'s `ceiling_absent.reason`).
+CEILING_ABSENT_UNREADABLE = "estimate_unreadable"
+CEILING_ABSENT_ZERO_NO_FLOOR = "zero_estimate_no_floor"
+
+
 def spend_ceiling(estimate: int | None, factor: float, floor: dict | None) -> dict:
     """The token ceiling of a hard stop (DISP-001R Part B step 1): never below the cost of loading a session.
 
     `ceiling = max(estimate, floor) x factor`. The task wrote `max(estimate x factor, floor)`; a ceiling AT the
     median first-inspection reading would stop about half the sessions whose estimate is below it at their first
-    inspection, which is DISP-001's defect again, so the factor's margin applies to whichever term binds. None
-    when the task declares no estimate (no ceiling is invented for it).
+    inspection, which is DISP-001's defect again, so the factor's margin applies to whichever term binds.
+
+    SEL-116 (SEL-105's ruling on factory filing `56b7439a`): a Spend that reads as zero (`dispatch.spend_tokens`
+    returns 0 for `zero model calls`) is an estimate below the floor, not an absent one: a session spends tokens to
+    load before it does any work, so the floor binds. The ceiling is absent only when the estimate is unreadable
+    (`None`, which registration's c4 already refuses) or is zero with no floor measured yet; the result then carries
+    `ceiling_absent` with its reason, which the `stop_gate` and `dispatch_launched` records copy. Fail-safe defaults
+    (Saltzer and Schroeder 1975): an absent limit is never silent.
     """
-    if not estimate:
-        return {"ceiling": None, "estimate": estimate, "factor": factor, "binding": None}
     value = (floor or {}).get("value")
+    if estimate is None or not (estimate or value):
+        reason = CEILING_ABSENT_UNREADABLE if estimate is None else CEILING_ABSENT_ZERO_NO_FLOOR
+        return {"ceiling": None, "estimate": estimate, "factor": factor, "binding": None,
+                "ceiling_absent": {"reason": reason, "estimate": estimate}}
     binding = "floor" if value and value > estimate else "estimate"
     out = {"ceiling": int(max(estimate, value or 0) * factor), "estimate": estimate, "factor": factor,
            "binding": binding}
@@ -1577,6 +1590,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
               "parts": parts, "failed": [f["command"] for f in failed], "tokens": tokens, "ceiling": ceiling,
               "verdict": verdict, "stop_hook_active": bool(stop_hook_active),
               "round": rnd, "fingerprint": fingerprint}
+    if "ceiling_absent" in limit:
+        record["ceiling_absent"] = limit["ceiling_absent"]
     if gate is not None:
         record["gate"] = gate
     if dirt is not None:
@@ -1733,7 +1748,7 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
     # DISP-001R Part B step 1: the ceiling is never below the measured cost of loading a session.
     limit = spend_ceiling(estimate, scfg["spend_ceiling_factor"],
                           spend_floor(project_dir, events, poll_interval_s, scfg["floor_launches"],
-                                      exclude_session=lp.get("child_session_id")) if estimate else None)
+                                      exclude_session=lp.get("child_session_id")) if estimate is not None else None)
     out["ceiling"] = limit
     if limit["ceiling"] is not None and used is not None and used > limit["ceiling"] \
             and "spend_ceiling" not in hard_reasons:

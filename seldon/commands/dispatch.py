@@ -2111,7 +2111,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            "mode": "worktree", "worktree": None, "branch": None, "worktree_named_by": "cli", "stem": stem,
            **({"push_repos": push_repos} if push_repos else {}),
            **({"resume": plan} if plan else {}),
-           **_station_fields(cfg, chosen),
+           **_station_fields(project_dir, cfg, chosen),
            **_model_fields(spec, refresh_note),
            **_release_fields(),
            # PRUNE-002 Part B: the instruction context this session receives, for `qc chart`'s toil reading.
@@ -3092,14 +3092,26 @@ def _open_huddles(project_dir: Path) -> list:
     return S.open_huddles(read_events(project_dir))
 
 
-def _station_fields(cfg: dict, chosen: dict) -> dict:
-    """What `dispatch_launched` records for the stations: the premise review (a), and R7's inspection reserve."""
+def _station_fields(project_dir: Path, cfg: dict, chosen: dict, events: list | None = None) -> dict:
+    """What `dispatch_launched` records for the stations: the premise review (a), R7's inspection reserve and, when
+    the session launches with no spend ceiling, `ceiling_absent` with its reason (SEL-116, SEL-105's ruling on factory
+    filing `56b7439a`: no event marked such a launch, and 33 ran unseen). The ceiling is the one the stop gate and the
+    inspector apply (`stations.spend_ceiling` over the measured floor); it is recorded only when absent."""
     from seldon.core import stations as S
+    from seldon.core.events import read_events
     scfg = S.load_stations_config(cfg)
     tokens = (chosen.get("criteria") or {}).get("c4", {}).get("declared_tokens")
-    return {"premises": chosen.get("premises"),
-            "inspection_reserve": {"share": scfg["inspection_reserve_share"],
-                                   "tokens": int((tokens or 0) * scfg["inspection_reserve_share"])}}
+    out = {"premises": chosen.get("premises"),
+           "inspection_reserve": {"share": scfg["inspection_reserve_share"],
+                                  "tokens": int((tokens or 0) * scfg["inspection_reserve_share"])}}
+    floor = None
+    if tokens is not None:
+        floor = S.spend_floor(project_dir, read_events(project_dir) if events is None else events,
+                              cfg["poll_interval_s"], scfg["floor_launches"])
+    limit = S.spend_ceiling(tokens, scfg["spend_ceiling_factor"], floor)
+    if "ceiling_absent" in limit:
+        out["ceiling_absent"] = limit["ceiling_absent"]
+    return out
 
 
 def _premise_holds(project_dir: Path, driver, database) -> dict:
