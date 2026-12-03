@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-03
 **Related:** AD-020 (Iterative Content Review Pipeline), AD-020 Calibration 002 (Ch 4)
-**Status:** Open question — not a decision yet
+**Status:** Closed 2026-12-02 by factory F-066 item 6 / DN-018 section 6 and seldon SEL-109: a reported lens question in AD-020 (AD-020-R1, `docs/design/AD-020_ADDENDUM_01_the_review_reports_where_the_reader_commits_to_a_prediction_before_being_told.md`), no new gate
 
 ---
 
@@ -74,3 +74,12 @@ Risk: If the author doesn't review every chapter with this lens, the gap persist
 No recommendation yet. Run the existing pipeline on 2-3 more chapters. Check whether the Bloom gate + practitioner stress test combination consistently surfaces "what-to-think vs how-to-think" gaps, or whether some chapters have this problem and the pipeline misses it. If it misses it, Option B (calibrate Bloom) is the lightest-weight fix. Option C (stress test enhancement) has the most upside if the question-generation test works in practice.
 
 Defer until calibration runs 003-005 provide more data.
+
+## Closed (2026-12-02)
+
+Option C's spirit was taken, as a reported question rather than a change to any gate: AD-020's Tier 3 sweep now
+asks "Where does the reader commit to an answer or a prediction before being told?" and tags its findings
+`[prediction]` (AD-020-R1, AD-020 ADDENDUM 01), on the basis of Brod 2021 as held in factory DN-018 section 6. The
+"derive, not receive" practice itself lives in the chapter plan's activities (factory DN-003), whose pilot measures
+whether readers do them. Option A's gate, and any version that blocks a section, was not taken: a model's judgment of
+pedagogy made into a stop is a same-model judgment used as a check, which AD-037-R4 rules out.

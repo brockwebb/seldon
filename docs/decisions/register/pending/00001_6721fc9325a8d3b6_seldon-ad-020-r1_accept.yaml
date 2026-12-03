@@ -1,0 +1,24 @@
+event: accept
+id: seldon:AD-020-R1
+date: '2026-12-03'
+decided_by: cc:9daddfdf
+operator_stated: false
+reason: 'SEL-109: factory F-066 item 6 and DN-018 section 6 answer docs/2026-04-03_feynman_pedagogy_gate_gap.md with one reported AD-020 lens question (basis Brod 2021, held in factory); no gate, per AD-037-R4; no consumer yet, Issue 8adc41a5'
+kind: decision
+status: accepted
+statement: '- **AD-020-R1. The Tier 3 Secondary Lens Sweep shall also ask "Where does the reader commit to an answer or a prediction before being told?", reported like the other secondary lenses in the same blended pass and synthesis, with its findings tagged `[prediction]`, and it shall never block a section or add a gate or tier.**'
+source:
+  path: docs/design/AD-020_ADDENDUM_01_the_review_reports_where_the_reader_commits_to_a_prediction_before_being_told.md
+  lines:
+  - 35
+  - 35
+  sha256: b497d10881602f85ac640aeedeb2e9c127587f3e651308993ba38ac666f37ca4
+  text: '- **AD-020-R1. The Tier 3 Secondary Lens Sweep shall also ask "Where does the reader commit to an answer or a prediction before being told?", reported like the other secondary lenses in the same blended pass and synthesis, with its findings tagged `[prediction]`, and it shall never block a section or add a gate or tier.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-020_ADDENDUM_01_the_review_reports_where_the_reader_commits_to_a_prediction_before_being_told.md
+  anchor: AD-020-R1
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 6721fc9325a8d3b6c666e1174c42e68fb0459b1c27514e3fcf5eb59dd678fa1d
