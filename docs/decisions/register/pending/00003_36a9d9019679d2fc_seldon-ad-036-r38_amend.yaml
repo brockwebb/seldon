@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R38
+date: '2026-12-02'
+decided_by: cc:828b51ba
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_23_verdict_work_is_per_note_family_a_stalled_filing_counts_and_registrations_verify_is_bounded.md:228: Amendment 23.3'
+- cc_tasks/2026-12-02_SEL-104_ad_036_addendum_23_states_r38_per_note_family_with_the_stall_interval_and_the_registration_verify_bound.md
+reason: 'SEL-104 (factory OODA-196, F-028 item 1): records as ruling text what SEL-100 built for REVIEW-008 F-05; the code is unchanged'
+amendment:
+  clause: through `seldon cc file`'s call
+  text: 'The filing is recorded in the write that registers it: the filed task''s own artifact_created carries verdict_work_for and verdict_work_sha256, and the dispatcher reads those back from the graph; the prior_art_work_filed event is the audit line and the bound does not depend on it (AD-036 ADDENDUM 23, amendment 23.3).'
+written_by: seldon decision 0.1.0
+provisional_id: 36a9d9019679d2fc593f3747d29217bb5a7e8e79e268c33db3e2bfe57202ee5a
