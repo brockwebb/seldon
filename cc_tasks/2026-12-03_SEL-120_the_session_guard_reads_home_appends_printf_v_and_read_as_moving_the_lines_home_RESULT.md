@@ -12,7 +12,7 @@ Recall used: seldon:2026-12-02_SEL-101_the_guard_reads_a_bare_cd_after_a_line_le
   `try_limits`; and a control-of-control test that patches `_line_home_change` back to the older reading. The other
   hits (REVIEW-008, MODEL-002, AD-029, AD-038-R16/R44/R45, squiddy R-254) did not change the approach.
 
-Spend: see the Part A line below.
+Spend: 235,425 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, record `b449fd68`, wall 8,848 s), against the 250k estimate.
 
 ## Part A: an unrecognised write to HOME makes the line's HOME unknown
 
