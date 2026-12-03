@@ -74,5 +74,5 @@ taken: 21 kept worktrees, 0 store lines main lacks, so no `reconcile-kept` is ow
 
 ## Spend
 
-Read from the dispatch log at `seldon dispatch part-complete --part A` (input + cache writes + output); about 3,200 s of
-the wall clock was the two full suites. Part A only is reported complete; B and C stay open on the operator's desk.
+196,887 tokens at `seldon dispatch part-complete --part A` (the dispatch log's count: input + cache writes + output),
+of the 0.8M estimate; wall clock 4,117 s since launch, about 3,200 s of it the two full suites. Part A only is reported complete; B and C stay open on the operator's desk.
