@@ -1,3 +1,4 @@
+seq: 503
 event: amend
 id: seldon:AD-034-R41
 date: '2026-12-03'
@@ -12,3 +13,5 @@ amendment:
   text: also requires that every Part the task's **Parts:** header declares has a part_complete in the merging launch (from its dispatch_launched up to the task's next one; for a finish the pass made for a dead supervisor, the dead launch) or in an earlier launch whose branch landed (finish outcome merged, return_unfiled or parts_not_in_merge, or its branch contained in main); otherwise the merge stands and the task is blocked parts_not_in_merge naming the missing Parts, its return neither filed nor closed (AD-034 ADDENDUM 25, amendment 25.1).
 written_by: seldon decision 0.1.0
 provisional_id: 5943dad19d4b8ef6976cfd672e691ec824c11a9e38a3fefc52ca861af225fa30
+prev_hash: 65d1a5ad0aed6b304f2682fab3bb4eb150a1bfb62dafc676509b500a8ccd248f
+record_hash: c99838d328730076685767163c2f158908957035d4d40dc3b65d8b7e9172105b

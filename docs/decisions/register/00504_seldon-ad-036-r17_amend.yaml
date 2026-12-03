@@ -1,3 +1,4 @@
+seq: 504
 event: amend
 id: seldon:AD-036-R17
 date: '2026-12-03'
@@ -12,3 +13,5 @@ amendment:
   text: A filing closes when its return is filed and the answering task's work is on main (the return written from the producer's main branch, the task completed or verified, or in_progress with its last dispatch_finished merged); otherwise the return is written and registered, the filings are recorded on the task's answers_external and stay open (filings_close_at_merge), and the dispatcher's finish closes them at the task's merge, the pass's AD-037-R30 landing included (AD-036 ADDENDUM 24, amendment 24.1).
 written_by: seldon decision 0.1.0
 provisional_id: ff4f9a6c07cb3577389d0fe348ad78607fccd67e5c220a43478fcb17c8f32d43
+prev_hash: c99838d328730076685767163c2f158908957035d4d40dc3b65d8b7e9172105b
+record_hash: b2496d01e98bb3ae27e400a676ee74b2a80730e401ba927c27910f3e019cdf0e
