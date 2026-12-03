@@ -1,0 +1,9 @@
+case 1: completed at 13:00:00.05, dispatch_finished at 13:00:00.90
+  episode 2026-12-01T08:00:00Z to 2026-12-01T10:00:00Z: 2.0 h, 0 of 1 slot(s) running, how: every slot ran a build, waiting ['X-1', 'X-2']
+  episode 2026-12-01T10:00:05Z to 2026-12-01T13:00:00Z: 2.999 h, 0 of 1 slot(s) running, how: a build finished, waiting ['X-2']
+  episode 2026-12-01T13:00:00Z to open: 0.008 h, 0 of 1 slot(s) running, how: still waiting, waiting ['X-2']
+  episodes over one hour: 2
+case 2 (control): both at 13:00:00.05
+  episode 2026-12-01T08:00:00Z to 2026-12-01T10:00:00Z: 2.0 h, 0 of 1 slot(s) running, how: every slot ran a build, waiting ['X-1', 'X-2']
+  episode 2026-12-01T13:00:00Z to open: 0.008 h, 0 of 1 slot(s) running, how: still waiting, waiting ['X-2']
+  episodes over one hour: 1

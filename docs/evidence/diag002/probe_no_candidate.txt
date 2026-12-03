@@ -1,0 +1,79 @@
+critical-thinking-ai 2026-11-26T14:55:10Z to 2026-11-26T18:06:21Z 3.187 h ended_by a Desktop thread; 38 passes
+    CTAI-006: passes printed: above_band (file first in the store 2026-11-26T14:55:10Z)
+    CTAI-006R: file registered after the episode began (file first in the store 2026-11-26T18:06:10Z)
+factory 2026-11-21T13:49:21Z to 2026-11-24T11:04:52Z 69.259 h ended_by a Desktop thread; 801 passes
+    FAC-06: no pass line names it (file first in the store 2026-11-14T03:23:08Z)
+    FAC-08: file registered after the episode began (file first in the store 2026-11-24T11:04:23Z)
+factory 2026-11-25T07:46:50Z to 2026-11-25T08:57:31Z 1.178 h ended_by a Desktop thread; 14 passes
+    FAC-11R: no pass line names it (file first in the store 2026-11-25T06:55:55Z)
+factory 2026-11-27T20:36:03Z to 2026-11-28T00:10:13Z 3.569 h ended_by a task session (SQ-155); 42 passes
+    FAC-56: no pass line names it (file first in the store 2026-11-27T20:36:03Z)
+factory 2026-11-28T12:27:28Z to 2026-11-28T17:16:51Z 4.823 h ended_by a Desktop thread; 46 passes
+    FAC-73: passes printed: dirty_tree (file first in the store 2026-11-28T11:15:28Z)
+factory 2026-11-28T18:09:06Z to 2026-11-28T21:48:48Z 3.661 h ended_by a Desktop thread; 43 passes
+    FAC-73: passes printed: dirty_tree (file first in the store 2026-11-28T11:15:28Z)
+factory 2026-11-28T23:26:49Z to 2026-11-29T00:13:25Z 0.777 h ended_by the tick; 9 passes
+    FAC-73: no pass line names it (file first in the store 2026-11-28T11:15:28Z)
+    FAC-79: file registered after the episode began (file first in the store 2026-11-29T00:11:10Z)
+hazbrief-mcp 2026-11-19T17:16:49Z to 2026-11-19T19:26:53Z 2.168 h ended_by a Desktop thread; 26 passes
+    HB-207: passes printed: dirty_tree (file first in the store 2026-11-19T17:16:49Z)
+hazbrief-mcp 2026-11-24T07:48:54Z to 2026-11-24T09:20:24Z 1.525 h ended_by dispatcher (by itself); 18 passes
+    HB-225: passes printed: governing_unverified (file first in the store 2026-11-24T07:46:25Z)
+hazbrief-mcp 2026-11-29T09:12:02Z to 2026-11-29T12:13:03Z 3.017 h ended_by a check-in (OODA-067); 35 passes
+    HB-246: no pass line names it (file first in the store 2026-11-29T05:42:31Z)
+hazbrief-mcp 2026-11-29T22:22:59Z to 2026-11-30T00:01:04Z 1.635 h ended_by a task session (FAC-110); 19 passes
+    HB-246: no pass line names it (file first in the store 2026-11-29T05:42:31Z)
+seldon 2026-11-19T04:22:00Z to 2026-11-21T13:58:53Z 57.615 h ended_by a Desktop thread; 652 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-042: file registered after the episode began (file first in the store 2026-11-21T13:02:37Z)
+seldon 2026-11-21T19:58:00Z to 2026-11-24T15:28:00Z 67.5 h ended_by a Desktop thread; 769 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-045: file registered after the episode began (file first in the store 2026-11-24T05:05:29Z)
+seldon 2026-11-24T17:41:18Z to 2026-11-24T19:43:16Z 2.033 h ended_by a Desktop thread; 24 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-046: file registered after the episode began (file first in the store 2026-11-24T19:41:20Z)
+seldon 2026-11-25T08:51:49Z to 2026-11-25T15:44:08Z 6.872 h ended_by a Desktop thread; 69 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-047: file registered after the episode began (file first in the store 2026-11-25T15:40:53Z)
+seldon 2026-11-26T08:12:31Z to 2026-11-26T11:35:56Z 3.39 h ended_by a Desktop thread; 40 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+seldon 2026-11-26T08:12:31Z to 2026-11-27T01:51:52Z 17.656 h ended_by a Desktop thread; 209 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-052: file registered after the episode began (file first in the store 2026-11-27T01:50:17Z)
+seldon 2026-11-27T04:15:31Z to 2026-11-27T06:33:40Z 2.303 h ended_by a check-in (OODA-003); 27 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-053: file registered after the episode began (file first in the store 2026-11-27T06:30:35Z)
+seldon 2026-11-27T07:44:13Z to 2026-11-27T10:32:35Z 2.806 h ended_by a Desktop thread; 33 passes
+    SEL-003: passes printed: no_header (file first in the store 2026-10-05T01:09:47Z)
+    SEL-054: file registered after the episode began (file first in the store 2026-11-27T10:31:22Z)
+seldon 2026-11-27T17:18:17Z to 2026-11-27T18:55:11Z 1.615 h ended_by a task session (FAC-50); 19 passes
+    SEL-051: no pass line names it (file first in the store 2026-11-26T19:21:36Z)
+seldon 2026-11-28T01:46:33Z to 2026-11-28T04:57:12Z 3.177 h ended_by a task session (FAC-63); 37 passes
+    SEL-061: passes printed: premise_false (file first in the store 2026-11-28T01:06:23Z)
+    REVIEW-001: file registered after the episode began (file first in the store 2026-11-28T04:27:46Z)
+seldon 2026-11-28T10:30:46Z to 2026-11-29T05:42:15Z 19.191 h ended_by a task session (FAC-85); 216 passes
+    SEL-061: passes printed: premise_false (file first in the store 2026-11-28T01:06:23Z)
+    SEL-065: file registered after the episode began (file first in the store 2026-11-29T05:39:42Z)
+squiddy 2026-11-19T04:22:00Z to 2026-11-26T11:37:18Z 175.255 h ended_by a task session (SEL-043); 1976 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-143: file registered after the episode began (file first in the store 2026-11-24T23:33:43Z)
+squiddy 2026-11-26T13:06:27Z to 2026-11-26T18:06:15Z 4.997 h ended_by dispatcher (by itself); 59 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-146: passes printed: dirty_tree+governing_unverified (file first in the store 2026-11-26T12:31:24Z)
+squiddy 2026-11-26T20:10:10Z to 2026-11-26T23:17:28Z 3.122 h ended_by a Desktop thread; 37 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-147: file registered after the episode began (file first in the store 2026-11-26T23:15:38Z)
+squiddy 2026-11-27T00:11:52Z to 2026-11-27T01:53:28Z 1.693 h ended_by a Desktop thread; 20 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-148: file registered after the episode began (file first in the store 2026-11-27T01:49:35Z)
+squiddy 2026-11-27T20:38:02Z to 2026-11-28T00:11:17Z 3.554 h ended_by a Desktop thread; 42 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-156: file registered after the episode began (file first in the store 2026-11-28T00:06:10Z)
+squiddy 2026-11-28T12:58:02Z to 2026-11-29T05:45:37Z 16.793 h ended_by a task session (FAC-85); 188 passes
+    SQ-005: no pass line names it (file first in the store 2026-10-02T18:16:20Z)
+    SQ-157: file registered after the episode began (file first in the store 2026-11-29T05:40:37Z)
+
+| what the waiting tasks were | episodes | hours |
+|---|---|---|
+| at least one waiting task has no pass line in the episode | 79 | 292.5 |
+| each waiting task was either unregistered then or refused by the passes as not a candidate | 20 | 199.4 |
