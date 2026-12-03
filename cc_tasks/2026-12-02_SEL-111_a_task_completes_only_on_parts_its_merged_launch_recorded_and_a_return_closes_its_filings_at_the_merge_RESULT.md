@@ -4,8 +4,18 @@
 **Branch:** `worktree-mutable-wiggling-umbrella`, based on main at `4ee5d428`. **Commits:** `e9aca449` (Parts A and B,
 both addenda and both register amendments), and this RESULT.
 **Addenda:** ADDENDUM 01 (the pass's R30 landing of a dead supervisor's task goes through the same finish). Its three
-amendments are done: the merging launch is read by the finish's `child_session_id`, the planted R30 cases are in the
-Part A test, and the Part B test covers the R30 path once.
+amendments are done: the merging launch is read by the finish's `child_session_id`; the R30 landing with Part B
+unrecorded is in the Part A test, and its control (every Part recorded, completes) is SEL-114's
+`test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass`, which runs through this finish; the Part B
+test covers the R30 path once.
+
+**Stop gate, round 1:** the Part A check ran past its computed limit (about 111 s; the file took 92 to 124 s). Each
+real dispatcher pass costs about 10 s, so three controls were moved off real sessions:
+- The ordinary and no-header controls became `parts_reading` readings on a real repository. The finish takes its new
+  branch only when `missing` is non-empty.
+- The R30 every-Part control is SEL-114's test, cited above.
+
+The file now runs in 62.5 s. The HB-246, earlier-merged and R30-unrecorded scenarios still run real sessions.
 
 Recall used: seldon:AD-034-R41, seldon:AD-036-R17, seldon:2026-12-01_SEL-082_ad034_addendum_19_gets_its_prior_art_verdict_from_held_work_so_sel081_which_it_governs_can_launch_RESULT
 
@@ -82,7 +92,7 @@ are AD-034 ADDENDUM 25 line 28 and AD-036 ADDENDUM 24 line 28.
   - The R30 landing with B unrecorded finished `merged`.
   - A worktree `write_return` closed its filing at once (`filing_closed: True`).
   - The other failures were the reading's unit test and the tests that depend on these.
-- With the fix, all 13 pass.
+- With the fix, all pass (6 and 6 now; 7 and 6 before the round-1 change above).
 
 ## For factory
 
@@ -102,7 +112,7 @@ changes, and HB-246's kept branch stays with FAC-95, as the filing said.
 
 ## Checks
 
-- `pytest tests/test_sel111_completion_reads_the_merged_launch.py -q`: 7 passed.
+- `pytest tests/test_sel111_completion_reads_the_merged_launch.py -q`: 6 passed, 62.5 s.
 - `grep -q parts_not_in_merge seldon/commands/dispatch_worktree.py`: passes.
 - `pytest tests/test_sel111_return_closes_at_merge.py -q`: 6 passed.
 - `grep -q filings_close_at_merge seldon/core/returns.py`: passes.

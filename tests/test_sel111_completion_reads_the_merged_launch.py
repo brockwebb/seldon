@@ -92,29 +92,40 @@ def test_hb246_a_merge_whose_launch_recorded_no_part_does_not_complete(tmp_path,
 
 
 @pytest.mark.usefixtures("neo4j_available")
-def test_the_ordinary_merge_that_recorded_its_part_completes_as_before(tmp_path, neo4j_driver, dc):
+def _plant_launch(p, tid, stem, child, parts):
+    from seldon.core import stations as QS
+    from seldon.core.events import append_event, make_event
+    append_event(p, make_event(D.EVENT_LAUNCHED, "dispatcher", "accepted",
+                               {"task_id": tid, "source_file": f"cc_tasks/{stem}.md", "child_session_id": child}))
+    for part in parts:
+        append_event(p, make_event(QS.EVENT_PART_COMPLETE, "cc", "accepted",
+                                   {"task_id": tid, "part": part, "branch": f"worktree-{stem}"}))
+    return {"task_id": tid, "source_file": f"cc_tasks/{stem}.md", "child_session_id": child,
+            "branch": f"worktree-{stem}"}
+
+
+def test_the_ordinary_merge_that_recorded_its_part_reads_nothing_missing(tmp_path):
+    """The merging launch recorded A: `parts_reading` finds nothing missing, so `_finish_merged` walks the task to
+    `completed` as before (the branch it takes only when `missing` is non-empty). The same finish run for real, a
+    session that recorded its one Part and merged, is `test_a_part_an_earlier_merged_launch_recorded_counts`'s round
+    two and SEL-114's `test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass` (ADDENDUM 01 item 2's
+    R30 landing with every Part recorded), both of which complete."""
     p = make_project(tmp_path)
     stem = "sel111_ordinary"
     add_task(p, stem, ONE_PART)
-    tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
-    write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
-                          "exit": 0}})
-    _once(p)
-    fin = _last_finish(p, tid)
-    assert fin["outcome"] == "merged", fin
-    assert _task(neo4j_driver, tid)["state"] == "completed"
+    finish = _plant_launch(p, "t-ordinary", stem, "c-ordinary", ["A"])
+    out = W.parts_reading(p, D.load_dispatch_config(p), finish)
+    assert out["in_launch"] == ["A"] and out["missing"] == [], out
 
 
-@pytest.mark.usefixtures("neo4j_available")
-def test_a_task_with_no_parts_header_completes_as_before(tmp_path, neo4j_driver, dc):
+def test_a_task_with_no_parts_header_is_not_read(tmp_path):
+    """No `**Parts:**` header (and no `part_complete`): the reading is None and nothing changes for the task. Every
+    scaffold test whose task has no header (TASK_BODY) merges and completes through this finish as before."""
     p = make_project(tmp_path)
     stem = "sel111_noparts"
     add_task(p, stem)
-    tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
-    write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "stop_hook": True, "exit": 0}})
-    _once(p)
-    assert _last_finish(p, tid)["outcome"] == "merged"
-    assert _task(neo4j_driver, tid)["state"] == "completed"
+    finish = _plant_launch(p, "t-noparts", stem, "c-noparts", [])
+    assert W.parts_reading(p, D.load_dispatch_config(p), finish) is None
 
 
 @pytest.mark.usefixtures("neo4j_available")
@@ -173,13 +184,10 @@ def test_r30_landing_with_a_part_unrecorded_is_blocked_and_the_merge_kept(tmp_pa
     assert git(w["p"], "show", "main:out/a.txt").stdout == "a\n", "the merge is kept"
 
 
-@pytest.mark.usefixtures("neo4j_available")
-def test_r30_landing_with_every_part_recorded_completes(tmp_path, neo4j_driver, dc, monkeypatch):
-    w = _died(tmp_path, neo4j_driver, dc, monkeypatch, "sel111_lost_ab", TWO_PARTS, ["A", "B"])
-    assert _reap(w, neo4j_driver, dc) == []
-    fin = _last_finish(w["p"], w["tid"])
-    assert fin["outcome"] == "merged" and fin["finished_by"] == W.FINISHED_BY_PASS, fin
-    assert _task(neo4j_driver, w["tid"])["state"] == "completed"
+# ADDENDUM 01 item 2's other planted case, the R30 landing with every Part recorded completing, is SEL-114's
+# `tests/test_sel114_supervisor_lost.py::test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass` (its
+# task declares `**Parts:** A 1.0.` and its dead launch recorded A), which runs through this finish; it is not run
+# twice here, so this file stays inside its computed check limit (SEL-095).
 
 
 # ============================================================ the reading itself, on planted records (no Neo4j)
