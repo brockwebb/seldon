@@ -1,0 +1,31 @@
+event: amend
+id: seldon:AD-038-R45
+date: '2026-12-03'
+decided_by: cc:c22be401
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_24_the_network_header_is_held_at_the_tool_gate_and_bash_egress_is_read_against_it.md:63: AD-038-R45'
+- cc_tasks/2026-12-03_SEL-115_a_tasks_network_header_is_held_at_the_tool_gate_and_bash_egress_is_held_or_read_against_it.md
+- docs/evidence/sel105/rulings.md
+- cc_tasks/2026-12-01_filing_from_factory_the_network_header_is_applied_nowhere.md
+- docs/evidence/sel115/bash_egress.md
+reason: 'SEL-115 (SEL-105''s ruling on factory filing 0ce7f383): the Network header was parsed and read by nothing, 27 sessions reached hosts their header did not allow and limits_tried said the network was untried on 43 of 43 runs; complete mediation (Saltzer and Schroeder 1975) at the tool gate for WebFetch, WebSearch and MCP; Claude Code''s docs (read 2026-12-03) do not say the sandbox covers claude -p under bypassPermissions, so Bash egress is read from the log after the session (NIST SP 800-53 AU-6)'
+amendment:
+  clause: the network control
+  text: The network is tried by planted calls that must be refused and two that must be admitted; it is no longer recorded untried (AD-038 ADDENDUM 24)
+changes:
+  statement: 'Every limit the launch line sets is tried by planted requests before any launch when the limits'' fingerprint is new or the last try could not run, and by `seldon dispatch controls`, which writes the state a pass reads: each guarded path by a planted `Read`, a planted `Bash cat`, a `cd` to its parent with a relative `cat`, a quote-split `cat`, a `Grep` rooted at its parent, a `grep -r` and a `find` rooted at its parent and a `cat` through a shell glob over its name, all fed to the installed hook command; the spellings the guard is known not to read (a path built in a shell variable, one built in an interpreter''s string) are tried too and reported as `known_gap` in `limits_tried`, in the state and by the command, and a known gap that goes through refuses nothing; the spend ceiling by the inspector over a planted session at twice its ceiling; the fingerprint covers the launch line''s hook command, the guarded paths, the spend factor and a sha256 of the code that enforces them (`controls.py`, `dispatch_stations.py`, `stations.py`); one `limits_tried` per fingerprint and outcome; a limit that lets its plant through refuses every launch (`limit_control_failed`, a standing condition in the stuck streak) until the limits change and hold; a plant the harness could not run (an `OSError` or a timeout) is untried, not failed: it refuses the pass it happens on as `limit_control_untried` and is tried again on the next; the Network header by planted calls fed to the installed hook command with the allowlist each names: under `none` a WebFetch, a WebSearch and an MCP call, and under a planted allowlist a WebFetch to the listed host''s parent, a subdomain, a prefix-spoofed host and a userinfo-spoofed host, a WebSearch and an unnamed MCP server must be refused, while a WebFetch to the listed host and an MCP call to the listed server must go through; a plant that goes the wrong way in either direction is `limit_control_failed`; the network is no longer recorded untried'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-054_four_things_the_factory_needs_from_the_dispatcher_are_built.md
+  - seldon/core/controls.py
+  - seldon/commands/dispatch.py
+  - tests/test_sel054_identity_and_controls.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - tests/test_sel062_part_a.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_b.py
+  - cc_tasks/2026-12-03_SEL-115_a_tasks_network_header_is_held_at_the_tool_gate_and_bash_egress_is_held_or_read_against_it.md
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel115_network_gate.py
+written_by: seldon decision 0.1.0
+provisional_id: 1d9ba4470525c6749374c037e49a023ee5d3c08c56db7c9f600ea71470b00eba

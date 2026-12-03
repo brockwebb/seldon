@@ -1,0 +1,31 @@
+event: amend
+id: seldon:AD-038-R44
+date: '2026-12-03'
+decided_by: cc:c22be401
+operator_stated: false
+receipts:
+- 'docs/design/AD-038_ADDENDUM_24_the_network_header_is_held_at_the_tool_gate_and_bash_egress_is_read_against_it.md:51: AD-038-R44'
+- cc_tasks/2026-12-03_SEL-115_a_tasks_network_header_is_held_at_the_tool_gate_and_bash_egress_is_held_or_read_against_it.md
+- docs/evidence/sel105/rulings.md
+- cc_tasks/2026-12-01_filing_from_factory_the_network_header_is_applied_nowhere.md
+- docs/evidence/sel115/bash_egress.md
+reason: 'SEL-115 (SEL-105''s ruling on factory filing 0ce7f383): the Network header was parsed and read by nothing, 27 sessions reached hosts their header did not allow and limits_tried said the network was untried on 43 of 43 runs; complete mediation (Saltzer and Schroeder 1975) at the tool gate for WebFetch, WebSearch and MCP; Claude Code''s docs (read 2026-12-03) do not say the sandbox covers claude -p under bypassPermissions, so Bash egress is read from the log after the session (NIST SP 800-53 AU-6)'
+amendment:
+  clause: the Network header at the tool gate and in the log
+  text: The tool gate holds the task's Network header for WebFetch, WebSearch and MCP calls, and the session's log is read for Bash egress against it after the session (AD-038 ADDENDUM 24)
+changes:
+  statement: 'The session guard: the PreToolUse tool gate refuses a tool call that names a path under `dispatch.guard.deny_paths` or `dispatch.hive.secrets_dir` in any of the spellings it resolves: a file tool''s path argument resolved against the call''s working directory; a search tool (Grep, Glob, LS) whose root, or an absolute Glob pattern''s literal prefix, is the guarded directory or a parent of it; a Bash command''s words after shell quoting is removed (`shlex`), with `~` and environment variables expanded and each relative word resolved against the working directory as the command''s own `cd`s change it, the text after a `--flag=`, and the raw text in the `~`, `$HOME` and `/private` spellings; a recursive program''s operand (or, with none that exists, its working directory) that is the guarded directory or a parent of it; and a shell glob word that can expand to the guarded directory or a path under it, or, in a recursive program, to a parent of it; it runs before the tool gate reads the event store, and the paths ride on the hook''s own command line (`--deny-path`). With `--network-held` on the same command line (the launch line writes it before the guard''s paths), the tool gate also holds the task''s Network header, read from `SELDON_NETWORK_ALLOWLIST` (set by the dispatcher from the parsed header, stripped for `none` and the cadence form): unset refuses WebFetch, WebSearch and every `mcp__*` tool; an allowlist admits a WebFetch whose URL host is exactly on it and an MCP tool whose server name is on it, and refuses WebSearch and every other such call; each refusal of a dispatched session writes one `network_refused` (tool, host or server, allowlist, kind) and stands even when that record cannot be written; and when a dispatched session exits its log is read against the same list, one `network_outside_header` per Bash command that names a host off it and `network_read_failed` when the log cannot be read (an audit after the fact, with the guard''s denylist limit, PL-018)'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-054_four_things_the_factory_needs_from_the_dispatcher_are_built.md
+  - seldon/core/controls.py
+  - seldon/commands/dispatch_stations.py
+  - tests/test_sel054_identity_and_controls.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - tests/test_sel062_part_a.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_b.py
+  - cc_tasks/2026-12-03_SEL-115_a_tasks_network_header_is_held_at_the_tool_gate_and_bash_egress_is_held_or_read_against_it.md
+  - seldon/commands/dispatch.py
+  - tests/test_sel115_network_gate.py
+written_by: seldon decision 0.1.0
+provisional_id: 9a4adaec76b81cea29f0c301d56cea9a2f48883e481059bb8aabad4adf2c3a0a
