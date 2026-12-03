@@ -1,0 +1,28 @@
+event: amend
+id: seldon:AD-037-R9
+date: '2026-12-03'
+decided_by: cc:a0f91444-d00e-4242-9190-0b90aa4fa668
+operator_stated: false
+receipts:
+- cc_tasks/2026-12-02_SEL-113_a_pass_whose_parallel_opt_in_does_not_count_runs_at_one_lane_and_says_so.md
+- cc_tasks/2026-12-02_SEL-113_a_pass_whose_parallel_opt_in_does_not_count_runs_at_one_lane_and_says_so_ADDENDUM_01_the_held_pass_still_reaps_and_lands_worktree_tasks.md
+- docs/evidence/sel105/rulings.md
+- cc_tasks/2026-12-01_filing_from_factory_a_seldon_merge_changed_how_the_opt_in_record_is_read_and_the_factory_dispatcher_refused_every_pass_for_57_minutes.md
+reason: 'SEL-113 (SEL-105''s ruling on factory filing a16f4a24): _pass refused every pass parallel_not_opted_in when max_parallel > 1 and the opt-in did not count, stronger than R9, and factory lost all dispatch for 57 minutes on 2026-12-01; the held pass now runs at one lane, the state R9 names as safe (Saltzer and Schroeder 1975, fail-safe defaults), as the parallel pass with a launch cap of 1 so worktree tasks in flight are still reaped and landed (ADDENDUM 01); what counts as an opt-in is unchanged'
+amendment:
+  clause: a pass whose opt-in does not count
+  text: A pass whose max_parallel is above 1 and whose opt-in does not count runs at one lane and records parallel_held_to_one; it is not refused (R9 says parallel dispatch stays at 1, not that the dispatcher stops)
+changes:
+  statement: 'In every project the dispatcher shall keep parallel dispatch at `max_parallel: 1` until R6 (a) to (d), the worktree station and the dispatcher''s disk preflight are live, and a project shall run above 1 only while an accepted record anchored at AD-037-R9 names it; that record states the project''s baseline as `seldon dispatch status` prints it (over the 7 days before it: the tasks first launched, the median and 80th-percentile hours from a task''s creation to its first launch, and the merged and merge-blocked finishes) and sets `max_parallel: 2` for a first opt-in; after 7 days at 2 the project records the same reading, and if its merge-blocked share of finishes is above the baseline''s it returns to 1 and files to seldon; under `max_parallel` above 1 the disk preflight admits a launch only when free space less the allowances of the launches still running covers its need. The demand condition of 2026-10-11 (on 3 of 7 days, two or more gate-clean tasks with disjoint Touches waited over 24 hours) is withdrawn: it had no measured basis, it measured 0 of 173 where queues are refilled daily, and the budget it guarded is now a mechanical grant per project. Whether ai-readiness-kg opts in is its own record to write. A pass of a project whose `max_parallel` is above 1 and whose opt-in does not count (no record, a record that states no 7-day baseline or no date that parses, a station not live, or above 2 with no comparison record) is not refused: it runs at one lane, classifying and reaping the worktree tasks already in flight and launching at most one, and records one `parallel_held_to_one` naming the configured `max_parallel`, what holds it and each finding; `seldon dispatch status` says the same.'
+  consumer:
+  - cc_tasks/2026-11-30_SEL-075_ad037_r9s_demand_condition_is_ruled_on_against_the_operators_words_and_what_was_measured.md
+  - seldon/core/qc.py
+  - seldon/core/dispatch.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_worktree.py
+  - tests/test_sel075_parallel_ruling.py
+  - cc_tasks/2026-12-02_SEL-113_a_pass_whose_parallel_opt_in_does_not_count_runs_at_one_lane_and_says_so.md
+  - seldon/core/sync.py
+  - tests/test_sel113_held_to_one_lane.py
+written_by: seldon decision 0.1.0
+provisional_id: 5fa8e628580ee8a26cb2f28bafb8740970735fb990481d74f3722793a2a0e660

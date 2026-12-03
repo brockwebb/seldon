@@ -74,20 +74,22 @@ def _refusals(p):
     return [r for r in rows if r.get("event_type") == "dispatch_refused"]
 
 
-def test_the_dispatcher_refuses_a_parallel_pass_with_no_opt_in_record(tmp_path, monkeypatch):
-    """QC-001 premise 7: the hold was enforced by a test only. Now the pass itself refuses: no launch, a refusal
-    event naming the reason, exit as an ordinary outcome."""
+def test_the_dispatcher_holds_a_parallel_pass_with_no_opt_in_record_to_one_lane(tmp_path, monkeypatch):
+    """QC-001 premise 7: the hold was enforced by a test only; the pass then refused. SEL-113 (AD-037-R9 as amended,
+    filing a16f4a24): R9 says parallel dispatch stays at 1, not that the dispatcher stops, so the pass runs at one
+    lane, writes no refusal, and records `parallel_held_to_one` (`tests/test_sel113_held_to_one_lane.py`)."""
+    import json
     from seldon.commands import dispatch as cmd
     from seldon.commands import dispatch_worktree as W
 
-    def launched(*a, **k):
-        raise AssertionError("a parallel pass launched with no opt-in record")
-
-    monkeypatch.setattr(W, "pass_parallel", launched)
+    lanes = []
+    monkeypatch.setattr(W, "pass_parallel", lambda *a, **k: lanes.append(a[6]["max_parallel"]))
     p = _project(tmp_path)
-    assert cmd._pass(p, {}, None, None, None, "s1", {"max_parallel": 2}, None, False) is None
-    (ev,) = _refusals(p)
-    assert ev["payload"]["reason"] == "parallel_not_opted_in" and ev["payload"]["max_parallel"] == 2
+    cmd._pass(p, {}, None, None, None, "s1", {"max_parallel": 2}, None, False)
+    assert lanes == [1] and _refusals(p) == []
+    rows = [json.loads(x) for x in (p / "seldon_events.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    (ev,) = [r for r in rows if r.get("event_type") == qc.EVENT_PARALLEL_HELD_TO_ONE]
+    assert ev["payload"]["max_parallel"] == 2
 
 
 def test_an_opted_in_project_passes_to_the_parallel_pass(tmp_path, monkeypatch):

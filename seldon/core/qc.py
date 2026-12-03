@@ -219,6 +219,9 @@ def sha256_file(path: Path | str) -> str:
 
 #: AD-037-R9: the ruling that holds `dispatch.max_parallel` at 1; an opt-in record is anchored at it.
 PARALLEL_RULING = "seldon:AD-037-R9"
+#: SEL-113 (AD-037-R9 as amended by SEL-113): a pass whose `max_parallel` is above 1 and whose opt-in does not count
+#: runs at one lane, and writes this once per pass, naming what holds it (`seldon.commands.dispatch._pass`).
+EVENT_PARALLEL_HELD_TO_ONE = "parallel_held_to_one"
 #: `dispatch.max_parallel` when a block names none (AD-034's default).
 MAX_PARALLEL_DEFAULT = 1
 
@@ -448,14 +451,17 @@ def parallel_opted_in(project_dir: Path, config: dict) -> bool:
     return True
 
 
-def parallel_findings(seldon_yaml: Path, readings: dict) -> list[str]:
+def parallel_findings(seldon_yaml: Path, readings: dict, config: dict | None = None) -> list[str]:
     """AD-037-R9 as amended over one `seldon.yaml`, given the portfolio's `parallel_readings`: a `max_parallel` above 1
     for a repository with no opt-in record that states its baseline; above `PARALLEL_FIRST_MAX` with no comparison
     record (SEL-083, REVIEW-006 F-06); and any record anchored at AD-037-R9 naming the repository that states no
     baseline, whatever its `max_parallel`, since that record opts nothing in and says nothing it was written to say.
     SEL-086 (REVIEW-007 F-04, F-05): likewise a record whose baseline is over a window other than
-    `PARALLEL_BASELINE_DAYS`, or whose date does not parse."""
-    cfg = yaml.safe_load(Path(seldon_yaml).read_text(encoding="utf-8")) or {}
+    `PARALLEL_BASELINE_DAYS`, or whose date does not parse.
+
+    SEL-113: `config`, when given, is that file's contents already loaded (the dispatcher's pass has them), so the
+    pass's findings are the ones this reader gives the file, without a second read."""
+    cfg = config if config is not None else (yaml.safe_load(Path(seldon_yaml).read_text(encoding="utf-8")) or {})
     block = cfg.get("dispatch")
     if not isinstance(block, dict):
         return []

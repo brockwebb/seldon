@@ -119,7 +119,7 @@ def _yaml(tmp_path, n):
     return p
 
 
-# ============================================================ F-03: the first_max hold says nothing launches
+# ============================================================ F-03: the first_max hold says what the pass does
 
 def test_sel086_above_the_first_max_with_only_an_opt_in_the_pass_launches_nothing_and_says_so(monkeypatch, tmp_path,
                                                                                                capsys):
@@ -134,12 +134,13 @@ def test_sel086_above_the_first_max_with_only_an_opt_in_the_pass_launches_nothin
     monkeypatch.setattr(W, "pass_parallel", lambda *a, **k: launched.append(a))
     config = {"dispatch": {"max_parallel": 3}}
     S._pass(proj, config, None, None, {}, "s1", {"max_parallel": 3}, None, False)
-    assert launched == [], "no parallel pass runs"
+    # SEL-113 (AD-037-R9 as amended): the held pass runs at one lane rather than launching nothing, and says so.
+    assert [a[6]["max_parallel"] for a in launched] == [1], "the pass runs at one lane"
     (kind, payload), = emitted
-    assert kind == D.EVENT_REFUSED and payload["reason"] == "parallel_not_opted_in"
+    assert kind == qc.EVENT_PARALLEL_HELD_TO_ONE and D.EVENT_REFUSED != kind
     assert payload["held_by"] == "first_max"
     err = capsys.readouterr().err
-    assert "launches nothing" in err and f"max_parallel is at most {qc.PARALLEL_FIRST_MAX}" in err, err
+    assert "held to one lane" in err and f"max_parallel is at most {qc.PARALLEL_FIRST_MAX}" in err, err
     assert "comparison record" in err, err
 
 

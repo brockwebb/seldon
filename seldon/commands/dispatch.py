@@ -345,8 +345,10 @@ def _survey(project_dir, config, driver, database):
     if cfg["max_parallel"] > 1:
         # SEL-004: the parallel pass's own survey, plan included, so `status` shows why a
         # task waits beside the running ones exactly as the next pass would decide it.
+        # SEL-113: a pass held to one lane plans at one lane, so status's plan is the held pass's.
         from seldon.commands import dispatch_worktree as W
-        survey = W.survey(project_dir, cfg, driver, database, lease_body)
+        lanes = cfg if qc.parallel_opted_in(project_dir, config) else {**cfg, "max_parallel": HELD_LANES}
+        survey = W.survey(project_dir, lanes, driver, database, lease_body)
         return cfg, survey["band"], survey["tree"], lease_body, survey["claim"], survey["rows"]
     from seldon.commands import dispatch_lane as LANE
     tree = D.tree_state(project_dir)
@@ -1847,20 +1849,44 @@ def _create_instance(project_dir, config, driver, database, domain_config, sessi
             "last_instance_written": wrote_back}
 
 
+#: SEL-113: the lanes a pass runs at while its parallel opt-in does not count (AD-037-R9: "stays at 1").
+HELD_LANES = qc.MAX_PARALLEL_DEFAULT
+
+
+def _held_to_one_lane(project_dir, config, session_id, cfg) -> dict:
+    """SEL-113: write the one `parallel_held_to_one` of a held pass and say it on stderr; return the hold.
+
+    The event carries the configured `max_parallel`, what holds it (`parallel_hold`) and the `parallel_findings`
+    over this project's `seldon.yaml`, each naming a record that does not count or the opt-in that is missing."""
+    hold = parallel_hold(project_dir, config)
+    readings = qc.parallel_readings(qc.parallel_records(project_dir, config))
+    findings = qc.parallel_findings(Path(project_dir) / "seldon.yaml", readings, config=config or {})
+    _emit(project_dir, session_id, qc.EVENT_PARALLEL_HELD_TO_ONE,
+          {"task_id": None, "max_parallel": cfg["max_parallel"], "lanes": HELD_LANES, "held_by": hold["held_by"],
+           "stations_not_live": hold["stations_not_live"], "parallel_findings": findings})
+    click.echo(f"dispatch.max_parallel is {cfg['max_parallel']}: {hold['line']} "
+               f"(project {Path(project_dir).resolve().name!r}; AD-037-R9: parallel dispatch stays at 1)", err=True)
+    for f in findings:
+        click.echo(f"  {f}", err=True)
+    return hold
+
+
 def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
           dry_run, filing=None):
     if cfg["max_parallel"] > 1 and not qc.parallel_opted_in(project_dir, config):
         # AD-037-R9: parallel dispatch stays at 1 until R6's stations and the disk preflight are live; a project
-        # opts in only by an accepted record anchored at AD-037-R9 naming it. The dispatcher refuses the pass (no
-        # launch), the way it refuses an inherited API key: exit 0, a refusal event, and the reason on stderr.
-        hold = parallel_hold(project_dir, config)
-        _emit(project_dir, session_id, D.EVENT_REFUSED,
-              {"task_id": None, "reason": "parallel_not_opted_in", "max_parallel": cfg["max_parallel"],
-               "held_by": hold["held_by"], "stations_not_live": hold["stations_not_live"]})
-        click.echo(f"refused: dispatch.max_parallel is {cfg['max_parallel']}: parallel dispatch is {hold['line']} "
-                   f"(project {Path(project_dir).resolve().name!r}; AD-037-R9: parallel dispatch stays at 1)",
-                   err=True)
-        return
+        # opts in only by an accepted record anchored at AD-037-R9 naming it.
+        # SEL-113 (AD-037-R9 as amended, filing a16f4a24): R9 says parallel dispatch *stays at 1*, not that the
+        # dispatcher stops. The pass refused here before, and factory lost all dispatch, its check-ins included, for
+        # 57 minutes on 2026-12-01. It now runs at one lane, the state R9 names as safe (Saltzer and Schroeder 1975,
+        # fail-safe defaults: a failed check does not widen what is allowed and does not remove the base service), and
+        # says so once per pass. It is the parallel pass with a launch cap of 1 (ADDENDUM 01 amendment 1), not the
+        # serial code: worktree tasks earlier counting passes launched may be in flight, and only the parallel pass
+        # classifies them (a live one is not an in-place claim) and reaps a dead supervisor's (R30 landing included).
+        from seldon.commands import dispatch_worktree as W
+        _held_to_one_lane(project_dir, config, session_id, cfg)
+        return W.pass_parallel(project_dir, config, driver, database, domain_config,
+                               session_id, {**cfg, "max_parallel": HELD_LANES}, lease, dry_run, filing=filing)
     if cfg["max_parallel"] > 1:
         # SEL-004 (AD-034): worktree per task. Opt-in; at the default of 1 the code below is
         # the pass, unchanged, and `tests/test_dispatch_serial_transcript.py` holds it to the
@@ -3091,10 +3117,10 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
             + (f", error: {inspection['error']}" if inspection["error"] else "") + ")")
     down = [k for k, v in live.items() if k != "all" and not v]
     if down:
-        return {"held_by": "stations", "stations_not_live": down, "opted_in": False,
-                "supervisor_inspection": inspection,
-                "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
-                         f"effect until every station is live; `seldon.core.stations.stations_live`); {said}")}
+        return _held_line(config, {
+            "held_by": "stations", "stations_not_live": down, "opted_in": False, "supervisor_inspection": inspection,
+            "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
+                     f"effect until every station is live; `seldon.core.stations.stations_live`); {said}")})
     opted = qc.parallel_opted_in(project_dir, config)
     # SEL-075 (AD-037-R9 as amended, ADDENDUM 10): the demand condition is withdrawn. An opt-in record states this
     # baseline, sets `max_parallel: 2`, and the first window at 2 is compared with it; status shows it both ways.
@@ -3102,26 +3128,38 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
     measured = qc.baseline_words(base)
     if not opted and Path(project_dir).resolve().name in qc.parallel_opt_ins(qc.parallel_records(project_dir, config)):
         # SEL-083 (REVIEW-006 F-06): opted in, but above the first opt-in's `max_parallel` with no comparison record.
-        # SEL-086 (REVIEW-007 F-03): `_pass` then refuses every launch, so the line leads with that.
-        return {"held_by": "first_max", "stations_not_live": [], "opted_in": False,
-                "supervisor_inspection": inspection, "baseline": base,
-                "line": (f"held: the pass launches nothing until max_parallel is at most {qc.PARALLEL_FIRST_MAX} or "
-                         f"a comparison record exists; "
-                         f"opted in (AD-037-R9) at max_parallel: {qc.PARALLEL_FIRST_MAX} until a comparison record "
-                         f"exists: the same reading recorded {qc.PARALLEL_BASELINE_DAYS} days after the opt-in "
-                         f"(AD-037 ADDENDUM 10); configured {qc.configured_max_parallel(config)}; {measured}; {said}")}
-    if not opted:
-        return {"held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
-                "baseline": base,
-                "line": ("every station is live; held only by the absence of an accepted record anchored at "
-                         "AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the "
-                         "record's statement carries this baseline line as printed here, which SEL-083 checks, and "
-                         f"sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
-                         f"{measured}; {said}")}
-    return {"held_by": None, "stations_not_live": [], "opted_in": True, "supervisor_inspection": inspection,
+        # SEL-086 (REVIEW-007 F-03): the line leads with what `_pass` then does; SEL-113: it runs at one lane.
+        return _held_line(config, {
+            "held_by": "first_max", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
             "baseline": base,
+            "line": (f"the pass runs at one lane until max_parallel is at most {qc.PARALLEL_FIRST_MAX} or "
+                     f"a comparison record exists; "
+                     f"opted in (AD-037-R9) at max_parallel: {qc.PARALLEL_FIRST_MAX} until a comparison record "
+                     f"exists: the same reading recorded {qc.PARALLEL_BASELINE_DAYS} days after the opt-in "
+                     f"(AD-037 ADDENDUM 10); configured {qc.configured_max_parallel(config)}; {measured}; {said}")})
+    if not opted:
+        return _held_line(config, {
+            "held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
+            "baseline": base,
+            "line": ("every station is live; held only by the absence of an accepted record anchored at "
+                     "AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the "
+                     "record's statement carries this baseline line as printed here, which SEL-083 checks, and "
+                     f"sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
+                     f"{measured}; {said}")})
+    return {"held_by": None, "held_to_one": False, "stations_not_live": [], "opted_in": True,
+            "supervisor_inspection": inspection, "baseline": base,
             "line": (f"opted in (AD-037-R9); max_parallel above 1 takes effect; compare with the record's baseline "
                      f"(AD-037 ADDENDUM 10): {measured}; {said}")}
+
+
+def _held_line(config: dict, hold: dict) -> dict:
+    """SEL-113: a hold over a configured `max_parallel` above 1 runs the pass at one lane (`_pass`), and its line, the
+    one `seldon dispatch status` prints, leads with that. At `max_parallel: 1` nothing is held and the line is as
+    before."""
+    held = qc.configured_max_parallel(config) > HELD_LANES
+    return {**hold, "held_to_one": held,
+            "line": (f"held to one lane (the pass runs at max_parallel {HELD_LANES}; AD-037-R9 as amended by SEL-113): "
+                     + hold["line"]) if held else hold["line"]}
 
 
 def concurrency_state(project_dir: Path, config: dict, cfg: dict) -> dict:

@@ -108,6 +108,8 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         # SEL-098 (AD-034-R46): a merge round waited on a kept branch's held paths, or waited `kept_hold_s` and went on.
         "kept_hold_waited",
         "kept_hold_lapsed",
+        # SEL-113 (AD-037-R9 as amended): a pass whose parallel opt-in does not count ran at one lane.
+        "parallel_held_to_one",
     }
 )
 
