@@ -94,5 +94,6 @@ in factory as of this session.
 
 ## Spend
 
-The part-complete reading at Part A was 347,615 tokens (including the reviewer's 187k), against an estimate of 950k.
+The part-complete readings were 347,615 tokens at Part A (including the reviewer's 187k) and 357,266 at Part B,
+against an estimate of 950k.
 Wall clock was about 1 h 20 min, including the 37-minute suite.
