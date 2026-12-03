@@ -662,7 +662,9 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
 
     `answers` stands in for a task file with no Answers header (`seldon cc return --answers`, SEL-023). When the
     answered filing is registered in THIS repository's graph (AD-036-R18), it is walked to `completed` once its
-    return is registered (AD-036-R17: a filing closes with its return).
+    return is registered (AD-036-R17: a filing closes with its return), if the answering task's work is on main
+    (`work_on_main`). SEL-111 (AD-036 ADDENDUM 24): otherwise the result carries `filings_close_at_merge` and the
+    filings are closed by the task's merge (`close_at_merge`).
     """
     from seldon.commands.cc import _get_domain_config, register_task_file
     from seldon.config import get_neo4j_driver, load_project_config
@@ -691,8 +693,7 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
             # A re-run after a return whose filing was not closed (the close failed, or predates AD-036-R17), or,
             # since SEL-074, one naming a filing the task answered that its first run did not: the one return the
             # task has answers it too (AD-036 ADDENDUM 19), so no second return is written.
-            out["filings_closed"] = _close_each(project_dir, config, every, existing.rel_path, actor, say, task_id)
-            out["filing_closed"] = bool(out["filings_closed"])
+            out.update(_close_or_defer(project_dir, config, every, existing.rel_path, actor, say, task_id))
         return out
 
     task_rel = _rel(project_dir, task_path)
@@ -785,8 +786,101 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     out.update(status="written", artifact_id=reg["artifact_id"],
                problems=found.problems if found else [f"{rel} was written but is not found as a return"])
     if found and not found.problems:
-        out["filings_closed"] = _close_each(project_dir, config, every, rel, actor, say, task_id)
-        out["filing_closed"] = bool(out["filings_closed"])
+        out.update(_close_or_defer(project_dir, config, every, rel, actor, say, task_id))
+    return out
+
+
+#: SEL-111 Part B (AD-036-R17 as amended by AD-036 ADDENDUM 24): a return written while its answering task's work is
+#: not on main is written and registered, and the filings it answers are closed by the merge, not by the return. The
+#: key `write_return`'s result carries, and the word its output says, when the closing waits.
+FILINGS_CLOSE_AT_MERGE = "filings_close_at_merge"
+
+
+def work_on_main(project_dir: Path, config: Optional[dict], task_id: str) -> bool:
+    """SEL-111 Part B: does the answering task's state say its work is on main?
+
+    Yes when the return is written from the producer's main branch itself (an in-place task, or the dispatcher's own
+    finish in the primary checkout after the fast-forward), when the task is `completed` or `verified`
+    (`cross_project.SATISFIED_STATES`), or when it is `in_progress` and its last `dispatch_finished` says `merged` (the
+    merge landed and the walk has not run yet). No otherwise: a worktree session's `seldon cc return` runs on its own
+    branch, which may be kept and never merged (hazbrief-mcp HB-246 round one)."""
+    from seldon.core.cross_project import SATISFIED_STATES
+    from seldon.core.events import read_events
+    main = ((config or {}).get("dispatch") or {}).get("branch", "main")
+    if _git(project_dir, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() == main:
+        return True
+    state = producer_state(project_dir, config, task_id)
+    if state in SATISFIED_STATES:
+        return True
+    if state != "in_progress":
+        return False
+    finishes = [(e.get("payload") or {}) for e in read_events(project_dir)
+                if e.get("event_type") == "dispatch_finished" and (e.get("payload") or {}).get("task_id") == task_id]
+    return bool(finishes) and finishes[-1].get("outcome") == "merged"
+
+
+def _close_or_defer(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say,
+                    task_id: str) -> dict:
+    """Close the filings now (`_close_each`) when the work is on main; otherwise record on the answering task what
+    its return answers (SEL-082's `answers_external`, which the merge reads back) and close nothing."""
+    if work_on_main(project_dir, config, task_id):
+        closed = _close_each(project_dir, config, every, rel_path, actor, say, task_id)
+        return {"filings_closed": closed, "filing_closed": bool(closed)}
+    added = record_answers(project_dir, config, task_id, every, actor=actor)
+    if added:
+        say(f"task {task_id[:8]} now answers {', '.join(added)} ({PROPERTY}, SEL-082)")
+    local = [a.artifact_id[:8] for a in every if a.local]
+    if local:
+        say(f"{FILINGS_CLOSE_AT_MERGE}: filing(s) {', '.join(local)} stay open until task {task_id[:8]} merges; "
+            f"its work is not on main yet (SEL-111, AD-036-R17 as amended)")
+    return {"filings_closed": [], "filing_closed": False, FILINGS_CLOSE_AT_MERGE: True}
+
+
+def close_at_merge(project_dir: Path, config: Optional[dict], task_path: Path, task_id: str, *, actor: str = "cc",
+                   emit=None) -> list:
+    """SEL-111 Part B: at the answering task's merge, close the filings the return its session filed answers.
+
+    The filings are the task's Answers header and what its `answers_external` records (a filing a session added by
+    `seldon cc return --answers`, recorded when the closing was deferred). Idempotent: `_close_each` reports a filing
+    already closed and walks nothing. Returns the ids walked.
+
+    Raises:
+        ReturnError: the filings do not resolve, or no committed return answers the task."""
+    say = emit or (lambda _m: None)
+    text = Path(task_path).read_text(encoding="utf-8", errors="replace")
+    recorded = _recorded_answers(config, task_id)
+    try:
+        every = resolve_all(text, project_dir, config, values=recorded or None)
+    except ValueError as exc:
+        raise ReturnError(str(exc)) from exc
+    if not every:
+        return []
+    found = find_return(every[0].root, producer_name(project_dir), task_id)
+    if found is None or found.problems:
+        raise ReturnError(f"no committed return answers {task_id[:8]} in {every[0].root}"
+                          + (f": {'; '.join(found.problems)}" if found is not None else ""))
+    return _close_each(project_dir, config, every, found.rel_path, actor, say, task_id)
+
+
+def _recorded_answers(config: Optional[dict], task_id: str) -> list:
+    """The answering task's `answers_external` as Answers values, `<repo>:<id prefix>` each.
+
+    The property holds full ids (`<repo>:<uuid>`); an Answers ref is a stem, a task number or a hyphen-free id prefix
+    (`dispatch._AFTER_ID_RE`), so each id is given by its first group, eight hex digits. A prefix two tasks share is
+    refused `after_unresolved` by the resolver, never guessed."""
+    from seldon.config import get_neo4j_driver
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database=config["neo4j"]["database"]) as s:
+            row = s.run(f"MATCH (t:Artifact:ResearchTask {{artifact_id: $id}}) RETURN t.{PROPERTY} AS v",
+                        id=task_id).single()
+    finally:
+        driver.close()
+    out = []
+    for q in ((row["v"] if row else None) or "").split(","):
+        repo, sep, aid = q.strip().partition(":")
+        if sep and aid:
+            out.append(f"{repo}:{aid.split('-', 1)[0]}")
     return out
 
 

@@ -2589,6 +2589,13 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     """Under the pass lease, after the fast-forward: complete, record, push, remove."""
     task_id = finish["task_id"]
     state = S._state_of(driver, database, task_id)
+    # SEL-111 Part A (AD-034-R41 as amended by AD-034 ADDENDUM 25): a completion claims the Parts' work is on main, so
+    # every declared Part must be recorded by the launch that merged or by an earlier launch whose branch landed.
+    # Read before the return: a task whose Parts are not on main has not answered its filings either (Part B).
+    parts = parts_reading(project_dir, cfg, finish) if state == "in_progress" else None
+    if parts is not None and parts["missing"]:
+        return _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                            finish, name, merge, state, parts)
     # SEL-013R (AD-036-R16): a task that answers a consumer's filing completes only with its return filed there. The
     # session should have run `seldon cc return`; when it did not, the merged RESULT is what the writer reads.
     returned = file_return_at_merge(project_dir, config, finish)
@@ -2636,7 +2643,8 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
             **finish, "push_repos": [{"repo": returned["consumer"], "head_at_launch": None}]}, name)
     done = {**finish, "ok": True, "outcome": "merged",
             "graph_state_observed": S._state_of(driver, database, task_id),
-            "merge": {k: v for k, v in merge.items() if k != "writes"}, **({"push_repos": pushes} if pushes else {})}
+            "merge": {k: v for k, v in merge.items() if k != "writes"}, **({"push_repos": pushes} if pushes else {}),
+            **({"parts": parts} if parts is not None else {})}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
     if merge["undeclared_writes"]:
         click.echo(f"undeclared writes by {task_id[:8]}: "
@@ -2646,6 +2654,66 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     S._notify(project_dir, session_id, cfg, done, name,
               outcome=BREAKER_MERGED if finish.get("breaker") else "merged")
     # FRICTION-002 Part B: the merged task's worktree is removed by the sweep, which keeps the branch.
+    sweep_after_merge(project_dir, session_id, merge)
+    S._record_and_push(project_dir, config, cfg)
+
+
+#: SEL-111 Part A: the outcome, and the block reason's first word, of a merge whose launch did not record every Part.
+PARTS_NOT_IN_MERGE = "parts_not_in_merge"
+
+
+def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
+    """SEL-111 Part A: `stations.parts_in_merge` for the task the merge just landed, read after the fast-forward from
+    the primary's task file and store. None when the task declares no `**Parts:**` header, or one that does not parse
+    (registration refuses that since SEL-011; the rule does not guess at it), so nothing changes for such a task.
+
+    A branch counts as landed when it still exists and `git merge-base --is-ancestor <branch> <main>` holds; a branch
+    the sweep deleted is read by its launch's finish outcome instead (`stations.LANDED_OUTCOMES`)."""
+    from seldon.core import stations as QS
+    from seldon.core.events import read_events
+    task_path = Path(project_dir) / finish["source_file"]
+    if not task_path.is_file():
+        return None
+    parsed = QS.parse_parts(task_path.read_text(encoding="utf-8", errors="surrogateescape"))
+    if not parsed["declared"] or not parsed["parts"]:
+        return None
+    main = cfg["branch"]
+
+    def contained(branch: str) -> bool:
+        if WT.git(project_dir, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode != 0:
+            return False
+        return WT.git(project_dir, "merge-base", "--is-ancestor", f"refs/heads/{branch}", main).returncode == 0
+
+    return QS.parts_in_merge(read_events(project_dir), finish["task_id"], finish.get("child_session_id"),
+                             parsed["parts"], contained, branch=finish.get("branch"))
+
+
+def _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
+                                 merge, state, parts: dict) -> None:
+    """SEL-111 Part A: merged, but a declared Part has no `part_complete` in the merging launch or in an earlier launch
+    whose branch landed. The merge stands (the RESULT on main is a true record of what the round did); the task is
+    blocked `parts_not_in_merge` naming the missing Parts, never completed, and its return is neither filed nor closed
+    (Part B: a filing is answered when its answer is on main). The fix is a redrive: the next launch records the
+    missing Parts, and this launch's Parts count then, because its finish says it landed."""
+    task_id = finish["task_id"]
+    missing = ", ".join(parts["missing"])
+    update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
+                    properties={MERGE_PROPERTY: "merged"}, actor=S.ACTOR, authority="accepted",
+                    session_id=session_id)
+    reason = (f"{D.BLOCK_REASON_PREFIX}{PARTS_NOT_IN_MERGE} (merged): Part(s) {missing} of the **Parts:** header have "
+              f"no part_complete in the merging launch or in any earlier launch whose branch is on main; the merge "
+              f"stands and the task is not complete")
+    S._block(project_dir, driver, database, domain_config, session_id, task_id, state, finish.get("exit_code"),
+             finish["log_path"], reason=reason)
+    done = {**finish, "ok": False, "outcome": PARTS_NOT_IN_MERGE, "parts": parts,
+            "graph_state_observed": S._state_of(driver, database, task_id),
+            "merge": {k: v for k, v in merge.items() if k != "writes"}}
+    S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
+    click.echo(f"MERGED {task_id[:8]} {finish.get('branch')} at {merge['commit'][:8]}, but Part(s) {missing} were not "
+               f"recorded by the launch that merged, so it is blocked {PARTS_NOT_IN_MERGE}, not completed (SEL-111). "
+               f"Fix: `seldon dispatch redrive {task_id[:8]}`", err=True)
+    S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
+              outcome=PARTS_NOT_IN_MERGE)
     sweep_after_merge(project_dir, session_id, merge)
     S._record_and_push(project_dir, config, cfg)
 
@@ -2704,7 +2772,18 @@ def _file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict
         return None
     if RT.completion_refusal(project_dir, config, task_path, finish["task_id"]) is None:
         answered = RT.resolve_answers(task_path.read_text(encoding="utf-8", errors="replace"), project_dir, config)
-        return {"status": "filed_by_session", "consumer": str(answered.root)}
+        out = {"status": "filed_by_session", "consumer": str(answered.root)}
+        # SEL-111 Part B (AD-036-R17 as amended by AD-036 ADDENDUM 24): the session's return was written on its branch,
+        # so the filings it answers waited for this merge; they close now. A closing that fails does not undo a filed
+        # return: it is recorded on the finish and said, and `seldon cc return <task>` re-run on main closes them.
+        try:
+            out["filings_closed"] = RT.close_at_merge(project_dir, config, task_path, finish["task_id"],
+                                                      actor=S.ACTOR, emit=click.echo)
+        except RT.ReturnError as exc:
+            out["close_error"] = str(exc)[:400]
+            click.echo(f"return of {finish['task_id'][:8]} is filed, but its filings did not close at the merge: "
+                       f"{exc}. Fix: `seldon cc return {finish['source_file']}` on main", err=True)
+        return out
     try:
         out = RT.write_return(project_dir, config, task_path, finish["task_id"],
                               result_path=project_dir / finish["result_path"], actor="cc")

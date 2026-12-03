@@ -1201,6 +1201,71 @@ def task_records(events: list, task_id: str, since: str = "") -> list:
     return [e for e in events if (e.get("payload") or {}).get("task_id") == task_id and _ts(e) >= since]
 
 
+#: SEL-111 (AD-034-R41 as amended by AD-034 ADDENDUM 25): the finish outcomes that say a launch's branch landed on main.
+#: `merged` is the ordinary one; `return_unfiled` and `parts_not_in_merge` are merges whose completion waits.
+LANDED_OUTCOMES = ("merged", "return_unfiled", "parts_not_in_merge")
+
+
+def parts_in_merge(events: list, task_id: str, child_session_id: str | None, parts: list,
+                   contained: Callable[[str], bool], branch: str | None = None) -> dict:
+    """SEL-111 Part A: which of the task's declared Parts the merge that just landed carries.
+
+    The merging launch is the `dispatch_launched` whose `child_session_id` is the finish's: for a finish the pass made
+    for a dead supervisor (`finished_by: pass`, AD-037-R30, SEL-111 ADDENDUM 01) that is the dead launch, never the
+    pass, which launched nothing. When `branch` is given and that launch's `dispatch_worktree_named` names another
+    branch, the launch is not the one that merged and is not identified. A `part_complete` counts when it was
+    recorded in the merging launch's window (from its `dispatch_launched` up to the task's next one), or in an earlier
+    launch whose branch landed: its finish outcome is one of :data:`LANDED_OUTCOMES`, or `contained(branch)` says main
+    contains the branch the record names. A Part recorded only by a launch whose branch was kept (HB-246 round one)
+    does not count. An unidentified merging launch has no Parts of its own, so the reading fails closed.
+
+    Prior art: two-phase commit (Gray and Reuter, *Transaction Processing*, 1993, ch. 7): a participant's vote, here
+    `part_complete` on a branch, is not the commit; the merge is.
+
+    Returns `{declared, in_launch, earlier, missing, launch_child_session_id}`, Part names in header order."""
+    names = [p["name"] for p in parts]
+    mine = [e for e in events if (e.get("payload") or {}).get("task_id") == task_id]
+    launches = sorted((e for e in mine if e.get("event_type") == "dispatch_launched"), key=_ts)
+    named = {}
+    for e in mine:
+        p = e.get("payload") or {}
+        if e.get("event_type") == "dispatch_worktree_named" and p.get("branch") and not p.get("error"):
+            named[p.get("child_session_id")] = p["branch"]
+    merging = next((e for e in launches if child_session_id
+                    and (e.get("payload") or {}).get("child_session_id") == child_session_id), None)
+    if merging is not None and branch and named.get(child_session_id) not in (None, branch):
+        merging = None
+    start = _ts(merging) if merging is not None else None
+    end = next((_ts(e) for e in launches if start is not None and _ts(e) > start), None)
+
+    def launch_of(ts: str):
+        before = [e for e in launches if _ts(e) <= ts]
+        return before[-1] if before else None
+
+    landed_children = {(e.get("payload") or {}).get("child_session_id") for e in mine
+                       if e.get("event_type") == "dispatch_finished"
+                       and (e.get("payload") or {}).get("outcome") in LANDED_OUTCOMES}
+    in_launch, earlier = set(), set()
+    for e in mine:
+        if e.get("event_type") != EVENT_PART_COMPLETE:
+            continue
+        p, ts = e.get("payload") or {}, _ts(e)
+        if start is not None and ts >= start and (end is None or ts < end):
+            in_launch.add(p.get("part"))
+            continue
+        if start is not None and ts >= start:
+            continue                       # a later launch's record is not in this merge
+        owner = launch_of(ts)
+        child = (owner.get("payload") or {}).get("child_session_id") if owner is not None else None
+        rec_branch = p.get("branch") or named.get(child)
+        if (child is not None and child in landed_children) or (rec_branch and contained(rec_branch)):
+            earlier.add(p.get("part"))
+    return {"declared": names, "in_launch": [n for n in names if n in in_launch],
+            "earlier": [n for n in names if n in earlier and n not in in_launch],
+            "missing": [n for n in names if n not in in_launch and n not in earlier],
+            "launch_child_session_id": child_session_id if merging is not None else None}
+
+
 def log_growth_s(log: Path | None, now: datetime) -> float | None:
     """Seconds since the session's log last grew (its mtime), or None with no log to read."""
     if log is None or not Path(log).is_file():

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R17
+date: '2026-12-03'
+decided_by: cc:835dbacc
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_24_a_return_closes_its_filings_when_its_task_merges.md:28: Amendment 24.1'
+- cc_tasks/2026-12-02_SEL-111_a_task_completes_only_on_parts_its_merged_launch_recorded_and_a_return_closes_its_filings_at_the_merge.md
+reason: SEL-111 Part B and ADDENDUM 01 item 3, SEL-105's ruling on factory filing 3cbec494 (hazbrief-mcp HB-246 round one closed three factory filings from a kept branch)
+amendment:
+  clause: close when its return is filed
+  text: A filing closes when its return is filed and the answering task's work is on main (the return written from the producer's main branch, the task completed or verified, or in_progress with its last dispatch_finished merged); otherwise the return is written and registered, the filings are recorded on the task's answers_external and stay open (filings_close_at_merge), and the dispatcher's finish closes them at the task's merge, the pass's AD-037-R30 landing included (AD-036 ADDENDUM 24, amendment 24.1).
+written_by: seldon decision 0.1.0
+provisional_id: ff4f9a6c07cb3577389d0fe348ad78607fccd67e5c220a43478fcb17c8f32d43
