@@ -10,6 +10,8 @@ Recall used: seldon:2026-11-26_SEL-052_what_factory_reported_this_week_is_answer
   reads a header's value from its own line only.
 - SEL-106's RESULT, AD-036-R16, R-163, DISP-002, SEL-074, AD-036-R34 and AD-038-R10 did not change the approach.
 
+Spend: 77,154 tokens by `seldon dispatch part-complete --part A` (wall 178 s), against the 0.15M estimate.
+
 ## Part A
 
 1. **Read:** SEL-106's task file and RESULT, `seldon/core/returns.py` (`consumer_section`, `HEADER_NOTHING`,
