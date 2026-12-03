@@ -274,6 +274,29 @@ def is_ancestor(project_dir: Path, older: str, newer: str) -> bool:
     return _git(project_dir, "merge-base", "--is-ancestor", older, newer).returncode == 0
 
 
+def append_findings(project_dir: Path, store_path: Path | None = None) -> list:
+    """What `seldon verify` fails a `common_dir` store on when it is not an append of `refs/seldon/events` (REVIEW-010
+    F-02): the same test `seal` refuses on (the store begins with the ref's blob, byte for byte). Under the tracked
+    placement a rewritten store left the tree dirty and c7 held the queue; here the pass prints the seal's refusal and
+    goes on, so verify is where it is read. Offline; reads the store under its lock (`_snapshot`).
+
+    Returns a list of strings, empty when there is no ref yet or the store is an append of it."""
+    project_dir = Path(project_dir)
+    old = rev(project_dir)
+    if old is None:
+        return []
+    from seldon.core import events as EV
+    store = Path(store_path) if store_path is not None else EV.store_path(project_dir)
+    base_blob, base_size = blob_of(project_dir, old)
+    data = _snapshot(store)
+    if len(data) >= base_size and git_blob_id(data[:base_size], _object_format(project_dir)) == base_blob:
+        return []
+    return [f"{store} ({len(data)} byte(s)) does not begin with the {base_size} byte(s) {REF} holds (blob "
+            f"{base_blob[:12]} at {old[:12]}): the store was rewritten or truncated after its seal, and no line "
+            f"appended since can be sealed. The sealed history is `git cat-file -p {old[:12]}:{TREE_ENTRY}` "
+            f"(AD-040-R2, the append-only proof of AD-038-R1)"]
+
+
 def origin_findings(project_dir: Path, config: dict | None = None) -> list:
     """What `seldon verify` fails a `common_dir` repository on (AD-040-R3): the store has lines the ref lacks is not a
     finding (the pass seals them), but a ref that origin lacks, or holds behind the local seal, is. Read offline, from

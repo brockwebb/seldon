@@ -236,6 +236,32 @@ def _missing(project_path: Path, path: Path) -> StoreMissing:
         f"{PLACEMENT_WORKING_TREE!r} (AD-040-R3)")
 
 
+def _history_elsewhere(project_path: Path) -> bool:
+    """Under `common_dir`, with the store file missing after `_events_path`'s restore: does this repository's history
+    say the store has lines somewhere else (REVIEW-010 F-01)? It does when HEAD's history ever tracked the store's file,
+    as a cut-over repository's does (the cut-over removes the file from the tree, never from history), and the restore
+    found neither `refs/seldon/events` nor origin's copy: a clone that has not fetched the ref. A repository whose
+    history never held the file has no other history, and its first append creates the store.
+
+    Raises:
+        EventStoreConfigError: `git log` failed, so the answer is unknown; a guess either way could fork the log.
+    """
+    if store_in_tree(project_path):
+        return False
+    import subprocess
+
+    rel = store_relpath({CONFIG_BLOCK: store_block(project_path)})
+    done = subprocess.run(["git", "log", "-1", "--format=%H", "HEAD", "--", rel], cwd=project_path,
+                          capture_output=True, text=True)
+    if done.returncode != 0:
+        if "does not have any commits" in done.stderr or "unknown revision" in done.stderr:
+            return False
+        raise EventStoreConfigError(
+            f"cannot tell whether {project_path}'s history held {rel} before creating a {PLACEMENT_COMMON_DIR!r} "
+            f"store: git log failed: {done.stderr.strip()}")
+    return bool(done.stdout.strip())
+
+
 def append_event(project_path: Path, event: Dict[str, Any]) -> None:
     """
     Append a single event to the JSONL event log.
@@ -263,7 +289,12 @@ def append_events(project_path: Path, events: List[Dict[str, Any]]) -> None:
     if not events:
         return
     payload = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events)
-    append_text(_events_path(project_path), payload)
+    path = _events_path(project_path)
+    if not path.exists() and _history_elsewhere(project_path):
+        # REVIEW-010 F-01 (AD-040-R3): a reader refuses a missing `common_dir` store; a writer must too, or it starts
+        # a second, history-less store that no seal or push can join to the one on `refs/seldon/events`.
+        raise _missing(project_path, path)
+    append_text(path, payload)
     for ids in _CAPTURES.get():
         ids.update(str(e.get("event_id")) for e in events)
 

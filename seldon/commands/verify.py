@@ -2003,6 +2003,15 @@ def check_event_log(project_dir: Path) -> CheckResult:
             details=tamper,
         )
 
+    if not store_in_tree(project_dir):
+        # REVIEW-010 F-02: the seal's append-only test, read here, since the pass only prints a seal it refused.
+        rewritten = event_ref.append_findings(project_dir, log_path)
+        if rewritten:
+            return CheckResult(name="Event log", symbol="fail",
+                               summary=f"{len(events)} events readable; the store is not an append of "
+                                       f"{event_ref.REF} (AD-040-R2)",
+                               details=rewritten + ref_findings)
+
     legacy = scan_legacy_records(events)
     if ref_findings:
         # Before the legacy warning: a fail outranks a warn, and a warn would hide it.
