@@ -1,0 +1,233 @@
+.FFFFFFFFFFF.FFFFF                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_child_started_through_the_release_pin_survives_the_merge_and_runs_the_commit_it_started_with _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_child_started_through_t0')
+pkgx = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_child_started_through_t0/src'), '8e0cb6c422fecc6149ccee4bdc6785363343d717')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_child_started_through_t0/releases')
+
+    def test_a_child_started_through_the_release_pin_survives_the_merge_and_runs_the_commit_it_started_with(
+            tmp_path, pkgx, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:144: ImportError
+_ test_a_release_is_built_under_a_temporary_name_renamed_read_only_and_returned_as_it_is _
+
+pkgx = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_release_is_built_under_0/src'), '8e0cb6c422fecc6149ccee4bdc6785363343d717')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_release_is_built_under_0/releases')
+
+    def test_a_release_is_built_under_a_temporary_name_renamed_read_only_and_returned_as_it_is(pkgx, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:175: ImportError
+_ test_promote_replaces_current_atomically_and_keeps_previous_and_rollback_returns_to_it _
+
+pkgx = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_promote_replaces_current_0/src'), '8e0cb6c422fecc6149ccee4bdc6785363343d717')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_promote_replaces_current_0/releases')
+
+    def test_promote_replaces_current_atomically_and_keeps_previous_and_rollback_returns_to_it(pkgx, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:191: ImportError
+______ test_the_console_script_execs_into_current_with_the_same_arguments ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_the_console_script_execs_0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_the_console_script_execs_0/fake'), '4b3558c336b1a5d1745d9ad6a025bc683614d890', '04c3ff321437f015ef3404b6858e3dbe34fa09b3')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_the_console_script_execs_0/releases')
+
+    def test_the_console_script_execs_into_current_with_the_same_arguments(tmp_path, fake, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:245: ImportError
+____________ test_seldon_release_names_a_release_other_than_current ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_names_a_re0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_names_a_re0/fake'), '4b3558c336b1a5d1745d9ad6a025bc683614d890', '04c3ff321437f015ef3404b6858e3dbe34fa09b3')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_names_a_re0/releases')
+
+    def test_seldon_release_names_a_release_other_than_current(tmp_path, fake, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:259: ImportError
+_______ test_with_no_release_promoted_the_process_runs_live_and_says_so ________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_with_no_release_promoted_0')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_with_no_release_promoted_0/releases')
+
+    def test_with_no_release_promoted_the_process_runs_live_and_says_so(tmp_path, home):
+        r = _run_console(tmp_path, home, "--version")
+        assert r.returncode == 0, r.stderr
+        assert "version" in r.stdout
+>       assert "release: unpinned (" in r.stderr
+E       AssertionError: assert 'release: unpinned (' in ''
+E        +  where '' = CompletedProcess(args=['/opt/anaconda3/bin/python', '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-o...2/test_with_no_release_promoted_0/bin/seldon', '--version'], returncode=0, stdout='seldon, version 0.1.0\n', stderr='').stderr
+
+tests/test_sel114_release_pin.py:273: AssertionError
+_______________ test_seldon_release_live_runs_the_live_checkout ________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_live_runs_0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_live_runs_0/fake'), '6ba32ae03d12ff5496bf2ce619329bb36f4e35a2', '5f9a8cfcf90f54ffd3d1ce54d8f200254cfe060d')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_seldon_release_live_runs_0/releases')
+
+    def test_seldon_release_live_runs_the_live_checkout(tmp_path, fake, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:277: ImportError
+_____________________ test_a_pinned_process_is_not_touched _____________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_pinned_process_is_not_t0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_pinned_process_is_not_t0/fake'), '6ba32ae03d12ff5496bf2ce619329bb36f4e35a2', '5f9a8cfcf90f54ffd3d1ce54d8f200254cfe060d')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_pinned_process_is_not_t0/releases')
+
+    def test_a_pinned_process_is_not_touched(tmp_path, fake, home):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:287: ImportError
+_________________ test_python_dash_m_seldon_is_never_repinned __________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_python_dash_m_seldon_is_n0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_python_dash_m_seldon_is_n0/fake'), '6ba32ae03d12ff5496bf2ce619329bb36f4e35a2', '5f9a8cfcf90f54ffd3d1ce54d8f200254cfe060d')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_python_dash_m_seldon_is_n0/releases')
+
+    def test_python_dash_m_seldon_is_never_repinned(tmp_path, fake, home):
+        """AD-037-R14: a check runs the tree's own code, and `commands/verify.py` shells out with `-m seldon`."""
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:298: ImportError
+_______________ test_a_click_runner_call_of_main_is_not_touched ________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_click_runner_call_of_ma0')
+fake = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_click_runner_call_of_ma0/fake'), '6ba32ae03d12ff5496bf2ce619329bb36f4e35a2', '5f9a8cfcf90f54ffd3d1ce54d8f200254cfe060d')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_click_runner_call_of_ma0/releases')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106009310>
+
+    def test_a_click_runner_call_of_main_is_not_touched(tmp_path, fake, home, monkeypatch):
+        from click.testing import CliRunner
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:311: ImportError
+______ test_the_execd_process_exits_2_when_it_does_not_import_the_release ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_the_execd_process_exits_20')
+
+    def test_the_execd_process_exits_2_when_it_does_not_import_the_release(tmp_path):
+        env = {**_base_env(), "PYTHONPATH": str(WORKTREE), "SELDON_RELEASE_ASSERT": str(tmp_path / "elsewhere")}
+        r = subprocess.run([sys.executable, "-P", "-m", "seldon", "--version"], cwd=tmp_path, env=env,
+                           capture_output=True, text=True, timeout=120)
+>       assert r.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['/opt/anaconda3/bin/python', '-P', '-m', 'seldon', '--version'], returncode=0, stdout='python -m seldon, version 0.1.0\n', stderr='').returncode
+
+tests/test_sel114_release_pin.py:326: AssertionError
+_________ test_a_pinned_pass_starts_its_supervisor_on_the_release_root _________
+
+a_release = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_pinned_pass_starts_its_0/rel')
+
+    def test_a_pinned_pass_starts_its_supervisor_on_the_release_root(a_release):
+        from seldon.commands import dispatch_worktree as W
+>       env = W.supervisor_env(a_release, {"PYTHONPATH": "/x/live", "HOME": "/h"})
+              ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'supervisor_env'
+
+tests/test_sel114_release_pin.py:352: AttributeError
+__ test_an_unpinned_pass_starts_its_supervisor_on_its_package_root_as_before ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_an_unpinned_pass_starts_i0')
+
+    def test_an_unpinned_pass_starts_its_supervisor_on_its_package_root_as_before(tmp_path):
+        from seldon.commands import dispatch_worktree as W
+>       env = W.supervisor_env(tmp_path, {"PYTHONPATH": "/x/live", "SELDON_RELEASE": "stale"})
+              ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'supervisor_env'
+
+tests/test_sel114_release_pin.py:359: AttributeError
+_ test_each_hook_line_names_the_release_and_the_session_carries_it_without_pythonpath _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_each_hook_line_names_the_0')
+a_release = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_each_hook_line_names_the_0/rel')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x127e42c60>
+
+    def test_each_hook_line_names_the_release_and_the_session_carries_it_without_pythonpath(tmp_path, a_release,
+                                                                                             monkeypatch):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:366: ImportError
+______________ test_an_unpinned_pass_writes_hook_lines_as_before _______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_an_unpinned_pass_writes_h0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x127e436e0>
+
+    def test_an_unpinned_pass_writes_hook_lines_as_before(tmp_path, monkeypatch):
+>       from seldon import release as REL
+E       ImportError: cannot import name 'release' from 'seldon' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/__init__.py)
+
+tests/test_sel114_release_pin.py:386: ImportError
+__________ test_a_release_reads_the_checkouts_data_from_the_checkout ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_release_reads_the_check0')
+
+    def test_a_release_reads_the_checkouts_data_from_the_checkout(tmp_path):
+        """Step 5: run from a copy of the package carrying a RELEASE.json whose source is this worktree, the four
+        checkout readers name the worktree (and its primary, for the kit), never the copy."""
+        root = tmp_path / "copy"
+        shutil.copytree(WORKTREE / "seldon", root / "seldon", ignore=shutil.ignore_patterns("__pycache__"))
+        (root / "RELEASE.json").write_text(json.dumps({"sha": "x", "built_at": "x", "source": str(WORKTREE)}),
+                                           encoding="utf-8")
+        probe = ("import json, seldon\n"
+                 "from seldon.core import qc, adopt\nfrom seldon.commands import ontology\nfrom seldon import models\n"
+                 "print(json.dumps({'file': seldon.__file__, 'qc': str(qc.SELDON_ROOT), 'kit': str(adopt._kit_dir()),"
+                 " 'ontology': str(ontology._seldon_repo_dir()), 'models': str(models.models_home())}))\n")
+        env = {**_base_env(), "PYTHONPATH": str(root)}
+        env.pop("SELDON_ONTOLOGY_EVENT_DIR", None)
+        r = subprocess.run([sys.executable, "-P", "-c", probe], cwd=tmp_path, env=env, capture_output=True, text=True,
+                           timeout=120)
+>       assert r.returncode == 0, r.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 5, in <module>
+E           File "/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_release_reads_the_check0/copy/seldon/models.py", line 182, in models_home
+E             raise ModelsError(
+E         seldon.models.ModelsError: no model registry at /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_a_release_reads_the_check0/copy/models: this seldon is not a source checkout. Set SELDON_MODELS_HOME to the seldon repository's models/ directory (AD-035 R1).
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/anaconda3/bin/python', '-P', '-c', "import json, seldon\nfrom seldon.core import qc, adop... seldon is not a source checkout. Set SELDON_MODELS_HOME to the seldon repository\'s models/ directory (AD-035 R1).\n').returncode
+
+tests/test_sel114_release_pin.py:415: AssertionError
+==================================== PASSES ====================================
+_ test_planted_control_a_child_on_the_moving_checkout_dies_at_its_first_import_after_the_merge _
+----------------------------- Captured stdout call -----------------------------
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+  File "/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_planted_control_a_child_o0/src/pkgx/reconcile.py", line 2, in governed
+    from pkgx.events import A, B
+ImportError: cannot import name 'B' from 'pkgx.events' (/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4912/test_planted_control_a_child_o0/src/pkgx/events.py)
+
+=========================== short test summary info ============================
+PASSED tests/test_sel114_release_pin.py::test_planted_control_a_child_on_the_moving_checkout_dies_at_its_first_import_after_the_merge
+PASSED tests/test_sel114_release_pin.py::test_no_code_path_reads_current_but_repin_and_the_release_commands
+FAILED tests/test_sel114_release_pin.py::test_a_child_started_through_the_release_pin_survives_the_merge_and_runs_the_commit_it_started_with
+FAILED tests/test_sel114_release_pin.py::test_a_release_is_built_under_a_temporary_name_renamed_read_only_and_returned_as_it_is
+FAILED tests/test_sel114_release_pin.py::test_promote_replaces_current_atomically_and_keeps_previous_and_rollback_returns_to_it
+FAILED tests/test_sel114_release_pin.py::test_the_console_script_execs_into_current_with_the_same_arguments
+FAILED tests/test_sel114_release_pin.py::test_seldon_release_names_a_release_other_than_current
+FAILED tests/test_sel114_release_pin.py::test_with_no_release_promoted_the_process_runs_live_and_says_so
+FAILED tests/test_sel114_release_pin.py::test_seldon_release_live_runs_the_live_checkout
+FAILED tests/test_sel114_release_pin.py::test_a_pinned_process_is_not_touched
+FAILED tests/test_sel114_release_pin.py::test_python_dash_m_seldon_is_never_repinned
+FAILED tests/test_sel114_release_pin.py::test_a_click_runner_call_of_main_is_not_touched
+FAILED tests/test_sel114_release_pin.py::test_the_execd_process_exits_2_when_it_does_not_import_the_release
+FAILED tests/test_sel114_release_pin.py::test_a_pinned_pass_starts_its_supervisor_on_the_release_root
+FAILED tests/test_sel114_release_pin.py::test_an_unpinned_pass_starts_its_supervisor_on_its_package_root_as_before
+FAILED tests/test_sel114_release_pin.py::test_each_hook_line_names_the_release_and_the_session_carries_it_without_pythonpath
+FAILED tests/test_sel114_release_pin.py::test_an_unpinned_pass_writes_hook_lines_as_before
+FAILED tests/test_sel114_release_pin.py::test_a_release_reads_the_checkouts_data_from_the_checkout
+16 failed, 2 passed in 3.93s

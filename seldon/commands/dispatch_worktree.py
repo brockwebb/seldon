@@ -81,7 +81,9 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
                     "resume",
                     # SEL-054 (AD-038-R40): a coordination-lane task, whose finish waits longer for the pass lease and
                     # whose merge refuses what its lane does not declare (R41).
-                    "lane")
+                    "lane",
+                    # SEL-114 (AD-037-R26): the release the launching pass ran, which the supervisor also runs.
+                    "release")
 
 #: SEL-068 (AD-037-R9): the inspector `_supervise` gives its session's `_run`, the serial holder's own. The supervisor
 #: inspects the session a parallel pass launched as the serial pass's holder inspects its own: milestone, first
@@ -678,7 +680,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              "touches": {"resources": conc["resources"], "paths": conc["paths"]}, **({"push_repos": push_repos} if push_repos else {}),
              **({"lane": True} if chosen.get("lane") else {}),
              **({"resume": plan} if plan else {}),
-             **S._model_fields(spec, refresh_note)})
+             **S._model_fields(spec, refresh_note), **S._release_fields()})
     # Committed and pushed BEFORE the CLI cuts the worktree, so the task's branch starts from a
     # main that already carries its own claim.
     S._record_and_push(project_dir, config, cfg)
@@ -690,13 +692,15 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              **({"lane": True} if chosen.get("lane") else {})}
     lease_path = D.worktree_lease_path(project_dir, cfg, stem)
     lease_path.parent.mkdir(parents=True, exist_ok=True)
+    # SEL-114 (AD-037-R26): the release this pass runs, named in the lease and on the supervisor's environment.
+    from seldon import release as REL
+    pkg_root = Path(seldon.__file__).resolve().parent.parent
+    running = REL.running(pkg_root)
+    if running:
+        extra["release"] = running["sha"]
     argv = [sys.executable, "-m", "seldon", "dispatch", "supervise", tid,
             "--extra", json.dumps(extra)]
-    # The supervisor runs THIS code: the package root goes first on its path, so an editable
-    # install that points at another checkout cannot substitute different code mid-run.
-    pkg_root = str(Path(seldon.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(
-        [pkg_root] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p])}
+    env = supervisor_env(pkg_root, os.environ)
     with (log_dir / f"{stem}.supervisor.log").open("a", encoding="utf-8") as fh:
         proc = subprocess.Popen(argv, cwd=project_dir, stdin=subprocess.DEVNULL, stdout=fh,
                                 stderr=subprocess.STDOUT, env=env, start_new_session=True)
@@ -719,6 +723,27 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     deadline = time.monotonic() + S.INIT_WAIT_S
     while proc.poll() is None and time.monotonic() < deadline and not D.read_lease(lease_path).get("worktree"):
         time.sleep(S.INIT_POLL_S)
+
+
+def supervisor_env(pkg_root, environ) -> dict:
+    """The supervisor's environment. It runs THIS pass's code: the package root goes first on its path, so an
+    editable install that points at another checkout cannot substitute different code mid-run.
+
+    SEL-114 (AD-037-R26): the root fixes the PATH, not the files under it. When this pass runs a release (an
+    immutable clone at one commit, `seldon.release`), the root is that release and the supervisor is told so
+    (`SELDON_RELEASE`, `SELDON_RELEASE_PINNED`): a merge into seldon's checkout during the session cannot reach it, as
+    it reached factory's OODA-200 and FAC-189 supervisors on 2026-12-02. When it runs the live checkout (before the
+    first promotion, or `SELDON_RELEASE=live`), the supervisor runs it as before and inherits no release name."""
+    from seldon import release as REL
+    pkg_root = str(pkg_root)
+    env = {k: v for k, v in environ.items() if k not in (REL.RELEASE_ENV, REL.PINNED_ENV, REL.ASSERT_ENV)}
+    env["PYTHONPATH"] = os.pathsep.join(
+        [pkg_root] + [p for p in environ.get("PYTHONPATH", "").split(os.pathsep) if p and p != pkg_root])
+    running = REL.running(pkg_root)
+    if running:
+        env[REL.RELEASE_ENV] = running["sha"]
+        env[REL.PINNED_ENV] = "1"
+    return env
 
 
 # ========================================================================= the supervisor

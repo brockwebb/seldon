@@ -1969,7 +1969,8 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     lease.heartbeat(task=chosen["task_id"])
     # QC-002: this holder inspects the session while it waits (`_run`), so a later pass need not.
     from seldon.commands import dispatch_stations as ST
-    lease.write({**D.read_lease(lease.path), ST.LEASE_STATIONS_FIELD: ST.LEASE_STATIONS_VERSION})
+    lease.write({**D.read_lease(lease.path), ST.LEASE_STATIONS_FIELD: ST.LEASE_STATIONS_VERSION,
+                 **_release_fields()})
     # AD-035 R2 and R7: the lock is refreshed (cached for the day) BEFORE the run, and this
     # run keeps the spec it starts with to the end.
     refresh_note = models.ensure_fresh("dispatch")
@@ -2001,6 +2002,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            **({"resume": plan} if plan else {}),
            **_station_fields(cfg, chosen),
            **_model_fields(spec, refresh_note),
+           **_release_fields(),
            # PRUNE-002 Part B: the instruction context this session receives, for `qc chart`'s toil reading.
            IC.PAYLOAD_KEY: IC.measure(project_dir)})
     # The claim's transitions and `dispatch_launched` are committed and pushed BEFORE the CLI
@@ -2650,14 +2652,17 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
     * a `PermissionDenied` hook, `seldon dispatch classifier-denied` (Part D): one record per classifier block.
 
     Each hook runs `python -P -m seldon`: `-P` keeps the session's worktree (the hook's cwd) off `sys.path`, so the
-    gate is the dispatcher's installed code and never the branch the session is editing.
+    gate is the dispatcher's installed code and never the branch the session is editing. SEL-114 (AD-037-R26): a pass
+    that runs a release names it on each line (`env PYTHONPATH=<release root> ...`), so a hook runs the release its
+    session was launched with, not whatever the live checkout holds when the session stops.
     """
+    from seldon import release as REL
     scfg = QS.load_stations_config(cfg)
+    head = REL.hook_argv(sys.executable)
 
     def hook(sub: str, timeout: int | None = None, extra: tuple = ()) -> dict:
         h = {"type": "command", "command": " ".join(shlex.quote(a) for a in (
-            sys.executable, "-P", "-m", "seldon", "dispatch", sub, "--project", str(Path(project_dir).resolve()),
-            *extra))}
+            *head, "dispatch", sub, "--project", str(Path(project_dir).resolve()), *extra))}
         if timeout:
             h["timeout"] = timeout
         return h
@@ -2677,6 +2682,24 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
         # rather than in each repository's own settings. The command is the board's; seldon only places it.
         hooks["PostToolUse"] = [{"matcher": "*", "hooks": [{"type": "command", "command": notices}]}]
     return {"worktree": {"baseRef": "head"}, "hooks": hooks}
+
+
+def _release_fields() -> dict:
+    """SEL-114 (AD-037-R26): `{release: <sha>}` for a lease and a `dispatch_launched` record when this process runs a
+    release, `{}` when it runs a live checkout or a worktree (a record from before the first promotion reads as
+    before; the pass's `release_unpinned` record says why)."""
+    from seldon import release as REL
+    running = REL.running()
+    return {"release": running["sha"]} if running else {}
+
+
+def _session_env(environ) -> dict:
+    """SEL-114 (AD-037-R26): the environment a dispatched session starts from. It never carries PYTHONPATH or the
+    release pin's markers (a seldon worktree's tests and checks import the worktree, AD-037-R14), and it names the
+    pass's own release in `SELDON_RELEASE` when the pass runs one, so the session's own `seldon` calls resolve to the
+    release it was launched with (`seldon.release.repin`)."""
+    from seldon import release as REL
+    return REL.session_env(environ)
 
 
 def _launch_cmd(cfg: dict, prompt: str, spec: dict, worktree: bool | str = False,
@@ -2785,7 +2808,7 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     # SEL-054 (AD-038-R43): a board token in the dispatcher's own environment is no session's identity; a session gets
     # only the one minted for it (`extra_env`).
     from seldon.core import hive as HV
-    env = {k: v for k, v in os.environ.items()
+    env = {k: v for k, v in _session_env(os.environ).items()
            if k not in D.API_KEY_VARS and k != D.NETWORK_ALLOWLIST_ENV and k not in HV.INHERITED_STRIP}
     env.update(HEADLESS_ENV)
     env["SELDON_SESSION_ID"] = child_session_id

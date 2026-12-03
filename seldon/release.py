@@ -1,0 +1,357 @@
+"""Releases of seldon: one immutable copy per commit, one `current` pointer, and `repin()` (SEL-114, AD-037 ADDENDUM 11).
+
+**Why.** Every consumer process imported seldon from the checkout seldon's own dispatcher merges into. A process that
+had loaded some modules before a merge and imported others after it ran a seldon that no commit is: on 2026-12-02
+two factory supervisors died at their own merge, after a passed gate, on `cannot import name 'store_relpath'`; on
+11-29 and 11-30 seldon's own pass read merged configuration with the code it started with and exited 1; on 12-01
+every factory pass refused for 57 minutes after a merge changed how the opt-in record is read. squiddy SQ-167 counted
+16 kit runs (14.55 h) thrown away the same way and fixed its kit pass alone (DN-066 R-348).
+
+**The design (standard practice, named and not fetched):** immutable versioned releases, a `current` link switched
+atomically, build then promote (the Capistrano/Debian-alternatives shape: build a release beside the others, move
+one symbolic link with `rename(2)`, keep the one it replaced for a rollback). Internal prior art: squiddy SQ-069 and
+DN-066 R-348 (a `git clone --shared` at one commit, first on PYTHONPATH, asserted before use, 1.3 s and 85 MB
+measured), AD-037-R18 (a launch records the producer revision it read; its ADDENDUM 05 said the isolation was not
+built) and AD-038-R3 (the MCP server's tools run in a fresh process).
+
+* A release is `git clone --shared --no-checkout` of seldon's checkout, checked out detached at one commit, with
+  `RELEASE.json` (`sha`, `built_at`, `source`), its bytecode compiled, its write permission removed, and only then
+  renamed to `<home>/<sha>`. A half-built release never has its final name.
+* `current` is a symbolic link to one release; `promote` moves it with `os.replace` and keeps the one it replaced as
+  `previous`.
+* `repin()` runs as the first act of the `seldon` console script: it reads `current` (or the release
+  `SELDON_RELEASE` names) ONCE and `execve`s the same interpreter on that release, so the process and every child it
+  gives the release to run one commit until they exit. Nothing else reads `current` to decide what code to run
+  (`tests/test_sel114_release_pin.py` greps for it).
+* Data that belongs to the checkout (the model lock, the decision register, the kit, the ontology log) is read from
+  the checkout the release was built from (`source_checkout`), never from the release: a release is code.
+
+Standard library only, and no import of any other seldon module: this runs before seldon's own imports decide which
+tree they come from.
+"""
+from __future__ import annotations
+
+import compileall
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+#: Where releases live. Not under any repository's tree (a release must never be inside a checkout a sweep or a
+#: `git clean` reads), and per user, as the editable install it stands in front of is.
+HOME_ENV = "SELDON_RELEASES_HOME"
+DEFAULT_HOME = "~/.seldon/releases"
+#: The release a process runs, by commit; `live` asks for the live checkout.
+RELEASE_ENV = "SELDON_RELEASE"
+LIVE = "live"
+#: Set on a process repin() exec'd and on its children: it is not repinned again.
+PINNED_ENV = "SELDON_RELEASE_PINNED"
+#: Consumed by the exec'd process alone (popped): the release root its `seldon` must be imported from.
+ASSERT_ENV = "SELDON_RELEASE_ASSERT"
+#: Why a console-script process runs the live checkout, for the pass's `release_unpinned` record.
+UNPINNED_ENV = "SELDON_RELEASE_UNPINNED"
+#: The model lock is the checkout's (seldon/models.py reads it first).
+MODELS_HOME_ENV = "SELDON_MODELS_HOME"
+#: What a session's environment never inherits: a session's own `seldon` calls resolve to its launch release through
+#: repin() (by `SELDON_RELEASE`), and a seldon worktree's tests import the worktree (AD-037-R14).
+SESSION_STRIP = ("PYTHONPATH", PINNED_ENV, ASSERT_ENV, UNPINNED_ENV)
+
+MANIFEST = "RELEASE.json"
+CURRENT = "current"
+PREVIOUS = "previous"
+#: The console script's name; only a process started through it is repinned.
+CONSOLE_SCRIPT = "seldon"
+#: The exit code of an exec'd process that does not import its release (squiddy `_assert_imports_environment`).
+EXIT_NOT_PINNED = 2
+
+#: Event types (written by the pass, `seldon/commands/release.py`).
+EVENT_RELEASE_BUILT = "release_built"
+EVENT_RELEASE_PROMOTED = "release_promoted"
+EVENT_RELEASE_HELD = "release_held"
+EVENT_RELEASE_UNPINNED = "release_unpinned"
+EVENT_RELEASE_ROLLED_BACK = "release_rolled_back"
+
+#: The paths whose change makes a new release: the package and what installs it. A commit touching only docs or a
+#: ledger runs the same code, and promoting it would only churn the releases directory.
+PACKAGE_PATHS = ("seldon", "pyproject.toml")
+
+
+class ReleaseError(RuntimeError):
+    """A release cannot be built, found or promoted. Raised, never swallowed: the caller records it."""
+
+
+# ================================================================================================== where and what
+
+def home(env=None) -> Path:
+    env = os.environ if env is None else env
+    return Path(os.path.expanduser(env.get(HOME_ENV) or DEFAULT_HOME))
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+
+
+def _must(r: subprocess.CompletedProcess, what: str) -> str:
+    if r.returncode != 0:
+        raise ReleaseError(f"{what}: {(r.stderr or r.stdout).strip()[-400:]}")
+    return r.stdout.strip()
+
+
+def manifest(root) -> dict | None:
+    """The release's `RELEASE.json`, or None for a tree that is not a release (a checkout, a worktree)."""
+    path = Path(root) / MANIFEST
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def package_root() -> Path:
+    """The directory holding the `seldon` package this module was imported from: a release root or a checkout."""
+    return Path(__file__).resolve().parent.parent
+
+
+def running(root=None) -> dict | None:
+    """`{sha, root, source}` when the code running is a release, else None (the live checkout or a worktree).
+
+    Read from the package's own location, never from `current`: this is the release this process started with."""
+    root = Path(root) if root is not None else package_root()
+    m = manifest(root)
+    if m is None:
+        return None
+    return {"sha": m["sha"], "root": str(root), "source": m["source"]}
+
+
+def source_checkout(root=None) -> Path:
+    """The checkout whose DATA this code reads (Part A step 5): the release's recorded source, or the tree itself."""
+    root = Path(root) if root is not None else package_root()
+    m = manifest(root)
+    return Path(m["source"]) if m else root
+
+
+# ======================================================================================================= the build
+
+def build(checkout, sha: str, home_dir) -> Path:
+    """The release of `checkout` at `sha` under `home_dir`, built if absent. An existing release is returned as it is.
+
+    Built under a temporary name in `home_dir` and renamed last, so a reader never sees half a release: a clone that
+    fails, a checkout that fails or a compile that fails leaves only a temporary directory, removed here."""
+    checkout, home_dir = Path(checkout).resolve(), Path(home_dir)
+    full = _must(_git(checkout, "rev-parse", "--verify", f"{sha}^{{commit}}"), f"{sha} is not a commit in {checkout}")
+    final = home_dir / full
+    if (final / MANIFEST).is_file():
+        return final
+    if final.exists():
+        raise ReleaseError(f"{final} exists without {MANIFEST}: not a release this module built; remove it by hand")
+    if checkout == home_dir.resolve() or home_dir.resolve().is_relative_to(checkout):
+        raise ReleaseError(f"releases home {home_dir} is inside the checkout {checkout}; a release is never built "
+                           f"inside a repository's tree")
+    home_dir.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".building-{full[:12]}-", dir=home_dir))
+    try:
+        # Cloned INTO the temporary directory, so the final rename stays within `home_dir`: renaming a read-only
+        # directory to another parent needs write permission on the directory itself on some systems.
+        _must(subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(checkout), str(tmp)],
+                             capture_output=True, text=True), f"clone of {checkout}")
+        work = tmp
+        _must(_git(work, "-c", "advice.detachedHead=false", "checkout", "-q", "--detach", full),
+              f"checkout of {full}")
+        (work / MANIFEST).write_text(json.dumps({"sha": full, "built_at": _now(), "source": str(checkout)},
+                                                indent=1) + "\n", encoding="utf-8")
+        # Compiled now, because a read-only tree cannot cache its bytecode, and every process would recompile.
+        pkg = work / "seldon"
+        if pkg.is_dir() and not compileall.compile_dir(str(pkg), quiet=1):
+            raise ReleaseError(f"{full}: the package does not compile")
+        _read_only(work)
+        os.rename(work, final)
+    finally:
+        if tmp.exists():
+            _writable(tmp)
+            shutil.rmtree(tmp)
+    return final
+
+
+def _read_only(root: Path) -> None:
+    for d, dirs, files in os.walk(root, topdown=False):
+        for name in files:
+            p = os.path.join(d, name)
+            if not os.path.islink(p):
+                os.chmod(p, stat.S_IMODE(os.stat(p).st_mode) & ~0o222)
+        os.chmod(d, stat.S_IMODE(os.stat(d).st_mode) & ~0o222)
+
+
+def _writable(root: Path) -> None:
+    for d, dirs, files in os.walk(root):
+        os.chmod(d, stat.S_IMODE(os.stat(d).st_mode) | stat.S_IWUSR)
+        for name in files:
+            p = os.path.join(d, name)
+            if not os.path.islink(p):
+                os.chmod(p, stat.S_IMODE(os.stat(p).st_mode) | stat.S_IWUSR)
+
+
+# =================================================================================================== the pointers
+
+def _link(home_dir: Path, name: str) -> Path | None:
+    path = Path(home_dir) / name
+    if not path.is_symlink():
+        return None
+    target = path.resolve()
+    if not (target / MANIFEST).is_file():
+        raise ReleaseError(f"{path} points at {target}, which is not a release")
+    return target
+
+
+def current(home_dir) -> Path | None:
+    """The real path `current` points at, or None when no release has been promoted."""
+    return _link(Path(home_dir), CURRENT)
+
+
+def previous(home_dir) -> Path | None:
+    return _link(Path(home_dir), PREVIOUS)
+
+
+def _point(home_dir: Path, name: str, target: Path) -> None:
+    """`name` -> `target`, by a link made under a temporary name and `os.replace`d onto it (rename(2) is atomic)."""
+    tmp = home_dir / f".{name}.{os.getpid()}"
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    os.symlink(target.name, tmp)
+    os.replace(tmp, home_dir / name)
+
+
+def promote(home_dir, sha: str) -> dict:
+    """Point `current` at the built release `sha`, keeping the one it replaced as `previous`. `{from, to}`."""
+    home_dir = Path(home_dir)
+    target = home_dir / sha
+    if not (target / MANIFEST).is_file():
+        raise ReleaseError(f"no release {sha} under {home_dir}; build it first")
+    was = current(home_dir)
+    if was is not None and was.name == target.name:
+        return {"from": was.name, "to": target.name}
+    if was is not None:
+        _point(home_dir, PREVIOUS, was)
+    _point(home_dir, CURRENT, target)
+    return {"from": was.name if was is not None else None, "to": target.name}
+
+
+def rollback(home_dir) -> dict:
+    """Point `current` back at `previous` (and `previous` at what `current` was). `{from, to}`."""
+    home_dir = Path(home_dir)
+    was, back = current(home_dir), previous(home_dir)
+    if back is None:
+        raise ReleaseError(f"no previous release under {home_dir} to roll back to")
+    if was is not None:
+        _point(home_dir, PREVIOUS, was)
+    _point(home_dir, CURRENT, back)
+    return {"from": was.name if was is not None else None, "to": back.name}
+
+
+def newest_package_commit(checkout, branch: str) -> str | None:
+    """The newest commit on `branch` that touches the package or what installs it (`PACKAGE_PATHS`)."""
+    out = _must(_git(Path(checkout), "log", "-1", "--format=%H", branch, "--", *PACKAGE_PATHS),
+                f"git log {branch} in {checkout}")
+    return out or None
+
+
+# ============================================================================================= what a process runs
+
+def resolve(env, home_dir) -> dict:
+    """The release a starting process runs: `{root, sha, why, note}`. `root` None means the live checkout, `why`
+    says why. `SELDON_RELEASE` naming a release that exists wins; otherwise `current`."""
+    named = env.get(RELEASE_ENV)
+    if named == LIVE:
+        return {"root": None, "sha": None, "why": f"{RELEASE_ENV}={LIVE}", "note": None}
+    note = None
+    if named:
+        root = Path(home_dir) / named
+        if (root / MANIFEST).is_file():
+            return {"root": root, "sha": named, "why": None, "note": None}
+        note = f"{RELEASE_ENV}={named} names no release under {home_dir}"
+    root = current(home_dir)
+    if root is None:
+        why = f"no release promoted under {home_dir}"
+        return {"root": None, "sha": None, "why": f"{note}; {why}" if note else why, "note": None}
+    return {"root": root, "sha": root.name, "why": None, "note": note}
+
+
+def child_env(root, sha: str, env) -> dict:
+    """The environment that runs release `root` (`sha`): PYTHONPATH led by the root, the release named and pinned,
+    and the checkout's model lock exported (it is the checkout's data, not the release's)."""
+    rest = [p for p in (env.get("PYTHONPATH") or "").split(os.pathsep) if p and p != str(root)]
+    out = {**env, "PYTHONPATH": os.pathsep.join([str(root), *rest]), RELEASE_ENV: sha, PINNED_ENV: "1"}
+    if MODELS_HOME_ENV not in env:
+        out[MODELS_HOME_ENV] = str(source_checkout(root) / "models")
+    return out
+
+
+def hook_argv(python: str) -> list:
+    """The argv prefix of a hook line a pass writes: its own release named on the line when it runs one, so the
+    hook runs that release and not whatever the live checkout holds when the session stops."""
+    r = running()
+    prefix = ["env", f"PYTHONPATH={r['root']}"] if r else []
+    return [*prefix, python, "-P", "-m", "seldon"]
+
+
+def session_env(env) -> dict:
+    """What a dispatched session inherits: never PYTHONPATH or the pin markers; `SELDON_RELEASE` is the pass's own
+    release when it runs one, and absent otherwise (an inherited name from elsewhere is not this launch's)."""
+    out = {k: v for k, v in env.items() if k not in SESSION_STRIP and k != RELEASE_ENV}
+    r = running()
+    if r:
+        out[RELEASE_ENV] = r["sha"]
+    return out
+
+
+def _started_as_console_script() -> bool:
+    """True only for the `seldon` console script: `python -m seldon` has a `__main__` with a spec, and so does
+    pytest's or any other module run; an installed script's `__main__` has none."""
+    main = sys.modules.get("__main__")
+    return getattr(main, "__spec__", None) is None and Path(sys.argv[0]).name == CONSOLE_SCRIPT
+
+
+def _assert_imports_release(root: str) -> None:
+    import seldon
+    where = Path(seldon.__file__).resolve()
+    want = Path(root).resolve()
+    if want not in where.parents:
+        sys.stderr.write(f"release: this process was started to run the release at {want}, but `import seldon` "
+                         f"resolves to {where}; refusing to run a seldon that is not the release (SEL-114)\n")
+        raise SystemExit(EXIT_NOT_PINNED)
+
+
+def repin() -> None:
+    """The first act of the `seldon` console script (`seldon.cli.LazyGroup.main` with no arguments given).
+
+    * The process repin() exec'd asserts it imports its release, then runs.
+    * Only the console script is repinned: `python -m seldon` runs the code on its own path (AD-037-R14), and a call
+      of `main` with arguments (click's runner) never reaches here.
+    * A process already pinned is not touched.
+    * Otherwise the release `SELDON_RELEASE` names, or `current`, is exec'd with the same arguments; with none, the
+      live checkout runs and says so on stderr, and a pass records it (`release_unpinned`).
+    """
+    expected = os.environ.pop(ASSERT_ENV, None)
+    if expected is not None:
+        _assert_imports_release(expected)
+        return
+    if not _started_as_console_script() or os.environ.get(PINNED_ENV):
+        return
+    picked = resolve(os.environ, home())
+    if picked["note"]:
+        sys.stderr.write(f"release: {picked['note']}; running current {picked['sha']}\n")
+    if picked["root"] is None:
+        sys.stderr.write(f"release: unpinned ({picked['why']})\n")
+        os.environ[UNPINNED_ENV] = picked["why"]
+        return
+    env = child_env(picked["root"], picked["sha"], dict(os.environ))
+    env[ASSERT_ENV] = str(picked["root"])
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execve(sys.executable, [sys.executable, "-P", "-m", "seldon", *sys.argv[1:]], env)

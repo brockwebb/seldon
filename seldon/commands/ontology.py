@@ -264,7 +264,9 @@ def _seldon_repo_dir() -> Path:
                 f"{override}"
             )
         return path
-    return Path(__file__).parents[2]
+    # SEL-114 (AD-037-R28): the event log is the checkout's data; a release writes nothing into itself.
+    from seldon.release import source_checkout
+    return source_checkout(Path(__file__).parents[2])
 
 
 def _term_to_props(term, epoch: int, content_hash: str) -> Dict[str, Any]:

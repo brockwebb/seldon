@@ -177,7 +177,9 @@ def models_home() -> Path:
         if not (home / REGISTRY_FILE).is_file():
             raise ModelsError(f"{MODELS_HOME_ENV}={env} holds no {REGISTRY_FILE}")
         return home
-    home = Path(__file__).resolve().parent.parent / "models"
+    # SEL-114 (AD-037-R28): the lock is the checkout's data; a release reads it from the checkout it was built from.
+    from seldon.release import source_checkout
+    home = source_checkout(Path(__file__).resolve().parent.parent) / "models"
     if not (home / REGISTRY_FILE).is_file():
         raise ModelsError(
             f"no model registry at {home}: this seldon is not a source checkout. Set "

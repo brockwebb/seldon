@@ -35,7 +35,9 @@ def _kit_dir() -> Path:
     machine-wide values are copied from and whose `scripts/jobs/seldon_dispatch.sh` is the wrapper every plist runs.
     The primary, not a worktree: the kit's relative references (`../squiddy/...`) resolve from it, and a plist must
     not name a wrapper inside a worktree the sweep will remove (`seldon.core.worktree.primary_checkout`)."""
-    here = Path(__file__).resolve().parents[2]
+    # SEL-114 (AD-037-R28): a release is code; the kit is the checkout it was built from.
+    from seldon.release import source_checkout
+    here = source_checkout(Path(__file__).resolve().parents[2])
     try:
         return WT.primary_checkout(here)
     except WT.WorktreeError:

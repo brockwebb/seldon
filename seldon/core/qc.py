@@ -32,6 +32,8 @@ from pathlib import Path
 
 import yaml
 
+from seldon.release import source_checkout
+
 COMPONENTS = ("position_bias", "test_retest", "self_preference")
 HALVES = ("generator", "reference")
 ORDERS = ("AB", "BA")
@@ -402,7 +404,9 @@ def parse_baseline_words(text: str) -> dict | None:
 
 
 #: This repository: AD-037 and its register live here, so the dispatcher of any project reads its opt-ins from here too.
-SELDON_ROOT = Path(__file__).resolve().parents[2]
+#: SEL-114 (AD-037-R28): the register is the checkout's data, so a release reads the checkout it was built from; a
+#: release's own copy is frozen at its commit and would not see a record accepted after it (filing `a16f4a24`).
+SELDON_ROOT = source_checkout(Path(__file__).resolve().parents[2])
 
 
 def parallel_records(project_dir: Path, config: dict) -> list:

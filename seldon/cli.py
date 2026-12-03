@@ -58,6 +58,7 @@ SUBCOMMANDS = {
     "project": "seldon.commands.project:project_group",
     "req": "seldon.commands.req:req_group",
     "gate": "seldon.commands.gate:gate_group",
+    "release": "seldon.commands.release:release_group",
 }
 
 
@@ -71,6 +72,15 @@ class LazyGroup(click.Group):
     def __init__(self, *args, lazy_subcommands: dict | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.lazy_subcommands = dict(lazy_subcommands or {})
+
+    def main(self, args=None, *rest, **kwargs):
+        # SEL-114 (AD-037-R26): the first act of the `seldon` console script, before any subcommand's module is
+        # imported, is to run one release from start to finish (`seldon.release.repin`). Only a call that reads its
+        # arguments from the process (`args` None) can be the console script; click's runner passes them.
+        if args is None:
+            from seldon.release import repin
+            repin()
+        return super().main(args, *rest, **kwargs)
 
     def list_commands(self, ctx):
         return sorted(set(super().list_commands(ctx)) | set(self.lazy_subcommands))
