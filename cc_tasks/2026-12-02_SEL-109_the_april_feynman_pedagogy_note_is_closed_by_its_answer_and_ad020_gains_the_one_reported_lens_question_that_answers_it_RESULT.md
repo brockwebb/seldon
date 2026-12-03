@@ -52,4 +52,4 @@ read it. The fix is a one-line prompt change plus a test in `tests/test_mcp_audi
 
 No gate, no tier, no edit to the glossary ontology note or any other open note, no `for_operator` item.
 
-Spend: about 0.2M tokens (estimate 0.25M); suite 26 min wall.
+Spend: 108,082 tokens at Part A's boundary (`seldon dispatch part-complete --part A`, wall 1,965 s), against the 0.25M estimate.
