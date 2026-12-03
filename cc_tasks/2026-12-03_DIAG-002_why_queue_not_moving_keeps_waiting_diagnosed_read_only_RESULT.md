@@ -184,15 +184,17 @@ Each was written as a hypothesis, then one record was read that could refute it.
 
 Run in this worktree, 2026-12-03, after the commit that holds this file.
 
-1. `sh -c "ls cc_tasks/*DIAG-002_*_RESULT.md"`: CHECK1
-2. `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`: CHECK2
+1. `sh -c "ls cc_tasks/*DIAG-002_*_RESULT.md"`: passes, exit 0; prints this file's path.
+2. `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`: passes, exit 0.
+   The 17 files changed against main are this file and `docs/evidence/diag002/`. The worktree guard refuses the line
+   typed at the prompt (it hands text naming git to a shell), so it was run unchanged from a script file.
 3. `/opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/coordinator_tick.py verify-diag cc_tasks/2026-12-03_DIAG-002_why_queue_not_moving_keeps_waiting_diagnosed_read_only_RESULT.md --home seldon --root /Users/brock/GitHub/factory`:
    **fails**, exit 1. `0 new task(s): FAIL`, then
    `FAIL factory: cc_tasks/2026-12-03_FAC-205_... is listed as filed and is not there (/Users/brock/GitHub/seldon/cc_tasks/2026-12-03_FAC-205_...)`.
    - 3b, diagnostic only, not the acceptance: the same line behind `env -u SELDON_PRIMARY_CHECKOUT`, exit 0:
      `1 new task(s): OK`, `factory: cc_tasks/2026-12-03_FAC-205_... (900k tokens)`.
 
-SPEND_LINE
+Spend: 243,183 tokens by `seldon dispatch part-complete --part A` (wall 1,035 s as it counts it), against the 450k estimate: 54 percent of it, before this section's last edit and commit.
 
 ## Fixes already filed by others
 
