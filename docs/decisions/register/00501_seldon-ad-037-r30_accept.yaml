@@ -1,3 +1,4 @@
+seq: 501
 event: accept
 id: seldon:AD-037-R30
 date: '2026-12-03'
@@ -34,3 +35,5 @@ consumer:
 - cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
 written_by: seldon decision 0.1.0
 provisional_id: 628abb499bfc7ab3558b95a6d76c383688b3fd61c7fc123eb6675f56aa31110b
+prev_hash: 7bb5baa9ee533fc0636ce99697dcf2e102ccf0e4210a9bd617e1171427f86be4
+record_hash: ac5c56fc8eb9dc8c8368769a8e148809b2863fa0ec9ef9cb5b2e4177b6f2c3f1
