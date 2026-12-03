@@ -1,0 +1,23 @@
+event: amend
+id: seldon:AD-037-R24
+date: '2026-12-03'
+decided_by: cc:a11a308e
+operator_stated: false
+receipts:
+- cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell.md
+- 'docs/evidence/sel105/rulings.md:25: Filing 1, 8f17ed37'
+- docs/evidence/sel110/registered_scan.json
+- tests/test_sel110_check_shell_syntax.py
+reason: 'SEL-110 (factory filing 8f17ed37 and ADDENDA 01, 02; SEL-105 ruling 1): six sessions lost to checks needing a shell (SEL-062, SEL-063, SEL-070, SEL-071, CTAI-043R, FAC-78). Prior art: POSIX.1-2017 Shell Command Language 2.2, 2.3, 2.6.2, 2.6.3, 2.10, 2.13; Python shlex documentation (posix mode drops quoting, so a hand reader of 2.3 token recognition is used); poka-yoke (Shingo 1986); fail-safe defaults (Saltzer and Schroeder 1975, AD-034-R26). 18 of seldon''s 294 tracked base task files would have been refused (docs/evidence/sel110/registered_scan.json); none is re-read.'
+amendment:
+  clause: is refused at registration (`parts_section_missing`)
+  text: 'A task file is also refused at registration (`check_needs_shell`) when a `check:` it carries (any Part''s, an Acceptance line or a bare marked line) or a `premise: ... | check:` holds shell syntax: an unquoted control or redirection operator (POSIX Shell Command Language 2.3, 2.10), a `$NAME`, `${...}`, `$(...)` or backtick unquoted or in double quotes (2.6.2, 2.6.3), or an unquoted `*`, `?` or closed `[...]` (2.13). A check runs by exec with no shell (`stations.check_argv`, shlex.split; AD-038-R5), so that syntax reaches argv literally. A quoted word and the script of `<shell> -c` are never named. The refusal is registration''s only: the dispatcher does not re-read a registered task for it (AD-038-R48), and a `qc.parts_baseline` file stays exempt on the Parts side. Nothing is expanded for a check: refusal over expansion (SEL-105 ruling on factory 8f17ed37), since an allowlist of expanded variables would give a check a second meaning beside its argv, which REVIEW-003 F-01 and SEL-072 removed from merge evidence. One reader, `stations.shell_syntax`, serves checks, premises and AD-038-R18''s sh_c retry (which now answers `check_needs_shell`).'
+changes:
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - seldon/core/stations.py
+  - tests/test_sel065_seven_filings.py
+  - cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell.md
+  - tests/test_sel110_check_shell_syntax.py
+written_by: seldon decision 0.1.0
+provisional_id: f49d48466dbf1977ec4282bcc65202bd8a3114ed44a5394c0a4c6981a2683ee8

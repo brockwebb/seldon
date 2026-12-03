@@ -334,7 +334,10 @@ def record_payload(b: dict, kind: str, *, verdict: dict | None = None, reason: s
 #: The refusal codes R18 retries. Each is the prefix the refusing gate writes (AD-038-R13, AD-038-R5).
 NUMBER_TAKEN = "number_taken"
 PREMISE_FALSE = "premise_false"
-MECHANICAL_CODES = (NUMBER_TAKEN, PREMISE_FALSE)
+#: SEL-110 (AD-037-R26): a premise needing a shell is refused before it runs, so R18's sh_c rule answers this code
+#: now, where it answered the `premise_false` such a premise used to produce.
+CHECK_NEEDS_SHELL = "check_needs_shell"
+MECHANICAL_CODES = (NUMBER_TAKEN, PREMISE_FALSE, CHECK_NEEDS_SHELL)
 
 #: The event a retry writes, on the task when it registered.
 EVENT_REGISTRATION_RETRIED = "registration_retried"
@@ -343,9 +346,14 @@ RULE_NEXT_NUMBER = "next_number"
 RULE_SH_C = "sh_c"
 RULE_STALE_EVIDENCE = "stale_evidence"
 
-#: Shell syntax the premise runner passes to argv literally (it execs, it runs no shell; AD-038-R5), so a check that
-#: uses any of it means what it says only under `sh -c`.
-_SHELL_SYNTAX_RE = re.compile(r"&&|\|\||;|\||\$\(|`|>|<|\$[A-Za-z_{]")
+def _needs_shell(command: str) -> bool:
+    """Whether the premise runner (it execs, it runs no shell; AD-038-R5) would pass shell syntax in `command` to argv
+    literally, so it means what it says only under `sh -c`. The one reader registration refuses on (SEL-110):
+    `stations.shell_syntax`, which replaced a regex that also named quoted words (`grep -q "a|b" f`)."""
+    from seldon.core import stations
+    return bool(stations.shell_syntax(command))
+
+
 #: The path-existence forms the stale-evidence rule narrows. Anything else that names a missing path (a `grep` on
 #: it, a `cat`) is not mechanical: narrowing it would change what the premise claims.
 _PATH_TESTS = ("-e", "-f", "-d", "-s")
@@ -429,7 +437,7 @@ def repair_premises(project_dir: Path, text: str, false_rows: list, today: str) 
         if r.get("kind") != "check" or not cmd or not n:
             return None
         before = lines[n - 1]
-        if _SHELL_SYNTAX_RE.search(cmd) and not cmd.startswith("sh -c "):
+        if _needs_shell(cmd):
             after = _replace_command(before, cmd, f"sh -c {shlex.quote(cmd)}")
             rule = RULE_SH_C
         else:
@@ -445,6 +453,26 @@ def repair_premises(project_dir: Path, text: str, false_rows: list, today: str) 
         lines[n - 1] = after
         changes.append({"rule": rule, "line": n, "before": before.rstrip("\n"), "after": after.rstrip("\n")})
     return {"text": "".join(lines), "changes": changes} if changes else None
+
+
+def wrap_shell_premises(text: str) -> tuple:
+    """R18's sh_c rule over every `check:` premise that needs a shell, false or not: `(text, changes)`.
+
+    SEL-110 (AD-037-R26): registration now refuses such a premise `check_needs_shell` before running it, so the rule
+    can no longer wait for the premise to run false; R18 states it of every premise "using shell syntax not under
+    sh -c". Other premises are left to `repair_premises`."""
+    from seldon.core import stations
+    lines = text.splitlines(keepends=True)
+    changes = []
+    for p in stations.parse_premises(text)["premises"]:
+        cmd, n = p.get("command"), p.get("line")
+        if p["kind"] != "check" or not cmd or not n or not _needs_shell(cmd):
+            continue
+        before = lines[n - 1]
+        after = _replace_command(before, cmd, f"sh -c {shlex.quote(cmd)}")
+        lines[n - 1] = after
+        changes.append({"rule": RULE_SH_C, "line": n, "before": before.rstrip("\n"), "after": after.rstrip("\n")})
+    return ("".join(lines), changes) if changes else (text, [])
 
 
 def renumbered_name(name: str, new_token: str) -> str:
@@ -546,7 +574,8 @@ def repair(project_dir: Path, task_path: Path, *, holders: Callable[[], list], a
     project_dir = Path(project_dir)
     rel = str(Path(task_path).relative_to(project_dir))
     text = Path(task_path).read_text(encoding="utf-8", errors="surrogateescape")
-    changes, new_rel = [], rel
+    text, changes = wrap_shell_premises(text)
+    new_rel = rel
     bad = review(project_dir, text).get("false") or []
     if any(r.get("outcome") == "unreadable" for r in bad):
         return None
@@ -554,7 +583,7 @@ def repair(project_dir: Path, task_path: Path, *, holders: Callable[[], list], a
         fixed = repair_premises(project_dir, text, bad, today or today_iso())
         if fixed is None:
             return None
-        text, changes = fixed["text"], list(fixed["changes"])
+        text, changes = fixed["text"], changes + list(fixed["changes"])
     tok = N.file_token(rel)
     if tok is not None:
         taken, _open = N.registration_refusal(rel, holders())

@@ -859,7 +859,7 @@ def registration_static_refusal(task_path: Path, project_dir: Path, config: dict
             cfg = D.load_dispatch_config(project_dir, copy.deepcopy(config))
         except D.DispatchConfigError as exc:
             return f"dispatch_config_unreadable: {exc}; the static candidacy checks cannot run (SEL-011)."
-    checked = D.static_checks(task_path, cfg, project_dir, config)
+    checked = D.static_checks(task_path, cfg, project_dir, config, registration=True)
     return D.static_refusal(checked["failures"])
 
 

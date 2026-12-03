@@ -1653,7 +1653,7 @@ def _no_header_message(missing: list, required) -> str:
 
 
 def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = None,
-                  config: dict | None = None) -> dict:
+                  config: dict | None = None, registration: bool = False) -> dict:
     """Every candidacy check that reads only the task file and the project's configuration (SEL-011, AD-038-R12).
 
     The ONE function `evaluate` and `seldon cc register` both call, so a file registration accepts is a file the
@@ -1671,6 +1671,9 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         project_dir: The project root, for the Parts gate's baseline. Without it the Parts check is skipped.
         config: The project's parsed seldon.yaml, for the Parts gate (`qc.parts_baseline`). Read from
             `project_dir` when omitted.
+        registration: True from `seldon cc register` only. It adds the one check that is registration's alone,
+            `check_needs_shell` (SEL-110, AD-037-R26): the dispatcher never re-reads a registered task for it, since
+            a registered spec cannot be corrected (AD-038-R48) and refusing it there would strand the task.
 
     Returns:
         `{candidate, reason, message, headers, model, tokens, network, concurrency, failures}`. `failures` is every
@@ -1755,11 +1758,14 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
             if config is None:
                 path = Path(project_dir) / "seldon.yaml"
                 config = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
-            refusal = S.parts_registration_refusal(task_file, Path(project_dir), config)
+            refusal = S.parts_registration_refusal(task_file, Path(project_dir), config, registration=registration)
         except (OSError, yaml.YAMLError) as exc:
             # Fail closed, like c14: a gate that cannot be evaluated does not pass the file.
             refusal = f"{S.PARTS_REFUSAL}: the Parts gate cannot be evaluated ({exc})"
-        if refusal:
+        if refusal and refusal.startswith(f"{S.CHECK_NEEDS_SHELL}: "):
+            failures.append({"code": S.CHECK_NEEDS_SHELL,
+                             "message": refusal.removeprefix(f"{S.CHECK_NEEDS_SHELL}: ")})
+        elif refusal:
             failures.append({"code": PARTS_UNDECLARED,
                              "message": refusal.removeprefix(f"{S.PARTS_REFUSAL}: ")})
     after = parse_after(_header_value(text, HEADER_AFTER))

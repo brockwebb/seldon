@@ -1,0 +1,174 @@
+{
+ "base_task_files": 294,
+ "would_refuse": 18,
+ "would_refuse_outside_baseline": 18,
+ "by_checks": 17,
+ "by_checks_outside_baseline": 17,
+ "by_premises": 3,
+ "word_kinds": {
+  "operator": 14,
+  "pattern": 2,
+  "parameter expansion": 19
+ },
+ "rows": [
+  {
+   "file": "cc_tasks/2026-10-14_SEL-006_registration_commits_the_governing_note_server_head_check_parts_baselines.md",
+   "baseline": false,
+   "checks": [
+    "git -C /Users/brock/GitHub/seldon status --porcelain -- docs/design cc_tasks | wc -l | grep -qx 0"
+   ],
+   "premises": [
+    "seldon task list --state in_progress | grep -q \"No ResearchTasks\""
+   ]
+  },
+  {
+   "file": "cc_tasks/2026-10-15_SEL-006_registration_commits_the_governing_note_server_head_check_parts_baselines.md",
+   "baseline": false,
+   "checks": [
+    "git -C /Users/brock/GitHub/seldon status --porcelain -- docs/design cc_tasks | wc -l | grep -qx 0"
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-17_FRICTION-002_vendor_isolation_replaces_hand_built_plumbing.md",
+   "baseline": false,
+   "checks": [],
+   "premises": [
+    "/Users/brock/.local/share/seldon/claude-cli/2.1.300/node_modules/.bin/claude --help | grep -q -- --worktree"
+   ]
+  },
+  {
+   "file": "cc_tasks/2026-10-17_MCP-001_every_mcp_tool_runs_the_checkout_in_a_fresh_process.md",
+   "baseline": false,
+   "checks": [
+    "! grep -rn \"server_stale\" seldon/ --include=*.py | grep -v tests/"
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-17_SEC-001_secrets_out_of_claude_desktop_config.md",
+   "baseline": false,
+   "checks": [
+    "! grep -E '\"(GITHUB_[A-Z_]*TOKEN|[A-Z_]*API_KEY|[A-Z_]*SECRET)\"\\s*:\\s*\"[^\"]{8,}\"' \"$HOME/Library/Application Support/Claude/claude_desktop_config.json\""
+   ],
+   "premises": [
+    "test -f \"$HOME/Library/Application Support/Claude/claude_desktop_config.json\""
+   ]
+  },
+  {
+   "file": "cc_tasks/2026-10-19_DISP-001R_worktree_name_and_spend_floor.md",
+   "baseline": false,
+   "checks": [
+    "! git worktree list | grep -qE \"RECALL-001|MCP-001|DISP-001_worktree_name_capped\"",
+    "ls docs/design/AD-037_ADDENDUM_*.md | grep -q .",
+    "seldon task list --state accepted | grep -qE \"ca92adf2|d0728ec7\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-19_DISP-001_worktree_name_capped.md",
+   "baseline": false,
+   "checks": [
+    "! git worktree list | grep -q RECALL-001"
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-19_DISP-002_breaker_does_not_veto_a_green_merge.md",
+   "baseline": false,
+   "checks": [
+    "! git worktree list | grep -qE \"RECALL-001|MCP-001|DISP-001_worktree_name_capped\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-19_STD-001R_tracked_dirs_everywhere.md",
+   "baseline": false,
+   "checks": [
+    "! grep -n \"(gitignored)\" CLAUDE.md | grep -qiE \"handoffs|cc_tasks\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-10-19_STD-001_tracked_dirs_everywhere.md",
+   "baseline": false,
+   "checks": [
+    "! grep -n \"(gitignored)\" CLAUDE.md | grep -qiE \"handoffs|cc_tasks\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel062 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel062 and part_b\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel062 and part_c\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-28_SEL-063_recalls_selection_and_audit_configuration_that_names_one_machine_and_the_smaller_review_findings.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel063 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel063 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel070 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel070 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-29_SEL-071_renames_name_resolution_evidence_receipts_and_configuration_that_names_one_machine_the_smaller_review_002_findings.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel071 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel071 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel072 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel072 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel073 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel073 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel076 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel076 and part_b\""
+   ],
+   "premises": []
+  },
+  {
+   "file": "cc_tasks/2026-11-30_SEL-077_the_supervisors_inspection_record_premise_timeouts_and_the_smaller_review_004_findings.md",
+   "baseline": false,
+   "checks": [
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel077 and part_a\"",
+    "python -m dotenv -f \"$SELDON_PRIMARY_CHECKOUT/.env\" run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k \"sel077 and part_b\""
+   ],
+   "premises": []
+  }
+ ]
+}
