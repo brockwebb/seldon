@@ -11,6 +11,8 @@ Recall used: squiddy:R-163, squiddy:2026-12-01_SQ-165_the_kits_default_disk_floo
   live: `squiddy/squiddy/disk.yaml` line 11 is `floor_gb_default: 15`.
 - MODEL-002, R-254, AD-033-R1, DI-235, R-251 and R-257 did not change the approach.
 
+Spend: 57,244 tokens by `seldon dispatch part-complete --part A` (wall 1,740 s), against the 0.15M estimate.
+
 ## Part A
 
 - `seldon/core/dispatch.py`, above `DISK_NEED_FACTOR_DEFAULT`: "not the machine-wide 25 GB floor" now reads "not
