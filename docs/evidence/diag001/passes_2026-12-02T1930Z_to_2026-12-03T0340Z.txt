@@ -1,0 +1,349 @@
+2026-12-02T19:33:00Z seldon_dispatch.log:4761 rc=0 | record: record: dispatch_refused, milestone, artifact_created, link_created, recall_listed 077d11bd, 3f8e861a — 13 line(s) written by dispatcher, coordinator-tick, governed_sync; reconciled by the standing dispatcher (event_store, || HELD: 67c6d553 held 25m: dispatcher: merge_blocked (exit 0; log logs/dispatch/2026-12-02_FAC-181_the_copies_fac170_moved_are_removed_from_kg_archive_by_its_verified_remover_and_the_pages_jobs_write_into_documents_is_measured.log); || notify: sent (67c6d553 held) || record: record: dispatch_held, artifact_state_changed, artifact_updated, dispatch_launched 67c6d553, 3f8e861a — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 4435aeba || push: pushed 3 commit(s) || launching 3f8e861a cc_tasks/2026-12-02_OODA-198_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-198_the_coordinators_check_in_found_8_changes_that_need_j || record: record: session_identity, artifact_state_changed, artifact_updated, stop_hook_limit_raised, dispatch_launched 3f8e861a, 76b8a2a3 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038 || push: pushed 1 commit(s) || launching 76b8a2a3 cc_tasks/2026-12-02_FAC-188_a_refusal_that_cannot_clear_by_itself_reaches_a_check_in_at_first_sight_and_stays_raised_whatever_else_launches.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-188_a_re
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T19:39:33Z seldon_dispatch.log:4799 rc=0 | record: record: session_identity, supervisor_inspected 76b8a2a3, 3f8e861a — 3 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 704b8b53 || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T19:45:27Z seldon_dispatch.log:4833 rc=0 | record: record: part_complete, stop_gate, dispatch_worktree_named 3f8e861a — 3 line(s) written by cc, dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 07ff3756 || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T19:51:28Z seldon_dispatch.log:4867 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T19:56:53Z seldon_dispatch.log:4899 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 586ad260 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> b034a10f || push: pushed 3 commit(s) || launching 586ad260 cc_tasks/2026-12-02_OODA-199_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-199_the_coordinators_check_in_found_8_changes_that_need_j
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T21:25:41Z seldon_dispatch.log:4931 rc=0 | record: record: session_identity, supervisor_inspected 586ad260 — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> cf6dfdfb || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T21:46:56Z seldon_dispatch.log:4965 rc=0 | record: record: part_complete, artifact_created, link_created, recall_listed, stop_gate, dispatch_worktree_named 586ad260, 6d0740de — 13 line(s) written by cc, desktop, governed_sync, dispatcher; reconciled by the standing dispatc || nothing launched (8 open, 7 candidate(s), 2 running) || push: pushed 2 commit(s)
+      032d1d32 waits (exclusive_waits) on 76b8a2a3
+      a1aa13c5 waits (exclusive_waits) on 76b8a2a3, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 76b8a2a3, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T21:53:05Z seldon_dispatch.log:5000 rc=0 | record: record: artifact_state_changed, artifact_updated, stop_hook_limit_raised, dispatch_launched 3798dddf — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> b4f836ff || push: pushed 3 commit(s) || launching 3798dddf cc_tasks/2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight.md in a worktree the CLI names -> logs/dispatch/
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T21:59:25Z seldon_dispatch.log:5033 rc=0 | record: record: session_identity, supervisor_inspected 3798dddf — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> c5c0fcbb || record: record: artifact_state_changed, artifact_updated, dispatch_launched c1e499fc — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 0b8a6724 || push: pushed 2 commit(s) || launching c1e499fc cc_tasks/2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_j
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:05:30Z seldon_dispatch.log:5067 rc=0 | record: record: session_identity, supervisor_inspected c1e499fc — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d917ebeb || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:10:58Z seldon_dispatch.log:5102 rc=0 | record: record: part_complete, stop_gate, dispatch_worktree_named c1e499fc — 3 line(s) written by cc, dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 673417b1 || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:16:34Z seldon_dispatch.log:5137 rc=0 | STALE: c1e499fc 2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment: supervisor dispatcher:HexagonMBP.local:69282 is gone (released_unfinished); blocked; worktree None and lease kept (`seldon dispatch  || notify: sent (c1e499fc released_unfinished) || record: record: gate_run, dispatch_finished, artifact_updated, artifact_state_changed c1e499fc — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 32d8921a || nothing launched (7 open, 6 candidate(s), 1 running) || push: pushed 1 commit(s)
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:22:31Z seldon_dispatch.log:5174 rc=0 | record: record: part_complete, stop_gate, dispatch_worktree_named, limits_tried, artifact_state_changed, artifact_updated, dispatch_launched 3798dddf, e7d6951f — 8 line(s) written by cc, dispatcher; reconciled by the standing disp || push: pushed 3 commit(s) || launching e7d6951f cc_tasks/2026-12-02_OODA-201_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-201_the_coordinators_check_in_found_8_changes_that_need_j
+      032d1d32 waits (exclusive_waits) on 3798dddf
+      a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:29:00Z seldon_dispatch.log:5207 rc=0 | STALE: 3798dddf 2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight: supervisor dispatcher:HexagonMBP.local:36293 is gone (relea || notify: sent (3798dddf released_unfinished) || record: record: session_identity, artifact_created, link_created, recall_listed, supervisor_inspected, dispatch_finished, artifact_updated, artifact_state_changed e7d6951f, 1303f7d5, 3798dddf — 15 line(s) written by dispatcher, cc || record: record: artifact_state_changed, artifact_updated, dispatch_launched 032d1d32 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> cb889a75 || push: pushed 3 commit(s) || launching 032d1d32 cc_tasks/2026-12-02_FAC-190_review010s_queued_findings_in_the_age_watch_the_repeat_count_and_a_diagnosiss_three_task_bound.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-190_review010s_queued_fin || session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0 || record: record: session_identity, dispatch_worktree_named, part_complete, stop_gate, gate_run 032d1d32, e7d6951f — 8 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d7d52d5d || removing .claude/worktrees/lexical-humming-boole discards gitignored: docs/evidence/fac168/__pycache__/, scripts/__pycache__/, scripts/retired/__pycache__/, tests/__pycache__/, tests/fixtures/fac27/__pycache__/ || undeclared writes by 032d1d32: docs/evidence/fac190/green_run.txt, docs/evidence/fac190/red_run.txt, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/findings.yaml, docs/reviews/20 || merged 032d1d32 worktree-lexical-humming-boole at a3b215f2 (attempt 1, regated=False) || notify: sent (032d1d32 merged) || sweep: removed .claude/worktrees/lexical-humming-boole (branch worktree-lexical-humming-boole kept) || record: record: artifact_updated, artifact_state_changed, recall_used, dispatch_finished, worktree_removed 032d1d32 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 15b5b80d || push: pushed 3 commit(s)
+      a1aa13c5 waits (exclusive_waits) on 032d1d32
+      5d49d5e0 waits (exclusive_waits) on 032d1d32, a1aa13c5
+      83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+      1303f7d5 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0
+2026-12-02T22:58:38Z seldon_dispatch.log:5252 rc=0 | HELD: 3798dddf held 29m: dispatcher: released_unfinished (exit None; log logs/dispatch/2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_f || notify: sent (3798dddf held) || HELD (the coordinator's, not notified): c1e499fc held 42m: dispatcher: released_unfinished (exit None; log logs/dispatch/2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment.log); clears when: clear the || record: record: dispatch_held, artifact_state_changed, artifact_updated, dispatch_launched 3798dddf, c1e499fc, de33e2d3 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 22a84522 || push: pushed 3 commit(s) || launching de33e2d3 cc_tasks/2026-12-02_OODA-202_the_coordinators_check_in_found_6_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-202_the_coordinators_check_in_found_6_changes_that_need_j || record: record: session_identity, artifact_state_changed, artifact_updated, dispatch_launched de33e2d3, a1aa13c5 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 95f10590 || push: pushed 1 commit(s) || launching a1aa13c5 cc_tasks/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-191_review010s_queued_findings_in_the_e || push: pushed 1 commit(s) || session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0 || record: record: session_identity, dispatch_worktree_named, supervisor_inspected, part_complete, stop_gate, gate_run a1aa13c5, de33e2d3 — 9 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-0 || removing .claude/worktrees/crystalline-sniffing-aurora discards gitignored: docs/evidence/fac168/__pycache__/, scripts/__pycache__/, scripts/retired/__pycache__/, tests/__pycache__/, tests/fixtures/fac27/__pycache__/ || undeclared writes by a1aa13c5: docs/evidence/fac157/readback.json, docs/evidence/fac157/release.md, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/fac191_red_run.txt, docs/review || merged a1aa13c5 worktree-crystalline-sniffing-aurora at e8b3d4a1 (attempt 1, regated=False) || notify: sent (a1aa13c5 merged) || sweep: removed .claude/worktrees/crystalline-sniffing-aurora (branch worktree-crystalline-sniffing-aurora kept) || record: record: artifact_updated, artifact_state_changed, recall_used, dispatch_finished, worktree_removed a1aa13c5 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 71482d5b || push: pushed 4 commit(s)
+      5d49d5e0 waits (exclusive_waits) on a1aa13c5
+      83fef6eb waits (exclusive) on a1aa13c5, 5d49d5e0
+      082f1d12 waits (exclusive) on a1aa13c5, 5d49d5e0
+      6d0740de waits (exclusive) on a1aa13c5, 5d49d5e0
+      1303f7d5 waits (exclusive) on a1aa13c5, 5d49d5e0
+2026-12-02T23:36:12Z seldon_dispatch.log:5300 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 531eca5e — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 2e042c66 || push: pushed 3 commit(s) || launching 531eca5e cc_tasks/2026-12-02_OODA-203_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-203_the_coordinators_check_in_found_1_changes_that_need_j || record: record: session_identity, artifact_updated, artifact_state_changed, stop_hook_limit_raised, dispatch_launched 531eca5e, 3798dddf — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038 || push: pushed 1 commit(s) || launching 3798dddf cc_tasks/2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight.md in a worktree the CLI names -> logs/dispatch/
+      5d49d5e0 waits (exclusive_waits) on 3798dddf
+      83fef6eb waits (exclusive) on 5d49d5e0
+      082f1d12 waits (exclusive) on 5d49d5e0
+      6d0740de waits (exclusive) on 5d49d5e0
+      1303f7d5 waits (exclusive) on 5d49d5e0
+2026-12-02T23:42:07Z seldon_dispatch.log:5335 rc=0 | record: record: session_identity, part_complete, stop_gate, dispatch_worktree_named, supervisor_inspected 3798dddf, 531eca5e — 5 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) ->  || nothing launched (6 open, 5 candidate(s), 2 running) || push: pushed 1 commit(s)
+      5d49d5e0 waits (exclusive_waits) on 3798dddf
+      83fef6eb waits (exclusive) on 5d49d5e0
+      082f1d12 waits (exclusive) on 5d49d5e0
+      6d0740de waits (exclusive) on 5d49d5e0
+      1303f7d5 waits (exclusive) on 5d49d5e0
+2026-12-02T23:48:04Z seldon_dispatch.log:5369 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 5d49d5e0 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> e44117d0 || push: pushed 3 commit(s) || launching 5d49d5e0 cc_tasks/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.log || record: record: session_identity, dispatch_worktree_named 5d49d5e0 — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 7b958ef6 || lane: launching 09cab20d beside 5d49d5e0 (AD-038-R40) || record: record: artifact_state_changed, artifact_updated, dispatch_launched 09cab20d — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 92f708a3 || push: pushed 2 commit(s) || launching 09cab20d cc_tasks/2026-12-02_OODA-204_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-204_the_coordinators_check_in_found_1_changes_that_need_j || push: pushed 1 commit(s) || session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0 || record: record: session_identity, part_complete, stop_gate, dispatch_worktree_named, artifact_created, link_created, recall_listed 09cab20d, 458d2f5c, 5d49d5e0 — 16 line(s) written by dispatcher, cc, coordinator-tick, governed_syn || recall: 5d49d5e0's RESULT has a refused `Recall used:` line: `Recall used: F-065, FAC-178 (the parser and its `ready`, extended here, not re-made; the plan form F-065 requires).` names no hit registration listed for this task; the || removing .claude/worktrees/dynamic-whistling-key discards gitignored: .pytest_cache/, docs/evidence/fac168/__pycache__/, scripts/__pycache__/, scripts/retired/__pycache__/, tests/__pycache__/, tests/fixtures/fac27/__pycache__/ || undeclared writes by 5d49d5e0: cc_tasks/plans/2026-12-02_factory_runs_optimistic_dispatch_after_its_two_slot_week_is_read.md, scripts/coordinator_tick.py, scripts/plans.py, scripts/plans.yaml, tests/test_fac192_plan_date_wait.py || merged 5d49d5e0 worktree-dynamic-whistling-key at 474e1cb0 (attempt 1, regated=False) || notify: sent (5d49d5e0 merged) || sweep: removed .claude/worktrees/dynamic-whistling-key (branch worktree-dynamic-whistling-key kept) || record: record: artifact_updated, artifact_state_changed, recall_used, dispatch_finished, worktree_removed 5d49d5e0 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 37602461 || push: pushed 3 commit(s)
+      83fef6eb waits (exclusive) on 5d49d5e0
+      082f1d12 waits (exclusive) on 5d49d5e0
+      6d0740de waits (exclusive) on 5d49d5e0
+      1303f7d5 waits (exclusive) on 5d49d5e0
+2026-12-03T00:12:55Z seldon_dispatch.log:5416 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched a7939431 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 245ce7ee || push: pushed 4 commit(s) || launching a7939431 cc_tasks/2026-12-03_OODA-205_the_coordinators_check_in_found_6_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-03_OODA-205_the_coordinators_check_in_found_6_changes_that_need_j || record: record: session_identity, artifact_state_changed, artifact_updated, dispatch_launched a7939431, 83fef6eb — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> ef050418 || push: pushed 1 commit(s) || launching 83fef6eb cc_tasks/2026-12-02_FAC-193_a_merge_blocks_wait_is_counted_until_its_work_lands_the_task_that_lands_it_is_watched_and_who_ended_a_wait_is_read_from_the_session.md in a worktree the CLI names -> logs/dispatch/202
+      082f1d12 waits (overlap) on 83fef6eb, a7939431
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, a7939431
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+2026-12-03T00:19:58Z seldon_dispatch.log:5450 rc=0 | record: record: session_identity, supervisor_inspected 83fef6eb, a7939431 — 3 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> fd8a3ada || nothing launched (5 open, 4 candidate(s), 2 running) || push: pushed 1 commit(s)
+      082f1d12 waits (overlap) on 83fef6eb, a7939431
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, a7939431
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+2026-12-03T00:25:43Z seldon_dispatch.log:5483 rc=0 | record: record: part_complete, limit_look, limit_outcome, stop_gate, dispatch_worktree_named a7939431 — 5 line(s) written by cc, dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 7dc03aa7 || nothing launched (6 open, 5 candidate(s), 2 running) || push: pushed 3 commit(s)
+      082f1d12 waits (overlap) on 83fef6eb, a7939431
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, a7939431
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T00:31:39Z seldon_dispatch.log:5517 rc=0 | nothing launched (6 open, 5 candidate(s), 2 running)
+      082f1d12 waits (overlap) on 83fef6eb, a7939431
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, a7939431
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T00:39:45Z seldon_dispatch.log:5549 rc=0 | nothing launched (6 open, 5 candidate(s), 1 running)
+      082f1d12 waits (overlap) on 83fef6eb
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T00:47:09Z seldon_dispatch.log:5581 rc=0 | nothing launched (6 open, 5 candidate(s), 1 running)
+      082f1d12 waits (overlap) on 83fef6eb
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T00:53:29Z seldon_dispatch.log:5613 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 111caac5 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 283329f6 || push: pushed 3 commit(s) || launching 111caac5 cc_tasks/2026-12-03_OODA-206_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-03_OODA-206_the_coordinators_check_in_found_1_changes_that_need_j
+      082f1d12 waits (overlap) on 83fef6eb, 111caac5
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, 111caac5
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T01:00:59Z seldon_dispatch.log:5645 rc=0 | record: record: session_identity, part_complete, stop_gate, dispatch_worktree_named 111caac5 — 4 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> bc01b9f4 || nothing launched (6 open, 5 candidate(s), 2 running) || push: pushed 1 commit(s)
+      082f1d12 waits (overlap) on 83fef6eb, 111caac5
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, 111caac5
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T01:06:25Z seldon_dispatch.log:5679 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 55e631bf — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> de7d4ad6 || push: pushed 3 commit(s) || launching 55e631bf cc_tasks/2026-12-03_OODA-207_the_coordinators_check_in_found_2_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-03_OODA-207_the_coordinators_check_in_found_2_changes_that_need_j
+      082f1d12 waits (overlap) on 83fef6eb, 55e631bf
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, 55e631bf
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+2026-12-03T01:12:39Z seldon_dispatch.log:5711 rc=0 | record: record: session_identity, artifact_created, link_created, recall_listed, supervisor_inspected, part_complete 55e631bf, 16b6ef61 — 13 line(s) written by dispatcher, cc, governed_sync; reconciled by the standing dispatcher ( || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 2 commit(s)
+      082f1d12 waits (overlap) on 83fef6eb, 55e631bf
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, 55e631bf
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:18:22Z seldon_dispatch.log:5746 rc=0 | record: record: stop_gate, dispatch_worktree_named, part_complete 55e631bf, 83fef6eb — 3 line(s) written by cc, dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 08829160 || nothing launched (7 open, 6 candidate(s), 2 running) || push: pushed 1 commit(s)
+      082f1d12 waits (overlap) on 83fef6eb, 55e631bf
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12, 55e631bf
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:23:57Z seldon_dispatch.log:5781 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      082f1d12 waits (overlap) on 83fef6eb
+      6d0740de waits (overlap) on 83fef6eb, 082f1d12
+      1303f7d5 waits (overlap) on 83fef6eb, 6d0740de
+      458d2f5c waits (exclusive_waits) on 83fef6eb, 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:30:22Z seldon_dispatch.log:5814 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 082f1d12 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 6cb0caf6 || push: pushed 1 commit(s) || launching 082f1d12 cc_tasks/2026-12-02_FAC-194_the_red_in_fac181s_merge_gate_is_reproduced_and_the_fake_kits_steps_file_cannot_be_left_empty.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-194_the_red_in_fac181s_mer
+      6d0740de waits (overlap) on 082f1d12
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:37:25Z seldon_dispatch.log:5846 rc=0 | record: record: session_identity, artifact_created, link_created, recall_listed, supervisor_inspected 082f1d12, 9bfc2f57 — 12 line(s) written by dispatcher, coordinator-tick, governed_sync; reconciled by the standing dispatcher (e || nothing launched (7 open, 6 candidate(s), 1 running) || push: pushed 2 commit(s)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:43:27Z seldon_dispatch.log:5881 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:49:05Z seldon_dispatch.log:5914 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T01:54:47Z seldon_dispatch.log:5947 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:00:37Z seldon_dispatch.log:5980 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:06:09Z seldon_dispatch.log:6013 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:11:48Z seldon_dispatch.log:6046 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:17:43Z seldon_dispatch.log:6079 rc=0 | nothing launched (7 open, 6 candidate(s), 1 running)
+      9bfc2f57 waits (overlap) on 082f1d12
+      6d0740de waits (overlap) on 082f1d12, 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 082f1d12, 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:23:03Z seldon_dispatch.log:6112 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 9bfc2f57 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 9a7f5d7d || push: pushed 1 commit(s) || launching 9bfc2f57 cc_tasks/2026-12-03_OODA-208_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-03_OODA-208_the_coordinators_check_in_found_1_changes_that_need_j
+      6d0740de waits (overlap) on 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+2026-12-03T02:29:15Z seldon_dispatch.log:6144 rc=0 | record: record: session_identity, artifact_created, link_created, recall_listed, part_complete, stop_gate, dispatch_worktree_named 9bfc2f57, 8e9e7a24 — 14 line(s) written by dispatcher, coordinator-tick, governed_sync, cc; reconci || nothing launched (7 open, 6 candidate(s), 1 running) || push: pushed 3 commit(s)
+      6d0740de waits (overlap) on 9bfc2f57
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+2026-12-03T02:35:01Z seldon_dispatch.log:6179 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 6d0740de — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> a1fb8efc || push: pushed 1 commit(s) || launching 6d0740de cc_tasks/2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal.md in a worktree the CLI names -> logs/dispatch/2026-12-02
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+2026-12-03T02:41:26Z seldon_dispatch.log:6211 rc=0 | record: record: session_identity, artifact_created, link_created, recall_listed, supervisor_inspected 6d0740de, c46b5313 — 12 line(s) written by dispatcher, coordinator-tick, governed_sync; reconciled by the standing dispatcher (e || nothing launched (7 open, 6 candidate(s), 1 running) || push: pushed 2 commit(s)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+2026-12-03T02:46:52Z seldon_dispatch.log:6246 rc=0 | nothing launched (8 open, 7 candidate(s), 1 running) || push: pushed 2 commit(s)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+2026-12-03T02:53:19Z seldon_dispatch.log:6281 rc=0 | record: record: part_complete 6d0740de — 1 line(s) written by cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 6e1024dc || nothing launched (8 open, 7 candidate(s), 1 running) || push: pushed 2 commit(s)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+2026-12-03T02:59:29Z seldon_dispatch.log:6317 rc=0 | nothing launched (8 open, 7 candidate(s), 1 running)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+2026-12-03T03:05:25Z seldon_dispatch.log:6351 rc=0 | nothing launched (8 open, 7 candidate(s), 1 running)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+2026-12-03T03:11:18Z seldon_dispatch.log:6385 rc=0 | record: record: part_complete 6d0740de — 1 line(s) written by cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> fe8f8bda || nothing launched (8 open, 7 candidate(s), 1 running) || push: pushed 1 commit(s)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+2026-12-03T03:17:22Z seldon_dispatch.log:6421 rc=0 | nothing launched (10 open, 9 candidate(s), 1 running) || push: pushed 4 commit(s)
+      c46b5313 waits (overlap) on 6d0740de
+      1303f7d5 waits (overlap) on 6d0740de
+      458d2f5c waits (exclusive_waits) on 6d0740de, 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+      df19ee5c waits (exclusive) on 458d2f5c
+2026-12-03T03:24:07Z seldon_dispatch.log:6457 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched c46b5313 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d9ccf9c1 || push: pushed 1 commit(s) || launching c46b5313 cc_tasks/2026-12-03_OODA-209_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-03_OODA-209_the_coordinators_check_in_found_8_changes_that_need_j || record: record: session_identity, artifact_state_changed, artifact_updated, dispatch_launched c46b5313, 1303f7d5 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 1d4f07c7 || push: pushed 1 commit(s) || launching 1303f7d5 cc_tasks/2026-12-02_FAC-196_f066_is_amended_with_what_fac180_measured_his_dictation_is_the_voice_sample_five_passages_and_the_caricature_risk_is_named.md in a worktree the CLI names -> logs/dispatch/2026-12-02_F
+      458d2f5c waits (exclusive_waits) on 1303f7d5
+      1e5672f8 waits (exclusive) on 458d2f5c
+      16b6ef61 waits (exclusive) on 458d2f5c
+      8e9e7a24 waits (exclusive) on 458d2f5c
+      5b5d6684 waits (exclusive) on 458d2f5c
+      d4b12a57 waits (exclusive) on 458d2f5c
+      df19ee5c waits (exclusive) on 458d2f5c
+2026-12-03T03:30:10Z seldon_dispatch.log:6494 rc=0 | record: record: supervisor_inspected c46b5313, 1303f7d5 — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d8e9ca03 || record: record: artifact_updated, artifact_state_changed, dispatch_launched 67c6d553 — 3 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> bcea70ba || push: pushed 5 commit(s) || launching 67c6d553 cc_tasks/2026-12-02_FAC-181_the_copies_fac170_moved_are_removed_from_kg_archive_by_its_verified_remover_and_the_pages_jobs_write_into_documents_is_measured.md in a worktree the CLI names -> logs/dispatch/2026-12
+      1e5672f8 waits (max_parallel) on 1303f7d5, 67c6d553
+      16b6ef61 waits (max_parallel) on 1303f7d5, 67c6d553
+      8e9e7a24 waits (overlap) on 67c6d553, 16b6ef61, c46b5313
+      5b5d6684 waits (overlap) on 67c6d553, 16b6ef61, 8e9e7a24, c46b5313
+      d4b12a57 waits (overlap) on 16b6ef61, 8e9e7a24, 5b5d6684
+      df19ee5c waits (overlap) on 67c6d553, 16b6ef61, 8e9e7a24, 5b5d6684, d4b12a57, c46b5313
+      e3fc4954 waits (overlap) on 8e9e7a24, 5b5d6684, d4b12a57, df19ee5c
+2026-12-03T03:36:34Z seldon_dispatch.log:6530 rc=0 | record: record: session_identity, part_complete, stop_gate, dispatch_worktree_named 67c6d553, c46b5313, 1303f7d5 — 11 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 73367351 || nothing launched (9 open, 8 candidate(s), 3 running) || push: pushed 2 commit(s)
+      1e5672f8 waits (max_parallel) on 1303f7d5, 67c6d553
+      16b6ef61 waits (max_parallel) on 1303f7d5, 67c6d553
+      8e9e7a24 waits (overlap) on 67c6d553, 16b6ef61, c46b5313
+      5b5d6684 waits (overlap) on 67c6d553, 16b6ef61, 8e9e7a24, c46b5313
+      d4b12a57 waits (overlap) on 16b6ef61, 8e9e7a24, 5b5d6684
+      df19ee5c waits (overlap) on 67c6d553, 16b6ef61, 8e9e7a24, 5b5d6684, d4b12a57, c46b5313
+      e3fc4954 waits (overlap) on 8e9e7a24, 5b5d6684, d4b12a57, df19ee5c

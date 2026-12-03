@@ -1,0 +1,191 @@
+2026-12-01T18:35:14Z seldon_dispatch.20261202T011227Z.log:13957 rc=0 | nothing launched (9 open, 9 candidate(s), 2 running) || push: pushed 2 commit(s)
+      4ad66cc9 waits (exclusive_waits) on ad417630, 1e730ba2
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 1e730ba2, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 1e730ba2, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T18:41:45Z seldon_dispatch.20261202T011227Z.log:13990 rc=0 | record: record: part_complete 1e730ba2 — 1 line(s) written by cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> bc452d1 || nothing launched (9 open, 9 candidate(s), 2 running) || push: pushed 1 commit(s)
+      4ad66cc9 waits (exclusive_waits) on ad417630, 1e730ba2
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 1e730ba2, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 1e730ba2, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T18:48:25Z seldon_dispatch.20261202T011227Z.log:14024 rc=0 | lease held by dispatcher:HexagonMBP.local:58896; exiting || push: pushed 17 commit(s) || inspected 1e730ba2 for its holder: 1 milestone(s), 0 first article(s), 0 stop(s), 0 huddle(s)
+2026-12-01T18:53:54Z seldon_dispatch.20261202T011227Z.log:14029 rc=0 | nothing launched (9 open, 9 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:01:18Z seldon_dispatch.20261202T011227Z.log:14061 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched 6edbe04b — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 359e1e4 || push: pushed 3 commit(s) || launching 6edbe04b cc_tasks/2026-12-01_OODA-159_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-01_OODA-159_the_coordinators_check_in_found_1_changes_that_need_j
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:09:56Z seldon_dispatch.20261202T011227Z.log:14095 rc=0 | lease held by dispatcher:HexagonMBP.local:56778; exiting || push: pushed 3 commit(s) || inspected 6edbe04b for its holder: 1 milestone(s), 0 first article(s), 0 stop(s), 0 huddle(s)
+2026-12-01T19:15:20Z seldon_dispatch.20261202T011227Z.log:14100 rc=0 | record: record: milestone 6edbe04b — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> f530ce1 || nothing launched (10 open, 10 candidate(s), 1 running) || push: pushed 1 commit(s)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:21:50Z seldon_dispatch.20261202T011227Z.log:14135 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:27:43Z seldon_dispatch.20261202T011227Z.log:14168 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:33:47Z seldon_dispatch.20261202T011227Z.log:14201 rc=0 | record: record: limits_tried, artifact_state_changed, artifact_updated, dispatch_launched c1e7f9c6 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> fdd3422 || push: pushed 3 commit(s) || launching c1e7f9c6 cc_tasks/2026-12-01_OODA-160_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-01_OODA-160_the_coordinators_check_in_found_1_changes_that_need_j
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:42:13Z seldon_dispatch.20261202T011227Z.log:14236 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:47:58Z seldon_dispatch.20261202T011227Z.log:14269 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:53:39Z seldon_dispatch.20261202T011227Z.log:14302 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T19:59:06Z seldon_dispatch.20261202T011227Z.log:14335 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T20:04:28Z seldon_dispatch.20261202T011227Z.log:14368 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T20:09:59Z seldon_dispatch.20261202T011227Z.log:14401 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched d3374c09 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 84ee3cd || push: pushed 3 commit(s) || launching d3374c09 cc_tasks/2026-12-01_OODA-161_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-01_OODA-161_the_coordinators_check_in_found_1_changes_that_need_j
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T20:16:33Z seldon_dispatch.20261202T011227Z.log:14436 rc=0 | nothing launched (10 open, 10 candidate(s), 1 running)
+      4ad66cc9 waits (exclusive_waits) on ad417630
+      be16ddde waits (exclusive) on 4ad66cc9
+      b2200458 waits (exclusive) on 4ad66cc9
+      eaa31b50 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458
+      ae583532 waits (exclusive_waits) on ad417630, 4ad66cc9, be16ddde, b2200458, eaa31b50
+      00fdd6d2 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      2829a5a6 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      f9927a08 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      21825b30 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+      0e4a68c9 waits (exclusive) on 4ad66cc9, eaa31b50, ae583532
+2026-12-01T20:50:03Z seldon_dispatch.20261202T011227Z.log:14469 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched be16ddde — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 4d77347 || push: pushed 7 commit(s) || launching be16ddde cc_tasks/2026-12-01_FAC-159_the_time_limits_design_note_is_written_from_fac153s_page_and_held_works.md in a worktree the CLI names -> logs/dispatch/2026-12-01_FAC-159_the_time_limits_design_note_is_written_from_
+      b2200458 waits (overlap) on ad417630, be16ddde
+      00fdd6d2 waits (overlap) on ad417630, be16ddde, b2200458
+      2829a5a6 waits (overlap) on be16ddde, b2200458, 00fdd6d2
+      f9927a08 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6
+      21825b30 waits (overlap) on ad417630, be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08
+      0e4a68c9 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08, 21825b30
+2026-12-01T20:57:12Z seldon_dispatch.20261202T011227Z.log:14500 rc=0 | record: record: session_identity, supervisor_inspected be16ddde — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> f6c3481 || nothing launched (8 open, 8 candidate(s), 2 running) || push: pushed 2 commit(s)
+      b2200458 waits (overlap) on ad417630, be16ddde
+      00fdd6d2 waits (overlap) on ad417630, be16ddde, b2200458
+      2829a5a6 waits (overlap) on be16ddde, b2200458, 00fdd6d2
+      f9927a08 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6
+      21825b30 waits (overlap) on ad417630, be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08
+      0e4a68c9 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08, 21825b30
+2026-12-01T21:03:47Z seldon_dispatch.20261202T011227Z.log:14531 rc=0 | record: record: artifact_state_changed, artifact_updated, dispatch_launched b5b978be — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 2751fc3 || push: pushed 3 commit(s) || launching b5b978be cc_tasks/2026-12-01_OODA-162_the_coordinators_check_in_found_1_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-01_OODA-162_the_coordinators_check_in_found_1_changes_that_need_j
+      b2200458 waits (overlap) on ad417630, be16ddde
+      00fdd6d2 waits (overlap) on ad417630, be16ddde, b2200458
+      2829a5a6 waits (overlap) on be16ddde, b2200458, 00fdd6d2
+      f9927a08 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6
+      21825b30 waits (overlap) on ad417630, be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08
+      0e4a68c9 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08, 21825b30, b5b978be
+2026-12-01T21:09:37Z seldon_dispatch.20261202T011227Z.log:14562 rc=0 | record: record: session_identity, part_complete, supervisor_inspected b5b978be, ad417630 — 3 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> b6f44b0 || nothing launched (8 open, 8 candidate(s), 3 running) || push: pushed 2 commit(s)
+      b2200458 waits (overlap) on ad417630, be16ddde
+      00fdd6d2 waits (overlap) on ad417630, be16ddde, b2200458
+      2829a5a6 waits (overlap) on be16ddde, b2200458, 00fdd6d2
+      f9927a08 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6
+      21825b30 waits (overlap) on ad417630, be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08
+      0e4a68c9 waits (overlap) on be16ddde, b2200458, 00fdd6d2, 2829a5a6, f9927a08, 21825b30, b5b978be

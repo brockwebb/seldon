@@ -1,0 +1,76 @@
+=== 2026-12-02T22:16:34Z | seldon-dispatch fire
+STALE: c1e499fc 2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment: supervisor dispatcher:HexagonMBP.local:69282 is gone (released_unfinished); blocked; worktree None and lease kept (`seldon dispatch lease reap --task 2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment`)
+notify: sent (c1e499fc released_unfinished)
+record: record: gate_run, dispatch_finished, artifact_updated, artifact_state_changed c1e499fc — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 32d8921a
+nothing launched (7 open, 6 candidate(s), 1 running)
+  000205ed not_a_candidate: filing  cc_tasks/2026-12-01_filing_from_seldon_the_event_store_cut_over_in_every_repository_after_sel096.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  032d1d32 waits (exclusive_waits) on 3798dddf  cc_tasks/2026-12-02_FAC-190_review010s_queued_findings_in_the_age_watch_the_repeat_count_and_a_diagnosiss_three_task_bound.md
+  a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32  cc_tasks/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.md
+  5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5  cc_tasks/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.md
+  83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-193_a_merge_blocks_wait_is_counted_until_its_work_lands_the_task_that_lands_it_is_watched_and_who_ended_a_wait_is_read_from_the_session.md
+  082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-194_the_red_in_fac181s_merge_gate_is_reproduced_and_the_fake_kits_steps_file_cannot_be_left_empty.md
+  6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal.md
+push: pushed 1 commit(s)
+=== rc=0
+=== 2026-12-02T22:22:31Z | seldon-dispatch fire
+  032d1d32 waits (exclusive_waits) on 3798dddf  cc_tasks/2026-12-02_FAC-190_review010s_queued_findings_in_the_age_watch_the_repeat_count_and_a_diagnosiss_three_task_bound.md
+  a1aa13c5 waits (exclusive_waits) on 3798dddf, 032d1d32  cc_tasks/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.md
+  5d49d5e0 waits (exclusive_waits) on 3798dddf, 032d1d32, a1aa13c5  cc_tasks/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.md
+  83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-193_a_merge_blocks_wait_is_counted_until_its_work_lands_the_task_that_lands_it_is_watched_and_who_ended_a_wait_is_read_from_the_session.md
+  082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-194_the_red_in_fac181s_merge_gate_is_reproduced_and_the_fake_kits_steps_file_cannot_be_left_empty.md
+  6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal.md
+record: record: part_complete, stop_gate, dispatch_worktree_named, limits_tried, artifact_state_changed, artifact_updated, dispatch_launched 3798dddf, e7d6951f — 8 line(s) written by cc, dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> c93ca022
+push: pushed 3 commit(s)
+launching e7d6951f cc_tasks/2026-12-02_OODA-201_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-201_the_coordinators_check_in_found_8_changes_that_need_judgment.log (supervisor pid 93654)
+=== rc=0
+=== 2026-12-02T22:29:00Z | seldon-dispatch fire
+STALE: 3798dddf 2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight: supervisor dispatcher:HexagonMBP.local:36293 is gone (released_unfinished); blocked; worktree None and lease kept (`seldon dispatch lease reap --task 2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight`)
+notify: sent (3798dddf released_unfinished)
+record: record: session_identity, artifact_created, link_created, recall_listed, supervisor_inspected, dispatch_finished, artifact_updated, artifact_state_changed e7d6951f, 1303f7d5, 3798dddf — 15 line(s) written by dispatcher, cc, governed_sync; reconciled by the standing dispatcher (event_store, AD-038-R1) -> ba4331ef
+  a1aa13c5 waits (exclusive_waits) on 032d1d32  cc_tasks/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.md
+  5d49d5e0 waits (exclusive_waits) on 032d1d32, a1aa13c5  cc_tasks/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.md
+  83fef6eb waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-193_a_merge_blocks_wait_is_counted_until_its_work_lands_the_task_that_lands_it_is_watched_and_who_ended_a_wait_is_read_from_the_session.md
+  082f1d12 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-194_the_red_in_fac181s_merge_gate_is_reproduced_and_the_fake_kits_steps_file_cannot_be_left_empty.md
+  6d0740de waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal.md
+  1303f7d5 waits (exclusive) on 032d1d32, a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-196_f066_is_amended_with_what_fac180_measured_his_dictation_is_the_voice_sample_five_passages_and_the_caricature_risk_is_named.md
+record: record: artifact_state_changed, artifact_updated, dispatch_launched 032d1d32 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> cb889a75
+push: pushed 3 commit(s)
+launching 032d1d32 cc_tasks/2026-12-02_FAC-190_review010s_queued_findings_in_the_age_watch_the_repeat_count_and_a_diagnosiss_three_task_bound.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-190_review010s_queued_findings_in_the_age_watch_the_repeat_count_and_a_diagnosiss_three_task_bound.log
+session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+record: record: session_identity, dispatch_worktree_named, part_complete, stop_gate, gate_run 032d1d32, e7d6951f — 8 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d7d52d5d
+removing .claude/worktrees/lexical-humming-boole discards gitignored: docs/evidence/fac168/__pycache__/, scripts/__pycache__/, scripts/retired/__pycache__/, tests/__pycache__/, tests/fixtures/fac27/__pycache__/
+undeclared writes by 032d1d32: docs/evidence/fac190/green_run.txt, docs/evidence/fac190/red_run.txt, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/findings.yaml, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/review.md, scripts/age_watch.py, scripts/age_watch.yaml, scripts/coordinator_tick.py, templates/diagnosis_task.md, tests/test_fac158_age_watch.py, tests/test_fac190.py
+merged 032d1d32 worktree-lexical-humming-boole at a3b215f2 (attempt 1, regated=False)
+notify: sent (032d1d32 merged)
+sweep: removed .claude/worktrees/lexical-humming-boole (branch worktree-lexical-humming-boole kept)
+record: record: artifact_updated, artifact_state_changed, recall_used, dispatch_finished, worktree_removed 032d1d32 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 15b5b80d
+push: pushed 3 commit(s)
+=== rc=0
+=== 2026-12-02T22:58:38Z | seldon-dispatch fire
+HELD: 3798dddf held 29m: dispatcher: released_unfinished (exit None; log logs/dispatch/2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight.log); clears when: clear the cause, then `seldon dispatch redrive 3798dddf` (`seldon dispatch status` shows the block)
+notify: sent (3798dddf held)
+HELD (the coordinator's, not notified): c1e499fc held 42m: dispatcher: released_unfinished (exit None; log logs/dispatch/2026-12-02_OODA-200_the_coordinators_check_in_found_8_changes_that_need_judgment.log); clears when: clear the cause, then `seldon dispatch redrive c1e499fc` (`seldon dispatch status` shows the block)
+  5d49d5e0 waits (exclusive_waits) on a1aa13c5  cc_tasks/2026-12-02_FAC-192_a_plan_item_can_wait_on_a_date_that_code_settles.md
+  83fef6eb waits (exclusive) on a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-193_a_merge_blocks_wait_is_counted_until_its_work_lands_the_task_that_lands_it_is_watched_and_who_ended_a_wait_is_read_from_the_session.md
+  082f1d12 waits (exclusive) on a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-194_the_red_in_fac181s_merge_gate_is_reproduced_and_the_fake_kits_steps_file_cannot_be_left_empty.md
+  6d0740de waits (exclusive) on a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal.md
+  1303f7d5 waits (exclusive) on a1aa13c5, 5d49d5e0  cc_tasks/2026-12-02_FAC-196_f066_is_amended_with_what_fac180_measured_his_dictation_is_the_voice_sample_five_passages_and_the_caricature_risk_is_named.md
+record: record: dispatch_held, artifact_state_changed, artifact_updated, dispatch_launched 3798dddf, c1e499fc, de33e2d3 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 22a84522
+push: pushed 3 commit(s)
+launching de33e2d3 cc_tasks/2026-12-02_OODA-202_the_coordinators_check_in_found_6_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-02_OODA-202_the_coordinators_check_in_found_6_changes_that_need_judgment.log (supervisor pid 71067)
+record: record: session_identity, artifact_state_changed, artifact_updated, dispatch_launched de33e2d3, a1aa13c5 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 95f10590
+push: pushed 1 commit(s)
+launching a1aa13c5 cc_tasks/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.md in a worktree the CLI names -> logs/dispatch/2026-12-02_FAC-191_review010s_queued_findings_in_the_extract_drivers_meter_and_fac157s_release_page.log
+push: pushed 1 commit(s)
+session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+record: record: session_identity, dispatch_worktree_named, supervisor_inspected, part_complete, stop_gate, gate_run a1aa13c5, de33e2d3 — 9 line(s) written by dispatcher, cc; reconciled by the standing dispatcher (event_store, AD-038-R1) -> bdfaddb1
+removing .claude/worktrees/crystalline-sniffing-aurora discards gitignored: docs/evidence/fac168/__pycache__/, scripts/__pycache__/, scripts/retired/__pycache__/, tests/__pycache__/, tests/fixtures/fac27/__pycache__/
+undeclared writes by a1aa13c5: docs/evidence/fac157/readback.json, docs/evidence/fac157/release.md, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/fac191_red_run.txt, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/findings.yaml, docs/reviews/2026-12-02_REVIEW-010_review_3044_changed_lines_of_factory_code_merged_since_6eaa41c7/review.md, scripts/anti_patterns.yaml, scripts/fac157_readback.py, scripts/fac157_release_md.py, scripts/fac89_extract.py, tests/test_fac191.py
+merged a1aa13c5 worktree-crystalline-sniffing-aurora at e8b3d4a1 (attempt 1, regated=False)
+notify: sent (a1aa13c5 merged)
+sweep: removed .claude/worktrees/crystalline-sniffing-aurora (branch worktree-crystalline-sniffing-aurora kept)
+record: record: artifact_updated, artifact_state_changed, recall_used, dispatch_finished, worktree_removed a1aa13c5 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 71482d5b
+push: pushed 4 commit(s)
+=== rc=0
+=== 2026-12-02T23:36:12Z | seldon-dispatch fire
