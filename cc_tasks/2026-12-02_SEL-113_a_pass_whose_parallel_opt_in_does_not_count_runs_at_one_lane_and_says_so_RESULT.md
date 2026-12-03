@@ -21,8 +21,8 @@ Recall used: none
   rules or code that the task file already names in its **Governing:** line. I read R9's current statement from the
   register to amend it. No hit changed the approach.
 
-Spend: 168,984 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 3,025 s), against the
-0.5M estimate.
+Spend: 174,620 tokens at the Part B boundary (`seldon dispatch part-complete --part B`, wall 3,071 s), against the
+0.5M estimate. It was 168,984 at Part A.
 
 ## What changed
 
