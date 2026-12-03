@@ -188,6 +188,14 @@ Each was written as a hypothesis, then one record was read that could refute it.
   `record: ... reconciled by the standing dispatcher`). I may not run git in factory, so I did not. Its next pass
   planned FAC-203 with the rest (`3ce8d1b5 waits (overlap)`, the pass log's last lines at 03:55Z), so the queue was
   not refused over it.
+- The stop gate's second round also ran seldon's scoped gate (documents, task_records) and it was red once:
+  `1 failed, 665 passed, 1 skipped`, the one being
+  `tests/test_friction001_registration_premises.py::test_an_outage_is_one_refusal_and_one_notification_not_a_traceback`
+  with `DatabaseNotFound ... 'seldon-test-p<pid>'` raised from `seldon/commands/dispatch.py:213` (`_claim_in_flight`).
+  This branch changes no code (check 2). Run alone in this worktree the test fails the same way twice; run with its
+  whole file it passes (`6 passed`). So it depends on an earlier test on the same worker having made the per-process
+  test database: an order-dependent test in seldon, of SEL-091's kind, not a result of this task. I filed nothing for
+  it (three tasks are filed, the limit) and may not edit code here; it is for a seldon session to file and fix.
 
 ## 5. The acceptance check that fails (a fourth finding, outside the question asked)
 
