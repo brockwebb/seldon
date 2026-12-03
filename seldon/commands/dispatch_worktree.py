@@ -3235,13 +3235,84 @@ def _record_kept(project_dir: Path, session_id, finish: dict, outcome: str, reas
                                              finish.get("result_path") or "")})
 
 
-def sweep(project_dir: Path, session_id=None) -> list:
+def _live_trees(project_dir: Path, cfg: dict) -> set:
+    """The worktrees (resolved paths) a live lease or a live recorded process group names; a sweep never removes one.
+
+    SEL-112. A lease's holder is judged as the reap judges it (`D.worktree_holder_alive`: the flock once supervising,
+    the PID before). A lease whose holder is gone can still name a running session: the supervisor records the process
+    groups it started (`pgid`, `session_pgid`), and a session that outlived its supervisor is alive until
+    `_terminate_orphaned_session` ends it. `os.killpg(pgid, 0)` is the probe (POSIX kill(2), signal 0)."""
+    live = set()
+    for lease in D.worktree_leases(project_dir, cfg):
+        body = lease["body"]
+        if not body.get("worktree"):
+            continue
+        if lease["alive"] or any(_group_alive(body.get(k)) for k in ("pgid", SESSION_PGID_FIELD)):
+            live.add((Path(project_dir) / body["worktree"]).resolve())
+    return live
+
+
+def _group_alive(pgid) -> bool:
+    if not isinstance(pgid, int) or pgid <= 0:
+        return False
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _tree_reading(project_dir: Path, wt: Path, branch: str | None, exclude) -> dict:
+    """What decides whether a finished task's directory may go (SEL-112, AD-034-R54): its modified tracked files, its
+    untracked files (a session's own links to ignored data and the dispatcher's `exclude` links are clean, as
+    `WT.dirty_paths` reads them), and whether its HEAD is on its branch. `git worktree remove` loses no commit only
+    while some ref keeps every commit the tree's HEAD holds, so a HEAD its branch does not contain (a detached
+    commit, another branch checked out) keeps the tree, whatever else holds."""
+    dirt = WT.dirty_paths(wt, exclude=exclude)
+    marks = {}
+    recs = WT.git(wt, "status", "--porcelain", "-z").stdout.split("\0")
+    i = 0
+    while i < len(recs):
+        rec = recs[i]
+        i += 1
+        if len(rec) < 4:
+            continue
+        marks[rec[3:]] = rec[:2]
+        if rec[0] in "RC":
+            i += 1                                  # a rename's or copy's source record
+    untracked = [d for d in dirt if marks.get(d) == "??"]
+    tracked = [d for d in dirt if marks.get(d) != "??"]
+    head = WT.rev(wt, "HEAD")
+    tip = WT.rev(project_dir, f"refs/heads/{branch}") if branch else None
+    on_branch = bool(head and tip) and WT.git(project_dir, "merge-base", "--is-ancestor", head, tip).returncode == 0
+    return {"tracked": tracked, "untracked": untracked, "head_on_branch": on_branch, "tip": tip}
+
+
+def _why_it_stays(reading: dict, branch: str | None) -> str | None:
+    if reading["tracked"]:
+        return "modified: " + ", ".join(reading["tracked"][:5])
+    if not reading["tip"]:
+        return f"branch {branch} unreadable"
+    if not reading["head_on_branch"]:
+        return f"HEAD is not on branch {branch}"
+    return None
+
+
+def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
     """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
 
-    A worktree is removed only when the dispatcher recorded its task `merged` (`dispatch_finished.outcome`), its
-    branch is contained in main (so nothing on it is lost), and nothing tracked in it is modified. Every other
-    worktree, a kept one or one the operator made, is left alone. Each removal is a `worktree_removed` record.
+    A worktree is removed when the dispatcher recorded its task `merged` (`dispatch_finished.outcome`, written by the
+    finish or, for a dead supervisor's green work, by a pass: AD-037-R30), no tracked file in it is modified, its HEAD
+    is on its branch, and no live lease or recorded process group names it. Its branch is kept and never deleted here
+    (FRICTION-002 Part B step 3): it is the record of the work. SEL-112 (AD-034-R54): before, the tree was kept unless
+    main contained its branch, so a merge by rebase left the directory forever; `branch_in_main` now only reports
+    that. Untracked and ignored files are named in the record (`discarded_untracked`, `discarded_ignored`). Every
+    other worktree, a kept one or one the operator made, is left alone. Each removal is a `worktree_removed` record.
     Run by every pass with no session in flight and after each merge (FRICTION-002 Part B step 4).
+
+    `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove and record nothing.
     """
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -3250,26 +3321,36 @@ def sweep(project_dir: Path, session_id=None) -> list:
         p = e.get("payload") or {}
         if e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merged" and p.get("worktree"):
             merged[p["worktree"]] = p
-    main = D.load_dispatch_config(project_dir)["branch"]
+    cfg = D.load_dispatch_config(project_dir)
+    main = cfg["branch"]
+    live = _live_trees(project_dir, cfg) if merged else set()
     removed = []
     for rel, p in merged.items():
         wt = project_dir / rel
         if not wt.exists():
             continue
-        branch = p.get("branch")
-        contained = branch and WT.git(project_dir, "merge-base", "--is-ancestor", branch, main).returncode == 0
-        dirt = WT.dirty_paths(wt, exclude=p.get("linked") or [])
-        if not contained or dirt:
-            click.echo(f"sweep: {rel} kept ({'branch not in ' + main if not contained else 'modified: ' + ', '.join(dirt[:5])})",
-                       err=True)
+        if wt.resolve() in live:
+            click.echo(f"sweep: {rel} kept (a live lease or process names it)", err=True)
             continue
-        ignored = WT.ignored_paths(wt, exclude=p.get("linked") or [])
+        branch = p.get("branch")
+        linked = p.get("linked") or []
+        reading = _tree_reading(project_dir, wt, branch, linked)
+        why = _why_it_stays(reading, branch)
+        if why:
+            click.echo(f"sweep: {rel} kept ({why})", err=True)
+            continue
+        contained = WT.git(project_dir, "merge-base", "--is-ancestor", reading["tip"], main).returncode == 0
+        record = {"task_id": p.get("task_id"), "worktree": rel, "branch": branch, "branch_kept": True,
+                  "branch_in_main": contained, "discarded_untracked": reading["untracked"],
+                  "discarded_ignored": WT.ignored_paths(wt, exclude=linked)}
+        if dry_run:
+            click.echo(f"sweep: would remove {rel} (branch {branch} kept)")
+            removed.append({**record, "dry_run": True})
+            continue
         out = WT.remove(project_dir, wt)
         if not out["worktree_removed"]:
             click.echo(f"sweep: {rel} NOT removed: {out['stderr']}", err=True)
             continue
-        record = {"task_id": p.get("task_id"), "worktree": rel, "branch": branch, "branch_kept": True,
-                  "discarded_ignored": ignored}
         S._emit(project_dir, session_id, D.EVENT_WORKTREE_REMOVED, record)
         click.echo(f"sweep: removed {rel} (branch {branch} kept)")
         removed.append(record)
@@ -3281,20 +3362,33 @@ def sweep(project_dir: Path, session_id=None) -> list:
 STALE_KEPT_STATES = ("proposed", "accepted", "superseded", "withdrawn", "completed")
 #: Of those, the states in which the task will never run again, so an untracked file in its tree is the only copy of
 #: something nothing will ask for; it is named in the record and removed with the tree. In a redriven task's tree an
-#: untracked file keeps the tree.
+#: untracked file keeps the tree. SEL-112 (AD-034-R54): in these states a commit beyond main no longer keeps the
+#: tree either; it keeps the branch, which `git branch -d` refuses to delete.
 TERMINAL_KEPT_STATES = ("superseded", "withdrawn", "completed")
 
 
-def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None) -> list:
-    """Remove a KEPT worktree that holds nothing, and delete its branch. Returns what was removed.
+def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, dry_run: bool = False) -> list:
+    """Remove a KEPT worktree whose task is redriven or ended, and delete its branch when git allows. Returns what was
+    removed.
 
-    DISP-002 Part B step 2 (AD-034 ADDENDUM 02). A task that ended unmerged keeps its tree and branch as evidence for
-    the operator (`_record_kept`). Once the task is redriven or ended (`STALE_KEPT_STATES`) and its branch carries
-    no commit beyond main and no modified tracked file, the tree is evidence of nothing and only blocks a relaunch
-    on the same name. Such a tree is removed and its branch deleted with `git branch -d`, which refuses a branch main
-    does not contain, so no commit can be lost. Untracked files are allowed only for a terminal task and are named
-    in the `worktree_removed` record. Before this, three such trees (RECALL-001, MCP-001, DISP-001) waited on an
-    operator because a dispatched session's classifier refuses `git worktree remove`.
+    DISP-002 Part B step 2 (AD-034 ADDENDUM 02), amended by SEL-112 (AD-034-R54). A task that ended unmerged keeps
+    its tree and branch as evidence for the operator (`_record_kept`). Once the task is redriven or ended
+    (`STALE_KEPT_STATES`), the directory and the branch are judged apart:
+
+    - The directory goes when no tracked file in it is modified, its HEAD is on its branch, and no live lease or
+      recorded process group names it. For an ended task (`TERMINAL_KEPT_STATES`) that is all: its untracked and
+      ignored files are named in the record and removed. A redriven task keeps today's rules: its tree goes only when
+      its branch carries no commit beyond main and it holds no untracked file, since it will run again.
+    - The branch is deleted with `git branch -d`, which refuses a branch main does not contain, so no commit can be
+      lost; when git refuses, the branch is kept and `branch_kept`/`branch_delete_error` say so. Never `-D`.
+
+    Before SEL-112 a commit beyond main kept an ended task's directory as well as its branch, so work that landed by
+    another task (an R task, a patch, a rebase) left its tree on disk forever: factory measured 56 of 58 such trees
+    (FAC-122R, about 37 GB). Before DISP-002, three empty trees (RECALL-001, MCP-001, DISP-001) waited on an operator
+    because a dispatched session's classifier refuses `git worktree remove`.
+
+    `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
+    nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
     """
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -3305,7 +3399,9 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None) 
             kept[p["worktree"]] = p
         elif e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merged" and p.get("worktree"):
             merged.add(p["worktree"])
-    main = D.load_dispatch_config(project_dir)["branch"]
+    cfg = D.load_dispatch_config(project_dir)
+    main = cfg["branch"]
+    live = None
     removed = []
     for rel, p in kept.items():
         wt, branch = project_dir / rel, p.get("branch")
@@ -3314,30 +3410,43 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None) 
         state = S._state_of(driver, database, p["task_id"])
         if state not in STALE_KEPT_STATES:
             continue
+        live = _live_trees(project_dir, cfg) if live is None else live
+        if wt.resolve() in live:
+            click.echo(f"sweep: kept {rel} stays ({state}; a live lease or process names it)", err=True)
+            continue
+        ended = state in TERMINAL_KEPT_STATES
         ahead = WT.git(project_dir, "rev-list", "--count", f"{main}..{branch}")
-        if ahead.returncode != 0 or ahead.stdout.strip() != "0":
+        if ahead.returncode != 0 or (not ended and ahead.stdout.strip() != "0"):
             click.echo(f"sweep: kept {rel} stays ({state}; branch {branch} "
                        f"{'unreadable' if ahead.returncode else ahead.stdout.strip() + ' commit(s) beyond ' + main})",
                        err=True)
             continue
-        status = [ln for ln in WT.git(wt, "status", "--porcelain").stdout.split("\n") if ln.strip()]
-        tracked = [ln[3:] for ln in status if not ln.startswith("??")]
-        untracked = [ln[3:] for ln in status if ln.startswith("??")]
-        if tracked or (untracked and state not in TERMINAL_KEPT_STATES):
-            click.echo(f"sweep: kept {rel} stays ({state}; "
-                       f"{'modified: ' + ', '.join(tracked[:5]) if tracked else 'untracked: ' + ', '.join(untracked[:5])})",
-                       err=True)
+        reading = _tree_reading(project_dir, wt, branch, ())
+        why = _why_it_stays(reading, branch)
+        if not why and reading["untracked"] and not ended:
+            why = "untracked: " + ", ".join(reading["untracked"][:5])
+        if why:
+            click.echo(f"sweep: kept {rel} stays ({state}; {why})", err=True)
             continue
-        ignored = WT.ignored_paths(wt)
+        untracked, ignored = reading["untracked"], WT.ignored_paths(wt)
+        record = {"task_id": p["task_id"], "worktree": rel, "branch": branch, "reason": "stale_kept",
+                  "task_state": state, "commits_beyond_main": int(ahead.stdout.strip()),
+                  "discarded_untracked": untracked, "discarded_ignored": ignored}
+        if dry_run:
+            would_keep = record["commits_beyond_main"] != 0
+            record.update({"branch_kept": would_keep, "branch_delete_error": None, "dry_run": True})
+            click.echo(f"sweep: would remove kept {rel} ({state}; branch {branch} "
+                       f"{'kept' if would_keep else 'deleted'})")
+            removed.append(record)
+            continue
         out = WT.remove(project_dir, wt)
         if not out["worktree_removed"]:
             click.echo(f"sweep: kept {rel} NOT removed: {out['stderr']}", err=True)
             continue
         deleted = WT.git(project_dir, "branch", "-d", branch)
-        record = {"task_id": p["task_id"], "worktree": rel, "branch": branch, "reason": "stale_kept",
-                  "task_state": state, "branch_kept": deleted.returncode != 0,
-                  "branch_delete_error": (deleted.stderr or deleted.stdout).strip()[-300:] if deleted.returncode else None,
-                  "discarded_untracked": untracked, "discarded_ignored": ignored}
+        record.update({"branch_kept": deleted.returncode != 0,
+                       "branch_delete_error": ((deleted.stderr or deleted.stdout).strip()[-300:]
+                                               if deleted.returncode else None)})
         S._emit(project_dir, session_id, D.EVENT_WORKTREE_REMOVED, record)
         click.echo(f"sweep: removed kept {rel} ({state}; branch {branch} "
                    f"{'kept: ' + record['branch_delete_error'] if record['branch_kept'] else 'deleted'})")

@@ -1,0 +1,275 @@
+{
+  "project": "seldon",
+  "would_remove": 18,
+  "would_remove_gb": 1.42,
+  "by_sweep": {
+    "merged": 0,
+    "stale_kept": 18
+  },
+  "branches_kept": 18,
+  "worktrees_listed": 23,
+  "worktrees_gb": 1.81,
+  "rows": [
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/2026-10-19_STD-001R_tracked_dirs_everywhere",
+      "branch": "worktree-2026-10-19_STD-001R_tracked_dirs_everywhere",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 54740
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/splendid-seeking-russell",
+      "branch": "worktree-splendid-seeking-russell",
+      "branch_kept": true,
+      "task_state": "superseded",
+      "kib": 72464
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/modular-knitting-hinton",
+      "branch": "worktree-modular-knitting-hinton",
+      "branch_kept": true,
+      "task_state": "superseded",
+      "kib": 72624
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/cached-noodling-minsky",
+      "branch": "worktree-cached-noodling-minsky",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 64056
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/hashed-gathering-galaxy",
+      "branch": "worktree-hashed-gathering-galaxy",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 63760
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/staged-zooming-kernighan",
+      "branch": "worktree-staged-zooming-kernighan",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 64232
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/iterative-moseying-clock",
+      "branch": "worktree-iterative-moseying-clock",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 73660
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/lexical-jumping-spindle",
+      "branch": "worktree-lexical-jumping-spindle",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 78428
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/eager-marinating-canyon",
+      "branch": "worktree-eager-marinating-canyon",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 78524
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/shimmering-soaring-snowglobe",
+      "branch": "worktree-shimmering-soaring-snowglobe",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 85124
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/proud-imagining-lake",
+      "branch": "worktree-proud-imagining-lake",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 85940
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/wild-humming-teapot",
+      "branch": "worktree-wild-humming-teapot",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 86164
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/woolly-stargazing-matsumoto",
+      "branch": "worktree-woolly-stargazing-matsumoto",
+      "branch_kept": true,
+      "task_state": "superseded",
+      "kib": 86244
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/velvety-wondering-sunrise",
+      "branch": "worktree-velvety-wondering-sunrise",
+      "branch_kept": true,
+      "task_state": "superseded",
+      "kib": 87408
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/magical-sauteeing-brooks",
+      "branch": "worktree-magical-sauteeing-brooks",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 110968
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/jiggly-pondering-nautilus",
+      "branch": "worktree-jiggly-pondering-nautilus",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 112640
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/tingly-coalescing-snail",
+      "branch": "worktree-tingly-coalescing-snail",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 111516
+    },
+    {
+      "sweep": "stale_kept",
+      "worktree": ".claude/worktrees/peppy-percolating-candle",
+      "branch": "worktree-peppy-percolating-candle",
+      "branch_kept": true,
+      "task_state": "completed",
+      "kib": 104452
+    }
+  ],
+  "every_worktree": [
+    {
+      "worktree": ".claude/worktrees/2026-10-19_DISP-001_worktree_name_capped",
+      "kib": 54332,
+      "would_remove": false
+    },
+    {
+      "worktree": ".claude/worktrees/2026-10-19_STD-001R_tracked_dirs_everywhere",
+      "kib": 54740,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/cached-noodling-minsky",
+      "kib": 64056,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/eager-marinating-canyon",
+      "kib": 78524,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/fancy-plotting-kernighan",
+      "kib": 116408,
+      "would_remove": false
+    },
+    {
+      "worktree": ".claude/worktrees/hashed-gathering-galaxy",
+      "kib": 63760,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/iterative-moseying-clock",
+      "kib": 73660,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/jiggly-pondering-nautilus",
+      "kib": 112640,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/lexical-jumping-spindle",
+      "kib": 78428,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/magical-sauteeing-brooks",
+      "kib": 110968,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/modular-knitting-hinton",
+      "kib": 72624,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/peppy-percolating-candle",
+      "kib": 104452,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/proud-imagining-lake",
+      "kib": 85940,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/shimmering-soaring-snowglobe",
+      "kib": 85124,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/splendid-seeking-russell",
+      "kib": 72464,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/sq096-pass-ledger-fork",
+      "kib": 60020,
+      "would_remove": false
+    },
+    {
+      "worktree": ".claude/worktrees/staged-zooming-kernighan",
+      "kib": 64232,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/tingly-coalescing-snail",
+      "kib": 111516,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/vast-doodling-summit",
+      "kib": 82744,
+      "would_remove": false
+    },
+    {
+      "worktree": ".claude/worktrees/velvety-wondering-sunrise",
+      "kib": 87408,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/wild-humming-teapot",
+      "kib": 86164,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/woolly-stargazing-matsumoto",
+      "kib": 86244,
+      "would_remove": true
+    },
+    {
+      "worktree": ".claude/worktrees/zesty-booping-garden",
+      "kib": 94956,
+      "would_remove": false
+    }
+  ]
+}

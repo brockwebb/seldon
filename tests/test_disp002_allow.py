@@ -119,15 +119,21 @@ def test_untracked_files_keep_a_redriven_tree_and_go_with_a_superseded_one(tmp_p
 
 
 @pytest.mark.usefixtures("neo4j_available")
-def test_a_kept_branch_with_a_commit_beyond_main_is_never_removed(tmp_path, neo4j_driver, dc, monkeypatch):
+def test_a_kept_branch_with_a_commit_beyond_main_is_never_deleted(tmp_path, neo4j_driver, dc, monkeypatch):
+    """SEL-112 (AD-034-R54) amends this case: an ended task's directory goes whatever the branch's ancestry, and the
+    branch, which `git branch -d` refuses, stays at its tip. Before, the commit kept the directory too."""
     p, ids, kept = _kept(tmp_path, neo4j_driver, dc, monkeypatch, ["c3"])
     wt = p / kept[ids["c3"]]["worktree"]
     (wt / "work.txt").write_text("work\n")
     git(wt, "add", "work.txt")
     git(wt, "commit", "-q", "-m", "work", "--", "work.txt")
+    branch = kept[ids["c3"]]["branch"]
+    tip = git(p, "rev-parse", branch).stdout.strip()
     _to(neo4j_driver, dc, p, ids["c3"], "superseded")
-    assert W.sweep_stale_kept(p, neo4j_driver, NEO4J_DB) == []
-    assert wt.exists()
+    removed = W.sweep_stale_kept(p, neo4j_driver, NEO4J_DB)
+    assert [r["task_id"] for r in removed] == [ids["c3"]] and removed[0]["branch_kept"] is True
+    assert not wt.exists()
+    assert git(p, "rev-parse", branch).stdout.strip() == tip
 
 
 @pytest.mark.usefixtures("neo4j_available")
