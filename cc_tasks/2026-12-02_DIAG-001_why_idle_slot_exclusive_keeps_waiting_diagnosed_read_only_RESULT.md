@@ -181,7 +181,9 @@ Each was written as a hypothesis, then one record was read that could refute it.
 - FAC-203's registration printed "this registration's event lines were NOT committed
   (store_dirty_before_registration)": factory's event store already held another writer's uncommitted lines. The
   task file is committed (`fc34a421`); factory's standing dispatcher commits store lines on each pass (its pass log,
-  `record: ... reconciled by the standing dispatcher`). I may not run git in factory, so I did not.
+  `record: ... reconciled by the standing dispatcher`). I may not run git in factory, so I did not. Its next pass
+  planned FAC-203 with the rest (`3ce8d1b5 waits (overlap)`, the pass log's last lines at 03:55Z), so the queue was
+  not refused over it.
 
 ## 5. The acceptance check that fails (a fourth finding, outside the question asked)
 
@@ -200,15 +202,16 @@ Each was written as a hypothesis, then one record was read that could refute it.
 
 Run in this worktree, 2026-12-03, after the commit that holds this file.
 
-1. `sh -c "ls cc_tasks/*DIAG-001_*_RESULT.md"`: CHECK1_OUTPUT
-2. `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`: CHECK2_OUTPUT
+1. `sh -c "ls cc_tasks/*DIAG-001_*_RESULT.md"`: passes; prints this file's path.
+2. `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`: passes, exit 0.
+   The 18 files changed against main are this file and `docs/evidence/diag001/`.
 3. `/opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/coordinator_tick.py verify-diag cc_tasks/2026-12-02_DIAG-001_why_idle_slot_exclusive_keeps_waiting_diagnosed_read_only_RESULT.md --home seldon --root /Users/brock/GitHub/factory`:
    **fails**, exit 1. `0 new task(s): FAIL`, then for each of FAC-201, FAC-202 and FAC-203:
    `FAIL factory: cc_tasks/2026-12-03_FAC-20x_... is listed as filed and is not there (/Users/brock/GitHub/seldon/cc_tasks/2026-12-03_FAC-20x_...)`.
    - 3b, diagnostic only, not the acceptance: the same line behind `env -u SELDON_PRIMARY_CHECKOUT`, exit 0:
      `3 new task(s): OK`, `FAC-201 (900k tokens)`, `FAC-202 (800k tokens)`, `FAC-203 (300k tokens)`.
 
-SPEND_LINE
+Spend: 476,299 tokens by `seldon dispatch part-complete --part A` (wall 1,642 s as it counts it), against the 450k estimate: 6 percent over, before this section's last edit and commit.
 
 ## Fixes already filed by others
 

@@ -1,6 +1,6 @@
 # Evidence for seldon DIAG-001 (why `idle_slot:exclusive` keeps waiting)
 
-Read-only over factory's records, 2026-12-03T03:28Z to 04:50Z. Nothing here was written into factory except the three
+Read-only over factory's records, 2026-12-03T03:28Z to 03:56Z. Nothing here was written into factory except the three
 fix tasks the RESULT lists and one Hive note. Line numbers of factory's live files are as read in that hour; the dispatcher's pass log
 rotates, so the extracts below are the durable copy.
 
