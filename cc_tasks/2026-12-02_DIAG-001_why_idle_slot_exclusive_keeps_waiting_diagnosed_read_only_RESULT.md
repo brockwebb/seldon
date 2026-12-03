@@ -7,6 +7,10 @@ factory's own. It prints `0 new task(s): FAIL`; the same command with that one v
 `3 new task(s): OK`. The three tasks are registered in factory and within the limits. The fix for the check is the
 third of them, FAC-203. What would let this task pass as written: FAC-203 merged, or the check run without that
 variable. Outputs are in `## Checks`; the outlet used is stop and report, with one Hive note (note 4).
+The stop gate refused this session's end once on that check (round 1) and said a second end with the same output is
+let go as `no_progress` with the branch not merged. So this file and `docs/evidence/diag001/` stay on branch
+`worktree-scalable-scribbling-hejlsberg` (commit `f3dc2004` and the one after) until FAC-203 lands and the check is
+run again; FAC-202 and FAC-203 each say what to do while this RESULT is not on seldon's main.
 
 **What keeps producing it.** A slot stands idle in factory whenever a task marked `Exclusive: yes` is in its queue.
 seldon's planner makes that task wait for every task ahead of it and makes every task behind it wait for it, so one
