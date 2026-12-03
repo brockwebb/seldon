@@ -4,7 +4,7 @@ SEL-118 (`ba8227a9`) can launch once this branch is on main. On this branch, `go
 
 Recall used: seldon:2026-12-01_SEL-082_ad034_addendum_19_gets_its_prior_art_verdict_from_held_work_so_sel081_which_it_governs_can_launch_RESULT. Its form was followed: mark each unsupported external item "from recall, not held; not relied on", keep every receipt in evidence files, and let verify commit the ledger before the addendum commit. ADDENDUM 01 is a committed note, so its section was completed by a new sibling addendum (AD-036-R7, as SEL-094 did for AD-032), not edited in place. The other hits (AD-020, AD-036-R1/R7/R13/R38, SEL-088, SEL-109) were read and did not change the approach.
 
-Spend: recorded at Part A's `part_complete` (estimate 0.55M); see the record line below. One Part. This task has no addendum. Network: none, and nothing was fetched.
+Spend: 143,286 tokens at Part A's `part_complete` `b014cce2` (estimate 0.55M). Wall time 1,033 s. One Part. This task has no addendum. Network: none, and nothing was fetched.
 
 ## Step 1: verify before
 
