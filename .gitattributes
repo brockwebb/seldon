@@ -2,7 +2,6 @@
 # appended events keep both sides' lines. The parallel dispatcher checks the merged file is valid
 # JSONL with unique event_ids before main moves; git's union driver alone cannot see a fused or
 # duplicated line.
-seldon_events.jsonl merge=union
 governed/ledger/events.jsonl merge=union
 # The prior-art query log (AD-036-R10) is the same kind of file: one fsynced JSON line per query, appended by every
 # branch that runs `seldon prior-art search|verify`. Without union, two such branches conflict on rebase, and a kept

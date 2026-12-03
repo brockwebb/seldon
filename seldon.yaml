@@ -3,6 +3,8 @@ event_store:
   # refused at load. `lock_wait_s` (default 300) bounds an append's wait for the store's lock before it fails naming
   # the holder; it is left at its default here.
   path: seldon_events.jsonl
+  # SEL-103 (AD-040-R5): written by `seldon events cut-over`; `seldon events cut-over --back` sets it to working_tree (AD-040 section 8).
+  placement: common_dir
 neo4j:
   database: seldon-seldon-self
   uri: bolt://localhost:7687
