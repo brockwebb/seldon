@@ -513,6 +513,12 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
     so the one release path stays the operator's. A lease released without a finish (a
     supervisor that could not get the pass lease) is the same case.
 
+    SEL-114 (AD-037-R30): except when the session had finished green before its supervisor died (exit 0, RESULT
+    committed on the branch named by `dispatch_worktree_named`, Stop gate passed; `lost_landing`). Then one
+    `supervisor_lost` is written and the pass hands the branch to the merge round itself (`land_lost`), with no new
+    session: FAC-189 and OODA-200 (2026-12-02) died at their own merge after a passed gate, and each block cost a
+    redrive into a second session.
+
     Returns the running tasks whose supervisors are alive.
     """
     live = []
@@ -524,6 +530,16 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
             continue
         outcome = "holder_gone" if body.get("holder") is not None else "released_unfinished"
         killed = _terminate_orphaned_session(body)
+        # SEL-114 (AD-037-R30): a session that finished green is landed here rather than blocked for a redrive.
+        landing = lost_landing(project_dir, cfg, driver, database, r["task_id"], body.get("child_session_id"),
+                               r["stem"], r["source_file"], body.get("model_spec"))
+        if landing["landable"]:
+            _emit_supervisor_lost(project_dir, session_id, cfg, r, body, landing, outcome)
+            if land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
+                         r.get("name") or r["stem"], landing, under_lock=True):
+                continue
+            # The merge round's evidence is not recorded yet (AD-034-R18): blocked as below with `landing` on the
+            # finish, and `land_lost_pending` merges it once the pass's record step has run.
         log_rel = f"{cfg['log_dir']}/{r['stem']}.log"
         finish = {"task_id": r["task_id"], "source_file": r["source_file"],
                   "child_session_id": body.get("child_session_id"),
@@ -534,7 +550,10 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
                   "branch": body.get("branch"),
                   "lease_path": D.config_rel(project_dir, D.worktree_lease_path(project_dir, cfg, r["stem"])),
                   "holder": body.get("holder") or body.get("last_holder"),
-                  "orphaned_session_terminated": killed}
+                  "orphaned_session_terminated": killed,
+                  **({"landing": {"pending": "gate_record", "worktree": landing["worktree"],
+                                  "branch": landing["branch"]}} if landing["landable"] else
+                     {"landing": {"missing": landing["missing"]}})}
         S._emit(project_dir, session_id, D.EVENT_FINISHED, finish)
         S._block(project_dir, driver, database, domain_config, session_id, r["task_id"],
                  "in_progress", None, log_rel, reason=S.block_reason(outcome, None, log_rel))
@@ -548,6 +567,212 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
         S._notify(project_dir, session_id, cfg, {**finish, "wall_clock_s": 0},
                   r.get("name") or r["stem"], outcome=outcome)
     return live
+
+
+#: SEL-114 (AD-037-R30): one record per supervisor found gone with its session's work finished and green.
+EVENT_SUPERVISOR_LOST = "supervisor_lost"
+#: The finishes a dead holder leaves, which `seldon dispatch regate` may land under R30's conditions.
+LOST_OUTCOMES = ("released_unfinished", "holder_gone")
+#: `dispatch_finished.finished_by` of a finish the pass made for a session whose supervisor died.
+FINISHED_BY_PASS = "pass"
+_EXIT_LINE = re.compile(r"^EXIT=(-?\d+)\s*$", re.M)
+
+
+def _last_launch_offset(log_path: Path) -> int | None:
+    """The byte offset of the last launch's header in a session log (`_run` writes `=== <ts> | dispatch | <cmd>`),
+    or None when the log holds none."""
+    if not log_path.is_file():
+        return None
+    data = log_path.read_bytes()
+    at = data.rfind(b" | dispatch | ")
+    if at < 0:
+        return None
+    return data.rfind(b"\n", 0, at) + 1
+
+
+def session_exit(log_path: Path, offset: int | None) -> int | None:
+    """The exit code `_run` appended for the launch starting at `offset`, or None when it wrote none (the session is
+    still running, or the process that waited on it died first)."""
+    if offset is None:
+        return None
+    with log_path.open("rb") as fh:
+        fh.seek(offset)
+        text = fh.read().decode("utf-8", errors="replace")
+    found = _EXIT_LINE.findall(text)
+    return int(found[-1]) if found else None
+
+
+def _last_line(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    lines = [x for x in path.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+    return lines[-1].strip()[:500] if lines else None
+
+
+def _launch_spec(events: list, child_session_id: str) -> dict | None:
+    """The model spec of a launch, from its `dispatch_launched` record when the lease no longer carries it."""
+    for e in reversed(events):
+        p = e.get("payload") or {}
+        if e.get("event_type") == D.EVENT_LAUNCHED and p.get("child_session_id") == child_session_id and p.get("model"):
+            m = p["model"]
+            return {"model": m.get("requested"), "effort": m.get("effort"), "role": m.get("role"),
+                    "cli_version": m.get("cli_version"), "resolved_on": m.get("lock_resolved_on")}
+    return None
+
+
+def lost_landing(project_dir, cfg, driver, database, task_id: str, child_session_id: str | None, stem: str,
+                 source_file: str, model_spec: dict | None = None) -> dict:
+    """AD-037-R30: may the pass land a task whose supervisor is gone? Read from the record, never from the lease alone.
+
+    Landable only when every one of these holds; `missing` names each that does not, and any one keeps the block:
+    the task's `dispatch_worktree_named` record for this launch names a worktree on disk and its branch (both deaths of
+    2026-12-02 printed `worktree None`: the lease is not enough); the session's log ends this launch with `EXIT=0`; the
+    RESULT is committed on the branch; the launch's last Stop gate passed and a Part was declared (`is_green`); and, as
+    an ordinary finish requires, the model receipt is the requested model, no hard stop or andon stop was recorded on
+    the launch, the classifier breaker did not end it with work that was not green, and the task is `in_progress` or
+    `blocked` (a redriven or ended task is never landed)."""
+    from seldon.core.events import read_events
+    events = read_events(project_dir)
+    missing = []
+    named = None
+    for e in events:
+        p = e.get("payload") or {}
+        if (e.get("event_type") == EVENT_WORKTREE_NAMED and p.get("task_id") == task_id
+                and p.get("child_session_id") == child_session_id and p.get("worktree") and p.get("branch")
+                and not p.get("error")):
+            named = p
+    out = {"landable": False, "missing": missing, "worktree": named and named["worktree"],
+           "branch": named and named["branch"], "base": named and named.get("base"),
+           "linked": (named or {}).get("linked") or [], "child_session_id": child_session_id, "stem": stem,
+           "source_file": source_file}
+    if child_session_id is None or named is None:
+        missing.append("no dispatch_worktree_named record for this launch")
+        return out
+    if not (Path(project_dir) / named["worktree"]).exists():
+        missing.append(f"worktree {named['worktree']} is not on disk")
+    log_path = D.config_path(project_dir, cfg["log_dir"]) / f"{stem}.log"
+    offset = _last_launch_offset(log_path)
+    code = session_exit(log_path, offset)
+    if code != 0:
+        missing.append(f"the session's log records exit {code}")
+    result_rel = f"cc_tasks/{stem}_RESULT.md"
+    committed = WT.show(project_dir, named["branch"], result_rel) is not None
+    if not committed:
+        missing.append(f"{result_rel} is not committed on {named['branch']}")
+    gate = S._gate_reading(project_dir, task_id, child_session_id, cfg.get(D.EVIDENCE_COMMANDS_KEY))
+    declared = any(e.get("event_type") == S.QS.EVENT_PART_COMPLETE and (e.get("payload") or {}).get("task_id")
+                   == task_id for e in events)
+    if not declared or not is_green(code, committed, gate):
+        missing.append(f"the Stop gate did not pass (verdict {gate.get('verdict')}, part_complete "
+                       f"{'recorded' if declared else 'absent'})")
+    spec = model_spec or _launch_spec(events, child_session_id)
+    receipt = None
+    if spec is None or offset is None:
+        missing.append("the launch's model is not on the record")
+    else:
+        receipt = S._model_receipt(log_path, offset, spec)
+        if not receipt["ok"]:
+            missing.append(f"model receipt not ok (served {receipt.get('served')}, requested "
+                           f"{receipt.get('requested')})")
+    if launch_hard_stops(project_dir, task_id, child_session_id):
+        missing.append("a hard stop was recorded on this launch")
+    if launch_andon_stops(project_dir, task_id, child_session_id):
+        missing.append("an andon was pulled on this launch")
+    if offset is not None:
+        classifier = S._classifier_reading(project_dir, child_session_id, log_path, offset)
+        if classifier["breaker"] and not is_green(code, committed, gate):
+            missing.append("the classifier breaker ended the session")
+    state = S._state_of(driver, database, task_id)
+    if state not in ("in_progress", "blocked"):
+        missing.append(f"the task is {state}")
+    out.update(landable=not missing, exit_code=code, result_present=committed, stop_gate=gate,
+               model_receipt=receipt, log_path=D.config_rel(project_dir, log_path), state=state)
+    return out
+
+
+def _emit_supervisor_lost(project_dir, session_id, cfg, r: dict, body: dict, landing: dict, outcome: str) -> None:
+    sup_log = D.config_path(project_dir, cfg["log_dir"]) / f"{r['stem']}.supervisor.log"
+    S._emit(project_dir, session_id, EVENT_SUPERVISOR_LOST,
+            {"task_id": r["task_id"], "stem": r["stem"], "holder": body.get("holder") or body.get("last_holder"),
+             "outcome_was": outcome, "worktree": landing["worktree"], "branch": landing["branch"],
+             "child_session_id": landing["child_session_id"],
+             "supervisor_log": D.config_rel(project_dir, sup_log), "supervisor_log_last_line": _last_line(sup_log)})
+    click.echo(f"LOST: {r['task_id'][:8]} {r['stem']}: supervisor {body.get('holder')} is gone after its session "
+               f"finished green; the pass lands {landing['branch']} (AD-037-R30). Its log ends: "
+               f"{_last_line(sup_log)}", err=True)
+
+
+def land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id: str, name: str,
+              landing: dict, under_lock: bool, finish_extra: dict | None = None) -> bool:
+    """Hand a dead supervisor's green branch to the merge round, under the caller's pass lease (AD-037-R30).
+
+    The round's rule for evidence is its own and unchanged: a full-tier `gate_run` pass for the exact tree is used,
+    otherwise the gate runs. A caller holding the filing lock (`under_lock`, the pass) never runs the declared gate
+    command (AD-034-R18): when the record is not there yet, `record_ready_under_lock` writes `gate_record_pending`,
+    this returns False and the caller blocks the task; `land_lost_pending` merges it once recorded. A `blocked` task
+    is walked back to `in_progress` first, as the breaker's re-merge and the regate do. Returns whether it was handed
+    to the merge round (merged, or blocked again by it with its own reason)."""
+    from seldon.config import load_project_config
+    project_dir = Path(project_dir)
+    wt = project_dir / landing["worktree"]
+    if under_lock and not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="supervisor_lost"):
+        return False
+    if landing.get("state") == "blocked":
+        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                          artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
+                          authority="accepted", session_id=session_id)
+    finish = {"task_id": task_id, "source_file": landing["source_file"],
+              "child_session_id": landing["child_session_id"], "exit_code": landing["exit_code"],
+              "wall_clock_s": None, "result_present": landing["result_present"],
+              "result_path": f"cc_tasks/{landing['stem']}_RESULT.md", "graph_state_observed": "in_progress",
+              "log_path": landing["log_path"], "mode": "worktree", "worktree": landing["worktree"],
+              "branch": landing["branch"], "base": landing["base"], "linked": landing["linked"],
+              "stop_gate": landing["stop_gate"], "model_receipt": landing["model_receipt"],
+              "finished_by": FINISHED_BY_PASS, **(finish_extra or {})}
+    extra = {"stem": landing["stem"], "branch": landing["branch"], "source_file": landing["source_file"],
+             "worktree": landing["worktree"], "linked": landing["linked"]}
+    _merge(project_dir, load_project_config(project_dir), driver, database, domain_config, session_id, cfg, finish,
+           name, extra, lease_cm=nullcontext, run_record=not under_lock)
+    return True
+
+
+def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> list:
+    """Blocked tasks whose last finish is a dead holder's (`LOST_OUTCOMES`) and which R30 would land now. With
+    `pending_only`, only those this pass's stale path found landable and left waiting on the gate record."""
+    from seldon.core.events import read_events
+    last = {}
+    for e in read_events(project_dir):
+        p = e.get("payload") or {}
+        if e.get("event_type") == D.EVENT_FINISHED and p.get("task_id"):
+            last[p["task_id"]] = p
+    out = []
+    for task_id, fin in last.items():
+        if fin.get("outcome") not in LOST_OUTCOMES or fin.get("mode") != "worktree":
+            continue
+        if pending_only and not (fin.get("landing") or {}).get("pending"):
+            continue
+        if S._state_of(driver, database, task_id) != "blocked":
+            continue
+        stem = Path(fin["source_file"]).stem
+        lease = D.read_lease(D.worktree_lease_path(project_dir, cfg, stem))
+        landing = lost_landing(project_dir, cfg, driver, database, task_id, fin.get("child_session_id"), stem,
+                               fin["source_file"], lease.get("model_spec"))
+        out.append({"task_id": task_id, "finish": fin, "landing": landing})
+    return out
+
+
+def land_lost_pending(project_dir, config, driver, database, domain_config, session_id, cfg) -> list:
+    """The pass's re-try of R30 for a task its stale path left waiting on the gate record (run beside the breaker's
+    re-merge, under the pass lease and the filing lock). Returns the task ids handed to the merge round."""
+    done = []
+    for c in lost_candidates(project_dir, driver, database, cfg, pending_only=True):
+        if not c["landing"]["landable"]:
+            continue
+        if land_lost(project_dir, driver, database, domain_config, session_id, cfg, c["task_id"],
+                     _task_name(driver, database, c["task_id"]) or c["landing"]["stem"], c["landing"],
+                     under_lock=True):
+            done.append(c["task_id"])
+    return done
 
 
 def _terminate_orphaned_session(body: dict) -> bool:

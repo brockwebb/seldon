@@ -1,0 +1,88 @@
+FF..FF                                                                   [100%]
+=================================== FAILURES ===================================
+____ test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4917/test_a_finished_task_whose_sup0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x14b18ac30>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11f9370e0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass(tmp_path, neo4j_driver, dc, monkeypatch):
+        w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_landed")
+        assert _reap(w, neo4j_driver, dc) == []
+>       (lost,) = _payloads(w["p"], W.EVENT_SUPERVISOR_LOST)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'EVENT_SUPERVISOR_LOST'
+
+tests/test_sel114_supervisor_lost.py:118: AttributeError
+----------------------------- Captured stderr call -----------------------------
+STALE: 480108fb sel114_lost_landed: supervisor dispatcher:HexagonMBP.local:999999 is gone (holder_gone); blocked; worktree None and lease kept (`seldon dispatch lease reap --task sel114_lost_landed`)
+________ test_planted_control_a_session_that_did_not_exit_0_is_blocked _________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4917/test_planted_control_a_session0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x14b18ac30>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x14b315790>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_a_session_that_did_not_exit_0_is_blocked(tmp_path, neo4j_driver, dc, monkeypatch):
+        w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_exit1")
+        log = w["log_dir"] / f"{w['stem']}.log"
+        log.write_text(log.read_text(encoding="utf-8").replace("\nEXIT=0\n", "\nEXIT=1\n"), encoding="utf-8")
+        _reap(w, neo4j_driver, dc)
+        _assert_blocked_as_before(w, neo4j_driver)
+>       assert _payloads(w["p"], W.EVENT_SUPERVISOR_LOST) == []
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'EVENT_SUPERVISOR_LOST'
+
+tests/test_sel114_supervisor_lost.py:134: AttributeError
+----------------------------- Captured stderr call -----------------------------
+STALE: d29ae9f1 sel114_lost_exit1: supervisor dispatcher:HexagonMBP.local:999999 is gone (holder_gone); blocked; worktree None and lease kept (`seldon dispatch lease reap --task sel114_lost_exit1`)
+__________ test_planted_control_a_holder_that_is_alive_is_left_alone ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4917/test_planted_control_a_holder_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x14b18ac30>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x15e370620>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_a_holder_that_is_alive_is_left_alone(tmp_path, neo4j_driver, dc, monkeypatch):
+        w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_alive")
+        sleeper = subprocess.Popen(["sleep", "60"])
+        try:
+            lease_path = D.worktree_lease_path(w["p"], w["cfg"], w["stem"])
+            lease_path.write_text(json.dumps({**w["body"], "holder": D.holder_id(sleeper.pid), "pid": sleeper.pid,
+                                              "supervising": False}), encoding="utf-8")
+            live = _reap(w, neo4j_driver, dc)
+        finally:
+            sleeper.kill()
+            sleeper.wait()
+        assert [r["task_id"] for r in live] == [w["tid"]]
+>       assert _payloads(w["p"], W.EVENT_SUPERVISOR_LOST) == []
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'EVENT_SUPERVISOR_LOST'
+
+tests/test_sel114_supervisor_lost.py:170: AttributeError
+___ test_regate_lands_a_task_blocked_released_unfinished_before_this_landed ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4917/test_regate_lands_a_task_block0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x14b18ac30>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x14b2e0da0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_regate_lands_a_task_blocked_released_unfinished_before_this_landed(tmp_path, neo4j_driver, dc, monkeypatch):
+        w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_regate")
+        with monkeypatch.context() as m:
+            # The pass from before SEL-114: it blocks every dead holder.
+>           m.setattr(W, "lost_landing", lambda *a, **k: {"landable": False, "missing": ["(before SEL-114)"]})
+E           AttributeError: <module 'seldon.commands.dispatch_worktree' from '/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/commands/dispatch_worktree.py'> has no attribute 'lost_landing'
+
+tests/test_sel114_supervisor_lost.py:179: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel114_supervisor_lost.py::test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_a_session_that_did_not_exit_0_is_blocked
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_a_holder_that_is_alive_is_left_alone
+FAILED tests/test_sel114_supervisor_lost.py::test_regate_lands_a_task_blocked_released_unfinished_before_this_landed
+4 failed, 2 passed in 107.09s (0:01:47)

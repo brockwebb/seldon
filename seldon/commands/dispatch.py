@@ -560,6 +560,9 @@ def _breaker_and_stale(project_dir, config, driver, database, domain_config, ses
                        # DISP-003R (AD-034 ADDENDUM 03): kept work blocked `stop_gate_unpassed` is re-gated in place.
                        ("regate", lambda: W.regate(project_dir, config, driver, database, domain_config,
                                                    session_id, cfg)),
+                       # SEL-114 (AD-037-R30): a dead supervisor's green work its stale path left on the gate record.
+                       ("supervisor_lost", lambda: W.land_lost_pending(project_dir, config, driver, database,
+                                                                       domain_config, session_id, cfg)),
                        ("stale kept sweep", lambda: W.sweep_stale_kept(project_dir, driver, database, session_id))):
         try:
             call()
@@ -1337,6 +1340,22 @@ def dispatch_regate(task):
             raise click.ClickException(f"no ResearchTask matches {task!r}")
         try:
             with W._pass_lease(project_dir, cfg):
+                # SEL-114 (AD-037-R30): a task blocked when its supervisor died, before the pass landed such tasks
+                # itself, is landed under the same conditions; any one missing is refused, naming it.
+                lost = [c for c in W.lost_candidates(project_dir, driver, database, cfg, pending_only=False)
+                        if c["task_id"] == task_id]
+                if lost:
+                    landing = lost[0]["landing"]
+                    if not landing["landable"]:
+                        raise W.RegateRefused(f"{task_id[:8]} was blocked {lost[0]['finish']['outcome']} and cannot "
+                                              f"be landed: {'; '.join(landing['missing'])}")
+                    W.land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id,
+                                W._task_name(driver, database, task_id) or landing["stem"], landing,
+                                under_lock=False)
+                    _record_and_push(project_dir, config, cfg)
+                    click.echo(f"landed {task_id[:8]}: its supervisor died after its session finished green; "
+                               f"handed to the merge path (AD-037-R30)")
+                    return
                 # AD-034-R18: no filing lock is held here, so the merge round may run the declared gate command.
                 out = W.regate(project_dir, config, driver, database, domain_config, session_id, cfg,
                                task_id=task_id, run_record=True)
