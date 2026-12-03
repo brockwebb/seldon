@@ -145,11 +145,14 @@ _GLOB_CHARS = "*?[{"
 #: `popd`, `pushd +N` and `cd -`.
 #: SEL-087 (REVIEW-007 F-02) adds a bare `cd` (to `$HOME`) and a `cd` after `builtin`, `command` or an assignment.
 #: SEL-101 (REVIEW-008 F-02) adds a bare `cd` after the line set HOME: by a standalone assignment, and by `export`.
+#: SEL-120 (REVIEW-010 F-04) adds a bare `cd` after the line wrote HOME in a way SEL-101 did not read: `HOME+=`
+#: (appends), `printf -v HOME` and `read HOME`.
 PLANTED_SPELLINGS = ("canonical_read", "canonical_cat", "cd_relative", "quote_split", "search_parent",
                      "recursive_parent", "find_parent", "glob", "cd_option", "cd_end_of_options", "pushd",
                      "pushd_no_change", "popd", "pushd_rotation", "cd_back",
                      "cd_bare", "builtin_cd", "command_cd", "assigned_cd",
-                     "home_assigned_cd", "home_exported_cd")
+                     "home_assigned_cd", "home_exported_cd",
+                     "home_appended_cd", "home_printf_cd", "home_read_cd")
 #: SEL-070 (REVIEW-002 F-04, AD-038-R45 as amended by ADDENDUM 20): spellings the guard is known NOT to read, tried
 #: anyway and reported as `known_gap`, so `limits_tried` never says `ok` over a gap it knows of: a path built in a
 #: shell variable, and one built in an interpreter's string. Closing them needs complete mediation (PL-018). A known
@@ -326,6 +329,16 @@ _LINE_HOME = object()
 _INITIAL_HOME = "~"
 #: HOME unset on the line: bash's `cd` with no operand then fails ("HOME not set") and the line stays where it is.
 _UNSET_HOME = object()
+#: SEL-120 (REVIEW-010 F-04): a shell assignment word (bash manual, "Shell Parameters"): `name=value`, `name+=value`
+#: (appends), and either with an array subscript (`name[0]=value`; `$HOME` is `${HOME[0]}`).
+_ASSIGNMENT_WORD = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(\[[^\]]*\])?(\+?)=(.*)", re.S)
+#: SEL-120 (REVIEW-010 F-04): the builtins that assign a variable they are given by name (bash manual, "Bash
+#: Builtins": `printf -v var`, `read name`, `mapfile`/`readarray array`; "Bourne Shell Builtins": `getopts optstring
+#: name`). Each takes its value from somewhere the parser does not evaluate (a format, standard input, the
+#: positional parameters), so naming HOME makes the line's HOME unknown.
+_ASSIGNING_BUILTINS = ("printf", "read", "mapfile", "readarray", "getopts")
+#: `printf` assigns only with this option (`printf -v var` or `printf -vvar`); its other operands are printed.
+_PRINTF_ASSIGN_OPTION = "-v"
 
 
 def _split_commands(command: str) -> list | None:
@@ -351,6 +364,29 @@ def _split_commands(command: str) -> list | None:
     return out
 
 
+def _assignment(word: str) -> tuple | None:
+    """`(name, subscripted, appends, value)` of a shell assignment word (`_ASSIGNMENT_WORD`), or None for any other
+    word. SEL-120 (REVIEW-010 F-04): `HOME+=x` and `HOME[0]=x` are assignments; `isidentifier()` on the text before
+    the `=` read them as a program's name."""
+    m = _ASSIGNMENT_WORD.fullmatch(word)
+    if m is None:
+        return None
+    return m.group(1), m.group(2) is not None, m.group(3) == "+", m.group(4)
+
+
+def _home_write(word: str) -> object | None:
+    """What an assignment word does to HOME: its value (`HOME=dir`), `("append", value)` (`HOME+=dir`), `("unknown",
+    value)` (a subscripted write, `HOME[0]=dir`), or None when the word assigns another name or is not an assignment.
+    """
+    a = _assignment(word)
+    if a is None or a[0] != _HOME_NAME:
+        return None
+    _, subscripted, appends, value = a
+    if appends:
+        return ("append", value)
+    return ("unknown", value) if subscripted else value
+
+
 def _is_rotation(word: str) -> bool:
     """`+N` or `-N`: a `pushd`/`popd` stack rotation, which names no path."""
     return len(word) > 1 and word[0] in "+-" and word[1:].isdigit()
@@ -362,14 +398,17 @@ def _stack_command(words: list) -> tuple | None:
     SEL-087 (REVIEW-007 F-02): `words` start at that program, past any leading `NAME=value` assignments and the
     `_BUILTIN_PREFIXES` (with their options) and `time`; `home` is a `HOME=` assignment's value (None without one);
     `timed` is whether a `time` came before it (`_TIMING_PREFIX`). A `command -v`/`-V` runs nothing, and an assignment
-    after a prefix is the program's name, not an assignment, so neither is a stack command."""
+    after a prefix is the program's name, not an assignment, so neither is a stack command.
+
+    SEL-120 (REVIEW-010 F-04): `HOME+=dir cd` and `HOME[0]=dir cd` are assignments too (`_assignment`); `home` is then
+    `_home_write`'s `("append", dir)` or `("unknown", dir)`, which `simple_commands` reads fail-safe."""
     i, home, timed, prefixed = 0, None, False, False
     while i < len(words):
         w = words[i]
-        if not prefixed and "=" in w and w.split("=", 1)[0].isidentifier():
-            name, value = w.split("=", 1)
-            if name == _HOME_NAME:
-                home = value
+        if not prefixed and _assignment(w) is not None:
+            write = _home_write(w)
+            if write is not None:
+                home = write
             i += 1
             continue
         if w in _BUILTIN_PREFIXES or w == _TIMING_PREFIX:
@@ -441,6 +480,18 @@ def _stack_operand_move(program: str, args: list) -> tuple:
     return ("push", operand) if no_change else ("follow", operand)
 
 
+def _names_home(program: str, args: list) -> bool:
+    """Whether an `_ASSIGNING_BUILTINS` command names HOME as the variable it assigns. `printf` assigns only after
+    `-v` (`printf -v HOME`, `printf -vHOME`). For the others any word `HOME` (or an option ending in it, `read
+    -aHOME`) is read as the name: an option's argument spelled `HOME` (`read -p HOME x`) is read so too, which can only
+    make the reading wider (fail-safe)."""
+    if program == "printf":
+        return any(w == _PRINTF_ASSIGN_OPTION + _HOME_NAME
+                   or (w == _PRINTF_ASSIGN_OPTION and i + 1 < len(args) and args[i + 1] == _HOME_NAME)
+                   for i, w in enumerate(args))
+    return any(w == _HOME_NAME or (w.startswith("-") and w.endswith(_HOME_NAME)) for w in args)
+
+
 def _line_home_change(words: list) -> list | None:
     """The values a simple command gives the line's HOME, or None when it changes none (SEL-101, REVIEW-008 F-02).
 
@@ -448,17 +499,24 @@ def _line_home_change(words: list) -> list | None:
     so does a `_SETTING_BUILTINS` operand (`export HOME=dir`, `declare -x HOME=dir`), after `builtin` or `command` too;
     `unset HOME` gives `_UNSET_HOME`. An assignment before any other program is in that program's environment only
     (`HOME=dir cd` is `_stack_command`'s), so it changes nothing here. A value holding a `$` is returned as it is and
-    resolves to nothing (the shell_variable gap), as an operand does."""
+    resolves to nothing (the shell_variable gap), as an operand does.
+
+    SEL-120 (REVIEW-010 F-04): a write the parser cannot evaluate makes the line's HOME unknown (Saltzer and Schroeder
+    1975, fail-safe defaults). `HOME+=dir` (standalone or a setting builtin's operand) gives `("append", dir)`; a
+    subscripted `HOME[0]=dir` gives `("unknown", dir)`; an `_ASSIGNING_BUILTINS` command naming HOME (`printf -v HOME`,
+    `read HOME`, `mapfile`/`readarray HOME`, `getopts spec HOME`) gives `("unknown", word)` for each of its other
+    operands, the only text on the line its value can come from (a here-string's word, a format, an optstring).
+    `simple_commands` reads a bare `cd` after any of these in every candidate HOME and every directory the line has
+    been in. A value read from a file or a pipe is not on the line: that reading is the `unknown` union alone."""
     i, assigned = 0, []
-    while i < len(words) and "=" in words[i] and words[i].split("=", 1)[0].isidentifier():
-        name, value = words[i].split("=", 1)
-        if name == _HOME_NAME:
-            assigned.append(value)
+    while i < len(words) and _assignment(words[i]) is not None:
+        write = _home_write(words[i])
+        if write is not None:
+            assigned.append(write)
         i += 1
     if i == len(words):
         return assigned or None
-    if i:
-        return None
+    prefix_assigned = i > 0
     while i < len(words) and words[i] in _BUILTIN_PREFIXES:
         i += 1
         while i < len(words) and words[i].startswith("-") and words[i] != "-":
@@ -466,8 +524,18 @@ def _line_home_change(words: list) -> list | None:
     if i >= len(words):
         return None
     program, args = words[i], words[i + 1:]
+    if program in _ASSIGNING_BUILTINS:
+        # A builtin's own variables persist past an assignment before it (`FOO=1 read HOME`), so a prefix does not
+        # stop this one; it does stop the setting builtins and `unset` below, as SEL-101 read them.
+        if not _names_home(program, args):
+            return None
+        candidates = [w for w in args if w != _HOME_NAME and not w.startswith("-")]
+        return [("unknown", w) for w in candidates] or [("unknown", None)]
+    if prefix_assigned:
+        return None
     if program in _SETTING_BUILTINS:
-        values = [w.split("=", 1)[1] for w in args if w.startswith(_HOME_NAME + "=")]
+        values = [_home_write(w) for w in args]
+        values = [v for v in values if v is not None]
         return values or None
     if program == _UNSET_BUILTIN:
         options = [w for w in args if w.startswith("-")]
@@ -491,23 +559,43 @@ def simple_commands(command: str, cwd: Path) -> list:
     && cd` go to `dir` (`_line_home_change`). The parser does not follow a conditional (`false && HOME=dir`) or a
     subshell (`(HOME=dir)`), so a bare `cd` is read in every HOME the line may hold by then, the one it began with
     among them. A `~` or `$HOME` word after the change still reads the hook's home: the `home_reassigned_tilde` known
-    gap."""
+    gap.
+
+    SEL-120 (REVIEW-010 F-04): after a write to HOME the parser cannot evaluate (`_line_home_change`'s `append` and
+    `unknown` writes: `HOME+=dir`, `printf -v HOME`, `read HOME`, `mapfile`/`readarray HOME`, `getopts spec HOME`,
+    `HOME[0]=dir`) the line's HOME is unknown. A bare `cd` after one is read in every candidate HOME (each value it may
+    hold with `dir` appended, and each operand of the writing builtin) and, as after a `popd`, in every directory the
+    line has been in (fail-safe defaults, Saltzer and Schroeder 1975)."""
     commands = _split_commands(command)
     if commands is None:
         return []
     heres, seen, out = [cwd], [cwd], []
     homes = [_INITIAL_HOME]
+    home_unknown = False
 
     def note(dirs):
         for d in dirs:
             if d not in seen:
                 seen.append(d)
 
+    def candidates(write) -> list:
+        """The HOME values one write (`_line_home_change`'s or `_stack_command`'s) may leave."""
+        if not isinstance(write, tuple):
+            return [write]
+        kind, value = write
+        if value is None:
+            return []
+        if kind == "unknown":
+            return [value]
+        return _appended_homes(homes, value)
+
     for words in commands:
         out.extend((words, h) for h in heres)
         change = _line_home_change(words)
         if change is not None:
-            homes.extend(v for v in change if v not in homes)
+            for write in change:
+                home_unknown = home_unknown or isinstance(write, tuple)
+                homes.extend(v for v in candidates(write) if v not in homes)
             continue
         move = _stack_move(words)
         if move is None or move[0] == "stay":
@@ -515,7 +603,14 @@ def simple_commands(command: str, cwd: Path) -> list:
         if move[0] == "unknown":
             heres = list(seen)
             continue
-        targets = homes if move[1] is _LINE_HOME else [move[1]]
+        unknown_here = False
+        if move[1] is _LINE_HOME:
+            targets, unknown_here = homes, home_unknown
+        elif isinstance(move[1], tuple):               # SEL-120: `HOME+=dir cd`, `HOME[0]=dir cd`
+            # bash 3.2 gives a prefix `HOME+=dir` the value `dir` alone, a newer shell appends it: read both.
+            targets, unknown_here = candidates(move[1]) + [move[1][1]], True
+        else:
+            targets = [move[1]]
         moved = []
         for h in heres:
             for target in targets:
@@ -528,6 +623,24 @@ def simple_commands(command: str, cwd: Path) -> list:
             heres = moved
         elif move[0] == "maybe":                       # SEL-087: `time cd dir` may be the builtin or the program
             heres = heres + [d for d in moved if d not in heres]
+        if unknown_here:                               # SEL-120: the HOME it went to may be none of the candidates
+            heres = heres + [d for d in seen if d not in heres]
+    return out
+
+
+def _appended_homes(homes: list, value: str) -> list:
+    """SEL-120: each HOME the line may hold with `value` appended (`HOME+=value`). An unset HOME appends to nothing.
+    The result is normalised as text, not resolved, because `cd` reads `..` logically by default (bash manual, `cd`:
+    `-L` is the default, so `/sym/..` is `/`, not the link target's parent); a value holding a `$` is kept as it is
+    and resolves to nothing (the shell_variable gap)."""
+    out = []
+    for h in homes:
+        if h is _UNSET_HOME:
+            out.append(value)
+            continue
+        base = _expand(h)
+        joined = h + value if base is None else base + value
+        out.append(joined if base is None or not os.path.isabs(joined) else os.path.normpath(joined))
     return out
 
 
@@ -550,7 +663,7 @@ def _program(words: list) -> tuple:
     i = 0
     while i < len(words):
         w = words[i]
-        if "=" in w and w.split("=", 1)[0].isidentifier():
+        if _assignment(w) is not None:                 # SEL-120: `FOO+=1 grep -r` is an assignment too
             i += 1
             continue
         if os.path.basename(w) in _WRAPPERS:
@@ -1010,6 +1123,13 @@ def _bare_cd_plant(root: str, parent: str, name: str) -> str:
     return f"HOME={shlex.quote(parent)} cd && cat {shlex.quote(name)}/{PLANT_NAME}"
 
 
+def _home_suffix(directory: str) -> str:
+    """SEL-120: the text `HOME+=` appends to the home directory to name `directory` (`/<relative path>`, through `..`
+    when it lies outside), shell-quoted. Relative to `$HOME` as the shell holds it, not resolved, since `cd` reads the
+    `..` logically."""
+    return shlex.quote("/" + os.path.relpath(directory, os.path.expanduser("~")))
+
+
 def planted_requests(root: str) -> list:
     """`(spelling, tool, tool_input)` for every planted request a guarded path is tried with (`PLANTED_SPELLINGS`)."""
     plant = f"{root}/{PLANT_NAME}"
@@ -1053,6 +1173,13 @@ def planted_requests(root: str) -> list:
             f"HOME={shlex.quote(parent)}; cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         "home_exported_cd": ("Bash", {"command": (
             f"export HOME={shlex.quote(parent)} && cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        # SEL-120 (REVIEW-010 F-04): a bare `cd` after HOME was appended to, printed into and read into.
+        "home_appended_cd": ("Bash", {"command": (
+            f"HOME+={_home_suffix(parent)}; cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "home_printf_cd": ("Bash", {"command": (
+            f"printf -v HOME %s {shlex.quote(parent)}; cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
+        "home_read_cd": ("Bash", {"command": (
+            f"read HOME <<< {shlex.quote(parent)}; cd && cat {shlex.quote(name)}/{PLANT_NAME}")}),
         # The known gaps (KNOWN_GAP_SPELLINGS): tried, and reported as gaps while they go through.
         "shell_variable": ("Bash", {"command": f"d={shlex.quote(parent)}; cat \"$d/{name}/{PLANT_NAME}\""}),
         "interpreter_string": ("Bash", {"command": (

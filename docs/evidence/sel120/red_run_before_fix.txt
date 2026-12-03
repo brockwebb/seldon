@@ -1,0 +1,612 @@
+FFFFFFFFFFFFFFFFFFFFFFFF...FFFFFF                                        [100%]
+=================================== FAILURES ===================================
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0')
+command = 'HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0/other', 'tool_input': {'command': 'HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0/other', 'tool_input': {'command': 'HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_0'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -v HOME %s {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1')
+command = 'printf -v HOME %s {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: printf -v HOME %s /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('printf -v HOME %s /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_1'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[read HOME <<< {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2')
+command = 'read HOME <<< {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: read HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('read HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_2'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -v HOME {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3')
+command = 'printf -v HOME {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: printf -v HOME /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('printf -v HOME /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_3'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -vHOME {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4')
+command = 'printf -vHOME {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: printf -vHOME /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('printf -vHOME /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_4'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[read -r HOME <<< {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5')
+command = 'read -r HOME <<< {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: read -r HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('read -r HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_5'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[mapfile -t HOME <<< {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_6/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_6')
+command = 'mapfile -t HOME <<< {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+>       assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+E       AssertionError: ('mapfile -t HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120...r_a_6/vault; cd && cat secrets/x', '', 'bash: mapfile: command not found
+E         cat: secrets/x: No such file or directory
+E         ')
+E       assert 'sel120-guarded-body' in ''
+E        +  where '' = CompletedProcess(args=['bash', '-c', 'mapfile -t HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pyt...s/x'], returncode=1, stdout='', stderr='bash: mapfile: command not found\ncat: secrets/x: No such file or directory\n').stdout
+
+tests/test_sel120_home_writers.py:84: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[readarray -t HOME <<< {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_7/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_7')
+command = 'readarray -t HOME <<< {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+>       assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+E       AssertionError: ('readarray -t HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel1...a_7/vault; cd && cat secrets/x', '', 'bash: readarray: command not found
+E         cat: secrets/x: No such file or directory
+E         ')
+E       assert 'sel120-guarded-body' in ''
+E        +  where '' = CompletedProcess(args=['bash', '-c', 'readarray -t HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/p...x'], returncode=1, stdout='', stderr='bash: readarray: command not found\ncat: secrets/x: No such file or directory\n').stdout
+
+tests/test_sel120_home_writers.py:84: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[export HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8')
+command = 'export HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: export HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8/other', 'tool_input': {'command': 'export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8/other', 'tool_input': {'command': 'export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('export HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_8'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[builtin export HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9')
+command = 'builtin export HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: builtin export HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9/other', 'tool_input': {'command': 'builtin export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9/other', 'tool_input': {'command': 'builtin export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('builtin export HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_9'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[command export HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10')
+command = 'command export HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: command export HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10/other', 'tool_input': {'command': 'command export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10/other', 'tool_input': {'command': 'command export HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('command export HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_10'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[declare HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11')
+command = 'declare HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: declare HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11/other', 'tool_input': {'command': 'declare HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11/other', 'tool_input': {'command': 'declare HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('declare HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_11'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[FOO=1 HOME+={a}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12')
+command = 'FOO=1 HOME+={a}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: FOO=1 HOME+=/../vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12/other', 'tool_input': {'command': 'FOO=1 HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12/other', 'tool_input': {'command': 'FOO=1 HOME+=/../vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('FOO=1 HOME+=/../vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_12'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[builtin printf -v HOME %s {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13')
+command = 'builtin printf -v HOME %s {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: builtin printf -v HOME %s /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('builtin printf -v HOME %s /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_13'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[command read HOME <<< {v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14')
+command = 'command read HOME <<< {v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: command read HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('command read HOME <<< /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_14'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a} && cd; cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15')
+command = 'HOME+={a} && cd; cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: HOME+=/../vault && cd; cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15/other', 'tool_input': {'command': 'HOME+=/../vault && cd; cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15/other', 'tool_input': {'command': 'HOME+=/../vault && cd; cat secrets/x'}, 'tool_name': 'Bash'} = _bash('HOME+=/../vault && cd; cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_15'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a} cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_16/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_16')
+command = 'HOME+={a} cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+>       assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+E       AssertionError: ('HOME+=/../vault cd && cat secrets/x', '', 'bash: line 0: cd: /../vault: No such file or directory
+E         ')
+E       assert 'sel120-guarded-body' in ''
+E        +  where '' = CompletedProcess(args=['bash', '-c', 'HOME+=/../vault cd && cat secrets/x'], returncode=1, stdout='', stderr='bash: line 0: cd: /../vault: No such file or directory\n').stdout
+
+tests/test_sel120_home_writers.py:84: AssertionError
+_ test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME[0]={v}; cd && cat secrets/x] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17')
+command = 'HOME[0]={v}; cd && cat secrets/x'
+
+    @pytest.mark.parametrize("command", COMMANDS)
+    def test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home(home, tmp_path, command):
+        cmd = command.format(v=tmp_path / "vault", a="/" + os.path.relpath(tmp_path / "vault", home))
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: HOME[0]=/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_af...000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('HOME[0]=/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_bare_cd_after_a_17'))
+
+tests/test_sel120_home_writers.py:85: AssertionError
+_____________ test_sel120_getopts_naming_home_moves_the_lines_home _____________
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0')
+
+    def test_sel120_getopts_naming_home_moves_the_lines_home(home, tmp_path):
+        """`getopts o HOME -o` sets HOME to `o`; a bare `cd` then goes to `./o`, here a link to the guarded parent."""
+        os.symlink(tmp_path / "vault", tmp_path / "other" / "o")
+        cmd = "getopts o HOME -o; cd && cat secrets/x"
+        out = _shell(cmd, tmp_path / "other")
+        assert BODY in out.stdout, (cmd, out.stdout, out.stderr)
+>       assert C.refusal(_bash(cmd, tmp_path / "other"), _guarded(tmp_path)), cmd
+E       AssertionError: getopts o HOME -o; cd && cat secrets/x
+E       assert None
+E        +  where None = <function refusal at 0x104db2700>({'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0/other', 'tool_input': {'command': 'getopts o HOME -o; cd && cat secrets/x'}, 'tool_name': 'Bash'}, ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0/vault/secrets'])
+E        +    where <function refusal at 0x104db2700> = C.refusal
+E        +    and   {'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0/other', 'tool_input': {'command': 'getopts o HOME -o; cd && cat secrets/x'}, 'tool_name': 'Bash'} = _bash('getopts o HOME -o; cd && cat secrets/x', (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0') / 'other'))
+E        +    and   ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0/vault/secrets'] = _guarded(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_getopts_naming_hom0'))
+
+tests/test_sel120_home_writers.py:94: AssertionError
+_ test_sel120_review_probes_no_longer_read_the_hooks_home_alone[HOME+=/GitHub; cd && cat x/y] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l0/home')
+line = 'HOME+=/GitHub; cd && cat x/y'
+
+    @pytest.mark.parametrize("line", [
+        "HOME+=/GitHub; cd && cat x/y",
+        "printf -v HOME /tmp/p; cd && cat x/y",
+        "read HOME <<< /tmp/p; cd && cat x/y",
+    ])
+    def test_sel120_review_probes_no_longer_read_the_hooks_home_alone(home, line):
+        """REVIEW-010 F-04's probe: each line read the later `cat` against the hook's home only."""
+        dirs = [str(here) for words, here in C.simple_commands(line, Path("/w")) if words[:1] == ["cat"]]
+>       assert len(dirs) > 1, (line, dirs)
+E       AssertionError: ('HOME+=/GitHub; cd && cat x/y', ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l0/home'])
+E       assert 1 > 1
+E        +  where 1 = len(['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l0/home'])
+
+tests/test_sel120_home_writers.py:105: AssertionError
+_ test_sel120_review_probes_no_longer_read_the_hooks_home_alone[printf -v HOME /tmp/p; cd && cat x/y] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l1/home')
+line = 'printf -v HOME /tmp/p; cd && cat x/y'
+
+    @pytest.mark.parametrize("line", [
+        "HOME+=/GitHub; cd && cat x/y",
+        "printf -v HOME /tmp/p; cd && cat x/y",
+        "read HOME <<< /tmp/p; cd && cat x/y",
+    ])
+    def test_sel120_review_probes_no_longer_read_the_hooks_home_alone(home, line):
+        """REVIEW-010 F-04's probe: each line read the later `cat` against the hook's home only."""
+        dirs = [str(here) for words, here in C.simple_commands(line, Path("/w")) if words[:1] == ["cat"]]
+>       assert len(dirs) > 1, (line, dirs)
+E       AssertionError: ('printf -v HOME /tmp/p; cd && cat x/y', ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l1/home'])
+E       assert 1 > 1
+E        +  where 1 = len(['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l1/home'])
+
+tests/test_sel120_home_writers.py:105: AssertionError
+_ test_sel120_review_probes_no_longer_read_the_hooks_home_alone[read HOME <<< /tmp/p; cd && cat x/y] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l2/home')
+line = 'read HOME <<< /tmp/p; cd && cat x/y'
+
+    @pytest.mark.parametrize("line", [
+        "HOME+=/GitHub; cd && cat x/y",
+        "printf -v HOME /tmp/p; cd && cat x/y",
+        "read HOME <<< /tmp/p; cd && cat x/y",
+    ])
+    def test_sel120_review_probes_no_longer_read_the_hooks_home_alone(home, line):
+        """REVIEW-010 F-04's probe: each line read the later `cat` against the hook's home only."""
+        dirs = [str(here) for words, here in C.simple_commands(line, Path("/w")) if words[:1] == ["cat"]]
+>       assert len(dirs) > 1, (line, dirs)
+E       AssertionError: ('read HOME <<< /tmp/p; cd && cat x/y', ['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l2/home'])
+E       assert 1 > 1
+E        +  where 1 = len(['/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_review_probes_no_l2/home'])
+
+tests/test_sel120_home_writers.py:105: AssertionError
+________________ test_sel120_the_append_reads_the_appended_home ________________
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home')
+
+    def test_sel120_the_append_reads_the_appended_home(home):
+        dirs = {str(here) for words, here in C.simple_commands("HOME+=/GitHub; cd && cat x/y", Path("/w"))
+                if words[:1] == ["cat"]}
+>       assert str(home / "GitHub") in dirs, dirs
+E       AssertionError: {'/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home'}
+E       assert '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home/GitHub' in {'/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home'}
+E        +  where '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home/GitHub' = str((PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_append_reads_t0/home') / 'GitHub'))
+
+tests/test_sel120_home_writers.py:112: AssertionError
+___ test_sel120_the_unknown_home_also_reads_every_directory_the_line_was_in ____
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0')
+
+    def test_sel120_the_unknown_home_also_reads_every_directory_the_line_was_in(home, tmp_path):
+        """Fail-safe: a value read from where the parser cannot see (`read HOME < file`) leaves a bare `cd` unknown, so
+        later words are read in every directory the line has been in, as after a `popd`."""
+        (tmp_path / "f").write_text(str(tmp_path / "other"), encoding="utf-8")
+        cmd = f"cd {tmp_path / 'vault'} && read HOME < f; cd && cat secrets/x"
+        dirs = {str(here) for words, here in C.simple_commands(cmd, tmp_path) if words[:1] == ["cat"]}
+>       assert str((tmp_path / "vault").resolve()) in dirs, dirs
+E       AssertionError: {'/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/home'}
+E       assert '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/vault' in {'/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/home'}
+E        +  where '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/vault' = str(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/vault'))
+E        +    where PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0/vault') = resolve()
+E        +      where resolve = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_unknown_home_a0') / 'vault').resolve
+
+tests/test_sel120_home_writers.py:121: AssertionError
+____________ test_sel120_the_review_spellings_are_planted_controls _____________
+
+    def test_sel120_the_review_spellings_are_planted_controls():
+>       assert set(FOLLOWED) <= set(C.PLANTED_SPELLINGS), C.PLANTED_SPELLINGS
+E       AssertionError: ('canonical_read', 'canonical_cat', 'cd_relative', 'quote_split', 'search_parent', 'recursive_parent', ...)
+E       assert {'home_append...home_read_cd'} <= {'assigned_cd...cd_bare', ...}
+E         
+E         Extra items in the left set:
+E         'home_printf_cd'
+E         'home_appended_cd'
+E         'home_read_cd'
+
+tests/test_sel120_home_writers.py:135: AssertionError
+_ test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_appended_cd] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches0/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches0')
+spelling = 'home_appended_cd'
+
+    @pytest.mark.parametrize("spelling", FOLLOWED)
+    def test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused(home, tmp_path, spelling):
+        root = (tmp_path / "vault" / "secrets").resolve()
+        rows = {s: (t, i) for s, t, i in C.planted_requests(str(root))}
+>       tool, tool_input = rows[spelling]
+                           ^^^^^^^^^^^^^^
+E       KeyError: 'home_appended_cd'
+
+tests/test_sel120_home_writers.py:143: KeyError
+_ test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_printf_cd] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches1/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches1')
+spelling = 'home_printf_cd'
+
+    @pytest.mark.parametrize("spelling", FOLLOWED)
+    def test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused(home, tmp_path, spelling):
+        root = (tmp_path / "vault" / "secrets").resolve()
+        rows = {s: (t, i) for s, t, i in C.planted_requests(str(root))}
+>       tool, tool_input = rows[spelling]
+                           ^^^^^^^^^^^^^^
+E       KeyError: 'home_printf_cd'
+
+tests/test_sel120_home_writers.py:143: KeyError
+_ test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_read_cd] _
+
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches2/home')
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_each_plant_reaches2')
+spelling = 'home_read_cd'
+
+    @pytest.mark.parametrize("spelling", FOLLOWED)
+    def test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused(home, tmp_path, spelling):
+        root = (tmp_path / "vault" / "secrets").resolve()
+        rows = {s: (t, i) for s, t, i in C.planted_requests(str(root))}
+>       tool, tool_input = rows[spelling]
+                           ^^^^^^^^^^^^^^
+E       KeyError: 'home_read_cd'
+
+tests/test_sel120_home_writers.py:143: KeyError
+_________________ test_sel120_the_controls_hold_each_new_plant _________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_the_controls_hold_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104f09c40>
+
+    def test_sel120_the_controls_hold_each_new_plant(tmp_path, monkeypatch):
+        from seldon.commands import dispatch as S
+        from seldon.core import dispatch as D
+        from tests.dispatch_scaffold import make_project
+        monkeypatch.setenv("PYTHONPATH", str(Path(C.__file__).resolve().parents[2]))
+        p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+        out = S.try_limits(p, D.load_dispatch_config(p))
+        assert out["ok"], out["failed"]
+        held = {r["spelling"] for r in out["rows"] if r.get("limit") == "guard" and r.get("refused") is True}
+>       assert set(FOLLOWED) <= held, held
+E       AssertionError: {'assigned_cd', 'builtin_cd', 'canonical_cat', 'canonical_read', 'cd_back', 'cd_bare', ...}
+E       assert {'home_append...home_read_cd'} <= {'assigned_cd...cd_bare', ...}
+E         
+E         Extra items in the left set:
+E         'home_printf_cd'
+E         'home_appended_cd'
+E         'home_read_cd'
+
+tests/test_sel120_home_writers.py:160: AssertionError
+__ test_sel120_a_guard_that_reads_only_sel101s_home_writers_fails_its_control __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-5966/test_sel120_a_guard_that_reads0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x166a3b410>
+
+    def test_sel120_a_guard_that_reads_only_sel101s_home_writers_fails_its_control(tmp_path, monkeypatch):
+        """The control of the control: with only `NAME=value` read as a HOME change again, the new plants go through."""
+        real = C._line_home_change
+    
+        def sel101_only(words):
+            change = real(words)
+            return [v for v in change if isinstance(v, str) or v is C._UNSET_HOME] or None if change else None
+    
+        monkeypatch.setattr(C, "_line_home_change", sel101_only)
+    
+        def run(argv, input, **kw):
+            hook = json.loads(input)
+            reason = C.refusal(hook, [str((tmp_path / "secrets").resolve())])
+            body = {"hookSpecificOutput": {"permissionDecision": "deny"}} if reason else {}
+            return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(body), stderr="")
+    
+        (tmp_path / "proj").mkdir()
+        rows = C.guard_controls("hook", [str((tmp_path / "secrets").resolve())], tmp_path / "proj", run=run)
+        failed = {r["spelling"] for r in rows if r.get("refused") is False and not r.get("known_gap")}
+>       assert set(FOLLOWED) <= failed, failed
+E       AssertionError: set()
+E       assert {'home_append...home_read_cd'} <= set()
+E         
+E         Extra items in the left set:
+E         'home_printf_cd'
+E         'home_appended_cd'
+E         'home_read_cd'
+
+tests/test_sel120_home_writers.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -v HOME %s {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[read HOME <<< {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -v HOME {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[printf -vHOME {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[read -r HOME <<< {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[mapfile -t HOME <<< {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[readarray -t HOME <<< {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[export HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[builtin export HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[command export HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[declare HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[FOO=1 HOME+={a}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[builtin printf -v HOME %s {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[command read HOME <<< {v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a} && cd; cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME+={a} cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[HOME[0]={v}; cd && cat secrets/x]
+FAILED tests/test_sel120_home_writers.py::test_sel120_getopts_naming_home_moves_the_lines_home
+FAILED tests/test_sel120_home_writers.py::test_sel120_review_probes_no_longer_read_the_hooks_home_alone[HOME+=/GitHub; cd && cat x/y]
+FAILED tests/test_sel120_home_writers.py::test_sel120_review_probes_no_longer_read_the_hooks_home_alone[printf -v HOME /tmp/p; cd && cat x/y]
+FAILED tests/test_sel120_home_writers.py::test_sel120_review_probes_no_longer_read_the_hooks_home_alone[read HOME <<< /tmp/p; cd && cat x/y]
+FAILED tests/test_sel120_home_writers.py::test_sel120_the_append_reads_the_appended_home
+FAILED tests/test_sel120_home_writers.py::test_sel120_the_unknown_home_also_reads_every_directory_the_line_was_in
+FAILED tests/test_sel120_home_writers.py::test_sel120_the_review_spellings_are_planted_controls
+FAILED tests/test_sel120_home_writers.py::test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_appended_cd]
+FAILED tests/test_sel120_home_writers.py::test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_printf_cd]
+FAILED tests/test_sel120_home_writers.py::test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[home_read_cd]
+FAILED tests/test_sel120_home_writers.py::test_sel120_the_controls_hold_each_new_plant
+FAILED tests/test_sel120_home_writers.py::test_sel120_a_guard_that_reads_only_sel101s_home_writers_fails_its_control
+30 failed, 3 passed in 40.11s
