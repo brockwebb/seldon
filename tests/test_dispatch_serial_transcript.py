@@ -116,6 +116,13 @@ is replaced by the network's planted rows. Re-recorded on the SEL-115 code; it e
 0bbe8f50's) once exactly those changes are undone (`docs/evidence/sel115/transcript_check.py`, `True`; a planted change
 to one pass label reads unequal). Every other line is unchanged: the stub sessions run no Bash, so the egress reader
 records nothing.
+
+**Erratum, SEL-116 (SEL-105's ruling on factory filing 56b7439a, 2026-12-03).** A launch with no spend ceiling records
+why: the scenario's tasks declare `**Spend:** zero model calls.` and no floor is measured when they launch, so both
+`dispatch_launched` records gain `"ceiling_absent": {"estimate": 0, "reason": "zero_estimate_no_floor"}`. Re-recorded
+on the SEL-116 code; it equals the pre-change fixture (commit 32b357e3's) once exactly those two keys are removed
+(`docs/evidence/sel116/transcript_check.py`, `True`; a planted change to one reason reads unequal). Every other line is
+unchanged.
 """
 from __future__ import annotations
 
