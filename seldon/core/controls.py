@@ -82,6 +82,18 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
   The two forms are planted controls.
 * A `~` or `$HOME` word after such a change is the `home_reassigned_tilde` known gap.
 
+**SEL-120 (REVIEW-010 F-04).** `HOME+=/GitHub; cd && cat x/y`, `printf -v HOME dir; cd && ...` and `read HOME <<<
+dir; cd && ...` were read in the hook's home alone: `HOME+=` failed the `isidentifier()` test and the assigning
+builtins were not read.
+
+* Any write to HOME the parser cannot evaluate makes the line's HOME unknown (fail-safe defaults, Saltzer and
+  Schroeder 1975): `HOME+=` (standalone, a setting builtin's operand, or before the `cd`), `HOME[0]=`, and
+  `printf -v`, `read`, `mapfile`/`readarray` and `getopts` naming HOME (`_line_home_change`). A bare `cd` after one is
+  read in every candidate HOME (the appended values, the writer's operands) and every directory the line has been
+  in, as after a `popd` (`simple_commands`). The review's three spellings are planted controls.
+* A value read from a file or a pipe (`read HOME < f`) is not on the line, so only the directories the line has been
+  in are read for it: a stated limit of the denylist (PL-018), not a planted spelling.
+
 **SEL-115 (AD-038 ADDENDUM 24; SEL-105's ruling on factory filing `0ce7f383`).** The Network header was parsed, put in
 `SELDON_NETWORK_ALLOWLIST` and read by nothing: 27 sessions reached hosts their header did not allow, and the `network`
 control said "untried" on 43 of 43 runs. Complete mediation (Saltzer and Schroeder 1975): a header no boundary reads is
