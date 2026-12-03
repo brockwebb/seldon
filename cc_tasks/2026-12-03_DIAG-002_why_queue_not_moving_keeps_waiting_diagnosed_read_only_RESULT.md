@@ -8,6 +8,13 @@ factory's own. It prints `0 new task(s): FAIL`; the same command with that one v
 yet. The task is registered in factory (FAC-205, task `88330dce`, commit `9253b656`) and is within the limits. What
 would let this check pass as written: FAC-203 merged, then the check run again. I did not list `- none`, move the
 file, or edit factory's script. Outputs are in `## Checks`.
+The stop gate refused this session's end once on that check (round 1) and said a second end with the same output is
+let go as `no_progress` with the branch not merged. I re-ran the check after the refusal: the same output, and
+FAC-203 has no RESULT in factory yet. The only ways to turn it green from here are to edit factory's script, to
+list `- none` over a task that is registered, or to copy FAC-205's file to where the check looks; each would make
+the check say something untrue, so I took none. This file and `docs/evidence/diag002/` therefore stay on branch
+`worktree-typed-questing-sloth` (commit `3c53fb5d` and the one after) until FAC-203 lands and the check is run again.
+FAC-205 carries its findings in its own text and does not need this file on seldon's main.
 
 **What keeps producing it.** Mostly the count, not the queues. The record of this kind is one day old (FAC-189,
 2 December) and holds 988 episodes in 14 days. Of the 986 that are closed:
