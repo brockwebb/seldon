@@ -2751,7 +2751,8 @@ def reap_lease(path: Path) -> dict:
 # ------------------------------------------------------------------------------- free space (c12)
 
 #: `dispatch.disk_need_factor` when absent. SQ-010 ADDENDUM 02 D3.4: a launch needs its measured peak footprint
-#: "times 2", not the machine-wide 25 GB floor. The factor is the addendum's margin, not a measurement.
+#: "times 2", not squiddy's machine-wide floor (`squiddy/disk.yaml` `floor_gb_default`, squiddy R-163). The factor is
+#: the addendum's margin, not a measurement.
 DISK_NEED_FACTOR_DEFAULT = 2
 
 #: The free-space probe's fake. When set (to a whole number of bytes) the probe reports it for every volume and
@@ -2854,8 +2855,8 @@ def disk_state(project_dir: Path, cfg: dict, worktree: bool, reserved_bytes: int
       (squiddy/docs/evidence/sq010/disk_incident.md, 2026-10-11) was one in-place session that made two
       worktrees and a clean-run clone of its repository, about 4.4 GB on a 1.1 GB tree: copies of the tree.
     * It is measured, from the commit, every pass, so it follows the repository as it grows; a constant would
-      be a guess and the machine-wide 25 GB floor would refuse a 2 MB repository's launch for a reason that is
-      not that launch's.
+      be a guess, and a fixed machine-wide floor (squiddy's lives in `squiddy/disk.yaml` `floor_gb_default`,
+      squiddy R-163) would refuse a 2 MB repository's launch for a reason that is not that launch's.
     * It is a lower bound, not the session's peak: a session that copies the tree more than `factor` times
       can still exhaust the disk. That is why each tool that writes copies checks its own need before it runs
       (D3.4: squiddy's record-pass and governed repin), rather than the dispatcher pretending to know the
