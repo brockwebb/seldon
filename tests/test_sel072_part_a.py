@@ -103,7 +103,8 @@ def test_part_a_the_reported_vacuous_checks_pass_on_a_red_tree_and_are_no_eviden
     ("echo seldon verify", False),
     ("true && pytest tests/", False),
     ('python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest tests/ -q '
-     '-p no:cacheprovider -k "sel072 and part_a"', True),     # this task's own acceptance check
+     '-p no:cacheprovider -k "sel072 and part_a"', False),    # SEL-107 F-03: the dotenv file is unread (no tree)
+    ("env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider", True),
     ("bash -o pipefail -c 'pytest tests/ && seldon verify'", False),   # SEL-076: every command in the chain
     ("bash -o pipefail -c 'pytest tests/ && seldon gate run'", True),
     ("sh -c 'grep -q pytest x; pytest tests/'", False),   # only an `&&` chain is classified (conservative)
@@ -112,13 +113,16 @@ def test_part_a_declared_patterns_match_the_executed_program_and_subcommand(comm
     assert W.evidential_check(command, SELDON_PATTERNS) is evidential, command
 
 
-def test_part_a_the_executed_command_is_what_check_argv_runs():
+def test_part_a_the_executed_command_is_what_check_argv_runs(tmp_path):
     """The classifier's view (`executed_command`) is derived from `stations.check_argv`, the runner's own argv."""
     assert W.executed_command("true && pytest tests/") == ["true", "&&", "pytest", "tests/"]
     assert W.executed_command("pytest -q")[:1] == ["pytest"]
     assert W.executed_command(f"env -u B A=1 {PY} -m seldon verify") == ["seldon", "verify"]
-    assert W.executed_command(f"{PY} -m dotenv -f .env run --no-override -- seldon gate run") == \
+    # SEL-107 (REVIEW-009 F-03): the dotenv file is read in the check's tree first.
+    (tmp_path / ".env").write_text("A=1\n", encoding="utf-8")
+    assert W.executed_command(f"{PY} -m dotenv -f .env run --no-override -- seldon gate run", cwd=tmp_path) == \
         ["seldon", "gate", "run"]
+    assert W.executed_command(f"{PY} -m dotenv -f .env run -- seldon gate run")[0] == "dotenv"
     assert W.executed_command("echo 'unterminated") is None
 
 

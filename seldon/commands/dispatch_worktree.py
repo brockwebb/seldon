@@ -659,7 +659,8 @@ def lost_landing(project_dir, cfg, driver, database, task_id: str, child_session
     committed = WT.show(project_dir, named["branch"], result_rel) is not None
     if not committed:
         missing.append(f"{result_rel} is not committed on {named['branch']}")
-    gate = S._gate_reading(project_dir, task_id, child_session_id, cfg.get(D.EVIDENCE_COMMANDS_KEY))
+    gate = S._gate_reading(project_dir, task_id, child_session_id, cfg.get(D.EVIDENCE_COMMANDS_KEY),
+                           cwd=_check_tree(project_dir, named["worktree"]))
     declared = any(e.get("event_type") == S.QS.EVENT_PART_COMPLETE and (e.get("payload") or {}).get("task_id")
                    == task_id for e in events)
     if not declared or not is_green(code, committed, gate):
@@ -1133,7 +1134,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     result_rel = f"cc_tasks/{stem}_RESULT.md"
     committed = WT.show(project_dir, branch, result_rel) is not None
     classifier = S._classifier_reading(project_dir, extra["child_session_id"], log_path, offset)
-    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get(D.EVIDENCE_COMMANDS_KEY))
+    gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get(D.EVIDENCE_COMMANDS_KEY),
+                           cwd=_check_tree(project_dir, extra.get("worktree")))
     db_failure = None
     try:
         graph_state = S._state_of(driver, database, task_id)
@@ -1307,86 +1309,198 @@ def launch_andon_stops(project_dir: Path, task_id: str, child_session_id: str) -
 _SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 #: `python`, `python3`, `python3.12` and the like: an interpreter whose `-m <module>` is the program that runs.
 _PYTHON_RE = re.compile(r"python(?:\d+(?:\.\d+)*)?$")
-#: `env`'s options that take a value (POSIX `-u`; BSD `-P`). SEL-076 (REVIEW-004 F-01): `-C`/`--chdir` (GNU) runs the
-#: program in another directory and `-S`/`--split-string` splits a string into argv, which this reading does not
-#: model; a command using either is read as `env` itself, which is never an evidence command.
-_ENV_VALUE_OPTIONS = ("-u", "-P")
-_ENV_OPAQUE_OPTIONS = ("-C", "--chdir", "-S", "--split-string")
-#: SEL-076 (REVIEW-004 F-01): variables pytest reads as extra arguments or plugins (`PYTEST_ADDOPTS=--co`, pytest's
-#: "Environment variables" reference). A launcher that sets one is read as the launcher itself.
-_PYTEST_ARGV_VARS = ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")
-#: python-dotenv's CLI options that take a value, before `run` (`dotenv --help`, python-dotenv 1.x).
-_DOTENV_VALUE_OPTIONS = ("-f", "--file", "-q", "--quote", "-e", "--export")
+#: SEL-107 (REVIEW-009 F-03): `env` is read through only a closed set: `-i`, `-u NAME` (two words), `--`, and
+#: `NAME=VALUE` assignments (`_env_name_read_through`). Every other option (`-C`/`--chdir` runs elsewhere, `-S` splits a
+#: string, BSD `-P` searches another path, `--unset`, `-0`, `-`), and any clustered short option (`-iu`, `-iC/tmp`), is
+#: read as `env` itself, which is never an evidence command. SEL-076 read every dash word through, so `env --unset
+#: pytest echo hi` (which runs `echo`) read as `pytest echo hi`.
+_ENV_READ_FLAGS = ("-i",)
+_ENV_READ_VALUE = ("-u",)
+#: SEL-107 (REVIEW-009 F-03): variables whose value changes which code runs or what pytest is told to do, refused in
+#: an `env` assignment and in the file a `dotenv run` loads: pytest's own (`PYTEST_ADDOPTS=--co`, `PYTEST_PLUGINS`;
+#: pytest's "Environment variables" reference), the interpreter's (`PYTHONPATH` naming another checkout,
+#: `PYTHONSTARTUP`, `PYTHONHOME`; python(1)), the program search path (`PATH=/tmp/evil` makes `pytest` another program,
+#: F-01's form by another road) and the loader's injection variables (ld.so(8) `LD_PRELOAD`, dyld(1)
+#: `DYLD_INSERT_LIBRARIES`).
+_LAUNCHER_REFUSED_PREFIXES = ("PYTEST_", "PYTHON", "LD_", "DYLD_")
+_LAUNCHER_REFUSED_NAMES = ("PATH",)
+#: The one refused assignment read through: `PYTHONPATH=.` names the check's own tree (a check runs in its tree, so
+#: `.` is the directory `stations.tree_path` already puts first). seldon's task files write it in every check.
+_ENV_TREE_ASSIGNMENTS = (("PYTHONPATH", "."),)
+#: python-dotenv's CLI group options (`dotenv/cli.py`, python-dotenv 1.2.1): `-f/--file` names the file `run` loads;
+#: `-q/--quote` and `-e/--export` take a value and change only `set` and `list`. Any other option reads as `dotenv`.
+_DOTENV_FILE_OPTIONS = ("-f", "--file")
+_DOTENV_VALUE_OPTIONS = ("-q", "--quote", "-e", "--export")
+#: python-dotenv's file when `-f` is absent: `.env` in the working directory (`cli.enumerate_env`).
+_DOTENV_DEFAULT_FILE = ".env"
 #: SEL-076 (REVIEW-004 F-01): options that make any program print and exit 0 without doing its work (click's and
 #: argparse's help, the usual version flags). Never evidence, whatever the template.
 _NEVER_ANY = ("--help", "-h", "--version", "-V")
-#: SEL-076 (REVIEW-004 F-01): pytest's options that run no test (`pytest --help`, pytest 8.x): help and version,
+#: SEL-076 (REVIEW-004 F-01), SEL-107 (REVIEW-009 F-02): pytest's options that run no test, in every spelling its
+#: option declarations accept (pytest 9.0.2: `_pytest/helpconfig.py`; `main.py`, where `--collectonly`,
+#: `--collect-only` and `--co` are one option; `fixtures.py`; `mark/__init__.py`; `cacheprovider.py`; `setuponly.py`
+#: and `setupplan.py`, which declare `--setuponly` and `--setupplan` beside the hyphenated forms): help and version,
 #: collection only, the fixture, marker and cache listings, the setup plan, and `--pyargs` (tests of an installed
-#: package, not the tree). pytest refuses abbreviated long options, so these exact spellings are the whole set.
-_PYTEST_NEVER = ("--version", "-V", "--help", "-h", "--co", "--collect-only", "--fixtures", "--funcargs",
-                 "--fixtures-per-test", "--markers", "--cache-show", "--setup-plan", "--setup-only", "--pyargs")
+#: package, not the tree). pytest's parser sets `allow_abbrev=False` (`config/argparsing.py`), so these exact
+#: spellings are the whole set; `tests/test_sel107_part_a.py` reads the declarations and fails on an alias missed.
+_PYTEST_NEVER = ("--version", "-V", "--help", "-h", "--collectonly", "--co", "--collect-only", "--fixtures",
+                 "--funcargs", "--fixtures-per-test", "--markers", "--cache-show", "--setupplan", "--setup-plan",
+                 "--setuponly", "--setup-only", "--pyargs")
+#: SEL-107 (REVIEW-009 F-02): pytest's options naming the ini file it loads in place of the tree's (`-c FILE`,
+#: `--config-file FILE`, `main.py`; `--inifile` is no pytest 9 spelling and is refused in case another version takes
+#: it). That file's `addopts = --co` runs no test and this reading cannot see it, so a check naming one is no evidence.
+_PYTEST_CONFIG_FILE = ("-c", "--config-file", "--inifile")
 #: pytest's short options that take a value (`-k EXPRESSION`, `-m MARKEXPR`, `-r chars`, `-W`, `-c FILE`, `-p name`,
 #: `-o OVERRIDE_INI`, xdist's `-n`). In a cluster such as `-qk x`, the rest of the word or the next word is the value.
 _PYTEST_VALUE_SHORTS = "kmrWcpon"
 #: SEL-076: an `-o`/`--override-ini` value that names pytest's `addopts` adds arguments this reading cannot see.
 _PYTEST_ADDOPTS_INI = "addopts"
+#: SEL-107 (REVIEW-009 F-04): options of a template's command that let the check choose what the command measures.
+#: `seldon gate run --base HEAD` measures the change set from HEAD to HEAD, which is empty, so its plan is
+#: `declared_none` and passes at once (`gate_plan.plan`). Keyed by words a template holds in order; refused under any
+#: template that holds them.
+_TEMPLATE_NEVER = {("seldon", "gate", "run"): ("--base",)}
 
 
-def _launch_reading(command: str, interpreter: str | None = None) -> list | None:
+def _check_tree(project_dir: Path, worktree: str | None) -> Path | None:
+    """SEL-107 (REVIEW-009 F-03): the tree a session's Stop gate checks ran in (its worktree, `stations.stop_gate`'s
+    `cwd`), where `evidential_check` reads a `dotenv run`'s file; None when the launch names none or it is gone, and a
+    dotenv check is then no evidence."""
+    if not worktree:
+        return None
+    tree = Path(project_dir) / worktree
+    return tree if tree.is_dir() else None
+
+
+def _has_directory(word: str) -> bool:
+    """A program word naming a file by path (`/tmp/evil/pytest`, `./pytest`, `bin/sh`): the runner executes that file,
+    not the program a template names."""
+    return bool(os.path.dirname(word))
+
+
+def _launcher_name_refused(name: str) -> bool:
+    return name in _LAUNCHER_REFUSED_NAMES or name.startswith(_LAUNCHER_REFUSED_PREFIXES)
+
+
+def _env_name_read_through(word: str) -> bool:
+    """An `env` `NAME=VALUE` word the reading may pass over: a name `_launcher_name_refused` allows, or
+    `PYTHONPATH=.`."""
+    name, _, value = word.partition("=")
+    if not name:
+        return False
+    return (name, value) in _ENV_TREE_ASSIGNMENTS or not _launcher_name_refused(name)
+
+
+def _dotenv_file_clean(file: str | None, cwd: Path | None) -> bool:
+    """SEL-107 (REVIEW-009 F-03): whether the file `dotenv run` loads was read here and sets no refused variable
+    (`_launcher_name_refused`). It is resolved against the check's working directory; with none known, or a file not
+    there or not readable, the answer is no, and the reading is `dotenv` itself. Parsed by python-dotenv's own
+    `dotenv_values`, the parser `dotenv run` uses, so `export PYTEST_ADDOPTS=--co` is seen as it would be loaded."""
+    if cwd is None:
+        return False
+    path = Path(cwd) / (file or _DOTENV_DEFAULT_FILE)
+    if not path.is_file():
+        return False
+    try:
+        from dotenv import dotenv_values
+        keys = list(dotenv_values(path).keys())
+    except (ImportError, OSError, UnicodeDecodeError, ValueError):
+        return False
+    return not any(_launcher_name_refused(k) for k in keys)
+
+
+def _env_reading(rest: list) -> list:
+    """The argv `env` runs, or `["env", *rest]` when a word falls outside the closed set (`_ENV_READ_*`)."""
+    i, opts = 0, True
+    while i < len(rest):
+        word = rest[i]
+        if opts and word in _ENV_READ_FLAGS:
+            i += 1
+        elif opts and word in _ENV_READ_VALUE and i + 1 < len(rest):
+            i += 2
+        elif opts and word == "--":
+            i, opts = i + 1, False
+        elif word.startswith("-"):
+            return ["env", *rest]
+        elif "=" in word:
+            if not _env_name_read_through(word):
+                return ["env", *rest]
+            i, opts = i + 1, False      # env reads no option after the first assignment
+        else:
+            break
+    return rest[i:] if i < len(rest) else ["env", *rest]
+
+
+def _dotenv_reading(rest: list, cwd: Path | None) -> list:
+    """The argv `dotenv [options] run [--override|--no-override] [--]` runs, or `["dotenv", *rest]`."""
+    i, file = 0, None
+    while i < len(rest) and rest[i].startswith("-"):
+        word = rest[i]
+        if word in _DOTENV_FILE_OPTIONS and i + 1 < len(rest):
+            file, i = rest[i + 1], i + 2
+        elif word.startswith("--file="):
+            file, i = word[len("--file="):], i + 1
+        elif word.startswith("-f") and len(word) > 2 and not word.startswith("--"):
+            file, i = word[2:], i + 1   # click's joined short value, `-f.env`
+        elif word in _DOTENV_VALUE_OPTIONS and i + 1 < len(rest):
+            i += 2
+        else:
+            return ["dotenv", *rest]
+    if i >= len(rest) or rest[i] != "run" or not _dotenv_file_clean(file, cwd):
+        return ["dotenv", *rest]
+    i += 1
+    while i < len(rest) and rest[i] in ("--override", "--no-override"):
+        i += 1
+    if i < len(rest) and rest[i] == "--":
+        i += 1
+    return rest[i:] if i < len(rest) else ["dotenv", *rest]
+
+
+def _launch_reading(command: str, interpreter: str | None = None, cwd: Path | None = None) -> list | None:
     """`executed_command`'s reading; see there."""
     from seldon.core.stations import check_argv
     try:
         argv = check_argv(command, interpreter)
     except ValueError:
         return None
+    # SEL-107 (REVIEW-009 F-01): the interpreter `check_argv` runs a module command with, named by its path. It is the
+    # one pathed program the reading follows; any other program word is kept as written, so a template (a bare name)
+    # never matches a path the runner would execute instead.
+    built = interpreter or sys.executable
     for _ in range(8):      # bounded: each step strips one launcher
         if not argv:
             return argv
-        prog = Path(argv[0]).name
-        if _PYTHON_RE.fullmatch(prog) and len(argv) > 2 and argv[1] == "-m":
+        prog = argv[0]
+        python = prog == built or (_PYTHON_RE.fullmatch(prog) is not None and not _has_directory(prog))
+        if python and len(argv) > 2 and argv[1] == "-m":
             argv = [argv[2], *argv[3:]]
         elif prog == "env":
-            rest, i = argv[1:], 0
-            while i < len(rest) and (rest[i].startswith("-") or "=" in rest[i]):
-                word = rest[i]
-                if word.split("=", 1)[0] in _ENV_OPAQUE_OPTIONS or word.startswith(("-C", "-S")) \
-                        or word.split("=", 1)[0] in _PYTEST_ARGV_VARS:
-                    return ["env", *rest]
-                i += 2 if word in _ENV_VALUE_OPTIONS else 1
-            if i >= len(rest):
-                return ["env", *rest]
-            argv = rest[i:]
+            argv = _env_reading(argv[1:])
+            if argv[0] == "env":
+                return argv
         elif prog == "dotenv":
-            rest, i = argv[1:], 0
-            while i < len(rest) and rest[i].startswith("-"):
-                i += 2 if rest[i] in _DOTENV_VALUE_OPTIONS else 1
-            if i >= len(rest) or rest[i] != "run":
-                return ["dotenv", *rest]
-            i += 1
-            while i < len(rest) and rest[i] in ("--override", "--no-override"):
-                i += 1
-            if i < len(rest) and rest[i] == "--":
-                i += 1
-            if i >= len(rest):
-                return ["dotenv", *rest]
-            argv = rest[i:]
+            argv = _dotenv_reading(argv[1:], cwd)
+            if argv[0] == "dotenv":
+                return argv
         else:
-            return [prog, *argv[1:]]
-    return [Path(argv[0]).name, *argv[1:]] if argv else argv
+            return list(argv)
+    return list(argv)
 
 
-def executed_command(command: str, interpreter: str | None = None) -> list | None:
+def executed_command(command: str, interpreter: str | None = None, cwd: Path | None = None) -> list | None:
     """SEL-072 (REVIEW-003 F-01): the program a check runs and its arguments, as `stations.check_argv` executes it: no
     shell, so `&&` and `||` are argv words. Launchers whose exit is their child's are read through: `env [-i] [-u V]
-    [NAME=VALUE...]`, `<python> -m <module>` (the module is the program, as `check_argv` maps `pytest` and `seldon`)
-    and `python -m dotenv [options] run [--override|--no-override] [--]`. None when the command does not parse, which
-    the runner records `unrunnable`.
+    [--] [NAME=VALUE...]`, `<python> -m <module>` (the module is the program, as `check_argv` maps `pytest` and
+    `seldon`) and `python -m dotenv [-f FILE] run [--override|--no-override] [--]`. None when the command does not
+    parse, which the runner records `unrunnable`.
 
-    SEL-076 (REVIEW-004 F-01): a launcher this reading cannot follow is returned as itself (`env`, `dotenv`): `env -C`
-    (another directory), `env -S` (a split string), `env PYTEST_ADDOPTS=...` (arguments pytest reads from its
-    environment), `dotenv` without `run`. No evidence command starts with a launcher (`NO_EVIDENCE_PROGRAMS`), so each
-    is no evidence: the fail-safe reading of a form not modelled."""
-    return _launch_reading(command, interpreter)
+    SEL-076 (REVIEW-004 F-01), SEL-107 (REVIEW-009 F-01, F-03): a launcher this reading cannot follow is returned as
+    itself (`env`, `dotenv`): an `env` word outside its closed set (`_env_reading`), an assignment of a variable that
+    changes the code that runs (`_launcher_name_refused`), `dotenv` without `run`, or a dotenv file not read in `cwd`
+    (the check's working directory) or found to set such a variable. A program named by a path is returned as written
+    (only the interpreter `check_argv` itself builds is followed). No evidence command starts with a launcher or a path
+    (`NO_EVIDENCE_PROGRAMS`), so each is no evidence: the fail-safe reading of a form not modelled."""
+    return _launch_reading(command, interpreter, cwd)
 
 
 def _shell_string(argv: list) -> str | None:
@@ -1409,18 +1523,23 @@ def _shell_string(argv: list) -> str | None:
     return None
 
 
-def evidential_check(command: str, templates=None) -> bool:
+def evidential_check(command: str, templates=None, cwd: Path | None = None) -> bool:
     """Whether a passing Stop gate check is merge evidence (AD-034-R26 as amended by ADDENDUMs 17, 18 and 19).
 
     SEL-076 (REVIEW-004 F-01): an allow-list. A check counts only when the argv its runner executes
-    (`executed_command`) begins with one of the project's declared evidence command templates word for word
-    (`dispatch.evidence_commands`, `templates` here as `load_evidence_commands` returns them; None is
-    `DEFAULT_EVIDENCE_COMMANDS`), and its remaining arguments (`_arguments_run_the_tree`):
+    (`executed_command`; `cwd` is the tree the check ran in, where a `dotenv run`'s file is read, None when unknown)
+    begins with one of the project's declared evidence command templates word for word (`dispatch.evidence_commands`,
+    `templates` here as `load_evidence_commands` returns them; None is `DEFAULT_EVIDENCE_COMMANDS`), and its remaining
+    arguments (`_arguments_run_the_tree`):
 
     * hold none of `_NEVER_ANY` (help, version), nor, under a template naming pytest, any of `_PYTEST_NEVER` (pytest's
-      options that run no test) or an `-o addopts=` override;
+      options that run no test), `_PYTEST_CONFIG_FILE` (an ini file read in place of the tree's, SEL-107) or an
+      `-o addopts=` override, nor any option `_TEMPLATE_NEVER` names for the template (`seldon gate run --base`,
+      SEL-107);
     * name no path outside the tree (absolute, `~` or escaping by `..`): `pytest /elsewhere/tests` passes on a red
       tree.
+
+    SEL-107 (REVIEW-009 F-01): the program word is matched as written, so `/tmp/evil/pytest` is not `pytest`.
 
     A `sh -c <string>` (options only before `-c`) is read as a shell list: it counts only when the string is an `&&`
     chain every command of which is an evidence command, and holds no expansion, redirection, grouping or glob
@@ -1436,13 +1555,19 @@ def evidential_check(command: str, templates=None) -> bool:
         # The pre-SEL-076 call passed the task's path here; a string iterated as templates would match nothing.
         raise TypeError(f"evidential_check takes evidence command templates, not {templates!r}")
     templates = D.DEFAULT_EVIDENCE_COMMANDS if templates is None else templates
-    argv = executed_command(command)
+    argv = executed_command(command, cwd=cwd)
     if not argv:
         return False
     inner = _shell_string(argv)
     if inner is not None:
-        return _shell_chain_evidential(inner, templates)
+        return _shell_chain_evidential(inner, templates, cwd)
     return _argv_evidential(argv, templates)
+
+
+def _holds_in_order(template: tuple, words: tuple) -> bool:
+    """`words` appear in `template` as a contiguous run (`("seldon", "gate", "run")` in `("uv", "run", "seldon", ...)`)."""
+    n = len(words)
+    return any(template[k:k + n] == words for k in range(len(template) - n + 1))
 
 
 def _argv_evidential(argv: list, templates) -> bool:
@@ -1450,7 +1575,8 @@ def _argv_evidential(argv: list, templates) -> bool:
     for t in templates:
         t = tuple(t)
         if tuple(argv[:len(t)]) == t:
-            return _arguments_run_the_tree(list(argv[len(t):]), pytest="pytest" in t)
+            extra = tuple(o for words, opts in _TEMPLATE_NEVER.items() if _holds_in_order(t, words) for o in opts)
+            return _arguments_run_the_tree(list(argv[len(t):]), pytest="pytest" in t, extra_never=extra)
     return False
 
 
@@ -1462,11 +1588,13 @@ def _escapes_tree(word: str) -> bool:
     return norm == ".." or norm.startswith("../")
 
 
-def _arguments_run_the_tree(args: list, pytest: bool) -> bool:
-    """The arguments after an evidence template: no help or version, no path outside the tree and, for pytest, no
-    option that runs no test (`_PYTEST_NEVER`) and no `addopts` override. Fail-safe: a word this cannot place (a
-    value it took for an option) can only make the check no evidence, never evidence."""
-    never = _PYTEST_NEVER if pytest else _NEVER_ANY
+def _arguments_run_the_tree(args: list, pytest: bool, extra_never: tuple = ()) -> bool:
+    """The arguments after an evidence template: no help or version, no path outside the tree, none of the
+    template's own refused options (`extra_never`, from `_TEMPLATE_NEVER`) and, for pytest, no option that runs no
+    test (`_PYTEST_NEVER`), no ini file named in place of the tree's (`_PYTEST_CONFIG_FILE`) and no `addopts`
+    override. Fail-safe: a word this cannot place (a value it took for an option) can only make the check no evidence,
+    never evidence."""
+    never = (_PYTEST_NEVER + _PYTEST_CONFIG_FILE if pytest else _NEVER_ANY) + tuple(extra_never)
     i, operands_only = 0, False
     while i < len(args):
         w = args[i]
@@ -1498,7 +1626,7 @@ def _arguments_run_the_tree(args: list, pytest: bool) -> bool:
         if not pytest:
             continue
         for j, ch in enumerate(w[1:], start=1):
-            if ch in "hV":
+            if f"-{ch}" in never:      # `-qV`, `-hq`, SEL-107's `-qc x.ini`
                 return False
             if ch in _PYTEST_VALUE_SHORTS:
                 value = w[j + 1:]
@@ -1515,7 +1643,7 @@ def _arguments_run_the_tree(args: list, pytest: bool) -> bool:
 _SHELL_SPECIAL = set("$`()<>{}*?[~")
 
 
-def _shell_chain_evidential(inner: str, templates) -> bool:
+def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None) -> bool:
     """A `sh -c` string: evidence only when it is an `&&` chain of literal commands, every one an evidence command
     (the chain then exits nonzero when any does). Any other list operator, an expansion, a redirection or an assignment
     makes it no evidence, conservatively; the merge then needs a gate record or runs the project's gate (R26)."""
@@ -1540,7 +1668,7 @@ def _shell_chain_evidential(inner: str, templates) -> bool:
     for seg in segments:
         if not seg or ("=" in seg[0] and not seg[0].startswith("-")):
             return False
-        argv = executed_command(shlex.join(seg))
+        argv = executed_command(shlex.join(seg), cwd=cwd)
         if not argv or _shell_string(argv) is not None or not _argv_evidential(argv, templates):
             return False
     return True

@@ -192,11 +192,15 @@ def test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it(
 
 
 @pytest.mark.parametrize("command,evidential", [
+    # SEL-107 (REVIEW-009 F-03): a dotenv file is read in the check's tree before the reading follows it; with no tree
+    # given here (and `$...` unexpanded, no shell), this is `dotenv` itself.
     ('python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=. python -m pytest tests/ -q '
-     '-p no:cacheprovider -k "sel076 and part_a"', True),     # this task's own acceptance check
+     '-p no:cacheprovider -k "sel076 and part_a"', False),
+    ("env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k 'sel076 and part_a'", True),
     ("python -m pytest tests/ -q -p no:cacheprovider -n 6", True),
     ("pytest tests/x.py::test_y -q", True),
-    ("pytest tests/ -k 'a or b' -m 'not slow' -W error -r a -c pytest.ini", True),
+    ("pytest tests/ -k 'a or b' -m 'not slow' -W error -r a", True),
+    ("pytest tests/ -k 'a or b' -c pytest.ini", False),      # SEL-107 F-02: an ini read in place of the tree's
     ("pytest tests/ -c /dev/null", False),                    # a config file outside the tree
     ("pytest tests/ -pno:cacheprovider", True),               # `-p`'s value joined: not read as `-h` from "cache"
     ("pytest tests/ --rootdir=..", False),
@@ -207,10 +211,11 @@ def test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it(
     ("seldon gate run --version", False),
     ("seldon gate", False),
     ("pytestx tests/", False),
-    ("/usr/local/bin/pytest tests/", True),                   # the program by its name
+    ("/usr/local/bin/pytest tests/", False),                  # SEL-107 F-01: the program as written, a path
     ("env -S 'pytest tests/'", False),
     ("env --chdir=.. pytest tests/", False),
-    ("env -i PATH=/usr/bin pytest tests/", True),
+    ("env -i PATH=/usr/bin pytest tests/", False),            # SEL-107 F-03: PATH chooses which `pytest` runs
+    ("env -i FOO=1 pytest tests/", True),
     ("dotenv list", False),
 ])
 def test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word(command, evidential):
