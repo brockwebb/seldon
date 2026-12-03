@@ -1,3 +1,4 @@
+Closed by the factory, 2026-12-03T04:53:41Z: run by scripts/quiet_window.py (FAC-198) without him; output in docs/evidence/sel103/cut_over_output.txt.
 ---
 title: Seldon's event store cut-over (SEL-103 Part B) has to run in a quiet primary; here are the lines
 ask: After SEL-103 merges, run the six lines below in a shell in the seldon primary checkout, then on or after 2026-12-09 run the two Part C lines.
