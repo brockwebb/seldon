@@ -110,6 +110,11 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         "kept_hold_lapsed",
         # SEL-113 (AD-037-R9 as amended): a pass whose parallel opt-in does not count ran at one lane.
         "parallel_held_to_one",
+        # SEL-115 (AD-038-R44 as amended by ADDENDUM 24): a network call the tool gate refused, a Bash command in a
+        # finished session's log that named a host off its header, and a log that could not be read for it.
+        "network_refused",
+        "network_outside_header",
+        "network_read_failed",
     }
 )
 

@@ -261,6 +261,12 @@ def test_the_finish_reads_the_sessions_log_against_its_header_and_records_it(tmp
                and e["allowlist"] == ["docs.planted.example"] and e["network_kind"] == "allowlist" for e in evs)
 
 
+def test_replay_knows_the_three_network_records_as_audit_only():
+    from seldon.core.sync import _AUDIT_ONLY_EVENT_TYPES
+    assert {C.EVENT_NETWORK_REFUSED, C.EVENT_NETWORK_OUTSIDE_HEADER, C.EVENT_NETWORK_READ_FAILED} \
+        <= _AUDIT_ONLY_EVENT_TYPES
+
+
 def test_a_session_the_dispatcher_did_not_launch_is_not_read(tmp_path):
     p = F.make_project(tmp_path)
     log = p / "logs" / "x.log"
