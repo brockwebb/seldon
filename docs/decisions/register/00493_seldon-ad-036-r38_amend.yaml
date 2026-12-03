@@ -1,3 +1,4 @@
+seq: 493
 event: amend
 id: seldon:AD-036-R38
 date: '2026-12-02'
@@ -12,3 +13,5 @@ amendment:
   text: 'A filed task still proposed or blocked more than dispatch.verdict_work.stalled_after_s (default 86,400 s, no measured basis) after it was filed has stalled and counts as an ended attempt: it spends one try of max_filings_per_note, so prior_art_work_exhausted can fire; accepted and in_progress never stall (AD-036 ADDENDUM 23, amendment 23.2).'
 written_by: seldon decision 0.1.0
 provisional_id: 12bbf870ed900d9fc43bd9ab123c4d2d854882907b00f64b5f0b750b46ea7078
+prev_hash: a6bb510c33a8f9ba7e994ff4c7529165ff4859bcfd6e5c77f77cacfeb2d2f8c9
+record_hash: aa63013c6c4b97af7f8977114bfdac4001d6d790d407331b99c48755acdc6825

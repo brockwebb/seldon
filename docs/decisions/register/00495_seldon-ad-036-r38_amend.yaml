@@ -1,3 +1,4 @@
+seq: 495
 event: amend
 id: seldon:AD-036-R38
 date: '2026-12-02'
@@ -12,3 +13,5 @@ amendment:
   text: 'The filed task''s Governing line names seldon:AD-036; prior_art.governing_notes resolves a <repository>: qualified identifier only in the repository of that name, so a consumer''s own AD-036 cannot hold the verdict task (AD-036 ADDENDUM 23, amendment 23.4).'
 written_by: seldon decision 0.1.0
 provisional_id: fed5697e173877c62d153ea970d15ad83eecf67bd34cf38d4ea1a28142272ed7
+prev_hash: 1391d72a106c883bcee6dea8505383af21c80178c9dccbaaabdfef3ed2a643c3
+record_hash: 9b4b6cb541061a68ca3416bcdbb6ede1933b41c380feab219b5a9027abed902f

@@ -1,3 +1,4 @@
+seq: 496
 event: amend
 id: seldon:AD-036-R37
 date: '2026-12-02'
@@ -12,3 +13,5 @@ amendment:
   text: 'Each family''s verify at registration is bounded by dispatch.verdict_work.registration_verify_timeout_s (default 600 s; SEL-089: median 55 s, p95 211 s, max 326 s of 139); past the bound nothing is recorded, the hold stands and R38''s verdict work files the note as missing (AD-036 ADDENDUM 23, amendment 23.5).'
 written_by: seldon decision 0.1.0
 provisional_id: a6d8337fe53de0e9e4e76a6eafa494c85464d20176fd17fba8d2093b68d5f737
+prev_hash: 9b4b6cb541061a68ca3416bcdbb6ede1933b41c380feab219b5a9027abed902f
+record_hash: f1f1cd4bc4eaffa2da9d5a562ecb2f3f324945d60cb3808c54aa65440487a757

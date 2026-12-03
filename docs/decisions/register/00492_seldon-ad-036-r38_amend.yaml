@@ -1,3 +1,4 @@
+seq: 492
 event: amend
 id: seldon:AD-036-R38
 date: '2026-12-02'
@@ -12,3 +13,5 @@ amendment:
   text: 'The note is the note''s family (AD-036-R40): one filing per family, keyed by the family head and family_sha256 (the head''s own sha256 for a family of one, else the sha256 of every member''s path and sha256); a filing naming the head or any member c14 names on a held row counts for the family; the filed task''s Touches name every file of the family (AD-036 ADDENDUM 23, amendment 23.1).'
 written_by: seldon decision 0.1.0
 provisional_id: aeecc35dd8ddd9798c37e4d68672f80864d02e158e492e4caf27b4558b75449c
+prev_hash: ffdfa20b1008a09a3d967af7a66f2bf85dd684b8fb832121bee81c1c3cb876a3
+record_hash: a6bb510c33a8f9ba7e994ff4c7529165ff4859bcfd6e5c77f77cacfeb2d2f8c9
