@@ -1,0 +1,4 @@
+prior-art verify docs/design/AD-020_ADDENDUM_01_the_review_reports_where_the_reader_commits_to_a_prediction_before_being_told.md (sha256 b497d1088160): FAIL
+  PROBLEM: missing: no `### External` subsection (AD-036-R1)
+  PROBLEM: missing: no `### Internal` subsection (AD-036-R1)
+  verdict recorded in the governed ledger: event 5dfc061abee747e796ab8638f746f25f

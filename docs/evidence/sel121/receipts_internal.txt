@@ -1,0 +1,283 @@
+## [I] Brod 2021 predicting (rc 0)
+
+internal search: 'Brod 2021 predicting'  (3 hit(s), 4.851 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@c549a580e951: 214 file(s)
+    15.167  factory:docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136  (lines 136-143)
+    12.371  critical-thinking-ai:docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:188  (lines 188-200)
+     4.590  critical-thinking-ai:docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:105  (lines 105-125)
+
+Receipts:
+- internal receipt: query "Brod 2021 predicting" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "Brod 2021 predicting" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "Brod 2021 predicting" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "Brod 2021 predicting" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "Brod 2021 predicting" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:188, docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:105
+- internal receipt: query "Brod 2021 predicting" | repo factory@c549a580e951533ee3f86160953b149c5c2942f0 | hits docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136
+
+## [I] prediction lens (rc 0)
+
+internal search: 'prediction lens'  (5 hit(s), 3.067 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@c549a580e951: 214 file(s)
+    16.122  seldon:docs/decisions/register/00502_seldon-ad-020-r1_accept.yaml:1  (lines 1-27)
+     8.683  factory:docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136  (lines 136-143)
+     6.408  wintermute:docs/research/2026-05-17-latent-space-math-catalog.md:171  (lines 171-181)
+     0.367  seldon:docs/decisions/REGISTER.md:9  (lines 9-609)
+     0.177  wintermute:docs/rebuild_probe/manifest_v2.yaml:3507  (lines 3507-6708)
+
+Receipts:
+- internal receipt: query "prediction lens" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/decisions/register/00502_seldon-ad-020-r1_accept.yaml:1, docs/decisions/REGISTER.md:9
+- internal receipt: query "prediction lens" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "prediction lens" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "prediction lens" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "prediction lens" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "prediction lens" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/research/2026-05-17-latent-space-math-catalog.md:171, docs/rebuild_probe/manifest_v2.yaml:3507
+- internal receipt: query "prediction lens" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "prediction lens" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "prediction lens" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "prediction lens" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "prediction lens" | repo factory@c549a580e951533ee3f86160953b149c5c2942f0 | hits docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136
+
+## [I] Feynman technique (rc 0)
+
+internal search: 'Feynman technique'  (6 hit(s), 3.131 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    16.232  critical-thinking-ai:docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:127  (lines 127-131)
+    14.806  seldon:docs/2026-04-03_feynman_pedagogy_gate_gap.md:21  (lines 21-21)
+    11.825  factory:docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136  (lines 136-143)
+    10.605  critical-thinking-ai:docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:87  (lines 87-91)
+     8.956  critical-thinking-ai:docs/se/strs.md:59  (lines 59-66)
+     5.631  wintermute:docs/research/2026-05-17-stochastic-systems-catalog.md:23  (lines 23-33)
+
+Receipts:
+- internal receipt: query "Feynman technique" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/2026-04-03_feynman_pedagogy_gate_gap.md:21
+- internal receipt: query "Feynman technique" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "Feynman technique" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "Feynman technique" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "Feynman technique" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "Feynman technique" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/research/2026-05-17-stochastic-systems-catalog.md:23
+- internal receipt: query "Feynman technique" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Feynman technique" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "Feynman technique" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "Feynman technique" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:127, docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md:87, docs/se/strs.md:59
+- internal receipt: query "Feynman technique" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136
+
+## [I] derive the insight not just receive it (rc 0)
+
+internal search: 'derive the insight not just receive it'  (2 hit(s), 4.452 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    30.730  factory:docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:133  (lines 133-134)
+    29.563  seldon:docs/2026-04-03_feynman_pedagogy_gate_gap.md:21  (lines 21-21)
+
+Receipts:
+- internal receipt: query "derive the insight not just receive it" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/2026-04-03_feynman_pedagogy_gate_gap.md:21
+- internal receipt: query "derive the insight not just receive it" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "derive the insight not just receive it" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "derive the insight not just receive it" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "derive the insight not just receive it" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "derive the insight not just receive it" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:133
+
+## [I] problem attempted before explanation (rc 0)
+
+internal search: 'problem attempted before explanation'  (1 hit(s), 3.203 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    15.282  factory:docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136  (lines 136-143)
+
+Receipts:
+- internal receipt: query "problem attempted before explanation" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits none
+- internal receipt: query "problem attempted before explanation" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "problem attempted before explanation" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "problem attempted before explanation" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "problem attempted before explanation" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "problem attempted before explanation" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "problem attempted before explanation" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "problem attempted before explanation" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "problem attempted before explanation" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "problem attempted before explanation" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "problem attempted before explanation" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits docs/design/2026-12-02_DN-018_one_author_in_his_voice_expertise_from_held_knowledge_critics_that_report_and_rules_in_their_own_graph.md:136
+
+## [I] secondary lens sweep (rc 0)
+
+internal search: 'secondary lens sweep'  (8 hit(s), 2.947 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    26.628  seldon:docs/design/AD-020_iterative_content_review_pipeline.md:149  (lines 149-149)
+    26.342  seldon:docs/design/AD-020_iterative_content_review_pipeline.md:47  (lines 47-48)
+    19.833  seldon:docs/decisions/register/00502_seldon-ad-020-r1_accept.yaml:1  (lines 1-27)
+    18.647  seldon:docs/design/2026-04-04_semantic_anchoring_and_narrative_logic.md:14  (lines 14-15)
+    15.848  seldon:docs/design/AD-020_calibration_001_leibniz_pi.md:56  (lines 56-61)
+    13.988  seldon:docs/decisions/register/00115_seldon-ad-020_amend.yaml:1  (lines 1-16)
+    12.892  seldon:docs/decisions/register/00009_seldon-ad-020_accept.yaml:1  (lines 1-32)
+     0.505  seldon:docs/decisions/REGISTER.md:9  (lines 9-609)
+
+Receipts:
+- internal receipt: query "secondary lens sweep" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/design/AD-020_iterative_content_review_pipeline.md:149, docs/design/AD-020_iterative_content_review_pipeline.md:47, docs/decisions/register/00502_seldon-ad-020-r1_accept.yaml:1, docs/design/2026-04-04_semantic_anchoring_and_narrative_logic.md:14, docs/design/AD-020_calibration_001_leibniz_pi.md:56, docs/decisions/register/00115_seldon-ad-020_amend.yaml:1, docs/decisions/register/00009_seldon-ad-020_accept.yaml:1, docs/decisions/REGISTER.md:9
+- internal receipt: query "secondary lens sweep" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "secondary lens sweep" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "secondary lens sweep" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "secondary lens sweep" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "secondary lens sweep" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "secondary lens sweep" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "secondary lens sweep" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "secondary lens sweep" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "secondary lens sweep" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "secondary lens sweep" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits none
+
+## [I] same-model judgment correlated instrument (rc 0)
+
+internal search: 'same-model judgment correlated instrument'  (1 hit(s), 2.864 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+     0.390  seldon:docs/decisions/REGISTER.md:9  (lines 9-609)
+
+Receipts:
+- internal receipt: query "same-model judgment correlated instrument" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "same-model judgment correlated instrument" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "same-model judgment correlated instrument" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits none
+
+## [I] Bloom check stops at Apply (rc 0)
+
+internal search: 'Bloom check stops at Apply'  (1 hit(s), 3.54 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    14.809  seldon:docs/2026-04-03_feynman_pedagogy_gate_gap.md:25  (lines 25-30)
+
+Receipts:
+- internal receipt: query "Bloom check stops at Apply" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/2026-04-03_feynman_pedagogy_gate_gap.md:25
+- internal receipt: query "Bloom check stops at Apply" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "Bloom check stops at Apply" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits none
+
+## [I] persona panel one correlated instrument (rc 0)
+
+internal search: 'persona panel one correlated instrument'  (4 hit(s), 4.622 s)
+  seldon@77e04df61293: 722 file(s)
+  squiddy@3c2d4d041360: 1399 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@aabf0f2bda63: 512 file(s)
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@aeea9a4df399: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@5890ac213052: 28 file(s)
+  factory@d129f219216f: 214 file(s)
+    33.271  seldon:docs/design/AD-037_in_process_quality_control_for_dispatched_sessions.md:206  (lines 206-206)
+    27.640  seldon:docs/decisions/register/00254_seldon-ad-037-r4_accept.yaml:1  (lines 1-26)
+    24.222  seldon:docs/decisions/register/00267_seldon-ad-037-r4_amend.yaml:1  (lines 1-16)
+     1.255  seldon:docs/decisions/REGISTER.md:9  (lines 9-609)
+
+Receipts:
+- internal receipt: query "persona panel one correlated instrument" | repo seldon@77e04df612935b1f993e5447c5b2204a055147b1 | hits docs/design/AD-037_in_process_quality_control_for_dispatched_sessions.md:206, docs/decisions/register/00254_seldon-ad-037-r4_accept.yaml:1, docs/decisions/register/00267_seldon-ad-037-r4_amend.yaml:1, docs/decisions/REGISTER.md:9
+- internal receipt: query "persona panel one correlated instrument" | repo squiddy@3c2d4d04136024a7d7d6d6c3c06a09a350f83033 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo arnold@aabf0f2bda63ab82193b6e791e55e1f86626c1fc | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo hazbrief-mcp@aeea9a4df399b989ba24f53c934c71bb3922d8a3 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo critical-thinking-ai@5890ac213052b0adbd6839af734af63138d43e43 | hits none
+- internal receipt: query "persona panel one correlated instrument" | repo factory@d129f219216fc1c9d0a71bbffbf5177e1b60b367 | hits none
+
