@@ -1,0 +1,37 @@
+event: accept
+id: seldon:AD-037-R27
+date: '2026-12-03'
+decided_by: cc:a44b07ac
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md:114: AD-037-R27'
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+reason: 'SEL-114: AD-037 ADDENDUM 11 section 4, AD-037-R27 (factory filing 1d8927b5)'
+kind: decision
+status: accepted
+statement: '`current` moves only after a candidate has been built and has passed a smoke run in every registered repository that dispatches; a held candidate leaves `current` where it was'
+source:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  lines:
+  - 114
+  - 122
+  sha256: 05f83e74038a6bff654ff3a97fb4d4bf1b58e76904b7e1278900c5b6abe6dac2
+  text: |-
+    - **AD-037-R27. `current` moves only after a candidate has been built and has passed a smoke run in every registered repository that dispatches; a held candidate leaves `current` where it was.**
+      Seldon's own pass, under its pass lease and before it launches anything, compares the configured branch's newest
+      commit touching `seldon/` or `pyproject.toml` with `current`. When they differ it builds the candidate
+      (`release_built`), imports every module of the package in one process under it, and runs `dispatch status` in every
+      repository of the one registered list (`seldon.yaml` `prior_art.internal_roots_from`) whose `seldon.yaml` has a
+      `dispatch:` block; every one must exit 0. Then `release_promoted` (`from`, `to`), or `release_held` (the repository
+      that failed and the last line it printed) with one notification, and the candidate is not smoked again by a pass.
+      `seldon release status | build | promote <sha> | rollback` are the operator's view and hand; run as
+      `python -m seldon release ...` from the checkout they work when a release is broken.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  anchor: AD-037-R27
+consumer:
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+written_by: seldon decision 0.1.0
+provisional_id: 00f55653174f28e5d4b5e89771a1b0e14007573e0e921a0a1cd298c46946e3f1

@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-037-R29
+date: '2026-12-03'
+decided_by: cc:a44b07ac
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md:129: AD-037-R29'
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+reason: 'SEL-114: AD-037 ADDENDUM 11 section 4, AD-037-R29 (factory filing 1d8927b5)'
+kind: decision
+status: accepted
+statement: When a merge that seldon's own pass made changed `seldon/`, `pyproject.toml` or `seldon.yaml` in seldon's own checkout, the pass records, pushes and ends; the sweep is the next pass's
+source:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  lines:
+  - 129
+  - 131
+  sha256: 05f83e74038a6bff654ff3a97fb4d4bf1b58e76904b7e1278900c5b6abe6dac2
+  text: |-
+    - **AD-037-R29. When a merge that seldon's own pass made changed `seldon/`, `pyproject.toml` or `seldon.yaml` in seldon's own checkout, the pass records, pushes and ends; the sweep is the next pass's.**
+      The next pass starts on the merged code, or on the release that includes it. A consumer's merge of its own
+      `seldon.yaml` still sweeps: that file is read by the release the consumer runs, which the merge does not change.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  anchor: AD-037-R29
+consumer:
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+written_by: seldon decision 0.1.0
+provisional_id: 004180b032b319ffd9b8f2cdd331b3d24b4ede601bfc2f5da98cc1c9d51bc154

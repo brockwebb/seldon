@@ -1,0 +1,25 @@
+built /tmp/sel114_probe_home/0417443805ad5e32bbf74afc080390fa32720101 in 1.3 s, 79 MB
+registered repositories (9): aacps-ai-policy, ai-readiness-kg, arnold, critical-thinking-ai, factory, hazbrief-mcp, icsp_notebook, seldon, squiddy
+smoke PASSED in 191.1 s
+{
+ "ok": true,
+ "repository": null,
+ "last_line": null,
+ "exit_code": 0,
+ "ran": [
+  "aacps-ai-policy",
+  "ai-readiness-kg",
+  "arnold",
+  "critical-thinking-ai",
+  "factory",
+  "hazbrief-mcp",
+  "seldon",
+  "squiddy"
+ ],
+ "skipped": [
+  {
+   "repository": "icsp_notebook",
+   "why": "no `dispatch:` block: no dispatcher runs seldon there"
+  }
+ ]
+}

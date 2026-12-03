@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-037-R28
+date: '2026-12-03'
+decided_by: cc:a44b07ac
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md:123: AD-037-R28'
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+reason: 'SEL-114: AD-037 ADDENDUM 11 section 4, AD-037-R28 (factory filing 1d8927b5)'
+kind: decision
+status: accepted
+statement: Data that belongs to seldon's checkout is read from the checkout, never from a release
+source:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  lines:
+  - 123
+  - 128
+  sha256: 05f83e74038a6bff654ff3a97fb4d4bf1b58e76904b7e1278900c5b6abe6dac2
+  text: |-
+    - **AD-037-R28. Data that belongs to seldon's checkout is read from the checkout, never from a release.**
+      A release is code. The model lock (`models.models_home`), the register the parallel opt-ins are read from
+      (`qc.SELDON_ROOT`), the kit (`adopt._kit_dir`) and the ontology event log (`ontology._seldon_repo_dir`) read
+      `seldon.release.source_checkout()`, the `source` recorded in the release's `RELEASE.json`; `repin()` exports
+      `SELDON_MODELS_HOME` from it. Every other site that derives a path from the package's location means the package's
+      own files and reads the release (`docs/evidence/sel114/checkout_readers.md`, all 42).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  anchor: AD-037-R28
+consumer:
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+written_by: seldon decision 0.1.0
+provisional_id: ed69d00a8b042ca84d5c92479cc5d08c7b02a119572a9cdaff76f6e9ca21b02c

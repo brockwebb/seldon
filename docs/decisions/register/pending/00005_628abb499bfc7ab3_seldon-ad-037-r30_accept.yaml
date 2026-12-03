@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-037-R30
+date: '2026-12-03'
+decided_by: cc:a44b07ac
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md:132: AD-037-R30'
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+reason: 'SEL-114: AD-037 ADDENDUM 11 section 4, AD-037-R30 (factory filing 1d8927b5)'
+kind: decision
+status: accepted
+statement: A worktree task whose supervisor is gone is landed by the next pass when its session exited 0, its RESULT is committed on its branch and its Stop gate passed; the pass hands the kept branch to the merge round under its own pass lease, and blocks the task as before when any one of those is missing
+source:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  lines:
+  - 132
+  - 139
+  sha256: 05f83e74038a6bff654ff3a97fb4d4bf1b58e76904b7e1278900c5b6abe6dac2
+  text: |-
+    - **AD-037-R30. A worktree task whose supervisor is gone is landed by the next pass when its session exited 0, its RESULT is committed on its branch and its Stop gate passed; the pass hands the kept branch to the merge round under its own pass lease, and blocks the task as before when any one of those is missing.**
+      Read from the record, never from the lease alone: the branch from the task's `dispatch_worktree_named` record (both
+      deaths of 2026-12-02 printed `worktree None`), the exit from the session's log, the Stop gate from its `stop_gate`
+      record (`allowed`) and the Parts from `part_complete`. One `supervisor_lost` record carries the last line of the
+      supervisor's log; the finish is the merge round's, unchanged in its rule for evidence (a full-tier `gate_run` pass for
+      the exact tree is used, otherwise the gate runs), and `dispatch_finished` carries `finished_by: pass`. No new session
+      and no tokens. A holder that is alive is left alone. `seldon dispatch regate <task>` accepts, under the same
+      conditions, a task already blocked `released_unfinished` or `holder_gone`.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  anchor: AD-037-R30
+consumer:
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+written_by: seldon decision 0.1.0
+provisional_id: 628abb499bfc7ab3558b95a6d76c383688b3fd61c7fc123eb6675f56aa31110b

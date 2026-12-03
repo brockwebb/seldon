@@ -1,0 +1,40 @@
+event: accept
+id: seldon:AD-037-R26
+date: '2026-12-03'
+decided_by: cc:a44b07ac
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md:102: AD-037-R26'
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+reason: 'SEL-114: AD-037 ADDENDUM 11 section 4, AD-037-R26 (factory filing 1d8927b5)'
+kind: decision
+status: accepted
+statement: A seldon process started through the `seldon` console script reads `current` once, as its first act, and runs that release until it exits; a child it starts runs its release by name; `python -m seldon` is never repinned
+source:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  lines:
+  - 102
+  - 113
+  sha256: 05f83e74038a6bff654ff3a97fb4d4bf1b58e76904b7e1278900c5b6abe6dac2
+  text: |-
+    - **AD-037-R26. A seldon process started through the `seldon` console script reads `current` once, as its first act, and runs that release until it exits; a child it starts runs its release by name; `python -m seldon` is never repinned.**
+      `seldon.cli.LazyGroup.main`, called with no arguments (the console script; click's runner passes them), calls
+      `seldon.release.repin()` before any subcommand's module is imported: with `SELDON_RELEASE` naming a release that
+      exists, or else with `current`, it `execve`s the same interpreter as `-P -m seldon` with the same arguments,
+      `PYTHONPATH` led by the release root, `SELDON_RELEASE=<sha>` and `SELDON_RELEASE_PINNED=1`; the exec'd process exits 2
+      unless `seldon` is imported from that root. A pinned process is not touched. With no release (none promoted, or
+      `SELDON_RELEASE=live`) the live checkout runs as before, prints `release: unpinned (<why>)`, and a pass writes one
+      `release_unpinned` record per condition. A pass hands its release to the supervisor (its environment, the worktree
+      lease's `release`, `dispatch_launched`'s `release`), to each hook (`env PYTHONPATH=<release root> ... -P -m seldon`)
+      and to the session (`SELDON_RELEASE`, and never `PYTHONPATH`, so a seldon worktree's tests and checks import the
+      worktree, AD-037-R14). No code path reads `current` after `repin()` but the release commands; a process moves to a
+      new release only by ending.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_11_a_dispatcher_process_runs_one_pinned_release_from_start_to_finish.md
+  anchor: AD-037-R26
+consumer:
+- cc_tasks/2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass.md
+written_by: seldon decision 0.1.0
+provisional_id: fcb93d23b803aeb281ccb1278587f0af48de800312821bbdeea363106f73bc6c

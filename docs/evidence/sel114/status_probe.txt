@@ -1,0 +1,17 @@
+SEL-114 Part B: `seldon dispatch status` in every registered repository, live checkout, 2026-12-03 (UTC).
+Produced by docs/evidence/sel114/tools/status_probe.sh, run as
+`python -m dotenv -f .env run -- sh docs/evidence/sel114/tools/status_probe.sh` (output copied from the run; the
+`last=` column is cut to 150 characters by the script).
+
+seldon rc=0 secs=17 tree_unchanged=yes last=      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seld
+squiddy rc=0 secs=17 tree_unchanged=yes last=      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seld
+hazbrief-mcp rc=0 secs=21 tree_unchanged=yes last=  242d9d33  proposed   NOT A CANDIDATE (no_source_file)
+ai-readiness-kg rc=0 secs=7 tree_unchanged=yes last=  91323c0a  proposed   NOT A CANDIDATE (no_source_file)
+icsp_notebook rc=1 secs=1 tree_unchanged=yes last=seldon.core.dispatch.DispatchConfigError: /Users/brock/GitHub/icsp_notebook/seldon.yaml has no `dispatch:` block; the dispatcher is opt-in per project
+arnold rc=0 secs=16 tree_unchanged=yes last=      ok c9: {"framework_layer": "none (machine infrastructure)."}
+aacps-ai-policy rc=0 secs=6 tree_unchanged=yes last=
+critical-thinking-ai rc=0 secs=8 tree_unchanged=yes last=      ok c9: {"framework_layer": "none (machine infrastructure)."}
+factory rc=0 secs=24 tree_unchanged=yes last=      ok c9: {"framework_layer": "none (the coordinator's own work)."}
+
+Readings: 8 dispatching repositories exit 0 in 6 to 24 s and leave their trees unchanged; icsp_notebook has no
+`dispatch:` block and exits 1, so the smoke skips a repository without one (no dispatcher runs seldon there).

@@ -29,7 +29,8 @@ from seldon import release as REL
 #: The repository key `release_held` names when the import of every module failed, before any repository ran.
 IMPORT_STEP = "(import every module)"
 #: Seconds one smoke command may run. Basis: `dispatch status` took 6 to 24 s in each of the eight dispatching
-#: repositories on 2026-12-03 (`docs/evidence/sel114/promotion_probe.txt`); 300 s is more than ten times the slowest.
+#: repositories on 2026-12-03 (`docs/evidence/sel114/status_probe.txt`; the whole smoke of this branch took 191 s,
+#: `promotion_probe.txt`); 300 s is more than ten times the slowest.
 #: A named constant and not a `seldon.yaml` key on purpose: a key the pass that merges this task does not know would
 #: stop that pass at its sweep (the 11-29 case this task closes); moving it to config is safe after the first promotion.
 SMOKE_TIMEOUT_S = 300
