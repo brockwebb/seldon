@@ -69,8 +69,10 @@ taken: 21 kept worktrees, 0 store lines main lacks, so no `reconcile-kept` is ow
 - `python -m dotenv -f .env run -- python -m pytest tests/test_sel103_cut_over.py -q -p no:cacheprovider`: 9 passed.
 - Full suite on the branch (`pytest tests/ -q -p no:cacheprovider -n 6`): first run 4763 passed, 1 failed, 8 skipped in
   1368 s; the failure was `test_sel101_no_reader_outside_the_events_module_reads_the_store_path_key` (a use of
-  `EVENTS_FILENAME` in `cut_over_plan`), fixed to `store_relpath`. The second run's result is in the section below.
+  `EVENTS_FILENAME` in `cut_over_plan`), fixed to `store_relpath`. Second run, at `9640f1ab` (after the kept-worktree
+  refusal and the fix): **4765 passed, 8 skipped in 1843 s, exit 0** (log `/tmp/sel103/suite2.log`).
 
 ## Spend
 
-See the last section (written after the second suite and `part-complete`).
+Read from the dispatch log at `seldon dispatch part-complete --part A` (input + cache writes + output); about 3,200 s of
+the wall clock was the two full suites. Part A only is reported complete; B and C stay open on the operator's desk.
