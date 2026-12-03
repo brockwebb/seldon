@@ -19,6 +19,8 @@ Recall used: seldon:2026-12-02_SEL-100_verdict_work_is_filed_once_per_note_famil
 - SEL-089's checkpoint gave the bound's basis. I recounted it rather than copying it.
 - AD-036-R4, SEL-088's RESULT, REVIEW-008's RESULT and SEL-099's dead end did not change the approach.
 
+Spend: 176,593 tokens by `seldon dispatch part-complete --part A` (wall 1,644 s), against the 0.55M estimate.
+
 ## Part A
 
 - **Note:** `docs/design/AD-036_ADDENDUM_23_verdict_work_is_per_note_family_a_stalled_filing_counts_and_registrations_verify_is_bounded.md`.
