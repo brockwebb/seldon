@@ -1,0 +1,270 @@
+review:
+  repo: seldon
+  task: 2026-12-03_REVIEW-010_review_2572_changed_lines_of_seldon_code_merged_since_e06a596e
+  review_file: docs/reviews/2026-12-03_REVIEW-010_review_2572_changed_lines_of_seldon_code_merged_since_e06a596e/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/events.py:266
+  summary: >-
+    Under event_store.placement common_dir (live in seldon since SEL-103) a reader refuses a missing store
+    (StoreMissing, AD-040-R3) but append_events created a new, history-less one; in a clone that has not fetched
+    refs/seldon/events (a plain git clone does not) the first write forked the log, the seal made a second root
+    commit and that clone's lines could never be joined to origin's history (red test, DID NOT RAISE on the
+    reviewed code)
+  sources:
+  - part1:L1-1
+  - part1:L4-1
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-03_REVIEW-010_review_2572_changed_lines_of_seldon_code_merged_since_e06a596e
+  test: tests/test_review010_event_store_integrity.py::test_an_append_in_a_clone_that_has_not_fetched_the_ref_refuses_and_starts_no_second_history
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/verify.py:1970
+  summary: >-
+    Under common_dir the append-only proof is only the seal's; the pass prints a seal refused as not-an-append
+    (dispatch.py _seal_store) and goes on, and check_event_log never applied the test, so a store rewritten or
+    truncated after its seal passed seldon verify while every later line stayed unsealed (the tracked placement's
+    successor, c7 on a dirty tree, has no counterpart here); red test, verify returned pass
+  sources:
+  - part1:L2-1
+  - part1:L4-1
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-03_REVIEW-010_review_2572_changed_lines_of_seldon_code_merged_since_e06a596e
+  test: tests/test_review010_event_store_integrity.py::test_verify_fails_a_common_dir_store_rewritten_after_its_seal
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/optimistic.py:220
+  summary: >-
+    An AD-034-R45 opt-in record stating "last 7 days - 0 finish(es), 0 blocked on overlapping writes (...)" with
+    merge=union parses to share None and problem None, so it counts as an opt-in (probe, 2026-12-03); state() can
+    then never find the reading above it, so R45's return-to-declared rule never fires, and status never prints
+    that form (reading_words prints "no finish in the last 7 days")
+  sources:
+  - part1:L1-2
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-03_SEL-119_r45s_opt_in_refuses_a_baseline_that_counted_no_finish
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:421
+  summary: >-
+    The guard's line-level HOME tracking (SEL-101) misses HOME+=, printf -v HOME and read HOME - simple_commands
+    reads "HOME+=/GitHub; cd && cat x/y" against the hook's home only (probe, 2026-12-03), so a guarded sibling is
+    reached while the guard reads ~/<path>; none is a planted control or a known gap, so limits_tried reports ok
+  sources:
+  - part1:L3-1
+  - part1:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-03_SEL-120_the_session_guard_reads_home_appends_printf_v_and_read_as_moving_the_lines_home
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/sync.py:134
+  summary: >-
+    withdrawn_ids honours any events_discarded line with withdrawn_in_store true, whatever its actor, and does not
+    check that the ids it names belong to its child_session_id, so a forged or mistaken record hides lines from replay
+  sources:
+  - part1:L5-1
+  - part1:L4-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows a writer of such a record other than the
+    reconcile (dispatch_worktree.py:3062); store lines are unauthenticated by design, and a forged artifact_deleted
+    line is as powerful as a forged withdrawal, so this is the store's trust model (who may append), not a defect
+    of replay; the Issue keeps it for the next change to that model
+- id: F-06
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/dispatch.py:3099
+  summary: >-
+    c2 no longer waits for a writes predecessor and the mutual exclusion that stands in for it sees only dispatcher
+    claims and lane holds, so a writes partner in_progress in a Desktop or interactive session is not excluded, and
+    transition_warnings (precedence.py:1096) no longer warns of it
+  sources:
+  - part1:L1-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - a task a person holds in_progress outside the dispatcher is already
+    outside c6's claim scope by decision (dispatch.py _claim_in_flight docstring); no failing test shows two
+    dispatcher launches running at once
+- id: F-07
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:1982
+  summary: >-
+    placement() reads the worktree's own seldon.yaml, so a kept branch forked before the cut-over and redriven would
+    append to its tracked seldon_events.jsonl, which the common_dir merge round neither carries nor dedupes
+  sources:
+  - part1:L1-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - such a branch's rebase stops on the modify/delete of
+    seldon_events.jsonl and is blocked, not merged (Issue eff501be, SEL-103, 8 of 21 kept branches on 2026-12-02),
+    so the lines stay in the branch, not lost; not reproduced
+- id: F-08
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/cc.py:1615
+  summary: >-
+    "Two kinds for one ref" is checked per After entry string; a stem and an id prefix naming the same task with
+    different kinds pass the parse and the second add_chain raises after create_artifact, leaving a half-written After
+  sources:
+  - part1:L2-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - needs one task named twice in one header; not shown by a test, and the
+    raise is loud (the registration reports it)
+- id: F-09
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/precedence.py:902
+  summary: >-
+    cycle_if_added runs over every stored pair including writes edges, which order neither task (AD-034-R48), so
+    A->B (writes) plus B->A (order) is refused as a cycle
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - an over-refusal that writes nothing and names the edge to remove; no
+    such pair in the graph and no failing test
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/governing_commit.py:242
+  summary: >-
+    _bounded runs the registration verify in a daemon thread that runs on past its bound, so an abandoned verify can
+    append its query-log lines after the registration commit and is killed without library.close() at exit
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the docstring states the design (Python cannot stop a thread); the
+    prior-art verify is local, not paid, so this is not unbounded spend; its late lines are a journal the next
+    pass commits (AD-034-R19); no failing test
+- id: F-11
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/returns.py:635
+  summary: >-
+    The return's completion still filters the store lines it commits by actor, the defect REVIEW-008 F-11 fixed in
+    cc.py by event ids (capture_appends), so a concurrent same-actor line is committed as the return's own
+  sources:
+  - part1:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the line is still committed, in another commit's message, so nothing is
+    lost; the branch runs only under working_tree (seldon itself is common_dir since SEL-103); not shown by a test
+- id: F-12
+  severity: note
+  verdict: CONFIRMED
+  location: scripts/sel101/duplicate_edges.py:14
+  summary: >-
+    The one-off measurement script falls back to the user name "neo4j" when NEO4J_USER and NEO4J_USERNAME are unset
+  sources:
+  - part1:L3-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - a read-only evidence script under scripts/sel101, not a code path; a
+    wrong user fails authentication loudly, it does not produce wrong output
+- id: F-13
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/event_ref.py:47
+  summary: >-
+    Seal commits carry the fixed author seldon <seldon@localhost> and a message naming no pass, session or host, so
+    the ref's log cannot say which machine sealed which lines (AD-040-R1's one writer machine)
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - provenance detail; origin_findings already reports a diverged or ahead
+    ref, the observable symptom of a second sealer; no failing test
+- id: F-14
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md
+  summary: >-
+    Neither README.md nor CLAUDE.md tells a new clone of a common_dir repository to add the refs/seldon/* fetch
+    refspec and fetch before its first seldon command
+  sources:
+  - part1:L6-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - after F-01's fix the first write in such a clone refuses with
+    StoreMissing, whose message names the exact git fetch line, so the step is taught where it is needed; the harm
+    the reviewer named (a forked history) is F-01's and is fixed
+- id: F-15
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/events.py:190
+  summary: >-
+    The two placements are expressed as store_in_tree conditionals at about fifteen commit, lock and merge sites, so
+    each new caller must remember the branch (F-07 and F-11 are callers that diverged)
+  sources:
+  - part1:L7-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - a refactor (strategy object per placement) with no behaviour a test
+    shows wrong; AD-040 section 8 keeps the tracked placement as the reversal, so both stay live by decision
+- id: F-16
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:127
+  summary: >-
+    Every review adds shell spellings to the guard's denylist parser (21 planted, 8 known gaps); the root cause is
+    mediation at the command-text layer, and OS-level complete mediation (PL-018) is the fix
+  sources:
+  - part1:L7-2
+  class: other
+  disposition: duplicate
+  evidence: >-
+    REVIEW-002 F-04 (docs/reviews/2026-11-29_REVIEW-002_review_2864_changed_lines_of_seldon_code_merged_since_078b80d0/findings.yaml)
+    records the same claim at the same place - a userspace denylist in place of complete mediation (PL-018)
+- id: F-17
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/events.py:53
+  summary: >-
+    _events_path restores a missing common_dir store from the ref as a side effect of resolving a path, so read-only
+    commands (verify, go, the recall audit) may write the store and update-ref
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - the restore writes only the ref's own bytes into an absent file under the
+    store lock (AD-040-R3 names restore-on-read); nothing is lost or changed that the ref does not hold
+- id: F-18
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/optimistic.py:122
+  summary: >-
+    load_settings and state key the R45 opt-in by Path(project_dir).resolve().name, which in a linked worktree is the
+    worktree's name, not the repository's, so dispatch.concurrency optimistic would refuse there
+  sources:
+  - part1:L8
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - every repository runs declared today, so nothing reads it; a refusal, not
+    a wrong launch; SEL-119 edits the same function and may take it with no extra task
