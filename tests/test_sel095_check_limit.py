@@ -63,7 +63,7 @@ def test_check_limit_with_25_passes_is_the_computed_look_and_stop():
     # Berndt eq. 4: twice the longest passing run, and at n >= 20 it may tighten the hand limit (280 < 1,800).
     assert lim["stop_s"] == pytest.approx(2 * max(durations))
     assert lim["stop_s"] < HAND
-    assert lim["category"] == "proj|check|python -m pytest <path> -q"
+    assert lim["category"] == "proj|check|python -m pytest <file.py> -q"
 
 
 def test_check_limit_first_sample_look_is_three_times_it():
@@ -106,13 +106,14 @@ def test_check_limit_re_gate_rows_are_samples_in_time_order():
 
 
 def test_check_limit_category_masks_paths_ids_hashes_and_dates():
-    a = CL.category("r", "python -m pytest tests/test_a.py::test_x -q -k 'a or b'")
+    # SEL-108: a path is masked to its shape, so a node id and a file are different categories.
+    a = CL.category("r", "python -m pytest tests/test_a.py -q -k 'a or b'")
     b = CL.category("r", "python -m pytest tests/test_b.py -q -k 'a or b'")
     c = CL.category("r", "python -m pytest tests/test_b.py -q -k c")
     assert a == b and a != c
     assert CL.mask_command("seldon show SEL-095 REVIEW-006-F1 3599df8e 2026-12-01 "
                            "11111111-2222-3333-4444-555555555555") == "seldon show <id> <id> <hash> <date> <id>"
-    assert CL.mask_command("/opt/anaconda3/bin/python x.py --record=docs/a.yaml") == "<path> <path> --record=<path>"
+    assert CL.mask_command("/opt/anaconda3/bin/python x.py --record=docs/a.yaml") == "<path> <file.py> --record=<file.yaml>"
     # No catch-all: two different commands with no paths are two categories.
     assert CL.category("r", "true") != CL.category("r", "make lint")
     assert CL.category("r", CMD) != CL.category("s", CMD)

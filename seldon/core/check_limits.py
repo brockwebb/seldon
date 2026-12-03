@@ -8,7 +8,10 @@ nested ceiling names: no event is written here (the check runner writes the look
 
 * **The category** (DN-013 4.1) is the repository and the check's command with paths, ids, hashes and dates masked
   (`mask_command`). No catch-all class is a category: a command with no history has no samples and is in its first
-  run.
+  run. A path is masked to its shape, not to one token (SEL-108, REVIEW-009 F-06): a directory, a file with its
+  suffix and a node id bound different amounts of work, and the samples a category pools must be exchangeable for
+  `min_samples`' 1/(n + 1) argument to hold (RFC 6298 likewise keeps one estimator per path). A shell's `-c` string
+  is masked word by word as a command of its own.
 * **The samples** (DN-013 4.2) are the category's recorded passing durations, in time order, from the event store's
   Stop-gate (`stop_gate`) and re-gate (`dispatch_regated`) records. A run that was stopped or timed out is not a
   sample (RFC 6298 section 3, Karn). For a check that runs work with its own declared ledger (a squiddy kit pass), the
@@ -176,6 +179,12 @@ def _is_ref(value) -> bool:
 
 #: A token is a path when it has a directory part, a pytest node id, or one of these suffixes.
 _PATH_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".json", ".jsonl", ".txt", ".toml", ".sh", ".csv", ".log", ".xml")
+#: A file's suffix, kept in its mask (`<file.py>`): the kind of file is part of the work a command does.
+_SUFFIX = re.compile(r"\.[A-Za-z0-9]{1,8}$")
+#: Shells whose `-c` string is itself a command (SEL-108): it is re-split and its words masked, not masked whole.
+_SHELLS = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
+#: A shell's option word that carries `-c` (`-c`, `-ec`, `-lc`).
+_SHELL_C = re.compile(r"^-[A-Za-z]*c[A-Za-z]*$")
 _MASKS = (
     (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "<id>"),
     (re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?"), "<date>"),
@@ -187,9 +196,25 @@ _MASKS = (
 
 
 def _is_path(token: str) -> bool:
-    if "://" in token:
+    # A URL is not a path; nor is a string with whitespace (a `python -c` program, a quoted pattern): it is a
+    # program or a pattern, and masking it whole would pool every program into one category (SEL-108).
+    if "://" in token or re.search(r"\s", token):
         return False
     return "/" in token or "::" in token or token.endswith(_PATH_SUFFIXES)
+
+
+def _path_shape(token: str) -> str:
+    """The mask of a path (SEL-108): its shape, which bounds the work a command does on it, and nothing of its name.
+    `<node>` a pytest node id (one test), `<dir>` a directory (`tests/`: every file under it), `<file.py>` a file
+    with its suffix, `<path>` a path whose text does not say which (`/opt/anaconda3/bin/python`, `seldon/core`)."""
+    if "::" in token:
+        return "<node>"
+    if token.endswith("/"):
+        return "<dir>"
+    m = _SUFFIX.search(token.rsplit("/", 1)[-1])
+    if m and m.start() > 0:
+        return f"<file{m.group(0)}>"
+    return "<path>"
 
 
 def _mask_token(token: str) -> str:
@@ -197,25 +222,37 @@ def _mask_token(token: str) -> str:
         opt, value = token.split("=", 1)
         return f"{opt}={_mask_token(value)}"
     if _is_path(token):
-        return "<path>"
+        return _path_shape(token)
     for pat, sub in _MASKS:
         token = pat.sub(sub, token)
     return token
 
 
+def _is_shell(token: str) -> bool:
+    return token.rsplit("/", 1)[-1] in _SHELLS
+
+
+def _quote(masked: str) -> str:
+    # The key is read, never run: a token is quoted only where a space or a quote would make the join ambiguous.
+    return shlex.quote(masked) if re.search(r"[\s'\"]", masked) or not masked else masked
+
+
 def mask_command(command: str) -> str:
-    """The command with paths, ids, hashes and dates masked (DN-013 4.1), its tokens re-joined with single spaces:
-    the part of a category key that names the thing bounded. Two runs of `pytest tests/test_a.py -q` and
-    `pytest tests/test_b.py -q` are one category; `-k a` and `-k b` are two."""
+    """The command with paths, ids, hashes and dates masked (DN-013 4.1, AD-034-R50), its tokens re-joined with
+    single spaces: the part of a category key that names the thing bounded. A path is masked to its shape
+    (`_path_shape`), one mask per path, so the count of path arguments is kept; a shell's `-c` string is re-split and
+    masked as a command of its own (SEL-108). Two runs of `pytest tests/test_a.py -q` and `pytest tests/test_b.py -q`
+    are one category; `pytest tests/ -q` (a directory) is another, and `-k a` and `-k b` are two."""
     try:
         tokens = shlex.split(command)
     except ValueError:
         tokens = command.split()
     out = []
-    for t in tokens:
-        m = _mask_token(t)
-        # The key is read, never run: a token is quoted only where a space or a quote would make the join ambiguous.
-        out.append(shlex.quote(m) if re.search(r"[\s'\"]", m) or not m else m)
+    for i, t in enumerate(tokens):
+        if i >= 2 and _SHELL_C.match(tokens[i - 1]) and _is_shell(tokens[i - 2]):
+            out.append(_quote(mask_command(t)))
+        else:
+            out.append(_quote(_mask_token(t)))
     return " ".join(out)
 
 
