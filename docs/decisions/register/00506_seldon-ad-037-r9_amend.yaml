@@ -1,3 +1,4 @@
+seq: 506
 event: amend
 id: seldon:AD-037-R9
 date: '2026-12-03'
@@ -26,3 +27,5 @@ changes:
   - tests/test_sel113_held_to_one_lane.py
 written_by: seldon decision 0.1.0
 provisional_id: 5fa8e628580ee8a26cb2f28bafb8740970735fb990481d74f3722793a2a0e660
+prev_hash: 6e57f50a3e5ce6d9999b0dfbdd6475fd2257c4bc2f9ff0ff92053243801f27f9
+record_hash: 4cdece23a408906201eee4cb6042d812d3e060722c4dea52f8dcd3335f9e672c
