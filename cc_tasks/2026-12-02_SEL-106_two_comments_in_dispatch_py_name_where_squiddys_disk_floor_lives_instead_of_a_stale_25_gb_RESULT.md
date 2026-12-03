@@ -34,3 +34,14 @@ Spend: 57,244 tokens by `seldon dispatch part-complete --part A` (wall 1,740 s),
   `tests/test_dispatch_stuck_and_journal.py::test_a_project_with_no_dispatch_block_is_left_alone`. It fails because
   the code stamp says "uncommitted changes under seldon/", the known trap for an uncommitted worktree, and the edit
   did not cause it. After commit `b73a5b42` that file was run again: 17 passed.
+
+## For factory
+
+**Title:** read SEL-106's answer to filing 7f2f7fb3: dispatch.py's two comments name squiddy's floor by where it lives
+**Nothing to build:** the change is two comments in seldon's `seldon/core/dispatch.py`; no behaviour moved and nothing reads squiddy's floor at run time.
+
+The filing asked whether the two comments in `seldon/core/dispatch.py` that gave "the machine-wide 25 GB floor" should
+stop stating a number now that squiddy's default is 15 GB. Yes: both now name the floor by where it lives,
+`squiddy/disk.yaml` `floor_gb_default` (squiddy R-163), and state no number, so they do not go stale when the default
+moves again. `DISK_NEED_FACTOR_DEFAULT`, criterion c12 and every value are unchanged, so no factory file, setting or
+run changes.
