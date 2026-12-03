@@ -1,3 +1,4 @@
+seq: 508
 event: amend
 id: seldon:AD-038-R45
 date: '2026-12-03'
@@ -29,3 +30,5 @@ changes:
   - tests/test_sel115_network_gate.py
 written_by: seldon decision 0.1.0
 provisional_id: 1d9ba4470525c6749374c037e49a023ee5d3c08c56db7c9f600ea71470b00eba
+prev_hash: e7723ba38dd6323c2a70b21aa44fa38c69f3e26b73a7373f7b4f8ce403bbf5c7
+record_hash: 53d1ed2a4dd9566803583f8719a7aecaa8a45556fa3a389f0e09e613910d2e41
