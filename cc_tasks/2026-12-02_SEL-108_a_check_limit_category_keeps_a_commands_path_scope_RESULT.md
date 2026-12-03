@@ -5,7 +5,7 @@
 matched no file.
 
 Recall used: none
-Spend: see the part-complete record for Part A (est. 300k).
+Spend: 98,050 tokens at Part A's boundary (`seldon dispatch part-complete --part A`, wall 1,880 s), against the task's est. 300k.
 
 ## Red, then green
 
