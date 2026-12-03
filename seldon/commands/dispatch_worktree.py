@@ -3241,11 +3241,15 @@ def _live_trees(project_dir: Path, cfg: dict) -> set:
     SEL-112. A lease's holder is judged as the reap judges it (`D.worktree_holder_alive`: the flock once supervising,
     the PID before). A lease whose holder is gone can still name a running session: the supervisor records the process
     groups it started (`pgid`, `session_pgid`), and a session that outlived its supervisor is alive until
-    `_terminate_orphaned_session` ends it. `os.killpg(pgid, 0)` is the probe (POSIX kill(2), signal 0)."""
+    `_terminate_orphaned_session` ends it. `os.killpg(pgid, 0)` is the probe (POSIX kill(2), signal 0).
+
+    A lease this process holds (`pid` is ours) is left out: the sweep after a merge runs in the supervisor that holds
+    the merged task's lease (`_finish_merged` -> `sweep_after_merge`), after its session ended and its `session_pgid`
+    was dropped, so that holder is the caller finishing the task, not someone working in the tree."""
     live = set()
     for lease in D.worktree_leases(project_dir, cfg):
         body = lease["body"]
-        if not body.get("worktree"):
+        if not body.get("worktree") or body.get("pid") == os.getpid():
             continue
         if lease["alive"] or any(_group_alive(body.get(k)) for k in ("pgid", SESSION_PGID_FIELD)):
             live.add((Path(project_dir) / body["worktree"]).resolve())

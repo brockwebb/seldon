@@ -15,7 +15,7 @@ source:
   lines:
   - 44
   - 44
-  sha256: 2eb5f5a1587da079be84659f3d7bcd4aba00018aec22f62ee2604bf05a423f9f
+  sha256: c25bee2b1f2b2968893b2320e1d559c3f19e0f8a64364d4324a5f9d2f46d41a9
   text: '- **AD-034-R54. A finished task''s worktree directory is removed by the sweep whatever its branch''s ancestry: when the dispatcher recorded the task `merged`, or the task is `completed`, `superseded` or `withdrawn`, its directory goes once no tracked file in it is modified, its HEAD is on its branch and no live lease or recorded process group names it, and the record names every untracked and ignored file discarded; the branch is deleted only by `git branch -d`, never `-D`, and is kept when git refuses (`branch_kept`), while the merged sweep deletes no branch; a redriven task (`proposed`, `accepted`) keeps ADDENDUM 02''s rule, that a commit beyond main or an untracked file keeps its tree.**'
 scope:
 - seldon
@@ -28,4 +28,4 @@ consumer:
 - tests/test_sel112_sweep_keeps_the_branch.py
 - tests/test_disp002_allow.py
 written_by: seldon decision 0.1.0
-provisional_id: be9182080d4acb7d4968accec63c9cb625e2433311dc08d0ca0af452af247b74
+provisional_id: eab4156dd8cffa8a977c3e0629a8225ec184858d365a47ab9f0a0fe18920edb1

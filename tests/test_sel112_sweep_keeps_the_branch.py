@@ -217,11 +217,16 @@ def test_a_tree_a_live_lease_names_stays(tmp_path, states):
     _merged(p, "t-leased", rel, branch)
     _kept(p, "t-leased2", *_wt(p, "leased2", commit=True))
     states["t-leased2"] = "completed"
-    # A holder before `supervising` is judged by its PID (worktree_holder_alive): this process is alive.
-    _lease(p, "leased", {"holder": "x", "pid": os.getpid(), "worktree": rel, "branch": branch})
-    _lease(p, "leased2", {"holder": "x", "pid": os.getpid(), "worktree": ".claude/worktrees/leased2"})
-    assert W.sweep(p) == [] and W.sweep_stale_kept(p, None, "db") == []
-    assert (p / rel).is_dir() and (p / ".claude/worktrees/leased2").is_dir()
+    # A holder before `supervising` is judged by its PID (worktree_holder_alive): another live process.
+    proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        _lease(p, "leased", {"holder": "x", "pid": proc.pid, "worktree": rel, "branch": branch})
+        _lease(p, "leased2", {"holder": "x", "pid": proc.pid, "worktree": ".claude/worktrees/leased2"})
+        assert W.sweep(p) == [] and W.sweep_stale_kept(p, None, "db") == []
+        assert (p / rel).is_dir() and (p / ".claude/worktrees/leased2").is_dir()
+    finally:
+        proc.kill()
+        proc.wait()
 
 
 def test_a_tree_a_live_process_group_names_stays(tmp_path, states):
@@ -238,6 +243,18 @@ def test_a_tree_a_live_process_group_names_stays(tmp_path, states):
         proc.kill()
         proc.wait()
     assert [r["worktree"] for r in W.sweep(p)] == [rel], "once the group is gone the tree goes"
+
+
+def test_the_callers_own_lease_does_not_hold_its_tree(tmp_path, states):
+    """The sweep after a merge runs in the supervisor that holds the merged task's lease (`sweep_after_merge` from
+    `_finish_merged`), after its session ended and its `session_pgid` was dropped. That holder is the caller, so its
+    lease does not keep the tree: `test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge` caught the
+    tree kept when it did."""
+    p = make_project(tmp_path)
+    rel, branch = _wt(p, "own", commit=True)
+    _merged(p, "t-own", rel, branch)
+    _lease(p, "own", {"holder": "x", "pid": os.getpid(), "supervising": False, "worktree": rel, "branch": branch})
+    assert [r["worktree"] for r in W.sweep(p)] == [rel]
 
 
 def test_a_dead_lease_does_not_hold_a_tree(tmp_path, states):

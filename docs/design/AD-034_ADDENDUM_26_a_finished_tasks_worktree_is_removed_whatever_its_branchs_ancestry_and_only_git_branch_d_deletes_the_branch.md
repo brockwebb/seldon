@@ -54,7 +54,9 @@ Its parts, as built:
 3. **What keeps any tree.** A modified tracked file; a HEAD the recorded branch does not contain (a detached commit or
    another branch checked out, whose commits only the tree's HEAD holds); a recorded branch that does not resolve; a
    per-worktree lease whose holder is alive (`worktree_holder_alive`) or whose recorded `pgid` or `session_pgid` still
-   answers `killpg(pgid, 0)`; a task `in_progress` or `blocked`; no dispatcher record naming the tree.
+   answers `killpg(pgid, 0)`; a task `in_progress` or `blocked`; no dispatcher record naming the tree. A lease the
+   sweeping process itself holds is not "live" for this test: the sweep after a merge runs in the supervisor holding
+   the merged task's lease, after its session ended (`test_dispatch_parallel`'s two-task merge caught the tree kept).
 4. **`dry_run`.** Both sweeps take `dry_run`: each returns the records it would write, marked `dry_run`, and removes,
    deletes and records nothing. For the stale sweep, `branch_kept` is then read as ancestry of main.
 
