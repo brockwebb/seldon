@@ -10,8 +10,7 @@ Recall used: none
 - The hits were AD-034-R45 and SEL-098 (both on the task's **Governing:** line, read from there) and SEL-093's
   RESULT (measured write sets, not this rule). No hit changed the approach.
 
-Spend: recorded at the Part A boundary by `seldon dispatch part-complete --part A` (see its `part_complete` event);
-estimate 150k tokens.
+Spend: 69,546 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 2,927 s), against the 150k estimate.
 
 ## Part A: a zero-finish baseline does not count
 
