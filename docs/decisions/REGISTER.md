@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 308 records: accepted 285, deprecated 1, proposed 20, superseded 2.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 309 records: accepted 286, deprecated 1, proposed 20, superseded 2.
 
-## Accepted (285)
+## Accepted (286)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -40,6 +40,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 308 records: accept
   - source `docs/design/AD-019_agentic_content_audit.md`:25-39; decided by desktop; consumer tests/test_mcp_audit.py, tests/test_mcp_audit_ingest.py, seldon/domain/research.yaml, seldon/mcp_server.py, seldon/paper/audit_dispatch.py
 - **seldon:AD-020** The review pipeline shall consist of three sequential tiers: Tier 1 Correctness Audit (AD-019), Tier 2 Primary Reader Gates (Practitioner Stress Test and Cognitive Depth Check run as separate passes), and Tier 3 Secondary Lens Sweep (a single consolidated pass applying narrative structure, clarity/jargon audit, visual/spatial gaps, and motivational framing lenses, blended into one output rather than run as separate agents). The pipeline shall converge all tier findings into a single synthesis document that groups findings by topic cluster rather than by gate, tags each finding with its source  [...]
   - source `docs/design/AD-020_iterative_content_review_pipeline.md`:30-114; decided by desktop; consumer tests/test_docs.py, tests/test_mcp_audit.py, tests/test_mcp_audit_ingest.py, seldon/domain/research.yaml, seldon/mcp_server.py, seldon/paper/audit_ingest.py
+- **seldon:AD-020-R1** - **AD-020-R1. The Tier 3 Secondary Lens Sweep shall also ask "Where does the reader commit to an answer or a prediction before being told?", reported like the other secondary lenses in the same blended pass and synthesis, with its findings tagged `[prediction]`, and it shall never block a section or add a gate or tier.**
+  - source `docs/design/AD-020_ADDENDUM_01_the_review_reports_where_the_reader_commits_to_a_prediction_before_being_told.md`:35-35; decided by cc:9daddfdf; review only: none
 - **seldon:AD-021** ## Decision Two principles, three mechanisms. **Principle 1: Verifiable claims in orientation context must be projections of graph state, not pass-through of narrative prose.** The handoff file remains for narrative context (design rationale, open questions, strategic direction). But task completion status, artifact registration status, and other verifiable claims are derived from the graph at query time. **Principle 2: If a task must survive across sessions, it's a graph artifact.** No exceptions. Prose lists of open items in CLAUDE.md or handoffs are informational summaries of graph state, n [...]
   - source `docs/design/AD-021_session_continuity_fidelity.md`:66-164; decided by desktop; consumer seldon/core/governed.py
 - **seldon:AD-022** When designing or evaluating a tool, the agent shall default to CLI invocation via bash for all tool use and shall add an MCP wrapper only when CLI-via-bash has demonstrated a concrete reasoning-loop problem that MCP solves. If an existing MCP registration has no active reasoning-loop use case, then the agent shall treat it as a candidate for deregistration. If an MCP registration is deregistered, then the agent shall retain the underlying tool code as CLI-accessible without deleting it, leaving re-registration available later.
