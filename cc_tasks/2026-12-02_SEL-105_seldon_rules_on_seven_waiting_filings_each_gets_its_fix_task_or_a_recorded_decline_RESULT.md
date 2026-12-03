@@ -18,7 +18,7 @@ Recall used: seldon:2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_cod
 - AD-036-R17 is the rule SEL-111 Part B amends: a return closes the filings it answers.
 - MODEL-002's RESULT did not change the approach.
 
-Spend: measured by `seldon dispatch part-complete --part A`, against the 0.9M estimate.
+Spend: 169,146 tokens by `seldon dispatch part-complete --part A` (wall 864 s), against the 0.9M estimate.
 
 ## Part A
 
