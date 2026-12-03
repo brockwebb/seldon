@@ -4,7 +4,7 @@
 **Addenda:** none. A glob for `2026-12-02_SEL-107_..._ADDENDUM*.md` matched no file.
 
 Recall used: none
-Spend: est. 300k tokens (this session's own estimate; no meter read), against the task's est. 500k.
+Spend: 167,603 tokens at Part A's boundary (`seldon dispatch part-complete --part A`, wall 2,616 s), against the task's est. 500k.
 
 ## Red, then green
 
