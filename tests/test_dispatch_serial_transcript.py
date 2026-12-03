@@ -109,6 +109,13 @@ checkout's own `config.worktree`, and `git worktree add` copies that file into e
 pointing a dispatched worktree finds it already pointed: both `dispatch_worktree_named` records' `hooks_path.changed`
 read `false` where they read `true`. Re-recorded on the SEL-052 code; it equals the pre-change fixture once exactly
 those two values are put back (string replace, `True`). Every other line is unchanged.
+
+**Erratum, SEL-115 (AD-038 ADDENDUM 24, 2026-12-03).** The tool gate holds the Network header, so its command line
+gains ` --network-held` (both launch lines and the `limits_tried` spec), and `limits_tried`'s one untried `network` row
+is replaced by the network's planted rows. Re-recorded on the SEL-115 code; it equals the pre-change fixture (commit
+0bbe8f50's) once exactly those changes are undone (`docs/evidence/sel115/transcript_check.py`, `True`; a planted change
+to one pass label reads unequal). Every other line is unchanged: the stub sessions run no Bash, so the egress reader
+records nothing.
 """
 from __future__ import annotations
 

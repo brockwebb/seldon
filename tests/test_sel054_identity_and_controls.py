@@ -201,7 +201,9 @@ def test_every_installed_limit_refuses_its_planted_request(tmp_path):
     kinds = {(r["limit"], (r.get("request") or {}).get("tool_name") if isinstance(r.get("request"), dict) else None)
              for r in out["rows"]}
     assert ("guard", "Read") in kinds and ("guard", "Bash") in kinds and ("spend_ceiling", None) in kinds
-    assert any(r["limit"] == "network" and r["tried"] is False and r["why"] for r in out["rows"])
+    # SEL-115 (AD-038 ADDENDUM 24): the network is tried by planted calls; it was recorded untried until then.
+    assert any(r["limit"] == "network" and r["refused"] is True for r in out["rows"])
+    assert not any(r["limit"] == "network" and r.get("tried") is False for r in out["rows"])
 
 
 def test_a_guard_whose_path_never_reaches_the_hook_fails_its_control(tmp_path, monkeypatch):

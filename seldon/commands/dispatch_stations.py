@@ -637,12 +637,39 @@ def _terminal_gate(project_dir: Path, hook: dict, launch: dict, events: list, st
     return True
 
 
+def _record_network_refused(project_dir: Path, hit: dict) -> str:
+    """SEL-115: write one `network_refused` for a dispatched session's refused call, and return the refusal's reason.
+
+    A call with no launch behind it (a planted control, which runs without `SELDON_SESSION_ID`) records nothing. The
+    refusal stands whether or not the record could be written: a hook that raised would exit non-zero, and the CLI
+    lets a call through on any non-zero exit but 2, so an unwritable store would open the gate. The failure is said
+    on stderr and in the reason the session reads, not dropped."""
+    from seldon.core import controls as CT
+    reason = hit["reason"]
+    try:
+        launch = _hook_launch(project_dir, _tool_gate_events(project_dir))
+        if launch is not None:
+            lp = launch["payload"]
+            _emit(project_dir, CT.EVENT_NETWORK_REFUSED,
+                  {"task_id": lp["task_id"], "child_session_id": lp.get("child_session_id"),
+                   **{k: v for k, v in hit.items() if k != "reason"}},
+                  actor=resolve_cli_actor())
+    except Exception as exc:                                         # noqa: BLE001 - said, and the refusal stands
+        note = f"the network_refused record could not be written ({type(exc).__name__}: {exc})"
+        click.echo(f"tool-gate: {note}", err=True)
+        reason += f" ({note}.)"
+    return reason
+
+
 @dispatch_group.command("tool-gate", hidden=True)
 @click.option("--project", "project", required=True, type=click.Path(exists=True, file_okay=False),
               help="the primary checkout, whose event store the dispatcher reads")
 @click.option("--deny-path", "deny_paths", multiple=True,
               help="a directory the session guard refuses (repeatable; the launch line writes them, AD-038-R44)")
-def tool_gate_command(project, deny_paths):
+@click.option("--network-held", "network_held", is_flag=True,
+              help="hold the task's Network header (SELDON_NETWORK_ALLOWLIST) for WebFetch, WebSearch and MCP calls "
+                   "(SEL-115; the launch line writes it)")
+def tool_gate_command(project, deny_paths, network_held):
     """DISP-001R Part B step 2: the PreToolUse hook each dispatched session is launched with. Not for operators.
 
     A hard stop on the ledger for this session's task, not yet answered, is delivered here: the tool call is
@@ -651,7 +678,10 @@ def tool_gate_command(project, deny_paths):
     Every other call, and every call of a session the dispatcher did not launch, proceeds untouched.
 
     SEL-054 (AD-038-R44): first, the session guard. A call that names a path under a `--deny-path` is refused, before
-    the event store is read, so the guard holds whatever the store says and the planted controls can try it alone."""
+    the event store is read, so the guard holds whatever the store says and the planted controls can try it alone.
+
+    SEL-115 (AD-038-R44 as amended by ADDENDUM 24): then, with `--network-held`, the Network header. Also decided
+    before the store is read; the store is read only to record a refusal against the session's launch."""
     hook = _hook_input()
     from seldon.core import controls as CT
     why = CT.refusal(hook, list(deny_paths))
@@ -659,6 +689,11 @@ def tool_gate_command(project, deny_paths):
         _deny(why)
         return
     project_dir = Path(project).resolve()
+    if network_held:
+        hit = CT.network_refusal(hook, CT.allowlist_from_env(os.environ.get(D.NETWORK_ALLOWLIST_ENV)))
+        if hit:
+            _deny(_record_network_refused(project_dir, hit))
+            return
     events, state_lines = _tool_gate_read(project_dir)
     launch = _hook_launch(project_dir, events)
     if launch is None:

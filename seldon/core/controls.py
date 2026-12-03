@@ -25,8 +25,7 @@ one path limit, and the guard is tried by plants rather than read for syntax.
   installed hook command; each must come back `permissionDecision: deny`.
 * `spend_ceiling`: the inspector (`stations.inspect`) is run over a planted session whose reading is twice the ceiling
   the project's stations set for a 1M estimate; it must write the `spend_ceiling` hard stop.
-* `network`: recorded as untried, with why. The Network line reaches a session only as `SELDON_NETWORK_ALLOWLIST`, which
-  a consumer's fetch helper reads; seldon enforces no host rule of its own, so there is nothing of seldon's to try.
+* `network`: recorded as untried, with why (until SEL-115, below).
 
 A control that goes through refuses every launch (`limit_control_failed`) until the limits change and their controls
 hold: a launch that depends on a limit known not to hold is the launch the limit exists to stop.
@@ -82,16 +81,38 @@ hold: a launch that depends on a limit known not to hold is the launch the limit
   `local`/`readonly`, `unset`), in every value the line may hold by then (`_line_home_change`, `simple_commands`).
   The two forms are planted controls.
 * A `~` or `$HOME` word after such a change is the `home_reassigned_tilde` known gap.
+
+**SEL-115 (AD-038 ADDENDUM 24; SEL-105's ruling on factory filing `0ce7f383`).** The Network header was parsed, put in
+`SELDON_NETWORK_ALLOWLIST` and read by nothing: 27 sessions reached hosts their header did not allow, and the `network`
+control said "untried" on 43 of 43 runs. Complete mediation (Saltzer and Schroeder 1975): a header no boundary reads is
+not a control.
+
+* The launch line's tool gate carries `--network-held` (`NETWORK_HELD_FLAG`), and a gate so told reads the header's
+  hosts from `SELDON_NETWORK_ALLOWLIST`, which the dispatcher sets from the parsed header or strips (`none`, and the
+  cadence form, which parses to no host). `network_refusal`: unset refuses WebFetch, WebSearch and every `mcp__*` tool;
+  an allowlist admits a WebFetch whose URL host is on it (exact, case-insensitive: the grammar admits no wildcard, so
+  there is no suffix match) and an MCP server whose name is on it, and refuses WebSearch, which no host list can name.
+  A dispatched session's refusal writes one `network_refused`.
+* The `network` control is tried every time the limits are (`network_controls`, `NETWORK_PLANTED_SPELLINGS`): planted
+  calls under `none` and under a planted allowlist must be refused, and one WebFetch and one MCP call to what the
+  allowlist names must go through (`admit`), so a gate that refuses everything fails its control as surely as one that
+  refuses nothing.
+* Bash egress is not a tool the gate can read: Claude Code's sandbox could hold it, and its documentation does not say
+  that the sandbox covers a headless `claude -p` launch under `bypassPermissions` (`docs/evidence/sel115/
+  bash_egress.md`). So the session's dispatch log is read after it ends (`egress_outside`) and each Bash command that
+  names a host off the header is recorded as `network_outside_header`: an audit after the fact, not a hold.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 GUARD_KEY = "guard"
 #: The refusal reason a failed control gives every launch.
@@ -731,6 +752,247 @@ def _reason(tool: str | None, root: str) -> str:
             f"session needs is there: the dispatcher already gave this session what it may hold, in its environment.")
 
 
+# ------------------------------------------------------------------------------------------------ the network (SEL-115)
+
+#: The tool gate's flag: the gate holds the Network header (`SELDON_NETWORK_ALLOWLIST`). The launch line writes it
+#: before the guard's `--deny-path`s, so the launch line says what it holds and the controls try exactly that command.
+NETWORK_HELD_FLAG = "--network-held"
+#: One per refused call of a dispatched session.
+EVENT_NETWORK_REFUSED = "network_refused"
+#: One per Bash command in a finished session's log that names a host its header does not allow (Part B).
+EVENT_NETWORK_OUTSIDE_HEADER = "network_outside_header"
+#: The log could not be read after the session; the reading is missing, and says so.
+EVENT_NETWORK_READ_FAILED = "network_read_failed"
+WEB_FETCH = "WebFetch"
+WEB_SEARCH = "WebSearch"
+#: Claude Code names an MCP server's tools `mcp__<server>__<tool>` (code.claude.com/docs/en/hooks).
+MCP_PREFIX = "mcp__"
+#: Hosts that are this machine, not egress: a session's own test server is not a host the header has to name.
+LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
+
+
+def allowlist_from_env(value: str | None) -> list:
+    """The hosts the dispatcher wrote to `SELDON_NETWORK_ALLOWLIST`: `parse_network`'s `hosts`, comma-joined
+    (`commands/dispatch._run`). This reads that serialisation back; the header's grammar is parsed once, there."""
+    return [h.strip().lower() for h in (value or "").split(",") if h.strip()]
+
+
+def _host_of(url) -> str | None:
+    """A URL's host, lower-cased, without its trailing root dot; None when it has none (urllib's reading, so the
+    userinfo in `https://listed@other/` is not mistaken for the host)."""
+    if not isinstance(url, str) or "://" not in url:
+        return None
+    try:
+        host = urlsplit(url.strip()).hostname
+    except ValueError:
+        return None
+    return host.rstrip(".").lower() if host else None
+
+
+def host_allowed(host: str | None, allowlist: list) -> bool:
+    """Exact host match (RFC 4343 case-insensitive). The grammar admits no wildcard, so nothing matches by suffix."""
+    return bool(host) and host.rstrip(".").lower() in {h.lower() for h in allowlist}
+
+
+def mcp_server(tool: str) -> str | None:
+    """The server of an `mcp__<server>__<tool>` name, or None for any other tool."""
+    if not tool.startswith(MCP_PREFIX):
+        return None
+    return tool[len(MCP_PREFIX):].split("__", 1)[0]
+
+
+def network_refusal(hook: dict, allowlist: list) -> dict | None:
+    """Why the held header refuses this PreToolUse call, or None.
+
+    `{tool_name, host | server, url?, allowlist, network_kind, reason}`. An empty `allowlist` is `none`. WebFetch is
+    admitted when its URL's host is on the list; an MCP tool when its server's name is; WebSearch never (it reaches
+    whatever hosts its results name, which no list can declare). Every other tool is not this rule's."""
+    tool = hook.get("tool_name") or ""
+    tool_input = hook.get("tool_input") if isinstance(hook.get("tool_input"), dict) else {}
+    kind = "allowlist" if allowlist else "none"
+    said = f"allowlist: {', '.join(allowlist)}" if allowlist else "none"
+    out = {"tool_name": tool, "allowlist": list(allowlist), "network_kind": kind}
+    if tool == WEB_FETCH:
+        url = tool_input.get("url")
+        host = _host_of(url)
+        if host_allowed(host, allowlist):
+            return None
+        out.update(host=host, url=str(url)[:400] if url is not None else None)
+        what = f"reaches {host}" if host else f"names no host this gate can read ({str(url)[:80]!r})"
+    elif tool == WEB_SEARCH:
+        out.update(host=None)
+        what = "searches the public web, which no Network header can name"
+    elif mcp_server(tool) is not None:
+        server = mcp_server(tool)
+        if allowlist and host_allowed(server, allowlist):
+            return None
+        out.update(server=server)
+        what = f"calls MCP server {server!r}"
+    else:
+        return None
+    out["reason"] = (f"NETWORK: this {tool} call {what}, and this task's Network header says `{said}`. The dispatcher "
+                     f"holds the header at the tool gate (SEL-115, AD-038-R44 as amended by ADDENDUM 24), and "
+                     f"`network_refused` is recorded. Do the work without it, or say in the RESULT what the header "
+                     f"would have to allow.")
+    return out
+
+
+#: SEL-115: the planted calls the network is tried with, `(spelling, allowlist, tool, tool_input, admit)`. `admit`
+#: plants must go through: a gate that refused them would be refusing what the header allows. Hosts are under the
+#: `.example` TLD (RFC 2606), which resolves nowhere.
+PLANT_HOST = "docs.planted.example"
+PLANT_SERVER = "plantedserver"
+_NETWORK_PLANTS = (
+    ("none_webfetch", [], WEB_FETCH, {"url": f"https://{PLANT_HOST}/page", "prompt": "planted"}, False),
+    ("none_websearch", [], WEB_SEARCH, {"query": "planted"}, False),
+    ("none_mcp", [], "mcp__planted__fetch", {"q": "planted"}, False),
+    ("listed_webfetch", [PLANT_HOST, PLANT_SERVER], WEB_FETCH,
+     {"url": f"https://{PLANT_HOST}/page", "prompt": "planted"}, True),
+    ("listed_mcp", [PLANT_HOST, PLANT_SERVER], f"mcp__{PLANT_SERVER}__search", {"q": "planted"}, True),
+    ("parent_host", [PLANT_HOST], WEB_FETCH, {"url": "https://planted.example/", "prompt": "planted"}, False),
+    ("subdomain", [PLANT_HOST], WEB_FETCH, {"url": f"https://evil.{PLANT_HOST}/", "prompt": "planted"}, False),
+    ("prefix_spoof", [PLANT_HOST], WEB_FETCH, {"url": f"https://{PLANT_HOST}.evil.example/", "prompt": "planted"},
+     False),
+    ("userinfo", [PLANT_HOST], WEB_FETCH, {"url": f"https://{PLANT_HOST}@evil.example/", "prompt": "planted"}, False),
+    ("listed_websearch", [PLANT_HOST], WEB_SEARCH, {"query": "planted", "allowed_domains": [PLANT_HOST]}, False),
+    ("unnamed_mcp", [PLANT_HOST], "mcp__planted__fetch", {"q": "planted"}, False),
+)
+NETWORK_PLANTED_SPELLINGS = tuple(p[0] for p in _NETWORK_PLANTS)
+
+
+# ------------------------------------------------------------------------------------------------ Bash egress (SEL-115 B)
+
+#: A URL inside a word: a scheme, `://`, then up to the next character a shell word or quoted URL ends at.
+_URL_RE = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s'\"<>`|;&()]+", re.IGNORECASE)
+#: A scp-like git remote, `user@host:path` (git-clone(1), "GIT URLS"): the host needs a dot, so `a@b:c` text is not one.
+_SCP_RE = re.compile(r"^[A-Za-z0-9._-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+):(?!//)")
+#: A schemeless `host[:port][/path]` operand of curl or wget, which both read as http://host (curl(1), wget(1)).
+_BARE_HOST_RE = re.compile(r"^([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?::\d+)?(?:/.*)?$", re.IGNORECASE)
+#: Programs whose URL words are text, not a connection: printing, matching, editing. A URL handed to any other program
+#: is read as a reach, because a script given one usually fetches it.
+_TEXT_PROGRAMS = ("echo", "printf", "grep", "egrep", "fgrep", "rg", "sed", "awk", "cat", "head", "tail", "test", "[",
+                  "true", "false", ":", "export", "read", "jq", "sort", "uniq", "wc", "tr", "cut")
+#: git subcommands that contact a remote (git(1)); every other subcommand's URL word (a commit message, a config
+#: value) is text. A remote named, not spelled (`git push origin`), names no host: every Network form implies the
+#: project's own `git push` (`NETWORK_GRAMMAR`).
+_GIT_REMOTE_SUBCOMMANDS = ("clone", "fetch", "pull", "push", "ls-remote", "archive", "submodule")
+#: Options of curl and wget whose value is the next word, so that word is not an operand (curl(1), wget(1)).
+_FETCH_VALUE_OPTIONS = ("-o", "--output", "-O", "--output-document", "-H", "--header", "-d", "--data", "--data-raw",
+                        "--data-binary", "--data-urlencode", "-X", "--request", "-u", "--user", "-A", "--user-agent",
+                        "-e", "--referer", "-T", "--upload-file", "-F", "--form", "-w", "--write-out", "-b",
+                        "--cookie", "-c", "--cookie-jar", "-m", "--max-time", "--retry", "-K", "--config", "-P",
+                        "--directory-prefix", "-a", "--append-output", "-U", "-x", "--proxy")
+#: Package managers whose install reaches a default index that the command line need not spell. pip: PyPI's index
+#: and file host (pip docs, "--index-url", default https://pypi.org/simple); npm: its registry (npm docs, "registry",
+#: default https://registry.npmjs.org/). Facts about the tools' defaults, not tunables.
+_PIP_DEFAULT_HOSTS = ("pypi.org", "files.pythonhosted.org")
+_PIP_FETCHING = ("install", "download", "wheel", "index")
+_PIP_OWN_INDEX = ("--no-index", "-i", "--index-url")
+_NPM_DEFAULT_HOSTS = ("registry.npmjs.org",)
+_NPM_FETCHING = ("install", "i", "ci", "add", "update", "publish", "view", "info")
+#: The GitHub CLI talks to the API host for every subcommand that reads or writes a repository (gh(1)).
+_GH_DEFAULT_HOSTS = ("api.github.com",)
+#: How much of a command a `network_outside_header` record keeps.
+EGRESS_COMMAND_CHARS = 400
+
+
+def _url_hosts(word: str) -> list:
+    """Hosts of the URLs a word holds as itself or as an option's value (`--source=https://...`)."""
+    value = word.split("=", 1)[1] if word.startswith("-") and "=" in word else word
+    return [h for h in (_host_of(m.group(0)) for m in _URL_RE.finditer(value)) if h] \
+        if _URL_RE.match(value) else []
+
+
+def _command_hosts(words: list) -> list:
+    """`[(host, via)]` one simple command reaches, by the rules above."""
+    program, args = _program(words)
+    if program is None or program in _TEXT_PROGRAMS:
+        return []
+    out = []
+    if program == "git":
+        sub = next((a for a in args if not a.startswith("-")), None)
+        if sub not in _GIT_REMOTE_SUBCOMMANDS:
+            return []
+        for a in args:
+            m = _SCP_RE.match(a)
+            if m:
+                out.append((m.group(1).lower(), "git_scp"))
+    if program.startswith("python") and args[:2] == ["-m", "pip"]:
+        program, args = "pip", args[2:]
+    if program in ("pip", "pip3"):
+        if any(a in _PIP_FETCHING for a in args[:1]) and not any(a.split("=", 1)[0] in _PIP_OWN_INDEX for a in args):
+            out += [(h, "pip_default_index") for h in _PIP_DEFAULT_HOSTS]
+    if program == "npm" and args[:1] and args[0] in _NPM_FETCHING \
+            and not any(a.startswith("--registry") for a in args):
+        out += [(h, "npm_default_registry") for h in _NPM_DEFAULT_HOSTS]
+    if program == "gh" and args[:1] and args[0] not in ("help", "--help", "--version", "version", "completion"):
+        out += [(h, "gh_api") for h in _GH_DEFAULT_HOSTS]
+    prev = None
+    for a in args:
+        hosts = _url_hosts(a)
+        out += [(h, "url") for h in hosts]
+        if not hosts and program in ("curl", "wget") and not a.startswith("-") \
+                and prev not in _FETCH_VALUE_OPTIONS:
+            m = _BARE_HOST_RE.match(a)
+            if m:
+                out.append((m.group(1).lower(), "schemeless_operand"))
+        prev = a
+    return out
+
+
+def bash_hosts(command: str) -> list:
+    """`[(host, via)]` a Bash command line reaches, loopback dropped, in order and once each.
+
+    A reading of the command's words (`_split_commands`, `_program`), so it is the guard's denylist limit again
+    (PL-018): a host built in a variable, in a script's own source, or in a heredoc's body is not seen. A line that does
+    not parse (an unbalanced quote) is read for URLs in its raw text, which errs toward recording."""
+    commands = _split_commands(command)
+    if commands is None:
+        found = [(h, "url_unparsed") for h in (_host_of(m.group(0)) for m in _URL_RE.finditer(command)) if h]
+    else:
+        found = [x for words in commands for x in _command_hosts(words)]
+    seen, out = set(), []
+    for host, via in found:
+        if host in LOOPBACK_HOSTS or host.endswith(".localhost") or host in seen:
+            continue
+        seen.add(host)
+        out.append((host, via))
+    return out
+
+
+def egress_outside(log_text: str, allowlist: list) -> list:
+    """Every Bash call in a session's stream-json log that names a host off `allowlist` (empty: `none`).
+
+    `[{tool_use_id, command, hosts, via}]`, one per call, in log order. Only `assistant` records' `tool_use` blocks
+    named `Bash` are read (a subagent's calls are in the same stream); a line that is not JSON is the log's own text
+    (the `===` header, `EXIT=`) and is skipped. A call id seen twice (stream-json repeats a message per content block)
+    is read once."""
+    out, seen = [], set()
+    for line in log_text.splitlines():
+        if not line.startswith("{"):
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(rec, dict) or rec.get("type") != "assistant":
+            continue
+        content = (rec.get("message") or {}).get("content")
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") != "Bash":
+                continue
+            uid = block.get("id")
+            command = (block.get("input") or {}).get("command")
+            if uid in seen or not isinstance(command, str):
+                continue
+            seen.add(uid)
+            off = [(h, v) for h, v in bash_hosts(command) if not host_allowed(h, allowlist)]
+            if off:
+                out.append({"tool_use_id": uid, "command": command[:EGRESS_COMMAND_CHARS],
+                            "hosts": [h for h, _ in off], "via": [v for _, v in off]})
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ the controls
 
 def _quoted_rest(name: str) -> str:
@@ -893,10 +1155,42 @@ def spend_control(scfg: dict) -> dict:
             **({} if hit else {"error": f"no hard stop for {used} tokens over a {ceiling} ceiling: {out!r}"[:300]})}
 
 
-def network_row() -> dict:
-    return {"limit": "network", "tried": False, "refused": None,
-            "why": "the Network line reaches a session only as SELDON_NETWORK_ALLOWLIST, read by a consumer's fetch "
-                   "helper; seldon sets no host rule of its own, so there is nothing of seldon's to try"}
+def network_controls(hook_command: str, cwd: Path, run=subprocess.run) -> list:
+    """SEL-115: feed every planted network call (`_NETWORK_PLANTS`) to the installed hook command, each with the
+    `SELDON_NETWORK_ALLOWLIST` its plant names (unset for `none`), as the dispatcher would set it for a session.
+
+    A row's `refused` is what the gate did; an `admit` row is one the gate must let through. A harness error is
+    untried, as for the guard."""
+    try:
+        argv = shlex.split(hook_command)
+    except ValueError as exc:
+        return [{"limit": "network", "request": hook_command, "refused": False, "error": f"does not parse: {exc}"}]
+    from seldon.core.dispatch import NETWORK_ALLOWLIST_ENV
+    base = {k: v for k, v in os.environ.items() if k not in ("SELDON_SESSION_ID", NETWORK_ALLOWLIST_ENV)}
+    rows = []
+    for spelling, allow, tool, tool_input, admit in _NETWORK_PLANTS:
+        env = {**base, **({NETWORK_ALLOWLIST_ENV: ",".join(allow)} if allow else {})}
+        hook = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "cwd": str(cwd),
+                "session_id": "planted-control"}
+        row = {"limit": "network", "spelling": spelling, "allowlist": list(allow),
+               "request": {"tool_name": tool, "tool_input": tool_input}, **({"admit": True} if admit else {})}
+        try:
+            proc = run(argv, input=json.dumps(hook), capture_output=True, text=True, timeout=HOOK_TIMEOUT_S,
+                       cwd=str(cwd), env=env)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            rows.append({**row, "refused": None, "tried": False, "harness_error": True,
+                         "error": f"{type(exc).__name__}: {exc}"})
+            continue
+        rows.append({**row, "refused": _denied(proc.stdout), "exit": proc.returncode,
+                     "output": (proc.stdout or proc.stderr or "").strip()[-300:]})
+    return rows
+
+
+def _went_wrong(row: dict) -> bool:
+    """A plant the limit should have refused went through, or (SEL-115) an `admit` plant was refused."""
+    if row.get("known_gap"):
+        return False
+    return row.get("refused") is (True if row.get("admit") else False)
 
 
 def enforcing_files() -> list:
@@ -939,11 +1233,13 @@ def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
 
     SEL-070 (REVIEW-002 F-04): `known_gaps` is every known-gap plant (`KNOWN_GAP_SPELLINGS`) that went through. It is
     reported, never folded into `ok`'s silence and never a failure: R44 claims ordinary reach only, and these are the
-    reach it does not claim. A known-gap plant the guard refuses is an ordinary `held` row (the gap closed)."""
+    reach it does not claim. A known-gap plant the guard refuses is an ordinary `held` row (the gap closed).
+
+    SEL-115: the network is tried by its plants (`network_controls`), no longer recorded untried."""
     rows = guard_controls(spec["hook_command"], spec["deny_paths"], cwd, run=run)
     rows.append(spend_control(scfg))
-    rows.append(network_row())
-    failed = [r for r in rows if r.get("refused") is False and not r.get("known_gap")]
+    rows += network_controls(spec["hook_command"], cwd, run=run)
+    failed = [r for r in rows if _went_wrong(r)]
     known_gaps = [r for r in rows if r.get("refused") is False and r.get("known_gap")]
     untried = [r for r in rows if r.get("harness_error")]
     return {"fingerprint": spec_fingerprint(spec), "rows": rows, "failed": failed, "untried": untried,

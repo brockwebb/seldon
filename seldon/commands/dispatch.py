@@ -2783,7 +2783,9 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
     # SEL-054 (AD-038-R44): the session guard's paths ride on the tool gate's own command line, so the launch line says
     # what it guards and the planted controls (`try_limits`) try exactly the command a session runs.
     from seldon.core import controls as CT
-    guard = tuple(a for path in CT.guard_paths(cfg) for a in ("--deny-path", path))
+    # SEL-115 (AD-038-R44 as amended by ADDENDUM 24): the gate holds the Network header, which `_run` puts in the
+    # session's `SELDON_NETWORK_ALLOWLIST` (or strips, for `none`). The flag comes first, so the line reads what it holds.
+    guard = (CT.NETWORK_HELD_FLAG,) + tuple(a for path in CT.guard_paths(cfg) for a in ("--deny-path", path))
     # SEL-095: `hook_limit` (`_stop_hook_limit`) raises the hook's timeout to the sum of the stops it runs.
     stop_timeout = int(hook_limit["timeout_s"]) if hook_limit else int(scfg["stop_gate_timeout_s"])
     hooks = {"Stop": [{"hooks": [hook("stop-gate", stop_timeout)]}],
@@ -2969,7 +2971,39 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
                     if on_reap:
                         on_reap(reap, proc.pid, sig)
         fh.write(f"\nEXIT={returncode}\n")
+    # SEL-115 Part B: the Bash egress the tool gate cannot read, read from this session's log against its header.
+    _read_egress(project_dir, log_path, start, child_session_id, network_allowlist)
     return returncode
+
+
+def _read_egress(project_dir: Path, log_path: Path, offset: int, child_session_id: str,
+                 network_allowlist: list | None) -> list:
+    """SEL-115 Part B (AD-038 ADDENDUM 24): read the session's log from `offset` against its Network header and
+    record one `network_outside_header` per Bash command naming a host off it (`controls.egress_outside`).
+
+    Only a session the dispatcher launched is read: its `dispatch_launched` names the task, and `network_allowlist` is
+    the list `_run` put in the session's environment (empty is `none`). A log that cannot be read records
+    `network_read_failed`, so a missing reading is visible rather than read as a clean one."""
+    from seldon.core import controls as CT
+    from seldon.core.events import read_events
+    launch = QS.launch_for_session(read_events(project_dir), child_session_id)
+    if launch is None:
+        return []
+    task_id = launch["payload"]["task_id"]
+    allow = list(network_allowlist or [])
+    base = {"task_id": task_id, "child_session_id": child_session_id, "allowlist": allow,
+            "network_kind": "allowlist" if allow else "none", "log_path": str(log_path)}
+    try:
+        with log_path.open("r", encoding="utf-8", errors="replace") as fh:
+            fh.seek(offset)
+            text = fh.read()
+    except OSError as exc:
+        _emit(project_dir, None, CT.EVENT_NETWORK_READ_FAILED, {**base, "error": f"{type(exc).__name__}: {exc}"})
+        return []
+    found = CT.egress_outside(text, allow)
+    for f in found:
+        _emit(project_dir, None, CT.EVENT_NETWORK_OUTSIDE_HEADER, {**base, **f})
+    return found
 
 
 def _reap_group(proc) -> str:
@@ -3676,8 +3710,10 @@ def dispatch_controls():
     # change to seldon.yaml.
     _record_limits(project_dir, None, cfg, spec, out, by="controls")
     for r in out["rows"]:
+        # SEL-115: an `admit` plant holds when it goes through and fails when it is refused.
         verdict = ("untried" if r.get("refused") is None else
-                   ("held" if r["refused"] else ("GAP" if r.get("known_gap") else "FAILED")))
+                   ("FAILED" if CT._went_wrong(r) else
+                    ("admitted" if r.get("admit") else ("held" if r["refused"] else "GAP"))))
         req = r.get("request")
         why = r.get("error") or r.get("why")
         label = f"{r['limit']}{'/' + r['spelling'] if r.get('spelling') else ''}"
