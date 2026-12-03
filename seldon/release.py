@@ -254,6 +254,12 @@ def rollback(home_dir) -> dict:
     return {"from": was.name if was is not None else None, "to": back.name}
 
 
+def resolve_commit(checkout, rev: str) -> str:
+    """The full commit `rev` names in `checkout`; raises when it names none."""
+    return _must(_git(Path(checkout), "rev-parse", "--verify", f"{rev}^{{commit}}"), f"{rev} is not a commit in "
+                                                                                     f"{checkout}")
+
+
 def newest_package_commit(checkout, branch: str) -> str | None:
     """The newest commit on `branch` that touches the package or what installs it (`PACKAGE_PATHS`)."""
     out = _must(_git(Path(checkout), "log", "-1", "--format=%H", branch, "--", *PACKAGE_PATHS),
@@ -343,7 +349,12 @@ def repin() -> None:
         return
     if not _started_as_console_script() or os.environ.get(PINNED_ENV):
         return
-    picked = resolve(os.environ, home())
+    try:
+        picked = resolve(os.environ, home())
+    except ReleaseError as exc:
+        # A broken `current` (a link to something that is not a release) must not stop every dispatcher: a process
+        # that runs nothing is worse than one that runs the live checkout and says so (filing `a16f4a24`).
+        picked = {"root": None, "sha": None, "why": f"current is unreadable: {exc}", "note": None}
     if picked["note"]:
         sys.stderr.write(f"release: {picked['note']}; running current {picked['sha']}\n")
     if picked["root"] is None:

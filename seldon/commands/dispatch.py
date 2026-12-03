@@ -1059,6 +1059,9 @@ def dispatch_once(dry_run):
         if not dry_run:
             _standing_cleared(project_dir, cfg, "lease_held")
         _push_reset(project_dir)
+        if not dry_run:
+            # SEL-114 (AD-037-R26, R27): under the pass lease and before anything is launched.
+            _release_step(project_dir, session_id, cfg)
         try:
             # AD-038-R20: the pass reads the tree only while it holds the filing lock, so it never sees a task file
             # between its write and its registration; it releases the lock before it launches anything.
@@ -1083,6 +1086,69 @@ def dispatch_once(dry_run):
             lease.__exit__(None, None, None)
     finally:
         driver.close()
+
+
+#: SEL-114: the standing-condition file of a pass that runs the live checkout (beside the lease, gitignored runtime state).
+RELEASE_UNPINNED_STATE_FILE = "release_unpinned.json"
+
+
+def _release_step(project_dir, session_id, cfg) -> None:
+    """SEL-114 (AD-037-R26, R27), a pass's two release duties.
+
+    1. A pass that runs the live checkout says so: `repin()` printed `release: unpinned (<why>)` and left the why in
+       the environment; the first pass of each why writes one `release_unpinned` record, later passes write nothing
+       (a standing condition, DN-006 ADDENDUM_03's rule, as `_api_key_present` does), and a pass that runs a release
+       clears it.
+    2. Seldon's own pass (this project is the checkout this code comes from) builds, smokes and promotes the branch's
+       newest package commit when `current` is not it (`seldon.commands.release.promote_if_due`).
+    """
+    from seldon import release as REL
+    state_path = D.config_path(project_dir, cfg["lease_file"]).parent / RELEASE_UNPINNED_STATE_FILE
+    why = os.environ.get(REL.UNPINNED_ENV)
+    if why:
+        if _read_state(state_path).get("why") != why:
+            _emit(project_dir, session_id, REL.EVENT_RELEASE_UNPINNED,
+                  {"why": why, "code": str(REL.package_root())})
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text(json.dumps({"why": why, "first_seen": _now()}) + "\n", encoding="utf-8")
+    elif REL.running() and state_path.is_file():
+        state_path.unlink()
+        click.echo(f"release: running {REL.running()['sha'][:12]}; the unpinned condition is cleared")
+    if Path(project_dir).resolve() == Path(REL.source_checkout()).resolve():
+        _promote_release(project_dir, session_id, cfg)
+
+
+def _promote_release(project_dir, session_id, cfg) -> None:
+    from seldon import release as REL
+    from seldon.commands import release as RC
+    from seldon.core.events import read_events
+
+    def held_before(sha: str) -> bool:
+        return any(e.get("event_type") == REL.EVENT_RELEASE_HELD and (e.get("payload") or {}).get("sha") == sha
+                   for e in read_events(project_dir))
+
+    def notify(payload: dict) -> None:
+        message = (f"release {payload['sha'][:12]} held: {payload['repository']}: {payload['last_line']}; "
+                   f"consumers stay on {payload['current'] or 'the live checkout'}")
+        click.echo(f"release: HELD {message}", err=True)
+        _run_notifier(project_dir, session_id, cfg, {
+            "SELDON_NOTIFY_TASK_ID": f"release:{payload['sha'][:12]}", "SELDON_NOTIFY_TASK_NAME": "seldon release",
+            "SELDON_NOTIFY_OK": "false", "SELDON_NOTIFY_OUTCOME": REL.EVENT_RELEASE_HELD,
+            "SELDON_NOTIFY_MESSAGE": message, "SELDON_NOTIFY_RESULT_PATH": "", "SELDON_NOTIFY_LOG_PATH": "",
+            "SELDON_NOTIFY_WALL_SECONDS": "0"}, task_id=f"release:{payload['sha'][:12]}",
+            label=REL.EVENT_RELEASE_HELD)
+    try:
+        out = RC.promote_if_due(project_dir, cfg["branch"], REL.home(),
+                                lambda t, p: _emit(project_dir, session_id, t, p), notify, held_before)
+    except REL.ReleaseError as exc:
+        # Printed every pass while it lasts (it names a defect in the checkout or the releases home); the
+        # consumers keep running what `current` names, or the live checkout, as before.
+        click.echo(f"release: NOT promoted: {exc}", err=True)
+        return
+    if out["outcome"] == "promoted":
+        click.echo(f"release: promoted {out['from'] or '(none)'} -> {out['to']} (release_promoted)")
+    elif out["outcome"] == "held_before":
+        click.echo(f"release: {out['sha'][:12]} was held; current stays (`seldon release status`)")
 
 
 @dispatch_group.command("redrive")

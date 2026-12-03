@@ -1,0 +1,140 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_____________ test_registered_repositories_come_from_the_one_list ______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_registered_repositories_c0')
+
+    def test_registered_repositories_come_from_the_one_list(tmp_path):
+>       from seldon.commands import release as RC
+E       ImportError: cannot import name 'release' from 'seldon.commands' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/commands/__init__.py)
+
+tests/test_sel114_promotion.py:109: ImportError
+___ test_the_first_pass_builds_smokes_and_promotes_the_newest_package_commit ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_first_pass_builds_smo0')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_first_pass_builds_smo0/releases')
+
+    def test_the_first_pass_builds_smokes_and_promotes_the_newest_package_commit(tmp_path, home):
+        from seldon import release as REL
+        src, sha = _world(tmp_path, {"good": True, "quiet": False})
+        rec = Recorder()
+>       out = _cycle(src, home, rec)
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_promotion.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_first_pass_builds_smo0/seldon')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_first_pass_builds_smo0/releases')
+rec = <tests.test_sel114_promotion.Recorder object at 0x1076282c0>
+
+    def _cycle(src, home, rec):
+>       from seldon.commands import release as RC
+E       ImportError: cannot import name 'release' from 'seldon.commands' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/commands/__init__.py)
+
+tests/test_sel114_promotion.py:104: ImportError
+_ test_a_candidate_that_fails_its_smoke_is_held_and_current_stays_where_it_was _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_a_candidate_that_fails_it0')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_a_candidate_that_fails_it0/releases')
+
+    def test_a_candidate_that_fails_its_smoke_is_held_and_current_stays_where_it_was(tmp_path, home):
+        from seldon import release as REL
+        src, sha0 = _world(tmp_path, {"good": True})
+        rec = Recorder()
+>       _cycle(src, home, rec)
+
+tests/test_sel114_promotion.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_a_candidate_that_fails_it0/seldon')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_a_candidate_that_fails_it0/releases')
+rec = <tests.test_sel114_promotion.Recorder object at 0x107886510>
+
+    def _cycle(src, home, rec):
+>       from seldon.commands import release as RC
+E       ImportError: cannot import name 'release' from 'seldon.commands' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/commands/__init__.py)
+
+tests/test_sel114_promotion.py:104: ImportError
+_____________ test_the_smoke_imports_every_module_of_the_candidate _____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_smoke_imports_every_m0')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_the_smoke_imports_every_m0/releases')
+
+    def test_the_smoke_imports_every_module_of_the_candidate(tmp_path, home):
+>       from seldon.commands import release as RC
+E       ImportError: cannot import name 'release' from 'seldon.commands' (/Users/brock/GitHub/seldon/.claude/worktrees/hidden-mixing-widget/seldon/commands/__init__.py)
+
+tests/test_sel114_promotion.py:157: ImportError
+______________ test_status_build_promote_and_rollback_by_command _______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_status_build_promote_and_0')
+home = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_status_build_promote_and_0/releases')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107886e40>
+
+    def test_status_build_promote_and_rollback_by_command(tmp_path, home, monkeypatch):
+        from click.testing import CliRunner
+        from seldon import release as REL
+        from seldon.cli import main
+        src, sha0 = _world(tmp_path, {"good": True})
+        sha1 = _commit(src, {"seldon/mod.py": "X = 2\n"}, "b")
+        runner = CliRunner()
+        r = runner.invoke(main, ["release", "build", sha0, "--checkout", str(src), "--branch", "main"])
+>       assert r.exit_code == 0, r.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result ModuleNotFoundError("No module named 'seldon.commands.release'")>.exit_code
+
+tests/test_sel114_promotion.py:176: AssertionError
+_ test_planted_control_a_sweep_after_the_merge_loads_the_merged_configuration_with_the_old_code _
+
+merged_config = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_planted_control_a_sweep_a0/seldon/proj')
+
+    def test_planted_control_a_sweep_after_the_merge_loads_the_merged_configuration_with_the_old_code(merged_config):
+        from seldon.commands import dispatch_worktree as W
+        from seldon.core.dispatch import DispatchConfigError
+        with pytest.raises(DispatchConfigError, match="premise_wait_timeout_s"):
+>           W.sweep_after_merge(merged_config, None, {"writes": ["docs/design/x.md"]})
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'sweep_after_merge'
+
+tests/test_sel114_promotion.py:211: AttributeError
+_ test_seldons_own_pass_ends_after_a_merge_that_changed_its_code_or_configuration _
+
+merged_config = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_seldons_own_pass_ends_aft0/seldon/proj')
+capsys = <_pytest.capture.CaptureFixture object at 0x162a6fa10>
+
+    def test_seldons_own_pass_ends_after_a_merge_that_changed_its_code_or_configuration(merged_config, capsys):
+        from seldon.commands import dispatch_worktree as W
+>       assert W.sweep_after_merge(merged_config, None, {"writes": ["seldon.yaml", "seldon/core/stations.py"]}) == []
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'sweep_after_merge'
+
+tests/test_sel114_promotion.py:216: AttributeError
+_______ test_another_projects_merge_of_its_own_seldon_yaml_still_sweeps ________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-4915/test_another_projects_merge_of0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x162a6ff20>
+
+    def test_another_projects_merge_of_its_own_seldon_yaml_still_sweeps(tmp_path, monkeypatch):
+        """The rule is about the checkout this process's code comes from; a consumer's seldon.yaml is read by the release."""
+        from seldon import release as REL
+        from seldon.commands import dispatch_worktree as W
+        from tests.dispatch_scaffold import make_project
+        p = make_project(tmp_path / "consumer")
+        monkeypatch.setattr(REL, "source_checkout", lambda root=None: tmp_path / "elsewhere")
+>       assert W.own_code_moved(p, ["seldon.yaml", "seldon/x.py"]) == []
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'own_code_moved'
+
+tests/test_sel114_promotion.py:227: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel114_promotion.py::test_registered_repositories_come_from_the_one_list
+FAILED tests/test_sel114_promotion.py::test_the_first_pass_builds_smokes_and_promotes_the_newest_package_commit
+FAILED tests/test_sel114_promotion.py::test_a_candidate_that_fails_its_smoke_is_held_and_current_stays_where_it_was
+FAILED tests/test_sel114_promotion.py::test_the_smoke_imports_every_module_of_the_candidate
+FAILED tests/test_sel114_promotion.py::test_status_build_promote_and_rollback_by_command
+FAILED tests/test_sel114_promotion.py::test_planted_control_a_sweep_after_the_merge_loads_the_merged_configuration_with_the_old_code
+FAILED tests/test_sel114_promotion.py::test_seldons_own_pass_ends_after_a_merge_that_changed_its_code_or_configuration
+FAILED tests/test_sel114_promotion.py::test_another_projects_merge_of_its_own_seldon_yaml_still_sweeps
+8 failed in 4.79s

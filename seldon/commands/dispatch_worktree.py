@@ -2293,8 +2293,38 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     S._notify(project_dir, session_id, cfg, done, name,
               outcome=BREAKER_MERGED if finish.get("breaker") else "merged")
     # FRICTION-002 Part B: the merged task's worktree is removed by the sweep, which keeps the branch.
-    sweep(project_dir, session_id)
+    sweep_after_merge(project_dir, session_id, merge)
     S._record_and_push(project_dir, config, cfg)
+
+
+#: SEL-114 (AD-037-R29): the paths whose change at a merge in seldon's own checkout ends the pass that made it.
+OWN_CODE_PATHS = ("seldon/", "pyproject.toml")
+OWN_CONFIG_PATHS = ("seldon.yaml",)
+
+
+def own_code_moved(project_dir, writes) -> list:
+    """The merge's paths that change the code or configuration this process runs, when `project_dir` is the checkout
+    its code comes from (seldon's own; a release names it as its source). `[]` in any other project: a consumer's
+    `seldon.yaml` is read by the release it runs, which a merge there does not change."""
+    from seldon import release as REL
+    if Path(project_dir).resolve() != Path(REL.source_checkout()).resolve():
+        return []
+    return sorted(w for w in writes or [] if w.startswith(OWN_CODE_PATHS) or w in OWN_CONFIG_PATHS)
+
+
+def sweep_after_merge(project_dir, session_id, merge: dict) -> list:
+    """The sweep after a merge, unless the merge changed the code or configuration this pass runs (AD-037-R29).
+
+    On 2026-11-29 and 11-30 seldon's own pass merged a task that added a `dispatch.stations` key with the code that
+    reads it, then loaded the merged `seldon.yaml` here with the code it started with and exited 1 on "unknown
+    key(s)". The merge is recorded and pushed by the caller; the sweep, and any further reading of the tree, is the next
+    pass's, which starts on the merged code (or, once released, on the release that includes it)."""
+    moved = own_code_moved(project_dir, merge.get("writes"))
+    if moved:
+        click.echo(f"sweep: not run: this merge changed what this pass runs ({', '.join(moved[:5])}"
+                   f"{' ...' if len(moved) > 5 else ''}); the sweep is the next pass's (AD-037-R29)")
+        return []
+    return sweep(project_dir, session_id)
 
 
 def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
@@ -2368,7 +2398,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
                err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome="return_unfiled")
-    sweep(project_dir, session_id)
+    sweep_after_merge(project_dir, session_id, merge)
     S._record_and_push(project_dir, config, cfg)
 
 
