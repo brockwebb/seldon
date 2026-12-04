@@ -19,7 +19,7 @@ Recall used: seldon:AD-036-R40, seldon:AD-036-R14, seldon:2026-12-02_SEL-111_a_t
 - AD-036-R13, R37, AD-038-R16 and AD-034-R19 were read and did not change the approach.
 
 Spend: 185,727 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 1,396 s), against the
-0.9M estimate. The Part B figure is in its part-complete record.
+0.9M estimate; 209,054 tokens at the Part B boundary (wall 4,035 s, most of it the 42-minute suite).
 
 ## What changed
 
