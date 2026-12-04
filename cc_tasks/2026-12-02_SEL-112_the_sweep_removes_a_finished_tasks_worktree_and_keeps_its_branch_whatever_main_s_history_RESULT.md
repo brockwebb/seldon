@@ -173,3 +173,32 @@ Release clones under `SELDON_RELEASES_HOME` are not counted.
 - **Branch retirement.** `git cherry main <branch>` (patch-id equivalence) would tell a rebased branch's commits from
   unlanded ones. It was not used here because SEL-105 measured it at over 120 s across 21 trees, and the task permits
   only `-d`.
+
+## For factory
+
+**Title:** read SEL-112's answer to filing dd54e2e6: a finished task's worktree is swept whatever its branch's ancestry
+**Spend:** est. 0.1M tokens. Basis: one zero-token script factory already has (`scripts/disk_where.py`) and one RESULT; no model calls of its own.
+**Parts:** A 1.00.
+
+The filing asked when a kept or finished worktree is removed, by whom, and what test says its work is safe to drop
+when a rebase leaves its branch tip off main's history. SEL-112 answered it in seldon's dispatcher (AD-034-R54): for
+a task that is `completed`, `superseded` or `withdrawn`, or recorded `merged`, the repository's own dispatcher removes
+the worktree directory at the start of a pass when no tracked file in it is modified, whatever the branch's ancestry.
+The branch is deleted only when `git branch -d` accepts it and is otherwise kept (`branch_kept: true` on the
+`worktree_removed` record). Untracked and ignored files it discards are named on that record. A redriven task
+(`proposed`, `accepted`), an `in_progress` or `blocked` task, a tree a live lease or process names, and a tree no
+dispatcher record names all stay. The rule runs in every consumer through the seldon release its console script runs
+(`seldon release status`, `current`), so factory changes no file or setting for it and has no repin step.
+
+Steps:
+
+0. Check that the rule is in the release factory runs: `python -m seldon release status` names `current`, and
+   `grep -q branch_in_main ~/.seldon/releases/current/seldon/commands/dispatch_worktree.py` passes. If it does not,
+   stop and say so in the RESULT: the rule has not reached factory yet.
+1. Re-run `scripts/disk_where.py` (zero tokens) and put its table beside FAC-122R's (`docs/evidence/fac122/where.md`)
+   in this task's evidence: worktrees and GB per repository then and now.
+2. For each worktree still on disk under any portfolio repository's `.claude/worktrees/`, give the reason it stays
+   from the record: its task's state, a live lease or process, a modified tracked file, or no dispatcher record (an
+   operator's tree). Count the `worktree_removed` events with `branch_kept: true` written since SEL-112 merged.
+3. Remove no worktree and delete no branch by hand. A tree that stays for a reason the rule above does not name is a
+   finding for seldon: file it with `seldon cc file`, not a fix here.

@@ -146,3 +146,39 @@ wrote theirs (`seldon decision amend` from a subprocess list).
 - `7fd167b3`: the pending amend records for AD-038-R44 and R45.
 - `225a70ac`: the replay audit-only entries.
 - This RESULT.
+
+## For factory
+
+**Title:** read SEL-115's answer to filing 0ce7f383: the Network header is held at the tool gate, and Bash egress is read against it
+**Spend:** est. 0.15M tokens. Basis: a zero-token read of factory's open task files and its guards tally, plus addenda where a header is short; no model calls of its own.
+**Parts:** A 1.00.
+
+The filing asked whether the dispatcher can turn each Network form into the launch's own rules. SEL-115 answered it
+in seldon's dispatcher (AD-038 ADDENDUM 24, AD-038-R44 and R45), which factory runs through seldon's current release:
+
+- **Held at the tool gate.** Every dispatched session's PreToolUse gate now carries `--network-held`. Under
+  `Network: none` it refuses WebFetch, WebSearch and every `mcp__*` tool. Under an allowlist it admits a WebFetch whose
+  URL host is exactly on the list (no suffix match) and an MCP tool whose server name is on the list, and refuses
+  WebSearch and everything else of those three kinds. Each refusal is one `network_refused` event. MCP servers whose
+  names are not valid host names (`claude_ai_*`, `plugin_*`) are refused under every header.
+- **Bash is read, not held.** After a session ends, its dispatch log is read against its header, and each Bash command
+  naming a host off the header is one `network_outside_header` event (`network_read_failed` when the log cannot be
+  read). The documentation does not say whether Claude Code's sandbox applies to a headless `claude -p` launch, so the
+  sandbox is not configured.
+- **The control is tried.** `limits_tried` no longer marks the network untried: eleven planted calls are refused and
+  two admitted at each launch.
+
+What factory does:
+
+0. Check that the gate is in the release factory runs: `grep -q network_refusal ~/.seldon/releases/current/seldon/core/controls.py`
+   passes. If it does not, stop and say so in the RESULT.
+1. Read every factory task file that is `proposed`, `accepted` or `blocked` (zero tokens) for work that needs the
+   web or an MCP server: a WebFetch or WebSearch, a URL to fetch, an `mcp__` tool, or a step a connector serves. List
+   each whose `**Network:**` header does not admit what it needs; under the gate above that session will be refused.
+2. For each listed task, file an addendum with `seldon cc file` that corrects its Network header to name the hosts or
+   MCP server it needs, or that removes the step if it can be done without the network. A need no header can name (a
+   web search, a `claude_ai_*` or `plugin_*` server) is a finding for seldon: file it with `seldon cc file`, not an
+   addendum.
+3. Point FAC-139's guards tally (`docs/evidence/fac139/guards_tally.json`) at the new records: count
+   `network_refused`, `network_outside_header` and `network_read_failed` events per repository since SEL-115 merged,
+   and record the counts in this task's evidence.

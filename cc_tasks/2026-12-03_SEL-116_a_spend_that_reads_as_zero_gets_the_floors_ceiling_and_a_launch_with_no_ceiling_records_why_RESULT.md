@@ -66,3 +66,23 @@ main `32b357e3`'s fixture once exactly those two keys are removed (`docs/evidenc
 - Filings `2aa30e8a` and `0ce7f383` were not answered here (the task's What NOT to do).
 - A floor of zero cannot occur (`spend_floor` takes the median of positive readings only), so a zero estimate with a
   measured floor always gets a positive ceiling.
+
+## For factory
+
+**Title:** read SEL-116's answer to filing 56b7439a: a Spend that reads as zero gets the floor's ceiling
+**Nothing to build:** the change is in seldon's dispatcher, which factory runs through seldon's current release; no factory file, setting or task header changes.
+
+The filing asked what ceiling a launch gets when its Spend reads as zero, and whether a launch with no ceiling should
+be recorded. SEL-116 answered both in `seldon/core/stations.py` `spend_ceiling`:
+
+- A Spend that reads as zero is an estimate below the measured floor, so the ceiling is `max(0, floor) x factor`,
+  the formula the floor already binds by (`binding: floor`). The factor and the floors are unchanged.
+- A ceiling is absent in two cases only, and each is now on the record as `ceiling_absent: {reason, estimate}` in
+  the `dispatch_launched` and `stop_gate` records: `estimate_unreadable` (no estimate; registration's c4 already
+  refuses that) and `zero_estimate_no_floor` (a zero estimate before any floor is measured).
+- The inspector's hard stop now measures the floor for a zero estimate too, so a zero-Spend session above the floor's
+  ceiling gets the `spend_ceiling` hard stop.
+
+FAC-139's count `launched_with_no_spend_ceiling` can read `ceiling_absent` from `dispatch_launched` from now on,
+instead of inferring it from the Spend line. That is a reading change factory may make when it next runs the tally;
+it is not a task this return asks for.

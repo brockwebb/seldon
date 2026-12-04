@@ -145,3 +145,24 @@ No repository's record fails to count, so there is no `For <repository>` line. N
   `2026-12-02_filing_from_factory_a_pass_that_cannot_read_its_opt_in_refuses_the_check_in_and_deferrals_are_written_only_to_a_rotating_log.md`
   is not answered. Its watchdog, streak, deferral and model-role items wait for their own ruling.
 - No `for_operator` item was written.
+
+## For factory
+
+**Title:** read SEL-113's answer to filing a16f4a24: a pass whose parallel opt-in does not count runs at one lane
+**Nothing to build:** the change is in seldon's dispatcher, which factory runs through seldon's current release; factory's own opt-in record factory:F-061 counts, so no factory file or setting changes.
+
+The filing's four items, as SEL-113 answered them:
+
+1. and 2. A `max_parallel > 1` project whose R9 opt-in record does not count is no longer refused every pass
+   (`dispatch_refused`, `parallel_not_opted_in`). The pass is held to one lane: it runs `pass_parallel` with a launch
+   cap of 1, still classifies and reaps the worktree tasks already in flight (R30 landing included), and writes one
+   `parallel_held_to_one` event naming `held_by` and the record that does not count. `seldon dispatch status` prints
+   "held to one lane". A reader change like `sel_083`'s now costs factory its second lane, not all dispatch.
+3. Because the held pass still launches, factory's check-ins still run while a hold lasts, and the hold is on the
+   record as `parallel_held_to_one` events, which a check-in can count.
+4. Every registered repository's opt-in was read on 2026-12-03T14:38Z (`docs/evidence/sel113/opt_ins.md` in seldon):
+   factory is the only repository at `max_parallel: 2`, and its record `factory:F-061` counts. No repository has a
+   finding.
+
+The overlapping filing (a pass that cannot read its opt-in refuses the check-in, and deferrals are written only to a
+rotating log) is not answered by SEL-113; its streak, deferral and model-role items wait for their own ruling.
