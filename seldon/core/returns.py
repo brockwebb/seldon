@@ -69,7 +69,41 @@ DEFAULT_HEADERS = {
     "Network": "none beyond git.",
     "Framework layer served (DN-005 §5 rule 1)": "none (machine infrastructure).",
     "Parts": "A 1.00.",
+    # SEL-126 (filing 99960d24, factory FAC-158/206/210/223): a return applies a landed change and writes its own
+    # RESULT and evidence, so it is not exclusive. Without this line `parse_concurrency` read the return under
+    # `dispatch.concurrency: declared` as exclusive (AD-034-R1), and one long task held the consumer's whole queue.
+    # Its `Touches` names the return's own evidence directory and needs the return's token, which is allocated after
+    # the headers are merged, so `write_return` adds it (`default_touches`) where the token is known.
+    "Exclusive": "no",
 }
+
+#: SEL-126: the header `write_return` fills from the return's token when nothing set it and the return is not exclusive.
+HEADER_TOUCHES = "Touches"
+
+
+def default_touches(token: str) -> str:
+    """The return's own evidence directory, `docs/evidence/<token lower case, no hyphen>/`: the form factory files
+    its tasks' Touches by (FAC-200; `docs/evidence/fac206/`, `fac06r/`). A RESULT needs no Touches entry there."""
+    return f"docs/evidence/{str(token).lower().replace('-', '')}/"
+
+
+def _with_default_touches(headers: dict, token: str) -> dict:
+    """`headers` with `Touches` placed right after `Exclusive`, when nothing set Touches and Exclusive reads `no`.
+
+    An `Exclusive: yes` (a section or `returns.headers`) runs alone and is left naming no write set; a Touches set by
+    either is kept as written."""
+    from seldon.core.dispatch import _EXCLUSIVE_RE
+    if HEADER_TOUCHES in headers:
+        return headers
+    m = _EXCLUSIVE_RE.match(str(headers.get("Exclusive", "")))
+    if not m or m.group("v").lower() != "no":
+        return headers
+    out = {}
+    for k, v in headers.items():
+        out[k] = v
+        if k == "Exclusive":
+            out[HEADER_TOUCHES] = default_touches(token)
+    return out
 
 #: SEL-052: a `For <consumer>` section header saying the consumer has nothing to build, with the reason. The return
 #: is still written and registered (it is the record that the answer reached the consumer), then walked to
@@ -771,6 +805,8 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     try:
         alloc = N.allocate(answered.root, driver, database, _prefix_for(answered, prefix, driver, database))
         token = alloc["token"]
+        # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
+        headers = _with_default_touches(headers, token)
         after = latest_open(driver, database)
         date = datetime.now(timezone.utc).date().isoformat()
         rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
