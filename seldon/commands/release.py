@@ -99,8 +99,12 @@ def smoke(root: Path, sha: str, repos: dict, python: str = sys.executable) -> di
     def failed(repository, last_line, code):
         return {"ok": False, "repository": repository, "last_line": last_line, "exit_code": code, "ran": ran,
                 "skipped": skipped}
-    r = subprocess.run([python, "-P", "-c", IMPORT_ALL], cwd=root, env=env, capture_output=True, text=True,
-                       timeout=SMOKE_TIMEOUT_S)
+    try:
+        r = subprocess.run([python, "-P", "-c", IMPORT_ALL], cwd=root, env=env, capture_output=True, text=True,
+                           timeout=SMOKE_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        # SEL-127 (REVIEW-011 F-03): a held candidate, like every other failure of the smoke.
+        return failed(IMPORT_STEP, f"importing every module ran past {SMOKE_TIMEOUT_S} s", None)
     if r.returncode != 0:
         return failed(IMPORT_STEP, _last_line(r.stderr or r.stdout), r.returncode)
     where = Path(r.stdout.strip().splitlines()[-1]).resolve()
@@ -109,7 +113,14 @@ def smoke(root: Path, sha: str, repos: dict, python: str = sys.executable) -> di
     for name, repo in sorted(repos.items()):
         if not repo.is_dir():
             return failed(name, f"{repo} is not on this machine", None)
-        if not _dispatches(repo):
+        try:
+            dispatches = _dispatches(repo)
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+            # SEL-127 (REVIEW-011 F-03): a repository whose `seldon.yaml` cannot be read cannot be smoked, so the
+            # candidate is held naming it; before, the error ended seldon's pass and every later pass repeated it.
+            return failed(name, f"{repo}/seldon.yaml cannot be read: {type(exc).__name__}: "
+                                f"{' '.join(str(exc).split())[:300]}", None)
+        if not dispatches:
             skipped.append({"repository": name, "why": "no `dispatch:` block: no dispatcher runs seldon there"})
             continue
         try:
@@ -145,24 +156,96 @@ def promote_if_due(checkout, branch: str, home_dir, record, notify, held_before,
     return _build_smoke_promote(checkout, sha, home_dir, record, notify, smoke_fn, was)
 
 
+def _said(exc: BaseException) -> str:
+    """An exception as the one line a `release_held` record carries: its type, unless it is a ReleaseError (whose
+    message already says what failed)."""
+    text = " ".join(str(exc).split())
+    return (text if isinstance(exc, REL.ReleaseError) else f"{type(exc).__name__}: {text}")[:400]
+
+
 def _build_smoke_promote(checkout, sha, home_dir, record, notify, smoke_fn, was) -> dict:
+    """Build, smoke, promote, then remove old releases.
+
+    SEL-127 (REVIEW-011 F-03): every failure of the build, of reading the registered list and of the smoke is a held
+    candidate, recorded and notified once (Nygard, *Release It!*, 2007: a bulkhead keeps a failure in one step of a
+    loop inside that step). Before, only a `ReleaseError` was; a timeout, an unparseable `seldon.yaml` or a refused
+    rename ended seldon's pass before it ran, the candidate was never recorded `held`, and every following pass failed
+    the same way. The broad catches below are that bulkhead: each one records what it caught, none swallows it."""
     started = time.monotonic()
     try:
         root = REL.build(checkout, sha, home_dir)
-    except REL.ReleaseError as exc:
-        return _hold(record, notify, sha, "(build)", str(exc), None, was)
+    except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
+        return _hold(record, notify, sha, "(build)", _said(exc), None, was)
     record(REL.EVENT_RELEASE_BUILT, {"sha": sha, "root": str(root), "source": str(Path(checkout).resolve()),
                                      "seconds": round(time.monotonic() - started, 3)})
     try:
         repos = registered_repositories(checkout)
-    except REL.ReleaseError as exc:
-        return _hold(record, notify, sha, "(registered repositories)", str(exc), None, was)
-    result = smoke_fn(root, sha, repos)
+    except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
+        return _hold(record, notify, sha, "(registered repositories)", _said(exc), None, was)
+    try:
+        result = smoke_fn(root, sha, repos)
+    except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
+        return _hold(record, notify, sha, "(smoke)", _said(exc), None, was)
     if not result["ok"]:
         return _hold(record, notify, sha, result["repository"], result["last_line"], result["exit_code"], was)
     moved = REL.promote(home_dir, sha)
     record(REL.EVENT_RELEASE_PROMOTED, {**moved, "smoke": {"ran": result["ran"], "skipped": result["skipped"]}})
-    return {"outcome": "promoted", "sha": sha, **moved}
+    return {"outcome": "promoted", "sha": sha, **moved, "retention": retain(checkout, home_dir, repos, record)}
+
+
+# ===================================================================================================== retention
+
+#: SEL-127 (AD-037-R27 as amended): where the number of releases kept is configured: the top-level `release:` block
+#: of seldon's own `seldon.yaml`, key `keep`. A top-level block because no loader validates seldon.yaml's top-level
+#: keys (`seldon.config.load_project_config` checks `event_store:` alone), so the release that is running when this
+#: key merges reads past it; a key under `dispatch:` is refused by that code (the 11-29 "unknown key(s)" failure).
+RETENTION_BLOCK = "release"
+RETENTION_KEY = "keep"
+
+
+def retention_keep(checkout) -> int:
+    """`release.keep` from `checkout/seldon.yaml`: how many of the newest releases a promotion keeps beyond `current`,
+    `previous` and the leased. Missing or not an integer of at least 1 raises: nothing is removed on a guess."""
+    path = Path(checkout) / "seldon.yaml"
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    block = cfg.get(RETENTION_BLOCK)
+    keep = block.get(RETENTION_KEY) if isinstance(block, dict) else None
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
+        raise REL.ReleaseError(f"{path} `{RETENTION_BLOCK}.{RETENTION_KEY}` is {keep!r}, not an integer of at least 1: "
+                               f"no release is removed until it is set (SEL-127)")
+    return keep
+
+
+def leased_releases(repos: dict) -> set:
+    """The releases a live lease names in any registered repository that dispatches (`_leases`: the pass lease and
+    every live worktree lease). A repository whose leases cannot be read raises: a release some process there may
+    be running is never removed on a guess."""
+    out = set()
+    for name, repo in sorted(repos.items()):
+        if not repo.is_dir() or not _dispatches(repo):
+            continue
+        for lease in _leases(repo):
+            if lease.get("error"):
+                raise REL.ReleaseError(f"the leases of {name} cannot be read: {lease['error']}")
+            if lease.get("release"):
+                out.add(lease["release"])
+    return out
+
+
+def retain(checkout, home_dir, repos: dict, record) -> dict:
+    """After a promotion: remove every release but `current`, `previous`, the leased and the newest `release.keep`
+    (`REL.prune`). `{removed, kept, failed}`, or `{skipped: why}` when the count or the leases cannot be read; one
+    `release_removed` record when anything was removed or failed to be. Never raises: the promotion has happened, and
+    a retention that cannot run leaves the releases as they were, which is the state before SEL-127."""
+    try:
+        keep = retention_keep(checkout)
+        leased = leased_releases(repos)
+        out = REL.prune(home_dir, keep, leased)
+    except Exception as exc:                                        # noqa: BLE001  (returned and printed, never lost)
+        return {"skipped": _said(exc)}
+    if out["removed"] or out["failed"]:
+        record(REL.EVENT_RELEASE_REMOVED, {**out, "keep": keep, "leased": sorted(leased)})
+    return out
 
 
 def _hold(record, notify, sha, repository, last_line, code, was) -> dict:
@@ -287,6 +370,17 @@ def release_promote(sha, checkout, branch):
     if out["outcome"] != "promoted":
         raise click.ClickException(f"{full[:12]} held: {out['repository']}: {out['last_line']}")
     click.echo(f"promoted {out['from'] or '(none)'} -> {out['to']}")
+    click.echo(retention_line(out["retention"]), err=bool(out["retention"].get("skipped")))
+
+
+def retention_line(retained: dict) -> str:
+    """One line on what a promotion's retention did (SEL-127)."""
+    if retained.get("skipped"):
+        return f"release: old releases NOT removed: {retained['skipped']}"
+    line = f"release: removed {len(retained['removed'])} old release(s), kept {len(retained['kept'])}"
+    if retained["failed"]:
+        line += "; could not remove " + ", ".join(f"{f['sha'][:12]} ({f['error']})" for f in retained["failed"])
+    return line
 
 
 @release_group.command("rollback")

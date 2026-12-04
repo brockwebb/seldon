@@ -75,6 +75,8 @@ EVENT_RELEASE_PROMOTED = "release_promoted"
 EVENT_RELEASE_HELD = "release_held"
 EVENT_RELEASE_UNPINNED = "release_unpinned"
 EVENT_RELEASE_ROLLED_BACK = "release_rolled_back"
+#: SEL-127: the releases a promotion removed under the retention rule (`prune`).
+EVENT_RELEASE_REMOVED = "release_removed"
 
 #: The paths whose change makes a new release: the package and what installs it. A commit touching only docs or a
 #: ledger runs the same code, and promoting it would only churn the releases directory.
@@ -171,7 +173,14 @@ def build(checkout, sha: str, home_dir) -> Path:
         if pkg.is_dir() and not compileall.compile_dir(str(pkg), quiet=1):
             raise ReleaseError(f"{full}: the package does not compile")
         _read_only(work)
-        os.rename(work, final)
+        try:
+            os.rename(work, final)
+        except OSError as exc:
+            # SEL-127 (REVIEW-011 F-03): a concurrent build of the same commit (a pass and `seldon release build`)
+            # renamed its copy first, and rename(2) onto a non-empty directory fails. That release is this one; any
+            # other refusal is a build failure, which the pass records as a held candidate.
+            if not (final / MANIFEST).is_file():
+                raise ReleaseError(f"{full}: renaming the built tree to {final} failed: {exc}") from exc
     finally:
         if tmp.exists():
             _writable(tmp)
@@ -252,6 +261,49 @@ def rollback(home_dir) -> dict:
         _point(home_dir, PREVIOUS, was)
     _point(home_dir, CURRENT, back)
     return {"from": was.name if was is not None else None, "to": back.name}
+
+
+# ===================================================================================================== retention
+
+def releases(home_dir) -> list:
+    """Every release under `home_dir`, newest build first: `[{sha, root, built_at}]`. A link (`current`, `previous`),
+    a hidden entry (a build in progress, `.building-*`, or a link being made) and a directory without `RELEASE.json`
+    are not releases and are never listed."""
+    home_dir = Path(home_dir)
+    out = []
+    for entry in home_dir.iterdir() if home_dir.is_dir() else []:
+        if entry.name.startswith(".") or entry.is_symlink() or not entry.is_dir():
+            continue
+        m = manifest(entry)
+        if m is None:
+            continue
+        out.append({"sha": entry.name, "root": entry, "built_at": str(m.get("built_at") or "")})
+    return sorted(out, key=lambda r: (r["built_at"], r["sha"]), reverse=True)
+
+
+def prune(home_dir, keep, protect) -> dict:
+    """SEL-127 (REVIEW-011 F-06, AD-037-R27 as amended): remove every release but `current`, `previous`, the shas in
+    `protect` (those a live lease names) and the newest `keep` by build time; Capistrano's `keep_releases` rule with
+    the pointers and the leases added. `{removed, kept, failed}`: a release that cannot be removed is named in
+    `failed` with its error and the rest go on (nothing a process runs is in it: it is none of the kept)."""
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
+        raise ReleaseError(f"the number of releases to keep is {keep!r}; it must be an integer of at least 1")
+    home_dir = Path(home_dir)
+    pinned = {p.name for p in (current(home_dir), previous(home_dir)) if p is not None}
+    every = releases(home_dir)
+    kept = {r["sha"] for r in every[:keep]} | pinned | set(protect or ())
+    removed, failed = [], []
+    for r in every:
+        if r["sha"] in kept:
+            continue
+        try:
+            _writable(r["root"])
+            shutil.rmtree(r["root"])
+        except OSError as exc:
+            failed.append({"sha": r["sha"], "error": f"{type(exc).__name__}: {exc}"[:300]})
+            continue
+        removed.append(r["sha"])
+    return {"removed": removed, "kept": sorted(kept & {r["sha"] for r in every}), "failed": failed}
 
 
 def resolve_commit(checkout, rev: str) -> str:

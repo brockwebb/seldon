@@ -1,0 +1,61 @@
+FFFFFFFFFFFF.                                                            [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the supervisor imported /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/checkout/seldon/__init__.py, not the release at /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/release
+    assert False
+     +  where False = is_relative_to(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/release'))
+     +    where is_relative_to = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/checkout/seldon/__init__.py').is_relative_to
+     +    and   PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/release') = resolve()
+     +      where resolve = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/release').resolve
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:112: AssertionError: the supervisor imported /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/checkout/seldon/__init__.py, not the release at /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_the_supervisor_argv_impor0/release
+E   subprocess.TimeoutExpired: Command '['/opt/anaconda3/bin/python', '-P', '-c', "import importlib, pkgutil, seldon\nnames = [m.name for m in pkgutil.walk_packages(seldon.__path__, 'seldon.') if not m.name.endswith('__main__')]\nfor n in names:\n    importlib.import_module(n)\nprint(seldon.__file__)\n"]' timed out after 2 seconds
+/opt/anaconda3/lib/python3.12/subprocess.py:1253: subprocess.TimeoutExpired: Command '['/opt/anaconda3/bin/python', '-P', '-c', "import importlib, pkgutil, seldon\nnames = [m.name for m in pkgutil.walk_packages(seldon.__path__, 'seldon.') if not m.name.endswith('__main__')]\nfor n in names:\n    importlib.import_module(n)\nprint(seldon.__file__)\n"]' timed out after 2 seconds
+E   yaml.parser.ParserError: while parsing a flow sequence
+      in "<unicode string>", line 1, column 11:
+        dispatch: [an unclosed list
+                  ^
+    expected ',' or ']', but got '<stream end>'
+      in "<unicode string>", line 2, column 1:
+        
+        ^
+/opt/anaconda3/lib/python3.12/site-packages/yaml/parser.py:483: yaml.parser.ParserError: while parsing a flow sequence
+E   OSError: [Errno 66] Directory not empty: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_a_concurrent_build_that_w0/releases/767c3c8202548014133c0994da001723db60e6c2'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:178: OSError: [Errno 66] Directory not empty: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_a_concurrent_build_that_w0/releases/767c3c8202548014133c0994da001723db60e6c2'
+E   PermissionError: [Errno 13] Permission denied: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_a_rename_that_fails_other0/releases/767c3c8202548014133c0994da001723db60e6c2'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:190: PermissionError: [Errno 13] Permission denied: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6059/test_a_rename_that_fails_other0/releases/767c3c8202548014133c0994da001723db60e6c2'
+E   OSError: [Errno 5] Input/output error: '~/.seldon/releases'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:205: OSError: [Errno 5] Input/output error: '~/.seldon/releases'
+E   AssertionError: the pass went on after its own-code merge: ['sweep', '_breaker_and_stale', '_reconcile', '_launch_worktree']
+    assert ['sweep', '_b...nch_worktree'] == []
+      
+      Left contains 4 more items, first extra item: 'sweep'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:276: AssertionError: the pass went on after its own-code merge: ['sweep', '_breaker_and_stale', '_reconcile', '_launch_worktree']
+E   AttributeError: module 'seldon.release' has no attribute 'prune'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:305: AttributeError: module 'seldon.release' has no attribute 'prune'
+E   AttributeError: module 'seldon.release' has no attribute 'prune'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:319: AttributeError: module 'seldon.release' has no attribute 'prune'
+E   AssertionError: assert ['80d5f34471c...7df415e4a582'] == ['80d5f34471c...7df415e4a582']
+      
+      At index 1 diff: '88e5bfe870d34696ae434960725244f28c4c6835' != 'c6b769af8927f01ffb70b70314067037c68eaf5e'
+      Left contains one more item: 'ecc06247fadd7833f63ebbc8b77d7df415e4a582'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:348: AssertionError: assert ['80d5f34471c...7df415e4a582'] == ['80d5f34471c...7df415e4a582']
+E   KeyError: 'retention'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:363: KeyError: 'retention'
+E   AttributeError: module 'seldon.commands.release' has no attribute 'retention_keep'
+/Users/brock/GitHub/seldon/.claude/worktrees/fuzzy-chasing-donut/tests/test_sel127_release_pass.py:371: AttributeError: module 'seldon.commands.release' has no attribute 'retention_keep'
+=========================== short test summary info ============================
+FAILED tests/test_sel127_release_pass.py::test_the_supervisor_argv_imports_seldon_from_the_release_root_and_not_from_its_cwd
+FAILED tests/test_sel127_release_pass.py::test_a_smoke_whose_import_step_times_out_holds_the_candidate_and_the_step_returns
+FAILED tests/test_sel127_release_pass.py::test_a_registered_repository_whose_seldon_yaml_does_not_parse_holds_the_candidate
+FAILED tests/test_sel127_release_pass.py::test_a_concurrent_build_that_won_the_rename_is_the_release
+FAILED tests/test_sel127_release_pass.py::test_a_rename_that_fails_otherwise_is_a_held_candidate
+FAILED tests/test_sel127_release_pass.py::test_a_release_step_that_raises_does_not_kill_the_pass_or_keep_its_lease
+FAILED tests/test_sel127_release_pass.py::test_a_pass_whose_merge_lands_seldon_yaml_in_seldons_checkout_makes_no_later_sweep_reconcile_or_launch
+FAILED tests/test_sel127_release_pass.py::test_prune_keeps_current_previous_the_leased_and_the_newest_n_and_removes_the_rest
+FAILED tests/test_sel127_release_pass.py::test_prune_refuses_a_count_below_one
+FAILED tests/test_sel127_release_pass.py::test_a_promotion_removes_old_releases_by_the_configured_count_and_spares_a_leased_one
+FAILED tests/test_sel127_release_pass.py::test_a_promotion_with_no_configured_count_removes_nothing_and_says_so
+FAILED tests/test_sel127_release_pass.py::test_seldons_own_seldon_yaml_configures_the_count
+12 failed, 1 passed in 52.77s
+EXIT=1

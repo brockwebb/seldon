@@ -733,7 +733,7 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
     extra = {"stem": landing["stem"], "branch": landing["branch"], "source_file": landing["source_file"],
              "worktree": landing["worktree"], "linked": landing["linked"]}
     _merge(project_dir, load_project_config(project_dir), driver, database, domain_config, session_id, cfg, finish,
-           name, extra, lease_cm=nullcontext, run_record=not under_lock)
+           name, extra, lease_cm=nullcontext, run_record=not under_lock, pass_made=True)
     return True
 
 
@@ -924,7 +924,9 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     running = REL.running(pkg_root)
     if running:
         extra["release"] = running["sha"]
-    argv = [sys.executable, "-m", "seldon", "dispatch", "supervise", tid,
+    # SEL-127 (REVIEW-011 F-01): `-P`, because `-m` puts the cwd (the project) first on `sys.path`, ahead of the
+    # PYTHONPATH `supervisor_env` leads with the release root; in seldon's own project the cwd is the live checkout.
+    argv = [sys.executable, "-P", "-m", "seldon", "dispatch", "supervise", tid,
             "--extra", json.dumps(extra)]
     env = supervisor_env(pkg_root, os.environ)
     with (log_dir / f"{stem}.supervisor.log").open("a", encoding="utf-8") as fh:
@@ -1911,7 +1913,7 @@ def _spec_modified(driver, database, task_id: str, path: Path) -> bool:
 
 
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
-           name, extra, lease_cm=None, run_record: bool = True) -> None:
+           name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False) -> None:
     """Decision 3: rebase onto main, re-gate if main changed the write set, check the union
     files, then fast-forward under the pass lease if main has not moved. Never resolves.
 
@@ -1926,6 +1928,11 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     carries a pass for its tree. The round runs the declared command in the worktree when it does not, outside the
     pass lease, and commits the line on the branch; `run_record=False` (a caller holding the project's filing lock,
     AD-034-R18) reads the ledger and never runs the command.
+
+    SEL-127 (AD-037-R29, REVIEW-011 F-02): `pass_made` is a merge the pass makes itself (R30's landing, the breaker's
+    re-merge, the regate), as against a supervisor's merge of its own session. When such a merge changed what the
+    pass runs (`own_code_moved`), the round raises `OwnCodeMerged` once the finish has recorded and pushed it, and
+    `dispatch once` ends the pass.
     """
     lease_cm = lease_cm or (lambda: _pass_lease(project_dir, cfg))
     stem, branch, rel = extra["stem"], extra["branch"], extra["source_file"]
@@ -2197,6 +2204,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 merge["register_numbered"] = numbered
             _finish_merged(project_dir, config, driver, database, domain_config, session_id,
                            cfg, finish, name, extra, merge)
+            moved = own_code_moved(project_dir, writes) if pass_made else []
+            if moved:
+                raise S.OwnCodeMerged(finish["task_id"], moved)
             return
     reason, files, detail = last
     return blocked(reason, files, **detail)
@@ -3517,7 +3527,7 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
         click.echo(f"remerge: {task_id[:8]} blocked by the classifier breaker with green work; merging "
                    f"{fin['branch']} (AD-034 ADDENDUM 02)")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
-               lease_cm=nullcontext, run_record=False)
+               lease_cm=nullcontext, run_record=False, pass_made=True)
         tried.append(task_id)
     return tried
 
@@ -3685,5 +3695,5 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         click.echo(f"regate: {tid[:8]} blocked stop_gate_unpassed; its {len(record['checks'])} check(s) pass in "
                    f"{fin['worktree']}; merging {branch} (AD-034 ADDENDUM 03)")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
-               lease_cm=nullcontext, run_record=run_record)
+               lease_cm=nullcontext, run_record=run_record, pass_made=True)
     return out

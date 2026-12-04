@@ -568,6 +568,9 @@ def _breaker_and_stale(project_dir, config, driver, database, domain_config, ses
                        ("stale kept sweep", lambda: W.sweep_stale_kept(project_dir, driver, database, session_id))):
         try:
             call()
+        except OwnCodeMerged:
+            # AD-037-R29 (SEL-127): not a failure of the step; the pass ends.
+            raise
         except Exception as exc:                                        # noqa: BLE001
             click.echo(f"{step}: NOT done: {type(exc).__name__}: {exc}", err=True)
 
@@ -1064,10 +1067,15 @@ def dispatch_once(dry_run):
         if not dry_run:
             _standing_cleared(project_dir, cfg, "lease_held")
         _push_reset(project_dir)
-        if not dry_run:
-            # SEL-114 (AD-037-R26, R27): under the pass lease and before anything is launched.
-            _release_step(project_dir, session_id, cfg)
         try:
+            if not dry_run:
+                # SEL-114 (AD-037-R26, R27): under the pass lease and before anything is launched. SEL-127 (REVIEW-011
+                # F-03): inside this `try`, so the `finally` pushes and releases the lease whatever it raises, and
+                # contained (Nygard's bulkhead), so its failure is printed and the pass goes on to its work.
+                try:
+                    _release_step(project_dir, session_id, cfg)
+                except Exception as exc:                                # noqa: BLE001  (printed every pass it lasts)
+                    click.echo(f"release: step NOT done: {type(exc).__name__}: {exc}", err=True)
             # AD-038-R20: the pass reads the tree only while it holds the filing lock, so it never sees a task file
             # between its write and its registration; it releases the lock before it launches anything.
             # SEL-062 (F-17): the event store is parsed once per pass while it is unchanged, and an append is read as its
@@ -1079,6 +1087,11 @@ def dispatch_once(dry_run):
                 else:
                     _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
                           lease, dry_run, filing=filing)
+        except OwnCodeMerged as merged:
+            # AD-037-R29 (SEL-127, REVIEW-011 F-02): the merge is recorded and pushed; the rest is the next pass's.
+            click.echo(f"pass ended after merging {merged.task_id[:8]}: it changed what this pass runs "
+                       f"({', '.join(merged.moved[:5])}{' ...' if len(merged.moved) > 5 else ''}); the sweep, the "
+                       f"reconcile and any launch are the next pass's (AD-037-R29)")
         except DATABASE_UNAVAILABLE as exc:
             _database_unavailable(project_dir, session_id, cfg, exc, dry_run)
         else:
@@ -1091,6 +1104,20 @@ def dispatch_once(dry_run):
             lease.__exit__(None, None, None)
     finally:
         driver.close()
+
+
+class OwnCodeMerged(Exception):
+    """AD-037-R29 (SEL-127, REVIEW-011 F-02): a merge this pass made itself (R30's landing of a dead supervisor's
+    branch, the breaker's re-merge, the regate) changed `seldon/`, `pyproject.toml` or `seldon.yaml` in seldon's own
+    checkout. Raised by the merge round (`dispatch_worktree._merge` with `pass_made=True`) after the finish has
+    recorded and pushed the merge, and caught by `dispatch once`, whose `finally` pushes and releases the lease: the
+    sweep, the reconcile, the cadence and every launch are the next pass's, which starts on the merged code. One
+    signal, so no step of the pass checks for it; a step that contains its own failures (`_breaker_and_stale`)
+    re-raises it."""
+
+    def __init__(self, task_id: str, moved: list):
+        self.task_id, self.moved = task_id, list(moved)
+        super().__init__(f"{task_id[:8]}'s merge changed what this pass runs: {', '.join(self.moved[:5])}")
 
 
 #: SEL-114: the standing-condition file of a pass that runs the live checkout (beside the lease, gitignored runtime state).
@@ -1152,6 +1179,7 @@ def _promote_release(project_dir, session_id, cfg) -> None:
         return
     if out["outcome"] == "promoted":
         click.echo(f"release: promoted {out['from'] or '(none)'} -> {out['to']} (release_promoted)")
+        click.echo(RC.retention_line(out["retention"]), err=bool(out["retention"].get("skipped")))
     elif out["outcome"] == "held_before":
         click.echo(f"release: {out['sha'][:12]} was held; current stays (`seldon release status`)")
 
@@ -1364,6 +1392,10 @@ def dispatch_regate(task):
                 _record_and_push(project_dir, config, cfg)
         except W.RegateRefused as exc:
             raise click.ClickException(f"regate refused: {exc}")
+        except OwnCodeMerged as merged:
+            # AD-037-R29 (SEL-127): the merge is recorded and pushed; this command has nothing left to do.
+            click.echo(f"merged {merged.task_id[:8]}; it changed seldon's own code or configuration "
+                       f"({', '.join(merged.moved[:5])}), so the sweep is the next pass's (AD-037-R29)")
         except D.LeaseHeld as held:
             raise click.ClickException(f"the pass lease is held by {held.body.get('holder')}; the dispatcher's "
                                        f"next pass regates {task_id[:8]} itself")
