@@ -53,6 +53,10 @@ passed. The 3 that passed already held: an override of Exclusive to `yes`, the c
 - `test -f docs/evidence/sel126/returns_without_concurrency.md`: present.
 - The other return test files: sel013r, 28 passed (run together with the two above, 39 passed); sel023, sel035,
   sel065, sel074, sel082, sel086, sel111 and sel124, 146 passed.
+- Full suite at `a058ebc3` plus the RESULT commits (`python -m dotenv -f .env run -- python -m pytest tests/ -q -p
+  no:cacheprovider -n 6`, `PYTHONPATH=<worktree>`): 5121 passed, 8 skipped, EXIT 0, in 2,544 s. A first launch was
+  killed by SIGTERM at 22% with no failure before it. The sender is unknown: the machine was running other sessions'
+  suites at the same time. The relaunch ran clean.
 
 **Decision record:** none written. This extends AD-036-R16 point 3's list of defaulted headers ("`Spend`, `Network`,
 `Framework layer served` and `Parts` come from the section ... else from `DEFAULT_HEADERS`") by two. It does not
