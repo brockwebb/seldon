@@ -357,7 +357,15 @@ def _merged_on_full_pass(e: dict) -> bool:
     p = e.get("payload") or {}
     if e.get("event_type") != _EVENT_FINISHED or p.get("outcome") != "merged":
         return False
-    ev = (p.get("merge") or {}).get("gate_evidence") or {}
+    return full_pass_evidence((p.get("merge") or {}).get("gate_evidence") or {})
+
+
+def full_pass_evidence(ev: dict) -> bool:
+    """Whether a merge's R26 `gate_evidence` is a passing full gate of the tip it merged: the round's own full re-gate
+    or evidence gate, a full `gate_run` record, or a declared pass record covering the whole tree (a kit's full run).
+    R39's second exit reads it of a merged finish; SEL-125 (AD-034-R41 as amended by ADDENDUM 27) reads it of a
+    finish that merged and was then blocked (`return_unfiled (merged)`)."""
+    ev = ev if isinstance(ev, dict) else {}
     src = ev.get("source")
     if src in ("merge_gate", "regate"):
         g = ev.get("gate") or {}
