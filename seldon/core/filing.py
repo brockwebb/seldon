@@ -227,12 +227,27 @@ def filing_lock(project_dir: Path, config: Optional[dict], timeout_s: Optional[f
 # ---------------------------------------------------------------- write, commit and register, in one call
 
 def default_name(content: str, today: str) -> str:
-    """`<today>_<slug of the title line>.md`, the cc_tasks naming convention."""
+    """`<today>_<slug of the title line>.md`, the cc_tasks naming convention.
+
+    SEL-131 (factory filing a1d441e6): a title that leads with a task number (`# SEL-094: ...`, `# FAC-180 (idea):
+    ...`, read by `numbering.description_token`) names the file `<today>_<TOKEN as written>_<slug of the rest>.md`,
+    so `numbering.file_token` reads the same number registration's `number_taken` and `next_number` check. Slugging
+    the whole title wrote `sel_094_...`, which they do not read, and five numbers were registered twice. The slug's
+    length bound applies to the rest of the title, never to the token. A title with no leading token keeps the
+    whole-title slug.
+    """
+    from seldon.core.numbering import description_match
     from seldon.core.returns import slug
     title = next((ln.lstrip("#").strip() for ln in content.splitlines() if ln.startswith("#")), "")
     if not title:
         raise FilingError("the content has no `# <title>` line to name the file from; pass a file name")
-    return f"{today}_{slug(title)}.md"
+    m = description_match(title)
+    if m is None:
+        return f"{today}_{slug(title)}.md"
+    token = title[m.start("prefix"):m.end("token")]
+    rest = title[m.end():]
+    # `slug` names an empty title `return` (its returns-file default); a title that is only a token gets no slug.
+    return f"{today}_{token}_{slug(rest)}.md" if re.search(r"[A-Za-z0-9]", rest) else f"{today}_{token}.md"
 
 
 def file_task(project_dir: Path, content: str, *, name: Optional[str] = None, actor: str = "cc",

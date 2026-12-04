@@ -27,9 +27,9 @@ over an open holder in seldon's event log (DESK-002R, SEC-001R, DISP-001R, STD-0
 that is running or finished
 (in_progress, completed, verified) refuses: that number names work that happened.
 
-A task with no file is a holder too, named by a leading `<TOKEN>:` or `<TOKEN> —` in its description (`NUM-001:
-task identifiers are minted by hand ...`); a description that only mentions a token (`FRICTION-002 Part D step 3`)
-holds nothing.
+A task with no file, or whose file's name carries no token (SEL-131), is a holder too, named by a leading
+`<TOKEN>:` or `<TOKEN> —` in its description (`NUM-001: task identifiers are minted by hand ...`); a description
+that only mentions a token (`FRICTION-002 Part D step 3`) holds nothing.
 """
 from __future__ import annotations
 
@@ -59,7 +59,8 @@ _FILE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_" + _TOKEN + r"(?=_|\.md$)")
 #: SEL-023: an optional parenthetical between the token and its colon (`SQ-121 (idea, no file yet): ...`, squiddy's
 #: idea form) still claims the number. Without it the allocator handed SQ-121 out a second time on 2026-11-06 (the
 #: dry run of SEL-023's return), because the holder was invisible to it and to registration's `number_taken`.
-_DESC_RE = re.compile(r"^\s*" + _TOKEN + r"\s*(?:\([^)\n]*\)\s*)?(?::|—|–|--)")
+#: SEL-131: the token is also a named group, `token`, so `filing.default_name` can keep it as written.
+_DESC_RE = re.compile(r"^\s*(?P<token>" + _TOKEN + r")\s*(?:\([^)\n]*\)\s*)?(?::|—|–|--)")
 
 
 class NumberingError(RuntimeError):
@@ -112,19 +113,29 @@ def file_token(path: str | Path) -> Token | None:
     return _token(_FILE_RE.match(Path(path).name))
 
 
+def description_match(text: str | None) -> re.Match | None:
+    """The match of a leading `<TOKEN>:` (or `<TOKEN> (note):`, `<TOKEN> —`) claim, or None (SEL-131)."""
+    return _DESC_RE.match(text or "")
+
+
 def description_token(text: str | None) -> Token | None:
-    """The number a file-less task claims by its description's leading `<TOKEN>:`, or None."""
-    return _token(_DESC_RE.match(text or ""))
+    """The number a task claims by its description's leading `<TOKEN>:`, or None."""
+    return _token(description_match(text))
 
 
 def graph_holders(driver, database: str) -> list[Holder]:
-    """Every ResearchTask that holds a number, by its file's name or, with no file, its description."""
+    """Every ResearchTask that holds a number, by its file's name or, when the name carries none, its description.
+
+    SEL-131: the description was read only for a task with no file, so a file named any other way (`seldon cc file`'s
+    old default `2026-12-01_sel_094_...`) held nothing, and SEL-094, SEL-095, SEL-082, FAC-168 and FAC-180 were each
+    registered twice. A file whose name carries a token keeps the file's token.
+    """
     with driver.session(database=database) as s:
         rows = s.run("MATCH (t:Artifact:ResearchTask) RETURN t.artifact_id AS id, t.source_file AS f, "
                      "t.state AS st, t.description AS d").data()
     out = []
     for r in rows:
-        tok = file_token(r["f"]) if r["f"] else description_token(r["d"])
+        tok = (file_token(r["f"]) if r["f"] else None) or description_token(r["d"])
         if tok:
             out.append(Holder(tok, r["id"], r["st"], r["f"], "graph"))
     return out
