@@ -2,11 +2,11 @@
 # Never edit by hand. Intent is in registry.yaml; this file is what the newest CLI's
 # own alias resolver served, one probe per family, with the evidence file named below.
 schema: 1
-resolved_on: '2026-12-03'
-resolved_at: '2026-12-03T04:54:23.345254Z'
+resolved_on: '2026-12-04'
+resolved_at: '2026-12-04T00:03:12.755646Z'
 cli:
-  version: 2.1.335
-  path: /Users/brock/.local/share/seldon/claude-cli/2.1.335/node_modules/.bin/claude
+  version: 2.1.336
+  path: /Users/brock/.local/share/seldon/claude-cli/2.1.336/node_modules/.bin/claude
   npm_package: '@anthropic-ai/claude-code'
 families:
   fable:
@@ -41,9 +41,9 @@ documented_default_effort:
       effort: medium
       documented_for: claude-sonnet-5-5
       current: true
-evidence: docs/evidence/model001/refresh_2026-12-03.json
+evidence: docs/evidence/model001/refresh_2026-12-04.json
 models:
   claude-opus-4-8:
     served: claude-opus-4-8
     available: true
-    evidence: docs/evidence/model001/refresh_2026-12-03.json
+    evidence: docs/evidence/model001/refresh_2026-12-04.json
