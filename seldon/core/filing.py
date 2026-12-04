@@ -345,6 +345,165 @@ def plan_item_refusal(rel_path: str, text: str, project_dir: Path, config: Optio
             f"or withdraw that task first, {refile}or amend the plan with a new item for this work")
 
 
+# ------------------------------------------------- one kept branch, one superseded task, one task (SEL-138 Part A)
+#
+# Factory filing 2af9ceb5: one piece of work was filed twice because nothing compared the kept branch or superseded
+# task a new file names with the open tasks that already name it (SEL-090 and SEL-091 both replayed SEL-076's kept
+# branch; hazbrief HB-261/HB-262; factory FAC-180/FAC-181). SEL-133's `plan_item_taken` cannot catch them: replays carry
+# no plan header. These are two more idempotency keys beside the number (AD-038-R13) and the plan item (SEL-133): a
+# kept branch, and a superseded task. Factory's `duplicate_replay` (`scripts/silent_intervals.py`, FAC-163) counted the
+# branch pair after the fact with the same reading (a branch is kept when a `worktree_kept` record names it; its own
+# task is the one that record names; any other open task naming it in its text replays it); this refuses the second
+# when it is filed. A file that names the holder by its number or id registers: the split is then deliberate (SEL-091
+# ADDENDUM 01's narrowing), and the author has seen the other task, which is all an idempotency key protects.
+
+WORK_TAKEN = "work_taken"
+#: A kept branch as a task's text names it: the Claude Code CLI's worktree branch, `worktree-<adjective>-<...>-<name>`.
+#: Factory's `BRANCH_RE` (`scripts/silent_intervals.py`), so the refusal and factory's count read one set of names.
+#: Overridden by `filings.kept_branch_pattern`.
+KEPT_BRANCH_PATTERN_DEFAULT = r"\bworktree-[a-z]+(?:-[a-z]+){1,4}\b"
+#: The header-block labels by which a task declares the task it supersedes or replays. `Supersedes` is the form
+#: DESK-002R used; `Replays` is the filing's word. Overridden by `filings.supersedes_headers`.
+SUPERSEDES_HEADERS_DEFAULT = ("Supersedes", "Replays")
+#: A holder in one of these states no longer holds its key: its work landed, was replaced, or was retracted (the
+#: task's words, "not completed, superseded or withdrawn"; `verified` follows `completed`). `rejected` still holds, as
+#: in `PLAN_FREE_STATES`. Overridden by `filings.work_free_states`.
+WORK_FREE_STATES_DEFAULT = ("completed", "verified", "superseded", "withdrawn")
+#: A task ref inside a supersedes header: a task number, an artifact id prefix (AD-038's 8 hex), or a cc_tasks stem.
+_REF_TOKEN_RE = re.compile(r"^[A-Z][A-Z0-9]*-\d+[A-Za-z0-9]*$")
+_REF_ID_RE = re.compile(r"^[0-9a-f]{%d,}$" % D.AFTER_ID_MIN_HEX)
+_REF_STEM_RE = re.compile(r"^(?:cc_tasks/)?(?P<stem>\d{4}-\d{2}-\d{2}_[A-Za-z0-9._-]+?)(?:\.md)?$")
+_REF_SPLIT_RE = re.compile(r"[\s,;()`*]+")
+
+
+def _work_settings(config: Optional[dict]) -> tuple[re.Pattern, tuple, tuple]:
+    block = (config or {}).get(CONFIG_BLOCK) or {}
+    if not isinstance(block, dict):
+        raise FilingError(f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}")
+    pat = block.get("kept_branch_pattern", KEPT_BRANCH_PATTERN_DEFAULT)
+    try:
+        compiled = re.compile(pat)
+    except (re.error, TypeError) as exc:
+        raise FilingError(f"{CONFIG_BLOCK}.kept_branch_pattern does not compile: {exc}") from exc
+    out = [compiled]
+    for key, default in (("supersedes_headers", SUPERSEDES_HEADERS_DEFAULT),
+                         ("work_free_states", WORK_FREE_STATES_DEFAULT)):
+        val = block.get(key, default)
+        if isinstance(val, str) or not all(isinstance(v, str) and v for v in val or ()) or not val:
+            raise FilingError(f"{CONFIG_BLOCK}.{key} must be a non-empty list of names, got {val!r}")
+        out.append(tuple(val))
+    return tuple(out)
+
+
+def branches_named(text: str, config: Optional[dict]) -> set:
+    """Every branch name of the kept-branch form in `text`, anywhere in it (a replay names its branch in prose)."""
+    return set(_work_settings(config)[0].findall(text))
+
+
+def superseded_refs(text: str, config: Optional[dict]) -> list:
+    """The task refs a file's header block declares it supersedes or replays, in order: numbers (`SEL-076`), id
+    prefixes (`9b6db42b`) and cc_tasks stems. Words that are none of these (`task`, a reason) are not refs."""
+    _pat, labels, _free = _work_settings(config)
+    out: list = []
+    for label in labels:
+        for _line, value in D.header_hits(text, label):
+            for word in _REF_SPLIT_RE.split(value or ""):
+                m = _REF_STEM_RE.match(word)
+                ref = (m["stem"] if m else word) if (m or _REF_TOKEN_RE.match(word) or _REF_ID_RE.match(word)) \
+                    else None
+                if ref and ref not in out:
+                    out.append(ref)
+    return out
+
+
+def _names(text: str, token, artifact_id: str) -> bool:
+    """Whether `text` names a task by its number (`SEL-090`, `SEL-090R`, not `SEL-0901`) or its 8-hex id prefix."""
+    if artifact_id and artifact_id[:D.AFTER_ID_MIN_HEX] in text:
+        return True
+    return bool(token and re.search(rf"(?<![A-Za-z0-9-]){re.escape(token.identity)}(?!\d)", text))
+
+
+def work_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[dict], driver,
+                 database: str) -> Optional[str]:
+    """`work_taken: ...` when the file names a kept branch, or declares it supersedes a task, that an open registered
+    task of this repository already names or declares; None otherwise.
+
+    A branch is kept when a `worktree_kept` record names it, and that record's task is the branch's own: it is never a
+    holder. A holder in `filings.work_free_states` does not refuse. The file's own registration is not a holder. An
+    addendum or a RESULT is never read as a holder, nor checked as a filer. A file that names a holder by its number or
+    8-hex id registers over it (a deliberate second step), and so does an R re-filing of a holder (its name carries
+    the holder's number; AD-038-R13). Holders are read from their files in `project_dir`.
+
+    Raises:
+        FilingError: the settings are malformed.
+    """
+    name = Path(rel_path).name
+    if D.is_addendum_name(name) or _RESULT_NAME_RE.search(name):
+        return None
+    _pat, _labels, free = _work_settings(config)
+    mine_branches = branches_named(text, config)
+    mine_refs = superseded_refs(text, config)
+    if not mine_branches and not mine_refs:
+        return None
+    from seldon.core import numbering as N
+    with driver.session(database=database) as s:
+        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL AND t.source_file <> $own "
+                     "RETURN t.artifact_id AS id, t.source_file AS f, t.state AS st", own=rel_path).data()
+    rows = [r for r in rows if not (D.is_addendum_name(Path(r["f"]).name) or _RESULT_NAME_RE.search(Path(r["f"]).name))]
+    own_tok = N.file_token(rel_path)
+
+    own_of: dict = {}
+    if mine_branches:
+        from seldon.core.events import read_events
+        for e in read_events(Path(project_dir)):
+            if e.get("event_type") == D.EVENT_WORKTREE_KEPT:
+                p = e.get("payload") or {}
+                if p.get("branch") in mine_branches and p.get("task_id"):
+                    own_of.setdefault(p["branch"], set()).add(p["task_id"])
+
+    def key_of(ref: str) -> str:
+        """A supersedes ref as the task it resolves to (its id), or as itself when no registered task answers it."""
+        if _REF_ID_RE.match(ref):
+            hits = [r["id"] for r in rows if r["id"].startswith(ref)]
+        elif _REF_TOKEN_RE.match(ref):
+            hits = [r["id"] for r in rows if str(N.file_token(r["f"]) or "") == ref]
+        else:
+            hits = [r["id"] for r in rows if Path(r["f"]).stem == ref]
+        return hits[0] if len(hits) == 1 else ref
+
+    def label_of(ref: str) -> str:
+        """A resolved ref as `<number> <id8>`, so the refusal names the task whichever name the file used."""
+        k = key_of(ref)
+        row = next((r for r in rows if r["id"] == k), None)
+        return f"{N.file_token(row['f']) or 'unnumbered'} {k[:8]}" if row else ref
+
+    mine_keys = {key_of(r): label_of(r) for r in mine_refs}
+    taken: list = []
+    for r in rows:
+        if r["st"] in free:
+            continue
+        tok = N.file_token(r["f"])
+        if _names(text, tok, r["id"]):
+            continue        # the file names this task: a deliberate second step, not a second filing
+        if own_tok and own_tok.refile and tok and tok.identity == own_tok.identity:
+            continue        # AD-038-R13's re-filing, over a holder it will supersede
+        try:
+            theirs = (Path(project_dir) / r["f"]).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue        # no file here carries no text to read (as `plan_item_refusal`)
+        for b in sorted(mine_branches & branches_named(theirs, config)):
+            if b in own_of and r["id"] not in own_of[b]:
+                taken.append((f"kept branch {b}", tok, r))
+        for k in sorted(set(mine_keys) & {key_of(x) for x in superseded_refs(theirs, config)}):
+            taken.append((f"superseded task {mine_keys[k]}", tok, r))
+    if not taken:
+        return None
+    named = "; ".join(f"{what} is already named by {tok or 'unnumbered'} {r['id'][:8]} ({r['st']}, {r['f']})"
+                      for what, tok, r in taken)
+    return (f"{WORK_TAKEN}: {named}. One piece of work is one task: supersede or withdraw that task first, or name it "
+            f"by its number or id in this file if this is a deliberate second step")
+
+
 # ---------------------------------------------------------------- the lock
 
 def lock_path(project_dir: Path, config: Optional[dict]) -> Path:

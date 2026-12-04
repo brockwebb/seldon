@@ -1602,6 +1602,16 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             raise ValueError(f"{exc}. File: {rel_path}")
         if plan_refusal:
             raise ValueError(f"{plan_refusal}. File: {rel_path}")
+        # SEL-138 Part A (factory filing 2af9ceb5): two more keys, the kept branch a replay names and the task a file
+        # declares it supersedes; an open task other than the branch's own already holding one refuses
+        # (`work_taken`), unless this file names that task by number or id.
+        try:
+            work_refusal = filing_mod.work_refusal(rel_path, task_path.read_text(
+                encoding="utf-8", errors="surrogateescape"), project_dir, config, driver, database)
+        except filing_mod.FilingError as exc:
+            raise ValueError(f"{exc}. File: {rel_path}")
+        if work_refusal:
+            raise ValueError(f"{work_refusal}. File: {rel_path}")
 
     existing_id = _find_existing(driver, database, rel_path)
     if existing_id:
