@@ -1591,6 +1591,17 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
                                if numbering.file_token(rel_path) else (None, []))
     if number_refusal:
         raise ValueError(f"{number_refusal}. File: {rel_path}")
+    # SEL-133 Part A (factory filing 35f96767): a `**Plan:** [<repository>:]<path>#<item>` header naming an item a
+    # live task of this repository already names refuses, BEFORE anything is created; the second key beside the
+    # number. A filing names no plan item of its own (its headers are not read, AD-036-R17).
+    if not is_filing:
+        try:
+            plan_refusal = filing_mod.plan_item_refusal(rel_path, task_path.read_text(
+                encoding="utf-8", errors="surrogateescape"), project_dir, config, driver, database)
+        except filing_mod.FilingError as exc:
+            raise ValueError(f"{exc}. File: {rel_path}")
+        if plan_refusal:
+            raise ValueError(f"{plan_refusal}. File: {rel_path}")
 
     existing_id = _find_existing(driver, database, rel_path)
     if existing_id:

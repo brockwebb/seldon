@@ -29,6 +29,7 @@ from __future__ import annotations
 import os
 import re
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
@@ -195,6 +196,153 @@ def registration_properties(text: str) -> dict:
         if mode["launcher"]:
             out["dispatch_launcher"] = mode["launcher"]
     return out
+
+
+# ---------------------------------------------------------------- one plan item, one task (SEL-133 Part A)
+#
+# Factory filing 35f96767: a task filed from a plan carries `**Plan:** [<repository>:]<path>#<item>` in its header
+# block (factory DN-017 D2, the form FAC-178's `scripts/plans.py` reads). Registration keyed a task by number and file
+# only, so a second task for one item registered (SEL-090 and SEL-091). The check is AD-038-R13's (`number_taken`)
+# applied to a second key, and it is an idempotency key in the usual sense (one request key, one effect; Stripe's
+# `Idempotency-Key`, the IETF httpapi draft): the item reference is the key, and a second registration under a key a
+# live task holds is refused by name. Nothing about plans beyond the header is read here (AD-029 ADDENDUM, plan items).
+
+PLAN_ITEM_TAKEN = "plan_item_taken"
+PLAN_HEADER_UNPARSABLE = "plan_header_unparsable"
+PLAN_HEADER_LABEL = "**Plan:**"
+#: The grammar of the header line. Groups: project, path, item. Wider than factory's `plans.yaml`
+#: `plan_header_pattern` (which pins `cc_tasks/plans/` and `W<n>`) so another repository's plan layout is not refused
+#: here; the key compared is the same. Overridden by `filings.plan_header_pattern`.
+PLAN_HEADER_PATTERN_DEFAULT = (r"^\*\*Plan:\*\*[ \t]*(?:(?P<project>[A-Za-z0-9._-]+):)?(?P<path>[^\s#:]+)"
+                               r"#(?P<item>[A-Za-z0-9._-]+)[ \t]*$")
+#: How much of a file is the header block: everything before the first `## ` heading, at most this many characters.
+#: factory's `plans.yaml` `header_chars` (4,000: every header block FAC-166 read sits in its first 1,500 characters).
+#: Overridden by `filings.plan_header_chars`.
+PLAN_HEADER_CHARS_DEFAULT = 4000
+#: A holder in one of these states no longer holds its item: its work was replaced or retracted (AD-028). The task's
+#: own words (SEL-133 step 1); `rejected` still holds, as AD-029 section 3 keeps a rejected predecessor unsatisfied.
+PLAN_FREE_STATES = ("superseded", "withdrawn")
+_RESULT_NAME_RE = re.compile(r"_(?:SUB)?RESULT(?:_[^/]*)?\.md$")
+
+
+@dataclass(frozen=True)
+class PlanItem:
+    """One plan item, as a header names it. `project` is None for a plan in the task's own repository."""
+    project: Optional[str]
+    path: str
+    item: str
+
+    def __str__(self) -> str:
+        return f"{self.project + ':' if self.project else ''}{self.path}#{self.item}"
+
+
+def _plan_settings(config: Optional[dict]) -> tuple[re.Pattern, int]:
+    block = (config or {}).get(CONFIG_BLOCK) or {}
+    if not isinstance(block, dict):
+        raise FilingError(f"seldon.yaml `{CONFIG_BLOCK}:` must be a mapping, got {block!r}")
+    pat = block.get("plan_header_pattern", PLAN_HEADER_PATTERN_DEFAULT)
+    chars = block.get("plan_header_chars", PLAN_HEADER_CHARS_DEFAULT)
+    if isinstance(chars, bool) or not isinstance(chars, int) or chars <= 0:
+        raise FilingError(f"{CONFIG_BLOCK}.plan_header_chars must be a positive number of characters, got {chars!r}")
+    try:
+        compiled = re.compile(pat)
+    except (re.error, TypeError) as exc:
+        raise FilingError(f"{CONFIG_BLOCK}.plan_header_pattern does not compile: {exc}") from exc
+    missing = {"path", "item"} - set(compiled.groupindex)
+    if missing:
+        raise FilingError(f"{CONFIG_BLOCK}.plan_header_pattern lacks the named group(s) {sorted(missing)}")
+    return compiled, chars
+
+
+def plan_item_of(text: str, config: Optional[dict], home: str) -> Optional[PlanItem]:
+    """The plan item a task file's header block names, or None when it names none.
+
+    `home` is this repository's name: a header naming it (`seldon:<path>#<item>` in seldon) is the bare reference.
+
+    Raises:
+        FilingError: a `**Plan:**` line in the header block that does not parse (`plan_header_unparsable`).
+    """
+    pat, chars = _plan_settings(config)
+    head = text[:chars].split("\n## ", 1)[0]
+    lines = [ln for ln in head.splitlines() if ln.lstrip().startswith(PLAN_HEADER_LABEL)]
+    if not lines:
+        return None
+    m = pat.match(lines[0].strip())
+    if not m:
+        raise FilingError(f"{PLAN_HEADER_UNPARSABLE}: {lines[0].strip()!r} is not of the form "
+                          f"`**Plan:** [<repository>:]<path>#<item>` (factory DN-017 D2)")
+    project = m.groupdict().get("project")
+    return PlanItem(None if project in (None, home) else project, m["path"], m["item"])
+
+
+def home_name(project_dir: Path) -> str:
+    """This repository's name as other repositories write it before `:`: its primary checkout's directory name (the
+    portfolio registry's key, which factory's plan parser reads `<project>:` against)."""
+    from seldon.core import worktree as WT
+    try:
+        return WT.primary_checkout(Path(project_dir)).name
+    except WT.WorktreeError:
+        return Path(project_dir).resolve().name
+
+
+def plan_item_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[dict], driver,
+                      database: str) -> Optional[str]:
+    """`plan_item_taken: ...` when the file's `**Plan:**` header names an item a registered task of this repository
+    already names, and that task is neither superseded nor withdrawn; None otherwise.
+
+    The file's own registration is not a holder of its item. An addendum or a RESULT is never read as a holder, nor
+    checked as a filer (it carries its task's header, not a filing of its own). An R re-filing (`SEL-010R`) over an
+    open holder of the same number registers, as AD-038-R13 lets it: the holder is superseded by it afterwards.
+    Holders are read from their files in `project_dir`, the checkout registering; a holder whose file is not there
+    carries no header to read (as factory's `header_filings` reads it).
+
+    Raises:
+        FilingError: the file's own header does not parse (`plan_header_unparsable`), or the settings are malformed.
+    """
+    name = Path(rel_path).name
+    if D.is_addendum_name(name) or _RESULT_NAME_RE.search(name):
+        return None
+    home = home_name(project_dir)
+    mine = plan_item_of(text, config, home)
+    if mine is None:
+        return None
+    _pat, chars = _plan_settings(config)
+    from seldon.core import numbering as N
+    with driver.session(database=database) as s:
+        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL AND t.source_file <> $own "
+                     "AND NOT coalesce(t.state, '') IN $free RETURN t.artifact_id AS id, t.source_file AS f, "
+                     "t.state AS st", own=rel_path, free=list(PLAN_FREE_STATES)).data()
+    own_tok = N.file_token(rel_path)
+    holders = []
+    for r in rows:
+        f = r["f"]
+        if D.is_addendum_name(Path(f).name) or _RESULT_NAME_RE.search(Path(f).name):
+            continue
+        p = Path(project_dir) / f
+        try:
+            with p.open(encoding="utf-8", errors="replace") as fh:
+                head = fh.read(chars)
+        except OSError:
+            continue
+        if PLAN_HEADER_LABEL not in head:
+            continue
+        try:
+            theirs = plan_item_of(head, config, home)
+        except FilingError:
+            continue        # a registered file's malformed header names no item; it cannot be refused after the fact
+        if theirs != mine:
+            continue
+        tok = N.file_token(f)
+        if (own_tok and own_tok.refile and tok and tok.identity == own_tok.identity
+                and r["st"] not in N.HELD_STATES):
+            continue        # AD-038-R13's re-filing, over an open holder it will supersede
+        holders.append((tok, r))
+    if not holders:
+        return None
+    named = "; ".join(f"{tok or 'unnumbered'} {r['id'][:8]} ({r['st']}, {r['f']})" for tok, r in holders)
+    refile = next((f"re-file it as {tok.identity}R<n>, " for tok, _r in holders if tok), "")
+    return (f"{PLAN_ITEM_TAKEN}: plan item {mine} is already filed as {named}. One plan item is one task: supersede "
+            f"or withdraw that task first, {refile}or amend the plan with a new item for this work")
 
 
 # ---------------------------------------------------------------- the lock
