@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R16
+date: '2026-12-03'
+decided_by: cc:9a2eb0c8
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_an_answering_session_stops_only_with_its_consumer_section.md: Amendment 25.1'
+- cc_tasks/2026-12-03_SEL-124_sel112s_sel113s_and_sel115s_returns_are_filed_and_an_answering_session_cannot_stop_without_its_for_consumer_section.md
+reason: 'SEL-124 Part B: five answering tasks in two days (seldon SEL-106, SEL-112, SEL-113, SEL-115; squiddy SQ-180) were merged with no For factory section and blocked return_unfiled (merged), because nothing read the section while the session could still write it'
+amendment:
+  clause: the RESULT holds a For <consumer> section
+  text: The Stop gate refuses a dispatched session's end, under the token ceiling and the no_progress rule, while its task carries an Answers header and its RESULT exists in the session's tree with no For <consumer> section the return could be written from (none, no body, a header the writer owns, or a Nothing to build header with no reason), judged with the finish's own reader (returns.section_refusal); an Answers header that does not resolve is recorded unrunnable and never holds the session (AD-036 ADDENDUM 25, amendment 25.1).
+written_by: seldon decision 0.1.0
+provisional_id: 78509d8e3e803255c42c72b3016427a97ac86c187fc3f6570f54c96b4afd6f9a

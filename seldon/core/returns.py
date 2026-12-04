@@ -411,6 +411,52 @@ def consumer_section(result_text: str, names: set) -> Optional[dict]:
     return None
 
 
+#: SEL-124 (AD-036 ADDENDUM 25): where the rule a refused section breaks is written, named in the Stop gate's message.
+PROTOCOL_LINE = "docs/conventions/dispatched_session_protocol.md, \"The RESULT's section\""
+
+
+def section_refusal(section: Optional[dict], consumer: str) -> Optional[str]:
+    """Why a RESULT's `For <consumer>` section (`consumer_section`'s reading) cannot be written into a return, or None.
+
+    The one judgment the merged finish (`write_return`) and the Stop gate (`stations.stop_gate`, SEL-124) both apply,
+    so a session the gate lets go has a section the finish can write. The text reads after the RESULT's path."""
+    if section is None or not section["body"]:
+        return (f"has no `## For {consumer}` section with a body; it states what {consumer} does with what landed, "
+                f"and the return is written from it")
+    owned = [k for k in section["headers"] if k in OWNED_HEADERS or k == "After"]
+    if owned:
+        return (f"has a `For {consumer}` section that sets {', '.join(owned)}, which the writer owns (who wrote the "
+                f"return, what it returns, and the consumer's own order)")
+    if HEADER_NOTHING in section["headers"] and not str(section["headers"][HEADER_NOTHING]).strip():
+        return (f"has a `For {consumer}` section whose `**{HEADER_NOTHING}:**` header has no reason; say why "
+                f"{consumer} has nothing to build")
+    return None
+
+
+def answering_section(project_dir: Path, config: Optional[dict], task_text: str, result_path: Path) -> Optional[dict]:
+    """SEL-124: the answering task's `For <consumer>` section, judged as the merged finish will judge it.
+
+    None when the check does not apply: the task carries no `**Answers:**` header, or its RESULT is not written yet
+    (whatever requires the RESULT fails then, not this). Otherwise `{consumer, refusal}`, `refusal` None when
+    `write_return` would accept the section. The consumer is resolved by the finish's own resolver (`resolve_all`,
+    `consumer_names`), so the two read the same heading.
+
+    Raises:
+        ValueError: carrying `answers_unresolved`, when the Answers header does not resolve.
+    """
+    if answers_of(task_text)["kind"] == "absent":
+        return None
+    if not Path(result_path).is_file():
+        return None
+    every = resolve_all(task_text, project_dir, config)
+    if not every:
+        return None
+    answered = every[0]
+    section = consumer_section(Path(result_path).read_text(encoding="utf-8", errors="replace"),
+                               consumer_names(answered))
+    return {"consumer": answered.project, "refusal": section_refusal(section, answered.project)}
+
+
 # ---------------------------------------------------------------- writing one
 
 def _title_of(task_text: str) -> str:
@@ -702,14 +748,10 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         raise ReturnError(f"no RESULT at {_rel(project_dir, result_path)}: the return is written from its "
                           f"`## For {answered.project}` section")
     section = consumer_section(result_path.read_text(encoding="utf-8", errors="replace"), consumer_names(answered))
-    if section is None or not section["body"]:
-        raise ReturnError(f"{_rel(project_dir, result_path)} has no `## For {answered.project}` section with a body; "
-                          f"it states what {answered.project} does with what landed, and the return is written "
-                          f"from it")
-    owned = [k for k in section["headers"] if k in OWNED_HEADERS or k == "After"]
-    if owned:
-        raise ReturnError(f"the `For {answered.project}` section sets {', '.join(owned)}, which the writer owns "
-                          f"(who wrote the return, what it returns, and the consumer's own order)")
+    # SEL-124: the judgment the Stop gate applies before the session ends (`section_refusal`), so the two agree.
+    refused = section_refusal(section, answered.project)
+    if refused:
+        raise ReturnError(f"{_rel(project_dir, result_path)} {refused}")
     title = section["headers"].pop("Title", None) or _title_of(text) or f"the return of {answered.label}"
     headers = {**DEFAULT_HEADERS, **(((config or {}).get("returns") or {}).get("headers") or {}),
                **section["headers"]}

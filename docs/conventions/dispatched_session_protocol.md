@@ -86,7 +86,8 @@ huddle (QC-002 Part A, the first one recorded).
 - **The RESULT's section.** The RESULT holds a `## For <repo>` section: optional header lines at its top
   (`**Title:**`, `**Spend:**`, `**Network:**`, `**Parts:**`, or any candidacy header the consumer requires), then
   what the consumer does with what landed, in steps. A section may not set `Status`, `Author`, `Returns`, `Answers`
-  or `After`: the writer sets those.
+  or `After`: the writer sets those. The Stop gate refuses a session's end while its RESULT exists without this
+  section, or with one the return could not be written from (SEL-124, AD-036 ADDENDUM 25).
 - **The return.** Run `seldon cc return cc_tasks/<task>.md` from the session's worktree once the RESULT is written. It
   writes the return task into the consumer's `cc_tasks/`, numbered by that repository's allocator, `After:` its
   latest open task, and registers it there, which commits it (AD-036-R12). `seldon cc complete` refuses the answering

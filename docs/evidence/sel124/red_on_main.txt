@@ -1,0 +1,11 @@
+
+tests/test_sel124_answering_session_stops_with_its_consumer_section.py:174: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answering_session_with_no_consumer_section_is_held_to_write_it[no_section]
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answering_session_with_no_consumer_section_is_held_to_write_it[no_body]
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answering_session_with_its_section_passes_this_check[steps]
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answering_session_with_its_section_passes_this_check[nothing_to_build]
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_a_nothing_to_build_header_with_no_reason_is_held_as_the_finish_would_refuse_it
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answers_ref_that_does_not_resolve_is_unrunnable_and_never_holds_the_session
+FAILED tests/test_sel124_answering_session_stops_with_its_consumer_section.py::test_the_gate_and_the_finish_refuse_with_one_reader
+7 failed, 2 passed in 34.87s
