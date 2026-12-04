@@ -89,6 +89,9 @@ a plan item. The design and its departure from the prior art are in the decision
 - The numbers-held-twice half, which is another filing's.
 - No factory file was written.
 - No registered header was edited.
+- SEL-133's `plan_item_refusal` has the re-registration gap that `41bbd94f` closed here: a pre-rule pair is refused on
+  re-registration. It is filed as Issue `ab097bf5` and was not fixed here, because the file is outside this task's
+  Touches.
 
 **Returns:** `seldon cc return <task>` filed factory FAC-265 (task `75189d49`,
 `factory/cc_tasks/2026-12-04_FAC-265_filing_2af9ceb5_is_answered_a_second_open_task_naming_the_same_kept_br.md`), completed
