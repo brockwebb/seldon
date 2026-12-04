@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 317 records: accepted 294, deprecated 1, proposed 20, superseded 2.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 318 records: accepted 295, deprecated 1, proposed 20, superseded 2.
 
-## Accepted (294)
+## Accepted (295)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -62,6 +62,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 317 records: accept
   - amended by seldon:AD-029-A (cc:0636b04a, 2026-10-04): what a query may match: Seldon never reads a relationship by name alone: every node pattern names a label, every relationship traversal binds :Artifact on both endpoints, and destructive scope is enumerated (Addendum 029-A).
 - **seldon:AD-029-A** If a Cypher query Seldon issues matches a relationship by name alone without binding a label on every node pattern and binding the :Artifact label on both endpoints of any relationship traversal, then Seldon shall reject that query via the lint in tests/test_cypher_unlabelled_lint.py, except for the single allowlisted query read_half_artifact_edges which is permitted to compare labels across the Seldon/co-tenant boundary; and Seldon shall scope any rebuild's delete operation to seldon.core.sync.SELDON_OWNED_LABELS (the :Artifact label plus the three _*Meta bookkeeping labels) rather than issui [...]
   - source `docs/design/AD-029_task_precedence.md`:225-344; decided by desktop; review only: none
+- **seldon:AD-029-R1** A task file's `**Plan:** [<repository>:]<path>#<item>` header is its plan item's key: registration refuses (`plan_item_taken`) a task whose header names the full reference a registered task of the same repository already names while that task is neither superseded nor withdrawn (an R re-filing of that task's own number excepted, as AD-038-R13), never reads an addendum or a RESULT as a holder, and refuses a `**Plan:**` header line that does not parse (`plan_header_unparsable`); the plan item itself is not graph content but its plan file's row, read by its parser, and a wait between two items be [...]
+  - source `docs/design/AD-029_ADDENDUM_plan_items.md`:115-115; decided by cc:bb7faf2b; consumer seldon/core/filing.py, seldon/commands/cc.py, tests/test_plan_item_filed_once.py, cc_tasks/2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task_for_a_filed_plan_item_is_refused_and_plan_items_as_graph_content_is_decided.md
 - **seldon:AD-030-R1** The decision register shall treat every governed document as graph content, where the markdown file is the serialization of a Document node and parsing it is the single write path, with governed directories consisting of docs/design/, docs/requirements/, cc_tasks/, handoffs/, and lab notebook entries.
   - source `docs/design/AD-030_governed_documents_as_graph_content.md`:35-35; decided by desktop; consumer tests/test_governed.py, seldon/commands/verify.py, seldon/core/governed.py, seldon/core/handoff.py
 - **seldon:AD-030-R2** The project shall author prose on disk while maintaining structure, identity, hashes, and links in the graph. Argued prose, including rationale, steps, and lab entries, shall never be authored inside node fields. Derived artifacts, including the RTM, impact reports, results registry, task lists, briefing context, and the YAML manifest, shall never be authored by hand.

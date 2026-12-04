@@ -1,3 +1,4 @@
+seq: 523
 event: accept
 id: seldon:AD-029-R1
 date: '2026-12-04'
@@ -29,3 +30,5 @@ consumer:
 - cc_tasks/2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task_for_a_filed_plan_item_is_refused_and_plan_items_as_graph_content_is_decided.md
 written_by: seldon decision 0.1.0
 provisional_id: 0445ff764b449b2bfb84677f9387cd487eca12d3bf4c0ca0824f83dbf8ecaa60
+prev_hash: b310a45ef92a2ad19cf61856492ccb6fe0bb5b868d5762bee89f67f23c836823
+record_hash: 7f7775a0c63c2f7ae51d081889e3b31454021ef0303878e6632eb0025888b889
