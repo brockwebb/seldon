@@ -14,7 +14,7 @@ Recall used: seldon:AD-034-R1, seldon:AD-038-R48
   absent header is already not exclusive, and the new headers pass through the consumer's registration like any
   other.
 
-Spend: see the `part_complete` line for Part A (recorded at the boundary below).
+Spend: 135,783 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 1,413 s), against the 0.4M estimate.
 
 ## Part A: a return declares what it holds
 
