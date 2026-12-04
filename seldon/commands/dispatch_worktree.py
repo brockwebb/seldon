@@ -660,7 +660,8 @@ def lost_landing(project_dir, cfg, driver, database, task_id: str, child_session
     if not committed:
         missing.append(f"{result_rel} is not committed on {named['branch']}")
     gate = S._gate_reading(project_dir, task_id, child_session_id, cfg.get(D.EVIDENCE_COMMANDS_KEY),
-                           cwd=_check_tree(project_dir, named["worktree"]))
+                           cwd=_check_tree(project_dir, named["worktree"]),
+                           env_names=cfg.get(D.EVIDENCE_ENV_NAMES_KEY))
     declared = any(e.get("event_type") == S.QS.EVENT_PART_COMPLETE and (e.get("payload") or {}).get("task_id")
                    == task_id for e in events)
     if not declared or not is_green(code, committed, gate):
@@ -1137,7 +1138,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     committed = WT.show(project_dir, branch, result_rel) is not None
     classifier = S._classifier_reading(project_dir, extra["child_session_id"], log_path, offset)
     gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get(D.EVIDENCE_COMMANDS_KEY),
-                           cwd=_check_tree(project_dir, extra.get("worktree")))
+                           cwd=_check_tree(project_dir, extra.get("worktree")),
+                           env_names=cfg.get(D.EVIDENCE_ENV_NAMES_KEY))
     db_failure = None
     try:
         graph_state = S._state_of(driver, database, task_id)
@@ -1315,18 +1317,18 @@ _PYTHON_RE = re.compile(r"python(?:\d+(?:\.\d+)*)?$")
 #: `NAME=VALUE` assignments (`_env_name_read_through`). Every other option (`-C`/`--chdir` runs elsewhere, `-S` splits a
 #: string, BSD `-P` searches another path, `--unset`, `-0`, `-`), and any clustered short option (`-iu`, `-iC/tmp`), is
 #: read as `env` itself, which is never an evidence command. SEL-076 read every dash word through, so `env --unset
-#: pytest echo hi` (which runs `echo`) read as `pytest echo hi`.
+#: pytest echo hi` (which runs `echo`) read as `pytest echo hi`. SEL-128: `-u NAME` reads through only for a name the
+#: allow-list holds, as an assignment does. `env -u PYTHONPATH` removes the tree `stations.tree_path` put first, so a
+#: test's subprocess or a git hook imports the installed seldon, not the tree's: which code runs changes.
 _ENV_READ_FLAGS = ("-i",)
 _ENV_READ_VALUE = ("-u",)
-#: SEL-107 (REVIEW-009 F-03): variables whose value changes which code runs or what pytest is told to do, refused in
-#: an `env` assignment and in the file a `dotenv run` loads: pytest's own (`PYTEST_ADDOPTS=--co`, `PYTEST_PLUGINS`;
-#: pytest's "Environment variables" reference), the interpreter's (`PYTHONPATH` naming another checkout,
-#: `PYTHONSTARTUP`, `PYTHONHOME`; python(1)), the program search path (`PATH=/tmp/evil` makes `pytest` another program,
-#: F-01's form by another road) and the loader's injection variables (ld.so(8) `LD_PRELOAD`, dyld(1)
-#: `DYLD_INSERT_LIBRARIES`).
-_LAUNCHER_REFUSED_PREFIXES = ("PYTEST_", "PYTHON", "LD_", "DYLD_")
-_LAUNCHER_REFUSED_NAMES = ("PATH",)
-#: The one refused assignment read through: `PYTHONPATH=.` names the check's own tree (a check runs in its tree, so
+#: SEL-128 (REVIEW-011 F-04): which variables an `env` assignment, or the file a `dotenv run` loads, may set is an
+#: allow-list, the project's `dispatch.evidence_env_names` (`D.load_evidence_env_names`; default
+#: `D.DEFAULT_EVIDENCE_ENV_NAMES`, the Neo4j connection names). SEL-107 refused names by a deny-list of prefixes
+#: (`PYTEST_`, `PYTHON`, `LD_`, `DYLD_`, `PATH`), which missed `BASH_ENV` (bash runs that file before a `-c` string)
+#: and `HOME` (Python imports `usercustomize` from the user site under it); those names now refuse at load
+#: (`D.EVIDENCE_ENV_REFUSED_*`), so no allowed name can be one.
+#: The one assignment read through by value: `PYTHONPATH=.` names the check's own tree (a check runs in its tree, so
 #: `.` is the directory `stations.tree_path` already puts first). seldon's task files write it in every check.
 _ENV_TREE_ASSIGNMENTS = (("PYTHONPATH", "."),)
 #: python-dotenv's CLI group options (`dotenv/cli.py`, python-dotenv 1.2.1): `-f/--file` names the file `run` loads;
@@ -1359,9 +1361,10 @@ _PYTEST_VALUE_SHORTS = "kmrWcpon"
 _PYTEST_ADDOPTS_INI = "addopts"
 #: SEL-107 (REVIEW-009 F-04): options of a template's command that let the check choose what the command measures.
 #: `seldon gate run --base HEAD` measures the change set from HEAD to HEAD, which is empty, so its plan is
-#: `declared_none` and passes at once (`gate_plan.plan`). Keyed by words a template holds in order; refused under any
-#: template that holds them.
-_TEMPLATE_NEVER = {("seldon", "gate", "run"): ("--base",)}
+#: `declared_none` and passes at once (`gate_plan.plan`). SEL-128 (REVIEW-011 F-05): `--task <stem>` picks the task
+#: text the plan reads (`gate._context`), so a session whose own task asks for the full tier could name another
+#: task's and run a scoped plan. Keyed by words a template holds in order; refused under any template that holds them.
+_TEMPLATE_NEVER = {("seldon", "gate", "run"): ("--base", "--task")}
 
 
 def _check_tree(project_dir: Path, worktree: str | None) -> Path | None:
@@ -1380,24 +1383,27 @@ def _has_directory(word: str) -> bool:
     return bool(os.path.dirname(word))
 
 
-def _launcher_name_refused(name: str) -> bool:
-    return name in _LAUNCHER_REFUSED_NAMES or name.startswith(_LAUNCHER_REFUSED_PREFIXES)
+def _launcher_name_allowed(name: str, env_names: tuple) -> bool:
+    """SEL-128: a variable a launcher may set and the check still count: one `env_names` (the project's
+    `dispatch.evidence_env_names`) holds. The refused set is checked again here, so a caller that passes names not
+    read by `D.load_evidence_env_names` still cannot allow one."""
+    return name in env_names and not D.evidence_env_name_refused(name)
 
 
-def _env_name_read_through(word: str) -> bool:
-    """An `env` `NAME=VALUE` word the reading may pass over: a name `_launcher_name_refused` allows, or
-    `PYTHONPATH=.`."""
+def _env_name_read_through(word: str, env_names: tuple) -> bool:
+    """An `env` `NAME=VALUE` word the reading may pass over: `PYTHONPATH=.`, or a name the allow-list holds."""
     name, _, value = word.partition("=")
     if not name:
         return False
-    return (name, value) in _ENV_TREE_ASSIGNMENTS or not _launcher_name_refused(name)
+    return (name, value) in _ENV_TREE_ASSIGNMENTS or _launcher_name_allowed(name, env_names)
 
 
-def _dotenv_file_clean(file: str | None, cwd: Path | None) -> bool:
-    """SEL-107 (REVIEW-009 F-03): whether the file `dotenv run` loads was read here and sets no refused variable
-    (`_launcher_name_refused`). It is resolved against the check's working directory; with none known, or a file not
-    there or not readable, the answer is no, and the reading is `dotenv` itself. Parsed by python-dotenv's own
-    `dotenv_values`, the parser `dotenv run` uses, so `export PYTEST_ADDOPTS=--co` is seen as it would be loaded."""
+def _dotenv_file_clean(file: str | None, cwd: Path | None, env_names: tuple) -> bool:
+    """SEL-107 (REVIEW-009 F-03), SEL-128: whether the file `dotenv run` loads was read here and sets only variables
+    the allow-list holds (`_launcher_name_allowed`). It is resolved against the check's working directory; with none
+    known, or a file not there or not readable, the answer is no, and the reading is `dotenv` itself. Parsed by
+    python-dotenv's own `dotenv_values`, the parser `dotenv run` uses, so `export HOME=/x` is seen as it would be
+    loaded."""
     if cwd is None:
         return False
     path = Path(cwd) / (file or _DOTENV_DEFAULT_FILE)
@@ -1408,10 +1414,10 @@ def _dotenv_file_clean(file: str | None, cwd: Path | None) -> bool:
         keys = list(dotenv_values(path).keys())
     except (ImportError, OSError, UnicodeDecodeError, ValueError):
         return False
-    return not any(_launcher_name_refused(k) for k in keys)
+    return all(_launcher_name_allowed(k, env_names) for k in keys)
 
 
-def _env_reading(rest: list) -> list:
+def _env_reading(rest: list, env_names: tuple) -> list:
     """The argv `env` runs, or `["env", *rest]` when a word falls outside the closed set (`_ENV_READ_*`)."""
     i, opts = 0, True
     while i < len(rest):
@@ -1419,13 +1425,15 @@ def _env_reading(rest: list) -> list:
         if opts and word in _ENV_READ_FLAGS:
             i += 1
         elif opts and word in _ENV_READ_VALUE and i + 1 < len(rest):
+            if not _launcher_name_allowed(rest[i + 1], env_names):
+                return ["env", *rest]
             i += 2
         elif opts and word == "--":
             i, opts = i + 1, False
         elif word.startswith("-"):
             return ["env", *rest]
         elif "=" in word:
-            if not _env_name_read_through(word):
+            if not _env_name_read_through(word, env_names):
                 return ["env", *rest]
             i, opts = i + 1, False      # env reads no option after the first assignment
         else:
@@ -1433,7 +1441,7 @@ def _env_reading(rest: list) -> list:
     return rest[i:] if i < len(rest) else ["env", *rest]
 
 
-def _dotenv_reading(rest: list, cwd: Path | None) -> list:
+def _dotenv_reading(rest: list, cwd: Path | None, env_names: tuple) -> list:
     """The argv `dotenv [options] run [--override|--no-override] [--]` runs, or `["dotenv", *rest]`."""
     i, file = 0, None
     while i < len(rest) and rest[i].startswith("-"):
@@ -1448,7 +1456,7 @@ def _dotenv_reading(rest: list, cwd: Path | None) -> list:
             i += 2
         else:
             return ["dotenv", *rest]
-    if i >= len(rest) or rest[i] != "run" or not _dotenv_file_clean(file, cwd):
+    if i >= len(rest) or rest[i] != "run" or not _dotenv_file_clean(file, cwd, env_names):
         return ["dotenv", *rest]
     i += 1
     while i < len(rest) and rest[i] in ("--override", "--no-override"):
@@ -1458,8 +1466,10 @@ def _dotenv_reading(rest: list, cwd: Path | None) -> list:
     return rest[i:] if i < len(rest) else ["dotenv", *rest]
 
 
-def _launch_reading(command: str, interpreter: str | None = None, cwd: Path | None = None) -> list | None:
+def _launch_reading(command: str, interpreter: str | None = None, cwd: Path | None = None,
+                    env_names: tuple | None = None) -> list | None:
     """`executed_command`'s reading; see there."""
+    env_names = D.DEFAULT_EVIDENCE_ENV_NAMES if env_names is None else tuple(env_names)
     from seldon.core.stations import check_argv
     try:
         argv = check_argv(command, interpreter)
@@ -1477,11 +1487,11 @@ def _launch_reading(command: str, interpreter: str | None = None, cwd: Path | No
         if python and len(argv) > 2 and argv[1] == "-m":
             argv = [argv[2], *argv[3:]]
         elif prog == "env":
-            argv = _env_reading(argv[1:])
+            argv = _env_reading(argv[1:], env_names)
             if argv[0] == "env":
                 return argv
         elif prog == "dotenv":
-            argv = _dotenv_reading(argv[1:], cwd)
+            argv = _dotenv_reading(argv[1:], cwd, env_names)
             if argv[0] == "dotenv":
                 return argv
         else:
@@ -1489,7 +1499,8 @@ def _launch_reading(command: str, interpreter: str | None = None, cwd: Path | No
     return list(argv)
 
 
-def executed_command(command: str, interpreter: str | None = None, cwd: Path | None = None) -> list | None:
+def executed_command(command: str, interpreter: str | None = None, cwd: Path | None = None,
+                     env_names: tuple | None = None) -> list | None:
     """SEL-072 (REVIEW-003 F-01): the program a check runs and its arguments, as `stations.check_argv` executes it: no
     shell, so `&&` and `||` are argv words. Launchers whose exit is their child's are read through: `env [-i] [-u V]
     [--] [NAME=VALUE...]`, `<python> -m <module>` (the module is the program, as `check_argv` maps `pytest` and
@@ -1497,12 +1508,13 @@ def executed_command(command: str, interpreter: str | None = None, cwd: Path | N
     parse, which the runner records `unrunnable`.
 
     SEL-076 (REVIEW-004 F-01), SEL-107 (REVIEW-009 F-01, F-03): a launcher this reading cannot follow is returned as
-    itself (`env`, `dotenv`): an `env` word outside its closed set (`_env_reading`), an assignment of a variable that
-    changes the code that runs (`_launcher_name_refused`), `dotenv` without `run`, or a dotenv file not read in `cwd`
-    (the check's working directory) or found to set such a variable. A program named by a path is returned as written
+    itself (`env`, `dotenv`): an `env` word outside its closed set (`_env_reading`), an assignment of a variable the
+    allow-list does not hold (`env_names`, the project's `dispatch.evidence_env_names`, None its default; SEL-128),
+    `dotenv` without `run`, or a dotenv file not read in `cwd` (the check's working directory) or found to set such a
+    variable. A program named by a path is returned as written
     (only the interpreter `check_argv` itself builds is followed). No evidence command starts with a launcher or a path
     (`NO_EVIDENCE_PROGRAMS`), so each is no evidence: the fail-safe reading of a form not modelled."""
-    return _launch_reading(command, interpreter, cwd)
+    return _launch_reading(command, interpreter, cwd, env_names)
 
 
 def _shell_string(argv: list) -> str | None:
@@ -1525,19 +1537,21 @@ def _shell_string(argv: list) -> str | None:
     return None
 
 
-def evidential_check(command: str, templates=None, cwd: Path | None = None) -> bool:
+def evidential_check(command: str, templates=None, cwd: Path | None = None, env_names: tuple | None = None) -> bool:
     """Whether a passing Stop gate check is merge evidence (AD-034-R26 as amended by ADDENDUMs 17, 18 and 19).
 
     SEL-076 (REVIEW-004 F-01): an allow-list. A check counts only when the argv its runner executes
     (`executed_command`; `cwd` is the tree the check ran in, where a `dotenv run`'s file is read, None when unknown)
     begins with one of the project's declared evidence command templates word for word (`dispatch.evidence_commands`,
-    `templates` here as `load_evidence_commands` returns them; None is `DEFAULT_EVIDENCE_COMMANDS`), and its remaining
-    arguments (`_arguments_run_the_tree`):
+    `templates` here as `load_evidence_commands` returns them; None is `DEFAULT_EVIDENCE_COMMANDS`), any variable a
+    launcher sets is one the project allows (`env_names`, `dispatch.evidence_env_names` as `load_evidence_env_names`
+    returns it; None is `DEFAULT_EVIDENCE_ENV_NAMES`; SEL-128), and its remaining arguments
+    (`_arguments_run_the_tree`):
 
     * hold none of `_NEVER_ANY` (help, version), nor, under a template naming pytest, any of `_PYTEST_NEVER` (pytest's
       options that run no test), `_PYTEST_CONFIG_FILE` (an ini file read in place of the tree's, SEL-107) or an
       `-o addopts=` override, nor any option `_TEMPLATE_NEVER` names for the template (`seldon gate run --base`,
-      SEL-107);
+      SEL-107; `--task`, SEL-128);
     * name no path outside the tree (absolute, `~` or escaping by `..`): `pytest /elsewhere/tests` passes on a red
       tree.
 
@@ -1557,12 +1571,12 @@ def evidential_check(command: str, templates=None, cwd: Path | None = None) -> b
         # The pre-SEL-076 call passed the task's path here; a string iterated as templates would match nothing.
         raise TypeError(f"evidential_check takes evidence command templates, not {templates!r}")
     templates = D.DEFAULT_EVIDENCE_COMMANDS if templates is None else templates
-    argv = executed_command(command, cwd=cwd)
+    argv = executed_command(command, cwd=cwd, env_names=env_names)
     if not argv:
         return False
     inner = _shell_string(argv)
     if inner is not None:
-        return _shell_chain_evidential(inner, templates, cwd)
+        return _shell_chain_evidential(inner, templates, cwd, env_names)
     return _argv_evidential(argv, templates)
 
 
@@ -1645,7 +1659,7 @@ def _arguments_run_the_tree(args: list, pytest: bool, extra_never: tuple = ()) -
 _SHELL_SPECIAL = set("$`()<>{}*?[~")
 
 
-def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None) -> bool:
+def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None, env_names: tuple | None = None) -> bool:
     """A `sh -c` string: evidence only when it is an `&&` chain of literal commands, every one an evidence command
     (the chain then exits nonzero when any does). Any other list operator, an expansion, a redirection or an assignment
     makes it no evidence, conservatively; the merge then needs a gate record or runs the project's gate (R26)."""
@@ -1670,7 +1684,7 @@ def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None) -> b
     for seg in segments:
         if not seg or ("=" in seg[0] and not seg[0].startswith("-")):
             return False
-        argv = executed_command(shlex.join(seg), cwd=cwd)
+        argv = executed_command(shlex.join(seg), cwd=cwd, env_names=env_names)
         if not argv or _shell_string(argv) is not None or not _argv_evidential(argv, templates):
             return False
     return True

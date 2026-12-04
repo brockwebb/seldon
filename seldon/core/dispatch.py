@@ -1070,6 +1070,63 @@ def load_evidence_commands(value) -> tuple:
     return tuple(out)
 
 
+#: SEL-128 (REVIEW-011 F-04, AD-034-R26 as amended): the key naming the variables an evidence check may set through a
+#: launcher (an `env NAME=VALUE` word, or a variable in the file a `dotenv run` loads) and still count. An allow-list
+#: beside `evidence_commands`: SEL-107's deny-list of name prefixes missed `BASH_ENV` and `HOME`, each of which
+#: changes the code a check runs.
+EVIDENCE_ENV_NAMES_KEY = "evidence_env_names"
+
+
+def _default_evidence_env_names() -> tuple:
+    from seldon.config import NEO4J_CREDENTIAL_ENV_PAIRS
+    return ("NEO4J_URI", *(name for pair in NEO4J_CREDENTIAL_ENV_PAIRS for name in pair))
+
+
+#: The allowed names of a project that declares none: the graph connection seldon itself reads (`NEO4J_URI`,
+#: `seldon.commands.init`; the credential pairs, `seldon.config.NEO4J_CREDENTIAL_ENV_PAIRS`). On 2026-12-04 these
+#: were the only names any seldon check set through a launcher besides `PYTHONPATH=.` (its `.env`, read by 71
+#: `dotenv run` check lines), and no other repository's check lines used `env` or `dotenv`; so no check on record
+#: changes reading. They change which database a test reaches, not which code runs.
+DEFAULT_EVIDENCE_ENV_NAMES = _default_evidence_env_names()
+#: Names no project may allow, because each changes which code a check runs or what it is told to do: pytest's own
+#: (`PYTEST_ADDOPTS=--co`, `PYTEST_PLUGINS`), the interpreter's (`PYTHONPATH`, `PYTHONSTARTUP`, `PYTHONHOME`;
+#: python(1)), the loader's injection variables (ld.so(8) `LD_PRELOAD`, dyld(1) `DYLD_INSERT_LIBRARIES`), bash's
+#: startup and exported functions (`BASH_ENV`, `ENV`, `SHELLOPTS`, `BASHOPTS`, `BASH_FUNC_*`: the bash manual, "Bash
+#: Variables" and "Bash Startup Files"), the program search path (`PATH`) and `HOME` (Python's user site directory,
+#: whose `usercustomize` is imported at startup, sits under it: the `site` module documentation). Refused at load,
+#: loud, as `NO_EVIDENCE_PROGRAMS` is for templates. `PYTHONPATH=.` (the check's own tree) is read through by value,
+#: not by name (`dispatch_worktree._ENV_TREE_ASSIGNMENTS`).
+EVIDENCE_ENV_REFUSED_PREFIXES = ("PYTEST_", "PYTHON", "LD_", "DYLD_", "BASH_")
+EVIDENCE_ENV_REFUSED_NAMES = ("PATH", "HOME", "ENV", "SHELLOPTS", "BASHOPTS", "IFS", "CDPATH")
+_ENV_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def evidence_env_name_refused(name: str) -> bool:
+    """A name no `dispatch.evidence_env_names` may hold (`EVIDENCE_ENV_REFUSED_*`)."""
+    return name in EVIDENCE_ENV_REFUSED_NAMES or name.startswith(EVIDENCE_ENV_REFUSED_PREFIXES)
+
+
+def load_evidence_env_names(value) -> tuple:
+    """SEL-128 (REVIEW-011 F-04): `dispatch.evidence_env_names`, the variables an evidence check may set through `env`
+    or a `dotenv run` file and still count (`dispatch_worktree.evidential_check`). Absent:
+    `DEFAULT_EVIDENCE_ENV_NAMES`. A declared list replaces the default. A malformed list, a word that is no variable
+    name, and a name that changes the code a check runs (`evidence_env_name_refused`) all refuse here, at load."""
+    if value is None:
+        return DEFAULT_EVIDENCE_ENV_NAMES
+    if not isinstance(value, (list, tuple)) or not value or not all(isinstance(x, str) for x in value):
+        raise DispatchConfigError(f"dispatch.{EVIDENCE_ENV_NAMES_KEY} must be a non-empty list of variable names "
+                                  f"(e.g. ['NEO4J_PASSWORD']), got {value!r}")
+    for name in value:
+        if not _ENV_NAME_RE.match(name):
+            raise DispatchConfigError(f"dispatch.{EVIDENCE_ENV_NAMES_KEY}: {name!r} is not a variable name")
+        if evidence_env_name_refused(name):
+            raise DispatchConfigError(
+                f"dispatch.{EVIDENCE_ENV_NAMES_KEY}: {name!r} changes the code a check runs (pytest's, the "
+                f"interpreter's, the loader's or the shell's startup variables, PATH or HOME), so a check that sets it "
+                f"is never merge evidence (SEL-128)")
+    return tuple(value)
+
+
 def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     """The project's `dispatch:` block, validated. Read at call time, never cached.
 
@@ -1243,6 +1300,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
             f"(command templates matched word for word, SEL-076, AD-034 ADDENDUM 21); declare e.g. "
             f"{EVIDENCE_COMMANDS_KEY}: ['pytest', 'seldon gate run']")
     block[EVIDENCE_COMMANDS_KEY] = load_evidence_commands(block.get(EVIDENCE_COMMANDS_KEY))
+    block[EVIDENCE_ENV_NAMES_KEY] = load_evidence_env_names(block.get(EVIDENCE_ENV_NAMES_KEY))
     _load_parallel_config(block)
     # SEL-098 (AD-034-R45, R46): `concurrency` and the kept branch's hold. Optional with defaults (`declared`), so
     # installing this build changes no config file; `optimistic` is refused here unless an accepted record anchored

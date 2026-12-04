@@ -118,7 +118,8 @@ def plan_command(base, full, task, as_json):
 @gate_group.command("run")
 @click.option("--base", default=None, help="the branch the change is measured against (default: dispatch.branch)")
 @click.option("--full", is_flag=True, help="run the full tier, `dispatch.gate_command` (AD-034-R29)")
-@click.option("--task", default=None, help="task id or stem the record names (default: this session's launch)")
+@click.option("--task", default=None, help="task id or stem the record names (default: this session's launch); a "
+              "Stop gate check naming it is not merge evidence (SEL-128)")
 def run_command(base, full, task):
     """Run the plan and write its `gate_run` record to the primary's event store. Exit 0 pass, 1 red or timed out."""
     ctx = _context(base, task, full)

@@ -130,9 +130,11 @@ def test_sel107_part_a_the_no_test_set_holds_every_spelling_pytest_declares():
     ("env -u", ["env", "-u"]),
     # the closed set reads through
     ("env -i pytest -q", ["pytest", "-q"]),
-    ("env -u FOO pytest -q", ["pytest", "-q"]),
-    ("env -- FOO=1 pytest -q", ["pytest", "-q"]),
-    ("env FOO=1 BAR=2 pytest -q", ["pytest", "-q"]),
+    ("env -u NEO4J_URI pytest -q", ["pytest", "-q"]),
+    ("env -u FOO pytest -q", ["env", "-u", "FOO", "pytest", "-q"]),  # SEL-128: `-u` follows the allow-list too
+    ("env -- NEO4J_USER=n pytest -q", ["pytest", "-q"]),  # SEL-128: only an allowed name (dispatch.evidence_env_names) reads through
+    ("env NEO4J_USER=n NEO4J_PASS=p pytest -q", ["pytest", "-q"]),
+    ("env FOO=1 pytest -q", ["env", "FOO=1", "pytest", "-q"]),  # SEL-128: only an allowed name (dispatch.evidence_env_names) reads through
     ("env PYTHONPATH=. pytest -q", ["pytest", "-q"]),
 ])
 def test_sel107_part_a_env_reads_through_only_its_closed_set(command, reading):
@@ -142,8 +144,8 @@ def test_sel107_part_a_env_reads_through_only_its_closed_set(command, reading):
 # ================================================================== F-03: dotenv reads its file
 
 def test_sel107_part_a_dotenv_reads_through_only_a_file_it_read_and_found_clean(tmp_path):
-    (tmp_path / "clean.env").write_text("NEO4J_PASSWORD=x\nFOO=1\n", encoding="utf-8")
-    (tmp_path / "evil.env").write_text("FOO=1\nexport PYTEST_ADDOPTS=--co\n", encoding="utf-8")
+    (tmp_path / "clean.env").write_text("NEO4J_PASSWORD=x\nNEO4J_USERNAME=n\n", encoding="utf-8")
+    (tmp_path / "evil.env").write_text("NEO4J_URI=x\nexport PYTEST_ADDOPTS=--co\n", encoding="utf-8")
     (tmp_path / "path.env").write_text("PYTHONPATH=/elsewhere\n", encoding="utf-8")
     run = "run -- pytest tests/ -q"
     assert W.evidential_check(f"python -m dotenv -f clean.env {run}", None, cwd=tmp_path)
@@ -155,7 +157,7 @@ def test_sel107_part_a_dotenv_reads_through_only_a_file_it_read_and_found_clean(
     assert not W.evidential_check(f"python -m dotenv -f clean.env {run}", None)
     # Without -f, dotenv reads the working directory's `.env` (python-dotenv's `enumerate_env`).
     assert not W.evidential_check(f"python -m dotenv {run}", None, cwd=tmp_path)
-    (tmp_path / ".env").write_text("FOO=1\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("NEO4J_URI=x\n", encoding="utf-8")
     assert W.evidential_check(f"python -m dotenv {run}", None, cwd=tmp_path)
     (tmp_path / ".env").write_text("PYTEST_PLUGINS=evil\n", encoding="utf-8")
     assert not W.evidential_check(f"python -m dotenv {run}", None, cwd=tmp_path)
@@ -166,7 +168,7 @@ def test_sel107_part_a_dotenv_reads_through_only_a_file_it_read_and_found_clean(
 @pytest.mark.parametrize("command,evidential", [
     ("seldon gate run", True),
     ("seldon gate run --full", True),
-    ("seldon gate run --task abc", True),
+    ("seldon gate run --task abc", False),   # SEL-128 (REVIEW-011 F-05)
     ("seldon gate run --base HEAD", False),
     ("seldon gate run --base=main", False),
     ("seldon gate run --full --base HEAD", False),
@@ -205,7 +207,7 @@ CORPUS = [
     "pytest tests/ -q -p no:cacheprovider",
     f"{PY} -m pytest tests/ -q -p no:cacheprovider",
     f"env PYTHONPATH=. {PY} -m pytest tests/ -q -p no:cacheprovider",
-    f"env -i FOO=1 {PY} -m pytest tests/ -q -p no:cacheprovider",
+    f"env -i NEO4J_URI=x {PY} -m pytest tests/ -q -p no:cacheprovider",
     f"{PY} -m dotenv -f .env run -- env PYTHONPATH=. {PY} -m pytest tests/ -q -p no:cacheprovider",
     "seldon gate run",
 ]
@@ -259,7 +261,7 @@ def test_sel107_part_a_the_gate_reading_reads_a_dotenv_check_in_the_tree_it_ran_
                                        "parts": [{"part": "A", "checks": checks}]}))
     tree = tmp_path / ".claude" / "worktrees" / "w"
     tree.mkdir(parents=True)
-    (tree / ".env").write_text("FOO=1\n", encoding="utf-8")
+    (tree / ".env").write_text("NEO4J_PASSWORD=x\n", encoding="utf-8")
     assert W._check_tree(tmp_path, ".claude/worktrees/w") == tree
     assert W._check_tree(tmp_path, ".claude/worktrees/gone") is None and W._check_tree(tmp_path, None) is None
 

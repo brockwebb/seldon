@@ -117,9 +117,12 @@ def test_part_a_the_executed_command_is_what_check_argv_runs(tmp_path):
     """The classifier's view (`executed_command`) is derived from `stations.check_argv`, the runner's own argv."""
     assert W.executed_command("true && pytest tests/") == ["true", "&&", "pytest", "tests/"]
     assert W.executed_command("pytest -q")[:1] == ["pytest"]
-    assert W.executed_command(f"env -u B A=1 {PY} -m seldon verify") == ["seldon", "verify"]
+    # SEL-128 (REVIEW-011 F-04): `-u` and assignments read through only for allowed names
+    # (`dispatch.evidence_env_names`); `B` and `A` are not, so the reading is `env` itself.
+    assert W.executed_command(f"env -u NEO4J_USER NEO4J_URI=1 {PY} -m seldon verify") == ["seldon", "verify"]
+    assert W.executed_command(f"env -u B A=1 {PY} -m seldon verify")[0] == "env"
     # SEL-107 (REVIEW-009 F-03): the dotenv file is read in the check's tree first.
-    (tmp_path / ".env").write_text("A=1\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("NEO4J_URI=1\n", encoding="utf-8")
     assert W.executed_command(f"{PY} -m dotenv -f .env run --no-override -- seldon gate run", cwd=tmp_path) == \
         ["seldon", "gate", "run"]
     assert W.executed_command(f"{PY} -m dotenv -f .env run -- seldon gate run")[0] == "dotenv"

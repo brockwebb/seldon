@@ -2222,7 +2222,7 @@ def _classifier_reading(project_dir: Path, child_session_id: str, log_path: Path
 
 
 def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, evidential=None,
-                  cwd: Path | None = None) -> dict:
+                  cwd: Path | None = None, env_names: tuple | None = None) -> dict:
     """FRICTION-002 Part C at the finish: did the session's Stop gate pass when it ended?
 
     `passed` is True when the last `stop_gate` record of this launch says `pass`, or when the session declared no
@@ -2252,9 +2252,11 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
         # passed counts. An `unrunnable` check never blocks the Stop gate (`stations.stop_gate`), so a gate whose only
         # check never ran passes, and it proved nothing.
         # SEL-107 (REVIEW-009 F-03): `cwd` is the tree the checks ran in, where a `dotenv run` check's file is read;
-        # None leaves every dotenv check no evidence.
+        # None leaves every dotenv check no evidence. SEL-128 (REVIEW-011 F-04): `env_names` is the project's
+        # `dispatch.evidence_env_names` (None: the default), the variables a launcher may set and the check count.
         counted = sum(1 for c in checks if (c or {}).get("outcome") == "pass"
-                      and W.evidential_check(str((c or {}).get("command") or ""), evidential, cwd=cwd))
+                      and W.evidential_check(str((c or {}).get("command") or ""), evidential, cwd=cwd,
+                                             env_names=env_names))
         # SEL-072 (REVIEW-003 F-15): `event_id` names the `stop_gate` event read, so a merge on this gate's evidence
         # records which gate (`completion_gate`, kind `stop_gate`).
         return {"passed": last["verdict"] == "pass", "verdict": last["verdict"], "runs": len(gates),

@@ -207,7 +207,7 @@ def test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it(
     ("pytest tests/ --pyargs seldon", False),
     ("pytest tests/ --fixtures-per-test", False),
     ("pytest -- --co", True),                                  # after `--`, a file named `--co`
-    ("seldon gate run --task abc", True),
+    ("seldon gate run --task abc", False),   # SEL-128 (REVIEW-011 F-05)
     ("seldon gate run --version", False),
     ("seldon gate", False),
     ("pytestx tests/", False),
@@ -215,7 +215,8 @@ def test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it(
     ("env -S 'pytest tests/'", False),
     ("env --chdir=.. pytest tests/", False),
     ("env -i PATH=/usr/bin pytest tests/", False),            # SEL-107 F-03: PATH chooses which `pytest` runs
-    ("env -i FOO=1 pytest tests/", True),
+    ("env -i NEO4J_URI=x pytest tests/", True),
+    ("env -i FOO=1 pytest tests/", False),   # SEL-128: FOO is not in dispatch.evidence_env_names
     ("dotenv list", False),
 ])
 def test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word(command, evidential):
