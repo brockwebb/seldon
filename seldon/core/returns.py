@@ -329,9 +329,19 @@ def returns_value(text: str) -> Optional[tuple]:
     return (m["project"], m["id"]) if m else None
 
 
+#: SEL-132: the graph state of a return task that is no longer the return. The consumer superseded it and re-filed its
+#: text (factory FAC-241 and FAC-243, superseded by FAC-241R and FAC-243R for a concurrency header); the re-filing is
+#: the return. A superseded file's text is not edited (its registered spec is immutable), so only the graph says so.
+SUPERSEDED_RETURN_STATE = "superseded"
+
+
 def find_return(consumer_root: Path, producer: str, task_id: str) -> Optional[Found]:
     """The return task in the consumer's cc_tasks/ whose Returns header names `<producer>:<task_id>`, with whether
-    the consumer's graph registers it and its repository has it committed. None when there is no such file."""
+    the consumer's graph registers it and its repository has it committed. None when there is no such file.
+
+    SEL-132: a file whose registered task the consumer's graph records `superseded` is skipped, so a return re-filed
+    under a new name is the one return, not the second of two (`return_unfiled: 2 files return this task`). Two live
+    files are still refused, and a task whose only return was superseded has none."""
     from seldon.config import get_neo4j_driver, load_project_config
 
     task_dir = Path(consumer_root) / "cc_tasks"
@@ -343,20 +353,26 @@ def find_return(consumer_root: Path, producer: str, task_id: str) -> Optional[Fo
             hits.append(p)
     if not hits:
         return None
+    cfg = load_project_config(Path(consumer_root))
+    driver = get_neo4j_driver(cfg)
+    try:
+        with driver.session(database=cfg["neo4j"]["database"]) as s:
+            rows = {r["f"]: (r["id"], r["state"]) for r in s.run(
+                "MATCH (t:Artifact:ResearchTask) WHERE t.source_file IN $fs "
+                "RETURN t.source_file AS f, t.artifact_id AS id, t.state AS state",
+                fs=[str(h.relative_to(consumer_root)) for h in hits])}
+    finally:
+        driver.close()
+    hits = [h for h in hits
+            if (rows.get(str(h.relative_to(consumer_root))) or (None, None))[1] != SUPERSEDED_RETURN_STATE]
+    if not hits:
+        return None
     path = hits[-1]
     rel = str(path.relative_to(consumer_root))
     found = Found(rel_path=rel)
     if len(hits) > 1:
         found.problems.append(f"{len(hits)} files return this task ({', '.join(h.name for h in hits)})")
-    cfg = load_project_config(Path(consumer_root))
-    driver = get_neo4j_driver(cfg)
-    try:
-        with driver.session(database=cfg["neo4j"]["database"]) as s:
-            row = s.run("MATCH (t:Artifact:ResearchTask {source_file: $f}) RETURN t.artifact_id AS id LIMIT 1",
-                        f=rel).single()
-    finally:
-        driver.close()
-    found.registered = row["id"] if row else None
+    found.registered = (rows.get(rel) or (None, None))[0]
     if not found.registered:
         found.problems.append(f"{rel} is not registered in {Path(consumer_root).name}'s graph")
     last = _git(Path(consumer_root), "log", "-1", "--format=%H", "--", rel)

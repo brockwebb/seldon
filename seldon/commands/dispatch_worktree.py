@@ -1690,9 +1690,42 @@ def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None, env_
     return True
 
 
+#: SEL-132: what `dispatch_stations._stop_gate_plan` records as a full plan's `deferred` (the Stop hook does not run a
+#: full gate; it hands it to the merge round, which runs it under the gate's own timeout).
+DEFERRED_TO_MERGE_ROUND = "merge_round"
+
+
+def deferred_full_tier(stop_gate_record: dict | None) -> bool:
+    """SEL-132: whether a `stop_gate` event's payload records that its plan was full and deferred to the merge round
+    (`gate: {tier: full, deferred: merge_round}`). None, or a record with no plan, deferred nothing."""
+    from seldon.core import gate_plan as GP
+    plan = (stop_gate_record or {}).get("gate") or {}
+    return plan.get("tier") == GP.TIER_FULL and plan.get("deferred") == DEFERRED_TO_MERGE_ROUND
+
+
+def stop_gate_record(events: list, finish: dict) -> dict | None:
+    """SEL-132: the payload of the `stop_gate` event the finish's Stop gate reading names (`stop_gate.event_id`,
+    SEL-072), or None when the reading names none (recorded before SEL-072, or no Stop gate ran) or the store does not
+    hold it. The reading copies the verdict and the check counts, not the plan; the plan is on the event."""
+    eid = (finish.get("stop_gate") or {}).get("event_id")
+    if not eid:
+        return None
+    for e in reversed(events):
+        if e.get("event_id") == eid:
+            return e.get("payload") or {}
+    return None
+
+
 def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
-                  gate_run: dict | None = None, gate_record_decl: dict | None = None) -> dict | None:
+                  gate_run: dict | None = None, gate_record_decl: dict | None = None,
+                  stop_gate_record: dict | None = None) -> dict | None:
     """SEL-042 Part B (AD-034-R26): the recorded evidence that a gate passed for the tip being merged, or None.
+
+    SEL-132 (the coordinator's ruling on SEL-125's question 3): when `stop_gate_record` (the session's `stop_gate`
+    event, `stop_gate_record()`) records that its plan was full and deferred to the merge round, only evidence that is
+    a passing full gate of the tip (`gate_plan.full_pass_evidence`, R39's and R41's one definition) is evidence. The
+    plan said a full gate was required, so the Stop gate's own checks, a scoped re-gate or a kept regate are not it;
+    the round runs the full gate and merges on that, or blocks. A Stop gate that deferred nothing is read as below.
 
     In order: the project's declared pass record for the tip (SEL-024), the round's own re-gate, a kept branch's
     regate of its declared checks (AD-034-R10), a passing `gate_run` record for the tree the session left (SEL-041,
@@ -1701,6 +1734,16 @@ def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
     check to run (HB-197's three Parts each had `checks: []`, HB-198 declared none) verified nothing, so it is not
     evidence: fail-safe defaults, an absent check denies. A `tests: none` slice is not an absent check: it is a
     declaration on the record that permits the skip, and the cadence's full gate measures it (R33)."""
+    ev = _r26_evidence(finish, regate, record, gate_run, gate_record_decl)
+    if ev is not None and deferred_full_tier(stop_gate_record):
+        from seldon.core import gate_plan as GP
+        return ev if GP.full_pass_evidence(ev) else None
+    return ev
+
+
+def _r26_evidence(finish: dict, regate: dict | None, record: dict | None, gate_run: dict | None,
+                  gate_record_decl: dict | None) -> dict | None:
+    """`gate_evidence`'s sources in their order, before SEL-132's deferral is read."""
     if record is not None:
         # SEL-062 (AD-034-R39 as amended, REVIEW-001 F-19): a record scoped by `tree_paths` is not a full gate of the
         # tip; the closure reads `scoped`.
@@ -1874,7 +1917,7 @@ def _mark(project_dir: Path, cfg: dict, phase: str, **fields) -> str | None:
 
 def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, base: str,
           task_id: str | None = None, branch: str | None = None, task_rel: str | None = None,
-          linked=(), closure: dict | None = None, lane: bool = False) -> dict:
+          linked=(), closure: dict | None = None, lane: bool = False, full: bool = False) -> dict:
     """Run the project's gate in the worktree and record it. `{ok, exit_code, log_path, timed_out, tier, reason,
     seconds, gate_run}`.
 
@@ -1884,7 +1927,10 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
     `gate_run`. A tree the planner cannot read is gated in full (`plan_failed`), never skipped.
 
     SEL-055: `closure` (AD-034-R39) is the red scheduled run the plan must answer to (`gate_plan.main_red`); `lane`
-    (R40) marks the record of a coordination-lane branch."""
+    (R40) marks the record of a coordination-lane branch.
+
+    SEL-132: `full` asks the planner for the full tier (`gate_plan.plan(full=True)`): the merge round's gate for a
+    session whose Stop gate deferred its full tier to the round."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
 
@@ -1896,7 +1942,7 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
         text = (wt / task_rel).read_text(encoding="utf-8", errors="surrogateescape")
     try:
         plan = GP.plan(wt, gcfg, base=base, gate_command=cfg["gate_command"], events=events, task_text=text,
-                       branch=branch, exclude=linked, closure=closure)
+                       branch=branch, exclude=linked, closure=closure, full=full)
     except GP.GateConfigError as exc:
         plan = GP.unplanned(wt, base, str(exc), branch)
     with _gate_phase(project_dir, cfg, call_site, log, task_id):
@@ -1959,6 +2005,11 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     from seldon.core.events import read_events as _read_events
     red = GP.main_red(_read_events(project_dir)) if GP.declared(cfg.get(GP.CONFIG_KEY)) else None
     is_lane = bool(extra.get("lane") and cfg.get("coordination_lane"))
+    # SEL-132: the session's `stop_gate` event, read once. When its plan was full and deferred to this round, the round
+    # owes that full gate: its re-gate and its evidence gate are planned full, and only a passing full gate of the tip
+    # is merge evidence (`gate_evidence`).
+    sg_record = stop_gate_record(_read_events(project_dir), finish)
+    owes_full = deferred_full_tier(sg_record)
 
     # SEL-078 (AD-034-R43): the store's lock, held from the journal commit to the fast-forward (below). Released
     # before anything that records the finish: those steps commit, notify and push, and a process they start that
@@ -2076,7 +2127,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if overlap:
                 regated, gate = True, _gate(project_dir, cfg, wt, stem, call_site="regate", base=main_sha,
                                             task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked,
-                                            closure=red, lane=is_lane)
+                                            closure=red, lane=is_lane, full=owes_full)
                 if not gate["ok"]:
                     return blocked("regate_red", overlap, gate=gate, attempt=attempt)
         tip = dedupe() or WT.rev(wt, "HEAD")
@@ -2112,7 +2163,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         # gate command either, the task is blocked `ungated`. Kept across attempts: an attempt that rebases over a
         # change outside the branch's write set re-gates on overlap as before, and needs nothing new here.
         evidence = evidence or gate_evidence(finish, gate if regated else None, record,
-                                             _gate_run_for(project_dir, session_tree), gate_record_decl=gr)
+                                             _gate_run_for(project_dir, session_tree), gate_record_decl=gr,
+                                             stop_gate_record=sg_record)
         if not GP.closure_admits(evidence, red):
             # R39: main is red, and this evidence was made without the closure (a session's checks, a kept regate, a
             # scoped record planned before main went red). The round runs its own evidence gate under the closure.
@@ -2132,10 +2184,16 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                                  "project declares no `dispatch.gate_command` to run")
             gate = _gate(project_dir, cfg, wt, stem, call_site="merge_gate", base=main_sha,
                          task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked, closure=red,
-                         lane=is_lane)
+                         lane=is_lane, full=owes_full)
             if not gate["ok"]:
                 return blocked("regate_red", [], gate=gate, attempt=attempt, evidence_gate=True)
             evidence = {"source": "merge_gate", "gate": gate}
+            if owes_full and not GP.full_pass_evidence(evidence):
+                # SEL-132: the round asked for the full gate; a green gate of a narrower tier is not the gate the Stop
+                # gate deferred, so nothing reaches main on it.
+                return blocked(UNGATED, [], attempt=attempt, gate=gate,
+                               why=f"the Stop gate deferred a full gate to the merge round and the round's gate ran "
+                                   f"tier {gate.get('tier')!r}")
             unrecordable_gate = CG.evidence_refusal(evidence)
             if unrecordable_gate:
                 # A green gate that left no `gate_run` record to name: a defect in `_gate`, refused before main moves.

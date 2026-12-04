@@ -1,0 +1,23 @@
+# SEL-132 red run, before the fix (the task's base, 7f0de17c, with only the new test file added)
+# python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py -q -p no:cacheprovider -p no:randomly -rA
+# The "read as before" cases fail only on the new keyword (stop_gate_record). The two incident cases fail on the defect:
+#   merge round: AssertionError: {'checks_evidential': 1, 'checks_run': 1, 'event_id': ..., 'source': 'stop_gate'}
+#                -- it merged on the Stop gate that had deferred its full tier
+#   find_return: rel_path cc_tasks/..._FAC-241_... (the superseded one), problems '2 files return this task
+#                (..._FAC-241R_..., ..._FAC-241_...)'
+# The 2 that pass are the unchanged rules (no deferral merges on the Stop gate; two live returns are refused).
+PASSED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_still_merges_on_its_checks
+PASSED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_two_live_returns_are_still_refused
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_its_full_tier_is_not_merge_evidence
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[None]
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[record1]
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[record2]
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[record3]
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_full_gate_run_still_stands_beside_a_deferred_stop_gate
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_evidence_narrower_than_the_deferred_full_gate_is_not_evidence[regate0]
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_the_merge_round_reads_the_stop_gate_record_the_finish_names
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_the_merge_round_runs_the_deferred_full_gate_and_merges_on_its_gate_run
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_the_merge_round_blocks_when_the_deferred_full_gate_fails
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_superseded_return_is_skipped_and_its_re_filing_is_the_return
+FAILED tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_return_whose_only_file_is_superseded_is_no_return
+12 failed, 2 passed in 48.75s
