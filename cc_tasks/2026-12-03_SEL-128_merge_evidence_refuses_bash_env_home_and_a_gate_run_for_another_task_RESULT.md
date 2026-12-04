@@ -7,7 +7,7 @@
 (`7cc08a19`, `07c9eae2`) already link this task as queued (`issues.jsonl` there).
 
 Recall used: none
-Spend: not metered in-session; est. under the task's 250k tokens (the session read about 15 files and ran the full suite twice, once killed at 40%).
+Spend: 157,626 tokens at Part A's boundary (`seldon dispatch part-complete --part A`, record `30d8ff2e`, wall 4,894 s), against the task's est. 250k.
 
 ## Red, then green
 
