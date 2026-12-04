@@ -1,0 +1,8 @@
+DN-043: base 2026-10-10_DN-043_governed_admission_in_seconds_tiered_tests_holder_leases.md, 6 file(s); substitutions 4; problems []; receipts still malformed after substitution: []
+  2026-10-21_DN-043_ADDENDUM_03_revision_r:30 -> 73ab4e9d8ddf15687551cb2cc2659be90d16e525253ecfb5 | rows none
+  2026-10-21_DN-043_ADDENDUM_03_revision_r:31 -> 73ab4e9d8ddf15687551cb2cc2659be90d16e525253ecfb5 | rows none
+  2026-10-21_DN-043_ADDENDUM_03_revision_r:32 -> 73ab4e9d8ddf15687551cb2cc2659be90d16e525253ecfb5 | rows none
+  2026-10-21_DN-043_ADDENDUM_03_revision_r:33 -> 73ab4e9d8ddf15687551cb2cc2659be90d16e525253ecfb5 | rows none
+DN-042: base 2026-10-04_DN-042_spend_governor_reserve_bands_measured_estimates.md, 6 file(s); substitutions 2; problems []; receipts still malformed after substitution: []
+  2026-11-28_DN-042_ADDENDUM_04_a_unit_app:48 -> 095-1456, lesson:2026-02-22_arXiv_2504_11001#p4:42:5212-5581
+  2026-11-28_DN-042_ADDENDUM_04_a_unit_app:49 -> 195-1111, lesson:2026-02-22_arXiv_2502_17110#p12:193:166-582
