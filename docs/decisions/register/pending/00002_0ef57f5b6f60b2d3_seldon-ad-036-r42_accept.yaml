@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R42
+date: '2026-12-03'
+decided_by: cc:90c866e6
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md:93: AD-036-R42'
+- cc_tasks/2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_verifier_judges_the_correction_in_its_place.md
+reason: 'SEL-123 Part A: a correction notice stays linked to and leaves readable what it corrects (WHO TRS 1033 Annex 4 b1361, PROV-O revision b1372); the verdict must say which line it did not judge'
+kind: decision
+status: accepted
+statement: A verdict reports every substitution it made (the member and line corrected, the member's sha256, the erratum and its line, the reason, the original line's text and the corrected text), in its ledger payload and in `seldon prior-art verify`'s output; nothing committed is edited
+source:
+  path: docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md
+  lines:
+  - 93
+  - 95
+  sha256: 67e73e44e9c1d0b1960640748a7591dcab9a04b2a074a074197c20570ab5d2ea
+  text: |-
+    - **AD-036-R42. A verdict reports every substitution it made (the member and line corrected, the member's sha256, the erratum and its line, the reason, the original line's text and the corrected text), in its ledger payload and in `seldon prior-art verify`'s output; nothing committed is edited.**
+      Why: a correction notice is linked to what it corrects and the original stays readable. A verdict that judged a
+      line other than the one written must say so, or a reader of the member would see a receipt the verdict never ran.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md
+  anchor: AD-036-R42
+consumer:
+- cc_tasks/2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_verifier_judges_the_correction_in_its_place.md
+- seldon/core/prior_art.py
+- seldon/commands/prior_art.py
+- tests/test_sel123_receipt_erratum.py
+written_by: seldon decision 0.1.0
+provisional_id: 0ef57f5b6f60b2d35988e1c674b8be34b4eee996e59b56ad3aa465d986e658bc

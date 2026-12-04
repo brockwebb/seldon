@@ -1,0 +1,40 @@
+event: accept
+id: seldon:AD-036-R41
+date: '2026-12-03'
+decided_by: cc:90c866e6
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md:84: AD-036-R41'
+- cc_tasks/2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_verifier_judges_the_correction_in_its_place.md
+reason: 'SEL-123 Part A: squiddy filing d14aef34; DN-043/DN-042 families fail on malformed receipts in committed addenda (R7), four tasks held by c14; ADDENDUM 06 section 4 left the gap for a ruling since 2026-10-20'
+kind: decision
+status: accepted
+statement: An erratum of a note's family may carry one or more `receipt correction:` lines, each naming one receipt line of another member of the same family as `<member path>:<line>` with that member's sha256 when the correction was written, a reason, and the corrected receipt in R1's grammar; the verifier judges the corrected receipt in place of the named line, in that line's section and by the same arm, only when the named member's bytes still have that sha256; a correction that is malformed, stands in a file that is not an erratum, names a line of the erratum that carries it, names a file outside the family, names a sha256 that is not the member's, names a line that is not a receipt, or names a line another correction also names, substitutes nothing and fails the family with its own reason
+source:
+  path: docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md
+  lines:
+  - 84
+  - 92
+  sha256: 67e73e44e9c1d0b1960640748a7591dcab9a04b2a074a074197c20570ab5d2ea
+  text: |-
+    - **AD-036-R41. An erratum of a note's family may carry one or more `receipt correction:` lines, each naming one receipt line of another member of the same family as `<member path>:<line>` with that member's sha256 when the correction was written, a reason, and the corrected receipt in R1's grammar; the verifier judges the corrected receipt in place of the named line, in that line's section and by the same arm, only when the named member's bytes still have that sha256; a correction that is malformed, stands in a file that is not an erratum, names a line of the erratum that carries it, names a file outside the family, names a sha256 that is not the member's, names a line that is not a receipt, or names a line another correction also names, substitutes nothing and fails the family with its own reason.**
+      Why: R7 keeps a committed member unedited, and R40 fails a family on any bad receipt, so a malformed receipt in a
+      committed member could never be cleared; a correction that leaves the original in place and is judged by the same
+      arms is the documentation-practice rule above (reason, original readable, dated) and a PROV revision. The sha256
+      pins the correction to the bytes it was written against, as R40 pins a verdict to its members' bytes. The carried
+      receipt is parsed by the one receipt parser, so a correction cannot smuggle in a looser grammar. Two corrections of
+      one line are not chosen between. The filing's recommendation 2 is declined: reading a prose rows word as `none`
+      reads intent from prose, which R1's grammar exists to prevent; under R41 the author writes `rows none` and the arm
+      re-runs it.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_24_an_erratum_corrects_a_named_receipt_line_and_is_judged_in_its_place.md
+  anchor: AD-036-R41
+consumer:
+- cc_tasks/2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_verifier_judges_the_correction_in_its_place.md
+- seldon/core/prior_art.py
+- seldon/commands/prior_art.py
+- tests/test_sel123_receipt_erratum.py
+written_by: seldon decision 0.1.0
+provisional_id: 3531fe3e877aa8f6f68a951e8350d2b9c5b444839b20ac4a5ae30578a3b8ae02
