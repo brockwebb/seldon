@@ -92,8 +92,7 @@ a plan item. The design and its departure from the prior art are in the decision
 
 ## For factory
 
-**Nothing to build:** seldon now refuses the second filing; factory's count and check-in need no change to keep
-working, and reading the new code is optional.
+**Nothing to build:** seldon now refuses the second filing, and factory's count and check-in keep working unchanged.
 
 **What `work_taken` refuses.** Registration in any seldon-registered repository refuses a new task file, before
 anything is created, when either holds:
