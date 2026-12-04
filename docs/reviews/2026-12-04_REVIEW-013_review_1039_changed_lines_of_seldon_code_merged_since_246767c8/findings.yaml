@@ -1,0 +1,271 @@
+review:
+  repo: seldon
+  task: 2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_code_merged_since_246767c8
+  review_file: docs/reviews/2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_code_merged_since_246767c8/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1398
+  summary: >-
+    `dispatch regate` assigns `out` only from `W.regate(...)`. regate merges with pass_made=True
+    (dispatch_worktree.py:3780), so a merge that changes seldon's own code raises OwnCodeMerged, and so can the
+    land_lost route. The new `except OwnCodeMerged` prints "merged" and falls through to `(rec,) = out`, which raises
+    UnboundLocalError: a traceback and exit 1 after a merge that succeeded, with `_record_and_push` skipped.
+    OwnCodeMerged subclasses Exception (:1112). It reaches `dispatch once` only because `_breaker_and_stale`
+    re-raises it ahead of its broad catch (:571). Of its four routes, only R30's land_lost through `dispatch once`
+    is tested (tests/test_sel127_release_pass.py:247).
+  sources:
+  - part1:L4-1
+  - part1:L7-2
+  - verification (dispatching session read dispatch_regate's control flow)
+  class: other
+  disposition: queued
+  task: 2026-12-04_SEL-145_dispatch_regate_reports_a_merge_that_changed_seldons_own_code_and_every_own_code_merge_route_is_tested
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:2476
+  summary: >-
+    check_needs_shell (SEL-110, AD-037-R24 as amended) refuses a check only inside parts_registration_refusal, which
+    returns None when the project names no qc.parts_baseline. A project without a Parts baseline therefore registers
+    `check: test -f a && test -f b`: on 2026-12-04, parts_registration_refusal(f, d, {}) returned None, and with a
+    baseline it returned check_needs_shell. Factory declares no qc block, so the rule never reaches the filer of
+    8f17ed37.
+  sources:
+  - part1:L1-3
+  class: other
+  disposition: queued
+  task: 2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_every_project_and_the_reader_names_tilde_comment_and_assignment
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:497
+  summary: >-
+    stations.shell_syntax returns [] for `test -f ~/x` (tilde, POSIX 2.6.1), `pytest tests/ # slow` (comment, 2.3
+    rule 9) and `FOO=1 pytest` (leading assignment, 2.9.1), shown by probe on 2026-12-04. Under exec each of these
+    means something other than what it says.
+  sources:
+  - part1:L2-2
+  class: other
+  disposition: queued
+  task: 2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_every_project_and_the_reader_names_tilde_comment_and_assignment
+- id: F-04
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/returns.py:77
+  summary: >-
+    A return written by `seldon cc return` now declares `Exclusive: no` with a Touches of only its own evidence
+    directory, while the change it applies may write code. Under `declared` concurrency the scheduler then treats
+    it as non-overlapping, and Touches is an audit only (dispatch_worktree.py:2657). The reviewer said major.
+  sources:
+  - part1:L1-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. It is the decided answer to filing 99960d24 Q1
+    (SEL-126 RESULT: a return was never meant to be exclusive; factory FAC-158/206/210/223 asked for this, because
+    one exclusive return held the consumer's whole queue). An overlap it hides ends as a refused merge (the merge
+    round's conflict check), not as lost work. A Touches derived from the For <consumer> section would be a new
+    decision for the producer's returns.headers. The Issue keeps it.
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1323
+  summary: >-
+    `env -i` stays in the closed set read through as merge evidence (_ENV_READ_FLAGS), and
+    tests/test_sel076_part_a.py:218 pins it. Yet -i removes PYTHONPATH, which is the reason SEL-128 gave for
+    refusing `env -u PYTHONPATH`. The reviewer said major.
+  sources:
+  - part1:L3-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows a false pass. -i also clears PATH, and PATH is a
+    refused name (dispatch.EVIDENCE_ENV_REFUSED_*), so no allowed assignment can restore it. On this machine
+    `env -i pytest --version` exits 127 (not found), and `env -i python3` runs the CommandLineTools 3.9 interpreter,
+    which has neither pytest nor seldon. A check of that form fails, so it is never passing evidence. Evidence-reader
+    gaps stay class other (REVIEW-002 to REVIEW-004 precedent). The Issue keeps it for the next reader change.
+- id: F-06
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:463
+  summary: >-
+    SEL-110's code comments cite AD-037-R26 for check_needs_shell (stations.py:463, :609, :623, :2468, :2488, :2550;
+    ooda.py:337, :461; dispatch.py:1733). The register records that rule as an amendment of AD-037-R24 (REGISTER.md:490,
+    record 00510). AD-037-R26 is SEL-114's release repin rule (REGISTER.md:493): the citation is a provenance error.
+  sources:
+  - verification (dispatching session, grep of docs/decisions/REGISTER.md)
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a citation error that no test can show. SEL-146 edits the same comments
+    for F-02, and its step 2 corrects the citation to AD-037-R24 there. The Issue keeps it.
+- id: F-07
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/release.py:242
+  summary: >-
+    retain() protects only the releases a lease names in repositories on factory's portfolio.repositories list
+    (registered_repositories). A dispatching checkout missing from that list could have the release its supervisor
+    runs pruned once release.keep newer releases exist. No test holds a lease outside the list
+    (tests/test_sel127_release_pass.py:352). The reviewer said major (conditional).
+  sources:
+  - part1:L1-2
+  - part1:L4-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. Factory's seldon.yaml portfolio.repositories
+    (lines 161-170, read 2026-12-04) lists seldon and every dispatching consumer. The gap needs a consumer adopted
+    outside that list, while `seldon project new` registers through it. The Issue keeps it.
+- id: F-08
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/completion_gate.py:178
+  summary: >-
+    merged_finish cross-checks only a gate_run's summary against its record. For merge_gate, regate and gate_record
+    evidence it trusts the summary on the finish, and an ancestor check of the merge commit still passes after the
+    merge is reverted on main.
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. Those summaries are written by the
+    dispatcher's own merge round into its own finish, and R39 reads the same definition
+    (gate_plan.full_pass_evidence) as AD-034 ADDENDUM 27 decided. A revert is a new change that its own gate judges.
+    The Issue keeps it.
+- id: F-09
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1081
+  summary: >-
+    A release step that fails outside promote_if_due, or a retention that is skipped (an unreadable lease blocks
+    every removal), is printed to the pass's stderr and recorded nowhere. Only release_removed and release_held are
+    events, so disk growth can return with no record in the store.
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. It is printed on every pass, so it reaches
+    the launchd job's log and is not silent. A standing-condition event like release_unpinned would be a new
+    record type. The Issue keeps it.
+- id: F-10
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/ooda.py:340
+  summary: >-
+    CHECK_NEEDS_SHELL is in MECHANICAL_CODES, but R18's repair rewrites only premises (wrap_shell_premises). A
+    refusal caused by a Part or Acceptance check is therefore retried once and recorded refused_again, for a cause
+    the retry cannot fix.
+  sources:
+  - part1:L2-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. R18 is bounded to one retry, so the cost is
+    one recorded retry and the refusal still names the check. The Issue keeps it.
+- id: F-11
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/completion_gate.py:137
+  summary: >-
+    commit_on_branch passes `commit` from an event payload to `git merge-base --is-ancestor` with no `--` and no
+    hex check, so a value starting with `-` would be read as an option.
+  sources:
+  - part1:L3-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. The value is a merge commit SHA that the
+    merge round writes to the machine's own store. The Issue keeps it.
+- id: F-12
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1093
+  summary: >-
+    On a pass ended by OwnCodeMerged, the `else: _database_back(...)` branch is skipped, so a database-unavailable
+    standing condition clears one pass later.
+  sources:
+  - part1:L2-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. The next pass clears it. The Issue keeps it.
+- id: F-13
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/ooda.py:458
+  summary: >-
+    No test calls wrap_shell_premises directly, so its rewrite of a shell premise that is true is reached only
+    through registration's retry.
+  sources:
+  - part1:L4-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows a defect, only a missing unit test. The Issue
+    keeps it.
+- id: F-14
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/verify.py:491
+  summary: >-
+    verify.py starts `sys.executable -m seldon` at :491, :500, :538 and :663 without -P, so in seldon's own checkout
+    these children import the live tree ahead of the release. This is the cwd-shadowing class that SEL-127 fixed for
+    supervisors.
+  sources:
+  - part1:L7-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016) - no failing test shows it. verify.py did not change in this range, and verify
+    runs as a check in the tree it verifies, where the tree's own code is the code meant (AD-037-R14). The Issue
+    keeps it.
+- id: F-15
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:930
+  summary: >-
+    The supervisor argv adds `-P`, which exists from Python 3.11, while pyproject.toml:8 declares
+    requires-python >=3.10.
+  sources:
+  - part1:L6-1
+  class: other
+  disposition: duplicate
+  evidence: >-
+    REVIEW-011 F-07 recorded the same claim: -P against pyproject's >=3.10 floor, with the fix at pyproject.toml:8.
+    This range adds one more -P site. That record keeps it (DN-016 D2).
+- id: F-16
+  severity: major
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:1323
+  summary: >-
+    Merge evidence is still inferred by parsing free-form command strings, and each review adds a launcher form
+    (SEL-076, SEL-107, SEL-128). The reviewer proposed a capability pattern: named evidence commands whose argv the
+    runner builds.
+  sources:
+  - part1:L7-1
+  class: other
+  disposition: duplicate
+  evidence: >-
+    REVIEW-009 F-05 recorded the same root cause at the same reader ("merge evidence is judged from a check's
+    command text"), queued to SEL-107. That record keeps it (DN-016 D2).
+- id: F-17
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/prior_art.py:1912
+  summary: >-
+    A line starting `- receipt correction:` is parsed as a correction anywhere outside a fence, so the same line in a
+    non-erratum family member fails the whole family.
+  sources:
+  - part1:L5-3
+  class: other
+  disposition: rejected
+  evidence: >-
+    This is the rule as decided, not a defect. AD-036-R41 says only an erratum may carry a receipt correction, and
+    apply_corrections (prior_art.py:2131) fails a correction outside one, naming the reason. A prose line in that
+    exact grammar is a correction attempt, and refusing it loudly is the fail-closed reading. Grammar examples in a
+    note sit in fences, which the parser skips (:1907).
