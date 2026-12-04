@@ -17,7 +17,7 @@ Recall used: seldon:2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_o
 - The SQ-181, SQ-182 and SQ-186 ADDENDUM 01 hits, SEL-118's RESULT, AD-020 and MODEL-002 were read and did not change
   the approach.
 
-Spend: 287,697 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 1,635 s), against the 0.9M estimate. The Part B boundary's count is in its `part_complete` record; most of Part B's wall time was the 35-minute full gate.
+Spend: 287,697 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 1,635 s), against the 0.9M estimate. 306,192 tokens at the Part B boundary (wall 5,770 s, most of it the 35-minute full gate): about a third of the estimate.
 
 ## Part A: the cause is confirmed and the ruling is written
 
