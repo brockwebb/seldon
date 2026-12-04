@@ -127,7 +127,9 @@ governed record, and DN-006 decision 7 (no per-pass events) is unchanged.
   built. It was not one of this task's steps. Since this change a waiting premise no longer holds other work, so the
   notice would only say when the task launches, not warn of a stall.
 
-**Returns:** see the next section; filed with `seldon cc return`.
+**Returns:** `seldon cc return <task>` filed factory FAC-264 (task `c52b38a6`,
+`factory/cc_tasks/2026-12-04_FAC-264_filings_0cb59fb7_and_de4c18d2_are_answered_a_task_whose_premise_waits.md`) from the
+section below. Filings `0cb59fb7` and `de4c18d2` stay open until this task merges (`filings_close_at_merge`).
 
 ## For factory
 
