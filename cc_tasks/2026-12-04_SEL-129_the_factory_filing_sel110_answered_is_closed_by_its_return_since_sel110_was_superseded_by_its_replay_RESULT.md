@@ -17,7 +17,18 @@ Spend: est. 0.3M tokens; actual not read by this session (the dispatcher records
 2. SEL-110's RESULT: `Spend: SPEND_LINE` (line 16) now reads its task file's estimate, 0.6M tokens, and says the actual
    was not recorded because the network cut the session off.
 3. This RESULT, with its `## For factory` section.
-4. `seldon cc return` on this task file; its output is in `docs/evidence/sel129/return.txt`.
+4. `seldon cc return` on this task file, exit 0; its output is in `docs/evidence/sel129/return.txt`. It filed factory
+   FAC-258 (`cc_tasks/2026-12-04_FAC-258_the_factory_filing_sel_110_answered_is_closed_by_its_return_since_sel.md`,
+   task `185e84ca`, registered by factory commit `fa6a6079`), sequenced after this task (`seldon:d1615917`). It
+   printed `filings_close_at_merge`: the filing `8f17ed37` stays open until this task merges, and the dispatcher's
+   finish closes it then (SEL-111). This session did not close it.
+
+Acceptance (run in this worktree before the commit):
+- `check: test -f docs/evidence/sel129/return.txt`: exit 0.
+- `check: grep -q "^## For factory" <this RESULT>`: exit 0.
+- `check: grep -q check_needs_shell seldon/core/stations.py`: exit 0.
+
+No code changed, so the suite was not run; the merge gate decides.
 
 ## What landed on seldon's main for the filing
 
