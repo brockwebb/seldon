@@ -1,0 +1,7 @@
+python -m dotenv -f .env run -- python -m pytest tests/ -n 6 -q -p no:cacheprovider  (branch worktree-partitioned-cuddling-pixel, started after commit of Part B code; 2026-12-04)
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+..........................................................               [100%]
+5090 passed, 8 skipped in 2517.95s (0:41:57)
+
+EXIT=0

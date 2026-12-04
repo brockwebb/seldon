@@ -83,7 +83,12 @@ Spend: 185,727 tokens at the Part A boundary (`seldon dispatch part-complete --p
   `docs/evidence/sel123/squiddy_errata_simulation.txt`.
   - DN-043: 4 substitutions. DN-042: 2 substitutions.
   - Neither family has a correction problem, and no malformed receipt is left.
-- **Suite:** see `docs/evidence/sel123/pytest.txt`.
+- **Suite:** `python -m dotenv -f .env run -- python -m pytest tests/ -n 6`: 5,090 passed, 8 skipped, 0 failed in
+  2,518 s (42 min), on the branch with Part B committed (`docs/evidence/sel123/pytest.txt`).
+- **Return:** filed as squiddy SQ-192 (`cb06d7f3`,
+  `cc_tasks/2026-12-04_SQ-192_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_ve.md`, committed in
+  squiddy by registration). It carries `**After:** seldon:90c866e6`, plus the step-0 check for merged code. The output
+  said `filings_close_at_merge`: filing `d14aef34` stays open until this task merges.
 
 ## Deviations and open items
 
