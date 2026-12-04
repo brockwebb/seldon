@@ -1,3 +1,4 @@
+seq: 513
 event: amend
 id: seldon:AD-036-R16
 date: '2026-12-03'
@@ -12,3 +13,5 @@ amendment:
   text: The Stop gate refuses a dispatched session's end, under the token ceiling and the no_progress rule, while its task carries an Answers header and its RESULT exists in the session's tree with no For <consumer> section the return could be written from (none, no body, a header the writer owns, or a Nothing to build header with no reason), judged with the finish's own reader (returns.section_refusal); an Answers header that does not resolve is recorded unrunnable and never holds the session (AD-036 ADDENDUM 25, amendment 25.1).
 written_by: seldon decision 0.1.0
 provisional_id: 78509d8e3e803255c42c72b3016427a97ac86c187fc3f6570f54c96b4afd6f9a
+prev_hash: 5e6806e62e80a046e278c5b679b42c93116ad874679ad6e682f577b10859628a
+record_hash: 9a0773f01b50fe05d53799047e80825120370c008ef6eedc410571b93af5abd6
