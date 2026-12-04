@@ -1,0 +1,16 @@
+event: amend
+id: seldon:AD-020-R1
+date: '2026-12-03'
+decided_by: cc:ba8227a9
+operator_stated: false
+receipts:
+- cc_tasks/2026-12-03_SEL-118_the_secondary_sweep_fallback_prompt_carries_ad020r1s_prediction_lens.md Part A step 4
+- tests/test_mcp_audit.py::test_secondary_sweep_prompt_asks_ad020r1_prediction_lens
+reason: 'SEL-118: the built-in secondary_sweep prompt in seldon/commands/audit_dispatch.py _system_prompt_for now asks AD-020-R1''s question and tags [prediction]; the record names that consumer and its test (AD-033-R6), so review_only none is dropped; closes Issue 8adc41a5'
+changes:
+  consumer:
+  - seldon/commands/audit_dispatch.py
+  - tests/test_mcp_audit.py
+  review_only: null
+written_by: seldon decision 0.1.0
+provisional_id: 6863c373d6972359b27a733d4dbfaa29fa767d8bfca4ac9b78cd19bbdb9fae4b

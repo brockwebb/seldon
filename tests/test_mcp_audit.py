@@ -297,3 +297,27 @@ def test_audit_malformed_yaml_does_not_crash(_mock, tmp_path: Path):
     # Manifest doesn't crash; findings_summary may omit this gate
     manifest = yaml.safe_load((run_dir / "run_manifest.yaml").read_text())
     assert manifest["run_manifest"]["gates_run"] == ["content_audit"]
+
+
+# ── AD-020-R1 (SEL-118): the secondary_sweep fallback prompt carries the prediction lens ─────────────────────
+
+def test_secondary_sweep_prompt_asks_ad020r1_prediction_lens():
+    """AD-020-R1: the built-in Tier 3 sweep prompt asks the `[prediction]` lens question in the ruling's words,
+    keeps the four earlier lenses, and reports the lens rather than blocking (AD-037-R4)."""
+    from seldon.commands.audit_dispatch import _system_prompt_for
+
+    prompt = _system_prompt_for("secondary_sweep", None)
+    assert "Where does the reader commit to an answer or a prediction before being told?" in prompt
+    assert "[prediction]" in prompt
+    for lens in ("narrative arc", "clarity/jargon", "visual gaps", "motivational framing"):
+        assert lens in prompt
+    lowered = prompt.lower()
+    assert "report" in lowered and "never block" in lowered
+
+
+def test_other_gate_prompts_do_not_carry_the_prediction_lens():
+    """SEL-118 'Not to do': no other gate's prompt changes; the lens lives in the secondary sweep only."""
+    from seldon.commands.audit_dispatch import _system_prompt_for
+
+    for gate in ("content_audit", "practitioner_stress_test", "argument_completeness", "bloom_depth_check"):
+        assert "[prediction]" not in _system_prompt_for(gate, None)

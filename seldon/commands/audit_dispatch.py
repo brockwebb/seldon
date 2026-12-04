@@ -97,9 +97,19 @@ def _system_prompt_for(gate: str, override_path: Path | None) -> str:
             "You are a cognitive-depth reviewer. Assess whether this section "
             "scaffolds a reader to Bloom Evaluate/Create. Output YAML only."
         ),
+        # AD-020-R1 (SEL-118): the fifth lens is the ruling's question verbatim, reported in the same
+        # blended pass and tagged `[prediction]`; it never blocks (AD-037-R4: a same-model reading is
+        # not a check).
         "secondary_sweep": (
             "You are a blended-lens reviewer covering narrative arc, clarity/"
-            "jargon, visual gaps, and motivational framing. Output YAML only."
+            "jargon, visual gaps, and motivational framing. Also ask, for "
+            "each major section: Where does the reader commit to an answer "
+            "or a prediction before being told? Report where the reader is "
+            "asked to commit (a prediction, an attempted problem, a guess at "
+            "a tradeoff) before the text gives the answer, and the sections "
+            "that state a conclusion the reader was never asked to reach "
+            "first; tag those findings [prediction]. This lens is reported "
+            "like the others and must never block a section. Output YAML only."
         ),
     }
     return minimal[gate]
