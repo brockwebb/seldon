@@ -36,6 +36,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from seldon.core.stations import LANDED_OUTCOMES as _LANDED_OUTCOMES
+
 #: The refusals (AD-034-R41 as amended).
 REFUSED_UNGATED = "blocked_ungated"
 REFUSED_BRANCH = "branch_not_on_main"
@@ -46,7 +48,10 @@ UNMERGED_SHOWN = 5
 #: SEL-125 (ADDENDUM 27): the finish outcomes whose recorded merge R41 reads as the dispatcher's. `merged` is the
 #: dispatcher's own completion; `return_unfiled` merged with every declared Part (the round reads Parts before the
 #: return, ADDENDUM 25) and owed only its return. `parts_not_in_merge` is not one: its merge lacks a Part.
-MERGED_FINISH_OUTCOMES = ("merged", "return_unfiled")
+#: SEL-135 (REVIEW-012 F-01): derived from the one "landed on main" definition, `stations.LANDED_OUTCOMES`, and kept a
+#: named narrower subset of it, because what lands is not what completes (AD-034 ADDENDUM 25). A landed outcome added
+#: there is not admitted here unless it is also named here.
+MERGED_FINISH_OUTCOMES = tuple(o for o in _LANDED_OUTCOMES if o in ("merged", "return_unfiled"))
 
 
 def blocked_since_launch(events: list, artifact_id: str) -> bool:

@@ -1379,7 +1379,17 @@ def task_records(events: list, task_id: str, since: str = "") -> list:
 
 #: SEL-111 (AD-034-R41 as amended by AD-034 ADDENDUM 25): the finish outcomes that say a launch's branch landed on main.
 #: `merged` is the ordinary one; `return_unfiled` and `parts_not_in_merge` are merges whose completion waits.
+#: SEL-135 (REVIEW-012 F-01): this is the one definition of "this finish landed on main". The sweeps
+#: (`dispatch_worktree.sweep`, `sweep_stale_kept`), the hold (`optimistic.LANDED_OUTCOMES`) and the write-set reading
+#: (`edge_writes.measured_writes`) import it; `completion_gate.MERGED_FINISH_OUTCOMES` is a named subset of it (what
+#: lands is not what completes, AD-034 ADDENDUM 25). Before, four copies were kept in step by hand and SEL-111's
+#: `parts_not_in_merge` reached only this one, so no sweep ever removed such a tree.
 LANDED_OUTCOMES = ("merged", "return_unfiled", "parts_not_in_merge")
+
+
+def finish_landed(payload: dict | None) -> bool:
+    """Whether a `dispatch_finished` payload says its launch's branch landed on main (:data:`LANDED_OUTCOMES`)."""
+    return (payload or {}).get("outcome") in LANDED_OUTCOMES
 
 
 def parts_in_merge(events: list, task_id: str, child_session_id: str | None, parts: list,

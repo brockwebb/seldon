@@ -3015,24 +3015,42 @@ def _read_egress(project_dir: Path, log_path: Path, offset: int, child_session_i
     record one `network_outside_header` per Bash command naming a host off it (`controls.egress_outside`).
 
     Only a session the dispatcher launched is read: its `dispatch_launched` names the task, and `network_allowlist` is
-    the list `_run` put in the session's environment (empty is `none`). A log that cannot be read records
-    `network_read_failed`, so a missing reading is visible rather than read as a clean one."""
+    the list `_run` put in the session's environment (empty is `none`). A reading that fails records
+    `network_read_failed`, so a missing reading is visible rather than read as a clean one.
+
+    SEL-135 (REVIEW-012 F-02): total. `_run` calls this after the session's `EXIT=` line, and before, only the log
+    open was guarded: a `StoreLockTimeout` from `read_events` or `_emit` raised out of `_run`, so the worktree
+    supervisor skipped its `session_pgid` drop and `finish_session`, and a pass reaped the task as a dead supervisor.
+    Now any failure is a `network_read_failed` row naming the error (CLAUDE.md section 15.7: failures are rows, not
+    crashes), said on stderr when even that record cannot be written, and the reading returns `[]`."""
+    from seldon.core import controls as CT
+    base = {"task_id": None, "child_session_id": child_session_id, "log_path": str(log_path)}
+    try:
+        return _read_egress_of(project_dir, log_path, offset, child_session_id, network_allowlist, base)
+    except Exception as exc:                                        # noqa: BLE001  (recorded below, and said)
+        error = f"{type(exc).__name__}: {str(exc)[:400]}"
+        try:
+            _emit(project_dir, None, CT.EVENT_NETWORK_READ_FAILED, {**base, "error": error})
+        except Exception as again:                                  # noqa: BLE001  (the store itself failed: said)
+            click.echo(f"{CT.EVENT_NETWORK_READ_FAILED}: session {child_session_id}'s egress was not read ({error}), "
+                       f"and the record could not be written ({type(again).__name__}: {str(again)[:300]})", err=True)
+        return []
+
+
+def _read_egress_of(project_dir: Path, log_path: Path, offset: int, child_session_id: str,
+                    network_allowlist: list | None, base: dict) -> list:
+    """`_read_egress`'s reading; it fills `base` with what it learns, so a failure is recorded with all of it."""
     from seldon.core import controls as CT
     from seldon.core.events import read_events
     launch = QS.launch_for_session(read_events(project_dir), child_session_id)
     if launch is None:
         return []
-    task_id = launch["payload"]["task_id"]
     allow = list(network_allowlist or [])
-    base = {"task_id": task_id, "child_session_id": child_session_id, "allowlist": allow,
-            "network_kind": "allowlist" if allow else "none", "log_path": str(log_path)}
-    try:
-        with log_path.open("r", encoding="utf-8", errors="replace") as fh:
-            fh.seek(offset)
-            text = fh.read()
-    except OSError as exc:
-        _emit(project_dir, None, CT.EVENT_NETWORK_READ_FAILED, {**base, "error": f"{type(exc).__name__}: {exc}"})
-        return []
+    base.update({"task_id": launch["payload"]["task_id"], "allowlist": allow,
+                 "network_kind": "allowlist" if allow else "none"})
+    with log_path.open("r", encoding="utf-8", errors="replace") as fh:
+        fh.seek(offset)
+        text = fh.read()
     found = CT.egress_outside(text, allow)
     for f in found:
         _emit(project_dir, None, CT.EVENT_NETWORK_OUTSIDE_HEADER, {**base, **f})

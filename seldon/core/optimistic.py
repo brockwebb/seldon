@@ -33,6 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from seldon.core import edge_writes as EW
+from seldon.core.stations import LANDED_OUTCOMES as QS_LANDED_OUTCOMES
 
 #: `dispatch.concurrency` (R45). `declared` is the default and today's behaviour.
 CONFIG_KEY = "concurrency"
@@ -82,8 +83,9 @@ MERGE_KEY = "kept_hold"
 
 #: Task states in which a kept branch no longer holds: the task ended (R46: "until it lands or is ended").
 ENDED_STATES = ("completed", "verified", "superseded", "withdrawn", "rejected")
-#: Finish outcomes that landed the branch.
-LANDED_OUTCOMES = ("merged", "return_unfiled")
+#: Finish outcomes that landed the branch: the one definition, `stations.LANDED_OUTCOMES` (SEL-135, REVIEW-012 F-01).
+#: A `parts_not_in_merge` branch is on main, so it holds no path against another round.
+LANDED_OUTCOMES = QS_LANDED_OUTCOMES
 
 
 class OptimisticConfigError(ValueError):

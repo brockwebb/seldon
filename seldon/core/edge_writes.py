@@ -27,6 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from seldon.core import worktree as WT
+from seldon.core.stations import finish_landed
 from seldon.core.precedence import REL_TYPE_UPPER, edge_kind
 
 #: The merge record's key (AD-034-R48).
@@ -97,7 +98,8 @@ def measured_writes(project_dir: Path, branch: str, events: list, task_id: str) 
     if fin is None:
         return {"paths": None, "source": SOURCE_UNMEASURED, "why": "no dispatch_finished"}
     merge = fin.get("merge") or {}
-    if fin.get("outcome") in ("merged", "return_unfiled") and merge.get("commit"):
+    # SEL-135 (REVIEW-012 F-01): every landed finish, `parts_not_in_merge` included, is measured by its fast-forward.
+    if finish_landed(fin) and merge.get("commit"):
         old = fast_forward_base(project_dir, branch, merge["commit"])
         if old is None:
             return {"paths": None, "source": SOURCE_UNMEASURED,

@@ -2858,13 +2858,17 @@ def _file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict
         # SEL-111 Part B (AD-036-R17 as amended by AD-036 ADDENDUM 24): the session's return was written on its branch,
         # so the filings it answers waited for this merge; they close now. A closing that fails does not undo a filed
         # return: it is recorded on the finish and said, and `seldon cc return <task>` re-run on main closes them.
+        # SEL-135 (REVIEW-012 F-03): any failure, not only a `ReturnError`. A driver or transition error from
+        # `_recorded_answers` or `_close_each` reached the outer catch-all, which blocked the merged task
+        # `return_unfiled` although its return is filed. The outer refusal stays for reading the return itself.
         try:
             out["filings_closed"] = RT.close_at_merge(project_dir, config, task_path, finish["task_id"],
                                                       actor=S.ACTOR, emit=click.echo)
-        except RT.ReturnError as exc:
-            out["close_error"] = str(exc)[:400]
+        except Exception as exc:                                    # noqa: BLE001  (recorded on the finish, and said)
+            named = str(exc) if isinstance(exc, RT.ReturnError) else f"{type(exc).__name__}: {exc}"
+            out["close_error"] = named[:400]
             click.echo(f"return of {finish['task_id'][:8]} is filed, but its filings did not close at the merge: "
-                       f"{exc}. Fix: `seldon cc return {finish['source_file']}` on main", err=True)
+                       f"{named}. Fix: `seldon cc return {finish['source_file']}` on main", err=True)
         return out
     try:
         out = RT.write_return(project_dir, config, task_path, finish["task_id"],
@@ -3389,8 +3393,9 @@ def _why_it_stays(reading: dict, branch: str | None) -> str | None:
 def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
     """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
 
-    A worktree is removed when the dispatcher recorded its task `merged` (`dispatch_finished.outcome`, written by the
-    finish or, for a dead supervisor's green work, by a pass: AD-037-R30), no tracked file in it is modified, its HEAD
+    A worktree is removed when the dispatcher recorded its finish as landed on main (`dispatch_finished.outcome` in
+    `stations.LANDED_OUTCOMES`: `merged`, or a merge whose completion waits, `return_unfiled` or `parts_not_in_merge`,
+    SEL-135; written by the finish or, for a dead supervisor's green work, by a pass: AD-037-R30), no tracked file in it is modified, its HEAD
     is on its branch, and no live lease or recorded process group names it. Its branch is kept and never deleted here
     (FRICTION-002 Part B step 3): it is the record of the work. SEL-112 (AD-034-R54): before, the tree was kept unless
     main contained its branch, so a merge by rebase left the directory forever; `branch_in_main` now only reports
@@ -3400,12 +3405,15 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
 
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove and record nothing.
     """
+    from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     merged = {}
     for e in read_events(project_dir):
         p = e.get("payload") or {}
-        if e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merged" and p.get("worktree"):
+        # SEL-135 (REVIEW-012 F-01): every landed finish, not only `merged`. A merge whose completion waits
+        # (`return_unfiled`, `parts_not_in_merge`) writes no `worktree_kept`, so no other sweep reaches its tree.
+        if e.get("event_type") == D.EVENT_FINISHED and QS.finish_landed(p) and p.get("worktree"):
             merged[p["worktree"]] = p
     cfg = D.load_dispatch_config(project_dir)
     main = cfg["branch"]
@@ -3476,6 +3484,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
     nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
     """
+    from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     kept, merged = {}, set()
@@ -3483,7 +3492,8 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         p = e.get("payload") or {}
         if e.get("event_type") == D.EVENT_WORKTREE_KEPT and p.get("worktree"):
             kept[p["worktree"]] = p
-        elif e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merged" and p.get("worktree"):
+        # SEL-135: a tree whose finish landed is the merged sweep's, which never deletes a branch.
+        elif e.get("event_type") == D.EVENT_FINISHED and QS.finish_landed(p) and p.get("worktree"):
             merged.add(p["worktree"])
     cfg = D.load_dispatch_config(project_dir)
     main = cfg["branch"]
