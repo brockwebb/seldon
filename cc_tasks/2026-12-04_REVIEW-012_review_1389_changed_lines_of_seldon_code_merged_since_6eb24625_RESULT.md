@@ -72,4 +72,4 @@ VERIFIED_BY test", and each clears when SEL-135 or SEL-136 completes. No fixed f
 
 ## Spend
 
-About 0.35M tokens by Part A's boundary (`part_complete` recorded 317,809), against an estimate of 950k.
+324,967 tokens metered at Part B's boundary (`part_complete`; 317,809 at Part A's), against an estimate of 950k.
