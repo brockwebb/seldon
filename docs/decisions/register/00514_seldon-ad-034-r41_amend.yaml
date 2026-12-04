@@ -1,3 +1,4 @@
+seq: 514
 event: amend
 id: seldon:AD-034-R41
 date: '2026-12-03'
@@ -12,3 +13,5 @@ amendment:
   text: a held task also passes on the merge its own newest finish after its newest launch records, when that finish's outcome is merged or return_unfiled, its gate evidence is a passing full gate of the tip by gate_plan.full_pass_evidence (a named gate_run in the store as a passing, clean, full gate), and the merge commit is on the dispatch branch; the completion records completion_merge beside the gate; a merge that does not count is refused naming it, never as one the dispatcher did not merge (AD-034 ADDENDUM 27, amendment 27.1).
 written_by: seldon decision 0.1.0
 provisional_id: 8adab7e5ff88dc2fb981f726a2c541be049ec4b27906266a1a05c049ad010d52
+prev_hash: 9a0773f01b50fe05d53799047e80825120370c008ef6eedc410571b93af5abd6
+record_hash: 9ff33001013ef67d3147176c42a165b88222955e9b58b376ab56b8a7128a0731
