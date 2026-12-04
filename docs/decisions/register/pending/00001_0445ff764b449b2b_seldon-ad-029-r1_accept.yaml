@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-029-R1
+date: '2026-12-04'
+decided_by: cc:bb7faf2b
+operator_stated: false
+receipts:
+- 'docs/design/AD-029_ADDENDUM_plan_items.md:115: AD-029-R1'
+- cc_tasks/2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task_for_a_filed_plan_item_is_refused_and_plan_items_as_graph_content_is_decided.md
+reason: 'SEL-133, answering factory filing 35f96767: registration keyed a task by number and file only, so two tasks for one plan item registered (SEL-090/SEL-091, the filing''s instance); 12 task files carry a Plan header across nine repositories and one item (critical-thinking-ai the_book.md#W7) is named by two (docs/evidence/plan_items/how_many_plan_headers.md); factory DN-017 D2 and D6'
+kind: decision
+status: accepted
+statement: 'A task file''s `**Plan:** [<repository>:]<path>#<item>` header is its plan item''s key: registration refuses (`plan_item_taken`) a task whose header names the full reference a registered task of the same repository already names while that task is neither superseded nor withdrawn (an R re-filing of that task''s own number excepted, as AD-038-R13), never reads an addendum or a RESULT as a holder, and refuses a `**Plan:**` header line that does not parse (`plan_header_unparsable`); the plan item itself is not graph content but its plan file''s row, read by its parser, and a wait between two items becomes a `precedes` edge when both are tasks.'
+source:
+  path: docs/design/AD-029_ADDENDUM_plan_items.md
+  lines:
+  - 115
+  - 115
+  sha256: 89a8ef4d6b198a78fb595795f7fa07bc88b366801ed47477c95414981b80d997
+  text: '- **AD-029-R1. A task file''s `**Plan:** [<repository>:]<path>#<item>` header is its plan item''s key: registration refuses (`plan_item_taken`) a task whose header names the full reference a registered task of the same repository already names while that task is neither superseded nor withdrawn (an R re-filing of that task''s own number excepted, as AD-038-R13), never reads an addendum or a RESULT as a holder, and refuses a `**Plan:**` header line that does not parse (`plan_header_unparsable`); the plan item itself is not graph content but its plan file''s row, read by its parser, and a wait between two items becomes a `precedes` edge when both are tasks.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-029_ADDENDUM_plan_items.md
+  anchor: AD-029-R1
+consumer:
+- seldon/core/filing.py
+- seldon/commands/cc.py
+- tests/test_plan_item_filed_once.py
+- cc_tasks/2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task_for_a_filed_plan_item_is_refused_and_plan_items_as_graph_content_is_decided.md
+written_by: seldon decision 0.1.0
+provisional_id: 0445ff764b449b2bfb84677f9387cd487eca12d3bf4c0ca0824f83dbf8ecaa60
