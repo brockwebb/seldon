@@ -16,7 +16,7 @@ that has uncommitted changes, counting its addenda:
    outside the baseline. Until DESK-001 a FAIL refused the registration and committed nothing,
    which left the note untracked and stalled the whole queue on c7. Under AD-036 ADDENDUM 05 (R13)
    a FAIL is a HOLD: the note commits as a `draft:` with the task, the verdict ledger is staged
-   with it, and the dispatcher refuses this task as `governing_unverified` until the note passes.
+   with it. Since SEL-130 (AD-036-R44) nothing holds the task; the note is listed (R45) until it passes.
 2. `plan` (before anything is created): find each labelled ruling in the note that the register
    has no record for, and build its record from the note's bytes (AD-033-R3: verbatim source,
    `decided_by: desktop`; AD-033-R4: a Desktop decision under L4 is accepted when registered). A
@@ -109,9 +109,11 @@ DIRTY_LINE = ("Until the files above are committed (`seldon commit-governed <pat
 
 
 def hold_line(note: str, why: str) -> str:
-    """The one line registration prints for a governing note without a passing verdict (DESK-001)."""
-    return (f"HOLD: {note}: {why}. Registered and committed as a draft; the dispatcher refuses this task "
-            f"as governing_unverified until `seldon prior-art verify {note}` passes (AD-036 ADDENDUM 05).")
+    """The one line registration prints for a governing note without a passing verdict (DESK-001). Since SEL-130
+    (AD-036-R44, R45) it holds nothing: the note is listed in `seldon go`, and corrected when next amended."""
+    return (f"UNVERIFIED: {note}: {why}. The task is registered and not held (AD-036-R44); the note is listed in "
+            f"`seldon go`'s Prior-art backlog until `seldon prior-art verify {note}` passes, corrected when it is "
+            f"next amended (AD-036-R45).")
 
 
 def verified_line(note: str, verdict: str, sha256: str) -> str:

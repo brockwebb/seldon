@@ -962,6 +962,9 @@ def dispatch_status(as_json):
             mark = "ok " if c["ok"] else "NO "
             detail = {k: v for k, v in c.items() if k != "ok"}
             click.echo(f"      {mark}{key}: {json.dumps(detail, default=str)}")
+        # SEL-130 (AD-036-R44, R45): a governing note without a passing verdict is shown, and holds nothing.
+        for u in r.get("governing_unverified") or []:
+            click.echo(f"      listed (not a hold): {u['note'] or '(gate)'}: {u['why']}")
 
 
 @dispatch_group.command("once")
@@ -2352,10 +2355,6 @@ def _refusal_lines(rows: list, tree: dict) -> list:
                     else:
                         out.append(f"      OODA on {who} due: the knowledge source runs it at a pass "
                                    f"(dispatch.ooda.max_per_pass per pass, oldest completion first)")
-            if reason == "governing_unverified":
-                # DESK-001: the note and the command that clears the hold.
-                for u in r["criteria"]["c14"]["unverified"]:
-                    out.append(f"      unverified: {u['note'] or '(gate)'}: {u['why']}")
     return out
 
 
@@ -2569,7 +2568,7 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
 
 
 def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_run) -> dict:
-    """SEL-088 (AD-036-R38): file the verdict work for every note c14 holds a candidate on, bounded per note, and
+    """SEL-088 (AD-036-R38): file the verdict work for every unverified note a candidate cites, bounded per note, and
     escalate a note whose filings ran out to a person. The rule is `seldon.core.verdict_work`; this wires its side
     effects: `filing.file_task` (the call `seldon cc file` makes, under the filing lock, written, committed and
     registered), the event store, the numbering allocator and the notifier.
@@ -2585,7 +2584,7 @@ def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_r
     settings = cfg.get(VW.CONFIG_KEY) or VW.load_settings(None)
     empty = {"file": [], "open": [], "exhausted": [], "refused": [], "filed": []}
     if dry_run or not settings["enabled"] or not VW.any_held(rows):
-        # Nothing held on c14 (every pass in a project without the gate): nothing is read, nothing is printed.
+        # Off by default since SEL-130 (AD-036-R45), or no candidate cites an unverified note: nothing is read or printed.
         return empty
 
     def states(ids: list) -> dict:

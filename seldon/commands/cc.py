@@ -1527,7 +1527,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         # DESK-001 (AD-036 ADDENDUM 05): a FAIL verdict no longer refuses the registration. A refusal
         # committed nothing, so the note and the task file stayed untracked and the dispatcher refused
         # EVERY task on c7 for hours. The verdict is recorded; the note is committed as a draft with the
-        # task; the dispatcher holds THIS task (`governing_unverified`) until the note passes.
+        # task; since SEL-130 (AD-036-R44) nothing holds the task, and the note is listed until it passes (R45).
         verdicts, _unverified = gc.verify(project_dir, config, pending)
         records, refusals = gc.plan_records(project_dir, config, pending, rel_path)
         if not refusals:
@@ -1544,9 +1544,9 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             + (f"; {len(record_paths)} register file(s) already written to commit" if record_paths else ""))
 
     # AD-036-R4, registration, as amended by ADDENDUM 05 (DESK-001): a governing note of this project
-    # with no passing prior-art verdict for its current bytes is a HOLD, reported here and enforced by
-    # the dispatcher (`governing_unverified`), not a refusal. Baseline notes are grandfathered. A gate
-    # that cannot be evaluated still refuses: nothing is known, so nothing is committed.
+    # with no passing prior-art verdict for its current bytes is reported here (`UNVERIFIED:`) and listed; since
+    # SEL-130 (AD-036-R44) it holds nothing at the dispatcher. Baseline notes are grandfathered. A gate that cannot be
+    # evaluated still refuses: nothing is known, so nothing is committed (the draft label below reads these rows).
     from seldon.core import prior_art
     try:
         holds = [] if is_filing else prior_art.registration_holds(task_path, project_dir, config)
@@ -1575,6 +1575,12 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     try:
         recall_on = recall_mod.settings(config, project_dir) is not None
     except recall_mod.RecallError as exc:
+        raise ValueError(f"{exc} File: {rel_path}")
+    # SEL-130 (AD-036-R47): a malformed `prior_art.filing_look` block refuses BEFORE anything is created, as recall's.
+    from seldon.core import filing_look as look_mod
+    try:
+        look_mod.settings(config)
+    except look_mod.FilingLookConfigError as exc:
         raise ValueError(f"{exc} File: {rel_path}")
 
     # AD-038-R13 (NUM-001R Part A): a number already registered to another file refuses, BEFORE anything is created;
@@ -1781,6 +1787,17 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         recall_mod.record_listed(project_dir, found, task_id=artifact_id, source_file=rel_path, actor=actor,
                                  session_id=session_id)
         recall_text = recall_mod.render(found)
+    # SEL-130 (AD-036-R47, ADDENDUM 25 ruling 5): the look at filing. The library arm on the task's subject, bounded
+    # (`prior_art.filing_look.timeout_s`), printed beside recall and recorded (`filing_look_listed`) so `seldon go` can
+    # list a task filed against hits with no `**Prior art:**` line. Refuses nothing; a timeout is said. A filing is a
+    # report that designs and fixes nothing, so it is not looked for, as it gets no recall.
+    look_text = None
+    if not is_filing:
+        looked = look_mod.look(project_dir, config, text)
+        if looked is not None:
+            look_res, look_text = looked
+            look_mod.record(project_dir, look_res, task_id=artifact_id, source_file=rel_path,
+                            said_why=look_mod.says_why(text), actor=actor, session_id=session_id)
     record_commit = _commit_registration_lines(project_dir, config, rel_path, artifact_id, store_before, own_ids)
     if record_commit.get("committed"):
         say(f"  event lines committed: {record_commit.get('commit')}")
@@ -1797,6 +1814,8 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     say(render_rulings(matches, written))
     say("")
     say(recall_text)
+    if look_text:
+        say(look_text)
     # SEL-066 (factory 9ba1d312): the task's reference class beside its own Spend, from the command the project
     # declares; printing only. A filing carries no Spend and launches nothing, so it has none.
     from seldon.core import reference_class as RC
@@ -1806,7 +1825,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         say("")
         say(reference_text)
     return {"artifact_id": artifact_id, "name": name, "rel_path": rel_path, "recall": recall_text,
-            "reference_class": reference_text,
+            "library_look": look_text, "reference_class": reference_text,
             "description": description, "existing": False, "rulings": matches,
             "edges_written": written, "warning": warning, "source_commit": source_commit,
             "after": predecessors, "after_edges": after_edges,

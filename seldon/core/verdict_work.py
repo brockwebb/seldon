@@ -32,6 +32,12 @@ filing spends the budget and the escalation still rings.
 
 **Not a new refusal.** Nothing here refuses anything. A filing that registration refuses is printed and recorded as
 `prior_art_work_refused` (once per note bytes and reason), never retried in a loop and never blocking the pass.
+
+**Off by default since SEL-130 (AD-036-R45, ADDENDUM 25).** c14 is no longer a hold (R44): a note without a passing
+verdict is listed (`prior_art.unverified_notes`, `seldon go`) and corrected when it is next amended or by ordinary
+backlog work, one at a time. The dispatcher stops filing verdict work by itself, so `dispatch.verdict_work.enabled`
+defaults to false; a project that sets it true gets the filing above for the notes its candidates cite, read from the
+row's `governing_unverified` (a row recorded before SEL-130 carries them as c14's `unverified`).
 """
 from __future__ import annotations
 
@@ -42,6 +48,8 @@ from typing import Callable, Iterable, Optional
 
 #: The `dispatch:` sub-block these settings come from.
 CONFIG_KEY = "verdict_work"
+#: SEL-130 (AD-036-R45): the dispatcher files no verdict work by itself unless a project opts in.
+ENABLED_DEFAULT = False
 #: Filings per note before the note is escalated to a person. Two: the first agent's attempt, and one more after it
 #: ended without a pass (a re-verify can pass where the environment has healed, as hazbrief-mcp's DN-019 did at
 #: 2026-11-08 22:11). NO MEASURED BASIS beyond the census: every held FAIL it lists ended at the first agent's attempt.
@@ -97,8 +105,9 @@ def load_settings(block) -> dict:
     """`dispatch.verdict_work`, validated, with defaults: `{enabled, max_filings_per_note, spend_tokens, prefix,
     stalled_after_s, registration_verify_timeout_s}`.
 
-    Absent means enabled with the defaults (F-054: a refusal for something an agent can produce is work; nothing
-    should have to opt in to that)."""
+    Absent means OFF since SEL-130 (AD-036-R45): no task is held for a note's verdict any more, so there is no hold
+    to clear, and the dispatcher files no verdict work by itself. `registration_verify_timeout_s` still bounds
+    registration's verify (R37), whatever `enabled` says."""
     block = {} if block is None else block
     if not isinstance(block, dict):
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY} must be a mapping, got {block!r}")
@@ -108,7 +117,7 @@ def load_settings(block) -> dict:
     if unknown:
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY} has unknown key(s) {sorted(unknown)}; known: "
                                      f"{', '.join(known)}")
-    enabled = block.get("enabled", True)
+    enabled = block.get("enabled", ENABLED_DEFAULT)
     if not isinstance(enabled, bool):
         raise VerdictWorkConfigError(f"dispatch.{CONFIG_KEY}.enabled must be a bool, got {enabled!r}")
     cap = block.get("max_filings_per_note", MAX_FILINGS_PER_NOTE_DEFAULT)
@@ -137,14 +146,16 @@ def load_settings(block) -> dict:
 # --------------------------------------------------------------------------------------------- what is held
 
 def _c14_notes(rows: Iterable[dict]):
-    """`(row, unverified entry)` for every note c14 names on a candidate it refuses."""
+    """`(row, unverified entry)` for every governing note without a passing verdict a candidate cites: the row's
+    `governing_unverified` (SEL-130), or c14's `unverified` on a row built before it."""
     for row in rows:
         if not row.get("candidate"):
             continue
-        c14 = (row.get("criteria") or {}).get("c14")
-        if not c14 or c14.get("ok", True):
-            continue
-        for u in c14.get("unverified") or []:
+        listed = row.get("governing_unverified")
+        if listed is None:
+            c14 = (row.get("criteria") or {}).get("c14")
+            listed = [] if not c14 or c14.get("ok", True) else c14.get("unverified") or []
+        for u in listed:
             if u.get("note"):
                 yield row, u
 

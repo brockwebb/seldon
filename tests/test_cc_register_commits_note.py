@@ -203,7 +203,7 @@ def test_a_failing_receipt_registers_commits_a_draft_and_holds_the_task(repo):
     out = seldon_cc_register(TASK, project_dir=str(repo["dir"]), allow_untracked=True)
 
     assert out.startswith("Registered:"), out
-    assert f"HOLD: {NOTE}" in out and "governing_unverified" in out
+    assert f"UNVERIFIED: {NOTE}" in out and "not held" in out          # SEL-130 (AD-036-R44): listed, not held
     assert "missing: no `## Prior art` section" in out
     assert _git(repo["dir"], "rev-parse", "HEAD~1").stdout.strip() == before     # exactly one commit
     assert NOTE in _files_in(repo) and TASK in _files_in(repo)

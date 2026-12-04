@@ -91,7 +91,7 @@ def test_registration_records_and_commits_the_missing_verdict_so_the_task_is_not
     out = seldon_cc_register(TASK, project_dir=str(repo["dir"]))
 
     assert out.startswith("Registered:"), out
-    assert "HOLD:" not in out, out
+    assert "UNVERIFIED:" not in out, out
     assert f"verified at registration: {BASE}" in out and "pass" in out
     assert _family_verdict(repo, sha)["verdict"] == "pass"
     # The verdict is committed, so the dispatcher's c7 sees a clean ledger and its c14 reads a pass.
@@ -107,7 +107,7 @@ def test_an_untracked_task_file_gets_the_verdict_committed_too(repo):
 
     out = seldon_cc_register(TASK, project_dir=str(repo["dir"]), allow_untracked=True)
 
-    assert out.startswith("Registered:") and "HOLD:" not in out, out
+    assert out.startswith("Registered:") and "UNVERIFIED:" not in out, out
     assert _family_verdict(repo, sha)["verdict"] == "pass"
     assert _status(repo, "governed", "cc_tasks") == ""
     assert D.governing_unverified(repo["dir"], repo["dir"] / TASK) == []
@@ -120,7 +120,7 @@ def test_a_failing_note_is_held_with_its_recorded_problems_never_waived(repo):
     out = seldon_cc_register(TASK, project_dir=str(repo["dir"]))
 
     assert out.startswith("Registered:"), out
-    assert f"HOLD: {ADDENDUM}" in out and "prior-art verdict is fail" in out
+    assert f"UNVERIFIED: {ADDENDUM}" in out and "prior-art verdict is fail" in out
     assert "missing: no `## Prior art` section" in out
     assert _family_verdict(repo, sha)["verdict"] == "fail"
     assert _status(repo, "governed") == ""
@@ -143,4 +143,4 @@ def test_a_recorded_verdict_is_not_run_again(repo, monkeypatch):
 
     out = seldon_cc_register(other, project_dir=str(repo["dir"]))
 
-    assert f"HOLD: {ADDENDUM}" in out and calls == []
+    assert f"UNVERIFIED: {ADDENDUM}" in out and calls == []

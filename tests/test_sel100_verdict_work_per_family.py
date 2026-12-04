@@ -194,7 +194,7 @@ def test_sel100_act_records_the_filing_on_the_registration_and_survives_a_failed
 
     kw = dict(events=[], states=lambda ids: {}, filings_in_graph=graph, allocate=lambda p: f"SEL-{900 + len(registered)}",
               prefix=lambda: "SEL", file=file, emit=emit, escalate=lambda p: None, say=said.append, now=NOW)
-    settings = VW.load_settings({"prefix": "SEL"})
+    settings = VW.load_settings({"prefix": "SEL", "enabled": True})      # opt-in since SEL-130 (AD-036-R45)
     rows = [_row("t1", ADD1), _row("t2", ADD2)]
     first = VW.act(d, config, settings, rows, **kw)
     assert len(first["filed"]) == 1 and len(registered) == 1, (first, said)
@@ -252,10 +252,11 @@ def test_sel100_a_failed_filed_emit_files_nothing_more_on_the_next_pass(tmp_path
     _git(d, "commit", "-qm", "a baseline note")
     _addendum(repo, passing=False)
     _task(repo)
-    assert f"HOLD: {ADDENDUM}" in seldon_cc_register(TASK, project_dir=str(d))
+    assert f"UNVERIFIED: {ADDENDUM}" in seldon_cc_register(TASK, project_dir=str(d))
     rows = [{"candidate": True, "task_id": "held-task", "name": "probe", "source_file": TASK,
              "criteria": {"c14": {"unverified": D.governing_unverified(d, d / TASK), "ok": False}}}]
-    cfg = {VW.CONFIG_KEY: VW.load_settings({"prefix": "SEL"}), "notify": None}
+    # SEL-130 (AD-036-R45): verdict work is opt-in now; this test opts in to exercise the filing.
+    cfg = {VW.CONFIG_KEY: VW.load_settings({"prefix": "SEL", "enabled": True}), "notify": None}
     driver = get_neo4j_driver(repo["config"])
     database = repo["config"]["neo4j"]["database"]
     real = S._emit

@@ -692,6 +692,76 @@ def _get_own_graph_notice(project_dir: str) -> Optional[str]:
             f"(squiddy `index`), or declare `prior_art.own_graphs` naming the graphs to search (AD-036-R25).")
 
 
+#: Open task states, for the backlog's list of tasks filed against library hits with no `**Prior art:**` line.
+_OPEN_TASK_STATES = ("proposed", "accepted", "in_progress", "blocked")
+
+
+def _open_task_ids(project_dir: str, ids: list) -> Optional[set]:
+    """Which of `ids` are open tasks in the graph; None when the graph cannot be read (the caller says so)."""
+    if not ids:
+        return set()
+    try:
+        config = load_project_config(project_dir)
+        driver = get_neo4j_driver(config)
+    except Exception:                                               # noqa: BLE001 -- reported in the briefing
+        return None
+    try:
+        q = ("MATCH (t:ResearchTask) WHERE t.artifact_id IN $ids AND t.state IN $states "
+             "RETURN t.artifact_id AS id")
+        with driver.session(database=config["neo4j"]["database"]) as s:
+            return {r["id"] for r in s.run(q, ids=ids, states=list(_OPEN_TASK_STATES))}
+    except Exception:                                               # noqa: BLE001 -- reported in the briefing
+        return None
+    finally:
+        driver.close()
+
+
+def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
+    """SEL-130 (AD-036-R45, R47): the `## Prior-art backlog` section: the notes without a passing verdict (listed,
+    holding nothing; each corrected when next amended or by backlog work) and the open tasks filed against library hits
+    with no `**Prior art:**` line. None when there are neither. Never raises: a read that fails is said in the
+    section."""
+    from seldon.core import filing_look as FL
+    from seldon.core import prior_art as pa
+    try:
+        config = load_project_config(project_dir)
+    except FileNotFoundError:
+        return None
+    lines = []
+    try:
+        notes = pa.unverified_notes(Path(project_dir), config)
+    except (pa.PriorArtError, OSError) as exc:
+        lines.append(f"**⚠ the notes were not read:** {exc}")
+        notes = []
+    if notes:
+        lines.append(f"{len(notes)} note famil{'y' if len(notes) == 1 else 'ies'} without a passing prior-art verdict "
+                     f"for current bytes. Nothing is held on them (AD-036-R44); each is corrected when next amended, "
+                     f"or by backlog work (AD-036-R45):")
+        for n in notes:
+            via = [m for m in n["members"] if m != n["family"]]       # a member with no base is judged as itself
+            members = f" (via {', '.join(Path(m).name for m in via)})" if via else ""
+            state = "FAIL" if n["recorded"] else "no verdict"
+            lines.append(f"- `{n['family']}`{members}: {state}: {' '.join(n['why'].split())[:240]}")
+    try:
+        unanswered = FL.unanswered(Path(project_dir))
+    except Exception as exc:                                        # noqa: BLE001 -- reported in the briefing
+        lines.append(f"**⚠ the filing looks were not read:** {type(exc).__name__}: {exc}")
+        unanswered = []
+    if unanswered:
+        open_ids = _open_task_ids(project_dir, [u["task_id"] for u in unanswered])
+        shown = unanswered if open_ids is None else [u for u in unanswered if u["task_id"] in open_ids]
+        if shown:
+            lines.append("")
+            lines.append(f"{len(shown)} task(s) filed against library hits with no `**Prior art:**` line saying why "
+                         f"they go ahead (AD-036-R47; nothing is refused for it)"
+                         + (" (task states not read: the graph is unavailable)" if open_ids is None else "") + ":")
+            for u in shown:
+                lines.append(f"- `{u['source_file']}` ({u['task_id'][:8]}): {u['hits']} hit(s)")
+    if not lines:
+        return None
+    return "## Prior-art backlog\n\n" + "\n".join(lines)
+
+
 GATE_PROFILES: dict[str, dict] = {
     "academic_paper": {
         "gates": ["content_audit", "practitioner_stress_test", "bloom_depth_check", "secondary_sweep", "cascade_results", "review_synthesis"],
@@ -1196,6 +1266,11 @@ def assemble_go_context(
     own_graphs = _get_own_graph_notice(project_dir)
     if own_graphs is not None:
         sections.append(own_graphs)
+
+    # Section 5.25 — notes without a passing verdict and tasks filed against library hits (SEL-130, AD-036-R45, R47)
+    backlog = _get_prior_art_backlog_section(project_dir)
+    if backlog is not None:
+        sections.append(backlog)
 
     # Section 5.3 — a lease holder running the store's older write path (SEL-081 F-05), only when there is one
     store_lock = _get_store_lock_notice(project_dir)

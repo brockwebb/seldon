@@ -2564,14 +2564,51 @@ def governing_notes(task_text: str, project_dir: Path, s: Settings) -> list[str]
 def registration_holds(task_path: Path, project_dir: Path, config: dict) -> list[dict]:
     """AD-036-R4 as amended by ADDENDUM 05 (DESK-001): the governing notes of this project with no
     passing verdict for their current bytes, as `gate_status` rows. Registration records and
-    reports them; the dispatcher refuses the task on them (`governing_unverified`). Empty when the
-    project declares no `prior_art:` block (the gate is per project)."""
+    reports them, and commits a new one as a draft (R43); since SEL-130 (AD-036-R44) nothing holds the task on them,
+    and they are listed (`unverified_notes`). Empty when the project declares no `prior_art:` block (the gate is per
+    project)."""
     if not isinstance(config.get("prior_art"), dict):
         return []
     s = settings(project_dir, config)
     text = Path(task_path).read_text(encoding="utf-8", errors="replace")
     notes = governing_notes(text, project_dir, s)
     return [r for r in gate_status(project_dir, config, notes) if not r["ok"]]
+
+
+def unverified_notes(project_dir: Path, config: dict) -> list[dict]:
+    """SEL-130 (AD-036-R45): the notes of this project without a passing verdict for their current bytes, one entry per
+    family, for `seldon go` and the pages to list. Nothing is held on them (R44); each is corrected when it is next
+    amended, or by ordinary backlog work.
+
+    A family is a base note with its addenda and errata (R40): a base outside the baseline is judged by its own bytes
+    (`judge`), and every addendum or erratum by its family's verdict (`judge_family`), so a baseline base whose member
+    fails is listed through that member. Returns `[{family, members, sha256, recorded, why}]`, `recorded` False when no
+    verdict was ever recorded for the current bytes (registration records one for a note a task cites, R37). Empty
+    when the project declares no `prior_art:` block."""
+    if not isinstance(config.get("prior_art"), dict):
+        return []
+    s = settings(project_dir, config)
+    base = baseline(s)
+    have = verdicts(project_dir, config)
+    design = s.project_dir / s.design_dir
+    if not design.is_dir():
+        return []
+    exempt = [_glob_re(g) for g in s.exempt_globs]
+    out: dict[str, dict] = {}
+    for p in sorted(design.rglob("*.md")):
+        rel = p.relative_to(s.project_dir).as_posix()
+        member = any(e.match(p.name) for e in exempt)
+        if not member and rel in base:
+            continue
+        row = judge_path(s, rel, have) if member else judge(rel, _sha(p.read_bytes()), have)
+        if row["ok"]:
+            continue
+        family = row.get("family") or rel
+        entry = out.setdefault(family, {"family": family, "members": [], "sha256": row.get("family_sha256")
+                                        or row["sha256"], "recorded": row["recorded"], "why": row["why"]})
+        if member and rel not in entry["members"]:
+            entry["members"].append(rel)
+    return [out[k] for k in sorted(out)]
 
 
 def registration_refusal(task_path: Path, project_dir: Path, config: dict) -> str | None:

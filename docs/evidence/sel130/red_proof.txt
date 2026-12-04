@@ -1,0 +1,24 @@
+# SEL-130 red proof, 2026-12-04
+# Tree: `git archive HEAD` of this branch before the change (78be8903), plus only the new leaf module
+# seldon/core/filing_look.py and tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py.
+# Run: PYTHONPATH=<tree> python -m dotenv -f .env run -- python -P -m pytest tests/test_sel130_... -q -p no:randomly
+# Script: /tmp/sel130/red.py (archive + copy). Expected to pass on the old code: the draft test (AD-036-R43 is
+# unchanged by design) and the three filing_look unit tests (the leaf module is copied in).
+
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_task_citing_a_family_with_a_malformed_receipt_registers_and_says_it_is_not_held
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_task_whose_governing_family_fails_is_a_launch_candidate
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_the_note_appears_in_the_list_of_notes_without_a_passing_verdict
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_no_verdict_task_is_filed_by_the_pass
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_fix_task_on_a_subject_the_library_holds_prints_a_library_hit_and_is_listed_without_its_line
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_task_that_says_why_against_its_hits_is_not_listed
+FAILED tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_registration_is_not_refused_when_the_look_times_out_and_says_so
+7 failed, 4 passed in 38.34s
+
+# Representative failures:
+#  - registration printed "HOLD: docs/design/AD-098_ADDENDUM_03_revision_retirement.md: prior-art verdict is fail for
+#    its family ... library receipt malformed ..." and "the dispatcher refuses this task as governing_unverified".
+#  - evaluate() carried {'c14': {'unverified': [...], 'ok': False}} in the criteria (the task was not a candidate).
+#  - prior_art.unverified_notes / go._get_prior_art_backlog_section did not exist; VW.load_settings(None)["enabled"]
+#    was True; registration printed no `Library:` block.
+
+# Green on the branch: 11 passed in 44.84s.

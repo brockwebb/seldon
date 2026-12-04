@@ -224,7 +224,8 @@ def test_is_draft_reads_the_subject_only():
 
 # ----------------------------------------------------------------------- dispatch: c14, alarms
 
-def test_the_dispatcher_holds_a_task_governed_by_a_draft(repo):
+def test_the_dispatcher_lists_a_draft_and_does_not_hold_the_task_it_governs(repo):
+    """SEL-130 (AD-036-R44) replaced DESK-001's hold: the note is read and listed, and no criterion refuses on it."""
     _plant(repo)
     _commit(repo, [NOTE])
     task = repo["dir"] / "cc_tasks" / "t.md"
@@ -232,8 +233,8 @@ def test_the_dispatcher_holds_a_task_governed_by_a_draft(repo):
     task.write_text(f"# T\n\n**Governing:** {NOTE}\n")
     rows = D.governing_unverified(repo["dir"], task)
     assert [r["note"] for r in rows] == [NOTE]
-    row = {"criteria": {"c14": {"unverified": rows, "ok": False}}}
-    assert D.first_refusal_reason(row) == "governing_unverified"
+    row = {"criteria": {}, "governing_unverified": rows}
+    assert D.first_refusal_reason(row) is None
 
 
 def test_a_passing_note_does_not_hold(repo):

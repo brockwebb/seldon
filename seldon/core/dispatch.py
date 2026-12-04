@@ -3308,12 +3308,14 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
     hold = (premise_holds or {}).get(task.get("artifact_id"))
     if hold:
         c["c13"] = {**hold, "ok": False}
-    # DESK-001 (AD-036 ADDENDUM 05): R4's dispatch point. A draft note may be committed, so the gate
-    # that used to refuse its commit refuses the launch of a task it governs instead. Absent unless it
-    # fails, like c13, so the criteria vector the serial transcript holds is unchanged.
+    # SEL-130 (AD-036-R44, ADDENDUM 25): a governing note without a passing verdict no longer holds the task that
+    # cites it. c14 (DESK-001, AD-036 ADDENDUM 05) re-ran the authoring gate at every launch of every citing task,
+    # and since SEL-095 over the note's whole family, so a receipt line committed weeks earlier held work that designs
+    # nothing. The gate acts where a note is written (R43); here the note is only carried on the row, outside the
+    # criteria, for the status view and the listing (R45). No criterion is added, so the vector is unchanged.
     unverified = governing_unverified(project_dir, task_file)
     if unverified:
-        c["c14"] = {"unverified": unverified, "ok": False}
+        out["governing_unverified"] = unverified
     # DISP-001R Part A step 2: a task whose last launch ended before any model turn waits until the launcher or
     # the task changes (`seldon.commands.dispatch._launch_holds`). Absent otherwise, like c13.
     failed_launch = (launch_holds or {}).get(task.get("artifact_id"))
@@ -3371,8 +3373,8 @@ def first_refusal_reason(row: dict) -> str | None:
         return "worktree_unavailable"
     if not c.get("c13", {}).get("ok", True):
         return "premise_false"
-    if not c.get("c14", {}).get("ok", True):
-        return "governing_unverified"
+    # c14 (`governing_unverified`) is no longer a criterion (SEL-130, AD-036-R44); the reason stays known to the alarm
+    # configuration because records written before it name it.
     if not c.get("c15", {}).get("ok", True):
         return "launch_failed"
     if not c.get("c17", {}).get("ok", True):
@@ -3387,11 +3389,11 @@ def first_refusal_reason(row: dict) -> str | None:
 
 
 def governing_unverified(project_dir: Path, task_file: Path) -> list:
-    """Criterion c14: the task's governing notes with no passing prior-art verdict (DESK-001).
+    """The task's governing notes with no passing prior-art verdict (DESK-001), carried on its row and listed, never
+    a hold (SEL-130, AD-036-R44: what was criterion c14).
 
     `[{"note", "why"}]`, empty when every one passes or the project declares no `prior_art:`
-    block. A gate that cannot be evaluated fails closed with one row naming why: a launch on an
-    unknown verdict is the launch this criterion exists to stop.
+    block. A gate that cannot be evaluated is one row naming why, so the status view says it could not be read.
     """
     from seldon.core import prior_art as pa
 

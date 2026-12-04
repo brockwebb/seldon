@@ -119,7 +119,8 @@ def test_sel088_the_dispatch_block_validates_verdict_work(tmp_path):
     config = yaml.safe_load((ROOT / "seldon.yaml").read_text(encoding="utf-8"))
     cfg = D.load_dispatch_config(ROOT, copy.deepcopy(config))
     # SEL-100 added `stalled_after_s` and `registration_verify_timeout_s` (REVIEW-008 F-04, F-07).
-    assert cfg[VW.CONFIG_KEY] == {"enabled": True, "max_filings_per_note": 2, "spend_tokens": 550_000, "prefix": None,
+    # SEL-130 (AD-036-R45): off by default; the dispatcher files no verdict work by itself.
+    assert cfg[VW.CONFIG_KEY] == {"enabled": False, "max_filings_per_note": 2, "spend_tokens": 550_000, "prefix": None,
                                   "stalled_after_s": 86_400, "registration_verify_timeout_s": 600}
     for bad in ({"max_filings_per_note": 0}, {"enabled": "yes"}, {"prefix": "sel"}, {"spend": 1}, []):
         broken = copy.deepcopy(config)
@@ -175,10 +176,11 @@ def test_sel088_a_held_fail_gets_one_registered_verdict_task_then_is_escalated_a
     sha = _addendum(repo, passing=False)
     _task(repo)
     out = seldon_cc_register(TASK, project_dir=str(d))
-    assert f"HOLD: {ADDENDUM}" in out, out           # R37 recorded the FAIL; c14 holds the task
+    assert f"UNVERIFIED: {ADDENDUM}" in out, out           # R37 recorded the FAIL; c14 holds the task
     rows = [{"candidate": True, "task_id": "held-task", "name": "probe", "source_file": TASK,
              "criteria": {"c14": {"unverified": D.governing_unverified(d, d / TASK), "ok": False}}}]
-    cfg = {VW.CONFIG_KEY: VW.load_settings({"prefix": "SEL"}), "notify": None}
+    # SEL-130 (AD-036-R45): verdict work is opt-in now; this test opts in to exercise the filing.
+    cfg = {VW.CONFIG_KEY: VW.load_settings({"prefix": "SEL", "enabled": True}), "notify": None}
     driver = get_neo4j_driver(repo["config"])
     database = repo["config"]["neo4j"]["database"]
 
