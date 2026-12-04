@@ -282,6 +282,7 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     working in this checkout" ask it of the in-place claim only, because worktree sessions do
     not work here.
     """
+    from seldon.core import stations as QS
     running, inplace = _classify(project_dir, cfg, S._claims_in_flight(driver, database))
     if not dry_run:
         running = _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
@@ -338,35 +339,50 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         if project_imports(project_dir, config, cfg, driver=driver, database=database, domain_config=domain_config,
                            session_id=session_id) is not None:
             S._record_and_push(project_dir, config, cfg)
+    any_ready, evaluated = bool(ready), _as_evaluated(ready)
     plan = _plan(ready, running, cfg, lane)
     chosen = [r for r in ready if r["eligible"]]
     # SEL-054 (AD-038-R42, R45): the project's own conditions on any launch, before a claim.
     if chosen and not S._launch_gates(project_dir, config, session_id, cfg, dry_run):
+        S._record_outcome(project_dir, cfg, "refused", detail=S.LAUNCH_GATES_DETAIL, dry_run=dry_run)
         if not dry_run and inplace_claim is None:
             S._push(project_dir, cfg)
         return
+    refusals = []
     if chosen:
         # AD-038-R46 (SEL-062, REVIEW-001 F-15): station (a)'s premise review, as the serial pass runs it, over what
-        # this pass would launch. A task refused on its own premise is skipped (its Issue names it) and its slot waits
-        # for the next pass's plan; a sibling's lease on this project's environment stops every launch here.
-        reviewed, stopped = S.review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                              chosen, dry_run, want=len(chosen))
+        # this pass would launch. A task refused on a false premise is skipped (its Issue names it, and c13 holds it
+        # from the next pass) and its slot waits for the next pass's plan; a sibling's lease on this project's
+        # environment stops every launch here. SEL-137: a task whose premise waits writes no Issue (AD-038-R47), so
+        # it releases its slot in this pass (`_review_and_replan`).
+        plan, chosen, stopped = _review_and_replan(project_dir, config, driver, database, domain_config, session_id,
+                                                   cfg, ready, running, lane, plan, chosen, dry_run, refusals,
+                                                   evaluated)
         if stopped:
+            S._record_outcome(project_dir, cfg, "refused", detail=QS.REFUSED_ENVIRONMENT_IN_FLIGHT,
+                              dry_run=dry_run)
             if not dry_run and inplace_claim is None:
                 S._push(project_dir, cfg)
             return
-        if not reviewed:
+        refused = {r["task_id"] for r, _kind in refusals}
+        outcome = S._premise_outcome(refusals)
+        if not chosen and (outcome == QS.REFUSED_PREMISE_FALSE or all(r["task_id"] in refused for r in ready)):
+            # A false premise kept its slot (today's handling), or every task this pass could launch was refused on its
+            # own premises. With only waits refused and a task still deferred on the plan, the pass falls through to
+            # `nothing launched (...)` below, which names what that task waits on.
             click.echo("nothing launched: every task this pass would launch has a false premise")
+            S._record_outcome(project_dir, cfg, outcome, waited=S._waited(refusals), dry_run=dry_run)
             if not dry_run and inplace_claim is None:
                 S._record_and_push(project_dir, config, cfg)
             return
-        chosen = reviewed
 
     if not chosen:
         click.echo(f"nothing launched ({len(rows)} open, "
                    f"{sum(1 for r in rows if r['candidate'])} candidate(s), "
                    f"{len(running)} running)")
         S._echo_refusals(rows, tree)
+        S._record_outcome(project_dir, cfg, "nothing_launched" if any_ready else "nothing_eligible",
+                          waited=S._waited(refusals), dry_run=dry_run)
     # A wait is not a refusal and writes no event (DN-006 decision 7: it is a standing
     # condition, and `status` computes it live); it is printed whether or not something else
     # launched, so the wrapper's log says why a task did not start beside the others.
@@ -386,6 +402,8 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                                "running": ids, "deferred": plan["deferred"]},
                               indent=1, default=str))
         return
+    # SEL-137: before the launches, since an exclusive task's in-place launch runs its session for as long as it takes.
+    S._record_outcome(project_dir, cfg, "launched", waited=S._waited(refusals))
     for n, r in enumerate(chosen):
         if r["concurrency"]["exclusive"] and not r.get("lane"):
             # `plan_launches` launches an exclusive task only when no other non-lane task runs, and alone. A lane task
@@ -407,6 +425,56 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                 continue
         _launch_worktree(project_dir, config, driver, database, domain_config, session_id,
                          cfg, r)
+
+
+def _as_evaluated(ready: list) -> dict:
+    """Each ready row's eligibility, failures and c6 as the queue's evaluation left them, before a plan writes its
+    deferrals into them (`_apply_plan`), so `_review_and_replan` can plan again from the rows as evaluated."""
+    return {r["task_id"]: (r["eligible"], list(r["failed"]), dict(r["criteria"]["c6"])) for r in ready}
+
+
+def _review_and_replan(project_dir, config, driver, database, domain_config, session_id, cfg, ready: list,
+                       running: list, lane, plan: dict, chosen: list, dry_run, refusals: list,
+                       evaluated: dict) -> tuple:
+    """SEL-137 (factory filings 0cb59fb7, de4c18d2): station (a)'s review over the plan's chosen rows; a row whose
+    premise waits (AD-038-R47: no Issue, so nothing holds it from the next plan) is taken out of the ready set and the
+    plan is made again without it, in this pass, until every chosen row has been reviewed. Returns
+    `(plan, chosen, stopped)`: the last plan, its chosen rows whose premises hold, and whether a sibling's lease on this
+    project's environment stopped the review. `refusals` collects `(row, kind)` as `review_launches` gives them.
+
+    The serial pass already does this: `review_launches(..., want=1)` passes over a waiting row to the next. Here the
+    plan's deferrals stand between them: a row deferred (overlap, exclusive) behind a waiting one was never reviewed,
+    so FAC-173 (`until 2026-12-16`) kept its slot and 11 to 12 deferrals on every pass for 4.65 h (DIAG-004). Prior art:
+    Airflow's sensor in `mode="reschedule"` (a condition not yet true releases its worker slot to other work) and
+    Kubernetes' scheduler (an unschedulable pod is set aside and the queue's next pod is scheduled in the same cycle).
+
+    A `premise_false` row keeps today's handling: it stays in the plan with its slot and its deferrals, unlaunched,
+    and from the next pass its Issue holds it (c13). Each row is reviewed at most once per pass, so a premise's check,
+    its timeout streak and its refusal record are not repeated; each round removes at least one row, so it ends."""
+    from seldon.core import stations as QS
+    outcome = {}
+    while True:
+        due = [r for r in chosen if r["task_id"] not in outcome]
+        if not due:
+            break
+        before = len(refusals)
+        reviewed, stopped = S.review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                              due, dry_run, want=len(due), refusals=refusals)
+        if stopped:
+            return plan, [], True
+        outcome.update({r["task_id"]: "ok" for r in reviewed})
+        outcome.update({r["task_id"]: kind for r, kind in refusals[before:]})
+        if not any(kind == QS.REFUSED_PREMISE_WAITING for _r, kind in refusals[before:]):
+            break
+        for r in ready:
+            eligible, failed, c6 = evaluated[r["task_id"]]
+            r["eligible"], r["failed"] = eligible, list(failed)
+            r["criteria"]["c6"].clear()
+            r["criteria"]["c6"].update(c6)
+        ready = [r for r in ready if outcome.get(r["task_id"]) != QS.REFUSED_PREMISE_WAITING]
+        plan = _plan(ready, running, cfg, lane)
+        chosen = [r for r in ready if r["eligible"]]
+    return plan, [r for r in chosen if outcome.get(r["task_id"]) == "ok"], False
 
 
 def disk_recheck(project_dir: Path, cfg: dict, driver, database) -> dict:

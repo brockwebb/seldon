@@ -317,11 +317,15 @@ def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, databas
 
 
 def review_launches(project_dir, config, driver, database, domain_config, session_id, cfg, rows: list, dry_run,
-                    *, want: int) -> tuple:
+                    *, want: int, refusals: list | None = None) -> tuple:
     """AD-038-R46: station (a)'s premise review (AD-037-R6 (a)) over the rows a pass would launch, in order, until
     `want` pass. Returns `(reviewed, stopped)`: the rows whose premises hold, each with its review, and whether a
     sibling's lease on this project's environment stopped the review (it holds for every task here alike, so the pass
-    launches none of them). A row whose own premise is false is refused with its Issue and the next is reviewed."""
+    launches none of them). A row whose own premise is false is refused with its Issue and the next is reviewed.
+
+    SEL-137: `refusals`, when given, collects `(row, kind)` for each row refused on its own premises, `kind`
+    `premise_waiting` (AD-038-R47: launch premises that do not hold yet, no Issue) or `premise_false` (an Issue, or a
+    wait past its timeout). The parallel pass releases a waiting row's slot by it; both passes record their outcome."""
     reviewed = []
     for row in rows:
         if len(reviewed) >= want:
@@ -334,6 +338,11 @@ def review_launches(project_dir, config, driver, database, domain_config, sessio
             continue
         if review["environment"]["outcome"] != "true":
             return [], True
+        if refusals is not None:
+            # `_premise_review` moves an expired wait and an unrunnable timeout into `false`, so a review with nothing
+            # false and something waiting is exactly the one it recorded as `premise_waiting`.
+            waits = not review.get("false") and bool(review.get("waiting"))
+            refusals.append((row, QS.REFUSED_PREMISE_WAITING if waits else QS.REFUSED_PREMISE_FALSE))
     return reviewed, False
 
 
@@ -982,6 +991,7 @@ def dispatch_once(dry_run):
     try:
         cfg = D.load_dispatch_config(project_dir, config)
         stop = D.config_path(project_dir, cfg["stop_file"])
+        started = _now()
 
         # DD-007, BEFORE any claim and before the lease: an inherited API key means a
         # dispatched session would spend against a credential nobody declared. The refusal
@@ -992,6 +1002,7 @@ def dispatch_once(dry_run):
         key = D.api_key_present()
         if key:
             _api_key_present(project_dir, config, session_id, cfg, key, dry_run)
+            _record_outcome(project_dir, cfg, "refused", detail="api_key_present", dry_run=dry_run)
             return
         if not dry_run:
             _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
@@ -1006,6 +1017,8 @@ def dispatch_once(dry_run):
                       {"stop_file": str(stop), "observed_at": _now(),
                        "stop_mtime": stop.stat().st_mtime})
             click.echo(f"dispatch is {reason}; nothing evaluated")
+            _record_outcome(project_dir, cfg, "stopped" if reason == "stop_file" else "disabled",
+                            detail=reason, dry_run=dry_run)
             return
 
         # HOOK-001: a dispatched session commits through the same gate as everyone else. The
@@ -1017,6 +1030,7 @@ def dispatch_once(dry_run):
         if not gate["ok"]:
             click.echo(f"refused: the commit gate is not installed: {gate['error']} "
                        f"(run `seldon hooks install`)", err=True)
+            _record_outcome(project_dir, cfg, "refused", detail="commit_gate_not_installed", dry_run=dry_run)
             return
 
         try:
@@ -1047,6 +1061,7 @@ def dispatch_once(dry_run):
                        "acquired_at": held.body.get("acquired_at"),
                        "task_in_flight": held.body.get("task")})
             click.echo(f"lease held by {held.body.get('holder')}; exiting")
+            _record_outcome(project_dir, cfg, "lease_held", detail=held.body.get("holder"), dry_run=dry_run)
             # SEL-022: a live holder is a healthy long run and is left alone; a DEAD holder whose flock is still
             # held (an orphan inherited it) never clears by itself, so it joins the stuck streak and names the
             # remedy. Nothing reaps automatically (DD-022: the operator reaps, PID-gated).
@@ -1087,6 +1102,7 @@ def dispatch_once(dry_run):
             with _filing_guard(project_dir, config, dry_run) as filing, pass_scope():
                 if filing is not None and filing.get("skipped"):
                     click.echo(filing["skipped"])
+                    _record_outcome(project_dir, cfg, "refused", detail="filing_lock", dry_run=dry_run)
                 else:
                     _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
                           lease, dry_run, filing=filing)
@@ -1095,8 +1111,13 @@ def dispatch_once(dry_run):
             click.echo(f"pass ended after merging {merged.task_id[:8]}: it changed what this pass runs "
                        f"({', '.join(merged.moved[:5])}{' ...' if len(merged.moved) > 5 else ''}); the sweep, the "
                        f"reconcile and any launch are the next pass's (AD-037-R29)")
+            # SEL-137: an in-place session's merge may raise this after the pass recorded `launched`; that stands.
+            _record_outcome(project_dir, cfg, "stopped", detail="own_code_merged", dry_run=dry_run,
+                            unless_recorded_since=started)
         except DATABASE_UNAVAILABLE as exc:
             _database_unavailable(project_dir, session_id, cfg, exc, dry_run)
+            _record_outcome(project_dir, cfg, "refused", detail="database_unavailable", dry_run=dry_run,
+                            unless_recorded_since=started)
         else:
             if not dry_run:
                 _database_back(project_dir, cfg)
@@ -2032,6 +2053,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         click.echo(f"nothing eligible ({len(rows)} open, "
                    f"{sum(1 for r in rows if r['candidate'])} candidate(s))")
         _echo_refusals(rows, tree)
+        _record_outcome(project_dir, cfg, "nothing_eligible", dry_run=dry_run)
         # Decision 2's retry: whatever this pass or an earlier one committed and could not
         # push is pushed now. A no-op when the branch is level with its upstream.
         if not dry_run and claim is None:
@@ -2043,18 +2065,22 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # project's environment refuses the pass, since it holds for every task here alike.
     # SEL-054 (AD-038-R42, R45): first the project's own conditions, which hold for every task here alike.
     if not _launch_gates(project_dir, config, session_id, cfg, dry_run):
+        _record_outcome(project_dir, cfg, "refused", detail=LAUNCH_GATES_DETAIL, dry_run=dry_run)
         if not dry_run:
             _push(project_dir, cfg)
         return
+    refusals = []
     reviewed, stopped = review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                        eligible, dry_run, want=1)
+                                        eligible, dry_run, want=1, refusals=refusals)
     if stopped:
+        _record_outcome(project_dir, cfg, "refused", detail=QS.REFUSED_ENVIRONMENT_IN_FLIGHT, dry_run=dry_run)
         if not dry_run:
             _push(project_dir, cfg)
         return
     chosen = reviewed[0] if reviewed else None
     if chosen is None:
         click.echo("nothing launched: every eligible task has a false premise")
+        _record_outcome(project_dir, cfg, _premise_outcome(refusals), waited=_waited(refusals), dry_run=dry_run)
         if not dry_run:
             _record_and_push(project_dir, config, cfg)
         return
@@ -2064,6 +2090,8 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
                                "criteria": chosen["criteria"],
                                "premises": chosen["premises"]}, indent=1, default=str))
         return
+    # SEL-137: before the launch, which runs an in-place session for as long as it takes.
+    _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
     if chosen.get("lane"):
         # AD-038-R40: a lane task runs under its own supervisor, so this pass ends and the next may launch a build.
         LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg, chosen)
@@ -2385,6 +2413,70 @@ def _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run) -> None:
         "claim_in_flight": claim is not None, "refused": refused,
         "dirty_paths": _dirty_paths(tree) if tree.get("dirty") else [],
         "lines": _refusal_lines(rows, tree)})
+
+
+#: SEL-137 (factory filings 0cb59fb7 question 3, de4c18d2 item 4): what a pass did, as one closed field of the last-pass
+#: record, so a reader needs none of the nine line forms DIAG-004 counted. `launched`: the pass reached a launch;
+#: `nothing_eligible`: no task was eligible; `nothing_launched`: eligible tasks all waited on the plan (overlap,
+#: exclusivity, slots); `premise_waiting` / `premise_false`: every task the pass reviewed was refused on its premises
+#: (`premise_false` when at least one was false, so an Issue names it); `stopped`: the STOP file, or a merge of seldon's
+#: own code ended the pass (AD-037-R29); `disabled`: `dispatch.enabled` is false; `lease_held`: another pass holds the
+#: lease; `refused`: a condition on every launch refused the pass (`outcome_detail` names it). Structured logging's
+#: practice: one event with a closed `outcome` field, not free-form lines.
+PASS_OUTCOMES = ("launched", "nothing_eligible", "nothing_launched", "premise_waiting", "premise_false",
+                 "stopped", "disabled", "lease_held", "refused")
+#: SEL-137: `outcome_detail` of a pass `refused` by SEL-054's conditions on any launch (the project's own premises or
+#: its planted controls, AD-038-R42, R45); the pass's `refused:` line names which.
+LAUNCH_GATES_DETAIL = "launch_gates"
+
+
+def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | None = None,
+                    dry_run: bool = False, unless_recorded_since: str | None = None) -> None:
+    """SEL-137: write this pass's `outcome` (one of `PASS_OUTCOMES`), `outcome_at`, `outcome_detail` and
+    `premise_waits` into the last-pass record, after the review (a launch's is written before the launch, which may
+    run a session for hours). Every field `_record_last_pass` wrote is kept. A pass that ended before it evaluated the
+    queue (stopped, disabled, lease held, refused before the evaluation) keeps the newest evaluation's fields, `at`
+    included, so `outcome_at` is when this pass ended and `at` when the queue was last evaluated.
+
+    `premise_waits` is `{task_id: payload}` for the tasks whose premise waited this pass, each payload as
+    `seldon dispatch status --json` shows it (`premise_waits`: the waiting premises, each `until` date, `since`).
+    Nothing on a dry run, which observes on another's behalf. `unless_recorded_since` (the pass's start): an ending
+    that may come after this pass already recorded its outcome (an in-place session's merge of seldon's own code, the
+    graph lost mid-session) leaves that outcome standing."""
+    if outcome not in PASS_OUTCOMES:
+        raise ValueError(f"pass outcome {outcome!r} is not one of {PASS_OUTCOMES}")
+    if dry_run:
+        return
+    from seldon.core.events import read_events
+    try:
+        body = D.read_last_pass(project_dir, cfg) or {}
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        # The record is a display overwritten each pass (`_record_last_pass`); an unreadable one is replaced, and said.
+        click.echo(f"last-pass record unreadable ({type(exc).__name__}: {exc}); rewritten with this pass's outcome",
+                   err=True)
+        body = {}
+    if unless_recorded_since is not None:
+        from seldon.core.timestamps import parse_ts
+        prior, since = parse_ts(body.get("outcome_at")), parse_ts(unless_recorded_since)
+        if prior is not None and since is not None and prior >= since:
+            return
+    ids = list(dict.fromkeys(waited))
+    known = premise_waits(read_events(project_dir)) if ids else {}
+    body.update({"outcome": outcome, "outcome_at": _now(), "outcome_detail": detail,
+                 "premise_waits": {t: known.get(t) or {} for t in ids}})
+    D.write_last_pass(project_dir, cfg, body)
+
+
+def _premise_outcome(refusals: list) -> str:
+    """SEL-137: a pass that reviewed premises and launched nothing: `premise_false` when any reviewed task's premise
+    was false (its Issue holds it), else `premise_waiting`."""
+    false = any(kind == QS.REFUSED_PREMISE_FALSE for _row, kind in refusals)
+    return QS.REFUSED_PREMISE_FALSE if false else QS.REFUSED_PREMISE_WAITING
+
+
+def _waited(refusals: list) -> list:
+    """The task ids `review_launches` refused as `premise_waiting` this pass, in review order."""
+    return [row["task_id"] for row, kind in refusals if kind == QS.REFUSED_PREMISE_WAITING]
 
 
 def _dirty_paths(tree: dict) -> list:
