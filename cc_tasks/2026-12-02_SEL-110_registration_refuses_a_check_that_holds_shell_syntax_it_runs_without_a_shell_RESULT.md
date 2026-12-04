@@ -13,7 +13,8 @@ Recall used: seldon:AD-037-R24, seldon:2026-11-29_SEL-065_seven_open_filings_abo
 - AD-038-R5 (a premise runs by exec) is why the premise side is refused before anything runs.
 - AD-034-R26, REVIEW-003, SEL-072, SEL-087 and SEL-101 did not change the approach beyond what the task already said.
 
-Spend: SPEND_LINE
+Spend: est. 0.6M tokens (the task file's estimate); the session's actual was not recorded, because the network cut
+the session off before this RESULT was written (filled by SEL-129).
 
 ## What was built (Part A)
 
