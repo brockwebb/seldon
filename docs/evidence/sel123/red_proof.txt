@@ -1,0 +1,40 @@
+E       KeyError: 'substitutions'
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert 'fail' == 'pass'
+E         
+E         - pass
+E         + fail
+E       AssertionError: assert [{'family': '...lds.md', ...}] == []
+E         
+E         Left contains one more item: {'family': 'docs/design/AD-097_the_base.md', 'family_sha256': '9f772577a8f286dd213542d1e00919225965bea44ae86f4abbf494b...c09804277c9920e18c26ff94d48bccdc346e180237c790'}], 'note': 'docs/design/AD-097_ADDENDUM_03_revision_and_holds.md', ...}
+E         Use -v to get more diff
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert ([])
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert ([])
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert False
+E        +  where False = any(<generator object test_sel123_a_correction_of_a_line_in_the_erratum_itself_fails.<locals>.<genexpr> at 0x13dbd5f20>)
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert False
+E        +  where False = any(<generator object test_sel123_a_correction_is_honoured_only_in_an_erratum.<locals>.<genexpr> at 0x13dbd6810>)
+E       AssertionError: assert 'docs/design/AD-097_ERRATUM_01_receipt_corrections.md:5 receipt correction: names docs/design/AD-098_other.md, which is not a member' in 'docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none'
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated list of row ids, or none']
+E       assert False
+E        +  where False = any(<generator object test_sel123_a_malformed_corrected_receipt_fails_as_a_receipt.<locals>.<genexpr> at 0x13dbff760>)
+E       AssertionError: ['docs/design/AD-097_ADDENDUM_03_revision_and_holds.md:8 library receipt malformed: rows must be a comma-separated lis...pt_corrections.md:7 unknown receipt malformed: a receipt is `library receipt:`, `internal receipt:` or `web receipt:`']
+E       assert 'fail' == 'pass'
+E         
+E         - pass
+E         + fail
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_the_family_fails_without_an_erratum
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_receipt_correction_is_judged_in_place_of_the_named_line
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_the_recorded_family_verdict_clears_the_addenda_on_a_governing_line
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_correction_whose_sha256_is_not_the_members_fails_with_that_reason
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_correction_whose_line_is_not_a_receipt_fails_with_that_reason
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_correction_of_a_line_in_the_erratum_itself_fails
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_correction_is_honoured_only_in_an_erratum
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_correction_naming_no_member_or_a_line_twice_or_malformed_fails
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_malformed_corrected_receipt_fails_as_a_receipt
+FAILED tests/test_sel123_receipt_erratum.py::test_sel123_a_receipt_correction_line_is_never_read_as_a_receipt
+10 failed in 6.46s

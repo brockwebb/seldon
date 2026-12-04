@@ -247,6 +247,10 @@ def verify_command(note, no_record, project, as_json):
             label = r.get("query") or r.get("url") or r.get("raw", "")[:60]
             click.echo(f"  {r['status']:<20} {r['section']:<8} {r['kind']:<8} "
                        f"{r['source']}:{r['line']}  {label!r}")
+        for x in out.get("substitutions") or []:
+            # AD-036-R41: a corrected line is said, with the line it replaced, so the verdict hides nothing.
+            click.echo(f"  CORRECTED {x['member']}:{x['line']} by {x['erratum']}:{x['erratum_line']} "
+                       f"({x['reason']}); was: {x['original']}")
         for p in out["problems"]:
             click.echo(f"  PROBLEM: {p}")
         if out.get("recorded"):

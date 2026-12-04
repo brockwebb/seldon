@@ -111,6 +111,16 @@ _INT_RE = re.compile(r'^query "([^"]+)" \| repo ([A-Za-z0-9_.\-]+)@((?:tree:)?[0
 _WEB_RE = re.compile(r"^url (https?://\S+) \| retrieved (\d{4}-\d{2}-\d{2})$")
 _HIT_RE = re.compile(r"^(\S+?):(\d+)(?:#sha256=([0-9a-f]{12}))?$")
 _ROW_RE = re.compile(r"^\S+#\S+$|^\S+$")
+#: AD-036-R41 (SEL-123): an erratum's `receipt correction:` line names one receipt line of a committed family member
+#: and carries the receipt to judge in its place. Matched before any receipt pattern, wherever it stands in a file, so
+#: the receipt it carries is never read as a receipt of the section it sits in. The grammar:
+#: `<member path>:<line> sha256:<64 hex> | reason <text> | <library|internal|web> receipt: <R1 body>`; the carried
+#: receipt goes through `_parse_receipt`, the one receipt parser.
+_CORRECTION_START_RE = re.compile(r"^\s*[-*]\s+receipt\s+correction\s*:\s*(.*)$", re.IGNORECASE)
+_CORRECTION_RE = re.compile(r"^(\S+):(\d+) sha256:([0-9a-f]{64}) \| reason (.+?) \| "
+                            r"(library|internal|web) receipt:\s*(.*)$", re.IGNORECASE)
+#: The name markers of an erratum, the one family member a receipt correction is honoured in (AD-036-R41).
+ERRATUM_MARKERS = ("_erratum_", "_ERRATUM_")
 #: A sentence asserting that nothing was found. Allowed only beside a receipt that found nothing.
 _NO_PRIOR_ART_RE = re.compile(r"\bno\s+(?:internal\s+|external\s+)?(?:prior\s+art|precedent)\b",
                               re.IGNORECASE)
@@ -1792,6 +1802,9 @@ class Receipt:
     #: A superseded receipt's resolution (`SUPERSEDED`): `{release, sha256}` of the carried release whose rows it
     #: was verified against. The ledger carries it; the note is never rewritten (AD-036-R19).
     verified_against: dict | None = None
+    #: AD-036-R41: the `<member path>:<line>` this receipt is judged in place of, when an erratum's receipt
+    #: correction carried it; `source` and `line` then name the erratum's correction line.
+    corrects: str | None = None
 
     @property
     def empty(self) -> bool:
@@ -1808,6 +1821,22 @@ class Parsed:
     subsections: dict = field(default_factory=dict)   # name -> list[Receipt]
     no_prior_art_sentences: dict = field(default_factory=dict)   # name -> [line]
     present: set = field(default_factory=set)
+    corrections: list = field(default_factory=list)   # [Correction], AD-036-R41
+
+
+@dataclass
+class Correction:
+    """One `receipt correction:` line (AD-036-R41): the receipt line of a family member it corrects, that member's
+    sha256 when the correction was written, the reason, and the receipt to judge in the named line's place."""
+    source: str                  # the file carrying the correction
+    line: int                    # its line there
+    raw: str
+    member: str | None = None
+    target_line: int | None = None
+    sha256: str | None = None
+    reason: str | None = None
+    receipt: Receipt | None = None
+    error: str | None = None     # set when the line is not in the correction grammar
 
 
 def _parse_receipt(section: str, kind: str, body: str, line: int, source: str, raw: str) -> Receipt:
@@ -1853,6 +1882,22 @@ def _parse_receipt(section: str, kind: str, body: str, line: int, source: str, r
     return r
 
 
+def _parse_correction(body: str, line: int, source: str, raw: str) -> Correction:
+    """One `receipt correction:` line (AD-036-R41). The receipt it carries is parsed by `_parse_receipt`, so a
+    corrected receipt outside R1's grammar is `malformed` exactly as any receipt is. Its section is set when the
+    correction is applied: it stands in the named line's section."""
+    c = Correction(source=source, line=line, raw=raw.strip())
+    m = _CORRECTION_RE.match(body.strip())
+    if not m:
+        c.error = ("expected: <member path>:<line> sha256:<64 hex> | reason <text> | "
+                   "<library|internal|web> receipt: <receipt>")
+        return c
+    c.member, target, c.sha256, c.reason, kind, rbody = m.groups()
+    c.target_line, c.reason = int(target), c.reason.strip()
+    c.receipt = _parse_receipt("", kind, rbody, line, source, f"- {kind} receipt: {rbody}")
+    return c
+
+
 def parse_note(path: Path, display: str | None = None) -> Parsed:
     """The `## Prior art` section of one file: its two subsections and their receipts."""
     out = Parsed(path=display or str(path))
@@ -1863,6 +1908,10 @@ def parse_note(path: Path, display: str | None = None) -> Parsed:
             fence = not fence
             continue
         if fence:
+            continue
+        cm = _CORRECTION_START_RE.match(line)
+        if cm:
+            out.corrections.append(_parse_correction(cm.group(1), i, out.path, line))
             continue
         if line.startswith("## ") or line.startswith("# "):
             in_section = bool(_HEADING_RE.match(line))
@@ -1900,7 +1949,7 @@ def parse_note(path: Path, display: str | None = None) -> Parsed:
 #: completes a committed note's section and an erratum (`_erratum_`, `_ERRATUM_`) corrects it; neither edits it
 #: (AD-036-R7). The gate's `exempt_globs` exempt the same two names for the same reason: they are verified WITH their
 #: note. A naming convention, not a tunable.
-FAMILY_MARKERS = ("_ADDENDUM_", "_erratum_", "_ERRATUM_")
+FAMILY_MARKERS = ("_ADDENDUM_",) + ERRATUM_MARKERS
 
 
 def _member_split(name: str) -> int:
@@ -1968,13 +2017,17 @@ class Verdict:
     verdict: str                 # pass | fail
     problems: list
     receipts: list
+    #: Every receipt correction applied (AD-036-R41): the member line replaced, the erratum line that replaced it,
+    #: and the original line's text, so a verdict never hides what it did not judge.
+    substitutions: list = field(default_factory=list)
 
     def as_payload(self) -> dict:
         return {"note": self.note, "sha256": self.sha256, "addenda": self.addenda,
                 "verdict": self.verdict, "problems": self.problems,
                 "receipts": [r.as_dict() for r in self.receipts],
                 "self_citations": [f"{r.source}:{r.line}" for r in self.receipts if r.status == SELF_CITATION],
-                "tool": TOOL_VERSION, "authority": "AD-036-R2, R4, R14"}
+                "substitutions": self.substitutions,
+                "tool": TOOL_VERSION, "authority": "AD-036-R2, R4, R14, R41, R42"}
 
 
 def _rel(s: Settings, p: Path) -> str:
@@ -2002,7 +2055,7 @@ def verify_note(note: Path, s: Settings, internal: Internal | None = None,
     library = library or Libraries(s)
     files = [note] + (addenda_of(note) if include_addenda else [])
     parsed = [parse_note(f, _rel(s, f)) for f in files]
-    problems = []
+    substitutions, problems = apply_corrections(parsed, files)
     if not any(p.has_section for p in parsed):
         problems.append("missing: no `## Prior art` section (AD-036-R1)")
     by_sub = {"External": [], "Internal": []}
@@ -2056,7 +2109,63 @@ def verify_note(note: Path, s: Settings, internal: Internal | None = None,
     return Verdict(note=_rel(s, note), sha256=_sha(note.read_bytes()),
                    addenda=[{"path": _rel(s, f), "sha256": _sha(f.read_bytes())} for f in files[1:]],
                    verdict="pass" if not problems else "fail", problems=problems,
-                   receipts=receipts)
+                   receipts=receipts, substitutions=substitutions)
+
+
+def apply_corrections(parsed: list, files: list) -> tuple[list, list]:
+    """Apply a family's receipt corrections in place (AD-036-R41); return (substitutions, problems).
+
+    A correction is honoured only in an erratum, only for a receipt line of another member of the family being
+    verified, and only while that member's bytes still have the sha256 the correction names. The corrected receipt
+    then replaces the named one in its section, so it is judged by the same arm, in the same place, as any receipt;
+    nothing committed is edited (R7). A refused correction substitutes nothing and fails the family with its own
+    reason, and the line it named is judged as written. Two corrections of one line are both refused: the verifier
+    does not choose between them."""
+    shas = {p.path: _sha(f.read_bytes()) for p, f in zip(parsed, files)}
+    by_path = {p.path: p for p in parsed}
+    problems, valid = [], []
+    for p in parsed:
+        erratum = any(m in Path(p.path).name for m in ERRATUM_MARKERS)
+        for c in p.corrections:
+            where = f"{c.source}:{c.line} receipt correction"
+            if c.error:
+                problems.append(f"{where} malformed: {c.error} (AD-036-R41)")
+            elif not erratum:
+                problems.append(f"{where}: only an erratum may carry a receipt correction, and {p.path} is not one "
+                                f"(AD-036-R41)")
+            elif c.member == p.path:
+                problems.append(f"{where}: names a line of the erratum that carries it (AD-036-R41)")
+            elif c.member not in by_path:
+                problems.append(f"{where}: names {c.member}, which is not a member of this note's family "
+                                f"({', '.join(by_path)}) (AD-036-R41)")
+            elif shas[c.member] != c.sha256:
+                problems.append(f"{where}: sha256 {c.sha256[:12]}... is not the member's: {c.member} is now "
+                                f"sha256 {shas[c.member][:12]}..., not the bytes the correction names (AD-036-R41)")
+            else:
+                target = by_path[c.member]
+                orig = next((r for rs in target.subsections.values() for r in rs if r.line == c.target_line), None)
+                if orig is None:
+                    problems.append(f"{where}: {c.member}:{c.target_line} is not a receipt of that member's "
+                                    f"`## Prior art` section (AD-036-R41)")
+                else:
+                    valid.append((c, target, orig))
+    named: dict = {}
+    for c, _t, _o in valid:
+        named[(c.member, c.target_line)] = named.get((c.member, c.target_line), 0) + 1
+    substitutions = []
+    for c, target, orig in valid:
+        if named[(c.member, c.target_line)] > 1:
+            problems.append(f"{c.source}:{c.line} receipt correction: {c.member}:{c.target_line} is corrected more "
+                            f"than once; no correction of it is applied (AD-036-R41)")
+            continue
+        r = c.receipt
+        r.section, r.corrects = orig.section, f"{c.member}:{c.target_line}"
+        rs = target.subsections[orig.section]
+        rs[next(i for i, x in enumerate(rs) if x is orig)] = r
+        substitutions.append({"member": c.member, "line": c.target_line, "sha256": c.sha256,
+                              "erratum": c.source, "erratum_line": c.line, "reason": c.reason,
+                              "original": orig.raw, "corrected": r.raw})
+    return substitutions, problems
 
 
 def _verify_library(receipts: list, s: Settings, library) -> None:
