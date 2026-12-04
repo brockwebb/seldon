@@ -19,10 +19,11 @@ filers; the file's own registration is not a holder; an R re-filing passes over 
   `withdrawn`; `rejected` still holds, as in SEL-133).
 - A file that names a holder by its number (`SEL-090`, `SEL-090R`; not `SEL-0901`) or its 8-hex id registers over it:
   a deliberate second step (SEL-091 ADDENDUM 01's narrowing) stays possible by naming the other task.
+- A file already registered is not checked: a pair registered before this rule re-registers as itself.
 
 Red on `5ee02ffc` (a `git archive` copy with only the new test added; refusal codes as literals): all five refusal
 tests `DID NOT RAISE`, i.e. the second task registered. Green after: `tests/test_one_piece_of_work_filed_once.py`
-24 passed, with `tests/test_numbering.py` and `tests/test_plan_item_filed_once.py` (50 passed together).
+29 passed; with `tests/test_numbering.py`, the acceptance check, 38 passed.
 
 ## Question 2: a supersede by the same session in the same run withdraws the first
 
