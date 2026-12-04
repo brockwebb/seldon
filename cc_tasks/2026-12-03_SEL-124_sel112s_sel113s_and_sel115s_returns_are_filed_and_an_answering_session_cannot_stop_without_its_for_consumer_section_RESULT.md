@@ -14,8 +14,7 @@ Recall used: seldon:2026-12-03_SEL-117_sel106s_result_gets_its_for_factory_secti
 - The other hits (the RESULTs of SEL-112, SEL-113, SEL-115 and SEL-106, AD-036-R16, SEL-052, and squiddy SQ-180) are
   the material the task names. I read them as inputs, and they did not change the approach.
 
-Spend: see the Part B line at the end. Part A ended at 128,956 tokens (`seldon dispatch part-complete --part A`,
-wall 230 s), against its 0.45M share.
+Spend: 207,651 tokens at the Part B boundary (`seldon dispatch part-complete --part B`, wall 3,548 s), against the 0.8M estimate. It was 128,956 at Part A (wall 230 s).
 
 ## Part A: four sections, four returns, four refused completions
 
