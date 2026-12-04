@@ -1,3 +1,4 @@
+seq: 510
 event: amend
 id: seldon:AD-037-R24
 date: '2026-12-03'
@@ -21,3 +22,5 @@ changes:
   - tests/test_sel110_check_shell_syntax.py
 written_by: seldon decision 0.1.0
 provisional_id: f49d48466dbf1977ec4282bcc65202bd8a3114ed44a5394c0a4c6981a2683ee8
+prev_hash: 5ebf6f5c2f01d8e944e7a488aff7f6acc379e04933b41dca4c9ce3986ae00979
+record_hash: 746a649022234b384305a6e3361658c7ee197b3cffd73535721c59801c598f7c
