@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-036-R43
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md:88: AD-036-R43'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+kind: decision
+status: accepted
+statement: 'The gate acts where a design is made: a new design note or addendum is committed as other than a draft only with its searches and receipts (R1) passing verification (R2); `seldon verify`''s commit point (R4) and registration''s draft commit of a note without a passing verdict (ADDENDUM 05) are unchanged.'
+source:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  lines:
+  - 88
+  - 90
+  sha256: f870a454c72b834508eb27e816e0ec4b2afe9789ae9060a56bca0be31d8e9348
+  text: |-
+    - **AD-036-R43. The gate acts where a design is made: a new design note or addendum is committed as other than a draft only with its searches and receipts (R1) passing verification (R2); `seldon verify`'s commit point (R4) and registration's draft commit of a note without a passing verdict (ADDENDUM 05) are unchanged.**
+      Why: his ruling 1 ("That stays as it is") and ADDENDUM 01 ("Nothing here loosens what a new design note must
+      carry"). The look is evidence of the design, so it is checked where the design is written.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  anchor: AD-036-R43
+consumer:
+- seldon/core/hooks.py
+- seldon/commands/cc.py
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+written_by: seldon decision 0.1.0
+provisional_id: 43391a59e971c019870109afb121b8a050d56911d20c60bbc459c7492ab8e810

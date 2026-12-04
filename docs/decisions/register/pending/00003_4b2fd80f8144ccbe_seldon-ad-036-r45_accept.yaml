@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-036-R45
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md:97: AD-036-R45'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+kind: decision
+status: accepted
+statement: 'A note without a passing verdict for its current bytes is recorded once (registration''s bounded verify, R37, unchanged) and listed where a session and the operator see it: `seldon go`''s `## Prior-art backlog` (`prior_art.unverified_notes`, one entry per family) and `seldon dispatch status`; it is corrected when it is next amended, or by ordinary backlog work, one at a time; the dispatcher files no verdict work by itself (`dispatch.verdict_work.enabled` defaults to false; a project may set it true).'
+source:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  lines:
+  - 97
+  - 99
+  sha256: f870a454c72b834508eb27e816e0ec4b2afe9789ae9060a56bca0be31d8e9348
+  text: |-
+    - **AD-036-R45. A note without a passing verdict for its current bytes is recorded once (registration's bounded verify, R37, unchanged) and listed where a session and the operator see it: `seldon go`'s `## Prior-art backlog` (`prior_art.unverified_notes`, one entry per family) and `seldon dispatch status`; it is corrected when it is next amended, or by ordinary backlog work, one at a time; the dispatcher files no verdict work by itself (`dispatch.verdict_work.enabled` defaults to false; a project may set it true).**
+      Why: his ruling 3. A note is listed, not chased: SQ-184 and SQ-194 were filed for a family whose verdict cannot
+      pass until its committed lines are corrected (R41).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  anchor: AD-036-R45
+consumer:
+- seldon/core/prior_art.py
+- seldon/commands/go.py
+- seldon/core/verdict_work.py
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+- tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
+written_by: seldon decision 0.1.0
+provisional_id: 4b2fd80f8144ccbe0f07d6e0f0c405cc4c7362c053ce3443bf7d52699961546c

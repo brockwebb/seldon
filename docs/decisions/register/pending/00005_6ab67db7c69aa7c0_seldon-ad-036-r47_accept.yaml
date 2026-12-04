@@ -1,0 +1,38 @@
+event: accept
+id: seldon:AD-036-R47
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md:104: AD-036-R47'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+kind: decision
+status: accepted
+statement: Registration runs the library arm (the project's own graphs, then the shared list, R25) on the task's subject (its title less its task code), for every task that is not a filing, in a child process bounded by `prior_art.filing_look.timeout_s` (default 60 s), and prints the hits beside recall; a timeout keeps the graphs that answered, names the ones dropped, and refuses nothing; a filer who goes ahead against a printed hit says why in one `**Prior art:**` line of the task; nothing is refused for lacking it; a task filed with hits and no such line is listed in `seldon go`'s `## Prior-art backlog` while it is open.
+source:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  lines:
+  - 104
+  - 108
+  sha256: f870a454c72b834508eb27e816e0ec4b2afe9789ae9060a56bca0be31d8e9348
+  text: |-
+    - **AD-036-R47. Registration runs the library arm (the project's own graphs, then the shared list, R25) on the task's subject (its title less its task code), for every task that is not a filing, in a child process bounded by `prior_art.filing_look.timeout_s` (default 60 s), and prints the hits beside recall; a timeout keeps the graphs that answered, names the ones dropped, and refuses nothing; a filer who goes ahead against a printed hit says why in one `**Prior art:**` line of the task; nothing is refused for lacking it; a task filed with hits and no such line is listed in `seldon go`'s `## Prior-art backlog` while it is open.**
+      Why: his ruling 5 (ADDENDUM 01): "before designing something, before fixing something ... see if someone else
+      already solved the problem". Basis for the bound: the library arm took 33.4 to 45.9 s per query on two graphs here
+      (`docs/evidence/sel130/cause.md`), 48.7 s in FCT-14; 60 s keeps registration usable and lets the first graph
+      answer. `**Prior art:**` is the header 68 task files in seldon, squiddy and factory already use.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  anchor: AD-036-R47
+consumer:
+- seldon/core/filing_look.py
+- seldon/commands/cc.py
+- seldon/commands/go.py
+- seldon/mcp_server.py
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+- tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
+written_by: seldon decision 0.1.0
+provisional_id: 6ab67db7c69aa7c0f00bfbc690a7d71c1de1a29f01448d81639d3372b68d2d85

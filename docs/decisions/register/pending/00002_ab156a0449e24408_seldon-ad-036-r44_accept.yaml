@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-036-R44
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md:92: AD-036-R44'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+kind: decision
+status: accepted
+statement: 'A task is never refused registration or launch because a note on its Governing line, or a member of that note''s family, lacks a passing verdict: the dispatcher has no criterion c14, `first_refusal_reason` never returns `governing_unverified`, and registration reports such a note as `UNVERIFIED`, never as a hold.'
+source:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  lines:
+  - 92
+  - 95
+  sha256: f870a454c72b834508eb27e816e0ec4b2afe9789ae9060a56bca0be31d8e9348
+  text: |-
+    - **AD-036-R44. A task is never refused registration or launch because a note on its Governing line, or a member of that note's family, lacks a passing verdict: the dispatcher has no criterion c14, `first_refusal_reason` never returns `governing_unverified`, and registration reports such a note as `UNVERIFIED`, never as a hold.**
+      Why: his ruling 2. A citing task designs nothing under the note; holding it made nobody look at prior art
+      (`docs/evidence/sel130/cause.md`). The note is still carried on the dispatcher's row (`governing_unverified`) and
+      shown by `seldon dispatch status` as "listed (not a hold)".
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  anchor: AD-036-R44
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- seldon/core/governing_commit.py
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+- tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
+written_by: seldon decision 0.1.0
+provisional_id: ab156a0449e24408a34a77bc718bf151cf056ff2f72cad5b8e1f57cdbbe599e4

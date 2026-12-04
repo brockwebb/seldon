@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R4
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md: Amendment 25.1'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+amendment:
+  clause: the registration point
+  text: Registration reports a governing note without a passing verdict and lists it (AD-036-R45); neither registration nor the dispatcher holds the task (AD-036-R44). The commit point and the baseline are unchanged (AD-036-R43).
+written_by: seldon decision 0.1.0
+provisional_id: 0f793fe90ec22e4ad507dbd7a45d9cae9427a9b7c10477cc18b731e759e62f2b

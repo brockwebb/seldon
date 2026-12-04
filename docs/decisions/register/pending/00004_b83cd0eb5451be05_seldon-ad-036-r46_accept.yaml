@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-036-R46
+date: '2026-12-04'
+decided_by: cc:67bfa8c1
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md:101: AD-036-R46'
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
+kind: decision
+status: accepted
+statement: Recall at registration (RECALL-001's `Recall:` block) is untouched.
+source:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  lines:
+  - 101
+  - 102
+  sha256: f870a454c72b834508eb27e816e0ec4b2afe9789ae9060a56bca0be31d8e9348
+  text: |-
+    - **AD-036-R46. Recall at registration (RECALL-001's `Recall:` block) is untouched.**
+      Why: his ruling 4. It is what puts the repositories' own history in front of whoever files.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md
+  anchor: AD-036-R46
+consumer:
+- seldon/core/recall.py
+- cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
+written_by: seldon decision 0.1.0
+provisional_id: b83cd0eb5451be05dd1d322b33c700ce9a2ad94468e6451cd5cb8a48f11d0b12
