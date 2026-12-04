@@ -4,7 +4,7 @@ The built-in `secondary_sweep` prompt now asks AD-020-R1's question, so the ruli
 
 Recall used: seldon:AD-033-R6. Its closed list is why the amend sets `consumer` and removes `review_only` (`review_only: null`), rather than changing the reason. The other hits (AD-020, AD-020-R1, AD-037-R4, the SEL-109 RESULT and the FRICTION-001 RESULT) were read and did not change the approach. FRICTION-001's `__wrapped__` note applies only to the MCP tool's tests, and the new tests call `_system_prompt_for` directly.
 
-Spend: filled at Part A's `part_complete` (estimate 0.2M). One Part. This task has no addendum (a glob for `*SEL-118*ADDENDUM*` found none). Network: none.
+Spend: 74,630 tokens at Part A's `part_complete` (estimate 0.2M). Wall time 202.7 s. One Part. This task has no addendum (a glob for `*SEL-118*ADDENDUM*` found none). Network: none.
 
 ## Part A
 
