@@ -73,6 +73,17 @@ tests still pass (16 passed together).
 **Decision record.** None written. This is SEL-052's rule with its reading moved to the point it guards, and it
 does not change what the gate judges.
 
+**Returns:**
+- **factory: filed.** `seldon cc return <task>` filed factory FAC-263 (task `b1f16b36`). It completed at filing
+  (nothing to build). Filing `bc29d19c` stays open until this task merges (`filings_close_at_merge`).
+- **squiddy: refused.** `seldon cc return <task> --to squiddy --answers
+  seldon:2026-12-03_filing_from_squiddy_registration_should_refuse_a_task_whose_check_runs --dry-run` refused with
+  `answers_unresolved: --to squiddy is not the repository the filing bc29d19c was filed by (factory)`. One return
+  serves one consumer (AD-036-R36), and this task's `Answers:` resolves to factory.
+- **The squiddy filing is left open, on purpose.** Its own ask, a registration refusal of writing checks, is not
+  built here. The `## For squiddy` section below is the answer to its open case. squiddy reads it from this RESULT,
+  or from the filing once a task answers or closes it.
+
 **Not done.** The Touches header names `docs/evidence/stop_gate_dirt_after_checks/`. Nothing needed writing there:
 the filing already records the incident.
 
