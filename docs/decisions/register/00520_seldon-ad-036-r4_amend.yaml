@@ -1,14 +1,17 @@
+seq: 520
 event: amend
-id: seldon:AD-036-R40
+id: seldon:AD-036-R4
 date: '2026-12-04'
 decided_by: cc:67bfa8c1
 operator_stated: false
 receipts:
-- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md: Amendment 25.3'
+- 'docs/design/AD-036_ADDENDUM_25_the_gate_acts_where_a_note_is_written.md: Amendment 25.1'
 - cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
 reason: 'SEL-130 Part A: c14 re-ran the authoring gate at every launch of a citing task, and since SEL-095 over the family; squiddy SQ-181, SQ-182, SQ-186, REVIEW-008-F1 held on DN-043 ADDENDUM 03''s four committed receipt lines, SEL-118 held 13 h; docs/evidence/sel130/cause.md. The operator''s words, FCT-14 2026-12-03 20:41, 22:18, 22:35 EST'
 amendment:
-  clause: where a gate reads the family's verdict
-  text: A family's verdict is read by the commit gate, registration's report and verify, the backlog list, and verdict work where a project enables it; nothing is held on it (AD-036-R44).
+  clause: the registration point
+  text: Registration reports a governing note without a passing verdict and lists it (AD-036-R45); neither registration nor the dispatcher holds the task (AD-036-R44). The commit point and the baseline are unchanged (AD-036-R43).
 written_by: seldon decision 0.1.0
-provisional_id: 80a3ee81bc669c0fece15657101682b2febfe571fe98c9ba9d4d9ce7fb82fc85
+provisional_id: 0f793fe90ec22e4ad507dbd7a45d9cae9427a9b7c10477cc18b731e759e62f2b
+prev_hash: fdc5b7bfa392ea79c26589ef405b48afe9056f755917f9c0d3f069663acbb5e3
+record_hash: e564ff1c074fd6fcf3b934f604ee1502003c799a3bbbbeb4221991820fe229e0

@@ -1,3 +1,4 @@
+seq: 519
 event: accept
 id: seldon:AD-036-R47
 date: '2026-12-04'
@@ -36,3 +37,5 @@ consumer:
 - tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
 written_by: seldon decision 0.1.0
 provisional_id: 6ab67db7c69aa7c0f00bfbc690a7d71c1de1a29f01448d81639d3372b68d2d85
+prev_hash: 0ddcf612083ef50b49f170cf1dfa23c04fff7b4f9f8a18421914a9184f2ee8b2
+record_hash: fdc5b7bfa392ea79c26589ef405b48afe9056f755917f9c0d3f069663acbb5e3

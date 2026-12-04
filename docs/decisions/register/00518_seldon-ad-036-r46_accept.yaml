@@ -1,3 +1,4 @@
+seq: 518
 event: accept
 id: seldon:AD-036-R46
 date: '2026-12-04'
@@ -29,3 +30,5 @@ consumer:
 - cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md
 written_by: seldon decision 0.1.0
 provisional_id: b83cd0eb5451be05dd1d322b33c700ce9a2ad94468e6451cd5cb8a48f11d0b12
+prev_hash: 841e0f9ae931f958586e7cc91b0e00ee01698ae35d78e9be9ea69bef2cc2b99b
+record_hash: 0ddcf612083ef50b49f170cf1dfa23c04fff7b4f9f8a18421914a9184f2ee8b2
