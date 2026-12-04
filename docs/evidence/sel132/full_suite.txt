@@ -1,0 +1,12 @@
+# SEL-132 step 4: the full suite, run as SEL-125 ran it (xdist -n 6, worktree code on PYTHONPATH)
+# From the worktree at commit 06196850 (Part A), detached under a start_new_session launcher that records the exit
+# code (/tmp/sel132_suite.py), 2026-12-04 07:50 to 08:24 EST, load average about 12 to 17.
+$ python -m dotenv -f .env run -- env PYTHONPATH=/Users/brock/GitHub/seldon/.claude/worktrees/sprightly-inventing-bumblebee python -m pytest tests/ -q -p no:cacheprovider -n 6
+...
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...............................................                          [100%]
+5223 passed, 8 skipped in 2032.98s (0:33:52)
+
+EXIT 0
