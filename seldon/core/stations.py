@@ -1665,10 +1665,44 @@ def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source
                        f"blocks the task `return_unfiled` ({RT.PROTOCOL_LINE})."}
 
 
+class DirtWatch:
+    """SEL-134: the session tree's dirt read around each step the Stop gate takes (the scoped gate, each check), with
+    `read` the merge round's own predicate (`dispatch_stations._session_dirt`). `now` is the last reading; a path
+    absent from the reading before a step and present after it is that step's (`attributed`). A reading that fails
+    (None) keeps the previous one, so a step is never blamed for a path it was not seen to write. With no `read`, or
+    no first reading (the tree is not judged), it records nothing."""
+
+    def __init__(self, before: list | None, read: Callable[[], list | None] | None):
+        self.now = list(before) if before is not None else None
+        self._read = read if before is not None else None
+        self._steps: list = []
+
+    def step(self, part: str, command: str) -> None:
+        if self._read is None:
+            return
+        after = self._read()
+        if after is None:
+            return
+        new = sorted(set(after) - set(self.now))
+        if new:
+            self._steps.append({"part": part, "command": command, "paths": new})
+        self.now = sorted(after)
+
+    def attributed(self) -> list:
+        """Each step's paths still dirty at the last reading; a step whose paths a later step cleaned is dropped."""
+        still = set(self.now or ())
+        out = []
+        for s in self._steps:
+            paths = [p for p in s["paths"] if p in still]
+            if paths:
+                out.append({**s, "paths": paths})
+        return out
+
+
 def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Path, branch: str | None, *,
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
               floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
-              emit: Emit | None = None) -> dict:
+              read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
@@ -1703,6 +1737,14 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     no-progress rules, so the session that left a stray path removes or commits it instead of a person after the
     merge refused it. Judged whether or not a Part was declared: the merge refuses dirt either way. None: not judged.
 
+    SEL-134 (factory filing bc29d19c): `dirt` is the reading taken before the gate and the checks ran; `read_dirt`,
+    when given, reads the same predicate again after the scoped gate and after each check, and the tree is judged on
+    the last reading. A path clean before a step and dirty after it is attributed to that step (`dirt_by_check`),
+    and the failure names the check and the path: squiddy REVIEW-006-F1's check appended to a tracked ledger after
+    the gate had read the tree, and the merge round was the first to see it. A post-condition is read after the
+    action it guards (Hoare; Meyer, design by contract), as a build system diffs `git status` around a step that may
+    write its sources. Dirt already present before the checks is reported as SEL-052 reports it, naming no check.
+
     SEL-124 (AD-036 ADDENDUM 25): a task carrying `**Answers:**` whose RESULT, in the session's tree, has no `## For
     <consumer>` section the merged finish could file its return from is a failure like a failing check, under the
     same ceiling and no-progress rules (`answers_section_reading`; recorded as `answers_section`). Five answering
@@ -1732,14 +1774,22 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     crits = {name: part_criteria(text, name) for name in declared}
     limits = CL.limits_for([c for crit in crits.values() for c in crit["checks"]], project_dir=Path(project_dir),
                            scfg=scfg, events=events, tree=Path(cwd))
+    # SEL-134: the tree as it stands before each step, so what a step leaves dirty is attributed to it.
+    dirt_before = sorted(dirt) if dirt is not None else None
+    watch = DirtWatch(dirt_before, read_dirt)
+    if gate and gate.get("outcome"):
+        watch.step("gate", f"seldon gate run (scoped; {gate.get('reason')})")
     for name, answers in declared.items():
         crit = crits[name]
-        results = [run_station_check(cmd, cwd, scfg["check_timeout_s"], branch, run=run,
-                                     volatile=scfg["no_progress_volatile"], limit=limits[cmd],
-                                     on_look=look_rows(emit, task_id=task_id, part=name, call_site="stop_gate",
-                                                       child_session_id=lp.get("child_session_id")),
-                                     **interpreter_kw(scfg))
-                   for cmd in crit["checks"]]
+        results = []
+        for cmd in crit["checks"]:
+            results.append(run_station_check(cmd, cwd, scfg["check_timeout_s"], branch, run=run,
+                                             volatile=scfg["no_progress_volatile"], limit=limits[cmd],
+                                             on_look=look_rows(emit, task_id=task_id, part=name,
+                                                               call_site="stop_gate",
+                                                               child_session_id=lp.get("child_session_id")),
+                                             **interpreter_kw(scfg)))
+            watch.step(name, cmd)
         parts.append({"part": name, "answers": answers, "checks": results, "section_found": crit["section_found"]})
         failed += [{"part": name, **r} for r in results if r["outcome"] == "fail"]
     # SEL-065 (factory b251a249, AD-037-R24): a declared-complete Part whose section is not found while the file holds
@@ -1758,10 +1808,22 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         rounds.append({"part": "gate", "checks": [row]})
         if row["outcome"] == "fail":
             failed.append({"part": "gate", **row})
-    if dirt:
-        shown = ", ".join(sorted(dirt)[:10]) + (f" (+{len(dirt) - 10} more)" if len(dirt) > 10 else "")
+    dirt = watch.now
+    by_check = watch.attributed()
+    written = {p for w in by_check for p in w["paths"]}
+    unnamed = [p for p in (dirt or []) if p not in written]
+    if unnamed:
+        shown = ", ".join(sorted(unnamed)[:10]) + (f" (+{len(unnamed) - 10} more)" if len(unnamed) > 10 else "")
         row = {"command": "git status --porcelain (the merge round refuses uncommitted_changes)", "exit": 1,
                "outcome": "fail", "tail": f"commit or remove before ending: {shown}"}
+        rounds.append({"part": "tree", "checks": [row]})
+        failed.append({"part": "tree", **row})
+    for w in by_check:
+        shown = ", ".join(w["paths"][:10]) + (f" (+{len(w['paths']) - 10} more)" if len(w["paths"]) > 10 else "")
+        row = {"command": f"{w['command']} (left the tree dirty)", "exit": 1, "outcome": "fail",
+               "tail": f"Part {w['part']}'s check `{w['command']}` wrote {shown}, which the merge round refuses as "
+                       f"uncommitted_changes. A check must only read: commit what it wrote and make its next run "
+                       f"write nothing, or remove what it wrote, before ending"}
         rounds.append({"part": "tree", "checks": [row]})
         failed.append({"part": "tree", **row})
     answers = answers_section_reading(project_dir, text, Path(cwd), lp["source_file"]) if text else None
@@ -1804,6 +1866,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         record["gate"] = gate
     if dirt is not None:
         record["dirt"] = sorted(dirt)[:20]
+        record["dirt_before"] = (dirt_before or [])[:20]
+        record["dirt_by_check"] = [{**w, "paths": w["paths"][:20]} for w in by_check]
     if answers is not None and answers["outcome"] != "skip":
         record["answers_section"] = answers
     if no_progress:

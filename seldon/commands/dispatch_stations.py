@@ -537,10 +537,14 @@ def stop_gate_command(project):
     scfg = _scfg(cfg)
     floor = S.spend_floor(project_dir, events, cfg["poll_interval_s"], scfg["floor_launches"],
                           exclude_session=launch["payload"].get("child_session_id"))
+    # SEL-134 (factory filing bc29d19c): the tree is read before the scoped gate and the checks run, and again
+    # after each of them (`read_dirt`), so what a check writes is judged here, while the session can still fix it.
+    dirt = _session_dirt(project_dir, cfg, tree, lp, events)
     gate = _stop_gate_plan(project_dir, cfg, scfg, tree, lp, events)
     out = S.stop_gate(project_dir, launch, events, scfg, tree["cwd"], tree["branch"],
-                      stop_hook_active=bool(hook.get("stop_hook_active")), floor=floor, gate=gate,
-                      dirt=_session_dirt(project_dir, cfg, tree, lp, events),
+                      stop_hook_active=bool(hook.get("stop_hook_active")), floor=floor, gate=gate, dirt=dirt,
+                      read_dirt=(lambda: _session_dirt(project_dir, cfg, tree, lp, events)) if dirt is not None
+                      else None,
                       emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()))
     gate = _emit(project_dir, S.EVENT_STOP_GATE, out["record"], actor=resolve_cli_actor())
     if out["hard_stop"]:
