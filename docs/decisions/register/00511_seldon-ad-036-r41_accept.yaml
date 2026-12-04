@@ -1,3 +1,4 @@
+seq: 511
 event: accept
 id: seldon:AD-036-R41
 date: '2026-12-03'
@@ -38,3 +39,5 @@ consumer:
 - tests/test_sel123_receipt_erratum.py
 written_by: seldon decision 0.1.0
 provisional_id: 3531fe3e877aa8f6f68a951e8350d2b9c5b444839b20ac4a5ae30578a3b8ae02
+prev_hash: 746a649022234b384305a6e3361658c7ee197b3cffd73535721c59801c598f7c
+record_hash: e689768d78125648df3b2a654bbfe7bbad81d5cfb132320fdb09bbbf24fa4827

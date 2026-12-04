@@ -1,3 +1,4 @@
+seq: 512
 event: accept
 id: seldon:AD-036-R42
 date: '2026-12-03'
@@ -32,3 +33,5 @@ consumer:
 - tests/test_sel123_receipt_erratum.py
 written_by: seldon decision 0.1.0
 provisional_id: 0ef57f5b6f60b2d35988e1c674b8be34b4eee996e59b56ad3aa465d986e658bc
+prev_hash: e689768d78125648df3b2a654bbfe7bbad81d5cfb132320fdb09bbbf24fa4827
+record_hash: 5e6806e62e80a046e278c5b679b42c93116ad874679ad6e682f577b10859628a
