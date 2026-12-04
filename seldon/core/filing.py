@@ -429,7 +429,7 @@ def work_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[d
     task of this repository already names or declares; None otherwise.
 
     A branch is kept when a `worktree_kept` record names it, and that record's task is the branch's own: it is never a
-    holder. A holder in `filings.work_free_states` does not refuse. The file's own registration is not a holder. An
+    holder. A holder in `filings.work_free_states` does not refuse. A file already registered is not checked. An
     addendum or a RESULT is never read as a holder, nor checked as a filer. A file that names a holder by its number or
     8-hex id registers over it (a deliberate second step), and so does an R re-filing of a holder (its name carries
     the holder's number; AD-038-R13). Holders are read from their files in `project_dir`.
@@ -447,8 +447,10 @@ def work_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[d
         return None
     from seldon.core import numbering as N
     with driver.session(database=database) as s:
-        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL AND t.source_file <> $own "
-                     "RETURN t.artifact_id AS id, t.source_file AS f, t.state AS st", own=rel_path).data()
+        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL "
+                     "RETURN t.artifact_id AS id, t.source_file AS f, t.state AS st").data()
+    if any(r["f"] == rel_path for r in rows):
+        return None         # already registered: the key guards a new registration, which this is not
     rows = [r for r in rows if not (D.is_addendum_name(Path(r["f"]).name) or _RESULT_NAME_RE.search(Path(r["f"]).name))]
     own_tok = N.file_token(rel_path)
 

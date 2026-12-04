@@ -210,6 +210,18 @@ def test_re_registering_the_holders_own_file_is_not_a_second_task(repo, neo4j_dr
     assert again["existing"] and again["artifact_id"] == first["artifact_id"]
 
 
+@neo4j
+def test_a_second_task_registered_before_the_rule_re_registers_as_itself(repo, neo4j_driver):
+    """A pair already registered (SEL-090 and SEL-091 on 2026-12-01) is not refused on a re-registration: the check
+    keys a new registration, and the file is already one."""
+    root = _register(repo, neo4j_driver, "2026-12-01_SEL-076_merge_evidence.md", _text("SEL-076"))
+    _register(repo, neo4j_driver, "2026-12-01_SEL-090_replay.md", _text("SEL-090", f"Land `{BRANCH}`."))
+    second = _register(repo, neo4j_driver, "2026-12-01_SEL-091_replay.md", _text("SEL-091", f"Land `{BRANCH}`."))
+    _keep(repo, root["artifact_id"])         # the branch is kept only now, so both registered
+    again = _register(repo, neo4j_driver, "2026-12-01_SEL-091_replay.md", _text("SEL-091", f"Land `{BRANCH}`."))
+    assert again["existing"] and again["artifact_id"] == second["artifact_id"]
+
+
 # ------------------------------------------------------------------------------------- the superseded-task key
 
 @neo4j
