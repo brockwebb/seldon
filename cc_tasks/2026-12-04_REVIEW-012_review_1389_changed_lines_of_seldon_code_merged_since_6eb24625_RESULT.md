@@ -62,6 +62,15 @@ VERIFIED_BY test", and each clears when SEL-135 or SEL-136 completes. No fixed f
 
 `python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest tests/ -q -n 6 -p no:cacheprovider` on this branch (the review record and the two filed task files on top of `d14d5c7f`, no code change): **5186 passed, 8 skipped in 1990.73s (33 min), EXIT=0**.
 
+The Stop gate's first scoped `seldon gate run` failed one test,
+`tests/test_friction001_registration_premises.py::test_an_outage_is_one_refusal_and_one_notification_not_a_traceback`,
+with a Neo4j `ClientError` (1 failed, 665 passed). The same test passed:
+- in the full suite above;
+- alone, with its file: 6 passed;
+- in a re-run of the scoped gate: 666 tests, pass in 216 s, record `499fabf0`.
+
+This branch changes no code, so I read it as a transient database error under load, not a defect.
+
 ## Notes for the next REVIEW
 
 - Factory's `review_findings.py` still reads `<repo>/seldon_events.jsonl` (`task_id`, line 302). `issues` ran with
