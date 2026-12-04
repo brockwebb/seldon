@@ -166,7 +166,9 @@ governed record, and DN-006 decision 7 (no per-pass events) is unchanged.
 **De4c18d2's asks:**
 - Ask 1 is built, with the test it asked for (`tests/test_premise_wait_releases_parallel_slot.py`, `max_parallel: 2`).
 - Ask 2 is answered by the `outcome` field. It covers the code and the waits. The deferrals stay with `8d5a7a97`.
-- Ask 3 is not built (see "Not done" above).
+- Ask 3, a `seldon cc file` notice for a dated `at: launch` premise, is not built. It was not one of SEL-137's steps,
+  and since a waiting premise no longer holds other work, the notice would only say when the task launches. Refile it
+  if factory still wants it.
 
 **What factory can do with it:** the age watch can read `outcome` (and `outcome_at`, `premise_waits`) from
 `.seldon/dispatch_last_pass.json` instead of parsing the nine line forms DIAG-004 counted. A stall like FAC-173's
