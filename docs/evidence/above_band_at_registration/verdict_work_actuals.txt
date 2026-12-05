@@ -1,0 +1,37 @@
+seldon 6d607cb9 [completed] “state prior art verdicts jsonl conflicts on the dispatchers rebase when main and a branch ”
+    no session with a stop gate: nothing measured
+seldon 1e0c0dea [completed] “filing from factory a task refused for a missing prior art verdict stays refused and nothi”
+    no session with a stop gate: nothing measured
+seldon 24d364d3 [completed] “SEL-082 ad034 addendum 19 gets its prior art verdict from held work so sel081 which it gov”
+    session 0fc1b464 last stop gate 2026-12-01T10:55:12Z: tokens 118,275 ceiling 660000 verdict pass
+    estimate 550,000; tokens over all sessions 118,275; tokens / estimate 0.22
+seldon 36b028f5 [completed] “SEL-084 a third task is refused for a governing note with no prior art verdict so the note”
+    session 281eb460 last stop gate 2026-12-01T14:54:27Z: tokens 300,403 ceiling 1200000 verdict pass
+    estimate 1,000,000; tokens over all sessions 300,403; tokens / estimate 0.30
+seldon 31da7781 [completed] “SEL-088 a task held on a recorded fail gets its prior art work started without a person”
+    session bc34e738 last stop gate 2026-12-01T21:05:55Z: tokens 313,338 ceiling 1200000 verdict pass
+    estimate 1,000,000; tokens over all sessions 313,338; tokens / estimate 0.31
+seldon 7fcf79f7 [accepted] “SEL-094 the design notes and addenda whose prior art verdict is fail get a pas”
+    session c65b09db last stop gate 2026-12-02T08:58:37Z: tokens 242,988 ceiling 1980000 verdict pass
+    session 07f94b27 last stop gate 2026-12-02T11:39:16Z: tokens 152,149 ceiling 1980000 verdict pass
+    estimate 1,650,000; tokens over all sessions 395,137; tokens / estimate 0.24
+seldon 4d7be970 [in_progress] “SEL-099 ad 031 addendum 01 gets a passing prior art verdict”
+    session 84c04db4 last stop gate 2026-12-02T13:26:26Z: tokens 57,807 ceiling 660000 verdict block
+    estimate 550,000; tokens over all sessions 57,807; tokens / estimate 0.11
+squiddy 52d6771f [proposed] “SQ-169 the design notes and addenda whose prior art verdict is fail get a pas”
+    no session with a stop gate: nothing measured
+hazbrief-mcp cc55ca85 [superseded] “HB-261 the design notes and addenda whose prior art verdict is fail get a pas”
+    no session with a stop gate: nothing measured
+hazbrief-mcp 9e9a562e [withdrawn] “HB-262 the design notes and addenda whose prior art verdict is fail get a pas”
+    no session with a stop gate: nothing measured
+ai-readiness-kg 022d8a1c [proposed] “AR-003 the design notes and addenda whose prior art verdict is fail get a pas”
+    no session with a stop gate: nothing measured
+critical-thinking-ai b04d9404 [completed] “CTAI-040 the citation linking addendum gets its prior art so the task it governs can launc”
+    session 509fbd58 last stop gate 2026-11-30T07:23:41Z: tokens 93,464 ceiling 660000 verdict pass
+    estimate 550,000; tokens over all sessions 93,464; tokens / estimate 0.17
+factory 4ad66cc9 [superseded] “FAC-158 a third task is refused for a governing note with no prior art verdict”
+    no session with a stop gate: nothing measured
+factory 4b8d16c6 [completed] “fac 168 the design notes and addenda whose recorded prior art verdict”
+    session 3b86ebf7 last stop gate 2026-12-02T04:48:04Z: tokens 86,825 ceiling 660000 verdict pass
+    estimate 550,000; tokens over all sessions 86,825; tokens / estimate 0.16
+# 7 task(s) with a measured session; tokens / estimate: median 0.22, min 0.11, max 0.31

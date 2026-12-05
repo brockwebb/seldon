@@ -120,7 +120,7 @@ def test_sel088_the_dispatch_block_validates_verdict_work(tmp_path):
     cfg = D.load_dispatch_config(ROOT, copy.deepcopy(config))
     # SEL-100 added `stalled_after_s` and `registration_verify_timeout_s` (REVIEW-008 F-04, F-07).
     # SEL-130 (AD-036-R45): off by default; the dispatcher files no verdict work by itself.
-    assert cfg[VW.CONFIG_KEY] == {"enabled": False, "max_filings_per_note": 2, "spend_tokens": 550_000, "prefix": None,
+    assert cfg[VW.CONFIG_KEY] == {"enabled": False, "max_filings_per_note": 2, "spend_tokens": 150_000, "prefix": None,
                                   "stalled_after_s": 86_400, "registration_verify_timeout_s": 600}
     for bad in ({"max_filings_per_note": 0}, {"enabled": "yes"}, {"prefix": "sel"}, {"spend": 1}, []):
         broken = copy.deepcopy(config)

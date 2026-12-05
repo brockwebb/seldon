@@ -859,7 +859,17 @@ def registration_static_refusal(task_path: Path, project_dir: Path, config: dict
             cfg = D.load_dispatch_config(project_dir, copy.deepcopy(config))
         except D.DispatchConfigError as exc:
             return f"dispatch_config_unreadable: {exc}; the static candidacy checks cannot run (SEL-011)."
-    checked = D.static_checks(task_path, cfg, project_dir, config, registration=True)
+    band = None
+    if cfg is not None and task_path.is_file() and D.kind_of_text(
+            task_path.read_text(encoding="utf-8", errors="surrogateescape")) != D.KIND_FILING:
+        # SEL-140 (AD-038 ADDENDUM 04 section 4a): the band as it resolves now, so a file above it is refused here
+        # with both numbers. A band that cannot be resolved stops every pass too, so it refuses as the block does.
+        # A filing never reads it: it has no Spend to hold (AD-036-R17).
+        try:
+            band = D.resolve_standing_band(project_dir, cfg["standing_band_ref"])
+        except D.DispatchConfigError as exc:
+            return f"dispatch_config_unreadable: {exc}; the static candidacy checks cannot run (SEL-011, SEL-140)."
+    checked = D.static_checks(task_path, cfg, project_dir, config, registration=True, band=band)
     return D.static_refusal(checked["failures"])
 
 

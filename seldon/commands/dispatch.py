@@ -2535,10 +2535,18 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
                    "unreconciled": list(tree.get("unreconciled") or [])[:STUCK_DIRTY_PATHS_SHOWN],
                    "branch": tree.get("branch"), "configured_branch": cfg["branch"],
                    "poll_interval_s": cfg.get("poll_interval_s")}
+        c4 = (row.get("criteria") or {}).get("c4") or {}
+        if entry["criterion"] == "above_band":
+            # SEL-140 (filing b33fcbdd item 3): what c4 held, so the alarm says by how much without a second read.
+            payload.update(declared_tokens=c4.get("declared_tokens"), standing_band=c4.get("standing_band"),
+                           band_ref=c4.get("band_ref"))
         _emit(project_dir, session_id, D.EVENT_STUCK, payload)
-        evidence = (f"branch: {tree.get('branch') or '(none)'}, configured {cfg['branch']}"
-                    if entry["criterion"] == "wrong_branch"
-                    else f"dirty: {', '.join(dirty) or '(none)'}")
+        if entry["criterion"] == "wrong_branch":
+            evidence = f"branch: {tree.get('branch') or '(none)'}, configured {cfg['branch']}"
+        elif entry["criterion"] == "above_band" and c4.get("declared_tokens") is not None:
+            evidence = D.above_band_message(c4["declared_tokens"], c4["standing_band"], c4["band_ref"])
+        else:
+            evidence = f"dirty: {', '.join(dirty) or '(none)'}"
         click.echo(f"STUCK: {str(task_id)[:8]} refused as {entry['criterion']} for "
                    f"{entry['passes']} consecutive passes since {entry['first_seen']}; "
                    f"{evidence}", err=True)

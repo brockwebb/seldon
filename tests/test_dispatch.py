@@ -330,7 +330,10 @@ def test_c4_fails_above_the_standing_band(project):
                                      "declared_tokens": 12_000_000,
                                      "standing_band": 1_000_000,
                                      "band_ref": "controls.yaml#spend.daily_tokens",
-                                     "ok": False}
+                                     "ok": False,
+                                     # SEL-140: the text registration refuses with, for a band that moved down.
+                                     "message": D.above_band_message(12_000_000, 1_000_000,
+                                                                     "controls.yaml#spend.daily_tokens")}
 
 
 def test_c4_fails_on_an_unparseable_spend_header(project):

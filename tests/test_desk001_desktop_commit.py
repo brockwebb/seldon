@@ -252,7 +252,9 @@ def test_dirty_tree_alarms_on_the_first_pass_by_default():
     state, alarms = D.advance_stuck({}, {"t": {"criterion": "dirty_tree"}},
                                     lambda c: D.stuck_threshold(cfg, c), "now")
     assert alarms == ["t"]
-    state, alarms = D.advance_stuck({}, {"t": {"criterion": "above_band"}},
+    # SEL-140: `above_band` joined the first-pass criteria (no later pass clears it); a task criterion that a later
+    # pass can clear still waits the default three.
+    state, alarms = D.advance_stuck({}, {"t": {"criterion": "network_undeclared"}},
                                     lambda c: D.stuck_threshold(cfg, c), "now")
     assert alarms == []
 

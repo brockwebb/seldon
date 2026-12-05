@@ -847,7 +847,11 @@ STUCK_AFTER_PASSES_DEFAULT = 3
 #: Fifteen minutes of grace bought nothing there: the condition never clears by itself.
 #: SEL-022: `api_key_present` alarms on its first pass for the same reason. It refuses every pass before the lease,
 #: and a key in `.env` never leaves by itself (hazbrief-mcp, 2026-10-31 07:42 to 2026-11-01 00:57, 17 hours, no alert).
-STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT = {"dirty_tree": 1, "api_key_present": 1}
+#: SEL-140 (factory filing `b33fcbdd` item 2): `above_band` alarms on its first pass. Spend is read from the base file
+#: only (AD-038-R11), so no later pass can clear it; only a new task file or a higher band can. Counting three passes
+#: added only the wait, and a pass lasts as long as the session it launches: squiddy SQ-169's alarm came 4.52 h after
+#: its first refusal where CTAI-006's and HB-262's came after 0.17 h (factory DIAG-002).
+STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT = {"dirty_tree": 1, "api_key_present": 1, "above_band": 1}
 #: SEL-022: the per-criterion defaults that apply even under a project map that does not name them. `dispatch adopt`
 #: copied the kit's `{dirty_tree: 1}` map into every consumer (hazbrief-mcp, factory, aacps-ai-policy) before this key
 #: existed, so without this the consumer that motivated it would alarm after three passes, not one. Only the new key:
@@ -862,7 +866,9 @@ STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT = {"dirty_tree": 1, "api_key_present": 1
 #: 300 s poll: 25 passes, 7,500 s. A project that names `environment_in_flight` keeps its own value.
 PRODUCER_WINDOW_BOUND_S = 7200
 ENVIRONMENT_WAIT_PASSES_DEFAULT = 25
-STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1,
+#: SEL-140: `above_band` is here too, for SEL-022's reason: squiddy, the consumer that motivated it, carries the copied
+#: `{dirty_tree: 1}` map, and without this would still alarm after three passes.
+STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1, "above_band": 1,
                                                 "environment_in_flight": ENVIRONMENT_WAIT_PASSES_DEFAULT}
 #: SEL-052 (factory's 2026-11-24 filing "a hold that waits on a person tells nobody"): a task in `blocked` is not a
 #: candidate, so the stuck alarm above never counts it, and the one banner its finish raised is dismissed and gone.
@@ -1710,8 +1716,17 @@ def _no_header_message(missing: list, required) -> str:
             f"lacks one is re-filed as a new task file")
 
 
+def above_band_message(tokens: int, band: int, band_ref: str) -> str:
+    """The `above_band` text registration refuses with and the stuck alarm carries (SEL-140, filing `b33fcbdd` items
+    1 and 3): both numbers and the band's reference, so a reader learns by how much without opening the task file or
+    resolving the band, and whose move it is (AD-038 ADDENDUM 04 section 4a)."""
+    return (f"Spend declares {tokens:,} tokens, above the standing band of {band:,} ({band_ref}); the dispatcher never "
+            f"launches it while the band stays there. The filer re-files the work within the band, split into tasks "
+            f"that each fit; the operator is asked only when it cannot be split under it")
+
+
 def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = None,
-                  config: dict | None = None, registration: bool = False) -> dict:
+                  config: dict | None = None, registration: bool = False, band: int | None = None) -> dict:
     """Every candidacy check that reads only the task file and the project's configuration (SEL-011, AD-038-R12).
 
     The ONE function `evaluate` and `seldon cc register` both call, so a file registration accepts is a file the
@@ -1732,6 +1747,9 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         registration: True from `seldon cc register` only. It adds the one check that is registration's alone,
             `check_needs_shell` (SEL-110, AD-037-R26): the dispatcher never re-reads a registered task for it, since
             a registered spec cannot be corrected (AD-038-R48) and refusing it there would strand the task.
+        band: The standing band as registration resolved it a moment ago (SEL-140, AD-038 ADDENDUM 04 section 4a).
+            With `registration`, a declared Spend above it fails as `above_band`. The pass never passes it: there c4
+            compares against the band the pass resolved, so a band that moves after registration is still caught.
 
     Returns:
         `{candidate, reason, message, headers, model, tokens, network, concurrency, failures}`. `failures` is every
@@ -1788,6 +1806,12 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
                                  "message": (f"Spend header {headers[HEADER_SPEND]!r} names neither `zero` nor a "
                                              f"token count; expected {SPEND_GRAMMAR}")})
                 criteria_codes.add("spend_unreadable")
+            elif registration and band is not None and out["tokens"] > band:
+                # SEL-140 (filing b33fcbdd item 1): no later pass can clear it (Spend is read from this file only,
+                # AD-038-R11), so it is refused where it is first known, as SEL-011 moved its three siblings here.
+                failures.append({"code": "above_band",
+                                 "message": above_band_message(out["tokens"], band, cfg["standing_band_ref"])})
+                criteria_codes.add("above_band")
         if headers[HEADER_NETWORK] is not None:
             out["network"] = parse_network(headers[HEADER_NETWORK])
             if out["network"]["error"]:
@@ -3241,6 +3265,9 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
     if tokens is None:
         c["c4"]["message"] = (f"Spend header {headers[HEADER_SPEND]!r} names neither `zero` nor a token count; "
                               f"expected {SPEND_GRAMMAR}")
+    elif tokens > band:
+        # SEL-140: the same text registration refuses with, for a band that moved down after registration.
+        c["c4"]["message"] = above_band_message(tokens, band, cfg["standing_band_ref"])
     net = cand["network"]
     c["c5"] = {"network_header": headers[HEADER_NETWORK], "network_kind": net["kind"],
                "network_allowlist": net["hosts"], "ok": net["kind"] is not None}

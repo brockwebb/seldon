@@ -54,9 +54,18 @@ ENABLED_DEFAULT = False
 #: ended without a pass (a re-verify can pass where the environment has healed, as hazbrief-mcp's DN-019 did at
 #: 2026-11-08 22:11). NO MEASURED BASIS beyond the census: every held FAIL it lists ended at the first agent's attempt.
 MAX_FILINGS_PER_NOTE_DEFAULT = 2
-#: The filed task's Spend estimate, in tokens. SEL-082 and CTAI-040, the same work for one addendum, were estimated at
-#: 0.55M by factory's build class template (`scripts/estimate.py --from-state`, 2026-11-29).
-SPEND_TOKENS_DEFAULT = 550_000
+#: The filed task's Spend estimate per note, in tokens. 150,000. SEL-140 (factory filing `b33fcbdd` item 4): set from
+#: the measured verdict runs, not factory's build class template (0.55M, `scripts/estimate.py --from-state`), which
+#: they used a fifth of. Measured at each task's last stop gate (factory DIAG-002, copied with its source to
+#: `docs/evidence/above_band_at_registration/verdict_work_actuals.txt`): SEL-082 118,275 (one note), CTAI-040 93,464
+#: (one), FAC-168 86,825 (one), SEL-094 395,137 over two sessions for three (131,712 a note). Per note: median 105,870,
+#: max 131,712, n=4. The value is the max rounded up to the next 50,000 (reference-class forecasting, Flyvbjerg 2006:
+#: the estimate is read off the class's actual outcomes, taken at its top with n this small); the stop gate's ceiling
+#: (1.2x the estimate, 180,000 for one note) clears every run above. At it, a 13-note batch is 1.95M, under a 2.0M band.
+SPEND_TOKENS_DEFAULT = 150_000
+#: The Spend line's basis, rendered into each filed task: a reader of the task sees where the number came from.
+SPEND_BASIS = ("measured verdict runs, 87k to 132k tokens a note (SEL-082, CTAI-040, FAC-168, SEL-094; SEL-140), "
+               "`dispatch.verdict_work.spend_tokens` per note")
 
 #: SEL-100 (F-04): a filed verdict task still in a `STALL_STATES` state this many seconds after it was filed counts as
 #: an ended attempt. 24 h. Basis: the census (`docs/evidence/sel084/unverified_notes.md`) shows the hand recoveries
@@ -379,8 +388,7 @@ def render(item: dict, *, token: str, project: str, date: str, spend_tokens: int
         "a task only with a passing verdict for its current bytes; R38: this filing). No new decision.",
         "**Framework layer served (DN-005 §5 rule 1):** none (machine infrastructure).",
         "**Model:** primary",
-        f"**Spend:** est. {spend}M tokens. Basis: SEL-082 and critical-thinking-ai CTAI-040, the same work for one "
-        f"note, were estimated at 0.55M (`dispatch.verdict_work.spend_tokens`).",
+        f"**Spend:** est. {spend}M tokens. Basis: {SPEND_BASIS}.",
         "**Parts:** A 1.",
         "**Network:** none",
         "**Exclusive:** no",

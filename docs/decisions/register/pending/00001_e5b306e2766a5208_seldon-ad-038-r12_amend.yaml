@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-038-R12
+date: '2026-12-04'
+decided_by: cc:ec0fe4f8
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_25_a_task_above_the_band_is_refused_at_registration_and_alarmed_on_its_first_pass.md
+- tests/test_above_band_at_registration.py
+- factory filing b33fcbdd (cc_tasks/2026-12-02_filing_from_factory_a_task_above_the_band_registers_without_a_word_and_its_alarm_waits_three_passes.md)
+reason: 'SEL-140 answering factory filing b33fcbdd (DIAG-002: CTAI-006, HB-262, SQ-169 registered above their bands and waited for a person; SQ-169''s alarm came 4.52 h after its first refusal). Prior art: Shore 2004 fail fast; Slurm EnforcePartLimits admission at sbatch.'
+amendment:
+  clause: the band at registration
+  text: 'Amendment 25.1 (docs/design/AD-038_ADDENDUM_25_a_task_above_the_band_is_refused_at_registration_and_alarmed_on_its_first_pass.md): registration resolves the standing band at the moment it registers and refuses a task file whose declared Spend is above it as above_band, naming the declared tokens, the band and standing_band_ref; an unresolvable band refuses as dispatch_config_unreadable; a Kind: filing is not held to it; the pass keeps c4 for a band that moves later; above_band raises dispatch_stuck on its first refused pass, with declared_tokens, standing_band and band_ref in the payload. An above_band refusal is the filer''s to re-file within the band; the operator is asked only when the work cannot be split under it.'
+written_by: seldon decision 0.1.0
+provisional_id: e5b306e2766a5208a3e95b9127a8365fb2755097c94e72b32dbcd9676dab78cb
