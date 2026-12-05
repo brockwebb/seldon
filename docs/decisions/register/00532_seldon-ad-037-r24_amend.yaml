@@ -1,3 +1,4 @@
+seq: 532
 event: amend
 id: seldon:AD-037-R24
 date: '2026-12-05'
@@ -24,3 +25,5 @@ changes:
   - tests/test_sel146_check_shell_every_project.py
 written_by: seldon decision 0.1.0
 provisional_id: f651fc2b9f69c97185157e4caea4cb0c57db92a9df0d5e15d6a264726b110ac3
+prev_hash: 23859619245d2012de340176e7db91c16cc1a9b0c773ba92a93a201c91a1a073
+record_hash: e1892c8c0064d78e9d1cefad59a3455d2767e633c15f8cfa3e31fb3846543276
