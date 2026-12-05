@@ -1,0 +1,40 @@
+            raise FilingError(f"{rel} was refused and not written: {refusal}")
+        with filing_lock(project_dir, config, holder=f"seldon cc file {rel}"):
+            base_id = _find_existing(driver, database, base_rel) if (Path(project_dir) / base_rel).is_file() else None
+            if base_id is None:
+                raise FilingError(f"{ADDENDUM_ORPHAN}: {rel} names task file {base_rel}, which "
+                                  f"{'is not registered' if (Path(project_dir) / base_rel).is_file() else 'does not exist'}"
+                                  f"; an addendum amends a registered task. Nothing was written.")
+            if path.exists():
+                raise FilingError(f"{FILE_EXISTS}: {rel} already exists; nothing was written (an addendum is never "
+                                  f"overwritten: file the next number)")
+            path.write_text(content, encoding="utf-8")
+            added = D.git(project_dir, "add", "--", rel)
+            done = None if added.returncode else D.git(
+                project_dir, "commit", "-q", "-m",
+                f"addendum: {rel} to task {base_id[:8]} ({stem}), filed in one call (AD-038-R26)", "--", rel)
+            if added.returncode or done.returncode:
+                failed = added if added.returncode else done
+                D.git(project_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", rel)
+                path.unlink()
+>               raise FilingError(f"{rel} could not be committed and was removed: "
+                                  f"{(failed.stderr or failed.stdout).strip()[-500:]}")
+E               seldon.core.filing.FilingError: cc_tasks/2026-12-05_base_ADDENDUM_01_more.md could not be committed and was removed: fatal: Unable to create '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6269/test_an_addendum_whose_commit_0/proj/.git/index.lock': File exists.
+E               
+E               Another git process seems to be running in this repository, e.g.
+E               an editor opened by 'git commit'. Please make sure all processes
+E               are terminated then try again. If it still fails, a git process
+E               may have crashed in this repository earlier:
+E               remove the file manually to continue.
+
+seldon/core/filing.py:821: FilingError
+=========================== short test summary info ============================
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_registration_commit_that_meets_a_held_index_waits_and_commits
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_failure_that_is_not_the_index_lock_is_not_retried
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_the_wait_is_configured_and_a_malformed_one_refuses
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_git_index_waiting_retries_only_the_lock_and_stops_at_its_bound
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_filing_whose_commit_meets_a_held_index_is_committed_and_registered
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_filing_whose_commit_cannot_happen_leaves_nothing_registered_and_nothing_on_disk
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_an_addendum_whose_commit_meets_a_held_index_waits_and_commits
+8 failed in 28.75s

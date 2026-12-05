@@ -1,0 +1,8 @@
+/Users/brock/GitHub/seldon/.claude/worktrees/fancy-baking-galaxy/tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py:106: AssertionError: the commit gave up on a lock held 0.6 s: git commit failed: fatal: Unable to create '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6269/test_reproduction_a_registrati0/repo/.git/index.lock': File exists.
+E   AssertionError: registered with source_commit null; tree: 'A  cc_tasks/2026-12-05_REVIEW-016_planted.md\n M seldon_events.jsonl\n'
+    assert None
+/Users/brock/GitHub/seldon/.claude/worktrees/fancy-baking-galaxy/tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py:217: AssertionError: registered with source_commit null; tree: 'A  cc_tasks/2026-12-05_REVIEW-016_planted.md\n M seldon_events.jsonl\n'
+=========================== short test summary info ============================
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_registration_commit_that_meets_a_held_index_waits_and_commits
+FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_filing_whose_commit_meets_a_held_index_is_committed_and_registered
+2 failed, 6 deselected in 6.30s

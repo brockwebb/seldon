@@ -1,0 +1,6 @@
+store /Users/brock/GitHub/factory/seldon_events.jsonl, since 2026-12-04
+tasks registered: 160; with a library look: 97
+artifact_created -> filing_look_listed (s, lower bound on lock hold after the commit): median 65.4, p90 67.6, max 77.2
+library look seconds: median 60.5, max 62.7, timed out 69
+registrations with source_commit null (a tracked or staged file, or a failed commit): 1
+   2026-12-05T04:07:28.406434Z 455fcc46 coordinator-tick
