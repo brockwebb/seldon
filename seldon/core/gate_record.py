@@ -14,7 +14,9 @@ said, so the rule held only when a session chose to honour it.
         ledger: kit/ledger/passes.jsonl              # the tracked JSONL the command appends one line to
         commit_field: payload.commit                 # where a line names the commit it judged
         pass_field: payload.passed                   # true on a pass, anything else is not one
-        timeout_s: 9000                              # the command's wall clock
+        timeout_s: 9000                              # the command's wall clock while it has no recorded runs
+        stall_s: 600                                 # optional: stop it as `stalled` after this long without progress
+        progress_paths: [kit/progress.json]          # optional: files whose change is progress (the ledger always is)
         requires: [ruff]                             # tools that must resolve on the command's PATH
         unrunnable_exits: [4, 5]                     # the command's own "I could not judge" exits
         tree_paths: [squiddy/]                       # what a pass covers; absent, the whole tree
@@ -48,6 +50,15 @@ shell's 126/127, a usage error, python's `No module named` for its `-m` module, 
 `unrunnable_exits`) is `gate_unrunnable`: in MSA's terms an inspection-equipment failure, which yields no reading. It
 blocks the merge and opens a huddle naming the tool; nothing is recorded as a pass. The classification reuses the
 stations' (`seldon.core.stations.run_check`), so a gate and a `check:` line mean the same thing by "unrunnable".
+
+**The round's limit is computed, and a stall stops it (SEL-144, AD-034-R55).** The merge round runs the command under
+the limit the Stop gate computes for the same command in the same repository (`check_limits.limit_for` over the same
+event-store history and nested ledger, SEL-095), with `timeout_s` as the hand value: the bound while the command has
+no recorded runs, and the floor the data may only loosen below `min_samples`. A pass that makes no progress for
+`stall_s` is stopped and recorded `stalled` (`pass_limit`, `run`): no new output line, where a line that repeats its
+predecessor once its durations are masked (the stations' `no_progress_volatile`) is a heartbeat and not progress, and
+no change to the ledger or a declared `progress_paths` file. The prior art and the default's basis are in
+`docs/evidence/gate_record_limit/decision.md`.
 """
 from __future__ import annotations
 
@@ -72,7 +83,22 @@ EVENT_PENDING = "gate_record_pending"
 EVENT_RECORDED = "gate_recorded"
 
 _KEYS = {"command", "ledger", "commit_field", "pass_field", "timeout_s", "requires", "unrunnable_exits", "tree_paths",
-         "branch_line"}
+         "branch_line", "stall_s", "progress_paths"}
+#: SEL-144 (AD-034-R55): the optional keys' defaults, each with its basis.
+GATE_RECORD_DEFAULTS = {
+    # The stall interval: a pass with no progress for this long is stopped as `stalled`. Basis (decision.md section
+    # 3): in squiddy's 12 passing merge-round kit passes on record (2026-11-26 to 2026-12-05, `logs/dispatch/*.gate.log`)
+    # the longest span over which the progress line did not change once its durations were masked was 261 s; DN-013
+    # 4.4's gap stop is twice the longest recorded gap (Berndt, Baltes and Bach 2024, eq. 4), 522 s, rounded up to
+    # the next ten minutes because 12 runs is below `min_samples` (20; DN-013 4.5: so few runs may loosen, not tighten).
+    "stall_s": 600,
+}
+#: The stall interval's name as a row's tail and the limit's `gap_basis` give it.
+STALL_KEY = f"dispatch.{CONFIG_KEY}.stall_s"
+#: A pass stopped by the stall bound: no reading, like a timeout, but named for what happened.
+OUTCOME_STALLED = "stalled"
+#: The `call_site` the round's look rows carry (the Stop gate's are `stop_gate`).
+CALL_SITE = "gate_record"
 #: What the round does with the line the command appended on the branch (AD-034-R16): commit it on the branch, so it
 #: reaches main with the merge, or discard it after reading it (squiddy R-237 item 1: a branch's line "is never merged
 #: into main's ledger"), keeping the reading in seldon's `gate_recorded`.
@@ -122,13 +148,22 @@ def parse(value) -> Optional[dict]:
                                               and ".." not in x.split("/") for x in paths):
         raise GateRecordError(f"dispatch.{CONFIG_KEY}.tree_paths must be a list of repository-relative paths, got "
                               f"{paths!r}")
+    stall = value.get("stall_s", GATE_RECORD_DEFAULTS["stall_s"])
+    if isinstance(stall, bool) or not isinstance(stall, (int, float)) or stall <= 0:
+        raise GateRecordError(f"{STALL_KEY} must be a positive number of seconds, got {stall!r}")
+    progress = value.get("progress_paths", [])
+    if not isinstance(progress, list) or not all(isinstance(x, str) and x.strip() and not x.startswith("/")
+                                                 and ".." not in x.split("/") for x in progress):
+        raise GateRecordError(f"dispatch.{CONFIG_KEY}.progress_paths must be a list of repository-relative paths, "
+                              f"got {progress!r}")
     branch_line = value.get("branch_line", BRANCH_LINE[0])
     if branch_line not in BRANCH_LINE:
         raise GateRecordError(f"dispatch.{CONFIG_KEY}.branch_line must be one of {list(BRANCH_LINE)}, got "
                               f"{branch_line!r}")
     return {"command": value["command"], "ledger": ledger, "commit_field": value["commit_field"],
             "pass_field": value["pass_field"], "timeout_s": t, "requires": list(requires),
-            "unrunnable_exits": list(exits), "tree_paths": list(paths), "branch_line": branch_line}
+            "unrunnable_exits": list(exits), "tree_paths": list(paths), "branch_line": branch_line,
+            "stall_s": stall, "progress_paths": list(progress)}
 
 
 # ------------------------------------------------------------------------------------------------- the ledger read
@@ -223,14 +258,36 @@ def coverage(repo: Path, tip: str, decl: dict, housekeeping, read: tuple | list 
 
 # ------------------------------------------------------------------------------------------------- the gate run
 
+def pass_limit(project_dir: Path, decl: dict, *, check_limit: dict, events: list, tree: Optional[Path] = None) -> dict:
+    """SEL-144 (AD-034-R55): the limit the merge round's pass runs under. The Stop gate's computation for the same
+    command in the same repository (`check_limits.limit_for` over `store_history(events)` and, for a nested command,
+    its own ledger), with `timeout_s` as the hand value; the gap stop is the declared stall interval.
+
+    `check_limit` is the project's loaded `dispatch.stations.check_limit` (`check_limits.load_config`), `events` the
+    project's event store, `tree` the worktree the pass runs in."""
+    from seldon.core import check_limits as CL
+    repo = CL.repository_of(project_dir)
+    lim = CL.limit_for(decl["command"], repository=repo, hand_s=float(decl["timeout_s"]), cfg=check_limit,
+                       history=CL.store_history(events, repo), tree=tree, primary=Path(project_dir))
+    return {**lim, "hand_name": f"dispatch.{CONFIG_KEY}.timeout_s", "gap_stop_s": float(decl["stall_s"]),
+            "gap_basis": STALL_KEY}
+
+
 def run(wt: Path, decl: dict, interpreter: Optional[str] = None, env: Optional[dict] = None,
-        log_path: Optional[Path] = None) -> dict:
+        log_path: Optional[Path] = None, limit: Optional[dict] = None, volatile: Optional[list] = None,
+        on_look=None) -> dict:
     """Run the declared command in `wt` through the stations' runner (AD-037-R14's path, AD-037-R15's interpreter).
 
-    The row is `run_check`'s, with `outcome` one of `pass`, `fail` or `unrunnable`, and `missing` naming the tools or
-    modules an unrunnable gate lacked. Never raises for a gate that cannot start: that is a reading of its own.
+    The row is `run_check`'s, with `outcome` one of `pass`, `fail`, `unrunnable` or `stalled`, and `missing` naming
+    the tools or modules an unrunnable gate lacked. Never raises for a gate that cannot start: that is a reading of
+    its own.
 
     SEL-043 (AD-037-R20): `log_path` gets the command's output line by line while it runs.
+
+    SEL-144 (AD-034-R55): `limit` (`pass_limit`) is the computed limit it runs under, in place of `timeout_s` alone;
+    `volatile` are the patterns a heartbeat line is masked by (the stations' `no_progress_volatile`); `on_look`
+    receives the look rows (`stations.look_rows`). A stop by the stall interval is outcome `stalled`. Without
+    `limit` the pass is bounded by `timeout_s` only, with no stall bound (the behaviour before SEL-144).
     """
     from seldon.core import stations as Q
     base = dict(os.environ if env is None else env)
@@ -240,10 +297,22 @@ def run(wt: Path, decl: dict, interpreter: Optional[str] = None, env: Optional[d
         return {"command": decl["command"], "interpreter": interpreter, "outcome": "unrunnable", "exit": None,
                 "seconds": 0.0, "missing": missing,
                 "tail": f"required tool(s) not on the gate's PATH: {', '.join(missing)}"}
+    progress = None
+    if limit is not None:
+        progress = {"masks": list(volatile or []),
+                    "paths": [Path(wt) / x for x in [decl["ledger"], *decl.get("progress_paths", [])]]}
     row = Q.run_check(decl["command"], wt, decl["timeout_s"], env=base, interpreter=interpreter,
-                      stream_to=log_path, stream_header="gate record")
+                      stream_to=log_path, stream_header="gate record", limit=limit, on_look=on_look,
+                      progress=progress)
     tail = row.get("tail") or ""
-    if row["outcome"] == "fail" and row.get("exit") in decl["unrunnable_exits"]:
+    from seldon.core import check_limits as CL
+    if row.get("limit_reason") == CL.REASON_LIMIT_HANG:
+        watched = ", ".join([decl["ledger"], *decl.get("progress_paths", [])])
+        row = {**row, "outcome": OUTCOME_STALLED,
+               "tail": (f"stalled: no progress for {STALL_KEY} = {limit['gap_stop_s']:g} s (no new output line, a "
+                        f"line repeating its predecessor with durations masked being none, and no change to "
+                        f"{watched}); stopped at {row.get('seconds')} s, AD-034-R55. " + tail)}
+    elif row["outcome"] == "fail" and row.get("exit") in decl["unrunnable_exits"]:
         row = {**row, "outcome": "unrunnable", "missing": [f"exit {row['exit']} (declared unrunnable)"]}
     elif row["outcome"] == "fail" and row.get("exit") == 1 and _NO_MODULE_RE.search(tail):
         row = {**row, "outcome": "unrunnable", "missing": [_NO_MODULE_RE.search(tail).group(1)]}
@@ -273,6 +342,13 @@ def commit_ledger(wt: Path, decl: dict, tip: str, outcome: str) -> dict:
 def summary(row: dict) -> dict:
     """What an event or a merge record keeps of a gate run."""
     # SEL-043 (AD-037-R21): the wall clock beside the monotonic `seconds`, which leave out sleep.
-    return {k: row.get(k) for k in ("command", "interpreter", "outcome", "exit", "seconds", "missing", "started_at",
-                                    "ended_at", "wall_seconds", "log_path")
-            if row.get(k) is not None} | {"asleep_s": row.get("asleep_s"), "tail": (row.get("tail") or "")[-600:]}
+    out = {k: row.get(k) for k in ("command", "interpreter", "outcome", "exit", "seconds", "missing", "started_at",
+                                   "ended_at", "wall_seconds", "log_path", "timed_out", "limit_reason")
+           if row.get(k) is not None} | {"asleep_s": row.get("asleep_s"), "tail": (row.get("tail") or "")[-600:]}
+    # SEL-144 (AD-034-R55): the limit it ran under and where it came from, so a stop names its bound.
+    lim = row.get("limit")
+    if isinstance(lim, dict):
+        out["limit"] = {k: lim.get(k) for k in ("category", "n", "look_s", "stop_s", "gap_stop_s", "basis",
+                                                 "gap_basis", "hand_s", "longest_s", "backed_off", "nested")
+                        if lim.get(k) is not None}
+    return out

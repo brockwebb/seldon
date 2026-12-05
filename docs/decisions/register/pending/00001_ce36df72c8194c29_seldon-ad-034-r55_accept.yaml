@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-034-R55
+date: '2026-12-05'
+decided_by: cc:156f9f96
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_31_the_merge_rounds_gate_record_pass_runs_under_the_computed_limit_and_stops_on_a_stall.md:34: AD-034-R55'
+- cc_tasks/2026-12-04_SEL-144_filing_16479e62_is_answered_the_merge_rounds_gate_record_pass_takes_the_computed_limit_and_stops_on_a_stall.md
+reason: 'SEL-144: AD-034 ADDENDUM 31, AD-034-R55 (factory filing 16479e62); measured basis in docs/evidence/gate_record_limit/decision.md'
+kind: decision
+status: accepted
+statement: 'The merge round''s `gate_record` pass runs under the limit the Stop gate computes for the same command in the same repository (`check_limits.limit_for` over the event store''s recorded runs and the command''s nested ledger, with `dispatch.stations.check_limit`), with `dispatch.gate_record.timeout_s` as the hand value, which alone bounds a command with no recorded runs; and a pass that makes no progress for `dispatch.gate_record.stall_s` seconds (default 600, measured: twice the longest unchanged-progress span of squiddy''s passing passes, rounded up) is stopped and recorded with outcome `stalled`, its tail naming the interval, where progress is a new output line that is not a repeat of the line before it once the stations'' `no_progress_volatile` patterns are masked, or a change to the ledger or a declared `progress_paths` file.'
+source:
+  path: docs/design/AD-034_ADDENDUM_31_the_merge_rounds_gate_record_pass_runs_under_the_computed_limit_and_stops_on_a_stall.md
+  lines:
+  - 34
+  - 34
+  sha256: ce5a5335a2f75b89da636475fd742fe8e5526841cf4fa37d554e5b285c5cdcb3
+  text: '- **AD-034-R55. The merge round''s `gate_record` pass runs under the limit the Stop gate computes for the same command in the same repository (`check_limits.limit_for` over the event store''s recorded runs and the command''s nested ledger, with `dispatch.stations.check_limit`), with `dispatch.gate_record.timeout_s` as the hand value, which alone bounds a command with no recorded runs; and a pass that makes no progress for `dispatch.gate_record.stall_s` seconds (default 600, measured: twice the longest unchanged-progress span of squiddy''s passing passes, rounded up) is stopped and recorded with outcome `stalled`, its tail naming the interval, where progress is a new output line that is not a repeat of the line before it once the stations'' `no_progress_volatile` patterns are masked, or a change to the ledger or a declared `progress_paths` file.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_31_the_merge_rounds_gate_record_pass_runs_under_the_computed_limit_and_stops_on_a_stall.md
+  anchor: AD-034-R55
+consumer:
+- cc_tasks/2026-12-04_SEL-144_filing_16479e62_is_answered_the_merge_rounds_gate_record_pass_takes_the_computed_limit_and_stops_on_a_stall.md
+- seldon/core/gate_record.py
+- seldon/core/stations.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_gate_record_computed_limit.py
+written_by: seldon decision 0.1.0
+provisional_id: ce36df72c8194c29dc2c7cbaf1f608f38ed41b7458f5aafd485753f177c14f49

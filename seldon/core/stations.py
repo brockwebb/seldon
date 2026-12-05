@@ -1032,7 +1032,7 @@ def _streamed(argv: list, cwd: Path, env: dict, timeout_s: float, log: Path, hea
 def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None,
               output: str | None = None, volatile: list | tuple | None = None, interpreter: str | None = None,
               stream_to: Path | None = None, stream_header: str = "check", limit: dict | None = None,
-              on_look: Callable[[str, dict], None] | None = None) -> dict:
+              on_look: Callable[[str, dict], None] | None = None, progress: dict | None = None) -> dict:
     """Run one `check:` command in `cwd`, with `cwd` first on `PYTHONPATH` (`tree_path`). `outcome` is `pass`
     (exit 0), `fail`, or `unrunnable` (no reading). The row names the interpreter and the path it ran with, and
     carries `output_sha256` (`output_fingerprint`, masking `volatile`; the configured default when None).
@@ -1048,7 +1048,12 @@ def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None
     SEL-095 (AD-034 ADDENDUM 23): `limit` is the check's computed limit (`check_limits.limit_for`). With one, the
     check runs under `_run_watched`: `timeout_s` is not read, a look is taken at the point to look and the check is
     stopped at the point to stop (or earlier as a hang), and `on_look(event_type, payload)` receives each
-    `limit_look` row and the closing `limit_outcome` row. The row carries `limit` and, for a stop, `limit_reason`."""
+    `limit_look` row and the closing `limit_outcome` row. The row carries `limit` and, for a stop, `limit_reason`.
+
+    SEL-144 (AD-034-R55): `progress`, with a `limit`, says what counts as progress for the hang stop
+    (`_run_watched`): `masks`, a line equal to the line before it once these patterns are masked is not progress (a
+    timer's heartbeat repeating the same count), and `paths`, files whose change is progress though nothing is
+    printed. None is every output line, the Stop gate's rule."""
     if volatile is None:
         volatile = STATIONS_DEFAULTS["no_progress_volatile"]
     from seldon.core import host_load
@@ -1057,12 +1062,12 @@ def run_check(command: str, cwd: Path, timeout_s: float, env: dict | None = None
     # Not part of the round's fingerprint, which is over `output_sha256` and the exit (LOOP-001).
     load = host_load.start()
     row = _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header,
-                     limit, on_look)
+                     limit, on_look, progress)
     return {**row, **wall_fields(started_at, _iso_now(), row.get("seconds") or 0.0), **host_load.end(load)}
 
 
 def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stream_to, stream_header,
-               limit=None, on_look=None) -> dict:
+               limit=None, on_look=None, progress=None) -> dict:
     started = time.monotonic()
     run_env = dict(os.environ if env is None else env)
     run_env["PYTHONPATH"] = tree_path(Path(cwd), run_env)
@@ -1080,7 +1085,7 @@ def _run_check(command, cwd, timeout_s, env, output, volatile, interpreter, stre
         run_env["SELDON_FIRST_ARTICLE_OUTPUT"] = output
     if limit is not None:
         return _limited_row(row, argv, cwd, run_env, limit, on_look, volatile, stream_to, stream_header, command,
-                            started)
+                            started, progress)
     try:
         if stream_to is not None:
             code, merged = _streamed(argv, cwd, run_env, timeout_s, stream_to, stream_header, command)
@@ -1122,7 +1127,7 @@ def _outcome_of(code, text: str) -> str:
 
 
 def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, log: Path | None = None,
-                 header: str = "check", command: str = "") -> dict:
+                 header: str = "check", command: str = "", progress: dict | None = None) -> dict:
     """SEL-095 Part B (factory DN-013 4.3): run `argv` under its computed `limit`, with a look before a stop.
 
     At the point to look (`limit["look_s"]`) the runner reads the check's signs of life: its process alive, and the
@@ -1135,7 +1140,16 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
     The whole process group is stopped (a check is a shell, a pytest and its workers). With `log`, every line is
     appended to it as it is printed and stderr is merged into stdout (AD-037-R20), as `_streamed` does.
 
-    Returns `{code (None when stopped), stdout, stderr, seconds, looks, reason, max_gap_s, started_at}`."""
+    SEL-144 (AD-034-R55, the watchdog's "no activity" timeout): the hang stop is not left to the next look. The
+    runner also wakes when the time since the last progress reaches `gap_stop_s`, and stops the check then (a look
+    row with reason `limit_hang`). What is progress: every output line, unless `progress` narrows it (`masks`: a line
+    equal to its predecessor once the patterns are masked is a heartbeat, not progress) or widens it (`paths`: a
+    change of any of these files' size or modification time, read at each wake, counts from when it is seen). With
+    `gap_stop_s` equal to `stop_s` and no `progress` (the Stop gate) the extra wake is never before the point to
+    stop, so nothing changes for it.
+
+    Returns `{code (None when stopped), stdout, stderr, seconds, looks, reason, max_gap_s, max_progress_gap_s,
+    started_at}`."""
     import signal
     import threading
     from seldon.core import check_limits as CL
@@ -1150,7 +1164,10 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
         fh.flush()
     out_chunks: list = []
     err_chunks: list = []
-    state = {"last_at": None, "last_line": "", "max_gap": 0.0}
+    masks = [re.compile(m) for m in ((progress or {}).get("masks") or [])]
+    paths = [Path(x) for x in ((progress or {}).get("paths") or [])]
+    state = {"last_at": None, "last_line": "", "max_gap": 0.0, "progress_at": None, "masked": None,
+             "max_progress_gap": 0.0}
     lock = threading.Lock()
     started = time.monotonic()
     started_at = _iso_now()
@@ -1163,6 +1180,12 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
             fh.close()
         raise
 
+    def progressed(at: float) -> None:
+        # Under `lock`. The longest wait for progress is kept: the record DN-013 4.4's gap stop is sized from.
+        prev = state["progress_at"] if state["progress_at"] is not None else started
+        state["max_progress_gap"] = max(state["max_progress_gap"], at - prev)
+        state["progress_at"] = at
+
     def pump(stream, chunks):
         for line in stream:
             now = time.monotonic()
@@ -1170,6 +1193,12 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
                 prev = state["last_at"] if state["last_at"] is not None else started
                 state["max_gap"] = max(state["max_gap"], now - prev)
                 state["last_at"], state["last_line"] = now, line.rstrip("\n")[-200:]
+                masked = line.strip()
+                for m in masks:
+                    masked = m.sub("<v>", masked)
+                if not masks or masked != state["masked"]:
+                    progressed(now)
+                state["masked"] = masked
                 chunks.append(line)
                 if fh:
                     fh.write(line)
@@ -1180,23 +1209,46 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
     for t in threads:
         t.start()
 
+    def stamps() -> tuple:
+        out = []
+        for f in paths:
+            try:
+                st = f.stat()
+                out.append((st.st_size, st.st_mtime_ns))
+            except OSError:
+                out.append(None)    # absent is a state too: the file's appearance is a change
+        return tuple(out)
+
     look_s, stop_s, gap_stop_s = float(limit["look_s"]), float(limit["stop_s"]), float(limit["gap_stop_s"])
     wait = look_s
     next_at = started + min(look_s, stop_s)
     looks: list = []
     code, reason = None, None
+    seen = stamps()
     while True:
+        with lock:
+            progress_ref = state["progress_at"] if state["progress_at"] is not None else started
+        # The hang stop's own wake (SEL-144), a hair after the gap is due so the age read below has reached it.
+        due = min(next_at, progress_ref + gap_stop_s + _HANG_WAKE_SLACK_S)
         try:
-            code = proc.wait(timeout=max(0.0, next_at - time.monotonic()))
+            code = proc.wait(timeout=max(0.0, due - time.monotonic()))
             break
         except subprocess.TimeoutExpired:
             pass
         now = time.monotonic()
+        if paths:
+            now_seen = stamps()
+            if now_seen != seen:
+                seen = now_seen
+                with lock:
+                    progressed(now)
         elapsed = now - started
         alive = proc.poll() is None
         with lock:
-            last_at, last_line = state["last_at"], state["last_line"]
-        age = now - (last_at if last_at is not None else started)
+            last_line, progress_at = state["last_line"], state["progress_at"]
+        age = now - (progress_at if progress_at is not None else started)
+        if alive and now < next_at and age < gap_stop_s:
+            continue    # an early wake for the hang stop, and progress came since: not a look
         if not alive:
             verdict, action = CL.VERDICT_DEAD, CL.ACTION_ENDED
         elif age >= gap_stop_s:
@@ -1237,22 +1289,28 @@ def _run_watched(argv: list, cwd: Path, env: dict, limit: dict, on_look=None, lo
         fh.write(f"\nEXIT={code if code is not None else reason}\n")
         fh.close()
     with lock:
-        last_at = state["last_at"]
-        max_gap = max(state["max_gap"], time.monotonic() - (last_at if last_at is not None else started))
+        last_at, progress_at = state["last_at"], state["progress_at"]
+        end = time.monotonic()
+        max_gap = max(state["max_gap"], end - (last_at if last_at is not None else started))
+        max_progress_gap = max(state["max_progress_gap"], end - (progress_at if progress_at is not None else started))
     return {"code": code, "stdout": "".join(out_chunks), "stderr": "".join(err_chunks), "seconds": seconds,
-            "looks": looks, "reason": reason, "max_gap_s": round(max_gap, 3), "started_at": started_at}
+            "looks": looks, "reason": reason, "max_gap_s": round(max_gap, 3),
+            "max_progress_gap_s": round(max_progress_gap, 3), "started_at": started_at}
 
 
+#: SEL-144: how long after a hang stop falls due the runner wakes to read it. Only so the age read at the wake has
+#: reached the gap (a wake exactly at it can read a hair under it and sleep again); not a tunable of the rule.
+_HANG_WAKE_SLACK_S = 0.01
 #: Where the look rows say the limit is held (`file:line`, DN-013 4.3).
 WATCH_SITE = f"seldon/core/stations.py:{_run_watched.__code__.co_firstlineno}"
 
 
 def _limited_row(row: dict, argv, cwd, env, limit, on_look, volatile, stream_to, stream_header, command,
-                 started) -> dict:
+                 started, progress=None) -> dict:
     """`_run_check`'s row for a check run under its computed limit (`_run_watched`)."""
     from seldon.core import check_limits as CL
     try:
-        w = _run_watched(argv, cwd, env, limit, on_look, stream_to, stream_header, command)
+        w = _run_watched(argv, cwd, env, limit, on_look, stream_to, stream_header, command, progress)
     except FileNotFoundError as exc:
         return {**row, "outcome": "unrunnable", "exit": 127, "seconds": round(time.monotonic() - started, 3),
                 "tail": str(exc), "limit": limit}
@@ -1285,6 +1343,7 @@ def _limited_row(row: dict, argv, cwd, env, limit, on_look, volatile, stream_to,
                 "category": limit["category"], "kind": limit.get("kind"), "limit": limit.get("name"),
                 "site": WATCH_SITE, "command": command, "outcome": closed, "reason": w["reason"], "exit": code,
                 "seconds": w["seconds"], "looks": len(w["looks"]), "max_gap_s": w["max_gap_s"],
+                "max_progress_gap_s": w["max_progress_gap_s"],
                 "look_s": limit["look_s"], "stop_s": limit["stop_s"], "n": limit.get("n"),
                 "started_at": w["started_at"], "ended_at": _iso_now()})
     return out

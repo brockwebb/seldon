@@ -2450,8 +2450,18 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
     log = D.config_path(project_dir, cfg["log_dir"]) / f"{stem or wt.name}.gate.log"
     click.echo(f"gate record: running `{gr['command']}` in {wt.name} for {tip[:12]} (AD-034-R16); output: "
                f"{D.config_rel(project_dir, log)}")
+    # SEL-144 (AD-034-R55): the pass runs under the limit the Stop gate computes for the same command in this
+    # repository (`timeout_s` the hand value) and is stopped as `stalled` after `stall_s` without progress; its looks
+    # are rows in the event store, as the Stop gate's are.
+    limit = GR.pass_limit(project_dir, gr, check_limit=scfg["check_limit"], events=EV.read_events(project_dir),
+                          tree=wt)
+    on_look = Q.look_rows(lambda t, p: S._emit(project_dir, session_id, t, p), task_id=task_id,
+                          call_site=GR.CALL_SITE)
+    click.echo(f"gate record: limit stop {limit['stop_s']}s ({limit['basis']}, n={limit['n']}, hand "
+               f"{gr['timeout_s']}s), stall {limit['gap_stop_s']:g}s")
     with _gate_phase(project_dir, cfg, "gate_record", log, task_id):
-        row = GR.run(wt, gr, interpreter=scfg.get("interpreter"), env=env, log_path=log)
+        row = GR.run(wt, gr, interpreter=scfg.get("interpreter"), env=env, log_path=log, limit=limit,
+                     volatile=scfg["no_progress_volatile"], on_look=on_look)
     payload = {"task_id": task_id, "worktree": D.config_rel(project_dir, wt), "tip": tip, "tree": _tree_of(wt, tip),
                "ledger": gr["ledger"], "gate": GR.summary(row), "outcome": row["outcome"]}
     if row["outcome"] == "unrunnable":
