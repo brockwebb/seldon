@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-05'
+decided_by: cc:61c9757c
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_29_r39_counts_every_landing_on_main.md
+- tests/test_sel141_r39_counts_every_landing.py
+reason: 'SEL-135 RESULT left R39''s two readers on the literal merged; a return_unfiled or parts_not_in_merge finish fast-forwarded main all the same. Coordinator ruling OODA-275 in SEL-141. Prior art: single source of truth (SEL-135); Fowler 2006 continuous integration, the mainline is re-tested after any commit lands.'
+amendment:
+  clause: what counts as a merge
+  text: 'Amendment 29.1 (docs/design/AD-034_ADDENDUM_29_r39_counts_every_landing_on_main.md): wherever R39 says a task merged (the first exit, schedule due at once after a merge under the closure; the second exit, a merge on a passing full gate of its tip clears the red), merged means landed on main: a dispatch_finished whose payload stations.finish_landed admits (merged, return_unfiled, parts_not_in_merge). The evidence half, gate_plan.full_pass_evidence, is unchanged.'
+written_by: seldon decision 0.1.0
+provisional_id: 9031f227169dea2855eb014419c7a976caae5da203d68f2c56364e715af994d0

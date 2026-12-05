@@ -51,6 +51,9 @@ import yaml
 
 from seldon.core import host_load
 from seldon.core import worktree as WT
+# SEL-141 (AD-034 ADDENDUM 29): R39's "merged" is "landed on main", the one predicate SEL-135 made. `stations` imports
+# no dispatcher module at load (criteria and timestamps only), so this keeps the module docstring's promise.
+from seldon.core.stations import finish_landed
 
 CONFIG_KEY = "gate"
 EVENT_GATE_RUN = "gate_run"
@@ -335,7 +338,7 @@ def last_failed_files(events: list) -> list:
 
 # ================================================================================ SEL-055: the schedule and the closure
 
-#: The dispatcher's merged finish (`dispatch.EVENT_FINISHED`), named here so this module imports no dispatcher module.
+#: The dispatcher's finish (`dispatch.EVENT_FINISHED`), named here so this module imports no dispatcher module.
 _EVENT_FINISHED = "dispatch_finished"
 
 
@@ -352,10 +355,12 @@ def last_scheduled(events: list) -> dict | None:
 
 
 def _merged_on_full_pass(e: dict) -> bool:
-    """A merged finish whose gate evidence is a passing full gate of the tip that became main (R39's second exit): the
-    round's own full re-gate or evidence gate, a full `gate_run` record, or a declared pass record (a kit's full run)."""
+    """A landed finish whose gate evidence is a passing full gate of the tip that became main (R39's second exit): the
+    round's own full re-gate or evidence gate, a full `gate_run` record, or a declared pass record (a kit's full run).
+    SEL-141 (AD-034 ADDENDUM 29): "landed" is `stations.finish_landed` (`merged`, `return_unfiled`,
+    `parts_not_in_merge`); each fast-forwarded main to the tip its gate evidence tested."""
     p = e.get("payload") or {}
-    if e.get("event_type") != _EVENT_FINISHED or p.get("outcome") != "merged":
+    if e.get("event_type") != _EVENT_FINISHED or not finish_landed(p):
         return False
     return full_pass_evidence((p.get("merge") or {}).get("gate_evidence") or {})
 
@@ -363,7 +368,7 @@ def _merged_on_full_pass(e: dict) -> bool:
 def full_pass_evidence(ev: dict) -> bool:
     """Whether a merge's R26 `gate_evidence` is a passing full gate of the tip it merged: the round's own full re-gate
     or evidence gate, a full `gate_run` record, or a declared pass record covering the whole tree (a kit's full run).
-    R39's second exit reads it of a merged finish; SEL-125 (AD-034-R41 as amended by ADDENDUM 27) reads it of a
+    R39's second exit reads it of a landed finish (SEL-141); SEL-125 (AD-034-R41 as amended by ADDENDUM 27) reads it of a
     finish that merged and was then blocked (`return_unfiled (merged)`)."""
     ev = ev if isinstance(ev, dict) else {}
     src = ev.get("source")
@@ -389,13 +394,15 @@ def main_red(events: list) -> dict | None:
 
 
 def merged_after(events: list, event: dict) -> bool:
-    """Whether any task merged after `event` (R39: after a merge under closure the schedule is due at once)."""
+    """Whether any task's branch landed on main after `event` (R39: after a merge under closure the schedule is due at
+    once). SEL-141 (AD-034 ADDENDUM 29): a landing is any finish `stations.finish_landed` admits, since a
+    `return_unfiled` or `parts_not_in_merge` finish moved main as a `merged` one does."""
     seen = False
     for e in events:
         if e is event or (event.get("event_id") and e.get("event_id") == event.get("event_id")):
             seen = True
             continue
-        if seen and e.get("event_type") == _EVENT_FINISHED and (e.get("payload") or {}).get("outcome") == "merged":
+        if seen and e.get("event_type") == _EVENT_FINISHED and finish_landed(e.get("payload")):
             return True
     return False
 
@@ -407,14 +414,15 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     on record: the newest scheduled run, whatever its outcome, or the newest passing full gate at any call site (a
     task's full gate tested main with the task's change on top). Due on an idle pass (nothing eligible to launch) once
     `full_every_s` has passed since the anchor, or when no full gate is recorded at all; due on any pass once
-    `full_overdue_s` has passed, or when main is red and a task merged after the red run (R39)."""
+    `full_overdue_s` has passed, or when main is red and a task's branch landed on main after the red run (R39; landed
+    is `stations.finish_landed`, SEL-141). The reason code stays `main_red_merged`, the word records already hold."""
     if not declared(gcfg):
         return None
     now = now or datetime.now(timezone.utc)
     red = main_red(events)
     if red is not None and merged_after(events, red):
-        return (f"main_red_merged: a task merged after the red scheduled run {str(red.get('event_id'))[:8]} "
-                f"({red.get('timestamp')})")
+        return (f"main_red_merged: a task's branch landed on main after the red scheduled run "
+                f"{str(red.get('event_id'))[:8]} ({red.get('timestamp')})")
     stamps = [x for x in (_ts(last_scheduled(events) or {}), _ts(last_full_pass(events) or {})) if x is not None]
     if not stamps:
         return "never: no full gate is recorded" if idle else None
