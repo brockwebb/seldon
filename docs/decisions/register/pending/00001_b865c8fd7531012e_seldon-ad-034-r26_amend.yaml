@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R26
+date: '2026-12-04'
+decided_by: cc:efe12b6f
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_28_a_stop_gate_that_deferred_its_full_tier_is_not_merge_evidence.md
+- commit 06196850 (SEL-132)
+- tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py
+reason: 'SEL-132 narrowed R26 in code only (gate_evidence docstring); coordinator ruling in SEL-139 Part B: a rule that changes what merges is a decision and is never changed silently. Prior art: Harel 1987 guard conditions; Gray and Reuter 1993 restart reads the commit record.'
+amendment:
+  clause: the Stop gate as evidence
+  text: 'Amendment 28.1 (docs/design/AD-034_ADDENDUM_28_a_stop_gate_that_deferred_its_full_tier_is_not_merge_evidence.md): when the stop_gate event a finish''s Stop-gate reading names recorded its plan as tier full, deferred merge_round, only evidence gate_plan.full_pass_evidence admits is merge evidence; the merge round runs its re-gate and evidence gate with full=True and merges on that gate_run or blocks regate_red. A Stop gate that deferred nothing is read as before.'
+written_by: seldon decision 0.1.0
+provisional_id: b865c8fd7531012eb67e03a9b0dff36140524af8fa5b9119ed0a0b7d1779c7ae
