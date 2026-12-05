@@ -1,3 +1,4 @@
+seq: 528
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-05'
@@ -12,3 +13,5 @@ amendment:
   text: 'Amendment 29.1 (docs/design/AD-034_ADDENDUM_29_r39_counts_every_landing_on_main.md): wherever R39 says a task merged (the first exit, schedule due at once after a merge under the closure; the second exit, a merge on a passing full gate of its tip clears the red), merged means landed on main: a dispatch_finished whose payload stations.finish_landed admits (merged, return_unfiled, parts_not_in_merge). The evidence half, gate_plan.full_pass_evidence, is unchanged.'
 written_by: seldon decision 0.1.0
 provisional_id: 9031f227169dea2855eb014419c7a976caae5da203d68f2c56364e715af994d0
+prev_hash: 8a44209abbda955492ed42846e5362ff351c104939f73e1e98e4ac7cfb9757b6
+record_hash: bfd153f25cbaf0ceae0e7fb29298469b0a481aaf32c66a4b55cb706f856d76c3
