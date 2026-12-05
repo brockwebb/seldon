@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -43,6 +44,24 @@ LOCK_FILE_DEFAULT = ".seldon/filing.lock"
 #: How long either side waits for the other. NO MEASURED BASIS beyond this: a registration takes seconds (premises,
 #: recall) and a pass's tree-reading half takes seconds; two minutes is far past both and short of the 5-minute poll.
 LOCK_WAIT_S_DEFAULT = 120
+#: SEL-149: how long a filing's own git write (the task file's add, commit and unstage) waits for an index another git
+#: writer holds. The filing lock keeps the dispatcher's pass from READING the tree mid-filing, but the pass releases it
+#: before it launches, and its launch and finish record commits run beside a filing (factory, 2026-12-05T04:07:29Z,
+#: `e7672ba0`). Basis: that record commit, of a 26 MB store through the hooks, held the index for under three seconds
+#: (the dispatcher's lines at 04:07:27.4Z, its commit at 04:07:29Z); a read-only `git status` there takes 0.2 s. Thirty
+#: seconds is ten times the longest seen, and short of the dispatcher's 120 s wait on this lock. Overridden by
+#: `filings.index_lock_wait_s`.
+INDEX_LOCK_WAIT_S_DEFAULT = 30
+#: The retry's backoff: the first wait and the cap on any one wait, doubling between them. git's own lockfile API waits
+#: the same way for a contended lock it is told to wait for (`lockfile.c` `lock_file_timeout`: a backoff that grows
+#: from 1 ms, used by `core.filesRefLockTimeout`); git gives the index no such setting, so the caller retries.
+INDEX_LOCK_FIRST_DELAY_S = 0.05
+INDEX_LOCK_MAX_DELAY_S = 1.0
+#: What git prints when another process holds the index: "Unable to create '<git dir>/index.lock': File exists." The
+#: lock file's name is matched, the one part of the message git does not translate.
+INDEX_LOCK_MARK = "index.lock"
+#: SEL-149: a filing whose task file could not be committed; it is removed and nothing is registered.
+COMMIT_FAILED = "filing_not_committed"
 
 #: Headings or bold labels that carry a fix rather than a report (`filing_designs_fix`). Case-insensitive, matched
 #: against a markdown heading's text or a line-leading `**<label>:**`. Overridden by `filings.fix_headings`.
@@ -129,6 +148,10 @@ def settings(config: Optional[dict]) -> dict:
     wait = block.get("lock_wait_s", LOCK_WAIT_S_DEFAULT)
     if isinstance(wait, bool) or not isinstance(wait, (int, float)) or wait < 0:
         raise FilingError(f"{CONFIG_BLOCK}.lock_wait_s must be a number of seconds, 0 or more, got {wait!r}")
+    index_wait = block.get("index_lock_wait_s", INDEX_LOCK_WAIT_S_DEFAULT)
+    if isinstance(index_wait, bool) or not isinstance(index_wait, (int, float)) or index_wait < 0:
+        raise FilingError(f"{CONFIG_BLOCK}.index_lock_wait_s must be a number of seconds, 0 or more, "
+                          f"got {index_wait!r}")
     lock = block.get("lock_file", LOCK_FILE_DEFAULT)
     if not isinstance(lock, str) or not lock.strip():
         raise FilingError(f"{CONFIG_BLOCK}.lock_file must be a path, got {lock!r}")
@@ -139,7 +162,7 @@ def settings(config: Optional[dict]) -> dict:
         compiled = [re.compile(h, re.IGNORECASE) for h in heads]
     except re.error as exc:
         raise FilingError(f"{CONFIG_BLOCK}.fix_headings holds a pattern that does not compile: {exc}") from exc
-    return {"lock_file": lock, "lock_wait_s": wait, "fix_headings": compiled}
+    return {"lock_file": lock, "lock_wait_s": wait, "fix_headings": compiled, "index_lock_wait_s": index_wait}
 
 
 # ---------------------------------------------------------------- the consumer rule, at registration
@@ -663,6 +686,67 @@ def filing_lock(project_dir: Path, config: Optional[dict], timeout_s: Optional[f
         lease.__exit__(None, None, None)
 
 
+# ---------------------------------------------------------------- a git write that waits for a held index (SEL-149)
+
+def index_lock_held(result) -> bool:
+    """True when a git command failed because another process holds the index (`index.lock` exists)."""
+    return result.returncode != 0 and INDEX_LOCK_MARK in f"{result.stderr or ''}{result.stdout or ''}"
+
+
+def git_index_waiting(project_dir: Path, *args: str, wait_s: float, git=None, sleep=time.sleep,
+                      clock=time.monotonic):
+    """Run `git <args>` in `project_dir`; while it fails only because another process holds the index, wait and run
+    it again, up to `wait_s` seconds in all, backing off from `INDEX_LOCK_FIRST_DELAY_S` to `INDEX_LOCK_MAX_DELAY_S`.
+
+    Any other failure (a hook's refusal, a bad path) is returned at once: it is the same on every try. The result
+    carries `tries` and `waited_s`, so a caller can say how long it waited. `git` is the runner (default
+    `dispatch.git`); `sleep` and `clock` are injectable for tests.
+
+    SEL-149: factory's REVIEW-016 filing (2026-12-05T04:07Z) met the dispatcher's record commit on the index; its
+    commit failed at once, so did the unstage after it, and the task was registered with its file left staged.
+    """
+    run = git or D.git
+    started = clock()
+    deadline = started + wait_s
+    delay = INDEX_LOCK_FIRST_DELAY_S
+    tries = 1
+    while True:
+        result = run(project_dir, *args)
+        now = clock()
+        if not index_lock_held(result) or now >= deadline:
+            result.tries = tries
+            result.waited_s = round(now - started, 3)
+            return result
+        sleep(min(delay, deadline - now))
+        delay = min(delay * 2, INDEX_LOCK_MAX_DELAY_S)
+        tries += 1
+
+
+def _remove_unborn(project_dir: Path, rel: str, path: Path, wait_s: float) -> str:
+    """Remove a task file this call wrote and HEAD does not hold: unstaged (waiting for a held index) and deleted.
+
+    Returns "" when the tree is left as it was, else a sentence naming what is left and the command that clears it,
+    for the caller's error: an unstage that still meets the index past its bound leaves the path staged, said loudly.
+    """
+    if D.git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode == 0:
+        return ""
+    left = ""
+    if D.git(project_dir, "ls-files", "--error-unmatch", "--", rel).returncode == 0:
+        undone = git_index_waiting(project_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", rel, wait_s=wait_s)
+        if undone.returncode != 0:
+            left = (f"; and it is STILL STAGED, the index held past {wait_s} s{_waited(undone)}: run "
+                    f"`git rm --cached -- {rel}` in {project_dir}")
+    if path.exists():
+        path.unlink()
+    return left
+
+
+def _waited(result) -> str:
+    """` (after N tries over S s)` for a git result that was retried, else empty."""
+    tries = getattr(result, "tries", 1)
+    return f" (after {tries} tries over {getattr(result, 'waited_s', 0)} s)" if tries > 1 else ""
+
+
 # ---------------------------------------------------------------- write, commit and register, in one call
 
 def default_name(content: str, today: str) -> str:
@@ -738,11 +822,14 @@ def file_task(project_dir: Path, content: str, *, name: Optional[str] = None, ac
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
 
+            # SEL-149: `require_commit`, so a registration whose commit of this file did not happen (after waiting
+            # `filings.index_lock_wait_s` for a held index) refuses before anything is created, and the file goes
+            # below. A registered, uncommitted task file is the state the comment below names as fatal.
             def _register(p: Path) -> dict:
                 return register_task_file(project_dir=project_dir, config=config, driver=driver, database=database,
                                           domain_config=_get_domain_config(config), session_id=session_id,
                                           task_path=p, actor=actor, allow_untracked=True, emit=emit,
-                                          properties=properties)
+                                          properties=properties, require_commit=True)
             try:
                 try:
                     out = _register(path)
@@ -756,9 +843,11 @@ def file_task(project_dir: Path, content: str, *, name: Optional[str] = None, ac
                 # Every registration refusal comes before anything is created, so the file goes too: a refused filing
                 # left on disk would dirty the tree and the dispatcher would refuse c7 for the whole queue.
                 # Only the path this call wrote: a path named inside a refusal's text may be someone else's file.
-                if path.exists() and D.git(project_dir, "ls-files", "--error-unmatch", "--", rel).returncode != 0:
-                    path.unlink()
-                raise FilingError(f"{rel} was refused and removed: {exc}") from exc
+                # SEL-149: the test is HEAD, not the index. This call wrote a path that did not exist, so a version of
+                # it HEAD lacks is this call's; one left staged by a failed unstage read as tracked to `ls-files` and
+                # stayed, staged, which the reconciler refuses as "a registered task file edited after registration".
+                leftover = _remove_unborn(project_dir, rel, path, settings(config)["index_lock_wait_s"])
+                raise FilingError(f"{rel} was refused and removed: {exc}{leftover}") from exc
     finally:
         driver.close()
     out["path"] = str(project_dir / out["rel_path"])
@@ -810,16 +899,17 @@ def file_addendum(project_dir: Path, config: dict, driver, database: str, conten
             raise FilingError(f"{FILE_EXISTS}: {rel} already exists; nothing was written (an addendum is never "
                               f"overwritten: file the next number)")
         path.write_text(content, encoding="utf-8")
-        added = D.git(project_dir, "add", "--", rel)
-        done = None if added.returncode else D.git(
+        # SEL-149: each git write waits `filings.index_lock_wait_s` for an index another writer holds.
+        wait = settings(config)["index_lock_wait_s"]
+        added = git_index_waiting(project_dir, "add", "--", rel, wait_s=wait)
+        done = None if added.returncode else git_index_waiting(
             project_dir, "commit", "-q", "-m",
-            f"addendum: {rel} to task {base_id[:8]} ({stem}), filed in one call (AD-038-R26)", "--", rel)
+            f"addendum: {rel} to task {base_id[:8]} ({stem}), filed in one call (AD-038-R26)", "--", rel, wait_s=wait)
         if added.returncode or done.returncode:
             failed = added if added.returncode else done
-            D.git(project_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", rel)
-            path.unlink()
-            raise FilingError(f"{rel} could not be committed and was removed: "
-                              f"{(failed.stderr or failed.stdout).strip()[-500:]}")
+            leftover = _remove_unborn(project_dir, rel, path, wait)
+            raise FilingError(f"{rel} could not be committed and was removed{_waited(failed)}: "
+                              f"{(failed.stderr or failed.stdout).strip()[-500:]}{leftover}")
         sha = D.git(project_dir, "rev-parse", "HEAD").stdout.strip()
     return {"artifact_id": base_id, "base_task": base_id, "base_file": base_rel, "rel_path": rel,
             "path": str(path), "addendum": True, "existing": False, "source_commit": sha}

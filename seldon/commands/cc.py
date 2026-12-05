@@ -688,7 +688,7 @@ def _enforce_git_tracking(
 
 
 def _commit_registered_file(
-    project_dir: Path, rel_path: str, task_id: str, name: str
+    project_dir: Path, rel_path: str, task_id: str, name: str, wait_s: float | None = None
 ) -> tuple[str | None, str | None]:
     """Commit exactly one untracked task file, by path, and return ``(sha, failure)``.
 
@@ -708,20 +708,42 @@ def _commit_registered_file(
     fallback sweep (decision 4) keys on ``git ls-files``, which counts the index, so a file
     left staged would read as tracked and never be committed by anyone.
 
+    **A held index is waited for** (SEL-149). Each git write here (the add, the commit, and the
+    unstage after a failed commit) that fails only because another process holds ``index.lock``
+    is retried for up to ``wait_s`` seconds (``filings.index_lock_wait_s``, default
+    ``filing.INDEX_LOCK_WAIT_S_DEFAULT``). factory's REVIEW-016 (2026-12-05T04:07Z) met the
+    dispatcher's record commit: the commit failed at once and so did the unstage, so the file was
+    left STAGED, which ``ls-files`` counts as tracked, and the reconciler refused the queue for
+    "a registered task file edited after registration". Any other failure is not retried.
+
     Returns:
         ``(full_sha, None)`` on success; ``(None, reason)`` when git refused — a hook, an
-        ``index.lock`` held by the session's own commit — in which case registration proceeds
-        with ``source_commit: null`` exactly as before this existed.
+        ``index.lock`` still held past the wait — in which case the caller decides: registration
+        proceeds with ``source_commit: null``, unless it was asked to ``require_commit``.
     """
-    added = _git(project_dir, "add", "--", rel_path)
+    from seldon.core import filing as F
+    wait = F.INDEX_LOCK_WAIT_S_DEFAULT if wait_s is None else wait_s
+
+    def run(*args: str):
+        # `_git` looked up at call time, so a test's monkeypatch of this module's runner is the one used.
+        return F.git_index_waiting(project_dir, *args, wait_s=wait, git=lambda d, *a: _git(d, *a))
+
+    added = run("add", "--", rel_path)
     if added.returncode != 0:
-        return None, f"git add failed: {(added.stderr or added.stdout).strip()}"
+        # A failed add leaves the index as it was: the file is still untracked.
+        return None, f"git add failed{F._waited(added)}: {(added.stderr or added.stdout).strip()}"
     message = (f"register: {rel_path} — task {task_id[:8]} ({name}) committed by its "
                f"registration")
-    done = _git(project_dir, "commit", "-q", "-m", message, "--", rel_path)
+    done = run("commit", "-q", "-m", message, "--", rel_path)
     if done.returncode != 0:
-        _git(project_dir, "rm", "--cached", "-q", "--", rel_path)
-        return None, f"git commit failed: {(done.stderr or done.stdout).strip()}"
+        why = (f"git commit failed{F._waited(done)}"
+               + (f", the index held past {wait} s" if F.index_lock_held(done) else "")
+               + f": {(done.stderr or done.stdout).strip()}")
+        undone = run("rm", "--cached", "-q", "--ignore-unmatch", "--", rel_path)
+        if undone.returncode != 0:
+            why += (f"; and the unstage failed{F._waited(undone)}, so {rel_path} is STAGED: "
+                    f"{(undone.stderr or undone.stdout).strip()}")
+        return None, why
     head = _git(project_dir, "rev-parse", "HEAD")
     return head.stdout.strip(), None
 
@@ -1384,6 +1406,7 @@ def register_task_file(
     emit=None,
     on_behalf_of: str | None = None,
     properties: dict | None = None,
+    require_commit: bool = False,
 ) -> dict:
     """Register a task FILE as a proposed ResearchTask, and return what was done.
 
@@ -1419,6 +1442,11 @@ def register_task_file(
             records the note family a filing is for (``verdict_work_for``,
             SEL-100), so the filing and its record are one write. A key the
             registration sets itself refuses, before anything is created.
+        require_commit: An untracked file this registration cannot commit (after
+            waiting ``filings.index_lock_wait_s`` for a held index) refuses
+            (``filing.COMMIT_FAILED``) before anything is created, rather than
+            registering with ``source_commit: null``. ``seldon cc file`` sets it,
+            so a filing is committed or leaves nothing registered (SEL-149).
 
     Returns:
         ``{"artifact_id", "name", "rel_path", "description", "existing",
@@ -1450,13 +1478,13 @@ def register_task_file(
             project_dir=project_dir, config=config, driver=driver, database=database, domain_config=domain_config,
             session_id=session_id, task_path=task_path, description=description, actor=actor,
             allow_untracked=allow_untracked, emit=emit, on_behalf_of=on_behalf_of, properties=properties,
-            own_ids=own_ids)
+            own_ids=own_ids, require_commit=require_commit)
 
 
 def _register_task_file(*, project_dir: Path, config: dict, driver, database: str, domain_config,
                         session_id: str | None, task_path: Path, description: str | None, actor: str,
                         allow_untracked: bool, emit, on_behalf_of: str | None, properties: dict | None,
-                        own_ids: set) -> dict:
+                        own_ids: set, require_commit: bool = False) -> dict:
     """`register_task_file`'s body, inside its `capture_appends` block (`own_ids`)."""
     say = emit or (lambda _msg: None)
     if not task_path.exists():
@@ -1496,6 +1524,12 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     # premises, a governing note's verdict, recall, constraining rulings): a report of an experience implements no
     # decision. What it may not carry is the producer's fix (`filing_designs_fix`, the consumer rule).
     from seldon.core import filing as filing_mod
+    # SEL-149: how long this registration's commit waits for a held index; a malformed `filings:` block refuses here,
+    # before anything is created.
+    try:
+        index_wait = filing_mod.settings(config)["index_lock_wait_s"]
+    except filing_mod.FilingError as exc:
+        raise ValueError(f"{exc} File: {rel_path}")
     is_filing = _D.kind_of_text(task_path.read_text(encoding="utf-8", errors="surrogateescape")) == _D.KIND_FILING
     if is_filing:
         fix_refusal = filing_mod.designs_fix_refusal(task_path, config)
@@ -1725,7 +1759,11 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             say(f"  recorded: {', '.join(r['id'] for r in plan.records)} (decided_by desktop)")
     elif status == GIT_UNTRACKED:
         source_commit, failure = _commit_registered_file(project_dir, rel_path, artifact_id,
-                                                         name)
+                                                         name, wait_s=index_wait)
+        if failure and require_commit:
+            # SEL-149: nothing is created yet; the caller (`seldon cc file`) removes the file it wrote.
+            raise ValueError(f"{filing_mod.COMMIT_FAILED}: {rel_path} could not be committed ({failure}); "
+                             f"nothing was registered. File: {rel_path}")
         if failure:
             say(f"Warning: {rel_path} was not committed at registration ({failure}); "
                 "the standing dispatcher's next pass commits it.")
