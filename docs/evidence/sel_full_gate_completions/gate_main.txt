@@ -1,0 +1,4 @@
+$ seldon gate main
+scheduled gate: running the full gate on main a40aaeac1a05 (requested: seldon gate main); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: pass in 2634 s on a40aaeac1a05 (record adf8e96a)
+EXIT=0
