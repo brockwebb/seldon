@@ -273,15 +273,16 @@ def test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends(tmp_path, neo4j_dri
 @pytestmark_db
 def test_the_holders_redrive_goes_first_among_launches(tmp_path, neo4j_driver, clean_test_db, dc):
     """Planted: `z` was created before `k`, so FIFO puts it first. Once `k` is redriven its kept branch still holds
-    `shared.txt`, and under `optimistic` it goes first; under `declared` the same queue is FIFO (and both tasks,
-    undeclared, are exclusive, so only `z` would launch)."""
+    `shared.txt`, and under `optimistic` it goes first. Under `declared` it goes first too since SEL-142 (AD-034
+    ADDENDUM 30: a redrive whose kept branch exists is finished work waiting to land); both tasks, undeclared, are
+    exclusive there, so only `k` would launch. Before SEL-142 `declared` was FIFO here and launched `z`."""
     p, tk = _kept_holder(tmp_path, neo4j_driver, dc)
     tz = register(p, neo4j_driver, dc, "z", "2026-12-02T00:00:01Z")
     res = run_cli(p, dispatch_group, ["redrive", tk])
     assert res.exit_code == 0, res.output
     assert _dry_run(p)["would_launch"] == [tk, tz]
     set_dispatch(p, concurrency="declared")
-    assert _dry_run(p)["would_launch"] == [tz]
+    assert _dry_run(p)["would_launch"] == [tk]
 
 
 def _dry_run(p) -> dict:
