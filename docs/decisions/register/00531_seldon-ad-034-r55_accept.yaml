@@ -1,3 +1,4 @@
+seq: 531
 event: accept
 id: seldon:AD-034-R55
 date: '2026-12-05'
@@ -30,3 +31,5 @@ consumer:
 - tests/test_gate_record_computed_limit.py
 written_by: seldon decision 0.1.0
 provisional_id: ce36df72c8194c29dc2c7cbaf1f608f38ed41b7458f5aafd485753f177c14f49
+prev_hash: cc8c03791764fd080bfed5ae9827f4b5748bf2a251e80fc8799a5b83523dd36b
+record_hash: 23859619245d2012de340176e7db91c16cc1a9b0c773ba92a93a201c91a1a073
