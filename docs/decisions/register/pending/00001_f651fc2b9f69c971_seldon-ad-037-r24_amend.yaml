@@ -1,0 +1,26 @@
+event: amend
+id: seldon:AD-037-R24
+date: '2026-12-05'
+decided_by: cc:9376c2ee
+operator_stated: false
+receipts:
+- cc_tasks/2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_every_project_and_the_reader_names_tilde_comment_and_assignment.md
+- docs/reviews/2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_code_merged_since_246767c8/review.md#F-02
+- tests/test_sel146_check_shell_every_project.py
+- docs/evidence/sel146/open_scan.json
+reason: 'REVIEW-013 F-02 (major, confirmed by probe 2026-12-04): parts_registration_refusal returned None before the shell check when no qc.parts_baseline was named. F-03 (minor): shell_syntax returned [] for test -f ~/x, pytest tests/ # slow, FOO=1 pytest. Prior art: POSIX.1-2017 Shell Command Language 2.3 rule 9, 2.6.1, 2.9.1, 2.10.2 rule 7. Read-only scan: 0 open task files in seldon (41 read), factory (7) or squiddy (25) are refused by the wider rule (docs/evidence/sel146/open_scan.json).'
+amendment:
+  clause: The refusal is registration's only
+  text: 'SEL-146 (REVIEW-013 F-02, F-03): the check_needs_shell refusal holds in every project, whether or not it names a qc.parts_baseline: it is its own registration-only static check (stations.checks_registration_refusal, called by dispatch.static_checks with registration), not part of the Parts gate, which returns first in a project naming no baseline. A qc.parts_baseline file stays exempt on the Parts side only. The reader also names three forms a shell reads and exec passes literally: an unquoted word-initial ~ (tilde expansion, POSIX Shell Command Language 2.6.1), an unquoted word-initial # with the rest of its line (a comment, 2.3 rule 9), and a NAME=... word before a command''s name (a variable assignment, 2.9.1). A quoted ~ or #, a # inside a word, and NAME=... as a later argument (env PYTHONPATH=. pytest) are not named. The dispatcher still never re-reads a registered task for it (AD-038-R48); nothing is expanded for a check (SEL-105 ruling).'
+changes:
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - seldon/core/stations.py
+  - tests/test_sel065_seven_filings.py
+  - cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell.md
+  - tests/test_sel110_check_shell_syntax.py
+  - seldon/core/dispatch.py
+  - cc_tasks/2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_every_project_and_the_reader_names_tilde_comment_and_assignment.md
+  - tests/test_sel146_check_shell_every_project.py
+written_by: seldon decision 0.1.0
+provisional_id: f651fc2b9f69c97185157e4caea4cb0c57db92a9df0d5e15d6a264726b110ac3

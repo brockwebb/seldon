@@ -1,0 +1,47 @@
+[
+ {
+  "project": "seldon",
+  "names_parts_baseline": true,
+  "open_tasks": 55,
+  "open_tasks_without_source_file": 14,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 41,
+  "refused_now": 0,
+  "refused_before": 0,
+  "newly_refused": 0,
+  "newly_refused_by_new_kinds_only": 0,
+  "premise_files_newly_named": 0,
+  "check_word_kinds": {},
+  "rows": []
+ },
+ {
+  "project": "factory",
+  "names_parts_baseline": true,
+  "open_tasks": 7,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 7,
+  "refused_now": 0,
+  "refused_before": 0,
+  "newly_refused": 0,
+  "newly_refused_by_new_kinds_only": 0,
+  "premise_files_newly_named": 0,
+  "check_word_kinds": {},
+  "rows": []
+ },
+ {
+  "project": "squiddy",
+  "names_parts_baseline": true,
+  "open_tasks": 37,
+  "open_tasks_without_source_file": 12,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 25,
+  "refused_now": 0,
+  "refused_before": 0,
+  "newly_refused": 0,
+  "newly_refused_by_new_kinds_only": 0,
+  "premise_files_newly_named": 0,
+  "check_word_kinds": {},
+  "rows": []
+ }
+]

@@ -108,7 +108,8 @@ def test_registration_refuses_a_part_check_that_needs_a_shell(tmp_path, monkeypa
     task.parent.mkdir()
     task.write_text(TASK, encoding="utf-8")
     monkeypatch.setattr(S, "parts_baseline", lambda *_a, **_k: set())
-    refusal = S.parts_registration_refusal(task, tmp_path, {"qc": {"parts_baseline": "x"}})
+    # SEL-146 (REVIEW-013 F-02): the refusal is its own registration check, no longer inside the Parts gate.
+    refusal = S.checks_registration_refusal(task.read_text(encoding="utf-8"))
     assert refusal and refusal.startswith(S.CHECK_NEEDS_SHELL + ":"), refusal
     assert "`test ! -e a && test ! -e b`" in refusal and "`&&`" in refusal
     assert "`ls out/prefix_*.json`" in refusal and "`out/prefix_*.json`" in refusal
@@ -116,6 +117,7 @@ def test_registration_refuses_a_part_check_that_needs_a_shell(tmp_path, monkeypa
     assert "check_argv" in refusal and "sh -c" in refusal
     task.write_text(TASK.replace("- `check: test ! -e a && test ! -e b`\n", "")
                     .replace("ls out/prefix_*.json", "sh -c 'ls out/prefix_*.json'"), encoding="utf-8")
+    assert S.checks_registration_refusal(task.read_text(encoding="utf-8")) is None
     assert S.parts_registration_refusal(task, tmp_path, {"qc": {"parts_baseline": "x"}}) is None
 
 

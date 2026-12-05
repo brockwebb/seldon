@@ -1746,7 +1746,8 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         config: The project's parsed seldon.yaml, for the Parts gate (`qc.parts_baseline`). Read from
             `project_dir` when omitted.
         registration: True from `seldon cc register` only. It adds the one check that is registration's alone,
-            `check_needs_shell` (SEL-110, AD-037-R26): the dispatcher never re-reads a registered task for it, since
+            `check_needs_shell` (SEL-110, AD-037-R24 as amended; SEL-146: in every project, with or without a
+            `qc.parts_baseline`, and without `project_dir`): the dispatcher never re-reads a registered task for it, since
             a registered spec cannot be corrected (AD-038-R48) and refusing it there would strand the task.
         band: The standing band as registration resolved it a moment ago (SEL-140, AD-038 ADDENDUM 04 section 4a).
             With `registration`, a declared Spend above it fails as `above_band`. The pass never passes it: there c4
@@ -1841,16 +1842,20 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
             if config is None:
                 path = Path(project_dir) / "seldon.yaml"
                 config = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
-            refusal = S.parts_registration_refusal(task_file, Path(project_dir), config, registration=registration)
+            refusal = S.parts_registration_refusal(task_file, Path(project_dir), config)
         except (OSError, yaml.YAMLError) as exc:
             # Fail closed, like c14: a gate that cannot be evaluated does not pass the file.
             refusal = f"{S.PARTS_REFUSAL}: the Parts gate cannot be evaluated ({exc})"
-        if refusal and refusal.startswith(f"{S.CHECK_NEEDS_SHELL}: "):
-            failures.append({"code": S.CHECK_NEEDS_SHELL,
-                             "message": refusal.removeprefix(f"{S.CHECK_NEEDS_SHELL}: ")})
-        elif refusal:
+        if refusal:
             failures.append({"code": PARTS_UNDECLARED,
                              "message": refusal.removeprefix(f"{S.PARTS_REFUSAL}: ")})
+    # SEL-146 (REVIEW-013 F-02, AD-037-R24 as amended): a check that needs a shell, refused at registration in every
+    # project. It is its own check, not the Parts gate's, which returns first where no `qc.parts_baseline` is named.
+    if registration:
+        from seldon.core import stations as S
+        shell = S.checks_registration_refusal(text)
+        if shell:
+            failures.append({"code": S.CHECK_NEEDS_SHELL, "message": shell.removeprefix(f"{S.CHECK_NEEDS_SHELL}: ")})
     after = parse_after(_header_value(text, HEADER_AFTER))
     if after["kind"] is None:
         failures.append({"code": AFTER_UNRESOLVED, "message": after["error"]})

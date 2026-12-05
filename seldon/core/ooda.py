@@ -334,7 +334,7 @@ def record_payload(b: dict, kind: str, *, verdict: dict | None = None, reason: s
 #: The refusal codes R18 retries. Each is the prefix the refusing gate writes (AD-038-R13, AD-038-R5).
 NUMBER_TAKEN = "number_taken"
 PREMISE_FALSE = "premise_false"
-#: SEL-110 (AD-037-R26): a premise needing a shell is refused before it runs, so R18's sh_c rule answers this code
+#: SEL-110 (AD-037-R24 as amended): a premise needing a shell is refused before it runs, so R18's sh_c rule answers this code
 #: now, where it answered the `premise_false` such a premise used to produce.
 CHECK_NEEDS_SHELL = "check_needs_shell"
 MECHANICAL_CODES = (NUMBER_TAKEN, PREMISE_FALSE, CHECK_NEEDS_SHELL)
@@ -458,7 +458,7 @@ def repair_premises(project_dir: Path, text: str, false_rows: list, today: str) 
 def wrap_shell_premises(text: str) -> tuple:
     """R18's sh_c rule over every `check:` premise that needs a shell, false or not: `(text, changes)`.
 
-    SEL-110 (AD-037-R26): registration now refuses such a premise `check_needs_shell` before running it, so the rule
+    SEL-110 (AD-037-R24 as amended): registration now refuses such a premise `check_needs_shell` before running it, so the rule
     can no longer wait for the premise to run false; R18 states it of every premise "using shell syntax not under
     sh -c". Other premises are left to `repair_premises`."""
     from seldon.core import stations

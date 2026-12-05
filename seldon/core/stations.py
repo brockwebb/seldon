@@ -460,7 +460,7 @@ def parts_section_refusal(text: str) -> str | None:
             + ". Put each Part's Acceptance list under its own Part heading (AD-037-R1, R24).")
 
 
-#: SEL-110 (factory 8f17ed37, AD-037-R26): registration's refusal of a check whose meaning needs a shell. A check runs
+#: SEL-110 (factory 8f17ed37, AD-037-R24 as amended; SEL-146 in every project): registration's refusal of a check whose meaning needs a shell. A check runs
 #: by exec with no shell (`check_argv`; a premise likewise, AD-038-R5), so the shell syntax in it reaches argv
 #: literally and the check can never mean what its author wrote.
 CHECK_NEEDS_SHELL = "check_needs_shell"
@@ -476,6 +476,9 @@ _DQUOTE_ESCAPABLE = '$`"\\\n'
 #: the shell as written, since `check_argv`'s shlex.split expands nothing, and the shell reads it: the form a
 #: `check_needs_shell` refusal tells its author to use, so nothing in it is named.
 _SHELL_PROGRAMS = ("sh", "bash", "dash", "zsh", "ksh")
+#: §2.9.1 / XBD 3.235: a variable assignment before a command name is a word whose unquoted characters before its
+#: first `=` form a name (§2.10.2 rule 7). Under exec that word is the program (SEL-146, REVIEW-013 F-03).
+_SHELL_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def _is_shell_script_word(words: list) -> bool:
@@ -505,7 +508,13 @@ def shell_syntax(command: str) -> list:
     * `parameter expansion` / `command substitution`: a `$NAME`, `${...}`, `$(...)` or a backtick that is unquoted or
       inside double quotes (§2.6.2, §2.6.3); single quotes make it literal;
     * `pattern`: an unquoted `*`, `?`, or a `[` that a later unquoted `]` in the same word closes (§2.13; a lone `[`,
-      the `test` command, is a literal).
+      the `test` command, is a literal);
+    * `tilde`: a word beginning with an unquoted `~` (§2.6.1 tilde expansion): `test -f ~/x` (SEL-146);
+    * `comment`: an unquoted `#` beginning a word, named with the rest of its line, which a shell discards (§2.3 rule
+      9): `pytest tests/ # slow`; a `#` inside a word (`a#b`) is a literal (SEL-146);
+    * `assignment`: a word `NAME=...` (unquoted name, unquoted `=`) before a command's name (§2.9.1): `FOO=1 pytest`
+      execs a program named `FOO=1`. The same word as a later argument (`env PYTHONPATH=. pytest`) is the argv it
+      says and is not named (SEL-146).
 
     A quoted character is one argv character for its program and is never named, so `grep -q "a|b" f` and
     `sh -c "ls x_*.json"` pass. The `-c` script of a shell (`_SHELL_PROGRAMS`) is never named either, though §2.6.2
@@ -517,35 +526,59 @@ def shell_syntax(command: str) -> list:
     its non-POSIX mode splits a word mixing quoted and unquoted parts (`a"b c"d`) in two. An unterminated quote is not
     this reader's to report: it is read to the end."""
     found, word, flags, words = [], [], [], []
+    quoted = []              # per character of `word`: whether it was quoted or escaped (§2.2)
     i, n = 0, len(command)
     bracket_open = None      # index in `word` of an unquoted `[` not yet closed
     started = False          # whether a word has begun (`""` is a word)
+    assigning = True         # whether every word of this command so far is an assignment (§2.9.1)
+
+    def is_assignment(text: str) -> bool:
+        eq = text.find("=")
+        return eq > 0 and not any(quoted[:eq + 1]) and _SHELL_NAME_RE.fullmatch(text[:eq]) is not None
 
     def end_word():
-        nonlocal bracket_open, started
+        nonlocal bracket_open, started, assigning
         text = "".join(word)
         if started and not _is_shell_script_word(words):
-            for kind in dict.fromkeys(flags):
+            kinds = []
+            if word and word[0] == "~" and not quoted[0]:
+                kinds.append("tilde")
+            if assigning and is_assignment(text):
+                kinds.append("assignment")
+            for kind in dict.fromkeys(kinds + flags):
                 found.append({"word": text, "kind": kind})
         if started:
+            assigning = assigning and is_assignment(text)
             words.append(text)
         word.clear()
+        quoted.clear()
         flags.clear()
         bracket_open = None
         started = False
 
+    def take(chars: str, is_quoted: bool):
+        word.extend(chars)
+        quoted.extend([is_quoted] * len(chars))
+
     while i < n:
         c = command[i]
+        if c == "#" and not started:
+            # §2.3 rule 9: an unquoted `#` beginning a word begins a comment, to the end of its line.
+            j = command.find("\n", i)
+            j = n if j < 0 else j
+            found.append({"word": command[i:j], "kind": "comment"})
+            i = j
+            continue
         if c not in " \t\n" and c not in _SHELL_OPERATOR_CHARS:
             started = True
         if c == "\\":
-            word.append(command[i + 1:i + 2])
+            take(command[i + 1:i + 2], True)
             i += 2
             continue
         if c == "'":
             j = command.find("'", i + 1)
             j = n if j < 0 else j
-            word.append(command[i + 1:j])
+            take(command[i + 1:j], True)
             i = j + 1
             continue
         if c == '"':
@@ -553,14 +586,14 @@ def shell_syntax(command: str) -> list:
             while i < n and command[i] != '"':
                 d = command[i]
                 if d == "\\" and command[i + 1:i + 2] and command[i + 1] in _DQUOTE_ESCAPABLE:
-                    word.append(command[i + 1])
+                    take(command[i + 1], True)
                     i += 2
                     continue
                 if d == "$" and _expansion_at(command, i):
                     flags.append("command substitution" if command[i + 1] == "(" else "parameter expansion")
                 elif d == "`":
                     flags.append("command substitution")
-                word.append(d)
+                take(d, True)
                 i += 1
             i += 1
             continue
@@ -575,6 +608,7 @@ def shell_syntax(command: str) -> list:
                 j += 1
             found.append({"word": command[i:j], "kind": "operator"})
             words.clear()          # the next word begins a new command (§2.9.1)
+            assigning = True
             i = j
             continue
         if c == "$" and _expansion_at(command, i):
@@ -587,7 +621,7 @@ def shell_syntax(command: str) -> list:
             bracket_open = len(word)
         elif c == "]" and bracket_open is not None and len(word) > bracket_open + 1:
             flags.append("pattern")
-        word.append(c)
+        take(c, False)
         i += 1
     end_word()
     return found
@@ -606,7 +640,7 @@ def file_checks(text: str) -> list:
 
 def check_shell_refusal(commands: list, what: str = "check") -> str | None:
     """`check_needs_shell` naming each command whose meaning needs a shell and the words in it, else None (SEL-110,
-    AD-037-R26). Fail-safe defaults (AD-034-R26): a check that cannot mean what it says is refused where its author
+    AD-037-R24 as amended). Fail-safe defaults (AD-034-R26): a check that cannot mean what it says is refused where its author
     can still fix it; the spec cannot be corrected after registration (AD-038-R48)."""
     bad = []
     for cmd in dict.fromkeys(commands):
@@ -620,7 +654,17 @@ def check_shell_refusal(commands: list, what: str = "check") -> str | None:
             f"checks and premises run by exec with no shell (`stations.check_argv`: shlex.split, then exec), so the "
             f"word reaches the program literally and the check cannot mean what it says. " + "; ".join(bad)
             + ". Two forms run: one check per command (split `a && b` into two checks), or the whole command quoted "
-              "under a shell, `sh -c \"...\"`. Nothing is expanded for a check (SEL-110, AD-037-R26)")
+              "under a shell, `sh -c \"...\"`. Nothing is expanded for a check (SEL-110, SEL-146, AD-037-R24)")
+
+
+def checks_registration_refusal(text: str) -> str | None:
+    """`check_needs_shell` for a task file any `check:` of which needs a shell (`file_checks`), else None.
+
+    SEL-146 (REVIEW-013 F-02, AD-037-R24 as amended): registration's own static check, in every project. SEL-110 ran
+    it inside `parts_registration_refusal`, which returns first in a project naming no `qc.parts_baseline`, so factory,
+    whose filing 8f17ed37 asked for the rule, never got it. Registration's only: the dispatcher never re-reads a
+    registered task for it (AD-038-R48), so `dispatch.static_checks` calls it with `registration` alone."""
+    return check_shell_refusal(file_checks(text))
 
 
 def parse_premises(text: str) -> dict:
@@ -2555,13 +2599,11 @@ def parts_baseline(project_dir: Path, config: dict) -> set[str]:
             if ln.strip() and not ln.lstrip().startswith("#")}
 
 
-def parts_registration_refusal(task_path: Path, project_dir: Path, config: dict,
-                               registration: bool = True) -> str | None:
+def parts_registration_refusal(task_path: Path, project_dir: Path, config: dict) -> str | None:
     """`parts_undeclared` for a task with no `**Parts:**` header, or one that does not parse; None otherwise.
 
-    With `registration` (the default), a check in the file whose meaning needs a shell is refused `check_needs_shell`
-    (SEL-110, AD-037-R26). The dispatcher's `evaluate` passes False: that refusal is registration's only, so a task
-    registered before it is never re-read and held (AD-038-R48: its spec cannot be corrected after registration).
+    A check that needs a shell is not this gate's: `checks_registration_refusal` refuses it in every project (SEL-146;
+    SEL-110 had put it here, after this gate's return for a project with no baseline, REVIEW-013 F-02).
 
     Without the header station (c) has no planned shares and CPI cannot be computed (AD-037-R6 c).
 
@@ -2580,8 +2622,7 @@ def parts_registration_refusal(task_path: Path, project_dir: Path, config: dict,
     parsed = parse_parts(text)
     if parsed["declared"] and not parsed["error"]:
         # SEL-065 (factory b251a249, AD-037-R24): a declared Part whose checks no station would run is refused too.
-        # SEL-110 (factory 8f17ed37, AD-037-R26): and so is a check that needs a shell, which no station can run.
-        return parts_section_refusal(text) or (check_shell_refusal(file_checks(text)) if registration else None)
+        return parts_section_refusal(text)
     why = parsed["error"] or "no `**Parts:**` header"
     return (f"{PARTS_REFUSAL}: {why}. A task lists each Part's share of its estimate, e.g. "
             f"`**Parts:** A 0.35, B 0.25, C 0.25, D 0.15.`, so station (c) can compute CPI (AD-037-R6 c, QC-002). "
@@ -2642,7 +2683,7 @@ def premises_registration_refusal(task_path: Path, project_dir: Path, config: di
     parsed = parse_premises(text)
     if not parsed["declared"]:
         return None
-    # SEL-110 (AD-037-R26): a premise is run by exec too (AD-038-R5), so one that needs a shell is refused before it
+    # SEL-110 (AD-037-R24 as amended): a premise is run by exec too (AD-038-R5), so one that needs a shell is refused before it
     # runs, every one of them, `at: launch` included. AD-038-R18's sh_c rule is this refusal's mechanical retry.
     shell = check_shell_refusal([p["command"] for p in parsed["premises"] if p["kind"] == "check"], what="premise")
     if shell:
