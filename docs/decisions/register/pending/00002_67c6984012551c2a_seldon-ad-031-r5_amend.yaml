@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-031-R5
+date: '2026-12-05'
+decided_by: cc:2098b773
+operator_stated: false
+receipts:
+- docs/evidence/sel061/part_b.md
+- docs/design/AD-031_ADDENDUM_02_recall_hands_the_previous_task_of_the_series_first.md
+reason: 'SEL-061 Part B.2 and B.3: replayed after R5''s cited stage (seldon 44, factory 25, critical-thinking-ai 36 opened) and before it (47, 27, 36); first is equal or better in every repository'
+amendment:
+  clause: the order of the stages
+  text: When recall.selection.max_previous_hits is above 0, AD-031-R8's stage (the RESULT of the latest earlier task of the same code prefix in the repository) comes before R5's first stage; R5's stages and their order follow it unchanged. Absent or 0, R5 stands as written.
+  by: seldon:AD-031-R8
+written_by: seldon decision 0.1.0
+provisional_id: 67c6984012551c2ad759c9e6822086dd6fb548adc001c0eae9080c04ebebfbff

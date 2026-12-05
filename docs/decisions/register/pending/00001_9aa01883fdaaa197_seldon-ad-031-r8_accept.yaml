@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-031-R8
+date: '2026-12-05'
+decided_by: cc:2098b773
+operator_stated: false
+receipts:
+- cc_tasks/2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selection_reached_main.md
+- docs/evidence/sel061/part_b.md
+reason: 'SEL-061 Part B.2: the previous same-prefix task''s RESULT opened unprompted 20.6% (n 637); replayed per R7; evidence in AD-031 ADDENDUM 02 section 1'
+kind: decision
+status: accepted
+statement: 'With `recall.selection.mode: touch` and `max_previous_hits` above 0, registration hands first the RESULT of the latest earlier task in the repository with the same code prefix and a lower number (at most `max_previous_hits`, the latest first), with the why line `<code> is the latest earlier <prefix> task with a RESULT`, or `the task cites <code>` when the task cites it; R5''s stages follow. Absent or 0, the stage is off and R5''s list is unchanged'
+source:
+  path: docs/design/AD-031_ADDENDUM_02_recall_hands_the_previous_task_of_the_series_first.md
+  lines:
+  - 77
+  - 80
+  sha256: 3cf8a5be8c810c35e60ae8b9c2b739cca33a4749ae239538f1c6ba4fd84e9759
+  text: |-
+    - **AD-031-R8. With `recall.selection.mode: touch` and `max_previous_hits` above 0, registration hands first the RESULT of the latest earlier task in the repository with the same code prefix and a lower number (at most `max_previous_hits`, the latest first), with the why line `<code> is the latest earlier <prefix> task with a RESULT`, or `the task cites <code>` when the task cites it; R5's stages follow. Absent or 0, the stage is off and R5's list is unchanged.**
+      The number is the code's digits, so a letter suffix (`SEL-045R`) is a re-filing at the same number and not its own
+      predecessor. Only the registering repository's RESULTs count. `as_of` (a replay) picks the predecessor the record
+      held that day. seldon.yaml sets 1.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-031_ADDENDUM_02_recall_hands_the_previous_task_of_the_series_first.md
+  anchor: AD-031-R8
+consumer:
+- cc_tasks/2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selection_reached_main.md
+- seldon/core/recall.py
+- seldon.yaml
+- tests/test_sel061_previous_task_stage.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 9aa01883fdaaa1970041a49180f47ff5d52ab26082f13b7923ea2c9418fed287

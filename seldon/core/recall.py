@@ -226,8 +226,13 @@ def selection_of(block) -> Optional[dict]:
         raise RecallError(f"seldon.yaml recall.selection.max_citing_share must be a share in (0, 1], got {share!r}")
     if not isinstance(block["noise_paths"], list) or not all(isinstance(x, str) for x in block["noise_paths"]):
         raise RecallError("seldon.yaml recall.selection.noise_paths must be a list of globs")
+    # SEL-061 (AD-031-R8): optional, so a touch block written before the stage existed keeps SEL-060's list exactly;
+    # absent is 0, the stage off.
+    prev = block.get("max_previous_hits", 0)
+    if isinstance(prev, bool) or not isinstance(prev, int) or prev < 0:
+        raise RecallError(f"seldon.yaml recall.selection.max_previous_hits must be a whole number, got {prev!r}")
     return {**{k: block[k] for k in _SELECTION_REQUIRED}, "noise_paths": tuple(block["noise_paths"]),
-            "lexical_min_shared_terms": {k: lex.get(k) for k in KINDS}}
+            "lexical_min_shared_terms": {k: lex.get(k) for k in KINDS}, "max_previous_hits": prev}
 
 
 # ================================================================================================ the query
@@ -747,6 +752,12 @@ def touched(root: Path, task_text: str, cites: list, decision_paths: dict) -> di
     return out
 
 
+def _code_parts(code: str) -> tuple[str, int]:
+    """`SEL-045R` -> (`SEL`, 45): a task code's series and its number (a letter suffix is a re-filing, same number)."""
+    prefix, _, rest = code.partition("-")
+    return prefix.upper(), int(re.match(r"\d+", rest).group(0))
+
+
 def _clip_list(items: list, n: int = 2) -> str:
     return ", ".join(items[:n]) + (f" (+{len(items) - n} more)" if len(items) > n else "")
 
@@ -755,8 +766,9 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
                 sel: dict, notes: list, as_of: Optional[str]) -> list:
     """SEL-060 Part B: hits chosen by what the task will touch and what it cites, before shared words.
 
-    In order, each stage adding only what the earlier ones did not: (1) the RESULTs, dead ends and decision records
-    the task cites; (2) the RESULTs of earlier tasks whose commits changed a file the task names or a note it cites,
+    In order, each stage adding only what the earlier ones did not: (0) the RESULT of the latest earlier task of the
+    same code prefix in this repository, at most `max_previous_hits` (SEL-061, AD-031-R8; absent is 0); (1) the
+    RESULTs, dead ends and decision records the task cites; (2) the RESULTs of earlier tasks whose commits changed a file the task names or a note it cites,
     a file changed by more than `max_tasks_per_file` tasks saying nothing (the event store, the CLI's hub); (3) Issues
     whose text names such a file or a cited id; (4) a kept or superseded task of the same code prefix in the last
     `dead_end_days`, with its reason, when it shares a file or `lexical_min_shared_terms` of its kind; (5) lexical
@@ -787,6 +799,26 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
         if i not in chosen and len(chosen) < s.top_n:
             chosen[i] = _hit(cands[i], score, lexical.get(i, []), [arm], why)
 
+    # (0) SEL-061 (AD-031-R8): the RESULT of the latest earlier task of the same series in this repository, first.
+    # SEL-061 Part B: sessions not handed it opened it 20.6% of the time (n 637), cited hits handed were opened 17.8%
+    # (n 3,810) and file-history hits 5.0% (n 398); replayed after the cited stage it got 3 slots in factory's 30
+    # tasks, whose OODA lists fill with citations. Only the latest one: the stage does not reach further back. One the
+    # task cites is labelled as cited, its stronger reason.
+    if own_code and sel["max_previous_hits"]:
+        prefix, own_num = _code_parts(own_code)
+        series = []
+        for code, idx in by_code.items():
+            p, n = _code_parts(code)
+            if p != prefix or n >= own_num:
+                continue
+            res = [i for i in idx if cands[i].kind == "result" and cands[i].repo == own_repo]
+            if res:
+                series.append((n, code, res[0]))
+        for _n, code, i in sorted(series, reverse=True)[: sel["max_previous_hits"]]:
+            if code in cites:
+                take(i, 1.0, "cited", f"the task cites {code}")
+            else:
+                take(i, 1.0, "previous", f"{code} is the latest earlier {prefix} task with a RESULT")
     # (1) what the task cites
     decision_paths = {}
     for c in cites:

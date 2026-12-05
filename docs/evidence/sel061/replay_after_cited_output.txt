@@ -1,0 +1,131 @@
+replay seldon 1/30 2026-12-03_SEL-122_sel110s_finished_work_lands_from_its_kept: old 8 (recorded), new 8
+replay seldon 2/30 2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_o: old 8 (recorded), new 8
+replay seldon 3/30 2026-12-03_SEL-124_sel112s_sel113s_and_sel115s_returns_are_f: old 8 (recorded), new 8
+replay seldon 4/30 2026-12-03_SEL-125_r41_reads_a_merged_finish_as_the_dispatch: old 8 (recorded), new 8
+replay seldon 5/30 2026-12-03_SEL-126_a_return_written_by_seldon_cc_return_decl: old 8 (recorded), new 8
+replay seldon 6/30 2026-12-03_SEL-127_seldons_own_supervisors_run_the_release_a: old 8 (recorded), new 8
+replay seldon 7/30 2026-12-03_SEL-128_merge_evidence_refuses_bash_env_home_and_: old 8 (recorded), new 8
+replay seldon 8/30 2026-12-04_REVIEW-012_review_1389_changed_lines_of_seldon_co: old 8 (recorded), new 8
+replay seldon 9/30 2026-12-04_SEL-129_the_factory_filing_sel110_answered_is_clo: old 6 (recorded), new 8
+replay seldon 10/30 2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_w: old 8 (recorded), new 8
+replay seldon 11/30 2026-12-04_SEL-131_a_task_filed_without_name_keeps_its_title: old 8 (recorded), new 8
+replay seldon 12/30 2026-12-04_SEL-132_a_stop_gate_that_deferred_its_full_tier_i: old 8 (recorded), new 8
+replay seldon 13/30 2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task: old 8 (recorded), new 8
+replay seldon 14/30 2026-12-04_SEL-134_filing_bc29d19c_is_answered_the_stop_gate: old 8 (recorded), new 8
+replay seldon 15/30 2026-12-04_SEL-135_a_landed_merges_worktree_is_swept_and_a_f: old 8 (recorded), new 8
+replay seldon 16/30 2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource: old 7 (recorded), new 8
+replay seldon 17/30 2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_co: old 8 (recorded), new 8
+replay seldon 18/30 2026-12-04_SEL-137_filings_0cb59fb7_and_de4c18d2_are_answere: old 8 (recorded), new 8
+replay seldon 19/30 2026-12-04_SEL-138_filing_2af9ceb5_is_answered_a_second_open: old 8 (recorded), new 8
+replay seldon 20/30 2026-12-04_SEL-139_a_full_gate_of_main_completes_sel_112_113: old 8 (recorded), new 8
+replay seldon 21/30 2026-12-04_SEL-140_filing_b33fcbdd_is_answered_a_task_above_: old 8 (recorded), new 8
+replay seldon 22/30 2026-12-04_SEL-141_r39_counts_every_landing_on_main: old 8 (recorded), new 8
+replay seldon 23/30 2026-12-04_SEL-142_filing_4584424b_is_answered_finished_work: old 8 (recorded), new 8
+replay seldon 24/30 2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_bra: old 8 (recorded), new 8
+replay seldon 25/30 2026-12-04_SEL-144_filing_16479e62_is_answered_the_merge_rou: old 8 (recorded), new 8
+replay seldon 26/30 2026-12-04_SEL-145_dispatch_regate_reports_a_merge_that_chan: old 8 (recorded), new 8
+replay seldon 27/30 2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_: old 8 (recorded), new 8
+replay seldon 28/30 2026-12-04_SEL-147_the_merge_gate_imports_the_branchs_own_se: old 8 (recorded), new 8
+replay seldon 29/30 2026-12-05_REVIEW-014_review_1183_changed_lines_of_seldon_co: old 8 (recorded), new 8
+replay seldon 30/30 2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_06: old 8 (recorded), new 8
+replay factory 1/30 2026-12-05_DIAG-014_why_the_failure_class_kind_session_stop_: old 8 (recorded), new 8
+replay factory 2/30 2026-12-05_OODA-282_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 3/30 2026-12-05_DIAG-015_why_the_failure_class_paths_factory_scri: old 8 (recorded), new 8
+replay factory 4/30 2026-12-05_FAC-266_the_spend_ceiling_lesson_is_recounted_fro: old 8 (recorded), new 8
+replay factory 5/30 2026-12-05_OODA-283_the_coordinators_check_in_found_6_change: old 8 (recorded), new 8
+replay factory 6/30 2026-12-05_FAC-267_review015s_queued_finding_a_broken_shelf_: old 8 (recorded), new 8
+replay factory 7/30 2026-12-05_FAC-268_a_refusal_for_a_wait_on_another_repositor: old 8 (recorded), new 8
+replay factory 8/30 2026-12-05_OODA-284_the_coordinators_check_in_found_5_change: old 8 (recorded), new 8
+replay factory 9/30 2026-12-05_OODA-285_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 10/30 2026-12-05_OODA-286_the_coordinators_check_in_found_1_change: old 8 (recorded), new 8
+replay factory 11/30 2026-12-05_OODA-287_the_coordinators_check_in_found_1_change: old 8 (recorded), new 8
+replay factory 12/30 2026-12-05_OODA-288_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 13/30 2026-12-05_OODA-289_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 14/30 2026-12-05_OODA-290_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 15/30 2026-12-05_OODA-291_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 16/30 2026-12-05_OODA-292_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 17/30 2026-12-05_OODA-293_the_coordinators_check_in_found_1_change: old 8 (recorded), new 8
+replay factory 18/30 2026-12-05_FAC-269_the_top_up_lesson_is_recounted_from_the_f: old 8 (recorded), new 8
+replay factory 19/30 2026-12-04_FAC-241R_read_sel_112_s_answer_to_filing_dd54e2e6: old 8 (recorded), new 8
+replay factory 20/30 2026-12-05_OODA-294_the_coordinators_check_in_found_8_change: old 8 (recorded), new 8
+replay factory 21/30 2026-12-05_FAC-270_the_class_trigger_does_not_count_a_fix_a_: old 8 (recorded), new 8
+replay factory 22/30 2026-12-04_FAC-243R_read_sel_115_s_answer_to_filing_0ce7f383: old 8 (recorded), new 8
+replay factory 23/30 2026-12-05_OODA-295_the_coordinators_check_in_found_8_change: old 8 (recorded), new 8
+replay factory 24/30 2026-12-04_FAC-264_filings_0cb59fb7_and_de4c18d2_are_answere: old 8 (recorded), new 8
+replay factory 25/30 2026-12-05_FAC-271_the_disk_tool_measures_what_holds_the_vol: old 8 (recorded), new 8
+replay factory 26/30 2026-12-05_OODA-297_the_coordinators_check_in_found_6_change: old 8 (recorded), new 8
+replay factory 27/30 2026-12-05_FAC-272_a_fix_s_line_counts_in_the_class_it_names: old 8 (recorded), new 8
+replay factory 28/30 2026-12-05_OODA-298_the_coordinators_check_in_found_2_change: old 8 (recorded), new 8
+replay factory 29/30 2026-12-05_FAC-273_the_anti_patterns_page_records_diag013s_c: old 8 (recorded), new 8
+replay factory 30/30 2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_co: old 8 (recorded), new 8
+replay critical-thinking-ai 1/30 2026-12-02_REVIEW-008-F1_the_ctai054_repair_writers_check_th: old 2 (recorded), new 3
+replay critical-thinking-ai 2/30 2026-12-02_REVIEW-008-F2_evidence_notes_and_chapter_states_m: old 3 (recorded), new 4
+replay critical-thinking-ai 3/30 2026-12-02_CTAI-061_squiddy_sq_168_admit_the_five_held_works: old 3 (recorded), new 3
+replay critical-thinking-ai 4/30 2026-12-02_CTAI-060_the_books_order_of_work_is_written_as_th: old 5 (recorded), new 7
+replay critical-thinking-ai 5/30 2026-12-02_CTAI-060R_ctai_060_lands_from_its_kept_branch_its: old 3 (recorded), new 4
+replay critical-thinking-ai 6/30 2026-12-02_ctai_062_the_thin_and_missing_chapters_works_are_: old 8 (recorded), new 8
+replay critical-thinking-ai 7/30 2026-12-02_CTAI-063_the_red_and_green_buttons_works_go_into_: old 7 (recorded), new 8
+replay critical-thinking-ai 8/30 2026-12-02_CTAI-064_what_ctai_062_held_is_admitted_extracted: old 5 (recorded), new 6
+replay critical-thinking-ai 9/30 2026-12-02_CTAI-065_chapters_1_and_9_get_their_points_listed: old 8 (recorded), new 8
+replay critical-thinking-ai 10/30 2026-12-03_REVIEW-009_review_7783_changed_lines_of_critical-: old 3 (recorded), new 3
+replay critical-thinking-ai 11/30 2026-12-03_REVIEW-009-F1_finished_checkpoints_answer_their_p: old 3 (recorded), new 4
+replay critical-thinking-ai 12/30 2026-12-03_REVIEW-009-F2_spliced_claims_are_refused_by_every: old 5 (recorded), new 6
+replay critical-thinking-ai 13/30 2026-12-03_CTAI-066_chapters_14_and_3_get_their_points_liste: old 8 (recorded), new 8
+replay critical-thinking-ai 14/30 2026-12-03_REVIEW-010_review_665_changed_lines_of_critical-t: old 2 (recorded), new 3
+replay critical-thinking-ai 15/30 2026-12-03_CTAI-067_the_works_ctai066_named_for_chapters_3_a: old 8 (recorded), new 8
+replay critical-thinking-ai 16/30 2026-12-03_REVIEW-010-F1_chapter_1s_promise_lists_every_rate: old 4 (recorded), new 5
+replay critical-thinking-ai 17/30 2026-12-03_CTAI-068_the_red_in_ctai067s_merge_gate_is_reprod: old 2 (recorded), new 3
+replay critical-thinking-ai 18/30 2026-12-03_CTAI-069_phase_2_of_the_verifier_takes_its_identi: old 3 (recorded), new 4
+replay critical-thinking-ai 19/30 2026-12-03_CTAI-070_what_ctai067_held_for_chapter_3_is_admit: old 7 (recorded), new 8
+replay critical-thinking-ai 20/30 2026-12-03_CTAI-071_a_graph_extends_a_base_class_with_attrib: old 6 (recorded), new 7
+replay critical-thinking-ai 21/30 2026-12-03_CTAI-072_ctai056s_count_reads_the_points_ctai057_: old 8 (recorded), new 8
+replay critical-thinking-ai 22/30 2026-12-04_REVIEW-011_review_2492_changed_lines_of_critical-: old 2 (recorded), new 3
+replay critical-thinking-ai 23/30 2026-12-04_REVIEW-011-F1_a_carried_release_is_proved_from_it: old 1 (recorded), new 2
+replay critical-thinking-ai 24/30 2026-12-04_REVIEW-011-F2_refusals_are_recorded_in_one_shape_: old 6 (recorded), new 7
+replay critical-thinking-ai 25/30 2026-12-05_CTAI-078_ctai_074_s_wait_on_squiddy_sq_183_is_lif: old 8 (replayed), new 5
+replay critical-thinking-ai 26/30 2026-12-04_CTAI-074_retire_scripts_ctai011_buckets_py_and_sc: old 6 (recorded), new 7
+replay critical-thinking-ai 27/30 2026-12-05_REVIEW-012_review_585_changed_lines_of_critical-t: old 2 (recorded), new 3
+replay critical-thinking-ai 28/30 2026-12-04_CTAI-075_squiddy_retire_and_maintain_to_texts_hel: old 1 (recorded), new 2
+replay critical-thinking-ai 29/30 2026-12-04_CTAI-076_a_wrong_descriptive_field_of_an_in_graph: old 5 (recorded), new 6
+replay critical-thinking-ai 30/30 2026-12-05_CTAI-079_chapter_2_cheap_answers_expensive_truth_: old 7 (recorded), new 8
+{
+ "seldon": {
+  "tasks": 30,
+  "old_recorded": 30,
+  "old_hits": 237,
+  "new_hits": 240,
+  "old_opened": 31,
+  "new_opened": 44,
+  "old_empty": 0,
+  "new_empty": 0,
+  "consulted": 35,
+  "consulted_in_old": 4,
+  "consulted_in_new": 4
+ },
+ "factory": {
+  "tasks": 30,
+  "old_recorded": 30,
+  "old_hits": 240,
+  "new_hits": 240,
+  "old_opened": 22,
+  "new_opened": 25,
+  "old_empty": 0,
+  "new_empty": 0,
+  "consulted": 54,
+  "consulted_in_old": 8,
+  "consulted_in_new": 10
+ },
+ "critical-thinking-ai": {
+  "tasks": 30,
+  "old_recorded": 29,
+  "old_hits": 141,
+  "new_hits": 161,
+  "old_opened": 28,
+  "new_opened": 36,
+  "old_empty": 0,
+  "new_empty": 0,
+  "consulted": 58,
+  "consulted_in_old": 12,
+  "consulted_in_new": 16
+ }
+}

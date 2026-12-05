@@ -747,8 +747,14 @@ recall:
     # Part C's replay: at 4 and 3, stage 2 handed seldon 63 hits its sessions opened once and factory 93 opened 4
     # times, and stage 3 handed 71 opened twice; at 1 and 0 the sessions opened more of fewer hits (seldon 53 of
     # 233 against 43 of 214; factory 21 of 189 against 15 of 193). docs/evidence/sel060/replay_sweep.md.
+    # SEL-061 Part B.1 (docs/evidence/sel061/part_b.md): on the week's handed hits the file stage was opened 5.0% (20 of
+    # 398, Wilson 95% 3.3 to 7.6%), above SEL-060's 2.2% bar for removing it, so it keeps its one slot.
     max_file_hits: 1
     max_issue_hits: 0
+    # SEL-061 Part B.2 (AD-031-R8): the RESULT of the latest earlier task with the same code prefix (OODA-279 for
+    # OODA-280), handed after what the task cites. Sessions not handed it opened it 20.6% of the time (131 of 637),
+    # four times the file stage's handed rate. Absent or 0: off. docs/evidence/sel061/part_b.md, replay.md.
+    max_previous_hits: 1
     # "A blocked or re-filed task of the same kind in the last thirty days" (the task's own words).
     dead_end_days: 30
     # Lexical hits only above these shared-term counts, per kind; null: no lexical hit of that kind. Part A:
