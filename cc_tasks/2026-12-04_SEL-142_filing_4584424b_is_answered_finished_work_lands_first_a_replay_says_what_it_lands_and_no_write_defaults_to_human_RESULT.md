@@ -209,6 +209,8 @@ them and the task had no network.
     **Lands:** <the blocked task's number, 8-hex id or cc_tasks stem>
 
 For example, `**Lands:** REVIEW-006-F1` or `**Lands:** 28f6ff9e`.
+- The ref resolves in the graph of the repository the replay is filed into, which is the blocked task's own
+  repository (squiddy for REVIEW-006-F1). A cross-repository `<repo>:<ref>` form is not read.
 - At `seldon cc file` / `cc register` it writes a `lands` edge from the replay to the blocked task, with properties
   `branch` (the blocked task's kept branch) and `via: header`.
 - A replay with no header that names the kept branch `worktree-<...>` in its text also gets the edge (`via: branch`).
