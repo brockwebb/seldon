@@ -1,3 +1,4 @@
+seq: 525
 event: amend
 id: seldon:AD-038-R12
 date: '2026-12-04'
@@ -13,3 +14,5 @@ amendment:
   text: 'Amendment 25.1 (docs/design/AD-038_ADDENDUM_25_a_task_above_the_band_is_refused_at_registration_and_alarmed_on_its_first_pass.md): registration resolves the standing band at the moment it registers and refuses a task file whose declared Spend is above it as above_band, naming the declared tokens, the band and standing_band_ref; an unresolvable band refuses as dispatch_config_unreadable; a Kind: filing is not held to it; the pass keeps c4 for a band that moves later; above_band raises dispatch_stuck on its first refused pass, with declared_tokens, standing_band and band_ref in the payload. An above_band refusal is the filer''s to re-file within the band; the operator is asked only when the work cannot be split under it.'
 written_by: seldon decision 0.1.0
 provisional_id: e5b306e2766a5208a3e95b9127a8365fb2755097c94e72b32dbcd9676dab78cb
+prev_hash: aa0bf0145d564d424bc6be5883c9fca4213b09f8d4973555cbf4686ea1b5ca0e
+record_hash: dbc6347d15ca4ff6c9fb6c1a4c8d8f72420e4ea01019318e184faa9bb330eb72
