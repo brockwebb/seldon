@@ -19,7 +19,7 @@ Recall used: seldon:AD-034-R46, seldon:AD-036-R16, seldon:2026-12-03_SEL-124_sel
 - The SEL-098 RESULT, AD-038-R48, SEL-126, SEL-067 ADDENDUM 01 and AD-029 did not change the approach (no registered
   header was edited; `fifo`'s signature was kept, so SEL-098's 2-argument fakes in other tests still work).
 
-Spend: SPEND_PENDING (measured by `seldon dispatch part-complete` at the Part boundaries, written below once read).
+Spend: 249,397 tokens at the Part C boundary (`seldon dispatch part-complete`, wall 5,554 s), against the 1.4M estimate.
 
 ## Part A: finished work waiting to land goes first under `declared` too
 
@@ -190,7 +190,9 @@ left for a task whose Touches name those files.
 - The `"human"` literals listed under Part C, outside Touches.
 - The SRPT, SPT and Kanban citations are unverified (Network `none`).
 
-**Returns:** filed by `seldon cc return` after this RESULT was committed; RETURN_PENDING.
+**Returns:** `seldon cc return 5c1ea701` filed factory OODA-309 (task `8344d022`,
+`factory/cc_tasks/2026-12-05_OODA-309_filing_4584424b_is_answered_finished_work_waiting_to_land_goes_first_a.md`).
+Filing `4584424b` stays open until this task merges (`filings_close_at_merge`).
 
 ## For factory
 
