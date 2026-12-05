@@ -1,0 +1,303 @@
+$ (cwd /tmp/sel147-repro) /bin/sh -c 'python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q -p no:cacheprovider tests/test_dispatch_serial_transcript.py tests/test_sel114_supervisor_lost.py'
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+____ test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_a_finished_task_whose_sup0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x305af0fb0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_landed")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_a_finished_task_whose_sup0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x305af0fb0>
+stem = 'sel114_lost_landed'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+__________ test_planted_control_a_holder_that_is_alive_is_left_alone ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_holder_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x30948c6b0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_a_holder_that_is_alive_is_left_alone(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_alive")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_holder_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x30948c6b0>
+stem = 'sel114_lost_alive'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+___ test_regate_lands_a_task_blocked_released_unfinished_before_this_landed ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_regate_lands_a_task_block0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117c93080>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_regate_lands_a_task_blocked_released_unfinished_before_this_landed(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_regate")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_regate_lands_a_task_block0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x117c93080>
+stem = 'sel114_lost_regate'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+________ test_planted_control_a_session_that_did_not_exit_0_is_blocked _________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_session0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309483f80>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_a_session_that_did_not_exit_0_is_blocked(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_exit1")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_session0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309483f80>
+stem = 'sel114_lost_exit1'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+____________ test_planted_control_an_unpassed_stop_gate_is_blocked _____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_an_unpass0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309468ce0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_an_unpassed_stop_gate_is_blocked(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_gate")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_an_unpass0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309468ce0>
+stem = 'sel114_lost_gate'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+_____ test_planted_control_a_branch_without_a_committed_result_is_blocked ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_branch_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309563d10>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_planted_control_a_branch_without_a_committed_result_is_blocked(tmp_path, neo4j_driver, dc, monkeypatch):
+>       w = _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, "sel114_lost_noresult")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel114_supervisor_lost.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_planted_control_a_branch_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x309563d10>
+stem = 'sel114_lost_noresult'
+
+    def _died_at_its_merge(tmp_path, neo4j_driver, dc, monkeypatch, stem: str) -> dict:
+        """A session that finished green, whose merge never ran: the state a dead supervisor leaves."""
+        p = make_project(tmp_path)
+        add_task(p, stem, PARTS)
+        tid = register(p, neo4j_driver, dc, stem, "2026-12-02T00:00:00Z")
+        write_stub(p, {stem: {"write": {"out/work.txt": "work\n"}, "part_complete": ["A"], "stop_hook": True,
+                              "exit": 0}})
+    
+        def die(*a, **k):
+            raise SupervisorDied(SUPERVISOR_DEATH)
+        with monkeypatch.context() as m:
+            m.setattr(W, "_merge", die)
+>           with pytest.raises(SupervisorDied):
+E           Failed: DID NOT RAISE <class 'tests.test_sel114_supervisor_lost.SupervisorDied'>
+
+tests/test_sel114_supervisor_lost.py:73: Failed
+_ test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_max_parallel_1_reproduces0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+clean_test_db = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x30956f8c0>
+dispatch_extra = {'max_parallel': 1}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel": 1}],
+                             ids=["no_key", "max_parallel_1"])
+    def test_max_parallel_1_reproduces_the_recorded_serial_transcript(
+            tmp_path, neo4j_driver, clean_test_db, monkeypatch, dispatch_extra):
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+        transcript = _scenario(tmp_path, neo4j_driver, dispatch_extra)
+        if os.getenv(RECORD_ENV) == "1":
+            if dispatch_extra:
+                pytest.skip("recording uses the no-key run only")
+            FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+            FIXTURE.write_text(transcript, encoding="utf-8")
+            pytest.skip(f"recorded {FIXTURE}")
+>       assert transcript == FIXTURE.read_text(encoding="utf-8")
+E       AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'
+E         
+E         Skipping 199 identical leading characters in diff, use -v to show
+E         - mits_tried, artifact_state_changed, artifact_updated, dispatch_launched <HEX-1> — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> <HEX-4>
+E         ?           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  -----
+E         + mits_tried - — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> <HEX-4>
+E         ?           ^ +++
+E           push: pushed 2 commit(s)...
+E         
+E         ...Full output truncated (138 lines hidden), use '-vv' to show
+
+tests/test_dispatch_serial_transcript.py:228: AssertionError
+____ test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key] _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6294/test_max_parallel_1_reproduces1')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x30940b560>
+clean_test_db = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x3094c00e0>
+dispatch_extra = {}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel": 1}],
+                             ids=["no_key", "max_parallel_1"])
+    def test_max_parallel_1_reproduces_the_recorded_serial_transcript(
+            tmp_path, neo4j_driver, clean_test_db, monkeypatch, dispatch_extra):
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+        transcript = _scenario(tmp_path, neo4j_driver, dispatch_extra)
+        if os.getenv(RECORD_ENV) == "1":
+            if dispatch_extra:
+                pytest.skip("recording uses the no-key run only")
+            FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+            FIXTURE.write_text(transcript, encoding="utf-8")
+            pytest.skip(f"recorded {FIXTURE}")
+>       assert transcript == FIXTURE.read_text(encoding="utf-8")
+E       AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'
+E         
+E         Skipping 199 identical leading characters in diff, use -v to show
+E         - mits_tried, artifact_state_changed, artifact_updated, dispatch_launched <HEX-1> — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> <HEX-4>
+E         ?           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  -----
+E         + mits_tried - — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> <HEX-4>
+E         ?           ^ +++
+E           push: pushed 2 commit(s)...
+E         
+E         ...Full output truncated (138 lines hidden), use '-vv' to show
+
+tests/test_dispatch_serial_transcript.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel114_supervisor_lost.py::test_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_a_holder_that_is_alive_is_left_alone
+FAILED tests/test_sel114_supervisor_lost.py::test_regate_lands_a_task_blocked_released_unfinished_before_this_landed
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_a_session_that_did_not_exit_0_is_blocked
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_an_unpassed_stop_gate_is_blocked
+FAILED tests/test_sel114_supervisor_lost.py::test_planted_control_a_branch_without_a_committed_result_is_blocked
+FAILED tests/test_dispatch_serial_transcript.py::test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]
+FAILED tests/test_dispatch_serial_transcript.py::test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]
+8 failed in 145.47s (0:02:25)

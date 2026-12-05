@@ -25,10 +25,15 @@ The seed: with pytest-randomly loaded and no seed on the command line (its optio
 usage error). A command line that set a seed (or `last`) keeps it (`seed_source: gate_command`); `-p no:randomly` or
 no randomly is `seed_source: randomly_not_loaded`, with no seed.
 
-On configure the controller restores `PYTEST_ADDOPTS` and `PYTHONPATH` to what they were before the runner added to
-them and drops the prefix, so a pytest a test starts (seldon's own tests run pytest in scratch projects) neither loads
-this plugin nor writes into the gate's record. xdist workers start after configure and so inherit the restored
-environment; they get the seed through randomly's own `workerinput`.
+On configure the controller restores `PYTEST_ADDOPTS` to what it was before the runner added to it, drops this
+module's own directory from `PYTHONPATH`, and drops the prefix, so a pytest a test starts (seldon's own tests run
+pytest in scratch projects) neither loads this plugin nor writes into the gate's record. xdist workers start after
+configure and so inherit the restored environment; they get the seed through randomly's own `workerinput`.
+
+SEL-147: `PYTHONPATH` loses only the runner's entry. It was restored whole to the runner's saved value, which also
+removed what the gate command itself had put there (seldon's puts the tree first), so every subprocess a test started
+in another directory imported the installed seldon, not the branch's (SEL-136's red merge gate). Pinned by
+tests/test_gate_pythonpath_is_absolute.py.
 """
 from __future__ import annotations
 
@@ -58,6 +63,26 @@ def _restore(name: str, saved_name: str) -> None:
         os.environ.pop(name, None)
     else:
         os.environ[name] = saved
+
+
+def _drop_own_dir_from_pythonpath() -> None:
+    """Remove the one `PYTHONPATH` entry the runner added (this module's scratch directory) and keep every other
+    entry, including those the gate command added before or after it. When nothing else is left, `PYTHONPATH` goes
+    back to what the runner saved (unset when it had none)."""
+    saved = os.environ.get(ORIG_PYTHONPATH_ENV)
+    if saved is None:
+        return
+    own = os.path.dirname(os.path.abspath(__file__))
+    parts = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    for i, p in enumerate(parts):
+        if p and os.path.abspath(p) == own:
+            del parts[i]
+            break
+    if any(parts):
+        os.environ.pop(ORIG_PYTHONPATH_ENV, None)
+        os.environ["PYTHONPATH"] = os.pathsep.join(parts)
+    else:
+        _restore("PYTHONPATH", ORIG_PYTHONPATH_ENV)
 
 
 def _write_json(path: str, body: dict) -> None:
@@ -142,7 +167,7 @@ def pytest_configure(config):
     for name in (PREFIX_ENV, SEED_ENV):
         os.environ.pop(name, None)
     _restore("PYTEST_ADDOPTS", ORIG_ADDOPTS_ENV)
-    _restore("PYTHONPATH", ORIG_PYTHONPATH_ENV)
+    _drop_own_dir_from_pythonpath()
 
     base = f"{prefix}.p{os.getpid()}"
     meta = {"pid": os.getpid(), "rootdir": str(config.rootpath), "args": list(config.invocation_params.args),

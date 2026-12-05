@@ -223,7 +223,7 @@ dispatch:
   # The re-gate (AD-034 decision 3): run in the task's worktree when main changed a file the task changed, before the
   # fast-forward. Without one such a task is blocked `regate_unavailable`. DISP-002 Part A step 2 needs it: DISP-001R's
   # branch is merged over main's later changes to the dispatcher, and the task orders the full suite on that merge.
-  # The worktree's own code (PYTHONPATH=.) is what is tested, with the primary's credentials (.env is gitignored).
+  # The worktree's own code (first on PYTHONPATH) is what is tested, with the primary's credentials (.env is gitignored).
   # SEL-050, Issue d6040ce8: nothing is deselected; the pa002 rebuild test builds its own library (live run by hand).
   # SEL-049: `-n 6` (pytest-xdist; the scoped tier's `test_command` below already runs at `-n 4`). Measured basis,
   # SEL-047 (docs/evidence/sel047/README.md Part B), the same afternoon under the same neighbour's load: serial 7,463 s,
@@ -235,8 +235,18 @@ dispatch:
   # recorder from a scratch directory on PYTHONPATH (SEL-094's gate recorder), and a bare `PYTHONPATH=.` replaced it, so
   # every gate stopped at pytest's start-up with "Error importing plugin seldon_gate_recorder" (found by the SEL-094
   # prior-art task, 2026-12-02; pinned by tests/test_gate_commands_load_the_recorder.py).
+  # SEL-147: the first entry is the worktree's ABSOLUTE path, `$(pwd -P)`, not `.`. A relative PYTHONPATH entry is
+  # resolved against the current directory of each process that reads it (CPython's `site.removeduppaths`), and the
+  # launch line's hooks run `python -P -m seldon` in each scenario's own project directory, where `.` names nothing: they
+  # imported the primary's installed seldon (main), so SEL-136's new plant `none_mcp_resource` went through main's gate
+  # and every launch in its merge gate was refused `limit_control_failed` (154 failed, 5121 passed; record
+  # logs/dispatch/2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource_tools.gate.log; reproduced in
+  # docs/evidence/gate_pythonpath/reproduction.md). The runner (`gate_plan.run`) runs this through `/bin/sh -c` with
+  # its cwd at the tree, so `pwd -P` (POSIX: the physical cwd, from no variable) names the tree; `$PWD` is not used
+  # because the shell inherits the dispatcher's PWD and whether it resets one that names another directory is left to
+  # each shell. Pinned by tests/test_gate_pythonpath_is_absolute.py.
   gate_command: >-
-    python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"
+    python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH="$(pwd -P)${PYTHONPATH:+:$PYTHONPATH}"
     python -m pytest tests/ -q
     -p no:cacheprovider -n 6
   # SEL-070 (REVIEW-002 F-10, AD-034-R26 as amended by ADDENDUM 17): what proves a seldon task's work at the merge. A
@@ -344,9 +354,11 @@ dispatch:
           - tests/test_pa002_release_resolve.py
     # The selected files run as the full tier does (the worktree's own code, the primary's credentials), at -n 4: the
     # documents slice is 23 files and about 560 tests, where xdist's start-up is repaid. PYTHONPATH keeps the runner's
-    # after `.`, as `gate_command` above does, so the per-test recorder loads.
+    # after the tree, as `gate_command` above does, so the per-test recorder loads. SEL-147: the tree goes first by its
+    # absolute path, `$(pwd -P)`, not `.`, for `gate_command`'s reason above (a relative entry names each subprocess's
+    # own cwd, so the hooks the launch tests start imported main's installed seldon; SEL-136's red merge gate).
     test_command: >-
-      python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=".${PYTHONPATH:+:$PYTHONPATH}"
+      python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH="$(pwd -P)${PYTHONPATH:+:$PYTHONPATH}"
       python -m pytest -q
       -p no:cacheprovider -n 4 {tests}
     # Nightly, SEL-041's default. Since SEL-055 (AD-034-R38) it is the schedule of the full suite ON MAIN: an idle pass
