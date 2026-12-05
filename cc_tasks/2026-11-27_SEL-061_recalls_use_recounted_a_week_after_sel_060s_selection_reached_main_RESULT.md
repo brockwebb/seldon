@@ -3,7 +3,7 @@
 **Date:** 2026-12-05. **Session:** Claude Code (headless), worktree `worktree-compiled-discovering-shore`, task
 2098b773. **Addenda:** none (globbed `*SEL-061*ADDENDUM*`: no match). **Premises:** the date is 2026-12-05, and
 seldon.yaml has `mode: touch`.
-**Tokens** (`part_complete`, cumulative): A 182,545; B in its record. Estimate 0.3M. **Model calls:** none in the
+**Tokens** (`part_complete`, cumulative): A 182,545; B 188,151. Estimate 0.3M. **Model calls:** none in the
 code or the measurement. **Network:** none.
 **Not merged, not completed:** the dispatcher's.
 
