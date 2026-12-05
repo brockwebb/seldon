@@ -60,7 +60,9 @@ the declared tokens, the band and `standing_band_ref`. A band that cannot be res
 `dispatch_config_unreadable`, as a `dispatch:` block that does not load does. A `**Kind:** filing` file is not held to
 the band. The pass keeps c4 for a band that moves down after registration, and its c4 carries the same message. A
 candidate refused `above_band` raises `dispatch_stuck` on its first refused pass. The threshold is in the kit default,
-and in the keys a copied project map cannot leave out (SEL-022's rule), so squiddy's `{dirty_tree: 1}` gets it. A
+and in the keys a copied project map cannot leave out (SEL-022's rule). So the four consumers that carry the copied
+`{dirty_tree: 1}` map (factory, hazbrief-mcp, critical-thinking-ai and ai-readiness-kg, read 2026-12-04) get it, and so
+does squiddy, which names no map. A
 project that names `above_band` keeps its own value. The `dispatch_stuck` payload for it carries `declared_tokens`,
 `standing_band` and `band_ref`, and its notification states both numbers.
 

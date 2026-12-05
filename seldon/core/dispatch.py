@@ -866,8 +866,9 @@ STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT = {"dirty_tree": 1, "api_key_present": 1
 #: 300 s poll: 25 passes, 7,500 s. A project that names `environment_in_flight` keeps its own value.
 PRODUCER_WINDOW_BOUND_S = 7200
 ENVIRONMENT_WAIT_PASSES_DEFAULT = 25
-#: SEL-140: `above_band` is here too, for SEL-022's reason: squiddy, the consumer that motivated it, carries the copied
-#: `{dirty_tree: 1}` map, and without this would still alarm after three passes.
+#: SEL-140: `above_band` is here too, for SEL-022's reason: factory, hazbrief-mcp (HB-262's), critical-thinking-ai
+#: (CTAI-006's) and ai-readiness-kg carry the copied `{dirty_tree: 1}` map (read 2026-12-04), and without this would
+#: still alarm after three passes. squiddy (SQ-169's) names no map and gets the kit default above.
 STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1, "above_band": 1,
                                                 "environment_in_flight": ENVIRONMENT_WAIT_PASSES_DEFAULT}
 #: SEL-052 (factory's 2026-11-24 filing "a hold that waits on a person tells nobody"): a task in `blocked` is not a
