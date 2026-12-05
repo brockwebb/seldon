@@ -331,6 +331,33 @@ def rebase(worktree: Path, onto: str) -> dict:
     return {"ok": False, "conflicts": conflicts, "stderr": (r.stderr or r.stdout).strip()}
 
 
+def branch_merge_commits(worktree: Path, main: str) -> list:
+    """SEL-143 (AD-037-R31): the merge commits `rebase` would drop from this branch, newest first.
+
+    The range is the merge round's own: `git merge-base HEAD <main>`..HEAD, the commits the round replays onto main.
+    A merge commit in it is dropped by the round's plain `git rebase` (git-rebase(1): "By default, a rebase will
+    simply drop merge commits from the todo list"), and any conflict it resolved is met again commit by commit. A
+    merge commit at or before the fork is main's own history and is not the branch's.
+
+    Returns `[{sha, short, subject}]`. Raises RuntimeError when git cannot read the range (no common ancestor, an
+    unknown `main`), so a caller never reads "no merges" from a failed read.
+    """
+    fork = git(worktree, "merge-base", "HEAD", main)
+    if fork.returncode != 0 or not fork.stdout.strip():
+        raise RuntimeError(f"git merge-base HEAD {main} failed in {worktree}: {(fork.stderr or '').strip()}")
+    # An 8-character short sha, the length every seldon record quotes; git lengthens it only when it is ambiguous.
+    r = git(worktree, "log", "--merges", "--abbrev=8", "--format=%H%x00%h%x00%s",
+            f"{fork.stdout.strip()}..HEAD")
+    if r.returncode != 0:
+        raise RuntimeError(f"git log --merges failed in {worktree}: {(r.stderr or '').strip()}")
+    out = []
+    for line in r.stdout.splitlines():
+        sha, short, subject = (line.split("\x00") + ["", ""])[:3]
+        if sha:
+            out.append({"sha": sha, "short": short, "subject": subject})
+    return out
+
+
 def union_files(repo: Path, paths: list) -> list:
     """The subset of `paths` git merges with the union driver (`merge=union` in
     `.gitattributes`). The attribute is the one source of truth for "append-only": the files

@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-037-R31
+date: '2026-12-05'
+decided_by: cc:5370ff56
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_12_a_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md:31: AD-037-R31'
+- cc_tasks/2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md
+reason: 'SEL-143: AD-037 ADDENDUM 12, AD-037-R31 (factory filing a9104ae4)'
+kind: decision
+status: accepted
+statement: 'A dispatched session''s worktree branch that carries a merge commit past its fork from the dispatch branch is refused at the session''s own finish: the Stop gate blocks it and `seldon dispatch part-complete` refuses to record the Part, each naming the merge commit''s 8-character sha and the remedy (bring the work in as replayed or squashed commits)'
+source:
+  path: docs/design/AD-037_ADDENDUM_12_a_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md
+  lines:
+  - 31
+  - 37
+  sha256: f17cb641a943278e2547f7327c583f35d31589b45947289a794f300bb004bea1
+  text: |-
+    - **AD-037-R31. A dispatched session's worktree branch that carries a merge commit past its fork from the dispatch branch is refused at the session's own finish: the Stop gate blocks it and `seldon dispatch part-complete` refuses to record the Part, each naming the merge commit's 8-character sha and the remedy (bring the work in as replayed or squashed commits).**
+      The range is the merge round's own, `git merge-base HEAD <dispatch branch>`..HEAD (`worktree.branch_merge_commits`),
+      so a merge commit in main's history at or before the fork is never counted. In the Stop gate the refusal is a
+      failure like a failing check, under the same ceiling and no-progress rules, judged whether or not a Part was
+      declared, and recorded on `stop_gate` as `merge_commits` (`[]` when judged and none). Outside a dispatched branch
+      worktree, or when git cannot read the range (said on stderr), it is not judged: the merge round still meets the
+      conflict, so nothing is merged on faith. The merge round is unchanged; a linear branch passes exactly as before.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_12_a_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md
+  anchor: AD-037-R31
+consumer:
+- cc_tasks/2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md
+written_by: seldon decision 0.1.0
+provisional_id: ac54d22a7cfa35806578c932799edf3721081e8568601c516a72ded153da2725

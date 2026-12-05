@@ -1,0 +1,120 @@
+FFFF.F.F                                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_merge_commits_names_only_merges_past_the_fork ______________
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_merge_commits_names_only_0/proj')
+
+    def test_merge_commits_names_only_merges_past_the_fork(project):
+        _commit_fixture(project)
+        # main's own history carries a merge commit before the launch: it is not the session's.
+        git(project, "checkout", "-q", "-b", "old", "main")
+        _commit(project, "old.txt", "old\n", "old work")
+        git(project, "checkout", "-q", "main")
+        git(project, "merge", "-q", "--no-ff", "-m", "main's own merge", "old")
+        wt = _worktree(project)
+>       assert WT.branch_merge_commits(wt, "main") == [], "a merge at or before the fork is main's history"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.worktree' has no attribute 'branch_merge_commits'
+
+tests/test_merge_commit_refused_at_finish.py:63: AttributeError
+___________ test_the_refusal_message_names_the_commit_and_the_remedy ___________
+
+    def test_the_refusal_message_names_the_commit_and_the_remedy():
+>       msg = Q.merge_commit_refusal([{"sha": "9a2c5394" + "0" * 32, "short": "9a2c5394", "subject": "merge kept"}],
+              ^^^^^^^^^^^^^^^^^^^^^^
+                                     "main")
+E       AttributeError: module 'seldon.core.stations' has no attribute 'merge_commit_refusal'
+
+tests/test_merge_commit_refused_at_finish.py:71: AttributeError
+_________ test_the_stop_gate_refuses_a_branch_carrying_a_merge_commit __________
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_the_stop_gate_refuses_a_b0/proj')
+
+    def test_the_stop_gate_refuses_a_branch_carrying_a_merge_commit(project):
+        _commit_fixture(project)
+        wt = _worktree(project)
+        merge = _side_branch_merged_into(wt, project)
+        decision = _stop(project, cwd=wt)
+>       assert decision is not None and decision["decision"] == "block", decision
+E       AssertionError: None
+E       assert (None is not None)
+
+tests/test_merge_commit_refused_at_finish.py:84: AssertionError
+________________ test_a_linear_branch_passes_exactly_as_before _________________
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_a_linear_branch_passes_ex0/proj')
+
+    def test_a_linear_branch_passes_exactly_as_before(project):
+        """The negative control (AD-038-R6)."""
+        _commit_fixture(project)
+        wt = _worktree(project)
+        _commit(wt, "made.txt", "x\n", "the work")
+        assert _stop(project, cwd=wt) is None
+        gate = _records(project, Q.EVENT_STOP_GATE)[-1]["payload"]
+>       assert gate["verdict"] == "pass" and gate["merge_commits"] == []
+                                             ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'merge_commits'
+
+tests/test_merge_commit_refused_at_finish.py:105: KeyError
+_________ test_part_complete_refuses_a_branch_carrying_a_merge_commit __________
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_part_complete_refuses_a_b0/proj')
+
+    def test_part_complete_refuses_a_branch_carrying_a_merge_commit(project):
+        _commit_fixture(project)
+        wt = _worktree(project)
+        merge = _side_branch_merged_into(wt, project)
+        out = run_cli(wt, dispatch_group, ["part-complete", "--part", "A", "--task", "t"])
+>       assert out.exit_code != 0, out.output
+E       AssertionError: part_complete task-000 Part A: planned share 0.5, tokens so far 0, wall 4278349.5s; checks run in /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_part_complete_refuses_a_b0/proj/.claude/worktrees/w (worktree-w)
+E         
+E       assert 0 != 0
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_merge_commit_refused_at_finish.py:126: AssertionError
+__ test_the_filings_case_is_refused_at_the_finish_not_blocked_after_the_round __
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6226/test_the_filings_case_is_refus0/proj')
+
+    def test_the_filings_case_is_refused_at_the_finish_not_blocked_after_the_round(project):
+        """A kept branch and main both change `seldon.yaml`-like `conf.txt`; the session merges the kept branch and
+        resolves the conflict in the merge commit. Before SEL-143 the gate passed and the round's rebase onto a moved
+        main met the conflict again (`rebase_conflict`). Now the finish refuses it, and the replayed form passes the gate
+        and rebases clean."""
+        _commit_fixture(project)
+        _commit(project, "conf.txt", "a: 1\n", "conf")
+        git(project, "branch", "kept", "main")
+        kept = project / ".claude" / "worktrees" / "kept"
+        git(project, "worktree", "add", "-q", str(kept), "kept")
+        _commit(kept, "conf.txt", "a: 1\nkept: 1\n", "kept's line")
+        _commit(project, "conf.txt", "a: 1\nmain: 1\n", "main's line (SEL-102's, in the filing)")
+        wt = _worktree(project)
+        r = git(wt, "merge", "-q", "-m", "merge kept", "kept", check=False)
+        assert r.returncode != 0, "the merge must conflict for the reproduction to hold"
+        (wt / "conf.txt").write_text("a: 1\nmain: 1\nkept: 1\n", encoding="utf-8")
+        git(wt, "add", "conf.txt")
+        git(wt, "commit", "-q", "--no-edit")
+        merge = git(wt, "rev-parse", "HEAD").stdout.strip()
+    
+        # What the round did before: main moves (the dispatcher's own record commit), the plain rebase drops the merge.
+        _commit(project, "record.txt", "r\n", "the dispatcher's record commit")
+        probe = _worktree(project, "probe")
+        git(probe, "reset", "-q", "--hard", merge)
+        rb = WT.rebase(probe, git(project, "rev-parse", "main").stdout.strip())
+        assert rb["ok"] is False and rb["conflicts"] == ["conf.txt"], rb
+    
+        # Now the finish refuses it, naming the merge.
+        decision = _stop(project, cwd=wt)
+>       assert decision is not None and decision["decision"] == "block" and merge[:8] in decision["reason"], decision
+E       AssertionError: None
+E       assert (None is not None)
+
+tests/test_merge_commit_refused_at_finish.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_merge_commit_refused_at_finish.py::test_merge_commits_names_only_merges_past_the_fork
+FAILED tests/test_merge_commit_refused_at_finish.py::test_the_refusal_message_names_the_commit_and_the_remedy
+FAILED tests/test_merge_commit_refused_at_finish.py::test_the_stop_gate_refuses_a_branch_carrying_a_merge_commit
+FAILED tests/test_merge_commit_refused_at_finish.py::test_a_linear_branch_passes_exactly_as_before
+FAILED tests/test_merge_commit_refused_at_finish.py::test_part_complete_refuses_a_branch_carrying_a_merge_commit
+FAILED tests/test_merge_commit_refused_at_finish.py::test_the_filings_case_is_refused_at_the_finish_not_blocked_after_the_round
+6 failed, 2 passed in 32.95s

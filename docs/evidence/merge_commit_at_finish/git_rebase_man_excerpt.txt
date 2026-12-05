@@ -1,0 +1,11 @@
+       -r, --rebase-merges[=(rebase-cousins|no-rebase-cousins)],
+       --no-rebase-merges
+	   By default, a rebase will simply drop merge commits from the todo
+	   list, and put the rebased commits into a single, linear branch.
+	   With --rebase-merges, the rebase will instead try to preserve the
+	   branching structure within the commits that are to be rebased, by
+	   recreating the merge commits. Any resolved merge conflicts or
+	   manual amendments in these merge commits will have to be
+	   resolved/re-applied manually.  --no-rebase-merges can be used to
+	   countermand both the rebase.rebaseMerges config option and a
+	   previous --rebase-merges.

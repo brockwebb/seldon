@@ -254,7 +254,10 @@ def part_complete_command(part, task):
 
     AD-038-R4: the record carries the session's checkout (`cwd`) and `branch`, and the station runs the Part's
     checks there. Run from a linked worktree, the record is written to the PRIMARY checkout's event store, where
-    the dispatcher reads it (Issue 02d52bc4: checks ran in main while the work sat on a worktree branch)."""
+    the dispatcher reads it (Issue 02d52bc4: checks ran in main while the work sat on a worktree branch).
+
+    SEL-143 (AD-037-R31): refused, and nothing recorded, while the session's worktree branch carries a merge commit
+    past its fork from the dispatch branch; the message names the commit and the replay-or-squash remedy."""
     here = _session_tree(Path.cwd())
     project_dir = here["primary"]
     events = read_events(project_dir)
@@ -268,7 +271,14 @@ def part_complete_command(part, task):
     if part not in shares:
         raise click.ClickException(f"Part {part!r} is not in the task's **Parts:** header "
                                    f"({parts['error'] or sorted(shares)})")
-    used = S.session_tokens(project_dir / lp["log_path"]) if lp.get("log_path") else {"tokens": None}
+    # SEL-143 (AD-037-R31): a branch carrying a merge commit past its fork is refused here, before the Part is
+    # recorded complete, so the session learns it at its own boundary, not from the merge round's rebase_conflict.
+    branch_cfg = D.load_dispatch_config(project_dir)["branch"]
+    merges = _session_merges(project_dir, {"branch": branch_cfg}, here)
+    if merges:
+        raise click.ClickException(f"Part {part} is not recorded complete: "
+                                   f"{S.merge_commit_refusal(merges, branch_cfg)}; then run part-complete again")
+    used =S.session_tokens(project_dir / lp["log_path"]) if lp.get("log_path") else {"tokens": None}
     # SEL-040 (AD-034-R22): a resumed launch counts the tokens its interrupted sessions spent.
     from seldon.core.interruption import launch_prior_tokens
     prior = launch_prior_tokens(lp)
@@ -510,6 +520,25 @@ def _session_dirt(project_dir: Path, cfg: dict, tree: dict, lp: dict, events: li
         return None
 
 
+def _session_merges(project_dir: Path, cfg: dict, tree: dict) -> list | None:
+    """SEL-143 (AD-037-R31, factory filing a9104ae4): the merge commits the merge round's plain `git rebase` would
+    drop from the session's branch (`worktree.branch_merge_commits` against the dispatch branch, the round's own
+    `merge-base HEAD <main>`..HEAD range).
+
+    None (not judged) outside a dispatched branch worktree, as `_session_dirt`. A failed read is said aloud and not
+    judged: the merge round still meets the conflict, so nothing is lost by not refusing here."""
+    from seldon.core import worktree as WT
+    cwd = Path(tree.get("cwd") or "")
+    if not tree.get("branch") or not cwd.is_dir() or cwd.resolve() == Path(project_dir).resolve():
+        return None
+    try:
+        return WT.branch_merge_commits(cwd, cfg["branch"])
+    except RuntimeError as exc:
+        click.echo(f"merge-commit check: the branch's merges were not read ({exc}); the merge round still rebases",
+                   err=True)
+        return None
+
+
 @dispatch_group.command("stop-gate", hidden=True)
 @click.option("--project", "project", required=True, type=click.Path(exists=True, file_okay=False),
               help="the primary checkout, whose event store the dispatcher reads")
@@ -545,7 +574,8 @@ def stop_gate_command(project):
                       stop_hook_active=bool(hook.get("stop_hook_active")), floor=floor, gate=gate, dirt=dirt,
                       read_dirt=(lambda: _session_dirt(project_dir, cfg, tree, lp, events)) if dirt is not None
                       else None,
-                      emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()))
+                      emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()),
+                      merges=_session_merges(project_dir, cfg, tree), main=cfg["branch"])
     gate = _emit(project_dir, S.EVENT_STOP_GATE, out["record"], actor=resolve_cli_actor())
     if out["hard_stop"]:
         stop = _emit(project_dir, S.EVENT_SESSION_STOP, {**out["hard_stop"], "stop_gate_event_id": gate["event_id"]})

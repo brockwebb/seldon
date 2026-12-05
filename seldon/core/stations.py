@@ -1709,10 +1709,28 @@ class DirtWatch:
         return out
 
 
+#: How many merge commits a refusal names in full; the rest are counted.
+MERGE_COMMITS_SHOWN = 5
+
+
+def merge_commit_refusal(merges: list, main: str) -> str:
+    """SEL-143 (AD-037-R31): the one message the Stop gate and `seldon dispatch part-complete` give a session whose
+    branch carries a merge commit past its fork from `main` (`worktree.branch_merge_commits`)."""
+    shown = ", ".join(f"{m['short']} \"{m['subject']}\"" for m in merges[:MERGE_COMMITS_SHOWN])
+    more = f" (+{len(merges) - MERGE_COMMITS_SHOWN} more)" if len(merges) > MERGE_COMMITS_SHOWN else ""
+    return (f"this branch carries {len(merges)} merge commit(s) past its fork from {main}: {shown}{more}. The merge "
+            f"round rebases with a plain `git rebase`, which drops a merge commit and replays the merged commits one "
+            f"by one, so a conflict the merge resolved is met again and the task is blocked rebase_conflict "
+            f"(AD-037-R31, SEL-143). Bring the work in as replayed or squashed commits instead: `git reset --hard` to "
+            f"the commit before the merge, then `git cherry-pick` the merged branch's commits (or `git merge --squash "
+            f"<branch>` and commit), resolving any conflict once in those commits")
+
+
 def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Path, branch: str | None, *,
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
               floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
-              read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None) -> dict:
+              read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None,
+              merges: list | None = None, main: str | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
@@ -1759,6 +1777,12 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     <consumer>` section the merged finish could file its return from is a failure like a failing check, under the
     same ceiling and no-progress rules (`answers_section_reading`; recorded as `answers_section`). Five answering
     sessions ended without one in two days, and each merge was then blocked `return_unfiled (merged)`.
+
+    SEL-143 (AD-037-R31, factory filing a9104ae4): `merges` is `worktree.branch_merge_commits` of the session's
+    tree against `main`, the merge round's own range. A non-empty one is a failure like a failing check, under the
+    same ceiling and no-progress rules, judged whether or not a Part was declared: the round's plain `git rebase`
+    drops a merge commit and meets the conflict it resolved again, so the session is told while it can still replay
+    or squash (`merge_commit_refusal`). Recorded as `merge_commits`. None: not judged (no dispatched worktree).
 
     SEL-095 (AD-034 ADDENDUM 23, factory DN-013): each check runs under its computed limit (`check_limits`), not
     `check_timeout_s` alone; `emit`, when given, appends each `limit_look` and `limit_outcome` row as it happens.
@@ -1844,6 +1868,14 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         rounds.append({"part": "answers", "checks": [row]})
         if row["outcome"] == "fail":
             failed.append({"part": "answers", **row})
+    if merges:
+        row = {"command": f"git log --merges $(git merge-base HEAD {main})..HEAD (the merge round's rebase drops a "
+                          f"merge commit)", "exit": 1, "outcome": "fail",
+               # The row's tail is cut to its last 300 characters in `reason`; the commits lead the full message,
+               # which `reason` carries whole below.
+               "tail": " ".join(m["short"] for m in merges[:MERGE_COMMITS_SHOWN])}
+        rounds.append({"part": "merges", "checks": [row]})
+        failed.append({"part": "merges", **row})
     estimate = spend_tokens(parse_headers(text)[HEADER_SPEND]) if text else None
     log = Path(project_dir) / lp["log_path"] if lp.get("log_path") else None
     tokens = launch_tokens(log, lp) if log and log.is_file() else None
@@ -1880,6 +1912,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         record["dirt_by_check"] = [{**w, "paths": w["paths"][:20]} for w in by_check]
     if answers is not None and answers["outcome"] != "skip":
         record["answers_section"] = answers
+    if merges is not None:
+        record["merge_commits"] = merges[:20]
     if no_progress:
         record["no_progress"] = no_progress
     reason, hard = None, None
@@ -1887,10 +1921,12 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         reason = ("FRICTION-002 stop gate: this session may not end while a declared Part's check fails"
                   + (" or its tree holds what the merge round refuses" if dirt else "")
                   + (" or its RESULT lacks the section its return is written from"
-                     if answers is not None and answers["outcome"] == "fail" else "") + ". "
+                     if answers is not None and answers["outcome"] == "fail" else "")
+                  + (" or its branch carries a merge commit the merge round's rebase drops" if merges else "") + ". "
                   + " ".join(f"Part {f['part']}: `{f['command']}` exit {f['exit']}"
                              + (f" ({f['tail'][-300:].strip()})" if f.get("tail") else "") + "."
                              for f in failed)
+                  + (f" Merge commits: {merge_commit_refusal(merges, main or 'main')}." if merges else "")
                   + f" Fix the work so the check passes, then end the session again (round {rnd}; {tokens} of "
                     f"{ceiling} tokens used). If it cannot be made to pass, write the RESULT saying why and end: a "
                     f"round whose check output repeats this one's lets the session go (`no_progress`), and its "
