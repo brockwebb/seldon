@@ -71,6 +71,8 @@ runner added) without touching `-n`, timeouts or the command's arguments. The ta
 set overlaps no running task. The dispatcher's merge will run the full gate (the change is `unmatched`), which it did
 here green.
 
+**Spend:** 115,395 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, record `52bb68ae`, wall 3,213 s), against the 0.5M estimate.
+
 ## Not done
 
 - SEL-136 not redriven (ordered).
