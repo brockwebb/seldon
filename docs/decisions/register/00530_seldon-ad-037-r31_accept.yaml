@@ -1,3 +1,4 @@
+seq: 530
 event: accept
 id: seldon:AD-037-R31
 date: '2026-12-05'
@@ -33,3 +34,5 @@ consumer:
 - cc_tasks/2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md
 written_by: seldon decision 0.1.0
 provisional_id: ac54d22a7cfa35806578c932799edf3721081e8568601c516a72ded153da2725
+prev_hash: 5c7d33720efd6d64ff7fc7d32834774a1a87912b28e639e4acc37d6f77be2efe
+record_hash: cc8c03791764fd080bfed5ae9827f4b5748bf2a251e80fc8799a5b83523dd36b
