@@ -4,7 +4,7 @@ from pathlib import Path
 
 import click
 
-from seldon.config import load_project_config, get_neo4j_driver, get_current_session
+from seldon.config import load_project_config, get_neo4j_driver, get_current_session, resolve_cli_actor
 from seldon.core.artifacts import create_link as do_create_link
 from seldon.core.graph import get_artifact, find_any_artifact_by_name
 from seldon.domain.loader import load_domain_config
@@ -31,7 +31,9 @@ def link_group():
 @click.option("--from-name", "from_name", default=None, help="Source artifact name (alternative to FROM_ID)")
 @click.option("--to-name", "to_name", default=None, help="Target artifact name (alternative to TO_ID)")
 @click.option("--rel", "rel_type_opt", default=None, help="Relationship type (alternative to REL_TYPE positional)")
-@click.option("--actor", default="human", show_default=True)
+@click.option("--actor", default=resolve_cli_actor, show_default="SELDON_ACTOR, cc or human",
+              help="Who acts (default: SELDON_ACTOR, else cc in a Claude Code session, else human; "
+                   "seldon.config.resolve_cli_actor, SEL-142)")
 @click.option("--authority", default="accepted", show_default=True,
               type=click.Choice(["proposed", "accepted"]))
 @click.option("--include-superseded", is_flag=True, default=False,

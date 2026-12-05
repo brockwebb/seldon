@@ -19,7 +19,7 @@ from typing import List
 
 import click
 
-from seldon.config import get_neo4j_driver, load_project_config
+from seldon.config import get_neo4j_driver, load_project_config, resolve_cli_actor
 from seldon.core.events import append_event, event_count, make_event, read_events
 from seldon.core.legacy_events import (
     LEGACY_ASSIGNMENT_EVENT_TYPE,
@@ -119,7 +119,9 @@ def _log_status(ref: ProjectRef) -> dict:
 @click.option("--project-dir", "project_dir_opt", default=None,
               type=click.Path(exists=True, file_okay=False),
               help="Project root to migrate. Defaults to the current directory.")
-@click.option("--actor", default="human", show_default=True)
+@click.option("--actor", default=resolve_cli_actor, show_default="SELDON_ACTOR, cc or human",
+              help="Who acts (default: SELDON_ACTOR, else cc in a Claude Code session, else human; "
+                   "seldon.config.resolve_cli_actor, SEL-142)")
 @click.option("--authority", default="accepted", show_default=True)
 def migrate_legacy_ids(dry_run, project_dir_opt, actor, authority):
     """Assign deterministic ids to pre-envelope event-log records.

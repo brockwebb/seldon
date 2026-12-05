@@ -12,7 +12,7 @@ from pathlib import Path
 
 import click
 
-from seldon.config import load_project_config, get_neo4j_driver, get_current_session
+from seldon.config import load_project_config, get_neo4j_driver, get_current_session, resolve_cli_actor
 from seldon.core.artifacts import (
     BLOCKED_STATE,
     BLOCK_REASON_PROPERTY,
@@ -28,8 +28,12 @@ from seldon.core.graph import get_artifact
 from seldon.core import precedence
 from seldon.domain.loader import load_domain_config
 
-# Actor recorded on events written by this CLI. The MCP tools write 'desktop'.
-CLI_ACTOR = "human"
+def cli_actor() -> str:
+    """The actor recorded on events written by this CLI (the MCP tools write 'desktop'): `resolve_cli_actor()`, the
+    process's `SELDON_ACTOR`, else `cc` in a Claude Code session, else `human`. SEL-142 Part C (factory filing
+    4584424b item 4): it was the literal `human`, so a tick's supersede in the session that registered as
+    `coordinator-tick` was recorded as a person's act."""
+    return resolve_cli_actor()
 
 ARTIFACT_TYPE = "ResearchTask"
 
@@ -110,7 +114,7 @@ def _terminal_transition(task_id, new_state, reason, superseded_by):
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, artifact_id=full_id,
             current_state=old_state, new_state=new_state,
-            actor=CLI_ACTOR, authority="accepted", session_id=session_id,
+            actor=cli_actor(), authority="accepted", session_id=session_id,
             terminal_reason=reason, superseded_by=superseded_by,
         )
         for line in warnings:
@@ -169,7 +173,7 @@ def task_create(description, blocks, depends_on):
         task_id, written = create_task(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, description=description, links=links,
-            actor=CLI_ACTOR, authority="accepted", session_id=session_id,
+            actor=cli_actor(), authority="accepted", session_id=session_id,
         )
     except ValueError as e:
         click.echo(f"Error: {e}\n{NOTHING_WRITTEN}", err=True)
@@ -398,8 +402,8 @@ def task_list(state, open_only, show_all, stale_claims):
 )
 @click.option(
     "--claimed-by", "claimed_by", default=None, metavar="AGENT",
-    help=f"Agent identifier recorded on the accepted → in_progress transition "
-         f"(default: '{CLI_ACTOR}').",
+    help="Agent identifier recorded on the accepted → in_progress transition "
+         "(default: the CLI actor, `seldon.config.resolve_cli_actor`).",
 )
 def task_update(task_id, state, reason, superseded_by, claimed_by, kind, dispatch_mode):
     """Transition a ResearchTask to a new state.
@@ -427,14 +431,14 @@ def task_update(task_id, state, reason, superseded_by, claimed_by, kind, dispatc
             # Already blocked: the reason is replaced, nothing else moves (AD-038-R7).
             set_block_reason(project_dir=project_dir, driver=driver, database=database,
                              artifact_id=full_id, current_state=old_state, block_reason=reason,
-                             actor=CLI_ACTOR, session_id=session_id)
+                             actor=cli_actor(), session_id=session_id)
             warnings = []
         else:
             warnings = transition_task(
                 project_dir=project_dir, driver=driver, database=database,
                 domain_config=domain_config, artifact_id=full_id,
                 current_state=old_state, new_state=state,
-                actor=CLI_ACTOR, authority="accepted", session_id=session_id,
+                actor=cli_actor(), authority="accepted", session_id=session_id,
                 claimed_by=claimed_by,
                 terminal_reason=None if blocking else reason,
                 superseded_by=superseded_by,
@@ -463,7 +467,7 @@ def _retag(project_dir, driver, database, session_id, full_id, kind, dispatch_mo
     if dispatch_mode is not None:
         props["dispatch_mode"] = "hand" if dispatch_mode == "hand" else None
     update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=full_id,
-                    properties=props, actor=CLI_ACTOR, authority="accepted", session_id=session_id)
+                    properties=props, actor=cli_actor(), authority="accepted", session_id=session_id)
     click.echo(f"Updated Task: {full_id[:8]}...")
     for k, v in props.items():
         click.echo(f"  {k}: {v if v is not None else '(default)'}")
@@ -491,7 +495,7 @@ def task_close(task_id, note):
         transitions = walk_to_completed(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, artifact_id=full_id,
-            current_state=old_state, actor=CLI_ACTOR, session_id=session_id,
+            current_state=old_state, actor=cli_actor(), session_id=session_id,
             on_warning=lambda line: click.echo(line, err=True),
         )
         click.echo(f"Closed: {full_id[:8]}... — {desc}")
@@ -556,7 +560,7 @@ def _precede_body(task_ids, reason, verb, kind=None):
         result = precedence.add_chain(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, task_ids=list(task_ids), reason=reason,
-            actor=CLI_ACTOR, authority="accepted", session_id=session_id, kind=kind,
+            actor=cli_actor(), authority="accepted", session_id=session_id, kind=kind,
         )
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
@@ -643,7 +647,7 @@ def task_unprecede(before_id, after_id):
         before, after = precedence.remove_precedence(
             project_dir=project_dir, driver=driver, database=database,
             before_id=before_id, after_id=after_id,
-            actor=CLI_ACTOR, authority="accepted", session_id=session_id,
+            actor=cli_actor(), authority="accepted", session_id=session_id,
         )
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
@@ -676,7 +680,7 @@ def task_wait_on(task_id, target):
         full_id, _node = _load_task(driver, database, task_id)
         qualified, written = cross_project.add_wait(
             project_dir, driver, database, full_id, target, load_project_config(project_dir),
-            actor=CLI_ACTOR, session_id=session_id)
+            actor=cli_actor(), session_id=session_id)
     except ValueError as e:
         click.echo(f"Error: {e}\nNothing was written.", err=True)
         raise SystemExit(1)
@@ -697,7 +701,7 @@ def task_unwait(task_id, target):
     try:
         full_id, _node = _load_task(driver, database, task_id)
         removed = cross_project.remove_wait(project_dir, driver, database, full_id, target,
-                                            actor=CLI_ACTOR, session_id=session_id)
+                                            actor=cli_actor(), session_id=session_id)
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
         raise SystemExit(1)

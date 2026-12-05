@@ -1778,6 +1778,15 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     if predecessors:
         say(f"  after: {', '.join(p[:8] + (f' ({after_kinds[p]})' if p in after_kinds else '') for p in predecessors)} "
             f"({after_edges} precedes edge(s) written)")
+    # SEL-142 Part B (factory filing 4584424b item 2): what this task lands, a `lands` edge to each blocked task its
+    # `**Lands:**` header names (checked blocked by `work_refusal` above) or whose kept branch its text names.
+    lands = [] if is_filing else filing_mod.lands_targets(text, project_dir, config, driver, database)
+    if lands:
+        filing_mod.write_lands_edges(project_dir=project_dir, driver=driver, database=database,
+                                     domain_config=domain_config, task_id=artifact_id, targets=lands, actor=actor,
+                                     session_id=session_id)
+        named = ", ".join(t["task_id"][:8] + (f" ({t['branch']})" if t.get("branch") else "") for t in lands)
+        say(f"  lands: {named} ({len(lands)} lands edge(s) written; it launches first, AD-034 ADDENDUM 30)")
     if external_waits:
         from seldon.core.precedence import short
         say(f"  waits on (other projects): {', '.join(short(w) for w in external_waits)}")
@@ -1859,7 +1868,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             "library_look": look_text, "reference_class": reference_text,
             "description": description, "existing": False, "rulings": matches,
             "edges_written": written, "warning": warning, "source_commit": source_commit,
-            "after": predecessors, "after_edges": after_edges,
+            "after": predecessors, "after_edges": after_edges, "lands": [t["task_id"] for t in lands],
             "sequencing_warning": sequencing_warning, "holds": holds, "record_commit": record_commit,
             "verified_at_registration": [{"note": n, "verdict": v["verdict"], "sha256": v["sha256"]}
                                          for n, v in verified_now],

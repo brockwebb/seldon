@@ -1203,6 +1203,21 @@ relationship_types:
     from_types: [ResearchTask, Figure, Result]
     to_types: [ResearchTask, ArchitecturalDecision, DesignNote, Result, Figure]
 
+  lands:
+    # SEL-142 Part B (factory filing 4584424b item 2): written by registration from a task whose `**Lands:**` header,
+    # or whose text naming a kept branch, says it lands a blocked task's kept branch, to that blocked task. Read by the
+    # launch order (finished work first, AD-034 ADDENDUM 30) and the held notice, and by consumers in place of names.
+    from_types: [ResearchTask]
+    to_types: [ResearchTask]
+    properties:
+      branch:
+        required: false
+        description: "The blocked task's kept branch (its newest `worktree_kept` record), when one is recorded"
+      via:
+        required: false
+        values: [header, branch]
+        description: "header: the `**Lands:**` header named the task; branch: the text named its kept branch"
+
   corrects:
     # AD-028: an erratum note that corrects an earlier note or a published Result.
     # Surfaced by ai-readiness-kg ERRATUM-01, which had to carry its target as a

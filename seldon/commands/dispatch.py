@@ -288,22 +288,28 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
         running["disk_stale"] = reservation["stale"]
     rows = D.fifo([D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
                               launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running)
-                   for t in tasks], lane, first=_redrive_first(project_dir, cfg))
+                   for t in tasks], lane, first=_redrive_first(project_dir, cfg, driver, database))
     LANE.mark_lane_rows(rows, list(lane_running), lane)
     return band, rows
 
 
-def _redrive_first(project_dir, cfg) -> set:
+def _redrive_first(project_dir, cfg, driver, database) -> set:
     """SEL-098 (AD-034-R46): under `dispatch.concurrency: optimistic`, the tasks whose redrive goes first among
-    launches (each a kept branch holding paths, `optimistic.redrive_first`); empty under `declared`, which reads
-    nothing here and orders exactly as before."""
+    launches (each a kept branch holding paths, `optimistic.redrive_first`), unchanged.
+
+    SEL-142 Part A (AD-034 ADDENDUM 30): under `declared`, finished work waiting to land (`D.finished_first`): a
+    redrive whose kept branch exists, and a task carrying a `lands` edge. A project with neither orders as before."""
     from seldon.core import optimistic as OP
-    if not OP.is_optimistic(cfg):
-        return set()
     from seldon.core import worktree as WT
     from seldon.core.events import read_events
-    return OP.redrive_first(project_dir, cfg["branch"], read_events(project_dir),
-                            lambda paths: WT.union_files(project_dir, paths))
+    if OP.is_optimistic(cfg):
+        return OP.redrive_first(project_dir, cfg["branch"], read_events(project_dir),
+                                lambda paths: WT.union_files(project_dir, paths))
+    from seldon.core import filing as F
+    # No driver is a caller that reads no graph (the evaluation's unit harnesses); it has no lands edges to read.
+    return D.finished_first(
+        read_events(project_dir), F.landing_tasks(driver, database) if driver is not None else set(),
+        lambda b: WT.git(project_dir, "rev-parse", "--verify", "-q", f"refs/heads/{b}").returncode == 0)
 
 
 def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run) -> None:
@@ -1210,8 +1216,9 @@ def _promote_release(project_dir, session_id, cfg) -> None:
 
 @dispatch_group.command("redrive")
 @click.argument("task")
-@click.option("--actor", default="human", show_default=True,
-              help="who redrives: human, cc or desktop (`seldon qc chart` counts each as an operator intervention)")
+@click.option("--actor", default=None,
+              help="who redrives: human, cc or desktop (`seldon qc chart` counts each as an operator intervention); "
+                   "default SELDON_ACTOR, else cc in a Claude Code session, else human (SEL-142)")
 def dispatch_redrive(task, actor):
     """Put a blocked task back on the queue: blocked -> accepted, claim cleared (AD-038-R2).
 
@@ -1220,7 +1227,9 @@ def dispatch_redrive(task, actor):
     (exit 1). Like the dead-letter redrive of a message queue, this is the one way back; a new task
     file for the same work is what it replaces.
     """
+    from seldon.config import resolve_cli_actor
     from seldon.core import redrive as RD
+    actor = actor or resolve_cli_actor()        # SEL-142 Part C: not a literal `human`
     project_dir, config, driver, database, domain_config, session_id = _open_project()
     try:
         task_id = _resolve_task(driver, database, task)
@@ -2618,28 +2627,39 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
     D.write_held_state(project_dir, cfg, state)
     from seldon.core import lane as LN
     lane = cfg.get(LN.LANE_KEY)
+    landed = _landed_by(driver, database, [t for t, _ in rings])
     for task_id, age in rings:
         row, entry = blocked[task_id], state[task_id]
         remedy = D.held_remedy(task_id, row.get("reason"), row.get("source_file"))
+        # SEL-142 Part B (factory filing 4584424b item 3): a blocked task that a registered open task lands (a `lands`
+        # edge) waits on that task, which launches first (AD-034 ADDENDUM 30), not on a person. Its ring names the
+        # replay, is the coordinator's, and is not sent to the operator; a redrive is what the replay says would block
+        # the same way, so the remedy names the replay instead.
+        landers = landed.get(task_id) or []
+        if landers:
+            remedy = D.landed_remedy(landers)
         # SEL-074 (factory b5456536, AD-038-R36 as amended by AD-038 ADDENDUM 22): a coordination-lane task waits on
         # the coordinator that owns the lane, not on a person. Its ring is the recorded event, which the coordinator
         # reads; the operator's notifier is not run for it: a page its reader cannot act on is noise (Google SRE book
         # ch. 6, "every page should be actionable").
-        owner = D.HELD_OWNER_COORDINATOR if LN.is_lane(row.get("name"), lane) else D.HELD_OWNER_PERSON
+        owner = (D.HELD_OWNER_COORDINATOR if landers or LN.is_lane(row.get("name"), lane)
+                 else D.HELD_OWNER_PERSON)
         # SEL-083 (REVIEW-006 F-03, AD-038-R52 as amended by AD-038 ADDENDUM 23): a coordinator's hold that reaches
         # `held_coordinator_escalate_ring` (one ring of one block, so once) escalates to the operator's notifier, an
         # escalation policy's next receiver, so a coordinator that is down or stuck is not a silence. Only a block the
         # dispatcher wrote (`BLOCK_REASON_PREFIX`): a declared hold was placed on purpose and is lifted by whoever
         # placed it (factory's coordinator settles it so, FAC-132 `held_ooda_fact`), so paging it is noise.
         escalate = cfg.get("held_coordinator_escalate_ring", D.HELD_COORDINATOR_ESCALATE_RING_DEFAULT)
-        escalated = (owner == D.HELD_OWNER_COORDINATOR and bool(escalate) and entry["rings"] == escalate
-                     and str(row.get("reason") or "").startswith(D.BLOCK_REASON_PREFIX))
+        escalated = (owner == D.HELD_OWNER_COORDINATOR and not landers and bool(escalate)
+                     and entry["rings"] == escalate and str(row.get("reason") or "").startswith(D.BLOCK_REASON_PREFIX))
         payload = {"task_id": task_id, "name": row.get("name"), "source_file": row.get("source_file"),
                    "reason": row.get("reason"), "blocked_at": entry["blocked_at"], "age_s": int(age),
                    "ring": entry["rings"], "remedy": remedy, "owner": owner,
                    "held_alarm_after_s": after_s, "held_repeat_s": repeat_s}
         if owner == D.HELD_OWNER_COORDINATOR:
             payload.update(escalated=escalated, escalate_ring=escalate)
+        if landers:
+            payload["landed_by"] = landers
         _emit(project_dir, session_id, D.EVENT_HELD, payload)
         message = f"held {D.human_age(age)}: {row.get('reason') or 'blocked'}; clears when: {remedy}"
         if owner == D.HELD_OWNER_COORDINATOR and not escalated:
@@ -2665,6 +2685,19 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
         # message says it was escalated and the label names it in the dispatcher's log.
         }, task_id=task_id, label="held_escalated" if escalated else "held")
     return [t for t, _ in rings]
+
+
+def _landed_by(driver, database, task_ids) -> dict:
+    """SEL-142 Part B: `filing.landed_by` for the held alarm. A failure to read the graph is printed and reads as no
+    lander (every ring then keeps its pre-SEL-142 owner): this is an alarm, not a gate, as `_held` says."""
+    if not task_ids or driver is None:
+        return {}
+    from seldon.core import filing as F
+    try:
+        return F.landed_by(driver, database, task_ids)
+    except Exception as exc:                                        # noqa: BLE001
+        click.echo(f"held: the lands edges were not read ({exc}); each ring keeps its owner", err=True)
+        return {}
 
 
 def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_run) -> dict:

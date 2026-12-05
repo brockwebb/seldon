@@ -2385,6 +2385,14 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
     return f"clear the cause, then `seldon dispatch redrive {short}` (`seldon dispatch status` shows the block)"
 
 
+def landed_remedy(landers: list) -> str:
+    """SEL-142 Part B: what clears a block that a registered task lands (`filing.landed_by`'s rows): that task's
+    landing. It launches first (AD-034 ADDENDUM 30); a redrive of the blocked task would block the same way."""
+    named = ", ".join(f"{(x.get('name') or '?')} ({str(x['task_id'])[:8]})" for x in landers)
+    return (f"its replay {named} lands its kept branch and launches first; let it land, then supersede this task "
+            f"(`seldon task supersede`); do not redrive it")
+
+
 def human_age(seconds: float) -> str:
     s = int(seconds)
     if s >= 86400:
@@ -3460,11 +3468,43 @@ def fifo(rows: list, lane: dict | None = None, first=()) -> list:
 
     SEL-098 (AD-034-R46): `first` names the tasks whose redrive goes first among launches, a kept branch's under
     `optimistic` (`optimistic.redrive_first`), FIFO among themselves. Measured, not set: the branch holds paths now.
-    Empty (every `declared` project) orders exactly as before."""
+
+    SEL-142 (AD-034 ADDENDUM 30, factory filing 4584424b): under `declared`, `first` is `finished_first`, the finished
+    work waiting to land. A `declared` project with none orders exactly as before."""
     from seldon.core import lane as LN
     first = set(first or ())
     return LN.order(sorted(rows, key=lambda r: (r.get("task_id") not in first, r.get("created_at") or "",
                                                 r.get("task_id") or "")), lane)
+
+
+def finished_first(events: list, landing, branch_exists) -> set:
+    """SEL-142 Part A (AD-034 ADDENDUM 30): the tasks whose launch goes first under `declared`, finished work waiting to
+    land. Each is (a) a task whose newest `dispatch_finished` did not land and named a branch that still exists (its
+    redrive lands a kept branch; `optimistic.kept_candidates`' reading), or (b) a task in `landing`, the open tasks
+    carrying a `lands` edge to a blocked task (`filing.landing_tasks`, Part B).
+
+    Why first: shortest remaining processing time (Schrage 1968) minimises mean time in system on one server by serving
+    the job with least remaining work, and a finished, kept branch has the least of any queued task; factory's
+    measurement (DIAG-003: 521.6 h block-to-landing against 284.2 h to first act over 33 landings; FAC-155 ADDENDUM 01
+    section 3: conflicts 0, 2, 8 with each wait) is the cost of not doing so. `docs/evidence/finished_work_first/`.
+
+    Args:
+        events: The project's event store.
+        landing: Task ids carrying a `lands` edge.
+        branch_exists: ``branch -> bool``, whether `refs/heads/<branch>` is there now.
+    """
+    from seldon.core import optimistic as OP
+    out = set(landing or ())
+    last: dict = {}
+    for e in events:
+        if e.get("event_type") == EVENT_FINISHED:
+            p = e.get("payload") or {}
+            if p.get("task_id"):
+                last[p["task_id"]] = p
+    for tid in OP.kept_candidates(events):
+        if branch_exists(last[tid]["branch"]):
+            out.add(tid)
+    return out
 
 
 def api_key_present(env: dict | None = None) -> str | None:

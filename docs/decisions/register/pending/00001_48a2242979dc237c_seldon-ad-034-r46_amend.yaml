@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R46
+date: '2026-12-05'
+decided_by: cc:5c1ea701
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_30_finished_work_waiting_to_land_goes_first_under_declared.md
+- docs/evidence/finished_work_first/decision.md
+- tests/test_finished_work_lands_first.py
+reason: 'Factory filing 4584424b item 1, SEL-142 Part A: DIAG-003 block to landing 521.6 h against 284.2 h to first act over 33 landings; FAC-155 ADDENDUM 01 section 3 conflicts 0, 2, 8 with each wait. Prior art: shortest remaining processing time (Schrage 1968) and its non-preemptive form SPT (Smith 1956), stated from memory, not verified against a held copy (decision file section 3.2).'
+amendment:
+  clause: which redrives go first among launches
+  text: 'Amendment 30.1 (docs/design/AD-034_ADDENDUM_30_finished_work_waiting_to_land_goes_first_under_declared.md): under dispatch.concurrency declared, finished work waiting to land goes first among build launches, FIFO among itself and behind the coordination lane: a task whose newest dispatch_finished did not land and named a branch that still exists, and an open task carrying a lands edge to a blocked task. A declared project with neither orders as before; optimistic keeps R46''s own reading.'
+written_by: seldon decision 0.1.0
+provisional_id: 48a2242979dc237cc8e0936ff8d1ef81d3fafc97cfed28edbcd87d9a97e9a0bf

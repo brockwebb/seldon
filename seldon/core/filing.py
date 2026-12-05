@@ -362,9 +362,21 @@ WORK_TAKEN = "work_taken"
 #: Factory's `BRANCH_RE` (`scripts/silent_intervals.py`), so the refusal and factory's count read one set of names.
 #: Overridden by `filings.kept_branch_pattern`.
 KEPT_BRANCH_PATTERN_DEFAULT = r"\bworktree-[a-z]+(?:-[a-z]+){1,4}\b"
+#: SEL-142 Part B (factory filing 4584424b item 2; SEL-142 ADDENDUM 01 amendment 1(b)): the header by which a replay
+#: says which blocked task's kept branch it lands, `**Lands:** <task number, 8-hex id or stem>`. It is one of the work keys
+#: below, so two open tasks landing one blocked task are refused `work_taken` as two replays are; unlike `Replays`, it
+#: must name a blocked task (`lands_not_blocked`), and registration turns it into a `lands` edge (`lands_targets`).
+#: Always read, even where `filings.supersedes_headers` names other labels: the edge and the key are one fact.
+LANDS_HEADER = "Lands"
+#: The refusal of a lands header naming no blocked task (SEL-142 Part B).
+LANDS_NOT_BLOCKED = "lands_not_blocked"
+#: The graph relationship registration writes from a landing task to the blocked task it lands (`research.yaml`).
+LANDS_REL = "lands"
+#: The graph state a lands target must be in.
+BLOCKED_STATE = "blocked"
 #: The header-block labels by which a task declares the task it supersedes or replays. `Supersedes` is the form
-#: DESK-002R used; `Replays` is the filing's word. Overridden by `filings.supersedes_headers`.
-SUPERSEDES_HEADERS_DEFAULT = ("Supersedes", "Replays")
+#: DESK-002R used; `Replays` is the filing's word; `Lands` is SEL-142's. Overridden by `filings.supersedes_headers`.
+SUPERSEDES_HEADERS_DEFAULT = ("Supersedes", "Replays", LANDS_HEADER)
 #: A holder in one of these states no longer holds its key: its work landed, was replaced, or was retracted (the
 #: task's words, "not completed, superseded or withdrawn"; `verified` follows `completed`). `rejected` still holds, as
 #: in `PLAN_FREE_STATES`. Overridden by `filings.work_free_states`.
@@ -404,6 +416,15 @@ def superseded_refs(text: str, config: Optional[dict]) -> list:
     """The task refs a file's header block declares it supersedes or replays, in order: numbers (`SEL-076`), id
     prefixes (`9b6db42b`) and cc_tasks stems. Words that are none of these (`task`, a reason) are not refs."""
     _pat, labels, _free = _work_settings(config)
+    return _refs_under(text, tuple(labels) + (() if LANDS_HEADER in labels else (LANDS_HEADER,)))
+
+
+def lands_refs(text: str) -> list:
+    """The task refs a file's `**Lands:**` header names (SEL-142 Part B), in `superseded_refs`' grammar."""
+    return _refs_under(text, (LANDS_HEADER,))
+
+
+def _refs_under(text: str, labels: tuple) -> list:
     out: list = []
     for label in labels:
         for _line, value in D.header_hits(text, label):
@@ -464,20 +485,26 @@ def work_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[d
                     own_of.setdefault(p["branch"], set()).add(p["task_id"])
 
     def key_of(ref: str) -> str:
-        """A supersedes ref as the task it resolves to (its id), or as itself when no registered task answers it."""
-        if _REF_ID_RE.match(ref):
-            hits = [r["id"] for r in rows if r["id"].startswith(ref)]
-        elif _REF_TOKEN_RE.match(ref):
-            hits = [r["id"] for r in rows if str(N.file_token(r["f"]) or "") == ref]
-        else:
-            hits = [r["id"] for r in rows if Path(r["f"]).stem == ref]
-        return hits[0] if len(hits) == 1 else ref
+        return resolve_ref(ref, rows)
 
     def label_of(ref: str) -> str:
         """A resolved ref as `<number> <id8>`, so the refusal names the task whichever name the file used."""
         k = key_of(ref)
         row = next((r for r in rows if r["id"] == k), None)
         return f"{N.file_token(row['f']) or 'unnumbered'} {k[:8]}" if row else ref
+
+    # SEL-142 Part B: a `**Lands:**` header names a blocked task, or the file is refused before anything is created.
+    not_blocked = []
+    for ref in lands_refs(text):
+        row = next((r for r in rows if r["id"] == key_of(ref)), None)
+        if row is None:
+            not_blocked.append(f"{ref} (no registered task answers it)")
+        elif row["st"] != BLOCKED_STATE:
+            not_blocked.append(f"{ref} ({label_of(ref)} is {row['st']})")
+    if not_blocked:
+        return (f"{LANDS_NOT_BLOCKED}: the **{LANDS_HEADER}:** header names {'; '.join(not_blocked)}. A task lands "
+                f"the kept branch of a blocked task: name the blocked task by its number, 8-hex id or stem, or use "
+                f"**Supersedes:** or **Replays:** for a task that is not blocked")
 
     mine_keys = {key_of(r): label_of(r) for r in mine_refs}
     taken: list = []
@@ -504,6 +531,109 @@ def work_refusal(rel_path: str, text: str, project_dir: Path, config: Optional[d
                       for what, tok, r in taken)
     return (f"{WORK_TAKEN}: {named}. One piece of work is one task: supersede or withdraw that task first, or name it "
             f"by its number or id in this file if this is a deliberate second step")
+
+
+def resolve_ref(ref: str, rows: list) -> str:
+    """A task ref (number, 8-hex id prefix or cc_tasks stem) as the id of the one registered task in `rows` (`{id, f}`
+    each) it names, or the ref itself when none or several do. SEL-138's resolver; SEL-142 reuses it (ADDENDUM 01
+    amendment 2)."""
+    from seldon.core import numbering as N
+    if _REF_ID_RE.match(ref):
+        hits = [r["id"] for r in rows if r["id"].startswith(ref)]
+    elif _REF_TOKEN_RE.match(ref):
+        hits = [r["id"] for r in rows if str(N.file_token(r["f"]) or "") == ref]
+    else:
+        hits = [r["id"] for r in rows if Path(r["f"]).stem == ref]
+    return hits[0] if len(hits) == 1 else ref
+
+
+# ------------------------------------------------- what a replay lands (SEL-142 Part B)
+#
+# Factory filing 4584424b item 2: nothing in the record said a task lands another task's kept branch until someone
+# superseded the blocked one (REVIEW-006-F1's edge came 5.3 h after its replay was registered), so factory read it from
+# names (`scripts/silent_intervals.py` `names_kept_branch`). Registration now writes the fact as an edge, from the
+# landing task to the blocked task, carrying the branch: the launch order (Part A), the held notice and a consumer read
+# it from the graph.
+
+def lands_targets(text: str, project_dir: Path, config: Optional[dict], driver, database: str) -> list:
+    """`[{"task_id", "branch", "via"}]`: the blocked tasks a task file lands, each once. `via` is `header` for a
+    `**Lands:**` ref (already checked blocked by `work_refusal`), `branch` for a kept branch the text names whose own
+    task (its `worktree_kept` record's) is blocked. `branch` is the task's newest kept branch, or None."""
+    refs = lands_refs(text)
+    named = branches_named(text, config)
+    if not refs and not named:
+        return []
+    from seldon.core.events import read_events
+    kept: dict = {}          # task id -> its newest kept branch
+    own_of: dict = {}        # branch -> its own task ids
+    for e in read_events(Path(project_dir)):
+        if e.get("event_type") == D.EVENT_WORKTREE_KEPT:
+            p = e.get("payload") or {}
+            if p.get("task_id") and p.get("branch"):
+                kept[p["task_id"]] = p["branch"]
+                own_of.setdefault(p["branch"], set()).add(p["task_id"])
+    with driver.session(database=database) as s:
+        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL "
+                     "RETURN t.artifact_id AS id, t.source_file AS f, t.state AS st").data()
+    rows = [r for r in rows if not (D.is_addendum_name(Path(r["f"]).name) or _RESULT_NAME_RE.search(Path(r["f"]).name))]
+    state = {r["id"]: r["st"] for r in rows}
+    out: dict = {}
+    for ref in refs:
+        tid = resolve_ref(ref, rows)
+        if state.get(tid) == BLOCKED_STATE:
+            out.setdefault(tid, {"task_id": tid, "branch": kept.get(tid), "via": "header"})
+    for b in sorted(named):
+        for tid in sorted(own_of.get(b, ())):
+            if state.get(tid) == BLOCKED_STATE:
+                out.setdefault(tid, {"task_id": tid, "branch": b, "via": "branch"})
+    return list(out.values())
+
+
+def write_lands_edges(*, project_dir: Path, driver, database: str, domain_config, task_id: str, targets: list,
+                      actor: str, session_id: Optional[str]) -> int:
+    """One `lands` edge from `task_id` to each target (`lands_targets`), its branch and `via` on the edge. Returns how
+    many were written. Called by registration after the task is created, inside its capture, so the lines commit with
+    the registration's own."""
+    from seldon.core.artifacts import create_link
+    for t in targets:
+        props = {"via": t["via"], **({"branch": t["branch"]} if t.get("branch") else {})}
+        create_link(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                    from_id=task_id, to_id=t["task_id"], from_type="ResearchTask", to_type="ResearchTask",
+                    rel_type=LANDS_REL, actor=actor, authority="accepted", session_id=session_id,
+                    rel_properties=props)
+    return len(targets)
+
+
+#: A task that lands another no longer goes first, nor is named by a held notice, once it is in one of these states.
+LANDING_ENDED_STATES = ("completed", "verified", "superseded", "withdrawn", "rejected")
+
+
+def landing_tasks(driver, database: str) -> set:
+    """The ids of open tasks carrying a `lands` edge (SEL-142 Part A's second class of finished work)."""
+    with driver.session(database=database) as s:
+        return {r["id"] for r in s.run(
+            f"MATCH (t:ResearchTask)-[:{LANDS_REL.upper()}]->(:ResearchTask) "
+            "WHERE NOT coalesce(t.state, '') IN $ended RETURN DISTINCT t.artifact_id AS id",
+            ended=list(LANDING_ENDED_STATES))}
+
+
+def landed_by(driver, database: str, task_ids) -> dict:
+    """`{blocked task id: [{"task_id", "name", "source_file", "branch"}]}`: the open tasks that land each of
+    `task_ids` (SEL-142 Part B, the held notice's reading)."""
+    ids = list(task_ids or ())
+    if not ids:
+        return {}
+    with driver.session(database=database) as s:
+        rows = s.run(f"MATCH (r:ResearchTask)-[e:{LANDS_REL.upper()}]->(b:ResearchTask) "
+                     "WHERE b.artifact_id IN $ids AND NOT coalesce(r.state, '') IN $ended "
+                     "RETURN b.artifact_id AS blocked, r.artifact_id AS id, r.name AS name, "
+                     "r.source_file AS source_file, e.branch AS branch ORDER BY r.created_at, r.artifact_id",
+                     ids=ids, ended=list(LANDING_ENDED_STATES)).data()
+    out: dict = {}
+    for r in rows:
+        out.setdefault(r["blocked"], []).append({"task_id": r["id"], "name": r["name"],
+                                                 "source_file": r["source_file"], "branch": r["branch"]})
+    return out
 
 
 # ---------------------------------------------------------------- the lock

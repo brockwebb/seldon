@@ -127,15 +127,26 @@ SESSION_ENV_VARS = ("SELDON_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
 CC_ENV_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID")
 
 
-def resolve_cli_actor() -> str:
-    """The actor a CLI command that anyone may run should stamp: `cc` inside a Claude Code
-    session, `human` otherwise.
+#: SEL-142 Part C (factory filing 4584424b item 4): the identity a process binds for every CLI write it and its
+#: children make, as `SELDON_SESSION_ID` binds the session (W3C Trace Context's propagation through the environment).
+#: A script that runs seldon commands (factory's coordinator tick, a check-in) sets it once, so its register and its
+#: supersede in one session stamp one actor; before, a write with no `--actor` stamped a literal `human`.
+ACTOR_ENV = "SELDON_ACTOR"
 
-    For commands with no fixed caller (`issue create`, `issue update`). Commands whose name
-    fixes the caller keep their literal actor — `cc complete` is `cc` by definition, the MCP
-    tools are `desktop`, the dispatcher is `dispatcher`. An empty value, or `CLAUDECODE=0`, is
-    not a session.
+
+def resolve_cli_actor() -> str:
+    """The actor a CLI command that anyone may run should stamp: the process's bound identity
+    (`SELDON_ACTOR`), else `cc` inside a Claude Code session, else `human`.
+
+    For commands with no fixed caller (`issue create`, `issue update`, and since SEL-142 the
+    `task` writes and the `--actor` defaults of `artifact`, `events`, `link` and `dispatch
+    redrive`; an explicit `--actor` still wins). Commands whose name fixes the caller keep their
+    literal actor — `cc complete` is `cc` by definition, the MCP tools are `desktop`, the
+    dispatcher is `dispatcher`. An empty value, or `CLAUDECODE=0`, is not a session.
     """
+    bound = os.environ.get(ACTOR_ENV, "").strip()
+    if bound:
+        return bound
     marker = os.environ.get("CLAUDECODE", "")
     if marker and marker != "0":
         return "cc"

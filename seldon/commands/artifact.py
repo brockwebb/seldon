@@ -5,7 +5,7 @@ from pathlib import Path
 
 import click
 
-from seldon.config import load_project_config, get_neo4j_driver
+from seldon.config import load_project_config, get_neo4j_driver, resolve_cli_actor
 from seldon.core.artifacts import create_artifact as do_create_artifact
 from seldon.core.artifacts import update_artifact as do_update_artifact
 from seldon.core.artifacts import terminal_states
@@ -78,7 +78,9 @@ def artifact_group():
 @click.argument("artifact_type")
 @click.option("--property", "-p", "properties", multiple=True,
               metavar="KEY=VALUE", help="Set a property (repeatable)")
-@click.option("--actor", default="human", show_default=True)
+@click.option("--actor", default=resolve_cli_actor, show_default="SELDON_ACTOR, cc or human",
+              help="Who acts (default: SELDON_ACTOR, else cc in a Claude Code session, else human; "
+                   "seldon.config.resolve_cli_actor, SEL-142)")
 @click.option("--authority", default="accepted", show_default=True,
               type=click.Choice(["proposed", "accepted"]))
 @click.option("--allow-duplicate-name", is_flag=True, default=False,
@@ -211,7 +213,9 @@ def artifact_list(artifact_type: str, state: str, names_only: bool, as_json: boo
 @click.argument("artifact_id")
 @click.option("--property", "-p", "properties", multiple=True,
               metavar="KEY=VALUE", help="Set a property (repeatable)")
-@click.option("--actor", default="human", show_default=True)
+@click.option("--actor", default=resolve_cli_actor, show_default="SELDON_ACTOR, cc or human",
+              help="Who acts (default: SELDON_ACTOR, else cc in a Claude Code session, else human; "
+                   "seldon.config.resolve_cli_actor, SEL-142)")
 @click.option("--authority", default="accepted", show_default=True,
               type=click.Choice(["proposed", "accepted"]))
 def artifact_update(artifact_id: str, properties: tuple, actor: str, authority: str):
