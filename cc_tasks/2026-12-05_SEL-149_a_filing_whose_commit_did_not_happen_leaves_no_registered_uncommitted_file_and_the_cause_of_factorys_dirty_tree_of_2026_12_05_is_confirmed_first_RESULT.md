@@ -97,4 +97,5 @@ file's `git add` returns, and git itself refuses the commit.
   timeout that kills `cc file` mid-filing is the case FAC-39 R-03 recovers.
 - The bank write window is factory's to answer: filing `43fd9c4a`.
 
-**Spend:** Part A 192,689 tokens (part_complete). Part B is recorded at part-complete.
+**Spend:** 208,209 tokens in all, against an estimate of 0.7M (part_complete: Part A 192,689 at 840 s, Part B
+208,209 cumulative at 3,788 s, most of it the 46-minute suite).
