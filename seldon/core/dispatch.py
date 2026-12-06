@@ -1959,6 +1959,12 @@ def stage(project_dir: Path, paths: list) -> subprocess.CompletedProcess:
     return git(project_dir, "add", "--", *[str(p) for p in paths])
 
 
+def _project_config(project_dir: Path) -> dict:
+    """The project's parsed seldon.yaml, `{}` when it has none (a scaffold or a bare repository)."""
+    path = Path(project_dir) / "seldon.yaml"
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
+
+
 def commit_paths(project_dir: Path, paths: list, message: str, deletions: tuple = ()) -> dict:
     """Commit exactly these paths, and report what happened as values.
 
@@ -1975,7 +1981,21 @@ def commit_paths(project_dir: Path, paths: list, message: str, deletions: tuple 
     does not push; the pass pushes separately (`push_if_ahead`), after every commit it makes
     and on every pass that finds the branch still ahead
     (`ai-readiness-kg/cc_tasks/2026-09-16_dispatcher_commits_its_record.md` decision 2).
+
+    **A held index is waited for** (SEL-153, as a filing's commit waits since SEL-149). The add, the `rm --cached`,
+    the commit and the unstage after a refused commit each run through `filing.git_index_waiting`: a write that
+    fails only because another git writer holds `index.lock` is tried again, backing off, for up to the project's
+    `filings.index_lock_wait_s` (one bound for both writers of one index). Any other failure returns at once. Before
+    this, factory's record commit failed `git_add_failed` at once on a filer's lock (dispatch log line 9775) and
+    its store lines waited for a later pass. The filing lock is deliberately not taken (a filing holds it ~65 s).
     """
+    # Imported here: `filing` imports this module at its top.
+    from seldon.core import filing as F
+    wait_s = F.settings(_project_config(project_dir))["index_lock_wait_s"]
+
+    def run(*args: str):
+        return F.git_index_waiting(project_dir, *args, wait_s=wait_s)
+
     # A path the project ignores is dropped rather than staged: `git add` on an ignored path
     # is an error, and it would abort a commit for a file the project has deliberately said it
     # does not track (a test project ignores its event store; the real one tracks it). What is
@@ -1992,19 +2012,19 @@ def commit_paths(project_dir: Path, paths: list, message: str, deletions: tuple 
     skipped = [p for p in wanted if p not in keep and p not in gone]
     if not keep and not gone:
         return {"committed": False, "reason": "nothing_to_commit", "skipped": skipped}
-    added = stage(project_dir, keep) if keep else None
+    added = run("add", "--", *keep) if keep else None   # `stage`, waiting for a held index
     if added is None or added.returncode == 0:
         if gone:
-            added = git(project_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", *gone)
+            added = run("rm", "--cached", "-q", "--ignore-unmatch", "--", *gone)
     keep = keep + gone
     if added.returncode != 0:
         return {"committed": False, "reason": "git_add_failed", "stderr": added.stderr.strip(),
                 "skipped": skipped}
-    done = git(project_dir, "commit", "-m", message, "--", *keep)
+    done = run("commit", "-m", message, "--", *keep)
     if done.returncode != 0:
         # Unstage what this call staged: a refused commit (a hook) must leave the index as it found
         # it, or the next commit anyone makes carries these paths under its own message.
-        git(project_dir, "reset", "-q", "--", *keep)
+        run("reset", "-q", "--", *keep)
         return {"committed": False, "reason": "git_commit_failed",
                 "stderr": (done.stderr or done.stdout).strip(), "skipped": skipped}
     head = git(project_dir, "rev-parse", "--short", "HEAD").stdout.strip()
