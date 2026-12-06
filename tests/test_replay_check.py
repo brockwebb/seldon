@@ -383,14 +383,71 @@ def test_replay_check_leaves_no_scratch_database_behind(
     neo4j_driver, project_dir, clean_test_db
 ):
     """Cleanup is in a finally block; a leaked database is a real cost."""
-    from seldon.core.replay_check import existing_databases
-
     append_event(project_dir, create_event(str(uuid.uuid4())))
     full_replay(project_dir, neo4j_driver, TEST_DATABASE)
     replay_check(project_dir, neo4j_driver, TEST_DATABASE)
 
-    leftovers = [n for n in existing_databases(neo4j_driver) if is_scratch_database(n)]
-    assert leftovers == []
+    assert _own_scratch_leftovers(neo4j_driver) == []
+
+
+def _own_scratch_leftovers(driver):
+    """Scratch databases on the server that this test process made.
+
+    The Neo4j server is shared by every xdist worker and every other session's
+    suite, so another process's in-flight replay is not this process's leak
+    (SEL-156; seen in SEL-136 and SEL-142).
+    """
+    from seldon.core.replay_check import existing_databases
+
+    own = []
+    for name in existing_databases(driver):
+        match = SCRATCH_RE.match(name)
+        if match and int(match.group(1)) == os.getpid():
+            own.append(name)
+    return own
+
+
+@neo4j_tests
+def test_no_leftover_check_still_catches_this_process_leak(
+    neo4j_driver, project_dir, clean_test_db, monkeypatch
+):
+    """Narrowed to this process, the check still sees its own leak (SEL-156)."""
+    import seldon.core.replay_check as rc
+
+    leaked = []
+    monkeypatch.setattr(rc, "drop_scratch_database", lambda driver, name: leaked.append(name))
+    try:
+        append_event(project_dir, create_event(str(uuid.uuid4())))
+        full_replay(project_dir, neo4j_driver, TEST_DATABASE)
+        replay_check(project_dir, neo4j_driver, TEST_DATABASE)
+
+        assert len(leaked) == 1
+        assert _own_scratch_leftovers(neo4j_driver) == leaked
+    finally:
+        for name in leaked:
+            drop_scratch_database(neo4j_driver, name)
+
+
+@neo4j_tests
+def test_no_leftover_check_ignores_another_process_scratch_database(
+    neo4j_driver, project_dir, clean_test_db
+):
+    """A concurrent replay's scratch database is not this process's leak (SEL-156).
+
+    The planted name carries the parent's pid: a live process that is not this
+    one, so the replay's sweep leaves it alone, as it would a real concurrent run.
+    """
+    foreign = scratch_database_name(pid=os.getppid())
+    assert int(SCRATCH_RE.match(foreign).group(1)) != os.getpid()
+    create_scratch_database(neo4j_driver, foreign)
+    try:
+        append_event(project_dir, create_event(str(uuid.uuid4())))
+        full_replay(project_dir, neo4j_driver, TEST_DATABASE)
+        replay_check(project_dir, neo4j_driver, TEST_DATABASE)
+
+        assert _own_scratch_leftovers(neo4j_driver) == []
+    finally:
+        drop_scratch_database(neo4j_driver, foreign)
 
 
 @neo4j_tests
