@@ -323,8 +323,22 @@ def test_prune_refuses_a_count_below_one(home):
 
 def _four_promotions_with_a_lease_on_the_first(tmp_path, home, also: dict) -> tuple:
     """Promote four package commits with `release.keep: 1`; after the first, a registered repository that dispatches
-    holds a live worktree lease naming it. `also` adds registered repositories (`name -> path`)."""
+    holds a live worktree lease naming it. `also` adds registered repositories (`name -> path`).
+
+    SEL-145: each build is stamped one minute after the last. `REL.releases` orders by `built_at`, which has
+    one-second resolution, and breaks a tie by sha. These stand-in builds take well under a second, so two of them
+    could share a second, and release 1 then sorted as the newest half the time. It was kept, and four releases stayed
+    on disk (the SEL-145 Stop gate's red; 5 of 10 runs failed with every build forced into one second). A real build
+    compiles the package and smokes every repository, so it does not finish within a second of the one before."""
+    from seldon import release as REL
     from seldon.commands import release as RC
+    clock = iter(f"2026-12-05T{h:02d}:{m:02d}:00Z" for h in range(24) for m in range(60))
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(REL, "_now", lambda: next(clock))
+        return _promote_four(tmp_path, home, also, RC)
+
+
+def _promote_four(tmp_path, home, also: dict, RC) -> tuple:
     src, sha0 = _world(tmp_path, {"good": True})
     leased = make_project(tmp_path / "leased")
     (tmp_path / "portfolio.yaml").write_text(yaml.safe_dump(
