@@ -313,7 +313,8 @@ def plan_item_refusal(rel_path: str, text: str, project_dir: Path, config: Optio
     """`plan_item_taken: ...` when the file's `**Plan:**` header names an item a registered task of this repository
     already names, and that task is neither superseded nor withdrawn; None otherwise.
 
-    The file's own registration is not a holder of its item. An addendum or a RESULT is never read as a holder, nor
+    The file's own registration is not a holder of its item, nor is a filing (`task_kind: filing`): its headers are
+    not read (AD-036-R17), so a `**Plan:**` line it quotes names no item it holds (SEL-148). An addendum or a RESULT is never read as a holder, nor
     checked as a filer (it carries its task's header, not a filing of its own). An R re-filing (`SEL-010R`) over an
     open holder of the same number registers, as AD-038-R13 lets it: the holder is superseded by it afterwards.
     Holders are read from their files in `project_dir`, the checkout registering; a holder whose file is not there
@@ -333,8 +334,9 @@ def plan_item_refusal(rel_path: str, text: str, project_dir: Path, config: Optio
     from seldon.core import numbering as N
     with driver.session(database=database) as s:
         rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IS NOT NULL AND t.source_file <> $own "
-                     "AND NOT coalesce(t.state, '') IN $free RETURN t.artifact_id AS id, t.source_file AS f, "
-                     "t.state AS st", own=rel_path, free=list(PLAN_FREE_STATES)).data()
+                     "AND NOT coalesce(t.state, '') IN $free AND coalesce(t.task_kind, 'task') <> $filing "
+                     "RETURN t.artifact_id AS id, t.source_file AS f, t.state AS st",
+                     own=rel_path, free=list(PLAN_FREE_STATES), filing=D.KIND_FILING).data()
     own_tok = N.file_token(rel_path)
     holders = []
     for r in rows:
