@@ -123,6 +123,13 @@ why: the scenario's tasks declare `**Spend:** zero model calls.` and no floor is
 on the SEL-116 code; it equals the pre-change fixture (commit 32b357e3's) once exactly those two keys are removed
 (`docs/evidence/sel116/transcript_check.py`, `True`; a planted change to one reason reads unequal). Every other line is
 unchanged.
+
+**Erratum, SEL-136 (REVIEW-012 F-04, 2026-12-04).** The network's planted calls gain `none_mcp_resource` and
+`listed_mcp_resource` (the MCP resource tools are MCP calls to the gate), so `limits_tried`'s rows gain those two
+network rows. Re-recorded on the SEL-136 code with an absolute `PYTHONPATH` (the hooks run `python -P -m seldon` in the
+scenario's project, where a relative one names nothing and the installed code answers); it equals the pre-change
+fixture (commit 13459de8's) once exactly those two rows are removed (`docs/evidence/sel136/transcript_check.py`, `True`;
+a planted change to one kept row's spelling reads unequal). Every other line is unchanged.
 """
 from __future__ import annotations
 

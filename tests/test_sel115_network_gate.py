@@ -179,7 +179,8 @@ def test_a_gate_that_refuses_every_fetch_fails_its_admitted_plant(tmp_path, monk
     fake.write_text(
         "import json, sys\n"
         "hook = json.load(sys.stdin)\n"
-        "if hook['tool_name'] in ('WebFetch', 'WebSearch') or hook['tool_name'].startswith('mcp__'):\n"
+        "if hook['tool_name'] in ('WebFetch', 'WebSearch', 'ReadMcpResourceTool', 'ListMcpResourcesTool')"
+        " or hook['tool_name'].startswith('mcp__'):\n"
         "    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse',"
         " 'permissionDecision': 'deny'}}))\n", encoding="utf-8")
     real = S._session_settings

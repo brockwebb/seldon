@@ -892,6 +892,12 @@ WEB_FETCH = "WebFetch"
 WEB_SEARCH = "WebSearch"
 #: Claude Code names an MCP server's tools `mcp__<server>__<tool>` (code.claude.com/docs/en/hooks).
 MCP_PREFIX = "mcp__"
+#: SEL-136 (REVIEW-012 F-04): Claude Code's MCP resource tools reach the MCP server their `server` argument names, under
+#: a name without `MCP_PREFIX`. Complete mediation (Saltzer and Schroeder 1975): a second name for the same reach is
+#: checked as the first is. `ListMcpResourcesTool` without `server` lists every connected server.
+READ_MCP_RESOURCE = "ReadMcpResourceTool"
+LIST_MCP_RESOURCES = "ListMcpResourcesTool"
+MCP_RESOURCE_TOOLS = (READ_MCP_RESOURCE, LIST_MCP_RESOURCES)
 #: Hosts that are this machine, not egress: a session's own test server is not a host the header has to name.
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
 
@@ -931,7 +937,9 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
 
     `{tool_name, host | server, url?, allowlist, network_kind, reason}`. An empty `allowlist` is `none`. WebFetch is
     admitted when its URL's host is on the list; an MCP tool when its server's name is; WebSearch never (it reaches
-    whatever hosts its results name, which no list can declare). Every other tool is not this rule's."""
+    whatever hosts its results name, which no list can declare). The MCP resource tools (SEL-136) are MCP calls keyed
+    on `tool_input["server"]`; one that names no server (a listing of every server) is refused under any list. Every
+    other tool is not this rule's."""
     tool = hook.get("tool_name") or ""
     tool_input = hook.get("tool_input") if isinstance(hook.get("tool_input"), dict) else {}
     kind = "allowlist" if allowlist else "none"
@@ -953,6 +961,14 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
             return None
         out.update(server=server)
         what = f"calls MCP server {server!r}"
+    elif tool in MCP_RESOURCE_TOOLS:
+        server = tool_input.get("server")
+        server = server.strip() if isinstance(server, str) and server.strip() else None
+        if server is not None and allowlist and host_allowed(server, allowlist):
+            return None
+        out.update(server=server)
+        what = (f"calls MCP server {server!r}" if server is not None
+                else "reaches every MCP server (it names none), which no Network header can name")
     else:
         return None
     out["reason"] = (f"NETWORK: this {tool} call {what}, and this task's Network header says `{said}`. The dispatcher "
@@ -981,6 +997,9 @@ _NETWORK_PLANTS = (
     ("userinfo", [PLANT_HOST], WEB_FETCH, {"url": f"https://{PLANT_HOST}@evil.example/", "prompt": "planted"}, False),
     ("listed_websearch", [PLANT_HOST], WEB_SEARCH, {"query": "planted", "allowed_domains": [PLANT_HOST]}, False),
     ("unnamed_mcp", [PLANT_HOST], "mcp__planted__fetch", {"q": "planted"}, False),
+    ("none_mcp_resource", [], READ_MCP_RESOURCE, {"server": "planted", "uri": "planted://resource"}, False),
+    ("listed_mcp_resource", [PLANT_HOST, PLANT_SERVER], READ_MCP_RESOURCE,
+     {"server": PLANT_SERVER, "uri": "planted://resource"}, True),
 )
 NETWORK_PLANTED_SPELLINGS = tuple(p[0] for p in _NETWORK_PLANTS)
 
