@@ -1136,14 +1136,19 @@ def dispatch_once(dry_run):
         driver.close()
 
 
-class OwnCodeMerged(Exception):
+class OwnCodeMerged(BaseException):
     """AD-037-R29 (SEL-127, REVIEW-011 F-02): a merge this pass made itself (R30's landing of a dead supervisor's
     branch, the breaker's re-merge, the regate) changed `seldon/`, `pyproject.toml` or `seldon.yaml` in seldon's own
     checkout. Raised by the merge round (`dispatch_worktree._merge` with `pass_made=True`) after the finish has
     recorded and pushed the merge, and caught by `dispatch once`, whose `finally` pushes and releases the lease: the
-    sweep, the reconcile, the cadence and every launch are the next pass's, which starts on the merged code. One
-    signal, so no step of the pass checks for it; a step that contains its own failures (`_breaker_and_stale`)
-    re-raises it."""
+    sweep, the reconcile, the cadence and every launch are the next pass's, which starts on the merged code; and by
+    `dispatch regate`, which commits its lines and returns. One signal, so no step of the pass checks for it.
+
+    SEL-145 (REVIEW-013 F-01): a `BaseException`, as `SystemExit` and `KeyboardInterrupt` are (Python docs,
+    "Built-in Exceptions"): it is a control signal, not a failure, so no bulkhead (`except Exception`, Nygard,
+    *Release It!*) on its path can contain it. As an `Exception` it reached `dispatch once` only because
+    `_breaker_and_stale` re-raised it before its broad catch; any `except Exception` added in between would have
+    swallowed it. Every `except BaseException` in `seldon/commands/` and `seldon/core/` re-raises (SEL-145 RESULT)."""
 
     def __init__(self, task_id: str, moved: list):
         self.task_id, self.moved = task_id, list(moved)
@@ -1403,32 +1408,38 @@ def dispatch_regate(task):
             raise click.ClickException(f"no ResearchTask matches {task!r}")
         try:
             with W._pass_lease(project_dir, cfg):
-                # SEL-114 (AD-037-R30): a task blocked when its supervisor died, before the pass landed such tasks
-                # itself, is landed under the same conditions; any one missing is refused, naming it.
-                lost = [c for c in W.lost_candidates(project_dir, driver, database, cfg, pending_only=False)
-                        if c["task_id"] == task_id]
-                if lost:
-                    landing = lost[0]["landing"]
-                    if not landing["landable"]:
-                        raise W.RegateRefused(f"{task_id[:8]} was blocked {lost[0]['finish']['outcome']} and cannot "
-                                              f"be landed: {'; '.join(landing['missing'])}")
-                    W.land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id,
-                                W._task_name(driver, database, task_id) or landing["stem"], landing,
-                                under_lock=False)
+                try:
+                    # SEL-114 (AD-037-R30): a task blocked when its supervisor died, before the pass landed such
+                    # tasks itself, is landed under the same conditions; any one missing is refused, naming it.
+                    lost = [c for c in W.lost_candidates(project_dir, driver, database, cfg, pending_only=False)
+                            if c["task_id"] == task_id]
+                    if lost:
+                        landing = lost[0]["landing"]
+                        if not landing["landable"]:
+                            raise W.RegateRefused(f"{task_id[:8]} was blocked {lost[0]['finish']['outcome']} and "
+                                                  f"cannot be landed: {'; '.join(landing['missing'])}")
+                        W.land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id,
+                                    W._task_name(driver, database, task_id) or landing["stem"], landing,
+                                    under_lock=False)
+                        _record_and_push(project_dir, config, cfg)
+                        click.echo(f"landed {task_id[:8]}: its supervisor died after its session finished green; "
+                                   f"handed to the merge path (AD-037-R30)")
+                        return
+                    # AD-034-R18: no filing lock is held here, so the merge round may run the declared gate command.
+                    out = W.regate(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                   task_id=task_id, run_record=True)
+                except OwnCodeMerged as merged:
+                    # AD-037-R29 (SEL-127): the merge is recorded and pushed. SEL-145 (REVIEW-013 F-01): this
+                    # command's own lines are committed under the lease as on every other route, and it returns:
+                    # there is no regate record to report (falling through to `(rec,) = out` raised
+                    # UnboundLocalError, exit 1, after a merge that succeeded).
                     _record_and_push(project_dir, config, cfg)
-                    click.echo(f"landed {task_id[:8]}: its supervisor died after its session finished green; "
-                               f"handed to the merge path (AD-037-R30)")
+                    click.echo(f"merged {merged.task_id[:8]}; it changed seldon's own code or configuration "
+                               f"({', '.join(merged.moved[:5])}), so the sweep is the next pass's (AD-037-R29)")
                     return
-                # AD-034-R18: no filing lock is held here, so the merge round may run the declared gate command.
-                out = W.regate(project_dir, config, driver, database, domain_config, session_id, cfg,
-                               task_id=task_id, run_record=True)
                 _record_and_push(project_dir, config, cfg)
         except W.RegateRefused as exc:
             raise click.ClickException(f"regate refused: {exc}")
-        except OwnCodeMerged as merged:
-            # AD-037-R29 (SEL-127): the merge is recorded and pushed; this command has nothing left to do.
-            click.echo(f"merged {merged.task_id[:8]}; it changed seldon's own code or configuration "
-                       f"({', '.join(merged.moved[:5])}), so the sweep is the next pass's (AD-037-R29)")
         except D.LeaseHeld as held:
             raise click.ClickException(f"the pass lease is held by {held.body.get('holder')}; the dispatcher's "
                                        f"next pass regates {task_id[:8]} itself")
