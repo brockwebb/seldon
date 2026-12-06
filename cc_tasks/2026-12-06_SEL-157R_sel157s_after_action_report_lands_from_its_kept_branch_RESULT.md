@@ -6,7 +6,7 @@ Nothing was re-run, re-measured, extended or edited.
 
 **Date:** 2026-12-06. **Task:** `cc_tasks/2026-12-06_SEL-157R_sel157s_after_action_report_lands_from_its_kept_branch.md`. It has no addenda. SEL-157's task file and its ADDENDUM 01 were read.
 **Recall used:** none. The task file named the branch and the record to confirm it from. The SEL-157 `worktree_kept` hit is that same record.
-**Spend:** read at `part_complete` Part A; the line is filled from that record in the next commit.
+**Spend:** 74,519 tokens at `part_complete` Part A (est. 0.15M), wall 134.6 s.
 
 ## The replay
 
