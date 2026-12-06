@@ -111,7 +111,7 @@ One git subprocess was 25 to 60 ms in every trace above, under 14 burners, which
 | fixed | alone | 50 | 0 | 0 |
 | fixed | file | 10 (whole file, `-n 4`, 8 burners) | 0 | 0 |
 
-At the step-2 load rate before the change (8 of 104), about 8 failures would be expected in 200 runs; 0 were seen.
+At the step-2 load rate before the change (8 of 104), about 15 failures would be expected in 200 runs (8 / 104 x 200); 0 were seen.
 
 ### Red proof: the changed test still catches the incident
 
