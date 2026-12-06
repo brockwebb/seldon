@@ -46,7 +46,10 @@ CODE_DIRS = ("seldon", "scripts", "tests")   # what coverage measures under a ro
 
 # Bumped when what a row measures changes (the rc file, the line-to-function mapping, the row's fields); with the
 # hook's own bytes it is the recorder's version in every unit key, so a changed instrument never reuses old rows.
-ROW_FORMAT = "1"
+# Format 2 (after the seeds): code executed from a COPY of the package is measured too. S01's test_sel114_release_pin
+# runs a copy of `seldon/` under its tmp_path, and S25's gate runs `seldon/core/gate_recorder_plugin.py` copied as
+# `seldon_gate_recorder.py`; format 1 measured only the clone and the primary, and both were seed misses.
+ROW_FORMAT = "2"
 
 
 def recorder_version() -> str:
@@ -98,7 +101,7 @@ class FunctionMap:
         return best
 
 
-def relname(path: str, roots: list[tuple[Path, str]]) -> tuple[str, str] | None:
+def relname(path: str, roots: list[tuple[Path, str]], clone: Path | None = None) -> tuple[str, str] | None:
     p = os.path.normpath(path)
     for root, tag in roots:
         r = str(root)
@@ -106,6 +109,20 @@ def relname(path: str, roots: list[tuple[Path, str]]) -> tuple[str, str] | None:
             rel = p[len(r) + 1:]
             if rel.split(os.sep, 1)[0] in CODE_DIRS:
                 return rel, tag
+    if clone is None:
+        return None
+    # A copy: a file the settings name as a copy of a tracked one, or a path whose tail from its last `seldon/`
+    # package directory names a file of the clone (a test that copies the package and runs the copy).
+    base = os.path.basename(p)
+    if base in CFG.get("copies", {}):
+        return CFG["copies"][base], "copy"
+    parts = p.split(os.sep)
+    for i in range(len(parts) - 2, -1, -1):
+        if parts[i] == "seldon":
+            rel = "/".join(parts[i:])
+            if (clone / rel).is_file():
+                return rel, "copy"
+            break
     return None
 
 
@@ -124,7 +141,7 @@ def collect(covdir: Path, roots, fmap: FunctionMap, clone: Path) -> dict:
             continue
         nproc += 1
         for measured in data.measured_files():
-            hit = relname(measured, roots)
+            hit = relname(measured, roots, clone)
             if hit is None:
                 continue
             rel, tag = hit
@@ -259,7 +276,8 @@ def main() -> int:
     roots = [(args.clone, "clone")]
     if str(args.primary):
         roots.append((args.primary.resolve(), "primary"))
-    include = "\n".join(f"    {r}/{d}/*" for r, _ in roots for d in CODE_DIRS)
+    include = "\n".join([f"    {r}/{d}/*" for r, _ in roots for d in CODE_DIRS]
+                        + [f"    */{c}" for c in CFG.get("copies", {})] + ["    */seldon/*"])
     rc_text = ("[run]\ndata_file = {data_file}\nparallel = True\nsigterm = True\n"
                "patch =\n    subprocess\n    _exit\n    execv\n"
                f"include =\n{include}\nomit =\n    */tests/test_*.py\n")

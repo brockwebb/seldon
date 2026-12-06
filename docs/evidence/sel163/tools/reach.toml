@@ -8,11 +8,17 @@ pilot = 20
 # Progress line interval, seconds (s15.3).
 progress_s = 60
 # A unit's own ceiling, seconds. The longest seldon test file in SEL-158's full-gate junit (2026-12-06) is
-# tests/test_dispatch_launch.py at 827 test-seconds; coverage's overhead on the smoke unit was about 1.0x (52.8 s recorded against 57.7 s in that gate), and the
-# machine is shared, so about four times that. (The first full run started at 1,800 s; units it timed out are re-run
-# by name at this value and say so in their rows.)
+# tests/test_dispatch_launch.py at 827 test-seconds; coverage's overhead on the smoke unit was about 1.0x (52.8 s
+# recorded against 57.7 s in that gate), and the machine is shared, so about four times that. The first full run went
+# at 1,800 s and no unit reached it (longest 1,141 s).
 unit_timeout_s = 3600
 # The whole run's wall-clock ceiling, seconds (s15.5). Crossing it starts no new unit; running units land.
 wall_ceiling_s = 14400
 # First path segments under the root whose reads are not recorded (the recorder's exclude list).
 exclude = [".git", ".tmontmp", ".pytest_cache", "__pycache__", ".seldon", "logs"]
+
+# Row format 2: files a test or the gate runs from a COPY under another name, mapped back to the tracked file they
+# copy. The gate's runner copies its pytest plugin to a scratch directory as `seldon_gate_recorder.py`
+# (gate_plan.RECORDER_MODULE, RECORDER_SOURCE).
+[copies]
+"seldon_gate_recorder.py" = "seldon/core/gate_recorder_plugin.py"

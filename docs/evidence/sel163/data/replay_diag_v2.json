@@ -1,0 +1,3014 @@
+{
+ "merges": [
+  {
+   "branch": "worktree-zany-zooming-fiddle",
+   "c_share": 0.8474,
+   "changed_functions": 7,
+   "over_half_alone": 5,
+   "top": [
+    [
+     0.728,
+     70,
+     "seldon/core/reconcile.py:classify"
+    ],
+    [
+     0.728,
+     70,
+     "seldon/core/reconcile.py:_desktop_allowlist"
+    ],
+    [
+     0.727,
+     68,
+     "seldon/core/reconcile.py:reconcile"
+    ],
+    [
+     0.701,
+     68,
+     "seldon/core/reconcile.py:desktop_quiet_s"
+    ],
+    [
+     0.699,
+     65,
+     "seldon/commands/dispatch.py:_reconcile"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-streamed-discovering-castle",
+   "c_share": 0.9712,
+   "changed_functions": 42,
+   "over_half_alone": 15,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.869,
+     140,
+     "seldon/core/stations.py:load_stations_config"
+    ],
+    [
+     0.753,
+     79,
+     "seldon/core/desktop_commit.py:settings"
+    ],
+    [
+     0.753,
+     79,
+     "seldon/core/desktop_commit.py:_deletable"
+    ],
+    [
+     0.726,
+     66,
+     "seldon/core/controls.py:refusal"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-buzzing-meandering-jellyfish",
+   "c_share": 0.2959,
+   "changed_functions": 2,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.226,
+     19,
+     "seldon/commands/dispatch_worktree.py:_supervise"
+    ],
+    [
+     0.226,
+     19,
+     "seldon/commands/dispatch_worktree.py:_lease_update"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-snappy-swinging-bonbon",
+   "c_share": 0.969,
+   "changed_functions": 32,
+   "over_half_alone": 11,
+   "top": [
+    [
+     0.869,
+     140,
+     "seldon/core/stations.py:load_stations_config"
+    ],
+    [
+     0.729,
+     72,
+     "seldon/core/stations.py:inspect"
+    ],
+    [
+     0.674,
+     60,
+     "seldon/commands/dispatch.py:_gate_reading"
+    ],
+    [
+     0.663,
+     56,
+     "seldon/commands/dispatch.py:_premise_review"
+    ],
+    [
+     0.66,
+     55,
+     "seldon/commands/dispatch_worktree.py:launch_andon_stops"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-bright-prancing-quokka",
+   "c_share": 0.8409,
+   "changed_functions": 13,
+   "over_half_alone": 4,
+   "top": [
+    [
+     0.728,
+     70,
+     "seldon/core/reconcile.py:classify"
+    ],
+    [
+     0.727,
+     68,
+     "seldon/core/reconcile.py:reconcile"
+    ],
+    [
+     0.701,
+     68,
+     "seldon/core/reconcile.py:desktop_quiet_s"
+    ],
+    [
+     0.699,
+     65,
+     "seldon/commands/dispatch.py:_reconcile"
+    ],
+    [
+     0.13,
+     12,
+     "seldon/commands/dispatch.py:_unreconciled"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-parsed-frolicking-jellyfish",
+   "c_share": 0.9354,
+   "changed_functions": 10,
+   "over_half_alone": 8,
+   "top": [
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:append_text"
+    ],
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:append_events"
+    ],
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:_open_locked"
+    ],
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:_lock_key"
+    ],
+    [
+     0.602,
+     54,
+     "seldon/core/events.py:store_lock.release"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-frolicking-noodling-metcalfe",
+   "c_share": 0.9616,
+   "changed_functions": 19,
+   "over_half_alone": 3,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.777,
+     124,
+     "seldon/core/dispatch.py:parse_answers"
+    ],
+    [
+     0.701,
+     67,
+     "seldon/commands/dispatch.py:_held"
+    ],
+    [
+     0.451,
+     34,
+     "seldon/commands/dispatch.py:block_reason"
+    ],
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:register_task_file"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-joyful-imagining-tulip",
+   "c_share": 0.7631,
+   "changed_functions": 10,
+   "over_half_alone": 4,
+   "top": [
+    [
+     0.706,
+     68,
+     "seldon/core/dispatch.py:evaluate"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/core/dispatch.py:disk_reserved"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/commands/dispatch.py:evaluate_queue"
+    ],
+    [
+     0.693,
+     70,
+     "seldon/core/dispatch.py:disk_state"
+    ],
+    [
+     0.206,
+     18,
+     "seldon/commands/dispatch_worktree.py:pass_parallel"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-silly-booping-graham",
+   "c_share": 0.9354,
+   "changed_functions": 6,
+   "over_half_alone": 6,
+   "top": [
+    [
+     0.925,
+     159,
+     "seldon/cli.py:LazyGroup.__init__"
+    ],
+    [
+     0.924,
+     158,
+     "seldon/cli.py:LazyGroup.get_command"
+    ],
+    [
+     0.924,
+     157,
+     "seldon/cli.py:LazyGroup._load"
+    ],
+    [
+     0.923,
+     153,
+     "seldon/cli.py:main"
+    ],
+    [
+     0.569,
+     55,
+     "seldon/cli.py:LazyGroup.list_commands"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-eventual-splashing-gray",
+   "c_share": 0.7419,
+   "changed_functions": 9,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.726,
+     66,
+     "seldon/core/controls.py:refusal"
+    ],
+    [
+     0.105,
+     10,
+     "seldon/core/controls.py:_split_commands"
+    ],
+    [
+     0.104,
+     9,
+     "seldon/core/controls.py:_resolve_literal"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:simple_commands.note"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:simple_commands"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-hashed-sniffing-wall",
+   "c_share": 1.0,
+   "changed_functions": 23,
+   "over_half_alone": 8,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.706,
+     68,
+     "seldon/core/dispatch.py:evaluate"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/core/dispatch.py:disk_reserved"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/commands/dispatch.py:live_launches"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/commands/dispatch.py:evaluate_queue"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-wobbly-marinating-liskov",
+   "c_share": 0.2762,
+   "changed_functions": 4,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:register_task_file"
+    ],
+    [
+     0.035,
+     16,
+     "seldon/mcp_server.py:seldon_cc_register"
+    ],
+    [
+     0.02,
+     6,
+     "seldon/core/governing_commit.py:verify_missing"
+    ],
+    [
+     0.013,
+     4,
+     "seldon/core/governing_commit.py:verified_line"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-rosy-dancing-hearth",
+   "c_share": 0.8373,
+   "changed_functions": 5,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:write_return"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:record_answers"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:merge_answers"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:_close_each"
+    ],
+    [
+     0.024,
+     4,
+     "seldon/core/returns.py:close_filing"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-foamy-sprouting-map",
+   "c_share": 0.8829,
+   "changed_functions": 7,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.011,
+     9,
+     "seldon/core/review_findings.py:plan_trace_writes"
+    ],
+    [
+     0.01,
+     8,
+     "seldon/core/artifacts.py:plan_remove_link.project"
+    ],
+    [
+     0.01,
+     8,
+     "seldon/core/artifacts.py:plan_remove_link"
+    ],
+    [
+     0.01,
+     7,
+     "seldon/core/artifacts.py:remove_link"
+    ],
+    [
+     0.001,
+     2,
+     "seldon/core/review_findings.py:plan_trace_writes.link"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-eventual-popping-kite",
+   "c_share": 0.7393,
+   "changed_functions": 11,
+   "over_half_alone": 2,
+   "top": [
+    [
+     0.703,
+     70,
+     "seldon/core/dispatch.py:pass_lease_task"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/commands/dispatch.py:live_launches"
+    ],
+    [
+     0.2,
+     17,
+     "seldon/commands/dispatch.py:parallel_hold"
+    ],
+    [
+     0.12,
+     13,
+     "seldon/core/qc.py:parallel_readings"
+    ],
+    [
+     0.12,
+     13,
+     "seldon/core/qc.py:parallel_opt_ins"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-inherited-sauteeing-nest",
+   "c_share": 0.7409,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:simple_commands"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:planted_requests"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:_stack_operand_move"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:_stack_move"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:_stack_command"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-nested-popping-pond",
+   "c_share": 0.9319,
+   "changed_functions": 17,
+   "over_half_alone": 4,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.868,
+     132,
+     "seldon/core/verdict_work.py:load_settings"
+    ],
+    [
+     0.708,
+     68,
+     "seldon/commands/dispatch.py:_verdict_work"
+    ],
+    [
+     0.702,
+     67,
+     "seldon/commands/dispatch.py:_pass"
+    ],
+    [
+     0.206,
+     18,
+     "seldon/commands/dispatch_worktree.py:pass_parallel"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-dreamy-petting-ladybug",
+   "c_share": 0.0858,
+   "changed_functions": 19,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.001,
+     1,
+     "scripts/sel089/verify_all.py:units_from_census"
+    ],
+    [
+     0.001,
+     1,
+     "scripts/sel089/verify_all.py:unit_key"
+    ],
+    [
+     0.001,
+     1,
+     "scripts/sel089/verify_all.py:run_one"
+    ],
+    [
+     0.001,
+     1,
+     "scripts/sel089/verify_all.py:read_checkpoint"
+    ],
+    [
+     0.001,
+     1,
+     "scripts/sel089/verify_all.py:now"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-resilient-mixing-pancake",
+   "c_share": 0.9716,
+   "changed_functions": 27,
+   "over_half_alone": 5,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.862,
+     131,
+     "seldon/core/dispatch.py:load_evidence_commands"
+    ],
+    [
+     0.674,
+     60,
+     "seldon/commands/dispatch.py:_gate_reading"
+    ],
+    [
+     0.652,
+     54,
+     "seldon/commands/dispatch_worktree.py:finish_session"
+    ],
+    [
+     0.622,
+     54,
+     "seldon/core/completion_gate.py:evidence_refusal"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-frolicking-bouncing-snowflake",
+   "c_share": 0.0942,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-resilient-stirring-walrus",
+   "c_share": 0.0942,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-zany-shimmying-dove",
+   "c_share": 0.9503,
+   "changed_functions": 39,
+   "over_half_alone": 25,
+   "top": [
+    [
+     0.747,
+     78,
+     "seldon/commands/dispatch.py:_with_load"
+    ],
+    [
+     0.747,
+     78,
+     "seldon/commands/dispatch.py:_emit"
+    ],
+    [
+     0.719,
+     76,
+     "seldon/core/dispatch.py:Lease._take"
+    ],
+    [
+     0.719,
+     76,
+     "seldon/core/dispatch.py:Lease._since"
+    ],
+    [
+     0.719,
+     76,
+     "seldon/core/dispatch.py:Lease._log"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-nested-sleeping-pretzel",
+   "c_share": 0.9314,
+   "changed_functions": 42,
+   "over_half_alone": 10,
+   "top": [
+    [
+     0.869,
+     141,
+     "seldon/core/check_limits.py:load_config"
+    ],
+    [
+     0.869,
+     141,
+     "seldon/core/check_limits.py:_is_ref"
+    ],
+    [
+     0.869,
+     140,
+     "seldon/core/stations.py:load_stations_config"
+    ],
+    [
+     0.739,
+     71,
+     "seldon/commands/dispatch.py:_session_settings"
+    ],
+    [
+     0.698,
+     64,
+     "seldon/commands/dispatch_worktree.py:regate"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-refactored-discovering-popcorn",
+   "c_share": 0.1344,
+   "changed_functions": 13,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.072,
+     17,
+     "seldon/core/prior_art.py:gate_status"
+    ],
+    [
+     0.055,
+     21,
+     "seldon/core/prior_art.py:base_of"
+    ],
+    [
+     0.055,
+     21,
+     "seldon/core/prior_art.py:_member_split"
+    ],
+    [
+     0.054,
+     20,
+     "seldon/core/prior_art.py:verify_note"
+    ],
+    [
+     0.054,
+     20,
+     "seldon/core/prior_art.py:family_root"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-breezy-sparking-horizon",
+   "c_share": 0.9714,
+   "changed_functions": 69,
+   "over_half_alone": 18,
+   "top": [
+    [
+     0.953,
+     238,
+     "seldon/core/events.py:store_block"
+    ],
+    [
+     0.952,
+     237,
+     "seldon/core/events.py:placement"
+    ],
+    [
+     0.944,
+     231,
+     "seldon/core/events.py:_events_path"
+    ],
+    [
+     0.943,
+     214,
+     "seldon/core/events.py:event_store_refusal"
+    ],
+    [
+     0.869,
+     200,
+     "seldon/core/events.py:store_in_tree"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-tingly-frolicking-shell",
+   "c_share": 0.9558,
+   "changed_functions": 32,
+   "over_half_alone": 11,
+   "top": [
+    [
+     0.826,
+     179,
+     "seldon/domain/loader.py:PropertyDef.default_is_a_value"
+    ],
+    [
+     0.759,
+     111,
+     "seldon/core/dispatch.py:parse_after"
+    ],
+    [
+     0.728,
+     94,
+     "seldon/core/precedence.py:read_edges"
+    ],
+    [
+     0.721,
+     85,
+     "seldon/core/precedence.py:transition_warnings"
+    ],
+    [
+     0.721,
+     83,
+     "seldon/core/precedence.py:read_waiting_pairs"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-compressed-percolating-valiant",
+   "c_share": 0.9434,
+   "changed_functions": 37,
+   "over_half_alone": 14,
+   "top": [
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.857,
+     131,
+     "seldon/core/optimistic.py:load_settings"
+    ],
+    [
+     0.857,
+     131,
+     "seldon/core/optimistic.py:_seconds"
+    ],
+    [
+     0.759,
+     111,
+     "seldon/core/dispatch.py:static_checks"
+    ],
+    [
+     0.717,
+     78,
+     "seldon/core/dispatch.py:parse_concurrency"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-foamy-dreaming-knuth",
+   "c_share": 0.946,
+   "changed_functions": 18,
+   "over_half_alone": 2,
+   "top": [
+    [
+     0.868,
+     132,
+     "seldon/core/verdict_work.py:load_settings"
+    ],
+    [
+     0.708,
+     68,
+     "seldon/commands/dispatch.py:_verdict_work"
+    ],
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:register_task_file"
+    ],
+    [
+     0.057,
+     6,
+     "seldon/core/filing.py:file_task"
+    ],
+    [
+     0.051,
+     5,
+     "seldon/core/filing.py:file_task._register"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-pure-mixing-hinton",
+   "c_share": 0.9681,
+   "changed_functions": 27,
+   "over_half_alone": 13,
+   "top": [
+    [
+     0.943,
+     214,
+     "seldon/core/events.py:event_store_refusal"
+    ],
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:append_events"
+    ],
+    [
+     0.813,
+     126,
+     "seldon/core/events.py:store_relpath"
+    ],
+    [
+     0.729,
+     72,
+     "seldon/core/reconcile.py:governed_paths"
+    ],
+    [
+     0.72,
+     77,
+     "seldon/core/events.py:store_code"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-synchronous-wandering-whistle",
+   "c_share": 0.0926,
+   "changed_functions": 13,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:kept_trees"
+    ],
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:cut_over"
+    ],
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:_yaml"
+    ],
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:_stragglers"
+    ],
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:_set_placement"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-fancy-plotting-kernighan",
+   "c_share": 0.7079,
+   "changed_functions": 1,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.693,
+     70,
+     "seldon/core/dispatch.py:disk_state"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-scalable-scribbling-hejlsberg",
+   "c_share": 0.0852,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-hidden-mixing-widget",
+   "c_share": 0.9688,
+   "changed_functions": 77,
+   "over_half_alone": 26,
+   "top": [
+    [
+     0.924,
+     154,
+     "seldon/cli.py:LazyGroup.main"
+    ],
+    [
+     0.918,
+     137,
+     "seldon/release.py:repin"
+    ],
+    [
+     0.918,
+     137,
+     "seldon/release.py:_started_as_console_script"
+    ],
+    [
+     0.875,
+     160,
+     "seldon/release.py:source_checkout"
+    ],
+    [
+     0.875,
+     160,
+     "seldon/release.py:manifest"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-sunny-doodling-hamster",
+   "c_share": 0.6955,
+   "changed_functions": 17,
+   "over_half_alone": 3,
+   "top": [
+    [
+     0.674,
+     60,
+     "seldon/commands/dispatch.py:_gate_reading"
+    ],
+    [
+     0.658,
+     55,
+     "seldon/commands/dispatch_worktree.py:_check_tree"
+    ],
+    [
+     0.652,
+     54,
+     "seldon/commands/dispatch_worktree.py:finish_session"
+    ],
+    [
+     0.112,
+     16,
+     "seldon/commands/dispatch_worktree.py:executed_command"
+    ],
+    [
+     0.112,
+     16,
+     "seldon/commands/dispatch_worktree.py:evidential_check"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-jiggly-orbiting-forest",
+   "c_share": 0.1876,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.138,
+     24,
+     "seldon/core/check_limits.py:mask_command"
+    ],
+    [
+     0.138,
+     24,
+     "seldon/core/check_limits.py:_quote"
+    ],
+    [
+     0.138,
+     24,
+     "seldon/core/check_limits.py:_mask_token"
+    ],
+    [
+     0.138,
+     24,
+     "seldon/core/check_limits.py:_is_path"
+    ],
+    [
+     0.137,
+     22,
+     "seldon/core/check_limits.py:_path_shape"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-typed-questing-sloth",
+   "c_share": 0.0852,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-zany-swimming-gray",
+   "c_share": 0.9311,
+   "changed_functions": 4,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.909,
+     207,
+     "seldon/core/events.py:append_events"
+    ],
+    [
+     0.225,
+     100,
+     "seldon/core/events.py:_history_elsewhere"
+    ],
+    [
+     0.003,
+     5,
+     "seldon/commands/verify.py:check_event_log"
+    ],
+    [
+     0.002,
+     2,
+     "seldon/core/event_ref.py:append_findings"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-mutable-wiggling-umbrella",
+   "c_share": 0.7498,
+   "changed_functions": 12,
+   "over_half_alone": 2,
+   "top": [
+    [
+     0.593,
+     49,
+     "seldon/commands/dispatch_worktree.py:_finish_merged"
+    ],
+    [
+     0.589,
+     49,
+     "seldon/commands/dispatch_worktree.py:_file_return_at_merge"
+    ],
+    [
+     0.437,
+     36,
+     "seldon/commands/dispatch_worktree.py:parts_reading"
+    ],
+    [
+     0.118,
+     11,
+     "seldon/core/stations.py:parts_in_merge"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:write_return"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-vast-doodling-summit",
+   "c_share": 0.7461,
+   "changed_functions": 6,
+   "over_half_alone": 5,
+   "top": [
+    [
+     0.707,
+     68,
+     "seldon/commands/dispatch_worktree.py:sweep"
+    ],
+    [
+     0.704,
+     66,
+     "seldon/commands/dispatch_worktree.py:sweep_stale_kept"
+    ],
+    [
+     0.601,
+     51,
+     "seldon/commands/dispatch_worktree.py:_why_it_stays"
+    ],
+    [
+     0.601,
+     51,
+     "seldon/commands/dispatch_worktree.py:_tree_reading"
+    ],
+    [
+     0.601,
+     51,
+     "seldon/commands/dispatch_worktree.py:_live_trees"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-drifting-hopping-reef",
+   "c_share": 0.75,
+   "changed_functions": 6,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.702,
+     67,
+     "seldon/commands/dispatch.py:_pass"
+    ],
+    [
+     0.2,
+     17,
+     "seldon/commands/dispatch.py:parallel_hold"
+    ],
+    [
+     0.183,
+     11,
+     "seldon/commands/dispatch.py:_survey"
+    ],
+    [
+     0.12,
+     13,
+     "seldon/commands/dispatch.py:_held_line"
+    ],
+    [
+     0.01,
+     4,
+     "seldon/core/qc.py:parallel_findings"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-calm-beaming-bubble",
+   "c_share": 1.0,
+   "changed_functions": 19,
+   "over_half_alone": 14,
+   "top": [
+    [
+     0.739,
+     71,
+     "seldon/commands/dispatch.py:_session_settings"
+    ],
+    [
+     0.727,
+     66,
+     "seldon/core/controls.py:host_allowed"
+    ],
+    [
+     0.727,
+     66,
+     "seldon/core/controls.py:_host_of"
+    ],
+    [
+     0.726,
+     66,
+     "seldon/commands/dispatch_stations.py:tool_gate_command"
+    ],
+    [
+     0.726,
+     65,
+     "seldon/core/controls.py:network_refusal"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-immutable-noodling-cosmos",
+   "c_share": 0.7596,
+   "changed_functions": 5,
+   "over_half_alone": 4,
+   "top": [
+    [
+     0.744,
+     81,
+     "seldon/core/stations.py:spend_ceiling"
+    ],
+    [
+     0.729,
+     72,
+     "seldon/core/stations.py:inspect"
+    ],
+    [
+     0.562,
+     44,
+     "seldon/commands/dispatch.py:_station_fields"
+    ],
+    [
+     0.56,
+     43,
+     "seldon/commands/dispatch.py:_launch_inplace"
+    ],
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:stop_gate"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-dynamic-gathering-stroustrup",
+   "c_share": 0.0541,
+   "changed_functions": 1,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.039,
+     3,
+     "seldon/core/optimistic.py:readings"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-moonlit-launching-trinket",
+   "c_share": 0.19,
+   "changed_functions": 11,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.105,
+     10,
+     "seldon/core/controls.py:_program"
+    ],
+    [
+     0.105,
+     10,
+     "seldon/core/controls.py:_assignment"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:simple_commands.candidates"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:simple_commands"
+    ],
+    [
+     0.098,
+     8,
+     "seldon/core/controls.py:planted_requests"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-typed-exploring-thompson",
+   "c_share": 0.0853,
+   "changed_functions": 1,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.0,
+     2,
+     "seldon/commands/audit_dispatch.py:_system_prompt_for"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-compressed-launching-canyon",
+   "c_share": 0.9193,
+   "changed_functions": 14,
+   "over_half_alone": 2,
+   "top": [
+    [
+     0.759,
+     111,
+     "seldon/core/dispatch.py:static_checks"
+    ],
+    [
+     0.757,
+     109,
+     "seldon/core/stations.py:parts_registration_refusal"
+    ],
+    [
+     0.214,
+     55,
+     "seldon/core/stations.py:check_shell_refusal"
+    ],
+    [
+     0.212,
+     49,
+     "seldon/core/stations.py:premises_registration_refusal"
+    ],
+    [
+     0.209,
+     54,
+     "seldon/core/stations.py:file_checks"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-partitioned-cuddling-pixel",
+   "c_share": 0.9621,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.054,
+     20,
+     "seldon/core/prior_art.py:verify_note"
+    ],
+    [
+     0.054,
+     20,
+     "seldon/core/prior_art.py:parse_note"
+    ],
+    [
+     0.054,
+     20,
+     "seldon/core/prior_art.py:apply_corrections"
+    ],
+    [
+     0.05,
+     17,
+     "seldon/core/prior_art.py:Verdict.as_payload"
+    ],
+    [
+     0.001,
+     1,
+     "seldon/core/prior_art.py:_parse_correction"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-abstract-stargazing-beaver",
+   "c_share": 0.2406,
+   "changed_functions": 5,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:stop_gate"
+    ],
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:answers_section_reading"
+    ],
+    [
+     0.139,
+     24,
+     "seldon/core/returns.py:answering_section"
+    ],
+    [
+     0.039,
+     8,
+     "seldon/core/returns.py:section_refusal"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:write_return"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-memoized-finding-patterson",
+   "c_share": 0.1109,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.023,
+     5,
+     "seldon/core/gate_plan.py:full_pass_evidence"
+    ],
+    [
+     0.013,
+     3,
+     "seldon/core/gate_plan.py:_merged_on_full_pass"
+    ],
+    [
+     0.007,
+     4,
+     "seldon/core/completion_gate.py:newest_finish"
+    ],
+    [
+     0.007,
+     4,
+     "seldon/core/completion_gate.py:merged_finish"
+    ],
+    [
+     0.007,
+     4,
+     "seldon/core/completion_gate.py:blocked_completion"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-glimmering-marinating-oasis",
+   "c_share": 1.0,
+   "changed_functions": 3,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:write_return"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:default_touches"
+    ],
+    [
+     0.035,
+     7,
+     "seldon/core/returns.py:_with_default_touches"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-fuzzy-chasing-donut",
+   "c_share": 0.8109,
+   "changed_functions": 21,
+   "over_half_alone": 5,
+   "top": [
+    [
+     0.702,
+     66,
+     "seldon/commands/dispatch.py:dispatch_once"
+    ],
+    [
+     0.699,
+     65,
+     "seldon/commands/dispatch_worktree.py:remerge_breaker_green"
+    ],
+    [
+     0.699,
+     65,
+     "seldon/commands/dispatch.py:_breaker_and_stale"
+    ],
+    [
+     0.698,
+     64,
+     "seldon/commands/dispatch_worktree.py:regate"
+    ],
+    [
+     0.6,
+     50,
+     "seldon/commands/dispatch_worktree.py:_merge"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-precious-cooking-breeze",
+   "c_share": 1.0,
+   "changed_functions": 18,
+   "over_half_alone": 5,
+   "top": [
+    [
+     1.0,
+     321,
+     "seldon/core/dispatch.py:_default_evidence_env_names"
+    ],
+    [
+     0.899,
+     150,
+     "seldon/core/dispatch.py:load_dispatch_config"
+    ],
+    [
+     0.857,
+     130,
+     "seldon/core/dispatch.py:load_evidence_env_names"
+    ],
+    [
+     0.674,
+     60,
+     "seldon/commands/dispatch.py:_gate_reading"
+    ],
+    [
+     0.652,
+     54,
+     "seldon/commands/dispatch_worktree.py:finish_session"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-zippy-watching-whistle",
+   "c_share": 0.9335,
+   "changed_functions": 31,
+   "over_half_alone": 11,
+   "top": [
+    [
+     0.868,
+     132,
+     "seldon/core/verdict_work.py:load_settings"
+    ],
+    [
+     0.757,
+     98,
+     "seldon/core/prior_art.py:registration_holds"
+    ],
+    [
+     0.708,
+     68,
+     "seldon/commands/dispatch.py:_verdict_work"
+    ],
+    [
+     0.706,
+     71,
+     "seldon/core/dispatch.py:governing_unverified"
+    ],
+    [
+     0.706,
+     68,
+     "seldon/core/dispatch.py:evaluate"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-parsed-waddling-kay",
+   "c_share": 0.0494,
+   "changed_functions": 4,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.049,
+     22,
+     "seldon/core/numbering.py:graph_holders"
+    ],
+    [
+     0.029,
+     10,
+     "seldon/core/numbering.py:description_token"
+    ],
+    [
+     0.029,
+     10,
+     "seldon/core/numbering.py:description_match"
+    ],
+    [
+     0.001,
+     1,
+     "seldon/core/filing.py:default_name"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-sprightly-inventing-bumblebee",
+   "c_share": 0.6715,
+   "changed_functions": 7,
+   "over_half_alone": 6,
+   "top": [
+    [
+     0.608,
+     53,
+     "seldon/commands/dispatch_worktree.py:gate_evidence"
+    ],
+    [
+     0.608,
+     53,
+     "seldon/commands/dispatch_worktree.py:deferred_full_tier"
+    ],
+    [
+     0.608,
+     53,
+     "seldon/commands/dispatch_worktree.py:_r26_evidence"
+    ],
+    [
+     0.6,
+     50,
+     "seldon/commands/dispatch_worktree.py:stop_gate_record"
+    ],
+    [
+     0.6,
+     50,
+     "seldon/commands/dispatch_worktree.py:_merge"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-squishy-enchanting-stallman",
+   "c_share": 0.9434,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:_register_task_file"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:plan_item_refusal"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:plan_item_of"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:home_name"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:_plan_settings"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-smooth-conjuring-brook",
+   "c_share": 0.1608,
+   "changed_functions": 5,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:stop_gate"
+    ],
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:DirtWatch.attributed"
+    ],
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:DirtWatch.__init__"
+    ],
+    [
+     0.138,
+     23,
+     "seldon/core/stations.py:DirtWatch.step"
+    ],
+    [
+     0.125,
+     15,
+     "seldon/commands/dispatch_stations.py:stop_gate_command"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-modular-percolating-hartmanis",
+   "c_share": 0.7873,
+   "changed_functions": 7,
+   "over_half_alone": 6,
+   "top": [
+    [
+     0.707,
+     68,
+     "seldon/commands/dispatch_worktree.py:sweep"
+    ],
+    [
+     0.704,
+     66,
+     "seldon/commands/dispatch_worktree.py:sweep_stale_kept"
+    ],
+    [
+     0.666,
+     60,
+     "seldon/commands/dispatch.py:_read_egress_of"
+    ],
+    [
+     0.666,
+     60,
+     "seldon/commands/dispatch.py:_read_egress"
+    ],
+    [
+     0.646,
+     56,
+     "seldon/core/stations.py:finish_landed"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-squishy-humming-wigderson",
+   "c_share": 0.7371,
+   "changed_functions": 9,
+   "over_half_alone": 5,
+   "top": [
+    [
+     0.702,
+     67,
+     "seldon/commands/dispatch.py:_pass"
+    ],
+    [
+     0.702,
+     66,
+     "seldon/commands/dispatch.py:dispatch_once"
+    ],
+    [
+     0.702,
+     66,
+     "seldon/commands/dispatch.py:_record_outcome"
+    ],
+    [
+     0.672,
+     58,
+     "seldon/commands/dispatch.py:_waited"
+    ],
+    [
+     0.663,
+     56,
+     "seldon/commands/dispatch.py:review_launches"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-generic-tickling-matsumoto",
+   "c_share": 0.2688,
+   "changed_functions": 8,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:_register_task_file"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:work_refusal"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:superseded_refs"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:branches_named"
+    ],
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:_work_settings"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-dreamy-forging-mccarthy",
+   "c_share": 0.9429,
+   "changed_functions": 6,
+   "over_half_alone": 3,
+   "top": [
+    [
+     0.759,
+     111,
+     "seldon/core/dispatch.py:static_checks"
+    ],
+    [
+     0.706,
+     68,
+     "seldon/core/dispatch.py:evaluate"
+    ],
+    [
+     0.703,
+     68,
+     "seldon/commands/dispatch.py:_stuck"
+    ],
+    [
+     0.209,
+     54,
+     "seldon/commands/cc.py:registration_static_refusal"
+    ],
+    [
+     0.004,
+     2,
+     "seldon/core/dispatch.py:above_band_message"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-compiled-discovering-shore",
+   "c_share": 0.3766,
+   "changed_functions": 3,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.002,
+     7,
+     "seldon/core/recall.py:selection_of"
+    ],
+    [
+     0.002,
+     4,
+     "seldon/core/recall.py:_touch_hits"
+    ],
+    [
+     0.0,
+     1,
+     "seldon/core/recall.py:_code_parts"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-snappy-crafting-meerkat",
+   "c_share": 0.7499,
+   "changed_functions": 4,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.023,
+     5,
+     "seldon/core/gate_plan.py:full_pass_evidence"
+    ],
+    [
+     0.022,
+     3,
+     "seldon/core/gate_plan.py:scheduled_due"
+    ],
+    [
+     0.013,
+     3,
+     "seldon/core/gate_plan.py:_merged_on_full_pass"
+    ],
+    [
+     0.012,
+     2,
+     "seldon/core/gate_plan.py:merged_after"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-sharded-booping-grove",
+   "c_share": 0.8905,
+   "changed_functions": 34,
+   "over_half_alone": 7,
+   "top": [
+    [
+     0.706,
+     69,
+     "seldon/core/dispatch.py:fifo"
+    ],
+    [
+     0.704,
+     69,
+     "seldon/core/filing.py:landing_tasks"
+    ],
+    [
+     0.703,
+     71,
+     "seldon/core/dispatch.py:finished_first"
+    ],
+    [
+     0.703,
+     71,
+     "seldon/commands/dispatch.py:_redrive_first"
+    ],
+    [
+     0.703,
+     70,
+     "seldon/commands/dispatch.py:evaluate_queue"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-dapper-enchanting-snowflake",
+   "c_share": 0.2261,
+   "changed_functions": 6,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.146,
+     26,
+     "seldon/core/stations.py:stop_gate"
+    ],
+    [
+     0.13,
+     18,
+     "seldon/commands/dispatch_stations.py:_session_merges"
+    ],
+    [
+     0.126,
+     15,
+     "seldon/core/worktree.py:branch_merge_commits"
+    ],
+    [
+     0.125,
+     15,
+     "seldon/commands/dispatch_stations.py:stop_gate_command"
+    ],
+    [
+     0.123,
+     15,
+     "seldon/commands/dispatch_stations.py:part_complete_command"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-jiggly-dreaming-sketch",
+   "c_share": 0.9062,
+   "changed_functions": 12,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.863,
+     131,
+     "seldon/core/gate_record.py:parse"
+    ],
+    [
+     0.218,
+     40,
+     "seldon/core/stations.py:run_check"
+    ],
+    [
+     0.218,
+     40,
+     "seldon/core/stations.py:_run_check"
+    ],
+    [
+     0.138,
+     23,
+     "seldon/core/stations.py:_run_watched.stamps"
+    ],
+    [
+     0.138,
+     23,
+     "seldon/core/stations.py:_run_watched.pump"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-cheerful-popping-pizza",
+   "c_share": 0.7812,
+   "changed_functions": 9,
+   "over_half_alone": 2,
+   "top": [
+    [
+     0.759,
+     111,
+     "seldon/core/dispatch.py:static_checks"
+    ],
+    [
+     0.757,
+     109,
+     "seldon/core/stations.py:parts_registration_refusal"
+    ],
+    [
+     0.214,
+     55,
+     "seldon/core/stations.py:check_shell_refusal"
+    ],
+    [
+     0.209,
+     54,
+     "seldon/core/stations.py:checks_registration_refusal"
+    ],
+    [
+     0.015,
+     5,
+     "seldon/core/ooda.py:wrap_shell_premises"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-fancy-baking-galaxy",
+   "c_share": 0.8426,
+   "changed_functions": 12,
+   "over_half_alone": 3,
+   "top": [
+    [
+     0.817,
+     122,
+     "seldon/core/filing.py:settings"
+    ],
+    [
+     0.775,
+     105,
+     "seldon/core/filing.py:index_lock_held"
+    ],
+    [
+     0.775,
+     105,
+     "seldon/core/filing.py:git_index_waiting"
+    ],
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:register_task_file"
+    ],
+    [
+     0.212,
+     53,
+     "seldon/commands/cc.py:_register_task_file"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-functional-floating-knuth",
+   "c_share": 0.0868,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-tranquil-prancing-acorn",
+   "c_share": 0.9189,
+   "changed_functions": 1,
+   "over_half_alone": 1,
+   "top": [
+    [
+     0.726,
+     65,
+     "seldon/core/controls.py:network_refusal"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-composed-booping-origami",
+   "c_share": 0.0225,
+   "changed_functions": 1,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.007,
+     2,
+     "seldon/core/event_ref.py:_check_ready"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-frolicking-inventing-mist",
+   "c_share": 0.0164,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-prancy-marinating-thimble",
+   "c_share": 0.7654,
+   "changed_functions": 3,
+   "over_half_alone": 3,
+   "top": [
+    [
+     0.765,
+     93,
+     "seldon/core/dispatch.py:commit_paths.run"
+    ],
+    [
+     0.765,
+     93,
+     "seldon/core/dispatch.py:commit_paths"
+    ],
+    [
+     0.765,
+     93,
+     "seldon/core/dispatch.py:_project_config"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-delightful-percolating-cray",
+   "c_share": 0.737,
+   "changed_functions": 1,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.02,
+     3,
+     "seldon/commands/dispatch.py:dispatch_regate"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-melodic-launching-fairy",
+   "c_share": 0.0861,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-inherited-zooming-yao",
+   "c_share": 0.263,
+   "changed_functions": 1,
+   "over_half_alone": 0,
+   "top": [
+    [
+     0.206,
+     47,
+     "seldon/core/filing.py:plan_item_refusal"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-twinkly-wondering-peach",
+   "c_share": 0.0852,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  },
+  {
+   "branch": "worktree-foamy-orbiting-map",
+   "c_share": 0.9152,
+   "changed_functions": 17,
+   "over_half_alone": 12,
+   "top": [
+    [
+     0.744,
+     81,
+     "seldon/core/stations.py:spend_ceiling"
+    ],
+    [
+     0.729,
+     72,
+     "seldon/core/stations.py:inspect"
+    ],
+    [
+     0.727,
+     67,
+     "seldon/core/stations.py:task_class"
+    ],
+    [
+     0.727,
+     67,
+     "seldon/core/stations.py:spend_measure"
+    ],
+    [
+     0.726,
+     64,
+     "seldon/core/controls.py:try_limits"
+    ]
+   ]
+  },
+  {
+   "branch": "worktree-velvety-tumbling-haven",
+   "c_share": 0.0852,
+   "changed_functions": 0,
+   "over_half_alone": 0,
+   "top": []
+  }
+ ],
+ "heavy": [
+  [
+   "seldon/core/dispatch.py:load_dispatch_config",
+   7
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_merge",
+   7
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:finish_session",
+   6
+  ],
+  [
+   "seldon/core/dispatch.py:evaluate",
+   6
+  ],
+  [
+   "seldon/commands/dispatch.py:_gate_reading",
+   5
+  ],
+  [
+   "seldon/commands/dispatch.py:evaluate_queue",
+   4
+  ],
+  [
+   "seldon/commands/dispatch.py:dispatch_once",
+   4
+  ],
+  [
+   "seldon/core/dispatch.py:static_checks",
+   4
+  ],
+  [
+   "seldon/core/reconcile.py:classify",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_reconcile",
+   3
+  ],
+  [
+   "seldon/core/stations.py:load_stations_config",
+   3
+  ],
+  [
+   "seldon/core/controls.py:try_limits",
+   3
+  ],
+  [
+   "seldon/core/stations.py:inspect",
+   3
+  ],
+  [
+   "seldon/core/events.py:append_events",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_held",
+   3
+  ],
+  [
+   "seldon/core/dispatch.py:disk_state",
+   3
+  ],
+  [
+   "seldon/core/verdict_work.py:load_settings",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_verdict_work",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_pass",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_session_settings",
+   3
+  ],
+  [
+   "seldon/commands/dispatch.py:_launch_inplace",
+   3
+  ],
+  [
+   "seldon/core/reconcile.py:reconcile",
+   2
+  ],
+  [
+   "seldon/core/reconcile.py:desktop_quiet_s",
+   2
+  ],
+  [
+   "seldon/core/controls.py:refusal",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_premise_review",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:launch_andon_stops",
+   2
+  ],
+  [
+   "seldon/core/completion_gate.py:evidence_refusal",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:gate_evidence",
+   2
+  ],
+  [
+   "seldon/core/dispatch.py:disk_reserved",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:live_launches",
+   2
+  ],
+  [
+   "seldon/core/dispatch.py:Lease._take",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:regate",
+   2
+  ],
+  [
+   "seldon/core/events.py:event_store_refusal",
+   2
+  ],
+  [
+   "seldon/core/reconcile.py:governed_paths",
+   2
+  ],
+  [
+   "seldon/core/hooks.py:append_only_paths",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_store_rel",
+   2
+  ],
+  [
+   "seldon/core/dispatch.py:fifo",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_redrive_first",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_breaker_and_stale",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_run",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_finish_merged",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:sweep",
+   2
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:sweep_stale_kept",
+   2
+  ],
+  [
+   "seldon/core/controls.py:network_refusal",
+   2
+  ],
+  [
+   "seldon/commands/dispatch.py:_read_egress",
+   2
+  ],
+  [
+   "seldon/core/stations.py:spend_ceiling",
+   2
+  ],
+  [
+   "seldon/core/stations.py:parts_registration_refusal",
+   2
+  ],
+  [
+   "seldon/core/reconcile.py:_desktop_allowlist",
+   1
+  ],
+  [
+   "seldon/core/desktop_commit.py:settings",
+   1
+  ],
+  [
+   "seldon/core/desktop_commit.py:_deletable",
+   1
+  ],
+  [
+   "seldon/core/controls.py:guard_controls",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_gate.py:maybe_run",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_record_limits",
+   1
+  ],
+  [
+   "seldon/core/completion_gate.py:guard",
+   1
+  ],
+  [
+   "seldon/core/stations.py:review_premises",
+   1
+  ],
+  [
+   "seldon/core/stations.py:wall_fields",
+   1
+  ],
+  [
+   "seldon/core/completion_gate.py:_dict",
+   1
+  ],
+  [
+   "seldon/core/events.py:append_text",
+   1
+  ],
+  [
+   "seldon/core/events.py:_open_locked",
+   1
+  ],
+  [
+   "seldon/core/events.py:_lock_key",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_lock.release",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_lock",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_merge.release_store",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:parse_answers",
+   1
+  ],
+  [
+   "seldon/cli.py:LazyGroup.__init__",
+   1
+  ],
+  [
+   "seldon/cli.py:LazyGroup.get_command",
+   1
+  ],
+  [
+   "seldon/cli.py:LazyGroup._load",
+   1
+  ],
+  [
+   "seldon/cli.py:main",
+   1
+  ],
+  [
+   "seldon/cli.py:LazyGroup.list_commands",
+   1
+  ],
+  [
+   "seldon/commands/go.py:registered_commands.walk",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:disk_reservation",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:pass_lease_task",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:load_evidence_commands",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_with_load",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_emit",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:Lease._since",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:Lease._log",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:Lease.__init__",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:Lease.__exit__",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:Lease.__enter__",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:acquire_waiting",
+   1
+  ],
+  [
+   "seldon/core/host_load.py:load1",
+   1
+  ],
+  [
+   "seldon/core/host_load.py:cpu_count",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:lock_journal_path",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_launch_load",
+   1
+  ],
+  [
+   "seldon/core/host_load.py:start",
+   1
+  ],
+  [
+   "seldon/core/host_load.py:end",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:seed_record",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:run",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:record_prefix",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:new_run_id",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:collect_per_test",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:_run_steps",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:_recorder_env",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:record_payload",
+   1
+  ],
+  [
+   "seldon/core/gate_plan.py:_per_test_rel",
+   1
+  ],
+  [
+   "seldon/core/check_limits.py:load_config",
+   1
+  ],
+  [
+   "seldon/core/check_limits.py:_is_ref",
+   1
+  ],
+  [
+   "seldon/core/stations.py:task_check_stops",
+   1
+  ],
+  [
+   "seldon/core/check_limits.py:stop_hook_limit",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_stop_hook_limit",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_emit_hook_limit",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_block",
+   1
+  ],
+  [
+   "seldon/core/events.py:placement",
+   1
+  ],
+  [
+   "seldon/core/events.py:_events_path",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_in_tree",
+   1
+  ],
+  [
+   "seldon/core/events.py:read_events_uncached",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_push_store_ref",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_push",
+   1
+  ],
+  [
+   "tests/dispatch_scaffold.py:make_project",
+   1
+  ],
+  [
+   "seldon/core/events.py:_scoped_read",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_push_unless_tried",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_record_own_lines",
+   1
+  ],
+  [
+   "seldon/domain/loader.py:PropertyDef.default_is_a_value",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:parse_after",
+   1
+  ],
+  [
+   "seldon/core/precedence.py:read_edges",
+   1
+  ],
+  [
+   "seldon/core/precedence.py:transition_warnings",
+   1
+  ],
+  [
+   "seldon/core/precedence.py:read_waiting_pairs",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_tasks",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:c2_criterion",
+   1
+  ],
+  [
+   "seldon/core/edge_writes.py:task_edges",
+   1
+  ],
+  [
+   "seldon/core/precedence.py:precedence_view",
+   1
+  ],
+  [
+   "seldon/core/optimistic.py:load_settings",
+   1
+  ],
+  [
+   "seldon/core/optimistic.py:_seconds",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:parse_concurrency",
+   1
+  ],
+  [
+   "seldon/core/optimistic.py:kept_candidates",
+   1
+  ],
+  [
+   "seldon/core/optimistic.py:is_optimistic",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_kept_hold",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_declared",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_relpath",
+   1
+  ],
+  [
+   "seldon/core/events.py:store_code",
+   1
+  ],
+  [
+   "seldon/core/events.py:holder_dir",
+   1
+  ],
+  [
+   "seldon/core/events.py:_record_holder",
+   1
+  ],
+  [
+   "seldon/core/events.py:_holder_path",
+   1
+  ],
+  [
+   "seldon/core/events.py:_holder_dir_for_writing",
+   1
+  ],
+  [
+   "seldon/commands/go.py:_get_store_lock_notice",
+   1
+  ],
+  [
+   "seldon/cli.py:LazyGroup.main",
+   1
+  ],
+  [
+   "seldon/release.py:repin",
+   1
+  ],
+  [
+   "seldon/release.py:_started_as_console_script",
+   1
+  ],
+  [
+   "seldon/release.py:source_checkout",
+   1
+  ],
+  [
+   "seldon/release.py:manifest",
+   1
+  ],
+  [
+   "seldon/release.py:running",
+   1
+  ],
+  [
+   "seldon/release.py:package_root",
+   1
+  ],
+  [
+   "seldon/release.py:hook_argv",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_session_settings.hook",
+   1
+  ],
+  [
+   "seldon/models.py:models_home",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_release_step",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:lost_candidates",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:land_lost_pending",
+   1
+  ],
+  [
+   "seldon/release.py:session_env",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_session_env",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_release_fields",
+   1
+  ],
+  [
+   "seldon/core/adopt.py:_kit_dir",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:sweep_after_merge",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:own_code_moved",
+   1
+  ],
+  [
+   "seldon/commands/release.py:_checkout_option",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_check_tree",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_why_it_stays",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_tree_reading",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_live_trees",
+   1
+  ],
+  [
+   "seldon/core/controls.py:host_allowed",
+   1
+  ],
+  [
+   "seldon/core/controls.py:_host_of",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_stations.py:tool_gate_command",
+   1
+  ],
+  [
+   "seldon/core/controls.py:mcp_server",
+   1
+  ],
+  [
+   "seldon/core/controls.py:network_controls",
+   1
+  ],
+  [
+   "seldon/core/controls.py:allowlist_from_env",
+   1
+  ],
+  [
+   "seldon/core/controls.py:_went_wrong",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_stations.py:_record_network_refused",
+   1
+  ],
+  [
+   "seldon/core/controls.py:egress_outside",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_station_fields",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:remerge_breaker_green",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:_default_evidence_env_names",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:load_evidence_env_names",
+   1
+  ],
+  [
+   "seldon/core/prior_art.py:registration_holds",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:governing_unverified",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_refusal_lines",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:first_refusal_reason",
+   1
+  ],
+  [
+   "seldon/commands/go.py:_get_prior_art_backlog_section",
+   1
+  ],
+  [
+   "seldon/core/prior_art.py:unverified_notes",
+   1
+  ],
+  [
+   "seldon/core/filing_look.py:unanswered",
+   1
+  ],
+  [
+   "seldon/commands/go.py:assemble_go_context",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:deferred_full_tier",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_r26_evidence",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:stop_gate_record",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_gate",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_read_egress_of",
+   1
+  ],
+  [
+   "seldon/core/stations.py:finish_landed",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_record_outcome",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_waited",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:review_launches",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_stuck",
+   1
+  ],
+  [
+   "seldon/core/filing.py:landing_tasks",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:finished_first",
+   1
+  ],
+  [
+   "seldon/commands/dispatch.py:_landed_by",
+   1
+  ],
+  [
+   "seldon/core/gate_record.py:parse",
+   1
+  ],
+  [
+   "seldon/core/filing.py:settings",
+   1
+  ],
+  [
+   "seldon/core/filing.py:index_lock_held",
+   1
+  ],
+  [
+   "seldon/core/filing.py:git_index_waiting",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:commit_paths.run",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:commit_paths",
+   1
+  ],
+  [
+   "seldon/core/dispatch.py:_project_config",
+   1
+  ],
+  [
+   "seldon/core/stations.py:task_class",
+   1
+  ],
+  [
+   "seldon/core/stations.py:spend_measure",
+   1
+  ],
+  [
+   "seldon/core/controls.py:spend_look_control",
+   1
+  ],
+  [
+   "seldon/core/controls.py:spend_control",
+   1
+  ],
+  [
+   "seldon/core/controls.py:planted_band",
+   1
+  ],
+  [
+   "seldon/core/controls.py:_planted_inspection",
+   1
+  ],
+  [
+   "seldon/core/stations.py:finish_spend",
+   1
+  ],
+  [
+   "seldon/commands/dispatch_worktree.py:_finish_spend",
+   1
+  ]
+ ]
+}

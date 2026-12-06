@@ -90,7 +90,8 @@ def failures(junit: Path) -> dict[str, str]:
         bad = [c for c in tc if c.tag in ("failure", "error")]
         if not bad:
             continue
-        parts = tc.get("classname", "").split(".")
+        # A collection error has an empty classname and the module in `name` (`tests.test_x`).
+        parts = (tc.get("classname") or tc.get("name", "")).split(".")
         mod = next((i for i, p in enumerate(parts) if p.startswith("test_")), None)
         name = "/".join(parts[:mod + 1]) + ".py" if mod is not None else tc.get("file", "?")
         text = " ".join((c.get("message") or "") + (c.text or "") for c in tc)
@@ -177,20 +178,30 @@ def judge(clone: Path, out: Path, sel_path: Path, junits: list[tuple[str, Path]]
         for ln in done_path.read_text().splitlines():
             try:
                 r = json.loads(ln)
-                done[(r["seed"], r["file"], r["state"])] = r["rc"]
+                who = r["seed"]
+                # Rows written before the key was stored whole named the seed being judged; normalise them.
+                # Rows carrying "whole" store the key as it was; a group of one seed has no "+" and must stay itself.
+                if r.get("whole"):
+                    pass
+                elif r["state"] == "none":
+                    who = "-"
+                elif r["state"] == "all" and "+" not in who:
+                    who = "+".join(next(g for g in GROUPS.values() if who in g))
+                done[(who, r["file"], r["state"])] = r["rc"]
             except (json.JSONDecodeError, KeyError):
                 continue
 
-    def rerun(sid: str, file: str, state: str) -> int:
-        key = (sid, file, state)
+    def rerun(sid: str, file: str, state: str, group: list[str] | None = None) -> int:
+        # "nothing on" is one run per file whatever the seed; "all on" one run per file and group.
+        key = ("-" if state == "none" else ("+".join(group) if state == "all" else sid), file, state)
         if key not in done:
-            switch([sid] if state == "seed" else [])
+            switch([sid] if state == "seed" else (group or []) if state == "all" else [])
             j = clone.parent / "rerun.junit.xml"
             rc = pytest(clone, [file], j)
             switch([])
             done[key] = rc
             with done_path.open("a") as fh:
-                fh.write(json.dumps({"seed": sid, "file": file, "state": state, "rc": rc}) + "\n")
+                fh.write(json.dumps({"seed": key[0], "file": file, "state": state, "rc": rc, "whole": True}) + "\n")
                 fh.flush()
                 os.fsync(fh.fileno())
         return done[key]
@@ -202,7 +213,16 @@ def judge(clone: Path, out: Path, sel_path: Path, junits: list[tuple[str, Path]]
         for sid in ids:
             s_sel = set(sel[sid]["selected"])
             attributed = {f for f, t in fails.items() if sid in MARK.findall(t)}
-            unattributed = {f for f, t in fails.items() if not (set(MARK.findall(t)) & set(ids))}
+            # A file whose failure names no seed of its run is first run with nothing on: if it fails then, it is a
+            # baseline failure (main's own, or flaky) for every seed, and is not run once per seed.
+            # One passing in the full run's place (nothing on) and again with every seed of the group on is a failure of
+            # the full run alone (load, order): no seed breaks it, so it is not run once per seed.
+            unattributed = {f for f, t in fails.items() if not (set(MARK.findall(t)) & set(ids))
+                            and rerun(sid, f, "none") == 0 and rerun(sid, f, "all", ids) != 0}
+            baseline = sorted(f for f, t in fails.items() if not (set(MARK.findall(t)) & set(ids))
+                              and done.get(("-", f, "none")) != 0)
+            run_only = sorted(f for f, t in fails.items() if not (set(MARK.findall(t)) & set(ids))
+                              and done.get(("-", f, "none")) == 0 and f not in unattributed)
             caught_by_text = sorted(attributed & s_sel)
             candidates = sorted((attributed | unattributed) - s_sel)
             misses, flaky, not_s = [], [], []
@@ -217,6 +237,7 @@ def judge(clone: Path, out: Path, sel_path: Path, junits: list[tuple[str, Path]]
                            "selected": len(s_sel), "failing_by_text": sorted(attributed),
                            "caught": caught_by_text, "misses": misses, "baseline_failures": flaky,
                            "not_this_seed": not_s, "void": not attributed and not misses,
+                           "baseline_unattributed": baseline, "failed_in_the_full_run_only": run_only,
                            "unattributed_in_run": sorted(unattributed)}
             print(sid, "fail", len(attributed), "caught", len(caught_by_text), "miss", len(misses), flush=True)
     out.write_text(json.dumps(report, indent=1))
