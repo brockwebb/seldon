@@ -1,0 +1,3 @@
+FAILED tests/test_stop_gate_dirt_after_checks.py::test_a_writing_check_at_the_ceiling_is_held_like_a_failing_check
+1 failed, 5494 passed, 8 skipped in 2310.22s (0:38:30)
+EXIT=1

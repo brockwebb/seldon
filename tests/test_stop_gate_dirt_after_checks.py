@@ -62,18 +62,20 @@ def test_a_check_that_writes_a_tracked_file_fails_the_gate_and_is_named(project)
 
 
 def test_a_writing_check_at_the_ceiling_is_held_like_a_failing_check(project):
-    """Same ceiling as a failing check: at it, the session ends with a hard stop naming the writing check."""
+    """Same ceiling as a failing check: at it, the session ends with a hard stop naming the writing check. SEL-158: the
+    ceiling is the band (the scaffold's 55M), not the estimate times 1.2."""
     from tests.test_friction002_stop_hook_gate import _usage
     _task(project, WRITER)
     project.joinpath("cc_tasks", "t.md").write_text(
         project.joinpath("cc_tasks", "t.md").read_text().replace("1000000 tokens", "1000 tokens"), encoding="utf-8")
     wt = _worktree(project)
     _part_complete(project, "A")
-    _usage(project, 1300)
+    _usage(project, 55_000_000)
     assert _stop(project, cwd=wt) is None
     gate = _gate(project)
     assert gate["verdict"] == "ceiling"
     stop = _records(project, Q.EVENT_SESSION_STOP)[-1]["payload"]
+    assert stop["reason"] == "band"
     assert any(WRITER in f for f in stop["failed"]), stop["failed"]
 
 
