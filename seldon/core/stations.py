@@ -70,6 +70,16 @@ EVENT_SUPERVISOR_INSPECTED = "supervisor_inspected"
 #: SEL-072 (REVIEW-003 F-20, AD-038-R27 as amended by AD-038 ADDENDUM 21): one pass's premise checks that timed out,
 #: with each one's consecutive count (`premise_timeout_streaks`); an empty `counts` ends every streak of the task.
 EVENT_PREMISE_TIMED_OUT = "premise_timed_out"
+#: SEL-158 (factory F-079, answering FAC-280's filing of 2026-12-05): a session's tokens passed its `**Spend:**`
+#: estimate times `spend_ceiling_factor`. A measurement (estimate, tokens, ratio, class) and a point to look, written
+#: once per launch by the inspector and rung down the notifier the held alarm uses; it stops nothing. Prior art:
+#: Shewhart 1931 (a limit from observed variation triggers a look for a cause, not a stop); the SRE book's ticket
+#: against page (factory `docs/evidence/fac280/prior_art.md`).
+EVENT_SPEND_ESTIMATE_PASSED = "spend_estimate_passed"
+#: SEL-158: the one hard spend stop kept, for a runaway: the session's tokens passed the band (the machine's
+#: `job_token_cap_default`, read through `dispatch.standing_band_ref` as c4 reads it). The final hard bound every
+#: source FAC-280 held keeps for the hung case (RFC 6298's maximum, the phi accrual detector's last stage).
+STOP_REASON_BAND = "band"
 #: How much of a blocked tool call's input `classifier_block` keeps: enough to judge a false positive by, bounded so a
 #: blocked heredoc does not grow the tracked event store by its size.
 CLASSIFIER_INPUT_CHARS = 500
@@ -114,8 +124,11 @@ STATIONS_DEFAULTS = {
     "first_article_polls": 3,
     # QC-002 Part C step 2: a hard stop is reaped only when no `andon_halted` came within one poll interval.
     "reap_after_intervals": 1,
-    # The spend ceiling of a hard stop, as a multiple of the task's declared estimate. INHERITED: every QC and SQ
-    # task's stop condition is the estimate plus 20% (QC-002: 1.5M, stop at 1.8M; SQ-015 the same).
+    # SEL-158 (factory F-079): where the LOOK is taken, as a multiple of the task's declared estimate: a session past
+    # it writes one `spend_estimate_passed` and runs on. It is no longer where a session is stopped; the band is
+    # (`STOP_REASON_BAND`). The key keeps its name because the launch record, the controls' fingerprint and four
+    # consumers' configurations read it. INHERITED, no measured basis: every QC and SQ task's stop condition was the
+    # estimate plus 20% (QC-002: 1.5M, stop at 1.8M; SQ-015 the same).
     "spend_ceiling_factor": 1.2,
     # DISP-001R Part B step 1: the spend ceiling's floor is the median token reading at the first inspection over
     # this many of the repository's most recent finished launches. The window is the task's number; the floor
@@ -850,7 +863,8 @@ CEILING_ABSENT_ZERO_NO_FLOOR = "zero_estimate_no_floor"
 
 
 def spend_ceiling(estimate: int | None, factor: float, floor: dict | None) -> dict:
-    """The token ceiling of a hard stop (DISP-001R Part B step 1): never below the cost of loading a session.
+    """The token point to LOOK at a session (SEL-158; until then, of a hard stop; DISP-001R Part B step 1): never
+    below the cost of loading a session. The name is kept for its callers; `ceiling` in the result is the look point.
 
     `ceiling = max(estimate, floor) x factor`. The task wrote `max(estimate x factor, floor)`; a ceiling AT the
     median first-inspection reading would stop about half the sessions whose estimate is below it at their first
@@ -874,6 +888,47 @@ def spend_ceiling(estimate: int | None, factor: float, floor: dict | None) -> di
     if binding == "floor":
         out["floor"] = {k: floor[k] for k in ("value", "n", "window", "within_s", "launches")}
     return out
+
+
+#: SEL-158: the class a task without a `**Kind:**` header or a numbered file name is recorded under.
+CLASS_UNNUMBERED = "unnumbered"
+
+
+def task_class(text: str, source_file: str | None) -> str:
+    """The task's class as seldon can read it (SEL-158): its `**Kind:**` header (a filing, a return) when it has one,
+    else the prefix of the number its file name carries (`SEL`, `FAC`, `OODA`), else `unnumbered`.
+
+    Factory's own classes (`scripts/lessons.py` `task_class`, by its configured rules) are factory's; the record also
+    carries `source_file`, from which a consumer applies its own."""
+    from seldon.core.dispatch import _header_value
+    from seldon.core.numbering import file_token
+    kind = _header_value(text or "", "Kind")
+    if kind and kind.strip():
+        return kind.strip().split()[0].strip(".,;").lower()
+    tok = file_token(source_file) if source_file else None
+    return tok.prefix if tok else CLASS_UNNUMBERED
+
+
+def spend_measure(estimate: int | None, tokens: int | None) -> dict:
+    """`{estimate, actual, ratio, passed_estimate}`: the pair factory charts to predict better (SEL-158, F-079 item
+    1). `ratio` and `passed_estimate` are None unless both are read and the estimate is positive: none is invented."""
+    ratio = round(tokens / estimate, 4) if (tokens is not None and estimate) else None
+    return {"estimate": estimate, "actual": tokens, "ratio": ratio,
+            "passed_estimate": None if ratio is None else ratio > 1}
+
+
+def finish_spend(project_dir: Path, source_file: str, log_path: Path | None, launch_payload: dict | None) -> dict:
+    """What every `dispatch_finished` carries about spend (SEL-158): the task's `**Spend:**` estimate, the tokens its
+    launch used (`launch_tokens`, as the inspector reads them), their ratio and the task's class, whether or not the
+    session passed its estimate."""
+    from seldon.core.dispatch import spend_tokens, parse_headers, HEADER_SPEND
+    task_file = Path(project_dir) / source_file
+    text = task_file.read_text(encoding="utf-8", errors="surrogateescape") if task_file.is_file() else ""
+    estimate = spend_tokens(parse_headers(text)[HEADER_SPEND]) if text else None
+    tokens = launch_tokens(Path(log_path), launch_payload or {}) if log_path and Path(log_path).is_file() else None
+    m = spend_measure(estimate, tokens)
+    return {"estimate": m["estimate"], "actual": m["actual"], "ratio": m["ratio"],
+            "class": task_class(text, source_file), "passed_estimate": m["passed_estimate"]}
 
 
 def floor_by_week(project_dir: Path, events: list, within_s: float, launches: int) -> list:
@@ -1833,7 +1888,7 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
               floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
               read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None,
-              merges: list | None = None, main: str | None = None) -> dict:
+              merges: list | None = None, main: str | None = None, band: int | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
@@ -1841,11 +1896,15 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
 
     * every check passes, or no Part is declared: the session may end (`verdict: pass`). The negative control
       (AD-038-R6): a correct session ends on its first Stop.
-    * a check fails and the session is under its token ceiling (the `**Spend:**` estimate times
-      `spend_ceiling_factor`): the end is refused (`verdict: block`) with the failing commands in `reason`, which
-      the CLI hands back to the model as the next instruction.
+    * a check fails and the session is under its token ceiling: the end is refused (`verdict: block`) with the
+      failing commands in `reason`, which the CLI hands back to the model as the next instruction.
     * a check fails at or over the ceiling: the session may end, and a hard stop (`session_stop`, kind `hard`,
-      reason `spend_ceiling`) is written with the failures (`verdict: ceiling`).
+      reason `band`) is written with the failures (`verdict: ceiling`).
+
+    SEL-158 (factory F-079): the ceiling is the band (`band`, the machine's `job_token_cap_default` the caller resolves
+    from `standing_band_ref`), not the estimate times `spend_ceiling_factor`; that product is recorded as `look_at`
+    and passing it changes nothing here. With no band given there is no spend ceiling at the gate, and the
+    no-progress rule below is what lets a failing session end.
 
     * a check fails, under the ceiling, and this round's checks produced exactly what the previous refused round's
       did (`round_fingerprint`): the session may end (`verdict: no_progress`, with `no_progress: {rounds: [n-1,
@@ -1982,9 +2041,10 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     estimate = spend_tokens(parse_headers(text)[HEADER_SPEND]) if text else None
     log = Path(project_dir) / lp["log_path"] if lp.get("log_path") else None
     tokens = launch_tokens(log, lp) if log and log.is_file() else None
-    # DISP-001R Part B step 1: `floor` is `spend_floor`'s measurement; the ceiling is never below it.
+    # DISP-001R Part B step 1: `floor` is `spend_floor`'s measurement; the look point is never below it.
     limit = spend_ceiling(estimate, scfg["spend_ceiling_factor"], floor)
-    ceiling = limit["ceiling"]
+    # SEL-158: the gate's ceiling is the band; the estimate's product is only where the inspector looks.
+    ceiling = band
     over = ceiling is not None and tokens is not None and tokens >= ceiling
     verdict = "pass" if not failed else ("ceiling" if over else "block")
     # LOOP-001 Part A: this session's earlier rounds (its refused Stops since the launch), and whether this one
@@ -2003,7 +2063,7 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
               # project's declared interpreter when it declares one (AD-037-R15).
               "interpreter": scfg.get("interpreter") or sys.executable, "path": tree_path(Path(cwd), dict(os.environ)),
               "parts": parts, "failed": [f["command"] for f in failed], "tokens": tokens, "ceiling": ceiling,
-              "verdict": verdict, "stop_hook_active": bool(stop_hook_active),
+              "look_at": limit["ceiling"], "verdict": verdict, "stop_hook_active": bool(stop_hook_active),
               "round": rnd, "fingerprint": fingerprint}
     if "ceiling_absent" in limit:
         record["ceiling_absent"] = limit["ceiling_absent"]
@@ -2035,8 +2095,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                     f"round whose check output repeats this one's lets the session go (`no_progress`), and its "
                     f"branch is NOT merged.")
     elif verdict == "ceiling":
-        hard = {"task_id": task_id, "station": "stop_gate", "kind": "hard", "reason": "spend_ceiling",
-                "by": "dispatcher", "reading": {"tokens": tokens, **limit},
+        hard = {"task_id": task_id, "station": "stop_gate", "kind": "hard", "reason": STOP_REASON_BAND,
+                "by": "dispatcher", "reading": {"tokens": tokens, "band": band, "look": limit},
                 "failed": record["failed"]}
     return {"record": record, "block": verdict == "block", "reason": reason, "hard_stop": hard}
 
@@ -2054,9 +2114,13 @@ def gate_reading(records: list, part_event_id: str) -> dict | None:
 
 def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_interval_s: float, emit: Emit, *,
             run: Callable[..., dict] = run_check, judge: Callable[[], str] | None = None,
-            disk: Callable[[], dict] | None = None, now: datetime | None = None) -> dict:
+            disk: Callable[[], dict] | None = None, now: datetime | None = None, band: int | None = None) -> dict:
     """One inspection of an in-flight task: stations (b), (c) and (d). Idempotent: every record it answers is keyed
     by the answered record's event id, so two inspectors (the holder's loop and a later pass) never answer twice.
+
+    SEL-158 (factory F-079): spend past the estimate times `spend_ceiling_factor` (over the measured floor) writes
+    one `spend_estimate_passed` per launch (`looks` in the result) and stops nothing; spend past `band`, the machine's
+    token cap, writes the hard stop `band`. `band` None (no reference resolved) writes no spend stop.
 
     Returns what it did, and `reap`: the hard stop due for reaping, or None. Only the lease holder acts on `reap`.
     """
@@ -2076,7 +2140,8 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
     answered = {(e.get("payload") or {}).get("answers") for e in records}
     reserve = int((estimate or 0) * scfg["inspection_reserve_share"])
     judge = judge or (lambda: (_ for _ in ()).throw(RuntimeError("no checker wired")))
-    out = {"task_id": task_id, "milestones": [], "first_articles": [], "stops": [], "huddles": [], "reap": None}
+    out = {"task_id": task_id, "milestones": [], "first_articles": [], "stops": [], "huddles": [], "reap": None,
+           "looks": [], "band": band}
 
     def stop(station: str, kind: str, reason: str, **extra) -> None:
         payload = {"task_id": task_id, "station": station, "kind": kind, "reason": reason, "by": "dispatcher",
@@ -2165,19 +2230,32 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
             stop("first_article", "line", f"first_article_{r['outcome']}", answers=e["event_id"], loop=p.get("loop"),
                  check=r)
 
-    # (d) the dispatcher's hard stops: spend and disk ceilings. One per reason per launch.
+    # (d) the dispatcher's hard stops: the band and the disk ceiling. One per reason per launch.
     hard_reasons = {(e.get("payload") or {}).get("reason") for e in records
                     if e.get("event_type") == EVENT_SESSION_STOP and (e.get("payload") or {}).get("kind") == "hard"}
     log = Path(project_dir) / lp["log_path"] if lp.get("log_path") else None
     used = launch_tokens(log, lp) if log else None
-    # DISP-001R Part B step 1: the ceiling is never below the measured cost of loading a session.
+    # DISP-001R Part B step 1: the look point is never below the measured cost of loading a session.
     limit = spend_ceiling(estimate, scfg["spend_ceiling_factor"],
                           spend_floor(project_dir, events, poll_interval_s, scfg["floor_launches"],
                                       exclude_session=lp.get("child_session_id")) if estimate is not None else None)
     out["ceiling"] = limit
-    if limit["ceiling"] is not None and used is not None and used > limit["ceiling"] \
-            and "spend_ceiling" not in hard_reasons:
-        stop("dispatcher", "hard", "spend_ceiling", reading={"tokens": used, **limit})
+    # SEL-158 (factory F-079): past the look point is a measurement and a point to look, once per launch (`records`
+    # are this launch's), never a stop.
+    looked = any(e.get("event_type") == EVENT_SPEND_ESTIMATE_PASSED
+                 and (e.get("payload") or {}).get("child_session_id") == lp.get("child_session_id") for e in records)
+    if limit["ceiling"] is not None and used is not None and used > limit["ceiling"] and not looked:
+        look = {"task_id": task_id, "child_session_id": lp.get("child_session_id"),
+                "source_file": lp.get("source_file"), "estimate": estimate, "tokens": used,
+                "ratio": spend_measure(estimate, used)["ratio"], "look_at": limit["ceiling"],
+                "factor": scfg["spend_ceiling_factor"], "binding": limit.get("binding"),
+                "floor": (limit.get("floor") or {}).get("value"),
+                "class": task_class(text, lp.get("source_file")), "band": band}
+        emit(EVENT_SPEND_ESTIMATE_PASSED, look)
+        out["looks"].append(look)
+    # SEL-158: the one hard spend bound, for a runaway: the band.
+    if band is not None and used is not None and used > band and STOP_REASON_BAND not in hard_reasons:
+        stop("dispatcher", "hard", STOP_REASON_BAND, reading={"tokens": used, "band": band, "estimate": estimate})
     if disk is not None and "disk_ceiling" not in hard_reasons:
         d = disk()
         if not d.get("ok", True):

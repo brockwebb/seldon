@@ -130,6 +130,13 @@ network rows. Re-recorded on the SEL-136 code with an absolute `PYTHONPATH` (the
 scenario's project, where a relative one names nothing and the installed code answers); it equals the pre-change
 fixture (commit 13459de8's) once exactly those two rows are removed (`docs/evidence/sel136/transcript_check.py`, `True`;
 a planted change to one kept row's spelling reads unequal). Every other line is unchanged.
+
+**Erratum, SEL-158 (factory F-079, 2026-12-06).** Passing the estimate is a look, the band the one spend stop: the
+`spend_ceiling` row of `limits_tried` becomes `band` (request `{band, tokens}`) and a `spend_look` admit row follows it,
+and each `dispatch_finished` gains `spend` (estimate, actual, ratio, class, passed_estimate). Re-recorded on the
+SEL-158 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once those rows and keys are removed and
+HEX tokens are read without their numbers (`docs/evidence/sel158/transcript_check.py`, `True`). Every other line is
+unchanged.
 """
 from __future__ import annotations
 

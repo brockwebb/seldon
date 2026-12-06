@@ -1191,7 +1191,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                   "result_present": False, "result_path": f"cc_tasks/{extra['stem']}_RESULT.md",
                   "graph_state_observed": "in_progress", "log_path": D.config_rel(project_dir, log_path),
                   "mode": "worktree", "worktree": extra.get("worktree"), "branch": extra.get("branch"),
-                  "base": extra.get("base"), "linked": extra.get("linked") or []}
+                  "base": extra.get("base"), "linked": extra.get("linked") or [],
+                  "spend": _finish_spend(project_dir, task_id, extra, extra["source_file"], log_path)}
         try:
             with lease_cm():
                 _finish_launch_failed(project_dir, config, driver, database, domain_config, session_id, cfg,
@@ -1223,7 +1224,9 @@ def finish_session(project_dir, config, driver, database, domain_config, session
               "log_path": D.config_rel(project_dir, log_path), "mode": "worktree",
               "worktree": extra["worktree"], "branch": branch, "base": extra["base"],
               "linked": extra.get("linked") or [],
-              "model_receipt": receipt, "classifier_blocks": classifier["blocks"], "stop_gate": gate}
+              "model_receipt": receipt, "classifier_blocks": classifier["blocks"], "stop_gate": gate,
+              # SEL-158 (factory F-079 item 1): estimate, actual and ratio on every finish, passed or not.
+              "spend": _finish_spend(project_dir, task_id, extra, rel, log_path)}
     # DISP-004R: written only for a task whose Repo line names other repositories, so every other record is unchanged.
     if extra.get("push_repos"):
         finish["push_repos"] = extra["push_repos"]
@@ -1324,6 +1327,22 @@ def finish_session(project_dir, config, driver, database, domain_config, session
 HARD_STOPPED = "hard_stopped"
 #: SEL-042 (AD-034-R26): the merge reason of a branch with no recorded evidence that a gate passed for its tip.
 UNGATED = "ungated"
+
+
+def _finish_spend(project_dir: Path, task_id: str, extra: dict, source_file: str, log_path) -> dict:
+    """`stations.finish_spend` for this launch (SEL-158): its `dispatch_launched` is read for the tokens an
+    interrupted predecessor spent (`launch_prior_tokens`). A reading that fails is recorded as the error, never
+    raised: the finish must still be written (CLAUDE.md section 15.7, failures are rows)."""
+    from seldon.core import stations as QS
+    from seldon.core.events import read_events
+    try:
+        launch = next((e for e in reversed(read_events(project_dir)) if e.get("event_type") == D.EVENT_LAUNCHED
+                       and (e.get("payload") or {}).get("child_session_id") == extra.get("child_session_id")
+                       and (e.get("payload") or {}).get("task_id") == task_id), None)
+        return QS.finish_spend(project_dir, source_file, Path(log_path) if log_path else None,
+                               (launch or {}).get("payload") or {})
+    except Exception as exc:                                        # noqa: BLE001 - recorded on the finish
+        return {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
 
 
 def launch_hard_stops(project_dir: Path, task_id: str, child_session_id: str) -> list:

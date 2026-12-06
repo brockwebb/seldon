@@ -67,7 +67,7 @@ def test_the_holder_reaps_its_own_session_group_when_the_inspector_says_so(tmp_p
 
     def inspector():
         calls.append(time.monotonic())
-        return {"reap": {"stop_event_id": "e1", "reason": "spend_ceiling", "age_s": 300, "wait_s": 300}} \
+        return {"reap": {"stop_event_id": "e1", "reason": "band", "age_s": 300, "wait_s": 300}} \
             if len(calls) >= 2 else {"reap": None}
 
     # The child spawns a grandchild: the group kill ends both.
@@ -78,19 +78,24 @@ def test_the_holder_reaps_its_own_session_group_when_the_inspector_says_so(tmp_p
     code = cmd._run(child, tmp_path, tmp_path / "s.log", "child-1", inspector=inspector, inspect_every_s=0.2,
                     on_reap=lambda reap, pid, sig: reaped.append((reap["reason"], sig)))
     assert time.monotonic() - t0 < 30 and code == -15
-    assert reaped == [("spend_ceiling", "SIGTERM")] and len(calls) == 2
+    assert reaped == [("band", "SIGTERM")] and len(calls) == 2
     assert "EXIT=-15" in (tmp_path / "s.log").read_text()
 
 
-def test_a_spend_ceiling_writes_one_hard_stop(tmp_path):
+def test_the_band_writes_one_hard_stop_and_the_estimate_only_a_look(tmp_path):
+    """SEL-158 (factory F-079): 1.3M against a 1M estimate is a look; 2.1M against a 2M band is the one hard stop."""
     from seldon.core import stations as S
     p = F.make_project(tmp_path)
     F.launch(p, at=F.ago(60))
-    F.write_log(p, 1_300_000)          # the estimate is 1M; the ceiling 1.2M
+    F.write_log(p, 1_300_000)          # the estimate is 1M; the look 1.2M; the band 2M
     for _ in range(2):
-        S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p))
+        S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p), band=2_000_000)
+    assert F.events(p, S.EVENT_SESSION_STOP) == [] and len(F.events(p, S.EVENT_SPEND_ESTIMATE_PASSED)) == 1
+    F.write_log(p, 2_100_000)
+    for _ in range(2):
+        S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p), band=2_000_000)
     (stop,) = F.events(p, S.EVENT_SESSION_STOP)
-    assert stop["payload"]["kind"] == "hard" and stop["payload"]["reason"] == "spend_ceiling"
+    assert stop["payload"]["kind"] == "hard" and stop["payload"]["reason"] == "band"
 
 
 def test_plant_go_lists_an_open_huddle_and_none_once_it_is_closed(tmp_path, monkeypatch):

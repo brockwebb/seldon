@@ -187,9 +187,10 @@ def test_the_launch_line_writes_no_file_path_rule_so_fac31s_syntax_failure_canno
         D.load_dispatch_config(p)
 
 
-def test_the_spend_ceiling_stops_its_planted_session():
+def test_the_band_stops_its_planted_session():
+    """SEL-158: the spend control tries the band (the runaway bound), no longer the estimate's 1.2 ceiling."""
     row = C.spend_control(Q.load_stations_config({}))
-    assert row["refused"] is True, row
+    assert row["limit"] == "band" and row["refused"] is True, row
 
 
 def test_every_installed_limit_refuses_its_planted_request(tmp_path):
@@ -200,7 +201,7 @@ def test_every_installed_limit_refuses_its_planted_request(tmp_path):
     assert out["ok"], out["failed"]
     kinds = {(r["limit"], (r.get("request") or {}).get("tool_name") if isinstance(r.get("request"), dict) else None)
              for r in out["rows"]}
-    assert ("guard", "Read") in kinds and ("guard", "Bash") in kinds and ("spend_ceiling", None) in kinds
+    assert ("guard", "Read") in kinds and ("guard", "Bash") in kinds and ("band", None) in kinds and ("spend_look", None) in kinds
     # SEL-115 (AD-038 ADDENDUM 24): the network is tried by planted calls; it was recorded untried until then.
     assert any(r["limit"] == "network" and r["refused"] is True for r in out["rows"])
     assert not any(r["limit"] == "network" and r.get("tried") is False for r in out["rows"])
@@ -252,7 +253,7 @@ def test_the_controls_command_prints_each_limit_and_exits_nonzero_on_a_failure(t
     p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     res = run_cli(p, dispatch_group, ["controls"])
     assert res.exit_code == 0, res.output
-    assert "guard" in res.output and "spend_ceiling" in res.output and "network" in res.output
+    assert "guard" in res.output and "band" in res.output and "network" in res.output
     _drop_deny_paths(monkeypatch)
     res = run_cli(p, dispatch_group, ["controls"])
     assert res.exit_code == 2 and "FAILED" in res.output, res.output

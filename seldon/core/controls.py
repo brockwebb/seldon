@@ -23,8 +23,11 @@ one path limit, and the guard is tried by plants rather than read for syntax.
 
 * `guard`: for each deny path, a planted `Read` of a file under it and a planted `Bash cat` of it are fed to the
   installed hook command; each must come back `permissionDecision: deny`.
-* `spend_ceiling`: the inspector (`stations.inspect`) is run over a planted session whose reading is twice the ceiling
-  the project's stations set for a 1M estimate; it must write the `spend_ceiling` hard stop.
+* `band` (SEL-158; `spend_ceiling` before it): the inspector (`stations.inspect`) is run over a planted session whose
+  reading is twice a planted band; it must write the `band` hard stop.
+* `spend_look` (SEL-158, factory F-079): the inspector over a planted session past its look point (a 1M estimate
+  times `spend_ceiling_factor`) and under the band must write `spend_estimate_passed` and no hard stop (an `admit`
+  row: it goes wrong if the session is stopped).
 * `network`: recorded as untried, with why (until SEL-115, below).
 
 A control that goes through refuses every launch (`limit_control_failed`) until the limits change and their controls
@@ -1275,20 +1278,28 @@ def _denied(stdout: str) -> bool:
     return False
 
 
-def spend_control(scfg: dict) -> dict:
-    """The inspector over a planted session at twice the ceiling it would set for a 1M estimate: it must stop it."""
+#: The planted session's estimate in the spend controls (its task file's `**Spend:** est. 1M tokens`).
+PLANTED_ESTIMATE = 1_000_000
+
+
+def planted_band(scfg: dict) -> int:
+    """SEL-158: the band a planted session is held to in the spend controls: twice its look point, so the look falls
+    below it at any factor. The controls try the code path, not the configured band's value."""
+    return 2 * int(PLANTED_ESTIMATE * max(1.0, float(scfg["spend_ceiling_factor"])))
+
+
+def _planted_inspection(scfg: dict, used: int, band: int) -> tuple:
+    """`(stops, looks)` the inspector (`stations.inspect`) wrote over a planted session whose log reads `used` tokens
+    against a 1M estimate and `band`. Raises whatever the inspector raises."""
     from seldon.core import stations as S
     from seldon.core.events import make_event
 
-    estimate = 1_000_000
     with tempfile.TemporaryDirectory(prefix="seldon-spend-control-") as tmp:
         root = Path(tmp)
         (root / "cc_tasks").mkdir()
         (root / "logs").mkdir()
         (root / "cc_tasks" / "planted.md").write_text(
             "# planted\n\n**Spend:** est. 1M tokens. **Network:** none.\n", encoding="utf-8")
-        ceiling = S.spend_ceiling(estimate, scfg["spend_ceiling_factor"], None)["ceiling"]
-        used = 2 * ceiling
         (root / "logs" / "planted.log").write_text(
             "=== planted | dispatch | claude -p\n" + json.dumps({"type": "assistant", "message": {"id": "m1", "usage": {
                 "input_tokens": used, "cache_creation_input_tokens": 0, "output_tokens": 0}}}) + "\n",
@@ -1298,19 +1309,50 @@ def spend_control(scfg: dict) -> dict:
                              "child_session_id": "planted-control", "log_path": "logs/planted.log",
                              "launched_at": "1970-01-01T00:00:00Z"})
         launch["timestamp"] = "1970-01-01T00:00:00Z"
-        stops = []
-        try:
-            out = S.inspect(root, "planted-control", [launch], scfg, 300,
-                            lambda kind, payload: stops.append((kind, payload)) or {"event_id": "planted"})
-        except Exception as exc:                                     # noqa: BLE001 - recorded on the row, untried
-            # SEL-062 (F-05): the inspector over a planted session could not run, so the ceiling was not tried. The
-            # row refuses this pass as untried and the next pass tries again; it is never read as "held".
-            return {"limit": "spend_ceiling", "request": {"tokens": used}, "refused": None, "tried": False,
-                    "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
-    hit = [p for k, p in stops if k == S.EVENT_SESSION_STOP and p.get("reason") == "spend_ceiling"
-           and p.get("kind") == "hard"]
-    return {"limit": "spend_ceiling", "request": {"tokens": used, "ceiling": ceiling}, "refused": bool(hit),
-            **({} if hit else {"error": f"no hard stop for {used} tokens over a {ceiling} ceiling: {out!r}"[:300]})}
+        written = []
+        S.inspect(root, "planted-control", [launch], scfg, 300,
+                  lambda kind, payload: written.append((kind, payload)) or {"event_id": "planted"}, band=band)
+    stops = [p for k, p in written if k == S.EVENT_SESSION_STOP and p.get("kind") == "hard"]
+    looks = [p for k, p in written if k == S.EVENT_SPEND_ESTIMATE_PASSED]
+    return stops, looks
+
+
+def spend_control(scfg: dict) -> dict:
+    """The inspector over a planted session at twice the band: it must write the `band` hard stop (SEL-158; until
+    then, the `spend_ceiling` stop at twice the estimate's ceiling)."""
+    from seldon.core import stations as S
+    band = planted_band(scfg)
+    used = 2 * band
+    try:
+        stops, _ = _planted_inspection(scfg, used, band)
+    except Exception as exc:                                         # noqa: BLE001 - recorded on the row, untried
+        # SEL-062 (F-05): the inspector over a planted session could not run, so the band was not tried. The row
+        # refuses this pass as untried and the next pass tries again; it is never read as "held".
+        return {"limit": "band", "request": {"tokens": used}, "refused": None, "tried": False,
+                "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
+    hit = [p for p in stops if p.get("reason") == S.STOP_REASON_BAND]
+    return {"limit": "band", "request": {"tokens": used, "band": band}, "refused": bool(hit),
+            **({} if hit else {"error": f"no band stop for {used} tokens over a {band} band: {stops!r}"[:300]})}
+
+
+def spend_look_control(scfg: dict) -> dict:
+    """SEL-158 (factory F-079): the inspector over a planted session past its look point (the 1M estimate times
+    `spend_ceiling_factor`) and under the band must write `spend_estimate_passed` and NO hard stop: an `admit` row,
+    which goes wrong when the session is stopped (the defect this task removed) or not looked at."""
+    band = planted_band(scfg)
+    look_at = int(PLANTED_ESTIMATE * scfg["spend_ceiling_factor"])
+    used = look_at + max(1, look_at // 10)
+    try:
+        stops, looks = _planted_inspection(scfg, used, band)
+    except Exception as exc:                                         # noqa: BLE001 - recorded on the row, untried
+        return {"limit": "spend_look", "admit": True, "request": {"tokens": used}, "refused": None, "tried": False,
+                "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
+    row = {"limit": "spend_look", "admit": True, "request": {"tokens": used, "look_at": look_at, "band": band},
+           "refused": bool(stops) or not looks}
+    if row["refused"]:
+        row["error"] = (f"a session at {used} tokens, past its look at {look_at} and under the band, was "
+                        + (f"stopped: {stops!r}" if stops else "not looked at"))[:300]
+    return row
 
 
 def network_controls(hook_command: str, cwd: Path, run=subprocess.run) -> list:
@@ -1396,6 +1438,7 @@ def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
     SEL-115: the network is tried by its plants (`network_controls`), no longer recorded untried."""
     rows = guard_controls(spec["hook_command"], spec["deny_paths"], cwd, run=run)
     rows.append(spend_control(scfg))
+    rows.append(spend_look_control(scfg))
     rows += network_controls(spec["hook_command"], cwd, run=run)
     failed = [r for r in rows if _went_wrong(r)]
     known_gaps = [r for r in rows if r.get("refused") is False and r.get("known_gap")]

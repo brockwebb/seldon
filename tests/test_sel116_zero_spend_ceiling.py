@@ -103,27 +103,28 @@ def _gate(p, floor):
 
 def test_the_stop_gate_gives_a_zero_spend_session_the_floors_ceiling(project):
     record = _gate(project, FLOOR)
-    assert record["ceiling"] == int(FLOOR["value"] * FACTOR)
+    assert record["look_at"] == int(FLOOR["value"] * FACTOR)    # SEL-158: the estimate's product is the look
     assert "ceiling_absent" not in record
 
 
 def test_the_stop_gate_records_a_ceiling_absent_for_zero_with_no_floor(project):
     record = _gate(project, None)
-    assert record["ceiling"] is None
+    assert record["look_at"] is None
     assert record["ceiling_absent"]["reason"] == S.CEILING_ABSENT_ZERO_NO_FLOOR
 
 
 def test_the_stop_gate_records_a_ceiling_absent_for_an_unreadable_spend(project):
     (project / "cc_tasks" / "t.md").write_text(NO_SPEND_TASK, encoding="utf-8")
     record = _gate(project, FLOOR)
-    assert record["ceiling"] is None
+    assert record["look_at"] is None
     assert record["ceiling_absent"]["reason"] == S.CEILING_ABSENT_UNREADABLE
 
 
 # ------------------------------------------------------------------------------- the dispatcher's hard stop
 
-def test_the_inspector_stops_a_zero_spend_session_over_the_floors_ceiling(project, monkeypatch):
-    """The second caller (`inspect`, station d): it measured no floor for a zero estimate, so it set no ceiling."""
+def test_the_inspector_looks_at_a_zero_spend_session_over_the_floors_ceiling(project, monkeypatch):
+    """The second caller (`inspect`, station d): it measured no floor for a zero estimate, so it set no ceiling.
+    SEL-158: past that point is a look (`spend_estimate_passed`), not a stop."""
     asked = []
     monkeypatch.setattr(S, "spend_floor", lambda *a, **k: asked.append(k) or FLOOR)
     monkeypatch.setattr(S, "launch_tokens", lambda log, lp: 10 * FLOOR["value"])
@@ -133,8 +134,9 @@ def test_the_inspector_stops_a_zero_spend_session_over_the_floors_ceiling(projec
                     now=datetime(2026, 12, 3, tzinfo=timezone.utc))
     assert asked, "the floor is measured for a zero estimate"
     assert out["ceiling"]["ceiling"] == int(FLOOR["value"] * FACTOR)
-    hard = [p for t, p in emitted if t == S.EVENT_SESSION_STOP and p.get("reason") == "spend_ceiling"]
-    assert hard and hard[0]["kind"] == "hard"
+    assert not [p for t, p in emitted if t == S.EVENT_SESSION_STOP]
+    (look,) = [p for t, p in emitted if t == S.EVENT_SPEND_ESTIMATE_PASSED]
+    assert look["binding"] == "floor" and look["look_at"] == int(FLOOR["value"] * FACTOR)
 
 
 # ------------------------------------------------------------------------------------------- the launch record

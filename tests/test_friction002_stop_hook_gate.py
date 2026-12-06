@@ -122,14 +122,25 @@ def test_a_passing_session_ends_on_its_first_stop(project):
     assert len(_records(project, Q.EVENT_STOP_GATE)) == 1
 
 
-def test_the_ceiling_ends_a_session_with_failing_checks_and_writes_a_hard_stop(project):
+def test_past_the_estimate_a_failing_session_keeps_working(project):
+    """SEL-158 (factory F-079): 1300 tokens against 1000 x 1.2 is a look, not the end of a failing session."""
     _part_complete(project, "A")
-    _usage(project, 1300)          # estimate 1000 x spend_ceiling_factor 1.2 = 1200
+    _usage(project, 1300)          # estimate 1000 x spend_ceiling_factor 1.2 = 1200, the look point
+    decision = _stop(project)
+    assert decision is not None and decision["decision"] == "block", decision
+    gate = _records(project, Q.EVENT_STOP_GATE)[-1]["payload"]
+    assert gate["verdict"] == "block" and gate["look_at"] == 1200 and gate["ceiling"] == 55_000_000
+    assert not _records(project, Q.EVENT_SESSION_STOP)
+
+
+def test_the_band_ends_a_session_with_failing_checks_and_writes_a_hard_stop(project):
+    _part_complete(project, "A")
+    _usage(project, 55_000_000)    # the scaffold's band (controls.yaml spend.daily_tokens)
     assert _stop(project) is None
     gate = _records(project, Q.EVENT_STOP_GATE)[-1]["payload"]
-    assert gate["verdict"] == "ceiling" and gate["tokens"] == 1300 and gate["ceiling"] == 1200
+    assert gate["verdict"] == "ceiling" and gate["tokens"] == 55_000_000 and gate["ceiling"] == 55_000_000
     stop = _records(project, Q.EVENT_SESSION_STOP)[-1]
-    assert stop["payload"]["kind"] == "hard" and stop["payload"]["reason"] == "spend_ceiling"
+    assert stop["payload"]["kind"] == "hard" and stop["payload"]["reason"] == "band"
     assert stop["payload"]["failed"] == ["test -f done_a.txt"]
     halted = _records(project, Q.EVENT_ANDON_HALTED)[-1]["payload"]
     assert halted["stop_event_id"] == stop["event_id"], "the gate answers its own stop so nothing is reaped"

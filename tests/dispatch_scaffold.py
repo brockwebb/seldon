@@ -181,6 +181,11 @@ cwd = Path.cwd()
 print(json.dumps({{"type": "system", "subtype": "init", "cwd": str(cwd.resolve()), "session_id": "stub",
                   "claude_code_version": "stub"}}))
 print(json.dumps({{"type": "assistant", "message": {{"id": "stub-1", "role": "assistant", "content": []}}}}))
+if spec.get("usage_tokens"):
+    # SEL-158: a turn whose usage the inspector reads (`stations.launch_tokens`), flushed so it is in the log while
+    # the session still runs.
+    print(json.dumps({{"type": "assistant", "message": {{"id": "stub-usage", "role": "assistant", "content": [],
+                      "usage": {{"input_tokens": spec["usage_tokens"], "output_tokens": 0}}}}}}), flush=True)
 print("stub cc:", " ".join(sys.argv[1:]))
 print("stub cwd:", "worktree" if "/worktrees/" in str(cwd) else "primary")
 def mark(what):

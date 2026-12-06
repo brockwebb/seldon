@@ -55,7 +55,12 @@ def _history(p, readings: list) -> None:
 
 
 def _spend_stops(p) -> list:
-    return [e for e in F.events(p, S.EVENT_SESSION_STOP) if e["payload"]["reason"] == "spend_ceiling"]
+    return [e for e in F.events(p, S.EVENT_SESSION_STOP) if e["payload"]["reason"] in ("spend_ceiling", "band")]
+
+
+def _looks(p) -> list:
+    """SEL-158: past the estimate (over the floor) is a look, not a stop."""
+    return [e for e in F.events(p, S.EVENT_SPEND_ESTIMATE_PASSED)]
 
 
 def test_an_estimate_below_the_floor_does_not_stop_at_the_first_inspection(tmp_path):
@@ -71,28 +76,30 @@ def test_an_estimate_below_the_floor_does_not_stop_at_the_first_inspection(tmp_p
     assert out["ceiling"]["floor"]["n"] == 3 and out["ceiling"]["ceiling"] == int(131_243 * 1.2)
 
 
-def test_with_no_measured_floor_the_estimate_alone_still_stops_disp001(tmp_path):
-    """The negative control (AD-038-R6): with no finished launch to measure, the ceiling is the estimate's, and
-    DISP-001's reading is stopped as it was."""
+def test_with_no_measured_floor_the_estimate_alone_still_looks_at_disp001(tmp_path):
+    """The negative control (AD-038-R6): with no finished launch to measure, the look point is the estimate's, and
+    DISP-001's reading is looked at (SEL-158: no longer stopped)."""
     p = F.make_project(tmp_path)
     _low_estimate(p)
     F.launch(p, at=F.ago(310))
     F.write_log(p, DISP001_TOKENS)
     S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p))
-    (stop,) = _spend_stops(p)
-    assert stop["payload"]["reading"]["binding"] == "estimate" and stop["payload"]["reading"]["ceiling"] == 96_000
+    assert _spend_stops(p) == []
+    (look,) = _looks(p)
+    assert look["payload"]["binding"] == "estimate" and look["payload"]["look_at"] == 96_000
 
 
-def test_a_reading_above_the_floor_ceiling_records_the_floor_in_its_stop(tmp_path):
+def test_a_reading_above_the_floor_look_records_the_floor_in_its_look(tmp_path):
     p = F.make_project(tmp_path)
     _low_estimate(p)
     _history(p, [100_000])
     F.launch(p, at=F.ago(310))
     F.write_log(p, 200_000)
     S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p))
-    (stop,) = _spend_stops(p)
-    reading = stop["payload"]["reading"]
-    assert reading["binding"] == "floor" and reading["floor"]["value"] == 100_000 and reading["tokens"] == 200_000
+    assert _spend_stops(p) == []
+    (look,) = _looks(p)
+    reading = look["payload"]
+    assert reading["binding"] == "floor" and reading["floor"] == 100_000 and reading["tokens"] == 200_000
 
 
 def _gate(p, monkeypatch, tool="Bash"):
