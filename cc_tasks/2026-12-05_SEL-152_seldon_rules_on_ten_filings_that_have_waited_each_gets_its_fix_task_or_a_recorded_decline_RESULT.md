@@ -23,7 +23,7 @@ Recall used: seldon:2026-12-02_SEL-105_seldon_rules_on_seven_waiting_filings_eac
   the filings they might answer. None changed the approach. SEL-146's every-project shell refusal is named in filing
   8's ruling as the path a leading `!` will take.
 
-Spend: not visible to the session. `seldon dispatch part-complete --part A` records it.
+Spend: 160,289 tokens at the Part A boundary (`seldon dispatch part-complete --part A`, wall 778.7 s), against the 1.3M estimate.
 
 ## Part A
 
