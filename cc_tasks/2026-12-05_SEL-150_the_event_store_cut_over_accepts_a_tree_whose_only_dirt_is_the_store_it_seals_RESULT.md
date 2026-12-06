@@ -10,7 +10,7 @@ to the ref. It is not lost. Any other dirty path, an untracked store (`??`), an 
 **Answers:** seldon:2026-12-03_filing_from_factory_under_a_stop_file_the_pass_dirties_the_tracked_store_and_the_cut_over_refuses_it
 **Recall used:** none. AD-040-R5 and SEL-092's RESULT were read as the governing context. The task file already
 named the change, so they did not alter the approach.
-**Spend:** recorded at `part_complete` Part A (est. 0.3M).
+**Spend:** 76,671 tokens at `part_complete` Part A (est. 0.3M), wall 2,258 s.
 
 ## Step 1: the seal path takes the working-tree bytes (the ruling holds)
 
