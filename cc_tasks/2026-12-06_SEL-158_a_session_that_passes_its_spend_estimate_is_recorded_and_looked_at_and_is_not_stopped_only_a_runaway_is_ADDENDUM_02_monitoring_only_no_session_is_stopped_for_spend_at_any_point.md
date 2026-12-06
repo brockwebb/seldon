@@ -1,0 +1,13 @@
+# SEL-158 ADDENDUM 02: monitoring only. No session is stopped for spend at any point. This addendum overrides the task file and ADDENDUM 01 wherever they differ
+
+**Date:** 2026-12-06. **Authored by:** factory coordinator, Desktop thread FCT-16, on the operator's words of 2026-12-06 11:00 EST: "Never said to insert a kill point. I'm just saying that that's where it could go in. Right now we are in a monitoring standpoint. We are only monitoring. We are not killing any goddamn fucking sessions ... I was talking about future design."
+
+## What this changes
+
+1. **No spend-based stop of any kind.** After this task, no value of tokens against an estimate, a factor, a deviation or the machine's band halts, blocks or keeps from merging a running session. This includes the band (`job_token_cap_default`): where the supervisor stops a live session for passing it, that stop becomes a record. The task file's "a runaway is still stopped: tokens past the band" is withdrawn.
+2. **What is written instead.** Every finish carries estimate, actual and ratio. The first time a session passes each of these it gets one record and nothing else: the old factor point (1.2 times), two standard deviations and three standard deviations of the logarithm of actual over estimate (ADDENDUM 01's computation), and the band. No check-in question is raised by any of them; ADDENDUM 01's "raises it to the check-in as a question" is withdrawn. The records are there to be charted.
+3. **The deviation points are computed and stored as parameters, and act on nothing.** Keep ADDENDUM 01's recompute command and its values in configuration. Where a stop might later be placed is future design and is his to decide; say so in the configuration comment in those words, and build no switch that turns a stop on.
+4. **Leave alone** every stop that is not about spend: a check's own timeout, a session that has ended or hung as the supervisor detects it today, the andon pulled by a session or by him, the stop file, interruptions, the provider's usage limit. Add no new detector.
+5. **A lane declared to make no model call** (`token_cap: 0`) is the one case to report and not change: say in the RESULT what it does today and leave it as it is.
+6. **Tests:** replace the task file's runaway test with: a planted session that passes the band is not halted, gets one record, and merges on a green gate. Add: no code path writes `hard_stopped` with a spend reason; a search of the code for the reason string finds only the record writer and the tests.
+7. **RESULT:** state in its first line that seldon stops no session for spend, and list each place a spend stop was removed, with file and line.
