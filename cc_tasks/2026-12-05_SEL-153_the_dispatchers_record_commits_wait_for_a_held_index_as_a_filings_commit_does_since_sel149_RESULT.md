@@ -53,4 +53,4 @@ same one-call change, so it was made, and the bound test pins it: the store ends
 
 ## Spend
 
-SPEND_LINE
+82,014 tokens at Part A's boundary (part_complete d1ad3ae7, wall 2,464 s) against an estimate of 0.4M: about 21 percent of the estimate, below the build reference median (215k).
