@@ -1,0 +1,149 @@
+# s1_stops.py run at 2026-12-06T13:51:19Z; exit 0
+== A. his stop, and each lift
+seldon: DISPATCH_STOP.lifted_20261206T0331Z_by_FCT-16 placed (mtime) 2026-12-06T02:42:01Z
+   dispatcher first observed a stop file at 2026-12-03T04:51:30Z
+   last launch before 02:42Z 12-06: 2026-12-06T01:53:15; first launch after: 2026-12-06T03:31:32
+factory: DISPATCH_STOP.lifted_20261206T1028Z_by_FCT-16 placed (mtime) 2026-12-06T02:42:01Z
+   dispatcher first observed a stop file at 2026-12-06T03:05:36Z
+   last launch before 02:42Z 12-06: 2026-12-06T02:37:58; first launch after: 2026-12-06T10:30:36
+squiddy: DISPATCH_STOP placed (mtime) 2026-12-06T02:42:01Z
+   dispatcher first observed a stop file at 2026-12-06T02:51:05Z
+   last launch before 02:42Z 12-06: 2026-12-06T01:18:15; first launch after: None
+critical-thinking-ai: DISPATCH_STOP.lifted_20261206T1317Z_by_FCT-16 placed (mtime) 2026-12-06T02:42:01Z
+   dispatcher first observed a stop file at 2026-12-06T02:49:13Z
+   last launch before 02:42Z 12-06: 2026-12-06T01:54:33; first launch after: 2026-12-06T13:18:56
+
+== B. sessions that failed (no result), by repository and hour: the usage limit is the cluster
+seldon: 9; by hour: {'2026-12-05T01': 9}
+factory: 15; by hour: {'2026-12-05T01': 15}
+squiddy: 2; by hour: {'2026-12-05T01': 2}
+critical-thinking-ai: 2; by hour: {'2026-12-05T01': 2}
+cluster 2026-12-05 01:00Z to 03:00Z: 28 sessions, first 2026-12-05T01:01:21, last 2026-12-05T01:58:05
+   relaunched later: 20 of 28; hours to relaunch: n=20 median=2.59 p80=12.70 max=20.70 sum=120.2
+
+== C. dirty-tree stuck notices as episodes (a gap over 30 min starts a new one)
+factory: 46 notices on 36 tasks; paths: {'seldon_events.jsonl': 28, 'bank/grants/2026-12-05.yaml': 10, 'cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md': 8}
+   2026-12-01T10:00:28 to 10:00:29 notices 5; tree first seen dirty 2026-12-01T10:00:27
+   2026-12-02T01:50:17 to 01:50:23 notices 10; tree first seen dirty 2026-12-02T01:50:17
+   2026-12-02T06:43:43 to 06:43:46 notices 11; tree first seen dirty 2026-12-02T06:43:43
+   2026-12-02T07:36:54 to 07:36:57 notices 12; tree first seen dirty 2026-12-02T07:36:54
+   2026-12-05T04:13:20 to 04:19:01 notices 8; tree first seen dirty 2026-12-05T04:13:20
+
+== D. finished with a result, not merged, over 1 h before the next act (merge, relaunch, terminal state)
+episodes: 31; hours: n=31 median=5.21 p80=10.27 max=30.30 sum=215.3
+   2026-12-01T00:41 factory FAC-132 hard_stopped/None waited 8.4 h
+   2026-12-01T03:46 critical-thinking-ai CTAI-043R2 stop_gate_unpassed/None waited 9.5 h
+   2026-12-01T06:55 seldon SEL-076 merge_blocked/regate_red waited 20.5 h
+   2026-12-01T14:01 critical-thinking-ai CTAI-043R3 stop_gate_unpassed/None waited 5.1 h
+   2026-12-01T14:34 squiddy REVIEW-006 stop_gate_unpassed/None waited 12.5 h
+   2026-12-01T14:59 factory OODA-149 hard_stopped/None waited 2.2 h
+   2026-12-01T15:22 factory OODA-150 hard_stopped/None waited 1.9 h
+   2026-12-01T21:07 squiddy REVIEW-006 stop_gate_unpassed/None waited 6.0 h
+   2026-12-02T07:22 squiddy REVIEW-006 merge_blocked/uncommitted_changes waited 5.6 h
+   2026-12-02T07:37 factory OODA-177 hard_stopped/None waited 5.4 h
+   2026-12-02T10:00 squiddy REVIEW-006 merge_blocked/uncommitted_changes waited 3.0 h
+   2026-12-02T19:04 squiddy SQ-172 merge_blocked/uncommitted_changes waited 10.9 h
+   2026-12-02T19:07 factory FAC-181 merge_blocked/regate_red waited 8.3 h
+   2026-12-03T04:46 seldon DIAG-002 stop_gate_unpassed/None waited 3.9 h
+   2026-12-03T08:56 critical-thinking-ai CTAI-067 merge_blocked/regate_red waited 8.8 h
+   2026-12-03T16:20 squiddy SQ-178 stop_gate_unpassed/None waited 2.8 h
+   2026-12-03T22:15 factory OODA-235 merge_blocked/regate_red waited 1.2 h
+   2026-12-04T04:12 factory OODA-249 merge_blocked/regate_red waited 1.5 h
+   2026-12-04T04:40 factory OODA-250 merge_blocked/regate_red waited 10.3 h
+   2026-12-04T07:05 factory OODA-255 merge_blocked/regate_red waited 1.3 h
+   2026-12-04T19:43 seldon SEL-136 merge_blocked/regate_red waited 30.3 h
+   2026-12-05T00:20 squiddy SQ-186R stop_gate_unpassed/None waited 1.9 h
+   2026-12-05T01:03 critical-thinking-ai CTAI-078 merge_blocked/regate_red waited 17.5 h
+   2026-12-05T11:09 factory OODA-306 merge_blocked/lane_wrote_outside waited 12.7 h
+   2026-12-05T18:50 factory OODA-321 merge_blocked/regate_red waited 1.6 h
+   2026-12-05T19:23 factory FAC-294 merge_blocked/regate_red waited 1.0 h
+   2026-12-05T19:26 factory OODA-322 merge_blocked/regate_red waited 1.0 h
+   2026-12-05T20:29 factory OODA-324 merge_blocked/regate_red waited 3.3 h
+   2026-12-05T22:28 seldon SEL-145 merge_blocked/regate_red waited 8.5 h
+   2026-12-05T22:58 factory OODA-325 merge_blocked/lane_wrote_outside waited 3.1 h
+   2026-12-06T01:47 seldon SEL-148 merge_blocked/regate_red waited 5.2 h
+
+== E. pass-level refusals as episodes (gap over 20 min starts a new one), episodes over 30 min listed
+seldon environment_in_flight: 2 records, 2 episodes; over 30 min: 
+factory lease_held: 25 records, 25 episodes; over 30 min: 
+factory parallel_not_opted_in: 6 records, 2 episodes; over 30 min: 
+factory environment_in_flight: 18 records, 16 episodes; over 30 min: 
+factory premise_waiting: 1 records, 1 episodes; over 30 min: 
+squiddy environment_in_flight: 4 records, 4 episodes; over 30 min: 
+critical-thinking-ai environment_in_flight: 6 records, 6 episodes; over 30 min: 
+
+== F. passes that did not run: gaps over 30 min between `fire` lines with no session of that repository running
+seldon: fire lines read 121 (first 2026-12-01T00:18); gaps not covered by one running session: 85, 118.0 h
+   2026-12-01T02:08 to 12-01T06:10 4.0 h (a session ran in part of it)
+   2026-12-02T19:08 to 12-02T22:09 3.0 h (a session ran in part of it)
+   2026-12-03T19:40 to 12-03T22:20 2.7 h (a session ran in part of it)
+   2026-12-02T00:44 to 12-02T03:15 2.5 h (a session ran in part of it)
+   2026-12-05T09:54 to 12-05T12:18 2.4 h (a session ran in part of it)
+   2026-12-05T14:14 to 12-05T16:31 2.3 h (a session ran in part of it)
+factory: fire lines read 962 (first 2026-12-01T00:23); gaps not covered by one running session: 20, 19.8 h
+   2026-12-01T01:29 to 12-01T08:11 6.7 h (a session ran in part of it)
+   2026-12-03T19:56 to 12-03T21:24 1.5 h
+   2026-12-02T10:48 to 12-02T11:41 0.9 h
+   2026-12-05T22:04 to 12-05T22:51 0.8 h (a session ran in part of it)
+   2026-12-05T22:58 to 12-05T23:44 0.8 h (a session ran in part of it)
+   2026-12-02T15:37 to 12-02T16:22 0.7 h (a session ran in part of it)
+squiddy: fire lines read 125 (first 2026-12-01T03:52); gaps not covered by one running session: 59, 117.4 h
+   2026-12-01T14:39 to 12-01T21:12 6.5 h (a session ran in part of it)
+   2026-12-01T22:18 to 12-02T02:56 4.6 h (a session ran in part of it)
+   2026-12-05T17:24 to 12-05T21:17 3.9 h (a session ran in part of it)
+   2026-12-01T08:20 to 12-01T12:08 3.8 h (a session ran in part of it)
+   2026-12-02T19:23 to 12-02T22:31 3.1 h (a session ran in part of it)
+   2026-12-03T18:22 to 12-03T21:24 3.0 h (a session ran in part of it)
+critical-thinking-ai: fire lines read 489 (first 2026-12-01T00:36); gaps not covered by one running session: 65, 88.4 h
+   2026-12-05T14:54 to 12-05T19:05 4.2 h (a session ran in part of it)
+   2026-12-02T19:21 to 12-02T23:20 4.0 h (a session ran in part of it)
+   2026-12-03T19:47 to 12-03T23:46 4.0 h (a session ran in part of it)
+   2026-12-05T09:42 to 12-05T12:46 3.1 h (a session ran in part of it)
+   2026-12-01T18:02 to 12-01T21:02 3.0 h (a session ran in part of it)
+   2026-12-05T19:39 to 12-05T22:22 2.7 h (a session ran in part of it)
+
+== G. whole-suite gates that went red
+seldon: red 8 of 41 whole-suite runs; sharing a failing file with another task's red inside 24 h: 2; red with no failing file recorded (timeout or error): 3
+   red by day: {'2026-12-01': 1, '2026-12-02': 3, '2026-12-04': 1, '2026-12-05': 1, '2026-12-06': 2}
+   failing files: {'tests/test_friction002_auto_mode.py': 2, 'tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py': 2, 'tests/test_dispatch_premises.py': 1, 'tests/test_dispatch_parallel.py': 1, 'tests/test_sel040_addendum_files_and_launch_premises.py': 1, 'tests/test_sel041_gate_call_sites.py': 1}
+factory: red 15 of 220 whole-suite runs; sharing a failing file with another task's red inside 24 h: 12; red with no failing file recorded (timeout or error): 1
+   red by day: {'2026-12-02': 1, '2026-12-03': 2, '2026-12-04': 3, '2026-12-05': 9}
+   failing files: {'tests/test_fac279_parts_gate.py': 7, 'tests/test_review007.py': 2, 'tests/test_fac89_extract.py': 2, 'tests/test_fac198_quiet_window.py': 2, 'tests/test_fac72.py': 2, 'tests/test_fac151.py': 1}
+critical-thinking-ai: red 4 of 49 whole-suite runs; sharing a failing file with another task's red inside 24 h: 2; red with no failing file recorded (timeout or error): 0
+   red by day: {'2026-12-02': 2, '2026-12-03': 1, '2026-12-05': 1}
+   failing files: {'tests/test_review003f1_ctai009.py': 2, 'tests/test_ctai067.py': 1, 'tests/test_ctai009.py': 1}
+
+== H. held alarms (`dispatch_held`): tasks, and the oldest age at an alarm
+seldon: 31 alarms on 21 tasks; age at alarm h: n=31 median=1.39 p80=26.84 max=2198.11 sum=10891.7; escalated: 0
+factory: 42 alarms on 42 tasks; age at alarm h: n=42 median=0.32 p80=0.36 max=0.80 sum=14.9; escalated: 0
+squiddy: 16 alarms on 10 tasks; age at alarm h: n=16 median=1.76 p80=25.51 max=53.06 sum=172.8; escalated: 0
+critical-thinking-ai: 6 alarms on 6 tasks; age at alarm h: n=6 median=0.27 p80=0.68 max=1.29 sum=3.0; escalated: 0
+
+== I. tasks filed into a repository while its stop file was present (from 02:42Z 12-06 to its lift or now)
+seldon: 0 filed while stopped (stop to 2026-12-06T03:31); by actor {}
+factory: 4 filed while stopped (stop to 2026-12-06T10:28); by actor {'cc': 3, 'desktop': 1}
+   2026-12-06T02:44 cc FAC-311 squiddy answered filing 6176fc4e its test sessions take a private base
+   2026-12-06T03:29 desktop FAC-312 factorys merge gate runs what a change touched by declared slices and the whole suite runs …
+   2026-12-06T06:04 cc FAC-313 the event store cut over accepts a tree whose only dirt is the store i
+   2026-12-06T06:45 cc FAC-314 the outage test creates the per process test database it reads and lif
+squiddy: 2 filed while stopped (stop to 2026-12-07T00:00); by actor {'cc': 2}
+   2026-12-06T13:39 cc critical thinking ai ctai088 acquire record keys catalog and text routes undeclared stop the release
+   2026-12-06T13:39 cc critical thinking ai ctai088 squiddy admit acquire asks hosts outside the run scope
+critical-thinking-ai: 1 filed while stopped (stop to 2026-12-07T00:00); by actor {'desktop': 1}
+   2026-12-06T13:16 desktop CTAI-089 the merge gate runs what a change touched by declared slices as factory fac312 did and the…
+
+== J. who first named each not-landed task of section D: the first later task file that cites its code
+   seldon SEL-136 not merged 12-04T19:43 (merge_blocked/regate_red, waited 30.3 h): first named 0.3 h later by factory OODA-279 (filed by coordinator-tick)
+   seldon SEL-076 not merged 12-01T06:55 (merge_blocked/regate_red, waited 20.5 h): first named 4.1 h later by seldon SEL-076R (filed by desktop)
+   critical-thinking-ai CTAI-078 not merged 12-05T01:03 (merge_blocked/regate_red, waited 17.5 h): first named 0.1 h later by factory OODA-283 (filed by coordinator-tick)
+   factory OODA-306 not merged 12-05T11:09 (merge_blocked/lane_wrote_outside, waited 12.7 h): first named 0.4 h later by factory OODA-310 (filed by coordinator-tick)
+   squiddy REVIEW-006 not merged 12-01T14:34 (stop_gate_unpassed/None, waited 12.5 h): first named 0.5 h later by factory OODA-150 (filed by coordinator-tick)
+   squiddy SQ-172 not merged 12-02T19:04 (merge_blocked/uncommitted_changes, waited 10.9 h): first named 0.1 h later by factory OODA-197 (filed by coordinator-tick)
+   factory OODA-250 not merged 12-04T04:40 (merge_blocked/regate_red, waited 10.3 h): first named 10.6 h later by seldon filing (filed by cc)
+   critical-thinking-ai CTAI-043R2 not merged 12-01T03:46 (stop_gate_unpassed/None, waited 9.5 h): first named 4.4 h later by factory OODA-134 (filed by coordinator-tick)
+   critical-thinking-ai CTAI-067 not merged 12-03T08:56 (merge_blocked/regate_red, waited 8.8 h): first named 0.1 h later by factory OODA-221 (filed by coordinator-tick)
+   seldon SEL-145 not merged 12-05T22:28 (merge_blocked/regate_red, waited 8.5 h): first named 0.9 h later by seldon filing (filed by cc)
+   factory FAC-132 not merged 12-01T00:41 (hard_stopped/None, waited 8.4 h): first named 0.1 h later by factory OODA-132 (filed by coordinator-tick)
+   factory FAC-181 not merged 12-02T19:07 (merge_blocked/regate_red, waited 8.3 h): first named 0.0 h later by factory OODA-197 (filed by coordinator-tick)
+   squiddy REVIEW-006 not merged 12-01T21:07 (stop_gate_unpassed/None, waited 6.0 h): first named 0.0 h later by squiddy SQ-167 (filed by desktop)
+   squiddy REVIEW-006 not merged 12-02T07:22 (merge_blocked/uncommitted_changes, waited 5.6 h): first named 0.1 h later by factory OODA-177 (filed by coordinator-tick)

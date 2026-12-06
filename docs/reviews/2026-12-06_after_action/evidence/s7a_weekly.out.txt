@@ -1,0 +1,10 @@
+# s7a_weekly.py run at 2026-12-06T13:51:29Z; exit 0
+number | 2026-W45 | 2026-W46 | 2026-W47 | 2026-W48 | 2026-W49
+N1 first-pass yield (merged finishes / finishes) | 79% of 24 | 76% of 17 | 80% of 5 | 88% of 307 | 87% of 776
+N2 median h a finished, unmerged result waited | 11.7 (n=4) | 32.1 (n=4) | 347.0 (n=1) | 1.2 (n=35) | 2.2 (n=65)
+N3 whole-suite gate h per merged change | no gate_run record | no gate_run record | 0.25 (1.0 h) | 0.05 (12.5 h) | 0.12 (79.3 h)
+N4 red gates shared with another task / whole-suite gates | no gate_run record | no gate_run record | 0 of 1 (all red 1) | 4 of 30 (all red 10) | 19 of 321 (all red 30)
+N5 share of read tokens that changed a product | 70% of 4.9M | 49% of 5.0M | 0% of 1.8M | 25% of 57.0M | 21% of 124.1M
+N6 tasks filed per task merged | 1.84 (35/19) | 1.46 (19/13) | 1.75 (7/4) | 1.18 (321/271) | 1.10 (740/674)
+N7 median h a fix task waited to launch | 342.5 (n=2) | 17.1 (n=1) | none | 4.2 (n=7) | 6.1 (n=137)
+N8 median age h of filings closed; open at week end | 9.2 (n=4); open 3 | 7.7 (n=8); open 11 | 58.0 (n=6); open 10 | 23.2 (n=98); open 15 | 56.5 (n=54); open 56

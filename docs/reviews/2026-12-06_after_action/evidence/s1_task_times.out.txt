@@ -1,0 +1,51 @@
+# s1_task_times.py run at 2026-12-06T13:51:20Z; exit 0
+seldon SEL-076 [superseded 12-02T03:27] SEL-076 merge evidence is an allow list of declared command… :: filed 11-30T10:04; launch 11-30T14:44; merge_blocked 11-30T17:25 regate_red; launch 12-01T06:12; merge_blocked 12-01T06:55 regate_red
+seldon SEL-076R [completed 12-01T13:45] SEL-076R sel076s merge evidence work lands from its kept br… :: filed 12-01T10:59; launch 12-01T13:28; merged 12-01T13:45 ec38bf8d
+seldon SEL-090 [completed 12-02T00:39] SEL-090 sel076s merge evidence work lands from its kept bra… :: filed 12-01T15:01; launch 12-02T00:03; merged 12-02T00:39 ca1abae5
+seldon SEL-103 [completed 12-03T00:56] SEL-103 seldons event store cuts over to the common directo… :: filed 12-02T13:14; launch 12-02T23:02; merged 12-03T00:56 b8313c93
+seldon SEL-114 [completed 12-03T06:08] SEL-114 a dispatcher process runs one promoted release of s… :: filed 12-03T03:25; launch 12-03T04:56; merged 12-03T06:08 74c1051e
+seldon SEL-130 [completed 12-04T11:42] SEL-130 the prior art gate acts where a note is written and… :: filed 12-04T01:42; launch 12-04T09:59; merged 12-04T11:42 60765c9a
+seldon SEL-136 [completed 12-06T04:47] SEL-136 the network header holds the mcp resource tools :: filed 12-04T08:46; launch 12-04T18:25; merge_blocked 12-04T19:43 regate_red; launch 12-06T03:31; merged 12-06T04:47 48f69f64
+seldon SEL-142 [completed 12-05T12:13] SEL-142 filing 4584424b is answered finished work lands fir… :: filed 12-04T18:50; launch 12-05T01:24; session_failed 12-05T01:24; launch 12-05T09:58; merged 12-05T12:13 87217461
+seldon SEL-145 [completed 12-06T12:08] SEL-145 dispatch regate reports a merge that changed seldon… :: filed 12-04T20:03; launch 12-05T01:41; session_failed 12-05T01:41; launch 12-05T20:33; merge_blocked 12-05T22:28 regate_red; launch 12-06T10:43; merged 12-06T12:08 fc61916d
+seldon SEL-146 [completed 12-05T18:15] SEL-146 a check that needs a shell is refused in every proj… :: filed 12-04T20:04; launch 12-05T01:47; session_failed 12-05T01:47; launch 12-05T16:37; merged 12-05T18:15 c1203cc0
+seldon SEL-147 [completed 12-06T00:12] SEL-147 the merge gate imports the branchs own seldon in ev… :: filed 12-04T20:06; launch 12-05T01:52; session_failed 12-05T01:53; launch 12-05T22:34; merged 12-06T00:12 a6bdff66
+seldon SEL-148 [accepted 12-06T13:19] SEL-148 a filing that quotes a plan item is not that items … :: filed 12-05T02:17; launch 12-06T00:20; merge_blocked 12-06T01:47 regate_red
+seldon SEL-149 [completed 12-05T20:21] SEL-149 a filing whose commit did not happen leaves no regi… :: filed 12-05T04:33; launch 12-05T18:24; merged 12-05T20:21 515b63b7
+seldon SEL-152 [blocked 12-06T03:30] SEL-152 seldon rules on ten filings that have waited each g… :: filed 12-05T08:52
+seldon SEL-153 [completed 12-06T08:06] SEL-153 the dispatchers record commits wait for a held inde… :: filed 12-05T18:39; launch 12-06T06:52; merged 12-06T08:06 d6329bf1
+factory FAC-158 [superseded 12-01T20:48] FAC-158 a third task is refused for a governing note with n… :: filed 12-01T14:31
+factory FAC-163 [completed 12-02T02:23] FAC-163 work that is stuck held or silently refused is foun… :: filed 12-01T16:42; launch 12-02T01:01; merged 12-02T02:23 04910bec
+factory FAC-173 [withdrawn 12-02T11:39] FAC-173 fourteen days after the age watch landed the silent… :: filed 12-02T02:06
+factory FAC-185 [completed 12-02T18:55] FAC-185 the age watch reads a pass that launched nothing fo… :: filed 12-02T13:00; launch 12-02T18:36; merged 12-02T18:55 f4d2849e
+factory FAC-189 [completed 12-02T23:46] FAC-189 a queue whose build work has not moved is found fro… :: filed 12-02T14:37; launch 12-02T21:54; released_unfinished 12-02T22:29; launch 12-02T23:36; merged 12-02T23:46 ff8db8f8
+factory FAC-198 [completed 12-03T04:18] FAC-198 a step that needs a quiet primary is run by code in… :: filed 12-03T01:11; launch 12-03T03:48; merged 12-03T04:18 bbc483fc
+factory FAC-200 [completed 12-03T06:20] FAC-200 the ticks templates and filing sessions stop markin… :: filed 12-03T03:27; launch 12-03T05:54; merged 12-03T06:20 728fd0df
+factory FAC-203 [completed 12-03T09:22] FAC-203 verify diag finds factorys own checkout when the di… :: filed 12-03T03:52; launch 12-03T08:57; merged 12-03T09:22 1d5be063
+factory FAC-205 [completed 12-03T10:00] FAC-205 the counts queue replay stops recording a builds ow… :: filed 12-03T04:35; launch 12-03T08:58; merged 12-03T10:00 1286b57e
+factory FAC-277 [completed 12-05T07:49] FAC-277 the readme names the fac274 replay script so mains … :: filed 12-05T07:28; launch 12-05T07:31; merged 12-05T07:49 b26d2a2a
+factory FAC-280 [completed 12-05T11:59] FAC-280 his words of 0539 are kept as needs the spend ceili… :: filed 12-05T10:46; launch 12-05T10:50; merged 12-05T11:59 cfd8313b
+factory FAC-294 [completed 12-05T21:19] FAC-294 the cause of the dirty tree of 2026 12 04 is found … :: filed 12-05T18:28; launch 12-05T18:33; merge_blocked 12-05T19:23 regate_red; launch 12-05T20:51; merged 12-05T21:19 10f56f80
+factory FAC-295 [completed 12-05T21:59] FAC-295 why the weeks usage did not reach him or the coordi… :: filed 12-05T18:30; launch 12-05T19:30; merge_blocked 12-05T20:18 regate_red; launch 12-05T21:26; merged 12-05T21:59 d2f8ac92
+factory FAC-296 [completed 12-05T23:39] FAC-296 why seldon holds forty filings behind one lane and … :: filed 12-05T18:31; launch 12-05T23:00; merged 12-05T23:39 bee61dd0
+factory FAC-298 [completed 12-06T00:29] FAC-298 the tick keeps what seldon warned when a filings ow… :: filed 12-05T18:55; launch 12-06T00:16; merged 12-06T00:29 1d5644c8
+factory FAC-300 [completed 12-05T20:17] FAC-300 factory s parts gate test calls seldon s parts regi… :: filed 12-05T19:09; launch 12-05T19:51; merged 12-05T20:17 3c6a2a36
+factory FAC-301 [completed 12-06T00:59] FAC-301 the week s use is one small file the pages job writ… :: filed 12-05T19:46; launch 12-06T00:39; merged 12-06T00:59 797ce9bf
+factory FAC-302 [completed 12-06T01:42] FAC-302 the bank holds what he says about the week a readin… :: filed 12-05T19:48; launch 12-06T01:06; merged 12-06T01:42 d5af2857
+factory FAC-303 [completed 12-05T20:43] FAC-303 the five factory tasks refused regate red behind se… :: filed 12-05T20:12; launch 12-05T20:24; merged 12-05T20:43 d1116e6e
+factory FAC-304 [completed 12-05T22:46] FAC-304 factory runs one task at a time until the collision… :: filed 12-05T20:21; launch 12-05T22:06; merged 12-05T22:46 3a01d479
+factory FAC-305 [completed 12-06T03:00] FAC-305 the bank s reader keeps what the provider s event s… :: filed 12-05T21:40; launch 12-06T02:37; merged 12-06T03:00 b6ffedd1
+factory FAC-307 [completed 12-06T00:02] FAC-307 ooda 306 is superseded by fac 282 which landed its … :: filed 12-05T23:20; launch 12-05T23:46; merged 12-06T00:02 ff88b6d7
+factory FAC-308 [blocked 12-06T10:27] FAC-308 a change whose check in ended without judging it is… :: filed 12-05T23:22
+factory FAC-312 [completed 12-06T12:59] FAC-312 factorys merge gate runs what a change touched by d… :: filed 12-06T03:29; launch 12-06T10:30; merged 12-06T12:59 30bea81f
+factory OODA-306 [superseded 12-05T23:48] OODA-306 the kit rules on a docling signal death on a pdf t… :: filed 12-05T09:58; launch 12-05T10:33; merge_blocked 12-05T11:09 lane_wrote_outside
+factory OODA-283 [withdrawn 12-05T10:10] OODA-283 the coordinators check in found 6 changes that nee… :: filed 12-05T01:12; launch 12-05T01:15; session_failed 12-05T01:16
+factory OODA-321 [completed 12-05T21:02] OODA-321 the coordinators check in found 2 changes that nee… :: filed 12-05T18:11; launch 12-05T18:26; merge_blocked 12-05T18:50 regate_red; launch 12-05T20:42; merged 12-05T21:02 1a22128e
+critical-thinking-ai CTAI-078 [completed 12-05T19:34] CTAI-078 ctai 074 s wait on squiddy sq 183 is lifted becaus… :: filed 12-05T00:26; launch 12-05T00:37; merge_blocked 12-05T01:03 regate_red; launch 12-05T19:08; merged 12-05T19:34 4a9ce78f
+critical-thinking-ai CTAI-067 [completed 12-03T18:36] CTAI-067 the works ctai066 named for chapters 3 and 14 are … :: filed 12-03T07:05; launch 12-03T07:54; merge_blocked 12-03T08:56 regate_red; launch 12-03T17:48; merged 12-03T18:36 31f94f49
+critical-thinking-ai CTAI-068 [completed 12-03T11:39] CTAI-068 the red in ctai067s merge gate is reproduced and w… :: filed 12-03T09:08; launch 12-03T10:14; merged 12-03T11:39 96082455
+squiddy SQ-172 [superseded 12-03T06:00] SQ-172 the merge rounds own kit pass limit is sized from th… :: filed 12-02T03:06; launch 12-02T16:56; merge_blocked 12-02T19:04 uncommitted_changes
+squiddy SQ-172R [completed 12-03T04:53] SQ-172R sq 172 lands from its kept branch :: filed 12-02T19:14; launch 12-03T03:48; merged 12-03T04:53 e7ca2b5e
+squiddy SQ-177 [completed 12-03T11:37] SQ-177 record pass on a covered commit reads the pass and a… :: filed 12-03T03:28; launch 12-03T08:53; merged 12-03T11:37 4c17fa84
+squiddy SQ-180 [blocked 12-03T18:17] SQ-180 the publish licence gate reaches the abstracts a pub… :: filed 12-03T05:05; launch 12-03T16:26; return_unfiled 12-03T18:17 114c977c
+squiddy SQ-195 [completed 12-05T00:12] SQ-195 sq180 and sq183 are completed on a full gate of squi… :: filed 12-04T07:57; launch 12-04T22:54; merged 12-05T00:12 f63bb2bf

@@ -1,0 +1,103 @@
+# s2_fix_waits.py run at 2026-12-06T13:51:21Z; exit 0
+failure-class register: generated 2026-12-06T13:46:00Z, 172 classes
+
+== seldon
+fix tasks: 42 (never launched by window end: 1; launched, not merged under this task: 7)
+   filed->launch h : n=42 median=8.31 p80=11.86 max=24.82 sum=401.3
+   launch->merge h : n=34 median=1.49 p80=10.82 max=34.45 sum=191.9
+   other launches between filing and launch: median 7, max 13, sum 308
+other tasks (not check-ins): 52 (never launched by window end: 1; launched, not merged under this task: 0)
+   filed->launch h : n=52 median=8.40 p80=10.28 max=173.01 sum=571.2
+   launch->merge h : n=51 median=0.98 p80=1.68 max=6.84 sum=68.8
+   other launches between filing and launch: median 7, max 117, sum 433
+check-ins: 0 (never launched by window end: 0; launched, not merged under this task: 0)
+   filed->launch h : n=0
+   launch->merge h : n=0
+fix tasks by what marks them: {'title': 4, 'answers': 9, 'class': 14, 'class+answers': 13, 'class+title': 1, 'class+lands': 1}
+fix tasks whose header names a class the register holds: 24 of 42; instances of their classes while they waited to merge: 13; with at least one recurrence: 3
+filings open at any time in the window: 61 (still open at window end: 36); age h: n=61 median=56.06 p80=73.94 max=5609.90 sum=8721.2
+
+== factory
+fix tasks: 58 (never launched by window end: 5; launched, not merged under this task: 2)
+   filed->launch h : n=58 median=0.98 p80=5.31 max=112.47 sum=348.8
+   launch->merge h : n=51 median=0.43 p80=0.73 max=2.76 sum=28.6
+   other launches between filing and launch: median 5, max 375, sum 1114
+other tasks (not check-ins): 159 (never launched by window end: 22; launched, not merged under this task: 2)
+   filed->launch h : n=159 median=4.94 p80=8.11 max=100.89 sum=1469.8
+   launch->merge h : n=135 median=0.50 p80=0.93 max=9.17 sum=120.7
+   other launches between filing and launch: median 13, max 345, sum 4672
+check-ins: 199 (never launched by window end: 1; launched, not merged under this task: 17)
+   filed->launch h : n=199 median=0.08 p80=0.14 max=25.75 sum=66.5
+   launch->merge h : n=181 median=0.23 p80=0.40 max=11.05 sum=80.6
+   other launches between filing and launch: median 0, max 77, sum 121
+fix tasks by what marks them: {'title': 12, 'class': 35, 'class+title': 9, 'class+answers': 1, 'class+lands': 1}
+fix tasks whose header names a class the register holds: 46 of 58; instances of their classes while they waited to merge: 9; with at least one recurrence: 4
+filings open at any time in the window: 3 (still open at window end: 2); age h: n=3 median=50.18 p80=99.13 max=99.13 sum=161.6
+
+== squiddy
+fix tasks: 28 (never launched by window end: 0; launched, not merged under this task: 5)
+   filed->launch h : n=28 median=11.32 p80=19.29 max=49.37 sum=422.7
+   launch->merge h : n=23 median=1.48 p80=2.36 max=5.35 sum=43.8
+   other launches between filing and launch: median 6, max 33, sum 237
+other tasks (not check-ins): 37 (never launched by window end: 7; launched, not merged under this task: 4)
+   filed->launch h : n=37 median=11.42 p80=22.57 max=103.09 sum=671.5
+   launch->merge h : n=26 median=1.38 p80=2.81 max=4.03 sum=48.9
+   other launches between filing and launch: median 5, max 57, sum 344
+check-ins: 0 (never launched by window end: 0; launched, not merged under this task: 0)
+   filed->launch h : n=0
+   launch->merge h : n=0
+fix tasks by what marks them: {'title': 4, 'answers+title': 1, 'answers': 7, 'class': 11, 'class+answers': 5}
+fix tasks whose header names a class the register holds: 16 of 28; instances of their classes while they waited to merge: 2; with at least one recurrence: 2
+filings open at any time in the window: 30 (still open at window end: 15); age h: n=30 median=65.34 p80=110.87 max=150.38 sum=1813.1
+
+== critical-thinking-ai
+fix tasks: 7 (never launched by window end: 0; launched, not merged under this task: 0)
+   filed->launch h : n=7 median=2.46 p80=8.22 max=9.35 sum=25.3
+   launch->merge h : n=7 median=1.40 p80=7.98 max=18.95 sum=32.6
+   other launches between filing and launch: median 1, max 5, sum 13
+other tasks (not check-ins): 66 (never launched by window end: 5; launched, not merged under this task: 5)
+   filed->launch h : n=66 median=2.96 p80=7.47 max=48.75 sum=367.9
+   launch->merge h : n=56 median=1.09 p80=2.07 max=10.69 sum=91.0
+   other launches between filing and launch: median 2, max 20, sum 188
+check-ins: 0 (never launched by window end: 0; launched, not merged under this task: 0)
+   filed->launch h : n=0
+   launch->merge h : n=0
+fix tasks by what marks them: {'title': 1, 'class': 6}
+fix tasks whose header names a class the register holds: 6 of 7; instances of their classes while they waited to merge: 0; with at least one recurrence: 0
+filings open at any time in the window: 2 (still open at window end: 2); age h: n=2 median=78.54 p80=152.22 max=152.22 sum=157.1
+
+== the twenty longest waits, filed to first launch, all four repositories
+repo | code | wait h | launch->merge h | other launches between | recurrences while waiting (class total) | what
+factory | FAC-158 | 112.5 | not launched | 375 | no class header | FAC-158 a third task is refused for a governing note with no prior art verdict | class: None | filed 2026-12-01T14:31
+factory | FAC-231 | 55.5 | not launched | 190 | no class header | FAC-231 fac230s cause is put on the anti patterns page a fix that undid a safeguard it did not… | class: None | filed 2026-12-03T23:27
+factory | FAC-238 | 54.0 | not launched | 180 | 0 (0) | FAC-238 the age watch reads the dispatchers filed verdict work as acting on a refused task a r… | class: paths:factory:scripts/coordinator_tick.py | filed 2026-12-04T01:02
+squiddy | SQ-188 | 49.4 | 1.6 | 33 | no class header | SQ-188 the kit rules on a docling signal death on a pdf that has a text layer and builds the r… | class: None | filed 2026-12-03T07:04
+squiddy | SQ-187 | 47.8 | 1.5 | 32 | no class header | SQ-187 an entry whose skip text reparse refuses a claim keeps always by its own per entry sett… | class: None | filed 2026-12-03T07:03
+squiddy | SQ-186 | 32.1 | not merged | 19 | no class header | SQ-186 one entry is read with full page ocr when its text layer splices its columns | class: None | filed 2026-12-03T06:27
+squiddy | SQ-182 | 31.7 | 1.6 | 19 | no class header | SQ-182 a wrong descriptive field of an in graph entry is corrected by a descriptive revision | class: None | filed 2026-12-03T05:06
+squiddy | SQ-181 | 30.0 | 1.6 | 18 | no class header | SQ-181 retire and texts held leave no state the release stops on | class: None | filed 2026-12-03T05:05
+seldon | SEL-151 | 24.8 | 0.5 | 13 | 0 (2) | SEL-151 the outage test creates the per process test database it reads and lifts the outage by… | class: test:seldon:tests/test_friction001_registration_premises.py | filed 2026-12-05T05:24
+seldon | SEL-150 | 23.5 | 1.2 | 12 | 0 (0) | SEL-150 the event store cut over accepts a tree whose only dirt is the store it seals | class: none (the lookup of seldon/core/event_ref.py returned no class) | filed 2026-12-05T05:23
+seldon | SEL-152 | 22.1 | not launched | 13 | 0 (0) | SEL-152 seldon rules on ten filings that have waited each gets its fix task or a recorded decl… | class: seldon:filing | filed 2026-12-05T08:52
+seldon | SEL-148 | 22.1 | not merged | 11 | 0 (0) | SEL-148 a filing that quotes a plan item is not that items holder | class: none (the lookup of seldon/core/filing.py returned paths:seldon:seldon.yaml, which this defect is not in; tests/test_plan_item_filed_once.py: no class) | filed 2026-12-05T02:17
+squiddy | SQ-202 | 19.3 | 1.5 | 9 | 0 (0) | SQ-202 squiddys test sessions take a private basetemp root | class: none (the lookup finds no class holding 6176fc4e) | filed 2026-12-05T06:01
+squiddy | SQ-201 | 17.4 | 1.8 | 8 | 0 (0) | SQ-201 an export records the sealed segments it replayed | class: none (the lookup finds no class holding 130bb4db) | filed 2026-12-05T05:57
+squiddy | SQ-200 | 17.1 | 1.9 | 8 | 0 (0) | SQ-200 a fetched copy is checked against its record before it lands | class: none (the lookup finds no class holding 036d6e58) | filed 2026-12-05T04:10
+factory | FAC-132 | 17.0 | not merged | 38 | no class header | FAC-132 fc 26 is superseded and the held ring the dashboard and protected path | class: None | filed 2026-11-30T07:28
+squiddy | SQ-193 | 15.0 | 1.3 | 8 | 0 (0) | SQ-193 an unpacked vocabulary records its archives digest in a field of its own | class: held-digest-mismatch | filed 2026-12-04T06:29
+squiddy | SQ-195 | 15.0 | 1.3 | 8 | 0 (7) | SQ-195 sq180 and sq183 are completed on a full gate of squiddys main or the gap is filed to se… | class: kind:return_unfiled | filed 2026-12-04T07:57
+seldon | SEL-116 | 13.9 | not merged | 11 | no class header | SEL-116 a spend that reads as zero gets the floors ceiling and a launch with no ceiling record… | class: None | filed 2026-12-03T03:31
+seldon | SEL-149 | 13.9 | 1.9 | 6 | 0 (0) | SEL-149 a filing whose commit did not happen leaves no registered uncommitted file and the cau… | class: kind:refused:dirty_tree | filed 2026-12-05T04:33
+
+== the ten fix tasks with the most recurrences of their class between filing and merge
+seldon | SEL-147 | wait 5.8 h | launch->merge 22.3 | recurrences 11 of 43 | kind:merge_blocked:regate_red | SEL-147 the merge gate imports the branchs own seldon in every subprocess
+factory | FAC-300 | wait 0.7 h | launch->merge 0.4 | recurrences 5 of 7 | test:factory:tests/test_fac279_parts_gate.py | FAC-300 factory s parts gate test calls seldon s parts registration refusal wi
+factory | FAC-303 | wait 0.2 h | launch->merge 0.3 | recurrences 2 of 43 | kind:merge_blocked:regate_red | FAC-303 the five factory tasks refused regate red behind sel146s red are redriv…
+seldon | SEL-124 | wait 7.4 h | launch->merge 1.0 | recurrences 1 of 7 | kind:return_unfiled | SEL-124 sel112s sel113s and sel115s returns are filed and an answering session …
+seldon | SEL-154 | wait 1.0 h | launch->merge 1.5 | recurrences 1 of 2 | test:seldon:tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py | SEL-154 sel 149 s bounded lock test is reproduced alone on main and on sel 145
+factory | FAC-277 | wait 0.0 h | launch->merge 0.3 | recurrences 1 of 2 | test:factory:tests/test_fac72.py | FAC-277 the readme names the fac274 replay script so mains gate is green again
+factory | FAC-308 | wait 7.6 h | launch->merge not launched | recurrences 1 of 43 | kind:merge_blocked:regate_red | FAC-308 a change whose check in ended without judging it is offered to the nex
+squiddy | SQ-190 | wait 10.5 h | launch->merge 1.2 | recurrences 1 of 7 | kind:return_unfiled | SQ-190 sq180s result gets its for critical thinking ai section and its return i…
+squiddy | SQ-186R | wait 7.6 h | launch->merge not merged | recurrences 1 of 11 | kind:merge_blocked:spec_modified | SQ-186R sq186 lands from its kept branch its merge blocked by an edit of its ta…
+
+rows written: s2_fix_rows.json (135)

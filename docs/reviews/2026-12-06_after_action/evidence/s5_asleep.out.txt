@@ -1,0 +1,26 @@
+# s5_asleep.py run at 2026-12-06T13:51:25Z; exit 0
+records with asleep_s over 60 s: 5; total 3.5 h (a sleep seen by two records is counted once per start minute)
+   2026-12-01T20:09 squiddy asleep 27 min inside one timed run
+   2026-12-03T10:28 critical-thinking-ai asleep 49 min inside one timed run
+   2026-12-03T10:40 factory asleep 49 min inside one timed run
+   2026-12-03T10:43 squiddy asleep 49 min inside one timed run
+   2026-12-04T17:07 seldon asleep 36 min inside one timed run
+
+no dispatcher of the four fired for over 30 min: 17 times, 13.4 h
+   2026-12-01T00:52 to 12-01T01:29 0.6 h
+   2026-12-01T01:34 to 12-01T02:08 0.6 h
+   2026-12-01T02:08 to 12-01T03:41 1.5 h
+   2026-12-01T03:52 to 12-01T04:26 0.6 h
+   2026-12-01T04:40 to 12-01T05:14 0.6 h
+   2026-12-01T07:17 to 12-01T08:08 0.8 h
+   2026-12-01T11:05 to 12-01T11:35 0.5 h
+   2026-12-01T12:29 to 12-01T13:02 0.6 h
+   2026-12-01T20:16 to 12-01T20:50 0.6 h
+   2026-12-02T04:53 to 12-02T05:24 0.5 h
+   2026-12-02T10:48 to 12-02T11:41 0.9 h
+   2026-12-02T15:37 to 12-02T16:22 0.7 h
+   2026-12-02T19:56 to 12-02T21:25 1.5 h
+   2026-12-03T06:23 to 12-03T06:58 0.6 h
+   2026-12-03T10:43 to 12-03T11:38 0.9 h
+   2026-12-03T19:56 to 12-03T21:24 1.5 h
+   2026-12-06T01:16 to 12-06T01:48 0.5 h

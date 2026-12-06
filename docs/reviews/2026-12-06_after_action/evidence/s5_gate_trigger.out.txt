@@ -1,0 +1,12 @@
+# s5_gate_trigger.py run at 2026-12-06T13:51:25Z; exit 0
+factory seldon.yaml at b303a11b (last commit before the window's end)
+  29:   gate:
+  64: # FAC-50 (seldon SEL-055, AD-034-R38 to R40): no `dispatch.gate.slices` is declared, deliberately. Without slices
+  65: # every factory merge, lane (OODA) merges included, runs this whole suite and seldon schedules no full run on main.
+  67: # warns twice under Gate (R30: no slices; R40: the lane's `writes` match no slice); both are expected while this
+  68: # holds. Declare slices, one covering `coordination_lane.writes` (R40), when the whole suite stops being cheap.
+  69:   gate_command: /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider
+commits that added or removed the word slices in seldon.yaml:
+   a8380b01 2026-11-27T13:52:50-05:00 FAC-50: SEL-055 confirmed on seldon main; SEL-051 redriven; factory keeps a whole-suite gate (51 s), recorded besid
+   1f2c6281 2026-12-06T07:59:11-05:00 feat: FAC-312 factory's merge gate is scoped by declared slices, and the whole suite runs on main on a schedule
+factory scripts that name gate_run: ['after_action_facts.py', 'fac133_full_runs.py', 'plan_page.py', 'session_start.py', 'coordinator_tick.py', 'fac83_test_reach.py', 'fac155_waits.py']

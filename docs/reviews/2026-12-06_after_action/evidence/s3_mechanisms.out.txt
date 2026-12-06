@@ -1,0 +1,45 @@
+# s3_mechanisms.py run at 2026-12-06T13:51:22Z; exit 0
+== seldon
+ordering links created: {('lands', 'cc'): 1, ('precedes', 'cc'): 28, ('precedes', 'desktop'): 16, ('precedes', 'human'): 2, ('supersedes', 'decision_register'): 1}
+moves to blocked, by actor: {'dispatcher': 26, 'desktop': 2}
+redrives (by, automatic): {('cc', False): 4, ('human', False): 1, ('desktop', False): 9}
+session stops (kind, reason, by): {('line', 'classifier_breaker', 'dispatcher'): 1}
+task files filed in the window: {'Exclusive: no header': 50, 'Exclusive: no': 78, 'After': 41, 'Exclusive: yes': 16, 'Lands': 1}
+   seldon.yaml max_parallel: ['1']
+   seldon.yaml name_pattern: []
+   seldon.yaml slots: []
+   seldon.yaml parallel: []
+   launches that had a declared predecessor: 50 of 108
+== factory
+ordering links created: {('lands', 'cc'): 1, ('precedes', 'cc'): 51, ('precedes', 'desktop'): 37, ('precedes', 'factory'): 1, ('precedes', 'human'): 11, ('supersedes', 'decision_register'): 1}
+moves to blocked, by actor: {'dispatcher': 47}
+redrives (by, automatic): {('cc', False): 18, ('desktop', False): 8, ('human', False): 2}
+session stops (kind, reason, by): {('hard', 'spend_ceiling', 'dispatcher'): 5}
+task files filed in the window: {'Exclusive: yes': 215, 'After': 81, 'Exclusive: no header': 14, 'Exclusive: no': 187, 'Lands': 1}
+   seldon.yaml max_parallel: ['1']
+   seldon.yaml name_pattern: ["'^OODA-\\d+'"]
+   seldon.yaml slots: ['1']
+   seldon.yaml parallel: []
+   launches that had a declared predecessor: 76 of 412
+== squiddy
+ordering links created: {('lands', 'cc'): 1, ('precedes', 'cc'): 21, ('precedes', 'desktop'): 4, ('precedes', 'human'): 8}
+moves to blocked, by actor: {'dispatcher': 14}
+redrives (by, automatic): {('cc', False): 2, ('desktop', False): 3}
+session stops (kind, reason, by): {}
+task files filed in the window: {'Exclusive: yes': 12, 'After': 35, 'Exclusive: no header': 27, 'Exclusive: no': 49}
+   seldon.yaml max_parallel: ['1']
+   seldon.yaml name_pattern: []
+   seldon.yaml slots: []
+   seldon.yaml parallel: []
+   launches that had a declared predecessor: 25 of 63
+== critical-thinking-ai
+ordering links created: {('precedes', 'cc'): 36, ('precedes', 'human'): 8}
+moves to blocked, by actor: {'dispatcher': 10}
+redrives (by, automatic): {('cc', False): 3, ('desktop', False): 3}
+session stops (kind, reason, by): {('hard', 'spend_ceiling', 'dispatcher'): 1}
+task files filed in the window: {'Exclusive: yes': 20, 'After': 52, 'Exclusive: no': 48, 'Exclusive: no header': 3}
+   seldon.yaml max_parallel: ['1']
+   seldon.yaml name_pattern: []
+   seldon.yaml slots: []
+   seldon.yaml parallel: []
+   launches that had a declared predecessor: 39 of 73

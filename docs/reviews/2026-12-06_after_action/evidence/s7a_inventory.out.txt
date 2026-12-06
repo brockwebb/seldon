@@ -1,0 +1,49 @@
+# s7a_inventory.py run at 2026-12-06T13:51:28Z; exit 0
+== 1. standing stores: tracked by git, commits that changed it, scripts that name it
+factory:seldon_events.jsonl | exists True | tracked | commits 3124 | bytes 28155686 | named by: after_action_facts, dispatch, event_ref, events, fac155_waits, fac200_slot_replay, fac81_part_complete_basis, init, legacy_events
+factory:state/lessons.json | exists True | not tracked | commits 0 | bytes 1149428 | named by: coordinator_tick, estimate, lessons, review_pays
+factory:state/failure_classes.json | exists True | not tracked | commits 0 | bytes 496484 | named by: age_watch, failure_classes
+factory:state/age_watch.json | exists True | not tracked | commits 0 | bytes 35488 | named by: nothing
+factory:state/tick_log.jsonl | exists True | not tracked | commits 0 | bytes 1318096 | named by: age_watch, coordinator_tick, lessons
+factory:state/tick.json | exists True | not tracked | commits 0 | bytes 483007 | named by: coordinator_tick, hive_answerer
+factory:state/week_latest.json | exists True | not tracked | commits 0 | bytes 3580 | named by: nothing
+factory:state/cost_manager/remaining.json | exists True | not tracked | commits 0 | bytes 2472 | named by: bank, coordinator_tick
+factory:docs/baselines/FB-1.md | exists True | tracked | commits 1 | bytes 9930 | named by: nothing
+factory:bank/grants | exists True | tracked | commits 81 | entries 4 | named by: bank, cost_manager, factory_pages
+factory:site | exists True | not tracked | commits 0 | entries 13 | named by: age_watch, anti_patterns, coordinator_tick, dispatch, factory_pages, failure_classes, flowsheet, lessons, never_built
+factory:.seldon/lock_journal.jsonl | exists True | not tracked | commits 0 | bytes 1353230 | named by: dispatch, session_start
+factory:.seldon/dispatch_last_pass.json | exists True | not tracked | commits 0 | bytes 946 | named by: age_watch, dispatch, plan_page, portfolio, session_start, silent_intervals
+factory:logs/dispatch | exists True | not tracked | commits 0 | entries 1989 | named by: after_action_facts, gate_record
+factory:state/prior_art_verdicts.jsonl | exists True | tracked | commits 63 | bytes 1693169 | named by: hooks
+seldon:.git/seldon/events.jsonl | exists True | not tracked | commits 0 | bytes 28108692 | named by: after_action_facts, dispatch, event_ref, events, fac155_waits, fac200_slot_replay, fac81_part_complete_basis, governed, init
+seldon:state/prior_art_queries.jsonl | exists True | tracked | commits 758 | bytes 6273026 | named by: dispatch, reconcile, worktree
+seldon:docs/decisions/register | exists True | tracked | commits 181 | entries 532 | named by: decisions, hive_records, project_new
+squiddy:kit/ledger/passes.jsonl | exists True | tracked | commits 152 | bytes 338014 | named by: check_limits, gate_record, pass_ledger
+
+== 2. per-task evidence folders (one-time readings)
+seldon: 94 folders under docs/evidence; changed since 2026-12-01: 52
+factory: 204 folders under docs/evidence; changed since 2026-12-01: 145
+squiddy: 88 folders under docs/evidence; changed since 2026-12-01: 33
+critical-thinking-ai: 103 folders under docs/evidence; changed since 2026-12-01: 61
+
+== 3. lessons: weekly counts kept, and dispositions with a before and an after
+lessons.json at 2026-12-06T00:04:51Z, since 2026-10-29; kinds: 59; estimates keys: ['table', 'tasks', 'spend_by_class', 'spend_by_stratum', 'measurement', 'within_factor', 'ceiling_factor']
+a kind's fields: ['kind', 'count', 'episodes', 'in_window', 'by_week', 'repos', 'first', 'last', 'occurrences', 'disposition', 'recount', 'signal']
+kinds with a disposition and a recount: 43 of 59; by disposition type: {'accepted': 20, 'filing': 6, 'rule': 16, 'template': 1}
+recount verdicts: {'never reopens': 16, 'no disposition': 16, 'holding below its reopen count': 7, 'too soon': 5, 'holding below the count': 5, 'falling': 5, 'reopened': 3, 'not falling': 2}
+
+== 4. the failure-class register: classes with a fix, and instances since the fix
+classes: 172; with at least one fix: 127; fixes dated in the window: 250
+fixes in the window with no instance of their class since: 235; with at least one since: 15; with no instance before either (nothing to compare): 214
+   red re-gates redriven | seldon SEL-147 2026-12-04 | before 31 after 12 | removes the cause
+   test:factory:tests/test_fac279_parts_gate.py | factory FAC-300 2026-12-05 | before 1 after 6 | removes the cause
+   red re-gates redriven | factory FAC-303 2026-12-05 | before 39 after 4 | catches its effects
+   kind:check_unrunnable:missing_file | seldon SEL-110 2026-12-03 | before 32 after 4 | None
+   kind:check_unrunnable:missing_file | seldon SEL-129 2026-12-04 | before 32 after 4 | None
+   kind:regate:fail | squiddy SQ-178R 2026-12-03 | before 52 after 2 | removes the cause
+   kind:merge_blocked:lane_wrote_outside | factory FAC-282 2026-12-05 | before 5 after 2 | catches its effects
+   red re-gates redriven | factory FAC-308 2026-12-05 | before 42 after 1 | removes the cause
+   spend-ceiling hard stops | factory FAC-266 2026-12-05 | before 20 after 1 | removes the cause
+   kind:merge_blocked:spec_modified | squiddy SQ-186R 2026-12-04 | before 10 after 1 | catches its effects
+   kind:return_unfiled | seldon SEL-124 2026-12-03 | before 6 after 1 | removes the cause
+   kind:return_unfiled | squiddy SQ-190 2026-12-03 | before 6 after 1 | catches its effects

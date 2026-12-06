@@ -1,0 +1,5 @@
+# s5_mcp_stale.py run at 2026-12-06T13:51:25Z; exit 0
+log: /Users/brock/Library/Logs/Claude/mcp-server-seldon-mcp.log (3960802 bytes)
+lines from 2026-12-01 on that say stale or not current: 0; by day: {}
+first: None
+last : None

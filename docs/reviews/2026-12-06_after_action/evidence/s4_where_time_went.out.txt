@@ -1,0 +1,82 @@
+# s4_where_time_went.py run at 2026-12-06T13:51:24Z; exit 0
+
+== seldon
+sessions finished: 111; session hours: 89.7
+gate_run ('cli', 'full'): n=9 hours=4.5 median_min=31.4
+gate_run ('cli', 'scoped'): n=3 hours=0.1 median_min=3.6
+gate_run ('merge_gate', 'full'): n=30 hours=18.1 median_min=38.3
+gate_run ('merge_gate', 'scoped'): n=5 hours=0.3 median_min=3.7
+gate_run ('scheduled', 'full'): n=2 hours=1.4 median_min=42.3
+gate_run ('stop_gate', 'scoped'): n=33 hours=2.3 median_min=3.6
+whole-suite runs: 41 = 24.0 h; for check-ins: 0 = 0.0 h; red: 8
+  last 48 h of the window: 25 runs, 16.7 h, median 40.8 min, tests in the last run 5462; for check-ins 0
+whole-suite green runs by day (n, median s): 11-25 n=2 5321s; 11-27 n=1 2449s; 11-30 n=3 3125s; 12-01 n=4 2837s; 12-02 n=5 1300s; 12-03 n=3 2022s; 12-04 n=4 2097s; 12-05 n=12 2528s; 12-06 n=7 2136s
+finished with a result and not merged, hours to the next act on it: n=11 median=3.86 p80=8.52 max=33.06 sum=82.4
+   33.1 h SEL-136 merge_blocked regate_red
+   20.5 h SEL-076 merge_blocked regate_red
+   8.5 h SEL-145 merge_blocked regate_red
+   5.2 h SEL-148 merge_blocked regate_red
+merged, then not completed for want of a return (return_unfiled), hours to completion: n=5 median=34.81 p80=37.85 max=37.85 sum=167.0: SEL-112 37.9, SEL-113 36.8, SEL-115 34.8, SEL-116 33.7, SEL-106 23.8
+window hours 127; a session running 113.8 h (two or more: 3.2 h); no session running while a later-launched task was filed: 13.2 h (12.8 h before his stop)
+tokens read: 18.82M (18820277) over launches; launches with no token reading: 10
+  by kind: build 12.23M (65%); review 3.48M (18%); filing answers 1.38M (7%); diagnosis 0.83M (4%); return 0.78M (4%); filing (not a session) 0.12M (1%)
+  by what it changed: machine 16.65M (88%); record of the machine 2.17M (12%)
+commits on main in the window: 1077; by first word: {'record': 619, 'register': 196, 'result': 96, 'fix': 39, 'feat': 37, 'addendum': 18, 'docs': 13, 'test': 10, 'evidence': 8, 'review': 7, 'ooda': 6, 'desktop': 6}
+  in its last 48 h: 165
+
+== factory
+sessions finished: 413; session hours: 113.8
+gate_run ('merge_gate', 'full'): n=214 hours=33.9 median_min=8.4
+gate_run ('regate', 'full'): n=6 hours=0.8 median_min=6.8
+whole-suite runs: 220 = 34.7 h; for check-ins: 159 = 24.8 h; red: 15
+  last 48 h of the window: 99 runs, 19.6 h, median 11.9 min, tests in the last run 2529; for check-ins 70
+whole-suite green runs by day (n, median s): 11-25 n=2 14s; 11-26 n=1 22s; 11-30 n=5 266s; 12-01 n=1 258s; 12-02 n=46 311s; 12-03 n=48 466s; 12-04 n=49 611s; 12-05 n=56 773s; 12-06 n=7 691s
+finished with a result and not merged, hours to the next act on it: n=27 median=1.94 p80=4.99 max=12.65 sum=86.7
+   12.7 h OODA-306 merge_blocked lane_wrote_outside
+   10.8 h OODA-250 merge_blocked regate_red
+   8.6 h FAC-181 merge_blocked regate_red
+   8.4 h FAC-132 hard_stopped None
+window hours 127; a session running 98.4 h (two or more: 58.8 h); no session running while a later-launched task was filed: 25.9 h (22.4 h before his stop)
+tokens read: 56.67M (56668608) over launches; launches with no token reading: 17
+  by kind: build 25.54M (45%); check-in 18.19M (32%); diagnosis 7.88M (14%); review 4.45M (8%); filing answers 0.32M (1%); return 0.29M (1%)
+  by what it changed: machine 35.04M (62%); record of the machine 18.80M (33%); product 2.83M (5%)
+commits on main in the window: 3183; by first word: {'record': 1772, 'register': 692, 'desktop': 112, 'docs': 63, 'result': 42, 'addendum': 32, 'feat': 30, 'fix': 24, 'cc': 12, 'diag': 8, 'return': 5, 'fac-207': 5}
+  in its last 48 h: 1101
+
+== squiddy
+sessions finished: 64; session hours: 96.6
+kit pass / pytest checks inside sessions: n=63 hours=4.8; gate_recorded: n=10 hours=10.4 median_min=63.1
+finished with a result and not merged, hours to the next act on it: n=9 median=3.01 p80=12.89 max=16.81 sum=55.0
+   16.8 h REVIEW-006 stop_gate_unpassed None
+   12.9 h REVIEW-006 stop_gate_unpassed None
+   10.9 h SQ-172 merge_blocked uncommitted_changes
+   5.6 h REVIEW-006 merge_blocked uncommitted_changes
+merged, then not completed for want of a return (return_unfiled), hours to completion: n=2 median=59.88 p80=60.71 max=60.71 sum=119.8: SQ-180 60.7, SQ-183 59.0
+window hours 127; a session running 111.3 h (two or more: 0.0 h); no session running while a later-launched task was filed: 10.7 h (10.7 h before his stop)
+tokens read: 11.21M (11214020) over launches; launches with no token reading: 2
+  by kind: build 6.95M (62%); review 2.31M (21%); review fix 1.77M (16%); return 0.18M (2%)
+  by what it changed: product 7.78M (69%); machine 3.26M (29%); record of the machine 0.18M (2%)
+commits on main in the window: 669; by first word: {'record': 316, 'register': 126, 'docs': 43, 'result': 40, 'fix': 26, 'gate_record': 21, 'kitpass': 18, 'feat': 11, 'addendum': 10, 'review': 8, 'sq-177': 5, 'sq-193': 4}
+  in its last 48 h: 243
+
+== critical-thinking-ai
+sessions finished: 74; session hours: 62.3
+gate_run ('merge_gate', 'full'): n=49 hours=14.8 median_min=17.5
+whole-suite runs: 49 = 14.8 h; for check-ins: 0 = 0.0 h; red: 4
+  last 48 h of the window: 17 runs, 6.7 h, median 24.4 min, tests in the last run 989; for check-ins 0
+whole-suite green runs by day (n, median s): 11-29 n=1 421s; 12-02 n=12 685s; 12-02 n=12 685s; 12-03 n=12 1100s; 12-04 n=5 1014s; 12-05 n=13 1463s; 12-06 n=3 1432s
+finished with a result and not merged, hours to the next act on it: n=8 median=6.82 p80=9.66 max=18.51 sum=57.4
+   18.5 h CTAI-078 merge_blocked regate_red
+   9.7 h CTAI-067 merge_blocked regate_red
+   9.5 h CTAI-043R2 stop_gate_unpassed None
+   7.1 h CTAI-058 merge_blocked regate_red
+window hours 127; a session running 82.9 h (two or more: 0.0 h); no session running while a later-launched task was filed: 24.7 h (20.4 h before his stop)
+tokens read: 18.82M (18816233) over launches; launches with no token reading: 2
+  by kind: build 9.44M (50%); review 5.21M (28%); review fix 4.17M (22%)
+  by what it changed: machine 9.46M (50%); product 9.36M (50%)
+commits on main in the window: 545; by first word: {'record': 265, 'register': 113, 'docs': 8, 'ctai-070': 8, 'ctai-076r': 7, 'review-006-f1': 7, 'ctai-082': 6, 'ctai-062': 6, 'ctai-064': 5, 'review-007-f1': 5, 'ctai-080': 4, 'addendum': 4}
+  in its last 48 h: 144
+
+== all four: 105.52M tokens read
+by kind: build 54.16M (51%); check-in 18.19M (17%); review 15.44M (15%); diagnosis 8.71M (8%); review fix 5.95M (6%); filing answers 1.70M (2%); return 1.25M (1%); filing (not a session) 0.12M (0%)
+by what it changed: machine 64.40M (61%); record of the machine 21.14M (20%); product 19.97M (19%)

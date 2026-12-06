@@ -1,0 +1,43 @@
+# s6_machine_that_builds.py run at 2026-12-06T13:51:27Z; exit 0
+== 1. what `import seldon` resolves to, per interpreter (run from /tmp)
+/opt/anaconda3/bin/python: /Users/brock/GitHub/seldon/seldon/__init__.py
+/Users/brock/GitHub/squiddy/.venv/bin/python: /Users/brock/GitHub/seldon/seldon/__init__.py
+/Users/brock/GitHub/seldon/.venv/bin/python: /Users/brock/GitHub/seldon/seldon/__init__.py
+
+== 2. the dispatchers' launchd jobs
+com.brock.aacps-ai-policy-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh /Users/brock/GitHub/aacps-ai-policy /Users/brock/GitHub/aacps-ai-policy/scripts/jobs/com.brock.aacps-ai-policy-dispatch.plist; env: {}
+com.brock.airkg-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/ai-readiness-kg/scripts/jobs/airkg_dispatch.sh; env: {}
+com.brock.arnold-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh /Users/brock/GitHub/arnold /Users/brock/GitHub/arnold/scripts/jobs/com.brock.arnold-dispatch.plist; env: {}
+com.brock.critical-thinking-ai-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh /Users/brock/GitHub/critical-thinking-ai /Users/brock/GitHub/critical-thinking-ai/scripts/jobs/com.brock.critical-thinking-ai-dispatch.plist; env: {}
+com.brock.factory-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh /Users/brock/GitHub/factory /Users/brock/GitHub/factory/scripts/jobs/com.brock.factory-dispatch.plist; env: {}
+com.brock.hazbrief-mcp-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh /Users/brock/GitHub/hazbrief-mcp /Users/brock/GitHub/hazbrief-mcp/scripts/jobs/com.brock.hazbrief-mcp-dispatch.plist; env: {}
+com.brock.seldon-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/seldon/scripts/jobs/seldon_dispatch.sh; env: {}
+com.brock.squiddy-dispatch.plist: interval 300; args: /bin/bash /Users/brock/GitHub/squiddy/scripts/jobs/squiddy_dispatch.sh; env: {}
+
+== 3. seldon's release events in the window
+release_built: 38; by day {'2026-12-03': 11, '2026-12-04': 15, '2026-12-05': 9, '2026-12-06': 3}
+release_promoted: 38; by day {'2026-12-03': 11, '2026-12-04': 15, '2026-12-05': 9, '2026-12-06': 3}
+release_rolled_back: 78; by day {'2026-12-03': 20, '2026-12-04': 26, '2026-12-05': 24, '2026-12-06': 8}
+release_removed: 20; by day {'2026-12-04': 8, '2026-12-05': 9, '2026-12-06': 3}
+release_unpinned: 1; by day {'2026-12-03': 1}
+sample release_promoted: {"from": "355c030a888268149a1896423efd0ddbe05c43ab", "to": "36caef532e04e16d781014e1414229e1d8ee9782", "smoke": {"ran": ["aacps-ai-policy", "ai-readiness-kg", "arnold", "critical-thinking-ai", "factory", "hazbrief-mcp", "seldon", "squiddy"], "skipped": [{"repository": "icsp_notebook", "why": "no `dispatch:` block: no dispatcher runs seldon there"}]}}
+sample release_rolled_back: {"from": "f6e37cf23dfd3e92203e397414f7d41d280da3b5", "to": "51b8efaf176adb68d53ea80d357cc14ea761aca5", "by": "command"}
+rolled back, by reason: {'': 78}
+first release ever built: 2026-12-03T06:13:20.875320Z
+
+== 4. the seldon code each session ran (from its stop_gate `path`), per repository
+seldon: stop gates by seldon code: {'its own tree only': 54, 'a release directory': 53}; distinct releases seen 36; first seen by day {'2026-12-03': 11, '2026-12-04': 14, '2026-12-05': 9, '2026-12-06': 2}
+factory: stop gates by seldon code: {"seldon's live checkout": 139, 'its own tree only': 27, 'a release directory': 242}; distinct releases seen 36; first seen by day {'2026-12-03': 11, '2026-12-04': 14, '2026-12-05': 10, '2026-12-06': 1}
+squiddy: stop gates by seldon code: {'its own tree only': 23, 'a release directory': 43}; distinct releases seen 31; first seen by day {'2026-12-03': 9, '2026-12-04': 12, '2026-12-05': 9, '2026-12-06': 1}
+critical-thinking-ai: stop gates by seldon code: {'its own tree only': 46, 'a release directory': 31}; distinct releases seen 18; first seen by day {'2026-12-03': 5, '2026-12-04': 5, '2026-12-05': 7, '2026-12-06': 1}
+
+== 5. seldon merges to main in the window that changed seldon/ code
+commits on main touching seldon/: 78; by day: {'2026-11-30': 3, '2026-12-01': 15, '2026-12-02': 13, '2026-12-03': 22, '2026-12-04': 12, '2026-12-05': 13}
+
+== 6. consumer reds shared by two or more tasks, and the newest seldon release promoted before the first
+factory tests/test_fac279_parts_gate.py: red in 7 gates of 7 tasks, 12-05T18:50 to 12-05T20:29; release  promoted 27 min before; the test file names seldon: True
+factory tests/test_fac89_extract.py: red in 2 gates of 2 tasks, 12-03T13:16 to 12-03T22:15; release  promoted 24 min before; the test file names seldon: False
+factory tests/test_review007.py: red in 2 gates of 2 tasks, 12-03T13:16 to 12-03T22:15; release  promoted 24 min before; the test file names seldon: False
+factory tests/test_fac198_quiet_window.py: red in 2 gates of 2 tasks, 12-03T22:15 to 12-04T07:05; release  promoted 152 min before; the test file names seldon: True
+factory tests/test_fac72.py: red in 2 gates of 2 tasks, 12-05T07:18 to 12-05T07:46; release  promoted 72 min before; the test file names seldon: True
+critical-thinking-ai tests/test_review003f1_ctai009.py: red in 2 gates of 2 tasks, 12-02T04:46 to 12-02T06:03; no release promoted before it; the test file names seldon: False

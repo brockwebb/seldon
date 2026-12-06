@@ -1,0 +1,60 @@
+# s0_inventory.py run at 2026-12-06T13:51:17Z; exit 0
+== seldon: store /Users/brock/GitHub/seldon/.git/seldon/events.jsonl; events 20636; unparsed lines 0
+tasks filed in window: 144; by kind: {'filing (not a session)': 54, 'build': 64, 'review': 10, 'diagnosis': 3, 'return': 5, 'filing answers': 8}
+  by actor: {'cc': 117, 'coordinator-tick': 12, 'desktop': 12, 'dispatcher': 2, 'factory': 1}
+launches: 108; finishes: 111
+  outcomes: {'merged': 85, 'merge_blocked': 8, 'stop_gate_unpassed': 3, 'return_unfiled': 5, 'classifier_breaker': 1, 'session_failed': 9}
+  not-merged reasons: {('merge_blocked', 'regate_red'): 7, ('stop_gate_unpassed', None): 3, ('merge_blocked', 'rebase_conflict'): 1, ('return_unfiled', None): 5, ('classifier_breaker', None): 1, ('session_failed', None): 9}
+gate_run (82): {'full': 41, 'scoped': 41}
+dispatch_refused (2): {'environment_in_flight': 2}
+dispatch_stuck (4): {'governing_unverified': 4}
+session_stop (1): {'classifier_breaker': 1}
+worktree_kept (21): {'session_failed': 9, 'regate_red': 7, 'stop_gate_unpassed: no_progress: seldon gate run (scoped; scoped: documents, event_store, task_records)': 1, 'rebase_conflict': 1, 'stop_gate_unpassed: no_progress: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/coordinator_tick.py verify-diag cc_tasks/2026-12-02_DIAG-001_why_idle_slot_exclusive_keeps_waiting_diagnosed_read_only_RESULT.md --home seldon --root /Users/brock/GitHub/factory': 1, 'stop_gate_unpassed: no_progress: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/coordinator_tick.py verify-diag cc_tasks/2026-12-03_DIAG-002_why_queue_not_moving_keeps_waiting_diagnosed_read_only_RESULT.md --home seldon --root /Users/brock/GitHub/factory': 1, 'classifier_breaker': 1}
+dispatch_regated (7): {'fail': 4, 'pass': 3}
+dispatch_held: 31 on 21 tasks
+task files read: 144 of 144; headers: {'Date': 103, 'Spend': 100, 'Network': 99, 'Exclusive': 94, 'Status': 91, 'Governing': 91, 'Parts': 91, 'Repo': 91, 'Touches': 82, 'Model': 70, 'Filed by': 53, 'Kind': 53, 'Failure class': 47, 'After': 41, 'Author': 39, 'Prior art': 33, 'This task may not': 32, 'Premises': 31, 'Answers': 22, 'Filing answered': 20, 'Found in': 19, 'Reporter': 14, 'Why': 5, 'Not to do': 3, 'The ask': 1, 'Plan': 1, 'Filings answered': 1, 'Not this task': 1, 'Lands': 1}
+
+== factory: store /Users/brock/GitHub/factory/seldon_events.jsonl; events 21908; unparsed lines 0
+tasks filed in window: 416; by kind: {'review': 11, 'check-in': 199, 'build': 162, 'diagnosis': 31, 'filing (not a session)': 3, 'filing answers': 6, 'return': 4}
+  by actor: {'coordinator-tick': 222, 'cc': 162, 'desktop': 31, 'factory': 1}
+launches: 412; finishes: 413
+  outcomes: {'merged': 366, 'hard_stopped': 5, 'merge_blocked': 21, 'released_unfinished': 3, 'stop_gate_unpassed': 1, 'interrupted': 2, 'session_failed': 15}
+  not-merged reasons: {('hard_stopped', None): 5, ('merge_blocked', 'rebase_conflict'): 1, ('released_unfinished', None): 3, ('stop_gate_unpassed', None): 1, ('merge_blocked', 'regate_red'): 15, ('merge_blocked', 'spec_modified'): 2, ('interrupted', None): 2, ('session_failed', None): 15, ('merge_blocked', 'lane_wrote_outside'): 3}
+gate_run (220): {'full': 220}
+dispatch_refused (50): {'lease_held': 25, 'environment_in_flight': 18, 'parallel_not_opted_in': 6, 'premise_waiting': 1}
+dispatch_stuck (54): {'dirty_tree': 46, 'waits_on_unsatisfied': 7, 'governing_unverified': 1}
+session_stop (5): {'spend_ceiling': 5}
+worktree_kept (44): {'regate_red': 15, 'session_failed': 15, 'hard_stopped: spend_ceiling': 5, 'lane_wrote_outside': 3, 'spec_modified': 2, 'interrupted': 2, 'rebase_conflict': 1, 'stop_gate_unpassed: no_progress: test -z "$(grep \'FAC-StRS-077\' docs/se/strs.md | grep \'disposition: planned (FAC-111) |\')"': 1}
+dispatch_regated (2): {'fail': 2}
+dispatch_held: 42 on 42 tasks
+task files read: 416 of 416; headers: {'Status': 413, 'Network': 413, 'Parts': 413, 'Spend': 413, 'Exclusive': 402, 'Author': 389, 'Model': 379, 'Governing': 378, 'Repo': 378, 'Premises': 364, 'Touches': 188, 'After': 81, 'Failure class': 46, 'Returns': 30, 'This task may not': 29, 'Date': 27, 'Origin': 20, 'Found in': 15, 'Prior art': 11, 'Nothing to build': 10, 'Filed by': 3, 'Kind': 3, 'Plan': 3, 'Not to do': 3, 'Do not': 3, 'Why': 2, 'First step': 2, 'Source': 1, 'Reporter': 1, 'Supersedes': 1, 'What factory can do with it': 1, 'Answers': 1, 'Lands': 1}
+
+== squiddy: store /Users/brock/GitHub/squiddy/seldon_events.jsonl; events 14911; unparsed lines 0
+tasks filed in window: 88; by kind: {'review': 21, 'filing (not a session)': 23, 'build': 42, 'return': 2}
+  by actor: {'coordinator-tick': 7, 'cc': 72, 'desktop': 6, 'dispatcher': 2, 'factory': 1}
+launches: 63; finishes: 64
+  outcomes: {'merged': 50, 'stop_gate_unpassed': 5, 'merge_blocked': 5, 'return_unfiled': 2, 'session_failed': 2}
+  not-merged reasons: {('stop_gate_unpassed', None): 5, ('merge_blocked', 'uncommitted_changes'): 3, ('return_unfiled', None): 2, ('merge_blocked', 'spec_modified'): 2, ('session_failed', None): 2}
+gate_recorded (10): {'None': 10}
+dispatch_refused (4): {'environment_in_flight': 4}
+dispatch_stuck (6): {'governing_unverified': 4, 'above_band': 1, 'waits_on_unsatisfied': 1}
+worktree_kept (12): {'uncommitted_changes': 3, 'stop_gate_unpassed: no_progress: python -m squiddy.kitpass record-pass --checkout .': 2, 'spec_modified': 2, 'session_failed': 2, 'stop_gate_unpassed: no_progress: grep -q "VALIDATE_EXIT=0" docs/evidence/sq178/run.md': 1, 'stop_gate_unpassed: no_progress: test -f docs/evidence/sq186/measure.md, test -f docs/design/2026-12-04_DN-050_ADDENDUM_11_one_entry_is_read_with_full_page_ocr_and_its_spliced_claims_are_retracted.md, test -f cc_tasks/2026-12-03_SQ-186_one_entry_is_read_with_full_page_ocr_when_its_text_layer_splices_its_columns_RESULT.md': 1, 'stop_gate_unpassed: Parts declared and no stop gate ran': 1}
+dispatch_regated (10): {'fail': 10}
+dispatch_held: 16 on 10 tasks
+task files read: 86 of 88; headers: {'Status': 62, 'Network': 62, 'Parts': 62, 'Spend': 62, 'Exclusive': 61, 'Governing': 60, 'Repo': 60, 'Model': 60, 'Touches': 53, 'Author': 47, 'Premises': 44, 'Date': 38, 'After': 35, 'Kind': 24, 'Filed by': 23, 'Reporter': 16, 'Failure class': 16, 'Answers': 13, 'Origin': 11, 'Related': 8, 'This task may not': 7, 'Found in': 7, 'Prior art': 6, 'Returns': 2, 'Source': 1, 'Graph': 1, 'From': 1, 'Supersedes': 1}
+
+== critical-thinking-ai: store /Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl; events 4883; unparsed lines 0
+tasks filed in window: 71; by kind: {'review': 25, 'build': 45, 'filing (not a session)': 1}
+  by actor: {'coordinator-tick': 10, 'desktop': 12, 'cc': 49}
+launches: 73; finishes: 74
+  outcomes: {'merged': 64, 'stop_gate_unpassed': 3, 'merge_blocked': 4, 'session_failed': 2, 'hard_stopped': 1}
+  not-merged reasons: {('stop_gate_unpassed', None): 3, ('merge_blocked', 'regate_red'): 4, ('session_failed', None): 2, ('hard_stopped', None): 1}
+gate_run (49): {'full': 49}
+dispatch_refused (6): {'environment_in_flight': 6}
+dispatch_stuck (3): {'waits_on_unsatisfied': 3}
+session_stop (1): {'spend_ceiling': 1}
+worktree_kept (10): {'regate_red': 4, 'stop_gate_unpassed: no_progress: test ! -e scripts/ctai028/attach.py, test ! -e scripts/ctai029/carry_txt_claims.py, test -f docs/evidence/ctai043r/reparse_summary.md, test -f cc_tasks/2026-11-30_CTAI-043R_ctai_043_lands_from_its_kept_branch_and_its_re_parse_is_run_to_the_end_RESULT.md': 2, 'session_failed': 2, 'stop_gate_unpassed: no_progress: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/plans.py check --root .': 1, 'hard_stopped: spend_ceiling': 1}
+dispatch_regated (19): {'fail': 19}
+dispatch_held: 6 on 6 tasks
+task files read: 71 of 71; headers: {'Status': 70, 'Network': 70, 'Parts': 70, 'Spend': 70, 'Exclusive': 68, 'Governing': 59, 'Repo': 58, 'Model': 58, 'Author': 55, 'After': 52, 'Touches': 49, 'Premises': 42, 'Date': 16, 'Found in': 15, 'What NOT to do': 15, 'Returns': 12, 'Plan': 12, 'This task may not': 10, 'Failure class': 6, 'What was not done for you': 1, 'Nothing to build': 1, 'Filed by': 1, 'Kind': 1}
+
