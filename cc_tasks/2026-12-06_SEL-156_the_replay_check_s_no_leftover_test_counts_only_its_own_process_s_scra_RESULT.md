@@ -9,7 +9,7 @@ with that database present. A second new test confirms the narrowed check still 
 **Date:** 2026-12-06. **Task:** `cc_tasks/2026-12-06_SEL-156_the_replay_check_s_no_leftover_test_counts_only_its_own_process_s_scra.md`. There were no addenda.
 **Recall used:** none. The task file already named the fix from SEL-136's RESULT. The hits were not needed to change
 the approach.
-**Spend:** see the `part_complete` Part A record (est. 0.25M).
+**Spend:** 67,147 tokens at `part_complete` Part A (est. 0.25M), wall 2,278 s.
 
 ## Part A
 
