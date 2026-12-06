@@ -23,6 +23,7 @@ import yaml
 from click.testing import CliRunner
 
 from seldon.commands.cc import cc_group
+import seldon.commands.dispatch as dispatch_cmd
 from seldon.commands.dispatch import dispatch_group
 from seldon.core import stations as S
 from seldon.core.events import make_event, read_events
@@ -104,7 +105,9 @@ def test_an_unrunnable_premise_refuses_too(tmp_path):
 # ======================================================================== R6: a database outage is a refusal
 
 @pytest.fixture
-def dispatch_project(tmp_path, monkeypatch, neo4j_available):
+def dispatch_project(tmp_path, monkeypatch, neo4j_available, clean_test_db):
+    # SEL-151: `clean_test_db` creates (via `neo4j_driver`) the per-process database `seldon-test-p<pid>` that the
+    # "database is back" pass reads; without it the test passed only after an earlier test on the worker created it.
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     p = tmp_path / "x"
@@ -113,17 +116,21 @@ def dispatch_project(tmp_path, monkeypatch, neo4j_available):
     return p
 
 
+_REAL_CLAIM_IN_FLIGHT = dispatch_cmd._claim_in_flight   # SEL-151: what an outage is lifted back to
+
+
 def _outage(monkeypatch, on: bool):
-    import seldon.commands.dispatch as dispatch_cmd
     from neo4j.exceptions import DatabaseUnavailable
 
     def down(*_a, **_k):
         raise DatabaseUnavailable("{code: Neo.TransientError.General.DatabaseUnavailable} "
                                   "{message: The database is not currently available to serve your request}")
+    # SEL-151: lift the outage by restoring the one attribute replaced, not `monkeypatch.undo()`, which would also
+    # undo the fixture's `delenv` of the Anthropic credentials for the rest of the test.
     if on:
         monkeypatch.setattr(dispatch_cmd, "_claim_in_flight", down)
     else:
-        monkeypatch.undo()
+        monkeypatch.setattr(dispatch_cmd, "_claim_in_flight", _REAL_CLAIM_IN_FLIGHT)
 
 
 def test_an_outage_is_one_refusal_and_one_notification_not_a_traceback(dispatch_project, monkeypatch, tmp_path):
