@@ -392,7 +392,22 @@ def _check_ready(project_dir: Path, cfg: dict, want_placement: str) -> list:
     if branch != cfg["branch"]:
         why.append(f"the checkout is on {branch or 'a detached HEAD'!r}, not the configured branch {cfg['branch']!r} "
                    f"(dispatch.branch)")
-    dirty = _out(_git(project_dir, "status", "--porcelain", "--untracked-files=all")).splitlines()
+    # Unstripped: porcelain's first column is significant (` M` is an unstaged modification), and `_out`'s strip would
+    # eat the leading space of the first line.
+    status = _git(project_dir, "status", "--porcelain", "--untracked-files=all")
+    if status.returncode != 0:
+        why.append(f"git status failed, so the tree could not be checked clean: {_err(status)}")
+    dirty = [d for d in status.stdout.decode("utf-8", "replace").splitlines() if d.strip()]
+    if want_placement == EV.PLACEMENT_WORKING_TREE:
+        # SEL-150 (AD-040-R5): the forward cut-over reads the tracked store's working-tree bytes under its lock, seals
+        # them and removes the file in its own commit, so the store's uncommitted tail (the observed-stop line
+        # `dispatch once` appends under a stop, which nothing commits while the stop stands) is carried, not lost, as a
+        # WAL hand-off carries the segment being written. Exactly a modification of the configured path, unstaged
+        # (` M`) or staged (`M `), is that tail: `MM` (an index version that is neither), `??` (no tracked store)
+        # and every other path still refuse. The reversal carries no working-tree bytes, so it takes no exemption.
+        rel = EV.store_relpath(_yaml(project_dir))
+        own = {f" M {rel}", f"M  {rel}"}
+        dirty = [d for d in dirty if d not in own]
     if dirty:
         why.append(f"the tree is not clean ({len(dirty)} path(s): {', '.join(d[3:] for d in dirty[:5])}): the "
                    f"cut-over commits its own change alone, on a clean tree")
