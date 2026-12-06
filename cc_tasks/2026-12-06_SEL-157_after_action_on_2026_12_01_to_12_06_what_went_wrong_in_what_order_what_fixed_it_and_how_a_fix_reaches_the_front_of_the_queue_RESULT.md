@@ -8,7 +8,7 @@ repository, no task or Issue was filed, and nothing was fetched.
 
 **Date:** 2026-12-06. **Task:** `cc_tasks/2026-12-06_SEL-157_after_action_on_2026_12_01_to_12_06_what_went_wrong_in_what_order_what_fixed_it_and_how_a_fix_reaches_the_front_of_the_queue.md`, with its ADDENDUM 01 (the measurement inventory, step 7a), read first and done as a section of the same report.
 **Recall used:** seldon:2026-12-06_SEL-154_sel_149_s_bounded_lock_test_is_reproduced_alone_on_main_and_on_sel_145_RESULT (it names the cause in timeline row 16), seldon:AD-037-R25 (the andon's rule, in section 3's table). The other six hits did not change the approach.
-**Spend:** written from the `part_complete` record after it is made (see the line added below).
+**Spend:** 1,284,831 tokens at `part_complete` Part A (est. 1.0M; over by 28%, read after the last step was written, so no step was cut), wall 2,961 s as that record reads it. Two helper sessions report 252,867 and 114,630 tokens; whether the reading includes them was not checked.
 
 ## Part A
 
@@ -67,7 +67,10 @@ The task declares no `check:` line for Part A. What I verified myself before wri
 ## What to know about this run
 
 - Two helper sessions did the prose extraction and the held-copy reading; they report 252,867 and 114,630 tokens.
-  If the `part_complete` reading below does not include them, the task's true spend is that much higher.
+  If the `part_complete` reading above does not include them, the task's true spend is that much higher.
+- The spend passed the 1.0M estimate. The task's stop rule (stop at the end of the step in hand) had nothing left
+  to stop: the reading was taken after step 9 and the checks. Most of the overrun is the figure-by-figure
+  comparison of the report with the saved outputs and the trimming to 400 lines.
 - `evidence/s5_mcp_stale.py` reads one file outside the four repositories (the Desktop application's log of the
   seldon MCP server) and prints a count only. It found nothing.
 - The failure-class register dates a fix at its filing, not its landing. Every "instances since the fix" it
