@@ -125,4 +125,5 @@ contain the signal.
 
 ## Spend
 
-SPEND_LINE
+**Spend:** 128,676 tokens at Part A's part_complete (`a5e1a91c`, wall 2,814.7 s, most of it the 41-minute suite),
+against an estimate of 150k.
