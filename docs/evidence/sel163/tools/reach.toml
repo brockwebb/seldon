@@ -1,0 +1,18 @@
+# SEL-169 Part A step 2: the reach recorder's settings (reach_run.py). Values here, not in the code (CLAUDE.md s2).
+
+# Test files run at once, each its own pytest process (no xdist inside a unit: one process tree is one test file).
+# Basis: 10 cores; testmon's build runs beside it at -n 3.
+workers = 5
+# Units run first and timed, and the projection printed, before the rest (CLAUDE.md s15.4; FAC-312 used 20).
+pilot = 20
+# Progress line interval, seconds (s15.3).
+progress_s = 60
+# A unit's own ceiling, seconds. The longest seldon test file in SEL-158's full-gate junit (2026-12-06) is
+# tests/test_dispatch_launch.py at 827 test-seconds; coverage's overhead on the smoke unit was about 1.0x (52.8 s recorded against 57.7 s in that gate), and the
+# machine is shared, so about four times that. (The first full run started at 1,800 s; units it timed out are re-run
+# by name at this value and say so in their rows.)
+unit_timeout_s = 3600
+# The whole run's wall-clock ceiling, seconds (s15.5). Crossing it starts no new unit; running units land.
+wall_ceiling_s = 14400
+# First path segments under the root whose reads are not recorded (the recorder's exclude list).
+exclude = [".git", ".tmontmp", ".pytest_cache", "__pycache__", ".seldon", "logs"]

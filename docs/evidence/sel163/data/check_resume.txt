@@ -1,0 +1,3 @@
+python docs/evidence/sel163/tools/check_resume.py /tmp/sel169/rec/seldon /tmp/sel169/resume tests/test_sel042_ooda_boundary.py tests/test_dotenv.py tests/test_env_var_fallback.py
+landed before the kill: ['tests/test_sel042_ooda_boundary.py']; rows after resume: 3; units 3
+PASS

@@ -1,0 +1,37 @@
+# SEL-169 Part A step 4: the seeded code changes. Written before the first seeded run.
+# Each `function` seed puts, as the first statement of the function's body, a line that raises
+# RuntimeError("SEL169_SEED_<id>") when the file /tmp/sel169/seeds_on/<id> exists. The switch is a FILE, not an
+# environment variable, so a grandchild started with a scrubbed environment still sees it.
+# Each `constant` seed makes the module-level assignment take `bad` when the switch file exists.
+# How they were chosen (none from the reach table, so the table is not judged by itself):
+#   in_process: seed_candidates.py . 40 12 (SEL-041's rule: top-level functions 1 to 3 test files name, every 40th);
+#   subprocess: functions seldon runs only in a child process (git hooks, the Stop and PreToolUse hooks, mcp-call);
+#   script, helper, constant: by hand, one or two each, so each class of change has a row;
+#   copied: the gate's recorder plugin, which the runner copies to a temporary directory before pytest loads it.
+switch_dir: /tmp/sel169/seeds_on
+seeds:
+  - {id: S01, kind: in_process, path: seldon/core/adopt.py, function: _kit_dir}
+  - {id: S02, kind: in_process, path: seldon/core/completion_gate.py, function: merged_finish}
+  - {id: S03, kind: in_process, path: seldon/core/decisions.py, function: number_register}
+  - {id: S04, kind: in_process, path: seldon/core/dispatch.py, function: read_stuck_state}
+  - {id: S05, kind: in_process, path: seldon/core/events.py, function: holder_dir}
+  - {id: S06, kind: in_process, path: seldon/core/gate_record.py, function: pass_limit}
+  - {id: S07, kind: in_process, path: seldon/core/handoff.py, function: previous_session_window}
+  - {id: S08, kind: in_process, path: seldon/core/lane.py, function: review_project_premises}
+  - {id: S09, kind: in_process, path: seldon/core/portfolio.py, function: render_table}
+  - {id: S10, kind: in_process, path: seldon/core/prior_art.py, function: addenda_of}
+  - {id: S11, kind: in_process, path: seldon/core/qc.py, function: parallel_opt_ins}
+  - {id: S12, kind: in_process, path: seldon/core/req_load.py, function: read_source}
+  - {id: S13, kind: subprocess, path: seldon/commands/hooks.py, function: hooks_pre_commit}
+  - {id: S14, kind: subprocess, path: seldon/commands/hooks.py, function: hooks_commit_msg}
+  - {id: S15, kind: subprocess, path: seldon/commands/hooks.py, function: hooks_prepare_commit_msg}
+  - {id: S16, kind: subprocess, path: seldon/commands/dispatch_stations.py, function: stop_gate_command}
+  - {id: S17, kind: subprocess, path: seldon/commands/dispatch_stations.py, function: tool_gate_command}
+  - {id: S18, kind: subprocess, path: seldon/commands/mcp_call.py, function: mcp_call_command}
+  - {id: S19, kind: script, path: scripts/sel112_sweep_dry_run.py, function: worktrees}
+  - {id: S20, kind: script, path: scripts/sel014r_replay_with_the_model.py, function: load_done}
+  - {id: S21, kind: helper, path: tests/dispatch_scaffold.py, function: install_commit_gate}
+  - {id: S22, kind: helper, path: tests/models_fixture.py, function: shell_receipt}
+  - {id: S23, kind: constant, path: seldon/core/gate_plan.py, name: WARN_WINDOW, bad: "1"}
+  - {id: S24, kind: constant, path: seldon/core/gate_plan.py, name: RECORD_LIST_CAP, bad: "1"}
+  - {id: S25, kind: copied, path: seldon/core/gate_recorder_plugin.py, function: _write_json}
