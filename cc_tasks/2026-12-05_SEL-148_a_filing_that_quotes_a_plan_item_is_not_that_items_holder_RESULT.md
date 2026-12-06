@@ -11,7 +11,7 @@ with ADDENDUM 01, which moved the line references after SEL-149. I read the code
 holder query now sits at `filing.py:335` and the filing tag at `:210`, as the addendum's table gives them.
 **Recall used:** none. SEL-133's RESULT and AD-036-R17 are the rules the task file already quotes. The hits did not
 change the approach.
-**Spend:** see the `part_complete` Part A record (est. 150k).
+**Spend:** 80,946 tokens at `part_complete` Part A (est. 150k), wall 2,523 s.
 
 ## Part A
 
