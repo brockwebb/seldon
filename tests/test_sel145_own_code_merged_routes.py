@@ -52,7 +52,7 @@ def _spy(monkeypatch, mod, name, calls: list):
 
 @pytest.mark.usefixtures("neo4j_available")
 @pytest.mark.parametrize("route", ["regate", "land_lost"])
-def test_dispatch_regate_exits_0_with_the_merged_line_when_its_merge_changed_seldons_own_code(
+def test_dispatch_regate_whose_merge_changed_seldons_own_code_exits_0_and_commits_the_stores_lines(
         tmp_path, neo4j_driver, clean_test_db, dc, monkeypatch, route):
     p = make_project(tmp_path)
     add_task(p, "sel145_regate", "")
@@ -81,7 +81,7 @@ def test_dispatch_regate_exits_0_with_the_merged_line_when_its_merge_changed_sel
 
 @pytest.mark.usefixtures("neo4j_available")
 @pytest.mark.parametrize("step", ["remerge_breaker_green", "regate"])
-def test_an_own_code_merge_in_breaker_and_stale_ends_the_pass_with_the_push_run_and_the_lease_released(
+def test_dispatch_once_ends_the_pass_when_a_breaker_and_stale_step_merges_seldons_own_code(
         tmp_path, neo4j_driver, clean_test_db, monkeypatch, step):
     p = make_project(tmp_path)
     tid = "f" * 36
@@ -91,7 +91,7 @@ def test_an_own_code_merge_in_breaker_and_stale_ends_the_pass_with_the_push_run_
     monkeypatch.setattr(W, step, own_code_merge)
     later: list = []
     for mod, name in ((W, "land_lost_pending"), (W, "sweep_stale_kept"), (S, "_auto_redrive"), (S, "_reconcile"),
-                      (S, "_cadence")):
+                      (S, "_ooda_fire"), (S, "_cadence")):
         _spy(monkeypatch, mod, name, later)
     if step == "remerge_breaker_green":
         _spy(monkeypatch, W, "regate", later)
@@ -108,10 +108,21 @@ def test_an_own_code_merge_in_breaker_and_stale_ends_the_pass_with_the_push_run_
 
 # ================================================================================================ the signal's class
 
-def test_own_code_merged_passes_through_every_except_exception():
+def test_own_code_merged_is_not_an_exception_so_no_except_exception_contains_it():
     assert issubclass(S.OwnCodeMerged, BaseException) and not issubclass(S.OwnCodeMerged, Exception)
     with pytest.raises(S.OwnCodeMerged):
         try:
             raise S.OwnCodeMerged("a" * 36, MOVED)
         except Exception:                                               # noqa: BLE001  (the bulkhead under test)
             pytest.fail("an `except Exception` step contained OwnCodeMerged")
+
+
+def test_a_pass_step_that_reports_every_exception_passes_own_code_merged_through(monkeypatch):
+    """`_record_pending` is a real bulkhead of the pass: it prints any `Exception` as "gate record: NOT done" and
+    returns. `W.record_pending` makes no `pass_made` merge today; were one added, the signal would still end the pass
+    (the latent case REVIEW-013 F-01 named)."""
+    def own_code_merge(*a, **k):
+        raise S.OwnCodeMerged("b" * 36, MOVED)
+    monkeypatch.setattr(W, "record_pending", own_code_merge)
+    with pytest.raises(S.OwnCodeMerged):
+        S._record_pending(None, {}, None, "neo4j", None, {})
