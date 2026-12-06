@@ -1,0 +1,6 @@
+logs holding the breaker text, by the record type it sits in: {"('user', None)": 63, "('assistant', None)": 3}
+dispatch_finished classifier_breaker: 2026-10-19T16:51:24 eadf9e03
+dispatch_finished classifier_breaker: 2026-10-20T00:52:32 881f8fce
+dispatch_finished classifier_breaker: 2026-10-20T03:37:13 729a80ba
+dispatch_finished classifier_breaker: 2026-11-24T21:16:27 8315cc7a
+dispatch_finished classifier_breaker: 2026-12-03T11:37:39 a11a308e
