@@ -9,6 +9,7 @@ It is now green alone, across the whole file and in the full suite. Only the tes
 **Recall used:** none. The SEL-091 RESULT (the autouse cleaner for `neo4j_driver` users) explains why the fixture
 was missed: the cleaner runs only for tests that already request `neo4j_driver`, and this one did not. The task
 file had already named the change, so the recall did not alter the approach.
+**Spend:** 61,555 tokens at `part_complete` Part A (est. 0.2M), wall 1,852 s.
 
 ## Step 1: reproduced alone, before any change
 
