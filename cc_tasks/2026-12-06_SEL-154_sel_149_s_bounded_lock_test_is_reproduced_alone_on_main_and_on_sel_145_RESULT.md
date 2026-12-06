@@ -11,6 +11,7 @@ once; a second red parks it (F-027 item 2).
 **Recall used:** seldon:2026-12-04_SEL-147_the_merge_gate_imports_the_branchs_own_seldon_in_every_subprocess_RESULT
 (how to run the full gate: `python -m seldon gate run --full` from the worktree with no `PYTHONPATH`, then the RESULT
 with its numbers). The other hits were read as context. They did not change the approach.
+**Spend:** 119,935 tokens at `part_complete` Part A (est. 0.4M), wall 5,335 s.
 
 ## Step 1: read
 
