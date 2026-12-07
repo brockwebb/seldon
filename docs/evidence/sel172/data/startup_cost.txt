@@ -1,0 +1,3 @@
+without  median 25.6 ms  (n=40, min 25.2 ms)
+with     median 26.3 ms  (n=40, min 25.7 ms)
+added    median 0.7 ms per Python child start

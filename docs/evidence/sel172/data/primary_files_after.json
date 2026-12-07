@@ -1,0 +1,2940 @@
+{
+ "primary_files": {},
+ "rows": {
+  "tests/test_above_band_at_registration.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "12 passed in 15.43s"
+  },
+  "tests/test_after_header.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "21 passed in 81.15s (0:01:21)"
+  },
+  "tests/test_agent_roles.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 11.40s"
+  },
+  "tests/test_artifacts.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "18 passed in 22.23s"
+  },
+  "tests/test_attr001_union_attribute.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 121,
+   "primary_files": [],
+   "summary": "15 passed in 156.97s (0:02:36)"
+  },
+  "tests/test_audit_dispatch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 1.81s"
+  },
+  "tests/test_audit_dispatch_cli.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 0.94s"
+  },
+  "tests/test_authoring_workflow.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 4.59s"
+  },
+  "tests/test_cadence.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "63 passed in 2.77s"
+  },
+  "tests/test_cadence_pass.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 175,
+   "primary_files": [],
+   "summary": "12 passed in 430.72s (0:07:10)"
+  },
+  "tests/test_cadence_render_command.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "19 passed in 12.87s"
+  },
+  "tests/test_cc_complete.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 14.91s"
+  },
+  "tests/test_cc_description.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "32 passed in 4.94s"
+  },
+  "tests/test_cc_git_guard.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "20 passed in 10.41s"
+  },
+  "tests/test_cc_orphan_supersede_migration.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "13 passed in 12.84s"
+  },
+  "tests/test_cc_register_commits.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 8,
+   "primary_files": [],
+   "summary": "6 passed in 119.38s (0:01:59)"
+  },
+  "tests/test_cc_register_commits_note.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 66,
+   "primary_files": [],
+   "summary": "7 passed in 141.61s (0:02:21)"
+  },
+  "tests/test_cc_register_hash.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 6,
+   "primary_files": [],
+   "summary": "3 passed in 81.55s (0:01:21)"
+  },
+  "tests/test_cc_spec_hash.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "17 passed in 6.03s"
+  },
+  "tests/test_cc_utils.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "33 passed in 11.94s"
+  },
+  "tests/test_cli_actor.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 10.46s"
+  },
+  "tests/test_copyedit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "23 passed in 1.81s"
+  },
+  "tests/test_criteria_marked.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 5.47s"
+  },
+  "tests/test_cut_over_accepts_its_own_dirty_store.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 51,
+   "primary_files": [],
+   "summary": "6 passed in 83.36s (0:01:23)"
+  },
+  "tests/test_cypher_unlabelled_lint.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 9.47s"
+  },
+  "tests/test_decision_register.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "33 passed in 67.09s (0:01:07)"
+  },
+  "tests/test_default_name_keeps_the_task_token.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 23.10s"
+  },
+  "tests/test_desk001_desktop_commit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 106,
+   "primary_files": [],
+   "summary": "16 passed in 215.98s (0:03:35)"
+  },
+  "tests/test_desk002_register_source_hash.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 14.77s"
+  },
+  "tests/test_desk002_registration_event_lines.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "2 passed in 70.86s (0:01:10)"
+  },
+  "tests/test_desk002_ruling_commits_with_record.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 52,
+   "primary_files": [],
+   "summary": "5 passed in 106.41s (0:01:46)"
+  },
+  "tests/test_desk004r_tool_commits_what_it_writes.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 60,
+   "primary_files": [],
+   "summary": "10 passed in 224.87s (0:03:44)"
+  },
+  "tests/test_disp001_launch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 114,
+   "primary_files": [],
+   "summary": "4 passed in 604.93s (0:10:04)"
+  },
+  "tests/test_disp001r_stations.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 5.61s"
+  },
+  "tests/test_disp002_allow.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 160,
+   "primary_files": [],
+   "summary": "10 passed in 962.62s (0:16:02)"
+  },
+  "tests/test_disp002_breaker.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 126,
+   "primary_files": [],
+   "summary": "4 passed in 889.36s (0:14:49)"
+  },
+  "tests/test_disp003_gate_path.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 10,
+   "primary_files": [],
+   "summary": "4 passed in 8.56s"
+  },
+  "tests/test_disp003_governing_header.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 13.25s"
+  },
+  "tests/test_disp003_regate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 58,
+   "primary_files": [],
+   "summary": "2 passed in 396.42s (0:06:36)"
+  },
+  "tests/test_disp003_self_citation.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 13.56s"
+  },
+  "tests/test_disp004r_cross_repo_push.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 183,
+   "primary_files": [],
+   "summary": "16 passed in 1037.35s (0:17:17)"
+  },
+  "tests/test_dispatch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "84 passed in 82.88s (0:01:22)"
+  },
+  "tests/test_dispatch_andon.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "6 passed in 10.39s"
+  },
+  "tests/test_dispatch_c7_reasons.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 10.74s"
+  },
+  "tests/test_dispatch_concurrency.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "50 passed in 2.65s"
+  },
+  "tests/test_dispatch_disk.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 110,
+   "primary_files": [],
+   "summary": "17 passed in 619.65s (0:10:19)"
+  },
+  "tests/test_dispatch_first_article.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "1 failed, 4 passed in 7.69s"
+  },
+  "tests/test_dispatch_launch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 388,
+   "primary_files": [],
+   "summary": "35 passed in 2951.61s (0:49:11)"
+  },
+  "tests/test_dispatch_milestone.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 8,
+   "primary_files": [],
+   "summary": "8 passed in 11.00s"
+  },
+  "tests/test_dispatch_model_receipt.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 107,
+   "primary_files": [],
+   "summary": "3 passed in 619.56s (0:10:19)"
+  },
+  "tests/test_dispatch_notify.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 136,
+   "primary_files": [],
+   "summary": "15 passed in 1011.68s (0:16:51)"
+  },
+  "tests/test_dispatch_own_record.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 208,
+   "primary_files": [],
+   "summary": "14 passed in 1243.00s (0:20:43)"
+  },
+  "tests/test_dispatch_parallel.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 654,
+   "primary_files": [],
+   "summary": "15 passed in 2740.95s (0:45:40)"
+  },
+  "tests/test_dispatch_parallel_held.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 42,
+   "primary_files": [],
+   "summary": "8 passed in 608.52s (0:10:08)"
+  },
+  "tests/test_dispatch_premises.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 125,
+   "primary_files": [],
+   "summary": "5 passed in 750.39s (0:12:30)"
+  },
+  "tests/test_dispatch_serial_transcript.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 107,
+   "primary_files": [],
+   "summary": "2 passed in 578.31s (0:09:38)"
+  },
+  "tests/test_dispatch_stuck_and_journal.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 189,
+   "primary_files": [],
+   "summary": "17 passed in 843.33s (0:14:03)"
+  },
+  "tests/test_docs.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "25 passed in 16.43s"
+  },
+  "tests/test_docs_check.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 11.18s"
+  },
+  "tests/test_docs_generate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 21.85s"
+  },
+  "tests/test_document_structure.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 24.97s"
+  },
+  "tests/test_domain.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "29 passed in 29.62s"
+  },
+  "tests/test_domain_loader.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "1 passed in 3.39s"
+  },
+  "tests/test_dotenv.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 2.38s"
+  },
+  "tests/test_env_var_fallback.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "4 passed in 4.85s"
+  },
+  "tests/test_events.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "16 passed in 1.56s"
+  },
+  "tests/test_finished_work_lands_first.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 56.79s"
+  },
+  "tests/test_friction001_mcp_head.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 7,
+   "primary_files": [],
+   "summary": "4 passed in 205.42s (0:03:25)"
+  },
+  "tests/test_friction001_reconcile.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 102,
+   "primary_files": [],
+   "summary": "8 passed in 403.46s (0:06:43)"
+  },
+  "tests/test_friction001_redrive.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 123,
+   "primary_files": [],
+   "summary": "5 passed in 386.01s (0:06:26)"
+  },
+  "tests/test_friction001_registration_premises.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "6 passed in 42.10s"
+  },
+  "tests/test_friction001_stations_tree.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 36,
+   "primary_files": [],
+   "summary": "5 passed in 119.14s (0:01:59)"
+  },
+  "tests/test_friction002_auto_mode.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 80,
+   "primary_files": [],
+   "summary": "6 passed in 383.62s (0:06:23)"
+  },
+  "tests/test_friction002_stop_hook_gate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 102,
+   "primary_files": [],
+   "summary": "9 passed in 464.86s (0:07:44)"
+  },
+  "tests/test_friction002_worktree_only.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 107,
+   "primary_files": [],
+   "summary": "6 passed, 1 skipped in 482.98s (0:08:02)"
+  },
+  "tests/test_gate_commands_load_the_recorder.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 7,
+   "primary_files": [],
+   "summary": "2 passed in 51.65s"
+  },
+  "tests/test_gate_pythonpath_is_absolute.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "2 passed in 38.00s"
+  },
+  "tests/test_gate_record_computed_limit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 10,
+   "primary_files": [],
+   "summary": "11 passed in 38.31s"
+  },
+  "tests/test_go.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "1 failed, 36 passed in 24.30s"
+  },
+  "tests/test_governed.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "195 passed in 130.23s (0:02:10)"
+  },
+  "tests/test_graph.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 9.72s"
+  },
+  "tests/test_handoff.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 16,
+   "primary_files": [],
+   "summary": "34 passed in 87.23s (0:01:27)"
+  },
+  "tests/test_handoff_picker.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 18.15s"
+  },
+  "tests/test_hook002_ref_anchor.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 28,
+   "primary_files": [],
+   "summary": "6 passed in 65.35s (0:01:05)"
+  },
+  "tests/test_hooks.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 191,
+   "primary_files": [],
+   "summary": "23 passed in 365.79s (0:06:05)"
+  },
+  "tests/test_impact.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 10.47s"
+  },
+  "tests/test_init.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "40 passed in 14.30s"
+  },
+  "tests/test_issue.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "13 passed in 18.03s"
+  },
+  "tests/test_legacy_events.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "48 passed in 1.99s"
+  },
+  "tests/test_loop001_no_progress.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 12,
+   "primary_files": [],
+   "summary": "6 passed in 11.89s"
+  },
+  "tests/test_loop001_register_seq.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 25.69s"
+  },
+  "tests/test_main_module.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 7,
+   "primary_files": [],
+   "summary": "5 passed in 33.34s"
+  },
+  "tests/test_mcp001_fresh_process.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 12,
+   "primary_files": [],
+   "summary": "7 passed in 212.04s (0:03:32)"
+  },
+  "tests/test_mcp_audit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "20 passed in 25.04s"
+  },
+  "tests/test_mcp_audit_ingest.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "21 passed in 13.19s"
+  },
+  "tests/test_mcp_cc_git_guard.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "11 passed in 71.48s (0:01:11)"
+  },
+  "tests/test_mcp_tools.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 15,
+   "primary_files": [],
+   "summary": "9 passed in 302.46s (0:05:02)"
+  },
+  "tests/test_merge_commit_refused_at_finish.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 111,
+   "primary_files": [],
+   "summary": "8 passed in 202.07s (0:03:22)"
+  },
+  "tests/test_models.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 48,
+   "primary_files": [],
+   "summary": "31 passed in 44.37s"
+  },
+  "tests/test_models_catalog.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 44,
+   "primary_files": [],
+   "summary": "22 passed in 31.80s"
+  },
+  "tests/test_models_checker.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 3.63s"
+  },
+  "tests/test_moving.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "18 passed in 19.05s"
+  },
+  "tests/test_name_resolution.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 5.45s"
+  },
+  "tests/test_neo4j_fixture_gate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 8,
+   "primary_files": [],
+   "summary": "8 passed in 138.56s (0:02:18)"
+  },
+  "tests/test_no_live_model_calls.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 8,
+   "primary_files": [],
+   "summary": "4 passed in 86.10s (0:01:26)"
+  },
+  "tests/test_no_write_defaults_to_human.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "20 passed in 35.29s"
+  },
+  "tests/test_num001r_headers_read_from_the_header_block.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "13 passed in 15.78s"
+  },
+  "tests/test_num001r_task_numbers_allocated.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "26 passed in 45.79s"
+  },
+  "tests/test_numbering.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 16.36s"
+  },
+  "tests/test_one_piece_of_work_filed_once.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "29 passed in 75.75s (0:01:15)"
+  },
+  "tests/test_ontology.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "28 passed in 41.41s"
+  },
+  "tests/test_ontology_ingest_lifecycle.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "37 passed in 49.71s"
+  },
+  "tests/test_ontology_sync_all.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "49 passed in 51.23s"
+  },
+  "tests/test_pa001_latency_checkpoint.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "2 passed in 8.52s"
+  },
+  "tests/test_pa002_release_resolve.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed, 1 skipped in 19.25s"
+  },
+  "tests/test_paper_build.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "36 passed in 14.45s"
+  },
+  "tests/test_paper_context.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 14.65s"
+  },
+  "tests/test_paper_qc.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "103 passed in 1.98s"
+  },
+  "tests/test_paper_sync.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "40 passed in 32.48s"
+  },
+  "tests/test_parser_sections.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "27 passed in 1.69s"
+  },
+  "tests/test_parts_gate_in_projects.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 2.87s"
+  },
+  "tests/test_paths_ontology_root.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 5.57s"
+  },
+  "tests/test_plan_item_filed_once.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "17 passed in 36.84s"
+  },
+  "tests/test_precedence.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 10,
+   "primary_files": [],
+   "summary": "75 passed in 263.88s (0:04:23)"
+  },
+  "tests/test_precedence_cotenancy.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 24.25s"
+  },
+  "tests/test_premise_wait_releases_parallel_slot.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 154,
+   "primary_files": [],
+   "summary": "6 passed in 652.54s (0:10:52)"
+  },
+  "tests/test_prior_art.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "33 passed in 56.86s"
+  },
+  "tests/test_prior_art_caller.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "16 passed in 26.02s"
+  },
+  "tests/test_prior_art_ref.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 27,
+   "primary_files": [],
+   "summary": "18 passed in 80.09s (0:01:20)"
+  },
+  "tests/test_projects_discovery.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "19 passed in 1.76s"
+  },
+  "tests/test_prune001.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "16 passed in 21.97s"
+  },
+  "tests/test_prune002_go_generated.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 18.46s"
+  },
+  "tests/test_pytest_tmp_retention.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "2 passed in 20.62s"
+  },
+  "tests/test_qc_calibrate_judge.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 6.29s"
+  },
+  "tests/test_qc_chart.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "1 failed, 5 passed in 3.51s"
+  },
+  "tests/test_recall001_measure.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 23.85s"
+  },
+  "tests/test_recall001_operator_catch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 23.22s"
+  },
+  "tests/test_recall001_registration.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 20.76s"
+  },
+  "tests/test_reference_pattern.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "32 passed in 19.92s"
+  },
+  "tests/test_relationship_types.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "77 passed in 70.55s (0:01:10)"
+  },
+  "tests/test_replay_check.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "47 passed in 29.27s"
+  },
+  "tests/test_replay_says_what_it_lands.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 43.24s"
+  },
+  "tests/test_resolver_options.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 6.94s"
+  },
+  "tests/test_result.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 17.89s"
+  },
+  "tests/test_result_grammar.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 10.71s"
+  },
+  "tests/test_result_registry.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "79 passed in 42.46s"
+  },
+  "tests/test_review001_fixes.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "11 passed in 138.47s (0:02:18)"
+  },
+  "tests/test_review003_session_pgid.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "1 passed in 5.53s"
+  },
+  "tests/test_review010_event_store_integrity.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 18.16s"
+  },
+  "tests/test_sec001_launcher.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 8,
+   "primary_files": [],
+   "summary": "10 passed in 5.29s"
+  },
+  "tests/test_sec001_rewrite.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 3.17s"
+  },
+  "tests/test_sel007_atomic_multi_event.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 15,
+   "primary_files": [],
+   "summary": "22 passed in 151.24s (0:02:31)"
+  },
+  "tests/test_sel008_cross_project_waits_and_block_reason.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "38 passed in 232.33s (0:03:52)"
+  },
+  "tests/test_sel009_refresh_defers_and_pilot_declaration.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 107,
+   "primary_files": [],
+   "summary": "27 passed in 125.05s (0:02:05)"
+  },
+  "tests/test_sel010r2_ooda_gate_and_adopt.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "32 passed in 75.26s (0:01:15)"
+  },
+  "tests/test_sel011_registration_refuses_what_dispatch_would_refuse.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "20 passed in 36.90s"
+  },
+  "tests/test_sel013r_answers_files_its_return.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 77,
+   "primary_files": [],
+   "summary": "28 passed in 548.79s (0:09:08)"
+  },
+  "tests/test_sel014r_ooda_knowledge_source.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "31 passed in 55.33s"
+  },
+  "tests/test_sel014r_registration_retry.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 34.03s"
+  },
+  "tests/test_sel014r_replay_overnight_chain.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 7,
+   "primary_files": [],
+   "summary": "2 passed in 35.57s"
+  },
+  "tests/test_sel014r_replay_script_checkpoint.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "1 passed in 6.92s"
+  },
+  "tests/test_sel017_links_hook_parts.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 50,
+   "primary_files": [],
+   "summary": "14 passed in 196.11s (0:03:16)"
+  },
+  "tests/test_sel018_relative_dispatch_paths.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "13 passed in 102.55s (0:01:42)"
+  },
+  "tests/test_sel019_project_new.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 63,
+   "primary_files": [],
+   "summary": "16 passed in 149.41s (0:02:29)"
+  },
+  "tests/test_sel020_project_new_state_and_commit_paths.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 84,
+   "primary_files": [],
+   "summary": "16 passed in 163.10s (0:02:43)"
+  },
+  "tests/test_sel021_review_findings.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "32 passed in 53.24s"
+  },
+  "tests/test_sel022_standing_pre_lease_refusals.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 33,
+   "primary_files": [],
+   "summary": "6 passed in 116.82s (0:01:56)"
+  },
+  "tests/test_sel023_filing_kind_hand_dispatch_file_and_push.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 87,
+   "primary_files": [],
+   "summary": "40 passed in 298.87s (0:04:58)"
+  },
+  "tests/test_sel024_gate_record.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 316,
+   "primary_files": [],
+   "summary": "24 passed in 1003.57s (0:16:43)"
+  },
+  "tests/test_sel025_dispatcher_cannot_dirty_its_own_tree.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 55,
+   "primary_files": [],
+   "summary": "10 passed in 258.97s (0:04:18)"
+  },
+  "tests/test_sel029_ledger_and_addendum_commit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 76,
+   "primary_files": [],
+   "summary": "15 passed in 224.58s (0:03:44)"
+  },
+  "tests/test_sel029_superseded_release.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 12.73s"
+  },
+  "tests/test_sel033_register_warning.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "13 passed in 29.41s"
+  },
+  "tests/test_sel033_requirements.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "26 passed in 48.26s"
+  },
+  "tests/test_sel034_kept_worktree_events.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 64,
+   "primary_files": [],
+   "summary": "5 passed in 79.50s (0:01:19)"
+  },
+  "tests/test_sel034_terminal_task_stops_session.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 7.16s"
+  },
+  "tests/test_sel035_authored_once.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "29 passed in 24.40s"
+  },
+  "tests/test_sel036_biblio_bridge.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "4 passed in 8.75s"
+  },
+  "tests/test_sel036_library_graphs.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 10.57s"
+  },
+  "tests/test_sel036_resolve_checkpoint.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "1 passed in 14.59s"
+  },
+  "tests/test_sel037_fetch_checkpoint.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "4 passed in 11.03s"
+  },
+  "tests/test_sel037_worktree_links_exports.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "2 passed in 1.89s"
+  },
+  "tests/test_sel038_journals_and_held_releases.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 166,
+   "primary_files": [],
+   "summary": "18 passed in 458.75s (0:07:38)"
+  },
+  "tests/test_sel039_own_graphs_first.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "23 passed in 40.14s"
+  },
+  "tests/test_sel040_addendum_files_and_launch_premises.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 88,
+   "primary_files": [],
+   "summary": "18 passed in 158.29s (0:02:38)"
+  },
+  "tests/test_sel040_interrupted_session_resumed.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 188,
+   "primary_files": [],
+   "summary": "19 passed in 685.06s (0:11:25)"
+  },
+  "tests/test_sel041_gate_call_sites.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 148,
+   "primary_files": [],
+   "summary": "5 passed in 481.59s (0:08:01)"
+  },
+  "tests/test_sel041_gate_plan.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 13,
+   "primary_files": [],
+   "summary": "32 passed in 141.11s (0:02:21)"
+  },
+  "tests/test_sel042_ooda_boundary.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "2 passed in 3.09s"
+  },
+  "tests/test_sel042_stopped_session_never_merges.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 186,
+   "primary_files": [],
+   "summary": "11 passed in 596.06s (0:09:56)"
+  },
+  "tests/test_sel042_verify_pending_and_name_limit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 12.47s"
+  },
+  "tests/test_sel043_environment_window.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 88,
+   "primary_files": [],
+   "summary": "11 passed in 432.66s (0:07:12)"
+  },
+  "tests/test_sel043_release_rows.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 1.57s"
+  },
+  "tests/test_sel043_running_gate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 6,
+   "primary_files": [],
+   "summary": "8 passed in 8.20s"
+  },
+  "tests/test_sel043_scaffold_task_names.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "1 passed in 17.84s"
+  },
+  "tests/test_sel044_portfolio.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "18 passed in 131.10s (0:02:11)"
+  },
+  "tests/test_sel046_merged_kept_branch_dedupes.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 50,
+   "primary_files": [],
+   "summary": "2 passed in 60.63s (0:01:00)"
+  },
+  "tests/test_sel052_filing_answers.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "8 passed in 32.90s"
+  },
+  "tests/test_sel052_held_alarm.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 27,
+   "primary_files": [],
+   "summary": "8 passed in 84.05s (0:01:24)"
+  },
+  "tests/test_sel052_hook_path.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 12,
+   "primary_files": [],
+   "summary": "5 passed in 27.56s"
+  },
+  "tests/test_sel052_mcp_stale_schema.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "2 passed in 11.83s"
+  },
+  "tests/test_sel052_prior_art_reach.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 10.10s"
+  },
+  "tests/test_sel052_returns.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 63.28s (0:01:03)"
+  },
+  "tests/test_sel052_status_json_stdout.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 6,
+   "primary_files": [],
+   "summary": "1 passed in 72.72s (0:01:12)"
+  },
+  "tests/test_sel052_stop_gate_dirt.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 15,
+   "primary_files": [],
+   "summary": "2 passed in 40.95s"
+  },
+  "tests/test_sel052_worktree_link_skip.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 8.07s"
+  },
+  "tests/test_sel054_identity_and_controls.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 378,
+   "primary_files": [],
+   "summary": "21 passed in 1759.65s (0:29:19)"
+  },
+  "tests/test_sel054_launch_path.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 150,
+   "primary_files": [],
+   "summary": "17 passed in 468.18s (0:07:48)"
+  },
+  "tests/test_sel055_scheduled_gate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 161,
+   "primary_files": [],
+   "summary": "22 passed in 586.08s (0:09:46)"
+  },
+  "tests/test_sel057_project_new_worktree_prior_art_projections.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 21,
+   "primary_files": [],
+   "summary": "17 passed in 68.05s (0:01:08)"
+  },
+  "tests/test_sel058_hazbrief_filings.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "13 passed in 51.45s"
+  },
+  "tests/test_sel060_recall_audit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "13 passed in 35.23s"
+  },
+  "tests/test_sel060_recall_selection.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "16 passed in 17.16s"
+  },
+  "tests/test_sel061_previous_task_stage.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 17.80s"
+  },
+  "tests/test_sel062_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 263,
+   "primary_files": [],
+   "summary": "23 passed in 1363.22s (0:22:43)"
+  },
+  "tests/test_sel062_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 54,
+   "primary_files": [],
+   "summary": "16 passed in 479.15s (0:07:59)"
+  },
+  "tests/test_sel062_part_c.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 28,
+   "primary_files": [],
+   "summary": "16 passed in 54.91s"
+  },
+  "tests/test_sel063_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 22.29s"
+  },
+  "tests/test_sel063_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 failed, 14 passed in 12.12s"
+  },
+  "tests/test_sel064_release_sealed.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 4.56s"
+  },
+  "tests/test_sel065_seven_filings.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 74,
+   "primary_files": [],
+   "summary": "32 passed in 437.88s (0:07:17)"
+  },
+  "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 164,
+   "primary_files": [],
+   "summary": "40 passed in 553.51s (0:09:13)"
+  },
+  "tests/test_sel066_part_b_reconciler_reference_class_and_dashboard.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 6,
+   "primary_files": [],
+   "summary": "10 passed in 20.60s"
+  },
+  "tests/test_sel067_artifact_cli_defects.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "18 passed in 49.20s"
+  },
+  "tests/test_sel069_r50_desktop_write_reconciled.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 57,
+   "primary_files": [],
+   "summary": "16 passed in 222.35s (0:03:42)"
+  },
+  "tests/test_sel070_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 68,
+   "primary_files": [],
+   "summary": "30 passed in 244.11s (0:04:04)"
+  },
+  "tests/test_sel070_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 143,
+   "primary_files": [],
+   "summary": "45 passed in 446.42s (0:07:26)"
+  },
+  "tests/test_sel071_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 26.46s"
+  },
+  "tests/test_sel071_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 6.78s"
+  },
+  "tests/test_sel072_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 25,
+   "primary_files": [],
+   "summary": "59 passed in 462.33s (0:07:42)"
+  },
+  "tests/test_sel072_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 66,
+   "primary_files": [],
+   "summary": "24 passed in 278.80s (0:04:38)"
+  },
+  "tests/test_sel073_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 51,
+   "primary_files": [],
+   "summary": "27 passed in 290.32s (0:04:50)"
+  },
+  "tests/test_sel073_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 24,
+   "primary_files": [],
+   "summary": "21 passed in 44.90s"
+  },
+  "tests/test_sel074_four_filings.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 30,
+   "primary_files": [],
+   "summary": "15 passed in 90.09s (0:01:30)"
+  },
+  "tests/test_sel075_parallel_ruling.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "7 passed in 34.05s"
+  },
+  "tests/test_sel076_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 63,
+   "primary_files": [],
+   "summary": "153 passed in 899.42s (0:14:59)"
+  },
+  "tests/test_sel076_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 32.60s"
+  },
+  "tests/test_sel077_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "9 passed in 6.01s"
+  },
+  "tests/test_sel077_part_b.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 42.25s"
+  },
+  "tests/test_sel078_store_lock.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 47,
+   "primary_files": [],
+   "summary": "4 passed in 186.38s (0:03:06)"
+  },
+  "tests/test_sel079_lazy_cli.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "3 passed in 10.14s"
+  },
+  "tests/test_sel080_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 51,
+   "primary_files": [],
+   "summary": "30 passed in 257.88s (0:04:17)"
+  },
+  "tests/test_sel081_store_lock_and_reconcile.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 37,
+   "primary_files": [],
+   "summary": "18 passed in 98.63s (0:01:38)"
+  },
+  "tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 71.38s (0:01:11)"
+  },
+  "tests/test_sel083_held_reservation_remedy.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "18 passed in 9.47s"
+  },
+  "tests/test_sel084_registration_records_a_missing_verdict.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 93,
+   "primary_files": [],
+   "summary": "5 passed in 134.85s (0:02:14)"
+  },
+  "tests/test_sel085_trace_links_idempotent.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 15.95s"
+  },
+  "tests/test_sel086_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "9 passed in 6.68s"
+  },
+  "tests/test_sel087_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 51,
+   "primary_files": [],
+   "summary": "45 passed in 210.00s (0:03:30)"
+  },
+  "tests/test_sel088_held_fail_gets_verdict_work.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 27,
+   "primary_files": [],
+   "summary": "13 passed in 42.98s"
+  },
+  "tests/test_sel089_verify_all_resumes.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 30,
+   "primary_files": [],
+   "summary": "5 passed in 15.67s"
+  },
+  "tests/test_sel091_neo4j_tests_start_on_an_empty_graph.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 87,
+   "primary_files": [],
+   "summary": "1 passed in 311.47s (0:05:11)"
+  },
+  "tests/test_sel094_gate_records.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 15,
+   "primary_files": [],
+   "summary": "15 passed in 167.17s (0:02:47)"
+  },
+  "tests/test_sel094_lock_times.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 42,
+   "primary_files": [],
+   "summary": "6 passed in 144.31s (0:02:24)"
+  },
+  "tests/test_sel095_addendum_family_verdict.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 33.03s"
+  },
+  "tests/test_sel095_check_limit.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 6,
+   "primary_files": [],
+   "summary": "30 passed in 16.42s"
+  },
+  "tests/test_sel096_event_ref.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "21 passed in 46.64s"
+  },
+  "tests/test_sel096_store_placement.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 36,
+   "primary_files": [],
+   "summary": "1 passed in 153.99s (0:02:33)"
+  },
+  "tests/test_sel096_withdrawn_lines.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 9,
+   "primary_files": [],
+   "summary": "3 passed in 27.68s"
+  },
+  "tests/test_sel097_precedes_kind.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 4,
+   "primary_files": [],
+   "summary": "22 passed in 64.24s (0:01:04)"
+  },
+  "tests/test_sel097_writes_edge_dispatch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 278,
+   "primary_files": [],
+   "summary": "18 passed in 810.92s (0:13:30)"
+  },
+  "tests/test_sel098_kept_hold.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 203,
+   "primary_files": [],
+   "summary": "13 passed in 1138.08s (0:18:58)"
+  },
+  "tests/test_sel098_optimistic_launch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 176,
+   "primary_files": [],
+   "summary": "18 passed in 973.11s (0:16:13)"
+  },
+  "tests/test_sel100_verdict_work_per_family.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 24,
+   "primary_files": [],
+   "summary": "14 passed in 62.16s (0:01:02)"
+  },
+  "tests/test_sel101_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 68,
+   "primary_files": [],
+   "summary": "40 passed in 319.48s (0:05:19)"
+  },
+  "tests/test_sel103_cut_over.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 111,
+   "primary_files": [],
+   "summary": "9 passed in 274.57s (0:04:34)"
+  },
+  "tests/test_sel107_part_a.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 39,
+   "primary_files": [],
+   "summary": "107 passed in 437.89s (0:07:17)"
+  },
+  "tests/test_sel108_check_limit_path_scope.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 0.92s"
+  },
+  "tests/test_sel110_check_shell_syntax.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "42 passed in 5.70s"
+  },
+  "tests/test_sel111_completion_reads_the_merged_launch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 162,
+   "primary_files": [],
+   "summary": "6 passed in 463.77s (0:07:43)"
+  },
+  "tests/test_sel111_return_closes_at_merge.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 48,
+   "primary_files": [],
+   "summary": "6 passed in 216.03s (0:03:36)"
+  },
+  "tests/test_sel112_sweep_keeps_the_branch.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 117,
+   "primary_files": [],
+   "summary": "19 passed in 177.37s (0:02:57)"
+  },
+  "tests/test_sel113_held_to_one_lane.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 53,
+   "primary_files": [],
+   "summary": "10 passed in 410.77s (0:06:50)"
+  },
+  "tests/test_sel114_promotion.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 29,
+   "primary_files": [],
+   "summary": "1 failed, 9 passed in 35.58s"
+  },
+  "tests/test_sel114_release_pin.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 22,
+   "primary_files": [],
+   "summary": "18 passed in 32.86s"
+  },
+  "tests/test_sel114_supervisor_lost.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 206,
+   "primary_files": [],
+   "summary": "6 passed in 821.21s (0:13:41)"
+  },
+  "tests/test_sel115_network_gate.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 77,
+   "primary_files": [],
+   "summary": "18 passed in 224.46s (0:03:44)"
+  },
+  "tests/test_sel116_zero_spend_ceiling.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 24,
+   "primary_files": [],
+   "summary": "14 passed in 40.43s"
+  },
+  "tests/test_sel119_zero_finish_baseline.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 0.59s"
+  },
+  "tests/test_sel120_home_writers.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 51,
+   "primary_files": [],
+   "summary": "34 passed in 323.76s (0:05:23)"
+  },
+  "tests/test_sel123_receipt_erratum.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 25.23s"
+  },
+  "tests/test_sel124_answering_session_stops_with_its_consumer_section.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 86,
+   "primary_files": [],
+   "summary": "9 passed in 237.22s (0:03:57)"
+  },
+  "tests/test_sel125_r41_reads_a_merged_finish.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 90,
+   "primary_files": [],
+   "summary": "16 passed in 234.60s (0:03:54)"
+  },
+  "tests/test_sel126_return_declares_its_concurrency.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 111.40s (0:01:51)"
+  },
+  "tests/test_sel127_release_pass.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 117,
+   "primary_files": [],
+   "summary": "14 passed in 271.51s (0:04:31)"
+  },
+  "tests/test_sel128_evidence_env_and_task.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 10,
+   "primary_files": [],
+   "summary": "48 passed in 35.85s"
+  },
+  "tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 125,
+   "primary_files": [],
+   "summary": "12 passed in 213.94s (0:03:33)"
+  },
+  "tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 107,
+   "primary_files": [],
+   "summary": "14 passed in 337.10s (0:05:37)"
+  },
+  "tests/test_sel135_landed_sweep_and_finish_path.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 30,
+   "primary_files": [],
+   "summary": "13 passed in 53.05s"
+  },
+  "tests/test_sel136_mcp_resource_tools.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "16 passed in 0.67s"
+  },
+  "tests/test_sel141_r39_counts_every_landing.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "17 passed in 0.98s"
+  },
+  "tests/test_sel145_own_code_merged_routes.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 27,
+   "primary_files": [],
+   "summary": "6 passed in 42.29s"
+  },
+  "tests/test_sel146_check_shell_every_project.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "34 passed in 3.57s"
+  },
+  "tests/test_sel148_filing_is_no_plan_holder.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "2 passed in 15.83s"
+  },
+  "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 30,
+   "primary_files": [],
+   "summary": "8 passed in 63.52s (0:01:03)"
+  },
+  "tests/test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 10.57s"
+  },
+  "tests/test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 79,
+   "primary_files": [],
+   "summary": "17 passed in 254.21s (0:04:14)"
+  },
+  "tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "29 passed in 51.25s"
+  },
+  "tests/test_sel172_a_tests_child_imports_the_tree_under_test.py": {
+   "commit": "cc689a17708e403709c6244944ab7e60738f3e25",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 122,
+   "primary_files": [],
+   "summary": "8 passed in 165.29s (0:02:45)"
+  },
+  "tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 1,
+   "n_proc": 38,
+   "primary_files": [],
+   "summary": "1 failed, 17 passed in 546.32s (0:09:06)"
+  },
+  "tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py": {
+   "commit": "cc689a17708e403709c6244944ab7e60738f3e25",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 78,
+   "primary_files": [],
+   "summary": "9 passed in 50.82s"
+  },
+  "tests/test_session_commands.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "19 passed in 32.78s"
+  },
+  "tests/test_session_identity.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "23 passed in 27.75s"
+  },
+  "tests/test_session_mgmt.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 0.74s"
+  },
+  "tests/test_si09_check.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 8.77s"
+  },
+  "tests/test_sq096_pass_ledger.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 92,
+   "primary_files": [],
+   "summary": "7 passed in 65.96s (0:01:05)"
+  },
+  "tests/test_stale_decided_not_drifted.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 9.98s"
+  },
+  "tests/test_staleness.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "5 passed in 9.93s"
+  },
+  "tests/test_state.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "10 passed in 5.50s"
+  },
+  "tests/test_station001_project_interpreter.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 11,
+   "primary_files": [],
+   "summary": "20 passed in 31.44s"
+  },
+  "tests/test_std001_tracked_dirs.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "12 passed in 4.60s"
+  },
+  "tests/test_stop_gate_dirt_after_checks.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 55,
+   "primary_files": [],
+   "summary": "6 passed in 66.02s (0:01:06)"
+  },
+  "tests/test_sync.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 8.01s"
+  },
+  "tests/test_task.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "6 passed in 7.35s"
+  },
+  "tests/test_task_lifecycle.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 16,
+   "primary_files": [],
+   "summary": "50 passed in 271.42s (0:04:31)"
+  },
+  "tests/test_templates.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "11 passed in 0.50s"
+  },
+  "tests/test_testdb.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 5,
+   "primary_files": [],
+   "summary": "67 passed in 1.28s"
+  },
+  "tests/test_verify.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "18 passed in 23.31s"
+  },
+  "tests/test_verify_event_log.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "14 passed in 16.77s"
+  },
+  "tests/test_verify_glossary.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "15 passed in 4.47s"
+  },
+  "tests/test_verify_observability.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "3 passed in 5.82s"
+  },
+  "tests/test_verify_reltype_case.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "35 passed in 17.54s"
+  },
+  "tests/test_verify_reltype_migration.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "17 passed in 10.20s"
+  },
+  "tests/test_verify_snapshot.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 3,
+   "primary_files": [],
+   "summary": "25 passed in 16.62s"
+  },
+  "tests/test_worktree_shared_state.py": {
+   "commit": "4547a801969657cd74e67dbe35a367682e27ea74",
+   "drift_files": [],
+   "error": null,
+   "exit": 0,
+   "n_proc": 63,
+   "primary_files": [],
+   "summary": "6 passed in 88.80s (0:01:28)"
+  }
+ },
+ "units_not_passing": [
+  "tests/test_dispatch_first_article.py",
+  "tests/test_go.py",
+  "tests/test_qc_chart.py",
+  "tests/test_sel063_part_b.py",
+  "tests/test_sel114_promotion.py",
+  "tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py"
+ ],
+ "units_recorded": 325,
+ "with_primary_files": 0
+}

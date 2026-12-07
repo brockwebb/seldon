@@ -1,0 +1,15 @@
+files whose failures name SEL169_SEED_S16: 1
+  tests/test_friction002_stop_hook_gate.py: 6 case(s)
+files with a failure naming no seed: 12
+  tests/test_disp002_breaker.py: 3 case(s)
+  tests/test_dispatch_notify.py: 1 case(s)
+  tests/test_dispatch_parallel_held.py: 1 case(s)
+  tests/test_friction002_stop_hook_gate.py: 2 case(s)
+  tests/test_sel013r_answers_files_its_return.py: 1 case(s)
+  tests/test_sel040_interrupted_session_resumed.py: 1 case(s)
+  tests/test_sel042_stopped_session_never_merges.py: 1 case(s)
+  tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py: 1 case(s)
+  tests/test_sel111_completion_reads_the_merged_launch.py: 3 case(s)
+  tests/test_sel111_return_closes_at_merge.py: 1 case(s)
+  tests/test_sel114_supervisor_lost.py: 6 case(s)
+  tests/test_sel127_release_pass.py: 1 case(s)

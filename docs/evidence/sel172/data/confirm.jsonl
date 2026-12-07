@@ -1,0 +1,22 @@
+{"file": "tests/test_disp002_breaker.py", "state": "S16", "rc": 1, "summary": "3 failed, 1 passed in 184.06s (0:03:04)"}
+{"file": "tests/test_dispatch_notify.py", "state": "S16", "rc": 0, "summary": "15 passed in 403.59s (0:06:43)"}
+{"file": "tests/test_dispatch_parallel_held.py", "state": "S16", "rc": 1, "summary": "1 failed, 7 passed in 152.17s (0:02:32)"}
+{"file": "tests/test_sel013r_answers_files_its_return.py", "state": "S16", "rc": 0, "summary": "28 passed in 462.64s (0:07:42)"}
+{"file": "tests/test_sel040_interrupted_session_resumed.py", "state": "S16", "rc": 1, "summary": "1 failed, 18 passed in 491.13s (0:08:11)"}
+{"file": "tests/test_sel042_stopped_session_never_merges.py", "state": "S16", "rc": 0, "summary": "11 passed in 213.99s (0:03:33)"}
+{"file": "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py", "state": "S16", "rc": 0, "summary": "40 passed in 94.25s (0:01:34)"}
+{"file": "tests/test_sel111_completion_reads_the_merged_launch.py", "state": "S16", "rc": 1, "summary": "3 failed, 3 passed in 75.49s (0:01:15)"}
+{"file": "tests/test_sel111_return_closes_at_merge.py", "state": "S16", "rc": 1, "summary": "1 failed, 5 passed in 49.41s"}
+{"file": "tests/test_sel114_supervisor_lost.py", "state": "S16", "rc": 1, "summary": "6 failed in 135.32s (0:02:15)"}
+{"file": "tests/test_sel127_release_pass.py", "state": "S16", "rc": 1, "summary": "1 failed, 13 passed in 57.49s"}
+{"file": "tests/test_disp002_breaker.py", "state": "none", "rc": 0, "summary": "4 passed in 79.68s (0:01:19)"}
+{"file": "tests/test_dispatch_notify.py", "state": "none", "rc": 0, "summary": "15 passed in 108.06s (0:01:48)"}
+{"file": "tests/test_dispatch_parallel_held.py", "state": "none", "rc": 0, "summary": "8 passed in 43.73s"}
+{"file": "tests/test_sel013r_answers_files_its_return.py", "state": "none", "rc": 0, "summary": "28 passed in 105.95s (0:01:45)"}
+{"file": "tests/test_sel040_interrupted_session_resumed.py", "state": "none", "rc": 0, "summary": "19 passed in 110.95s (0:01:50)"}
+{"file": "tests/test_sel042_stopped_session_never_merges.py", "state": "none", "rc": 0, "summary": "11 passed in 102.63s (0:01:42)"}
+{"file": "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py", "state": "none", "rc": 0, "summary": "40 passed in 88.30s (0:01:28)"}
+{"file": "tests/test_sel111_completion_reads_the_merged_launch.py", "state": "none", "rc": 0, "summary": "6 passed in 91.05s (0:01:31)"}
+{"file": "tests/test_sel111_return_closes_at_merge.py", "state": "none", "rc": 0, "summary": "6 passed in 60.38s (0:01:00)"}
+{"file": "tests/test_sel114_supervisor_lost.py", "state": "none", "rc": 0, "summary": "6 passed in 128.43s (0:02:08)"}
+{"file": "tests/test_sel127_release_pass.py", "state": "none", "rc": 0, "summary": "14 passed in 59.72s"}
