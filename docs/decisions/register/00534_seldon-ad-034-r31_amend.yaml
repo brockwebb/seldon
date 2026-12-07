@@ -1,3 +1,4 @@
+seq: 534
 event: amend
 id: seldon:AD-034-R31
 date: '2026-12-06'
@@ -30,3 +31,5 @@ changes:
   - tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
 written_by: seldon decision 0.1.0
 provisional_id: 4d5f3b72e0e1493dd327a26a47f7573cfcc48ac4639871d82788fb47b8d6a17f
+prev_hash: c20beafad1d1ec5926061ead66b3919393eb89378abad6324bd7eb5a3edb2b69
+record_hash: 539023b723d3f9303a60256482532dd720986a35a1664f8840fc3a4577fde731
