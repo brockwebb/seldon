@@ -1,0 +1,13 @@
+handoff: handoffs/2026-12-07_FCT-17_everything_is_stopped_but_one_seldon_lane_the_whole_suite_fault_has_its_research_and_three_fixes_queued_and_fixes_now_follow_a_written_sequence.md
+query terms: 29  hits printed: 8
+     - result  factory:2026-12-06_FAC-319_the_document_line_of_fac298_is_folded_into_the_architecture_document_RESULT  2026-12-06  FAC-319 RESULT: FAC-298's document line is in docs/architecture.md
+     
+     - result  factory:2026-12-05_FAC-298_the_tick_keeps_what_seldon_warned_when_a_filings_own_commit_did_not_happen_RESULT  2026-12-05  FAC-298 RESULT: the tick now keeps what a filing said about its ow
+     - result  factory:2026-12-06_OODA-334_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT  2026-12-06  RESULT: OODA-334, two finishes; FAC-318's document line and its anti-pattern in
+     - result  factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT  2026-12-06  RESULT: DIAG-019. The quiet-window test is not rec
+     - result  factory:2026-12-06_FAC-318_a_failure_class_is_counted_by_its_failures_a_fix_is_not_a_recurrence_o_RESULT  2026-12-06  RESULT: FAC-318. A failure class is now counted by its failures. The r
+     - result  factory:2026-12-06_FAC-320_the_after_action_study_s_eight_proposed_changes_are_read_against_what_RESULT  2026-12-06  RESULT: FAC-320. Of the after-action report's eight proposals, four are
+     - result  factory:2026-12-06_OODA-335_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-12-06  RESULT: OODA-335, one finish; FAC-320's plan has its two ready items filed, sel
+     - result  factory:2026-12-06_DIAG-017_why_the_failure_class_kind_session_failed_no_result_recurs_diagnosed_read_only  2026-12-06  DIAG-017: why the failure class `kind:session_failed:no_result` recu
+M1_ctai089: not printed
+M2_spend: not printed

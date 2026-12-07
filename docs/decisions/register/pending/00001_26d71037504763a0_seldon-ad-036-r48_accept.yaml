@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-036-R48
+date: '2026-12-07'
+decided_by: cc:a8a6f9aa
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md:92: AD-036-R48'
+- cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md
+reason: 'SEL-180 Part A (of SEL-178R): two coordinator misses on 2026-12-07 (CTAI-089''s RESULT; SEL-158, SEL-170, DN-022); internal include leaves out cc_tasks/docs/after_action/docs/evidence (1 of 21 questions in top 5 today); 14 searches in 264 coordinator-hours; docs/evidence/sel178/. The operator''s words, FCT-18 2026-12-07 07:00 and 07:14 EST'
+kind: decision
+status: accepted
+statement: The internal arm searches a second tier, the record (`prior_art.internal.record_include`, first value `cc_tasks/**`, `docs/after_action/**`, `docs/evidence/**`), as a corpus of its own with its own BM25 statistics, and prints its hits beside the design tier's under their own heading; the design tier's include, ranking and receipts are unchanged; a receipt for a record-tier hit names its tier, and `verify` re-runs that tier at the receipt's commit.
+source:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  lines:
+  - 92
+  - 97
+  sha256: d9b6298261fe6fef13b310cceb4ac9887d861dd60366745d920563c2cecadad6
+  text: |-
+    - **AD-036-R48. The internal arm searches a second tier, the record (`prior_art.internal.record_include`, first value `cc_tasks/**`, `docs/after_action/**`, `docs/evidence/**`), as a corpus of its own with its own BM25 statistics, and prints its hits beside the design tier's under their own heading; the design tier's include, ranking and receipts are unchanged; a receipt for a record-tier hit names its tier, and `verify` re-runs that tier at the receipt's commit.**
+      Why: a merged widening answers 16 of 21 coordinator questions in the top 5, against 1 today. But it pushes 7 of 20
+      questions that pass today out of the top 5, because RESULTs that name an identifier outrank the note that defines it
+      (`h1_control.json`). A tier of its own answers 16 of 21 alone and 17 of 21 together with the design tier, while
+      the design tier cannot move. Median time per query after load: 1.35 s for the record tier and 0.38 s for the design tier
+      (`h1_baseline.json`).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  anchor: AD-036-R48
+consumer:
+- seldon/core/prior_art.py
+- seldon.yaml
+- cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md
+written_by: seldon decision 0.1.0
+provisional_id: 26d71037504763a039d8cf9adb547130509f9332c854d9b48cf824a8aef3ef8e

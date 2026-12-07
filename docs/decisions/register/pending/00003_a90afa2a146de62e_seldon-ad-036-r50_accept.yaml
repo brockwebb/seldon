@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-036-R50
+date: '2026-12-07'
+decided_by: cc:a8a6f9aa
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md:103: AD-036-R50'
+- cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md
+reason: 'SEL-180 Part A (of SEL-178R): two coordinator misses on 2026-12-07 (CTAI-089''s RESULT; SEL-158, SEL-170, DN-022); internal include leaves out cc_tasks/docs/after_action/docs/evidence (1 of 21 questions in top 5 today); 14 searches in 264 coordinator-hours; docs/evidence/sel178/. The operator''s words, FCT-18 2026-12-07 07:00 and 07:14 EST'
+kind: decision
+status: accepted
+statement: 'The record answers a free-text question in one command, by code and with no model call: `seldon recall --query "<text>"` (and an MCP tool of the same name) runs the record tier and RECALL-001''s candidates across the portfolio''s repositories and prints at most `recall.top_n` one-line hits with ids; it is the tool behind factory DN-024 row 5, and it is what a hook would run if a coordinator ran in Claude Code; no hook is installed by this decision, and none in `~/.claude`.'
+source:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  lines:
+  - 103
+  - 107
+  sha256: d9b6298261fe6fef13b310cceb4ac9887d861dd60366745d920563c2cecadad6
+  text: |-
+    - **AD-036-R50. The record answers a free-text question in one command, by code and with no model call: `seldon recall --query "<text>"` (and an MCP tool of the same name) runs the record tier and RECALL-001's candidates across the portfolio's repositories and prints at most `recall.top_n` one-line hits with ids; it is the tool behind factory DN-024 row 5, and it is what a hook would run if a coordinator ran in Claude Code; no hook is installed by this decision, and none in `~/.claude`.**
+      Why: both misses of 2026-12-07 were questions that arose mid-thread, so only retrieval at the turn of need could
+      have answered them. Their questions put to the record tier rank the answering file first (Q01, Q02 in
+      `h1_baseline.json`). A Desktop thread has no hooks. Whether the coordinator moves to Claude Code is factory's open
+      question (DN-024 section 3).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  anchor: AD-036-R50
+consumer:
+- seldon/core/recall.py
+- seldon/mcp_server.py
+- cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md
+written_by: seldon decision 0.1.0
+provisional_id: a90afa2a146de62edba8f851f3bbd904271cefe497f60252c26c198b2b9b5d1a

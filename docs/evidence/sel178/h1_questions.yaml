@@ -1,0 +1,126 @@
+# SEL-180 (Part A of SEL-178R): H1's fixed question set, pre-registered 2026-12-07 before any rank was computed.
+#
+# Each question is a finding the factory coordinator threads (FCT-6 to FCT-18, 2026-11-26 to 2026-12-07) stated,
+# relied on or missed, taken from their handoffs in factory `handoffs/`. `query` is written the way a coordinator types
+# a search (a few words from the question, never words only the answer holds), and was fixed before
+# `tools/h1_rank.py` was first run. `answers` lists every file that answers the question, as `<repository>:<glob>`
+# relative to that repository's root; a question is answered at rank r when the r-th hit of the internal arm, ranked
+# over every root together, lies in one of them.
+#
+# Do not edit a row after a rank has been read. A row found wrong is withdrawn with `withdrawn: <reason>` and a new
+# row is added with a new id; the rate is reported both ways.
+questions:
+  - id: Q01
+    from: "FCT-18 handoff, WHAT FCT-18 GOT WRONG (1)"
+    question: How many of critical-thinking-ai's merges changed nothing any test read?
+    query: merges changed nothing any test read
+    answers: ["critical-thinking-ai:cc_tasks/2026-12-06_CTAI-089_*_RESULT.md",
+              "critical-thinking-ai:docs/evidence/ctai089/**"]
+  - id: Q02
+    from: "FCT-18 handoff, WHAT FCT-18 GOT WRONG (2)"
+    question: Is a session that passes its spend estimate stopped?
+    query: session passes spend estimate stopped
+    answers: ["seldon:cc_tasks/2026-12-06_SEL-158_*", "seldon:docs/evidence/sel158/**",
+              "factory:docs/design/2026-12-06_DN-022_*.md", "seldon:cc_tasks/*SEL-170_*"]
+  - id: Q03
+    from: "FCT-11 handoff, WHAT FCT-11 GOT WRONG (7)"
+    question: How many hard-coded time limits have a measured basis?
+    query: time limits measured basis
+    answers: ["factory:cc_tasks/2026-12-01_FAC-153_*", "factory:docs/evidence/fac153/**",
+              "factory:docs/after_action/2026-12-01_time_limits_*.md"]
+  - id: Q04
+    from: "FCT-11 handoff, WHAT FCT-11 GOT WRONG (6)"
+    question: Where did the disk space go on 2026-12-01?
+    query: where the disk space went
+    answers: ["factory:cc_tasks/2026-12-01_FAC-145_*", "factory:docs/evidence/fac145/**"]
+  - id: Q05
+    from: "FCT-11 handoff, WHAT FCT-11 GOT WRONG (5)"
+    question: Which tests read archived originals after they are ingested?
+    query: tests read archived originals
+    answers: ["factory:cc_tasks/2026-12-01_FAC-154_*", "factory:docs/evidence/fac154/**",
+              "factory:docs/after_action/2026-12-01_which_held_files_are_read_again_*.md"]
+  - id: Q06
+    from: "FCT-11 handoff, open work (SQ-166)"
+    question: How is squiddy's Stop gate check limit sized?
+    query: stop gate check limit kit pass
+    answers: ["squiddy:cc_tasks/2026-12-01_SQ-166_*", "squiddy:docs/evidence/sq166/**"]
+  - id: Q07
+    from: "FCT-13 handoff, open work (CTAI-067, CTAI-068)"
+    question: Why was CTAI-067's merge gate red?
+    query: CTAI-067 merge gate red reproduced
+    answers: ["critical-thinking-ai:cc_tasks/2026-12-03_CTAI-068_*", "critical-thinking-ai:docs/evidence/ctai068/**"]
+  - id: Q08
+    from: "FCT-7 handoff, the book's state (CTAI-026)"
+    question: How many of the sixteen open copies on record were fetched and held?
+    query: sixteen open copies held
+    answers: ["critical-thinking-ai:cc_tasks/2026-11-28_CTAI-026_*", "critical-thinking-ai:docs/evidence/ctai026/**"]
+  - id: Q09
+    from: "FCT-10 handoff, open work (SEL-075)"
+    question: What was ruled on AD-037-R9's demand condition?
+    query: R9 demand condition ruled
+    answers: ["seldon:cc_tasks/2026-11-30_SEL-075_*", "seldon:docs/design/AD-037_ADDENDUM_10_*.md",
+              "seldon:docs/decisions/register/*ad-037-r9*"]
+  - id: Q10
+    from: "FCT-14 handoff, open work (SEL-149)"
+    question: Why was factory's tree dirty on 2026-12-05?
+    query: factory dirty tree cause
+    answers: ["seldon:docs/evidence/sel149/**", "seldon:cc_tasks/2026-12-05_SEL-149_*"]
+  - id: Q11
+    from: "FCT-18 handoff, open work (c): SEL-169"
+    question: How many Python processes does one whole-suite gate run start?
+    query: Python processes gate run
+    answers: ["seldon:cc_tasks/2026-12-06_SEL-169_*", "seldon:docs/evidence/sel169/**"]
+  - id: Q12
+    from: "FCT-18 handoff, Files written (SEL-171)"
+    question: Does the merge gate select tests from the recorded reach table?
+    query: merge gate selects tests reach table
+    answers: ["seldon:cc_tasks/2026-12-06_SEL-171_*", "seldon:docs/evidence/sel171/**"]
+  - id: Q13
+    from: "FCT-16 handoff, one line (the after-action is on record)"
+    question: What did the after-action of 2026-12-01 to 2026-12-06 find?
+    query: after action what went wrong order
+    answers: ["seldon:cc_tasks/2026-12-06_SEL-157_*", "seldon:docs/reviews/2026-12-06_after_action/**"]
+  - id: Q14
+    from: "FCT-2 handoff (hazbrief's filing on pytest-testmon)"
+    question: Was pytest-testmon measured, and why was it rejected?
+    query: pytest-testmon rejected
+    answers: ["factory:docs/evaluations/2026-11-21_pytest-testmon.md", "seldon:docs/evidence/sel041/**",
+              "seldon:cc_tasks/2026-11-21_SEL-041_*"]
+  - id: Q15
+    from: "FCT-18 handoff (claude-mem evaluated on the record)"
+    question: Was claude-mem adopted?
+    query: claude-mem adopted
+    answers: ["factory:docs/evaluations/2026-11-13_claude-mem.md", "factory:decisions.md",
+              "factory:docs/decisions/register/00025_*", "seldon:docs/design/evolution_burst_2026-04/phase_c_retirement_list.md"]
+  - id: Q16
+    from: "FCT-9 handoff, WHAT FCT-9 GOT WRONG (5)"
+    question: Was seldon FC-26 accepted?
+    query: FC-26 accepted
+    answers: ["seldon:docs/design/AD-032_factory_control_design.md", "seldon:docs/design/AD-032_*",
+              "seldon:docs/decisions/register/*fc-26*"]
+  - id: Q17
+    from: "FCT-8 handoff, one line (the after-action of hazbrief comes first)"
+    question: What does building hazbrief-mcp show?
+    query: hazbrief after-action shows
+    answers: ["factory:docs/after_action/2026-11-28_hazbrief_*.md"]
+  - id: Q18
+    from: "FCT-13 handoff, WHAT FCT-13 GOT WRONG (6)"
+    question: What is published on when to analyse a failure before repairing it?
+    query: analyse before repairing published
+    answers: ["factory:docs/after_action/2026-12-02_what_is_published_on_when_to_analyse_before_repairing.md",
+              "factory:docs/after_action/2026-12-01_root_cause_analysis_*.md"]
+  - id: Q19
+    from: "FCT-9 handoff (FAC-93 measured the opt-in condition)"
+    question: On how many of seven days did factory meet AD-037-R9's opt-in condition?
+    query: opt-in condition days waited
+    answers: ["factory:cc_tasks/2026-11-29_FAC-93_*", "factory:docs/evidence/fac93/**"]
+  - id: Q20
+    from: "FCT-18 handoff, open work (SEL-174R)"
+    question: How much does the merge gate's budget shorten the gate?
+    query: budget gate minutes predicted
+    answers: ["seldon:cc_tasks/2026-12-06_SEL-174R_*", "seldon:docs/evidence/sel174/**"]
+  - id: Q21
+    from: "FCT-12 handoff (the after-action of 2026-12-01)"
+    question: What went wrong on 2026-12-01 in threads FCT-11 and FCT-12?
+    query: after-action FCT-11 FCT-12
+    answers: ["factory:docs/after_action/2026-12-01_fct12_after_action.md"]

@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R49
+date: '2026-12-07'
+decided_by: cc:a8a6f9aa
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md:99: AD-036-R49'
+- cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md
+reason: 'SEL-180 Part A (of SEL-178R): two coordinator misses on 2026-12-07 (CTAI-089''s RESULT; SEL-158, SEL-170, DN-022); internal include leaves out cc_tasks/docs/after_action/docs/evidence (1 of 21 questions in top 5 today); 14 searches in 264 coordinator-hours; docs/evidence/sel178/. The operator''s words, FCT-18 2026-12-07 07:00 and 07:14 EST'
+kind: decision
+status: accepted
+statement: 'A coordinator''s start prints, by code and with no model call, the records that bear on the handoff it opens from: `seldon go --brief <handoff>` (and its MCP form) runs RECALL-001''s retrieval and the record tier over the portfolio''s repositories on the handoff''s open work and the ids it names, and prints at most `recall.top_n` one-line hits with their ids before anything else the brief prints.'
+source:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  lines:
+  - 99
+  - 101
+  sha256: d9b6298261fe6fef13b310cceb4ac9887d861dd60366745d920563c2cecadad6
+  text: |-
+    - **AD-036-R49. A coordinator's start prints, by code and with no model call, the records that bear on the handoff it opens from: `seldon go --brief <handoff>` (and its MCP form) runs RECALL-001's retrieval and the record tier over the portfolio's repositories on the handoff's open work and the ids it names, and prints at most `recall.top_n` one-line hits with their ids before anything else the brief prints.**
+      Why: the context-engineering article's up-front half, and the active-delivery finding. The 13 coordinator threads
+      measured each started fresh from a handoff, so the handoff is where a fresh context begins.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md
+  anchor: AD-036-R49
+consumer:
+- seldon/commands/go.py
+- seldon/core/recall.py
+- seldon/mcp_server.py
+- cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md
+written_by: seldon decision 0.1.0
+provisional_id: c4dab4e6775cd1d28c4498e325708b574080ecfd6f6be3dd9c92d3ccdeb427ea

@@ -1,0 +1,614 @@
+{
+ "top_k": 5,
+ "n": 21,
+ "variants": {
+  "today": {
+   "include_added": [],
+   "answered_top_k": 1,
+   "rate": 0.048,
+   "files_per_root": {
+    "seldon": 773,
+    "squiddy": 1426,
+    "ai-readiness-kg": 163,
+    "arnold": 537,
+    "icsp_notebook": 148,
+    "wintermute": 228,
+    "workbench-audit": 16,
+    "hazbrief-mcp": 709,
+    "aacps-ai-policy": 12,
+    "critical-thinking-ai": 28,
+    "factory": 241
+   },
+   "files_total": 4281,
+   "seconds_total": 14.1,
+   "rows": [
+    {
+     "id": "Q01",
+     "rank": null,
+     "hits": 10,
+     "seconds": 5.839
+    },
+    {
+     "id": "Q02",
+     "rank": null,
+     "hits": 12,
+     "seconds": 0.421
+    },
+    {
+     "id": "Q03",
+     "rank": null,
+     "hits": 13,
+     "seconds": 0.376
+    },
+    {
+     "id": "Q04",
+     "rank": null,
+     "hits": 1,
+     "seconds": 0.836
+    },
+    {
+     "id": "Q05",
+     "rank": null,
+     "hits": 5,
+     "seconds": 0.475
+    },
+    {
+     "id": "Q06",
+     "rank": null,
+     "hits": 32,
+     "seconds": 0.921
+    },
+    {
+     "id": "Q07",
+     "rank": null,
+     "hits": 1,
+     "seconds": 0.762
+    },
+    {
+     "id": "Q08",
+     "rank": null,
+     "hits": 3,
+     "seconds": 0.381
+    },
+    {
+     "id": "Q09",
+     "rank": null,
+     "hits": 2,
+     "seconds": 0.251
+    },
+    {
+     "id": "Q10",
+     "rank": null,
+     "hits": 15,
+     "seconds": 0.382
+    },
+    {
+     "id": "Q11",
+     "rank": null,
+     "hits": 4,
+     "seconds": 0.554
+    },
+    {
+     "id": "Q12",
+     "rank": null,
+     "hits": 10,
+     "seconds": 0.674
+    },
+    {
+     "id": "Q13",
+     "rank": null,
+     "hits": 2,
+     "seconds": 0.676
+    },
+    {
+     "id": "Q14",
+     "rank": null,
+     "hits": 4,
+     "seconds": 0.077
+    },
+    {
+     "id": "Q15",
+     "rank": 8,
+     "hits": 12,
+     "seconds": 0.106
+    },
+    {
+     "id": "Q16",
+     "rank": 1,
+     "hits": 19,
+     "seconds": 0.168
+    },
+    {
+     "id": "Q17",
+     "rank": null,
+     "hits": 6,
+     "seconds": 0.203
+    },
+    {
+     "id": "Q18",
+     "rank": null,
+     "hits": 0,
+     "seconds": 0.269
+    },
+    {
+     "id": "Q19",
+     "rank": null,
+     "hits": 5,
+     "seconds": 0.281
+    },
+    {
+     "id": "Q20",
+     "rank": null,
+     "hits": 2,
+     "seconds": 0.315
+    },
+    {
+     "id": "Q21",
+     "rank": null,
+     "hits": 0,
+     "seconds": 0.119
+    }
+   ]
+  },
+  "W1_named": {
+   "include_added": [
+    "cc_tasks/**",
+    "docs/after_action/**",
+    "docs/evidence/**"
+   ],
+   "answered_top_k": 16,
+   "rate": 0.762,
+   "files_per_root": {
+    "seldon": 1798,
+    "squiddy": 2361,
+    "ai-readiness-kg": 672,
+    "arnold": 766,
+    "icsp_notebook": 456,
+    "wintermute": 228,
+    "workbench-audit": 16,
+    "hazbrief-mcp": 2734,
+    "aacps-ai-policy": 42,
+    "critical-thinking-ai": 885,
+    "factory": 2509
+   },
+   "files_total": 12467,
+   "seconds_total": 54.3,
+   "rows": [
+    {
+     "id": "Q01",
+     "rank": 1,
+     "hits": 41,
+     "seconds": 15.546
+    },
+    {
+     "id": "Q02",
+     "rank": 1,
+     "hits": 32,
+     "seconds": 1.959
+    },
+    {
+     "id": "Q03",
+     "rank": 1,
+     "hits": 40,
+     "seconds": 2.561
+    },
+    {
+     "id": "Q04",
+     "rank": 5,
+     "hits": 9,
+     "seconds": 3.586
+    },
+    {
+     "id": "Q05",
+     "rank": 1,
+     "hits": 19,
+     "seconds": 2.633
+    },
+    {
+     "id": "Q06",
+     "rank": 1,
+     "hits": 101,
+     "seconds": 4.144
+    },
+    {
+     "id": "Q07",
+     "rank": 1,
+     "hits": 5,
+     "seconds": 3.528
+    },
+    {
+     "id": "Q08",
+     "rank": 1,
+     "hits": 14,
+     "seconds": 2.619
+    },
+    {
+     "id": "Q09",
+     "rank": 1,
+     "hits": 9,
+     "seconds": 1.145
+    },
+    {
+     "id": "Q10",
+     "rank": 7,
+     "hits": 89,
+     "seconds": 1.704
+    },
+    {
+     "id": "Q11",
+     "rank": null,
+     "hits": 17,
+     "seconds": 2.603
+    },
+    {
+     "id": "Q12",
+     "rank": 1,
+     "hits": 15,
+     "seconds": 3.365
+    },
+    {
+     "id": "Q13",
+     "rank": 1,
+     "hits": 8,
+     "seconds": 3.537
+    },
+    {
+     "id": "Q14",
+     "rank": null,
+     "hits": 4,
+     "seconds": 0.45
+    },
+    {
+     "id": "Q15",
+     "rank": 11,
+     "hits": 16,
+     "seconds": 0.289
+    },
+    {
+     "id": "Q16",
+     "rank": 1,
+     "hits": 27,
+     "seconds": 0.432
+    },
+    {
+     "id": "Q17",
+     "rank": 1,
+     "hits": 23,
+     "seconds": 0.785
+    },
+    {
+     "id": "Q18",
+     "rank": 1,
+     "hits": 1,
+     "seconds": 1.165
+    },
+    {
+     "id": "Q19",
+     "rank": 6,
+     "hits": 8,
+     "seconds": 0.765
+    },
+    {
+     "id": "Q20",
+     "rank": 1,
+     "hits": 6,
+     "seconds": 1.187
+    },
+    {
+     "id": "Q21",
+     "rank": 1,
+     "hits": 3,
+     "seconds": 0.311
+    }
+   ]
+  },
+  "W2_all_docs": {
+   "include_added": [
+    "cc_tasks/**",
+    "docs/**",
+    "decisions.md"
+   ],
+   "answered_top_k": 16,
+   "rate": 0.762,
+   "files_per_root": {
+    "seldon": 1891,
+    "squiddy": 2475,
+    "ai-readiness-kg": 778,
+    "arnold": 910,
+    "icsp_notebook": 480,
+    "wintermute": 228,
+    "workbench-audit": 16,
+    "hazbrief-mcp": 2811,
+    "aacps-ai-policy": 44,
+    "critical-thinking-ai": 927,
+    "factory": 2604
+   },
+   "files_total": 13164,
+   "seconds_total": 59.4,
+   "rows": [
+    {
+     "id": "Q01",
+     "rank": 1,
+     "hits": 49,
+     "seconds": 15.82
+    },
+    {
+     "id": "Q02",
+     "rank": 1,
+     "hits": 38,
+     "seconds": 2.485
+    },
+    {
+     "id": "Q03",
+     "rank": 1,
+     "hits": 40,
+     "seconds": 2.379
+    },
+    {
+     "id": "Q04",
+     "rank": 5,
+     "hits": 9,
+     "seconds": 3.92
+    },
+    {
+     "id": "Q05",
+     "rank": 1,
+     "hits": 19,
+     "seconds": 2.511
+    },
+    {
+     "id": "Q06",
+     "rank": 1,
+     "hits": 122,
+     "seconds": 4.003
+    },
+    {
+     "id": "Q07",
+     "rank": 1,
+     "hits": 9,
+     "seconds": 4.057
+    },
+    {
+     "id": "Q08",
+     "rank": 1,
+     "hits": 14,
+     "seconds": 2.312
+    },
+    {
+     "id": "Q09",
+     "rank": 1,
+     "hits": 9,
+     "seconds": 1.644
+    },
+    {
+     "id": "Q10",
+     "rank": 7,
+     "hits": 107,
+     "seconds": 2.603
+    },
+    {
+     "id": "Q11",
+     "rank": null,
+     "hits": 19,
+     "seconds": 2.849
+    },
+    {
+     "id": "Q12",
+     "rank": 1,
+     "hits": 15,
+     "seconds": 3.885
+    },
+    {
+     "id": "Q13",
+     "rank": 1,
+     "hits": 8,
+     "seconds": 4.377
+    },
+    {
+     "id": "Q14",
+     "rank": null,
+     "hits": 4,
+     "seconds": 0.491
+    },
+    {
+     "id": "Q15",
+     "rank": 7,
+     "hits": 19,
+     "seconds": 0.313
+    },
+    {
+     "id": "Q16",
+     "rank": 1,
+     "hits": 28,
+     "seconds": 0.498
+    },
+    {
+     "id": "Q17",
+     "rank": 1,
+     "hits": 26,
+     "seconds": 0.808
+    },
+    {
+     "id": "Q18",
+     "rank": 1,
+     "hits": 1,
+     "seconds": 1.454
+    },
+    {
+     "id": "Q19",
+     "rank": 6,
+     "hits": 8,
+     "seconds": 1.11
+    },
+    {
+     "id": "Q20",
+     "rank": 1,
+     "hits": 6,
+     "seconds": 1.415
+    },
+    {
+     "id": "Q21",
+     "rank": 1,
+     "hits": 3,
+     "seconds": 0.481
+    }
+   ]
+  },
+  "T1_record_tier": {
+   "include_only": [
+    "cc_tasks/**",
+    "docs/after_action/**",
+    "docs/evidence/**"
+   ],
+   "answered_top_k": 16,
+   "rate": 0.762,
+   "files_per_root": {
+    "seldon": 1025,
+    "squiddy": 935,
+    "ai-readiness-kg": 509,
+    "arnold": 229,
+    "icsp_notebook": 308,
+    "wintermute": 228,
+    "workbench-audit": 16,
+    "hazbrief-mcp": 2025,
+    "aacps-ai-policy": 30,
+    "critical-thinking-ai": 857,
+    "factory": 2268
+   },
+   "files_total": 8430,
+   "seconds_total": 38.0,
+   "rows": [
+    {
+     "id": "Q01",
+     "rank": 1,
+     "hits": 31,
+     "seconds": 10.725
+    },
+    {
+     "id": "Q02",
+     "rank": 1,
+     "hits": 20,
+     "seconds": 1.67
+    },
+    {
+     "id": "Q03",
+     "rank": 1,
+     "hits": 27,
+     "seconds": 1.308
+    },
+    {
+     "id": "Q04",
+     "rank": 5,
+     "hits": 8,
+     "seconds": 2.974
+    },
+    {
+     "id": "Q05",
+     "rank": 1,
+     "hits": 14,
+     "seconds": 1.607
+    },
+    {
+     "id": "Q06",
+     "rank": 1,
+     "hits": 69,
+     "seconds": 2.62
+    },
+    {
+     "id": "Q07",
+     "rank": 1,
+     "hits": 4,
+     "seconds": 2.176
+    },
+    {
+     "id": "Q08",
+     "rank": 1,
+     "hits": 11,
+     "seconds": 1.631
+    },
+    {
+     "id": "Q09",
+     "rank": 1,
+     "hits": 7,
+     "seconds": 0.625
+    },
+    {
+     "id": "Q10",
+     "rank": 7,
+     "hits": 74,
+     "seconds": 1.401
+    },
+    {
+     "id": "Q11",
+     "rank": null,
+     "hits": 13,
+     "seconds": 1.633
+    },
+    {
+     "id": "Q12",
+     "rank": 1,
+     "hits": 5,
+     "seconds": 2.795
+    },
+    {
+     "id": "Q13",
+     "rank": 1,
+     "hits": 6,
+     "seconds": 2.18
+    },
+    {
+     "id": "Q14",
+     "rank": null,
+     "hits": 0,
+     "seconds": 0.24
+    },
+    {
+     "id": "Q15",
+     "rank": null,
+     "hits": 4,
+     "seconds": 0.184
+    },
+    {
+     "id": "Q16",
+     "rank": null,
+     "hits": 8,
+     "seconds": 0.282
+    },
+    {
+     "id": "Q17",
+     "rank": 1,
+     "hits": 17,
+     "seconds": 0.636
+    },
+    {
+     "id": "Q18",
+     "rank": 1,
+     "hits": 1,
+     "seconds": 1.155
+    },
+    {
+     "id": "Q19",
+     "rank": 3,
+     "hits": 3,
+     "seconds": 0.861
+    },
+    {
+     "id": "Q20",
+     "rank": 1,
+     "hits": 4,
+     "seconds": 1.038
+    },
+    {
+     "id": "Q21",
+     "rank": 1,
+     "hits": 3,
+     "seconds": 0.221
+    }
+   ]
+  }
+ },
+ "today_or_T1_record_tier": {
+  "answered_top_k": 17,
+  "rate": 0.81
+ }
+}
