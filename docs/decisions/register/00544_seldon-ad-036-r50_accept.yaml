@@ -1,3 +1,4 @@
+seq: 544
 event: accept
 id: seldon:AD-036-R50
 date: '2026-12-07'
@@ -33,3 +34,5 @@ consumer:
 - cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md
 written_by: seldon decision 0.1.0
 provisional_id: a90afa2a146de62edba8f851f3bbd904271cefe497f60252c26c198b2b9b5d1a
+prev_hash: 189db64a9bab4006e819dd4120e605ceea60a0e24e06d2e60c4f6ed0029ab935
+record_hash: 6105b9b548971cf8750d4c2a0dddff6ecc7af348de43cd4da02afb6b931af7e9
