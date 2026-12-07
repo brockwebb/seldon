@@ -1,30 +1,33 @@
+seq: 550
 event: accept
-id: seldon:AD-041-R7
+id: seldon:AD-041-R5
 date: '2026-12-07'
 decided_by: cc:b9de5e0e
 operator_stated: false
 receipts:
-- 'docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md:155: AD-041-R7'
+- 'docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md:146: AD-041-R5'
 - cc_tasks/2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured.md
 reason: 'SEL-183: the scaffold tests hold 78 % of the suite''s test-seconds and the rule each is named for under 1 % of a test (docs/evidence/sel183/profile.md); held sources in docs/evidence/sel183/sources_read.md'
 kind: decision
 status: accepted
-statement: The dispatcher is migrated one seam at a time, never rewritten, in the plan's order of measured seconds, and each seam records its before and after.
+statement: 'A test lives at the layer of the claim it makes: a rule''s claim in a rule test, an adapter''s in its contract test against the real thing, and wiring in one or two whole-pass tests per stage on the real adapters; a new rule''s first test is a rule test.'
 source:
   path: docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md
   lines:
-  - 155
-  - 155
+  - 146
+  - 146
   sha256: 8c4c8802dcb1036dc1428b2e410e011a69e210d3dfb4e6871ad7afc01e20de70
-  text: '- **AD-041-R7. The dispatcher is migrated one seam at a time, never rewritten, in the plan''s order of measured seconds, and each seam records its before and after.**'
+  text: '- **AD-041-R5. A test lives at the layer of the claim it makes: a rule''s claim in a rule test, an adapter''s in its contract test against the real thing, and wiring in one or two whole-pass tests per stage on the real adapters; a new rule''s first test is a rule test.**'
 scope:
 - seldon
 rationale:
   path: docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md
-  anchor: AD-041-R7
+  anchor: AD-041-R5
 consumer:
 - cc_tasks/2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured.md
 - docs/architecture/dispatcher_architecture.md
 - cc_tasks/plans/2026-12-07_SEL-183_dispatcher_seams_in_order_of_measured_seconds.md
 written_by: seldon decision 0.1.0
-provisional_id: 69aff7265d1ab8283b77db489b594b5f8e7baca9f43dd518178cd5d1723b7063
+provisional_id: 2ad89564a712c9cb596a289f1d690c408f5aa5cf3a9284e5a2b02d8798de1ca1
+prev_hash: fda2e50d7767f8f657734f61fadf47c1a089ea1a2c1b57d40eca2688b3442cae
+record_hash: 2cdc72ef3e2c363b576e596eff7d9000b6a347817dc391ff0aeff9df26bced2d
