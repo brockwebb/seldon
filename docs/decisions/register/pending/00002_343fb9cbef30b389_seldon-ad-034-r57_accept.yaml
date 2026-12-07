@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-034-R57
+date: '2026-12-07'
+decided_by: cc:6a2cb38c
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md:148: AD-034-R57'
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+reason: 'SEL-174R: AD-034 ADDENDUM 34, AD-034-R57; evidence docs/evidence/sel174/'
+kind: decision
+status: accepted
+statement: Among the files a plan selected, a file that failed in any recorded gate (every call site, the scheduled run included) within `failure_window_s`, and a file no recorded gate ran within `execution_window_s` (a full gate runs every file, a scoped gate the files its record lists), always runs under R56; a failure is counted as a failure whether or not it later passed on retry.
+source:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  lines:
+  - 148
+  - 148
+  sha256: a9ea9c5361aad28755eb4b46a6ea03e3b50e7fed27731c97c4f4ce7ab834498a
+  text: '- **AD-034-R57. Among the files a plan selected, a file that failed in any recorded gate (every call site, the scheduled run included) within `failure_window_s`, and a file no recorded gate ran within `execution_window_s` (a full gate runs every file, a scoped gate the files its record lists), always runs under R56; a failure is counted as a failure whether or not it later passed on retry.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  anchor: AD-034-R57
+consumer:
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+- seldon/core/gate_budget.py
+- tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py
+written_by: seldon decision 0.1.0
+provisional_id: 343fb9cbef30b3894c042411962f809ff7c978cb920de796fb30810069e8ddcd

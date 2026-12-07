@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R59
+date: '2026-12-07'
+decided_by: cc:6a2cb38c
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md:168: AD-034-R59'
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+reason: 'SEL-174R: AD-034 ADDENDUM 34, AD-034-R59; evidence docs/evidence/sel174/'
+kind: decision
+status: accepted
+statement: 'Where a budget is set, every scheduled run writes one `gate_budget_reading` record: the selected test-seconds per change from the budgeted gate records, long run and within `recent_window_s`, each with its centre and natural process limits (three sigma, sigma from the mean moving range) once `min_points` changes are recorded; the budget''s range read from the long run (its lower and upper limits, floored at 0) and whether `seconds` lies inside it; whether the recent centre lies inside the long run''s limits; the predicted-against-actual chart of R56''s estimate (one row per budgeted gate, the difference, its own limits, each row in or out); and, where `hypothesis` is set, once its `after_merges` changes are recorded, their actual gate seconds'' centre and limits beside the predicted ones. A move outside any limit is recorded; it stops nothing.'
+source:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  lines:
+  - 168
+  - 168
+  sha256: a9ea9c5361aad28755eb4b46a6ea03e3b50e7fed27731c97c4f4ce7ab834498a
+  text: '- **AD-034-R59. Where a budget is set, every scheduled run writes one `gate_budget_reading` record: the selected test-seconds per change from the budgeted gate records, long run and within `recent_window_s`, each with its centre and natural process limits (three sigma, sigma from the mean moving range) once `min_points` changes are recorded; the budget''s range read from the long run (its lower and upper limits, floored at 0) and whether `seconds` lies inside it; whether the recent centre lies inside the long run''s limits; the predicted-against-actual chart of R56''s estimate (one row per budgeted gate, the difference, its own limits, each row in or out); and, where `hypothesis` is set, once its `after_merges` changes are recorded, their actual gate seconds'' centre and limits beside the predicted ones. A move outside any limit is recorded; it stops nothing.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  anchor: AD-034-R59
+consumer:
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+- seldon/core/gate_budget.py
+- seldon/commands/dispatch_gate.py
+- tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py
+written_by: seldon decision 0.1.0
+provisional_id: a3a76d46464bba133a2a8cc3778dc26a089522b41c958354950c76b3bd03e112

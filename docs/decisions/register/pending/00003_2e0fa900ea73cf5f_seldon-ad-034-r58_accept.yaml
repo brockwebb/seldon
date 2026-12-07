@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R58
+date: '2026-12-07'
+decided_by: cc:6a2cb38c
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md:160: AD-034-R58'
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+reason: 'SEL-174R: AD-034 ADDENDUM 34, AD-034-R58; evidence docs/evidence/sel174/'
+kind: decision
+status: accepted
+statement: 'Every scheduled run on main that is not green writes one `gate_budget_escape` record per test file it failed that a budgeted gate of a change left out, where the change landed on main after that gate and the gate ran after the newest green scheduled run: the test file, the change''s task and branch, the budgeted gate''s record, the budget in force, and the scheduled run. It is a row for the control display; nothing reads it to stop, hold, alert or check in.'
+source:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  lines:
+  - 160
+  - 160
+  sha256: a9ea9c5361aad28755eb4b46a6ea03e3b50e7fed27731c97c4f4ce7ab834498a
+  text: '- **AD-034-R58. Every scheduled run on main that is not green writes one `gate_budget_escape` record per test file it failed that a budgeted gate of a change left out, where the change landed on main after that gate and the gate ran after the newest green scheduled run: the test file, the change''s task and branch, the budgeted gate''s record, the budget in force, and the scheduled run. It is a row for the control display; nothing reads it to stop, hold, alert or check in.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  anchor: AD-034-R58
+consumer:
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+- seldon/core/gate_budget.py
+- seldon/commands/dispatch_gate.py
+- tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py
+written_by: seldon decision 0.1.0
+provisional_id: 2e0fa900ea73cf5ff9d73afc78ffe907edf7fc9d30612c970589e8d8ff6c1728

@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R56
+date: '2026-12-07'
+decided_by: cc:6a2cb38c
+operator_stated: false
+receipts:
+- 'docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md:134: AD-034-R56'
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+reason: 'SEL-174R: AD-034 ADDENDUM 34, AD-034-R56; evidence docs/evidence/sel174/'
+kind: decision
+status: accepted
+statement: Where a project sets `dispatch.gate.budget` (with `seconds`, `failure_window_s`, `execution_window_s`, `recent_window_s` and `min_points`, each required, and an optional `hypothesis`; `none`, the default, leaves every plan as AD-034-R30 to R32 make it) and names a reach table, a scoped plan whose selected test files cost more than `seconds` (each file's unit seconds in the table) runs the always-run set whatever it costs, then the other selected files in an order shuffled by a seed from the change set, each taken while the total stays within `seconds`; the always-run set is R31's and R39's files the plan holds, every selected file the table does not hold, and AD-034-R57's; a plan that costs no more than `seconds`, a full plan, and the markers and commands a slice declares are unchanged; and the plan and its `gate_run` record carry a `budget` block naming the budget, the selected, always-run and planned seconds, why each always-run file runs, the predicted gate seconds, and every file left out, by name.
+source:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  lines:
+  - 134
+  - 134
+  sha256: a9ea9c5361aad28755eb4b46a6ea03e3b50e7fed27731c97c4f4ce7ab834498a
+  text: '- **AD-034-R56. Where a project sets `dispatch.gate.budget` (with `seconds`, `failure_window_s`, `execution_window_s`, `recent_window_s` and `min_points`, each required, and an optional `hypothesis`; `none`, the default, leaves every plan as AD-034-R30 to R32 make it) and names a reach table, a scoped plan whose selected test files cost more than `seconds` (each file''s unit seconds in the table) runs the always-run set whatever it costs, then the other selected files in an order shuffled by a seed from the change set, each taken while the total stays within `seconds`; the always-run set is R31''s and R39''s files the plan holds, every selected file the table does not hold, and AD-034-R57''s; a plan that costs no more than `seconds`, a full plan, and the markers and commands a slice declares are unchanged; and the plan and its `gate_run` record carry a `budget` block naming the budget, the selected, always-run and planned seconds, why each always-run file runs, the predicted gate seconds, and every file left out, by name.**'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_34_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest.md
+  anchor: AD-034-R56
+consumer:
+- cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+- seldon/core/gate_budget.py
+- seldon/core/gate_plan.py
+- tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py
+written_by: seldon decision 0.1.0
+provisional_id: ada20b4636e53e551d31aed8c649e0072fc1d977abcd2c9e3b720f0e075d14b4
