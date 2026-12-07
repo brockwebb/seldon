@@ -1,0 +1,158 @@
+dispatch: enabled=True  branch=worktree-gentle-splashing-knuth (configured main)  dirty=False (0 path(s))
+  stop file   : .seldon/DISPATCH_STOP absent
+  standing band: 2,000,000 tokens  <- ../squiddy/squiddy/spend.yaml#job_token_cap_default
+  lease        : dispatcher:HexagonMBP.local:58571, phase session since 2026-12-07T15:55:50.879595Z
+  claim        : a9499a5d by dispatcher:HexagonMBP.local:58571
+  max_parallel : 1  (every task in a worktree under .claude/worktrees/, gate: python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH="$(pwd -P)${PYTHONPATH:+:$PYTHONPATH}" python -m pytest tests/ -q -p no:cacheprovider -n 6)
+  parallel     : every station is live; held only by the absence of an accepted record anchored at AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the record's statement carries this baseline line as printed here, which SEL-083 checks, and sets max_parallel: 2); last 7 days: 107 launch(es), wait median 7.9 h, p80 10.7 h, 3 over 24 h; 97 merged, 9 merge-blocked (8% of finishes); no supervisor inspection on record (the worktree station is live by its code path only)
+  concurrency  : declared (AD-034-R1: `Exclusive` absent means yes; optimistic needs an accepted record anchored at AD-034-R45)
+  full gate    : 2026-12-07T15:46:27.724523Z (pass), 11m ago, ok (due after 1d0h, overdue after 2d0h)
+  alarms       : stuck after 3 pass(es); above_band 1, api_key_present 1, dirty_tree 1, environment_in_flight 25
+  open tasks   : 41  candidates: 6  eligible: 0
+
+  83134297  proposed   NOT A CANDIDATE (no_source_file)  
+  767f0d03  proposed   NOT A CANDIDATE (no_source_file)  
+  15792854  proposed   NOT A CANDIDATE (no_source_file)  
+  2aa30e8a  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-11-30_filing_from_squiddy_a_relative_shared_ontology_source_is_resolved_agai.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  8d5a7a97  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-02_filing_from_factory_a_pass_that_cannot_read_its_opt_in_refuses_the_check_in_and_deferrals_are_written_only_to_a_rotating_log.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  d53f7a66  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-02_filing_from_factory_a_change_to_the_gate_command_cannot_pass_a_merge_gate_that_runs_mains_command.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  a3998de4  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-02_filing_from_factory_a_red_merge_gate_is_retried_without_being_classed_and_two_ways_a_gate_pass_stopped_covering_what_merged.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  7e62621f  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_a_registered_tasks_exclusive_and_touches_can_be_changed_only_by_editing_its_spec.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  4a5a4b5f  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_registration_recall_prints_a_failure_class_arm_above_its_hits.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  dc4c5ad8  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_the_breaker_reading_matches_its_own_text_inside_a_tool_result_so_a_session_the_network_cut_off_is_recorded_classifier_breaker_and_not_resumed.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  6414b62a  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_registration_warns_of_a_c7_refusal_when_the_event_store_is_outside_the_tree_which_is_the_designed_state_since_sel096.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cdeb2ec7  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_the_session_fixture_that_deletes_its_own_pytest_basetemp_unlocks_another_sessions.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  c5d8f1b8  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_superseding_an_answering_task_by_its_replay_drops_the_filings_return.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  61723744  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_stop_gate_whose_part_had_no_check_that_ran_says_pass_and_nothing_announces_it_and_a_leading_bang_still_registers.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  c9b931e4  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_repository_can_be_adopted_for_dispatch_with_no_merge_gate_and_nothing_says_so_and_its_first_finish_with_no_evidential_check_is_blocked_ungated.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  ec971277  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_dispatched_session_can_signal_processes_it_did_not_start.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  daedf226  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_task_deferred_for_concurrency_is_recorded_nowhere_factorys_tick_reads.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  99f90f8b  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_redrive_of_a_merge_blocked_task_launches_a_fresh.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  e05db53f  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_squiddy_a_gate_record_project_has_no_route_to_complete_a_held_task_under_r41.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  3b939985  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_written_for_an_answering_task_that_has_al.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  454661b4  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_task_merged_and_then_held_return_unfiled_has_no_act_that_ends_the_hold.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  36081464  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_dispatched_session_s_copies_in_the_temporary_fol.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cb542863  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_kept_run_s_registered_follow_ups_reach_main_s_re.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cca0dbbd  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_after_sel_112_two_kinds_of_finished_tree_stay_on_disk.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cf8ad351  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_whose_steps_run_a_build_a_release_or_an_e.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  39b75131  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_stop_gate_that_recorded_no_plan_stands_in_for_the_gate_command_and_main_went_red.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  b274a116  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_launch_the_weekly_usage_limit_refuses_is_blocked_and_nothing_relaunches_it_at_the_reset.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  ccb65b31  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_takes_the_majority_prefix_which_in_factory_is_the_coordination_lanes_ooda.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  4f82a76a  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_finished_work_first_decision_md_line_66_quotes_fin.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  3d50239c  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_ad_034_r42_never_redrives_in_a_project_with_no_slices.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  6471562e  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_the_cause_of_factory_s_dirty_tree_of_2026_12_05_as.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  f8637fd8  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_the_operator_wants_one_thing_called_library_factor.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  d5747148  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_sel_146_removed_a_parameter_factory_s_merge_gate_t.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  3131b993  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_lane_task_waiting_on_a_running_lane_task_gets_no_line_in_the_pass.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  4da8d355  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_seldons_one_lane_is_ninety_percent_busy_and_a_filing_takes_a_median_of_31_hours_to_close.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  2c1bbd23  accepted   ineligible on c2,c6,c7  cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the_cut_over_seldon_b.md
+      ok c1: {"state": "accepted", "source_file": "cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the_cut_over_seldon_b.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["docs/evidence/sel164/"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777354752, "probe": "statvfs", "reserved_bytes": 176822218}
+      NO c2: {"predecessors": 1, "unsatisfied": [{"id": "c6a5772e-b456-4363-9415-66c12bf37979", "state": "blocked"}]}
+      ok c3: {"addenda": [], "superseding": null}
+      ok c4: {"spend_header": "est. 0.1M tokens. Basis: applying a change another repository landed; no model calls of its own.", "declared_tokens": 100000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "none beyond git.", "network_kind": "none", "network_allowlist": []}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure)."}
+  6916f159  accepted   ineligible on c2,c6,c7  cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said.md
+      ok c1: {"state": "accepted", "source_file": "cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["seldon/core/qc.py", "seldon/core/dispatch.py", "seldon/commands/dispatch.py", "seldon/commands/dispatch_worktree.py", "seldon/commands/qc.py", "seldon.yaml", "tests/test_sel170_no_session_is_stopped_for_spend.py", "docs/evidence/sel170/"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777354752, "probe": "statvfs", "reserved_bytes": 176822218}
+      NO c2: {"predecessors": 1, "unsatisfied": [{"id": "6a2cb38c-20ca-46e3-8434-81fd6593ada1", "state": "proposed"}]}
+      ok c3: {"addenda": ["2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_01_one_kill_point_at_ten_times_the_estimate_as_a_parameter_and_a_kill_launches_an_investigation.md", "2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_02_the_estimate_is_corrected_by_the_record_and_the_series_is_fit_for_a_control_chart.md"], "superseding": null}
+      ok c4: {"spend_header": "est. 0.8M tokens. Basis: SEL-158's own size; the same files, a smaller change, and one whole-suite gate of 46 minutes inside the session.", "declared_tokens": 800000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "none", "network_kind": "none", "network_allowlist": []}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure: the dispatcher's in-process control)."}
+  6a2cb38c  proposed   ineligible on c2,c6,c7  cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md
+      ok c1: {"state": "proposed", "source_file": "cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["seldon/core/gate_plan.py", "seldon/core/gate_budget.py", "seldon.yaml", "docs/design/", "tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py", "docs/evidence/sel174/"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777297408, "probe": "statvfs", "reserved_bytes": 176822218}
+      ok c18: {"predecessors": [{"predecessor": "547a01c3-c1ca-48c9-bcc3-5c48457025e9", "name": "SEL-172 every child process a test starts imports the tree under test so the gate tests the branch and not main", "state": "completed", "record": "ooda_amended", "record_at": "2026-12-07T15:54:34.066159Z", "ooda_file": "cc_tasks/2026-12-06_SEL-172_every_child_process_a_test_starts_imports_the_tree_under_test_so_the_gate_tests_the_branch_and_not_main_OODA.md", "ooda_file_exists": false, "ooda_file_tracked": false, "completed_at": "2026-12-07T15:46:36.551802Z", "released_by": "ooda_amended"}]}
+      NO c2: {"predecessors": 2, "unsatisfied": [{"id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "state": "in_progress"}]}
+      ok c3: {"addenda": ["2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_01_range_from_long_run_statistics_and_a_monitored_hypothesis.md", "2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_02_land_the_code_with_the_parameter_off_do_not_switch_on_here.md", "2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_03_seed_s16_rejudged.md"], "superseding": null}
+      ok c4: {"spend_header": "est. 0.7M tokens. Basis: SEL-171's size; one more plan step in the same module, a replay, a decision addendum, and one gate.", "declared_tokens": 700000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "none", "network_kind": "none", "network_allowlist": []}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure: the merge gate)."}
+  1085a84c  proposed   ineligible on c2,c6,c7  cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md
+      ok c1: {"state": "proposed", "source_file": "cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["seldon/core/", "seldon/commands/", "seldon.yaml", "docs/design/", "docs/evidence/sel178/", "tests/test_sel178_a_coordinator_start_prints_the_record_for_its_handoff.py"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777432576, "probe": "statvfs", "reserved_bytes": 176822218}
+      NO c2: {"predecessors": 2, "unsatisfied": [{"id": "6916f159-7f89-45a7-b8b0-ed4109599561", "state": "accepted"}, {"id": "a8a6f9aa-3cfe-4352-ae16-d5318ba45c4e", "state": "proposed"}]}
+      ok c3: {"addenda": ["2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports_ADDENDUM_01_part_a_was_done_by_sel180_read_it_and_build_part_b.md"], "superseding": null}
+      ok c4: {"spend_header": "est. 0.7M tokens. Basis: SEL-176's shape (a prior-art read, a decision addendum, a small change with its tests, one gate), plus one recall measurement that makes no model calls.", "declared_tokens": 700000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "allowlist: www.anthropic.com, platform.claude.com, github.com, raw.githubusercontent.com", "network_kind": "allowlist", "network_allowlist": ["www.anthropic.com", "platform.claude.com", "github.com", "raw.githubusercontent.com"]}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure: recall and the prior-art search)."}
+  37cd455f  proposed   ineligible on c2,c6,c7  cc_tasks/2026-12-07_SEL-177R_the_recorder_is_tried_on_a_second_suite_whose_tests_read_data_files_on_a_separate_tree_with_its_own_seeds.md
+      ok c1: {"state": "proposed", "source_file": "cc_tasks/2026-12-07_SEL-177R_the_recorder_is_tried_on_a_second_suite_whose_tests_read_data_files_on_a_separate_tree_with_its_own_seeds.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["docs/evidence/sel177/"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777350656, "probe": "statvfs", "reserved_bytes": 176822218}
+      NO c2: {"predecessors": 2, "unsatisfied": [{"id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "state": "in_progress"}, {"id": "a8a6f9aa-3cfe-4352-ae16-d5318ba45c4e", "state": "proposed"}]}
+      ok c3: {"addenda": [], "superseding": null}
+      ok c4: {"spend_header": "est. 0.8M tokens. Basis: SEL-175's measurement run was the same shape (a clone, one whole recording, a seed check, evidence pages); this adds writing a seed set and a replay, and builds no code. Wall time is long and costs no tokens: one recording of 91 test files and one whole-suite judgement per seed.", "declared_tokens": 800000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "none", "network_kind": "none", "network_allowlist": []}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure: the merge gate)."}
+  a8a6f9aa  proposed   ineligible on c2,c6,c7  cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md
+      ok c1: {"state": "proposed", "source_file": "cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md", "file_exists": true, "git_tracked": true}
+      ok c10: {"declared": true, "exclusive": false, "resources": [], "paths": ["docs/design/", "docs/evidence/sel178/"]}
+      ok c11: {"worktree_dir": ".claude/worktrees", "named_by": "cli", "ignored": true}
+      ok c12: {"launch": "worktree", "ref": "main", "path": "/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/.claude/worktrees", "factor": 2, "footprint_bytes": 88411109, "need_bytes": 176822218, "free_bytes": 69777342464, "probe": "statvfs", "reserved_bytes": 176822218}
+      NO c2: {"predecessors": 1, "unsatisfied": [{"id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "state": "in_progress"}]}
+      ok c3: {"addenda": [], "superseding": null}
+      ok c4: {"spend_header": "est. 0.35M tokens (Part A of SEL-178R's 0.7M). Basis: SEL-176's shape (a prior-art read, a decision addendum, a small change with its tests, one gate), plus one recall measurement that makes no model calls.", "declared_tokens": 350000, "standing_band": 2000000, "band_ref": "../squiddy/squiddy/spend.yaml#job_token_cap_default"}
+      ok c5: {"network_header": "allowlist: www.anthropic.com, platform.claude.com, github.com, raw.githubusercontent.com", "network_kind": "allowlist", "network_allowlist": ["www.anthropic.com", "platform.claude.com", "github.com", "raw.githubusercontent.com"]}
+      NO c6: {"in_progress_claim": {"artifact_id": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "claimed_by": "dispatcher:HexagonMBP.local:58571", "claimed_at": "2026-12-07T15:55:34.714527+00:00"}, "lease_task": "a9499a5d-476f-45dd-88b0-9beba4bc904d", "lease_holder": "dispatcher:HexagonMBP.local:58571"}
+      NO c7: {"branch": "worktree-gentle-splashing-knuth", "configured_branch": "main", "dirty": false, "dirty_count": 0, "dirty_paths": []}
+      ok c8: {"enabled": true, "stop_file": ".seldon/DISPATCH_STOP", "stop_file_present": false}
+      ok c9: {"framework_layer": "none (machine infrastructure: recall and the prior-art search)."}

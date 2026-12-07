@@ -1,0 +1,9 @@
+qc loaded from: /Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/seldon/core/qc.py
+readings keys: ['seldon']
+worktree yaml at 2: ["/Users/brock/GitHub/seldon/.claude/worktrees/gentle-splashing-knuth/seldon.yaml: dispatch.max_parallel is 2 with no accepted record anchored at AD-037-R9 naming 'gentle-splashing-knuth' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"]
+dir named seldon at 2: []
+dispatch blocks the test globs from this worktree: 4
+   2026-10-19_DISP-001_worktree_name_capped 1
+   gentle-splashing-knuth 1
+   sq096-pass-ledger-fork 1
+   streamed-whistling-seal 1
