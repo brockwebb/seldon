@@ -1,0 +1,4 @@
+dispatch: release 66cda410c4e6 cannot read the configuration: dispatch.gate.coverage_map.record: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended) (AD-037-R32)
+release: promoted 66cda410c4e6698d47b0f1dd460d38d3403b2833 -> cb8ea887ec48d0cc66e94957ee3443ed4f0154fc (release_promoted)
+release: old releases NOT removed: the leases of seldon cannot be read: DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+dispatch: this pass ends after the promotion; the next starts on the promoted release, which reads the configuration or says why not (AD-037-R32)

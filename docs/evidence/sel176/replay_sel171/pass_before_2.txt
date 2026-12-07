@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/core/dispatch.py", line 1324, in load_dispatch_config
+    block[GP.CONFIG_KEY] = GP.load_gate_config(block.get(GP.CONFIG_KEY), block["gate_command"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/core/gate_plan.py", line 213, in load_gate_config
+    raise GateConfigError(f"dispatch.gate.coverage_map must be one of {list(COVERAGE_MAPS)}, got "
+seldon.core.gate_plan.GateConfigError: dispatch.gate.coverage_map must be one of ['none'], got {'table': 'docs/evidence/sel171/reach_table.json.gz', 'copies': {'seldon_gate_recorder.py': 'seldon/core/gate_recorder_plugin.py'}, 'forced': ['docs/evidence/sel163/tools/hook/**', 'docs/evidence/sel163/tools/reach_run.py', 'docs/evidence/sel163/tools/reach.toml', 'docs/evidence/sel163/tools/reads_rebuild.py', 'docs/evidence/sel171/tools/make_table.py', '.githooks/**', 'scripts/**/*.sh', 'governed/**/*.sh'], 'source_readers': {'tests/test_after_header.py': ['seldon/commands/cc.py'], 'tests/test_precedence.py': ['seldon/commands/verify.py'], 'tests/test_sel040_addendum_files_and_launch_premises.py': ['seldon/commands/dispatch.py', 'seldon/commands/dispatch_stations.py'], 'tests/test_sel065_seven_filings.py': ['seldon/core/returns.py'], 'tests/test_sel072_part_b.py': ['seldon/commands/dispatch_worktree.py'], 'tests/test_sel075_parallel_ruling.py': ['seldon/commands/dispatch_worktree.py'], 'tests/test_sel083_held_reservation_remedy.py': ['seldon/commands/dispatch_lane.py'], 'tests/test_sel088_held_fail_gets_verdict_work.py': ['seldon/commands/dispatch.py', 'seldon/commands/dispatch_worktree.py'], 'tests/test_sel100_verdict_work_per_family.py': ['seldon/commands/cc.py'], 'tests/test_sel101_part_a.py': ['seldon/core/graph.py']}, 'max_age_s': 172800}: SEL-041 measured testmon on seldon's suite and did not ship the arm (its RESULT, Part C)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/__main__.py", line 26, in <module>
+    main()
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1157, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/cli.py", line 83, in main
+    return super().main(args, *rest, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1078, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1688, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1688, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1434, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 783, in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/commands/dispatch.py", line 998, in dispatch_once
+    cfg = D.load_dispatch_config(project_dir, config)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay/releases/c73a75ece7c3dcd5c6084374420923303cfbea96/seldon/core/dispatch.py", line 1326, in load_dispatch_config
+    raise DispatchConfigError(str(exc)) from exc
+seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map must be one of ['none'], got {'table': 'docs/evidence/sel171/reach_table.json.gz', 'copies': {'seldon_gate_recorder.py': 'seldon/core/gate_recorder_plugin.py'}, 'forced': ['docs/evidence/sel163/tools/hook/**', 'docs/evidence/sel163/tools/reach_run.py', 'docs/evidence/sel163/tools/reach.toml', 'docs/evidence/sel163/tools/reads_rebuild.py', 'docs/evidence/sel171/tools/make_table.py', '.githooks/**', 'scripts/**/*.sh', 'governed/**/*.sh'], 'source_readers': {'tests/test_after_header.py': ['seldon/commands/cc.py'], 'tests/test_precedence.py': ['seldon/commands/verify.py'], 'tests/test_sel040_addendum_files_and_launch_premises.py': ['seldon/commands/dispatch.py', 'seldon/commands/dispatch_stations.py'], 'tests/test_sel065_seven_filings.py': ['seldon/core/returns.py'], 'tests/test_sel072_part_b.py': ['seldon/commands/dispatch_worktree.py'], 'tests/test_sel075_parallel_ruling.py': ['seldon/commands/dispatch_worktree.py'], 'tests/test_sel083_held_reservation_remedy.py': ['seldon/commands/dispatch_lane.py'], 'tests/test_sel088_held_fail_gets_verdict_work.py': ['seldon/commands/dispatch.py', 'seldon/commands/dispatch_worktree.py'], 'tests/test_sel100_verdict_work_per_family.py': ['seldon/commands/cc.py'], 'tests/test_sel101_part_a.py': ['seldon/core/graph.py']}, 'max_age_s': 172800}: SEL-041 measured testmon on seldon's suite and did not ship the arm (its RESULT, Part C)

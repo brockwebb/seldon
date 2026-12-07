@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-037-R32
+date: '2026-12-07'
+decided_by: cc:029bd3b7
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_13_a_configuration_value_the_running_release_cannot_read_does_not_stop_seldons_pass_promoting_the_release_that_can.md:126: AD-037-R32'
+- docs/evidence/sel176/README.md
+reason: 'SEL-176: AD-037 ADDENDUM 13, AD-037-R32; replays of SEL-171 and SEL-175 confirm (docs/evidence/sel176)'
+kind: decision
+status: accepted
+statement: When the running release cannot read a project's `dispatch:` block, `dispatch once` prints one line naming the key(s) and the release, writes one `dispatch_config_unreadable` record per condition, and, in seldon's own checkout with the kill switch off and under the pass lease, runs the release step on the block's `enabled`, `stop_file`, `lease_file` and `branch` (and `notify` when valid) alone; the pass ends 0 when it promoted a release and otherwise re-raises, so a value no release reads still ends rc=1
+source:
+  path: docs/design/AD-037_ADDENDUM_13_a_configuration_value_the_running_release_cannot_read_does_not_stop_seldons_pass_promoting_the_release_that_can.md
+  lines:
+  - 126
+  - 133
+  sha256: aa3a25b7f631f55b61a7601fc8389d8dca011d9591a224bea1fe856cf25d9e8e
+  text: |-
+    - **AD-037-R32. When the running release cannot read a project's `dispatch:` block, `dispatch once` prints one line naming the key(s) and the release, writes one `dispatch_config_unreadable` record per condition, and, in seldon's own checkout with the kill switch off and under the pass lease, runs the release step on the block's `enabled`, `stop_file`, `lease_file` and `branch` (and `notify` when valid) alone; the pass ends 0 when it promoted a release and otherwise re-raises, so a value no release reads still ends rc=1.**
+      The key is read from the refusal's message (`unreadable_keys`: `dispatch.<path>`, joined to each name an `unknown
+      key(s)` list gives); the record carries the message, `key`, `keys`, `release` (12 characters, or `live checkout`),
+      `release_sha` and `code`. A condition is the (keys, release, message) triple, held in `config_unreadable.json` beside
+      the pass lease; the first pass that reads the block removes it and prints one line. A record the store cannot take
+      is printed and retried by the next pass; it does not stop the promotion. A dry run prints the line only. Nothing
+      else of a pass runs on the view: no sweep, reconcile, cadence or launch. The pass's `outcome` is `refused`,
+      `outcome_detail` `config_unreadable`. No stop, alert or notification is added: the record is the sensor.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_13_a_configuration_value_the_running_release_cannot_read_does_not_stop_seldons_pass_promoting_the_release_that_can.md
+  anchor: AD-037-R32
+consumer:
+- cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting_the_release_that_can.md
+written_by: seldon decision 0.1.0
+provisional_id: 4cddf9f4e8a3e04bee8501b4d9ba1163104d74df817a3117a8fad48d0f7ee949

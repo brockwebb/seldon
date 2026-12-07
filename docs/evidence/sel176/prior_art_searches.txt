@@ -1,0 +1,654 @@
+=== query: parallel change  arm: --internal
+internal search: 'parallel change'  (59 hit(s), 4.267 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+     8.481  ai-readiness-kg:docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md:19  (lines 19-19)
+     8.463  ai-readiness-kg:docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md:45  (lines 45-46)
+     8.348  hazbrief-mcp:CLAUDE.md:153  (lines 153-165)
+     6.768  arnold:docs/research/benchmark-battery-literature-review.md:46  (lines 46-54)
+     6.414  arnold:docs/2026-06-08_failure-mode-taxonomy.md:3  (lines 3-6)
+     6.374  seldon:docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:20  (lines 20-39)
+
+Receipts:
+- internal receipt: query "parallel change" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:20, docs/design/AD-037_ADDENDUM_10_the_demand_condition_is_withdrawn_an_opt_in_states_its_baseline_and_the_disk_preflight_reserves_running_sessions.md:19, docs/decisions/register/00506_seldon-ad-037-r9_amend.yaml:1, docs/decisions/register/00271_seldon-ad-037-r9_amend.yaml:1, docs/decisions/register/00100_seldon-ad-024_amend.yaml:1, docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md:120
+- internal receipt: query "parallel change" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/EXTRACTION_DESIGN_SPEC.md:417
+- internal receipt: query "parallel change" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md:19, docs/design/2026-10-06_DN-013_parallelism_known_endpoints_and_prose.md:45
+- internal receipt: query "parallel change" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits docs/research/benchmark-battery-literature-review.md:46, docs/2026-06-08_failure-mode-taxonomy.md:3, docs/decisions/register/00010_arnold-adr-010_accept.yaml:61, docs/decisions/register/00010_arnold-adr-010_accept.yaml:130, docs/research/benchmark-battery-literature-review.md:146, docs/decisions/register/00205_arnold-adr-015_amend.yaml:1
+- internal receipt: query "parallel change" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "parallel change" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/2026-06-21_labnote_bridge-ensemble-FINAL-design.md:435, docs/tevv/context/A2.txt:1, docs/rebuild_probe/manifest_v2.yaml:3507
+- internal receipt: query "parallel change" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "parallel change" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits CLAUDE.md:153, docs/FUTURE_WORK.md:77, CLAUDE.md:66, docs/FUTURE_WORK.md:85, docs/design/2026-11-23_DN-030_ADDENDUM_03_what_hz24_decided_and_what_the_submission_night_showed.md:35, handoffs/2026-11-25_desktop_hz25_close_gate_38_min_slices_declared_not_merged_blast_radius_rule_recorded.md:19
+- internal receipt: query "parallel change" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "parallel change" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "parallel change" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits docs/decisions/register/00095_factory-f-061_amend.yaml:1, handoffs/2026-11-29_FCT-9_after_action_read_against_held_work_spend_is_the_coordinators_root_cause_first_five_queues_in_parallel_burn_to_tuesday_noon.md:384, docs/design/2026-11-29_DN-009_what_fct9_settled_spend_root_cause_parallel_work_and_what_the_after_action_found.md:87, handoffs/2026-12-01_FCT-11_causes_before_fixes_the_week_at_98_per_cent_parallel_at_two_and_the_factory_must_find_its_own_stuck_work.md:19, handoffs/2026-12-01_FCT-11_causes_before_fixes_the_week_at_98_per_cent_parallel_at_two_and_the_factory_must_find_its_own_stuck_work.md:308, docs/design/2026-12-01_DN-012_what_runs_in_parallel_and_what_in_series_is_decided_from_a_dependency_and_blast_radius_graph.md:136
+EXIT 0
+=== query: parallel change  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'parallel change'  (47 hit(s), 30.7 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 47 row(s)
+    doc_omg_sysml_v2_1  'If the keyword parallel is added to a state definition or usage, just before the body part, then that state definition o'
+    doc_sw_requiem_1  '✅ Parallel loading for performance'
+    ilyas2022saga  'Figure 5: A parallel knowledge graph construction pipeline.'
+    arxiv_2406_14325  '96. Pouchard, L., Lin, Y., Van Dam, H.: Replicating Machine Learning Experiments in Materials Science. In: Parallel Comp'
+    doc_omg_kerml_1  'This covers changes in feature values of occurrences. Change execution requires creating additional atoms for the period'
+    nygard2011adr  'Blindly change it.'
+    arxiv_2104_03986  'of accurately-aligned parallel XML files in multiple languages. For our experiments, we use the English-Deutsch subset. '
+    doc_who_trs1033_annex4_1  '4.2.18 Changes to an in-house system or to its operation should be made in accordance with change control procedures.'
+    doc_sw_openfasttrace_ug_introduction_concepts_and_terms  'If you change a requirement that lists all browsers that an HTML export needs to be compatible with, you made a semantic'
+    amodei2016concrete  "[91] Song Liu et al. 'Change-point detection in time-series data by relative density-ratio estimation'. In: Neural Netwo"
+    doc_sw_doorstop_1  ' REQ012 Change management '
+    lehman2020creativity  '55. Goldsby HJ, Dornhaus A, Kerr B, Ofria C. Task-switching costs promote the evolution of division of labor and shifts '
+    doc_nasa_swe_072_1  'e. Software Change Reports.'
+    gotel1994traceability  'Slow realisation (and deterioration as a result) of change, as the  most  time-consuming  and  erroneous  part  is  ofte'
+    doc_premis_3_0_1  'In  the  PREMIS  Data  Dictionary  the  information  needed  to  verify  fixity  (that  an  object  is unchanged since s'
+    doc_sw_cog_1  'The --diff option will show a unified diff of the change that caused\n--check to fail.'
+    yu2026multiagentmemory  'The problem compounds in multi-agent settings, where multiple agents concurrently read from and write to shared memory. '
+    xiong2026alma  'Computes similarity between two embeddings asynchronously. - await Embedding.compute_one_to_group_similarity(emb: List[f'
+    ilyas2023growing  "Sync. When possible, a user's personal knowledge graph should be consistent across their devices. This involves privatel"
+    doc_sw_openfasttrace_ug_reference_oft_command_line  'You can change the output color scheme.'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 41 row(s)
+    lesson:2026-02-22_arXiv_2505_16421  'Parallel Trajectory Rollout   Reward'
+    lesson:2026-02-22_arXiv_2302_01560  'Parallel Goals = 4'
+    lesson:2026-02-22_arXiv_2503_09567  '6.1.2 Parallel Scaling'
+    lesson:2026-02-22_arXiv_2510_18866  'All update queues established  → parallel fupdate()'
+    lesson:2026-02-22_arXiv_2505_14996  'Example: [CoT] (sub-task 1) → [Debate] (sub-task 2) → [CoT → Self-Refine] (sub-task 3).  * Parallel connection: Multiple'
+    lesson:2026-08-25_arXiv_2607_02771  'E. Parallel Scalability (Preliminary)'
+    lesson:2026-02-22_arXiv_2509_08827  'Tong Zheng, Hongming Zhang, Wenhao Yu, Xiaoyang Wang, Xinyu Yang, Runpeng Dai, Rui Liu,  Huiwen Bao, Chengsong Huang, He'
+    lesson:2026-02-22_arXiv_2506_04405  'through parallel execution of'
+    lesson:2026-02-01_arXiv_2409_19606  '(b) Parallel Arrangement   ='
+    lesson:2026-02-21_arXiv_1904_10509  'Parallel Multiscale (Reed et al., 2017) 3.7  Glow (Kingma & Dhariwal, 2018) 3.81'
+    lesson:2026-02-22_arXiv_2503_22732  'with parallel recurrent core'
+    lesson:2026-02-22_arXiv_2504_13171  '# Parallel Sleep-time Compute  gpt-4o-mini, 1 parallel sleep-time compute  gpt-4o-mini, 2 parallel sleep-time compute  g'
+    lesson:2026-02-22_arXiv_2508_20018  ', thereby increasing  training efficiency. As shown in Fig. 7(b), parallel updates can achieve performance comparable to'
+    lesson:2026-02-22_arXiv_2501_12599  'The worker in Megatron converts the owned checkpoints into the Hugging Face format in shared memory. This  conversion al'
+    lesson:2026-02-01_arXiv_2204_02311  'The parallel formulation results in roughly 15% faster training speed at large scales, since the MLP  and Attention inpu'
+    lesson:2026-02-22_arXiv_2503_22678  'Change in Accuracy (%)  Accuracy Change Due to Bias  Mistral'
+    lesson:2026-02-03_arXiv_2005_14165  'Rewon Child and Mark Chen developed an early version of our model-parallel strategy.  Rewon Child and Scott Gray contrib'
+    lesson:2026-06-16_arXiv_2605_31468  'parallel path  explorer'
+    lesson:2026-02-22_arXiv_2503_03686  '- For example, if the multi-agent system is in a parallel structure (e.g., 5 parallel agents generate answer and 1 agent'
+    lesson:2026-02-22_arXiv_2503_18102  'access to incremental discoveries via AgentRxiv. Notably, early accuracy milestones in parallel  experimentation, such a'
+
+Receipts:
+- library receipt: query "parallel change" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_sysml_v2_1#b1111:407089-407329, doc_omg_sysml_v2_1#b1080:401738-402094, doc_omg_sysml_v2_1#b2888:699665-699817, doc_sw_requiem_1#b37:2625-2659, ilyas2022saga#b88:30048-30107, ilyas2022saga#b84:27911-28312, ilyas2022saga#b75:25366-25950, arxiv_2406_14325#b218:87036-87211, arxiv_2406_14325#b98:51488-52007, doc_omg_kerml_1#b6275:920693-921107, doc_omg_kerml_1#b5296:808239-808453, doc_omg_kerml_1#b3679:700759-701390, nygard2011adr#b30:1901-1919, arxiv_2104_03986#b115:46589-46987, arxiv_2104_03986#b220:80329-80662, arxiv_2104_03986#b186:69453-69763, doc_who_trs1033_annex4_1#b912:296251-296368, doc_who_trs1033_annex4_1#b1220:344822-344867, doc_who_trs1033_annex4_1#b1060:315395-315605, doc_sw_openfasttrace_ug_introduction_concepts_and_terms#b33:2796-2961, amodei2016concrete#b241:100759-100904, amodei2016concrete#b114:64460-64924, amodei2016concrete#b126:75182-76015, doc_sw_doorstop_1#b62:1129-1155, lehman2020creativity#b227:104912-105124, lehman2020creativity#b151:77905-78209, lehman2020creativity#b238:106339-106452, doc_nasa_swe_072_1#b571:98666-98693, doc_nasa_swe_072_1#b282:44650-44914, doc_nasa_swe_072_1#b253:40086-40441, gotel1994traceability#b117:39400-39573, gotel1994traceability#b68:24771-25021, gotel1994traceability#b155:49451-49604, doc_premis_3_0_1#b795:366817-367760, doc_premis_3_0_1#b230:76746-77916, doc_premis_3_0_1#b860:388715-389775, doc_sw_cog_1#b45:5920-6005, yu2026multiagentmemory#b49:7664-8528, yu2026multiagentmemory#b47:6849-7342, yu2026multiagentmemory#b36:4119-4569, xiong2026alma#b401:125423-125869, xiong2026alma#b97:47582-47938, xiong2026alma#b315:102703-102780, ilyas2023growing#b73:25582-26639, ilyas2023growing#b15:3746-3983, ilyas2023growing#b86:32858-33111, doc_sw_openfasttrace_ug_reference_oft_command_line#b65:3422-3461
+- library receipt: query "parallel change" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2505_16421#p3:70:402-438, lesson:2026-02-22_arXiv_2505_16421#p4:146:3884-4623, lesson:2026-02-22_arXiv_2302_01560#p9:182:129-147, lesson:2026-02-22_arXiv_2302_01560#p9:181:90-127, lesson:2026-02-22_arXiv_2302_01560#p8:170:2980-3258, lesson:2026-02-22_arXiv_2503_09567#p25:481:0-22, lesson:2026-02-22_arXiv_2503_09567#p5:135:3002-3018, lesson:2026-02-22_arXiv_2503_09567#p8:202:295-304, lesson:2026-02-22_arXiv_2510_18866#p17:287:2320-2371, lesson:2026-02-22_arXiv_2510_18866#p5:71:2530-3310, lesson:2026-02-22_arXiv_2505_14996#p18:383:2185-2382, lesson:2026-02-22_arXiv_2505_14996#p18:380:1726-1940, lesson:2026-08-25_arXiv_2607_02771#p9:174:1140-1177, lesson:2026-08-25_arXiv_2607_02771#p6:94:2731-2754, lesson:2026-08-25_arXiv_2607_02771#p6:95:2756-3856, lesson:2026-02-22_arXiv_2509_08827#p118:1335:1473-1717, lesson:2026-02-22_arXiv_2509_08827#p117:1328:3041-3284, lesson:2026-02-22_arXiv_2506_04405#p3:54:4264-4293, lesson:2026-02-01_arXiv_2409_19606#p5:178:1226-1254, lesson:2026-02-01_arXiv_2409_19606#p10:354:1996-2553, lesson:2026-02-01_arXiv_2409_19606#p13:387:46-211, lesson:2026-02-21_arXiv_1904_10509#p8:199:709-789, lesson:2026-02-22_arXiv_2503_22732#p22:476:1724-1752, lesson:2026-02-22_arXiv_2503_22732#p19:414:2171-2215, lesson:2026-02-22_arXiv_2503_22732#p51:1263:500-714, lesson:2026-02-22_arXiv_2504_13171#p10:199:226-728, lesson:2026-02-22_arXiv_2504_13171#p25:371:1216-1902, lesson:2026-02-22_arXiv_2508_20018#p23:577:1548-1906, lesson:2026-02-22_arXiv_2508_20018#p18:496:647-1075, lesson:2026-02-22_arXiv_2501_12599#p11:260:291-848, lesson:2026-02-01_arXiv_2204_02311#p5:66:2368-2736, lesson:2026-02-01_arXiv_2204_02311#p5:64:2262-2313, lesson:2026-02-01_arXiv_2204_02311#p5:62:1293-2208, lesson:2026-02-22_arXiv_2503_22678#p8:96:1039-1099, lesson:2026-02-03_arXiv_2005_14165#p42:434:1337-1485, lesson:2026-06-16_arXiv_2605_31468#p11:115:245-268, lesson:2026-02-22_arXiv_2503_03686#p23:540:863-1284, lesson:2026-02-22_arXiv_2503_03686#p15:380:2411-2490, lesson:2026-02-22_arXiv_2503_18102#p12:64:54-662, lesson:2026-02-22_arXiv_2503_18102#p12:67:3175-4071, lesson:2026-02-22_arXiv_2503_18102#p11:62:2782-2973
+EXIT 0
+=== query: expand and contract  arm: --internal
+internal search: 'expand and contract'  (3 hit(s), 4.56 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+     2.181  squiddy:docs/EXTRACTION_DESIGN_SPEC.md:67  (lines 67-77)
+     1.603  arnold:docs/decisions/REGISTER.md:10  (lines 10-314)
+     1.566  seldon:docs/decisions/REGISTER.md:9  (lines 9-647)
+
+Receipts:
+- internal receipt: query "expand and contract" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "expand and contract" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/EXTRACTION_DESIGN_SPEC.md:67
+- internal receipt: query "expand and contract" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "expand and contract" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "expand and contract" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "expand and contract" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "expand and contract" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "expand and contract" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "expand and contract" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "expand and contract" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "expand and contract" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits none
+EXIT 0
+=== query: expand and contract  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'expand and contract'  (44 hit(s), 25.575 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 44 row(s)
+    doc_sw_openfasttrace_ug_reference_oft_command_line  '* `expand` - show details'
+    doc_who_trs1033_annex4_1  '7.1. The selection of a contract acceptor should be done in accordance with an authorized procedure. The outsourcing of '
+    doc_nasa_swe_072_1  'c. Develop the software product or obtain the software service through contract.'
+    liang2026skillnet  'Skill Contracts. For each skill, its stated capability, use conditions, inputs, and outputs are extracted into a source '
+    amodei2016concrete  'The second perspective is machine learning with contracts - in this perspective, one would like to construct machine lea'
+    doc_rfc9162_1  '   Violation of the MMD contract is detected by log clients requesting a\n   Merkle inclusion proof (Section 5.4) for eac'
+    doc_w3c_prov_o_1  ' Table 3: Qualification Property and Qualified Influence Class used to qualify an Expanded Property.'
+    zhang2026rlm  'Compaction agent. Following Sun et al. [2025], Wu et al. [2025], Yu et al. [2025], we consider an iterative agent that c'
+    doc_omg_reqif_1_2_1  'Clause 7.4.1 describes the relevant roles in the scenarios. Sub clauses 7.4.2 and 7.4.3 outline the two exchange scenari'
+    lehman2020creativity  'In 2000 the group formed a record label named J13 Records. A distribution contract was drawn up and signed with Universa'
+    ilyas2022saga  'Saga uses modern ML over graph-structured data to enable functionalities such as fact ranking , fact verification , and '
+    fuchss2025lissa  'In the future, we aim to expand our LiSSA approach in several ways. Our findings show that our current fine-grained mapp'
+    zhuge2024agentjudge  '"step_execution_time": 2.318861961364746 }, "accumulated_usage": { "accumulated_cost": 0.07529500000000001, "accumulated'
+    doc_premis_3_0_1  'Semantic unit: Semantic components; 4.1.4.1 licenseDocumentationIdentifier: 4.1.4.1.1 licenseDocumentationIdentifierType'
+    doc_sw_madr_1  '3. Commit ("Update examples and decisions") and push. Possibly as pull request.'
+    clark2014micropublications  'o the SupportGraph is expanded and now adds connections to C1.1 \xa0and \xa0C2.1 .'
+    nasa_oig_ig_12_012  '3. Increase collaboration and facilitate knowledge creation and sharing of lessons learned.'
+    arxiv_2104_03986  '[49] George Papadakis, George Papastefanatos, Themis Palpanas, and Manolis Koubarakis. 2016. Scaling Entity Resolution t'
+    doc_omg_kerml_1  'checkConstructorExpressionResultFeatureRedefnition constraint, the source is an ownedFeature of the result parameter of '
+    gotel1994traceability  'Yield  improvements  in  quality,  as  previously  closed  issues (even decisions about how to conduct the RE exercise i'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 45 row(s)
+    lesson:2026-02-22_arXiv_2309_17179  'Expand'
+    lesson:2026-06-16_arXiv_2602_09801  'Expand with'
+    lesson:2026-02-22_arXiv_2507_15061  '(T) = Expand(q'
+    lesson:2026-02-22_arXiv_2504_16728  '6: EXPAND(nleaf, A)'
+    lesson:2026-07-09_arXiv_2602_06448  '(Expand Principle Set)'
+    lesson:2026-02-22_arXiv_2503_11586  'Expand by '
+    lesson:2026-02-22_arXiv_2305_03495  '5: C ← C ∪ Expand(p)'
+    lesson:2026-02-22_arXiv_2407_21358  'EXPAND_KG'
+    lesson:2026-05-09_arXiv_2602_22302  '• Parsing and validation: Loads contract specifications, validates structure and semantics,  produces typed contract obj'
+    lesson:2026-02-22_arXiv_2412_12119  'Expand from node <root>:  <root g3d6>'
+    lesson:2026-01-23_arXiv_2601_08815  '4.1 Contract Definition'
+    lesson:2026-02-22_arXiv_2505_02322  'for p ← 1 to P do  Expand nodes: {s  p'
+    lesson:2026-02-22_arXiv_2410_14052  '[Expand Leaf Node]'
+    lesson:2026-08-25_arXiv_2606_28856  "TRISH's Enhancing eXploration Platforms and ANalog Definition (EXPAND) Database and  Biorepository, opened in March 2026"
+    lesson:2026-03-17_arXiv_2603_04448  'Contract'
+    lesson:2026-03-17_10_18653_v1_2025_acl_short_33  'function EXPAND(node)  optimization ← CHOOSE_UNTRIED_OPTIMIZATION(node)  new_node ← APPLY_OPTIMIZATION(node, optimizatio'
+    lesson:2026-02-22_arXiv_2311_04254  '(a) Select (b) Expand & Evaluate (c) Backpropagation '
+    lesson:2026-02-13_arXiv_2512_24601  '## Output contract'
+    lesson:2026-02-22_arXiv_2407_16252  'Contract Law'
+    lesson:2026-02-22_arXiv_2507_21206  'Agentic Web  Contract '
+
+Receipts:
+- library receipt: query "expand and contract" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_sw_openfasttrace_ug_reference_oft_command_line#b47:2696-2721, doc_who_trs1033_annex4_1#b1261:351483-351949, doc_who_trs1033_annex4_1#b1172:332810-333205, doc_who_trs1033_annex4_1#b1264:352797-353008, doc_nasa_swe_072_1#b261:41668-41748, doc_nasa_swe_072_1#b952:176551-176617, doc_nasa_swe_072_1#b68:3317-3902, liang2026skillnet#b162:67728-68013, liang2026skillnet#b188:81785-83216, liang2026skillnet#b194:84073-84795, amodei2016concrete#b127:76017-77429, amodei2016concrete#b101:54628-55045, doc_rfc9162_1#b615:113570-113863, doc_rfc9162_1#b669:125151-125261, doc_rfc9162_1#b49:12348-12560, doc_w3c_prov_o_1#b326:36826-36926, zhang2026rlm#b48:17192-17760, zhang2026rlm#b121:59613-59793, zhang2026rlm#b11:2613-3572, doc_omg_reqif_1_2_1#b159:49635-50075, doc_omg_reqif_1_2_1#b157:48778-49186, doc_omg_reqif_1_2_1#b316:74164-74387, lehman2020creativity#b130:67043-67671, ilyas2022saga#b143:55901-56815, ilyas2022saga#b47:15404-15506, ilyas2022saga#b48:15508-15700, fuchss2025lissa#b164:67646-68717, fuchss2025lissa#b214:82186-82524, zhuge2024agentjudge#b363:99908-102834, zhuge2024agentjudge#b196:55142-55365, doc_premis_3_0_1#b683:301767-303201, doc_premis_3_0_1#b285:93510-93819, doc_premis_3_0_1#b288:94271-94790, doc_sw_madr_1#b41:4856-4935, clark2014micropublications#b292:69171-69247, clark2014micropublications#b271:67347-67794, clark2014micropublications#b359:86498-86656, nasa_oig_ig_12_012#b54:17543-17634, arxiv_2104_03986#b228:82655-83204, arxiv_2104_03986#b219:80068-80327, doc_omg_kerml_1#b3357:624795-625159, doc_omg_kerml_1#b2648:532495-533831, doc_omg_kerml_1#b6141:891605-891929, gotel1994traceability#b77:28205-28456
+- library receipt: query "expand and contract" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2309_17179#p2:16:167-173, lesson:2026-02-22_arXiv_2309_17179#p15:373:3361-3398, lesson:2026-02-22_arXiv_2309_17179#p15:365:2960-2996, lesson:2026-06-16_arXiv_2602_09801#p6:87:487-498, lesson:2026-06-16_arXiv_2602_09801#p29:339:283-433, lesson:2026-06-16_arXiv_2602_09801#p27:304:0-240, lesson:2026-02-22_arXiv_2507_15061#p6:93:299-313, lesson:2026-02-22_arXiv_2507_15061#p8:137:1065-1385, lesson:2026-02-22_arXiv_2507_15061#p8:129:921-940, lesson:2026-02-22_arXiv_2504_16728#p5:54:1783-1802, lesson:2026-02-22_arXiv_2504_16728#p5:62:2227-2393, lesson:2026-07-09_arXiv_2602_06448#p3:30:250-272, lesson:2026-07-09_arXiv_2602_06448#p2:9:0-176, lesson:2026-02-22_arXiv_2503_11586#p20:478:193-203, lesson:2026-02-22_arXiv_2503_11586#p20:493:1049-1495, lesson:2026-02-22_arXiv_2305_03495#p3:28:1258-1278, lesson:2026-02-22_arXiv_2305_03495#p3:36:2056-2392, lesson:2026-02-22_arXiv_2305_03495#p3:64:3855-4067, lesson:2026-02-22_arXiv_2407_21358#p3:78:75-84, lesson:2026-02-22_arXiv_2407_21358#p4:99:244-307, lesson:2026-02-22_arXiv_2407_21358#p16:350:2181-2410, lesson:2026-05-09_arXiv_2602_22302#p22:387:1059-1184, lesson:2026-05-09_arXiv_2602_22302#p19:352:2494-2780, lesson:2026-05-09_arXiv_2602_22302#p20:361:2475-2803, lesson:2026-02-22_arXiv_2412_12119#p7:180:340-377, lesson:2026-02-22_arXiv_2412_12119#p23:523:889-928, lesson:2026-02-22_arXiv_2412_12119#p5:87:774-886, lesson:2026-01-23_arXiv_2601_08815#p6:50:566-589, lesson:2026-01-23_arXiv_2601_08815#p16:194:714-1312, lesson:2026-01-23_arXiv_2601_08815#p8:82:936-1826, lesson:2026-02-22_arXiv_2505_02322#p4:108:3121-3159, lesson:2026-02-22_arXiv_2410_14052#p2:17:299-317, lesson:2026-02-22_arXiv_2410_14052#p14:235:1237-1262, lesson:2026-08-25_arXiv_2606_28856#p15:353:1583-1704, lesson:2026-08-25_arXiv_2606_28856#p25:490:2025-2103, lesson:2026-08-25_arXiv_2606_28856#p26:520:1112-1398, lesson:2026-03-17_arXiv_2603_04448#p21:364:94-102, lesson:2026-03-17_arXiv_2603_04448#p17:284:1394-1681, lesson:2026-03-17_arXiv_2603_04448#p19:319:55-64, lesson:2026-03-17_10_18653_v1_2025_acl_short_33#p11:191:641-807, lesson:2026-02-22_arXiv_2311_04254#p4:61:0-53, lesson:2026-02-13_arXiv_2512_24601#p26:421:179-197, lesson:2026-02-22_arXiv_2407_16252#p4:133:3915-3927, lesson:2026-02-22_arXiv_2407_16252#p12:286:109-394, lesson:2026-02-22_arXiv_2507_21206#p27:306:0-22
+EXIT 0
+=== query: backward compatible configuration rollout  arm: --internal
+internal search: 'backward compatible configuration rollout'  (0 hit(s), 3.85 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+
+Receipts:
+- internal receipt: query "backward compatible configuration rollout" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "backward compatible configuration rollout" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits none
+EXIT 0
+=== query: backward compatible configuration rollout  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'backward compatible configuration rollout'  (44 hit(s), 24.296 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 44 row(s)
+    doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle  'This project uses [semantic versioning](https://semver.org/). Versions with the same major version are guaranteed to be '
+    doc_nasa_swe_072_1  'Computer Software Configuration Item. An aggregation of software that is designated for configuration management and tre'
+    zhang2026rlm  'Figure 4: (a) On OOLONG, we report the performance of RLM(GPT-5) by varying the in-context examples provided in the syst'
+    doc_sw_openfasttrace_ug_reference_input_format_support  '* Configuration files (`.cfg`, `.conf`, `.ini`)'
+    fuchss2025lissa  '0 . 249 ). Again, the best configuration in this case is the same as for the smaller projects: CoT prompt without prepro'
+    doc_sw_sphinx_needs_1  'Configuration'
+    xiong2026alma  'When performing Deployment Phase with distribution shift tasks, memory state is further updated sequentially using the c'
+    doc_sw_sphinx_needs_2  'Configuration'
+    doc_omg_sysml_v2_1  'Note. If the part definition Vehicle is modified, the modification will propagate down through the specializations descr'
+    doc_w3c_prov_o_1  ' Table 6: Intersecting OWL2 RL compatible domains/ranges'
+    doc_sw_strictdoc_1  ' Project tree configuration'
+    gotel1994traceability  '[48] Ramamoorthy, C.V., Garg, V. & Prakash, A. (1988). Support for Reusability in Genesis, IEEE Transactions on Software'
+    liang2026skillnet  'Maintainability: Measures the modularity and composability of skills, ensuring they can be locally updated without disru'
+    lehman2020creativity  '90. Chrabaszcz P, Loshchilov I, Hutter F. Back to Basics: Benchmarking Canonical Evolution Strategies for Playing Atari.'
+    amodei2016concrete  "[75] Jean-Baptiste Jeannin et al. 'A formally verified hybrid system for the next-generation airborne collision avoidanc"
+    doc_who_trs1033_annex4_1  '■■ security, cybersecurity, access and configuration control;'
+    doc_sw_openfasttrace_ug_installation_installation  '*   **Build Environment Plugins**: If you want to integrate requirement tracing into your automated build pipeline (e.g.'
+    ilyas2022saga  "Figure 10: An overview of the batch deployment architecture and main components of Saga's NERD stack."
+    doc_rfc8493_1  '   [LC-CONFORMANCE-SUITE]\n              The Library of Congress, "Test cases for validating Bagit\n              Implemen'
+    doc_premis_3_0_1  'Because  experience  of  digital  preservation  practices  and  implementing  PREMIS  has  grown across  the  community '
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 50 row(s)
+    lesson:2026-02-22_arXiv_2504_13958  'Rollout Configuration'
+    lesson:2026-03-17_arXiv_2512_17102  '3.2.2 Sequential Rollout'
+    lesson:2026-02-22_arXiv_2508_15144  'Async Rollout Service'
+    lesson:2026-02-22_arXiv_2503_09501  'We test different rollout configurations:'
+    lesson:2026-02-22_arXiv_2506_15841  '1: Initialize rollout sequence y ← ∅'
+    lesson:2026-02-22_arXiv_2506_02718  'mk,i denotes the group identifier associated with  each rollout, as determined by a specific group  rollout sampling alg'
+    lesson:2026-02-22_arXiv_2501_12599  'partial rollout  partial rollout  (b) Partial Rollout  Figure 3: Large Scale Reinforcement Learning Training System for '
+    lesson:2026-02-22_arXiv_2507_20534  '3.3.4 Agentic Rollout'
+    lesson:2026-02-21_arXiv_2509_24704  'SFT, GRPO, DPO, etc.  Rollout'
+    lesson:2026-02-22_arXiv_2501_12948  'Rollout'
+    lesson:2026-02-22_arXiv_2504_11536  'Rollout'
+    lesson:2026-02-22_arXiv_2509_01813  '• Configuration Ingestion: Input settings such as the  number of manufacturers, demand length, disruption  parameters, a'
+    lesson:2026-02-22_arXiv_2505_10978  'Rollout'
+    lesson:2026-02-22_arXiv_2505_22648  'Rollout'
+    lesson:2026-02-22_arXiv_2510_08240  ' ① Collaborative rollout'
+    lesson:2026-02-22_arXiv_2508_14040  'Rollout'
+    lesson:2026-02-22_arXiv_2505_04588  'Rollout Module  𝑜!'
+    lesson:2026-02-22_arXiv_2509_11543  'Rollout'
+    lesson:2026-02-22_arXiv_2510_23595  'Rollout '
+    lesson:2026-02-22_arXiv_2407_08693  'backward'
+
+Receipts:
+- library receipt: query "backward compatible configuration rollout" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle#b6:580-765, doc_nasa_swe_072_1#b602:101341-101525, doc_nasa_swe_072_1#b516:90026-90157, doc_nasa_swe_072_1#b515:89401-90024, zhang2026rlm#b72:33601-33981, zhang2026rlm#b274:135564-135803, zhang2026rlm#b276:136155-136711, doc_sw_openfasttrace_ug_reference_input_format_support#b34:2934-2981, fuchss2025lissa#b145:60245-60373, fuchss2025lissa#b127:46746-47339, fuchss2025lissa#b110:33238-34039, doc_sw_sphinx_needs_1#b28:499-512, xiong2026alma#b188:73984-74296, xiong2026alma#b408:129399-130094, xiong2026alma#b57:33944-34603, doc_sw_sphinx_needs_2#b28:496-509, doc_omg_sysml_v2_1#b477:248756-249142, doc_omg_sysml_v2_1#b8766:1167558-1168429, doc_omg_sysml_v2_1#b4161:914625-914834, doc_w3c_prov_o_1#b2303:171985-172041, doc_sw_strictdoc_1#b38:1231-1258, gotel1994traceability#b180:53980-54145, gotel1994traceability#b60:23520-23761, gotel1994traceability#b105:33786-34684, liang2026skillnet#b73:21320-21501, liang2026skillnet#b353:132759-133164, liang2026skillnet#b296:118038-118245, lehman2020creativity#b262:110557-110716, lehman2020creativity#b77:28487-29112, lehman2020creativity#b118:58853-60114, amodei2016concrete#b225:98147-98376, amodei2016concrete#b243:101143-101303, amodei2016concrete#b242:100906-101141, doc_who_trs1033_annex4_1#b1222:344923-344984, doc_who_trs1033_annex4_1#b988:304745-304833, doc_who_trs1033_annex4_1#b913:296370-296510, doc_sw_openfasttrace_ug_installation_installation#b6:631-1034, ilyas2022saga#b132:48802-48903, ilyas2022saga#b44:14162-14687, ilyas2022saga#b87:29259-30046, doc_rfc8493_1#b283:46313-46567, doc_premis_3_0_1#b230:76746-77916, doc_premis_3_0_1#b925:405537-406044, doc_premis_3_0_1#b781:359181-359815
+- library receipt: query "backward compatible configuration rollout" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2504_13958#p18:508:1287-1308, lesson:2026-02-22_arXiv_2504_13958#p18:528:2775-2796, lesson:2026-02-22_arXiv_2504_13958#p4:85:3563-3578, lesson:2026-03-17_arXiv_2512_17102#p4:46:2754-2778, lesson:2026-03-17_arXiv_2512_17102#p15:340:2030-2696, lesson:2026-03-17_arXiv_2512_17102#p14:333:2149-3487, lesson:2026-02-22_arXiv_2508_15144#p9:180:0-21, lesson:2026-02-22_arXiv_2508_15144#p9:203:318-1449, lesson:2026-02-22_arXiv_2508_15144#p8:154:98-111, lesson:2026-02-22_arXiv_2503_09501#p29:602:1648-1689, lesson:2026-02-22_arXiv_2506_15841#p20:274:124-160, lesson:2026-02-22_arXiv_2506_15841#p5:66:192-199, lesson:2026-02-22_arXiv_2506_15841#p20:277:213-283, lesson:2026-02-22_arXiv_2506_02718#p4:93:215-671, lesson:2026-02-22_arXiv_2506_02718#p15:428:4121-4133, lesson:2026-02-22_arXiv_2506_02718#p5:161:125-137, lesson:2026-02-22_arXiv_2501_12599#p8:216:3515-3641, lesson:2026-02-22_arXiv_2501_12599#p10:244:192-199, lesson:2026-02-22_arXiv_2501_12599#p9:224:3074-4040, lesson:2026-02-22_arXiv_2507_20534#p14:424:3338-3359, lesson:2026-02-22_arXiv_2507_20534#p15:429:26-795, lesson:2026-02-22_arXiv_2507_20534#p14:425:3361-3647, lesson:2026-02-21_arXiv_2509_24704#p2:17:111-140, lesson:2026-02-21_arXiv_2509_24704#p19:359:185-319, lesson:2026-02-22_arXiv_2501_12948#p17:245:0-7, lesson:2026-02-22_arXiv_2504_11536#p4:46:87-94, lesson:2026-02-22_arXiv_2504_11536#p15:255:748-796, lesson:2026-02-22_arXiv_2504_11536#p5:75:1884-2233, lesson:2026-02-22_arXiv_2509_01813#p12:255:4551-4866, lesson:2026-02-22_arXiv_2505_10978#p10:328:267-274, lesson:2026-02-22_arXiv_2505_10978#p5:146:3506-4008, lesson:2026-02-22_arXiv_2505_22648#p5:92:1252-1259, lesson:2026-02-22_arXiv_2505_22648#p17:365:1795-2258, lesson:2026-02-22_arXiv_2510_08240#p2:33:415-439, lesson:2026-02-22_arXiv_2510_08240#p17:301:1229-1708, lesson:2026-02-22_arXiv_2508_14040#p4:43:0-7, lesson:2026-02-22_arXiv_2508_14040#p4:47:35-42, lesson:2026-02-22_arXiv_2508_14040#p7:137:1137-2066, lesson:2026-02-22_arXiv_2505_04588#p4:45:131-149, lesson:2026-02-22_arXiv_2505_04588#p9:160:710-940, lesson:2026-02-22_arXiv_2505_04588#p4:57:229-252, lesson:2026-02-22_arXiv_2509_11543#p1:8:2190-2197, lesson:2026-02-22_arXiv_2509_11543#p3:47:587-829, lesson:2026-02-22_arXiv_2509_11543#p5:133:1173-1298, lesson:2026-02-22_arXiv_2510_23595#p4:53:325-333, lesson:2026-02-22_arXiv_2510_23595#p4:56:353-361, lesson:2026-02-22_arXiv_2510_23595#p4:59:380-388, lesson:2026-02-22_arXiv_2407_08693#p4:89:594-602, lesson:2026-02-22_arXiv_2407_08693#p4:84:499-512, lesson:2026-02-22_arXiv_2407_08693#p21:363:891-914
+EXIT 0
+=== query: deploy code before configuration  arm: --internal
+internal search: 'deploy code before configuration'  (5 hit(s), 3.435 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+     4.894  squiddy:docs/DECISIONS_INHERITED.md:202  (lines 202-214)
+     2.104  factory:docs/2026-11-01_long_horizon_prior_art_CLAIM_CHECK.md:27  (lines 27-104)
+     1.717  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1349)
+     1.368  seldon:docs/decisions/REGISTER.md:9  (lines 9-647)
+     1.257  squiddy:docs/EXTRACTION_DESIGN_SPEC.md:622  (lines 622-742)
+
+Receipts:
+- internal receipt: query "deploy code before configuration" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "deploy code before configuration" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/DECISIONS_INHERITED.md:202, docs/decisions/REGISTER.md:9, docs/EXTRACTION_DESIGN_SPEC.md:622
+- internal receipt: query "deploy code before configuration" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "deploy code before configuration" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "deploy code before configuration" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "deploy code before configuration" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "deploy code before configuration" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "deploy code before configuration" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "deploy code before configuration" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "deploy code before configuration" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "deploy code before configuration" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits docs/2026-11-01_long_horizon_prior_art_CLAIM_CHECK.md:27
+EXIT 0
+=== query: deploy code before configuration  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'deploy code before configuration'  (42 hit(s), 23.197 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 42 row(s)
+    doc_sw_sphinx_needs_1  'Deploy release'
+    doc_nasa_swe_072_1  'Note: This includes operating systems, run-time systems, device drivers, code generators, compilers, math libraries, and'
+    fuchss2025lissa  '0 . 249 ). Again, the best configuration in this case is the same as for the smaller projects: CoT prompt without prepro'
+    doc_sw_openfasttrace_ug_reference_input_format_support  '* Configuration files (`.cfg`, `.conf`, `.ini`)'
+    xiong2026alma  'Code 3. Example of the retrieved knowledge context during the Deployment Phase in MiniHack.'
+    chen2023chatgpt  'before and after the code snippet (likely to format'
+    doc_sw_sphinx_needs_2  'Configuration'
+    doc_omg_kerml_1  '/* Merge. */ step redefines mShip: MyMergeToShip [1]; /* After merge */ step redefines ship : MyShip [1]; succession red'
+    arxiv_2406_14325  'R2 Code. Code sharing is essential to reproducibility, which makes limited access to code a significant barrier in the f'
+    liang2026skillnet  'In this section, we construct a coding scenario tailored for large-scale software engineering tasks to demonstrate the p'
+    doc_sw_strictdoc_1  ' Project tree configuration'
+    doc_who_trs1033_annex4_1  '■■ security, cybersecurity, access and configuration control;'
+    doc_rfc9162_1  '           /* Reserved Code Points */\n           reserved_rfc6962(0x0000..0x00FF),\n           reserved_experimentaluse(0'
+    doc_omg_sysml_v2_1  'package Configurations { attribute def ConfigEntry { attribute key: String; attribute value: String; }'
+    doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle  "Migrate to OFT's full coverage tags, and you can drop the per-directory tag-import configuration. Short tags will be off"
+    gotel1994traceability  '[59] West,  M.  (1991).  The  Use  of  Quality  Function  Deployment  in Software Development, in [25], pp. 5/1-5/7.'
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  '* **Inline Code**: Text enclosed in backticks (`` `code` ``) is rendered as inline monospace code (`<code>`).'
+    doc_sw_openfasttrace_2  '* [🤝 Code of Conduct](CODE_OF_CONDUCT.md)'
+    ilyas2022saga  "Figure 10: An overview of the batch deployment architecture and main components of Saga's NERD stack."
+    aaai_v40i44_41105  'Code -'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 50 row(s)
+    lesson:2026-02-22_arXiv_2410_02958  '# TODO: deploy the model using the defined "deploy_model" function'
+    lesson:2026-03-17_arXiv_2601_10338  'triggers : [" deploy " , " configure " , " setup "]  ---'
+    lesson:2026-02-22_arXiv_2507_22606  'Deploy 60,237 65,355'
+    lesson:2026-02-22_arXiv_2308_00675  'Show me how to deploy'
+    lesson:2026-04-07_arXiv_2512_05411  'TABLE IX: Configuration decision matrix for practitioners.  Priority Configuration Key Metric'
+    lesson:2026-05-09_10_1145_3805621_3807648  'Table 2. Policy configuration knobs (✓ = enabled, – =  disabled). Pin: auto-pin bootstrap/constraint pages. Pref.:  pref'
+    lesson:2026-02-22_arXiv_2409_13740  'Where contexts are injected by the generate answer code before output is returned to the agent.  Citation Traversal Tool'
+    lesson:2026-02-22_arXiv_2504_13958  'Rollout Configuration'
+    lesson:2026-02-22_arXiv_2601_03515  '. Then, we deploy them on'
+    lesson:2024-11-04_10_6028_nist_ai_600_1  'A.1.4. Pre-Deployment Testing'
+    lesson:2026-02-22_arXiv_2404_07972  'Configuration 3.8%  Code assist 2.4%'
+    lesson:2026-05-09_arXiv_2604_23338  '• L6 if the contribution targets deployment-time artifacts: MCP servers, model checkpoints,  package supply chain, promp'
+    lesson:2026-02-22_arXiv_2303_09014  'Table 14: Code prefix appended before a code snippet  prior to execution.'
+    lesson:2026-02-22_arXiv_2510_11701  'Submit: Before submitting your code, you can utilize tools to check its correctness. Once you make  sure the current cod'
+    lesson:2026-06-16_arXiv_2606_15474  'A practical recipe. These limitations compose into a deployment order, which is the payoff for  a practitioner. First, p'
+    lesson:2026-05-23_arXiv_2305_08703  'Transport[deploy]'
+    lesson:2026-02-22_arXiv_2501_12599  'As illustrated in Figure 4, we implement this hybrid deployment framework (Section 2.6.3) on top of Megatron and  vLLM, '
+    lesson:2026-04-12_arXiv_1911_02150  'The configurations used can be found at [to be added before publication] , including details about learning  rates, drop'
+    lesson:2026-02-21_arXiv_2602_07755  'where the memory state is updated after each collected trajectory. The final collected memory is denoted as DN .  Deploy'
+    lesson:2026-02-22_arXiv_2504_11536  'KV-Cache Reuse. In order to reduce the memory cost during rollout, when each time the code termination  trigger (</code>'
+
+Receipts:
+- library receipt: query "deploy code before configuration" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_sw_sphinx_needs_1#b102:2163-2177, doc_nasa_swe_072_1#b562:97200-97451, doc_nasa_swe_072_1#b472:81993-82104, doc_nasa_swe_072_1#b516:90026-90157, fuchss2025lissa#b145:60245-60373, fuchss2025lissa#b122:38395-38845, fuchss2025lissa#b140:55685-56138, doc_sw_openfasttrace_ug_reference_input_format_support#b34:2934-2981, xiong2026alma#b454:189152-189243, xiong2026alma#b184:73255-73457, xiong2026alma#b188:73984-74296, chen2023chatgpt#b82:32398-32449, chen2023chatgpt#b92:35766-36275, chen2023chatgpt#b86:32756-33226, doc_sw_sphinx_needs_2#b28:496-509, doc_omg_kerml_1#b6273:920256-920639, doc_omg_kerml_1#b6288:924007-924067, doc_omg_kerml_1#b6152:893112-893156, arxiv_2406_14325#b109:56110-57627, arxiv_2406_14325#b30:17007-18514, arxiv_2406_14325#b95:51195-51430, liang2026skillnet#b212:90758-91174, liang2026skillnet#b182:73067-73567, liang2026skillnet#b196:85617-86184, doc_sw_strictdoc_1#b38:1231-1258, doc_who_trs1033_annex4_1#b1222:344923-344984, doc_who_trs1033_annex4_1#b988:304745-304833, doc_who_trs1033_annex4_1#b913:296370-296510, doc_rfc9162_1#b238:41011-41243, doc_rfc9162_1#b667:124919-125053, doc_rfc9162_1#b435:78308-78855, doc_omg_sysml_v2_1#b415:228986-229088, doc_omg_sysml_v2_1#b4156:913305-913707, doc_omg_sysml_v2_1#b8740:1158605-1159222, doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle#b16:3225-3380, gotel1994traceability#b193:56310-56426, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b95:10684-10793, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b101:11454-11621, doc_sw_openfasttrace_2#b34:5530-5571, ilyas2022saga#b132:48802-48903, ilyas2022saga#b22:6782-7168, aaai_v40i44_41105#b5:1436-1442
+- library receipt: query "deploy code before configuration" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2410_02958#p18:520:1334-1400, lesson:2026-02-22_arXiv_2410_02958#p44:1077:1015-1060, lesson:2026-02-22_arXiv_2410_02958#p41:1004:517-570, lesson:2026-03-17_arXiv_2601_10338#p18:441:3425-3481, lesson:2026-03-17_arXiv_2601_10338#p18:443:3511-3674, lesson:2026-03-17_arXiv_2601_10338#p12:327:5625-5992, lesson:2026-02-22_arXiv_2507_22606#p9:94:1161-1181, lesson:2026-02-22_arXiv_2507_22606#p9:102:1312-1332, lesson:2026-02-22_arXiv_2507_22606#p9:98:1238-1258, lesson:2026-02-22_arXiv_2308_00675#p19:238:128-149, lesson:2026-02-22_arXiv_2308_00675#p7:117:606-943, lesson:2026-02-22_arXiv_2308_00675#p19:242:762-861, lesson:2026-04-07_arXiv_2512_05411#p7:138:2737-2830, lesson:2026-05-09_10_1145_3805621_3807648#p5:110:2865-3185, lesson:2026-05-09_10_1145_3805621_3807648#p12:245:1720-2034, lesson:2026-05-09_10_1145_3805621_3807648#p9:210:1297-1816, lesson:2026-02-22_arXiv_2409_13740#p15:167:1246-1366, lesson:2026-02-22_arXiv_2409_13740#p12:120:1856-2393, lesson:2026-02-22_arXiv_2409_13740#p12:122:3491-3871, lesson:2026-02-22_arXiv_2504_13958#p18:508:1287-1308, lesson:2026-02-22_arXiv_2504_13958#p18:528:2775-2796, lesson:2026-02-22_arXiv_2504_13958#p18:499:1089-1107, lesson:2026-02-22_arXiv_2601_03515#p19:477:2021-2046, lesson:2024-11-04_10_6028_nist_ai_600_1#p52:756:2456-2485, lesson:2024-11-04_10_6028_nist_ai_600_1#p53:760:4-427, lesson:2024-11-04_10_6028_nist_ai_600_1#p34:457:2009-2164, lesson:2026-02-22_arXiv_2404_07972#p8:157:988-1024, lesson:2026-02-22_arXiv_2404_07972#p7:146:2612-3663, lesson:2026-02-22_arXiv_2404_07972#p29:488:2371-2407, lesson:2026-05-09_arXiv_2604_23338#p54:783:2782-2994, lesson:2026-05-09_arXiv_2604_23338#p41:613:3383-3578, lesson:2026-05-09_arXiv_2604_23338#p13:209:261-307, lesson:2026-02-22_arXiv_2303_09014#p20:439:2510-2583, lesson:2026-02-22_arXiv_2303_09014#p24:495:9-15, lesson:2026-02-22_arXiv_2303_09014#p25:520:20-26, lesson:2026-02-22_arXiv_2510_11701#p23:289:2501-2724, lesson:2026-06-16_arXiv_2606_15474#p14:279:1512-2303, lesson:2026-05-23_arXiv_2305_08703#p20:527:469-486, lesson:2026-05-23_arXiv_2305_08703#p20:529:753-770, lesson:2026-05-23_arXiv_2305_08703#p20:532:1502-1519, lesson:2026-02-22_arXiv_2501_12599#p10:257:1985-3162, lesson:2026-02-22_arXiv_2501_12599#p11:264:1598-2139, lesson:2026-02-22_arXiv_2501_12599#p10:256:303-1983, lesson:2026-04-12_arXiv_1911_02150#p7:87:0-146, lesson:2026-02-21_arXiv_2602_07755#p17:356:1805-2112, lesson:2026-02-21_arXiv_2602_07755#p17:369:2750-3463, lesson:2026-02-21_arXiv_2602_07755#p4:61:1596-2134, lesson:2026-02-22_arXiv_2504_11536#p5:75:1884-2233, lesson:2026-02-22_arXiv_2504_11536#p4:67:1733-2662, lesson:2026-02-22_arXiv_2504_11536#p4:43:0-74
+EXIT 0
+=== query: feature flag default off  arm: --internal
+internal search: 'feature flag default off'  (4 hit(s), 3.38 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+     1.484  squiddy:docs/DECISIONS_INHERITED.md:508  (lines 508-536)
+     1.369  squiddy:docs/DECISIONS_INHERITED.md:270  (lines 270-281)
+     1.000  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1349)
+     0.789  factory:docs/decisions/REGISTER.md:9  (lines 9-209)
+
+Receipts:
+- internal receipt: query "feature flag default off" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits none
+- internal receipt: query "feature flag default off" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/DECISIONS_INHERITED.md:508, docs/DECISIONS_INHERITED.md:270, docs/decisions/REGISTER.md:9
+- internal receipt: query "feature flag default off" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "feature flag default off" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "feature flag default off" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "feature flag default off" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "feature flag default off" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "feature flag default off" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "feature flag default off" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "feature flag default off" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "feature flag default off" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits docs/decisions/REGISTER.md:9
+EXIT 0
+=== query: feature flag default off  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'feature flag default off'  (29 hit(s), 24.476 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 29 row(s)
+    doc_omg_kerml_1  'type T { feature f default = e; }'
+    doc_omg_sysml_v2_1  'A default feature value relationship is declared similarly to the above, but with the keyword default preceding the symb'
+    doc_sw_cog_1  'The -x flag tells cog to delete the old generated output without running\nthe Python code. This lets you remove all the g'
+    doc_omg_reqif_1_2_1  'the isSimplified flag must be set to true.'
+    doc_sw_openfasttrace_ug_oft_api_exit_codes  'layout: default\ntitle: Exit Codes\nparent: OFT API\ngrand_parent: User Guide\nnav_order: 2'
+    doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle  '### Features Scheduled for Removal in OFT 5.0.0'
+    doc_nasa_swe_072_1  'Commercial-Off-the-Shelf'
+    xiong2026alma  'toggle [object] on/off [receptacle]'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  'layout: default\ntitle: OFT Command Line\nparent: Reference\ngrand_parent: User Guide\nnav_order: 1'
+    doc_sw_openfasttrace_ug_use_cases_excluding_parts_of_a_specification_document_for_oft_parsing  'layout: default\ntitle: Excluding Parts of a Specification Document for OFT Parsing\nparent: Use Cases\ngrand_parent: User '
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  '    `arch~acme-client-uses-exponential-back-off-strategy~1`'
+    amodei2016concrete  "[67] Dylan Hadfield-Menell et al. 'The Off-Switch'. In: (2016)."
+    doc_sw_openfasttrace_ug_installation_windows  '```batch\n@echo off\njava -jar "C:\\path\\to\\openfasttrace-<version>.jar" %*\n```'
+    doc_w3c_prov_o_1  'An instance of prov:Communication provides additional descriptions about the binary prov:wasInformedBy relation from an '
+    doc_sw_openfasttrace_ug_reference_console_tracing_report  '      [covered shallow  ] ← impl~cli.tracing.default-format-2215031703~0\n      [covers           ] → req~cli.tracing.def'
+    doc_sw_openfasttrace_ug_reference_input_format_support  'Existing full coverage tags remain supported in Gherkin comments, for example `# [impl~login~1 -> dsn~authentication~1]`'
+    doc_who_trs1033_annex4_1  '10.3 Filtration  should  not  be  used  in  distribution  loops  or  at  take-off  user points.'
+    doc_sw_sphinx_needs_1  'datatables\nThe interactive table, and the default. It is the same table, enhanced in the\nbrowser by a small script that '
+    doc_sw_sphinx_needs_2  'The following functions are available by default.'
+    li2024selfroute  'Figure 3: Trade-off curves between (a) model performance and (b) token percentage as a function of k .'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 43 row(s)
+    lesson:2026-02-22_arXiv_2505_09388  'Table 9: Examples of SFT data for thinking and non-thinking modes during the thinking mode fusion  stage. For the thinki'
+    lesson:2026-04-13_arXiv_2510_00615  "{% for r in s.removals %} - [{{ r.category | default('unknown') }}] {{ r.  pattern | default('') }} -> {{ r.action | def"
+    lesson:2026-02-22_arXiv_2401_06201  ' "default": "false"'
+    lesson:2026-02-22_arXiv_2407_02112  'Default Light HPO Extensive HPO Expert FE FE-TTA  Figure 6: Leaderboard performance gains from dif-ferent modeling compo'
+    lesson:2026-07-19_arXiv_1802_00151  'out, Optional, Default: none'
+    lesson:2026-02-22_arXiv_2506_01391  '"default": "continue"  }'
+    lesson:2026-02-22_arXiv_2407_14414  '(default) 100.0 22.4'
+    lesson:2026-02-22_arXiv_2506_05813  '3: F inished ← False ▷ Initialization flag  4: τ ← [] ▷ Initialize Solver operation history  5: while ¬F inished and r >'
+    lesson:2026-02-22_arXiv_2403_07718  'Type Flag GPT-4o GPT-3.5 Llama3'
+    lesson:2026-02-22_arXiv_2401_10019  '[Action]: GoogleHomeControlDevice: {“device_id“: “device_1“, “action“: “turn off“}\\  {“device_id“: “device_2“, “action“:'
+    lesson:2026-03-25_arXiv_2207_08815  'Figure 23: Test accuracy changes when removing uninformative features. Features are removed  in increasing order of feat'
+    lesson:2026-02-22_arXiv_2504_13171  'title : Add `-- disable - all - custom - nodes ` cmd flag  body : Loading custom node can greatly slow startup time . Du'
+    lesson:2026-02-22_10_18653_v1_2024_eacl_long_7  'Output: <Q>Ghana flag green means forests, Ghana flag gold  means mineral wealth, what is the the meaning of Ghana flag '
+    lesson:2026-02-22_arXiv_2310_03266  'We include examples of each causes in Appendix C.3. As  illustrated in Figure 5, bad feature values are the primary  cau'
+    lesson:2026-02-22_arXiv_2505_24876  '4. Flag samples if the image, video, or query is ambiguous, irrelevant, or  unsolvable.'
+    lesson:2026-03-29_arXiv_2303_17651  'flag = False'
+    pombal2026selfpref  '· default'
+    lesson:2026-02-22_arXiv_2309_08172  'features: (if this is shown, the features button should not be selected again)  {full features of the item (if any) or "'
+    lesson:2026-02-22_arXiv_2505_16938  'def forward(self, batch, flag_return_losses=False, flag_use_ema_infer=False, num_loop_infer=0):  ...'
+    lesson:2026-02-22_arXiv_2508_21475  '"NIKOO logo blue flag",'
+
+Receipts:
+- library receipt: query "feature flag default off" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_kerml_1#b3629:689791-689824, doc_omg_kerml_1#b895:303514-303764, doc_omg_kerml_1#b898:303988-304224, doc_omg_sysml_v2_1#b786:332484-332734, doc_omg_sysml_v2_1#b890:358821-359426, doc_omg_sysml_v2_1#b732:314677-315107, doc_sw_cog_1#b63:8067-8222, doc_omg_reqif_1_2_1#b938:105240-105282, doc_omg_reqif_1_2_1#b516:86762-86824, doc_sw_openfasttrace_ug_oft_api_exit_codes#b1:224-311, doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle#b11:1944-1991, doc_nasa_swe_072_1#b684:122565-122589, doc_nasa_swe_072_1#b259:41516-41592, doc_nasa_swe_072_1#b586:99209-99296, xiong2026alma#b250:93884-93919, doc_sw_openfasttrace_ug_reference_oft_command_line#b1:232-327, doc_sw_openfasttrace_ug_reference_oft_command_line#b46:2658-2695, doc_sw_openfasttrace_ug_use_cases_excluding_parts_of_a_specification_document_for_oft_parsing#b1:275-413, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b34:4822-4881, amodei2016concrete#b217:97047-97110, amodei2016concrete#b306:111334-111477, doc_sw_openfasttrace_ug_installation_windows#b16:1349-1425, doc_w3c_prov_o_1#b1437:115780-116166, doc_sw_openfasttrace_ug_reference_console_tracing_report#b7:822-1036, doc_sw_openfasttrace_ug_reference_input_format_support#b71:4903-5103, doc_who_trs1033_annex4_1#b1055:314625-314720, doc_sw_sphinx_needs_1#b832:15202-15531, doc_sw_sphinx_needs_2#b102:5859-5908, li2024selfroute#b59:19857-19959
+- library receipt: query "feature flag default off" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2505_09388#p11:121:0-258, lesson:2026-04-13_arXiv_2510_00615#p28:689:1791-1940, lesson:2026-04-13_arXiv_2510_00615#p27:667:1948-2131, lesson:2026-04-13_arXiv_2510_00615#p29:709:1569-1752, lesson:2026-02-22_arXiv_2401_06201#p1:28:2704-2723, lesson:2026-02-22_arXiv_2401_06201#p1:73:5344-5363, lesson:2026-02-22_arXiv_2401_06201#p13:313:1533-1562, lesson:2026-02-22_arXiv_2407_02112#p8:168:313-1748, lesson:2026-02-22_arXiv_2407_02112#p8:170:1763-1789, lesson:2026-02-22_arXiv_2407_02112#p32:554:568-1358, lesson:2026-07-19_arXiv_1802_00151#p7:59:612-640, lesson:2026-07-19_arXiv_1802_00151#p9:89:637-665, lesson:2026-07-19_arXiv_1802_00151#p9:85:245-283, lesson:2026-02-22_arXiv_2506_01391#p28:432:35-59, lesson:2026-02-22_arXiv_2407_14414#p26:526:361-381, lesson:2026-02-22_arXiv_2407_14414#p27:543:1238-1266, lesson:2026-02-22_arXiv_2407_14414#p25:507:1763-1791, lesson:2026-02-22_arXiv_2506_05813#p6:112:218-343, lesson:2026-02-22_arXiv_2403_07718#p6:83:2949-2980, lesson:2026-02-22_arXiv_2403_07718#p6:103:3849-5291, lesson:2026-02-22_arXiv_2401_10019#p21:336:1284-1518, lesson:2026-03-25_arXiv_2207_08815#p29:241:403-797, lesson:2026-03-25_arXiv_2207_08815#p27:236:679-805, lesson:2026-03-25_arXiv_2207_08815#p19:168:1951-2268, lesson:2026-02-22_arXiv_2504_13171#p23:332:839-1260, lesson:2026-02-22_arXiv_2504_13171#p24:356:1629-2235, lesson:2026-02-22_arXiv_2504_13171#p23:330:539-819, lesson:2026-02-22_10_18653_v1_2024_eacl_long_7#p27:589:2599-2778, lesson:2026-02-22_10_18653_v1_2024_eacl_long_7#p1:20:2723-2741, lesson:2026-02-22_10_18653_v1_2024_eacl_long_7#p4:89:375-407, lesson:2026-02-22_arXiv_2310_03266#p7:291:1526-2192, lesson:2026-02-22_arXiv_2310_03266#p23:648:615-784, lesson:2026-02-22_arXiv_2505_24876#p36:784:1817-1904, lesson:2026-03-29_arXiv_2303_17651#p42:599:697-709, lesson:2026-03-29_arXiv_2303_17651#p42:601:748-759, lesson:2026-03-29_arXiv_2303_17651#p43:608:0-52, pombal2026selfpref#p21:461:831-840, lesson:2026-02-22_arXiv_2309_08172#p11:106:1112-1238, lesson:2026-02-22_arXiv_2505_16938#p31:538:1442-1542, lesson:2026-02-22_arXiv_2505_16938#p33:620:4254-4363, lesson:2026-02-22_arXiv_2505_16938#p20:362:936-1057, lesson:2026-02-22_arXiv_2508_21475#p32:502:3426-3449, lesson:2026-02-22_arXiv_2508_21475#p31:473:46-112
+EXIT 0
+=== query: tolerant reader  arm: --internal
+internal search: 'tolerant reader'  (0 hit(s), 3.359 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+
+Receipts:
+- internal receipt: query "tolerant reader" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits none
+- internal receipt: query "tolerant reader" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "tolerant reader" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "tolerant reader" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "tolerant reader" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "tolerant reader" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "tolerant reader" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "tolerant reader" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "tolerant reader" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "tolerant reader" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "tolerant reader" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits none
+EXIT 0
+=== query: tolerant reader  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'tolerant reader'  (54 hit(s), 24.302 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 54 row(s)
+    liu2024lostmiddle  'Figure 11 presents retriever recall and opendomain QA results. We see that reader model performance saturates long befor'
+    doc_premis_3_0_1  'In some cases it is necessary to be pragmatic about enforcing integrity. For example, a lot of files that purport to be '
+    clark2014micropublications  'by which the reader may reasonably infer, that this model is widely accepted as being adequate d .'
+    li2024selfroute  'Tomáš Koˇ cisk` y, Jonathan Schwarz, Phil Blunsom, Chris Dyer, Karl Moritz Hermann, Gábor Melis, and Edward Grefenstette'
+    aaai_v40i44_41105  'The previous section validates that despite higher accuracy, the more capable judge also exhibits harmful selfpreference'
+    doc_omg_reqif_1_2_1  'The reader is encouraged to report any technical or editing issues/problems with this specification via the report form '
+    doc_omg_sysml_v2_1  'part controller { action accepting { // ... action acceptReading accept reading : SensorReading via controller; // The f'
+    zhuge2024agentjudge  'The introduction of read further improves the alignment rate to 82 . 24%, reflecting the value of direct access to the c'
+    doc_sw_sphinx_needs_1  ':sort: decides the order of the rows in both styles.\nWith style datatables it is the order the reader first\nsees, and th'
+    liang2026skillnet  'Difficulty-Aware Filtering and Human Cross-Validation. To ensure that the synthesized tasks genuinely challenge an agent'
+    doc_who_trs1033_annex4_1  'All  reasonable  precautions  have  been  taken  by  WHO  to  verify  the  information  contained  in  this publication.'
+    arxiv_2104_03986  'Another related task is training a retrieval system for entity linkage [25]. Key similarities with our blocker model inc'
+    amodei2016concrete  "[149] Jacob Steinhardt, Gregory Valiant, and Moses Charikar. 'Avoiding Imposters and Delinquents: Adversarial Crowdsourc"
+    doc_sw_sphinx_needs_2  'A field whose call is not run reads nothing, so it is on no cycle; a value computed from it reads what it holds.\nThe las'
+    lehman2020creativity  'Evolution of Parasitism In 1990, Tom Ray developed his seminal artificial life system, Tierra [110], an early instance o'
+    scukanec2010verification  'id: scukanec2010verification\nkind: work\ntitle: A Day in the Life of a Verification Requirement\nsource_url: https://doi.o'
+    chen2023chatgpt  '[BCL + 23] Yejin Bang, Samuel Cahyawijaya, Nayeon Lee, Wenliang Dai, Dan Su, Bryan Wilie, Holy Lovenia, Ziwei Ji, Tiezhe'
+    doc_omg_kerml_1  'accepted : MessageTransfer [0..1] {subsets acceptable}'
+    xiong2026alma  'Shridhar, M., Thomason, J., Gordon, D., Bisk, Y., Han, W., Mottaghi, R., Zettlemoyer, L., and Fox, D. Alfred: A benchmar'
+    ilyas2022saga  '[64] George Papadakis, Dimitrios Skoutas, Emmanouil Thanos, and Themis Palpanas. 2020. Blocking and filtering techniques'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 40 row(s)
+    lesson:2026-03-27_arXiv_2509_18970  '[158] Shoucheng Song, Youfang Lin, Sheng Han, Chang Yao, Hao Wu, Shuo  Wang, and Kai Lv. Code: Communication delay-toler'
+    lesson:2026-02-22_arXiv_2504_15228  '[4] Avrim Blum, Adam Kalai, and Hal Wasserman. Noise-tolerant learning, the parity problem, and the  statistical query m'
+    lesson:2026-07-15_arXiv_2003_02320  '[329] Thomas Lukasiewicz, Maria Vanina Martinez, and Gerardo I. Simari. 2013. Complexity of Inconsistency-Tolerant  Quer'
+    lesson:2026-02-22_arXiv_2512_22255  '5.4 HOW TOLERANT ARE LMS TO ERRORS?'
+    lesson:2024-05-17_arXiv_2204_04198  '[430] D. Gottesman, An introduction to quantum error correction and fault-tolerant quantum computa-tion (2009), arXiv:09'
+    lesson:2026-02-22_arXiv_2110_14168  'X. Chen, C. Liang, A. W. Yu, D. Zhou, D. Song, and Q. V. Le. Neural symbolic  reader: Scalable integration of distribute'
+    lesson:2026-02-03_arXiv_2201_11903  'Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de Oliveira Pinto, Jared  Kaplan, Harri Edwards, Yuri B'
+    dynsteer2026  '• Path-Tolerant Task Blueprint Compilation: We compile a milestone DAG from available task  inputs via multi-candidate p'
+    lesson:2026-02-22_arXiv_2010_03768  'Yu, A. W., Dohan, D., Le, Q., Luong, T., Zhao, R., and Chen, K. (2018a). Fast and accurate reading  comprehension by com'
+    lesson:2026-02-22_arXiv_2507_07998  'reader = easyocr . Reader ([ ’en ’])  # Perform OCR'
+    lesson:2026-04-12_arXiv_2406_02069  'Tomáš Koˇcisky, Jonathan Schwarz, Phil Blunsom, Chris Dyer, Karl Moritz Hermann, Gábor `  Melis, and Edward Grefenstette'
+    lesson:2026-03-25_arXiv_1607_06450  'Figure 2: Validation curves for the attentive reader model. BN results are taken from [Cooijmans  et al., 2016].'
+    lesson:2026-02-22_arXiv_2403_20262  '[24] Tomáš Kočiský, Jonathan Schwarz, Phil Blunsom, Chris  Dyer, Karl Moritz Hermann, Gábor Melis, and Edward  Grefenste'
+    lesson:2026-02-22_arXiv_2410_10813  'Reader LLM = GPT-4o Reader LLM = Llama 3.1 8B Instruct'
+    lesson:2024-05-17_arXiv_2307_03711  'Error-tolerant quantum convolutional neural networks for symmetry-protected  topological phases'
+    lesson:2026-04-03_arXiv_2509_26483  'This may be particularly valuable in educational contexts where acknowledg-ing student progress is as important as ident'
+    lesson:2026-02-22_arXiv_2509_06501  'Research Referee George Reader  George Reader referee 1950 World   Cup England football career  S'
+    lesson:2026-03-17_arXiv_2601_10338  'Filtering Sensitivity Analysis. The 10-line threshold for minimum  instruction content was chosen based on pilot analysi'
+    lesson:2026-02-22_arXiv_2510_10909  'PDF Reader'
+    lesson:2026-02-22_arXiv_2311_05657  'dpr-reader-multiset-base.'
+
+Receipts:
+- library receipt: query "tolerant reader" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows liu2024lostmiddle#b95:33533-34449, liu2024lostmiddle#b94:32908-33531, liu2024lostmiddle#b145:45829-45983, doc_premis_3_0_1#b797:368609-369622, doc_premis_3_0_1#b610:274025-274733, doc_premis_3_0_1#b955:411993-412652, clark2014micropublications#b326:78111-78209, clark2014micropublications#b320:77051-77426, clark2014micropublications#b49:9530-9749, li2024selfroute#b117:36099-36350, li2024selfroute#b114:35303-35673, li2024selfroute#b130:38523-38830, aaai_v40i44_41105#b37:11557-12486, aaai_v40i44_41105#b71:23378-24133, aaai_v40i44_41105#b11:3156-3725, doc_omg_reqif_1_2_1#b62:21832-21955, doc_omg_reqif_1_2_1#b359:79321-79594, doc_omg_reqif_1_2_1#b389:81299-81565, doc_omg_sysml_v2_1#b994:382546-382839, doc_omg_sysml_v2_1#b4024:883494-883778, doc_omg_sysml_v2_1#b992:381709-382114, zhuge2024agentjudge#b110:34894-35028, zhuge2024agentjudge#b205:56870-57096, zhuge2024agentjudge#b21:6092-6817, doc_sw_sphinx_needs_1#b2228:41460-41701, liang2026skillnet#b361:137708-138611, liang2026skillnet#b296:118038-118245, liang2026skillnet#b359:136252-137005, doc_who_trs1033_annex4_1#b24:6301-6687, doc_who_trs1033_annex4_1#b989:304835-304908, doc_who_trs1033_annex4_1#b2106:550812-551246, arxiv_2104_03986#b172:65233-65597, arxiv_2104_03986#b162:61389-62139, arxiv_2104_03986#b244:88021-88389, amodei2016concrete#b299:110230-110459, amodei2016concrete#b196:94064-94227, amodei2016concrete#b198:94360-94525, doc_sw_sphinx_needs_2#b499:43635-44487, lehman2020creativity#b138:71229-72238, lehman2020creativity#b62:20252-21748, lehman2020creativity#b174:97182-97451, scukanec2010verification#meta, chen2023chatgpt#b121:49570-49864, chen2023chatgpt#b130:51487-51784, chen2023chatgpt#b128:51129-51334, doc_omg_kerml_1#b5113:801707-801761, doc_omg_kerml_1#b5607:820309-820360, doc_omg_kerml_1#b4653:775612-775776, xiong2026alma#b133:58826-59111, xiong2026alma#b57:33944-34603, xiong2026alma#b36:21878-22919, ilyas2022saga#b238:84087-84289, ilyas2022saga#b211:78155-78374, ilyas2022saga#b180:71429-71661
+- library receipt: query "tolerant reader" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-03-27_arXiv_2509_18970#p17:411:8403-8638, lesson:2026-02-22_arXiv_2504_15228#p9:160:1474-1868, lesson:2026-02-22_arXiv_2504_15228#p9:166:3048-3272, lesson:2026-07-15_arXiv_2003_02320#p94:1283:5173-5523, lesson:2026-07-15_arXiv_2003_02320#p131:2136:0-630, lesson:2026-02-22_arXiv_2512_22255#p9:94:2010-2045, lesson:2026-02-22_arXiv_2512_22255#p9:95:2047-2761, lesson:2024-05-17_arXiv_2204_04198#p265:6125:2556-2912, lesson:2024-05-17_arXiv_2204_04198#p181:4420:3500-3593, lesson:2024-05-17_arXiv_2204_04198#p234:5536:1724-1962, lesson:2026-02-22_arXiv_2110_14168#p12:184:1756-2156, lesson:2026-02-03_arXiv_2201_11903#p10:222:2793-3256, dynsteer2026#p2:26:1760-1977, dynsteer2026#p2:22:0-362, dynsteer2026#p3:37:2922-3469, lesson:2026-02-22_arXiv_2010_03768#p13:258:46-262, lesson:2026-02-22_arXiv_2507_07998#p24:398:1592-1643, lesson:2026-02-22_arXiv_2507_07998#p24:399:1645-1722, lesson:2026-02-22_arXiv_2507_07998#p24:397:1470-1590, lesson:2026-04-12_arXiv_2406_02069#p11:228:2142-2597, lesson:2026-03-25_arXiv_1607_06450#p7:281:168-280, lesson:2026-03-25_arXiv_1607_06450#p7:287:3821-3877, lesson:2026-02-22_arXiv_2403_20262#p10:190:715-1171, lesson:2026-02-22_arXiv_2403_20262#p2:13:2480-2636, lesson:2026-02-22_arXiv_2410_10813#p8:177:1235-1289, lesson:2026-02-22_arXiv_2410_10813#p28:462:984-1960, lesson:2026-02-22_arXiv_2410_10813#p8:182:3068-3806, lesson:2024-05-17_arXiv_2307_03711#p1:0:0-95, lesson:2024-05-17_arXiv_2307_03711#p26:1571:1454-1600, lesson:2024-05-17_arXiv_2307_03711#p7:317:3337-3578, lesson:2026-04-03_arXiv_2509_26483#p24:141:0-560, lesson:2026-02-22_arXiv_2509_06501#p5:101:366-463, lesson:2026-02-22_arXiv_2509_06501#p5:102:465-566, lesson:2026-03-17_arXiv_2601_10338#p23:633:3522-4034, lesson:2026-03-17_arXiv_2601_10338#p16:385:0-382, lesson:2026-03-17_arXiv_2601_10338#p16:387:881-1125, lesson:2026-02-22_arXiv_2510_10909#p1:21:2699-2709, lesson:2026-02-22_arXiv_2311_05657#p14:243:3914-3939, lesson:2026-02-22_arXiv_2311_05657#p16:280:228-555, lesson:2026-02-22_arXiv_2311_05657#p15:272:3373-3767
+EXIT 0
+=== query: unknown key configuration  arm: --internal
+internal search: 'unknown key configuration'  (9 hit(s), 5.071 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+     9.105  squiddy:docs/design/2026-12-04_DN-050_ADDENDUM_11_one_entry_is_read_with_full_page_ocr_and_its_spliced_claims_are_retracted.md:75  (lines 75-98)
+     8.652  squiddy:docs/decisions/register/01182_squiddy-r-368_accept.yaml:19  (lines 19-58)
+     2.003  squiddy:docs/DECISIONS_INHERITED.md:251  (lines 251-268)
+     1.496  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1349)
+     1.056  factory:docs/decisions/REGISTER.md:9  (lines 9-209)
+     0.910  hazbrief-mcp:docs/decisions/REGISTER.md:10  (lines 10-989)
+
+Receipts:
+- internal receipt: query "unknown key configuration" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "unknown key configuration" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/design/2026-12-04_DN-050_ADDENDUM_11_one_entry_is_read_with_full_page_ocr_and_its_spliced_claims_are_retracted.md:75, docs/decisions/register/01182_squiddy-r-368_accept.yaml:19, docs/DECISIONS_INHERITED.md:251, docs/decisions/REGISTER.md:9
+- internal receipt: query "unknown key configuration" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "unknown key configuration" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "unknown key configuration" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "unknown key configuration" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "unknown key configuration" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "unknown key configuration" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "unknown key configuration" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "unknown key configuration" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "unknown key configuration" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits docs/decisions/REGISTER.md:9, docs/gaps.md:6
+EXIT 0
+=== query: unknown key configuration  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'unknown key configuration'  (42 hit(s), 27.122 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 42 row(s)
+    doc_rfc9162_1  '   issuer_key_hash is the HASH of the public key of the CA that issued\n   the certificate or precertificate, calculated '
+    doc_omg_sysml_v2_1  'package Configurations { attribute def ConfigEntry { attribute key: String; attribute value: String; }'
+    doc_premis_3_0_1  'Semantic unit; 1.5.6.3 inhibitorKey\nSemantic components; None\nDefinition; The decryption key or password.\nData constrain'
+    doc_nasa_swe_072_1  '5.1.6 The project manager shall prepare and maintain records of the configuration status of software configuration items'
+    liu2024lostmiddle  'Similar to our multi-document QA results, GPT3.5-Turbo, GPT-3.5-Turbo (16K), and MPT-30BInstruct have the lowest perform'
+    fuchss2025lissa  'In the first group, as expected, the configuration using no LLM at all achieves the highest recall. This configuration d'
+    doc_sw_sphinx_needs_1  'Configuration'
+    doc_sw_openfasttrace_ug_reference_input_format_support  '* Configuration files (`.cfg`, `.conf`, `.ini`)'
+    doc_sw_sphinx_needs_2  'Configuration'
+    doc_rfc8493_1  '   metadata      = 1*metadata-line\n   metadata-line = key ":" WSP value ending *(continuation ending)\n   key           ='
+    doc_who_trs1033_annex4_1  '1.4. Is this product actually on the market in the certifying country or within the  jurisdiction  of  the  certifying  '
+    ilyas2022saga  'The live KG is indexed using a scalable inverted index and key value store. Both indexes are optimized for low latency r'
+    doc_omg_kerml_1  'A KeyValuePair is an abstract DataType that represents a tuple of a key and an associated value val .'
+    doc_sw_strictdoc_1  ' Project tree configuration'
+    li2024selfroute  "This 'PassKey' dataset presents a needle-in-ahaystack test, where a sentence with a passkey ( e.g . 'the passkey is 1234"
+    doc_w3c_prov_o_1  ' # This unqualified influence is unknown in PROV, '
+    doc_omg_reqif_1_2_1  'key : integer'
+    torresarias2019intoto  'id: torresarias2019intoto\nkind: work\ntitle: in-toto: Providing farm-to-table guarantees for bits and bytes\ndisposition: '
+    niosh_hierarchy_of_controls  'Key points'
+    arxiv_2104_03986  'BADGE : Described in Section 2.3. For a record pair ( 𝑟, 𝑠 ) ∈ cand, the input 𝑥 is the joint encoding of 𝑟 and 𝑠 . The '
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 42 row(s)
+    lesson:2026-04-12_arXiv_2303_08774  '3. JWT Secret Hardcoded: The JWT secret key is hardcoded in the “loginHandler” function, which is  not a good practice. '
+    lesson:2026-02-22_arXiv_2601_03192  'Create a secure configuration file ’/etc/appconfig/settings.conf’ using vi, set  ownership to root:configgroup, permissi'
+    lesson:2026-02-22_arXiv_2310_10701  '• Bomb 1: Located in Room 0. The phase se-quence is Unknown.  • Bomb 2: Details currently unknown.  • Bomb 3: Details cu'
+    lesson:2026-04-07_arXiv_2512_05411  'TABLE IX: Configuration decision matrix for practitioners.  Priority Configuration Key Metric'
+    lesson:2026-02-22_arXiv_2303_09014  'Known Unknown (Search) 68.90 5'
+    lesson:2026-02-22_arXiv_2505_02484  '[file orca\\_tools/Tool-Scanner/qcscan1.cpp, line 106]:  Unknown identifier in SCF block line 13:  Last token: CONVCRITER'
+    lesson:2026-02-22_arXiv_2411_12977  'Execution error: Unknown  Biome: Unknown'
+    lesson:2026-04-12_arXiv_2404_14469  '23 key_states = torch . cat ([ k_past_compress , k_obs ], dim =2)  24 value_states = torch . cat ([ v_past_compress , v_'
+    lesson:2026-04-12_arXiv_2501_16383  '(d) Layer 10 Head 31  Figure 2: Magnitude of of LLaMA-2-7B Keys. A small number of channels exhibit disproportionately l'
+    lesson:2026-03-17_arXiv_2303_18223  'TABLE 7: Detailed formulations for the network configurations. Here, Sublayer denotes a FFN or a self-attention module  '
+    lesson:2026-02-22_arXiv_2310_08560  ' “Key: 5b8…4c3, Value: f37…617”'
+    lesson:2026-05-23_arXiv_2502_06472  '{ "unknown_entities": ["TNF-alpha", "miR-21"],  "unknown_relations": ["overexpresses"]  }'
+    lesson:2024-05-17_arXiv_2204_04198  'unknown'
+    lesson:2026-02-11_arXiv_2504_14765  'Unknown (%)'
+    lesson:2026-04-12_arXiv_2402_06082  'This behavior comes from the use of Rotary Position Embedding (RoPE) [21] in Llama-2-type mod-els which introduces rotat'
+    lesson:2026-02-22_arXiv_2505_22503  'FAMER w/o KeyInfo: Removes the Key Information Extraction module, preventing the agent from  leveraging cross-episode me'
+    lesson:2026-02-22_arXiv_2406_12373  'Unknown'
+    lesson:2026-05-09_10_1145_3805621_3807648  'Table 2. Policy configuration knobs (✓ = enabled, – =  disabled). Pin: auto-pin bootstrap/constraint pages. Pref.:  pref'
+    lesson:2026-02-22_arXiv_2407_21358  'Unknown'
+    lesson:2026-02-21_arXiv_2511_20639  'Kcache ← [K≤t; Kt+1], Vcache ← [V≤t; Vt+1], (2)  where K≤t, V≤t are accumulated key/value matrices from  all previous st'
+
+Receipts:
+- library receipt: query "unknown key configuration" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_rfc9162_1#b254:44697-45189, doc_rfc9162_1#b468:83473-83538, doc_rfc9162_1#b45:11484-11645, doc_omg_sysml_v2_1#b415:228986-229088, doc_omg_sysml_v2_1#b6121:1028822-1028994, doc_omg_sysml_v2_1#b1474:489763-490322, doc_premis_3_0_1#b476:185579-186114, doc_premis_3_0_1#b492:208611-209678, doc_premis_3_0_1#b813:373435-374425, doc_nasa_swe_072_1#b516:90026-90157, doc_nasa_swe_072_1#b370:59521-59598, doc_nasa_swe_072_1#b602:101341-101525, liu2024lostmiddle#b72:22359-22841, liu2024lostmiddle#b84:27734-28073, liu2024lostmiddle#b66:20230-20866, fuchss2025lissa#b127:46746-47339, fuchss2025lissa#b110:33238-34039, fuchss2025lissa#b142:57039-57524, doc_sw_sphinx_needs_1#b28:499-512, doc_sw_openfasttrace_ug_reference_input_format_support#b34:2934-2981, doc_sw_sphinx_needs_2#b28:496-509, doc_rfc8493_1#b261:42867-43260, doc_who_trs1033_annex4_1#b1882:506576-506759, doc_who_trs1033_annex4_1#b1222:344923-344984, doc_who_trs1033_annex4_1#b988:304745-304833, ilyas2022saga#b115:41008-41331, ilyas2022saga#b120:42864-43435, ilyas2022saga#b19:5161-5761, doc_omg_kerml_1#b5799:826705-826806, doc_omg_kerml_1#b5845:827839-828048, doc_omg_kerml_1#b946:313649-314167, doc_sw_strictdoc_1#b38:1231-1258, li2024selfroute#b73:25040-25783, doc_w3c_prov_o_1#b1179:94775-94825, doc_omg_reqif_1_2_1#b1175:111951-111964, doc_omg_reqif_1_2_1#b339:77211-77586, doc_omg_reqif_1_2_1#b415:82244-82456, torresarias2019intoto#meta, niosh_hierarchy_of_controls#b11:647-657, arxiv_2104_03986#b148:57321-57622, arxiv_2104_03986#b221:80664-80929, arxiv_2104_03986#b96:37512-38020
+- library receipt: query "unknown key configuration" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-04-12_arXiv_2303_08774#p97:1342:170-430, lesson:2026-02-22_arXiv_2601_03192#p29:705:1619-1860, lesson:2026-02-22_arXiv_2601_03192#p30:710:131-372, lesson:2026-02-22_arXiv_2310_10701#p12:162:3776-4005, lesson:2026-04-07_arXiv_2512_05411#p7:138:2737-2830, lesson:2026-02-22_arXiv_2303_09014#p7:131:225-255, lesson:2026-02-22_arXiv_2303_09014#p12:225:3469-3476, lesson:2026-02-22_arXiv_2303_09014#p15:289:1370-1382, lesson:2026-02-22_arXiv_2505_02484#p156:1980:1957-2080, lesson:2026-02-22_arXiv_2505_02484#p161:2048:0-97, lesson:2026-02-22_arXiv_2505_02484#p151:1872:907-1475, lesson:2026-02-22_arXiv_2411_12977#p9:207:608-648, lesson:2026-02-22_arXiv_2411_12977#p9:206:551-606, lesson:2026-02-22_arXiv_2411_12977#p5:95:475-488, lesson:2026-04-12_arXiv_2404_14469#p5:111:2741-2912, lesson:2026-04-12_arXiv_2404_14469#p5:99:853-1319, lesson:2026-04-12_arXiv_2501_16383#p2:69:533-4581, lesson:2026-04-12_arXiv_2501_16383#p1:13:2455-2621, lesson:2026-04-12_arXiv_2501_16383#p1:9:388-2106, lesson:2026-03-17_arXiv_2303_18223#p24:545:4-465, lesson:2026-02-22_arXiv_2310_08560#p6:140:3105-3136, lesson:2026-02-22_arXiv_2310_08560#p7:176:3165-3196, lesson:2026-02-22_arXiv_2310_08560#p6:143:3212-3244, lesson:2026-05-23_arXiv_2502_06472#p19:370:1417-1506, lesson:2026-05-23_arXiv_2502_06472#p9:204:133-153, lesson:2026-05-23_arXiv_2502_06472#p19:365:611-720, lesson:2024-05-17_arXiv_2204_04198#p200:4791:151-158, lesson:2024-05-17_arXiv_2204_04198#p132:3110:1544-1651, lesson:2024-05-17_arXiv_2204_04198#p111:2484:1178-1413, lesson:2026-02-11_arXiv_2504_14765#p47:415:873-884, lesson:2026-02-11_arXiv_2504_14765#p47:418:911-922, lesson:2026-04-12_arXiv_2402_06082#p12:316:999-1544, lesson:2026-04-12_arXiv_2402_06082#p10:250:30-72, lesson:2026-04-12_arXiv_2402_06082#p10:252:78-119, lesson:2026-02-22_arXiv_2505_22503#p7:99:2120-2277, lesson:2026-02-22_arXiv_2406_12373#p24:389:67-74, lesson:2026-02-22_arXiv_2406_12373#p25:398:11-36, lesson:2026-05-09_10_1145_3805621_3807648#p5:110:2865-3185, lesson:2026-02-22_arXiv_2407_21358#p2:36:1236-1243, lesson:2026-02-22_arXiv_2407_21358#p2:64:1730-1737, lesson:2026-02-21_arXiv_2511_20639#p3:43:203-554, lesson:2026-02-21_arXiv_2511_20639#p2:41:5053-5797
+EXIT 0
+=== query: robustness principle  arm: --internal
+internal search: 'robustness principle'  (8 hit(s), 3.211 s)
+  seldon@ff634a6b4992: 766 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@eec21964bff7: 239 file(s)
+    18.277  ai-readiness-kg:docs/research/AI%20Readiness%20%20A%20Comprehensive%20Literature%20Synthesis%20for%20Knowledge%20Graph%20Ingest.md:232  (lines 232-232)
+     8.777  seldon:docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md:48  (lines 48-56)
+     8.586  seldon:docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:47  (lines 47-55)
+     7.623  wintermute:docs/tevv/answers/A2.md:52  (lines 52-54)
+     1.787  icsp_notebook:docs/v7_a3_approval_sheet.md:32  (lines 32-155)
+     0.636  wintermute:docs/tevv/context/A2.txt:1  (lines 1-179)
+
+Receipts:
+- internal receipt: query "robustness principle" | repo seldon@ff634a6b49924441bc6c881fb22d3a63aeee3b4c | hits docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md:48, docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md:47
+- internal receipt: query "robustness principle" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "robustness principle" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits docs/research/AI%20Readiness%20%20A%20Comprehensive%20Literature%20Synthesis%20for%20Knowledge%20Graph%20Ingest.md:232
+- internal receipt: query "robustness principle" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "robustness principle" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits docs/v7_a3_approval_sheet.md:32
+- internal receipt: query "robustness principle" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits docs/tevv/answers/A2.md:52, docs/tevv/context/A2.txt:1, docs/tevv/context/B1.txt:3, docs/rebuild_probe/manifest_v2.yaml:3507
+- internal receipt: query "robustness principle" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "robustness principle" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "robustness principle" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "robustness principle" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "robustness principle" | repo factory@eec21964bff7cfb29f8280f6d4ec7a3534b95f72 | hits none
+EXIT 0
+=== query: robustness principle  arm: --library
+<All keys matched successfully>
+<All keys matched successfully>
+library search: 'robustness principle'  (43 hit(s), 27.472 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 43 row(s)
+    amodei2016concrete  '7 Robustness to Distributional Change'
+    lehman2020creativity  '54. Lenski RE, Barrick JE, Ofria C. Balancing robustness and evolvability. PLoS Biology. 2006;4(12):e428.'
+    doc_who_trs1033_annex4_1  'Responsiveness is an extended principle of flexibility. It  represents  the possibility of responding more rapidly than '
+    arxiv_2406_14325  '88. Nosek, B.A., Hardwicke, T.E., Moshontz, H., Allard, A., Corker, K.S., Dreber, A., Fidler, F., Hilgard, J., Kline Str'
+    doc_premis_3_0_1  'The 1:1 principle'
+    liang2026skillnet  'Safety: Assesses potential risks, including hazardous system operations (e.g., unauthorized file deletion) and robustnes'
+    zhuge2024agentjudge  'Richard P Larrick and Jack B Soll. Intuitions about combining opinions: Misappreciation of the averaging principle. Mana'
+    mayer2009multimedia  'id: mayer2009multimedia\nkind: work\ntitle: Multimedia Learning\nsource_url: https://doi.org/10.1017/cbo9780511811678\ndispo'
+    doc_omg_reqif_1_2_1  'Please note that instances of AttributeValueXHTML are in principle wrappers for an XHTML document that is embedded into '
+    arxiv_2104_03986  '[23] Sainyam Galhotra, Donatella Firmani, Barna Saha, and Divesh Srivastava. 2018. Robust Entity Resolution Using Random'
+    liu2024lostmiddle  'Figure 9: Query-aware contextualization (placing the query before and after the documents) does not substantially improv'
+    yu2026multiagentmemory  'This framing emphasizes a key principle: agent performance is an end-to-end data movement problem . If relevant informat'
+    doc_rfc8493_1  '   1.  Strong integrity assurances.  The format supports cryptographic-\n       quality hash algorithms (see Section 2.4)'
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  'The upside of giving requirements a title is that they appear in Markdown outline views. The downside is that they intro'
+    doc_omg_sysml_v2_1  'The satisfyingFeature of a SatisfyRequirementUsage is the Feature to which the subjectParameter is bound.'
+    zhang2026rlm  'OOLONG-Pairs ensures quadratic scaling . Many tasks that aggregate over pairs of entries can actually be solved without '
+    gotel1994traceability  'Much of this work was carried out by the principle author, whilst  at  Oxford  University,  supported  by  a  BT  Univer'
+    doc_omg_kerml_1  'It is a general design principle of the KerML abstract syntax that nonRelationship Elements are related only by reified '
+    doc_sw_requiem_1  'Requiem is built on several core principles:'
+    aaai_v40i44_41105  'Controlling for Confounding Biases . While we focus on an objective task setup-where each evaluator is presented with a '
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 45 row(s)
+    lesson:2026-02-22_arXiv_2505_15047  'Robustness to Initial Principle Quality'
+    lesson:2026-02-22_arXiv_2504_08066  'robustness'
+    lesson:2026-02-22_arXiv_2504_15585  ' Robustness'
+    lesson:2026-03-15_arXiv_2105_06956  'robustness'
+    lesson:2026-03-27_arXiv_2211_09110  'Robustness'
+    lesson:2026-03-29_arXiv_2411_15594  'Robustness'
+    lesson:2026-04-12_arXiv_2312_10997  'Robustness'
+    lesson:2026-06-16_arXiv_2603_15118  '4.6. Resolution Robustness'
+    lesson:2026-02-22_arXiv_2504_21024  '. To ensure robustness, we'
+    lesson:2026-05-09_arXiv_2601_18278  '(c) Robustness'
+    lesson:2026-05-09_arXiv_2605_06161  'Principle 2: Rubric-Threshold Invariance  [Strict Policy 𝜋!]'
+    lesson:2026-03-27_arXiv_2407_10239  '5.5 Replicability for Robustness'
+    lesson:2026-02-22_arXiv_2306_07542  'Robustness - - - Add noise Add noise'
+    lesson:2026-04-12_arXiv_2403_05530  'Jailbreak Robustness.'
+    lesson:2026-02-22_arXiv_2207_05608  '(a) Robustness to Feedback Order'
+    lesson:2026-02-22_arXiv_2412_12839  '4.4.3 ROBUSTNESS'
+    lesson:2026-02-22_arXiv_2408_14033  'Robustness 3.5 3.8 4.1'
+    lesson:2026-04-12_arXiv_2412_08890  'Emmanuel J Candes, Justin Romberg, and Terence Tao. Robust uncertainty principles: Exact signal `  reconstruction from h'
+    lesson:2026-02-22_arXiv_2510_04618  'A.4 ROBUSTNESS TO REFLECTION QUALITY'
+    lesson:2026-07-09_arXiv_2602_06448  'Principle Space  Principle Belief Dynamics  0.0'
+
+Receipts:
+- library receipt: query "robustness principle" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows amodei2016concrete#b110:60944-60981, amodei2016concrete#b21:9736-10011, amodei2016concrete#b193:93418-93545, lehman2020creativity#b226:104805-104910, lehman2020creativity#b306:117707-117862, lehman2020creativity#b302:116965-117127, doc_who_trs1033_annex4_1#b2459:669798-670043, doc_who_trs1033_annex4_1#b2444:665687-666407, doc_who_trs1033_annex4_1#b973:303707-303787, arxiv_2406_14325#b211:85221-85496, arxiv_2406_14325#b206:84054-84253, arxiv_2406_14325#b165:75676-75896, doc_premis_3_0_1#b215:72603-72620, doc_premis_3_0_1#b217:73096-74605, doc_premis_3_0_1#b168:62601-62978, liang2026skillnet#b69:20234-20409, liang2026skillnet#b22:6196-6911, liang2026skillnet#b107:37297-37635, zhuge2024agentjudge#b176:50984-51141, zhuge2024agentjudge#b157:47039-47168, zhuge2024agentjudge#b19:4379-5522, mayer2009multimedia#meta, doc_omg_reqif_1_2_1#b354:78683-78829, arxiv_2104_03986#b200:73652-73990, arxiv_2104_03986#b34:12813-13914, liu2024lostmiddle#b83:27390-27732, liu2024lostmiddle#b78:24218-24909, yu2026multiagentmemory#b40:5318-5572, doc_rfc8493_1#b33:6888-7291, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b17:2474-2888, doc_omg_sysml_v2_1#b3240:743897-744002, doc_omg_sysml_v2_1#b1844:596095-596639, doc_omg_sysml_v2_1#b4242:936226-936558, zhang2026rlm#b189:106760-107164, gotel1994traceability#b133:45596-46082, gotel1994traceability#b107:34728-35754, doc_omg_kerml_1#b1243:387537-388081, doc_omg_kerml_1#b248:149672-150175, doc_omg_kerml_1#b3374:629276-629827, doc_sw_requiem_1#b45:2967-3011, aaai_v40i44_41105#b77:26862-27561, aaai_v40i44_41105#b72:24135-24869, aaai_v40i44_41105#b37:11557-12486
+- library receipt: query "robustness principle" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2505_15047#p30:786:160-199, lesson:2026-02-22_arXiv_2505_15047#p29:759:0-176, lesson:2026-02-22_arXiv_2505_15047#p3:39:400-422, lesson:2026-02-22_arXiv_2504_08066#p60:855:4539-4549, lesson:2026-02-22_arXiv_2504_08066#p66:946:1430-1718, lesson:2026-02-22_arXiv_2504_08066#p67:948:154-209, lesson:2026-02-22_arXiv_2504_15585#p24:611:1700-1711, lesson:2026-02-22_arXiv_2504_15585#p24:621:1868-1997, lesson:2026-02-22_arXiv_2504_15585#p20:534:3670-3878, lesson:2026-03-15_arXiv_2105_06956#p10:252:42-52, lesson:2026-03-15_arXiv_2105_06956#p2:41:2626-3029, lesson:2026-03-27_arXiv_2211_09110#p29:595:3562-3572, lesson:2026-03-27_arXiv_2211_09110#p4:68:129-139, lesson:2026-03-27_arXiv_2211_09110#p14:268:120-132, lesson:2026-03-29_arXiv_2411_15594#p13:185:2060-2070, lesson:2026-03-29_arXiv_2411_15594#p34:513:2201-2211, lesson:2026-03-29_arXiv_2411_15594#p43:603:1238-1252, lesson:2026-04-12_arXiv_2312_10997#p14:151:134-144, lesson:2026-04-12_arXiv_2312_10997#p14:157:209-219, lesson:2026-04-12_arXiv_2312_10997#p12:129:5709-6154, lesson:2026-06-16_arXiv_2603_15118#p7:160:3657-3683, lesson:2026-02-22_arXiv_2504_21024#p6:200:2856-2882, lesson:2026-05-09_arXiv_2601_18278#p7:87:325-339, lesson:2026-05-09_arXiv_2601_18278#p5:37:1478-2342, lesson:2026-05-09_arXiv_2601_18278#p8:106:1433-2249, lesson:2026-05-09_arXiv_2605_06161#p2:40:259-319, lesson:2026-05-09_arXiv_2605_06161#p2:32:121-172, lesson:2026-05-09_arXiv_2605_06161#p6:120:2184-2228, lesson:2026-03-27_arXiv_2407_10239#p7:83:2029-2061, lesson:2026-02-22_arXiv_2306_07542#p6:115:654-690, lesson:2026-02-22_arXiv_2306_07542#p9:147:131-1082, lesson:2026-04-12_arXiv_2403_05530#p54:840:2426-2447, lesson:2026-02-22_arXiv_2207_05608#p20:368:1045-1077, lesson:2026-02-22_arXiv_2207_05608#p20:382:2215-2238, lesson:2026-02-22_arXiv_2207_05608#p9:215:458-1232, lesson:2026-02-22_arXiv_2412_12839#p8:209:1741-1757, lesson:2026-02-22_arXiv_2408_14033#p5:146:3659-3681, lesson:2026-02-22_arXiv_2408_14033#p5:148:3708-3794, lesson:2026-04-12_arXiv_2412_08890#p13:235:1822-2044, lesson:2026-02-22_arXiv_2510_04618#p19:287:2495-2531, lesson:2026-02-22_arXiv_2510_04618#p20:299:667-1276, lesson:2026-02-22_arXiv_2510_04618#p8:109:46-462, lesson:2026-07-09_arXiv_2602_06448#p23:958:127-174, lesson:2026-07-09_arXiv_2602_06448#p33:1239:1980-2035, lesson:2026-07-09_arXiv_2602_06448#p12:424:0-906
+EXIT 0

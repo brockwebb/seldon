@@ -1,0 +1,50 @@
+clone main: 60de0bdaa918e65bb6f3a51826c9404904d8b33f   fix commit (b576053e + SEL-176): 66cda410c4e6698d47b0f1dd460d38d3403b2833
+newest package commit on main: cb8ea887ec48d0cc66e94957ee3443ed4f0154fc
+clone seldon.yaml edits (diff against 60de0bda):
+ seldon.yaml | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+built /tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34
+built /tmp/sel176_replay2/releases/66cda410c4e6698d47b0f1dd460d38d3403b2833
+promoted {'from': None, 'to': 'b576053ea4039706b95d3efcfe1f22984c604b34'}
+=== arm BEFORE: current = b576053e as it was (3 passes)
+pass before_1: start 06:55:13Z end 06:55:14Z rc=1 current=b576053ea403
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/__main__.py", line 26, in <module>
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/cli.py", line 83, in main
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/commands/dispatch.py", line 998, in dispatch_once
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/dispatch.py", line 1326, in load_dispatch_config
+        raise DispatchConfigError(str(exc)) from exc
+    seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+pass before_2: start 06:55:14Z end 06:55:15Z rc=1 current=b576053ea403
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/__main__.py", line 26, in <module>
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/cli.py", line 83, in main
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/commands/dispatch.py", line 998, in dispatch_once
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/dispatch.py", line 1326, in load_dispatch_config
+        raise DispatchConfigError(str(exc)) from exc
+    seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+pass before_3: start 06:55:15Z end 06:55:16Z rc=1 current=b576053ea403
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/__main__.py", line 26, in <module>
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/cli.py", line 83, in main
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/commands/dispatch.py", line 998, in dispatch_once
+      File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/dispatch.py", line 1326, in load_dispatch_config
+        raise DispatchConfigError(str(exc)) from exc
+    seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+=== arm AFTER: current = 66cda410c4e6698d47b0f1dd460d38d3403b2833 (b576053e + SEL-176)
+promoted {'from': 'b576053ea4039706b95d3efcfe1f22984c604b34', 'to': '66cda410c4e6698d47b0f1dd460d38d3403b2833'}
+pass after_1: start 06:55:16Z end 06:55:34Z rc=0 current=cb8ea887ec48
+    dispatch: release 66cda410c4e6 cannot read the configuration: dispatch.gate.coverage_map.record: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended) (AD-037-R32)
+    release: promoted 66cda410c4e6698d47b0f1dd460d38d3403b2833 -> cb8ea887ec48d0cc66e94957ee3443ed4f0154fc (release_promoted)
+    release: old releases NOT removed: the leases of seldon cannot be read: DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+    dispatch: this pass ends after the promotion; the next starts on the promoted release, which reads the configuration or says why not (AD-037-R32)
+=== the pass after: the console script on current, `dispatch status` (reads the same block with the same loader; a real pass would act on the graph)
+status under current=cb8ea887ec48: rc=0
+      lease        : free (released 2026-12-07T06:55:34.846031Z)
+      cf8ad351  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_whose_steps_run_a_build_a_release_or_an_e.md
+          ok c18: {"predecessors": [{"predecessor": "b2f043dc-5cdd-497d-adc8-a082688950eb", "name": "SEL-175 r38s scheduled run on main re records the reach table so the merge gates selection stays current", "state": "completed", "record": "ooda_amended", "record_at": "2026-12-07T06:27:14.826472Z", "ooda_file": "cc_tasks/2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current_OODA.md", "ooda_file_exists": false, "ooda_file_tracked": false, "completed_at": "2026-12-07T06:08:30.159598Z", "released_by": "ooda_amended"}]}
+    dispatch: enabled=True  branch=main (configured main)  dirty=True (1 path(s))
+      stop file   : .seldon/DISPATCH_STOP absent
+      standing band: 2,000,000 tokens  <- ../squiddy/squiddy/spend.yaml#job_token_cap_default
+=== the clone's records of this replay
+  dispatch_config_unreadable {'key': 'dispatch.gate.coverage_map.record', 'release': '66cda410c4e6'}
+  release_built {'sha': 'cb8ea887ec48d0cc66e94957ee3443ed4f0154fc'}
+  release_promoted {'from': '66cda410c4e6698d47b0f1dd460d38d3403b2833', 'to': 'cb8ea887ec48d0cc66e94957ee3443ed4f0154fc'}
+EXIT replay done

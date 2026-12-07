@@ -1,0 +1,52 @@
+Traceback (most recent call last):
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/gate_plan.py", line 214, in load_gate_config
+    out["coverage_map"] = GR.load_map_config(out["coverage_map"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/gate_reach.py", line 86, in load_map_config
+    raise ReachConfigError(f"dispatch.gate.coverage_map: unknown key(s) {unknown}, missing key(s) {missing}; "
+seldon.core.gate_reach.ReachConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/dispatch.py", line 1324, in load_dispatch_config
+    block[GP.CONFIG_KEY] = GP.load_gate_config(block.get(GP.CONFIG_KEY), block["gate_command"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/gate_plan.py", line 216, in load_gate_config
+    raise GateConfigError(str(exc)) from exc
+seldon.core.gate_plan.GateConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/__main__.py", line 26, in <module>
+    main()
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1157, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/cli.py", line 83, in main
+    return super().main(args, *rest, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1078, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1688, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1688, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 1434, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/click/core.py", line 783, in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/commands/dispatch.py", line 998, in dispatch_once
+    cfg = D.load_dispatch_config(project_dir, config)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/sel176_replay2/releases/b576053ea4039706b95d3efcfe1f22984c604b34/seldon/core/dispatch.py", line 1326, in load_dispatch_config
+    raise DispatchConfigError(str(exc)) from exc
+seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map: unknown key(s) ['record'], missing key(s) []; the keys are ['table', 'copies', 'forced', 'source_readers', 'max_age_s'] and each is required (AD-034-R30 as amended)

@@ -1,0 +1,18 @@
+# SEL-176 red run: the branch's code at 06f68bff (main) with only the new test file added, 2026-12-07 (pytest -q -p no:randomly; E lines and summary)
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'unreadable_keys'
+E           seldon.core.stations.StationsConfigError: dispatch.stations has unknown key(s) ['sel176_a_key_only_the_newer_release_knows']; known: ['check_limit', 'check_timeout_s', 'cpi_huddle_below', 'environment_ref', 'first_article_polls', 'floor_launches', 'inspection_reserve_share', 'interpreter', 'judgment_sample_rate', 'no_progress_volatile', 'premise_timeouts_before_unrunnable', 'premise_wait_timeout_s', 'reap_after_intervals', 'spend_ceiling_factor', 'stop_gate_timeout_s']
+E           seldon.core.dispatch.DispatchConfigError: dispatch.stations has unknown key(s) ['sel176_a_key_only_the_newer_release_knows']; known: ['check_limit', 'check_timeout_s', 'cpi_huddle_below', 'environment_ref', 'first_article_polls', 'floor_launches', 'inspection_reserve_share', 'interpreter', 'judgment_sample_rate', 'no_progress_volatile', 'premise_timeouts_before_unrunnable', 'premise_wait_timeout_s', 'reap_after_intervals', 'spend_ceiling_factor', 'stop_gate_timeout_s']
+E           seldon.core.gate_reach.ReachConfigError: dispatch.gate.coverage_map must be `none` or a mapping with keys ['table', 'copies', 'forced', 'source_readers', 'max_age_s'], got 'sel176_a_value_only_the_newer_release_reads'
+E           seldon.core.gate_plan.GateConfigError: dispatch.gate.coverage_map must be `none` or a mapping with keys ['table', 'copies', 'forced', 'source_readers', 'max_age_s'], got 'sel176_a_value_only_the_newer_release_reads'
+E           seldon.core.dispatch.DispatchConfigError: dispatch.gate.coverage_map must be `none` or a mapping with keys ['table', 'copies', 'forced', 'source_readers', 'max_age_s'], got 'sel176_a_value_only_the_newer_release_reads'
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'EVENT_CONFIG_UNREADABLE'
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'EVENT_CONFIG_UNREADABLE'
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'EVENT_CONFIG_UNREADABLE'
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_the_key_is_named_in_both_observed_messages
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_the_pass_promotes_the_newer_release_and_the_pass_after_it_reads_the_configuration[unknown_key_in_a_closed_block]
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_the_pass_promotes_the_newer_release_and_the_pass_after_it_reads_the_configuration[value_of_a_known_key]
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_with_no_newer_release_the_pass_still_ends_rc1_and_the_condition_is_recorded_once
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_a_consumer_pass_promotes_nothing_and_still_names_the_key_and_the_release
+FAILED tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_a_dry_run_records_and_promotes_nothing
+6 failed, 2 passed in 19.53s
+pytest exit 1
