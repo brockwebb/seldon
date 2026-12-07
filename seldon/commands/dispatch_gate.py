@@ -42,6 +42,82 @@ EVENT_SCHEDULED_ERROR = "gate_scheduled_error"
 REFUSED_SCHEDULED_CHECKOUT = "gate_scheduled_refused"
 #: How many failed files a notification and an Issue name (the record holds them all).
 NAMED_FILES_CAP = 10
+#: SEL-175 (AD-034 ADDENDUM 33): one record per scheduled run that passed in a project whose coverage map declares
+#: `record`, saying whether the reach table was re-recorded and committed, and if not, why.
+EVENT_REACH_RECORDED = "gate_reach_recorded"
+REACH_RECORDED, REACH_CURRENT, REACH_NOT_RECORDED = "recorded", "current", "not_recorded"
+
+
+def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str) -> dict | None:
+    """SEL-175 (AD-034 ADDENDUM 33): after a passing scheduled gate, re-record the reach table in the same checkout of
+    main's head and commit it on the primary as its own record commit. None when the project's coverage map declares
+    no `record`. Otherwise `{outcome, commit, table, ...}`: `current` when the table on the checkout already records
+    this commit, `recorded` (with `table_commit`, the record commit's sha, or `committed: False` and the reason) or
+    `not_recorded` with `reason` (a ceiling, a unit that failed after its retries, a recorder that cannot start). Never
+    raises for what the recording finds: the gate's record is already made, and the plans name a stale table."""
+    from seldon.core import gate_reach as GR
+
+    cmap = gcfg.get("coverage_map")
+    if not cmap or "record" not in cmap:
+        return None
+    rcfg = cmap["record"]
+    out = {"commit": main_sha, "table": cmap["table"], "outcome": REACH_NOT_RECORDED}
+    current = wt / cmap["table"]
+    if current.is_file():
+        try:
+            recorded_on = GR.read_table(current).commit
+        except GR.ReachTableError:
+            recorded_on = None   # unreadable: re-recorded, as a missing one is
+        # Current when main's tree is the recorded tree but for the table itself: the run after a record commit (whose
+        # head is that commit) has nothing new to record.
+        if recorded_on and (recorded_on == main_sha or WT.git(
+                wt, "diff", "--quiet", recorded_on, main_sha, "--", ".", f":(exclude){cmap['table']}").returncode == 0):
+            out.update({"outcome": REACH_CURRENT, "recorded_on": recorded_on})
+            return out
+    scratch = D.config_path(project_dir, rcfg["scratch"])
+    run_dir = scratch / main_sha[:12]
+    if scratch.is_dir():
+        # One recorded commit's scratch is kept (a killed run resumes on the same commit); older ones go.
+        for d in scratch.iterdir():
+            if d.is_dir() and d.name != run_dir.name:
+                shutil.rmtree(d)
+    out["scratch"] = D.config_rel(project_dir, run_dir)
+    try:
+        got = GR.record(wt, run_dir, rcfg, cmap["copies"], primary=project_dir, env_primary=project_dir,
+                        say=click.echo)
+    except GR.RecordError as exc:
+        out["reason"] = f"recorder: {exc}"[:500]
+        return out
+    out.update({"units": len(got["units"]), "ran": got["ran"], "failures": got["failures"], "wall_s": got["wall_s"],
+                "recorder": got["recorder"], "pilot": got["pilot"]})
+    if got["ceiling"]:
+        out["reason"] = f"wall_ceiling_s: the recording crossed {rcfg['wall_ceiling_s']} s; the partial checkpoint is kept"
+        return out
+    built = run_dir / "reach_table.json.gz"
+    try:
+        table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=got["units"], commit=got["commit"],
+                                         rcfg=rcfg, copies=cmap["copies"],
+                                         source=f"R38's scheduled run (seldon.core.gate_reach.record, row format "
+                                                f"{GR.ROW_FORMAT}) on {main_sha[:12]}")
+    except GR.RecordError as exc:
+        out["reason"] = f"table: {exc}"[:500]
+        return out
+    dest = Path(project_dir) / cmap["table"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(built, dest)
+    message = (f"record: reach table re-recorded on {main_sha[:12]} by the scheduled run, {len(table.units)} test "
+               f"files (AD-034-R38, AD-034 ADDENDUM 33)")
+    done = D.commit_paths(project_dir, [cmap["table"]], message)
+    out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "committed": bool(done.get("committed")),
+                "table_commit": WT.rev(project_dir, "HEAD") if done.get("committed") else None})
+    if not done.get("committed"):
+        out["reason"] = f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"
+        # The primary is left as it was: an uncommitted table is c7 dirt that would hold every launch.
+        if WT.git(project_dir, "ls-files", "--error-unmatch", "--", cmap["table"]).returncode == 0:
+            WT.git(project_dir, "checkout", "--", cmap["table"])
+        else:
+            dest.unlink(missing_ok=True)
+    return out
 
 
 class ScheduledBusy(RuntimeError):
@@ -121,6 +197,15 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             with W._gate_phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, None):
                 result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=cfg["gate_timeout_s"],
                                 log_path=log, primary=project_dir)
+            # SEL-175 (AD-034 ADDENDUM 33): a passing run re-records the reach table as a second pass in the same
+            # checkout; a red run writes no table (its rows would describe a main that does not pass).
+            reach = None
+            if result["ok"]:
+                try:
+                    reach = record_reach(project_dir, wt, gcfg, main_sha)
+                except Exception as exc:  # noqa: BLE001 -- recorded below and printed: the gate's record must still land
+                    reach = {"commit": main_sha, "outcome": REACH_NOT_RECORDED,
+                             "reason": f"{type(exc).__name__}: {exc}"[:500]}
         finally:
             _clear(project_dir, wt)
         events = read_events(project_dir)
@@ -128,11 +213,19 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
         payload = GP.record_payload(plan, result, call_site=GP.CALL_SITE_SCHEDULED, events=events,
                                     branch=cfg["branch"], log_rel=D.config_rel(project_dir, log))
         ev = GP.emit(project_dir, payload, actor=actor, session_id=session_id)
+        if reach is not None:
+            from seldon.core.events import append_event, make_event
+            append_event(project_dir, make_event(EVENT_REACH_RECORDED, actor, "accepted",
+                                                 {**reach, "gate_run": ev["event_id"]}, session_id=session_id))
+            click.echo(f"scheduled gate: reach table {reach['outcome']} on {main_sha[:12]}"
+                       + (f" (commit {str(reach.get('table_commit'))[:12]})" if reach.get("table_commit") else "")
+                       + (f": {reach['reason']}" if reach.get("reason") else ""),
+                       err=bool(reach.get("reason")))
     finally:
         lock.close()
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
-           "opened": False, "closed": False, "issue": None}
+           "opened": False, "closed": False, "issue": None, "reach": reach}
     files = result["failed_files"]
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")

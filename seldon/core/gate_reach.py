@@ -936,36 +936,35 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
             note(f"progress {n}/{len(todo)} rate {rate * 60:.2f}/min eta {eta / 60:.1f} min failures {fails} tokens 0")
 
     threading.Thread(target=progress, daemon=True).start()
-    ceiling = False
+    over = threading.Event()   # set once the wall ceiling is crossed: no unit starts after it (s15.5)
     pilot_line = None
     wall = 0.0
+
+    def start(u: str):
+        # Checked as each unit STARTS, in its worker: a queued unit a worker picks up after the ceiling is skipped (no
+        # row; the next run starts it), while units already running land.
+        if over.is_set() or time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
+            over.set()
+            return None
+        return _run_unit(u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary), copies)
+
     try:
         for batch, label in ((todo[:rcfg["pilot"]], "pilot"), (todo[rcfg["pilot"]:], "rest")):
-            if not batch or ceiling:
+            if not batch or over.is_set():
                 continue
             with _cf.ThreadPoolExecutor(max_workers=rcfg["workers"]) as ex:
-                futs = {}
-                for u in batch:
-                    if time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
-                        ceiling = True
-                        break
-                    futs[ex.submit(_run_unit, u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary),
-                                   copies)] = u
+                futs = {ex.submit(start, u): u for u in batch}
                 for fut in _cf.as_completed(futs):
                     u = futs[fut]
-                    if fut.cancelled():
-                        continue
                     try:
                         row = fut.result()
                     except Exception as exc:  # noqa: BLE001 -- a failed unit is a row (s15.7), never the run's end
                         row = {"unit": u, "exit": None, "error": f"{type(exc).__name__}: {exc}"[:300], "seconds": 0,
                                "reach": {}, "reads": [], "lists": []}
-                    finish(u, row)
-                    if not ceiling and time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
-                        # Units already running land (s15.5); none queued behind them starts.
-                        ceiling = True
-                        for other in futs:
-                            other.cancel()
+                    if row is not None:
+                        finish(u, row)
+                    if time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
+                        over.set()
             if label == "pilot":
                 el = time.monotonic() - state["t0"]
                 per = el / len(batch)
@@ -977,10 +976,11 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
         stop.set()
         wall = round(time.monotonic() - state["t0"], 1)
         note(f"end: {state['done']} run this time in {wall:.0f} s, failures {state['fail']}, ceiling "
-             + (f"HIT (wall_ceiling_s {rcfg['wall_ceiling_s']})" if ceiling else "no"))
+             + (f"HIT (wall_ceiling_s {rcfg['wall_ceiling_s']})" if over.is_set() else "no"))
         plog.close()
     return {"commit": commit, "recorder": version, "units": units, "done_before": len(units) - len(todo),
-            "ran": state["done"], "failures": state["fail"], "ceiling": ceiling, "wall_s": wall, "pilot": pilot_line}
+            "ran": state["done"], "failures": state["fail"], "ceiling": over.is_set(), "wall_s": wall,
+            "pilot": pilot_line}
 
 
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
