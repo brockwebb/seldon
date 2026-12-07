@@ -1,3 +1,4 @@
+seq: 537
 event: accept
 id: seldon:AD-037-R32
 date: '2026-12-07'
@@ -34,3 +35,5 @@ consumer:
 - cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting_the_release_that_can.md
 written_by: seldon decision 0.1.0
 provisional_id: 4cddf9f4e8a3e04bee8501b4d9ba1163104d74df817a3117a8fad48d0f7ee949
+prev_hash: 30d24b61e498876892ba1a04a684f0a51011f04191ae424959c83ef6e9c95fa7
+record_hash: 52d75e591966bb79ea40ffc3bdd6957d5f57bf6742edace2629269e6aa4041cc
