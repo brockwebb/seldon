@@ -14,6 +14,11 @@ rings `notify` once (`main_green`). The merge round reads the closure from the r
 
 Prior art (the addendum's section 2): Google TAP's split of selection at submission and the whole suite on a batched
 schedule (Memon et al. 2017, as squiddy DN-043 read it), and tree closure on a red continuous build.
+
+SEL-175 (AD-034 ADDENDUM 33, R38 as amended): where `dispatch.gate.coverage_map` declares `record`, a scheduled run
+whose gate passed re-records the reach table in the same checkout (`record_reach`, a second pass: the gate's own run
+stays `gate_command`, which R39 and R41 read) and commits it on main as its own record commit, with one
+`gate_reach_recorded` record.
 """
 from __future__ import annotations
 

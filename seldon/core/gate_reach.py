@@ -3,11 +3,13 @@
 The table is a record of what each test file executed and read, built by running the tests: one pytest process per
 test file, coverage.py measuring that process and every Python descendant, each executed line mapped to the innermost
 function whose body holds it (`<module>` for a line outside every function body). It is SEL-169's recorder
-(`docs/evidence/sel163/tools/reach_run.py`), and its method is Ekstazi's (Gligoric 2015) at NameRTS's grain (Wang,
-Pradel and Liu 2026), as `docs/design/2026-12-06_SEL-169_how_the_field_selects_tests_for_a_code_change_and_what_
-seldons_suite_measured.md` sections 5 and 7 set out. This module reads the table and answers, for one change, which
-test files it reaches. `seldon.core.gate_plan.plan` calls it when a project names a table in
-`dispatch.gate.coverage_map`; with `none` (the default) nothing here runs.
+(`docs/evidence/sel163/tools/reach_run.py`, moved into this module's last section by SEL-175, AD-034 ADDENDUM 33),
+and its method is Ekstazi's (Gligoric 2015) at NameRTS's grain (Wang, Pradel and Liu 2026), as
+`docs/design/2026-12-06_SEL-169_how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md`
+sections 5 and 7 set out. This module reads the table and answers, for one change, which test files it reaches.
+`seldon.core.gate_plan.plan` calls it when a project names a table in `dispatch.gate.coverage_map`; with `none` (the
+default) nothing here runs. R38's scheduled run calls `record` and `table_from_checkpoint` when the map declares
+`record` (`seldon.commands.dispatch_gate.record_reach`).
 
 Selection (note section 7 (a); the addendum's R30 as amended):
 
