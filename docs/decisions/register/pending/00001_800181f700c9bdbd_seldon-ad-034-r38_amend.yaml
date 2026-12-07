@@ -1,0 +1,32 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-06'
+decided_by: cc:b2f043dc
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_33_the_scheduled_run_on_main_re_records_the_reach_table_after_its_whole_gate_passes.md#AD-034-R38-SEL-175
+- cc_tasks/2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current.md
+- docs/evidence/sel175/measurement.md
+- docs/evidence/sel175/data/seed_check.json
+reason: 'SEL-175 step 2: measured on seldon''s suite, the scheduled gate takes 2,445 to 2,634 s and one whole recording 3,960 s plus 451 s of retries (docs/evidence/sel175/measurement.md); (b), a second pass after a passing gate, is chosen because R38''s run is the instrument R39 and R41 read and the misses ADDENDUM 32 assigns to it (test order, shared state: Zhang 2014, Bell 2015, Gyori 2015) need the gate''s own run; the packaged recorder''s table caught 22 of 22 real seeds with 0 missed files'
+amendment:
+  clause: What the scheduled run does after its gate passes
+  text: 'SEL-175 (AD-034 ADDENDUM 33, Amendment 33.1): where dispatch.gate.coverage_map declares record, a scheduled run whose gate passed re-records the reach table in the same checkout (a second pass: the gate''s own run stays gate_command, which R39 and R41 read) and commits it on main as its own record commit; a red gate writes no table; a recording past its wall ceiling or with a unit in error after its retries writes none; each outcome is one gate_reach_recorded record.'
+changes:
+  statement: 'Where a project declares slices, its full suite runs on main on a schedule, not on a task''s change: the dispatcher''s pass runs `dispatch.gate_command` in a detached checkout of main''s head (call site `scheduled`, one `gate_run` record) when `dispatch.gate.full_every_s` has passed since the newest full gate on record, on a pass with no session in flight and nothing eligible to launch, and before a launch once `dispatch.gate.full_overdue_s` has passed; `seldon gate main` runs it by hand; `seldon dispatch status` shows the newest full gate''s time and age against both thresholds; the pass''s call never raises; an error other than a busy checkout or a configuration error is recorded as `gate_scheduled_error` and printed, and a configuration error (a checkout the scheduled run did not create) is recorded once per episode as `gate_scheduled_error` with `refused: true` and counted in the stuck streak until a scheduled run starts. Where the project''s `dispatch.gate.coverage_map` declares `record`, a scheduled run whose gate passed then re-records the reach table in the same checkout (one pytest process per test file, as `record` says) and commits it on main as its own record commit; a red or timed-out gate writes no table; a test file in error or whose tests fail is recorded again up to `record.retries` times; a recording that crosses `record.wall_ceiling_s`, or leaves a test file in error after its retries, writes none, while a test file whose tests still fail keeps its newest row and is named in the record; a main whose tree is the recorded tree but for the table records nothing; and each outcome is one `gate_reach_recorded` record (`recorded`, `current` or `not_recorded` with its reason). The cadence never promotes a task''s gate'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-055_the_gate_runs_what_a_change_can_break_and_no_queue_waits_an_hour_for_a_one_line_change.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/dispatch_gate.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/gate.py
+  - tests/test_sel055_scheduled_gate.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - tests/test_sel062_part_b.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_a.py
+  - cc_tasks/2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current.md
+  - seldon/core/gate_reach.py
+  - tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py
+written_by: seldon decision 0.1.0
+provisional_id: 800181f700c9bdbda47f678f5957ef6254566cbe6c51768a30d897778e6f354e
