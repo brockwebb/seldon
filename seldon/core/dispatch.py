@@ -1007,6 +1007,69 @@ class DispatchConfigError(ValueError):
     """The `dispatch:` block is missing, malformed, or names a reference that does not resolve."""
 
 
+# --------------------------------------------------------------------------- a configuration the release cannot read
+
+#: SEL-176 (AD-037-R32): a pass whose running release cannot read the project's `dispatch:` block records it once per
+#: condition (key, release, message), naming the key and the release; the record is the sensor, nothing rings.
+EVENT_CONFIG_UNREADABLE = "dispatch_config_unreadable"
+#: The standing-condition file beside the pass lease (gitignored runtime state, as `release_unpinned.json` is).
+CONFIG_UNREADABLE_STATE_FILE = "config_unreadable.json"
+#: The last-pass record's `outcome_detail` of such a pass (outcome `refused`).
+CONFIG_UNREADABLE_DETAIL = "config_unreadable"
+#: The only keys the release step reads (AD-037-R32): the kill switch, the lease, the branch, and the notifier a held
+#: candidate rings. Read by `release_view` without the full loader, so a value elsewhere in the block that only a
+#: newer release accepts does not stop the step that would promote that release.
+RELEASE_VIEW_KEYS = ("enabled", "stop_file", "lease_file", "branch")
+
+
+def unreadable_keys(message: str) -> list:
+    """The dotted keys a `DispatchConfigError` message names, for the one line and the record (SEL-176).
+
+    Every loader under `load_dispatch_config` names its key as `dispatch.<path>` and, for a closed block, lists the
+    keys it does not know as `unknown key(s) [...]` (those are joined to the block's path), or the key it misses as
+    `missing '<key>'`. A message that names none of these is attributed to `dispatch` as a whole; the record carries
+    the message itself, so nothing is lost when the key cannot be placed."""
+    found = re.search(r"\bdispatch(?:\.[A-Za-z_]\w*)*", message)
+    base = found.group(0) if found else "dispatch"
+    unknown = re.search(r"unknown key\(s\) \[([^\]]*)\]", message)
+    if unknown:
+        names = [n.strip().strip("'\"") for n in unknown.group(1).split(",") if n.strip()]
+        if names:
+            return [f"{base}.{n}" for n in names]
+    missing = re.search(r"\bmissing '([A-Za-z_]\w*)'", message)
+    if missing and base == "dispatch":
+        return [f"dispatch.{missing.group(1)}"]
+    return [base]
+
+
+def release_view(config: dict | None) -> tuple:
+    """`(view, None)` with the keys the release step reads, or `(None, why)` when one of them cannot be read.
+
+    SEL-176 (AD-037-R32), the tolerant reader applied to one reader: the release step takes only the keys it uses and
+    leaves the rest of the block to the full loader (`load_dispatch_config`), which stays strict. Each key read here is
+    held to the loader's own rule for it, so the view never accepts what the loader would refuse for that key; an
+    optional key that fails its rule (`notify`, `notify_timeout_s`) is left out or defaulted, so a held candidate is
+    then printed and not rung, rather than the step not running."""
+    block = (config or {}).get("dispatch")
+    if not isinstance(block, dict):
+        return None, "seldon.yaml has no readable `dispatch:` block"
+    for key in RELEASE_VIEW_KEYS:
+        if key not in block:
+            return None, f"dispatch.{key} is missing"
+    if not isinstance(block["enabled"], bool):
+        return None, f"dispatch.enabled is {block['enabled']!r}, not a bool"
+    for key in ("stop_file", "lease_file", "branch"):
+        if not isinstance(block[key], str) or not block[key].strip():
+            return None, f"dispatch.{key} is {block[key]!r}, not a non-empty string"
+    view = {key: block[key] for key in RELEASE_VIEW_KEYS}
+    notify = block.get("notify")
+    view["notify"] = notify if isinstance(notify, str) and notify.strip() else None
+    timeout = block.get("notify_timeout_s", NOTIFY_TIMEOUT_S_DEFAULT)
+    ok = not isinstance(timeout, bool) and isinstance(timeout, (int, float)) and timeout > 0
+    view["notify_timeout_s"] = timeout if ok else NOTIFY_TIMEOUT_S_DEFAULT
+    return view, None
+
+
 # --------------------------------------------------------------------------- configuration
 
 #: Dispatch keys AD-035 retired: the lock names the CLI and the model.

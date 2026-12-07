@@ -995,7 +995,16 @@ def dispatch_once(dry_run):
     """
     project_dir, config, driver, database, domain_config, session_id = _open_project()
     try:
-        cfg = D.load_dispatch_config(project_dir, config)
+        # SEL-176 (AD-037-R32): a value only a newer release reads is recorded, and seldon's own pass promotes that
+        # release before it gives up; the pass ends 0 only when it promoted, so a value no release reads stays rc=1.
+        try:
+            cfg = D.load_dispatch_config(project_dir, config)
+        except D.DispatchConfigError as exc:
+            if _config_unreadable(project_dir, config, session_id, exc, dry_run):
+                return
+            raise
+        if not dry_run:
+            _config_readable_again(project_dir, cfg)
         stop = D.config_path(project_dir, cfg["stop_file"])
         started = _now()
 
@@ -1185,7 +1194,103 @@ def _release_step(project_dir, session_id, cfg) -> None:
         _promote_release(project_dir, session_id, cfg)
 
 
-def _promote_release(project_dir, session_id, cfg) -> None:
+def _config_unreadable(project_dir, config, session_id, exc, dry_run: bool) -> bool:
+    """SEL-176 (AD-037-R32): the running release cannot read this project's `dispatch:` block. True when this pass
+    promoted a release (it ends 0: the next pass starts on that release, AD-037-R26); False when the caller re-raises.
+
+    1. One line names the key(s) and the release, every pass the condition lasts.
+    2. The first pass of each condition (key, release, message) writes one `dispatch_config_unreadable` record; later
+       passes write nothing (a standing condition, DN-006 ADDENDUM_03's rule, as `_api_key_present` does). The record
+       is the sensor; nothing rings (the task: no stop, alert or check-in).
+    3. In seldon's own checkout, with the kill switch off, under the pass lease, the release step runs on
+       `D.release_view` (the four keys it reads) instead of the full block. Both occurrences (SEL-171, SEL-175) were a
+       value merged with the code that reads it while an older release ran; this pass promotes that code.
+
+    Nothing else of a pass runs on the view: no sweep, no reconcile, no launch. A dry run prints the line only."""
+    from seldon import release as REL
+    message = " ".join(str(exc).split())
+    keys = D.unreadable_keys(message)
+    running = REL.running()
+    release = running["sha"][:12] if running else "live checkout"
+    click.echo(f"dispatch: release {release} cannot read the configuration: {', '.join(keys)}: {message} "
+               f"(AD-037-R32)", err=True)
+    if dry_run:
+        return False
+    view, why = D.release_view(config)
+    state_path = (D.config_path(project_dir, view["lease_file"]).parent / D.CONFIG_UNREADABLE_STATE_FILE
+                  if view is not None else None)
+    condition = {"keys": keys, "release": release, "message": message[:600]}
+    prior = _read_state(state_path) if state_path is not None else {}
+    if {k: prior.get(k) for k in condition} != condition:
+        try:
+            _emit(project_dir, session_id, D.EVENT_CONFIG_UNREADABLE,
+                  {"key": keys[0], **condition, "release_sha": running["sha"] if running else None,
+                   "code": str(REL.package_root())})
+        except Exception as rec_exc:                            # noqa: BLE001  (printed; the next pass writes it)
+            # A bulkhead (Nygard, *Release It!*): a store that cannot take the record must not also stop the
+            # promotion. No state is written, so the next pass tries the record again. Seen in the SEL-176 replay,
+            # whose first clone had no `refs/seldon/events`.
+            click.echo(f"dispatch: the {D.EVENT_CONFIG_UNREADABLE} record NOT written: "
+                       f"{type(rec_exc).__name__}: {' '.join(str(rec_exc).split())[:300]}", err=True)
+            state_path = None
+        if state_path is not None:
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text(json.dumps({**condition, "first_seen": _now()}) + "\n", encoding="utf-8")
+    if view is None:
+        click.echo(f"release: step not run: {why}", err=True)
+        return False
+    promoted = False
+    try:
+        if not view["enabled"] or D.config_path(project_dir, view["stop_file"]).exists():
+            click.echo("release: step not run: dispatch is disabled or its STOP file is present", err=True)
+        elif Path(project_dir).resolve() != Path(REL.source_checkout()).resolve():
+            click.echo("release: nothing to promote from this project's pass; seldon's own pass promotes the release "
+                       "it runs (AD-037-R27)", err=True)
+        else:
+            promoted = _promote_under_lease(project_dir, session_id, view)
+    finally:
+        _record_outcome(project_dir, view, "refused", detail=D.CONFIG_UNREADABLE_DETAIL)
+    if promoted:
+        click.echo("dispatch: this pass ends after the promotion; the next starts on the promoted release, which "
+                   "reads the configuration or says why not (AD-037-R32)")
+    return promoted
+
+
+def _promote_under_lease(project_dir, session_id, view) -> bool:
+    """SEL-176: `_promote_release` under the pass lease, as `dispatch once` runs it (AD-037-R27). True if promoted."""
+    try:
+        lease = D.Lease(D.config_path(project_dir, view["lease_file"]), kind=D.LOCK_PASS_LEASE,
+                        journal=D.lock_journal_path(project_dir, view)).__enter__()
+    except D.LeaseHeld as held:
+        click.echo(f"release: step not run: the pass lease is held by {held.body.get('holder')}", err=True)
+        return False
+    try:
+        out = _promote_release(project_dir, session_id, view)
+    except Exception as exc:                                    # noqa: BLE001  (printed; the config error is re-raised)
+        click.echo(f"release: step NOT done: {type(exc).__name__}: {exc}", err=True)
+        return False
+    finally:
+        lease.__exit__(None, None, None)
+    return bool(out) and out.get("outcome") == "promoted"
+
+
+def _config_readable_again(project_dir, cfg) -> None:
+    """SEL-176: the first pass that reads the configuration ends the unreadable condition: its file goes and one line
+    says so. No record: the condition's record and this pass's ordinary records already bound it."""
+    path = D.config_path(project_dir, cfg["lease_file"]).parent / D.CONFIG_UNREADABLE_STATE_FILE
+    if not path.is_file():
+        return
+    prior = _read_state(path)
+    path.unlink()
+    from seldon import release as REL
+    running = REL.running()
+    click.echo(f"dispatch: the configuration is readable again by release "
+               f"{running['sha'][:12] if running else 'live checkout'} (unreadable since {prior.get('first_seen')}: "
+               f"{', '.join(prior.get('keys') or [])}); the condition is cleared")
+
+
+def _promote_release(project_dir, session_id, cfg) -> dict | None:
+    """The promotion step (AD-037-R27). Returns `promote_if_due`'s result, or None when it raised a ReleaseError."""
     from seldon import release as REL
     from seldon.commands import release as RC
     from seldon.core.events import read_events
@@ -1211,12 +1316,13 @@ def _promote_release(project_dir, session_id, cfg) -> None:
         # Printed every pass while it lasts (it names a defect in the checkout or the releases home); the
         # consumers keep running what `current` names, or the live checkout, as before.
         click.echo(f"release: NOT promoted: {exc}", err=True)
-        return
+        return None
     if out["outcome"] == "promoted":
         click.echo(f"release: promoted {out['from'] or '(none)'} -> {out['to']} (release_promoted)")
         click.echo(RC.retention_line(out["retention"]), err=bool(out["retention"].get("skipped")))
     elif out["outcome"] == "held_before":
         click.echo(f"release: {out['sha'][:12]} was held; current stays (`seldon release status`)")
+    return out
 
 
 @dispatch_group.command("redrive")
