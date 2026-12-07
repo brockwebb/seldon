@@ -49,6 +49,7 @@ from pathlib import Path
 
 import yaml
 
+from seldon.core import gate_budget as GB
 from seldon.core import gate_reach as GR
 from seldon.core import host_load
 from seldon.core import worktree as WT
@@ -100,6 +101,8 @@ DEFAULTS = {
     # R36: warn when the median of the last ten scoped gates exceeds this. None: no time warning.
     "warn_seconds": None,
     "coverage_map": "none",
+    # SEL-174R (AD-034 ADDENDUM 34, R56): `none`, or the mapping `gate_budget.load_config` checks. Off unless set.
+    "budget": "none",
 }
 #: R36's window: "the median scoped gate over its last ten runs".
 WARN_WINDOW = 10
@@ -214,6 +217,13 @@ def load_gate_config(block, gate_command: str | None) -> dict:
         out["coverage_map"] = GR.load_map_config(out["coverage_map"])
     except GR.ReachConfigError as exc:
         raise GateConfigError(str(exc)) from exc
+    try:
+        out["budget"] = GB.load_config(out["budget"])
+    except GB.BudgetConfigError as exc:
+        raise GateConfigError(str(exc)) from exc
+    if out["budget"] is not None and out["coverage_map"] is None:
+        raise GateConfigError("dispatch.gate.budget needs dispatch.gate.coverage_map: a file's cost is its unit seconds "
+                              "in the reach table, and the budget trims what the table selected (AD-034-R56)")
     if out["coverage_map"] is not None and not parsed:
         raise GateConfigError("dispatch.gate.coverage_map needs dispatch.gate.slices: without slices every gate is "
                               "full (AD-034-R37), so a table would never be read")
@@ -662,6 +672,10 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         out["files_selected"] = out["files_total"]
     else:
         out["tier"] = TIER_SCOPED
+        if gcfg.get("budget") is not None and table is not None and out["tests"]:
+            # SEL-174R (AD-034-R56): the merge gate runs the always-run set and the rest up to the budget; what it
+            # leaves out is named in the plan and runs in R38's scheduled whole suite on main.
+            GB.apply(out, table, events, gcfg["budget"], now=now)
         by = sorted(out["slices"]) + ([GR.KIND] if out.get("reach", {}).get("paths") else [])
         if out["tests"] or out["markers"] or out["commands"]:
             out["reason"] = "scoped: " + ", ".join(by) if by else "scoped: changed tests"
@@ -950,6 +964,10 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         extra["reach"] = {"table": r.get("table"), "table_commit": r.get("table_commit"),
                           "widened": (r.get("widened") or [])[:RECORD_LIST_CAP],
                           "paths": dict(list(paths.items())[:RECORD_LIST_CAP]), "paths_count": len(paths)}
+    if p.get("budget"):
+        # SEL-174R (AD-034-R56, R58): the budget and every file it left out, by name (not capped: the escape sensor
+        # reads the whole list, and it is bounded by the suite's test files).
+        extra["budget"] = p["budget"]
     return {**extra, "task_id": task_id, "branch": branch, "call_site": call_site, "tier": p["tier"], "reason": p["reason"],
             "reasons": p["reasons"][:RECORD_LIST_CAP], "commit": p["commit"], "tree": p["tree"], "dirty": p["dirty"],
             "base": p["base"], "fork": p["fork"], "change_set": p["change_set"], "changed": len(p["changed"]),

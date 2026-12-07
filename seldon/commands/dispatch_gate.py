@@ -19,6 +19,11 @@ SEL-175 (AD-034 ADDENDUM 33, R38 as amended): where `dispatch.gate.coverage_map`
 whose gate passed re-records the reach table in the same checkout (`record_reach`, a second pass: the gate's own run
 stays `gate_command`, which R39 and R41 read) and commits it on main as its own record commit, with one
 `gate_reach_recorded` record.
+
+SEL-174R (AD-034 ADDENDUM 34, R58, R59): after its own record, every scheduled run writes one `gate_budget_escape` per
+test file it failed that a landed change's budgeted gate left out since the last green run, and, where
+`dispatch.gate.budget` is set, one `gate_budget_reading` (the budget's range from the long run, the recent window's
+drift, the predicted-against-actual chart, the hypothesis's comparison). Both are records; nothing reads them to stop.
 """
 from __future__ import annotations
 
@@ -51,6 +56,28 @@ NAMED_FILES_CAP = 10
 #: `record`, saying whether the reach table was re-recorded and committed, and if not, why.
 EVENT_REACH_RECORDED = "gate_reach_recorded"
 REACH_RECORDED, REACH_CURRENT, REACH_NOT_RECORDED = "recorded", "current", "not_recorded"
+
+
+def _append(project_dir: Path, ev: dict) -> None:
+    from seldon.core.events import append_event
+    append_event(project_dir, ev)
+
+
+def budget_records(project_dir: Path, gcfg: dict, events: list, scheduled: dict, *, session_id: str | None,
+                   actor: str = ACTOR) -> dict:
+    """SEL-174R (AD-034-R58, R59): the scheduled run's budget records, appended after its `gate_run` (`scheduled`,
+    already in `events`). Returns `{escapes, reading}` (the count, and the reading or None)."""
+    from seldon.core import gate_budget as GB
+    from seldon.core.events import make_event
+    got = GB.escapes(events, scheduled)
+    for row in got:
+        _append(project_dir, make_event(GB.EVENT_ESCAPE, actor, "accepted", row, session_id=session_id))
+    reading = None
+    if gcfg.get("budget"):
+        reading = GB.reading(events, gcfg["budget"])
+        reading["scheduled_run"] = scheduled.get("event_id")
+        _append(project_dir, make_event(GB.EVENT_READING, actor, "accepted", reading, session_id=session_id))
+    return {"escapes": len(got), "reading": reading}
 
 
 def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str) -> dict | None:
@@ -221,6 +248,11 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
         payload = GP.record_payload(plan, result, call_site=GP.CALL_SITE_SCHEDULED, events=events,
                                     branch=cfg["branch"], log_rel=D.config_rel(project_dir, log))
         ev = GP.emit(project_dir, payload, actor=actor, session_id=session_id)
+        try:
+            budget = budget_records(project_dir, gcfg, events + [ev], ev, session_id=session_id, actor=actor)
+        except Exception as exc:  # noqa: BLE001 -- printed, never swallowed: a sensor must not lose the gate's record
+            budget = {"error": f"{type(exc).__name__}: {exc}"[:500]}
+            click.echo(f"scheduled gate: the budget records were not written: {budget['error']}", err=True)
         if reach is not None:
             from seldon.core.events import append_event, make_event
             append_event(project_dir, make_event(EVENT_REACH_RECORDED, actor, "accepted",
@@ -233,7 +265,7 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
         lock.close()
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
-           "opened": False, "closed": False, "issue": None, "reach": reach}
+           "opened": False, "closed": False, "issue": None, "reach": reach, "budget": budget}
     files = result["failed_files"]
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")
