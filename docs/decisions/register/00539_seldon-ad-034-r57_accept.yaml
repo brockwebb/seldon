@@ -1,3 +1,4 @@
+seq: 539
 event: accept
 id: seldon:AD-034-R57
 date: '2026-12-07'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py
 written_by: seldon decision 0.1.0
 provisional_id: 343fb9cbef30b3894c042411962f809ff7c978cb920de796fb30810069e8ddcd
+prev_hash: 92c5756b61ed89c8cc04ac64f71d53bc84216bb02cd30615acdb1d7320844cb3
+record_hash: 5e7f8c81118022e35d911eac455585d6de7481499840d1d81916c21cfdbc8be2
