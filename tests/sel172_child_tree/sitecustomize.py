@@ -25,10 +25,14 @@ one, so every Python child that inherits the environment runs this file. It does
    The hooks run in the order they were registered, and the recorder's would otherwise put itself first on the next
    start-up and hide this one.
 3. **Names an import of the installed seldon** (the sensor). When `SELDON_TEST_IMPORT_LOG` and `SELDON_TEST_INSTALLED`
-   are set, a finder first on `sys.meta_path` sees which file `import seldon` resolves to. If that file is under the
-   installed checkout (which the controller sets only when it is not the tree under test), the finder appends one
-   JSON line to the log. The controller fails the session on any line (`tests/sel172_sensor.py`). The line is
-   written at import, not at exit, so a child that leaves by `os._exit` or `exec` is still named.
+   are set, a finder first on `sys.meta_path` sees which file `seldon` and each `seldon.*` module resolve to. If
+   that file is under the installed checkout (which the controller sets only when it is not the tree under test), the
+   finder appends one JSON line to the log. The controller fails the session on any line
+   (`tests/sel172_sensor.py`). The line is written at import, not at exit, so a child that leaves by `os._exit` or
+   `exec` is still named. Submodules count because setuptools' editable finder resolves `seldon.<sub>` from its own
+   mapping, whatever the package's `__path__` says. When a scratch `seldon/__init__.py` is found first (a test's
+   stand-in for seldon's checkout), its `__main__`, `cli` and the rest come from the installed checkout.
+   `test_sel176` did this, and SEL-172's recording found it.
 
 When it was loaded as the process's `sitecustomize`, it then runs the next `sitecustomize.py` on `sys.path`, if any,
 so a recorder hook behind it still loads.
@@ -118,9 +122,9 @@ def on_popen(env):
 
 
 class InstalledImportFinder:
-    """First on sys.meta_path: asks the finders behind it where `seldon` resolves, writes a row when that is the
-    installed checkout, and returns their answer unchanged. Finders of this kind skip one another (two copies of this
-    file can be loaded in one process: a nested pytest's own and the one it inherited)."""
+    """First on sys.meta_path: asks the finders behind it where `seldon` or a `seldon.*` module resolves, writes a row
+    when that is the installed checkout, and returns their answer unchanged. Finders of this kind skip one another (two
+    copies of this file can be loaded in one process: a nested pytest's own and the one it inherited)."""
 
     SELDON_SEL172_FINDER = True
 
@@ -129,7 +133,7 @@ class InstalledImportFinder:
         self.tree = tree
 
     def find_spec(self, name, path=None, target=None):
-        if name != "seldon":
+        if name != "seldon" and not name.startswith("seldon."):
             return None
         for finder in sys.meta_path:
             if getattr(finder, "SELDON_SEL172_FINDER", False) or not hasattr(finder, "find_spec"):
@@ -153,8 +157,8 @@ class InstalledImportFinder:
         if real == self.tree or real.startswith(self.tree + os.sep):
             return
         if real == self.installed or real.startswith(self.installed + os.sep):
-            _emit({"kind": "installed_import", "pid": os.getpid(), "ppid": os.getppid(), "argv": sys.argv[:6],
-                   "cwd": os.getcwd(), "file": real, "tree": self.tree})
+            _emit({"kind": "installed_import", "module": spec.name, "pid": os.getpid(), "ppid": os.getppid(),
+                   "argv": sys.argv[:6], "cwd": os.getcwd(), "file": real, "tree": self.tree})
 
 
 #: Set on `sys` when the behaviours are installed, so a second copy of this file in the same process (a nested

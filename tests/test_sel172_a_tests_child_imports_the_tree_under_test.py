@@ -20,8 +20,9 @@ standing sensor: in a run where the tree under test is not the installed checkou
    the installed checkout. There are three scenarios, for the three ways the 51 files start a session: the in-process
    pass with `write_stub` (git hooks, `part-complete`, Stop hook), the shell stub of `test_dispatch_launch`, and the
    supervisor of a parallel pass, a separate process that launches its session itself.
-2. The sensor's controls. A planted child that imports the installed `seldon` is named, and so is one started with an
-   explicit environment that lacks the sensor. A child that imports the tree is not named.
+2. The sensor's controls, against a planted "installed" checkout. A child that imports it is named, and so is a
+   submodule taken from it behind a scratch package (`test_sel176`'s case). A child, or a grandchild started with an
+   explicit environment that lacks the hook, is given the tree and is not named.
 """
 from __future__ import annotations
 
@@ -129,31 +130,52 @@ def _child(code: str, env: dict, cwd: Path) -> subprocess.CompletedProcess:
 @pytest.fixture
 def sensor_env(tmp_path):
     """A minimal environment with the child-tree hook first on PYTHONPATH and the sensor on, for a tree that is NOT the
-    installed checkout (a fresh copy), so the control means the same in the primary and in a worktree."""
+    installed checkout (a fresh copy), so the control means the same in the primary and in a worktree.
+
+    The "installed checkout" the sensor watches is a planted one (`installed/seldon/`), so no control runs the real
+    installed code. A first version imported the real one, and SEL-172's own recording then listed this file among
+    those whose children ran the primary's code."""
     from tests import sel172_sensor as SN
-    installed = SN.installed_root()
-    if installed is None:
-        pytest.skip("no installed seldon on this interpreter: a child without the tree cannot import one to name")
     copy = copy_tree(tmp_path / "tree")
+    installed = tmp_path / "installed"
+    (installed / "seldon").mkdir(parents=True)
+    (installed / "seldon" / "__init__.py").write_text("PLANTED_INSTALLED = True\n", encoding="utf-8")
+    (installed / "seldon" / "sub.py").write_text("PLANTED_INSTALLED = True\n", encoding="utf-8")
     log = tmp_path / "imports.jsonl"
     env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", ""),
            "PYTHONPATH": str(SN.HOOK_DIR), SN.TREE_ENV: str(copy), SN.LOG_ENV: str(log),
-           SN.INSTALLED_ENV: str(installed)}
-    return env, copy, log, installed
+           SN.INSTALLED_ENV: str(installed.resolve())}
+    return env, copy, log, installed.resolve()
 
 
 def test_the_sensor_names_a_child_that_imports_the_installed_seldon(sensor_env, tmp_path):
     from tests import sel172_sensor as SN
     env, copy, log, installed = sensor_env
-    # The hook gives the tree back, so a planted fault must take it away inside the child (as a path the hook does not
-    # reach would): drop the copy's entry from sys.path, then import.
-    code = (f"import sys; sys.path[:] = [p for p in sys.path if not p.startswith({str(copy)!r})]; "
-            "import seldon; print(seldon.__file__)")
-    r = _child(code, env, tmp_path)
+    # The planted fault: the installed checkout is found before the tree (as the editable install was found when the
+    # tree was missing from the path).
+    env = {**env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], str(installed)])}
+    r = _child("import seldon; print(seldon.__file__)", env, tmp_path)
     assert r.returncode == 0, r.stderr
     assert Path(r.stdout.strip()).resolve().is_relative_to(installed)
     rows = SN.read_rows(log)
-    assert rows and rows[0]["file"].startswith(str(installed)), rows
+    assert [(x["kind"], x["module"]) for x in rows] == [("installed_import", "seldon")], rows
+    assert rows[0]["file"] == str(installed / "seldon" / "__init__.py")
+
+
+def test_the_sensor_names_a_submodule_taken_from_the_installed_checkout(sensor_env, tmp_path):
+    """test_sel176's case: a scratch `seldon/__init__.py` is found first, and its submodules come from the installed
+    checkout (setuptools' editable finder maps them there whatever `__path__` says; planted here by `__path__`)."""
+    from tests import sel172_sensor as SN
+    env, copy, log, installed = sensor_env
+    stub = tmp_path / "stub"
+    (stub / "seldon").mkdir(parents=True)
+    (stub / "seldon" / "__init__.py").write_text(f"__path__.append({str(installed / 'seldon')!r})\n",
+                                                 encoding="utf-8")
+    env = {**env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], str(stub)])}
+    r = _child("import seldon.sub; print(seldon.sub.__file__)", env, tmp_path)
+    assert r.returncode == 0, r.stderr
+    rows = SN.read_rows(log)
+    assert [(x["kind"], x["module"]) for x in rows] == [("installed_import", "seldon.sub")], rows
 
 
 def test_the_sensor_names_a_grandchild_started_with_an_explicit_environment(sensor_env, tmp_path):

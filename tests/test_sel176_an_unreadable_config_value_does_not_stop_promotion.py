@@ -91,7 +91,13 @@ def _seldon_checkout(p: Path, monkeypatch) -> str:
     cfg["release"] = {"keep": 3}
     (p / "seldon.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     (p / "seldon").mkdir()
-    (p / "seldon" / "__init__.py").write_text("SEL176 = 'the newer release'\n", encoding="utf-8")
+    # SEL-172: a module, not `seldon/__init__.py`. Any file under `seldon/` is a package commit (`REL.PACKAGE_PATHS`).
+    # A regular package here was the first `seldon` the scratch project's git hooks found (`python -m seldon` puts
+    # their cwd first). Its missing submodules (`__main__`, `cli`, ...) then came from the editable install's finder,
+    # which maps them to the primary checkout whatever the package's `__path__` says, so every commit after this one
+    # ran main's hook code. A directory without `__init__.py` is only a namespace portion: the tree's regular package
+    # wins.
+    (p / "seldon" / "sel176_newer_release.py").write_text("SEL176 = 'the newer release'\n", encoding="utf-8")
     git(p, "add", "-A")
     git(p, "commit", "-q", "-m", "the newer package commit")
     sha = git(p, "rev-parse", "HEAD").stdout.strip()

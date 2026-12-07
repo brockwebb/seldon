@@ -123,7 +123,41 @@ def table(out: Path, md: Path) -> int:
     return 0
 
 
+def confirm(clone: Path, out: Path, seed: str) -> int:
+    """SEL-169's attribution rule for a failure that does not name its seed (the seed raised in a grandchild, so the
+    test saw only what followed from it): re-run each file that went green before -> red after under `seed`, with
+    `seed` alone on and then with nothing on, one pytest per file. One line per (file, state) in confirm.jsonl;
+    a done line is not run again."""
+    rows = [json.loads(x) for x in (out / "runs.jsonl").read_text().splitlines() if x.strip()]
+    runs = {(r["label"], r["seeds"]): set(r["failed"]) for r in rows}
+    files = sorted(runs[("after", seed)] - runs[("before", seed)])
+    ck = out / "confirm.jsonl"
+    done_keys = {(r["file"], r["state"]) for r in (json.loads(x) for x in (ck.read_text().splitlines()
+                                                                         if ck.exists() else []) if x.strip())}
+    for state, ids in ((seed, [seed]), ("none", [])):
+        for f in files:
+            if (f, state) in done_keys:
+                continue
+            SEEDS.switch(ids)
+            try:
+                cmd = [sys.executable, "-m", "dotenv", "-f", ".env", "run", "--", sys.executable, "-m", "pytest", f,
+                       "-q", "-p", "no:cacheprovider", "-p", "no:randomly"]
+                env = {**os.environ, "PYTHONPATH": str(clone), "SELDON_PRIMARY_CHECKOUT": str(clone)}
+                r = subprocess.run(cmd, cwd=clone, env=env, capture_output=True, text=True)
+            finally:
+                SEEDS.switch([])
+            tail = (r.stdout.strip().splitlines() or [""])[-1]
+            with ck.open("a") as fh:
+                fh.write(json.dumps({"file": f, "state": state, "rc": r.returncode, "summary": tail}) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            print(f"{state:5} rc={r.returncode} {f}: {tail}", flush=True)
+    return 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "confirm":
+        sys.exit(confirm(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve(), sys.argv[4]))
     if sys.argv[1] == "run":
         sys.exit(run(Path(sys.argv[2]).resolve(), sys.argv[3], Path(sys.argv[4]).resolve()))
     if sys.argv[1] == "table":
