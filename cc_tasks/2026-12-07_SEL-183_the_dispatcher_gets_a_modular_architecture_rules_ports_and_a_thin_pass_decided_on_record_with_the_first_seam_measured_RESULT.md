@@ -103,6 +103,11 @@ The allowlist did not reach these, so they are cited nowhere. To hold them, drop
 - No file under `seldon/` or `tests/` changed (`git diff --stat main...HEAD -- seldon tests` is empty). No stop, alert
   or check-in added. The whole suite was not run.
 
+- The stop gate's scoped gate (round 1) failed with 4 collection errors. The cause was
+  `docs/evidence/sel183/tools/per_test.py`: its name matches pytest's `*_test.py` pattern, so the gate imported it as a
+  test, and its module-level `sys.argv[1]` raised IndexError. It was renamed `per_test_seconds.py`. After the rename,
+  `pytest docs/evidence/sel183` collects only the trial's three rule tests, and all three pass in 0.10 s.
+
 ## Spend
 
 The tools made no model calls (tokens 0). The session's own tokens are as the dispatcher records them; at Part B's
