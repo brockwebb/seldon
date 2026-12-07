@@ -1,3 +1,4 @@
+seq: 536
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-06'
@@ -30,3 +31,5 @@ changes:
   - tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py
 written_by: seldon decision 0.1.0
 provisional_id: 800181f700c9bdbda47f678f5957ef6254566cbe6c51768a30d897778e6f354e
+prev_hash: d86c7d55df207a5f2e03cc8abcb0163306fb6826e18d08a5a6d11a87867e9793
+record_hash: 30d24b61e498876892ba1a04a684f0a51011f04191ae424959c83ef6e9c95fa7
