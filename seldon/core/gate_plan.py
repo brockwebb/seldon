@@ -49,6 +49,7 @@ from pathlib import Path
 
 import yaml
 
+from seldon.core import gate_reach as GR
 from seldon.core import host_load
 from seldon.core import worktree as WT
 # SEL-141 (AD-034 ADDENDUM 29): R39's "merged" is "landed on main", the one predicate SEL-135 made. `stations` imports
@@ -63,9 +64,8 @@ OUTCOME_PASS, OUTCOME_FAIL, OUTCOME_TIMEOUT = "pass", "fail", "timeout"
 #: SEL-055 (AD-034-R38): `scheduled` is the full suite on main's head, run by the dispatcher's pass or `seldon gate main`.
 CALL_SITES = ("cli", "stop_gate", "regate", "merge_gate", "scheduled")
 CALL_SITE_SCHEDULED = "scheduled"
-#: The coverage-map values a project may declare (R30). SEL-041 Part C measured testmon on seldon's suite and did not
-#: ship the arm (the RESULT, Part C), so `none` is the only value; a later task that ships an arm adds its name here.
-COVERAGE_MAPS = ("none",)
+#: R30: `dispatch.gate.coverage_map` is `none` (SEL-041 Part C measured testmon on seldon's suite and did not ship it)
+#: or, since SEL-171 (AD-034 ADDENDUM 32), a mapping that names a reach table; `gate_reach.load_map_config` checks it.
 #: The task-file header that asks for the full tier (R29).
 HEADER_GATE = "Gate"
 #: The project file that holds the gate's configuration; a change to its `dispatch.gate_command` or `dispatch.gate`
@@ -209,10 +209,14 @@ def load_gate_config(block, gate_command: str | None) -> dict:
     w = out["warn_seconds"]
     if w is not None and (isinstance(w, bool) or not isinstance(w, (int, float)) or w <= 0):
         raise GateConfigError(f"dispatch.gate.warn_seconds must be a positive number of seconds or absent, got {w!r}")
-    if out["coverage_map"] not in COVERAGE_MAPS:
-        raise GateConfigError(f"dispatch.gate.coverage_map must be one of {list(COVERAGE_MAPS)}, got "
-                              f"{out['coverage_map']!r}: SEL-041 measured testmon on seldon's suite and did not ship "
-                              f"the arm (its RESULT, Part C)")
+    try:
+        # None for `none`; the checked mapping when a project names a reach table (SEL-171, R30 as amended).
+        out["coverage_map"] = GR.load_map_config(out["coverage_map"])
+    except GR.ReachConfigError as exc:
+        raise GateConfigError(str(exc)) from exc
+    if out["coverage_map"] is not None and not parsed:
+        raise GateConfigError("dispatch.gate.coverage_map needs dispatch.gate.slices: without slices every gate is "
+                              "full (AD-034-R37), so a table would never be read")
     if parsed:
         if not gate_command:
             raise GateConfigError("dispatch.gate.slices needs dispatch.gate_command: it is the full tier, which every "
@@ -547,12 +551,28 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         if _gate_conf(before.decode("utf-8", "replace") if before else None) != _gate_conf(after):
             reasons.append(f"gate_config_changed: {CONFIG_FILE}")
     selected, markers, commands = set(), [], []
+    # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): where the project names a reach table, a path no slice
+    # names is planned from the table (code by the functions and names its lines touch, anything else by the test
+    # files that read it) instead of making the plan full; a table that cannot be trusted makes it full.
+    cmap = gcfg.get("coverage_map")
+    table, reach_sel, rstate = None, set(), {}
+    if cmap is not None:
+        table, stale = GR.load(tree, cmap, fork)
+        reasons.extend(stale)
+        out["selection"] = GR.KIND
+        out["reach"] = {"table": cmap["table"], "table_commit": table.commit if table else None, "paths": {},
+                        "widened": []}
     for p in changed:
         if Path(p).name == "conftest.py":
             reasons.append(f"conftest: {p}")
             continue
         if _any(p, gcfg["full_paths"]):
             reasons.append(f"full_path: {p}")
+            continue
+        if cmap is not None and (p == cmap["table"] or _any(p, cmap["forced"])):
+            # R32 as amended: what the table cannot see (its recorder, the table itself, code run by no Python
+            # process) is in the named forced set.
+            reasons.append(f"coverage_forced: {p}")
             continue
         hit = False
         for s in gcfg["slices"]:
@@ -565,6 +585,19 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             if (tree / p).is_file():
                 selected.add(p)
                 out["always"]["changed_tests"].append(p)
+        if not hit and table is not None:
+            hit = True
+            if table.is_code(p):
+                got = GR.select_code(tree, fork, p, table, cmap, rstate)
+                out["reach"]["widened"] += [f"{p}:{q}" for q in got["widened"]]
+                info = {"by": got["by"], "skipped": got["skipped"]}
+                got = got["tests"]
+            else:
+                got = table.readers(p)
+                info = {"by": ["reads"] if got else ["unread"]}
+            info["tests"] = len(got)
+            out["reach"]["paths"][p] = info
+            reach_sel |= got
         if not hit:
             out["unmatched"].append(p)
     for p in out["unmatched"]:
@@ -585,9 +618,15 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         for c in s["commands"]:
             if c not in commands:
                 commands.append(c)
+    selected |= {f for f in reach_sel if (tree / f).is_file()}
     # R39: whether the branch's own paths select anything, before R31's last-failed files are added: a branch whose
     # every path is declared `tests: none` is inert, whatever another branch's gate left failing.
     own = bool(selected or markers or commands)
+    if table is not None:
+        # R31 as amended: a test file the table does not hold yet (new since it was recorded) always runs.
+        new = [f for f in test_files if table.in_test_roots(f) and f not in table.units]
+        out["always"]["not_in_table"] = new
+        selected |= set(new)
     for f in last_failed_files(events):
         if (tree / f).is_file():
             selected.add(f)
@@ -623,9 +662,14 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         out["files_selected"] = out["files_total"]
     else:
         out["tier"] = TIER_SCOPED
-        out["reason"] = ("declared_none: every changed path matched a slice declared `tests: none`"
-                         if not (out["tests"] or out["markers"] or out["commands"]) else
-                         "scoped: " + ", ".join(sorted(out["slices"])) if out["slices"] else "scoped: changed tests")
+        by = sorted(out["slices"]) + ([GR.KIND] if out.get("reach", {}).get("paths") else [])
+        if out["tests"] or out["markers"] or out["commands"]:
+            out["reason"] = "scoped: " + ", ".join(by) if by else "scoped: changed tests"
+        elif out.get("reach", {}).get("paths"):
+            out["reason"] = ("reach_none: no test file executed or read what changed, by the table "
+                             f"{out['reach']['table']} ({str(out['reach']['table_commit'])[:10]})")
+        else:
+            out["reason"] = "declared_none: every changed path matched a slice declared `tests: none`"
     return out
 
 
@@ -898,6 +942,14 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         extra["main_red"] = p["main_red"]
     if lane:
         extra["lane"] = True
+    if p.get("selection"):
+        # SEL-171: the selection kind and the table it read, with what each path selected (capped like the lists).
+        r = p.get("reach") or {}
+        paths = r.get("paths") or {}
+        extra["selection"] = p["selection"]
+        extra["reach"] = {"table": r.get("table"), "table_commit": r.get("table_commit"),
+                          "widened": (r.get("widened") or [])[:RECORD_LIST_CAP],
+                          "paths": dict(list(paths.items())[:RECORD_LIST_CAP]), "paths_count": len(paths)}
     return {**extra, "task_id": task_id, "branch": branch, "call_site": call_site, "tier": p["tier"], "reason": p["reason"],
             "reasons": p["reasons"][:RECORD_LIST_CAP], "commit": p["commit"], "tree": p["tree"], "dirty": p["dirty"],
             "base": p["base"], "fork": p["fork"], "change_set": p["change_set"], "changed": len(p["changed"]),

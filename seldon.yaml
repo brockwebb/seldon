@@ -369,6 +369,50 @@ dispatch:
     # R36. Basis: the full suite's median over its last 19 recorded runs is 1,680 s (Part A). A scoped gate over 600 s
     # (about a third of that) means the slices select too much for the scoped tier to be worth having.
     warn_seconds: 600
+    # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): a code change, and any path no slice above names, is planned
+    # from the reach table, SEL-169's record of what each test file executed and read (docs/design/2026-12-06_SEL-169_
+    # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on
+    # after the built planner caught SEL-169's 22 real seeds with 0 misses (docs/evidence/sel171/seed_check.md).
+    coverage_map:
+      # Recorded on 5c86077 by docs/evidence/sel163/tools/reach_run.py (row format 2), written in the planner's format
+      # by docs/evidence/sel171/tools/make_table.py. R38's scheduled run rebuilds it (ADDENDUM 32 section 4).
+      table: docs/evidence/sel171/reach_table.json.gz
+      # Code the tests run from a copy under another name, mapped back to the file it copies (note 7 (d); S25 was a miss
+      # without it). Must equal the list the table was recorded with (reach.toml [copies]), or every plan is full.
+      copies:
+        seldon_gate_recorder.py: seldon/core/gate_recorder_plugin.py
+      # What the table cannot see, beyond R32's own: the recorder and the converter (a changed instrument makes the
+      # table stale), and code no Python process runs, which coverage and the read hook never record (Gligoric 2015
+      # s3.2.4: "Ekstazi does not collect dependencies outside of a JVM process"): git runs the hooks, and a shell
+      # script one Python child runs may run another. A script a Python process names is recorded as a read; the ones
+      # it starts are not. The shell scripts under docs/ are evidence no test runs, and the documents slice covers them.
+      forced:
+        - docs/evidence/sel163/tools/hook/**
+        - docs/evidence/sel163/tools/reach_run.py
+        - docs/evidence/sel163/tools/reach.toml
+        - docs/evidence/sel163/tools/reads_rebuild.py
+        - docs/evidence/sel171/tools/make_table.py
+        - .githooks/**
+        - scripts/**/*.sh
+        - governed/**/*.sh
+      # Note 7 (d): test files that read code as text (`inspect.getsource`); the recorder does not count `.py` reads,
+      # so each runs whenever the module it reads changes. Chosen over counting `.py` reads because the read hook sees
+      # every import as an `open` of a `.py` file, and telling a getsource read from an import would need a recorder
+      # change and a whole re-record; this list is ten lines and a test (test_sel171...) keeps it complete.
+      source_readers:
+        tests/test_after_header.py: [seldon/commands/cc.py]
+        tests/test_precedence.py: [seldon/commands/verify.py]
+        tests/test_sel040_addendum_files_and_launch_premises.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_stations.py]
+        tests/test_sel065_seven_filings.py: [seldon/core/returns.py]
+        tests/test_sel072_part_b.py: [seldon/commands/dispatch_worktree.py]
+        tests/test_sel075_parallel_ruling.py: [seldon/commands/dispatch_worktree.py]
+        tests/test_sel083_held_reservation_remedy.py: [seldon/commands/dispatch_lane.py]
+        tests/test_sel088_held_fail_gets_verdict_work.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_worktree.py]
+        tests/test_sel100_verdict_work_per_family.py: [seldon/commands/cc.py]
+        tests/test_sel101_part_a.py: [seldon/core/graph.py]
+      # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
+      # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
+      max_age_s: 172800
   stop_file: .seldon/DISPATCH_STOP
   # One instance, by flock, with an identified holder; reaped only by the operator, never by age.
   lease_file: .seldon/dispatch.lock

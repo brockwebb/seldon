@@ -1,0 +1,32 @@
+event: amend
+id: seldon:AD-034-R31
+date: '2026-12-06'
+decided_by: cc:290188d4
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_32_a_code_change_runs_the_tests_the_recorded_reach_table_says_reach_it.md#AD-034-R31-SEL-171
+- cc_tasks/2026-12-06_SEL-171_the_merge_gate_selects_tests_for_a_code_change_from_the_recorded_reach_table_as_sel169s_note_sets_out.md
+reason: 'SEL-171: SEL-169''s note section 7 (a), R31 stays with new tests added; Elbaum, Rothermel and Penix 2014 (pre-submit selection runs new suites)'
+amendment:
+  clause: and the test files that failed in the project's last recorded gate
+  text: 'SEL-171 (AD-034 ADDENDUM 32, Amendment 32.2): where a reach table is named, a scoped gate also always runs every test file under the table''s test roots that the table does not hold (a new test has no record of what it reaches until the table is re-recorded with it).'
+changes:
+  statement: A scoped gate shall always run the test files the branch added or changed, the test files that failed in the project's last recorded gate, and, where a reach table is named, every test file under its test roots the table does not hold.
+  consumer:
+  - cc_tasks/2026-11-21_SEL-041_the_gate_runs_what_a_change_touched_and_the_whole_suite_only_at_declared_points.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/gate.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - seldon/core/stations.py
+  - seldon/core/dispatch.py
+  - seldon/commands/verify.py
+  - seldon/commands/go.py
+  - seldon/commands/qc.py
+  - tests/test_sel041_gate_plan.py
+  - tests/test_sel041_gate_call_sites.py
+  - cc_tasks/2026-12-06_SEL-171_the_merge_gate_selects_tests_for_a_code_change_from_the_recorded_reach_table_as_sel169s_note_sets_out.md
+  - seldon/core/gate_reach.py
+  - tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
+written_by: seldon decision 0.1.0
+provisional_id: 4d5f3b72e0e1493dd327a26a47f7573cfcc48ac4639871d82788fb47b8d6a17f
