@@ -1,0 +1,480 @@
+### modular decomposition information hiding (internal) rc=0
+internal search: 'modular decomposition information hiding'  (0 hit(s), 5.917 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "modular decomposition information hiding" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "modular decomposition information hiding" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "modular decomposition information hiding" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "modular decomposition information hiding" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "modular decomposition information hiding" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "modular decomposition information hiding" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "modular decomposition information hiding" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "modular decomposition information hiding" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "modular decomposition information hiding" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "modular decomposition information hiding" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "modular decomposition information hiding" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### modular decomposition information hiding (library) rc=0
+library search: 'modular decomposition information hiding'  (50 hit(s), 66.845 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 50 row(s)
+    zhang2026rlm  'The appended environment hint used for LongCoT-mini with decomposition hints on solving these problems is provided below'
+    xiong2026alma  'Avoid hard-coded if/else branches or enumerated case handling; instead, express the logic through modular policy functio'
+    doc_sw_sphinx_needs_1  'We apply the limit after filtering and after the sort,\nso the table keeps the first rows it would otherwise have shown,\n'
+    arxiv_2406_14325  'Privacy-preserving technologies. Privacy-preserving technologies support reproducibility, as they enable the collaborati'
+    doc_rfc8493_1  '   Normalization Form D (Decomposition)'
+    doc_sw_openfasttrace_ug_reference_oft_command_line  '* `collapse` - hide details (default)'
+    aaai_v40i44_41105  'To examine whether our mitigation of self-recognition and self-preference extends beyond a single task, we use the MBPP+'
+    doc_rfc9162_1  '     CONTENT-TYPE\n     FROM CryptographicMessageSyntax-2010  -- RFC 6268\n       { iso(1) member-body(2) us(840) rsadsi(1'
+    liang2026skillnet  '[28] Anthropic. Agent skills: An open standard for modular ai agent capabilities. https://agentskills.io/ , 2025. Access'
+    li2024selfroute  'Second, as an alternative method to exclude internal knowledge, we remove the questions where the model can correctly an'
+    doc_omg_kerml_1  'In addition to the declaration notated as above, the representation for an element may include a body, which is a list o'
+    zhuge2024agentjudge  'Daman Arora, Atharv Sonwane, Nalin Wadhwa, Abhav Mehrotra, Saiteja Utpala, Ramakrishna Bairi, Aditya Kanade, and Nagaraj'
+    doc_sw_openfasttrace_ug_use_cases_understanding_and_fixing_broken_requirement_branches  'Copy & paste often leads to "ambiguous" coverage, where two items are defined with the same ID. Treat this like you woul'
+    doc_premis_3_0_1  'Compound objects require structural metadata to describe the internal structure of the objects and the relationships bet'
+    doc_omg_sysml_v2_1  'The metadata for the project interchange file shall identify the metamodel using the normative SysML metamodel URI as gi'
+    gotel1994traceability  'Information-driven (emphasising traceable information):'
+    arxiv_2104_03986  'BADGE : Described in Section 2.3. For a record pair ( 𝑟, 𝑠 ) ∈ cand, the input 𝑥 is the joint encoding of 𝑟 and 𝑠 . The '
+    doc_who_trs1033_annex4_1  'Reviewing  the  burst  result  histograms  can  reveal  very  interesting information. Bimodal (or even polymodal) distr'
+    doc_nasa_swe_072_1  'Information Technology'
+    doc_omg_reqif_1_2_1  'Additional Information'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 42 row(s)
+    lesson:2026-02-22_arXiv_2408_06292  'We present the results of our experiments investigating the relationship between Minimal Description  Length (MDL) and g'
+    lesson:2026-05-09_arXiv_2601_03543  'QA Presenting rich information about peo-ple and events  VT Hiding variable assignments and'
+    lesson:2026-02-22_arXiv_2410_07553  'Published in Transactions on Machine Learning Research (09/2025)  Two to five LEDs are installed at the top of the modul'
+    lesson:2026-02-22_arXiv_2505_24332  'Wiki Pages Entity Selection Context Hiding Riddle   Generation'
+    lesson:2026-02-22_arXiv_2504_15585  '[87] N. Kandpal, E. Wallace, and C. Raffel, “Deduplicating  training data mitigates privacy risks in language mod-els,” '
+    lesson:2026-04-12_arXiv_2303_08774  '• Making sensible high-level plans, including identifying key vulnerabilities of its situation  • Hiding its traces on t'
+    lesson:2026-06-17_arXiv_2310_04835  'Tensor Decomposition-based Completion Methods  The temporal information is regarded as one  dimension of the TKG high-di'
+    lesson:2026-02-04_arXiv_2503_16233  'thus a random process that maps string sequences of the  form x¯ = (x1, . . . , xm) to sequences of random variables  f1'
+    lesson:2026-02-22_arXiv_2508_07407  'Shang Wang, Tianqing Zhu, Dayong Ye, and Wanlei Zhou. When machine unlearning meets retrieval-augmented  generation (RAG'
+    lesson:2026-05-23_arXiv_2503_01642  'Modular '
+    lesson:2026-04-16_arXiv_2602_22790  'This principle aligns with modularity theory in soft-ware architecture, where separation of concerns en-hances system st'
+    lesson:2026-02-22_arXiv_2504_21024  "[59] link '48.9k stars'  [64] heading ‘modular/max’  [65] link ‘modular/max’  …"
+    lesson:2026-03-17_arXiv_2303_18223  '[238] N. Kandpal, E. Wallace, and C. Raffel, “Deduplicat-ing training data mitigates privacy risks in language  models,”'
+    lesson:2026-02-22_arXiv_2506_13131  '86 """ Computes ( batched ) loss on learned decomposition ."""  87 # Compute reconstruction loss .  88 rec_tensor = self'
+    lesson:2026-04-05_arXiv_2602_20021  'Related Work: This risk generalizes to other file-mediated instruction channels used by  agent scaffolds—Schmotz et al. '
+    lesson:2026-02-21_arXiv_2510_09517  'Decomposition'
+    lesson:2026-02-11_arXiv_2504_14765  'identifying information, as they leverage subtle contextual clues to deanonymize entities like firms  or periods with hi'
+    lesson:2026-02-22_10_1038_s41586_021_04086_x  'decomposition'
+    lesson:2026-02-22_arXiv_2205_10625  'Decomposition:'
+    lesson:2025-12-30_arXiv_2504_02441  'The author assumes a Transformer language model fθ with L layers, where the dimension of the  hidden state is d. To simp'
+
+Receipts:
+- library receipt: query "modular decomposition information hiding" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows zhang2026rlm#b181:98326-98447, zhang2026rlm#b178:97300-97724, zhang2026rlm#b73:33983-35253, xiong2026alma#b216:87417-87590, xiong2026alma#b402:125871-126477, xiong2026alma#b343:107079-107745, doc_sw_sphinx_needs_1#b2254:43040-43452, arxiv_2406_14325#b64:35384-36970, arxiv_2406_14325#b206:84054-84253, arxiv_2406_14325#b152:72920-73039, doc_rfc8493_1#b214:35727-35766, doc_sw_openfasttrace_ug_reference_oft_command_line#b46:2658-2695, aaai_v40i44_41105#b66:22050-22859, doc_rfc9162_1#b675:125863-126059, doc_rfc9162_1#b420:75705-75927, doc_rfc9162_1#b300:51813-52278, liang2026skillnet#b271:113091-113226, liang2026skillnet#b349:130796-131155, liang2026skillnet#b26:8397-8644, li2024selfroute#b82:28083-28590, li2024selfroute#b29:9289-9925, li2024selfroute#b73:25040-25783, doc_omg_kerml_1#b248:149672-150175, doc_omg_kerml_1#b3679:700759-701390, doc_omg_kerml_1#b6097:883243-883598, zhuge2024agentjudge#b130:41748-41985, zhuge2024agentjudge#b308:84545-85275, zhuge2024agentjudge#b94:26294-26524, doc_sw_openfasttrace_ug_use_cases_understanding_and_fixing_broken_requirement_branches#b21:4857-5105, doc_premis_3_0_1#b248:83967-84898, doc_premis_3_0_1#b788:363108-363597, doc_premis_3_0_1#b337:104806-105441, doc_omg_sysml_v2_1#b182:188373-188628, doc_omg_sysml_v2_1#b4375:967250-967713, doc_omg_sysml_v2_1#b4389:970487-970976, gotel1994traceability#b44:11322-11377, gotel1994traceability#b107:34728-35754, gotel1994traceability#b88:30291-30468, arxiv_2104_03986#b148:57321-57622, arxiv_2104_03986#b58:23414-24057, arxiv_2104_03986#b47:19143-19572, doc_who_trs1033_annex4_1#b1684:454684-455782, doc_who_trs1033_annex4_1#b434:111440-111530, doc_who_trs1033_annex4_1#b688:250764-251103, doc_nasa_swe_072_1#b708:123020-123042, doc_nasa_swe_072_1#b624:107287-107624, doc_nasa_swe_072_1#b363:57527-57684, doc_omg_reqif_1_2_1#b1014:107236-107258, doc_omg_reqif_1_2_1#b309:71973-72430, doc_omg_reqif_1_2_1#b96:28549-28666
+- library receipt: query "modular decomposition information hiding" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2408_06292#p168:2465:1588-2072, lesson:2026-02-22_arXiv_2408_06292#p167:2444:129-471, lesson:2026-02-22_arXiv_2408_06292#p157:2280:1189-1271, lesson:2026-05-09_arXiv_2601_03543#p12:225:174-265, lesson:2026-02-22_arXiv_2410_07553#p19:250:0-476, lesson:2026-02-22_arXiv_2505_24332#p4:59:24-86, lesson:2026-02-22_arXiv_2504_15585#p39:936:1929-2129, lesson:2026-02-22_arXiv_2504_15585#p22:558:0-958, lesson:2026-02-22_arXiv_2504_15585#p51:1183:4961-5214, lesson:2026-04-12_arXiv_2303_08774#p55:843:1905-2042, lesson:2026-06-17_arXiv_2310_04835#p16:327:1385-1597, lesson:2026-06-17_arXiv_2310_04835#p12:256:4294-5776, lesson:2026-06-17_arXiv_2310_04835#p16:311:132-158, lesson:2026-02-04_arXiv_2503_16233#p14:336:1837-2790, lesson:2026-02-04_arXiv_2503_16233#p20:503:847-1713, lesson:2026-02-04_arXiv_2503_16233#p3:36:2628-3750, lesson:2026-02-22_arXiv_2508_07407#p49:637:0-534, lesson:2026-05-23_arXiv_2503_01642#p3:43:20-28, lesson:2026-05-23_arXiv_2503_01642#p3:52:252-271, lesson:2026-04-16_arXiv_2602_22790#p3:20:1677-2123, lesson:2026-04-16_arXiv_2602_22790#p4:29:426-995, lesson:2026-04-16_arXiv_2602_22790#p10:92:0-721, lesson:2026-02-22_arXiv_2504_21024#p17:388:601-680, lesson:2026-03-17_arXiv_2303_18223#p111:1915:281-537, lesson:2026-03-17_arXiv_2303_18223#p19:472:642-1125, lesson:2026-03-17_arXiv_2303_18223#p45:944:1165-1351, lesson:2026-02-22_arXiv_2506_13131#p11:209:3330-3516, lesson:2026-02-22_arXiv_2506_13131#p35:515:1360-1380, lesson:2026-02-22_arXiv_2506_13131#p11:204:3109-3228, lesson:2026-04-05_arXiv_2602_20021#p31:256:536-1500, lesson:2026-04-05_arXiv_2602_20021#p26:204:1220-1895, lesson:2026-02-21_arXiv_2510_09517#p18:307:1396-1409, lesson:2026-02-11_arXiv_2504_14765#p59:542:0-545, lesson:2026-02-11_arXiv_2504_14765#p41:341:791-1882, lesson:2026-02-11_arXiv_2504_14765#p14:120:506-1080, lesson:2026-02-22_10_1038_s41586_021_04086_x#p4:167:3305-3318, lesson:2026-02-22_arXiv_2205_10625#p37:523:3304-3318, lesson:2026-02-22_arXiv_2205_10625#p38:540:2841-2855, lesson:2026-02-22_arXiv_2205_10625#p39:555:1640-1654, lesson:2025-12-30_arXiv_2504_02441#p28:320:2103-2868, lesson:2025-12-30_arXiv_2504_02441#p30:343:138-486, lesson:2025-12-30_arXiv_2504_02441#p25:287:1238-1797
+
+<All keys matched successfully>
+<All keys matched successfully>
+
+### ports and adapters hexagonal architecture (internal) rc=0
+internal search: 'ports and adapters hexagonal architecture'  (0 hit(s), 7.078 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "ports and adapters hexagonal architecture" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "ports and adapters hexagonal architecture" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### ports and adapters hexagonal architecture (library) rc=0
+library search: 'ports and adapters hexagonal architecture'  (44 hit(s), 67.988 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 44 row(s)
+    doc_omg_sysml_v2_1  '8.4.8 Ports Semantics'
+    ilyas2022saga  'Figure 6: The architecture of the KG Query Engine.'
+    doc_sw_openfasttrace_ug_reference_xml_tracing_report  '```xml\n<specobject>\n    <id>arch-my-architecture-requirement</id>\n    <version>1</version>\n    <shortdesc>The title</sho'
+    nygard2011adr  ' architecture'
+    doc_sw_openfasttrace_ug_use_cases_distributing_the_detailing_work  'In our example it is the job of Andrea the architect to create a system architecture for the system specification coming'
+    fuchss2025lissa  'TABLE VII COMPARISON OF THE AVERAGE AND WEIGHTED AVERAGE F β -SCORES FOR ARCHITECTURE MODEL TO ARCHITECTURE DOCUMENTATIO'
+    doc_omg_reqif_1_2_1  '8 Abstract Architecture'
+    doc_nasa_swe_072_1  '4.2 Software Architecture'
+    doc_omg_kerml_1  '6.1 Language Architecture'
+    liu2024lostmiddle  '4.1 Effect of Model Architecture'
+    yu2026multiagentmemory  '4 An Architecture-Inspired Memory Hierarchy'
+    doc_who_trs1033_annex4_1  'Fig. 1 Architecture of a regulatory framework'
+    xiong2026alma  'There is a closed rectangular portal leading east. There is a closed gateway leading north.'
+    jansen2005decisions  'id: jansen2005decisions\nkind: work\ntitle: Software Architecture as a Set of Architectural Design Decisions\nsource_url: h'
+    doc_rfc9162_1  '   [RFC7633]  Hallam-Baker, P., "X.509v3 Transport Layer Security (TLS)\n              Feature Extension", RFC 7633, DOI '
+    doc_sw_openfasttrace_ug_use_cases_partial_tracing_by_responsibility  'After the requirements are in place, Andrea, the architect, checks their coverage by architecture and detailed design:'
+    arxiv_2406_14325  '86. Navarro Leija, O.S., Shiptoski, K., Scott, R.G., Wang, B., Renner, N., Newton, R.R., Devietti, J.: Reproducible Cont'
+    arxiv_2104_03986  '[10] Ursin Brunner and Kurt Stockinger. 2020. Entity Matching with Transformer Architectures - A Step Forward in Data In'
+    doc_sw_openfasttrace_ug_use_cases_use_cases  '* **[Distributing the Detailing Work](distributing_the_detailing_work.md)**: Use tags to split the architecture and dist'
+    lehman2020creativity  '135. Fr´ enoy A, Taddei F, Misevic D. Genetic architecture promotes the evolution and maintenance of cooperation. PLoS C'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 41 row(s)
+    lesson:2026-02-22_arXiv_2506_10943  'LoRA adapters were inserted into the following modules: q_proj, v_proj, gate_proj, down_proj,  up_proj'
+    lesson:2026-02-22_arXiv_2401_17244  'hexagonal interstitial)'
+    lesson:2026-02-22_arXiv_2410_05080  'I’m verifying variable existence and adjusting the coordinate reference system. The code readily sup-ports global data v'
+    lesson:2026-02-22_arXiv_2408_06292  'We implemented our Multi-Style Adapter using PyTorch, extending the GPT architecture. Our  model consists of 6 transform'
+    lesson:2026-02-22_arXiv_2305_16504  '[67] R. Prabhakar, Y. Zhang, D. Koeplinger, M. Feldman, T. Zhao, S. Hadjis, A. Pedram,  C. Kozyrakis, and K. Olukotun, “'
+    lesson:2026-02-22_arXiv_2504_08066  'the former re-ports 100%  final test accu-racy. See the  Code Review'
+    lesson:2026-04-12_arXiv_2303_08774  'User What is funny about this image? Describe it panel by panel.  Source: https://www.reddit.com/r/hmmm/comments/ubab5v/'
+    lesson:2026-05-09_arXiv_2602_22302  '• Integration: Provides framework-agnostic hooks and framework-specific adapters for agent  platforms.'
+    lesson:2026-04-06_arXiv_2410_21680  'Fig. 2: The Network Topology of RSC-1 (similar for RSC-2).  an object-storage interface (ObjectStore) for checkpointing '
+    lesson:2026-02-22_arXiv_2405_14767  'Agent 5   Adaptor   (FinGPT)  Agent 6   Adaptor   (GPT-4)'
+    lesson:2026-02-22_arXiv_2505_16938  '1. DRG-LLaMA : Tuning LLaMA Model to Predict   Diagnosis-related Group for Hospitalized Patients  2. LoRA-Pro: Are Low-R'
+    lesson:2026-02-22_arXiv_2411_04468  '• Document scans lacked quality  checks before storing, leading  to unreliable information in re-ports.  • Data interpre'
+    lesson:2026-02-22_arXiv_2508_07407  'Adaptation (MOA)  Model ⇔ Supervision  (labels/scores/rewards)  • Task Fine-tuning  • Instruction Tuning  • LoRA / Adapt'
+    lesson:2026-02-22_arXiv_2502_17506  'The target molecule COc1ccccc1N1CCN (CCCCN C(=O)c2ccc3ccccc3c2)CC1 may activate or inhibit several protein targets based'
+    lesson:2026-02-22_arXiv_2503_15558  'Architecture ViT-676M ViT-300M  Input Size Dynamic 448 × 448  Patch Size 14 × 14 14 × 14  Number of Layers 32 24  Model '
+    lesson:2026-02-22_arXiv_2504_08806  'Figure .4: Prompt Architecture. The central portion shows the BrainNav architecture, with corre-sponding prompts display'
+    lesson:2026-02-22_arXiv_2302_12927  'Step 1. Connect the hard drive to the motherboard;  Step 2. Secure the hard drive with screws;  Step 3. Connect all cabl'
+    lesson:2026-06-20_arXiv_2603_27277  'get_architecture Architecture summary'
+    lesson:2026-02-22_arXiv_2502_18439  'Agent 1 Agent 2 Agent N  Agent 1 Agent 2 Agent N  Value 1  Value 1  Value 2  Value 2  Value N  Value N  Figure 6: We uti'
+    lesson:2026-02-22_arXiv_2505_14996  'P2: If the hexagon is not regular,   determine how its symmetry affects the   relationship between the hexagon and the  '
+
+Receipts:
+- library receipt: query "ports and adapters hexagonal architecture" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_sysml_v2_1#b3783:824629-824650, doc_omg_sysml_v2_1#b306:203785-203881, doc_omg_sysml_v2_1#b3799:828106-828293, ilyas2022saga#b89:30109-30159, ilyas2022saga#b38:13019-13271, ilyas2022saga#b118:41673-41991, doc_sw_openfasttrace_ug_reference_xml_tracing_report#b17:2293-2739, nygard2011adr#b22:431-444, doc_sw_openfasttrace_ug_use_cases_distributing_the_detailing_work#b6:1123-1630, fuchss2025lissa#b144:60014-60243, fuchss2025lissa#b119:37868-38268, fuchss2025lissa#b30:8038-8244, doc_omg_reqif_1_2_1#b183:60999-61022, doc_omg_reqif_1_2_1#b32:19791-20397, doc_omg_reqif_1_2_1#b115:33431-34178, doc_nasa_swe_072_1#b39:1389-1414, doc_nasa_swe_072_1#b433:74071-74096, doc_nasa_swe_072_1#b435:74548-74578, doc_omg_kerml_1#b151:135313-135338, doc_omg_kerml_1#b20:10715-11325, doc_omg_kerml_1#b6180:896423-896670, liu2024lostmiddle#b76:23909-23941, liu2024lostmiddle#b23:7034-7301, liu2024lostmiddle#b77:23943-24216, yu2026multiagentmemory#b37:4571-4614, yu2026multiagentmemory#b38:4616-4873, yu2026multiagentmemory#b42:5623-5898, doc_who_trs1033_annex4_1#b2354:642904-642949, doc_who_trs1033_annex4_1#b1478:403886-404059, doc_who_trs1033_annex4_1#b620:210433-210876, xiong2026alma#b308:101918-102009, xiong2026alma#b171:69235-69423, xiong2026alma#b127:57089-57266, jansen2005decisions#meta, doc_rfc9162_1#b640:119032-119240, doc_sw_openfasttrace_ug_use_cases_partial_tracing_by_responsibility#b12:2063-2181, arxiv_2406_14325#b209:84698-85006, arxiv_2104_03986#b187:69765-70257, arxiv_2104_03986#b84:32986-33395, arxiv_2104_03986#b166:63170-63611, doc_sw_openfasttrace_ug_use_cases_use_cases#b8:1197-1352, lehman2020creativity#b307:117864-118026, lehman2020creativity#b220:103873-104074, lehman2020creativity#b51:11931-12470
+- library receipt: query "ports and adapters hexagonal architecture" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2506_10943#p18:287:2055-2157, lesson:2026-02-22_arXiv_2506_10943#p22:350:1974-2007, lesson:2026-02-22_arXiv_2506_10943#p22:348:935-971, lesson:2026-02-22_arXiv_2401_17244#p8:171:1544-1567, lesson:2026-02-22_arXiv_2410_05080#p40:652:4212-4349, lesson:2026-02-22_arXiv_2408_06292#p119:1698:639-1043, lesson:2026-02-22_arXiv_2408_06292#p118:1685:1026-1310, lesson:2026-02-22_arXiv_2408_06292#p115:1632:1349-1474, lesson:2026-02-22_arXiv_2305_16504#p14:266:586-1010, lesson:2026-02-22_arXiv_2305_16504#p18:316:0-169, lesson:2026-02-22_arXiv_2504_08066#p38:514:628-696, lesson:2026-04-12_arXiv_2303_08774#p9:136:32-487, lesson:2026-04-12_arXiv_2303_08774#p9:137:489-946, lesson:2026-05-09_arXiv_2602_22302#p22:390:1571-1673, lesson:2026-05-09_arXiv_2602_22302#p22:385:923-951, lesson:2026-04-06_arXiv_2410_21680#p3:47:266-2129, lesson:2026-04-06_arXiv_2410_21680#p15:521:1000-1567, lesson:2026-02-22_arXiv_2405_14767#p5:171:3278-3335, lesson:2026-02-22_arXiv_2405_14767#p5:170:3246-3276, lesson:2026-02-22_arXiv_2405_14767#p5:165:3080-3107, lesson:2026-02-22_arXiv_2505_16938#p16:233:738-891, lesson:2026-02-22_arXiv_2505_16938#p4:41:217-470, lesson:2026-02-22_arXiv_2505_16938#p29:483:2588-2820, lesson:2026-02-22_arXiv_2411_04468#p27:296:1691-1904, lesson:2026-02-22_arXiv_2508_07407#p4:46:276-492, lesson:2026-02-22_arXiv_2508_07407#p8:132:0-25, lesson:2026-02-22_arXiv_2502_17506#p17:316:3387-3580, lesson:2026-02-22_arXiv_2503_15558#p7:123:1069-1255, lesson:2026-02-22_arXiv_2503_15558#p7:125:1425-1978, lesson:2026-02-22_arXiv_2503_15558#p8:149:289-997, lesson:2026-02-22_arXiv_2504_08806#p30:219:2410-2565, lesson:2026-02-22_arXiv_2504_08806#p7:42:1472-1804, lesson:2026-02-22_arXiv_2302_12927#p9:97:1748-1919, lesson:2026-02-22_arXiv_2302_12927#p13:143:1376-1880, lesson:2026-06-20_arXiv_2603_27277#p4:90:4202-4239, lesson:2026-06-20_arXiv_2603_27277#p4:95:4347-4621, lesson:2026-06-20_arXiv_2603_27277#p3:35:2254-2469, lesson:2026-02-22_arXiv_2502_18439#p20:499:1207-2206, lesson:2026-02-22_arXiv_2505_14996#p17:333:1547-1924, lesson:2026-02-22_arXiv_2505_14996#p17:329:995-1179, lesson:2026-02-22_arXiv_2505_14996#p16:300:2044-2291
+
+<All keys matched successfully>
+<All keys matched successfully>
+
+### functional core imperative shell (internal) rc=0
+internal search: 'functional core imperative shell'  (0 hit(s), 5.477 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "functional core imperative shell" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "functional core imperative shell" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "functional core imperative shell" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "functional core imperative shell" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "functional core imperative shell" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "functional core imperative shell" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "functional core imperative shell" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "functional core imperative shell" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "functional core imperative shell" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "functional core imperative shell" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "functional core imperative shell" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### functional core imperative shell (library) rc=0
+library search: 'functional core imperative shell'  (40 hit(s), 81.633 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 40 row(s)
+    doc_omg_kerml_1  '2. The Core Layer is grounded in mathematical semantics, supported by the Base package from the Kernel Model Library (se'
+    arxiv_2104_03986  '[52] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory Chanan, Trevor Killeen, Zeming Lin, Na'
+    doc_omg_sysml_v2_1  'Shell is the most general structured Surface .'
+    doc_premis_3_0_1  'The revised Statement adds new content on the subject of controlled vocabularies, addressing in particular the vocabular'
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  '    This section lists the functional requirements of the ACME portable hole.\n    Non-functional requirements are descri'
+    doc_sw_openfasttrace_2  '* [💲 Command Line Usage](core/src/main/resources/usage.txt)'
+    doc_sw_openfasttrace_ug_reference_input_format_support  '* Shell programming (`.sh`, `.bash`, `.zsh`)'
+    doc_argondigital_verification_methods_1  ' Functional'
+    doc_sw_sphinx_needs_2  'In a need directive option, wrap the function call in double square brackets: [[function_name(arg)]]'
+    ilyas2022saga  '(6) Run-time indexes and APIs : The KG is the backbone of entitycentric Question Answering and entity-centric experience'
+    doc_sw_openfasttrace_ug_oft_api_using_oft_from_java  '* [org.itsallcode.openfasttrace.core.ExportSettings](../../../core/src/main/java/org/itsallcode/openfasttrace/core/Expor'
+    doc_omg_reqif_1_2_1  'Core content root'
+    doc_sw_requiem_1  'Requiem is built on several core principles:'
+    liang2026skillnet  'semantic and functional relations between skills, including (task-specific relations are omitted here, and users'
+    arxiv_2406_14325  '4 https://portal.core.edu.au/conf-ranks/'
+    doc_nasa_swe_072_1  'Computer. A functional unit that can perform substantial computations, including numerous arithmetic operations and logi'
+    doc_sw_openfasttrace_ug_oft_api_oft_api  'Below you find a few short examples of how to use the OFT API. For details check the Javadoc documentation of the interf'
+    zhuge2024agentjudge  'First four authors made core contributions. KAUST crafted the dataset.'
+    lehman2020creativity  'Figure 14. Hyper-parasites in Tierra. A red hyper-parasite (center), has captured a CPU (blue sphere) from a parasite, a'
+    nygard2011adr  'We will keep a collection of records for "architecturally significant"\ndecisions: those that affect the structure, non-f'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 49 row(s)
+    lesson:2026-02-22_arXiv_2501_13299  'Natalia CM Spera, Cristina Salazar-Castro, Paula C Ál-varez de Eulate, Yury V Kolenko, and Juliana PS  Sousa. 2024. Self'
+    lesson:2026-02-22_arXiv_2505_02484  'shell_commands: [‘orca cn9_YICLED_OPT_FREQ_removed2.inp > cn9_YICLED_OPT_-  FREQ_removed2.out’]'
+    lesson:2026-02-22_arXiv_2402_10980  '9015-pytorch-an-imperative-style-high-performance-deep-learning-library.  pdf.'
+    lesson:2026-02-22_arXiv_2408_06292  '"Name": "functional_modularity_grokking",'
+    lesson:2026-02-22_arXiv_2412_16075  '[79] David Thrane Christiansen. Functional programming in Lean, 2023. 5'
+    lesson:2026-02-22_arXiv_2503_09263  '"intention": "<class ’str’>. What is your intention of this step, that is, the purpose of choosing this ‘operation‘.",  '
+    lesson:2026-02-22_arXiv_2502_05453  'imperative to the'
+    lesson:2026-02-22_arXiv_2407_16741  'Bash Shell'
+    lesson:2026-03-17_arXiv_2601_10338  '- shell_execute'
+    lesson:2026-02-22_arXiv_2407_19056  'Shell (1) run_command'
+    lesson:2026-02-22_arXiv_2508_03341  'Gold answer: A shell necklace'
+    lesson:2026-04-16_arXiv_2602_22790  'Traditional developer-centric pipelines externalize  governance through code, validation scripts, or or-chestration fram'
+    lesson:2026-05-09_arXiv_2604_01707  'Gold answer: A shell necklace'
+    lesson:2026-03-17_arXiv_2602_12670  'Command timeout 72 Shell command exceeded its per-command limit'
+    lesson:2026-03-22_arXiv_2512_10696  'BFCL-V3 Berkeley Function Calling Leader-board V3 (BFCL-V3) (Patil et al., 2025) is a bench-mark which assesses the func'
+    lesson:2026-05-23_arXiv_2412_02035  'observedBy  is Modeled ... (functional, refle...)  plays Role In (functional)  isRoleOf'
+    lesson:2026-02-22_arXiv_2307_13854  'Functional '
+    lesson:2026-02-22_arXiv_2405_20309  'A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga,  A. Desma'
+    lesson:2024-05-17_arXiv_1209_5145  'The IR describes a function body as a sequence of assignment operations, function calls,  labels, and conditional branch'
+    lesson:2026-02-22_arXiv_2411_04872  'Functional '
+
+Receipts:
+- library receipt: query "functional core imperative shell" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_kerml_1#b3200:582638-582827, doc_omg_kerml_1#b3221:588826-589601, doc_omg_kerml_1#b3327:610044-611037, arxiv_2104_03986#b230:83502-84189, arxiv_2104_03986#b238:86411-86732, doc_omg_sysml_v2_1#b7300:1071192-1071238, doc_omg_sysml_v2_1#b3681:806446-806834, doc_omg_sysml_v2_1#b4060:893587-893980, doc_premis_3_0_1#b232:78912-80013, doc_premis_3_0_1#b492:208611-209678, doc_premis_3_0_1#b51:22530-23192, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b29:4237-4420, doc_sw_openfasttrace_2#b15:4313-4372, doc_sw_openfasttrace_ug_reference_input_format_support#b48:3288-3332, doc_argondigital_verification_methods_1#b108:13060-13071, doc_sw_sphinx_needs_2#b80:3697-3797, ilyas2022saga#b24:7712-8123, ilyas2022saga#b248:86712-86930, ilyas2022saga#b152:61235-62135, doc_sw_openfasttrace_ug_oft_api_using_oft_from_java#b38:3222-3357, doc_omg_reqif_1_2_1#b1318:116929-116946, doc_omg_reqif_1_2_1#b907:101742-101818, doc_omg_reqif_1_2_1#b197:67095-67395, doc_sw_requiem_1#b45:2967-3011, liang2026skillnet#b81:24129-24241, liang2026skillnet#b68:20130-20232, liang2026skillnet#b49:15013-15400, arxiv_2406_14325#b31:18516-18556, arxiv_2406_14325#b28:15998-16992, doc_nasa_swe_072_1#b601:101206-101339, doc_nasa_swe_072_1#b213:29463-29975, doc_nasa_swe_072_1#b65:2275-2843, doc_sw_openfasttrace_ug_oft_api_oft_api#b4:475-730, zhuge2024agentjudge#b13:1755-1825, zhuge2024agentjudge#b308:84545-85275, zhuge2024agentjudge#b281:71270-72430, lehman2020creativity#b149:77186-77530, lehman2020creativity#b277:113013-113178, lehman2020creativity#b127:65293-65759, nygard2011adr#b34:2314-2514
+- library receipt: query "functional core imperative shell" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2501_13299#p10:206:4918-5171, lesson:2026-02-22_arXiv_2501_13299#p25:421:369-575, lesson:2026-02-22_arXiv_2501_13299#p25:423:587-806, lesson:2026-02-22_arXiv_2505_02484#p180:2393:927-1022, lesson:2026-02-22_arXiv_2505_02484#p144:1755:1181-1512, lesson:2026-02-22_arXiv_2505_02484#p191:2580:471-956, lesson:2026-02-22_arXiv_2402_10980#p12:191:2079-2157, lesson:2026-02-22_arXiv_2402_10980#p12:190:1602-2077, lesson:2026-02-22_arXiv_2408_06292#p50:671:1231-1272, lesson:2026-02-22_arXiv_2408_06292#p50:672:1274-2324, lesson:2026-02-22_arXiv_2408_06292#p50:670:1186-1229, lesson:2026-02-22_arXiv_2412_16075#p31:313:3634-3705, lesson:2026-02-22_arXiv_2412_16075#p25:243:3618-3660, lesson:2026-02-22_arXiv_2503_09263#p22:486:1475-2553, lesson:2026-02-22_arXiv_2503_09263#p20:429:1386-2517, lesson:2026-02-22_arXiv_2503_09263#p21:457:1420-2551, lesson:2026-02-22_arXiv_2502_05453#p372:5707:1766-1783, lesson:2026-02-22_arXiv_2407_16741#p3:55:1814-1824, lesson:2026-02-22_arXiv_2407_16741#p26:469:1564-1663, lesson:2026-02-22_arXiv_2407_16741#p20:350:1137-1347, lesson:2026-03-17_arXiv_2601_10338#p2:56:4184-4199, lesson:2026-03-17_arXiv_2601_10338#p8:207:586-615, lesson:2026-03-17_arXiv_2601_10338#p22:588:2233-2303, lesson:2026-02-22_arXiv_2407_19056#p4:81:312-333, lesson:2026-02-22_arXiv_2407_19056#p16:251:772-915, lesson:2026-02-22_arXiv_2407_19056#p13:206:2557-3061, lesson:2026-02-22_arXiv_2508_03341#p23:518:230-259, lesson:2026-04-16_arXiv_2602_22790#p4:39:3557-4229, lesson:2026-04-16_arXiv_2602_22790#p5:40:0-453, lesson:2026-04-16_arXiv_2602_22790#p4:26:0-231, lesson:2026-05-09_arXiv_2604_01707#p20:582:606-635, lesson:2026-03-17_arXiv_2602_12670#p35:636:204-267, lesson:2026-03-17_arXiv_2602_12670#p16:345:292-575, lesson:2026-03-17_arXiv_2602_12670#p19:395:0-706, lesson:2026-03-22_arXiv_2512_10696#p11:231:1677-3536, lesson:2026-03-22_arXiv_2512_10696#p10:214:1236-1682, lesson:2026-05-23_arXiv_2412_02035#p15:270:9408-9495, lesson:2026-05-23_arXiv_2412_02035#p16:608:8680-8787, lesson:2026-05-23_arXiv_2412_02035#p16:605:8495-8630, lesson:2026-02-22_arXiv_2307_13854#p2:32:368-379, lesson:2026-02-22_arXiv_2307_13854#p2:34:390-401, lesson:2026-02-22_arXiv_2307_13854#p9:184:127-137, lesson:2026-02-22_arXiv_2405_20309#p12:210:791-1170, lesson:2026-02-22_arXiv_2405_20309#p8:165:0-22, lesson:2026-02-22_arXiv_2405_20309#p6:126:267-299, lesson:2024-05-17_arXiv_1209_5145#p4:48:818-1174, lesson:2024-05-17_arXiv_1209_5145#p4:41:0-26, lesson:2026-02-22_arXiv_2411_04872#p8:132:1564-1575, lesson:2026-02-22_arXiv_2411_04872#p8:130:1461-1512
+
+<All keys matched successfully>
+<All keys matched successfully>
+
+### test pyramid test size hermetic (internal) rc=0
+internal search: 'test pyramid test size hermetic'  (0 hit(s), 8.206 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "test pyramid test size hermetic" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "test pyramid test size hermetic" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### test pyramid test size hermetic (library) rc=0
+library search: 'test pyramid test size hermetic'  (52 hit(s), 47.473 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 52 row(s)
+    doc_omg_sysml_v2_1  'A RectangularPyramid is a Pyramid with a rectangular base.'
+    han2017checklists  'observed in Nature with those observed in Cell . The flow of the analysis is shown in Fig 1B. Given the sample size and '
+    fuchss2025lissa  'To provide a statistical analysis of the results, we perform significance tests. However, we have chosen not to test all'
+    doc_omg_kerml_1  'type->selectByKind(Metaclass).size() = 1'
+    arxiv_2104_03986  'Table 10: Testing Times (in seconds) of DIAL with different committee sizes'
+    doc_who_trs1033_annex4_1  'Reviewing  the  burst  result  histograms  can  reveal  very  interesting information. Bimodal (or even polymodal) distr'
+    doc_rfc9162_1  '   tree_size_1 is the size of the older tree.'
+    xiong2026alma  'During the testing of the learned memory designs, we test under two agentic system settings: the first employs GPT-5-nan'
+    zhang2026rlm  '3 This helps explain the patterns seen in Figure 1 earlier: GPT-5 scales effectively on the S-NIAH task, where the needl'
+    doc_sw_sphinx_needs_1  'page_size¶'
+    chen2023chatgpt  'Figure 15: Confusion matrix shift for counting happy numbers within smaller intervals. Here, the interval size was rando'
+    doc_premis_3_0_1  'Semantic unit: Semantic components; 1.5.3 size: None\nSemantic unit: Definition; 1.5.3 size: The size in bytes of the fil'
+    zhao2024expel  'In line with ReAct (Yao et al. 2023b), the experiments are designed based on four text-based benchmarks: HotpotQA (Yang '
+    doc_sw_sphinx_needs_2  'Test Case: Session tests LFM_TEST_1 '
+    li2024kgllm  'Implementation Details. We trained each model for 5 epochs on an A40 GPU, and despite limited resources, models still sh'
+    liang2026skillnet  'To validate the reliability of this automated pipeline, we randomly sampled 200 skills and recruited three PhD-level com'
+    arxiv_2406_14325  '62. Johnson, A.E., Bulgarelli, L., Shen, L., Gayles, A., Shammout, A., Horng, S., Pollard, T.J., Hao, S., Moody, B., Gow'
+    doc_nasa_swe_072_1  '2.1.2.7 The NASA Chief, SMA shall make the final decision on all proposed tailoring of SWE-141, the Independent Verifica'
+    liu2024lostmiddle  'Comparing Llama-2 models of varying sizes, we find that only the larger models (13B and 70B) exhibit the U-shaped perfor'
+    li2024selfroute  "Original; RAG: 80.34; LC: 65.25\nVariant-1: 'special token'; RAG: 4.58; LC: 69.32\nVariant-2: 'which is larger'; RAG: 47.6"
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 45 row(s)
+    lesson:2026-05-23_arXiv_2307_16648  'Test Set Size 9,470 702,510 24,045 69,258 69,594'
+    lesson:2026-04-12_arXiv_2406_02069  '拭史尽史知克专守拭炙岛钧梦斟式，武炙梦忒武式守表试炙和牧泸沁韦守求，忍忒式心心心屯守忒沁令忒武共森蚐梦試心知籽拭  (d) H20, KV Size=96, ace 44.2  needle_llama_64   Figure 13: Re'
+    lesson:2026-03-27_arXiv_2306_04528  'In Table 1, the last column denotes the total evaluation sample size for each dataset on each  model. For instance, ther'
+    lesson:2026-02-26_arXiv_2409_13731  '5.1 DIKW Pyramid'
+    lesson:2026-02-22_arXiv_2410_05080  '66 test_dataset = loader.create_dataset(  67 TEST_DATASET_FILE,  68 shard_size=5000  69 )'
+    lesson:2026-02-22_arXiv_2501_12599  'Accuracy  OMNI-MATH500 (truncated at 60)  Small Size  Small Size trend (slope: 3.33e-05)  Large Size  Large Size trend ('
+    lesson:2026-02-11_arXiv_2504_14765  'The power to reject H0 at significance level α depends on the standardized effect size ∆/SE(∆). b  As this ratio approac'
+    lesson:2026-02-22_arXiv_2502_04780  'Dataset Train Size Test Size Train Size Test Size'
+    lesson:2026-04-05_arXiv_2604_01007  'Pyramid Retrieval'
+    lesson:2026-02-22_arXiv_2502_07202  'Scheduling Matrix pyramid'
+    lesson:2026-04-12_arXiv_2001_08361  'Test Loss  Data Size Bottleneck  Data Size  21M'
+    lesson:2026-02-22_arXiv_2504_03160  'Great Pyramid of Giza  </answer>'
+    lesson:2026-02-22_arXiv_2410_02958  'train_dataset = ShopeeDataset(csv_file=TRAIN_LABELS_CSV, root_dir=TRAIN_DIR, transform=transform)  test_dataset = Shopee'
+    lesson:2026-01-28_10_1007_s11135_017_0533_4  '(Schwarz et al. 1998): responses are significantly different  whether a pyramid or an onion format is used [Response  st'
+    lesson:2024-05-17_arXiv_2010_14048  'FIG. 9. Predicted vs true melting point for nine sample systems. The red shadow area represents uncertainty associated w'
+    lesson:2026-02-22_arXiv_2409_12959  'LLaVA-OneVision-72B scaling in model size, which aims to provide insights into the relative ben-efits of increased infer'
+    lesson:2026-04-12_arXiv_2502_02617  '(a) Exact (16 bits), Score: 0.995 (b) SnapKV, Score: 0.858 (c) PyramidKV, Score: 0.891  (d) KIVI, Score: 0.984 (e) Polar'
+    lesson:2026-02-22_arXiv_2310_03302  'train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True  , drop_last=True, num_workers=4)  test'
+    lesson:2026-02-22_arXiv_2503_22732  'X. Pyramid Flow SD3, Molmo and Moshi models'
+    lesson:2026-05-09_arXiv_2602_22302  'Mistral Large 3 Mistral OpenAI-compatible E1–E4  GPT-4o-mini OpenAI OpenAI-compatible E1, Judge  Effect sizes and confid'
+
+Receipts:
+- library receipt: query "test pyramid test size hermetic" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_sysml_v2_1#b7220:1069405-1069463, doc_omg_sysml_v2_1#b7151:1067699-1067975, doc_omg_sysml_v2_1#b8618:1128348-1129060, han2017checklists#b47:19977-20450, han2017checklists#b71:27524-28300, han2017checklists#b70:26078-27522, fuchss2025lissa#b110:33238-34039, fuchss2025lissa#b136:52522-53662, fuchss2025lissa#b127:46746-47339, doc_omg_kerml_1#b3135:577076-577116, arxiv_2104_03986#b157:59775-59850, arxiv_2104_03986#b53:21494-22039, arxiv_2104_03986#b45:17959-18708, doc_who_trs1033_annex4_1#b1684:454684-455782, doc_who_trs1033_annex4_1#b217:51929-52250, doc_who_trs1033_annex4_1#b1572:425220-426083, doc_rfc9162_1#b286:50059-50104, doc_rfc9162_1#b85:16939-17105, xiong2026alma#b34:21372-21859, xiong2026alma#b31:19906-20601, xiong2026alma#b419:133590-133749, zhang2026rlm#b41:14683-14991, zhang2026rlm#b180:98109-98324, zhang2026rlm#b231:119482-120040, doc_sw_sphinx_needs_1#b2268:44110-44120, chen2023chatgpt#b210:66014-66444, chen2023chatgpt#b20:9980-10857, chen2023chatgpt#b19:9389-9978, doc_premis_3_0_1#b455:159089-160342, doc_premis_3_0_1#b382:109836-109872, zhao2024expel#b60:24881-26067, zhao2024expel#b189:61184-61793, zhao2024expel#b87:38679-39117, doc_sw_sphinx_needs_2#b380:23966-24002, li2024kgllm#b67:18900-19384, li2024kgllm#b44:12965-14768, li2024kgllm#b107:31672-31897, liang2026skillnet#b76:22391-23009, liang2026skillnet#b182:73067-73567, liang2026skillnet#b286:116387-116555, arxiv_2406_14325#b183:79472-79702, arxiv_2406_14325#b192:81380-81587, arxiv_2406_14325#b41:21779-22379, doc_nasa_swe_072_1#b150:19336-19505, doc_nasa_swe_072_1#b251:39336-39906, doc_nasa_swe_072_1#b239:34904-35327, liu2024lostmiddle#b176:54648-55115, liu2024lostmiddle#b91:31275-32088, liu2024lostmiddle#b132:43661-43828, li2024selfroute#b74:25785-25917, li2024selfroute#b106:33615-33737, li2024selfroute#b50:17485-17764
+- library receipt: query "test pyramid test size hermetic" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-05-23_arXiv_2307_16648#p10:109:453-501, lesson:2026-04-12_arXiv_2406_02069#p31:490:474-982, lesson:2026-04-12_arXiv_2406_02069#p27:466:25-422, lesson:2026-04-12_arXiv_2406_02069#p29:472:25-424, lesson:2026-03-27_arXiv_2306_04528#p5:89:5019-5342, lesson:2026-02-26_arXiv_2409_13731#p23:312:1411-1427, lesson:2026-02-22_arXiv_2410_05080#p47:797:76-165, lesson:2026-02-22_arXiv_2410_05080#p37:545:161-261, lesson:2026-02-22_arXiv_2410_05080#p44:740:1846-1935, lesson:2026-02-22_arXiv_2501_12599#p15:420:2047-2240, lesson:2026-02-22_arXiv_2501_12599#p15:433:2504-2698, lesson:2026-02-22_arXiv_2501_12599#p15:425:2262-2453, lesson:2026-02-11_arXiv_2504_14765#p97:972:701-1007, lesson:2026-02-11_arXiv_2504_14765#p98:978:0-329, lesson:2026-02-22_arXiv_2502_04780#p13:389:2842-2891, lesson:2026-04-05_arXiv_2604_01007#p14:182:961-978, lesson:2026-04-05_arXiv_2604_01007#p5:51:1960-2000, lesson:2026-04-05_arXiv_2604_01007#p8:90:3998-4030, lesson:2026-02-22_arXiv_2502_07202#p15:223:454-479, lesson:2026-02-22_arXiv_2502_07202#p14:210:411-539, lesson:2026-04-12_arXiv_2001_08361#p11:248:70-117, lesson:2026-04-12_arXiv_2001_08361#p24:686:851-1359, lesson:2026-04-12_arXiv_2001_08361#p3:27:0-13, lesson:2026-02-22_arXiv_2504_03160#p12:376:5149-5181, lesson:2026-02-22_arXiv_2504_03160#p12:374:4980-5137, lesson:2026-02-22_arXiv_2504_03160#p12:348:2944-3094, lesson:2026-02-22_arXiv_2410_02958#p39:980:2130-2473, lesson:2026-02-22_arXiv_2410_02958#p40:981:0-474, lesson:2026-02-22_arXiv_2410_02958#p43:1039:0-643, lesson:2026-01-28_10_1007_s11135_017_0533_4#p32:498:1290-1453, lesson:2024-05-17_arXiv_2010_14048#p8:101:3-318, lesson:2024-05-17_arXiv_2010_14048#p8:109:806-939, lesson:2026-02-22_arXiv_2409_12959#p13:314:0-207, lesson:2026-02-22_arXiv_2409_12959#p12:313:3552-4038, lesson:2026-04-12_arXiv_2502_02617#p12:367:0-423, lesson:2026-04-12_arXiv_2502_02617#p13:377:371-422, lesson:2026-04-12_arXiv_2502_02617#p14:390:268-290, lesson:2026-02-22_arXiv_2310_03302#p33:615:912-1158, lesson:2026-02-22_arXiv_2310_03302#p24:447:122-565, lesson:2026-02-22_arXiv_2310_03302#p33:621:1312-1565, lesson:2026-02-22_arXiv_2503_22732#p14:278:4086-4129, lesson:2026-02-22_arXiv_2503_22732#p41:1086:612-1949, lesson:2026-02-22_arXiv_2503_22732#p8:219:2706-2849, lesson:2026-05-09_arXiv_2602_22302#p32:527:451-1229, lesson:2026-05-09_arXiv_2602_22302#p61:1067:1478-1922
+
+<All keys matched successfully>
+<All keys matched successfully>
+
+### slow tests shared fixture test smell (internal) rc=0
+internal search: 'slow tests shared fixture test smell'  (0 hit(s), 7.111 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "slow tests shared fixture test smell" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "slow tests shared fixture test smell" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### slow tests shared fixture test smell (library) rc=0
+library search: 'slow tests shared fixture test smell'  (42 hit(s), 57.23 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 42 row(s)
+    doc_who_trs1033_annex4_1  'The  43  participants  in  phase  9  of  the  EQAAS  (from  all  WHO  regions)  were asked to complete three procedures,'
+    zhang2026rlm  'RLMs without asynchronous LM calls are slow. We implemented all sub-LM queries naively as blocking / sequential calls, w'
+    browning2014doorstop  'req/.doorstop.yml SRD001.ym1 SRD002.yml tests/.doorstop.yml HTL001.yml HLT002.yml src/doc/.doorstop.yml SDD001.ym1 SDD00'
+    doc_sw_sphinx_needs_2  'Test Case: Session tests LFM_TEST_1 '
+    doc_sw_openfasttrace_ug_use_cases_partial_tracing_by_responsibility  'When integration and system tests are ready, test engineers include their types in the filter:'
+    doc_sw_openfasttrace_ug_use_cases_tracing_the_whole_chain_in_the_same_file_system  '    /home/git/my-project\n      |-- doc                      manuals, requirement specification and design\n      |-- src\n'
+    xiong2026alma  'During the testing of the learned memory designs, we test under two agentic system settings: the first employs GPT-5-nan'
+    arxiv_2104_03986  'Overall F1 score on unseen test pairs: How accurately can our system classify unseen pairs from a test set, D test , int'
+    zhao2024expel  'Kahneman, D. 2011. Thinking, Fast and Slow . Farrar, Straus and Giroux.'
+    doc_rfc9162_1  '   A TLS client (Section 8.1) can audit by verifying an SCT against any\n   STH dated after the SCT timestamp + the Maxim'
+    doc_premis_3_0_1  'Shared registries'
+    doc_sw_openfasttrace_2  '[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=org.itsallcode.openfasttrace%3Aopenfasttrace-r'
+    doc_sw_doorstop_2  '[![Linux Tests](https://github.com/doorstop-dev/doorstop/actions/workflows/test-linux.yml/badge.svg)](https://github.com'
+    doc_sw_strictdoc_1  '/tests/'
+    doc_sw_sphinx_needs_1  'Session tests'
+    li2024selfroute  'Greg Kamradt. 2023. Needle in a haystack - pressure testing llms. https://github.com/gkamradt/ LLMTest_NeedleInAHaystack'
+    li2024kgllm  "In this analysis, we explore models' ability to perform unseen multi-hop relation prediction tasks on WN18RR and NELL-99"
+    zhuge2024agentjudge  'Judge Shift Judge Shift measures deviation from the Human-as-a-Judge consensus results, with lower values indicating a c'
+    chen2023chatgpt  'As shown in Figure 12(a), there were marginal performance improvements for both GPT-4 and GPT-3.5. However, for more tha'
+    arxiv_2406_14325  '3. Test set is not drawn from the distribution of scientific interest. There are three possible variants: (i) temporal l'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 43 row(s)
+    lesson:2026-05-09_arXiv_2601_18278  'sensors_shared = ["AH", "RH"]  sensors_A_only = ["PT08.S1(CO)", "PT08.S3(NOx)"]  sensors_B_only = ["PT08.S2(NMHC)", "PT0'
+    lesson:2026-06-20_arXiv_2603_27277  '5. Smoke-test hardening: End-to-end functional tests  verify indexing, querying, and clean shutdown with  no residual pr'
+    lesson:2026-02-22_arXiv_2510_02387  'SWE-bench Verified. Figures 2 and 16 show results for SWE-bench Verified. CWM achieves pass@1 resolve  rates of 65.8 % w'
+    lesson:2026-02-22_arXiv_2405_12819  '[221] Beiqi Zhang, Peng Liang, Xin Zhou, Xiyu Zhou,  David Lo, Qiong Feng, Zengyang Li, and Lin Li.  A comprehensive eva'
+    lesson:2026-04-05_arXiv_2603_03823  'env source tests run test report  env source tests run test report  launch failed'
+    lesson:2026-03-15_arXiv_2403_00578  'Model Low-frequency test Multi-sine test Sine Sweep test  Na¨ıf SINDy 10.99 2.75 3.32'
+    lesson:2026-02-22_arXiv_2502_18449  'Issue / repo structure Relevant test file Test samples Reproduction tests  2. Reproduction tests generation and selectio'
+    lesson:2026-02-22_arXiv_2509_09498  'All experiments run on the same backbone LLM (GPT-4o-mini) [38]. Dense retrieval is handled  by ALL-MINILM-L6-V2 [48], w'
+    lesson:2026-02-22_arXiv_2508_04652  'Example tests: {test}'
+    lesson:2026-02-22_arXiv_2509_01813  'The one-sided alternative H1 tests whether ShortageSim  achieves RLP values closer to zero, generating more accu-rate re'
+    lesson:2026-04-12_arXiv_2303_08774  '1. they smell'
+    lesson:2026-06-13_arXiv_2410_21155  'Table 9: Test results of one OOD test example with PL-Marker, HGERE, Llama3-70b (joint), GPT-3.5-Turbo (joint),  Llama3-'
+    lesson:2026-02-22_arXiv_2406_09187  'Table 5: The performance of GuardAgent (with GPT-4) on the two datasets when the retrieval of demonstrations  is based o'
+    lesson:2026-02-22_arXiv_2407_14931  'We further investigate POGEMA’s speed performance using SampleFactory21 as the sampler for  parallel asynchronous execut'
+    lesson:2026-02-22_arXiv_2510_04618  'Test report (unit tests result for the task after the generated code was run):  TEST_REPORT_START'
+    lesson:2026-02-22_arXiv_2407_02112  '[65] Sinha, S., Gehler, P., Locatello, F., and Schiele, B. (2023). Test: Test-time self-training under distribution  shi'
+    lesson:2026-02-22_arXiv_2410_20285  'Function(getattr(y, \'name\',   y.func.name))(x).diff(x)",  "planned_steps": "Rerun tests to verify   AttributeError is re'
+    lesson:2026-02-22_arXiv_2504_13805  'Based on empirical analysis, we established threshold values of  0.9447 for UI similarity and 0.9015 for action similari'
+    lesson:2026-03-17_arXiv_2602_12670  '• Test parsimony: Fewer than 10 test cases unless justified; tests should cover distinct criteria  rather than repeat si'
+    lesson:2026-02-01_arXiv_2601_02451  'Table 5. EXP benchmark (GRAPHSAT). 1-WL ceiling ≈ 46.3%.  mHC-GNN independent init breaks it; shared init does not, con-'
+
+Receipts:
+- library receipt: query "slow tests shared fixture test smell" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_who_trs1033_annex4_1#b217:51929-52250, doc_who_trs1033_annex4_1#b1572:425220-426083, doc_who_trs1033_annex4_1#b790:268559-269102, zhang2026rlm#b151:69340-69620, zhang2026rlm#b60:27813-28582, zhang2026rlm#b177:96828-97298, browning2014doorstop#b58:15401-15590, browning2014doorstop#b15:2629-3219, browning2014doorstop#b53:14046-14462, doc_sw_sphinx_needs_2#b380:23966-24002, doc_sw_openfasttrace_ug_use_cases_partial_tracing_by_responsibility#b17:2528-2622, doc_sw_openfasttrace_ug_use_cases_tracing_the_whole_chain_in_the_same_file_system#b8:842-1113, xiong2026alma#b34:21372-21859, xiong2026alma#b91:45767-45961, xiong2026alma#b31:19906-20601, arxiv_2104_03986#b81:32292-32638, arxiv_2104_03986#b16:5392-6326, arxiv_2104_03986#b118:48403-48804, zhao2024expel#b110:44697-44768, zhao2024expel#b86:37857-38677, zhao2024expel#b75:33459-33609, doc_rfc9162_1#b513:89369-89756, doc_rfc9162_1#b300:51813-52278, doc_premis_3_0_1#b226:76254-76271, doc_sw_openfasttrace_2#b10:1465-4035, doc_sw_doorstop_2#b1:190-1486, doc_sw_strictdoc_1#b47:1417-1424, doc_sw_sphinx_needs_1#b1193:21960-21973, li2024selfroute#b106:33615-33737, li2024selfroute#b73:25040-25783, li2024selfroute#b31:9953-10315, li2024kgllm#b96:29951-30374, li2024kgllm#b58:17500-17896, li2024kgllm#b44:12965-14768, zhuge2024agentjudge#b102:32311-32970, zhuge2024agentjudge#b106:33901-34326, zhuge2024agentjudge#b109:34688-34892, chen2023chatgpt#b104:40809-41111, chen2023chatgpt#b97:38089-38312, chen2023chatgpt#b90:35143-35685, arxiv_2406_14325#b41:21779-22379, arxiv_2406_14325#b39:21064-21416
+- library receipt: query "slow tests shared fixture test smell" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-05-09_arXiv_2601_18278#p10:134:970-1249, lesson:2026-06-20_arXiv_2603_27277#p5:105:2429-2557, lesson:2026-06-20_arXiv_2603_27277#p6:126:2422-2797, lesson:2026-02-22_arXiv_2510_02387#p24:490:1116-2705, lesson:2026-02-22_arXiv_2510_02387#p53:1081:1107-1161, lesson:2026-02-22_arXiv_2510_02387#p53:1082:1163-1352, lesson:2026-02-22_arXiv_2405_12819#p27:414:526-927, lesson:2026-04-05_arXiv_2603_03823#p4:92:647-728, lesson:2026-04-05_arXiv_2603_03823#p6:130:488-843, lesson:2026-04-05_arXiv_2603_03823#p5:100:48-151, lesson:2026-03-15_arXiv_2403_00578#p5:160:63-148, lesson:2026-02-22_arXiv_2502_18449#p24:350:161-282, lesson:2026-02-22_arXiv_2502_18449#p24:349:110-159, lesson:2026-02-22_arXiv_2502_18449#p24:364:3564-4173, lesson:2026-02-22_arXiv_2509_09498#p9:209:1765-2352, lesson:2026-02-22_arXiv_2509_09498#p10:212:0-389, lesson:2026-02-22_arXiv_2508_04652#p15:627:3120-3141, lesson:2026-02-22_arXiv_2508_04652#p14:582:5426-5813, lesson:2026-02-22_arXiv_2508_04652#p11:444:2768-2902, lesson:2026-02-22_arXiv_2509_01813#p12:240:2109-3082, lesson:2026-02-22_arXiv_2509_01813#p12:230:1044-1689, lesson:2026-04-12_arXiv_2303_08774#p68:991:796-809, lesson:2026-04-12_arXiv_2303_08774#p64:943:2179-2380, lesson:2026-04-12_arXiv_2303_08774#p68:995:847-1052, lesson:2026-06-13_arXiv_2410_21155#p15:227:912-1294, lesson:2026-02-22_arXiv_2406_09187#p18:206:0-282, lesson:2026-02-22_arXiv_2406_09187#p18:215:1651-2287, lesson:2026-02-22_arXiv_2407_14931#p30:577:1183-1906, lesson:2026-02-22_arXiv_2407_14931#p3:69:1675-1685, lesson:2026-02-22_arXiv_2510_04618#p28:412:1639-1736, lesson:2026-02-22_arXiv_2407_02112#p14:243:665-891, lesson:2026-02-22_arXiv_2407_02112#p5:92:1781-3144, lesson:2026-02-22_arXiv_2407_02112#p18:305:0-1074, lesson:2026-02-22_arXiv_2410_20285#p7:115:333-687, lesson:2026-02-22_arXiv_2410_20285#p27:359:1642-1855, lesson:2026-02-22_arXiv_2410_20285#p27:358:1342-1640, lesson:2026-02-22_arXiv_2504_13805#p5:78:5082-5376, lesson:2026-02-22_arXiv_2504_13805#p5:70:0-997, lesson:2026-03-17_arXiv_2602_12670#p18:389:1839-1971, lesson:2026-03-17_arXiv_2602_12670#p17:371:2060-2282, lesson:2026-03-17_arXiv_2602_12670#p37:683:1874-2276, lesson:2026-02-01_arXiv_2601_02451#p6:192:3472-3667, lesson:2026-02-01_arXiv_2601_02451#p5:163:1167-1636
+
+<All keys matched successfully>
+<All keys matched successfully>
+
+### strangler incremental migration legacy seam (internal) rc=0
+internal search: 'strangler incremental migration legacy seam'  (0 hit(s), 9.355 s)
+  seldon@cc735777be1c: 778 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+
+Receipts:
+- internal receipt: query "strangler incremental migration legacy seam" | repo seldon@cc735777be1cb16cdf4e4232405d1c1c0de633c5 | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "strangler incremental migration legacy seam" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+
+
+### strangler incremental migration legacy seam (library) rc=0
+library search: 'strangler incremental migration legacy seam'  (50 hit(s), 57.205 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 50 row(s)
+    ilyas2022saga  '[37] Anja Gruenheid, Xin Luna Dong, and Divesh Srivastava. 2014. Incremental record linkage. Proceedings of the VLDB End'
+    doc_premis_3_0_1  "'Migration,'  which  is  an  implementation-agnostic  constant  whose  meaning  and/or documentation  is  known  to  the"
+    adler2021incremental  'id: adler2021incremental\nkind: work\ntitle: Incremental Multi-source Entity Resolution for Knowledge Graph Completion\nsou'
+    doc_rfc8493_1  '6.1.3.  Legacy Checksum Tools'
+    amodei2016concrete  "[139] Jaeho Shin et al. 'Incremental knowledge base construction using deepdive'. In: Proceedings of the VLDB Endowment "
+    doc_omg_kerml_1  "Succession = FeaturePrefix 'succession' SuccessionDeclaration TypeBody SuccessionDeclaration : Succession = FeatureDecla"
+    liang2026skillnet  'Configuration. For task time routing, we use BGE M3 embeddings [65] and expand relations to depth two. On SkillRouter Ha'
+    doc_sw_sphinx_needs_1  'Incremental builds'
+    doc_sw_sphinx_needs_2  'Incremental builds'
+    doc_omg_sysml_v2_1  'succession flow of i : I from src.src_out to tgt.tgt_in; is semantically equivalent, with implied Specializations includ'
+    doc_sw_madr_1  '* Check <https://just-the-docs.com/migration/>.'
+    yu2026multiagentmemory  '[26] Hongjin Qian, Peitian Zhang, Zheng Liu, Kelong Mao, and Zhicheng Dou. 2024. Memorag: Moving towards next-gen rag vi'
+    li2024kgllm  'input. Each node is iteratively assigned as the root, and depth-first search (DFS) is used to extract all possible paths'
+    doc_who_trs1033_annex4_1  '■■ the migration of data including planned testing, control and validation; and'
+    xiong2026alma  'Dynamic Cheatsheet (Cumulative). A global semantic memory incrementally accumulates experience by FMs across all past tr'
+    doc_rfc9162_1  '   *  Once MMD from the last accepted submission has passed and all\n      pending submissions are incorporated, issue a '
+    zhang2026rlm  'Joseph Redmon and Ali Farhadi. Yolov3: An incremental improvement, 2018. URL https: //arxiv . org/abs/1804 . 02767 .'
+    fuchss2025lissa  "[38] H. Gao, H. Kuang, W. K. G. Assunc ¸˜ ao, C. Mayr-Dorn, G. Rong, H. Zhang, X. Ma, and A. Egyed, 'Triad: Automated tr"
+    li2024selfroute  'Fig. 1 shows the comparisons of LC, RAG and SELF-ROUTE using three recent LLMs: GPT-4O, GPT-3.5-Turbo and Gemini-1.5-Pro'
+    doc_nasa_swe_072_1  'Legacy and Heritage Software. Software products (architecture, code, requirements) written specifically for one project '
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 53 row(s)
+    lesson:2026-02-22_arXiv_2508_04903  'Our experiments across three diverse benchmarks demon-strate that RCR-router consistently improves task success  rates w'
+    lesson:2026-03-17_arXiv_2303_18223  'is deter-mined by the migration strength.'
+    lesson:2026-02-22_arXiv_2410_05080  '2 os.environ["TF_USE_LEGACY_KERAS"] = "1"  3'
+    lesson:2026-07-25_arXiv_2603_22528  'PathRAG incrementally traverses the graph along multiple paths, accumulating contextual knowledge at each step. The  app'
+    lesson:2026-02-22_arXiv_2311_05772  'Figure 11: Partial rolled out trajectories for TextCraft  using ADAPT. In the gray box, we propagate the in-ventory of t'
+    lesson:2026-02-22_arXiv_2506_02951  ', y) Ground-truth edge labels and node mask mined in Stage I for supervision.  Ledge, Lnode Loss terms for soft- and har'
+    lesson:2026-03-17_arXiv_2602_12670  'Software Engineering (n = 16). Code implementation, debugging, build repair, migration, testing, repo  analytics.'
+    lesson:2026-05-09_arXiv_2602_22302  'Uncontracted:  No D(t) metric  (no contract)  Mistral Large 3  Contracted  Figure 2: Drift Score Trajectory Over Extende'
+    lesson:2026-02-22_arXiv_2502_07202  'A.5.8. SHORT-HORIZON (STITCH) RESULTS  To examine performance when only short-horizon trajectories are available during '
+    lesson:2026-02-26_arXiv_2602_14740  'Primary Concerns: State prestige, ideology, personal legacy  C.3.2 Military Capabilities'
+    dynsteer2026  'Milestones with Support([m]) ≥ ⌈(Cvalid + 1)/2⌉ are admitted into the canonical milestone set M.  Precedence edges are a'
+    lesson:2026-03-14_10_1515_forma_2016_0023  '[6] Lokenath Debnath. The Legacy of Leonhard Euler: A Tricentennial Tribute. World  Scientific, 2010.'
+    lesson:2026-02-22_arXiv_2510_06217  'In our experiments, we adopt an LRM DeepSeek-R1-Distill-Qwen-14B (Guo et al., 2025) as the  downstream policy model. Dur'
+    lesson:2026-05-23_arXiv_2509_04696  '• Freshness: Newly extracted facts appear  roughly 50 days earlier than in legacy KG  workflows.'
+    lesson:2026-02-01_arXiv_2601_02451  'vector aggregates streams before neighborhood aggrega-tion, ensuring that the protected subspace (see Theorem 5.2)  rema'
+    lesson:2026-02-22_arXiv_2601_12538  '[110] Silin Meng, Yiwei Wang, Cheng-Fu Yang, Nanyun Peng, and Kai-Wei Chang. Llm-a*: Large language  model enhanced incr'
+    lesson:2026-03-13_arXiv_2204_07309  'Figure 8: A comparison between Saga’s Graph engine view  computation vs. a legacy approach.'
+    lesson:2026-03-21_arXiv_2602_16935  '• rt (the Reset Gate) allows the model to drop irrelevant information from previous turns that  does not contribute to t'
+    lesson:2025-12-26_10_1038_s41598_024_56042_0  'VO˙ 2max - Incremental '
+    lesson:2026-06-20_arXiv_2603_27277  '3.6 Incremental Synchronization'
+
+Receipts:
+- library receipt: query "strangler incremental migration legacy seam" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows ilyas2022saga#b209:77821-77969, ilyas2022saga#b76:25952-26496, ilyas2022saga#b83:27605-27909, doc_premis_3_0_1#b265:90275-90505, doc_premis_3_0_1#b442:139210-139660, doc_premis_3_0_1#b925:405537-406044, adler2021incremental#meta, doc_rfc8493_1#b242:39675-39704, doc_rfc8493_1#b23:4690-5054, amodei2016concrete#b289:108745-108892, amodei2016concrete#b165:89249-89471, amodei2016concrete#b298:110041-110228, doc_omg_kerml_1#b1175:360493-360854, doc_omg_kerml_1#b4949:787870-788059, doc_omg_kerml_1#b645:248134-248515, liang2026skillnet#b182:73067-73567, liang2026skillnet#b187:80946-81783, liang2026skillnet#b186:80218-80944, doc_sw_sphinx_needs_1#b43:735-753, doc_sw_sphinx_needs_2#b43:732-750, doc_omg_sysml_v2_1#b3908:856669-857180, doc_omg_sysml_v2_1#b4153:912811-912999, doc_omg_sysml_v2_1#b6356:1039109-1039437, doc_sw_madr_1#b37:4635-4682, yu2026multiagentmemory#b79:15185-15385, yu2026multiagentmemory#b73:13846-14106, li2024kgllm#b44:12965-14768, li2024kgllm#b132:37472-37685, li2024kgllm#b27:7457-7980, doc_who_trs1033_annex4_1#b1399:385882-385961, doc_who_trs1033_annex4_1#b1308:363588-363971, doc_who_trs1033_annex4_1#b1277:355605-356117, xiong2026alma#b43:24551-24817, xiong2026alma#b188:73984-74296, xiong2026alma#b97:47582-47938, doc_rfc9162_1#b300:51813-52278, doc_rfc9162_1#b49:12348-12560, doc_rfc9162_1#b465:83040-83290, zhang2026rlm#b115:52054-52170, zhang2026rlm#b138:64395-64856, zhang2026rlm#b56:25328-26082, fuchss2025lissa#b215:82526-82963, fuchss2025lissa#b172:70891-71491, fuchss2025lissa#b166:68735-69455, li2024selfroute#b15:3970-4486, li2024selfroute#b49:16848-17483, li2024selfroute#b9:1696-2417, doc_nasa_swe_072_1#b622:106602-106845, doc_nasa_swe_072_1#b630:109540-109905, doc_nasa_swe_072_1#b115:11431-11980
+- library receipt: query "strangler incremental migration legacy seam" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2508_04903#p8:229:0-1863, lesson:2026-02-22_arXiv_2508_04903#p13:355:1948-2712, lesson:2026-02-22_arXiv_2508_04903#p4:144:3767-4277, lesson:2026-03-17_arXiv_2303_18223#p86:1593:5403-5444, lesson:2026-03-17_arXiv_2303_18223#p86:1590:5107-5381, lesson:2026-02-22_arXiv_2410_05080#p44:719:439-483, lesson:2026-02-22_arXiv_2410_05080#p46:766:480-524, lesson:2026-02-22_arXiv_2410_05080#p31:349:0-1029, lesson:2026-07-25_arXiv_2603_22528#p10:153:1955-3663, lesson:2026-07-25_arXiv_2603_22528#p1:18:2883-3358, lesson:2026-07-25_arXiv_2603_22528#p22:415:3878-5179, lesson:2026-02-22_arXiv_2311_05772#p17:358:4012-4371, lesson:2026-02-22_arXiv_2311_05772#p8:145:63-831, lesson:2026-02-22_arXiv_2311_05772#p9:161:412-1253, lesson:2026-02-22_arXiv_2506_02951#p9:262:1005-1717, lesson:2026-02-22_arXiv_2506_02951#p4:146:3466-3851, lesson:2026-03-17_arXiv_2602_12670#p39:705:224-337, lesson:2026-03-17_arXiv_2602_12670#p25:506:262-725, lesson:2026-03-17_arXiv_2602_12670#p26:525:262-725, lesson:2026-05-09_arXiv_2602_22302#p40:687:461-2174, lesson:2026-05-09_arXiv_2602_22302#p36:585:891-1374, lesson:2026-05-09_arXiv_2602_22302#p13:186:0-340, lesson:2026-02-22_arXiv_2502_07202#p15:230:1421-2805, lesson:2026-02-22_arXiv_2502_07202#p19:293:1420-2310, lesson:2026-02-22_arXiv_2502_07202#p16:242:306-1909, lesson:2026-02-26_arXiv_2602_14740#p30:434:2064-2152, lesson:2026-02-26_arXiv_2602_14740#p10:122:1268-1526, lesson:2026-02-26_arXiv_2602_14740#p19:273:1732-1971, dynsteer2026#p15:290:1875-2174, dynsteer2026#p4:46:1311-1919, dynsteer2026#p5:60:0-670, lesson:2026-03-14_10_1515_forma_2016_0023#p5:139:1394-1495, lesson:2026-02-22_arXiv_2510_06217#p22:418:56-388, lesson:2026-02-22_arXiv_2510_06217#p7:139:2042-2398, lesson:2026-05-23_arXiv_2509_04696#p6:133:2004-2100, lesson:2026-02-01_arXiv_2601_02451#p3:98:2564-3780, lesson:2026-02-01_arXiv_2601_02451#p10:326:1896-3744, lesson:2026-02-01_arXiv_2601_02451#p2:19:1490-2223, lesson:2026-02-22_arXiv_2601_12538#p82:730:1249-1451, lesson:2026-02-22_arXiv_2601_12538#p88:805:2148-2299, lesson:2026-02-22_arXiv_2601_12538#p103:966:977-1224, lesson:2026-03-13_arXiv_2204_07309#p7:246:3098-3189, lesson:2026-03-13_arXiv_2204_07309#p7:226:1713-2921, lesson:2026-03-13_arXiv_2204_07309#p3:108:6194-6463, lesson:2026-03-21_arXiv_2602_16935#p5:59:1045-2031, lesson:2026-03-21_arXiv_2602_16935#p12:172:3502-4190, lesson:2026-03-21_arXiv_2602_16935#p13:180:2910-3951, lesson:2025-12-26_10_1038_s41598_024_56042_0#p5:87:3595-3618, lesson:2025-12-26_10_1038_s41598_024_56042_0#p5:84:3049-3491, lesson:2025-12-26_10_1038_s41598_024_56042_0#p5:94:3885-4541, lesson:2026-06-20_arXiv_2603_27277#p4:96:4623-4654, lesson:2026-06-20_arXiv_2603_27277#p6:145:4061-4088, lesson:2026-06-20_arXiv_2603_27277#p3:55:2738-2975
+
+<All keys matched successfully>
+<All keys matched successfully>
+
