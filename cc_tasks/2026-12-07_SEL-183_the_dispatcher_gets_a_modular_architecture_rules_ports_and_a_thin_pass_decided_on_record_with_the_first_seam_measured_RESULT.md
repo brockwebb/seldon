@@ -106,5 +106,6 @@ The allowlist did not reach these, so they are cited nowhere. To hold them, drop
 ## Spend
 
 The tools made no model calls (tokens 0). The session's own tokens are as the dispatcher records them; at Part B's
-part-complete the session had used about 0.64M of the 0.7M estimate, so the whole task ran over the estimate, chiefly
+part-complete the session had used about 0.64M, and at Part C's 818,081 tokens (wall 4,416 s), 17 % over the 0.7M
+estimate, chiefly
 on instrumenting four more files than the task asked for and on the source reading.
