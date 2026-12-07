@@ -56,7 +56,30 @@ from tests.pytest_basetemp import _basetemp_removed_at_session_end  # noqa: E402
 
 # ── Zero model calls by default (AD-036-R9, run on the session since SEL-043, AD-036-R28) ─────────────────────────
 
-from tests.r9_shim import pytest_configure, pytest_sessionfinish  # noqa: E402,F401  (hooks, registered by name)
+from tests import r9_shim as _r9  # noqa: E402
+
+
+# ── Every child imports the tree under test (SEL-172) ─────────────────────────────────────────────────────────────
+# A dispatched session's environment has no PYTHONPATH (SEL-114), so a test's stand-in session's children imported the
+# installed seldon (the primary checkout), not this tree: 51 test files in the gate tested main's code. The hook gives
+# every child the tree back and, where the tree is not the installed checkout, fails the session naming any child
+# that still imported the installed one. See tests/sel172_sensor.py and tests/sel172_child_tree/sitecustomize.py.
+
+from tests import sel172_sensor as _sel172  # noqa: E402
+
+
+def pytest_configure(config):
+    _r9.pytest_configure(config)
+    _sel172.pytest_configure(config)
+
+
+def pytest_report_header(config):
+    return _sel172.pytest_report_header(config)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    _r9.pytest_sessionfinish(session, exitstatus)
+    _sel172.pytest_sessionfinish(session, exitstatus)
 
 
 # ── Free-space isolation (SQ-010 ADDENDUM 02 D3.4; DN-043 R-184) ──────────────
