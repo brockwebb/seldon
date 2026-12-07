@@ -386,12 +386,12 @@ dispatch:
       # s3.2.4: "Ekstazi does not collect dependencies outside of a JVM process"): git runs the hooks, and a shell
       # script one Python child runs may run another. A script a Python process names is recorded as a read; the ones
       # it starts are not. The shell scripts under docs/ are evidence no test runs, and the documents slice covers them.
+      # SEL-175 (AD-034 ADDENDUM 33): the recorder moved into the package (gate_reach.py holds the planner too, and a
+      # change to either changes what the table means or how it is read); SEL-169's and SEL-171's copies under docs/
+      # are evidence now, which no gate runs, and the documents slice covers them.
       forced:
-        - docs/evidence/sel163/tools/hook/**
-        - docs/evidence/sel163/tools/reach_run.py
-        - docs/evidence/sel163/tools/reach.toml
-        - docs/evidence/sel163/tools/reads_rebuild.py
-        - docs/evidence/sel171/tools/make_table.py
+        - seldon/core/gate_reach_hook/**
+        - seldon/core/gate_reach.py
         - .githooks/**
         - scripts/**/*.sh
         - governed/**/*.sh
@@ -413,6 +413,39 @@ dispatch:
       # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
       # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
       max_age_s: 172800
+      # SEL-175 (AD-034 ADDENDUM 33): how R38's scheduled run re-records the table, after its whole gate passes, in the
+      # same checkout of main, and commits it on main as its own record commit (`dispatch_gate.run_scheduled`). The
+      # values are SEL-169's recorder's (docs/evidence/sel163/tools/reach.toml, reach_run.py), moved unchanged.
+      record:
+        # What coverage measures under a root (reach_run.CODE_DIRS), and the package whose copies elsewhere are
+        # measured and mapped back by their tail (row format 2: S01 ran a copy of seldon/ under its tmp_path).
+        code_roots: [scripts, seldon, tests]
+        copy_roots: [seldon]
+        test_roots: [tests]
+        unit_glob: "test_*.py"
+        # One unit: its own pytest process, no xdist (one process tree is one test file), no random order, the
+        # primary's credentials as the gate reads them. `{python}` is the dispatcher's interpreter (reach_run used
+        # sys.executable).
+        unit_command: >-
+          {python} -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- {python} -m pytest {unit} -q
+          -p no:cacheprovider -p no:randomly --junitxml={junit}
+        # Basis: 10 cores; SEL-169's run at 5 took about 90 minutes for 321 files (reach.toml).
+        workers: 5
+        # CLAUDE.md s15.4; FAC-312 used 20.
+        pilot: 20
+        progress_s: 60
+        # The longest unit in SEL-169's first full run was 1,141 s; 3,600 s is about four times the longest file's
+        # 827 test-seconds (reach.toml's basis).
+        unit_timeout_s: 3600
+        # s15.5. NO MEASURED BASIS beyond SEL-169's: its whole run took about 5,400 s, so 14,400 s is about 2.7 times.
+        wall_ceiling_s: 14400
+        # A timed-out or crashed unit runs once more (reach_run's retry_max 2 attempts).
+        retries: 1
+        exclude: [.git, .tmontmp, .pytest_cache, __pycache__, .seldon, logs]
+        # Under the ignored .seldon/: the checkpoint (one line per unit), each unit's pytest output, junit and hook
+        # log, and progress.log. Kept per recorded commit, so a killed run resumes on the next scheduled run of the
+        # same commit.
+        scratch: .seldon/reach_record
   stop_file: .seldon/DISPATCH_STOP
   # One instance, by flock, with an identified holder; reaped only by the operator, never by age.
   lease_file: .seldon/dispatch.lock

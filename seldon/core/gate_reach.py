@@ -41,6 +41,21 @@ TABLE_FORMAT = "seldon-reach-table/1"
 #: The keys of `dispatch.gate.coverage_map` when it names a table. Every one is required: each is a statement the
 #: project makes on the record (R30), and an absent one would be a silent default.
 MAP_KEYS = ("table", "copies", "forced", "source_readers", "max_age_s")
+#: SEL-175 (AD-034 ADDENDUM 33): the one optional key. `record` says how R38's scheduled run re-records the table; a
+#: map without it is never re-recorded by the machine, and its plans go full `max_age_s` after the table's commit
+#: (each plan names `coverage_map_stale`), so its absence is visible where it costs.
+MAP_OPTIONAL_KEYS = ("record",)
+#: The keys of `coverage_map.record`. Every one is required when the block is present, for MAP_KEYS' reason.
+#: - `code_roots`: top directories under the tree whose Python files coverage measures (SEL-169's `CODE_DIRS`);
+#: - `copy_roots`: package directories whose COPIES elsewhere (a test's tmp_path) are measured and mapped back by their
+#:   tail from that directory (row format 2);
+#: - `test_roots`, `unit_glob`: the units, `<test root>/<unit_glob>`, non-recursive (SEL-169's `tests/test_*.py`);
+#: - `unit_command`: the shell command one unit runs, with `{python}` (this interpreter), `{unit}` and `{junit}`;
+#: - `workers`, `pilot`, `progress_s`, `unit_timeout_s`, `wall_ceiling_s`, `retries`: CLAUDE.md section 15's settings;
+#: - `exclude`: first path segments whose reads are not recorded;
+#: - `scratch`: repository-relative directory (ignored) for the checkpoint, the unit logs and the progress log.
+RECORD_KEYS = ("code_roots", "copy_roots", "test_roots", "unit_glob", "unit_command", "workers", "pilot", "progress_s",
+               "unit_timeout_s", "wall_ceiling_s", "retries", "exclude", "scratch")
 #: The planner's name for this selection kind on a plan and its record.
 KIND = "reach"
 
@@ -80,11 +95,12 @@ def load_map_config(value) -> dict | None:
     if not isinstance(value, dict):
         raise ReachConfigError(f"dispatch.gate.coverage_map must be `none` or a mapping with keys {list(MAP_KEYS)}, "
                                f"got {value!r}")
-    unknown = sorted(set(value) - set(MAP_KEYS))
+    unknown = sorted(set(value) - set(MAP_KEYS) - set(MAP_OPTIONAL_KEYS))
     missing = [k for k in MAP_KEYS if k not in value]
     if unknown or missing:
         raise ReachConfigError(f"dispatch.gate.coverage_map: unknown key(s) {unknown}, missing key(s) {missing}; "
-                               f"the keys are {list(MAP_KEYS)} and each is required (AD-034-R30 as amended)")
+                               f"the keys are {list(MAP_KEYS)} and each is required (AD-034-R30 as amended), and "
+                               f"{list(MAP_OPTIONAL_KEYS)} may be added (AD-034 ADDENDUM 33)")
     out = {"table": _rel(value["table"], "dispatch.gate.coverage_map.table")}
     copies = value["copies"] if value["copies"] is not None else {}
     if not isinstance(copies, dict):
@@ -114,6 +130,58 @@ def load_map_config(value) -> dict | None:
     if isinstance(age, bool) or not isinstance(age, (int, float)) or age <= 0:
         raise ReachConfigError(f"dispatch.gate.coverage_map.max_age_s must be a positive number of seconds, got {age!r}")
     out["max_age_s"] = age
+    if "record" in value:
+        out["record"] = load_record_config(value["record"])
+    return out
+
+
+def _pos(value, where: str, *, integer: bool = False, zero: bool = False):
+    ok = not isinstance(value, bool) and isinstance(value, int if integer else (int, float))
+    if not ok or value < 0 or (value == 0 and not zero):
+        kind = "integer" if integer else "number"
+        raise ReachConfigError(f"{where} must be a {'non-negative' if zero else 'positive'} {kind}, got {value!r}")
+    return value
+
+
+def _names(value, where: str, *, allow_empty: bool = False) -> list:
+    if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() and "/" not in v for v in value) \
+            or (not value and not allow_empty):
+        raise ReachConfigError(f"{where} must be a {'' if allow_empty else 'non-empty '}list of bare directory names, "
+                               f"got {value!r}")
+    return list(value)
+
+
+def load_record_config(value) -> dict:
+    """`dispatch.gate.coverage_map.record` (SEL-175), validated: every key of RECORD_KEYS, each checked."""
+    where = "dispatch.gate.coverage_map.record"
+    if not isinstance(value, dict):
+        raise ReachConfigError(f"{where} must be a mapping with keys {list(RECORD_KEYS)}, got {value!r}")
+    unknown = sorted(set(value) - set(RECORD_KEYS))
+    missing = [k for k in RECORD_KEYS if k not in value]
+    if unknown or missing:
+        raise ReachConfigError(f"{where}: unknown key(s) {unknown}, missing key(s) {missing}; the keys are "
+                               f"{list(RECORD_KEYS)} and each is required (AD-034 ADDENDUM 33)")
+    out = {"code_roots": _names(value["code_roots"], f"{where}.code_roots"),
+           "copy_roots": _names(value["copy_roots"], f"{where}.copy_roots", allow_empty=True),
+           "test_roots": [_rel(t, f"{where}.test_roots entry") for t in (value["test_roots"] or [])]}
+    if not out["test_roots"]:
+        raise ReachConfigError(f"{where}.test_roots must be a non-empty list of repository-relative directories")
+    glob = value["unit_glob"]
+    if not isinstance(glob, str) or not glob.strip() or "/" in glob:
+        raise ReachConfigError(f"{where}.unit_glob must be a file-name glob such as 'test_*.py', got {glob!r}")
+    out["unit_glob"] = glob
+    cmd = value["unit_command"]
+    if not isinstance(cmd, str) or "{unit}" not in cmd or "{junit}" not in cmd:
+        raise ReachConfigError(f"{where}.unit_command must be a shell command containing `{{unit}}` and `{{junit}}`, "
+                               f"got {cmd!r}")
+    out["unit_command"] = cmd
+    out["workers"] = _pos(value["workers"], f"{where}.workers", integer=True)
+    out["pilot"] = _pos(value["pilot"], f"{where}.pilot", integer=True, zero=True)
+    out["retries"] = _pos(value["retries"], f"{where}.retries", integer=True, zero=True)
+    for k in ("progress_s", "unit_timeout_s", "wall_ceiling_s"):
+        out[k] = _pos(value[k], f"{where}.{k}")
+    out["exclude"] = _names(value["exclude"], f"{where}.exclude", allow_empty=True)
+    out["scratch"] = _rel(value["scratch"], f"{where}.scratch")
     return out
 
 
@@ -511,3 +579,480 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
 def _match(path: str, glob: str) -> bool:
     from seldon.core.gate_plan import glob_match
     return glob_match(path, glob)
+
+
+# ================================================================================================ the recorder (SEL-175)
+#
+# SEL-169's recorder (`docs/evidence/sel163/tools/reach_run.py` and `reads_rebuild.py`), moved into the package with
+# its roots and settings from `coverage_map.record`, unchanged in what a row measures (AD-034 ADDENDUM 33):
+#
+# - one unit = one test file, run as its own pytest process (`record.unit_command`, no xdist inside a unit), so every
+#   process it starts belongs to it;
+# - coverage.py measures that process and every Python descendant (`COVERAGE_PROCESS_START`, coverage's own start-up
+#   hook, and `gate_reach_hook/sitecustomize.py`, which gives the variable back to children started with an explicit
+#   `env`); the rc file patches `subprocess`, `_exit` and `execv`;
+# - an executed line maps to the innermost function whose BODY holds it in the recorded tree (`module:Class.method`);
+#   a line outside every function body is `<module>` (it runs at import);
+# - the hook notes the files the process tree opens (`r`), names to a child (`a`) and lists (`l`); `reads` are `r` and
+#   `a`, `lists` are the listed directories that are not package directories, the root, a test root or `scripts`
+#   (reads_rebuild.py's rule: stats are probes, not reads, and the import system lists every package it searches).
+#
+# Checkpointed per unit as CLAUDE.md section 15 requires: each finished unit is one JSON line in
+# `<out>/checkpoint.jsonl`, flushed and fsynced; its key is the test file, the tree's HEAD and the recorder's version;
+# re-running the same call skips finished keys; a unit that failed (timeout, crash) is a row with its error, run again
+# up to `retries` more times; progress to stdout and `<out>/progress.log` every `progress_s`; the first `pilot` units are
+# timed and a projection printed; crossing `wall_ceiling_s` starts no new unit and ends with `ceiling: True`.
+
+import concurrent.futures as _cf  # noqa: E402 -- the recorder's imports, kept beside it
+import hashlib  # noqa: E402
+import os  # noqa: E402
+import shlex  # noqa: E402
+import shutil  # noqa: E402
+import signal  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+import xml.etree.ElementTree as _ET  # noqa: E402
+
+#: The process hook's directory, first on each unit's PYTHONPATH.
+HOOK_DIR = Path(__file__).resolve().parent / "gate_reach_hook"
+#: Bumped when what a row measures changes (the rc file, the line-to-function mapping, the row's fields); with the
+#: hook's bytes it is the recorder's version in every unit key, so a changed instrument never reuses old rows. Format 2
+#: is SEL-169's after its seeds: code executed from a COPY of the package is measured too (S01, S25).
+ROW_FORMAT = "2"
+#: The hook's environment names (it reads them; the driver sets them per unit).
+ENV_LOG, ENV_ROOT, ENV_PRIMARY, ENV_EXCLUDE = ("SELDON_REACH_READS_LOG", "SELDON_REACH_ROOT", "SELDON_REACH_PRIMARY",
+                                               "SELDON_REACH_EXCLUDE")
+#: The checkpoint's file name under the recorder's output directory.
+CHECKPOINT = "checkpoint.jsonl"
+#: Directories a `lists` row never names besides the test roots: the root and `scripts`, the import system's own
+#: listings (reads_rebuild.py's SKIP_LIST was `.`, `tests`, `scripts`; `tests` is seldon's test root).
+_LIST_SKIP = {".", "scripts"}
+
+
+class RecordError(RuntimeError):
+    """The recorder cannot run, or its checkpoint cannot make a whole table: the message says which unit or what."""
+
+
+def recorder_version() -> str:
+    h = hashlib.sha256(ROW_FORMAT.encode())
+    h.update((HOOK_DIR / "sitecustomize.py").read_bytes())
+    return h.hexdigest()[:12]
+
+
+def _head(tree: Path) -> str:
+    r = WT.git(tree, "rev-parse", "HEAD")
+    if r.returncode != 0 or not r.stdout.strip():
+        raise RecordError(f"{tree}: no HEAD commit to record ({(r.stderr or '').strip()})")
+    return r.stdout.strip()
+
+
+class FunctionMap:
+    """Line -> innermost enclosing function BODY, from the recorded tree's source, cached per file. The body, not the
+    `def` line or decorators: those run at import (the module's block). The planner's `spans` widens to decorators
+    because a changed decorator changes the function; the recorder's narrower span is SEL-169's and is kept."""
+
+    def __init__(self, tree: Path):
+        self.tree = tree
+        self.cache: dict = {}
+
+    def spans(self, rel: str) -> list:
+        if rel not in self.cache:
+            out: list = []
+            try:
+                mod = ast.parse((self.tree / rel).read_text(encoding="utf-8"))
+            except (OSError, SyntaxError, UnicodeDecodeError):
+                mod = None
+            if mod is not None:
+                def walk(node, prefix):
+                    for child in ast.iter_child_nodes(node):
+                        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            q = f"{prefix}{child.name}"
+                            out.append((child.body[0].lineno, child.end_lineno, q))
+                            walk(child, q + ".")
+                        elif isinstance(child, ast.ClassDef):
+                            walk(child, f"{prefix}{child.name}.")
+                        else:
+                            walk(child, prefix)
+                walk(mod, "")
+            self.cache[rel] = out
+        return self.cache[rel]
+
+    def qual(self, rel: str, line: int) -> str:
+        return qual_at(self.spans(rel), line)
+
+
+def _relname(path: str, roots: list, rcfg: dict, copies: dict, tree: Path):
+    """A measured file as `(repository path, tag)`: under a root and a code root (tag `tree` or `primary`), a named
+    copy, or a copy of a `copy_roots` package (tag `copy`); None for anything else."""
+    p = os.path.normpath(path)
+    for root, tag in roots:
+        r = str(root)
+        if p.startswith(r + os.sep):
+            rel = p[len(r) + 1:]
+            if rel.split(os.sep, 1)[0] in rcfg["code_roots"]:
+                return rel, tag
+    base = os.path.basename(p)
+    if base in copies:
+        return copies[base], "copy"
+    parts = p.split(os.sep)
+    for i in range(len(parts) - 2, -1, -1):
+        if parts[i] in rcfg["copy_roots"]:
+            rel = "/".join(parts[i:])
+            if (tree / rel).is_file():
+                return rel, "copy"
+            break
+    return None
+
+
+def _collect(covdir: Path, roots: list, fmap: FunctionMap, tree: Path, rcfg: dict, copies: dict) -> dict:
+    from coverage import CoverageData
+    reach: dict = {}
+    primary_files: set = set()
+    drift: set = set()
+    nproc = 0
+    for f in sorted(covdir.glob(".coverage.*")):
+        data = CoverageData(basename=str(f))
+        try:
+            data.read()
+        except Exception as exc:  # noqa: BLE001 -- a torn data file (a killed child) is counted in the row, not fatal
+            reach.setdefault("<unreadable>", set()).add(type(exc).__name__)
+            continue
+        nproc += 1
+        for measured in data.measured_files():
+            hit = _relname(measured, roots, rcfg, copies, tree)
+            if hit is None:
+                continue
+            rel, tag = hit
+            if tag == "primary":
+                primary_files.add(rel)
+                try:
+                    if Path(measured).read_bytes() != (tree / rel).read_bytes():
+                        drift.add(rel)
+                except OSError:
+                    drift.add(rel)
+            quals = reach.setdefault(rel, set())
+            for ln in data.lines(measured) or []:
+                quals.add(fmap.qual(rel, ln))
+    return {"reach": {k: sorted(v) for k, v in sorted(reach.items())}, "n_proc": nproc,
+            "primary_files": sorted(primary_files), "drift_files": sorted(drift)}
+
+
+def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
+    """The unit's raw hook log by kind (reads_rebuild.py's rule): `reads` = opened for reading (`r`) or named to a
+    child (`a`); `lists` = listed directories that are not package directories and not the root, a test root or
+    `scripts`; `.py`/`.pyc` and `.claude/` paths dropped; `primary:` taken off. Counts `hook_error` and `inject` lines."""
+    reads, lists = set(), set()
+    errors = injects = 0
+    if not log.exists():
+        return {"reads": [], "lists": [], "hook_errors": 0, "injects": 0, "reads_log": False}
+    skip = _LIST_SKIP | set(rcfg["test_roots"])
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            errors += 1
+            continue
+        k, p = row.get("k"), (row.get("p") or "")
+        if k == "hook_error":
+            errors += 1
+            continue
+        if k == "inject":
+            injects += 1
+            continue
+        p = p.removeprefix("primary:")
+        if p.startswith(".claude/") or p.endswith((".py", ".pyc")):
+            continue
+        if k in ("r", "a"):
+            reads.add(p)
+        elif k == "l" and p not in skip and "__path_hook__" not in p and not (tree / p / "__init__.py").exists():
+            lists.add(p)
+    return {"reads": sorted(reads), "lists": sorted(lists), "hook_errors": errors, "injects": injects,
+            "reads_log": True}
+
+
+def _junit_counts(path: Path) -> dict:
+    try:
+        root = _ET.parse(path).getroot()
+    except (OSError, _ET.ParseError):
+        return {}
+    suite = root if root.tag == "testsuite" else root.find("testsuite")
+    if suite is None:
+        return {}
+    return {k: float(suite.get(k, 0)) for k in ("tests", "failures", "errors", "skipped", "time")}
+
+
+def _rc_text(roots: list, rcfg: dict, copies: dict) -> str:
+    include = ([f"    {r}/{d}/*" for r, _ in roots for d in rcfg["code_roots"]]
+               + [f"    */{c}" for c in copies] + [f"    */{c}/*" for c in rcfg["copy_roots"]])
+    omit = [f"    */{t}/{rcfg['unit_glob']}" for t in rcfg["test_roots"]]
+    return ("[run]\ndata_file = {data_file}\nparallel = True\nsigterm = True\n"
+            "patch =\n    subprocess\n    _exit\n    execv\n"
+            "include =\n" + "\n".join(include) + "\nomit =\n" + "\n".join(omit) + "\n")
+
+
+def units_of(tree: Path, rcfg: dict) -> list:
+    """The test files the recorder runs: `<test root>/<unit_glob>` for each test root, sorted, non-recursive."""
+    out = []
+    for t in rcfg["test_roots"]:
+        out += [str(p.relative_to(tree)) for p in (tree / t).glob(rcfg["unit_glob"]) if p.is_file()]
+    return sorted(out)
+
+
+def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: FunctionMap, rc_text: str,
+              env_primary: Path, copies: dict) -> dict:
+    covdir = out / "cov" / unit.replace("/", "__")
+    stale = covdir / "pgid"
+    if stale.exists():
+        # A driver killed mid-unit leaves that unit's pytest running in its own session (s15 resume): stop it before
+        # its directory is reused, or its late data files would join this run's. A reused group id is the residual risk.
+        try:
+            os.killpg(int(stale.read_text()), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, ValueError):
+            pass   # already gone (the usual case), or not ours: nothing to stop
+    if covdir.exists():
+        shutil.rmtree(covdir)
+    covdir.mkdir(parents=True)
+    rc = covdir / "coveragerc"
+    rc.write_text(rc_text.replace("{data_file}", str(covdir / ".coverage")), encoding="utf-8")
+    env = dict(os.environ)
+    env.update({
+        "PYTHONPATH": os.pathsep.join([str(HOOK_DIR), str(tree)]),
+        "COVERAGE_PROCESS_START": str(rc),
+        ENV_LOG: str(covdir / "reads.jsonl"),
+        ENV_ROOT: str(tree),
+        ENV_PRIMARY: str(roots[1][0]) if len(roots) > 1 else "",
+        ENV_EXCLUDE: os.pathsep.join(rcfg["exclude"]),
+        WT.PRIMARY_CHECKOUT_ENV: str(env_primary),
+    })
+    junit = covdir / "junit.xml"
+    cmd = rcfg["unit_command"].format(python=shlex.quote(sys.executable), unit=shlex.quote(unit),
+                                      junit=shlex.quote(str(junit)))
+    t0 = time.monotonic()
+    log = covdir / "pytest.out"
+    with log.open("w") as fh:
+        proc = subprocess.Popen(["/bin/sh", "-c", cmd], cwd=tree, env=env, stdout=fh, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        stale.write_text(str(proc.pid))
+        try:
+            rc_exit, error = proc.wait(timeout=rcfg["unit_timeout_s"]), None
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            rc_exit, error = None, f"timeout after {rcfg['unit_timeout_s']} s"
+    seconds = round(time.monotonic() - t0, 1)
+    row = {"unit": unit, "exit": rc_exit, "error": error, "seconds": seconds,
+           **_collect(covdir, roots, fmap, tree, rcfg, copies), **_reads(covdir / "reads.jsonl", tree, rcfg),
+           "junit": _junit_counts(junit)}
+    tail = log.read_text(errors="replace").strip().splitlines()[-1:] if log.exists() else []
+    row["summary"] = tail[0][:300] if tail else ""
+    stale.unlink(missing_ok=True)
+    # The coverage data files are large and are now in the row; the pytest output, junit and hook log stay.
+    for f in covdir.glob(".coverage.*"):
+        f.unlink()
+    return row
+
+
+def read_checkpoint(path: Path) -> dict:
+    """`{key: row}` from a checkpoint; a torn last line (a killed run) is skipped, so its unit simply runs again."""
+    done: dict = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            done[row["key"]] = row
+    return done
+
+
+def unit_key(unit: str, commit: str, version: str) -> str:
+    return hashlib.sha256(f"{unit}|{commit}|{version}".encode()).hexdigest()[:16]
+
+
+def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | None, env_primary: Path,
+           only: list | None = None, say=None) -> dict:
+    """Record every unit of `tree` (or `only`) into `<out>/checkpoint.jsonl`, resuming what is there. `primary` is a
+    second root whose code and reads count (`primary:`), the checkout the tests' children may import; `env_primary` is
+    the `SELDON_PRIMARY_CHECKOUT` each unit is given. Returns `{commit, recorder, units, done_before, ran, failures,
+    ceiling, wall_s, pilot}`; never raises for a unit (a failed unit is a row)."""
+    tree, out = Path(tree).resolve(), Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    version, commit = recorder_version(), _head(tree)
+    units = list(only) if only else units_of(tree, rcfg)
+    if not units:
+        raise RecordError(f"{tree}: no unit matches {rcfg['test_roots']}/{rcfg['unit_glob']}")
+    ckpt = out / CHECKPOINT
+    done = read_checkpoint(ckpt)
+    attempts_max = 1 + rcfg["retries"]
+
+    def key(u):
+        return unit_key(u, commit, version)
+
+    todo = [u for u in units if key(u) not in done
+            or (done[key(u)].get("error") and done[key(u)].get("attempt", 1) < attempts_max)]
+    roots = [(tree, "tree")]
+    if primary is not None and Path(primary).resolve() != tree:
+        roots.append((Path(primary).resolve(), "primary"))
+    rc_text = _rc_text(roots, rcfg, copies)
+    fmap = FunctionMap(tree)
+    lock = threading.Lock()
+    plog = (out / "progress.log").open("a")
+    state = {"done": 0, "fail": 0, "t0": time.monotonic()}
+
+    def note(msg: str) -> None:
+        line = f"{time.strftime('%Y-%m-%dT%H:%M:%S')} reach record: {msg}"
+        (say or print)(line)
+        with lock:
+            plog.write(line + "\n")
+            plog.flush()
+
+    note(f"start: {len(units)} units, {len(units) - len(todo)} already done, {len(todo)} to run; commit "
+         f"{commit[:10]} recorder {version} workers {rcfg['workers']}")
+
+    def finish(unit: str, row: dict) -> None:
+        prev = done.get(key(unit))
+        row.update({"key": key(unit), "commit": commit, "recorder": version,
+                    "attempt": (prev.get("attempt", 1) + 1) if prev else 1})
+        with lock:
+            with ckpt.open("a") as fh:
+                fh.write(json.dumps(row, sort_keys=True) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            done[key(unit)] = row
+            state["done"] += 1
+            if row.get("error") or row.get("hook_errors"):
+                state["fail"] += 1
+
+    stop = threading.Event()
+
+    def progress() -> None:
+        while not stop.wait(rcfg["progress_s"]):
+            with lock:
+                n, el, fails = state["done"], time.monotonic() - state["t0"], state["fail"]
+            rate = n / el if el else 0
+            eta = (len(todo) - n) / rate if rate else float("nan")
+            note(f"progress {n}/{len(todo)} rate {rate * 60:.2f}/min eta {eta / 60:.1f} min failures {fails} tokens 0")
+
+    threading.Thread(target=progress, daemon=True).start()
+    ceiling = False
+    pilot_line = None
+    wall = 0.0
+    try:
+        for batch, label in ((todo[:rcfg["pilot"]], "pilot"), (todo[rcfg["pilot"]:], "rest")):
+            if not batch or ceiling:
+                continue
+            with _cf.ThreadPoolExecutor(max_workers=rcfg["workers"]) as ex:
+                futs = {}
+                for u in batch:
+                    if time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
+                        ceiling = True
+                        break
+                    futs[ex.submit(_run_unit, u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary),
+                                   copies)] = u
+                for fut in _cf.as_completed(futs):
+                    u = futs[fut]
+                    if fut.cancelled():
+                        continue
+                    try:
+                        row = fut.result()
+                    except Exception as exc:  # noqa: BLE001 -- a failed unit is a row (s15.7), never the run's end
+                        row = {"unit": u, "exit": None, "error": f"{type(exc).__name__}: {exc}"[:300], "seconds": 0,
+                               "reach": {}, "reads": [], "lists": []}
+                    finish(u, row)
+                    if not ceiling and time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
+                        # Units already running land (s15.5); none queued behind them starts.
+                        ceiling = True
+                        for other in futs:
+                            other.cancel()
+            if label == "pilot":
+                el = time.monotonic() - state["t0"]
+                per = el / len(batch)
+                rest = len(todo) - len(batch)
+                pilot_line = (f"pilot: {len(batch)} units in {el:.0f} s wall ({per:.1f} s/unit at {rcfg['workers']} "
+                              f"workers); projected for {rest} more: {per * rest / 60:.0f} min; tokens 0")
+                note(pilot_line)
+    finally:
+        stop.set()
+        wall = round(time.monotonic() - state["t0"], 1)
+        note(f"end: {state['done']} run this time in {wall:.0f} s, failures {state['fail']}, ceiling "
+             + (f"HIT (wall_ceiling_s {rcfg['wall_ceiling_s']})" if ceiling else "no"))
+        plog.close()
+    return {"commit": commit, "recorder": version, "units": units, "done_before": len(units) - len(todo),
+            "ran": state["done"], "failures": state["fail"], "ceiling": ceiling, "wall_s": wall, "pilot": pilot_line}
+
+
+def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
+                          source: str) -> Table:
+    """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
+    attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error or hook
+    errors: a table with a hole would say a test reaches nothing."""
+    version = recorder_version()
+    latest: dict = {}
+    for row in read_checkpoint(Path(ckpt)).values():
+        if row.get("commit") == commit and row.get("recorder") == version:
+            latest[row["unit"]] = row   # one key per unit: the newest line for it
+    missing = sorted(set(units) - set(latest))
+    if missing:
+        raise RecordError(f"{len(missing)} unit(s) have no row on {commit[:10]} with recorder {version}, not written: "
+                          f"{missing[:10]}")
+    bad = {u: (latest[u].get("error") or f"{latest[u].get('hook_errors')} hook error(s)") for u in units
+           if latest[u].get("error") or latest[u].get("hook_errors")}
+    if bad:
+        raise RecordError(f"{len(bad)} row(s) with errors, not written: {dict(sorted(bad.items())[:10])}")
+    rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},
+                "reads": latest[u].get("reads") or [], "lists": latest[u].get("lists") or [],
+                "seconds": latest[u].get("seconds") or 0.0} for u in units}
+    write_table(Path(out_path), commit=commit, recorder=version, copies=copies, code_roots=rcfg["code_roots"],
+                test_roots=rcfg["test_roots"], units=rows, source=source)
+    return read_table(Path(out_path))
+
+
+def _main(argv: list | None = None) -> int:
+    """`python -m seldon.core.gate_reach record <tree> <out> [--table <path>] [--primary <dir>] [--env-primary <dir>]
+    [--config <seldon.yaml>] [--only <unit> ...]`.
+
+    By hand, the scheduled run's recorder over a checkout, settings from that checkout's `seldon.yaml`
+    (`dispatch.gate.coverage_map.record`) or `--config`. Re-running the same line resumes. Exit 0 recorded (and the
+    table written when `--table` is given), 3 the wall ceiling was hit (the partial checkpoint is kept), 2 the table
+    could not be written (the reason is printed)."""
+    import argparse
+
+    import yaml
+
+    ap = argparse.ArgumentParser(prog="python -m seldon.core.gate_reach")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    rp = sub.add_parser("record")
+    rp.add_argument("tree", type=Path)
+    rp.add_argument("out", type=Path)
+    rp.add_argument("--table", type=Path, default=None)
+    rp.add_argument("--primary", type=Path, default=None)
+    rp.add_argument("--env-primary", type=Path, default=None)
+    rp.add_argument("--config", type=Path, default=None)
+    rp.add_argument("--only", nargs="*")
+    a = ap.parse_args(argv)
+    tree = a.tree.resolve()
+    conf = yaml.safe_load((a.config or tree / "seldon.yaml").read_text(encoding="utf-8")) or {}
+    cmap = load_map_config(((conf.get("dispatch") or {}).get("gate") or {}).get("coverage_map"))
+    if cmap is None or "record" not in cmap:
+        raise SystemExit("dispatch.gate.coverage_map.record is not declared: nothing says how to record")
+    got = record(tree, a.out, cmap["record"], cmap["copies"], primary=a.primary, env_primary=(a.env_primary or tree),
+                 only=a.only)
+    if got["ceiling"]:
+        return 3
+    if a.table:
+        try:
+            t = table_from_checkpoint(a.out / CHECKPOINT, a.table, units=got["units"], commit=got["commit"],
+                                      rcfg=cmap["record"], copies=cmap["copies"],
+                                      source=f"seldon.core.gate_reach.record (row format {ROW_FORMAT}), by hand")
+        except RecordError as exc:
+            print(f"reach record: table NOT written: {exc}", file=sys.stderr)
+            return 2
+        print(f"reach record: {len(t.units)} units, {len(t.by_func)} (file, function) rows, commit {t.commit[:10]}; "
+              f"written {a.table}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main())
