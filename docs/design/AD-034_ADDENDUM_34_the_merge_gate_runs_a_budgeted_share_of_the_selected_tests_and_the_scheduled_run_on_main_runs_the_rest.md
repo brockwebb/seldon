@@ -109,8 +109,8 @@ section 2 holds the library receipts for the testing sources; Shewhart's copies 
   in the table (one pytest process each; the 322 files total 18,682).
 - **The distribution of selected test-seconds per scoped code change** (n = 102; 26 more were full by R32's named
   causes, which the budget never touches): mean 9,098, median 10,835, quartiles 2,701 and 13,048, range 0 to 17,676.
-  **Shape: two humps**, about 30 changes at 1,000 to 3,000 (they reach no dispatcher pass) and about 60 at 10,000 to
-  18,000 (they do). Two causes of variation, not one.
+  **Shape: two humps**, 26 changes at 0 to 3,000 (they reach no dispatcher pass) and 64 at 9,000 to 17,676 (they
+  do), 12 between. Two causes of variation, not one.
 - **Limits** (Shewhart's three sigma, sigma from the mean moving range): centre 9,098, natural limits -6,855 and
   25,052. Floored at 0 and capped by the suite (18,682), the limits **span every value a budget can take**. Read
   plainly: the process's own variation does not narrow the parameter, and any value between 0 and the suite is
@@ -212,7 +212,28 @@ section 2 holds the library receipts for the testing sources; Shewhart's copies 
 
 ## 7. Result of the experiment
 
-Filled after the run, below the hypothesis it tests; `docs/evidence/sel174/budget_replay.md` has the tables.
+Run after section 5 was committed (70c39465); `docs/evidence/sel174/budget_replay.md` has the tables and
+`docs/evidence/sel174/data/budget_replay.json` every row.
+
+| | predicted | result | refuted? |
+|---|---|---|---|
+| H1: mean predicted gate wall, budgeted over unbudgeted, the week's 77 scoped code merges | at most 0.80 | 1,132 s / 1,609 s = 0.70 | no |
+| H1: every merge's predicted wall inside 0 to 2,627 s | inside | worst 1,830 s | no |
+| H2: seeds caught before merge | at least 21 of 22 | 22 of 22 (22.00 expected over 2,000 orders) | no |
+| failing files of the seeds found only after merge | reported | 150 of 536 | not bounded |
+
+- At every budget from 2,000 up, all 22 seeds are caught before merge; at 1,000 (5% of the suite) S17 is missed (4
+  failing files of 66 selected). The seeds that select the most break the most, so trimming them leaves a failing
+  file in the plan.
+- The week's worst merge at 9,098 is one whose always-run set alone was 10,708 unit-seconds (files that failed within
+  Wf); the always-run set's median is 94.
+- **What the result does not show.** The wall times are predictions at 0.171 wall seconds per unit-second, a ratio
+  whose spread in the record is 0.117 to 0.684; scoped runs carry start-up that full runs share. R59's monitor
+  measures the difference once the budget is on, and the hypothesis block in the switch-on (SEL-174R's RESULT) compares
+  the first 20 budgeted merges against 0 to 2,627 s.
+
+The hypothesis stands, so the condition ADDENDUM 01 sets for switching on holds; ADDENDUM 02 puts the switch-on in its
+own change.
 
 ## 8. What each project does
 
