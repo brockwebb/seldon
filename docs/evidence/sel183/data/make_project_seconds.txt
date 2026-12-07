@@ -1,0 +1,6 @@
+make_project seconds: 1.78, 1.63, 1.56, 1.66, 2.07 median 1.66
+test_dispatch_launch: 35 git init (0 bare) over 35 tests
+test_dispatch_parallel: 28 git init (14 bare) over 15 tests
+test_sel054_identity_and_controls: 30 git init (15 bare) over 21 tests
+test_sel098_kept_hold: 13 git init (3 bare) over 13 tests
+test_sel024_gate_record: 35 git init (15 bare) over 24 tests

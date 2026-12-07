@@ -100,3 +100,12 @@ The Neo4j database, which the scaffold was assumed to make slow, is 2.3 % of the
 The fastest scaffold tests (the API key, the stop file, `disabled`: 1.8 to 2.1 s) never reach a launch, and are almost
 all fixture: 1.6 to 1.9 s of setup, 0.2 to 0.5 s of call. The fixture alone sets the floor of any test that uses it.
 The three trial tests (`trial/`), which call the rules with no fixture, ran in 0.11 s together.
+
+## 6. The next four files, and the fixture alone
+
+The same instruments on the next four costliest scaffold files (`data/instrumented_next4.md`) put the five files at
+1,556 s for 108 tests: the probe 617 s (40 %; 18 % to 70 % by file, 32 % leaving out the controls' own file), git 365 s
+(23 %, 12,965 processes), the test process 363 s (23 %, of which Neo4j 37.8 s), the hooks 106 s (7 %). The pattern of
+section 3 holds beyond one file. Timed alone, `make_project` takes 1.64 s (median of five,
+`data/make_project_seconds.txt`), and the five files build 0.87 projects a test by their `git init` counts. A register
+read takes 2.0 to 2.5 s (`data/register_read_seconds.txt`). The plan orders its seams from these numbers.

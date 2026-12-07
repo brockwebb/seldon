@@ -29,7 +29,7 @@ def kind(p):
         return "python: git hook"
     if a.startswith("-c"):
         return "python: -c (stub's graph walk etc.)"
-    if "seldon" in a:
+    if "tool-gate" in a:
         return "python: seldon CLI child"
     return "python: other"
 
