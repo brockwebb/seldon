@@ -1,0 +1,13 @@
+seldon/core/dispatch.py: 3604 lines, 121 top-level definitions, 68 with no effect marker; longest functions [(201, 'load_dispatch_config'), (178, 'evaluate'), (148, 'static_checks')]
+seldon/commands/dispatch.py: 4042 lines, 148 top-level definitions, 37 with no effect marker; longest functions [(171, '_pass'), (158, 'dispatch_once'), (136, 'dispatch_status')]
+seldon/commands/dispatch_worktree.py: 3878 lines, 132 top-level definitions, 43 with no effect marker; longest functions [(310, '_merge'), (161, 'finish_session'), (153, 'pass_parallel')]
+month | new test files | of them importing the scaffold | share
+2026-03 | 28 | 0 | 0%
+2026-04 | 11 | 0 | 0%
+2026-05 | 4 | 0 | 0%
+2026-08 | 1 | 0 | 0%
+2026-09 | 45 | 4 | 9%
+2026-10 | 81 | 25 | 31%
+2026-11 | 76 | 34 | 45%
+2026-12 | 80 | 39 | 49%
+total scaffold files: 102

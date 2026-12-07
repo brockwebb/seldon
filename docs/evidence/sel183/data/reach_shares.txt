@@ -1,0 +1,68 @@
+$ reach_share seldon/core/dispatch.py:plan_launches (moved: docs/evidence/sel183/data/moved_plan_launches.txt)
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:plan_launches selects 21 files, 2719 s = 22.5%
+moved 4 tests holding 228 s (missing from JUnit: [])
+after: the same change selects 2492 s = 21.0% of a suite of 11868 s (the whole-pass tests that stay in those files still reach it)
+
+$ reach_share seldon/core/dispatch.py:plan_launches (moved: docs/evidence/sel183/data/moved_plan_launches.txt)
+suite 18734 test-s over 325 files (JUnit 2026-12-06_SEL-172_every_child_process_a_test_starts_imports)
+before: a change to seldon/core/dispatch.py:plan_launches selects 21 files, 3967 s = 21.2%
+moved 4 tests holding 340 s (missing from JUnit: [])
+after: the same change selects 3627 s = 19.7% of a suite of 18394 s (the whole-pass tests that stay in those files still reach it)
+
+$ reach_share seldon/core/dispatch.py:fifo 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:fifo selects 69 files, 8266 s = 68.3%
+
+$ reach_share seldon/core/dispatch.py:finished_first 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:finished_first selects 71 files, 8243 s = 68.2%
+
+$ reach_share seldon/core/dispatch.py:touches_overlap 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:touches_overlap selects 13 files, 2061 s = 17.0%
+
+$ reach_share seldon/core/dispatch.py:parse_network 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:parse_network selects 76 files, 8359 s = 69.1%
+
+$ reach_share seldon/core/dispatch.py:advance_stuck 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:advance_stuck selects 71 files, 8506 s = 70.3%
+
+$ reach_share seldon/core/dispatch.py:static_checks 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:static_checks selects 111 files, 8903 s = 73.6%
+
+$ reach_share seldon/core/dispatch.py:evaluate 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:evaluate selects 68 files, 8243 s = 68.1%
+
+$ reach_share seldon/core/dispatch.py:load_dispatch_config 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/dispatch.py:load_dispatch_config selects 150 files, 10598 s = 87.6%
+
+$ reach_share seldon/core/controls.py:try_limits 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/controls.py:try_limits selects 64 files, 8531 s = 70.5%
+
+$ reach_share seldon/core/qc.py:parallel_records 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/core/qc.py:parallel_records selects 13 files, 1833 s = 15.2%
+
+$ reach_share seldon/commands/dispatch.py:_pass 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/commands/dispatch.py:_pass selects 67 files, 8224 s = 68.0%
+
+$ reach_share seldon/commands/dispatch.py:_controls_gate 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/commands/dispatch.py:_controls_gate selects 57 files, 8015 s = 66.3%
+
+$ reach_share seldon/commands/dispatch_worktree.py:finish_session 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/commands/dispatch_worktree.py:finish_session selects 54 files, 7640 s = 63.2%
+
+$ reach_share seldon/commands/dispatch_worktree.py:_merge 
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the)
+before: a change to seldon/commands/dispatch_worktree.py:_merge selects 50 files, 6892 s = 57.0%
+

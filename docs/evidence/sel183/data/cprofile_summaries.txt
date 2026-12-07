@@ -1,0 +1,167 @@
+=== cprof_test_a_clean_task_is_claimed_launched_and_finished
+profile total (max cumulative) 38.82 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+    16.29 s cum  calls=173  communicate
+    16.27 s cum  calls=173  _communicate
+     2.21 s cum  calls=521  wait
+     2.21 s cum  calls=521  _wait
+tottime: select/poll 16.14  waitpid 0.00  posix.read 0.57  fork_exec 0.30  time.sleep 2.70  socket (Neo4j bolt) 5.86
+entry points (inclusive):
+  project:    2.07 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.25 s  calls=    1  install (hooks.py:296)
+  install_commit_gate:    0.26 s  calls=    1  install_commit_gate (dispatch_scaffold.py:47)
+  clean_test_db:    0.15 s  calls=    2  clean_test_db (conftest.py:221)
+  create_artifact:    0.21 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.21 s  calls=    1  _register (test_dispatch_launch.py:147)
+  dispatch_once:   28.63 s  calls=    1  dispatch_once (dispatch.py:985)
+  _pass:   27.76 s  calls=    1  _pass (dispatch.py:2056)
+  _controls_gate:   12.04 s  calls=    1  _controls_gate (dispatch.py:3886)
+  try_limits:   11.95 s  calls=    1  try_limits (controls.py:1427)
+  _launch_inplace:   14.37 s  calls=    1  _launch_inplace (dispatch.py:2229)
+  _run:   28.63 s  calls=    1  _run (test_dispatch_launch.py:156)
+  _reconcile:    0.24 s  calls=    1  _reconcile (dispatch.py:466)
+  evaluate_queue:    0.56 s  calls=    1  evaluate_queue (dispatch.py:254)
+  evaluate:    0.09 s  calls=    1  evaluate (dispatch.py:3294)
+  static_checks:    0.01 s  calls=    1  static_checks (dispatch.py:1792)
+  parse_network:    0.00 s  calls=    1  parse_network (dispatch.py:1699)
+  load_dispatch_config:    0.18 s  calls=    7  load_dispatch_config (dispatch.py:1200)
+  append_events:    0.01 s  calls=    9  append_events (events.py:275)
+  read_events:    0.02 s  calls=   32  read_events (events.py:664)
+  tree_state:    0.38 s  calls=   10  tree_state (dispatch.py:1974)
+  is_tracked:    0.03 s  calls=    2  is_tracked (dispatch.py:2562)
+  worktree_state:    0.02 s  calls=    1  worktree_state (dispatch.py:2871)
+  disk_state:    0.02 s  calls=    1  disk_state (dispatch.py:3028)
+  finish_session:    1.55 s  calls=    1  finish_session (dispatch_worktree.py:1163)
+  _merge:    1.35 s  calls=    1  _merge (dispatch_worktree.py:2062)
+  advance_stuck:    0.00 s  calls=    1  advance_stuck (dispatch.py:2523)
+  _stuck:    0.04 s  calls=    1  _stuck (dispatch.py:2614)
+=== cprof_test_a_pass_with_nothing_eligible_writes_no_event
+profile total (max cumulative) 23.94 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+     2.94 s cum  calls=93  communicate
+     2.93 s cum  calls=93  _communicate
+     0.00 s cum  calls=279  wait
+     0.00 s cum  calls=279  _wait
+tottime: select/poll 2.88  waitpid 0.00  posix.read 0.21  fork_exec 0.24  time.sleep 0.00  socket (Neo4j bolt) 3.36
+entry points (inclusive):
+  project:    1.44 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.22 s  calls=    1  install (hooks.py:296)
+  install_commit_gate:    0.23 s  calls=    1  install_commit_gate (dispatch_scaffold.py:47)
+  clean_test_db:    0.14 s  calls=    2  clean_test_db (conftest.py:221)
+  create_artifact:    0.15 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.15 s  calls=    1  _register (test_dispatch_launch.py:147)
+  dispatch_once:    1.84 s  calls=    1  dispatch_once (dispatch.py:985)
+  _pass:    1.20 s  calls=    1  _pass (dispatch.py:2056)
+  _run:   15.12 s  calls=    2  _run (test_dispatch_launch.py:156)
+  _reconcile:    0.24 s  calls=    1  _reconcile (dispatch.py:466)
+  evaluate_queue:    0.50 s  calls=    2  evaluate_queue (dispatch.py:254)
+  evaluate:    0.01 s  calls=    2  evaluate (dispatch.py:3294)
+  static_checks:    0.01 s  calls=    2  static_checks (dispatch.py:1792)
+  load_dispatch_config:    0.03 s  calls=    4  load_dispatch_config (dispatch.py:1200)
+  append_events:    0.00 s  calls=    1  append_events (events.py:275)
+  read_events:    0.01 s  calls=   19  read_events (events.py:664)
+  tree_state:    0.30 s  calls=    4  tree_state (dispatch.py:1974)
+  advance_stuck:    0.00 s  calls=    2  advance_stuck (dispatch.py:2523)
+  _stuck:    0.04 s  calls=    1  _stuck (dispatch.py:2614)
+=== cprof_test_an_allowlist_task_is_launched_with_its_hosts
+profile total (max cumulative) 34.43 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+    17.90 s cum  calls=174  communicate
+    17.88 s cum  calls=174  _communicate
+     2.12 s cum  calls=524  wait
+     2.12 s cum  calls=524  _wait
+tottime: select/poll 17.66  waitpid 0.00  posix.read 0.92  fork_exec 0.35  time.sleep 2.65  socket (Neo4j bolt) 4.14
+entry points (inclusive):
+  project:    1.86 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.24 s  calls=    1  install (hooks.py:296)
+  install_commit_gate:    0.24 s  calls=    1  install_commit_gate (dispatch_scaffold.py:47)
+  clean_test_db:    0.08 s  calls=    2  clean_test_db (conftest.py:221)
+  create_artifact:    0.29 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.29 s  calls=    1  _register (test_dispatch_launch.py:147)
+  dispatch_once:   27.23 s  calls=    1  dispatch_once (dispatch.py:985)
+  _pass:   26.27 s  calls=    1  _pass (dispatch.py:2056)
+  _controls_gate:   13.71 s  calls=    1  _controls_gate (dispatch.py:3886)
+  try_limits:   13.58 s  calls=    1  try_limits (controls.py:1427)
+  _launch_inplace:   11.01 s  calls=    1  _launch_inplace (dispatch.py:2229)
+  _run:   27.24 s  calls=    1  _run (test_dispatch_launch.py:156)
+  _reconcile:    0.36 s  calls=    1  _reconcile (dispatch.py:466)
+  evaluate_queue:    0.42 s  calls=    1  evaluate_queue (dispatch.py:254)
+  evaluate:    0.16 s  calls=    1  evaluate (dispatch.py:3294)
+  static_checks:    0.01 s  calls=    1  static_checks (dispatch.py:1792)
+  parse_network:    0.00 s  calls=    1  parse_network (dispatch.py:1699)
+  load_dispatch_config:    0.13 s  calls=    7  load_dispatch_config (dispatch.py:1200)
+  append_events:    0.02 s  calls=    9  append_events (events.py:275)
+  read_events:    0.04 s  calls=   31  read_events (events.py:664)
+  tree_state:    0.48 s  calls=   10  tree_state (dispatch.py:1974)
+  is_tracked:    0.04 s  calls=    2  is_tracked (dispatch.py:2562)
+  worktree_state:    0.02 s  calls=    1  worktree_state (dispatch.py:2871)
+  disk_state:    0.02 s  calls=    1  disk_state (dispatch.py:3028)
+  finish_session:    1.94 s  calls=    1  finish_session (dispatch_worktree.py:1163)
+  _merge:    1.40 s  calls=    1  _merge (dispatch_worktree.py:2062)
+  advance_stuck:    0.00 s  calls=    1  advance_stuck (dispatch.py:2523)
+  _stuck:    0.05 s  calls=    1  _stuck (dispatch.py:2614)
+=== cprof_test_status_writes_no_event_and_reports_the_vector
+profile total (max cumulative) 23.28 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+     1.92 s cum  calls=47  communicate
+     1.92 s cum  calls=47  _communicate
+     0.01 s cum  calls=141  wait
+     0.01 s cum  calls=141  _wait
+tottime: select/poll 1.88  waitpid 0.00  posix.read 0.17  fork_exec 0.08  time.sleep 0.00  socket (Neo4j bolt) 3.66
+entry points (inclusive):
+  project:    1.67 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.23 s  calls=    1  install (hooks.py:296)
+  install_commit_gate:    0.24 s  calls=    1  install_commit_gate (dispatch_scaffold.py:47)
+  clean_test_db:    0.14 s  calls=    2  clean_test_db (conftest.py:221)
+  create_artifact:    0.21 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.21 s  calls=    1  _register (test_dispatch_launch.py:147)
+  _run:   14.48 s  calls=    1  _run (test_dispatch_launch.py:156)
+  evaluate_queue:    0.86 s  calls=    1  evaluate_queue (dispatch.py:254)
+  evaluate:    0.12 s  calls=    1  evaluate (dispatch.py:3294)
+  static_checks:    0.01 s  calls=    1  static_checks (dispatch.py:1792)
+  parse_network:    0.00 s  calls=    1  parse_network (dispatch.py:1699)
+  load_dispatch_config:    0.07 s  calls=    1  load_dispatch_config (dispatch.py:1200)
+  append_events:    0.00 s  calls=    1  append_events (events.py:275)
+  read_events:    0.01 s  calls=    9  read_events (events.py:664)
+  tree_state:    0.05 s  calls=    1  tree_state (dispatch.py:1974)
+  is_tracked:    0.05 s  calls=    2  is_tracked (dispatch.py:2562)
+  worktree_state:    0.02 s  calls=    1  worktree_state (dispatch.py:2871)
+  disk_state:    0.02 s  calls=    1  disk_state (dispatch.py:3028)
+  advance_stuck:    0.00 s  calls=    1  advance_stuck (dispatch.py:2523)
+=== cprof_test_the_dispatcher_commits_the_registration_record_with_the_file_it_records
+profile total (max cumulative) 37.94 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+    23.39 s cum  calls=213  communicate
+    23.37 s cum  calls=213  _communicate
+     0.86 s cum  calls=641  wait
+     0.86 s cum  calls=641  _wait
+tottime: select/poll 23.26  waitpid 0.00  posix.read 0.41  fork_exec 0.41  time.sleep 1.38  socket (Neo4j bolt) 4.04
+entry points (inclusive):
+  project:    1.45 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.23 s  calls=    1  install (hooks.py:296)
+  install_commit_gate:    0.23 s  calls=    1  install_commit_gate (dispatch_scaffold.py:47)
+  clean_test_db:    0.07 s  calls=    2  clean_test_db (conftest.py:221)
+  create_artifact:    0.16 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.16 s  calls=    1  _register (test_dispatch_launch.py:147)
+  dispatch_once:   30.86 s  calls=    1  dispatch_once (dispatch.py:985)
+  _pass:   30.26 s  calls=    1  _pass (dispatch.py:2056)
+  _controls_gate:   16.21 s  calls=    1  _controls_gate (dispatch.py:3886)
+  try_limits:   16.09 s  calls=    1  try_limits (controls.py:1427)
+  _launch_inplace:   11.07 s  calls=    1  _launch_inplace (dispatch.py:2229)
+  _run:   30.86 s  calls=    1  _run (test_dispatch_launch.py:156)
+  _reconcile:    1.66 s  calls=    1  _reconcile (dispatch.py:466)
+  evaluate_queue:    0.88 s  calls=    1  evaluate_queue (dispatch.py:254)
+  evaluate:    0.11 s  calls=    1  evaluate (dispatch.py:3294)
+  static_checks:    0.01 s  calls=    1  static_checks (dispatch.py:1792)
+  parse_network:    0.00 s  calls=    1  parse_network (dispatch.py:1699)
+  load_dispatch_config:    0.05 s  calls=    7  load_dispatch_config (dispatch.py:1200)
+  append_events:    0.02 s  calls=   11  append_events (events.py:275)
+  read_events:    0.02 s  calls=   31  read_events (events.py:664)
+  tree_state:    0.46 s  calls=   11  tree_state (dispatch.py:1974)
+  is_tracked:    0.04 s  calls=    2  is_tracked (dispatch.py:2562)
+  worktree_state:    0.02 s  calls=    1  worktree_state (dispatch.py:2871)
+  disk_state:    0.02 s  calls=    1  disk_state (dispatch.py:3028)
+  finish_session:    2.99 s  calls=    1  finish_session (dispatch_worktree.py:1163)
+  _merge:    2.81 s  calls=    1  _merge (dispatch_worktree.py:2062)
+  advance_stuck:    0.00 s  calls=    1  advance_stuck (dispatch.py:2523)
+  _stuck:    0.04 s  calls=    1  _stuck (dispatch.py:2614)

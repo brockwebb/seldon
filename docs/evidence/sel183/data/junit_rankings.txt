@@ -1,0 +1,45 @@
+junit=2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current.gate.20261207T053353Z-e4f87a31.p94445.junit.xml
+tests=5550 test_seconds=12095 files=323
+scaffold files=101 tests=1564 (28%) seconds=9414 (78%) per_test=6.02s
+under 1 s: 4426 tests (80%) 5% of time; over 10 s: 233 tests 68% of time
+rank file tests seconds per_test scaffold
+top scaffold files:
+  1 test_dispatch_parallel 15 539 35.9
+  2 test_dispatch_launch 35 536 15.3
+  3 test_sel054_identity_and_controls 21 474 22.6
+  4 test_sel024_gate_record 24 294 12.3
+  5 test_sel098_kept_hold 13 269 20.7
+  6 test_sel097_writes_edge_dispatch 18 253 14.1
+  7 test_sel098_optimistic_launch 18 242 13.5
+  8 test_sel062_part_a 23 235 10.2
+
+junit=2026-12-06_SEL-172_every_child_process_a_test_starts_imports_the_tree_under_test_so_the_gate_tests_the_branch_and_not_main.gate.20261207T145251Z-ce225b82.p85875.junit.xml
+tests=5567 test_seconds=18734 files=325
+scaffold files=102 tests=1573 (28%) seconds=14119 (75%) per_test=8.98s
+under 1 s: 4170 tests (75%) 3% of time; over 10 s: 363 tests 78% of time
+rank file tests seconds per_test scaffold
+top scaffold files:
+  1 test_dispatch_parallel 15 889 59.3
+  2 test_dispatch_launch 35 788 22.5
+  3 test_sel054_identity_and_controls 21 616 29.3
+  4 test_sel098_kept_hold 13 442 34.0
+  5 test_sel024_gate_record 24 415 17.3
+  6 test_sel062_part_a 23 377 16.4
+  7 test_sel097_writes_edge_dispatch 18 374 20.8
+  8 test_sel114_supervisor_lost 6 353 58.8
+
+junit=2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.gate.20261207T175018Z-ee071e34.p80344.junit.xml
+tests=2979 test_seconds=10396 files=158
+scaffold files=94 tests=1531 (51%) seconds=8751 (84%) per_test=5.72s
+under 1 s: 2102 tests (71%) 3% of time; over 10 s: 225 tests 74% of time
+rank file tests seconds per_test scaffold
+top scaffold files:
+  1 test_dispatch_parallel 15 552 36.8
+  2 test_dispatch_launch 35 535 15.3
+  3 test_sel054_identity_and_controls 21 431 20.5
+  4 test_cadence_pass 12 273 22.7
+  5 test_sel024_gate_record 24 246 10.3
+  6 test_sel062_part_a 23 238 10.4
+  7 test_sel098_kept_hold 13 227 17.4
+  8 test_dispatch_own_record 14 197 14.1
+
