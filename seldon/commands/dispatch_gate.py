@@ -94,7 +94,10 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str) -> dict
         out["reason"] = f"recorder: {exc}"[:500]
         return out
     out.update({"units": len(got["units"]), "ran": got["ran"], "failures": got["failures"], "wall_s": got["wall_s"],
-                "recorder": got["recorder"], "pilot": got["pilot"]})
+                "recorder": got["recorder"], "pilot": got["pilot"],
+                # Test files whose tests still failed after the retries: their rows stand (a failing test records less
+                # than its file reaches), named here so a person can see which rows are short.
+                "failing_tests": got["failing_tests"]})
     if got["ceiling"]:
         out["reason"] = f"wall_ceiling_s: the recording crossed {rcfg['wall_ceiling_s']} s; the partial checkpoint is kept"
         return out

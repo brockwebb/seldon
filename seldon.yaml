@@ -374,9 +374,10 @@ dispatch:
     # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on
     # after the built planner caught SEL-169's 22 real seeds with 0 misses (docs/evidence/sel171/seed_check.md).
     coverage_map:
-      # Recorded on 5c86077 by docs/evidence/sel163/tools/reach_run.py (row format 2), written in the planner's format
-      # by docs/evidence/sel171/tools/make_table.py. R38's scheduled run rebuilds it (ADDENDUM 32 section 4).
-      table: docs/evidence/sel171/reach_table.json.gz
+      # SEL-175 (AD-034 ADDENDUM 33): recorded on 38a53fb0 by the packaged recorder (seldon.core.gate_reach.record, row
+      # format 2; docs/evidence/sel175/), and rewritten by R38's scheduled run after each passing gate (`record` below),
+      # committed on main as its own record commit. SEL-171's table (5c86077) stays in docs/evidence/sel171/ as evidence.
+      table: state/reach_table.json.gz
       # Code the tests run from a copy under another name, mapped back to the file it copies (note 7 (d); S25 was a miss
       # without it). Must equal the list the table was recorded with (reach.toml [copies]), or every plan is full.
       copies:

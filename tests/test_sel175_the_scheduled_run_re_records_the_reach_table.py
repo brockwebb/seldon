@@ -70,8 +70,14 @@ FILES = {
                         "    env = {'PATH': os.environ['PATH']}\n"
                         "    out = subprocess.run([sys.executable, '-m', 'pkg.child'], env=env, capture_output=True,\n"
                         "                         text=True, check=True)\n    assert out.stdout.strip() == '2'\n"),
+    # SEL175_TEST_SLEEP makes it slow; SEL175_TEST_FAIL=always fails it; SEL175_TEST_FAIL=<path> fails it once (the
+    # first run creates the file).
     "tests/test_c.py": (_RAN + "import time\n\n\ndef test_c():\n    _ran('tests/test_c.py')\n"
-                        "    time.sleep(float(os.environ.get('SEL175_TEST_SLEEP', '0')))\n"),
+                        "    time.sleep(float(os.environ.get('SEL175_TEST_SLEEP', '0')))\n"
+                        "    fail = os.environ.get('SEL175_TEST_FAIL', '')\n"
+                        "    if fail == 'always':\n        raise AssertionError('always')\n"
+                        "    if fail and not os.path.exists(fail):\n        open(fail, 'w').close()\n"
+                        "        raise AssertionError('once')\n"),
 }
 
 
@@ -193,23 +199,50 @@ def test_the_same_call_resumes_and_runs_nothing_that_landed(tmp_path):
     assert (third["done_before"], third["ran"]) == (0, 3)
 
 
-def test_a_unit_that_fails_is_a_row_retried_a_bounded_number_of_times_and_blocks_the_table(tmp_path, monkeypatch):
+def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table(
+        tmp_path, monkeypatch):
     repo = make_repo(tmp_path)
     out = tmp_path / "out"
     monkeypatch.setenv("SEL175_TEST_SLEEP", "120")
     cfg = rcfg(unit_timeout_s=SLOW_S)
     first = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
-    (row,) = [r for r in rows(out) if r["unit"] == "tests/test_c.py"]
-    assert row["error"] == f"timeout after {SLOW_S} s" and row["attempt"] == 1 and first["failures"] == 1
-    assert first["ran"] == 3, "a failed unit does not take the others down"
+    got = [r for r in rows(out) if r["unit"] == "tests/test_c.py"]
+    assert [(r["error"], r["attempt"]) for r in got] == [(f"timeout after {SLOW_S} s", 1),
+                                                          (f"timeout after {SLOW_S} s", 2)]
+    assert first["ran"] == 4 and first["failures"] == 2, "a failed unit does not take the others down"
+    assert first["failing_tests"] == [], "a unit in error is not a failing-tests row: it blocks the table"
     second = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
-    assert second["ran"] == 1 and rows(out)[-1]["attempt"] == 2
-    third = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
-    assert third["ran"] == 0, "retries: 1 is two attempts, then the row stands"
+    assert second["ran"] == 0, "retries: 1 is two attempts, then the row stands"
     with pytest.raises(GR.RecordError, match="tests/test_c.py"):
-        GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=third["units"],
-                                 commit=third["commit"], rcfg=cfg, copies={}, source="test")
+        GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=second["units"],
+                                 commit=second["commit"], rcfg=cfg, copies={}, source="test")
     assert not (tmp_path / "t.json.gz").exists()
+
+
+def test_a_unit_whose_test_failed_once_is_run_again_and_its_passing_row_is_kept(tmp_path, monkeypatch):
+    # A failing test stops early, so its row is short (SEL-175's recording lost 18 functions of test_dispatch_disk to a
+    # load-sensitive failure): the unit is run again in the same call.
+    repo = make_repo(tmp_path)
+    out = tmp_path / "out"
+    monkeypatch.setenv("SEL175_TEST_FAIL", str(tmp_path / "failed_once"))
+    got = GR.record(repo, out, rcfg(), {}, primary=None, env_primary=repo, say=lambda s: None)
+    c = [r for r in rows(out) if r["unit"] == "tests/test_c.py"]
+    assert [(r["exit"], r["attempt"]) for r in c] == [(1, 1), (0, 2)]
+    assert got["failing_tests"] == [] and got["failures"] == 0
+    GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=got["units"], commit=got["commit"],
+                             rcfg=rcfg(), copies={}, source="test")
+
+
+def test_a_unit_whose_tests_still_fail_keeps_its_row_is_named_and_does_not_block_the_table(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
+    out = tmp_path / "out"
+    monkeypatch.setenv("SEL175_TEST_FAIL", "always")
+    got = GR.record(repo, out, rcfg(), {}, primary=None, env_primary=repo, say=lambda s: None)
+    assert [r["attempt"] for r in rows(out) if r["unit"] == "tests/test_c.py"] == [1, 2]
+    assert got["failing_tests"] == ["tests/test_c.py"]
+    t = GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=got["units"],
+                                 commit=got["commit"], rcfg=rcfg(), copies={}, source="test")
+    assert "tests/test_c.py" in t.units
 
 
 def test_a_unit_with_no_row_blocks_the_table(tmp_path):

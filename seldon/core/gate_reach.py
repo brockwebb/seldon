@@ -873,12 +873,27 @@ def unit_key(unit: str, commit: str, version: str) -> str:
     return hashlib.sha256(f"{unit}|{commit}|{version}".encode()).hexdigest()[:16]
 
 
+#: pytest's exit codes that mean the file ran whole: 0 (passed) and 5 (no tests collected).
+_EXIT_WHOLE = (0, 5)
+
+
+def needs_retry(row: dict) -> bool:
+    """A row is run again (while attempts remain) when the unit errored (timeout, crash) or its tests did not all pass:
+    a failing test stops early, so its row records less than the file reaches."""
+    return bool(row.get("error")) or row.get("exit") not in _EXIT_WHOLE
+
+
 def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | None, env_primary: Path,
            only: list | None = None, say=None) -> dict:
     """Record every unit of `tree` (or `only`) into `<out>/checkpoint.jsonl`, resuming what is there. `primary` is a
     second root whose code and reads count (`primary:`), the checkout the tests' children may import; `env_primary` is
     the `SELDON_PRIMARY_CHECKOUT` each unit is given. Returns `{commit, recorder, units, done_before, ran, failures,
-    ceiling, wall_s, pilot}`; never raises for a unit (a failed unit is a row)."""
+    failing_tests, ceiling, wall_s, pilot}`; never raises for a unit (a failed unit is a row).
+
+    A unit that timed out or crashed (`error`) or whose pytest exited non-zero (a failing test ends that test early, so
+    its row holds less than the file reaches; SEL-175's recording of 38a53fb0 lost 18 functions of test_dispatch_disk
+    that way) is run again in the same call, and on a later call, until it has had `1 + retries` attempts. A unit whose
+    tests still fail keeps its newest row and is named in `failing_tests`; one still in error blocks the table."""
     tree, out = Path(tree).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     version, commit = recorder_version(), _head(tree)
@@ -892,8 +907,11 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
     def key(u):
         return unit_key(u, commit, version)
 
-    todo = [u for u in units if key(u) not in done
-            or (done[key(u)].get("error") and done[key(u)].get("attempt", 1) < attempts_max)]
+    def again(u):
+        row = done.get(key(u))
+        return row is None or (needs_retry(row) and row.get("attempt", 1) < attempts_max)
+
+    todo = [u for u in units if again(u)]
     roots = [(tree, "tree")]
     if primary is not None and Path(primary).resolve() != tree:
         roots.append((Path(primary).resolve(), "primary"))
@@ -950,23 +968,26 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
             return None
         return _run_unit(u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary), copies)
 
+    def run_batch(batch: list) -> None:
+        with _cf.ThreadPoolExecutor(max_workers=rcfg["workers"]) as ex:
+            futs = {ex.submit(start, u): u for u in batch}
+            for fut in _cf.as_completed(futs):
+                u = futs[fut]
+                try:
+                    row = fut.result()
+                except Exception as exc:  # noqa: BLE001 -- a failed unit is a row (s15.7), never the run's end
+                    row = {"unit": u, "exit": None, "error": f"{type(exc).__name__}: {exc}"[:300], "seconds": 0,
+                           "reach": {}, "reads": [], "lists": []}
+                if row is not None:
+                    finish(u, row)
+                if time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
+                    over.set()
+
     try:
         for batch, label in ((todo[:rcfg["pilot"]], "pilot"), (todo[rcfg["pilot"]:], "rest")):
             if not batch or over.is_set():
                 continue
-            with _cf.ThreadPoolExecutor(max_workers=rcfg["workers"]) as ex:
-                futs = {ex.submit(start, u): u for u in batch}
-                for fut in _cf.as_completed(futs):
-                    u = futs[fut]
-                    try:
-                        row = fut.result()
-                    except Exception as exc:  # noqa: BLE001 -- a failed unit is a row (s15.7), never the run's end
-                        row = {"unit": u, "exit": None, "error": f"{type(exc).__name__}: {exc}"[:300], "seconds": 0,
-                               "reach": {}, "reads": [], "lists": []}
-                    if row is not None:
-                        finish(u, row)
-                    if time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
-                        over.set()
+            run_batch(batch)
             if label == "pilot":
                 el = time.monotonic() - state["t0"]
                 per = el / len(batch)
@@ -974,15 +995,25 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
                 pilot_line = (f"pilot: {len(batch)} units in {el:.0f} s wall ({per:.1f} s/unit at {rcfg['workers']} "
                               f"workers); projected for {rest} more: {per * rest / 60:.0f} min; tokens 0")
                 note(pilot_line)
+        # The bounded retry (s15.7), in the same call: each round re-runs the units whose newest row needs it and has
+        # attempts left, so at most `retries` rounds.
+        for _ in range(rcfg["retries"]):
+            retry = [u for u in todo if key(u) in done and again(u)]
+            if not retry or over.is_set():
+                break
+            note(f"retry: {len(retry)} unit(s) failed or errored, run again: {retry[:10]}")
+            run_batch(retry)
     finally:
         stop.set()
         wall = round(time.monotonic() - state["t0"], 1)
         note(f"end: {state['done']} run this time in {wall:.0f} s, failures {state['fail']}, ceiling "
              + (f"HIT (wall_ceiling_s {rcfg['wall_ceiling_s']})" if over.is_set() else "no"))
         plog.close()
+    failing = sorted(u for u in units if key(u) in done and not done[key(u)].get("error")
+                     and needs_retry(done[key(u)]))
     return {"commit": commit, "recorder": version, "units": units, "done_before": len(units) - len(todo),
-            "ran": state["done"], "failures": state["fail"], "ceiling": over.is_set(), "wall_s": wall,
-            "pilot": pilot_line}
+            "ran": state["done"], "failures": state["fail"], "failing_tests": failing, "ceiling": over.is_set(),
+            "wall_s": wall, "pilot": pilot_line}
 
 
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,

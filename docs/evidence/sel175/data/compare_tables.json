@@ -1,0 +1,3280 @@
+{
+ "summary": {
+  "files_changed_between_commits": 67,
+  "jaccard_median": 1.0,
+  "jaccard_min": 0.9615,
+  "jaccard_unchanged_files_median": 1.0,
+  "jaccard_unchanged_files_min": 0.9894,
+  "new": {
+   "commit": "38a53fb04596b291db0d47014e7d517c346f9151",
+   "recorder": "edc2b555eda8",
+   "rows": 3023,
+   "table": "state/reach_table.json.gz",
+   "units": 322
+  },
+  "old": {
+   "commit": "5c8607768c61edb33bfab5ca917612cba04e2d46",
+   "recorder": "6317f3b72d40",
+   "rows": 2995,
+   "table": "docs/evidence/sel171/reach_table.json.gz",
+   "units": 321
+  },
+  "only_in_new": [
+   "tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py"
+  ],
+  "only_in_old": [],
+  "pairs_only_new_on_unchanged_files": 3,
+  "pairs_only_old_on_unchanged_files": 4,
+  "recording": {
+   "errors": 0,
+   "hook_errors": 0,
+   "nonzero_exit": [
+    "tests/test_dispatch_first_article.py",
+    "tests/test_go.py",
+    "tests/test_qc_chart.py",
+    "tests/test_sel063_part_b.py",
+    "tests/test_sel114_promotion.py"
+   ],
+   "pilot": [
+    "pilot: 20 units in 203 s wall (10.2 s/unit at 5 workers); projected for 302 more: 51 min; tokens 0",
+    "pilot: 7 units in 451 s wall (64.4 s/unit at 5 workers); projected for 0 more: 0 min; tokens 0"
+   ],
+   "processes": 11945,
+   "rows": 329,
+   "unit_seconds": 18681.8,
+   "units": 322,
+   "wall_s": [
+    3960,
+    451
+   ]
+  },
+  "units_identical_on_unchanged_files": 314,
+  "units_in_both": 321
+ },
+ "units": {
+  "tests/test_above_band_at_registration.py": {
+   "jaccard": 0.9887,
+   "jaccard_unchanged_files": 1.0,
+   "new": 177,
+   "old": 175,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_after_header.py": {
+   "jaccard": 0.9963,
+   "jaccard_unchanged_files": 0.9963,
+   "new": 270,
+   "old": 271,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_agent_roles.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 88,
+   "old": 88,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_artifacts.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 121,
+   "old": 121,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_attr001_union_attribute.py": {
+   "jaccard": 0.9948,
+   "jaccard_unchanged_files": 1.0,
+   "new": 383,
+   "old": 381,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_audit_dispatch.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 59,
+   "old": 59,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_audit_dispatch_cli.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 39,
+   "old": 39,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_authoring_workflow.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 68,
+   "old": 68,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_cadence.py": {
+   "jaccard": 0.9804,
+   "jaccard_unchanged_files": 1.0,
+   "new": 102,
+   "old": 100,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_cadence_pass.py": {
+   "jaccard": 0.9965,
+   "jaccard_unchanged_files": 0.9988,
+   "new": 862,
+   "old": 859,
+   "only_new_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_cadence_render_command.py": {
+   "jaccard": 0.993,
+   "jaccard_unchanged_files": 1.0,
+   "new": 286,
+   "old": 284,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_cc_complete.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 113,
+   "old": 113,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_cc_description.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 48,
+   "old": 48,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_cc_git_guard.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 66,
+   "old": 66,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_cc_orphan_supersede_migration.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 98,
+   "old": 98,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_cc_register_commits.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 247,
+   "old": 247,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_cc_register_commits_note.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 454,
+   "old": 454,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_cc_register_hash.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 273,
+   "old": 273,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_cc_spec_hash.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 46,
+   "old": 46,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_cc_utils.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 53,
+   "old": 53,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 4
+  },
+  "tests/test_cli_actor.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 113,
+   "old": 113,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_copyedit.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 52,
+   "old": 52,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_criteria_marked.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 98,
+   "old": 98,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_cut_over_accepts_its_own_dirty_store.py": {
+   "jaccard": 0.9909,
+   "jaccard_unchanged_files": 1.0,
+   "new": 220,
+   "old": 218,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_cypher_unlabelled_lint.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 31,
+   "old": 31,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_decision_register.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 235,
+   "old": 235,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_default_name_keeps_the_task_token.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 216,
+   "old": 216,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_desk001_desktop_commit.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 217,
+   "old": 217,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_desk002_register_source_hash.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 87,
+   "old": 87,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_desk002_registration_event_lines.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 300,
+   "old": 300,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_desk002_ruling_commits_with_record.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 446,
+   "old": 446,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_desk004r_tool_commits_what_it_writes.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 804,
+   "old": 802,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_disp001_launch.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 821,
+   "old": 819,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_disp001r_stations.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 145,
+   "old": 145,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_disp002_allow.py": {
+   "jaccard": 0.996,
+   "jaccard_unchanged_files": 1.0,
+   "new": 753,
+   "old": 750,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_disp002_breaker.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 882,
+   "old": 880,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_disp003_gate_path.py": {
+   "jaccard": 0.9886,
+   "jaccard_unchanged_files": 1.0,
+   "new": 176,
+   "old": 174,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_disp003_governing_header.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 63,
+   "old": 63,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_disp003_regate.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 867,
+   "old": 865,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_disp003_self_citation.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 70,
+   "old": 70,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_disp004r_cross_repo_push.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 852,
+   "old": 850,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch.py": {
+   "jaccard": 0.9898,
+   "jaccard_unchanged_files": 1.0,
+   "new": 196,
+   "old": 194,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_dispatch_andon.py": {
+   "jaccard": 0.9892,
+   "jaccard_unchanged_files": 1.0,
+   "new": 185,
+   "old": 183,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_dispatch_c7_reasons.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 73,
+   "old": 73,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_dispatch_concurrency.py": {
+   "jaccard": 0.9813,
+   "jaccard_unchanged_files": 1.0,
+   "new": 107,
+   "old": 105,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_dispatch_disk.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 841,
+   "old": 839,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch_first_article.py": {
+   "jaccard": 0.9884,
+   "jaccard_unchanged_files": 1.0,
+   "new": 172,
+   "old": 170,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_dispatch_launch.py": {
+   "jaccard": 0.9979,
+   "jaccard_unchanged_files": 1.0,
+   "new": 966,
+   "old": 964,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 542,
+   "reads_old": 540
+  },
+  "tests/test_dispatch_milestone.py": {
+   "jaccard": 0.9922,
+   "jaccard_unchanged_files": 1.0,
+   "new": 258,
+   "old": 256,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_dispatch_model_receipt.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 817,
+   "old": 815,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch_notify.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 801,
+   "old": 799,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch_own_record.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 819,
+   "old": 817,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch_parallel.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 889,
+   "old": 887,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_dispatch_parallel_held.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 797,
+   "old": 795,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_dispatch_premises.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 885,
+   "old": 883,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_dispatch_serial_transcript.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 839,
+   "old": 837,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_dispatch_stuck_and_journal.py": {
+   "jaccard": 0.9973,
+   "jaccard_unchanged_files": 1.0,
+   "new": 740,
+   "old": 738,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_docs.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 83,
+   "old": 83,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_docs_check.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 86,
+   "old": 86,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_docs_generate.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 91,
+   "old": 91,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_document_structure.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 96,
+   "old": 96,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_domain.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 45,
+   "old": 45,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_domain_loader.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 38,
+   "old": 38,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_dotenv.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 34,
+   "old": 34,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_env_var_fallback.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 33,
+   "old": 33,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_events.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 52,
+   "old": 52,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_finished_work_lands_first.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 244,
+   "old": 244,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_friction001_mcp_head.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 125,
+   "old": 125,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 12,
+   "reads_old": 12
+  },
+  "tests/test_friction001_reconcile.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 812,
+   "old": 810,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_friction001_redrive.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 813,
+   "old": 811,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_friction001_registration_premises.py": {
+   "jaccard": 0.9962,
+   "jaccard_unchanged_files": 1.0,
+   "new": 530,
+   "old": 528,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_friction001_stations_tree.py": {
+   "jaccard": 0.9926,
+   "jaccard_unchanged_files": 1.0,
+   "new": 269,
+   "old": 267,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_friction002_auto_mode.py": {
+   "jaccard": 0.9964,
+   "jaccard_unchanged_files": 1.0,
+   "new": 842,
+   "old": 839,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_friction002_stop_hook_gate.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 884,
+   "old": 882,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_friction002_worktree_only.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 822,
+   "old": 820,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 9
+  },
+  "tests/test_gate_commands_load_the_recorder.py": {
+   "jaccard": 0.9726,
+   "jaccard_unchanged_files": 1.0,
+   "new": 73,
+   "old": 71,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_gate_pythonpath_is_absolute.py": {
+   "jaccard": 0.9726,
+   "jaccard_unchanged_files": 1.0,
+   "new": 73,
+   "old": 71,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_gate_record_computed_limit.py": {
+   "jaccard": 0.9902,
+   "jaccard_unchanged_files": 1.0,
+   "new": 204,
+   "old": 202,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_go.py": {
+   "jaccard": 0.9931,
+   "jaccard_unchanged_files": 1.0,
+   "new": 290,
+   "old": 288,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_governed.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 336,
+   "old": 336,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 14,
+   "reads_old": 14
+  },
+  "tests/test_graph.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 58,
+   "old": 58,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_handoff.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 396,
+   "old": 395,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_handoff_picker.py": {
+   "jaccard": 0.995,
+   "jaccard_unchanged_files": 1.0,
+   "new": 200,
+   "old": 199,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_hook002_ref_anchor.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 145,
+   "old": 145,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_hooks.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 215,
+   "old": 215,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_impact.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 117,
+   "old": 117,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_init.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 126,
+   "old": 126,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 10
+  },
+  "tests/test_issue.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 122,
+   "old": 122,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_legacy_events.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 81,
+   "old": 81,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_loop001_no_progress.py": {
+   "jaccard": 0.9899,
+   "jaccard_unchanged_files": 1.0,
+   "new": 198,
+   "old": 196,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_loop001_register_seq.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 192,
+   "old": 192,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_main_module.py": {
+   "jaccard": 0.9932,
+   "jaccard_unchanged_files": 1.0,
+   "new": 147,
+   "old": 146,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_mcp001_fresh_process.py": {
+   "jaccard": 0.9961,
+   "jaccard_unchanged_files": 1.0,
+   "new": 258,
+   "old": 257,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 13,
+   "reads_old": 13
+  },
+  "tests/test_mcp_audit.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 59,
+   "old": 59,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_mcp_audit_ingest.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 113,
+   "old": 113,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_mcp_cc_git_guard.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 93,
+   "old": 93,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 8
+  },
+  "tests/test_mcp_tools.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 280,
+   "old": 280,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_merge_commit_refused_at_finish.py": {
+   "jaccard": 0.9915,
+   "jaccard_unchanged_files": 1.0,
+   "new": 234,
+   "old": 232,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_models.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 126,
+   "old": 126,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_models_catalog.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 107,
+   "old": 107,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_models_checker.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 46,
+   "old": 46,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_moving.py": {
+   "jaccard": 0.9956,
+   "jaccard_unchanged_files": 1.0,
+   "new": 228,
+   "old": 227,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_name_resolution.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 34,
+   "old": 34,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_neo4j_fixture_gate.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 36,
+   "old": 36,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_no_live_model_calls.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 31,
+   "old": 31,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_no_write_defaults_to_human.py": {
+   "jaccard": 0.9965,
+   "jaccard_unchanged_files": 0.9965,
+   "new": 283,
+   "old": 284,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_num001r_headers_read_from_the_header_block.py": {
+   "jaccard": 0.9878,
+   "jaccard_unchanged_files": 1.0,
+   "new": 164,
+   "old": 162,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_num001r_task_numbers_allocated.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 240,
+   "old": 240,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_numbering.py": {
+   "jaccard": 0.9894,
+   "jaccard_unchanged_files": 0.9894,
+   "new": 94,
+   "old": 93,
+   "only_new_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_one_piece_of_work_filed_once.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 215,
+   "old": 215,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_ontology.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 143,
+   "old": 143,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_ontology_ingest_lifecycle.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 139,
+   "old": 139,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_ontology_sync_all.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 136,
+   "old": 136,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_pa001_latency_checkpoint.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 39,
+   "old": 39,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_pa002_release_resolve.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 92,
+   "old": 92,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_paper_build.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 136,
+   "old": 136,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_paper_context.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 95,
+   "old": 95,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_paper_qc.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 59,
+   "old": 59,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_paper_sync.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 141,
+   "old": 141,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_parser_sections.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 61,
+   "old": 61,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_parts_gate_in_projects.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 42,
+   "old": 42,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_paths_ontology_root.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 45,
+   "old": 45,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_plan_item_filed_once.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 206,
+   "old": 206,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_precedence.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 259,
+   "old": 259,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 8
+  },
+  "tests/test_precedence_cotenancy.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 151,
+   "old": 151,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_premise_wait_releases_parallel_slot.py": {
+   "jaccard": 0.9973,
+   "jaccard_unchanged_files": 1.0,
+   "new": 733,
+   "old": 731,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_prior_art.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 210,
+   "old": 210,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_prior_art_caller.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 132,
+   "old": 132,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_prior_art_ref.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 151,
+   "old": 151,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_projects_discovery.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 44,
+   "old": 44,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_prune001.py": {
+   "jaccard": 0.9899,
+   "jaccard_unchanged_files": 1.0,
+   "new": 199,
+   "old": 197,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_prune002_go_generated.py": {
+   "jaccard": 0.9948,
+   "jaccard_unchanged_files": 1.0,
+   "new": 193,
+   "old": 192,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_pytest_tmp_retention.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 31,
+   "old": 31,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_qc_calibrate_judge.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 71,
+   "old": 71,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_qc_chart.py": {
+   "jaccard": 0.9905,
+   "jaccard_unchanged_files": 1.0,
+   "new": 210,
+   "old": 208,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_recall001_measure.py": {
+   "jaccard": 0.9969,
+   "jaccard_unchanged_files": 1.0,
+   "new": 324,
+   "old": 323,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_recall001_operator_catch.py": {
+   "jaccard": 0.9948,
+   "jaccard_unchanged_files": 1.0,
+   "new": 192,
+   "old": 191,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_recall001_registration.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 284,
+   "old": 284,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_reference_pattern.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 49,
+   "old": 49,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_relationship_types.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 93,
+   "old": 93,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_replay_check.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 94,
+   "old": 94,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_replay_says_what_it_lands.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 250,
+   "old": 250,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_resolver_options.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 44,
+   "old": 44,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_result.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 104,
+   "old": 104,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_result_grammar.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 49,
+   "old": 49,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 1319,
+   "reads_old": 1295
+  },
+  "tests/test_result_registry.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 134,
+   "old": 134,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_review001_fixes.py": {
+   "jaccard": 0.9931,
+   "jaccard_unchanged_files": 1.0,
+   "new": 288,
+   "old": 286,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_review003_session_pgid.py": {
+   "jaccard": 0.9884,
+   "jaccard_unchanged_files": 1.0,
+   "new": 86,
+   "old": 85,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_review010_event_store_integrity.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 102,
+   "old": 102,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sec001_launcher.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 31,
+   "old": 31,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sec001_rewrite.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 39,
+   "old": 39,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel007_atomic_multi_event.py": {
+   "jaccard": 0.9955,
+   "jaccard_unchanged_files": 1.0,
+   "new": 443,
+   "old": 441,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel008_cross_project_waits_and_block_reason.py": {
+   "jaccard": 0.9953,
+   "jaccard_unchanged_files": 1.0,
+   "new": 422,
+   "old": 420,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 9
+  },
+  "tests/test_sel009_refresh_defers_and_pilot_declaration.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 99,
+   "old": 99,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel010r2_ooda_gate_and_adopt.py": {
+   "jaccard": 0.9936,
+   "jaccard_unchanged_files": 1.0,
+   "new": 311,
+   "old": 309,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 8
+  },
+  "tests/test_sel011_registration_refuses_what_dispatch_would_refuse.py": {
+   "jaccard": 0.9891,
+   "jaccard_unchanged_files": 1.0,
+   "new": 184,
+   "old": 182,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel013r_answers_files_its_return.py": {
+   "jaccard": 0.9979,
+   "jaccard_unchanged_files": 1.0,
+   "new": 955,
+   "old": 953,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 9
+  },
+  "tests/test_sel014r_ooda_knowledge_source.py": {
+   "jaccard": 0.9916,
+   "jaccard_unchanged_files": 1.0,
+   "new": 238,
+   "old": 236,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel014r_registration_retry.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 278,
+   "old": 278,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel014r_replay_overnight_chain.py": {
+   "jaccard": 0.9905,
+   "jaccard_unchanged_files": 1.0,
+   "new": 211,
+   "old": 209,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel014r_replay_script_checkpoint.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 42,
+   "old": 42,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel017_links_hook_parts.py": {
+   "jaccard": 0.9974,
+   "jaccard_unchanged_files": 1.0,
+   "new": 770,
+   "old": 768,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel018_relative_dispatch_paths.py": {
+   "jaccard": 0.9932,
+   "jaccard_unchanged_files": 1.0,
+   "new": 296,
+   "old": 294,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel019_project_new.py": {
+   "jaccard": 0.9934,
+   "jaccard_unchanged_files": 1.0,
+   "new": 302,
+   "old": 300,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 9
+  },
+  "tests/test_sel020_project_new_state_and_commit_paths.py": {
+   "jaccard": 0.9951,
+   "jaccard_unchanged_files": 1.0,
+   "new": 410,
+   "old": 408,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel021_review_findings.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 307,
+   "old": 307,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel022_standing_pre_lease_refusals.py": {
+   "jaccard": 0.9944,
+   "jaccard_unchanged_files": 1.0,
+   "new": 358,
+   "old": 356,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel023_filing_kind_hand_dispatch_file_and_push.py": {
+   "jaccard": 0.9968,
+   "jaccard_unchanged_files": 1.0,
+   "new": 619,
+   "old": 617,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 8
+  },
+  "tests/test_sel024_gate_record.py": {
+   "jaccard": 0.998,
+   "jaccard_unchanged_files": 1.0,
+   "new": 989,
+   "old": 987,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel025_dispatcher_cannot_dirty_its_own_tree.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 812,
+   "old": 810,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 8
+  },
+  "tests/test_sel029_ledger_and_addendum_commit.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 261,
+   "old": 261,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel029_superseded_release.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 82,
+   "old": 82,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel033_register_warning.py": {
+   "jaccard": 0.9967,
+   "jaccard_unchanged_files": 1.0,
+   "new": 305,
+   "old": 304,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 7
+  },
+  "tests/test_sel033_requirements.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 216,
+   "old": 216,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel034_kept_worktree_events.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 226,
+   "old": 226,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel034_terminal_task_stops_session.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 180,
+   "old": 180,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel035_authored_once.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 224,
+   "old": 224,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel036_biblio_bridge.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 93,
+   "old": 93,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel036_library_graphs.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 79,
+   "old": 79,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel036_resolve_checkpoint.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 55,
+   "old": 55,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel037_fetch_checkpoint.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 51,
+   "old": 51,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel037_worktree_links_exports.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 34,
+   "old": 34,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel038_journals_and_held_releases.py": {
+   "jaccard": 0.9973,
+   "jaccard_unchanged_files": 1.0,
+   "new": 746,
+   "old": 744,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel039_own_graphs_first.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 125,
+   "old": 125,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel040_addendum_files_and_launch_premises.py": {
+   "jaccard": 0.9963,
+   "jaccard_unchanged_files": 1.0,
+   "new": 546,
+   "old": 544,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel040_interrupted_session_resumed.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 895,
+   "old": 893,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel041_gate_call_sites.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 831,
+   "old": 829,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel041_gate_plan.py": {
+   "jaccard": 0.9907,
+   "jaccard_unchanged_files": 1.0,
+   "new": 216,
+   "old": 214,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel042_ooda_boundary.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 33,
+   "old": 33,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel042_stopped_session_never_merges.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 836,
+   "old": 834,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel042_verify_pending_and_name_limit.py": {
+   "jaccard": 0.9961,
+   "jaccard_unchanged_files": 1.0,
+   "new": 258,
+   "old": 257,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel043_environment_window.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 864,
+   "old": 862,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel043_release_rows.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 36,
+   "old": 36,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel043_running_gate.py": {
+   "jaccard": 0.974,
+   "jaccard_unchanged_files": 1.0,
+   "new": 77,
+   "old": 75,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel043_scaffold_task_names.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 139,
+   "old": 139,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel044_portfolio.py": {
+   "jaccard": 0.9943,
+   "jaccard_unchanged_files": 1.0,
+   "new": 353,
+   "old": 351,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 9
+  },
+  "tests/test_sel046_merged_kept_branch_dedupes.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 198,
+   "old": 198,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel052_filing_answers.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 225,
+   "old": 225,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel052_held_alarm.py": {
+   "jaccard": 0.9947,
+   "jaccard_unchanged_files": 1.0,
+   "new": 378,
+   "old": 376,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel052_hook_path.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 93,
+   "old": 93,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel052_mcp_stale_schema.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 42,
+   "old": 42,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel052_prior_art_reach.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 55,
+   "old": 55,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel052_returns.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 327,
+   "old": 327,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel052_status_json_stdout.py": {
+   "jaccard": 0.9931,
+   "jaccard_unchanged_files": 1.0,
+   "new": 289,
+   "old": 287,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel052_stop_gate_dirt.py": {
+   "jaccard": 0.9911,
+   "jaccard_unchanged_files": 1.0,
+   "new": 225,
+   "old": 223,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel052_worktree_link_skip.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 67,
+   "old": 67,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel054_identity_and_controls.py": {
+   "jaccard": 0.9964,
+   "jaccard_unchanged_files": 0.9988,
+   "new": 841,
+   "old": 840,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel054_launch_path.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 886,
+   "old": 884,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel055_scheduled_gate.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 883,
+   "old": 881,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel057_project_new_worktree_prior_art_projections.py": {
+   "jaccard": 0.9934,
+   "jaccard_unchanged_files": 1.0,
+   "new": 305,
+   "old": 303,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 8
+  },
+  "tests/test_sel058_hazbrief_filings.py": {
+   "jaccard": 0.9938,
+   "jaccard_unchanged_files": 1.0,
+   "new": 325,
+   "old": 323,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel060_recall_audit.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 120,
+   "old": 120,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel060_recall_selection.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 107,
+   "old": 107,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel061_previous_task_stage.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 90,
+   "old": 90,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel062_part_a.py": {
+   "jaccard": 0.9937,
+   "jaccard_unchanged_files": 1.0,
+   "new": 319,
+   "old": 317,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel062_part_b.py": {
+   "jaccard": 0.996,
+   "jaccard_unchanged_files": 1.0,
+   "new": 506,
+   "old": 504,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel062_part_c.py": {
+   "jaccard": 0.9925,
+   "jaccard_unchanged_files": 1.0,
+   "new": 265,
+   "old": 263,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel063_part_a.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 237,
+   "old": 237,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel063_part_b.py": {
+   "jaccard": 0.9795,
+   "jaccard_unchanged_files": 1.0,
+   "new": 146,
+   "old": 143,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 12,
+   "reads_old": 13
+  },
+  "tests/test_sel064_release_sealed.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 47,
+   "old": 47,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel065_seven_filings.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 924,
+   "old": 922,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 542,
+   "reads_old": 540
+  },
+  "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 921,
+   "old": 919,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel066_part_b_reconciler_reference_class_and_dashboard.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 247,
+   "old": 247,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel067_artifact_cli_defects.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 151,
+   "old": 151,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel069_r50_desktop_write_reconciled.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 828,
+   "old": 826,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 7
+  },
+  "tests/test_sel070_part_a.py": {
+   "jaccard": 0.9962,
+   "jaccard_unchanged_files": 1.0,
+   "new": 526,
+   "old": 524,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel070_part_b.py": {
+   "jaccard": 0.9945,
+   "jaccard_unchanged_files": 1.0,
+   "new": 362,
+   "old": 360,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel071_part_a.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 187,
+   "old": 187,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel071_part_b.py": {
+   "jaccard": 0.9717,
+   "jaccard_unchanged_files": 1.0,
+   "new": 106,
+   "old": 103,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel072_part_a.py": {
+   "jaccard": 0.9908,
+   "jaccard_unchanged_files": 1.0,
+   "new": 109,
+   "old": 108,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel072_part_b.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 806,
+   "old": 804,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel073_part_a.py": {
+   "jaccard": 0.9919,
+   "jaccard_unchanged_files": 1.0,
+   "new": 248,
+   "old": 246,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel073_part_b.py": {
+   "jaccard": 0.9948,
+   "jaccard_unchanged_files": 1.0,
+   "new": 382,
+   "old": 380,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 8
+  },
+  "tests/test_sel074_four_filings.py": {
+   "jaccard": 0.9967,
+   "jaccard_unchanged_files": 1.0,
+   "new": 604,
+   "old": 602,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel075_parallel_ruling.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 126,
+   "old": 126,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 540,
+   "reads_old": 538
+  },
+  "tests/test_sel076_part_a.py": {
+   "jaccard": 0.9925,
+   "jaccard_unchanged_files": 1.0,
+   "new": 266,
+   "old": 264,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel076_part_b.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 130,
+   "old": 130,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel077_part_a.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 82,
+   "old": 82,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel077_part_b.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 151,
+   "old": 151,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel078_store_lock.py": {
+   "jaccard": 0.9971,
+   "jaccard_unchanged_files": 1.0,
+   "new": 683,
+   "old": 681,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel079_lazy_cli.py": {
+   "jaccard": 0.9936,
+   "jaccard_unchanged_files": 1.0,
+   "new": 156,
+   "old": 155,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel080_part_a.py": {
+   "jaccard": 0.9921,
+   "jaccard_unchanged_files": 1.0,
+   "new": 253,
+   "old": 251,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel081_store_lock_and_reconcile.py": {
+   "jaccard": 0.9959,
+   "jaccard_unchanged_files": 1.0,
+   "new": 490,
+   "old": 488,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 7,
+   "reads_old": 7
+  },
+  "tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 348,
+   "old": 348,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel083_held_reservation_remedy.py": {
+   "jaccard": 0.9801,
+   "jaccard_unchanged_files": 1.0,
+   "new": 151,
+   "old": 148,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel084_registration_records_a_missing_verdict.py": {
+   "jaccard": 0.9974,
+   "jaccard_unchanged_files": 0.9974,
+   "new": 382,
+   "old": 381,
+   "only_new_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel085_trace_links_idempotent.py": {
+   "jaccard": 0.993,
+   "jaccard_unchanged_files": 0.993,
+   "new": 142,
+   "old": 143,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [
+    "tests/testdb.py:_pid_alive"
+   ],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel086_part_a.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 110,
+   "old": 110,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel087_part_a.py": {
+   "jaccard": 0.9919,
+   "jaccard_unchanged_files": 1.0,
+   "new": 248,
+   "old": 246,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel088_held_fail_gets_verdict_work.py": {
+   "jaccard": 0.9939,
+   "jaccard_unchanged_files": 1.0,
+   "new": 495,
+   "old": 492,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 10,
+   "reads_old": 10
+  },
+  "tests/test_sel089_verify_all_resumes.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 51,
+   "old": 51,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel091_neo4j_tests_start_on_an_empty_graph.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 891,
+   "old": 889,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel094_gate_records.py": {
+   "jaccard": 0.9844,
+   "jaccard_unchanged_files": 1.0,
+   "new": 128,
+   "old": 126,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel094_lock_times.py": {
+   "jaccard": 0.9971,
+   "jaccard_unchanged_files": 1.0,
+   "new": 686,
+   "old": 684,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel095_addendum_family_verdict.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 103,
+   "old": 103,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel095_check_limit.py": {
+   "jaccard": 0.9903,
+   "jaccard_unchanged_files": 1.0,
+   "new": 207,
+   "old": 205,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel096_event_ref.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 142,
+   "old": 142,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel096_store_placement.py": {
+   "jaccard": 0.9971,
+   "jaccard_unchanged_files": 1.0,
+   "new": 695,
+   "old": 693,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel096_withdrawn_lines.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 223,
+   "old": 223,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel097_precedes_kind.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 306,
+   "old": 306,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 9
+  },
+  "tests/test_sel097_writes_edge_dispatch.py": {
+   "jaccard": 0.9972,
+   "jaccard_unchanged_files": 1.0,
+   "new": 712,
+   "old": 710,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel098_kept_hold.py": {
+   "jaccard": 0.9975,
+   "jaccard_unchanged_files": 1.0,
+   "new": 788,
+   "old": 786,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel098_optimistic_launch.py": {
+   "jaccard": 0.9979,
+   "jaccard_unchanged_files": 1.0,
+   "new": 943,
+   "old": 941,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel100_verdict_work_per_family.py": {
+   "jaccard": 0.9937,
+   "jaccard_unchanged_files": 1.0,
+   "new": 477,
+   "old": 474,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 8
+  },
+  "tests/test_sel101_part_a.py": {
+   "jaccard": 0.9938,
+   "jaccard_unchanged_files": 1.0,
+   "new": 322,
+   "old": 320,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel103_cut_over.py": {
+   "jaccard": 0.9972,
+   "jaccard_unchanged_files": 1.0,
+   "new": 721,
+   "old": 719,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel107_part_a.py": {
+   "jaccard": 0.992,
+   "jaccard_unchanged_files": 1.0,
+   "new": 251,
+   "old": 249,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel108_check_limit_path_scope.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 52,
+   "old": 52,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel110_check_shell_syntax.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 117,
+   "old": 117,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel111_completion_reads_the_merged_launch.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 909,
+   "old": 907,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel111_return_closes_at_merge.py": {
+   "jaccard": 0.998,
+   "jaccard_unchanged_files": 1.0,
+   "new": 1008,
+   "old": 1006,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel112_sweep_keeps_the_branch.py": {
+   "jaccard": 0.9895,
+   "jaccard_unchanged_files": 1.0,
+   "new": 190,
+   "old": 188,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel113_held_to_one_lane.py": {
+   "jaccard": 0.9973,
+   "jaccard_unchanged_files": 1.0,
+   "new": 746,
+   "old": 744,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 541,
+   "reads_old": 539
+  },
+  "tests/test_sel114_promotion.py": {
+   "jaccard": 0.9873,
+   "jaccard_unchanged_files": 1.0,
+   "new": 236,
+   "old": 233,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel114_release_pin.py": {
+   "jaccard": 0.9889,
+   "jaccard_unchanged_files": 1.0,
+   "new": 180,
+   "old": 178,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 9,
+   "reads_old": 10
+  },
+  "tests/test_sel114_supervisor_lost.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 883,
+   "old": 881,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel115_network_gate.py": {
+   "jaccard": 0.9922,
+   "jaccard_unchanged_files": 1.0,
+   "new": 256,
+   "old": 254,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel116_zero_spend_ceiling.py": {
+   "jaccard": 0.9903,
+   "jaccard_unchanged_files": 1.0,
+   "new": 207,
+   "old": 205,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel119_zero_finish_baseline.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 45,
+   "old": 45,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel120_home_writers.py": {
+   "jaccard": 0.9919,
+   "jaccard_unchanged_files": 1.0,
+   "new": 248,
+   "old": 246,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel123_receipt_erratum.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 98,
+   "old": 98,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel124_answering_session_stops_with_its_consumer_section.py": {
+   "jaccard": 0.9935,
+   "jaccard_unchanged_files": 1.0,
+   "new": 310,
+   "old": 308,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel125_r41_reads_a_merged_finish.py": {
+   "jaccard": 0.9888,
+   "jaccard_unchanged_files": 1.0,
+   "new": 179,
+   "old": 177,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel126_return_declares_its_concurrency.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 327,
+   "old": 327,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel127_release_pass.py": {
+   "jaccard": 0.9978,
+   "jaccard_unchanged_files": 1.0,
+   "new": 914,
+   "old": 912,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_sel128_evidence_env_and_task.py": {
+   "jaccard": 0.9898,
+   "jaccard_unchanged_files": 1.0,
+   "new": 196,
+   "old": 194,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py": {
+   "jaccard": 0.9957,
+   "jaccard_unchanged_files": 1.0,
+   "new": 467,
+   "old": 465,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py": {
+   "jaccard": 0.9976,
+   "jaccard_unchanged_files": 1.0,
+   "new": 826,
+   "old": 824,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel135_landed_sweep_and_finish_path.py": {
+   "jaccard": 0.991,
+   "jaccard_unchanged_files": 1.0,
+   "new": 221,
+   "old": 219,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel136_mcp_resource_tools.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 36,
+   "old": 36,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel141_r39_counts_every_landing.py": {
+   "jaccard": 0.9615,
+   "jaccard_unchanged_files": 1.0,
+   "new": 52,
+   "old": 50,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel145_own_code_merged_routes.py": {
+   "jaccard": 0.9932,
+   "jaccard_unchanged_files": 1.0,
+   "new": 294,
+   "old": 292,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel146_check_shell_every_project.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 80,
+   "old": 80,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sel148_filing_is_no_plan_holder.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 202,
+   "old": 202,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 6
+  },
+  "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": {
+   "jaccard": 0.9941,
+   "jaccard_unchanged_files": 1.0,
+   "new": 340,
+   "old": 338,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 53,
+   "old": 53,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": {
+   "jaccard": 0.9977,
+   "jaccard_unchanged_files": 1.0,
+   "new": 878,
+   "old": 876,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_session_commands.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 136,
+   "old": 136,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 6,
+   "reads_old": 7
+  },
+  "tests/test_session_identity.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 144,
+   "old": 144,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 5
+  },
+  "tests/test_session_mgmt.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 39,
+   "old": 39,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_si09_check.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 106,
+   "old": 106,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_sq096_pass_ledger.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 106,
+   "old": 106,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_stale_decided_not_drifted.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 106,
+   "old": 106,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_staleness.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 97,
+   "old": 97,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_state.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 41,
+   "old": 41,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_station001_project_interpreter.py": {
+   "jaccard": 0.9897,
+   "jaccard_unchanged_files": 1.0,
+   "new": 195,
+   "old": 193,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_std001_tracked_dirs.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 91,
+   "old": 91,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_stop_gate_dirt_after_checks.py": {
+   "jaccard": 0.9924,
+   "jaccard_unchanged_files": 1.0,
+   "new": 263,
+   "old": 261,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_sync.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 81,
+   "old": 81,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_task.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 95,
+   "old": 95,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_task_lifecycle.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 190,
+   "old": 190,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 8,
+   "reads_old": 8
+  },
+  "tests/test_templates.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 37,
+   "old": 37,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_testdb.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 35,
+   "old": 35,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_verify.py": {
+   "jaccard": 0.9953,
+   "jaccard_unchanged_files": 1.0,
+   "new": 215,
+   "old": 214,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  },
+  "tests/test_verify_event_log.py": {
+   "jaccard": 0.9945,
+   "jaccard_unchanged_files": 1.0,
+   "new": 183,
+   "old": 182,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_verify_glossary.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 58,
+   "old": 58,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_verify_observability.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 49,
+   "old": 49,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_verify_reltype_case.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 80,
+   "old": 80,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_verify_reltype_migration.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 84,
+   "old": 84,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 3,
+   "reads_old": 4
+  },
+  "tests/test_verify_snapshot.py": {
+   "jaccard": 1.0,
+   "jaccard_unchanged_files": 1.0,
+   "new": 115,
+   "old": 115,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 4,
+   "reads_old": 5
+  },
+  "tests/test_worktree_shared_state.py": {
+   "jaccard": 0.9961,
+   "jaccard_unchanged_files": 1.0,
+   "new": 509,
+   "old": 507,
+   "only_new_unchanged": [],
+   "only_old_unchanged": [],
+   "reads_new": 5,
+   "reads_old": 6
+  }
+ }
+}
