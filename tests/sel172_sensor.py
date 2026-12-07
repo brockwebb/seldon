@@ -38,15 +38,17 @@ INSTALLED_PROBE_TIMEOUT_S = 60
 def installed_root() -> Path | None:
     """The checkout an interpreter with no PYTHONPATH and no working-directory entry imports `seldon` from (`-I`), or
     None when it imports none (no install: a child without the tree then fails loudly on its own)."""
-    code = "import os, seldon; print(os.path.dirname(os.path.dirname(os.path.realpath(seldon.__file__))))"
+    # `find_spec`, not `import`: the package's code is located and never run. Importing it ran the installed
+    # `seldon/__init__.py` in this child, and under the reach recorder (whose coverage `.pth` starts in every child)
+    # that put `seldon/__init__.py` in every unit's `primary_files` (first SEL-172 recording, 2026-12-07).
+    code = ("import importlib.util, os; s = importlib.util.find_spec('seldon'); "
+            "print(os.path.dirname(os.path.dirname(os.path.realpath(s.origin))) if s and s.origin else '')")
     r = subprocess.run([sys.executable, "-I", "-c", code], cwd=tempfile.gettempdir(), capture_output=True, text=True,
                        timeout=INSTALLED_PROBE_TIMEOUT_S)
     if r.returncode != 0:
-        if "ModuleNotFoundError" in r.stderr:
-            return None
         raise RuntimeError(f"SEL-172: cannot find the installed seldon: `python -I` exited {r.returncode}: "
                            f"{r.stderr.strip()[-500:]}")
-    return Path(r.stdout.strip()).resolve()
+    return Path(r.stdout.strip()).resolve() if r.stdout.strip() else None
 
 
 def _load_hook():

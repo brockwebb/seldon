@@ -28,7 +28,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SEL169_TOOLS = HERE.parents[1] / "sel163" / "tools"
 REACHES = HERE.parents[1] / "sel163" / "data" / "reaches.json.gz"
-SEED_SETS = {"none": [], "S13-S16": ["S13", "S14", "S15", "S16"]}
+#: S13-S16 together was the plan written before the first run. It turned every file red before the fix: each of the 51
+#: makes its scaffold's commits from pytest itself (`make_project`), so the seeded git hooks (S13-S15) run in a process
+#: that has the tree, whatever the session's children do. S16 (`stop_gate_command`) and S17 (`tool_gate_command`) are
+#: the seeds of SEL-169's 22 that the 51 reach through a session's hook lines, so they are run alone (added after the
+#: first two runs; the first two are kept as they ended).
+SEED_SETS = {"none": [], "S13-S16": ["S13", "S14", "S15", "S16"], "S16": ["S16"], "S17": ["S17"]}
 WORKERS = "6"
 
 sys.path.insert(0, str(SEL169_TOOLS))
@@ -96,8 +101,7 @@ def run(clone: Path, label: str, out: Path) -> int:
 def table(out: Path, md: Path) -> int:
     rows = [json.loads(x) for x in (out / "runs.jsonl").read_text().splitlines() if x.strip()]
     runs = {(r["label"], r["seeds"]): set(r["failed"]) for r in rows}
-    cols = [k for k in [("before", "none"), ("after", "none"), ("before", "S13-S16"), ("after", "S13-S16")]
-            if k in runs]
+    cols = [(label, s) for s in SEED_SETS for label in ("before", "after") if (label, s) in runs]
     files = the_51()
     lines = ["| test file | " + " | ".join(f"{a} / {s}" for a, s in cols) + " |",
              "|---|" + "---|" * len(cols)]
@@ -106,10 +110,11 @@ def table(out: Path, md: Path) -> int:
     summary = []
     for k in cols:
         summary.append(f"- {k[0]} / {k[1]}: {len(runs[k])} of {len(files)} files red")
-    if ("before", "S13-S16") in runs and ("after", "S13-S16") in runs:
-        b, a = runs[("before", "S13-S16")], runs[("after", "S13-S16")]
-        summary.append(f"- green before, red after (seeds on): {len(a - b)}")
-        summary.append(f"- red before, green after (seeds on): {len(b - a)} {sorted(b - a)}")
+    for s in SEED_SETS:
+        if s != "none" and ("before", s) in runs and ("after", s) in runs:
+            b, a = runs[("before", s)], runs[("after", s)]
+            summary.append(f"- {s}: green before, red after: {len(a - b)}; red before, green after: {len(b - a)} "
+                           f"{sorted(b - a)}")
     if ("before", "none") in runs and ("after", "none") in runs:
         b, a = runs[("before", "none")], runs[("after", "none")]
         summary.append(f"- no seed: red after only: {sorted(a - b)}; red before only: {sorted(b - a)}")
