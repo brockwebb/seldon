@@ -1,0 +1,6 @@
+# SEL-181 scheduled-run reds, 2026-11-30T16:00:00Z to 2026-12-08T06:00:00Z
+
+- scheduled runs: 2; red: 0
+
+- gate_budget_escape: 0
+  EXIT 0
