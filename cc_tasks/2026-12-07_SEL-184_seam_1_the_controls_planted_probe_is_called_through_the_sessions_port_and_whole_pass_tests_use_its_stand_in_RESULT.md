@@ -78,5 +78,5 @@ Both seeds were run on a `git archive` copy of `51d29dac`, each alone, after a r
 
 ## Spend
 
-No model calls were made by any tool (tokens 0). The session's own tokens are as the dispatcher records them; the
-estimate was 0.45M.
+No model calls were made by any tool (tokens 0). At Part A's `part_complete` the session had used 232,796 tokens and
+5,222 s of wall time, against an estimate of 0.45M.
