@@ -94,5 +94,5 @@ python -c "import json; from pathlib import Path; from seldon.core.events import
 
 ## Spend
 
-The replay made no model calls (tokens 0) and took a few seconds. The session's own tokens are as the dispatcher records
-them.
+The replay made no model calls (tokens 0) and took a few seconds. The session used 93,962 tokens in 549 s, against an
+estimate of 0.2M (`part_complete` 49cf6ed9, Part A).
