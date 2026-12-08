@@ -228,7 +228,8 @@ lists what factory needs, each item with the file it touches:
 
 **Claude Code's worktree isolation refused 3,998 calls in 1,086 of 1,177 sessions in 14 days.**
 
-- Factory's sessions account for 2,123 of those refusals. This session was refused 4 times.
+- Factory's sessions account for 2,123 of those refusals. This session was refused 5 times: a heredoc, two inline
+  `python -c` or `cd … &&` chains, and two compound git lines.
 - It is the CLI's refusal: the text is in no seldon, factory or `~/.claude` hook. seldon's own session guard
   accounts for 27.
 - Under `~/GitHub/CLAUDE.md` section 16 this is a recurring class to diagnose at its cause. The cause sits in the
@@ -269,3 +270,5 @@ lists what factory needs, each item with the file it touches:
   - Outside this worktree: source copies were written to `~/kg-archive/inbox/agent_memory_2026-12-07/` (the Library
     inbox, as SEL-180 did), and the factory filing below.
 - No session was stopped for spend.
+
+Spend: 323,216 tokens at Part B's part_complete (estimate 0.5M; Part A 261,001), wall 4,309 s.
