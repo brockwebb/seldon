@@ -4,7 +4,7 @@
 and `data/instrumented_next4.md` report), taken at `cc735777`. **After:** this branch at `51d29dac`, measured on
 2026-12-07 with SEL-183's own instruments (`tools/measure.py` runs them; `tools/report.py` attributes both sides with
 `docs/evidence/sel183/tools/analyse_files.py`, so before and after go through one analysis). Raw outputs:
-`data/report.md`, `data/measure.log`, `data/run{1,2,3}.xml`, `data/test_dispatch_launch.{before,after}.attr.json`.
+`data/report.md`, `data/measure.txt`, `data/run{1,2,3}.xml`, `data/test_dispatch_launch.{before,after}.attr.json`.
 
 **Load.** The machine was busy during the after runs (load average 8 to 14; another project's daemons were running).
 Under that load, the same git calls and the same Neo4j calls took longer than in SEL-183's runs (git 103 s to 116 s
@@ -40,7 +40,7 @@ after runs and 15.1 s in the instrumented one: the same code and the same test, 
 `test_a_pass_with_nothing_eligible_writes_no_event`: 7.2, 24.6 and 19.6 s after, against 8.7, 12.7 and 8.6 s before).
 They do not reach `_controls_gate`, and the instrumented run puts their extra seconds in-process, where nothing of the
 change runs. To tell the change from the load, five of them were run interleaved, three rounds, the commit before the
-change (A, `29494b2e`) against this branch (B) (`tools/ab_runs.py`, `data/ab.log`):
+change (A, `29494b2e`) against this branch (B) (`tools/ab_runs.py`, `data/ab.txt`):
 
 | test | A (before the change), three rounds | B (after) | mean A | mean B |
 |---|---|---|---:|---:|

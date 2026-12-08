@@ -1,0 +1,9 @@
+plain run1 rc=0 wall=339.8s
+plain run2 rc=0 wall=347.4s
+plain run3 rc=0 wall=360.5s
+instrumented test_dispatch_launch rc=0 wall=303.1s
+instrumented test_dispatch_parallel rc=0 wall=329.5s
+instrumented test_sel054_identity_and_controls rc=0 wall=345.6s
+instrumented test_sel098_kept_hold rc=0 wall=156.7s
+instrumented test_sel024_gate_record rc=0 wall=166.9s
+MEASURE DONE
