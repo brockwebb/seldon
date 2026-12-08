@@ -241,4 +241,4 @@ answers it:
 - `tools/item3_searches_per_thread.py` could count the `recall` rows itself. That was not edited here: SEL-180's
   tools stay unchanged so that they remain the "before".
 
-Spend: SPEND_LINE
+Spend: 260,470 tokens at Part B's part_complete (estimate 0.7M; Part A 259,892), wall 5,829 s.
