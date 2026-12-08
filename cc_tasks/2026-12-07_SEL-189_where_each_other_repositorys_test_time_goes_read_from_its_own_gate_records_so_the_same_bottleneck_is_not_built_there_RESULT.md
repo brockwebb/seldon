@@ -99,6 +99,7 @@ It also re-derived the growth and the ownership totals with its own tools. The r
 
 ## Spend
 
-The tools made no model calls. Session and reader tokens are as the dispatcher records them at part-complete. The
+The tools made no model calls. `seldon dispatch part-complete --part A` recorded 1,510,083 tokens and 3,118 s of
+wall time (event `adef5d04`), against the 0.8M estimate, 89 % over. The
 five readers used about 1.15M tokens between them (252k, 197k, 239k, 270k and 195k), above the task's 0.8M estimate.
 The estimate's basis, SEL-183's measurement half, did not include classifying 527 files for ADDENDUM 01.
