@@ -1,3 +1,4 @@
+seq: 554
 event: accept
 id: seldon:SEL-181-OPT-IN
 date: '2026-12-08'
@@ -26,3 +27,5 @@ consumer:
 - seldon.yaml
 written_by: seldon decision 0.1.0
 provisional_id: 0e52cd32bfb196f90583b054e811850cd046280dd0923433f88dbb48204b3299
+prev_hash: 002d3b622ca89d15c44e69525c4ff320ec6c7aef6c9a1a280865263cf3bfdf0e
+record_hash: 65fbec62d1e13df3f9506cb359cb2b062d741b66931c78d6c1fd926030ecf7b0

@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 338 records: accepted 315, deprecated 1, proposed 20, superseded 2.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 339 records: accepted 316, deprecated 1, proposed 20, superseded 2.
 
-## Accepted (315)
+## Accepted (316)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -669,6 +669,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 338 records: accept
   - source `docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md`:155-155; decided by cc:b9de5e0e; consumer cc_tasks/2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured.md, docs/architecture/dispatcher_architecture.md, cc_tasks/plans/2026-12-07_SEL-183_dispatcher_seams_in_order_of_measured_seconds.md
 - **seldon:AD-041-R8** No seam changes behaviour: every event, criterion, refusal, exit code and merge outcome is the same before and after, and the whole-pass tests kept, with the serial transcript, are the evidence.
   - source `docs/design/AD-041_the_dispatcher_is_layered_into_rules_ports_and_a_thin_pass_and_a_rule_is_tested_where_it_lives.md`:161-161; decided by cc:b9de5e0e; consumer cc_tasks/2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured.md, docs/architecture/dispatcher_architecture.md, cc_tasks/plans/2026-12-07_SEL-183_dispatcher_seams_in_order_of_measured_seconds.md
+- **seldon:SEL-181-OPT-IN** Seldon opts into parallel dispatch under seldon AD-037-R9 as amended (ADDENDUM 10) and sets dispatch.max_parallel: 2. Its baseline, from seldon dispatch status at 2026-12-08T05:59Z: last 7 days: 110 launch(es), wait median 7.5 h, p80 10.7 h, 3 over 24 h; 99 merged, 8 merge-blocked (7% of finishes). The second slot is for tasks that change no code, whose Touches name only docs/evidence/** or docs/design/**, and for nothing else until the operator says otherwise; two tasks that change code are never run at once, kept apart by Exclusive, Touches and the writes edge as AD-034 has them (R1, R45 to  [...]
+  - source `docs/evidence/sel181/opt_in.md`:22-22; decided by cc:09bb55c1; consumer seldon.yaml
 - **seldon:phase_c_retirement_list-R1** The Wintermute maintainer shall delete the LightRAG packages from the wintermute .venv and delete the rag_storage/ directory, while retaining any associated source notes for their research value.
   - source `docs/design/evolution_burst_2026-04/phase_c_retirement_list.md`:24-29; decided by desktop; review only: none
 - **seldon:phase_c_retirement_list-R2** The operator shall remove the orphaned claude-mem thedotmack install (v10.5.2), marked .orphaned_at 2026-04-11 by the Claude Code plugin framework update and confirmed known broken, independent of the Phase C adopt-vs-extract decision in which the operator chose Option A to adopt claude-mem, under which a fresh supported claude-mem install will follow as part of the 15% roadmap work.
