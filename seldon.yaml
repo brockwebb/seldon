@@ -509,7 +509,10 @@ dispatch:
   # project until AD-037-R6's four stations and the dispatcher's disk preflight are live; after that a project opts
   # in only on measured demand, by an accepted register record anchored at AD-037-R9 that names it in its scope
   # (seldon tests/test_dispatch_parallel_held.py fails otherwise).
-  max_parallel: 1
+  # SEL-181: 2 under seldon:SEL-181-OPT-IN (anchored at AD-037-R9; docs/evidence/sel181/opt_in.md): the second slot is
+  # for tasks that change no code; back to 1 by that record's return rule or SEL-179's refutation conditions
+  # (docs/evidence/sel179/prediction.md).
+  max_parallel: 2
   # SEL-005: the launchd job that runs the passes (scripts/jobs/com.brock.seldon-dispatch.plist,
   # installed by symlink). `seldon go` reports `dispatch: on` only while it is loaded.
   launchd_label: com.brock.seldon-dispatch
