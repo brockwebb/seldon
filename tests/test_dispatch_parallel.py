@@ -238,7 +238,13 @@ def test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones(
         tmp_path, neo4j_driver, clean_test_db, dc):
     """A task with neither header is exclusive. It waits for the running worktree task; a
     disjoint task registered after it does not start ahead of it; it then runs ALONE (in its own
-    worktree since FRICTION-002); the disjoint task follows."""
+    worktree since FRICTION-002); the disjoint task follows.
+
+    SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: an exclusive task the plan launches takes the parallel
+    pass's in-place branch (`_launch_inplace`), which runs its session to its end inside the pass, in a worktree, and
+    only then does a later pass launch the disjoint task. No other whole-pass test fails when that branch is skipped
+    (SEL-193 break WB4, 18 files). The rule claim (who waits on whom, plan by plan) is
+    `test_dispatch_concurrency.py::test_an_exclusive_task_runs_between_the_running_task_and_a_later_disjoint_one`."""
     p = _project(tmp_path)
     marks = tmp_path / "marks.txt"
     add_task(p, "r", NONEXCL.format(touches="out/r/"))

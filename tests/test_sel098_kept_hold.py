@@ -304,7 +304,13 @@ def test_the_holders_redrive_goes_first_among_launches(tmp_path, neo4j_driver, c
     """Planted: `z` was created before `k`, so FIFO puts it first. Once `k` is redriven its kept branch still holds
     `shared.txt`, and under `optimistic` it goes first. Under `declared` it goes first too since SEL-142 (AD-034
     ADDENDUM 30: a redrive whose kept branch exists is finished work waiting to land); both tasks, undeclared, are
-    exclusive there, so only `k` would launch. Before SEL-142 `declared` was FIFO here and launched `z`."""
+    exclusive there, so only `k` would launch. Before SEL-142 `declared` was FIFO here and launched `z`.
+
+    SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: the pass's queue (`evaluate_queue`) hands
+    `_redrive_first`'s reading of a real kept branch, made by a real pass, to `fifo`, under each mode, and the
+    `--dry-run` plan follows it. No other whole-pass test fails when that hand-off is dropped (`first=()`; SEL-193
+    break WB3, 11 files). The rule claim is
+    `test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes`."""
     p, tk = _kept_holder(tmp_path, neo4j_driver, dc)
     tz = register(p, neo4j_driver, dc, "z", "2026-12-02T00:00:01Z")
     res = run_cli(p, dispatch_group, ["redrive", tk])
