@@ -1,0 +1,8 @@
+repo | sessions | with >=1 guard refusal | share | refusals | median per session | memory index names the guard
+factory | 704 | 640 | 0.91 | 2123 | 2.0 | True
+seldon | 174 | 162 | 0.93 | 562 | 3.0 | True
+critical-thinking-ai | 145 | 134 | 0.92 | 655 | 4 | True
+squiddy | 99 | 96 | 0.97 | 444 | 4 | True
+hazbrief-mcp | 45 | 44 | 0.98 | 193 | 4 | True
+aacps-ai-policy | 9 | 9 | 1.00 | 31 | 3 | False
+ai-readiness-kg | 1 | 1 | 1.00 | 17 | 17 | False

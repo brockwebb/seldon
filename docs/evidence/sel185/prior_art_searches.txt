@@ -1,0 +1,331 @@
+$ seldon prior-art search --internal 'lessons learned active delivery decision point'
+internal search: 'lessons learned active delivery decision point'  (1 hit(s), 6.062 s)
+  seldon@f2411c88208b: 788 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+    15.254  seldon:docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md:71  (lines 71-88)
+
+Receipts:
+- internal receipt: query "lessons learned active delivery decision point" | repo seldon@f2411c88208b580f1d3f823ed182ba32ba364f2e | hits docs/design/AD-036_ADDENDUM_26_the_record_reaches_a_coordinator_at_its_start_and_at_the_turn_of_need_and_the_search_reaches_results_as_a_tier_of_its_own.md:71
+- internal receipt: query "lessons learned active delivery decision point" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "lessons learned active delivery decision point" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+EXIT=0
+
+$ seldon prior-art search --library 'lessons learned active delivery decision point'
+library search: 'lessons learned active delivery decision point'  (44 hit(s), 71.178 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 44 row(s)
+    nasa_oig_ig_12_012  'lessons learned reporting is a low priority, time-consuming process.'
+    arxiv_2104_03986  '5.1 Active Learning for Entity Resolution'
+    nygard2011adr  'Decision This section describes our response to these forces. It\nis stated in full sentences, with active voice. "We wil'
+    amodei2016concrete  'The active learning setting seems most interesting; in this setting the agent can request to see the reward on whatever '
+    xiong2026alma  'We evaluate our method across four sequential decisionmaking domains, including ALFWorld (Shridhar et al., 2021), TextWo'
+    zhao2024expel  'We aim to enhance a planning LLM agent, such as ReAct, with learning abilities that allow it to improve through inter-ta'
+    weber2001lessons  'id: weber2001lessons\nkind: work\ntitle: Intelligent lessons learned systems\nsource_url: https://doi.org/10.1016/s0957-417'
+    doc_nasa_swe_072_1  'f. Provide a history, including lessons learned, during the development and maintenance to support management and proces'
+    doc_omg_sysml_v2_1  '2. Outgoing successions from a decide node must have target multiplicity 0..1 and subset the outgoingHBLink feature inhe'
+    doc_sw_madr_1  'id: doc_sw_madr_1\nkind: work\ntitle: MADR: Markdown Architectural Decision Records: README.md\nsource_url: https://raw.git'
+    doc_who_trs1033_annex4_1  '■■ Encourage WHO colleagues involved in procurement to support implementation of Points to consider for setting the rema'
+    doc_omg_kerml_1  'point : Point {redefines point}'
+    li2024kgllm  'Figure 2: An Example of Prompt Used in the Multi-hop Link Prediction Training Process: Models processed through the abla'
+    lehman2020creativity  '144. Everitt T, Hutter M. Avoiding wireheading with value reinforcement learning. In: Artificial General Intelligence. S'
+    chen2023chatgpt  '[GLK + 22] Deep Ganguli, Liane Lovitt, Jackson Kernion, Amanda Askell, Yuntao Bai, Saurav Kadavath, Ben Mann, Ethan Pere'
+    doc_argondigital_verification_methods_1  ' Always active '
+    doc_w3c_prov_o_1  'Starting Point Terms'
+    zhuge2024agentjudge  'Description: Agent-as-a-Judge offers intermediate feedback, crucial for reinforcement learning, where rewards are sparse'
+    doc_premis_3_0_1  'Dependency Relationship: Relationship  where  one  Digital  Object  requires  another  Object  to support its function, '
+    doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle  'id: doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle\nkind: work\ntitle: OpenFastTrace: requirement tracing sui'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 41 row(s)
+    lesson:2026-03-17_arXiv_2601_21557  '# Create explicit reasoning steps for a decision point  decision_point = "Distinguishing MaximumBorrowingCapacity from D'
+    lesson:2026-02-22_arXiv_2308_12519  '• Utility Learning: The agent makes judgments among decision sequences to assess the utility (i.e.,  Elo scores) of exis'
+    lesson:2024-11-04_10_6028_nist_ai_600_1  'MG-4.1-004 Implement active learning techniques to identify instances where the model fails   or produces unexpected out'
+    lesson:2026-02-22_arXiv_2501_09136  '10 Lessons Learned and Practical Guidance'
+    lesson:2026-02-22_arXiv_2307_01928  '[59] V. Myers, E. Biyik, and D. Sadigh. Active reward learning from online preferences. In International Conference  on '
+    lesson:2026-02-22_arXiv_2504_08066  '- If results are not strictly an improvement, discuss partial  successes or lessons learned.'
+    lesson:2026-02-22_arXiv_2405_14314  'prompted to choose an action with the highest ad-vantage for agent i, which recovers the principle  of advantage-weighte'
+    lesson:2026-04-06_arXiv_2410_21680  'This section summarizes lessons learned and highlight key  opportunities to improve reliability, manage infrastructure  '
+    lesson:2026-03-17_arXiv_2402_07927  'Diao et al. [2023] introduced Active-Prompting as a solution  to the challenge of adapting LLMs to diverse reasoning tas'
+    lesson:2026-02-22_arXiv_2505_03906  '[29] Ruibo Liu et al. “Best Practices and Lessons Learned  on Synthetic Data for Language Models”. In: arXiv  preprint a'
+    lesson:2026-02-22_arXiv_2506_07398  'learn_lessons_system_prompt_all_succ = """  You are an analysis - driven agent focused on learning from success . You wi'
+    lesson:2026-02-22_arXiv_2409_00717  'Hoang M. Le, Cameron Voloshin, and Yisong Yue. Batch policy learning under constraints, 2019.  Dongsu Lee, Chanin Eom, a'
+    lesson:2026-02-22_arXiv_2502_11133  'KV Aditya Srivatsa, Kaushal Kumar Maurya, and Eka-terina Kochmar. 2024. Harnessing the power of  multiple minds: Lessons'
+    lesson:2026-02-22_arXiv_2505_16517  'Figure 4: Case studies illustrate both successful “aha moments” and failure cases in ManipLVM-R1’s  predictions. In each'
+    lesson:2026-07-09_arXiv_2602_06448  'He, J., Chen, S., Zhang, F., and Yang, Z. From words to  actions: Unveiling the theoretical underpinnings of llm-driven '
+    lesson:2026-02-22_arXiv_2405_08550  'Jakob N Foerster, Richard Y Chen, Maruan Al-Shedivat, Shimon Whiteson, Pieter Abbeel, and Igor  Mordatch. Learning with '
+    lesson:2026-05-09_arXiv_2510_04886  'Key decision or main point from the agent’s content  """'
+    lesson:2026-03-17_arXiv_2303_18223  '[487] Y. Zhang, S. Feng, and C. Tan, “Active example  selection for in-context learning,” in Proceedings of  the 2022 Co'
+    lesson:2026-04-12_arXiv_2402_12065  'Changhun Lee, Jungyu Jin, Taesu Kim, Hyungjun  Kim, and Eunhyeok Park. 2023. Owq: Lessons  learned from activation outli'
+    lesson:2026-02-22_arXiv_2505_03209  'Problem Formulation This paper targets at the following reinforcement learning from expert  demonstration problem, which'
+
+Receipts:
+- library receipt: query "lessons learned active delivery decision point" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows nasa_oig_ig_12_012#b136:42224-42292, nasa_oig_ig_12_012#b27:8670-9706, nasa_oig_ig_12_012#b33:11790-12247, arxiv_2104_03986#b158:59852-59893, arxiv_2104_03986#b149:57624-58011, arxiv_2104_03986#b139:55103-55392, nygard2011adr#b43:3872-3996, amodei2016concrete#b80:43655-44082, amodei2016concrete#b187:92630-92738, amodei2016concrete#b86:46167-46467, xiong2026alma#b11:5573-6777, xiong2026alma#b61:36177-36800, xiong2026alma#b31:19906-20601, zhao2024expel#b30:11754-12767, zhao2024expel#b19:5622-6363, zhao2024expel#b37:16284-16919, weber2001lessons#meta, doc_nasa_swe_072_1#b545:93930-94064, doc_nasa_swe_072_1#b334:53854-54019, doc_nasa_swe_072_1#b501:86749-87058, doc_omg_sysml_v2_1#b935:369443-369664, doc_omg_sysml_v2_1#b3988:875950-876264, doc_omg_sysml_v2_1#b5769:1016150-1016193, doc_sw_madr_1#meta, doc_sw_madr_1#b44:5082-5227, doc_sw_madr_1#b42:4936-5033, doc_who_trs1033_annex4_1#b567:140076-140248, doc_who_trs1033_annex4_1#b1077:317469-317577, doc_who_trs1033_annex4_1#b1085:318427-318579, doc_omg_kerml_1#b5421:813088-813119, doc_omg_kerml_1#b4960:789493-789956, doc_omg_kerml_1#b5541:816382-817481, li2024kgllm#b28:7982-8282, li2024kgllm#b41:11533-12490, li2024kgllm#b46:15079-15648, lehman2020creativity#b316:119218-119362, lehman2020creativity#b265:110963-111184, chen2023chatgpt#b130:51487-51784, doc_argondigital_verification_methods_1#b110:13086-13101, doc_w3c_prov_o_1#b181:13158-13178, doc_w3c_prov_o_1#b41:5231-5290, zhuge2024agentjudge#b256:65972-66260, doc_premis_3_0_1#b894:397716-397878, doc_sw_openfasttrace_ug_product_lifecycle_product_lifecycle#meta
+- library receipt: query "lessons learned active delivery decision point" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-03-17_arXiv_2601_21557#p31:545:1211-1376, lesson:2026-03-17_arXiv_2601_21557#p31:546:1378-1438, lesson:2026-03-17_arXiv_2601_21557#p16:292:681-700, lesson:2026-02-22_arXiv_2308_12519#p4:72:1355-2322, lesson:2026-02-22_arXiv_2308_12519#p4:73:2324-2979, lesson:2026-02-22_arXiv_2308_12519#p4:71:1037-1353, lesson:2024-11-04_10_6028_nist_ai_600_1#p48:696:2031-2182, lesson:2024-11-04_10_6028_nist_ai_600_1#p37:497:2043-2306, lesson:2026-02-22_arXiv_2501_09136#p32:406:2982-3023, lesson:2026-02-22_arXiv_2501_09136#p16:169:28-125, lesson:2026-02-22_arXiv_2307_01928#p12:285:3278-3435, lesson:2026-02-22_arXiv_2307_01928#p12:283:2756-3088, lesson:2026-02-22_arXiv_2504_08066#p26:254:1097-1189, lesson:2026-02-22_arXiv_2504_08066#p26:259:1573-1778, lesson:2026-02-22_arXiv_2405_14314#p5:223:600-895, lesson:2026-04-06_arXiv_2410_21680#p12:489:2122-2278, lesson:2026-04-06_arXiv_2410_21680#p15:526:4511-4797, lesson:2026-04-06_arXiv_2410_21680#p12:488:2079-2120, lesson:2026-03-17_arXiv_2402_07927#p8:94:655-1584, lesson:2026-03-17_arXiv_2402_07927#p8:93:637-653, lesson:2026-02-22_arXiv_2505_03906#p10:114:3470-3613, lesson:2026-02-22_arXiv_2506_07398#p20:460:743-952, lesson:2026-02-22_arXiv_2506_07398#p19:450:2798-2839, lesson:2026-02-22_arXiv_2506_07398#p20:459:587-741, lesson:2026-02-22_arXiv_2409_00717#p11:242:2813-3053, lesson:2026-02-22_arXiv_2409_00717#p13:274:407-629, lesson:2026-02-22_arXiv_2409_00717#p10:226:1935-2514, lesson:2026-02-22_arXiv_2502_11133#p11:276:3835-4010, lesson:2026-02-22_arXiv_2505_16517#p9:235:1851-2740, lesson:2026-07-09_arXiv_2602_06448#p10:402:2825-3200, lesson:2026-07-09_arXiv_2602_06448#p33:1236:1185-1204, lesson:2026-07-09_arXiv_2602_06448#p33:1242:2164-2183, lesson:2026-02-22_arXiv_2405_08550#p10:246:1785-2273, lesson:2026-05-09_arXiv_2510_04886#p13:167:1383-1439, lesson:2026-05-09_arXiv_2510_04886#p13:165:1087-1169, lesson:2026-05-09_arXiv_2510_04886#p14:182:979-1126, lesson:2026-03-17_arXiv_2303_18223#p121:2096:353-625, lesson:2026-03-17_arXiv_2303_18223#p106:1832:2359-3068, lesson:2026-03-17_arXiv_2303_18223#p49:1035:4035-5068, lesson:2026-04-12_arXiv_2402_12065#p10:265:200-408, lesson:2026-02-22_arXiv_2505_03209#p3:51:266-778
+<All keys matched successfully>
+<All keys matched successfully>
+EXIT=0
+
+$ seldon prior-art search --internal 'hook additionalContext session start'
+internal search: 'hook additionalContext session start'  (1 hit(s), 10.675 s)
+  seldon@f2411c88208b: 788 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+    22.945  squiddy:docs/H-005_delivery_report.md:75  (lines 75-83)
+
+Receipts:
+- internal receipt: query "hook additionalContext session start" | repo seldon@f2411c88208b580f1d3f823ed182ba32ba364f2e | hits none
+- internal receipt: query "hook additionalContext session start" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/H-005_delivery_report.md:75
+- internal receipt: query "hook additionalContext session start" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "hook additionalContext session start" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "hook additionalContext session start" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "hook additionalContext session start" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "hook additionalContext session start" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "hook additionalContext session start" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "hook additionalContext session start" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "hook additionalContext session start" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "hook additionalContext session start" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits none
+EXIT=0
+
+$ seldon prior-art search --library 'hook additionalContext session start'
+library search: 'hook additionalContext session start'  (43 hit(s), 49.166 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 43 row(s)
+    doc_omg_kerml_1  'isPush true requires the Transfer to start when its sourceOutputLinks do (begin to exist), otherwise the Transfer can st'
+    doc_rfc9162_1  '   TLS servers MUST NOT process or include this extension when a TLS\n   session is resumed, since session resumption use'
+    doc_sw_openfasttrace_ug_use_cases_writing_a_specification  'This keyword is *optional*. Starts the text passage that describes a specification item. The description is automaticall'
+    doc_omg_sysml_v2_1  "first start; then merge 'loop'; then action initialize; then action monitor; then action finalize; then 'loop';"
+    doc_sw_sphinx_needs_2  '.. test:: Session tests\n :id: LFM_TEST_1\n :value: login, logout\n :links: [[links_from_match("title", "value")]]'
+    doc_w3c_prov_o_1  'Start is when an activity is deemed to have been started by an entity, known as trigger. The activity did not exist befo'
+    doc_sw_sphinx_needs_1  'Session tests'
+    doc_who_trs1033_annex4_1  'OPEN SESSION'
+    zhang2026rlm  'The root is instructed via prompting (Appendix C) and/or fine-tuning (Appendix A) to operate like an RLM: that is, to ge'
+    fuchss2025lissa  'b) CoT: The second prompt is the CoT prompt (see Prompt 2). This prompt also is a zero-shot prompt. It starts with the s'
+    doc_sw_autoresearch_1  '## Quick start'
+    doc_sw_madr_1  '## Quick start'
+    li2024kgllm  'After the training phases, we subject each model to two inference task sets, each comprising two sub-tests: non-In-Conte'
+    zhao2024expel  'Yang, Z.; Li, L.; Wang, J.; Lin, K.; Azarnasab, E.; Ahmed, F.; Liu, Z.; Liu, C.; Zeng, M.; and Wang, L. 2023b. MMREACT: '
+    browning2014doorstop  "This figure shows an item file with an external reference to the string 'test_check_std_args'. During document validatio"
+    liu2024lostmiddle  'Our experimental setup is similar to the needlein-a-haystack experiments of Ivgi et al. (2023), who compare question ans'
+    ilyas2023growing  'Personal KG Construction. Personal devices have multiple sources of overlapping information that must be linked. For exa'
+    doc_sw_openfasttrace_ug_introduction_concepts_and_terms  '* Names must start with a unicode letter'
+    doc_sw_cog_1  'Cog will process template.h twice, creating both data1.h and data2.h. Both\nexecutions would define the variable version '
+    ilyas2022saga  'maintain context graphs in order to reference previous query intents, or entities from previous queries. This context ca'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 43 row(s)
+    lesson:2026-05-09_10_1145_3805621_3807648  'Live hook validation. Table 11 summarizes the live  single-session validation.'
+    lesson:2026-02-22_arXiv_2510_02387  '===== SESSION START =====  -> def f(c):'
+    lesson:2026-04-13_arXiv_2510_00615  "===== SAMPLE {{ loop.index0 }} =====  - Task/Session: {{ s.task_label }} / {{ s.session or 'unknown-session' }}  - Analy"
+    lesson:2026-03-17_arXiv_2601_21123  'Reasoning. Type timer label ‘Pomodoro Session’.  Argument Instantiation.  • Input mode: ‘copy paste’  • Text: ‘Pomodoro '
+    lesson:2026-02-21_arXiv_2509_24704  'the hook Ht,<j and fed into W to produce latent memory. This allows W to integrate internal knowledge  and external info'
+    lesson:2026-02-22_arXiv_2505_01441  '" content ": "<tool_result > [\\" Function Call { ’name ’: ’startEngine ’ ,  ’args ’: { ’ ignitionMode ’: ’START ’}} Fail'
+    lesson:2026-03-17_arXiv_2602_02474  'Input Text Chunk: {session text}'
+    lesson:2026-02-22_arXiv_2410_10813  'single-session-assistant  single-session-preference  multi-session'
+    lesson:2026-05-09_arXiv_2602_22302  'Setup. We use the same 10 tasks and financial advisory contract, but inject adversarial prompts at  turn 3 of each sessi'
+    lesson:2026-02-22_arXiv_2406_12373  'Before Hooks  page.goto(chrome-extension://dpdjeghbmcbakabpkgbpoekfamljhgdm/panel.html) — Add a new address to the accou'
+    lesson:2026-02-22_arXiv_2503_22732  '4) Self-taught Reasoner with Tools: Li et al. [96] introduce  START (Self-Taught Reasoner with Tools), an innovative  fr'
+    lesson:2026-02-22_arXiv_2506_21605  'Single Session. Multi Session. Comparative  Multi Hop'
+    lesson:2026-05-09_arXiv_2604_23338  '• T3 only if the paper explicitly involves a memory-layer write whose payload activates in a  future session. The cross-'
+    lesson:2026-02-22_arXiv_2410_10762  '11: context ← LoadContext(parent, experiences)  12: Wround,modification← Optimizer(context, O)  13: for i ← 1 to 5 do'
+    lesson:2026-02-22_arXiv_2405_20309  "[586] link 'Get Started'  [590] Generic 'Premium'  [1098] Generic 'Premium' haspopup: submenu expanded: False  [640] lin"
+    lesson:2026-02-22_arXiv_2502_13270  'after three sessions, suggesting that additional context beyond this point provides minimal benefit.  0 50 100 150 200'
+    lesson:2026-02-22_arXiv_2502_18836  "existing_op[`end'] or  start_time + duration <=  existing_op[`start'])):  conflict = True"
+    lesson:2026-02-01_arXiv_2601_05732  'Zhang, B. and Sennrich, R. Root mean square layer nor-malization. Curran Associates Inc., Red Hook, NY, USA,  2019.'
+    lesson:2026-02-22_arXiv_2507_21206  'In the session termination phase, the Host send termination instructions to all MCP Clients, which  then send session-en'
+    lesson:2026-03-27_arXiv_2211_09110  'Ashudeep Singh and Thorsten Joachims. Policy Learning for Fairness in Ranking. Curran Associates Inc.,  Red Hook, NY, US'
+
+Receipts:
+- library receipt: query "hook additionalContext session start" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_kerml_1#b4644:774051-774214, doc_omg_kerml_1#b6293:924475-924559, doc_omg_kerml_1#b3936:726052-726202, doc_rfc9162_1#b439:79059-79217, doc_rfc9162_1#b435:78308-78855, doc_rfc9162_1#b20:4067-4465, doc_sw_openfasttrace_ug_use_cases_writing_a_specification#b71:8268-8533, doc_omg_sysml_v2_1#b948:372272-372383, doc_omg_sysml_v2_1#b8794:1178208-1178801, doc_omg_sysml_v2_1#b4033:887305-887713, doc_sw_sphinx_needs_2#b372:23588-23699, doc_w3c_prov_o_1#b1008:85523-85877, doc_sw_sphinx_needs_1#b1193:21960-21973, doc_who_trs1033_annex4_1#b116:27347-27359, doc_who_trs1033_annex4_1#b165:39693-39814, doc_who_trs1033_annex4_1#b1533:415015-415666, zhang2026rlm#b22:8478-8939, zhang2026rlm#b248:125877-126206, zhang2026rlm#b40:14041-14681, fuchss2025lissa#b93:25801-26438, fuchss2025lissa#b128:47341-47703, fuchss2025lissa#b78:23766-24120, doc_sw_autoresearch_1#b12:3122-3136, doc_sw_madr_1#b4:443-457, doc_sw_madr_1#b35:4500-4553, li2024kgllm#b46:15079-15648, li2024kgllm#b41:11533-12490, li2024kgllm#b23:6210-6419, zhao2024expel#b157:52272-52463, zhao2024expel#b191:61825-62137, zhao2024expel#b40:18387-19068, browning2014doorstop#b53:14046-14462, browning2014doorstop#b55:14486-14850, browning2014doorstop#b75:17508-17914, liu2024lostmiddle#b46:13842-14328, liu2024lostmiddle#b87:28578-29309, liu2024lostmiddle#b188:59398-59845, ilyas2023growing#b69:23386-24570, doc_sw_openfasttrace_ug_introduction_concepts_and_terms#b25:2083-2123, doc_sw_cog_1#b25:3717-3966, ilyas2022saga#b124:44917-45357, ilyas2022saga#b206:77148-77432, ilyas2022saga#b181:71663-72014
+- library receipt: query "hook additionalContext session start" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-05-09_10_1145_3805621_3807648#p12:258:4272-4350, lesson:2026-05-09_10_1145_3805621_3807648#p12:259:4352-4500, lesson:2026-05-09_10_1145_3805621_3807648#p7:168:2982-3277, lesson:2026-02-22_arXiv_2510_02387#p50:971:392-431, lesson:2026-02-22_arXiv_2510_02387#p56:1122:611-953, lesson:2026-02-22_arXiv_2510_02387#p56:1120:0-589, lesson:2026-04-13_arXiv_2510_00615#p27:663:1678-1811, lesson:2026-04-13_arXiv_2510_00615#p28:683:1487-1620, lesson:2026-04-13_arXiv_2510_00615#p29:705:1299-1432, lesson:2026-03-17_arXiv_2601_21123#p12:261:918-1178, lesson:2026-03-17_arXiv_2601_21123#p13:264:510-736, lesson:2026-03-17_arXiv_2601_21123#p12:255:294-433, lesson:2026-02-21_arXiv_2509_24704#p7:152:0-241, lesson:2026-02-22_arXiv_2505_01441#p28:524:1974-2271, lesson:2026-02-22_arXiv_2505_01441#p27:506:1612-2628, lesson:2026-02-22_arXiv_2505_01441#p29:537:0-202, lesson:2026-03-17_arXiv_2602_02474#p28:570:821-853, lesson:2026-02-22_arXiv_2410_10813#p19:332:2814-2880, lesson:2026-02-22_arXiv_2410_10813#p3:61:3277-3348, lesson:2026-02-22_arXiv_2410_10813#p3:62:3350-3363, lesson:2026-05-09_arXiv_2602_22302#p39:650:2806-3115, lesson:2026-05-09_arXiv_2602_22302#p34:558:2948-2993, lesson:2026-05-09_arXiv_2602_22302#p39:636:0-271, lesson:2026-02-22_arXiv_2406_12373#p23:377:1116-1693, lesson:2026-02-22_arXiv_2503_22732#p38:1003:5384-6596, lesson:2026-02-22_arXiv_2503_22732#p37:976:3697-5177, lesson:2026-02-22_arXiv_2506_21605#p5:101:18-71, lesson:2026-02-22_arXiv_2506_21605#p5:154:3369-3380, lesson:2026-02-22_arXiv_2506_21605#p13:319:1141-1165, lesson:2026-05-09_arXiv_2604_23338#p55:789:895-1099, lesson:2026-05-09_arXiv_2604_23338#p13:205:171-221, lesson:2026-05-09_arXiv_2604_23338#p13:203:150-160, lesson:2026-02-22_arXiv_2410_10762#p19:388:646-763, lesson:2026-02-22_arXiv_2405_20309#p15:254:2113-2685, lesson:2026-02-22_arXiv_2502_13270#p20:375:1529-1647, lesson:2026-02-22_arXiv_2502_18836#p16:447:1492-1581, lesson:2026-02-22_arXiv_2502_18836#p15:426:3731-3866, lesson:2026-02-22_arXiv_2502_18836#p16:454:1721-1807, lesson:2026-02-01_arXiv_2601_05732#p9:335:2709-2824, lesson:2026-02-22_arXiv_2507_21206#p33:372:2544-3088, lesson:2026-02-22_arXiv_2507_21206#p9:104:85-126, lesson:2026-02-22_arXiv_2507_21206#p38:427:554-736, lesson:2026-03-27_arXiv_2211_09110#p110:1819:2184-2312
+<All keys matched successfully>
+<All keys matched successfully>
+EXIT=0
+
+$ seldon prior-art search --internal 'knowledge supersede retire stale'
+internal search: 'knowledge supersede retire stale'  (5 hit(s), 8.216 s)
+  seldon@f2411c88208b: 788 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+     2.744  seldon:docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:37  (lines 37-103)
+     1.059  seldon:docs/decisions/REGISTER.md:9  (lines 9-683)
+     0.770  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1349)
+     0.687  factory:docs/decisions/REGISTER.md:9  (lines 9-209)
+     0.376  hazbrief-mcp:docs/decisions/REGISTER.md:10  (lines 10-989)
+
+Receipts:
+- internal receipt: query "knowledge supersede retire stale" | repo seldon@f2411c88208b580f1d3f823ed182ba32ba364f2e | hits docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:37, docs/decisions/REGISTER.md:9
+- internal receipt: query "knowledge supersede retire stale" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "knowledge supersede retire stale" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "knowledge supersede retire stale" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "knowledge supersede retire stale" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits docs/decisions/REGISTER.md:9
+EXIT=0
+
+$ seldon prior-art search --library 'knowledge supersede retire stale'
+library search: 'knowledge supersede retire stale'  (55 hit(s), 49.932 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 55 row(s)
+    ilyas2023growing  'The important missing/stale facts can be identified in three different ways. First of all, we can reactively identify mi'
+    yu2026multiagentmemory  'Shared memory makes knowledge reuse easy but requires coherence support; without coordination, agents overwrite each oth'
+    gotel1994traceability  '[1] Bailin, S.C., Moore, J.M., Bentz, R. & Bewtra, M. (1990). KAPTUR: Knowledge Acquisition for Preservation of Tradeoff'
+    amodei2016concrete  "[139] Jaeho Shin et al. 'Incremental knowledge base construction using deepdive'. In: Proceedings of the VLDB Endowment "
+    ilyas2022saga  '[22] Xin Dong, Evgeniy Gabrilovich, Geremy Heitz, Wilko Horn, Ni Lao, Kevin Murphy, Thomas Strohmann, Shaohua Sun, and W'
+    nasa_oig_ig_12_012  "Management's Response: NASA concurs. OCE is hosting a Knowledge Services Retreat on February 26-29, 2012, that will focu"
+    doc_nasa_swe_072_1  'f. This NPR does not supersede more stringent requirements imposed by individual NASA organizations and other Federal Go'
+    doc_premis_3_0_1  'supersedes (replacement)'
+    doc_w3c_prov_o_1  ' This section describes the status of this document at the time of its publication. Other\n documents may supersede this '
+    xiong2026alma  'The statelessness of foundation models bottlenecks agentic systems ability to continually learn, a core capability for l'
+    zhao2024expel  'Figure 18: ExpeL Emergent Abilities in ALFWorld, World Model Belief Update. Through experience, ExpeL updated its prior '
+    liang2026skillnet  'Near-Duplicate Skill Removal. To reduce redundancy, each retained skill is embedded using its name, metadata, matched qu'
+    li2024kgllm  '3.2. Knowledge Prompt'
+    clark2014micropublications  '10. Renear AH, Palmer CL: Strategic Reading, Ontologies, and the Future of Scientific Publishing . Science 2009, 325 (59'
+    doc_omg_sysml_v2_1  'The exitAction of a StateDefinition is the action of the owned StateSubactionMembership with kind = exit . exitAction = '
+    zhuge2024agentjudge  'Ben Bogin, Kejuan Yang, Shashank Gupta, Kyle Richardson, Erin Bransom, Peter Clark, Ashish Sabharwal, and Tushar Khot. S'
+    arxiv_2104_03986  '[62] Giovanni Simonini, Sonia Bergamaschi, and H. V. Jagadish. 2016. BLAST: A Loosely Schema-Aware Meta-Blocking Approac'
+    adler2021incremental  'id: adler2021incremental\nkind: work\ntitle: Incremental Multi-source Entity Resolution for Knowledge Graph Completion\nsou'
+    fuchss2025lissa  'Fig. 2. Data Model: Knowledge, Elements, and Artifacts'
+    li2024selfroute  "5.5 Exclusion of LLM's internal knowledge"
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 48 row(s)
+    lesson:2026-02-22_arXiv_2601_01885  'prevent accumulation of stale knowledge. STM op-erations: RETRIEVE brings the top-k semantically'
+    lesson:2026-05-23_arXiv_2509_04696  'The Extraction Initiator identifies candidate facts  that are either missing or potentially outdated in  the knowledge g'
+    lesson:2026-07-04_arXiv_2606_10209  'Stale-state reference 34 6 4'
+    lesson:2026-05-09_10_1145_3805621_3807648  '[1] AmbitiousRealism2025. 2026. Bug: Pre-compaction memory  flush uses stale token counts, can be bypassed. GitHub issue'
+    lesson:2026-02-22_arXiv_2503_22732  'Google introduced Speculative Knowledge Distillation  (SKD) [99], a novel approach designed to overcome the  inherent li'
+    lesson:2026-02-22_arXiv_2507_20534  'Knowledge Data Rephrasing Pre-training on natural, knowledge-intensive text presents a trade-off: a single epoch  is ins'
+    lesson:2026-02-22_arXiv_2508_15144  '2. Execution Stalemate: The Worker Agent determines that no pending subgoals in SSt can be executed  on the current stat'
+    lesson:2026-04-13_arXiv_2507_15330  'QSAF-BC-003 (Out-put Monitor), QSAF-BC-006 (Fatigue Esca-lation)  Latency Drift Ex-ploit  Introduce variable delays  to '
+    lesson:2026-06-17_arXiv_2304_09572  'Yen et al. (2019) mention that their personal knowledge base  with life events can be used for memory recall and living '
+    lesson:2024-11-04_10_6028_nist_ai_600_1  'AI Actor Tasks: AI Deployment, Operation and Monitoring  MANAGE 2.4: Mechanisms are in place and applied, and responsibi'
+    lesson:2026-06-14_arXiv_2604_00186  'On reskilling, the data argue against the instinct to retrain displaced workers as software  engineers. The reinstatemen'
+    lesson:2026-02-11_10_17016_feds_2025_044  '−20 −10 0 10 20  Days relative to release date  LLM is correct LLM response is stale  LLM lookahead bias  Fraction of re'
+    lesson:2026-02-22_arXiv_2507_05257  'Datasets for Selective Forgetting (SF) To assess whether an agent can forget out  of date memory and reason over them, w'
+    lesson:2026-02-22_arXiv_2601_03515  'some memory systems fail to update their knowl-edge, continuing to rely on outdated beliefs despite  the explicit correc'
+    lesson:2026-02-22_arXiv_2508_03341  '- Only MERGE when items are semantically  IDENTICAL (just rephrased)  - Only CONFLICT_DELETE for direct  contradictions '
+    lesson:2026-02-22_arXiv_2505_12348  '(a) Decompose-Then-Verify paradigm for knowledge-assisted claim verification  © Copyright National University of Singapo'
+    lesson:2026-03-22_arXiv_2512_12818  'So far, we have described how CARA forms new opinions. In a long-lived system, those opinions  should also be able to ev'
+    lesson:2026-02-22_arXiv_2502_05453  '- For long-term goal: Wood pickaxe is already made.  - For immediate goal: Wood pickaxe is already made.  Player 5 is do'
+    lesson:2026-02-22_arXiv_2311_05657  'knowledge distillation: from general language mod-els to commonsense models. In Proceedings of the  2022 Conference of t'
+    lesson:2026-02-21_arXiv_2509_24704  'Peng Wang, Zexi Li, Ningyu Zhang, Ziwen Xu, Yunzhi Yao, Yong Jiang, Pengjun Xie, Fei Huang, and Huajun  Chen. Wise: Reth'
+
+Receipts:
+- library receipt: query "knowledge supersede retire stale" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows ilyas2023growing#b58:19385-19931, ilyas2023growing#b60:20707-21328, ilyas2023growing#b93:34301-34788, yu2026multiagentmemory#b36:4119-4569, yu2026multiagentmemory#b79:15185-15385, yu2026multiagentmemory#b80:15387-15521, gotel1994traceability#b135:46096-46345, gotel1994traceability#b176:53300-53543, gotel1994traceability#b175:53088-53298, amodei2016concrete#b289:108745-108892, amodei2016concrete#b126:75182-76015, amodei2016concrete#b278:106943-107141, ilyas2022saga#b193:74317-74551, ilyas2022saga#b19:5161-5761, ilyas2022saga#b190:73780-73974, nasa_oig_ig_12_012#b294:85604-85799, nasa_oig_ig_12_012#b282:82300-83324, nasa_oig_ig_12_012#b16:3772-5016, doc_nasa_swe_072_1#b74:5796-5952, doc_nasa_swe_072_1#b108:8851-9238, doc_nasa_swe_072_1#b150:19336-19505, doc_premis_3_0_1#b201:71544-71568, doc_premis_3_0_1#b101:38931-39392, doc_premis_3_0_1#b371:109278-109365, doc_w3c_prov_o_1#b12:2107-2396, xiong2026alma#b3:131-1629, xiong2026alma#b179:72281-72558, xiong2026alma#b49:28464-28895, zhao2024expel#b237:69417-69734, zhao2024expel#b70:30760-31481, zhao2024expel#b238:69736-70285, liang2026skillnet#b349:130796-131155, liang2026skillnet#b250:106955-107550, liang2026skillnet#b243:104913-105246, li2024kgllm#b39:10945-10966, li2024kgllm#b113:33138-33305, li2024kgllm#b22:6012-6208, clark2014micropublications#b456:105744-105878, clark2014micropublications#b533:118488-118611, clark2014micropublications#b524:116906-117012, doc_omg_sysml_v2_1#b2883:699115-699469, doc_omg_sysml_v2_1#b2964:709757-710045, doc_omg_sysml_v2_1#b4054:892311-892736, zhuge2024agentjudge#b133:42533-42778, zhuge2024agentjudge#b225:61153-61326, zhuge2024agentjudge#b159:47367-47492, arxiv_2104_03986#b241:87205-87439, arxiv_2104_03986#b225:81959-82215, arxiv_2104_03986#b228:82655-83204, adler2021incremental#meta, fuchss2025lissa#b45:13953-14007, fuchss2025lissa#b209:80866-81005, li2024selfroute#b77:26188-26229, li2024selfroute#b85:29628-29914, li2024selfroute#b78:26231-26725
+- library receipt: query "knowledge supersede retire stale" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2601_01885#p4:115:4439-4535, lesson:2026-02-22_arXiv_2601_01885#p13:414:538-1053, lesson:2026-02-22_arXiv_2601_01885#p17:560:2123-2432, lesson:2026-05-23_arXiv_2509_04696#p3:84:1350-2078, lesson:2026-05-23_arXiv_2509_04696#p3:62:273-286, lesson:2026-05-23_arXiv_2509_04696#p1:12:592-1057, lesson:2026-07-04_arXiv_2606_10209#p9:136:2200-2228, lesson:2026-07-04_arXiv_2606_10209#p9:146:3738-4410, lesson:2026-07-04_arXiv_2606_10209#p3:30:2794-2859, lesson:2026-05-09_10_1145_3805621_3807648#p9:206:144-363, lesson:2026-05-09_10_1145_3805621_3807648#p9:218:4719-5830, lesson:2026-02-22_arXiv_2503_22732#p40:1080:542-1966, lesson:2026-02-22_arXiv_2503_22732#p17:349:5115-5295, lesson:2026-02-22_arXiv_2507_20534#p5:183:821-1236, lesson:2026-02-22_arXiv_2508_15144#p23:493:1991-2365, lesson:2026-04-13_arXiv_2507_15330#p4:77:2751-3072, lesson:2026-04-13_arXiv_2507_15330#p6:101:4574-4749, lesson:2026-04-13_arXiv_2507_15330#p8:135:2421-3272, lesson:2026-06-17_arXiv_2304_09572#p12:175:956-1187, lesson:2026-06-17_arXiv_2304_09572#p2:15:4091-4347, lesson:2024-11-04_10_6028_nist_ai_600_1#p45:634:1923-2241, lesson:2026-06-14_arXiv_2604_00186#p21:210:1481-2139, lesson:2026-02-11_10_17016_feds_2025_044#p38:321:22-154, lesson:2026-02-11_10_17016_feds_2025_044#p39:389:535-669, lesson:2026-02-11_10_17016_feds_2025_044#p40:403:22-154, lesson:2026-02-22_arXiv_2507_05257#p6:70:2434-3601, lesson:2026-02-22_arXiv_2507_05257#p24:316:2342-3158, lesson:2026-02-22_arXiv_2507_05257#p20:248:46-1155, lesson:2026-02-22_arXiv_2601_03515#p27:814:6179-6670, lesson:2026-02-22_arXiv_2601_03515#p27:811:6029-6072, lesson:2026-02-22_arXiv_2601_03515#p5:165:2813-2822, lesson:2026-02-22_arXiv_2508_03341#p21:461:0-816, lesson:2026-02-22_arXiv_2508_03341#p11:242:3932-4289, lesson:2026-02-22_arXiv_2508_03341#p11:237:2631-3107, lesson:2026-02-22_arXiv_2505_12348#p2:43:1361-1535, lesson:2026-02-22_arXiv_2505_12348#p18:410:409-1206, lesson:2026-02-22_arXiv_2505_12348#p18:409:397-407, lesson:2026-03-22_arXiv_2512_12818#p14:246:1930-2407, lesson:2026-03-22_arXiv_2512_12818#p2:15:851-1860, lesson:2026-03-22_arXiv_2512_12818#p16:283:1602-2099, lesson:2026-02-22_arXiv_2502_05453#p465:7027:204-606, lesson:2026-02-22_arXiv_2502_05453#p453:6846:273-678, lesson:2026-02-22_arXiv_2502_05453#p460:6959:204-609, lesson:2026-02-22_arXiv_2311_05657#p12:201:0-312, lesson:2026-02-22_arXiv_2311_05657#p16:277:56-181, lesson:2026-02-22_arXiv_2311_05657#p15:261:1315-1968, lesson:2026-02-21_arXiv_2509_24704#p14:247:1864-2106, lesson:2026-02-21_arXiv_2509_24704#p2:40:520-529
+<All keys matched successfully>
+<All keys matched successfully>
+EXIT=0
+
+$ seldon prior-art search --internal 'just in time retrieval point of use'
+internal search: 'just in time retrieval point of use'  (4 hit(s), 9.685 s)
+  seldon@f2411c88208b: 788 file(s)
+  squiddy@6f5d8185bf83: 1426 file(s)
+  ai-readiness-kg@82a50596a7e8: 163 file(s)
+  arnold@d7c0e9e0e843: 537 file(s), 2 untracked read from disk
+  icsp_notebook@6307e3ec0360: 148 file(s)
+  wintermute@2a78c392f4d9: 228 file(s)
+  workbench-audit@tree:c03bc86: 16 file(s), 16 untracked read from disk
+  hazbrief-mcp@b0c6a0b87c22: 709 file(s)
+  aacps-ai-policy@ab6f538e6872: 12 file(s)
+  critical-thinking-ai@f8d1bfffc990: 28 file(s)
+  factory@173a619a0871: 241 file(s)
+     7.065  factory:docs/se/strs.md:204  (lines 204-234)
+     6.833  factory:docs/se/strs.md:84  (lines 84-120)
+     4.821  hazbrief-mcp:docs/decisions/REGISTER.md:10  (lines 10-989)
+     3.443  squiddy:docs/decisions/REGISTER.md:9  (lines 9-1349)
+
+Receipts:
+- internal receipt: query "just in time retrieval point of use" | repo seldon@f2411c88208b580f1d3f823ed182ba32ba364f2e | hits none
+- internal receipt: query "just in time retrieval point of use" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits docs/decisions/REGISTER.md:9
+- internal receipt: query "just in time retrieval point of use" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "just in time retrieval point of use" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "just in time retrieval point of use" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "just in time retrieval point of use" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "just in time retrieval point of use" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "just in time retrieval point of use" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits docs/decisions/REGISTER.md:10
+- internal receipt: query "just in time retrieval point of use" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "just in time retrieval point of use" | repo critical-thinking-ai@f8d1bfffc990ef5956cdbd4616ba96575aa66dee | hits none
+- internal receipt: query "just in time retrieval point of use" | repo factory@173a619a0871365cd664a0cda1053bdae3037434 | hits docs/se/strs.md:204, docs/se/strs.md:84
+EXIT=0
+
+$ seldon prior-art search --library 'just in time retrieval point of use'
+library search: 'just in time retrieval point of use'  (53 hit(s), 64.714 s)
+  graph seldon-biblio (own): release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382..., 53 row(s)
+    doc_omg_sysml_v2_1  'Representation of a time instant quantity. Also known as instant (of time) or point in time.'
+    fuchss2025lissa  '1) Retrieval-Only: A baseline approach for all our TLR tasks is the retrieval-only approach. This approach does not use '
+    yu2026multiagentmemory  'Longer context windows: Suites like RULER [12] emphasize reasoning over long histories, not just retrieval.'
+    zhao2024expel  'Retrieval Augmented Generation (RAG): Retrieval allows LLMs to access databases, mitigating hallucinations (Li et al. 20'
+    doc_premis_3_0_1  'Semantic unit; 1.5.5.3 dateCreatedByApplication\nSemantic components; None\nDefinition; The actual or approximate date and'
+    xiong2026alma  'Trajectory Retrieval. A straightforward but strong baseline that retrieves similar trajectories (Park et al., 2023; Xu e'
+    liang2026skillnet  'At task time, routing uses the retrieval indexes and typed relation graph to identify the candidate set and evidence ava'
+    liu2024lostmiddle  'Following past work on NaturalQuestions-Open (Izacard et al., 2021; Izacard and Grave, 2021, inter alia ), we use a Wiki'
+    doc_who_trs1033_annex4_1  '■■ ensuring time accuracy of the system generating the record, accurately configuring and verifying time zone and time s'
+    clark2014micropublications  'The Use Cases in Figure 2 ,  with their motivations and uses, are described below. For each one we  show  a  motivation,'
+    doc_w3c_prov_o_1  "Restated prov:hadRole's domain to 'Association or InstantaneousEvent' \n instead of the original that enumerated the subc"
+    zhuge2024agentjudge  '1. The time spent is close to the time limit.'
+    doc_omg_kerml_1  'If either point1 or point2 occurs within the other, then the displacementVector is the zero vector. (point1.spaceTimeEnc'
+    doc_sw_madr_1  '* Adapt `docs/Gemfile` to use newer just-the-docs version. Thereby check <https://github.com/just-the-docs/just-the-docs'
+    gotel1994traceability  'This finding implies that both eager and lazy generation  of project  information  is  required.  By  eager,  we  mean  '
+    nygard2011adr  'We will use a format with just a few parts, so each document is easy\nto digest. The format has just a few parts.'
+    li2024selfroute  'Retrieval augmented generation (RAG) has been shown to be a both effective and efficient approach for large language mod'
+    amodei2016concrete  "[91] Song Liu et al. 'Change-point detection in time-series data by relative density-ratio estimation'. In: Neural Netwo"
+    doc_rfc9162_1  '   timestamp is the date and time at which the certificate or\n   precertificate was accepted by the log, in the form of '
+    doc_sw_autoresearch_1  '6. You\'ll want to most likely use `WINDOW_PATTERN` of just "L", because "SSSL" uses alternating banded attention pattern'
+  graph library (shared): release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795..., 49 row(s)
+    lesson:2026-02-22_arXiv_2510_04851  'retrieve only the most relevant past subtask traces. This just-in-time  retrieval provides more precise execution guidan'
+    lesson:2026-02-22_arXiv_2410_10813  'Table 4: Retrieval performance on the temporal reasoning subset of LONGMEMEVALM. Time-aware query expansion significantl'
+    lesson:2026-06-16_arXiv_2505_00039  'To support the three query patterns exemplified above (point-in-time retrieval; hierarchical impact analysis;  provenanc'
+    lesson:2026-02-22_arXiv_2508_03341  'The inference-time use of memory is largely orthog-onal to its construction procedures in Section 3.2  and Section 3.3. '
+    lesson:2026-05-23_arXiv_2505_24163  'real-time web retrieval mechanism becomes ineffective when handling internal'
+    lesson:2026-05-09_arXiv_2604_01707  'Time Retrieval'
+    lesson:2026-02-22_arXiv_2506_05813  'Memory Retrieval. The system implements dual  retrieval modes for different contexts:  1. Solver-time retrieval: During '
+    lesson:2026-03-03_arXiv_2502_11371  'Table 4: The time and storage analysis on MultiHop-RAG.  Method Construction Time (s) Retrieval time (s) Storage  RAG 13'
+    lesson:2026-02-22_arXiv_2409_20163  'Answer(Retrieval): [0, 1, 2, 3]  Time: April 5, 2024, Friday 07:27  25'
+    lesson:2026-02-22_arXiv_2404_10981  '28: Final Synthesis  29: 𝑦𝑓 𝑖𝑛𝑎𝑙 ← SynthesizeResults({𝑦1, 𝑦2, . . . , 𝑦𝑖 }) // Merge results  30: return 𝑦𝑓 𝑖𝑛𝑎𝑙  inform'
+    lesson:2026-02-22_arXiv_2506_01391  'long_press coordinate = (x, y), time {"POINT":[x,y],"duration":  time*1000}'
+    lesson:2026-02-22_arXiv_2406_14884  'Action Input : {" starting_point ": " New York " , " end_point ": "  London " , " estimated_time ": "7 o\' clock on April'
+    lesson:2026-02-22_arXiv_2504_13171  'Sleep-time compute. During sleep-time we are given the context c but not the query q. Using just this  context c, we can'
+    lesson:2026-03-21_arXiv_2510_05381  'using it to solve the problem (Wu et al., 2024c;  Kuratov et al., 2024; Li et al., 2024a; Zhang et al.,  2025b, inter al'
+    lesson:2026-02-22_arXiv_2212_10509  'IRCoT, by construction, produces a CoT as a part of its  retrieval process. Thus, instead of having a separate post-hoc '
+    lesson:2026-08-25_arXiv_2606_08317  'Workload Fit and Adoption Context: IMDBs are reserved   for latency-critical applications where sub-millisecond   respon'
+    lesson:2026-02-22_arXiv_2310_02172  'Retrieval To motivate our design, we begin with a discussion of the memory retrieval process.  Since the manner of retri'
+    lesson:2026-02-22_arXiv_2410_14052  'retrieved data; and (3) Temporal queries, analyzing time-related information to determine event  sequences. Here, we com'
+    lesson:2026-04-12_arXiv_1911_02150  'term is the easier one - we can just use a larger batch  size, memory size permitting.'
+    lesson:2026-05-09_10_18653_v1_2025_findings_acl_972  'Figure 11: Prompt for Time-aware Memorization.  Figure 12: Prompt for memory retrieval.  Figure 13: Prompt for generatin'
+
+Receipts:
+- library receipt: query "just in time retrieval point of use" | graph seldon-biblio | release seldon_biblio_graph_20261111_sel037_2026-11-11.json sha256:076422bb8382009ff8c0105c7ae07dd9b2f2a86b7ff7fd24b4674e219c6b7b4c | rows doc_omg_sysml_v2_1#b8513:1124019-1124111, doc_omg_sysml_v2_1#b8525:1124306-1124580, doc_omg_sysml_v2_1#b8556:1125471-1125719, fuchss2025lissa#b116:34849-35317, fuchss2025lissa#b75:22797-23325, fuchss2025lissa#b74:22061-22795, yu2026multiagentmemory#b21:1237-1344, yu2026multiagentmemory#b48:7344-7662, yu2026multiagentmemory#b34:3673-4061, zhao2024expel#b20:6365-6873, zhao2024expel#b173:56124-56648, zhao2024expel#b108:44429-44573, doc_premis_3_0_1#b470:178173-179676, doc_premis_3_0_1#b299:95539-96183, doc_premis_3_0_1#b563:255159-256165, xiong2026alma#b41:23802-24147, xiong2026alma#b342:106665-107077, xiong2026alma#b22:15400-16071, liang2026skillnet#b169:69959-70282, liang2026skillnet#b182:73067-73567, liang2026skillnet#b162:67728-68013, liu2024lostmiddle#b160:50136-50423, liu2024lostmiddle#b132:43661-43828, liu2024lostmiddle#b67:20868-21404, doc_who_trs1033_annex4_1#b1237:346477-346700, doc_who_trs1033_annex4_1#b1073:317209-317339, doc_who_trs1033_annex4_1#b1285:357451-357540, clark2014micropublications#b89:27884-28278, clark2014micropublications#b114:35281-35537, clark2014micropublications#b400:96164-96273, doc_w3c_prov_o_1#b2523:180428-180650, doc_w3c_prov_o_1#b41:5231-5290, doc_w3c_prov_o_1#b44:5333-5410, zhuge2024agentjudge#b335:88457-88502, zhuge2024agentjudge#b378:107745-108159, zhuge2024agentjudge#b113:35378-35761, doc_omg_kerml_1#b5541:816382-817481, doc_omg_kerml_1#b5528:815852-816128, doc_omg_kerml_1#b4641:773588-773791, doc_sw_madr_1#b34:4337-4499, doc_sw_madr_1#b36:4554-4634, doc_sw_madr_1#b33:4310-4335, gotel1994traceability#b114:38376-39079, gotel1994traceability#b34:7910-8302, gotel1994traceability#b109:35798-36638, nygard2011adr#b40:3328-3440, li2024selfroute#b8:1287-1694, li2024selfroute#b103:33256-33342, li2024selfroute#b18:5118-5840, amodei2016concrete#b241:100759-100904, amodei2016concrete#b230:99026-99195, doc_rfc9162_1#b253:44300-44695, doc_sw_autoresearch_1#b34:7361-7527
+- library receipt: query "just in time retrieval point of use" | graph library | release library_graph_20261203_sq178_relocate_2026-12-03.json sha256:c290ca440795e652234dac62f04630fdb3028b16a125a6390b14a9d397759e33 | rows lesson:2026-02-22_arXiv_2510_04851#p4:110:5053-5236, lesson:2026-02-22_arXiv_2510_04851#p4:111:5238-5647, lesson:2026-02-22_arXiv_2410_10813#p10:195:46-241, lesson:2026-02-22_arXiv_2410_10813#p9:192:2511-3700, lesson:2026-02-22_arXiv_2410_10813#p24:415:2589-2819, lesson:2026-06-16_arXiv_2505_00039#p18:146:34-369, lesson:2026-06-16_arXiv_2505_00039#p14:97:192-790, lesson:2026-06-16_arXiv_2505_00039#p21:177:690-1124, lesson:2026-02-22_arXiv_2508_03341#p5:80:2957-3229, lesson:2026-02-22_arXiv_2508_03341#p2:9:0-124, lesson:2026-02-22_arXiv_2508_03341#p17:357:706-804, lesson:2026-05-23_arXiv_2505_24163#p2:29:3218-3294, lesson:2026-05-09_arXiv_2604_01707#p12:379:895-909, lesson:2026-05-09_arXiv_2604_01707#p24:748:22-799, lesson:2026-05-09_arXiv_2604_01707#p4:133:1371-1669, lesson:2026-02-22_arXiv_2506_05813#p5:99:2929-3266, lesson:2026-02-22_arXiv_2506_05813#p5:103:3314-3475, lesson:2026-03-03_arXiv_2502_11371#p6:153:750-882, lesson:2026-03-03_arXiv_2502_11371#p14:293:2218-2623, lesson:2026-03-03_arXiv_2502_11371#p6:157:988-1853, lesson:2026-02-22_arXiv_2409_20163#p25:492:1440-1510, lesson:2026-02-22_arXiv_2409_20163#p24:473:1659-1725, lesson:2026-02-22_arXiv_2409_20163#p24:466:909-1073, lesson:2026-02-22_arXiv_2404_10981#p14:186:1511-2678, lesson:2026-02-22_arXiv_2404_10981#p26:329:3472-3925, lesson:2026-02-22_arXiv_2404_10981#p12:128:2225-3169, lesson:2026-02-22_arXiv_2506_01391#p17:284:1843-1918, lesson:2026-02-22_arXiv_2506_01391#p20:324:1265-1433, lesson:2026-02-22_arXiv_2506_01391#p20:331:2089-2279, lesson:2026-02-22_arXiv_2406_14884#p16:289:4921-5067, lesson:2026-02-22_arXiv_2406_14884#p16:283:4379-4575, lesson:2026-02-22_arXiv_2504_13171#p4:50:1200-1445, lesson:2026-02-22_arXiv_2504_13171#p4:59:1961-2088, lesson:2026-02-22_arXiv_2504_13171#p4:64:2292-2398, lesson:2026-03-21_arXiv_2510_05381#p1:14:3509-4658, lesson:2026-03-21_arXiv_2510_05381#p2:18:2051-3438, lesson:2026-02-22_arXiv_2212_10509#p5:91:4553-4861, lesson:2026-02-22_arXiv_2212_10509#p2:23:1055-1341, lesson:2026-08-25_arXiv_2606_08317#p9:111:212-756, lesson:2026-08-25_arXiv_2606_08317#p15:320:1762-2706, lesson:2026-08-25_arXiv_2606_08317#p9:114:828-1483, lesson:2026-02-22_arXiv_2310_02172#p15:240:0-215, lesson:2026-02-22_arXiv_2310_02172#p4:61:3657-4173, lesson:2026-02-22_arXiv_2410_14052#p19:316:79-394, lesson:2026-02-22_arXiv_2410_14052#p5:111:2181-2513, lesson:2026-04-12_arXiv_1911_02150#p4:58:2336-2422, lesson:2026-05-09_10_18653_v1_2025_findings_acl_972#p14:146:0-164, lesson:2026-05-09_10_18653_v1_2025_findings_acl_972#p3:33:2091-2682, lesson:2026-05-09_10_18653_v1_2025_findings_acl_972#p4:45:2232-2364
+<All keys matched successfully>
+<All keys matched successfully>
+EXIT=0
+

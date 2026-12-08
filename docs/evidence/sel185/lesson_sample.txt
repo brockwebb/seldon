@@ -1,0 +1,52 @@
+pairs available: 270; sampled 12, seed 185
+
+## factory FAC-189 edited decisions.md
+   lesson in cc_tasks/2026-12-02_fac_180_his_voice_corpus_is_assembled_from_his_own_words_and_the_measu_RESULT.md
+   > (`tests/test_fac72.py` F-19), and `decisions.md` F-049 lists it as a form-1 journal (`tests/test_fac69_bank.py`
+
+## factory FAC-256 edited scripts/age_watch.py
+   lesson in cc_tasks/2026-12-03_DIAG-007_why_idle_slot_overlap_keeps_waiting_diagnosed_read_only_RESULT.md
+   > `scripts/age_watch.py` `episode_key()` (lines 951 to 953) does not name the holder, and the tick's raise loop
+
+## squiddy None edited docs/EXTRACTION_DESIGN_SPEC.md
+   lesson in cc_tasks/2026-11-29_REVIEW-002_review_468_changed_lines_of_squiddy_code_merged_since_0d4e4587_RESULT.md
+   > - **No change to an extraction path,** so `docs/EXTRACTION_DESIGN_SPEC.md` is not amended. `_stream` is the factory's
+
+## seldon SEL-060 edited seldon.yaml
+   lesson in cc_tasks/2026-09-04_related_terms_parser_regression_SUBRESULT.md
+   > 5. **`seldon.yaml:16` hardcodes an absolute vocabulary source path**
+   > `seldon.yaml` is outside this lane's scope.
+
+## factory FAC-237 edited scripts/age_watch.py
+   lesson in cc_tasks/2026-12-04_DIAG-010_why_the_failure_class_kind_check_unrunnable_bad_option_recurs_diagnosed_read_only_RESULT.md
+   > - The trigger counts a disposed kind's tasks from 00:00Z of the disposition's day (`scripts/age_watch.py:1938-1940`).
+
+## hazbrief-mcp HB-241 edited CLAUDE.md
+   lesson in cc_tasks/2026-11-06_HB-122_the_1991_evaluation_reparsed_by_ocr_and_every_held_text_never_extracted_is_extracted_under_the_kits_band_RESULT.md
+   > hazbrief tracks (`corpus/text_records.json`, `factory/records/*`), against `~/GitHub/CLAUDE.md` 6.1.
+
+## factory REVIEW-016 edited scripts/coordinator_tick.py
+   lesson in cc_tasks/2026-12-03_DIAG-007_why_idle_slot_overlap_keeps_waiting_diagnosed_read_only_RESULT.md
+   > (`scripts/coordinator_tick.py` lines 2980 to 3019) appends an entry per item without de-duplicating a shared key. One
+
+## factory FAC-203 edited scripts/coordinator_tick.py
+   lesson in cc_tasks/2026-12-03_DIAG-007_why_idle_slot_overlap_keeps_waiting_diagnosed_read_only_RESULT.md
+   > (`scripts/coordinator_tick.py` lines 2980 to 3019) appends an entry per item without de-duplicating a shared key. One
+
+## seldon SEL-045R edited seldon.yaml
+   lesson in cc_tasks/2026-09-04_related_terms_parser_regression_SUBRESULT.md
+   > 5. **`seldon.yaml:16` hardcodes an absolute vocabulary source path**
+   > `seldon.yaml` is outside this lane's scope.
+
+## factory FAC-131 edited templates/review_task.md
+   lesson in cc_tasks/2026-11-30_OODA-095_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md
+   > (`templates/review_task.md` checks use no variable). The cause is the tool's registration, so under DN-006 the
+
+## factory FAC-166 edited templates/review_task.md
+   lesson in cc_tasks/2026-11-30_OODA-095_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md
+   > (`templates/review_task.md` checks use no variable). The cause is the tool's registration, so under DN-006 the
+
+## seldon SEL-043 edited seldon/core/dispatch.py
+   lesson in cc_tasks/2026-10-22_STATION-001_a_check_runs_the_projects_declared_interpreter_RESULT.md
+   > condition): it also needed 5 lines in `seldon/core/dispatch.py`. See above.
+
