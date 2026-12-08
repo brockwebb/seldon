@@ -1,0 +1,5 @@
+# Rebuildable intermediates (tools/rebuild.sh writes them from the committed readings); about 2 MB of JSON.
+# data/all.json (the classification), data/size.json and data/check_report.json are committed.
+data/compare.json
+data/blind_merged.json
+data/cite_check.json

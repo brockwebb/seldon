@@ -1,0 +1,6287 @@
+{
+ "labels": {
+  "suite_now_test_s": [
+   "COMPUTED",
+   10194
+  ],
+  "suite_now_wall_s": [
+   "COMPUTED",
+   1773
+  ],
+  "parallelism": [
+   "COMPUTED",
+   5.75
+  ],
+  "scaffold_now_test_s": [
+   "COMPUTED",
+   7181
+  ],
+  "nonscaffold_now_test_s": [
+   "COMPUTED",
+   3013
+  ],
+  "scaffold_tests": [
+   "COMPUTED",
+   1579
+  ],
+  "tests_move": [
+   "COMPUTED",
+   1084
+  ],
+  "tests_stay": [
+   "COMPUTED",
+   495
+  ],
+  "moves_now_s": [
+   "COMPUTED",
+   1286
+  ],
+  "stays_now_s": [
+   "COMPUTED",
+   5894
+  ],
+  "rule_halves_added": [
+   "COMPUTED",
+   340
+  ],
+  "by_class_and_move": [
+   "COMPUTED",
+   {
+    "R1|stays": 182,
+    "R1|moves": 859,
+    "R2|stays": 158,
+    "R2|moves": 225,
+    "W|stays": 95,
+    "W-adapter|stays": 59,
+    "unknown|stays": 1
+   }
+  ],
+  "scaffold_end_test_s_high": [
+   "ASSUMED (seam 2 predicted, rule time measured)",
+   5484
+  ],
+  "suite_end_test_s_high": [
+   "ASSUMED",
+   8497
+  ],
+  "suite_end_wall_min_high": [
+   "ASSUMED (parallelism of SEL-186 held)",
+   24.6
+  ],
+  "suite_after_seam2_only_test_s_high": [
+   "ASSUMED",
+   9429
+  ],
+  "suite_after_seam2_only_wall_min_high": [
+   "ASSUMED",
+   27.3
+  ],
+  "scaffold_end_test_s_low": [
+   "ASSUMED (seam 2 predicted, rule time measured)",
+   5434
+  ],
+  "suite_end_test_s_low": [
+   "ASSUMED",
+   8448
+  ],
+  "suite_end_wall_min_low": [
+   "ASSUMED (parallelism of SEL-186 held)",
+   24.5
+  ],
+  "suite_after_seam2_only_test_s_low": [
+   "ASSUMED",
+   9349
+  ],
+  "suite_after_seam2_only_wall_min_low": [
+   "ASSUMED",
+   27.1
+  ],
+  "longest_staying_test_s": [
+   "COMPUTED",
+   151.2
+  ],
+  "share_tests_move": [
+   "COMPUTED",
+   0.687
+  ],
+  "share_scaffold_seconds_move": [
+   "COMPUTED",
+   0.179
+  ],
+  "suite_end_test_s_mid": [
+   "ASSUMED",
+   8472
+  ],
+  "r5_suite_end_test_s_high": [
+   "ASSUMED (R5 consolidation)",
+   5142
+  ],
+  "r5_suite_end_wall_min_high": [
+   "ASSUMED (R5 consolidation)",
+   14.9
+  ],
+  "r5_suite_end_test_s_low": [
+   "ASSUMED (R5 consolidation)",
+   5127
+  ],
+  "r5_suite_end_wall_min_low": [
+   "ASSUMED (R5 consolidation)",
+   14.9
+  ],
+  "r5_suite_end_test_s_mid": [
+   "ASSUMED",
+   5134
+  ],
+  "one_function_median_now_s": [
+   "COMPUTED",
+   976
+  ],
+  "one_function_median_now_s_wall_min": [
+   "COMPUTED",
+   2.8
+  ],
+  "one_function_median_end_s": [
+   "ASSUMED",
+   734
+  ],
+  "one_function_median_end_s_wall_min": [
+   "ASSUMED",
+   2.1
+  ],
+  "one_function_median_r5_end_s": [
+   "ASSUMED",
+   367
+  ],
+  "one_function_median_r5_end_s_wall_min": [
+   "ASSUMED",
+   1.1
+  ],
+  "one_function_count": [
+   "COMPUTED",
+   438
+  ],
+  "one_function_quartiles_r5_end_s": [
+   "ASSUMED",
+   [
+    23,
+    367,
+    1915
+   ]
+  ],
+  "one_function_quartiles_end_s": [
+   "ASSUMED",
+   [
+    71,
+    734,
+    4485
+   ]
+  ],
+  "one_function_quartiles_now_s": [
+   "COMPUTED",
+   [
+    97,
+    976,
+    5529
+   ]
+  ],
+  "r5_typical_rule_change_select_end_s_median": [
+   "ASSUMED",
+   3338
+  ],
+  "r5_typical_rule_change_select_end_wall_min_median": [
+   "ASSUMED",
+   9.7
+  ],
+  "moves_already_under_half_second": [
+   "COMPUTED",
+   [
+    800,
+    26.0
+   ]
+  ],
+  "two_claim_stays": [
+   "COMPUTED",
+   [
+    340,
+    3669
+   ]
+  ],
+  "typical_rule_change_select_end_s_median": [
+   "ASSUMED",
+   6560
+  ],
+  "typical_rule_change_select_end_wall_min_median": [
+   "ASSUMED",
+   19.0
+  ],
+  "typical_rule_change_select_now_s_median": [
+   "COMPUTED",
+   8244
+  ]
+ },
+ "stages": {
+  "controls and limits": {
+   "tests": 282,
+   "seconds_now": 1371.2,
+   "by_class": {
+    "R2": 22,
+    "R1": 245,
+    "W": 6,
+    "W-adapter": 9
+   },
+   "by_class_s": {
+    "R1": 519.4,
+    "R2": 329.0,
+    "W": 304.9,
+    "W-adapter": 217.9
+   },
+   "move_n": 238,
+   "move_s_now": 263.9,
+   "move_r1_n": 219,
+   "move_r2_n": 19,
+   "move_r1_s": 89.8,
+   "move_r2_s": 174.1,
+   "stay_n": 44,
+   "stay_s_now": 1107.3,
+   "saving_now_terms": 259.6,
+   "saving_after_seam2": [
+    211.8,
+    216.8
+   ],
+   "files_move": {
+    "test_sel120_home_writers.py": 29,
+    "test_sel070_part_b.py": 21,
+    "test_sel062_part_a.py": 20,
+    "test_sel128_evidence_env_and_task.py": 18,
+    "test_sel054_identity_and_controls.py": 16,
+    "test_sel073_part_a.py": 16,
+    "test_sel080_part_a.py": 14,
+    "test_sel065_seven_filings.py": 13,
+    "test_sel115_network_gate.py": 11,
+    "test_sel116_zero_spend_ceiling.py": 11,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 10,
+    "test_sel087_part_a.py": 9,
+    "test_sel098_optimistic_launch.py": 9,
+    "test_dispatch_parallel_held.py": 8,
+    "test_sel101_part_a.py": 8,
+    "test_dispatch_disk.py": 5,
+    "test_sel113_held_to_one_lane.py": 4,
+    "test_sel034_terminal_task_stops_session.py": 3,
+    "test_sel042_stopped_session_never_merges.py": 3,
+    "test_dispatch_stuck_and_journal.py": 2,
+    "test_sel070_part_a.py": 2,
+    "test_cadence_pass.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel094_lock_times.py": 1,
+    "test_sel135_landed_sweep_and_finish_path.py": 1
+   },
+   "files_stay": {
+    "test_sel054_identity_and_controls.py": 5,
+    "test_sel080_part_a.py": 5,
+    "test_sel115_network_gate.py": 5,
+    "test_sel120_home_writers.py": 5,
+    "test_sel094_lock_times.py": 4,
+    "test_sel101_part_a.py": 4,
+    "test_sel062_part_a.py": 3,
+    "test_sel087_part_a.py": 3,
+    "test_sel184_the_probes_stand_in_gives_the_real_probes_result.py": 3,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 2,
+    "test_friction002_stop_hook_gate.py": 1,
+    "test_sel034_terminal_task_stops_session.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel070_part_b.py": 1,
+    "test_sel073_part_a.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_controls_gate",
+    "seldon/commands/dispatch.py:_pass",
+    "seldon/commands/dispatch.py:_read_egress",
+    "seldon/commands/dispatch.py:_read_egress_of",
+    "seldon/commands/dispatch.py:_record_limits",
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/commands/dispatch.py:dispatch_once",
+    "seldon/commands/dispatch.py:egress_outside",
+    "seldon/commands/dispatch.py:guard_paths",
+    "seldon/commands/dispatch_stations.py:inspect_in_flight",
+    "seldon/commands/dispatch_stations.py:tool_gate_command",
+    "seldon/core/controls.py:_expand",
+    "seldon/core/controls.py:_home_write",
+    "seldon/core/controls.py:_line_home_change",
+    "seldon/core/controls.py:_record_network_refused",
+    "seldon/core/controls.py:_resolve_literal",
+    "seldon/core/controls.py:_stack_move",
+    "seldon/core/controls.py:_stack_operand_move",
+    "seldon/core/controls.py:_went_wrong",
+    "seldon/core/controls.py:egress_outside",
+    "seldon/core/controls.py:enforcing_code_digest",
+    "seldon/core/controls.py:guard_controls",
+    "seldon/core/controls.py:host_allowed",
+    "seldon/core/controls.py:limits_spec",
+    "seldon/core/controls.py:network_controls",
+    "seldon/core/controls.py:network_refusal",
+    "seldon/core/controls.py:own_task_refusal",
+    "seldon/core/controls.py:planted_requests",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/controls.py:simple_commands",
+    "seldon/core/controls.py:spec_fingerprint",
+    "seldon/core/controls.py:spend_control",
+    "seldon/core/controls.py:spend_look_control",
+    "seldon/core/controls.py:try_limits",
+    "seldon/core/dispatch.py:_load_allow",
+    "seldon/core/dispatch.py:disk_in_run",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:load_evidence_env_names",
+    "seldon/core/dispatch.py:lock_journal_path",
+    "seldon/core/hive.py:_parse",
+    "seldon/core/hive.py:load_hive",
+    "seldon/core/hive.py:mint",
+    "seldon/core/hive.py:record",
+    "seldon/core/hive.py:session_env",
+    "seldon/core/lane.py:load_protected",
+    "seldon/core/optimistic.py:reading",
+    "seldon/core/optimistic.py:state",
+    "seldon/core/prune.py:SpendGuard",
+    "seldon/core/prune.py:charge",
+    "seldon/core/qc.py:parallel_findings",
+    "seldon/core/qc.py:parallel_opted_in",
+    "seldon/core/qc.py:repository_name",
+    "seldon/core/stations.py:inspect",
+    "seldon/core/stations.py:load_stations_config",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/core/stations.py:stations_live",
+    "seldon/core/stations.py:stop_gate",
+    "seldon/core/stations.py:terminal_stop_due",
+    "seldon/core/stations.py:terminal_transition"
+   ],
+   "reach_units": 164,
+   "select_now_s": 8492,
+   "select_now_share": 0.833,
+   "select_end_s": 6804,
+   "select_end_share": 0.803,
+   "select_end_wall_min": 19.7,
+   "seeds": [
+    "S01",
+    "S04",
+    "S05",
+    "S11",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3470,
+   "r5_select_end_share": 0.676,
+   "select_nonscaffold_s": 1491,
+   "one_function_median": {
+    "now_s": 5425,
+    "end_s": 4368,
+    "r5_end_s": 1870
+   }
+  },
+  "sweep and reconcile": {
+   "tests": 121,
+   "seconds_now": 851.2,
+   "by_class": {
+    "W": 15,
+    "R2": 67,
+    "R1": 39
+   },
+   "by_class_s": {
+    "R1": 106.2,
+    "R2": 439.8,
+    "W": 305.3
+   },
+   "move_n": 58,
+   "move_s_now": 150.0,
+   "move_r1_n": 25,
+   "move_r2_n": 33,
+   "move_r1_s": 25.1,
+   "move_r2_s": 125.0,
+   "stay_n": 63,
+   "stay_s_now": 701.2,
+   "saving_now_terms": 147.6,
+   "saving_after_seam2": [
+    112.0,
+    115.3
+   ],
+   "files_move": {
+    "test_sel073_part_b.py": 13,
+    "test_sel112_sweep_keeps_the_branch.py": 12,
+    "test_sel069_r50_desktop_write_reconciled.py": 11,
+    "test_dispatch_launch.py": 5,
+    "test_friction001_reconcile.py": 2,
+    "test_friction001_redrive.py": 2,
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 2,
+    "test_sel114_promotion.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_attr001_union_attribute.py": 1,
+    "test_desk004r_tool_commits_what_it_writes.py": 1,
+    "test_disp002_allow.py": 1,
+    "test_sel040_interrupted_session_resumed.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel096_withdrawn_lines.py": 1,
+    "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py": 1
+   },
+   "files_stay": {
+    "test_dispatch_own_record.py": 8,
+    "test_sel112_sweep_keeps_the_branch.py": 7,
+    "test_friction001_reconcile.py": 5,
+    "test_sel034_kept_worktree_events.py": 4,
+    "test_sel069_r50_desktop_write_reconciled.py": 4,
+    "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py": 4,
+    "test_disp002_allow.py": 3,
+    "test_dispatch_launch.py": 3,
+    "test_friction001_redrive.py": 3,
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 3,
+    "test_sel073_part_b.py": 3,
+    "test_desk004r_tool_commits_what_it_writes.py": 2,
+    "test_dispatch_stuck_and_journal.py": 2,
+    "test_sel081_store_lock_and_reconcile.py": 2,
+    "test_sel114_supervisor_lost.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_attr001_union_attribute.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel096_withdrawn_lines.py": 1,
+    "test_sel111_return_closes_at_merge.py": 1,
+    "test_sel113_held_to_one_lane.py": 1,
+    "test_worktree_shared_state.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_declare_union",
+    "seldon/commands/dispatch.py:_reconcile",
+    "seldon/commands/dispatch.py:_refusal_lines",
+    "seldon/commands/dispatch.py:_unreconciled",
+    "seldon/commands/dispatch.py:dirty_entries",
+    "seldon/commands/dispatch_worktree.py:_commit_shared",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:_group_alive",
+    "seldon/commands/dispatch_worktree.py:_live_trees",
+    "seldon/commands/dispatch_worktree.py:_reap_stale",
+    "seldon/commands/dispatch_worktree.py:_why_it_stays",
+    "seldon/commands/dispatch_worktree.py:_withdraw_in_store",
+    "seldon/commands/dispatch_worktree.py:finish_landed",
+    "seldon/commands/dispatch_worktree.py:lost_landing",
+    "seldon/commands/dispatch_worktree.py:own_code_moved",
+    "seldon/commands/dispatch_worktree.py:project_imports",
+    "seldon/commands/dispatch_worktree.py:reconcile_kept_events",
+    "seldon/commands/dispatch_worktree.py:sweep",
+    "seldon/commands/dispatch_worktree.py:sweep_stale_kept",
+    "seldon/commands/dispatch_worktree.py:worktree_holder_alive",
+    "seldon/core/dispatch.py:worktree_holder_alive",
+    "seldon/core/filing.py:git_index_waiting",
+    "seldon/core/filing.py:settings",
+    "seldon/core/interruption.py:probe",
+    "seldon/core/kept_events.py:plan_compensations",
+    "seldon/core/optimistic.py:kept_candidates",
+    "seldon/core/reconcile.py:_event_store_message",
+    "seldon/core/reconcile.py:_filing_groups",
+    "seldon/core/reconcile.py:_record_own_lines",
+    "seldon/core/reconcile.py:_register_committed",
+    "seldon/core/reconcile.py:appended_rows",
+    "seldon/core/reconcile.py:cadence_only",
+    "seldon/core/reconcile.py:classify",
+    "seldon/core/reconcile.py:desktop_quiet_s",
+    "seldon/core/reconcile.py:filing_path",
+    "seldon/core/reconcile.py:is_filing_text",
+    "seldon/core/reconcile.py:message_for",
+    "seldon/core/redrive.py:answered_stop",
+    "seldon/core/redrive.py:auto_redrive",
+    "seldon/core/stations.py:finish_landed",
+    "seldon/core/sync.py:_withdraw_in_store",
+    "seldon/core/sync.py:full_replay",
+    "seldon/core/sync.py:reconcile_kept_events",
+    "seldon/core/sync.py:withdrawn_ids"
+   ],
+   "reach_units": 145,
+   "select_now_s": 7565,
+   "select_now_share": 0.742,
+   "select_end_s": 6115,
+   "select_end_share": 0.722,
+   "select_end_wall_min": 17.7,
+   "seeds": [
+    "S02",
+    "S04",
+    "S13",
+    "S14",
+    "S15",
+    "S21"
+   ],
+   "r5_select_end_s": 3294,
+   "r5_select_end_share": 0.642,
+   "select_nonscaffold_s": 1337,
+   "one_function_median": {
+    "now_s": 2760,
+    "end_s": 2206,
+    "r5_end_s": 961
+   }
+  },
+  "eligibility": {
+   "tests": 83,
+   "seconds_now": 647.3,
+   "by_class": {
+    "R2": 12,
+    "R1": 59,
+    "W-adapter": 5,
+    "W": 7
+   },
+   "by_class_s": {
+    "R1": 384.4,
+    "R2": 118.0,
+    "W": 125.8,
+    "W-adapter": 19.1
+   },
+   "move_n": 51,
+   "move_s_now": 104.6,
+   "move_r1_n": 43,
+   "move_r2_n": 8,
+   "move_r1_s": 74.2,
+   "move_r2_s": 30.4,
+   "stay_n": 32,
+   "stay_s_now": 542.7,
+   "saving_now_terms": 103.2,
+   "saving_after_seam2": [
+    85.5,
+    87.3
+   ],
+   "files_move": {
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 16,
+    "test_dispatch_disk.py": 6,
+    "test_sel043_environment_window.py": 6,
+    "test_sel054_launch_path.py": 4,
+    "test_sel065_seven_filings.py": 4,
+    "test_dispatch_launch.py": 3,
+    "test_sel070_part_a.py": 3,
+    "test_attr001_union_attribute.py": 2,
+    "test_dispatch_parallel.py": 2,
+    "test_dispatch_own_record.py": 1,
+    "test_dispatch_premises.py": 1,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel097_writes_edge_dispatch.py": 1
+   },
+   "files_stay": {
+    "test_dispatch_parallel.py": 13,
+    "test_dispatch_disk.py": 4,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 3,
+    "test_sel070_part_a.py": 3,
+    "test_sel043_environment_window.py": 2,
+    "test_cadence_pass.py": 1,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_friction001_reconcile.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel069_r50_desktop_write_reconciled.py": 1,
+    "test_sel072_part_b.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_dirty_paths",
+    "seldon/commands/dispatch.py:_launch_holds",
+    "seldon/commands/dispatch.py:_open_premise_issue",
+    "seldon/commands/dispatch.py:_refusal_lines",
+    "seldon/commands/dispatch.py:disk_state",
+    "seldon/commands/dispatch_stations.py:premise_holds",
+    "seldon/commands/dispatch_worktree.py:_merge",
+    "seldon/core/dispatch.py:c2_criterion",
+    "seldon/core/dispatch.py:disk_state",
+    "seldon/core/dispatch.py:evaluate",
+    "seldon/core/dispatch.py:first_refusal_reason",
+    "seldon/core/dispatch.py:free_bytes",
+    "seldon/core/dispatch.py:network_declared_none",
+    "seldon/core/dispatch.py:parse_concurrency",
+    "seldon/core/dispatch.py:parse_dispatch",
+    "seldon/core/dispatch.py:parse_kind",
+    "seldon/core/dispatch.py:parse_network",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:static_checks",
+    "seldon/core/dispatch.py:touches_overlap",
+    "seldon/core/dispatch.py:union_state",
+    "seldon/core/lane.py:apply_lane_c6",
+    "seldon/core/lane.py:load_lane",
+    "seldon/core/stations.py:_holds",
+    "seldon/core/stations.py:_open_premise_issue",
+    "seldon/core/stations.py:_premise_timeouts",
+    "seldon/core/stations.py:_premise_wait",
+    "seldon/core/stations.py:environment_repositories",
+    "seldon/core/stations.py:premise_timeout_streaks",
+    "seldon/core/stations.py:premise_until",
+    "seldon/core/stations.py:premise_wait_expired",
+    "seldon/core/stations.py:review_premises",
+    "seldon/core/worktree.py:_merge",
+    "seldon/core/worktree.py:check_union_text",
+    "seldon/core/worktree.py:union_bad"
+   ],
+   "reach_units": 170,
+   "select_now_s": 8489,
+   "select_now_share": 0.833,
+   "select_end_s": 6790,
+   "select_end_share": 0.801,
+   "select_end_wall_min": 19.7,
+   "seeds": [
+    "S04",
+    "S08",
+    "S11",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3450,
+   "r5_select_end_share": 0.672,
+   "select_nonscaffold_s": 1481,
+   "one_function_median": {
+    "now_s": 4463,
+    "end_s": 3684,
+    "r5_end_s": 1594
+   }
+  },
+  "standing conditions and streaks": {
+   "tests": 50,
+   "seconds_now": 311.0,
+   "by_class": {
+    "R2": 21,
+    "R1": 25,
+    "W-adapter": 2,
+    "W": 2
+   },
+   "by_class_s": {
+    "R1": 161.0,
+    "R2": 121.3,
+    "W": 23.2,
+    "W-adapter": 5.5
+   },
+   "move_n": 30,
+   "move_s_now": 95.7,
+   "move_r1_n": 15,
+   "move_r2_n": 15,
+   "move_r1_s": 42.2,
+   "move_r2_s": 53.4,
+   "stay_n": 20,
+   "stay_s_now": 215.3,
+   "saving_now_terms": 94.8,
+   "saving_after_seam2": [
+    77.7,
+    79.5
+   ],
+   "files_move": {
+    "test_dispatch_launch.py": 6,
+    "test_sel055_scheduled_gate.py": 4,
+    "test_dispatch_stuck_and_journal.py": 3,
+    "test_sel022_standing_pre_lease_refusals.py": 3,
+    "test_sel113_held_to_one_lane.py": 3,
+    "test_sel043_environment_window.py": 2,
+    "test_cadence_pass.py": 1,
+    "test_friction001_registration_premises.py": 1,
+    "test_premise_wait_releases_parallel_slot.py": 1,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel074_four_filings.py": 1,
+    "test_sel101_part_a.py": 1,
+    "test_sel145_own_code_merged_routes.py": 1
+   },
+   "files_stay": {
+    "test_dispatch_stuck_and_journal.py": 5,
+    "test_dispatch_launch.py": 3,
+    "test_sel022_standing_pre_lease_refusals.py": 3,
+    "test_premise_wait_releases_parallel_slot.py": 2,
+    "test_dispatch_disk.py": 1,
+    "test_dispatch_own_record.py": 1,
+    "test_friction001_registration_premises.py": 1,
+    "test_sel043_environment_window.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel074_four_filings.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:OwnCodeMerged",
+    "seldon/commands/dispatch.py:_api_key_present",
+    "seldon/commands/dispatch.py:_database_unavailable",
+    "seldon/commands/dispatch.py:_filing_guard",
+    "seldon/commands/dispatch.py:_held",
+    "seldon/commands/dispatch.py:_held_to_one_lane",
+    "seldon/commands/dispatch.py:_lease_acquisition_already_refused",
+    "seldon/commands/dispatch.py:_lease_holder_streak",
+    "seldon/commands/dispatch.py:_pass",
+    "seldon/commands/dispatch.py:_premise_outcome",
+    "seldon/commands/dispatch.py:_project_premise_gate",
+    "seldon/commands/dispatch.py:_record_outcome",
+    "seldon/commands/dispatch.py:_stop_already_observed",
+    "seldon/commands/dispatch.py:_stuck",
+    "seldon/commands/dispatch.py:dispatch_once",
+    "seldon/core/dispatch.py:_api_key_present",
+    "seldon/core/dispatch.py:_lease_acquisition_already_refused",
+    "seldon/core/dispatch.py:_lease_holder_streak",
+    "seldon/core/dispatch.py:_standing_cleared",
+    "seldon/core/dispatch.py:_standing_streak",
+    "seldon/core/dispatch.py:_take",
+    "seldon/core/dispatch.py:advance_stuck",
+    "seldon/core/dispatch.py:api_key_present",
+    "seldon/core/dispatch.py:c7_reason",
+    "seldon/core/dispatch.py:held_remedy",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:mark_phase",
+    "seldon/core/dispatch.py:stuck_threshold",
+    "seldon/core/gate_plan.py:closure_admits",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/lane.py:review_project_premises",
+    "seldon/core/qc.py:parallel_findings",
+    "seldon/core/stations.py:gate_progress"
+   ],
+   "reach_units": 158,
+   "select_now_s": 8377,
+   "select_now_share": 0.822,
+   "select_end_s": 6688,
+   "select_end_share": 0.789,
+   "select_end_wall_min": 19.4,
+   "seeds": [
+    "S02",
+    "S04",
+    "S05",
+    "S08",
+    "S11",
+    "S14",
+    "S15",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3382,
+   "r5_select_end_share": 0.659,
+   "select_nonscaffold_s": 1415,
+   "one_function_median": {
+    "now_s": 1069,
+    "end_s": 791,
+    "r5_end_s": 496
+   }
+  },
+  "other: desktop commit": {
+   "tests": 35,
+   "seconds_now": 138.0,
+   "by_class": {
+    "R2": 13,
+    "R1": 21,
+    "W-adapter": 1
+   },
+   "by_class_s": {
+    "R1": 70.0,
+    "R2": 65.9,
+    "W-adapter": 2.0
+   },
+   "move_n": 26,
+   "move_s_now": 91.4,
+   "move_r1_n": 16,
+   "move_r2_n": 10,
+   "move_r1_s": 49.0,
+   "move_r2_s": 42.3,
+   "stay_n": 9,
+   "stay_s_now": 46.6,
+   "saving_now_terms": 90.1,
+   "saving_after_seam2": [
+    59.6,
+    62.8
+   ],
+   "files_move": {
+    "test_sel070_part_b.py": 11,
+    "test_sel020_project_new_state_and_commit_paths.py": 10,
+    "test_dispatch_stuck_and_journal.py": 2,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 2,
+    "test_sel073_part_b.py": 1
+   },
+   "files_stay": {
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 3,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 2,
+    "test_sel070_part_b.py": 2,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_sel020_project_new_state_and_commit_paths.py": 1
+   },
+   "rule_functions": [
+    "seldon/core/desktop_commit.py:_declared_paths",
+    "seldon/core/desktop_commit.py:_deletable",
+    "seldon/core/desktop_commit.py:_scan",
+    "seldon/core/desktop_commit.py:commit_governed",
+    "seldon/core/desktop_commit.py:deletion_refusal",
+    "seldon/core/desktop_commit.py:is_base_task_file",
+    "seldon/core/desktop_commit.py:kind_of",
+    "seldon/core/desktop_commit.py:message_for",
+    "seldon/core/desktop_commit.py:settings",
+    "seldon/core/dispatch.py:commit_journal_append",
+    "seldon/core/dispatch.py:static_checks",
+    "seldon/mcp_server.py:_commit_append"
+   ],
+   "reach_units": 127,
+   "select_now_s": 7258,
+   "select_now_share": 0.712,
+   "select_end_s": 5946,
+   "select_end_share": 0.702,
+   "select_end_wall_min": 17.2,
+   "seeds": [
+    "S01",
+    "S04",
+    "S13",
+    "S14",
+    "S15",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3280,
+   "r5_select_end_share": 0.639,
+   "select_nonscaffold_s": 1328,
+   "one_function_median": {
+    "now_s": 575,
+    "end_s": 439,
+    "r5_end_s": 312
+   }
+  },
+  "merge decision": {
+   "tests": 205,
+   "seconds_now": 813.3,
+   "by_class": {
+    "W-adapter": 3,
+    "R1": 157,
+    "R2": 28,
+    "W": 17
+   },
+   "by_class_s": {
+    "R1": 254.8,
+    "R2": 153.2,
+    "W": 400.2,
+    "W-adapter": 5.2
+   },
+   "move_n": 155,
+   "move_s_now": 87.6,
+   "move_r1_n": 136,
+   "move_r2_n": 19,
+   "move_r1_s": 63.6,
+   "move_r2_s": 24.0,
+   "stay_n": 50,
+   "stay_s_now": 725.7,
+   "saving_now_terms": 85.5,
+   "saving_after_seam2": [
+    64.2,
+    65.4
+   ],
+   "files_move": {
+    "test_sel076_part_a.py": 45,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 29,
+    "test_sel070_part_a.py": 18,
+    "test_sel062_part_c.py": 13,
+    "test_sel098_kept_hold.py": 10,
+    "test_sel128_evidence_env_and_task.py": 8,
+    "test_sel132_deferred_full_tier_is_not_merge_evidence.py": 8,
+    "test_sel017_links_hook_parts.py": 6,
+    "test_sel042_stopped_session_never_merges.py": 3,
+    "test_loop001_register_seq.py": 2,
+    "test_sel038_journals_and_held_releases.py": 2,
+    "test_sel111_completion_reads_the_merged_launch.py": 2,
+    "test_disp003_regate.py": 1,
+    "test_sel046_merged_kept_branch_dedupes.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel070_part_b.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel097_writes_edge_dispatch.py": 1,
+    "test_sel145_own_code_merged_routes.py": 1,
+    "test_worktree_shared_state.py": 1
+   },
+   "files_stay": {
+    "test_sel076_part_a.py": 6,
+    "test_sel042_stopped_session_never_merges.py": 4,
+    "test_sel145_own_code_merged_routes.py": 4,
+    "test_sel038_journals_and_held_releases.py": 3,
+    "test_sel055_scheduled_gate.py": 3,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 3,
+    "test_sel098_kept_hold.py": 3,
+    "test_sel132_deferred_full_tier_is_not_merge_evidence.py": 3,
+    "test_attr001_union_attribute.py": 2,
+    "test_loop001_register_seq.py": 2,
+    "test_sel017_links_hook_parts.py": 2,
+    "test_sel128_evidence_env_and_task.py": 2,
+    "test_disp002_breaker.py": 1,
+    "test_disp003_regate.py": 1,
+    "test_sel013r_answers_files_its_return.py": 1,
+    "test_sel034_kept_worktree_events.py": 1,
+    "test_sel046_merged_kept_branch_dedupes.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel062_part_c.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel078_store_lock.py": 1,
+    "test_sel094_lock_times.py": 1,
+    "test_sel114_supervisor_lost.py": 1,
+    "test_sel127_release_pass.py": 1,
+    "test_sel135_landed_sweep_and_finish_path.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:OwnCodeMerged",
+    "seldon/commands/dispatch.py:_gate_reading",
+    "seldon/commands/dispatch.py:_record_pending",
+    "seldon/commands/dispatch.py:evidential_check",
+    "seldon/commands/dispatch_worktree.py:_gate_reading",
+    "seldon/commands/dispatch_worktree.py:_merge",
+    "seldon/commands/dispatch_worktree.py:_r26_evidence",
+    "seldon/commands/dispatch_worktree.py:_shell_string",
+    "seldon/commands/dispatch_worktree.py:deferred_full_tier",
+    "seldon/commands/dispatch_worktree.py:evidential_check",
+    "seldon/commands/dispatch_worktree.py:executed_command",
+    "seldon/commands/dispatch_worktree.py:gate_evidence",
+    "seldon/commands/dispatch_worktree.py:load_evidence_commands",
+    "seldon/commands/dispatch_worktree.py:parts_reading",
+    "seldon/commands/dispatch_worktree.py:regate",
+    "seldon/commands/dispatch_worktree.py:remerge_breaker_green",
+    "seldon/commands/dispatch_worktree.py:stop_gate",
+    "seldon/commands/dispatch_worktree.py:stop_gate_record",
+    "seldon/commands/dispatch_worktree.py:task_checks",
+    "seldon/core/completion_gate.py:_read_lines",
+    "seldon/core/completion_gate.py:blocked_completion",
+    "seldon/core/completion_gate.py:evidence_refusal",
+    "seldon/core/completion_gate.py:merge_completion",
+    "seldon/core/completion_gate.py:r41_completion",
+    "seldon/core/completion_gate.py:r41_held",
+    "seldon/core/decisions.py:_verify_pending",
+    "seldon/core/decisions.py:number",
+    "seldon/core/decisions.py:number_register",
+    "seldon/core/dispatch.py:fifo",
+    "seldon/core/dispatch.py:finished_first",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:load_evidence_commands",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:redrive_first",
+    "seldon/core/edge_writes.py:measured_writes",
+    "seldon/core/edge_writes.py:met",
+    "seldon/core/gate_plan.py:closure_admits",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/gate_plan.py:plan",
+    "seldon/core/gate_plan.py:scheduled_due",
+    "seldon/core/kept_events.py:check_union_text",
+    "seldon/core/kept_events.py:drop_reconciled",
+    "seldon/core/kept_events.py:reconciled_ids",
+    "seldon/core/lane.py:outside_writes",
+    "seldon/core/lane.py:protected_written",
+    "seldon/core/lane.py:unmatched_protected",
+    "seldon/core/optimistic.py:KeptHold",
+    "seldon/core/optimistic.py:held_paths",
+    "seldon/core/optimistic.py:meets",
+    "seldon/core/optimistic.py:wait",
+    "seldon/core/stations.py:parts_in_merge",
+    "seldon/core/wildmatch.py:match",
+    "seldon/core/wildmatch.py:validate",
+    "seldon/core/worktree.py:_clean_link",
+    "seldon/core/worktree.py:_untracked_split",
+    "seldon/core/worktree.py:check_union_text",
+    "seldon/core/worktree.py:dirty_paths",
+    "seldon/core/worktree.py:drop_reconciled",
+    "seldon/core/worktree.py:files_named",
+    "seldon/core/worktree.py:session_links"
+   ],
+   "reach_units": 176,
+   "select_now_s": 8830,
+   "select_now_share": 0.866,
+   "select_end_s": 7126,
+   "select_end_share": 0.841,
+   "select_end_wall_min": 20.7,
+   "seeds": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S08",
+    "S13",
+    "S14",
+    "S15",
+    "S21"
+   ],
+   "r5_select_end_s": 3786,
+   "r5_select_end_share": 0.737,
+   "select_nonscaffold_s": 1810,
+   "one_function_median": {
+    "now_s": 967,
+    "end_s": 790,
+    "r5_end_s": 226
+   }
+  },
+  "other: completion and returns": {
+   "tests": 110,
+   "seconds_now": 191.4,
+   "by_class": {
+    "R1": 80,
+    "R2": 28,
+    "W": 2
+   },
+   "by_class_s": {
+    "R1": 47.2,
+    "R2": 119.6,
+    "W": 24.5
+   },
+   "move_n": 90,
+   "move_s_now": 81.9,
+   "move_r1_n": 71,
+   "move_r2_n": 19,
+   "move_r1_s": 22.1,
+   "move_r2_s": 59.8,
+   "stay_n": 20,
+   "stay_s_now": 109.5,
+   "saving_now_terms": 79.8,
+   "saving_after_seam2": [
+    52.1,
+    54.8
+   ],
+   "files_move": {
+    "test_sel087_part_a.py": 29,
+    "test_sel125_r41_reads_a_merged_finish.py": 16,
+    "test_sel101_part_a.py": 12,
+    "test_sel072_part_b.py": 11,
+    "test_sel013r_answers_files_its_return.py": 6,
+    "test_sel070_part_b.py": 3,
+    "test_sel132_deferred_full_tier_is_not_merge_evidence.py": 3,
+    "test_sel065_seven_filings.py": 2,
+    "test_sel111_return_closes_at_merge.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel062_part_c.py": 1,
+    "test_sel074_four_filings.py": 1
+   },
+   "files_stay": {
+    "test_sel013r_answers_files_its_return.py": 7,
+    "test_sel087_part_a.py": 4,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 2,
+    "test_sel058_hazbrief_filings.py": 2,
+    "test_sel074_four_filings.py": 2,
+    "test_sel111_return_closes_at_merge.py": 2,
+    "test_sel062_part_c.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/cc.py:cc_return",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/core/completion_gate.py:blocked_completion",
+    "seldon/core/completion_gate.py:evidence_refusal",
+    "seldon/core/completion_gate.py:guard",
+    "seldon/core/completion_gate.py:merge_completion",
+    "seldon/core/completion_gate.py:merged_finish",
+    "seldon/core/completion_gate.py:newest_finish",
+    "seldon/core/completion_gate.py:r41_held",
+    "seldon/core/controls.py:_line_home_change",
+    "seldon/core/controls.py:_stack_move",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/dispatch.py:parse_answers",
+    "seldon/core/gate_plan.py:blocked_completion",
+    "seldon/core/gate_plan.py:full_pass_evidence",
+    "seldon/core/gate_plan.py:merged_finish",
+    "seldon/core/gate_plan.py:passing_record",
+    "seldon/core/returns.py:_close_each",
+    "seldon/core/returns.py:_close_or_defer",
+    "seldon/core/returns.py:_with_producer_wait",
+    "seldon/core/returns.py:completion_refusal",
+    "seldon/core/returns.py:consumer_section",
+    "seldon/core/returns.py:find_return",
+    "seldon/core/returns.py:merge_answers",
+    "seldon/core/returns.py:render",
+    "seldon/core/returns.py:resolve_all",
+    "seldon/core/returns.py:resolve_answers",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/returns.py:work_on_main",
+    "seldon/core/returns.py:write_return"
+   ],
+   "reach_units": 144,
+   "select_now_s": 7932,
+   "select_now_share": 0.778,
+   "select_end_s": 6421,
+   "select_end_share": 0.758,
+   "select_end_wall_min": 18.6,
+   "seeds": [
+    "S01",
+    "S02",
+    "S04",
+    "S05",
+    "S11",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3202,
+   "r5_select_end_share": 0.624,
+   "select_nonscaffold_s": 1265,
+   "one_function_median": {
+    "now_s": 435,
+    "end_s": 314,
+    "r5_end_s": 128
+   }
+  },
+  "check-in (stations)": {
+   "tests": 41,
+   "seconds_now": 221.9,
+   "by_class": {
+    "W": 3,
+    "R2": 18,
+    "R1": 20
+   },
+   "by_class_s": {
+    "R1": 67.4,
+    "R2": 93.9,
+    "W": 60.7
+   },
+   "move_n": 24,
+   "move_s_now": 78.2,
+   "move_r1_n": 15,
+   "move_r2_n": 9,
+   "move_r1_s": 38.5,
+   "move_r2_s": 39.7,
+   "stay_n": 17,
+   "stay_s_now": 143.7,
+   "saving_now_terms": 77.3,
+   "saving_after_seam2": [
+    61.3,
+    63.0
+   ],
+   "files_move": {
+    "test_sel124_answering_session_stops_with_its_consumer_section.py": 8,
+    "test_sel034_terminal_task_stops_session.py": 4,
+    "test_friction001_stations_tree.py": 3,
+    "test_sel058_hazbrief_filings.py": 2,
+    "test_sel065_seven_filings.py": 2,
+    "test_friction002_stop_hook_gate.py": 1,
+    "test_merge_commit_refused_at_finish.py": 1,
+    "test_sel052_stop_gate_dirt.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel101_part_a.py": 1
+   },
+   "files_stay": {
+    "test_stop_gate_dirt_after_checks.py": 6,
+    "test_merge_commit_refused_at_finish.py": 3,
+    "test_dispatch_own_record.py": 1,
+    "test_dispatch_parallel_held.py": 1,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_friction001_stations_tree.py": 1,
+    "test_sel034_terminal_task_stops_session.py": 1,
+    "test_sel052_stop_gate_dirt.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch_stations.py:_session_dirt",
+    "seldon/commands/dispatch_stations.py:part_complete_command",
+    "seldon/commands/dispatch_stations.py:stop_gate",
+    "seldon/commands/dispatch_worktree.py:recorded_inspector",
+    "seldon/commands/go.py:_get_dispatch_section",
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/core/returns.py:answering_section",
+    "seldon/core/returns.py:answers_section_reading",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/returns.py:stop_gate",
+    "seldon/core/stations.py:DirtWatch",
+    "seldon/core/stations.py:_terminal_gate",
+    "seldon/core/stations.py:answers_section_reading",
+    "seldon/core/stations.py:gate_reading",
+    "seldon/core/stations.py:inspect",
+    "seldon/core/stations.py:merge_commit_refusal",
+    "seldon/core/stations.py:missing_file_reading",
+    "seldon/core/stations.py:part_complete_command",
+    "seldon/core/stations.py:part_criteria",
+    "seldon/core/stations.py:pending_hard_stop",
+    "seldon/core/stations.py:signal_terminal",
+    "seldon/core/stations.py:stop_gate",
+    "seldon/core/stations.py:stop_gate_command",
+    "seldon/core/stations.py:terminal_stop_due",
+    "seldon/core/stations.py:terminal_transition",
+    "seldon/core/stations.py:transition_task"
+   ],
+   "reach_units": 112,
+   "select_now_s": 6846,
+   "select_now_share": 0.672,
+   "select_end_s": 5463,
+   "select_end_share": 0.645,
+   "select_end_wall_min": 15.8,
+   "seeds": [
+    "S02",
+    "S04",
+    "S05",
+    "S11",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 2378,
+   "r5_select_end_share": 0.463,
+   "select_nonscaffold_s": 482,
+   "one_function_median": {
+    "now_s": 448,
+    "end_s": 304,
+    "r5_end_s": 140
+   }
+  },
+  "gate plan and record": {
+   "tests": 187,
+   "seconds_now": 413.7,
+   "by_class": {
+    "R1": 149,
+    "R2": 29,
+    "W-adapter": 5,
+    "W": 4
+   },
+   "by_class_s": {
+    "R1": 174.2,
+    "R2": 161.7,
+    "W": 66.8,
+    "W-adapter": 11.0
+   },
+   "move_n": 146,
+   "move_s_now": 76.3,
+   "move_r1_n": 126,
+   "move_r2_n": 20,
+   "move_r1_s": 22.0,
+   "move_r2_s": 54.3,
+   "stay_n": 41,
+   "stay_s_now": 337.4,
+   "saving_now_terms": 74.1,
+   "saving_after_seam2": [
+    47.5,
+    49.7
+   ],
+   "files_move": {
+    "test_sel076_part_a.py": 83,
+    "test_sel128_evidence_env_and_task.py": 20,
+    "test_sel024_gate_record.py": 19,
+    "test_sel055_scheduled_gate.py": 11,
+    "test_friction002_stop_hook_gate.py": 3,
+    "test_gate_record_computed_limit.py": 3,
+    "test_merge_commit_refused_at_finish.py": 2,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 2,
+    "test_friction001_stations_tree.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel070_part_a.py": 1
+   },
+   "files_stay": {
+    "test_sel076_part_a.py": 19,
+    "test_gate_record_computed_limit.py": 8,
+    "test_sel024_gate_record.py": 5,
+    "test_sel041_gate_call_sites.py": 5,
+    "test_sel055_scheduled_gate.py": 3,
+    "test_merge_commit_refused_at_finish.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch_gate.py:_refused_streak",
+    "seldon/commands/dispatch_gate.py:maybe_run",
+    "seldon/commands/dispatch_stations.py:_session_merges",
+    "seldon/commands/dispatch_worktree.py:_ensure_record",
+    "seldon/commands/dispatch_worktree.py:evidential_check",
+    "seldon/commands/dispatch_worktree.py:plan",
+    "seldon/core/check_limits.py:limit_for",
+    "seldon/core/gate_plan.py:lane_uncovered",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/gate_plan.py:plan",
+    "seldon/core/gate_plan.py:record_payload",
+    "seldon/core/gate_plan.py:scheduled_due",
+    "seldon/core/gate_record.py:coverage",
+    "seldon/core/gate_record.py:limit_for",
+    "seldon/core/gate_record.py:load_dispatch_config",
+    "seldon/core/gate_record.py:parse",
+    "seldon/core/gate_record.py:pass_limit",
+    "seldon/core/gate_record.py:run",
+    "seldon/core/gate_record.py:run_check",
+    "seldon/core/stations.py:_session_merges",
+    "seldon/core/stations.py:named_paths",
+    "seldon/core/stations.py:part_section",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/core/stations.py:stop_gate"
+   ],
+   "reach_units": 148,
+   "select_now_s": 8112,
+   "select_now_share": 0.796,
+   "select_end_s": 6432,
+   "select_end_share": 0.759,
+   "select_end_wall_min": 18.6,
+   "seeds": [
+    "S04",
+    "S06",
+    "S11",
+    "S14",
+    "S15",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 3127,
+   "r5_select_end_share": 0.609,
+   "select_nonscaffold_s": 1153,
+   "one_function_median": {
+    "now_s": 371,
+    "end_s": 252,
+    "r5_end_s": 114
+   }
+  },
+  "other: hooks": {
+   "tests": 46,
+   "seconds_now": 82.5,
+   "by_class": {
+    "R2": 15,
+    "W-adapter": 2,
+    "W": 5,
+    "R1": 24
+   },
+   "by_class_s": {
+    "R1": 6.5,
+    "R2": 56.2,
+    "W": 14.6,
+    "W-adapter": 5.2
+   },
+   "move_n": 30,
+   "move_s_now": 43.3,
+   "move_r1_n": 20,
+   "move_r2_n": 10,
+   "move_r1_s": 6.4,
+   "move_r2_s": 36.9,
+   "stay_n": 16,
+   "stay_s_now": 39.2,
+   "saving_now_terms": 42.6,
+   "saving_after_seam2": [
+    28.9,
+    30.4
+   ],
+   "files_move": {
+    "test_sel080_part_a.py": 11,
+    "test_attr001_union_attribute.py": 6,
+    "test_sel073_part_a.py": 6,
+    "test_sel038_journals_and_held_releases.py": 3,
+    "test_friction002_stop_hook_gate.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel070_part_b.py": 1,
+    "test_sel124_answering_session_stops_with_its_consumer_section.py": 1
+   },
+   "files_stay": {
+    "test_desk004r_tool_commits_what_it_writes.py": 7,
+    "test_sel073_part_a.py": 4,
+    "test_attr001_union_attribute.py": 3,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel038_journals_and_held_releases.py": 1
+   },
+   "rule_functions": [
+    "seldon/core/controls.py:_command_reach",
+    "seldon/core/controls.py:_glob_hit",
+    "seldon/core/controls.py:_resolve_literal",
+    "seldon/core/controls.py:command_paths",
+    "seldon/core/controls.py:own_task_refusal",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/hooks.py:append_only_paths",
+    "seldon/core/hooks.py:declare_union",
+    "seldon/core/hooks.py:ensure_installed",
+    "seldon/core/hooks.py:point_worktree",
+    "seldon/core/hooks.py:uncommitted_hooks",
+    "seldon/core/hooks.py:union_missing",
+    "seldon/core/returns.py:consumer_section",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/stations.py:launch_for_session"
+   ],
+   "reach_units": 113,
+   "select_now_s": 7848,
+   "select_now_share": 0.77,
+   "select_end_s": 6387,
+   "select_end_share": 0.754,
+   "select_end_wall_min": 18.5,
+   "seeds": [
+    "S01",
+    "S04",
+    "S13",
+    "S14",
+    "S15",
+    "S21"
+   ],
+   "r5_select_end_s": 3168,
+   "r5_select_end_share": 0.617,
+   "select_nonscaffold_s": 1220,
+   "one_function_median": {
+    "now_s": 1215,
+    "end_s": 964,
+    "r5_end_s": 841
+   }
+  },
+  "other": {
+   "tests": 67,
+   "seconds_now": 256.9,
+   "by_class": {
+    "R1": 25,
+    "W": 5,
+    "R2": 24,
+    "W-adapter": 12,
+    "unknown": 1
+   },
+   "by_class_s": {
+    "R1": 40.6,
+    "R2": 108.7,
+    "W": 84.2,
+    "W-adapter": 23.1,
+    "unknown": 0.3
+   },
+   "move_n": 37,
+   "move_s_now": 41.6,
+   "move_r1_n": 23,
+   "move_r2_n": 14,
+   "move_r1_s": 25.5,
+   "move_r2_s": 16.1,
+   "stay_n": 30,
+   "stay_s_now": 215.3,
+   "saving_now_terms": 40.1,
+   "saving_after_seam2": [
+    21.3,
+    22.6
+   ],
+   "files_move": {
+    "test_sel018_relative_dispatch_paths.py": 7,
+    "test_disp004r_cross_repo_push.py": 4,
+    "test_sel074_four_filings.py": 4,
+    "test_sel020_project_new_state_and_commit_paths.py": 3,
+    "test_sel081_store_lock_and_reconcile.py": 3,
+    "test_sel042_verify_pending_and_name_limit.py": 2,
+    "test_sel073_part_b.py": 2,
+    "test_sel101_part_a.py": 2,
+    "test_sel184_the_probes_stand_in_gives_the_real_probes_result.py": 2,
+    "test_disp001_launch.py": 1,
+    "test_friction002_auto_mode.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 1,
+    "test_sel040_addendum_files_and_launch_premises.py": 1,
+    "test_sel040_interrupted_session_resumed.py": 1,
+    "test_sel055_scheduled_gate.py": 1,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 1
+   },
+   "files_stay": {
+    "test_disp004r_cross_repo_push.py": 5,
+    "test_sel018_relative_dispatch_paths.py": 5,
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 5,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 3,
+    "test_dispatch_own_record.py": 2,
+    "test_sel020_project_new_state_and_commit_paths.py": 2,
+    "test_worktree_shared_state.py": 2,
+    "test_friction001_registration_premises.py": 1,
+    "test_merge_commit_refused_at_finish.py": 1,
+    "test_sel042_verify_pending_and_name_limit.py": 1,
+    "test_sel043_scaffold_task_names.py": 1,
+    "test_sel081_store_lock_and_reconcile.py": 1,
+    "test_sel091_neo4j_tests_start_on_an_empty_graph.py": 1
+   },
+   "rule_functions": [
+    "seldon/cli.py:list_commands",
+    "seldon/commands/dispatch.py:_push",
+    "seldon/commands/dispatch.py:_push_unless_tried",
+    "seldon/commands/dispatch.py:_pushing",
+    "seldon/commands/dispatch.py:push_if_ahead",
+    "seldon/commands/dispatch_worktree.py:held_cross_repo",
+    "seldon/commands/go.py:_get_dispatch_section",
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/commands/verify.py:_pending_line",
+    "seldon/commands/verify.py:check_protected_paths",
+    "seldon/core/dispatch.py:config_path",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:push_cross_repo",
+    "seldon/core/dispatch.py:repo_push_targets",
+    "seldon/core/dispatch.py:resolve_standing_band",
+    "seldon/core/dispatch.py:stuck_state_path",
+    "seldon/core/dispatch.py:worktree_lease_path",
+    "seldon/core/dispatch.py:worktree_leases",
+    "seldon/core/graph.py:create_link",
+    "seldon/core/interruption.py:load_settings",
+    "seldon/core/project_new.py:_tracked_ignore_rule",
+    "seldon/core/project_new.py:environment_text",
+    "seldon/core/project_new.py:ignore_step",
+    "seldon/core/sessions_port.py:for_project",
+    "seldon/core/sessions_port.py:use_stand_in",
+    "seldon/core/stations.py:classifier_per_launch",
+    "seldon/core/stations.py:environment_repositories",
+    "seldon/core/stations.py:resolve_interpreter",
+    "seldon/core/stations.py:task_parts",
+    "seldon/mcp_server.py:_resolve_project",
+    "seldon/mcp_server.py:_written_to"
+   ],
+   "reach_units": 213,
+   "select_now_s": 8931,
+   "select_now_share": 0.876,
+   "select_end_s": 7230,
+   "select_end_share": 0.853,
+   "select_end_wall_min": 21.0,
+   "seeds": [
+    "S01",
+    "S04",
+    "S05",
+    "S07",
+    "S13",
+    "S14",
+    "S15",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3896,
+   "r5_select_end_share": 0.759,
+   "select_nonscaffold_s": 1927,
+   "one_function_median": {
+    "now_s": 4436,
+    "end_s": 3657,
+    "r5_end_s": 1468
+   }
+  },
+  "other: registration and filing": {
+   "tests": 105,
+   "seconds_now": 271.3,
+   "by_class": {
+    "W": 5,
+    "R2": 26,
+    "R1": 72,
+    "W-adapter": 2
+   },
+   "by_class_s": {
+    "R1": 69.6,
+    "R2": 139.3,
+    "W": 61.0,
+    "W-adapter": 1.4
+   },
+   "move_n": 65,
+   "move_s_now": 40.0,
+   "move_r1_n": 53,
+   "move_r2_n": 12,
+   "move_r1_s": 15.9,
+   "move_r2_s": 24.1,
+   "stay_n": 40,
+   "stay_s_now": 231.3,
+   "saving_now_terms": 38.5,
+   "saving_after_seam2": [
+    21.4,
+    22.8
+   ],
+   "files_move": {
+    "test_sel040_addendum_files_and_launch_premises.py": 13,
+    "test_sel013r_answers_files_its_return.py": 8,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 8,
+    "test_sel074_four_filings.py": 6,
+    "test_sel038_journals_and_held_releases.py": 5,
+    "test_sel052_filing_answers.py": 5,
+    "test_sel042_verify_pending_and_name_limit.py": 3,
+    "test_sel058_hazbrief_filings.py": 3,
+    "test_sel065_seven_filings.py": 3,
+    "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": 3,
+    "test_cadence_pass.py": 2,
+    "test_friction001_registration_premises.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel018_relative_dispatch_paths.py": 1,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel101_part_a.py": 1
+   },
+   "files_stay": {
+    "test_cadence_pass.py": 7,
+    "test_sel013r_answers_files_its_return.py": 5,
+    "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": 5,
+    "test_sel038_journals_and_held_releases.py": 4,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 3,
+    "test_sel042_verify_pending_and_name_limit.py": 3,
+    "test_sel052_filing_answers.py": 3,
+    "test_friction001_registration_premises.py": 2,
+    "test_sel040_addendum_files_and_launch_premises.py": 2,
+    "test_sel073_part_b.py": 2,
+    "test_dispatch_launch.py": 1,
+    "test_loop001_register_seq.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel101_part_a.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/cc.py:_commit_registration_lines",
+    "seldon/commands/cc.py:register_task_file",
+    "seldon/commands/cc.py:stem_room_warning",
+    "seldon/commands/dispatch.py:_cadence",
+    "seldon/commands/dispatch.py:_create_instance",
+    "seldon/commands/dispatch.py:_filing_guard",
+    "seldon/commands/dispatch.py:_reconcile",
+    "seldon/commands/dispatch.py:dispatch_status",
+    "seldon/commands/dispatch.py:existing_instance",
+    "seldon/commands/dispatch_worktree.py:project_imports",
+    "seldon/core/cadence.py:is_due",
+    "seldon/core/decisions.py:create",
+    "seldon/core/decisions.py:imports_fingerprint",
+    "seldon/core/decisions.py:is_linked_worktree",
+    "seldon/core/decisions.py:non_binding_decision_edges",
+    "seldon/core/decisions.py:number",
+    "seldon/core/decisions.py:project",
+    "seldon/core/decisions.py:provisional",
+    "seldon/core/decisions.py:prune_non_binding_decision_edges",
+    "seldon/core/decisions.py:settings",
+    "seldon/core/dispatch.py:addendum_header_refusal",
+    "seldon/core/dispatch.py:parse_answers",
+    "seldon/core/dispatch.py:static_checks",
+    "seldon/core/filing.py:_commit_registered_file",
+    "seldon/core/filing.py:addendum_base_stem",
+    "seldon/core/filing.py:addendum_slug_room",
+    "seldon/core/filing.py:designs_fix_refusal",
+    "seldon/core/filing.py:file_addendum",
+    "seldon/core/filing.py:file_task",
+    "seldon/core/filing.py:git_index_waiting",
+    "seldon/core/filing.py:name_refusal",
+    "seldon/core/filing.py:settings",
+    "seldon/core/governed.py:references_a_design_note",
+    "seldon/core/numbering.py:description_token",
+    "seldon/core/ooda.py:renumbered_name",
+    "seldon/core/ooda.py:rereferenced",
+    "seldon/core/prior_art.py:_digest",
+    "seldon/core/prior_art.py:_export_exists",
+    "seldon/core/prior_art.py:_lease_defers",
+    "seldon/core/prior_art.py:release_rows",
+    "seldon/core/prior_art.py:search_release",
+    "seldon/core/requirements.py:check_disposition",
+    "seldon/core/requirements.py:status_cell",
+    "seldon/core/requirements.py:write_one",
+    "seldon/core/returns.py:resolve_answers",
+    "seldon/core/stations.py:check_outcome",
+    "seldon/core/stations.py:parse_premises",
+    "seldon/core/stations.py:part_criteria",
+    "seldon/core/stations.py:parts_registration_refusal",
+    "seldon/core/stations.py:parts_section_refusal",
+    "seldon/core/stations.py:premises_registration_refusal",
+    "seldon/core/stations.py:review_premises"
+   ],
+   "reach_units": 189,
+   "select_now_s": 8879,
+   "select_now_share": 0.871,
+   "select_end_s": 7162,
+   "select_end_share": 0.845,
+   "select_end_wall_min": 20.8,
+   "seeds": [
+    "S01",
+    "S02",
+    "S04",
+    "S05",
+    "S11",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S18",
+    "S21",
+    "S22"
+   ],
+   "r5_select_end_s": 3818,
+   "r5_select_end_share": 0.744,
+   "select_nonscaffold_s": 1842,
+   "one_function_median": {
+    "now_s": 426,
+    "end_s": 370,
+    "r5_end_s": 179
+   }
+  },
+  "launch": {
+   "tests": 32,
+   "seconds_now": 340.1,
+   "by_class": {
+    "R1": 20,
+    "W": 7,
+    "R2": 3,
+    "W-adapter": 2
+   },
+   "by_class_s": {
+    "R1": 169.4,
+    "R2": 11.8,
+    "W": 158.8,
+    "W-adapter": 0.0
+   },
+   "move_n": 16,
+   "move_s_now": 37.4,
+   "move_r1_n": 15,
+   "move_r2_n": 1,
+   "move_r1_s": 25.8,
+   "move_r2_s": 11.5,
+   "stay_n": 16,
+   "stay_s_now": 302.7,
+   "saving_now_terms": 36.6,
+   "saving_after_seam2": [
+    21.7,
+    23.2
+   ],
+   "files_move": {
+    "test_disp002_allow.py": 6,
+    "test_friction002_auto_mode.py": 3,
+    "test_sel116_zero_spend_ceiling.py": 2,
+    "test_dispatch_launch.py": 1,
+    "test_friction002_stop_hook_gate.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel040_interrupted_session_resumed.py": 1,
+    "test_sel115_network_gate.py": 1
+   },
+   "files_stay": {
+    "test_friction002_worktree_only.py": 3,
+    "test_dispatch_launch.py": 2,
+    "test_dispatch_model_receipt.py": 2,
+    "test_dispatch_premises.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_own_record.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel040_interrupted_session_resumed.py": 1,
+    "test_sel098_optimistic_launch.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_launch_cmd",
+    "seldon/commands/dispatch.py:_read_egress",
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/core/dispatch.py:_load_allow",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/interruption.py:resume_plan",
+    "seldon/core/stations.py:_holds",
+    "seldon/core/stations.py:_station_fields",
+    "seldon/core/stations.py:review_premises",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/models.py:check_task_models",
+    "seldon/models.py:launch_spec_for"
+   ],
+   "reach_units": 178,
+   "select_now_s": 8690,
+   "select_now_share": 0.852,
+   "select_end_s": 7000,
+   "select_end_share": 0.826,
+   "select_end_wall_min": 20.3,
+   "seeds": [
+    "S04",
+    "S14",
+    "S15",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 3693,
+   "r5_select_end_share": 0.719,
+   "select_nonscaffold_s": 1727,
+   "one_function_median": {
+    "now_s": 5311,
+    "end_s": 4362,
+    "r5_end_s": 1884
+   }
+  },
+  "release and promotion": {
+   "tests": 48,
+   "seconds_now": 106.9,
+   "by_class": {
+    "R1": 15,
+    "R2": 22,
+    "W": 4,
+    "W-adapter": 7
+   },
+   "by_class_s": {
+    "R1": 13.3,
+    "R2": 54.1,
+    "W": 27.1,
+    "W-adapter": 12.4
+   },
+   "move_n": 20,
+   "move_s_now": 29.5,
+   "move_r1_n": 10,
+   "move_r2_n": 10,
+   "move_r1_s": 7.4,
+   "move_r2_s": 22.0,
+   "stay_n": 28,
+   "stay_s_now": 77.4,
+   "saving_now_terms": 28.6,
+   "saving_after_seam2": [
+    15.5,
+    16.7
+   ],
+   "files_move": {
+    "test_sel114_release_pin.py": 6,
+    "test_sel127_release_pass.py": 6,
+    "test_sel114_promotion.py": 4,
+    "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py": 4
+   },
+   "files_stay": {
+    "test_sel114_release_pin.py": 12,
+    "test_sel127_release_pass.py": 7,
+    "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py": 5,
+    "test_sel114_promotion.py": 4
+   },
+   "rule_functions": [
+    "seldon/cli.py:LazyGroup",
+    "seldon/cli.py:main",
+    "seldon/commands/dispatch.py:_config_unreadable",
+    "seldon/commands/dispatch.py:_release_step",
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/commands/dispatch.py:session_env",
+    "seldon/commands/dispatch_worktree.py:load_dispatch_config",
+    "seldon/commands/dispatch_worktree.py:own_code_moved",
+    "seldon/commands/dispatch_worktree.py:supervisor_env",
+    "seldon/commands/release.py:_build_smoke_promote",
+    "seldon/commands/release.py:leased_releases",
+    "seldon/commands/release.py:promote_if_due",
+    "seldon/commands/release.py:registered_repositories",
+    "seldon/commands/release.py:retention_keep",
+    "seldon/commands/release.py:smoke",
+    "seldon/core/dispatch.py:unreadable_keys",
+    "seldon/release.py:_assert_imports_release",
+    "seldon/release.py:_build_smoke_promote",
+    "seldon/release.py:_started_as_console_script",
+    "seldon/release.py:build",
+    "seldon/release.py:prune",
+    "seldon/release.py:repin",
+    "seldon/release.py:resolve",
+    "seldon/release.py:source_checkout"
+   ],
+   "reach_units": 193,
+   "select_now_s": 9028,
+   "select_now_share": 0.886,
+   "select_end_s": 7313,
+   "select_end_share": 0.863,
+   "select_end_wall_min": 21.2,
+   "seeds": [
+    "S01",
+    "S04",
+    "S14",
+    "S15",
+    "S21"
+   ],
+   "r5_select_end_s": 3970,
+   "r5_select_end_share": 0.773,
+   "select_nonscaffold_s": 1998,
+   "one_function_median": {
+    "now_s": 73,
+    "end_s": 45,
+    "r5_end_s": 32
+   }
+  },
+  "other: event store": {
+   "tests": 47,
+   "seconds_now": 164.3,
+   "by_class": {
+    "R2": 20,
+    "R1": 15,
+    "W-adapter": 9,
+    "W": 3
+   },
+   "by_class_s": {
+    "R1": 0.5,
+    "R2": 77.6,
+    "W": 77.6,
+    "W-adapter": 8.6
+   },
+   "move_n": 25,
+   "move_s_now": 29.2,
+   "move_r1_n": 15,
+   "move_r2_n": 10,
+   "move_r1_s": 0.5,
+   "move_r2_s": 28.7,
+   "stay_n": 22,
+   "stay_s_now": 135.1,
+   "saving_now_terms": 28.4,
+   "saving_after_seam2": [
+    18.5,
+    19.5
+   ],
+   "files_move": {
+    "test_sel081_store_lock_and_reconcile.py": 9,
+    "test_sel101_part_a.py": 7,
+    "test_sel103_cut_over.py": 3,
+    "test_sel072_part_b.py": 2,
+    "test_cut_over_accepts_its_own_dirty_store.py": 1,
+    "test_sel096_withdrawn_lines.py": 1,
+    "test_sel115_network_gate.py": 1,
+    "test_worktree_shared_state.py": 1
+   },
+   "files_stay": {
+    "test_sel103_cut_over.py": 6,
+    "test_cut_over_accepts_its_own_dirty_store.py": 5,
+    "test_sel078_store_lock.py": 3,
+    "test_sel081_store_lock_and_reconcile.py": 3,
+    "test_sel101_part_a.py": 3,
+    "test_sel096_store_placement.py": 1,
+    "test_worktree_shared_state.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/commands/go.py:store_code",
+    "seldon/core/event_ref.py:_check_ready",
+    "seldon/core/event_ref.py:cut_over",
+    "seldon/core/event_ref.py:cut_over_plan",
+    "seldon/core/event_ref.py:kept_trees",
+    "seldon/core/events.py:append_events",
+    "seldon/core/events.py:event_store_refusal",
+    "seldon/core/events.py:holder_of",
+    "seldon/core/events.py:lock_wait_s",
+    "seldon/core/events.py:store_relpath",
+    "seldon/core/stations.py:asleep_seconds",
+    "seldon/core/sync.py:withdrawn_ids",
+    "seldon/core/timestamps.py:parse_ts",
+    "seldon/core/worktree.py:check_union_text"
+   ],
+   "reach_units": 248,
+   "select_now_s": 9188,
+   "select_now_share": 0.901,
+   "select_end_s": 7485,
+   "select_end_share": 0.883,
+   "select_end_wall_min": 21.7,
+   "seeds": [
+    "S01",
+    "S04",
+    "S05",
+    "S07",
+    "S14",
+    "S15",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 4142,
+   "r5_select_end_share": 0.807,
+   "select_nonscaffold_s": 2169,
+   "one_function_median": {
+    "now_s": 181,
+    "end_s": 163,
+    "r5_end_s": 101
+   }
+  },
+  "finish classification": {
+   "tests": 54,
+   "seconds_now": 445.9,
+   "by_class": {
+    "R2": 27,
+    "R1": 27
+   },
+   "by_class_s": {
+    "R1": 176.0,
+    "R2": 269.9
+   },
+   "move_n": 30,
+   "move_s_now": 20.9,
+   "move_r1_n": 18,
+   "move_r2_n": 12,
+   "move_r1_s": 0.1,
+   "move_r2_s": 20.8,
+   "stay_n": 24,
+   "stay_s_now": 425.0,
+   "saving_now_terms": 20.3,
+   "saving_after_seam2": [
+    15.9,
+    16.2
+   ],
+   "files_move": {
+    "test_sel040_interrupted_session_resumed.py": 12,
+    "test_sel070_part_b.py": 5,
+    "test_sel072_part_b.py": 3,
+    "test_sel135_landed_sweep_and_finish_path.py": 3,
+    "test_dispatch_launch.py": 2,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 2,
+    "test_disp002_breaker.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel111_completion_reads_the_merged_launch.py": 1
+   },
+   "files_stay": {
+    "test_sel040_interrupted_session_resumed.py": 3,
+    "test_sel111_completion_reads_the_merged_launch.py": 3,
+    "test_sel114_supervisor_lost.py": 3,
+    "test_disp002_breaker.py": 2,
+    "test_friction002_auto_mode.py": 2,
+    "test_friction002_stop_hook_gate.py": 2,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_dispatch_model_receipt.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel013r_answers_files_its_return.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel042_stopped_session_never_merges.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel111_return_closes_at_merge.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_classifier_reading",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:_finish_launch_failed",
+    "seldon/commands/dispatch_worktree.py:_finish_merged_unreturned",
+    "seldon/commands/dispatch_worktree.py:dispatch",
+    "seldon/commands/dispatch_worktree.py:file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:finish",
+    "seldon/commands/dispatch_worktree.py:finish_session",
+    "seldon/commands/dispatch_worktree.py:is_green",
+    "seldon/commands/dispatch_worktree.py:launch_andon_stops",
+    "seldon/commands/dispatch_worktree.py:lost_landing",
+    "seldon/core/interruption.py:classify",
+    "seldon/core/interruption.py:host_sleeps",
+    "seldon/core/interruption.py:launch_prior_tokens",
+    "seldon/core/interruption.py:read_tail",
+    "seldon/core/returns.py:close_at_merge",
+    "seldon/core/returns.py:work_on_main",
+    "seldon/core/stations.py:finish_landed",
+    "seldon/core/stations.py:finish_spend",
+    "seldon/core/stations.py:parts_in_merge",
+    "seldon/core/stations.py:spend_measure",
+    "seldon/core/stations.py:task_class",
+    "seldon/core/stations.py:task_parts",
+    "seldon/models.py:finish_session"
+   ],
+   "reach_units": 92,
+   "select_now_s": 6596,
+   "select_now_share": 0.647,
+   "select_end_s": 5167,
+   "select_end_share": 0.61,
+   "select_end_wall_min": 15.0,
+   "seeds": [
+    "S01",
+    "S04",
+    "S11",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 2087,
+   "r5_select_end_share": 0.406,
+   "select_nonscaffold_s": 205,
+   "one_function_median": {
+    "now_s": 1270,
+    "end_s": 926,
+    "r5_end_s": 500
+   }
+  },
+  "launch planning": {
+   "tests": 56,
+   "seconds_now": 407.4,
+   "by_class": {
+    "R1": 48,
+    "R2": 7,
+    "W": 1
+   },
+   "by_class_s": {
+    "R1": 290.5,
+    "R2": 84.3,
+    "W": 32.6
+   },
+   "move_n": 42,
+   "move_s_now": 14.8,
+   "move_r1_n": 39,
+   "move_r2_n": 3,
+   "move_r1_s": 10.7,
+   "move_r2_s": 4.1,
+   "stay_n": 14,
+   "stay_s_now": 392.7,
+   "saving_now_terms": 14.1,
+   "saving_after_seam2": [
+    3.9,
+    4.5
+   ],
+   "files_move": {
+    "test_sel097_writes_edge_dispatch.py": 11,
+    "test_sel054_launch_path.py": 8,
+    "test_disp004r_cross_repo_push.py": 7,
+    "test_sel098_optimistic_launch.py": 6,
+    "test_sel070_part_a.py": 3,
+    "test_sel065_seven_filings.py": 2,
+    "test_sel113_held_to_one_lane.py": 2,
+    "test_dispatch_premises.py": 1,
+    "test_sel040_addendum_files_and_launch_premises.py": 1,
+    "test_sel116_zero_spend_ceiling.py": 1
+   },
+   "files_stay": {
+    "test_sel097_writes_edge_dispatch.py": 5,
+    "test_premise_wait_releases_parallel_slot.py": 3,
+    "test_sel098_optimistic_launch.py": 2,
+    "test_dispatch_disk.py": 1,
+    "test_dispatch_premises.py": 1,
+    "test_sel040_addendum_files_and_launch_premises.py": 1,
+    "test_sel054_launch_path.py": 1
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:_held_line",
+    "seldon/commands/dispatch.py:parallel_findings",
+    "seldon/commands/dispatch.py:parallel_hold",
+    "seldon/commands/dispatch.py:review_launches",
+    "seldon/commands/dispatch_stations.py:premise_review",
+    "seldon/commands/dispatch_worktree.py:_record_outcome",
+    "seldon/commands/dispatch_worktree.py:disk_recheck",
+    "seldon/commands/dispatch_worktree.py:pass_parallel",
+    "seldon/core/dispatch.py:c2_criterion",
+    "seldon/core/dispatch.py:fifo",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:repo_push_targets",
+    "seldon/core/dispatch.py:spend_tokens",
+    "seldon/core/lane.py:load_premises",
+    "seldon/core/optimistic.py:load_settings",
+    "seldon/core/stations.py:is_wait_premise",
+    "seldon/core/stations.py:review_premises"
+   ],
+   "reach_units": 144,
+   "select_now_s": 7846,
+   "select_now_share": 0.77,
+   "select_end_s": 6161,
+   "select_end_share": 0.727,
+   "select_end_wall_min": 17.9,
+   "seeds": [
+    "S04",
+    "S08",
+    "S11",
+    "S14",
+    "S15",
+    "S17",
+    "S21"
+   ],
+   "r5_select_end_s": 2855,
+   "r5_select_end_share": 0.556,
+   "select_nonscaffold_s": 887,
+   "one_function_median": {
+    "now_s": 5153,
+    "end_s": 4239,
+    "r5_end_s": 1806
+   }
+  },
+  "wiring and status": {
+   "tests": 10,
+   "seconds_now": 146.4,
+   "by_class": {
+    "W": 9,
+    "R2": 1
+   },
+   "by_class_s": {
+    "R2": 0.1,
+    "W": 146.4
+   },
+   "move_n": 1,
+   "move_s_now": 0.1,
+   "move_r1_n": 0,
+   "move_r2_n": 1,
+   "move_r1_s": 0,
+   "move_r2_s": 0.1,
+   "stay_n": 9,
+   "stay_s_now": 146.4,
+   "saving_now_terms": 0.0,
+   "saving_after_seam2": [
+    0,
+    0
+   ],
+   "files_move": {
+    "test_sel072_part_b.py": 1
+   },
+   "files_stay": {
+    "test_dispatch_launch.py": 7,
+    "test_dispatch_serial_transcript.py": 2
+   },
+   "rule_functions": [
+    "seldon/commands/dispatch.py:parallel_hold"
+   ],
+   "reach_units": 17,
+   "select_now_s": 1552,
+   "select_now_share": 0.152,
+   "select_end_s": 1230,
+   "select_end_share": 0.145,
+   "select_end_wall_min": 3.6,
+   "seeds": [
+    "S04",
+    "S14",
+    "S15",
+    "S21"
+   ],
+   "r5_select_end_s": 546,
+   "r5_select_end_share": 0.106,
+   "select_nonscaffold_s": 107,
+   "one_function_median": {
+    "now_s": 1552,
+    "end_s": 1230,
+    "r5_end_s": 546
+   }
+  }
+ },
+ "units_not_in_reach_table": [
+  "tests/test_sel176_an_unreadable_config_value_does_not_stop_promotion.py",
+  "tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py"
+ ],
+ "stage_detail": {
+  "controls and limits": {
+   "two_claim_n": 29,
+   "two_claim_s": 584.5,
+   "pure_w_n": 6,
+   "pure_w_s": 304.9,
+   "adapter_n": 9,
+   "adapter_s": 217.9,
+   "r5_saving": [
+    780.0,
+    786.5
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_read_egress_of",
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/commands/dispatch.py:egress_outside",
+    "seldon/commands/dispatch.py:guard_paths",
+    "seldon/core/controls.py:_expand",
+    "seldon/core/controls.py:_home_write",
+    "seldon/core/controls.py:_line_home_change",
+    "seldon/core/controls.py:_record_network_refused",
+    "seldon/core/controls.py:_resolve_literal",
+    "seldon/core/controls.py:_stack_move",
+    "seldon/core/controls.py:_stack_operand_move",
+    "seldon/core/controls.py:_went_wrong",
+    "seldon/core/controls.py:egress_outside",
+    "seldon/core/controls.py:enforcing_code_digest",
+    "seldon/core/controls.py:guard_controls",
+    "seldon/core/controls.py:host_allowed",
+    "seldon/core/controls.py:limits_spec",
+    "seldon/core/controls.py:network_controls",
+    "seldon/core/controls.py:network_refusal",
+    "seldon/core/controls.py:own_task_refusal",
+    "seldon/core/controls.py:planted_requests",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/controls.py:simple_commands",
+    "seldon/core/controls.py:spec_fingerprint",
+    "seldon/core/controls.py:spend_control",
+    "seldon/core/controls.py:try_limits",
+    "seldon/core/dispatch.py:_load_allow",
+    "seldon/core/dispatch.py:disk_in_run",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:load_evidence_env_names",
+    "seldon/core/dispatch.py:lock_journal_path",
+    "seldon/core/hive.py:_parse",
+    "seldon/core/hive.py:load_hive",
+    "seldon/core/hive.py:mint",
+    "seldon/core/hive.py:record",
+    "seldon/core/hive.py:session_env",
+    "seldon/core/lane.py:load_protected",
+    "seldon/core/optimistic.py:reading",
+    "seldon/core/optimistic.py:state",
+    "seldon/core/prune.py:SpendGuard",
+    "seldon/core/prune.py:charge",
+    "seldon/core/qc.py:parallel_findings",
+    "seldon/core/qc.py:parallel_opted_in",
+    "seldon/core/stations.py:load_stations_config",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/core/stations.py:stations_live",
+    "seldon/core/stations.py:stop_gate",
+    "seldon/core/stations.py:terminal_stop_due",
+    "seldon/core/stations.py:terminal_transition"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_controls_gate",
+    "seldon/commands/dispatch.py:_pass",
+    "seldon/commands/dispatch.py:_read_egress",
+    "seldon/commands/dispatch.py:_record_limits",
+    "seldon/commands/dispatch.py:dispatch_once",
+    "seldon/commands/dispatch_stations.py:inspect_in_flight",
+    "seldon/commands/dispatch_stations.py:tool_gate_command",
+    "seldon/core/controls.py:spend_look_control",
+    "seldon/core/qc.py:repository_name",
+    "seldon/core/stations.py:inspect"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:1026",
+    "seldon/commands/dispatch.py:2056",
+    "seldon/commands/dispatch.py:2057",
+    "seldon/commands/dispatch.py:2058",
+    "seldon/commands/dispatch.py:3262",
+    "seldon/commands/dispatch.py:3294",
+    "seldon/commands/dispatch.py:3886",
+    "seldon/commands/dispatch.py:3896",
+    "seldon/commands/dispatch_stations.py:68",
+    "seldon/commands/dispatch_stations.py:756",
+    "seldon/core/controls.py:1291",
+    "seldon/core/hive.py:193",
+    "seldon/core/qc.py:441",
+    "seldon/core/stations.py:2046",
+    "seldon/core/stations.py:2115",
+    "seldon/core/stations.py:2243",
+    "seldon/core/stations.py:2245",
+    "seldon/core/stations.py:2250"
+   ],
+   "pure_w_files": {
+    "test_sel054_identity_and_controls.py": 3,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 2,
+    "test_sel062_part_a.py": 1
+   },
+   "adapter_files": {
+    "test_sel094_lock_times.py": 4,
+    "test_sel184_the_probes_stand_in_gives_the_real_probes_result.py": 3,
+    "test_sel054_identity_and_controls.py": 1,
+    "test_sel070_part_b.py": 1
+   },
+   "two_claim_files": {
+    "test_sel080_part_a.py": 5,
+    "test_sel115_network_gate.py": 5,
+    "test_sel120_home_writers.py": 5,
+    "test_sel101_part_a.py": 4,
+    "test_sel087_part_a.py": 3,
+    "test_sel062_part_a.py": 2,
+    "test_friction002_stop_hook_gate.py": 1,
+    "test_sel034_terminal_task_stops_session.py": 1,
+    "test_sel054_identity_and_controls.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel073_part_a.py": 1
+   }
+  },
+  "sweep and reconcile": {
+   "two_claim_n": 48,
+   "two_claim_s": 395.9,
+   "pure_w_n": 15,
+   "pure_w_s": 305.3,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    453.4,
+    461.3
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_refusal_lines",
+    "seldon/commands/dispatch_worktree.py:_why_it_stays",
+    "seldon/commands/dispatch_worktree.py:own_code_moved",
+    "seldon/core/filing.py:git_index_waiting",
+    "seldon/core/filing.py:settings",
+    "seldon/core/interruption.py:probe",
+    "seldon/core/kept_events.py:plan_compensations",
+    "seldon/core/optimistic.py:kept_candidates",
+    "seldon/core/reconcile.py:_event_store_message",
+    "seldon/core/reconcile.py:_filing_groups",
+    "seldon/core/reconcile.py:desktop_quiet_s",
+    "seldon/core/reconcile.py:filing_path",
+    "seldon/core/reconcile.py:is_filing_text",
+    "seldon/core/reconcile.py:message_for",
+    "seldon/core/redrive.py:answered_stop",
+    "seldon/core/stations.py:finish_landed",
+    "seldon/core/sync.py:_withdraw_in_store",
+    "seldon/core/sync.py:full_replay",
+    "seldon/core/sync.py:reconcile_kept_events",
+    "seldon/core/sync.py:withdrawn_ids"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_declare_union",
+    "seldon/commands/dispatch.py:_reconcile",
+    "seldon/commands/dispatch.py:_unreconciled",
+    "seldon/commands/dispatch.py:dirty_entries",
+    "seldon/commands/dispatch_worktree.py:_commit_shared",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:_group_alive",
+    "seldon/commands/dispatch_worktree.py:_live_trees",
+    "seldon/commands/dispatch_worktree.py:_reap_stale",
+    "seldon/commands/dispatch_worktree.py:_withdraw_in_store",
+    "seldon/commands/dispatch_worktree.py:finish_landed",
+    "seldon/commands/dispatch_worktree.py:lost_landing",
+    "seldon/commands/dispatch_worktree.py:project_imports",
+    "seldon/commands/dispatch_worktree.py:reconcile_kept_events",
+    "seldon/commands/dispatch_worktree.py:sweep",
+    "seldon/commands/dispatch_worktree.py:sweep_stale_kept",
+    "seldon/commands/dispatch_worktree.py:worktree_holder_alive",
+    "seldon/core/dispatch.py:worktree_holder_alive",
+    "seldon/core/reconcile.py:_record_own_lines",
+    "seldon/core/reconcile.py:_register_committed",
+    "seldon/core/reconcile.py:appended_rows",
+    "seldon/core/reconcile.py:cadence_only",
+    "seldon/core/reconcile.py:classify",
+    "seldon/core/redrive.py:auto_redrive"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:452",
+    "seldon/commands/dispatch.py:466",
+    "seldon/commands/dispatch.py:527",
+    "seldon/commands/dispatch_worktree.py:2712",
+    "seldon/commands/dispatch_worktree.py:2946",
+    "seldon/commands/dispatch_worktree.py:3233",
+    "seldon/commands/dispatch_worktree.py:3275",
+    "seldon/commands/dispatch_worktree.py:3432",
+    "seldon/commands/dispatch_worktree.py:3434",
+    "seldon/commands/dispatch_worktree.py:3437",
+    "seldon/commands/dispatch_worktree.py:3490",
+    "seldon/commands/dispatch_worktree.py:3519",
+    "seldon/commands/dispatch_worktree.py:3561",
+    "seldon/commands/dispatch_worktree.py:3587",
+    "seldon/commands/dispatch_worktree.py:3601",
+    "seldon/commands/dispatch_worktree.py:3610",
+    "seldon/commands/dispatch_worktree.py:3611",
+    "seldon/commands/dispatch_worktree.py:3618",
+    "seldon/commands/dispatch_worktree.py:590",
+    "seldon/commands/dispatch_worktree.py:691",
+    "seldon/commands/dispatch_worktree.py:872",
+    "seldon/core/dispatch.py:2844",
+    "seldon/core/reconcile.py:177",
+    "seldon/core/reconcile.py:183",
+    "seldon/core/reconcile.py:214",
+    "seldon/core/reconcile.py:302",
+    "seldon/core/reconcile.py:324",
+    "seldon/core/reconcile.py:380",
+    "seldon/core/reconcile.py:391",
+    "seldon/core/reconcile.py:406",
+    "seldon/core/reconcile.py:416",
+    "seldon/core/reconcile.py:426",
+    "seldon/core/reconcile.py:459",
+    "seldon/core/reconcile.py:489",
+    "seldon/core/reconcile.py:491",
+    "seldon/core/reconcile.py:505",
+    "seldon/core/reconcile.py:554",
+    "seldon/core/redrive.py:113",
+    "seldon/core/redrive.py:163"
+   ],
+   "pure_w_files": {
+    "test_dispatch_launch.py": 3,
+    "test_dispatch_own_record.py": 3,
+    "test_sel081_store_lock_and_reconcile.py": 2,
+    "test_attr001_union_attribute.py": 1,
+    "test_desk004r_tool_commits_what_it_writes.py": 1,
+    "test_disp002_allow.py": 1,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_friction001_redrive.py": 1,
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 1,
+    "test_sel113_held_to_one_lane.py": 1
+   },
+   "adapter_files": {},
+   "two_claim_files": {
+    "test_sel112_sweep_keeps_the_branch.py": 7,
+    "test_dispatch_own_record.py": 5,
+    "test_friction001_reconcile.py": 5,
+    "test_sel034_kept_worktree_events.py": 4,
+    "test_sel069_r50_desktop_write_reconciled.py": 4,
+    "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py": 4,
+    "test_sel073_part_b.py": 3,
+    "test_disp002_allow.py": 2,
+    "test_friction001_redrive.py": 2,
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 2,
+    "test_sel114_supervisor_lost.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_desk004r_tool_commits_what_it_writes.py": 1,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel096_withdrawn_lines.py": 1,
+    "test_sel111_return_closes_at_merge.py": 1,
+    "test_worktree_shared_state.py": 1
+   }
+  },
+  "eligibility": {
+   "two_claim_n": 20,
+   "two_claim_s": 397.8,
+   "pure_w_n": 7,
+   "pure_w_s": 125.8,
+   "adapter_n": 5,
+   "adapter_s": 19.1,
+   "r5_saving": [
+    457.9,
+    462.2
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_dirty_paths",
+    "seldon/commands/dispatch.py:_refusal_lines",
+    "seldon/commands/dispatch.py:disk_state",
+    "seldon/commands/dispatch_stations.py:premise_holds",
+    "seldon/core/dispatch.py:c2_criterion",
+    "seldon/core/dispatch.py:evaluate",
+    "seldon/core/dispatch.py:first_refusal_reason",
+    "seldon/core/dispatch.py:network_declared_none",
+    "seldon/core/dispatch.py:parse_concurrency",
+    "seldon/core/dispatch.py:parse_dispatch",
+    "seldon/core/dispatch.py:parse_kind",
+    "seldon/core/dispatch.py:parse_network",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:static_checks",
+    "seldon/core/dispatch.py:touches_overlap",
+    "seldon/core/lane.py:apply_lane_c6",
+    "seldon/core/lane.py:load_lane",
+    "seldon/core/stations.py:_holds",
+    "seldon/core/stations.py:_open_premise_issue",
+    "seldon/core/stations.py:_premise_timeouts",
+    "seldon/core/stations.py:_premise_wait",
+    "seldon/core/stations.py:environment_repositories",
+    "seldon/core/stations.py:premise_timeout_streaks",
+    "seldon/core/stations.py:premise_until",
+    "seldon/core/stations.py:premise_wait_expired",
+    "seldon/core/stations.py:review_premises",
+    "seldon/core/worktree.py:_merge",
+    "seldon/core/worktree.py:check_union_text",
+    "seldon/core/worktree.py:union_bad"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_launch_holds",
+    "seldon/commands/dispatch.py:_open_premise_issue",
+    "seldon/commands/dispatch_worktree.py:_merge",
+    "seldon/core/dispatch.py:disk_state",
+    "seldon/core/dispatch.py:free_bytes",
+    "seldon/core/dispatch.py:union_state"
+   ],
+   "r2_rows_lines": [
+    ":2209",
+    ":2305",
+    "seldon/commands/dispatch.py:1928",
+    "seldon/commands/dispatch.py:3559",
+    "seldon/commands/dispatch.py:3733",
+    "seldon/commands/dispatch_worktree.py:2200",
+    "seldon/core/dispatch.py:2950",
+    "seldon/core/dispatch.py:2953",
+    "seldon/core/dispatch.py:3028",
+    "seldon/core/dispatch.py:3057",
+    "seldon/core/dispatch.py:3258"
+   ],
+   "pure_w_files": {
+    "test_dispatch_parallel.py": 5,
+    "test_dispatch_disk.py": 2
+   },
+   "adapter_files": {
+    "test_dispatch_parallel.py": 2,
+    "test_dispatch_disk.py": 1,
+    "test_sel043_environment_window.py": 1,
+    "test_sel070_part_a.py": 1
+   },
+   "two_claim_files": {
+    "test_dispatch_parallel.py": 6,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 3,
+    "test_sel070_part_a.py": 2,
+    "test_cadence_pass.py": 1,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_disk.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_friction001_reconcile.py": 1,
+    "test_sel043_environment_window.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel069_r50_desktop_write_reconciled.py": 1,
+    "test_sel072_part_b.py": 1
+   }
+  },
+  "standing conditions and streaks": {
+   "two_claim_n": 16,
+   "two_claim_s": 186.6,
+   "pure_w_n": 2,
+   "pure_w_s": 23.2,
+   "adapter_n": 2,
+   "adapter_s": 5.5,
+   "r5_saving": [
+    244.0,
+    247.8
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:OwnCodeMerged",
+    "seldon/commands/dispatch.py:_record_outcome",
+    "seldon/core/dispatch.py:_api_key_present",
+    "seldon/core/dispatch.py:_lease_acquisition_already_refused",
+    "seldon/core/dispatch.py:_lease_holder_streak",
+    "seldon/core/dispatch.py:_standing_cleared",
+    "seldon/core/dispatch.py:_standing_streak",
+    "seldon/core/dispatch.py:advance_stuck",
+    "seldon/core/dispatch.py:api_key_present",
+    "seldon/core/dispatch.py:c7_reason",
+    "seldon/core/dispatch.py:held_remedy",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:stuck_threshold",
+    "seldon/core/gate_plan.py:closure_admits",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/lane.py:review_project_premises",
+    "seldon/core/qc.py:parallel_findings"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_api_key_present",
+    "seldon/commands/dispatch.py:_database_unavailable",
+    "seldon/commands/dispatch.py:_filing_guard",
+    "seldon/commands/dispatch.py:_held",
+    "seldon/commands/dispatch.py:_held_to_one_lane",
+    "seldon/commands/dispatch.py:_lease_acquisition_already_refused",
+    "seldon/commands/dispatch.py:_lease_holder_streak",
+    "seldon/commands/dispatch.py:_pass",
+    "seldon/commands/dispatch.py:_premise_outcome",
+    "seldon/commands/dispatch.py:_project_premise_gate",
+    "seldon/commands/dispatch.py:_stop_already_observed",
+    "seldon/commands/dispatch.py:_stuck",
+    "seldon/commands/dispatch.py:dispatch_once",
+    "seldon/core/dispatch.py:_take",
+    "seldon/core/dispatch.py:mark_phase",
+    "seldon/core/stations.py:gate_progress"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:1008",
+    "seldon/commands/dispatch.py:1025",
+    "seldon/commands/dispatch.py:1026",
+    "seldon/commands/dispatch.py:1030",
+    "seldon/commands/dispatch.py:1054",
+    "seldon/commands/dispatch.py:1656",
+    "seldon/commands/dispatch.py:1733",
+    "seldon/commands/dispatch.py:1758",
+    "seldon/commands/dispatch.py:2038",
+    "seldon/commands/dispatch.py:2056",
+    "seldon/commands/dispatch.py:2182",
+    "seldon/commands/dispatch.py:2630",
+    "seldon/commands/dispatch.py:2646",
+    "seldon/commands/dispatch.py:2721",
+    "seldon/commands/dispatch.py:3954",
+    "seldon/commands/dispatch.py:776",
+    "seldon/core/dispatch.py:2613",
+    "seldon/core/dispatch.py:2733",
+    "seldon/core/stations.py:2400"
+   ],
+   "pure_w_files": {
+    "test_dispatch_own_record.py": 1,
+    "test_sel043_environment_window.py": 1
+   },
+   "adapter_files": {
+    "test_dispatch_launch.py": 2
+   },
+   "two_claim_files": {
+    "test_dispatch_stuck_and_journal.py": 5,
+    "test_sel022_standing_pre_lease_refusals.py": 3,
+    "test_premise_wait_releases_parallel_slot.py": 2,
+    "test_dispatch_disk.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_friction001_registration_premises.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel074_four_filings.py": 1
+   }
+  },
+  "other: desktop commit": {
+   "two_claim_n": 8,
+   "two_claim_s": 44.6,
+   "pure_w_n": 0,
+   "pure_w_s": 0,
+   "adapter_n": 1,
+   "adapter_s": 2.0,
+   "r5_saving": [
+    94.1,
+    98.3
+   ],
+   "r1_functions": [
+    "seldon/core/desktop_commit.py:_declared_paths",
+    "seldon/core/desktop_commit.py:_deletable",
+    "seldon/core/desktop_commit.py:is_base_task_file",
+    "seldon/core/desktop_commit.py:kind_of",
+    "seldon/core/desktop_commit.py:message_for",
+    "seldon/core/desktop_commit.py:settings",
+    "seldon/core/dispatch.py:static_checks"
+   ],
+   "r2_functions": [
+    "seldon/core/desktop_commit.py:_scan",
+    "seldon/core/desktop_commit.py:commit_governed",
+    "seldon/core/desktop_commit.py:deletion_refusal",
+    "seldon/core/dispatch.py:commit_journal_append",
+    "seldon/mcp_server.py:_commit_append"
+   ],
+   "r2_rows_lines": [
+    "seldon/core/desktop_commit.py:339",
+    "seldon/core/desktop_commit.py:485",
+    "seldon/core/desktop_commit.py:493",
+    "seldon/core/desktop_commit.py:599",
+    "seldon/core/desktop_commit.py:613",
+    "seldon/core/dispatch.py:2296",
+    "seldon/mcp_server.py:208"
+   ],
+   "pure_w_files": {},
+   "adapter_files": {
+    "test_sel070_part_b.py": 1
+   },
+   "two_claim_files": {
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 3,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 2,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_sel020_project_new_state_and_commit_paths.py": 1,
+    "test_sel070_part_b.py": 1
+   }
+  },
+  "merge decision": {
+   "two_claim_n": 30,
+   "two_claim_s": 320.3,
+   "pure_w_n": 17,
+   "pure_w_s": 400.2,
+   "adapter_n": 3,
+   "adapter_s": 5.2,
+   "r5_saving": [
+    352.2,
+    356.5
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:OwnCodeMerged",
+    "seldon/commands/dispatch.py:_record_pending",
+    "seldon/commands/dispatch_worktree.py:_gate_reading",
+    "seldon/commands/dispatch_worktree.py:_r26_evidence",
+    "seldon/commands/dispatch_worktree.py:_shell_string",
+    "seldon/commands/dispatch_worktree.py:deferred_full_tier",
+    "seldon/commands/dispatch_worktree.py:evidential_check",
+    "seldon/commands/dispatch_worktree.py:executed_command",
+    "seldon/commands/dispatch_worktree.py:gate_evidence",
+    "seldon/commands/dispatch_worktree.py:load_evidence_commands",
+    "seldon/commands/dispatch_worktree.py:stop_gate",
+    "seldon/commands/dispatch_worktree.py:stop_gate_record",
+    "seldon/commands/dispatch_worktree.py:task_checks",
+    "seldon/core/completion_gate.py:_read_lines",
+    "seldon/core/completion_gate.py:evidence_refusal",
+    "seldon/core/completion_gate.py:merge_completion",
+    "seldon/core/completion_gate.py:r41_completion",
+    "seldon/core/completion_gate.py:r41_held",
+    "seldon/core/decisions.py:_verify_pending",
+    "seldon/core/dispatch.py:fifo",
+    "seldon/core/dispatch.py:finished_first",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:load_evidence_commands",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:redrive_first",
+    "seldon/core/edge_writes.py:met",
+    "seldon/core/gate_plan.py:closure_admits",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/gate_plan.py:scheduled_due",
+    "seldon/core/kept_events.py:check_union_text",
+    "seldon/core/kept_events.py:drop_reconciled",
+    "seldon/core/kept_events.py:reconciled_ids",
+    "seldon/core/lane.py:outside_writes",
+    "seldon/core/lane.py:protected_written",
+    "seldon/core/lane.py:unmatched_protected",
+    "seldon/core/optimistic.py:KeptHold",
+    "seldon/core/optimistic.py:meets",
+    "seldon/core/optimistic.py:wait",
+    "seldon/core/stations.py:parts_in_merge",
+    "seldon/core/wildmatch.py:match",
+    "seldon/core/wildmatch.py:validate",
+    "seldon/core/worktree.py:check_union_text",
+    "seldon/core/worktree.py:drop_reconciled",
+    "seldon/core/worktree.py:files_named"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_gate_reading",
+    "seldon/commands/dispatch.py:evidential_check",
+    "seldon/commands/dispatch_worktree.py:_merge",
+    "seldon/commands/dispatch_worktree.py:parts_reading",
+    "seldon/commands/dispatch_worktree.py:regate",
+    "seldon/commands/dispatch_worktree.py:remerge_breaker_green",
+    "seldon/core/completion_gate.py:blocked_completion",
+    "seldon/core/decisions.py:number",
+    "seldon/core/decisions.py:number_register",
+    "seldon/core/edge_writes.py:measured_writes",
+    "seldon/core/gate_plan.py:plan",
+    "seldon/core/optimistic.py:held_paths",
+    "seldon/core/worktree.py:_clean_link",
+    "seldon/core/worktree.py:_untracked_split",
+    "seldon/core/worktree.py:dirty_paths",
+    "seldon/core/worktree.py:session_links"
+   ],
+   "r2_rows_lines": [
+    ":306",
+    "seldon/commands/dispatch.py:2381",
+    "seldon/commands/dispatch_worktree.py:2266",
+    "seldon/commands/dispatch_worktree.py:2268",
+    "seldon/commands/dispatch_worktree.py:2276",
+    "seldon/commands/dispatch_worktree.py:2844",
+    "seldon/commands/dispatch_worktree.py:3667",
+    "seldon/commands/dispatch_worktree.py:3819",
+    "seldon/core/completion_gate.py:250",
+    "seldon/core/decisions.py:1347",
+    "seldon/core/decisions.py:626",
+    "seldon/core/edge_writes.py:95",
+    "seldon/core/gate_plan.py:514",
+    "seldon/core/optimistic.py:306",
+    "seldon/core/worktree.py:218",
+    "seldon/core/worktree.py:228",
+    "seldon/core/worktree.py:237",
+    "seldon/core/worktree.py:248",
+    "seldon/core/worktree.py:252"
+   ],
+   "pure_w_files": {
+    "test_sel145_own_code_merged_routes.py": 4,
+    "test_sel038_journals_and_held_releases.py": 2,
+    "test_sel042_stopped_session_never_merges.py": 2,
+    "test_sel098_kept_hold.py": 2,
+    "test_disp003_regate.py": 1,
+    "test_loop001_register_seq.py": 1,
+    "test_sel013r_answers_files_its_return.py": 1,
+    "test_sel078_store_lock.py": 1,
+    "test_sel094_lock_times.py": 1,
+    "test_sel114_supervisor_lost.py": 1,
+    "test_sel127_release_pass.py": 1
+   },
+   "adapter_files": {
+    "test_attr001_union_attribute.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel098_kept_hold.py": 1
+   },
+   "two_claim_files": {
+    "test_sel076_part_a.py": 6,
+    "test_sel055_scheduled_gate.py": 3,
+    "test_sel066_part_a_filing_governed_commits_and_protected_paths.py": 3,
+    "test_sel132_deferred_full_tier_is_not_merge_evidence.py": 3,
+    "test_sel042_stopped_session_never_merges.py": 2,
+    "test_sel128_evidence_env_and_task.py": 2,
+    "test_attr001_union_attribute.py": 1,
+    "test_disp002_breaker.py": 1,
+    "test_loop001_register_seq.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel034_kept_worktree_events.py": 1,
+    "test_sel038_journals_and_held_releases.py": 1,
+    "test_sel046_merged_kept_branch_dedupes.py": 1,
+    "test_sel054_launch_path.py": 1,
+    "test_sel062_part_c.py": 1,
+    "test_sel072_part_b.py": 1,
+    "test_sel135_landed_sweep_and_finish_path.py": 1
+   }
+  },
+  "other: completion and returns": {
+   "two_claim_n": 18,
+   "two_claim_s": 84.9,
+   "pure_w_n": 2,
+   "pure_w_s": 24.5,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    119.4,
+    123.7
+   ],
+   "r1_functions": [
+    "seldon/core/completion_gate.py:evidence_refusal",
+    "seldon/core/completion_gate.py:merge_completion",
+    "seldon/core/completion_gate.py:newest_finish",
+    "seldon/core/completion_gate.py:r41_held",
+    "seldon/core/controls.py:_line_home_change",
+    "seldon/core/controls.py:_stack_move",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/dispatch.py:parse_answers",
+    "seldon/core/gate_plan.py:blocked_completion",
+    "seldon/core/gate_plan.py:full_pass_evidence",
+    "seldon/core/gate_plan.py:merged_finish",
+    "seldon/core/gate_plan.py:passing_record",
+    "seldon/core/returns.py:_close_each",
+    "seldon/core/returns.py:_with_producer_wait",
+    "seldon/core/returns.py:completion_refusal",
+    "seldon/core/returns.py:consumer_section",
+    "seldon/core/returns.py:merge_answers",
+    "seldon/core/returns.py:render",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/returns.py:write_return"
+   ],
+   "r2_functions": [
+    "seldon/commands/cc.py:cc_return",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/core/completion_gate.py:blocked_completion",
+    "seldon/core/completion_gate.py:guard",
+    "seldon/core/completion_gate.py:merged_finish",
+    "seldon/core/returns.py:_close_or_defer",
+    "seldon/core/returns.py:find_return",
+    "seldon/core/returns.py:resolve_all",
+    "seldon/core/returns.py:resolve_answers",
+    "seldon/core/returns.py:work_on_main"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/cc.py:2120",
+    "seldon/commands/dispatch_worktree.py:2961",
+    "seldon/core/completion_gate.py:142",
+    "seldon/core/completion_gate.py:159",
+    "seldon/core/completion_gate.py:164",
+    "seldon/core/completion_gate.py:175",
+    "seldon/core/completion_gate.py:188",
+    "seldon/core/completion_gate.py:193",
+    "seldon/core/completion_gate.py:209",
+    "seldon/core/completion_gate.py:213",
+    "seldon/core/completion_gate.py:347",
+    "seldon/core/returns.py:220",
+    "seldon/core/returns.py:278",
+    "seldon/core/returns.py:338",
+    "seldon/core/returns.py:371",
+    "seldon/core/returns.py:372",
+    "seldon/core/returns.py:388",
+    "seldon/core/returns.py:783",
+    "seldon/core/returns.py:784",
+    "seldon/core/returns.py:796",
+    "seldon/core/returns.py:895",
+    "seldon/core/returns.py:904",
+    "seldon/core/returns.py:907"
+   ],
+   "pure_w_files": {
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 2
+   },
+   "adapter_files": {},
+   "two_claim_files": {
+    "test_sel013r_answers_files_its_return.py": 7,
+    "test_sel087_part_a.py": 4,
+    "test_sel058_hazbrief_filings.py": 2,
+    "test_sel074_four_filings.py": 2,
+    "test_sel111_return_closes_at_merge.py": 2,
+    "test_sel062_part_c.py": 1
+   }
+  },
+  "check-in (stations)": {
+   "two_claim_n": 14,
+   "two_claim_s": 83.1,
+   "pure_w_n": 3,
+   "pure_w_s": 60.7,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    128.3,
+    131.5
+   ],
+   "r1_functions": [
+    "seldon/core/returns.py:answers_section_reading",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/returns.py:stop_gate",
+    "seldon/core/stations.py:DirtWatch",
+    "seldon/core/stations.py:_terminal_gate",
+    "seldon/core/stations.py:merge_commit_refusal",
+    "seldon/core/stations.py:part_complete_command",
+    "seldon/core/stations.py:part_criteria",
+    "seldon/core/stations.py:pending_hard_stop",
+    "seldon/core/stations.py:signal_terminal",
+    "seldon/core/stations.py:stop_gate",
+    "seldon/core/stations.py:stop_gate_command",
+    "seldon/core/stations.py:terminal_stop_due",
+    "seldon/core/stations.py:terminal_transition",
+    "seldon/core/stations.py:transition_task"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch_stations.py:_session_dirt",
+    "seldon/commands/dispatch_stations.py:part_complete_command",
+    "seldon/commands/dispatch_stations.py:stop_gate",
+    "seldon/commands/dispatch_worktree.py:recorded_inspector",
+    "seldon/commands/go.py:_get_dispatch_section",
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/core/returns.py:answering_section",
+    "seldon/core/stations.py:answers_section_reading",
+    "seldon/core/stations.py:gate_reading",
+    "seldon/core/stations.py:inspect",
+    "seldon/core/stations.py:missing_file_reading"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch_stations.py:319",
+    "seldon/commands/dispatch_stations.py:542",
+    "seldon/commands/dispatch_stations.py:550",
+    "seldon/commands/dispatch_worktree.py:97",
+    "seldon/commands/go.py:633",
+    "seldon/commands/go.py:975",
+    "seldon/core/returns.py:497",
+    "seldon/core/returns.py:499",
+    "seldon/core/stations.py:1481",
+    "seldon/core/stations.py:1488",
+    "seldon/core/stations.py:1821",
+    "seldon/core/stations.py:2007",
+    "seldon/core/stations.py:2047",
+    "seldon/core/stations.py:2079",
+    "seldon/core/stations.py:2115",
+    "seldon/core/stations.py:2245"
+   ],
+   "pure_w_files": {
+    "test_dispatch_own_record.py": 1,
+    "test_dispatch_parallel_held.py": 1,
+    "test_sel065_seven_filings.py": 1
+   },
+   "adapter_files": {},
+   "two_claim_files": {
+    "test_stop_gate_dirt_after_checks.py": 6,
+    "test_merge_commit_refused_at_finish.py": 3,
+    "test_dispatch_stuck_and_journal.py": 1,
+    "test_friction001_stations_tree.py": 1,
+    "test_sel034_terminal_task_stops_session.py": 1,
+    "test_sel052_stop_gate_dirt.py": 1,
+    "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py": 1
+   }
+  },
+  "gate plan and record": {
+   "two_claim_n": 32,
+   "two_claim_s": 259.6,
+   "pure_w_n": 4,
+   "pure_w_s": 66.8,
+   "adapter_n": 5,
+   "adapter_s": 11.0,
+   "r5_saving": [
+    267.1,
+    273.0
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch_worktree.py:evidential_check",
+    "seldon/core/check_limits.py:limit_for",
+    "seldon/core/gate_plan.py:lane_uncovered",
+    "seldon/core/gate_plan.py:main_red",
+    "seldon/core/gate_plan.py:record_payload",
+    "seldon/core/gate_plan.py:scheduled_due",
+    "seldon/core/gate_record.py:limit_for",
+    "seldon/core/gate_record.py:load_dispatch_config",
+    "seldon/core/gate_record.py:parse",
+    "seldon/core/gate_record.py:pass_limit",
+    "seldon/core/stations.py:named_paths",
+    "seldon/core/stations.py:part_section",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/core/stations.py:stop_gate"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch_gate.py:_refused_streak",
+    "seldon/commands/dispatch_gate.py:maybe_run",
+    "seldon/commands/dispatch_stations.py:_session_merges",
+    "seldon/commands/dispatch_worktree.py:_ensure_record",
+    "seldon/commands/dispatch_worktree.py:plan",
+    "seldon/core/gate_plan.py:plan",
+    "seldon/core/gate_record.py:coverage",
+    "seldon/core/gate_record.py:run",
+    "seldon/core/gate_record.py:run_check",
+    "seldon/core/stations.py:_session_merges"
+   ],
+   "r2_rows_lines": [
+    ":2238",
+    ":247",
+    ":2486",
+    ":249",
+    ":2541",
+    "seldon/commands/dispatch_gate.py:323",
+    "seldon/commands/dispatch_stations.py:577",
+    "seldon/commands/dispatch_worktree.py:2025",
+    "seldon/commands/dispatch_worktree.py:2521",
+    "seldon/core/gate_plan.py:514",
+    "seldon/core/gate_plan.py:527",
+    "seldon/core/gate_plan.py:547",
+    "seldon/core/gate_plan.py:574",
+    "seldon/core/gate_plan.py:613",
+    "seldon/core/gate_plan.py:646",
+    "seldon/core/gate_record.py:245",
+    "seldon/core/gate_record.py:291",
+    "seldon/core/gate_record.py:304",
+    "seldon/core/gate_record.py:307",
+    "seldon/core/stations.py:1885",
+    "seldon/core/stations.py:1887",
+    "seldon/core/stations.py:2033",
+    "seldon/core/stations.py:2049"
+   ],
+   "pure_w_files": {
+    "test_sel024_gate_record.py": 3,
+    "test_sel055_scheduled_gate.py": 1
+   },
+   "adapter_files": {
+    "test_gate_record_computed_limit.py": 4,
+    "test_sel055_scheduled_gate.py": 1
+   },
+   "two_claim_files": {
+    "test_sel076_part_a.py": 19,
+    "test_sel041_gate_call_sites.py": 5,
+    "test_gate_record_computed_limit.py": 4,
+    "test_sel024_gate_record.py": 2,
+    "test_merge_commit_refused_at_finish.py": 1,
+    "test_sel055_scheduled_gate.py": 1
+   }
+  },
+  "other: hooks": {
+   "two_claim_n": 9,
+   "two_claim_s": 19.4,
+   "pure_w_n": 5,
+   "pure_w_s": 14.6,
+   "adapter_n": 2,
+   "adapter_s": 5.2,
+   "r5_saving": [
+    41.9,
+    44.0
+   ],
+   "r1_functions": [
+    "seldon/core/controls.py:_command_reach",
+    "seldon/core/controls.py:_glob_hit",
+    "seldon/core/controls.py:_resolve_literal",
+    "seldon/core/controls.py:command_paths",
+    "seldon/core/controls.py:own_task_refusal",
+    "seldon/core/controls.py:refusal",
+    "seldon/core/returns.py:consumer_section",
+    "seldon/core/returns.py:section_refusal",
+    "seldon/core/stations.py:launch_for_session"
+   ],
+   "r2_functions": [
+    "seldon/core/hooks.py:append_only_paths",
+    "seldon/core/hooks.py:declare_union",
+    "seldon/core/hooks.py:ensure_installed",
+    "seldon/core/hooks.py:point_worktree",
+    "seldon/core/hooks.py:uncommitted_hooks",
+    "seldon/core/hooks.py:union_missing"
+   ],
+   "r2_rows_lines": [
+    "seldon/core/hooks.py:262",
+    "seldon/core/hooks.py:447",
+    "seldon/core/hooks.py:463",
+    "seldon/core/hooks.py:486",
+    "seldon/core/hooks.py:525",
+    "seldon/core/hooks.py:558",
+    "seldon/core/hooks.py:563",
+    "seldon/core/hooks.py:577",
+    "seldon/core/hooks.py:596",
+    "seldon/core/hooks.py:599"
+   ],
+   "pure_w_files": {
+    "test_desk004r_tool_commits_what_it_writes.py": 4,
+    "test_attr001_union_attribute.py": 1
+   },
+   "adapter_files": {
+    "test_attr001_union_attribute.py": 1,
+    "test_desk004r_tool_commits_what_it_writes.py": 1
+   },
+   "two_claim_files": {
+    "test_sel073_part_a.py": 4,
+    "test_desk004r_tool_commits_what_it_writes.py": 2,
+    "test_attr001_union_attribute.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel038_journals_and_held_releases.py": 1
+   }
+  },
+  "other": {
+   "two_claim_n": 12,
+   "two_claim_s": 107.7,
+   "pure_w_n": 5,
+   "pure_w_s": 84.2,
+   "adapter_n": 12,
+   "adapter_s": 23.1,
+   "r5_saving": [
+    115.0,
+    117.7
+   ],
+   "r1_functions": [
+    "seldon/cli.py:list_commands",
+    "seldon/commands/verify.py:_pending_line",
+    "seldon/core/dispatch.py:config_path",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/dispatch.py:repo_push_targets",
+    "seldon/core/graph.py:create_link",
+    "seldon/core/interruption.py:load_settings",
+    "seldon/core/sessions_port.py:for_project",
+    "seldon/core/sessions_port.py:use_stand_in",
+    "seldon/core/stations.py:classifier_per_launch",
+    "seldon/core/stations.py:task_parts",
+    "seldon/mcp_server.py:_resolve_project",
+    "seldon/mcp_server.py:_written_to"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_push",
+    "seldon/commands/dispatch.py:_push_unless_tried",
+    "seldon/commands/dispatch.py:_pushing",
+    "seldon/commands/dispatch.py:push_if_ahead",
+    "seldon/commands/dispatch_worktree.py:held_cross_repo",
+    "seldon/commands/go.py:_get_dispatch_section",
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/commands/verify.py:check_protected_paths",
+    "seldon/core/dispatch.py:push_cross_repo",
+    "seldon/core/dispatch.py:resolve_standing_band",
+    "seldon/core/dispatch.py:stuck_state_path",
+    "seldon/core/dispatch.py:worktree_lease_path",
+    "seldon/core/dispatch.py:worktree_leases",
+    "seldon/core/project_new.py:_tracked_ignore_rule",
+    "seldon/core/project_new.py:environment_text",
+    "seldon/core/project_new.py:ignore_step",
+    "seldon/core/stations.py:environment_repositories",
+    "seldon/core/stations.py:resolve_interpreter"
+   ],
+   "r2_rows_lines": [
+    "scripts/observability_collect.py:442",
+    "seldon/commands/dispatch.py:748",
+    "seldon/commands/dispatch.py:753",
+    "seldon/commands/dispatch.py:814",
+    "seldon/commands/dispatch.py:822",
+    "seldon/commands/dispatch_worktree.py:3056",
+    "seldon/commands/go.py:633",
+    "seldon/commands/go.py:975",
+    "seldon/commands/verify.py:453",
+    "seldon/core/dispatch.py:1603",
+    "seldon/core/dispatch.py:1622",
+    "seldon/core/dispatch.py:1632",
+    "seldon/core/dispatch.py:2251",
+    "seldon/core/dispatch.py:2262",
+    "seldon/core/dispatch.py:2859",
+    "seldon/core/project_new.py:216",
+    "seldon/core/project_new.py:246",
+    "seldon/core/project_new.py:293",
+    "seldon/core/stations.py:2301",
+    "seldon/core/stations.py:248"
+   ],
+   "pure_w_files": {
+    "test_disp004r_cross_repo_push.py": 1,
+    "test_sel020_project_new_state_and_commit_paths.py": 1,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 1,
+    "test_sel042_verify_pending_and_name_limit.py": 1,
+    "test_sel091_neo4j_tests_start_on_an_empty_graph.py": 1
+   },
+   "adapter_files": {
+    "test_sel025_dispatcher_cannot_dirty_its_own_tree.py": 5,
+    "test_sel018_relative_dispatch_paths.py": 2,
+    "test_worktree_shared_state.py": 2,
+    "test_merge_commit_refused_at_finish.py": 1,
+    "test_sel020_project_new_state_and_commit_paths.py": 1,
+    "test_sel043_scaffold_task_names.py": 1
+   },
+   "two_claim_files": {
+    "test_disp004r_cross_repo_push.py": 4,
+    "test_dispatch_own_record.py": 2,
+    "test_sel018_relative_dispatch_paths.py": 2,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 2,
+    "test_friction001_registration_premises.py": 1,
+    "test_sel081_store_lock_and_reconcile.py": 1
+   }
+  },
+  "other: registration and filing": {
+   "two_claim_n": 33,
+   "two_claim_s": 168.9,
+   "pure_w_n": 5,
+   "pure_w_s": 61.0,
+   "adapter_n": 2,
+   "adapter_s": 1.4,
+   "r5_saving": [
+    159.5,
+    163.5
+   ],
+   "r1_functions": [
+    "seldon/commands/cc.py:stem_room_warning",
+    "seldon/core/cadence.py:is_due",
+    "seldon/core/decisions.py:imports_fingerprint",
+    "seldon/core/dispatch.py:addendum_header_refusal",
+    "seldon/core/dispatch.py:parse_answers",
+    "seldon/core/dispatch.py:static_checks",
+    "seldon/core/filing.py:_commit_registered_file",
+    "seldon/core/filing.py:addendum_base_stem",
+    "seldon/core/filing.py:addendum_slug_room",
+    "seldon/core/filing.py:designs_fix_refusal",
+    "seldon/core/filing.py:file_addendum",
+    "seldon/core/filing.py:file_task",
+    "seldon/core/filing.py:git_index_waiting",
+    "seldon/core/filing.py:name_refusal",
+    "seldon/core/filing.py:settings",
+    "seldon/core/governed.py:references_a_design_note",
+    "seldon/core/numbering.py:description_token",
+    "seldon/core/ooda.py:renumbered_name",
+    "seldon/core/ooda.py:rereferenced",
+    "seldon/core/prior_art.py:_digest",
+    "seldon/core/prior_art.py:_export_exists",
+    "seldon/core/prior_art.py:release_rows",
+    "seldon/core/prior_art.py:search_release",
+    "seldon/core/requirements.py:check_disposition",
+    "seldon/core/requirements.py:status_cell",
+    "seldon/core/requirements.py:write_one",
+    "seldon/core/stations.py:check_outcome",
+    "seldon/core/stations.py:parse_premises",
+    "seldon/core/stations.py:part_criteria",
+    "seldon/core/stations.py:parts_registration_refusal",
+    "seldon/core/stations.py:parts_section_refusal",
+    "seldon/core/stations.py:premises_registration_refusal",
+    "seldon/core/stations.py:review_premises"
+   ],
+   "r2_functions": [
+    "seldon/commands/cc.py:_commit_registration_lines",
+    "seldon/commands/cc.py:register_task_file",
+    "seldon/commands/dispatch.py:_cadence",
+    "seldon/commands/dispatch.py:_create_instance",
+    "seldon/commands/dispatch.py:_filing_guard",
+    "seldon/commands/dispatch.py:_reconcile",
+    "seldon/commands/dispatch.py:dispatch_status",
+    "seldon/commands/dispatch.py:existing_instance",
+    "seldon/commands/dispatch_worktree.py:project_imports",
+    "seldon/core/decisions.py:create",
+    "seldon/core/decisions.py:is_linked_worktree",
+    "seldon/core/decisions.py:non_binding_decision_edges",
+    "seldon/core/decisions.py:number",
+    "seldon/core/decisions.py:project",
+    "seldon/core/decisions.py:provisional",
+    "seldon/core/decisions.py:prune_non_binding_decision_edges",
+    "seldon/core/decisions.py:settings",
+    "seldon/core/prior_art.py:_lease_defers",
+    "seldon/core/returns.py:resolve_answers"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/cc.py:1394",
+    "seldon/commands/cc.py:751",
+    "seldon/commands/cc.py:787",
+    "seldon/commands/dispatch.py:1911",
+    "seldon/commands/dispatch.py:1914",
+    "seldon/commands/dispatch.py:1968",
+    "seldon/commands/dispatch.py:498",
+    "seldon/commands/dispatch.py:765",
+    "seldon/commands/dispatch.py:956",
+    "seldon/commands/dispatch_worktree.py:2700",
+    "seldon/core/decisions.py:1062",
+    "seldon/core/decisions.py:1786",
+    "seldon/core/decisions.py:1908",
+    "seldon/core/decisions.py:434",
+    "seldon/core/decisions.py:877",
+    "seldon/core/filing.py:822",
+    "seldon/core/filing.py:867",
+    "seldon/core/filing.py:893",
+    "seldon/core/filing.py:894",
+    "seldon/core/prior_art.py:1659",
+    "seldon/core/prior_art.py:992",
+    "seldon/core/returns.py:190"
+   ],
+   "pure_w_files": {
+    "test_sel040_addendum_files_and_launch_premises.py": 2,
+    "test_cadence_pass.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_sel073_part_b.py": 1
+   },
+   "adapter_files": {
+    "test_sel042_verify_pending_and_name_limit.py": 1,
+    "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": 1
+   },
+   "two_claim_files": {
+    "test_cadence_pass.py": 6,
+    "test_sel013r_answers_files_its_return.py": 5,
+    "test_sel038_journals_and_held_releases.py": 4,
+    "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": 4,
+    "test_sel023_filing_kind_hand_dispatch_file_and_push.py": 3,
+    "test_sel052_filing_answers.py": 3,
+    "test_friction001_registration_premises.py": 2,
+    "test_sel042_verify_pending_and_name_limit.py": 2,
+    "test_loop001_register_seq.py": 1,
+    "test_sel058_hazbrief_filings.py": 1,
+    "test_sel073_part_b.py": 1,
+    "test_sel101_part_a.py": 1
+   }
+  },
+  "launch": {
+   "two_claim_n": 7,
+   "two_claim_s": 143.9,
+   "pure_w_n": 7,
+   "pure_w_s": 158.8,
+   "adapter_n": 2,
+   "adapter_s": 0.0,
+   "r5_saving": [
+    158.9,
+    161.1
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_launch_cmd",
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/core/dispatch.py:_load_allow",
+    "seldon/core/dispatch.py:load_dispatch_config",
+    "seldon/core/interruption.py:resume_plan",
+    "seldon/core/stations.py:_holds",
+    "seldon/core/stations.py:_station_fields",
+    "seldon/core/stations.py:review_premises",
+    "seldon/core/stations.py:spend_ceiling",
+    "seldon/models.py:check_task_models",
+    "seldon/models.py:launch_spec_for"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_read_egress"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:3209",
+    "seldon/commands/dispatch.py:3278",
+    "seldon/commands/dispatch.py:3282"
+   ],
+   "pure_w_files": {
+    "test_dispatch_launch.py": 2,
+    "test_dispatch_model_receipt.py": 1,
+    "test_dispatch_own_record.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel098_optimistic_launch.py": 1
+   },
+   "adapter_files": {
+    "test_friction002_worktree_only.py": 2
+   },
+   "two_claim_files": {
+    "test_dispatch_premises.py": 2,
+    "test_sel135_landed_sweep_and_finish_path.py": 2,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_model_receipt.py": 1,
+    "test_sel040_interrupted_session_resumed.py": 1
+   }
+  },
+  "release and promotion": {
+   "two_claim_n": 17,
+   "two_claim_s": 38.0,
+   "pure_w_n": 4,
+   "pure_w_s": 27.1,
+   "adapter_n": 7,
+   "adapter_s": 12.4,
+   "r5_saving": [
+    37.6,
+    39.8
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_session_settings",
+    "seldon/commands/dispatch.py:session_env",
+    "seldon/commands/dispatch_worktree.py:load_dispatch_config",
+    "seldon/commands/dispatch_worktree.py:own_code_moved",
+    "seldon/commands/dispatch_worktree.py:supervisor_env",
+    "seldon/commands/release.py:registered_repositories",
+    "seldon/commands/release.py:retention_keep",
+    "seldon/core/dispatch.py:unreadable_keys",
+    "seldon/release.py:prune",
+    "seldon/release.py:resolve",
+    "seldon/release.py:source_checkout"
+   ],
+   "r2_functions": [
+    "seldon/cli.py:LazyGroup",
+    "seldon/cli.py:main",
+    "seldon/commands/dispatch.py:_config_unreadable",
+    "seldon/commands/dispatch.py:_release_step",
+    "seldon/commands/release.py:_build_smoke_promote",
+    "seldon/commands/release.py:leased_releases",
+    "seldon/commands/release.py:promote_if_due",
+    "seldon/commands/release.py:smoke",
+    "seldon/release.py:_assert_imports_release",
+    "seldon/release.py:_build_smoke_promote",
+    "seldon/release.py:_started_as_console_script",
+    "seldon/release.py:build",
+    "seldon/release.py:repin"
+   ],
+   "r2_rows_lines": [
+    "seldon/cli.py:78",
+    "seldon/commands/dispatch.py:1171",
+    "seldon/commands/dispatch.py:1217",
+    "seldon/commands/dispatch.py:1220",
+    "seldon/commands/dispatch.py:1224",
+    "seldon/commands/dispatch.py:1244",
+    "seldon/commands/dispatch.py:1246",
+    "seldon/commands/release.py:102",
+    "seldon/commands/release.py:140",
+    "seldon/commands/release.py:219",
+    "seldon/commands/release.py:235",
+    "seldon/commands/release.py:72",
+    "seldon/commands/release.py:92",
+    "seldon/release.py:176",
+    "seldon/release.py:284",
+    "seldon/release.py:371",
+    "seldon/release.py:378",
+    "seldon/release.py:402"
+   ],
+   "pure_w_files": {
+    "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py": 2,
+    "test_sel114_promotion.py": 1,
+    "test_sel127_release_pass.py": 1
+   },
+   "adapter_files": {
+    "test_sel114_release_pin.py": 5,
+    "test_sel127_release_pass.py": 2
+   },
+   "two_claim_files": {
+    "test_sel114_release_pin.py": 7,
+    "test_sel127_release_pass.py": 4,
+    "test_sel114_promotion.py": 3,
+    "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py": 3
+   }
+  },
+  "other: event store": {
+   "two_claim_n": 10,
+   "two_claim_s": 48.9,
+   "pure_w_n": 3,
+   "pure_w_s": 77.6,
+   "adapter_n": 9,
+   "adapter_s": 8.6,
+   "r5_saving": [
+    54.7,
+    57.1
+   ],
+   "r1_functions": [
+    "seldon/core/events.py:event_store_refusal",
+    "seldon/core/events.py:lock_wait_s",
+    "seldon/core/events.py:store_relpath",
+    "seldon/core/stations.py:asleep_seconds",
+    "seldon/core/sync.py:withdrawn_ids",
+    "seldon/core/timestamps.py:parse_ts",
+    "seldon/core/worktree.py:check_union_text"
+   ],
+   "r2_functions": [
+    "seldon/commands/go.py:_get_store_lock_notice",
+    "seldon/commands/go.py:store_code",
+    "seldon/core/event_ref.py:_check_ready",
+    "seldon/core/event_ref.py:cut_over",
+    "seldon/core/event_ref.py:cut_over_plan",
+    "seldon/core/event_ref.py:kept_trees",
+    "seldon/core/events.py:append_events",
+    "seldon/core/events.py:holder_of"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/go.py:633",
+    "seldon/commands/go.py:648",
+    "seldon/commands/go.py:655",
+    "seldon/commands/go.py:658",
+    "seldon/core/event_ref.py:159",
+    "seldon/core/event_ref.py:386",
+    "seldon/core/event_ref.py:392",
+    "seldon/core/event_ref.py:395",
+    "seldon/core/event_ref.py:401",
+    "seldon/core/event_ref.py:409",
+    "seldon/core/event_ref.py:411",
+    "seldon/core/event_ref.py:418",
+    "seldon/core/event_ref.py:481",
+    "seldon/core/event_ref.py:499",
+    "seldon/core/event_ref.py:532",
+    "seldon/core/events.py:297",
+    "seldon/core/events.py:538"
+   ],
+   "pure_w_files": {
+    "test_sel096_store_placement.py": 1,
+    "test_sel103_cut_over.py": 1,
+    "test_worktree_shared_state.py": 1
+   },
+   "adapter_files": {
+    "test_sel078_store_lock.py": 3,
+    "test_sel081_store_lock_and_reconcile.py": 3,
+    "test_sel101_part_a.py": 3
+   },
+   "two_claim_files": {
+    "test_cut_over_accepts_its_own_dirty_store.py": 5,
+    "test_sel103_cut_over.py": 5
+   }
+  },
+  "finish classification": {
+   "two_claim_n": 24,
+   "two_claim_s": 425.0,
+   "pure_w_n": 0,
+   "pure_w_s": 0,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    411.5,
+    414.7
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch_worktree.py:is_green",
+    "seldon/core/interruption.py:classify",
+    "seldon/core/interruption.py:host_sleeps",
+    "seldon/core/interruption.py:launch_prior_tokens",
+    "seldon/core/interruption.py:read_tail",
+    "seldon/core/stations.py:finish_landed",
+    "seldon/core/stations.py:finish_spend",
+    "seldon/core/stations.py:parts_in_merge",
+    "seldon/core/stations.py:spend_measure",
+    "seldon/core/stations.py:task_class",
+    "seldon/core/stations.py:task_parts",
+    "seldon/models.py:finish_session"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:_classifier_reading",
+    "seldon/commands/dispatch_worktree.py:_file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:_finish_launch_failed",
+    "seldon/commands/dispatch_worktree.py:_finish_merged_unreturned",
+    "seldon/commands/dispatch_worktree.py:dispatch",
+    "seldon/commands/dispatch_worktree.py:file_return_at_merge",
+    "seldon/commands/dispatch_worktree.py:finish",
+    "seldon/commands/dispatch_worktree.py:finish_session",
+    "seldon/commands/dispatch_worktree.py:launch_andon_stops",
+    "seldon/commands/dispatch_worktree.py:lost_landing",
+    "seldon/core/returns.py:close_at_merge",
+    "seldon/core/returns.py:work_on_main"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:2360",
+    "seldon/commands/dispatch_worktree.py:1236",
+    "seldon/commands/dispatch_worktree.py:1250",
+    "seldon/commands/dispatch_worktree.py:1273",
+    "seldon/commands/dispatch_worktree.py:1287",
+    "seldon/commands/dispatch_worktree.py:1298",
+    "seldon/commands/dispatch_worktree.py:1305",
+    "seldon/commands/dispatch_worktree.py:1327",
+    "seldon/commands/dispatch_worktree.py:1369",
+    "seldon/commands/dispatch_worktree.py:1915",
+    "seldon/commands/dispatch_worktree.py:2930",
+    "seldon/commands/dispatch_worktree.py:2995",
+    "seldon/commands/dispatch_worktree.py:719",
+    "seldon/commands/dispatch_worktree.py:726",
+    "seldon/commands/dispatch_worktree.py:730",
+    "seldon/core/returns.py:893"
+   ],
+   "pure_w_files": {},
+   "adapter_files": {},
+   "two_claim_files": {
+    "test_sel040_interrupted_session_resumed.py": 3,
+    "test_sel111_completion_reads_the_merged_launch.py": 3,
+    "test_sel114_supervisor_lost.py": 3,
+    "test_disp002_breaker.py": 2,
+    "test_friction002_auto_mode.py": 2,
+    "test_friction002_stop_hook_gate.py": 2,
+    "test_disp001_launch.py": 1,
+    "test_dispatch_launch.py": 1,
+    "test_dispatch_model_receipt.py": 1,
+    "test_friction002_worktree_only.py": 1,
+    "test_sel013r_answers_files_its_return.py": 1,
+    "test_sel017_links_hook_parts.py": 1,
+    "test_sel042_stopped_session_never_merges.py": 1,
+    "test_sel065_seven_filings.py": 1,
+    "test_sel111_return_closes_at_merge.py": 1
+   }
+  },
+  "launch planning": {
+   "two_claim_n": 13,
+   "two_claim_s": 360.1,
+   "pure_w_n": 1,
+   "pure_w_s": 32.6,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    347.5,
+    349.8
+   ],
+   "r1_functions": [
+    "seldon/commands/dispatch.py:_held_line",
+    "seldon/commands/dispatch.py:parallel_hold",
+    "seldon/commands/dispatch_stations.py:premise_review",
+    "seldon/core/dispatch.py:c2_criterion",
+    "seldon/core/dispatch.py:fifo",
+    "seldon/core/dispatch.py:plan_launches",
+    "seldon/core/dispatch.py:repo_push_targets",
+    "seldon/core/dispatch.py:spend_tokens",
+    "seldon/core/lane.py:load_premises",
+    "seldon/core/optimistic.py:load_settings",
+    "seldon/core/stations.py:is_wait_premise",
+    "seldon/core/stations.py:review_premises"
+   ],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:parallel_findings",
+    "seldon/commands/dispatch.py:review_launches",
+    "seldon/commands/dispatch_worktree.py:_record_outcome",
+    "seldon/commands/dispatch_worktree.py:disk_recheck",
+    "seldon/commands/dispatch_worktree.py:pass_parallel"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:325",
+    "seldon/commands/dispatch.py:3445",
+    "seldon/commands/dispatch_worktree.py:367",
+    "seldon/commands/dispatch_worktree.py:414"
+   ],
+   "pure_w_files": {
+    "test_sel054_launch_path.py": 1
+   },
+   "adapter_files": {},
+   "two_claim_files": {
+    "test_sel097_writes_edge_dispatch.py": 5,
+    "test_premise_wait_releases_parallel_slot.py": 3,
+    "test_sel098_optimistic_launch.py": 2,
+    "test_dispatch_disk.py": 1,
+    "test_dispatch_premises.py": 1,
+    "test_sel040_addendum_files_and_launch_premises.py": 1
+   }
+  },
+  "wiring and status": {
+   "two_claim_n": 0,
+   "two_claim_s": 0,
+   "pure_w_n": 9,
+   "pure_w_s": 146.4,
+   "adapter_n": 0,
+   "adapter_s": 0,
+   "r5_saving": [
+    0,
+    0
+   ],
+   "r1_functions": [],
+   "r2_functions": [
+    "seldon/commands/dispatch.py:parallel_hold"
+   ],
+   "r2_rows_lines": [
+    "seldon/commands/dispatch.py:3445"
+   ],
+   "pure_w_files": {
+    "test_dispatch_launch.py": 7,
+    "test_dispatch_serial_transcript.py": 2
+   },
+   "adapter_files": {},
+   "two_claim_files": {}
+  }
+ },
+ "per_function": {
+  "seldon/core/hooks.py:append_only_paths": {
+   "units": 71,
+   "now_s": 5797,
+   "end_s": 4702,
+   "r5_end_s": 2107
+  },
+  "seldon/core/hooks.py:union_missing": {
+   "units": 70,
+   "now_s": 5778,
+   "end_s": 4682,
+   "r5_end_s": 2088
+  },
+  "seldon/core/hooks.py:declare_union": {
+   "units": 68,
+   "now_s": 5752,
+   "end_s": 4662,
+   "r5_end_s": 2078
+  },
+  "seldon/core/dispatch.py:union_state": {
+   "units": 67,
+   "now_s": 5690,
+   "end_s": 4599,
+   "r5_end_s": 2008
+  },
+  "seldon/core/dispatch.py:evaluate": {
+   "units": 68,
+   "now_s": 5709,
+   "end_s": 4691,
+   "r5_end_s": 2176
+  },
+  "seldon/commands/dispatch.py:_declare_union": {
+   "units": 65,
+   "now_s": 5626,
+   "end_s": 4572,
+   "r5_end_s": 1991
+  },
+  "seldon/core/worktree.py:check_union_text": {
+   "units": 22,
+   "now_s": 1946,
+   "end_s": 1653,
+   "r5_end_s": 760
+  },
+  "seldon/core/dispatch.py:network_declared_none": {
+   "units": 1,
+   "now_s": 181,
+   "end_s": 155,
+   "r5_end_s": 29
+  },
+  "seldon/commands/dispatch.py:_cadence": {
+   "units": 2,
+   "now_s": 406,
+   "end_s": 361,
+   "r5_end_s": 167
+  },
+  "seldon/commands/dispatch.py:existing_instance": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/cadence.py:is_due": {
+   "units": 5,
+   "now_s": 424,
+   "end_s": 379,
+   "r5_end_s": 185
+  },
+  "seldon/commands/dispatch.py:dispatch_once": {
+   "units": 66,
+   "now_s": 5684,
+   "end_s": 4593,
+   "r5_end_s": 2013
+  },
+  "seldon/core/governed.py:references_a_design_note": {
+   "units": 19,
+   "now_s": 979,
+   "end_s": 892,
+   "r5_end_s": 653
+  },
+  "seldon/commands/dispatch.py:_create_instance": {
+   "units": 2,
+   "now_s": 406,
+   "end_s": 361,
+   "r5_end_s": 167
+  },
+  "seldon/commands/dispatch.py:dispatch_status": {
+   "units": 11,
+   "now_s": 1392,
+   "end_s": 1112,
+   "r5_end_s": 459
+  },
+  "seldon/core/event_ref.py:_check_ready": {
+   "units": 2,
+   "now_s": 101,
+   "end_s": 69,
+   "r5_end_s": 31
+  },
+  "seldon/core/hooks.py:uncommitted_hooks": {
+   "units": 23,
+   "now_s": 1142,
+   "end_s": 954,
+   "r5_end_s": 841
+  },
+  "seldon/core/hooks.py:ensure_installed": {
+   "units": 68,
+   "now_s": 5817,
+   "end_s": 4726,
+   "r5_end_s": 2146
+  },
+  "seldon/core/reconcile.py:classify": {
+   "units": 70,
+   "now_s": 5959,
+   "end_s": 4739,
+   "r5_end_s": 2094
+  },
+  "seldon/commands/dispatch.py:_launch_cmd": {
+   "units": 57,
+   "now_s": 5231,
+   "end_s": 4317,
+   "r5_end_s": 1884
+  },
+  "seldon/commands/dispatch_worktree.py:_finish_launch_failed": {
+   "units": 2,
+   "now_s": 402,
+   "end_s": 215,
+   "r5_end_s": 137
+  },
+  "seldon/commands/dispatch.py:_launch_holds": {
+   "units": 67,
+   "now_s": 5690,
+   "end_s": 4599,
+   "r5_end_s": 2008
+  },
+  "seldon/commands/dispatch.py:_session_settings": {
+   "units": 71,
+   "now_s": 6191,
+   "end_s": 4906,
+   "r5_end_s": 1944
+  },
+  "seldon/core/dispatch.py:_load_allow": {
+   "units": 130,
+   "now_s": 7807,
+   "end_s": 6120,
+   "r5_end_s": 2814
+  },
+  "seldon/commands/dispatch_worktree.py:sweep_stale_kept": {
+   "units": 66,
+   "now_s": 5719,
+   "end_s": 4600,
+   "r5_end_s": 1988
+  },
+  "seldon/commands/dispatch_worktree.py:is_green": {
+   "units": 7,
+   "now_s": 487,
+   "end_s": 425,
+   "r5_end_s": 100
+  },
+  "seldon/commands/dispatch_worktree.py:remerge_breaker_green": {
+   "units": 65,
+   "now_s": 5634,
+   "end_s": 4579,
+   "r5_end_s": 2002
+  },
+  "seldon/commands/dispatch_worktree.py:regate": {
+   "units": 64,
+   "now_s": 5615,
+   "end_s": 4565,
+   "r5_end_s": 1987
+  },
+  "seldon/core/dispatch.py:repo_push_targets": {
+   "units": 54,
+   "now_s": 5153,
+   "end_s": 4239,
+   "r5_end_s": 1806
+  },
+  "seldon/core/dispatch.py:load_dispatch_config": {
+   "units": 150,
+   "now_s": 8282,
+   "end_s": 6593,
+   "r5_end_s": 3286
+  },
+  "seldon/core/dispatch.py:push_cross_repo": {
+   "units": 3,
+   "now_s": 281,
+   "end_s": 216,
+   "r5_end_s": 37
+  },
+  "seldon/commands/dispatch_worktree.py:held_cross_repo": {
+   "units": 1,
+   "now_s": 97,
+   "end_s": 77,
+   "r5_end_s": 16
+  },
+  "seldon/core/dispatch.py:free_bytes": {
+   "units": 70,
+   "now_s": 5645,
+   "end_s": 4637,
+   "r5_end_s": 2154
+  },
+  "seldon/core/dispatch.py:disk_state": {
+   "units": 70,
+   "now_s": 5645,
+   "end_s": 4637,
+   "r5_end_s": 2154
+  },
+  "seldon/core/dispatch.py:first_refusal_reason": {
+   "units": 68,
+   "now_s": 5690,
+   "end_s": 4698,
+   "r5_end_s": 2223
+  },
+  "seldon/commands/dispatch.py:_refusal_lines": {
+   "units": 67,
+   "now_s": 5693,
+   "end_s": 4607,
+   "r5_end_s": 2027
+  },
+  "seldon/commands/dispatch.py:disk_state": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:advance_stuck": {
+   "units": 71,
+   "now_s": 6010,
+   "end_s": 4795,
+   "r5_end_s": 2137
+  },
+  "seldon/commands/dispatch_worktree.py:pass_parallel": {
+   "units": 18,
+   "now_s": 1624,
+   "end_s": 1361,
+   "r5_end_s": 724
+  },
+  "seldon/commands/dispatch_worktree.py:disk_recheck": {
+   "units": 8,
+   "now_s": 819,
+   "end_s": 681,
+   "r5_end_s": 390
+  },
+  "seldon/core/dispatch.py:parse_network": {
+   "units": 76,
+   "now_s": 5830,
+   "end_s": 4786,
+   "r5_end_s": 2246
+  },
+  "seldon/core/dispatch.py:static_checks": {
+   "units": 111,
+   "now_s": 6444,
+   "end_s": 5385,
+   "r5_end_s": 2812
+  },
+  "seldon/commands/dispatch_worktree.py:finish_session": {
+   "units": 54,
+   "now_s": 5153,
+   "end_s": 4239,
+   "r5_end_s": 1806
+  },
+  "seldon/commands/dispatch_worktree.py:dispatch": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_stop_already_observed": {
+   "units": 3,
+   "now_s": 605,
+   "end_s": 390,
+   "r5_end_s": 166
+  },
+  "seldon/core/dispatch.py:api_key_present": {
+   "units": 67,
+   "now_s": 5716,
+   "end_s": 4626,
+   "r5_end_s": 2045
+  },
+  "seldon/core/dispatch.py:stuck_threshold": {
+   "units": 22,
+   "now_s": 2641,
+   "end_s": 2061,
+   "r5_end_s": 1088
+  },
+  "seldon/commands/dispatch.py:_lease_acquisition_already_refused": {
+   "units": 6,
+   "now_s": 865,
+   "end_s": 615,
+   "r5_end_s": 387
+  },
+  "seldon/commands/dispatch.py:_reconcile": {
+   "units": 65,
+   "now_s": 5626,
+   "end_s": 4572,
+   "r5_end_s": 1991
+  },
+  "seldon/models.py:finish_session": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/models.py:check_task_models": {
+   "units": 111,
+   "now_s": 6444,
+   "end_s": 5385,
+   "r5_end_s": 2811
+  },
+  "seldon/models.py:launch_spec_for": {
+   "units": 58,
+   "now_s": 5211,
+   "end_s": 4297,
+   "r5_end_s": 1864
+  },
+  "seldon/core/reconcile.py:_event_store_message": {
+   "units": 61,
+   "now_s": 5607,
+   "end_s": 4479,
+   "r5_end_s": 1890
+  },
+  "seldon/core/reconcile.py:appended_rows": {
+   "units": 62,
+   "now_s": 5688,
+   "end_s": 4559,
+   "r5_end_s": 1971
+  },
+  "seldon/commands/dispatch.py:push_if_ahead": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_push": {
+   "units": 66,
+   "now_s": 5907,
+   "end_s": 4701,
+   "r5_end_s": 2061
+  },
+  "seldon/core/dispatch.py:plan_launches": {
+   "units": 21,
+   "now_s": 1757,
+   "end_s": 1468,
+   "r5_end_s": 757
+  },
+  "seldon/core/dispatch.py:touches_overlap": {
+   "units": 13,
+   "now_s": 1330,
+   "end_s": 1149,
+   "r5_end_s": 560
+  },
+  "seldon/core/worktree.py:union_bad": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/worktree.py:_merge": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:_merge": {
+   "units": 50,
+   "now_s": 4463,
+   "end_s": 3684,
+   "r5_end_s": 1594
+  },
+  "seldon/core/dispatch.py:parse_concurrency": {
+   "units": 78,
+   "now_s": 5862,
+   "end_s": 4818,
+   "r5_end_s": 2278
+  },
+  "seldon/core/qc.py:parallel_findings": {
+   "units": 4,
+   "now_s": 120,
+   "end_s": 81,
+   "r5_end_s": 81
+  },
+  "seldon/core/qc.py:repository_name": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_pass": {
+   "units": 67,
+   "now_s": 5684,
+   "end_s": 4594,
+   "r5_end_s": 2013
+  },
+  "seldon/core/qc.py:parallel_opted_in": {
+   "units": 12,
+   "now_s": 968,
+   "end_s": 699,
+   "r5_end_s": 364
+  },
+  "seldon/core/stations.py:stations_live": {
+   "units": 14,
+   "now_s": 1545,
+   "end_s": 1223,
+   "r5_end_s": 538
+  },
+  "seldon/core/stations.py:review_premises": {
+   "units": 64,
+   "now_s": 5308,
+   "end_s": 4355,
+   "r5_end_s": 1878
+  },
+  "seldon/core/stations.py:_holds": {
+   "units": 2,
+   "now_s": 155,
+   "end_s": 148,
+   "r5_end_s": 19
+  },
+  "seldon/core/stations.py:environment_repositories": {
+   "units": 59,
+   "now_s": 5347,
+   "end_s": 4391,
+   "r5_end_s": 1911
+  },
+  "seldon/core/dispatch.py:commit_journal_append": {
+   "units": 19,
+   "now_s": 1274,
+   "end_s": 919,
+   "r5_end_s": 648
+  },
+  "seldon/mcp_server.py:_commit_append": {
+   "units": 11,
+   "now_s": 538,
+   "end_s": 457,
+   "r5_end_s": 335
+  },
+  "seldon/commands/dispatch.py:_dirty_paths": {
+   "units": 12,
+   "now_s": 1387,
+   "end_s": 1022,
+   "r5_end_s": 566
+  },
+  "seldon/commands/dispatch.py:_stuck": {
+   "units": 68,
+   "now_s": 5687,
+   "end_s": 4592,
+   "r5_end_s": 2005
+  },
+  "seldon/core/dispatch.py:c7_reason": {
+   "units": 9,
+   "now_s": 1069,
+   "end_s": 791,
+   "r5_end_s": 496
+  },
+  "seldon/commands/go.py:_get_dispatch_section": {
+   "units": 52,
+   "now_s": 4484,
+   "end_s": 3719,
+   "r5_end_s": 1568
+  },
+  "seldon/core/reconcile.py:message_for": {
+   "units": 61,
+   "now_s": 5607,
+   "end_s": 4479,
+   "r5_end_s": 1890
+  },
+  "seldon/core/reconcile.py:cadence_only": {
+   "units": 2,
+   "now_s": 153,
+   "end_s": 147,
+   "r5_end_s": 91
+  },
+  "seldon/core/redrive.py:answered_stop": {
+   "units": 17,
+   "now_s": 1770,
+   "end_s": 1309,
+   "r5_end_s": 640
+  },
+  "seldon/core/redrive.py:auto_redrive": {
+   "units": 52,
+   "now_s": 4447,
+   "end_s": 3602,
+   "r5_end_s": 1484
+  },
+  "seldon/core/stations.py:premises_registration_refusal": {
+   "units": 49,
+   "now_s": 2102,
+   "end_s": 1684,
+   "r5_end_s": 1223
+  },
+  "seldon/core/stations.py:check_outcome": {
+   "units": 13,
+   "now_s": 474,
+   "end_s": 401,
+   "r5_end_s": 77
+  },
+  "seldon/commands/dispatch.py:_database_unavailable": {
+   "units": 1,
+   "now_s": 11,
+   "end_s": 9,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:stop_gate": {
+   "units": 26,
+   "now_s": 1192,
+   "end_s": 889,
+   "r5_end_s": 289
+  },
+  "seldon/core/stations.py:part_complete_command": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:missing_file_reading": {
+   "units": 11,
+   "now_s": 451,
+   "end_s": 297,
+   "r5_end_s": 151
+  },
+  "seldon/core/stations.py:named_paths": {
+   "units": 11,
+   "now_s": 451,
+   "end_s": 297,
+   "r5_end_s": 151
+  },
+  "seldon/commands/dispatch.py:_classifier_reading": {
+   "units": 54,
+   "now_s": 5153,
+   "end_s": 4238,
+   "r5_end_s": 1806
+  },
+  "seldon/core/stations.py:classifier_per_launch": {
+   "units": 6,
+   "now_s": 116,
+   "end_s": 103,
+   "r5_end_s": 65
+  },
+  "seldon/core/stations.py:spend_ceiling": {
+   "units": 81,
+   "now_s": 6278,
+   "end_s": 4974,
+   "r5_end_s": 2006
+  },
+  "seldon/core/stations.py:launch_for_session": {
+   "units": 79,
+   "now_s": 6564,
+   "end_s": 5252,
+   "r5_end_s": 2158
+  },
+  "seldon/core/stations.py:gate_reading": {
+   "units": 6,
+   "now_s": 193,
+   "end_s": 109,
+   "r5_end_s": 42
+  },
+  "seldon/core/stations.py:inspect": {
+   "units": 72,
+   "now_s": 6068,
+   "end_s": 4846,
+   "r5_end_s": 1946
+  },
+  "seldon/commands/dispatch_worktree.py:sweep": {
+   "units": 68,
+   "now_s": 5754,
+   "end_s": 4615,
+   "r5_end_s": 2003
+  },
+  "seldon/core/check_limits.py:limit_for": {
+   "units": 24,
+   "now_s": 1101,
+   "end_s": 828,
+   "r5_end_s": 260
+  },
+  "seldon/core/gate_record.py:pass_limit": {
+   "units": 2,
+   "now_s": 155,
+   "end_s": 95,
+   "r5_end_s": 69
+  },
+  "seldon/core/gate_record.py:run_check": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/gate_record.py:run": {
+   "units": 3,
+   "now_s": 162,
+   "end_s": 102,
+   "r5_end_s": 76
+  },
+  "seldon/core/gate_record.py:parse": {
+   "units": 131,
+   "now_s": 7881,
+   "end_s": 6194,
+   "r5_end_s": 2888
+  },
+  "seldon/core/gate_record.py:limit_for": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/decisions.py:provisional": {
+   "units": 13,
+   "now_s": 619,
+   "end_s": 555,
+   "r5_end_s": 461
+  },
+  "seldon/core/decisions.py:number": {
+   "units": 2,
+   "now_s": 8,
+   "end_s": 3,
+   "r5_end_s": 3
+  },
+  "seldon/core/decisions.py:is_linked_worktree": {
+   "units": 13,
+   "now_s": 619,
+   "end_s": 555,
+   "r5_end_s": 461
+  },
+  "seldon/core/decisions.py:number_register": {
+   "units": 2,
+   "now_s": 8,
+   "end_s": 3,
+   "r5_end_s": 3
+  },
+  "seldon/core/decisions.py:_verify_pending": {
+   "units": 25,
+   "now_s": 1600,
+   "end_s": 1267,
+   "r5_end_s": 837
+  },
+  "seldon/core/stations.py:merge_commit_refusal": {
+   "units": 1,
+   "now_s": 56,
+   "end_s": 39,
+   "r5_end_s": 7
+  },
+  "seldon/core/stations.py:_session_merges": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_stations.py:_session_merges": {
+   "units": 18,
+   "now_s": 1026,
+   "end_s": 748,
+   "r5_end_s": 192
+  },
+  "seldon/commands/dispatch_stations.py:part_complete_command": {
+   "units": 15,
+   "now_s": 925,
+   "end_s": 711,
+   "r5_end_s": 192
+  },
+  "seldon/commands/dispatch.py:review_launches": {
+   "units": 56,
+   "now_s": 5231,
+   "end_s": 4280,
+   "r5_end_s": 1811
+  },
+  "seldon/commands/dispatch_worktree.py:_record_outcome": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_premise_outcome": {
+   "units": 21,
+   "now_s": 1749,
+   "end_s": 1440,
+   "r5_end_s": 615
+  },
+  "seldon/commands/dispatch.py:_record_outcome": {
+   "units": 66,
+   "now_s": 5684,
+   "end_s": 4593,
+   "r5_end_s": 2013
+  },
+  "seldon/core/dispatch.py:parse_answers": {
+   "units": 124,
+   "now_s": 6709,
+   "end_s": 5527,
+   "r5_end_s": 2872
+  },
+  "seldon/core/returns.py:resolve_answers": {
+   "units": 10,
+   "now_s": 429,
+   "end_s": 343,
+   "r5_end_s": 173
+  },
+  "seldon/commands/cc.py:register_task_file": {
+   "units": 53,
+   "now_s": 2140,
+   "end_s": 1746,
+   "r5_end_s": 1291
+  },
+  "seldon/core/returns.py:consumer_section": {
+   "units": 8,
+   "now_s": 444,
+   "end_s": 310,
+   "r5_end_s": 127
+  },
+  "seldon/core/returns.py:completion_refusal": {
+   "units": 9,
+   "now_s": 337,
+   "end_s": 277,
+   "r5_end_s": 147
+  },
+  "seldon/core/returns.py:find_return": {
+   "units": 8,
+   "now_s": 441,
+   "end_s": 352,
+   "r5_end_s": 128
+  },
+  "seldon/core/returns.py:write_return": {
+   "units": 7,
+   "now_s": 394,
+   "end_s": 310,
+   "r5_end_s": 128
+  },
+  "seldon/core/returns.py:section_refusal": {
+   "units": 8,
+   "now_s": 444,
+   "end_s": 310,
+   "r5_end_s": 128
+  },
+  "seldon/commands/cc.py:cc_return": {
+   "units": 6,
+   "now_s": 329,
+   "end_s": 264,
+   "r5_end_s": 127
+  },
+  "seldon/commands/dispatch_worktree.py:_finish_merged_unreturned": {
+   "units": 2,
+   "now_s": 119,
+   "end_s": 94,
+   "r5_end_s": 21
+  },
+  "seldon/core/worktree.py:_clean_link": {
+   "units": 1,
+   "now_s": 28,
+   "end_s": 19,
+   "r5_end_s": 2
+  },
+  "seldon/core/worktree.py:_untracked_split": {
+   "units": 62,
+   "now_s": 5123,
+   "end_s": 4124,
+   "r5_end_s": 1776
+  },
+  "seldon/core/worktree.py:dirty_paths": {
+   "units": 62,
+   "now_s": 5123,
+   "end_s": 4124,
+   "r5_end_s": 1776
+  },
+  "seldon/core/worktree.py:session_links": {
+   "units": 49,
+   "now_s": 4429,
+   "end_s": 3653,
+   "r5_end_s": 1594
+  },
+  "seldon/core/hooks.py:point_worktree": {
+   "units": 53,
+   "now_s": 4562,
+   "end_s": 3747,
+   "r5_end_s": 1624
+  },
+  "seldon/core/stations.py:task_parts": {
+   "units": 76,
+   "now_s": 6150,
+   "end_s": 4900,
+   "r5_end_s": 1962
+  },
+  "seldon/core/stations.py:parts_registration_refusal": {
+   "units": 109,
+   "now_s": 6429,
+   "end_s": 5370,
+   "r5_end_s": 2796
+  },
+  "seldon/core/dispatch.py:resolve_standing_band": {
+   "units": 86,
+   "now_s": 6235,
+   "end_s": 5024,
+   "r5_end_s": 2338
+  },
+  "seldon/core/dispatch.py:config_path": {
+   "units": 109,
+   "now_s": 7208,
+   "end_s": 5682,
+   "r5_end_s": 2688
+  },
+  "seldon/core/dispatch.py:worktree_lease_path": {
+   "units": 25,
+   "now_s": 2111,
+   "end_s": 1699,
+   "r5_end_s": 664
+  },
+  "seldon/core/dispatch.py:stuck_state_path": {
+   "units": 71,
+   "now_s": 5955,
+   "end_s": 4735,
+   "r5_end_s": 2077
+  },
+  "seldon/core/dispatch.py:worktree_leases": {
+   "units": 74,
+   "now_s": 5926,
+   "end_s": 4743,
+   "r5_end_s": 2096
+  },
+  "seldon/core/stations.py:resolve_interpreter": {
+   "units": 140,
+   "now_s": 7986,
+   "end_s": 6298,
+   "r5_end_s": 2992
+  },
+  "seldon/core/prior_art.py:_lease_defers": {
+   "units": 8,
+   "now_s": 232,
+   "end_s": 227,
+   "r5_end_s": 216
+  },
+  "seldon/core/project_new.py:ignore_step": {
+   "units": 3,
+   "now_s": 126,
+   "end_s": 90,
+   "r5_end_s": 87
+  },
+  "seldon/core/project_new.py:_tracked_ignore_rule": {
+   "units": 3,
+   "now_s": 126,
+   "end_s": 90,
+   "r5_end_s": 87
+  },
+  "seldon/core/project_new.py:environment_text": {
+   "units": 3,
+   "now_s": 126,
+   "end_s": 90,
+   "r5_end_s": 87
+  },
+  "seldon/core/desktop_commit.py:kind_of": {
+   "units": 22,
+   "now_s": 1682,
+   "end_s": 1194,
+   "r5_end_s": 761
+  },
+  "seldon/core/desktop_commit.py:_scan": {
+   "units": 11,
+   "now_s": 574,
+   "end_s": 418,
+   "r5_end_s": 286
+  },
+  "seldon/core/desktop_commit.py:_declared_paths": {
+   "units": 5,
+   "now_s": 280,
+   "end_s": 163,
+   "r5_end_s": 72
+  },
+  "seldon/core/desktop_commit.py:settings": {
+   "units": 79,
+   "now_s": 6305,
+   "end_s": 5001,
+   "r5_end_s": 2349
+  },
+  "seldon/core/dispatch.py:_api_key_present": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:_standing_cleared": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_api_key_present": {
+   "units": 2,
+   "now_s": 379,
+   "end_s": 183,
+   "r5_end_s": 137
+  },
+  "seldon/core/dispatch.py:_lease_holder_streak": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:_lease_acquisition_already_refused": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_lease_holder_streak": {
+   "units": 6,
+   "now_s": 865,
+   "end_s": 615,
+   "r5_end_s": 387
+  },
+  "seldon/core/dispatch.py:parse_kind": {
+   "units": 111,
+   "now_s": 6444,
+   "end_s": 5385,
+   "r5_end_s": 2812
+  },
+  "seldon/core/filing.py:designs_fix_refusal": {
+   "units": 6,
+   "now_s": 247,
+   "end_s": 188,
+   "r5_end_s": 79
+  },
+  "seldon/core/filing.py:settings": {
+   "units": 122,
+   "now_s": 7201,
+   "end_s": 5874,
+   "r5_end_s": 3148
+  },
+  "seldon/core/numbering.py:description_token": {
+   "units": 10,
+   "now_s": 292,
+   "end_s": 234,
+   "r5_end_s": 124
+  },
+  "seldon/core/dispatch.py:parse_dispatch": {
+   "units": 111,
+   "now_s": 6444,
+   "end_s": 5385,
+   "r5_end_s": 2812
+  },
+  "seldon/commands/dispatch.py:_filing_guard": {
+   "units": 66,
+   "now_s": 5684,
+   "end_s": 4593,
+   "r5_end_s": 2013
+  },
+  "seldon/core/filing.py:file_task": {
+   "units": 6,
+   "now_s": 315,
+   "end_s": 208,
+   "r5_end_s": 127
+  },
+  "seldon/core/desktop_commit.py:is_base_task_file": {
+   "units": 5,
+   "now_s": 213,
+   "end_s": 163,
+   "r5_end_s": 92
+  },
+  "seldon/commands/dispatch.py:_push_unless_tried": {
+   "units": 65,
+   "now_s": 5634,
+   "end_s": 4579,
+   "r5_end_s": 2002
+  },
+  "seldon/commands/dispatch.py:_pushing": {
+   "units": 44,
+   "now_s": 4436,
+   "end_s": 3657,
+   "r5_end_s": 1468
+  },
+  "seldon/core/gate_record.py:load_dispatch_config": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/gate_record.py:coverage": {
+   "units": 2,
+   "now_s": 291,
+   "end_s": 207,
+   "r5_end_s": 63
+  },
+  "seldon/commands/dispatch_worktree.py:_ensure_record": {
+   "units": 1,
+   "now_s": 136,
+   "end_s": 84,
+   "r5_end_s": 63
+  },
+  "seldon/core/reconcile.py:is_filing_text": {
+   "units": 7,
+   "now_s": 520,
+   "end_s": 301,
+   "r5_end_s": 185
+  },
+  "seldon/core/reconcile.py:filing_path": {
+   "units": 14,
+   "now_s": 1216,
+   "end_s": 849,
+   "r5_end_s": 515
+  },
+  "seldon/core/reconcile.py:_filing_groups": {
+   "units": 1,
+   "now_s": 27,
+   "end_s": 22,
+   "r5_end_s": 17
+  },
+  "seldon/commands/dispatch_worktree.py:reconcile_kept_events": {
+   "units": 36,
+   "now_s": 3423,
+   "end_s": 2739,
+   "r5_end_s": 1175
+  },
+  "seldon/core/kept_events.py:plan_compensations": {
+   "units": 2,
+   "now_s": 38,
+   "end_s": 28,
+   "r5_end_s": 0
+  },
+  "seldon/core/kept_events.py:reconciled_ids": {
+   "units": 50,
+   "now_s": 4416,
+   "end_s": 3644,
+   "r5_end_s": 1539
+  },
+  "seldon/core/kept_events.py:check_union_text": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:terminal_transition": {
+   "units": 76,
+   "now_s": 6225,
+   "end_s": 4921,
+   "r5_end_s": 1952
+  },
+  "seldon/core/stations.py:pending_hard_stop": {
+   "units": 4,
+   "now_s": 117,
+   "end_s": 86,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:_terminal_gate": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:terminal_stop_due": {
+   "units": 75,
+   "now_s": 6178,
+   "end_s": 4946,
+   "r5_end_s": 2018
+  },
+  "seldon/core/stations.py:stop_gate_command": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:transition_task": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:signal_terminal": {
+   "units": 4,
+   "now_s": 111,
+   "end_s": 101,
+   "r5_end_s": 73
+  },
+  "seldon/core/worktree.py:files_named": {
+   "units": 1,
+   "now_s": 84,
+   "end_s": 62,
+   "r5_end_s": 37
+  },
+  "seldon/core/prior_art.py:search_release": {
+   "units": 3,
+   "now_s": 99,
+   "end_s": 77,
+   "r5_end_s": 52
+  },
+  "seldon/core/prior_art.py:_export_exists": {
+   "units": 3,
+   "now_s": 99,
+   "end_s": 77,
+   "r5_end_s": 52
+  },
+  "seldon/core/prior_art.py:release_rows": {
+   "units": 2,
+   "now_s": 89,
+   "end_s": 67,
+   "r5_end_s": 42
+  },
+  "seldon/core/prior_art.py:_digest": {
+   "units": 3,
+   "now_s": 99,
+   "end_s": 77,
+   "r5_end_s": 52
+  },
+  "seldon/core/filing.py:file_addendum": {
+   "units": 3,
+   "now_s": 58,
+   "end_s": 26,
+   "r5_end_s": 7
+  },
+  "seldon/core/dispatch.py:addendum_header_refusal": {
+   "units": 6,
+   "now_s": 231,
+   "end_s": 176,
+   "r5_end_s": 116
+  },
+  "seldon/core/filing.py:addendum_base_stem": {
+   "units": 3,
+   "now_s": 58,
+   "end_s": 26,
+   "r5_end_s": 6
+  },
+  "seldon/core/stations.py:parse_premises": {
+   "units": 101,
+   "now_s": 6240,
+   "end_s": 5222,
+   "r5_end_s": 2655
+  },
+  "seldon/commands/dispatch_stations.py:premise_review": {
+   "units": 56,
+   "now_s": 5231,
+   "end_s": 4280,
+   "r5_end_s": 1811
+  },
+  "seldon/mcp_server.py:_written_to": {
+   "units": 7,
+   "now_s": 398,
+   "end_s": 316,
+   "r5_end_s": 194
+  },
+  "seldon/mcp_server.py:_resolve_project": {
+   "units": 32,
+   "now_s": 1191,
+   "end_s": 1084,
+   "r5_end_s": 889
+  },
+  "seldon/core/interruption.py:classify": {
+   "units": 12,
+   "now_s": 1270,
+   "end_s": 926,
+   "r5_end_s": 500
+  },
+  "seldon/core/interruption.py:resume_plan": {
+   "units": 54,
+   "now_s": 5153,
+   "end_s": 4239,
+   "r5_end_s": 1806
+  },
+  "seldon/core/interruption.py:read_tail": {
+   "units": 12,
+   "now_s": 1270,
+   "end_s": 926,
+   "r5_end_s": 499
+  },
+  "seldon/core/interruption.py:host_sleeps": {
+   "units": 1,
+   "now_s": 109,
+   "end_s": 104,
+   "r5_end_s": 0
+  },
+  "seldon/core/interruption.py:probe": {
+   "units": 1,
+   "now_s": 109,
+   "end_s": 104,
+   "r5_end_s": 0
+  },
+  "seldon/core/interruption.py:load_settings": {
+   "units": 131,
+   "now_s": 7881,
+   "end_s": 6194,
+   "r5_end_s": 2888
+  },
+  "seldon/core/interruption.py:launch_prior_tokens": {
+   "units": 77,
+   "now_s": 6225,
+   "end_s": 4920,
+   "r5_end_s": 1952
+  },
+  "seldon/core/gate_plan.py:plan": {
+   "units": 52,
+   "now_s": 4695,
+   "end_s": 3892,
+   "r5_end_s": 1711
+  },
+  "seldon/commands/dispatch_worktree.py:plan": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:gate_evidence": {
+   "units": 53,
+   "now_s": 4580,
+   "end_s": 3794,
+   "r5_end_s": 1696
+  },
+  "seldon/commands/dispatch_worktree.py:_r26_evidence": {
+   "units": 53,
+   "now_s": 4580,
+   "end_s": 3793,
+   "r5_end_s": 1696
+  },
+  "seldon/core/dispatch.py:disk_in_run": {
+   "units": 7,
+   "now_s": 449,
+   "end_s": 338,
+   "r5_end_s": 131
+  },
+  "seldon/commands/verify.py:_pending_line": {
+   "units": 3,
+   "now_s": 13,
+   "end_s": 11,
+   "r5_end_s": 11
+  },
+  "seldon/core/filing.py:name_refusal": {
+   "units": 13,
+   "now_s": 620,
+   "end_s": 452,
+   "r5_end_s": 229
+  },
+  "seldon/core/filing.py:addendum_slug_room": {
+   "units": 47,
+   "now_s": 2039,
+   "end_s": 1644,
+   "r5_end_s": 1189
+  },
+  "seldon/commands/cc.py:stem_room_warning": {
+   "units": 47,
+   "now_s": 2039,
+   "end_s": 1643,
+   "r5_end_s": 1188
+  },
+  "seldon/core/dispatch.py:mark_phase": {
+   "units": 55,
+   "now_s": 5172,
+   "end_s": 4249,
+   "r5_end_s": 1812
+  },
+  "seldon/core/stations.py:gate_progress": {
+   "units": 12,
+   "now_s": 1442,
+   "end_s": 1162,
+   "r5_end_s": 509
+  },
+  "seldon/core/kept_events.py:drop_reconciled": {
+   "units": 3,
+   "now_s": 135,
+   "end_s": 115,
+   "r5_end_s": 44
+  },
+  "seldon/core/worktree.py:drop_reconciled": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/requirements.py:check_disposition": {
+   "units": 3,
+   "now_s": 27,
+   "end_s": 24,
+   "r5_end_s": 23
+  },
+  "seldon/core/requirements.py:status_cell": {
+   "units": 4,
+   "now_s": 49,
+   "end_s": 45,
+   "r5_end_s": 45
+  },
+  "seldon/core/requirements.py:write_one": {
+   "units": 3,
+   "now_s": 27,
+   "end_s": 24,
+   "r5_end_s": 23
+  },
+  "seldon/core/decisions.py:create": {
+   "units": 13,
+   "now_s": 619,
+   "end_s": 555,
+   "r5_end_s": 461
+  },
+  "seldon/core/decisions.py:project": {
+   "units": 4,
+   "now_s": 36,
+   "end_s": 26,
+   "r5_end_s": 25
+  },
+  "seldon/commands/dispatch_stations.py:_session_dirt": {
+   "units": 14,
+   "now_s": 972,
+   "end_s": 719,
+   "r5_end_s": 187
+  },
+  "seldon/commands/dispatch_stations.py:stop_gate": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/hive.py:load_hive": {
+   "units": 131,
+   "now_s": 7814,
+   "end_s": 6126,
+   "r5_end_s": 2820
+  },
+  "seldon/core/hive.py:_parse": {
+   "units": 1,
+   "now_s": 449,
+   "end_s": 420,
+   "r5_end_s": 270
+  },
+  "seldon/core/hive.py:session_env": {
+   "units": 1,
+   "now_s": 449,
+   "end_s": 420,
+   "r5_end_s": 270
+  },
+  "seldon/core/hive.py:record": {
+   "units": 2,
+   "now_s": 721,
+   "end_s": 542,
+   "r5_end_s": 329
+  },
+  "seldon/core/hive.py:mint": {
+   "units": 55,
+   "now_s": 5425,
+   "end_s": 4361,
+   "r5_end_s": 1865
+  },
+  "seldon/commands/dispatch.py:guard_paths": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/controls.py:refusal": {
+   "units": 66,
+   "now_s": 6011,
+   "end_s": 4824,
+   "r5_end_s": 1931
+  },
+  "seldon/core/controls.py:spend_control": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/commands/dispatch.py:_controls_gate": {
+   "units": 57,
+   "now_s": 5503,
+   "end_s": 4402,
+   "r5_end_s": 1870
+  },
+  "seldon/commands/dispatch.py:_record_limits": {
+   "units": 57,
+   "now_s": 5503,
+   "end_s": 4402,
+   "r5_end_s": 1870
+  },
+  "seldon/core/lane.py:load_lane": {
+   "units": 130,
+   "now_s": 7807,
+   "end_s": 6120,
+   "r5_end_s": 2814
+  },
+  "seldon/core/lane.py:load_premises": {
+   "units": 131,
+   "now_s": 7814,
+   "end_s": 6126,
+   "r5_end_s": 2820
+  },
+  "seldon/core/dispatch.py:fifo": {
+   "units": 69,
+   "now_s": 5725,
+   "end_s": 4634,
+   "r5_end_s": 2043
+  },
+  "seldon/core/lane.py:apply_lane_c6": {
+   "units": 4,
+   "now_s": 337,
+   "end_s": 285,
+   "r5_end_s": 122
+  },
+  "seldon/core/lane.py:outside_writes": {
+   "units": 3,
+   "now_s": 246,
+   "end_s": 195,
+   "r5_end_s": 32
+  },
+  "seldon/core/lane.py:review_project_premises": {
+   "units": 2,
+   "now_s": 92,
+   "end_s": 77,
+   "r5_end_s": 32
+  },
+  "seldon/commands/dispatch.py:_project_premise_gate": {
+   "units": 56,
+   "now_s": 5231,
+   "end_s": 4280,
+   "r5_end_s": 1811
+  },
+  "seldon/core/gate_plan.py:scheduled_due": {
+   "units": 3,
+   "now_s": 146,
+   "end_s": 127,
+   "r5_end_s": 0
+  },
+  "seldon/core/gate_plan.py:main_red": {
+   "units": 6,
+   "now_s": 205,
+   "end_s": 178,
+   "r5_end_s": 43
+  },
+  "seldon/core/gate_plan.py:closure_admits": {
+   "units": 51,
+   "now_s": 4479,
+   "end_s": 3692,
+   "r5_end_s": 1594
+  },
+  "seldon/core/gate_plan.py:record_payload": {
+   "units": 55,
+   "now_s": 4755,
+   "end_s": 3951,
+   "r5_end_s": 1770
+  },
+  "seldon/core/gate_plan.py:lane_uncovered": {
+   "units": 42,
+   "now_s": 3797,
+   "end_s": 3121,
+   "r5_end_s": 1287
+  },
+  "seldon/core/stations.py:part_criteria": {
+   "units": 82,
+   "now_s": 5647,
+   "end_s": 4588,
+   "r5_end_s": 2028
+  },
+  "seldon/commands/dispatch_worktree.py:task_checks": {
+   "units": 3,
+   "now_s": 195,
+   "end_s": 130,
+   "r5_end_s": 102
+  },
+  "seldon/core/gate_plan.py:passing_record": {
+   "units": 55,
+   "now_s": 4582,
+   "end_s": 3741,
+   "r5_end_s": 1637
+  },
+  "seldon/core/completion_gate.py:blocked_completion": {
+   "units": 4,
+   "now_s": 91,
+   "end_s": 29,
+   "r5_end_s": 15
+  },
+  "seldon/core/dispatch.py:_standing_streak": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/decisions.py:settings": {
+   "units": 154,
+   "now_s": 8542,
+   "end_s": 6826,
+   "r5_end_s": 3481
+  },
+  "seldon/core/decisions.py:imports_fingerprint": {
+   "units": 65,
+   "now_s": 5631,
+   "end_s": 4571,
+   "r5_end_s": 1987
+  },
+  "seldon/commands/dispatch_worktree.py:project_imports": {
+   "units": 65,
+   "now_s": 5631,
+   "end_s": 4571,
+   "r5_end_s": 1987
+  },
+  "seldon/core/decisions.py:non_binding_decision_edges": {
+   "units": 5,
+   "now_s": 37,
+   "end_s": 25,
+   "r5_end_s": 19
+  },
+  "seldon/core/decisions.py:prune_non_binding_decision_edges": {
+   "units": 2,
+   "now_s": 24,
+   "end_s": 14,
+   "r5_end_s": 8
+  },
+  "seldon/core/controls.py:guard_controls": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:enforcing_code_digest": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:limits_spec": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:spec_fingerprint": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:planted_requests": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 920,
+   "r5_end_s": 386
+  },
+  "seldon/core/controls.py:try_limits": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:_went_wrong": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/commands/dispatch_worktree.py:stop_gate": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:evidential_check": {
+   "units": 16,
+   "now_s": 1067,
+   "end_s": 901,
+   "r5_end_s": 267
+  },
+  "seldon/commands/dispatch.py:_gate_reading": {
+   "units": 60,
+   "now_s": 5503,
+   "end_s": 4536,
+   "r5_end_s": 1984
+  },
+  "seldon/core/returns.py:render": {
+   "units": 8,
+   "now_s": 410,
+   "end_s": 318,
+   "r5_end_s": 127
+  },
+  "seldon/core/completion_gate.py:r41_held": {
+   "units": 27,
+   "now_s": 2541,
+   "end_s": 2036,
+   "r5_end_s": 1082
+  },
+  "seldon/core/completion_gate.py:merge_completion": {
+   "units": 39,
+   "now_s": 3471,
+   "end_s": 2740,
+   "r5_end_s": 1085
+  },
+  "seldon/core/completion_gate.py:r41_completion": {
+   "units": 42,
+   "now_s": 3127,
+   "end_s": 2571,
+   "r5_end_s": 1510
+  },
+  "seldon/core/stations.py:load_stations_config": {
+   "units": 140,
+   "now_s": 7986,
+   "end_s": 6299,
+   "r5_end_s": 2992
+  },
+  "seldon/core/stations.py:part_section": {
+   "units": 83,
+   "now_s": 5647,
+   "end_s": 4588,
+   "r5_end_s": 2028
+  },
+  "seldon/core/stations.py:parts_section_refusal": {
+   "units": 8,
+   "now_s": 89,
+   "end_s": 82,
+   "r5_end_s": 37
+  },
+  "seldon/core/stations.py:premise_until": {
+   "units": 5,
+   "now_s": 245,
+   "end_s": 192,
+   "r5_end_s": 5
+  },
+  "seldon/commands/dispatch_stations.py:premise_holds": {
+   "units": 67,
+   "now_s": 5690,
+   "end_s": 4599,
+   "r5_end_s": 2008
+  },
+  "seldon/core/stations.py:_premise_wait": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:launch_andon_stops": {
+   "units": 55,
+   "now_s": 5260,
+   "end_s": 4300,
+   "r5_end_s": 1863
+  },
+  "seldon/commands/dispatch_worktree.py:finish": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/returns.py:_with_producer_wait": {
+   "units": 8,
+   "now_s": 445,
+   "end_s": 354,
+   "r5_end_s": 127
+  },
+  "seldon/commands/dispatch.py:parallel_hold": {
+   "units": 17,
+   "now_s": 1552,
+   "end_s": 1230,
+   "r5_end_s": 546
+  },
+  "seldon/core/controls.py:own_task_refusal": {
+   "units": 5,
+   "now_s": 182,
+   "end_s": 150,
+   "r5_end_s": 0
+  },
+  "seldon/core/wildmatch.py:match": {
+   "units": 3,
+   "now_s": 222,
+   "end_s": 140,
+   "r5_end_s": 58
+  },
+  "seldon/core/wildmatch.py:validate": {
+   "units": 2,
+   "now_s": 115,
+   "end_s": 79,
+   "r5_end_s": 0
+  },
+  "seldon/core/lane.py:load_protected": {
+   "units": 130,
+   "now_s": 7807,
+   "end_s": 6120,
+   "r5_end_s": 2813
+  },
+  "seldon/core/lane.py:protected_written": {
+   "units": 1,
+   "now_s": 77,
+   "end_s": 55,
+   "r5_end_s": 0
+  },
+  "seldon/core/lane.py:unmatched_protected": {
+   "units": 2,
+   "now_s": 115,
+   "end_s": 79,
+   "r5_end_s": 0
+  },
+  "seldon/commands/verify.py:check_protected_paths": {
+   "units": 5,
+   "now_s": 135,
+   "end_s": 97,
+   "r5_end_s": 18
+  },
+  "seldon/core/desktop_commit.py:commit_governed": {
+   "units": 12,
+   "now_s": 576,
+   "end_s": 421,
+   "r5_end_s": 288
+  },
+  "seldon/core/desktop_commit.py:message_for": {
+   "units": 11,
+   "now_s": 574,
+   "end_s": 419,
+   "r5_end_s": 286
+  },
+  "seldon/core/ooda.py:renumbered_name": {
+   "units": 3,
+   "now_s": 83,
+   "end_s": 60,
+   "r5_end_s": 6
+  },
+  "seldon/core/ooda.py:rereferenced": {
+   "units": 4,
+   "now_s": 87,
+   "end_s": 64,
+   "r5_end_s": 10
+  },
+  "seldon/core/reconcile.py:desktop_quiet_s": {
+   "units": 68,
+   "now_s": 5668,
+   "end_s": 4602,
+   "r5_end_s": 2020
+  },
+  "seldon/core/stations.py:is_wait_premise": {
+   "units": 3,
+   "now_s": 182,
+   "end_s": 159,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_open_premise_issue": {
+   "units": 3,
+   "now_s": 165,
+   "end_s": 145,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:premise_wait_expired": {
+   "units": 4,
+   "now_s": 210,
+   "end_s": 181,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:_open_premise_issue": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_gate.py:maybe_run": {
+   "units": 64,
+   "now_s": 5615,
+   "end_s": 4565,
+   "r5_end_s": 1987
+  },
+  "seldon/commands/dispatch_gate.py:_refused_streak": {
+   "units": 1,
+   "now_s": 43,
+   "end_s": 30,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:load_evidence_commands": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:evidential_check": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/desktop_commit.py:deletion_refusal": {
+   "units": 2,
+   "now_s": 185,
+   "end_s": 115,
+   "r5_end_s": 57
+  },
+  "seldon/core/desktop_commit.py:_deletable": {
+   "units": 79,
+   "now_s": 6305,
+   "end_s": 5001,
+   "r5_end_s": 2349
+  },
+  "seldon/core/completion_gate.py:evidence_refusal": {
+   "units": 54,
+   "now_s": 4787,
+   "end_s": 3876,
+   "r5_end_s": 1651
+  },
+  "seldon/commands/dispatch_worktree.py:recorded_inspector": {
+   "units": 21,
+   "now_s": 1722,
+   "end_s": 1421,
+   "r5_end_s": 611
+  },
+  "seldon/core/stations.py:premise_timeout_streaks": {
+   "units": 7,
+   "now_s": 333,
+   "end_s": 277,
+   "r5_end_s": 6
+  },
+  "seldon/core/stations.py:_premise_timeouts": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/timestamps.py:parse_ts": {
+   "units": 97,
+   "now_s": 6167,
+   "end_s": 5076,
+   "r5_end_s": 2409
+  },
+  "seldon/core/stations.py:asleep_seconds": {
+   "units": 2,
+   "now_s": 41,
+   "end_s": 38,
+   "r5_end_s": 7
+  },
+  "seldon/core/controls.py:command_paths": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/controls.py:_glob_hit": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/controls.py:_expand": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/reconcile.py:_record_own_lines": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:dirty_entries": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_unreconciled": {
+   "units": 12,
+   "now_s": 1323,
+   "end_s": 974,
+   "r5_end_s": 542
+  },
+  "seldon/core/reconcile.py:_register_committed": {
+   "units": 3,
+   "now_s": 70,
+   "end_s": 46,
+   "r5_end_s": 14
+  },
+  "seldon/cli.py:list_commands": {
+   "units": 55,
+   "now_s": 4500,
+   "end_s": 3731,
+   "r5_end_s": 1577
+  },
+  "seldon/core/dispatch.py:held_remedy": {
+   "units": 5,
+   "now_s": 161,
+   "end_s": 148,
+   "r5_end_s": 123
+  },
+  "seldon/commands/dispatch.py:_held": {
+   "units": 67,
+   "now_s": 5676,
+   "end_s": 4591,
+   "r5_end_s": 2010
+  },
+  "seldon/core/returns.py:_close_each": {
+   "units": 7,
+   "now_s": 394,
+   "end_s": 309,
+   "r5_end_s": 127
+  },
+  "seldon/core/returns.py:merge_answers": {
+   "units": 7,
+   "now_s": 394,
+   "end_s": 309,
+   "r5_end_s": 127
+  },
+  "seldon/core/returns.py:resolve_all": {
+   "units": 49,
+   "now_s": 2117,
+   "end_s": 1663,
+   "r5_end_s": 1202
+  },
+  "seldon/commands/dispatch_worktree.py:executed_command": {
+   "units": 16,
+   "now_s": 1067,
+   "end_s": 891,
+   "r5_end_s": 257
+  },
+  "seldon/commands/dispatch_worktree.py:_shell_string": {
+   "units": 16,
+   "now_s": 1067,
+   "end_s": 891,
+   "r5_end_s": 257
+  },
+  "seldon/core/dispatch.py:load_evidence_commands": {
+   "units": 131,
+   "now_s": 7880,
+   "end_s": 6193,
+   "r5_end_s": 2887
+  },
+  "seldon/core/completion_gate.py:_read_lines": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/controls.py:_resolve_literal": {
+   "units": 9,
+   "now_s": 1215,
+   "end_s": 964,
+   "r5_end_s": 386
+  },
+  "seldon/core/controls.py:_stack_move": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 920,
+   "r5_end_s": 387
+  },
+  "seldon/core/controls.py:_command_reach": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/controls.py:_stack_operand_move": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/events.py:event_store_refusal": {
+   "units": 214,
+   "now_s": 8978,
+   "end_s": 7287,
+   "r5_end_s": 3949
+  },
+  "seldon/core/events.py:store_relpath": {
+   "units": 126,
+   "now_s": 7152,
+   "end_s": 5826,
+   "r5_end_s": 3037
+  },
+  "seldon/core/events.py:lock_wait_s": {
+   "units": 6,
+   "now_s": 805,
+   "end_s": 679,
+   "r5_end_s": 390
+  },
+  "seldon/core/events.py:holder_of": {
+   "units": 2,
+   "now_s": 97,
+   "end_s": 72,
+   "r5_end_s": 11
+  },
+  "seldon/commands/go.py:_get_store_lock_notice": {
+   "units": 53,
+   "now_s": 4556,
+   "end_s": 3778,
+   "r5_end_s": 1569
+  },
+  "seldon/core/controls.py:simple_commands": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 920,
+   "r5_end_s": 386
+  },
+  "seldon/core/dispatch.py:lock_journal_path": {
+   "units": 67,
+   "now_s": 5714,
+   "end_s": 4612,
+   "r5_end_s": 2013
+  },
+  "seldon/core/sync.py:withdrawn_ids": {
+   "units": 9,
+   "now_s": 181,
+   "end_s": 163,
+   "r5_end_s": 101
+  },
+  "seldon/core/sync.py:reconcile_kept_events": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/sync.py:_withdraw_in_store": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/sync.py:full_replay": {
+   "units": 9,
+   "now_s": 181,
+   "end_s": 163,
+   "r5_end_s": 101
+  },
+  "seldon/commands/dispatch_worktree.py:_withdraw_in_store": {
+   "units": 1,
+   "now_s": 7,
+   "end_s": 3,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:c2_criterion": {
+   "units": 66,
+   "now_s": 5614,
+   "end_s": 4623,
+   "r5_end_s": 2147
+  },
+  "seldon/core/edge_writes.py:met": {
+   "units": 2,
+   "now_s": 315,
+   "end_s": 306,
+   "r5_end_s": 64
+  },
+  "seldon/core/optimistic.py:KeptHold": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/optimistic.py:wait": {
+   "units": 2,
+   "now_s": 342,
+   "end_s": 288,
+   "r5_end_s": 194
+  },
+  "seldon/core/optimistic.py:meets": {
+   "units": 2,
+   "now_s": 342,
+   "end_s": 288,
+   "r5_end_s": 194
+  },
+  "seldon/core/optimistic.py:held_paths": {
+   "units": 2,
+   "now_s": 342,
+   "end_s": 288,
+   "r5_end_s": 194
+  },
+  "seldon/core/dispatch.py:redrive_first": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:finished_first": {
+   "units": 71,
+   "now_s": 5700,
+   "end_s": 4609,
+   "r5_end_s": 2017
+  },
+  "seldon/core/optimistic.py:load_settings": {
+   "units": 131,
+   "now_s": 7807,
+   "end_s": 6120,
+   "r5_end_s": 2813
+  },
+  "seldon/core/optimistic.py:reading": {
+   "units": 2,
+   "now_s": 161,
+   "end_s": 158,
+   "r5_end_s": 64
+  },
+  "seldon/core/optimistic.py:state": {
+   "units": 12,
+   "now_s": 1392,
+   "end_s": 1112,
+   "r5_end_s": 459
+  },
+  "seldon/core/controls.py:_line_home_change": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 920,
+   "r5_end_s": 387
+  },
+  "seldon/core/dispatch.py:_take": {
+   "units": 76,
+   "now_s": 5952,
+   "end_s": 4831,
+   "r5_end_s": 2159
+  },
+  "seldon/commands/go.py:store_code": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/cc.py:_commit_registration_lines": {
+   "units": 47,
+   "now_s": 2109,
+   "end_s": 1701,
+   "r5_end_s": 1188
+  },
+  "seldon/core/events.py:append_events": {
+   "units": 207,
+   "now_s": 8557,
+   "end_s": 6912,
+   "r5_end_s": 3848
+  },
+  "seldon/core/graph.py:create_link": {
+   "units": 69,
+   "now_s": 2532,
+   "end_s": 2170,
+   "r5_end_s": 1121
+  },
+  "seldon/core/event_ref.py:cut_over_plan": {
+   "units": 1,
+   "now_s": 71,
+   "end_s": 50,
+   "r5_end_s": 31
+  },
+  "seldon/core/event_ref.py:cut_over": {
+   "units": 2,
+   "now_s": 101,
+   "end_s": 69,
+   "r5_end_s": 31
+  },
+  "seldon/core/event_ref.py:kept_trees": {
+   "units": 2,
+   "now_s": 101,
+   "end_s": 69,
+   "r5_end_s": 31
+  },
+  "seldon/core/stations.py:parts_in_merge": {
+   "units": 11,
+   "now_s": 867,
+   "end_s": 689,
+   "r5_end_s": 181
+  },
+  "seldon/commands/dispatch_worktree.py:parts_reading": {
+   "units": 36,
+   "now_s": 3210,
+   "end_s": 2561,
+   "r5_end_s": 1028
+  },
+  "seldon/core/returns.py:work_on_main": {
+   "units": 7,
+   "now_s": 394,
+   "end_s": 310,
+   "r5_end_s": 127
+  },
+  "seldon/core/returns.py:close_at_merge": {
+   "units": 2,
+   "now_s": 82,
+   "end_s": 54,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:_file_return_at_merge": {
+   "units": 49,
+   "now_s": 4394,
+   "end_s": 3618,
+   "r5_end_s": 1594
+  },
+  "seldon/core/returns.py:_close_or_defer": {
+   "units": 7,
+   "now_s": 394,
+   "end_s": 309,
+   "r5_end_s": 127
+  },
+  "seldon/core/stations.py:finish_landed": {
+   "units": 56,
+   "now_s": 5182,
+   "end_s": 4206,
+   "r5_end_s": 1775
+  },
+  "seldon/commands/dispatch_worktree.py:_why_it_stays": {
+   "units": 51,
+   "now_s": 4564,
+   "end_s": 3695,
+   "r5_end_s": 1582
+  },
+  "seldon/commands/dispatch_worktree.py:_live_trees": {
+   "units": 51,
+   "now_s": 4564,
+   "end_s": 3695,
+   "r5_end_s": 1582
+  },
+  "seldon/commands/dispatch_worktree.py:worktree_holder_alive": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:_group_alive": {
+   "units": 2,
+   "now_s": 146,
+   "end_s": 80,
+   "r5_end_s": 54
+  },
+  "seldon/core/dispatch.py:worktree_holder_alive": {
+   "units": 26,
+   "now_s": 2098,
+   "end_s": 1673,
+   "r5_end_s": 689
+  },
+  "seldon/commands/dispatch.py:_held_to_one_lane": {
+   "units": 3,
+   "now_s": 119,
+   "end_s": 80,
+   "r5_end_s": 80
+  },
+  "seldon/commands/dispatch.py:parallel_findings": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_held_line": {
+   "units": 13,
+   "now_s": 974,
+   "end_s": 706,
+   "r5_end_s": 370
+  },
+  "seldon/commands/release.py:registered_repositories": {
+   "units": 2,
+   "now_s": 73,
+   "end_s": 45,
+   "r5_end_s": 32
+  },
+  "seldon/commands/release.py:promote_if_due": {
+   "units": 2,
+   "now_s": 73,
+   "end_s": 46,
+   "r5_end_s": 32
+  },
+  "seldon/commands/release.py:smoke": {
+   "units": 2,
+   "now_s": 73,
+   "end_s": 45,
+   "r5_end_s": 32
+  },
+  "seldon/commands/dispatch_worktree.py:own_code_moved": {
+   "units": 51,
+   "now_s": 4445,
+   "end_s": 3654,
+   "r5_end_s": 1596
+  },
+  "seldon/commands/dispatch_worktree.py:load_dispatch_config": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_release_step": {
+   "units": 66,
+   "now_s": 5650,
+   "end_s": 4581,
+   "r5_end_s": 2003
+  },
+  "seldon/release.py:resolve": {
+   "units": 1,
+   "now_s": 14,
+   "end_s": 2,
+   "r5_end_s": 0
+  },
+  "seldon/release.py:repin": {
+   "units": 137,
+   "now_s": 8563,
+   "end_s": 6856,
+   "r5_end_s": 3513
+  },
+  "seldon/release.py:_started_as_console_script": {
+   "units": 137,
+   "now_s": 8563,
+   "end_s": 6856,
+   "r5_end_s": 3513
+  },
+  "seldon/cli.py:main": {
+   "units": 154,
+   "now_s": 8664,
+   "end_s": 6957,
+   "r5_end_s": 3614
+  },
+  "seldon/cli.py:LazyGroup": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/release.py:_assert_imports_release": {
+   "units": 1,
+   "now_s": 14,
+   "end_s": 2,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:supervisor_env": {
+   "units": 20,
+   "now_s": 1758,
+   "end_s": 1435,
+   "r5_end_s": 641
+  },
+  "seldon/commands/dispatch.py:session_env": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/release.py:source_checkout": {
+   "units": 160,
+   "now_s": 8060,
+   "end_s": 6397,
+   "r5_end_s": 3066
+  },
+  "seldon/commands/dispatch_worktree.py:lost_landing": {
+   "units": 6,
+   "now_s": 683,
+   "end_s": 589,
+   "r5_end_s": 219
+  },
+  "seldon/commands/dispatch_worktree.py:_reap_stale": {
+   "units": 21,
+   "now_s": 1889,
+   "end_s": 1590,
+   "r5_end_s": 747
+  },
+  "seldon/core/controls.py:network_refusal": {
+   "units": 65,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:host_allowed": {
+   "units": 66,
+   "now_s": 6027,
+   "end_s": 4829,
+   "r5_end_s": 1927
+  },
+  "seldon/commands/dispatch_stations.py:tool_gate_command": {
+   "units": 66,
+   "now_s": 6011,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:_record_network_refused": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/controls.py:network_controls": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/controls.py:egress_outside": {
+   "units": 56,
+   "now_s": 5234,
+   "end_s": 4289,
+   "r5_end_s": 1806
+  },
+  "seldon/commands/dispatch.py:egress_outside": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_read_egress_of": {
+   "units": 60,
+   "now_s": 5314,
+   "end_s": 4368,
+   "r5_end_s": 1885
+  },
+  "seldon/core/dispatch.py:spend_tokens": {
+   "units": 101,
+   "now_s": 6878,
+   "end_s": 5480,
+   "r5_end_s": 2439
+  },
+  "seldon/core/stations.py:_station_fields": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/controls.py:_home_write": {
+   "units": 8,
+   "now_s": 1164,
+   "end_s": 919,
+   "r5_end_s": 386
+  },
+  "seldon/core/returns.py:answers_section_reading": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/returns.py:stop_gate": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/returns.py:answering_section": {
+   "units": 24,
+   "now_s": 1113,
+   "end_s": 816,
+   "r5_end_s": 260
+  },
+  "seldon/core/stations.py:answers_section_reading": {
+   "units": 26,
+   "now_s": 1192,
+   "end_s": 888,
+   "r5_end_s": 288
+  },
+  "seldon/core/completion_gate.py:merged_finish": {
+   "units": 4,
+   "now_s": 91,
+   "end_s": 29,
+   "r5_end_s": 15
+  },
+  "seldon/core/completion_gate.py:guard": {
+   "units": 73,
+   "now_s": 5448,
+   "end_s": 4504,
+   "r5_end_s": 2302
+  },
+  "seldon/core/gate_plan.py:full_pass_evidence": {
+   "units": 5,
+   "now_s": 186,
+   "end_s": 115,
+   "r5_end_s": 0
+  },
+  "seldon/core/gate_plan.py:merged_finish": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/gate_plan.py:blocked_completion": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/completion_gate.py:newest_finish": {
+   "units": 4,
+   "now_s": 91,
+   "end_s": 29,
+   "r5_end_s": 15
+  },
+  "seldon/commands/release.py:_build_smoke_promote": {
+   "units": 2,
+   "now_s": 73,
+   "end_s": 45,
+   "r5_end_s": 32
+  },
+  "seldon/release.py:build": {
+   "units": 3,
+   "now_s": 87,
+   "end_s": 47,
+   "r5_end_s": 32
+  },
+  "seldon/release.py:_build_smoke_promote": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/release.py:prune": {
+   "units": 1,
+   "now_s": 57,
+   "end_s": 44,
+   "r5_end_s": 31
+  },
+  "seldon/commands/release.py:leased_releases": {
+   "units": 1,
+   "now_s": 57,
+   "end_s": 44,
+   "r5_end_s": 31
+  },
+  "seldon/commands/release.py:retention_keep": {
+   "units": 2,
+   "now_s": 73,
+   "end_s": 46,
+   "r5_end_s": 32
+  },
+  "seldon/core/dispatch.py:load_evidence_env_names": {
+   "units": 130,
+   "now_s": 7807,
+   "end_s": 6120,
+   "r5_end_s": 2814
+  },
+  "seldon/commands/dispatch_worktree.py:_gate_reading": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:deferred_full_tier": {
+   "units": 53,
+   "now_s": 4580,
+   "end_s": 3793,
+   "r5_end_s": 1696
+  },
+  "seldon/commands/dispatch_worktree.py:stop_gate_record": {
+   "units": 50,
+   "now_s": 4463,
+   "end_s": 3684,
+   "r5_end_s": 1594
+  },
+  "seldon/commands/dispatch_worktree.py:finish_landed": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/optimistic.py:kept_candidates": {
+   "units": 72,
+   "now_s": 5717,
+   "end_s": 4618,
+   "r5_end_s": 2017
+  },
+  "seldon/core/edge_writes.py:measured_writes": {
+   "units": 4,
+   "now_s": 513,
+   "end_s": 445,
+   "r5_end_s": 194
+  },
+  "seldon/commands/dispatch.py:_read_egress": {
+   "units": 60,
+   "now_s": 5314,
+   "end_s": 4368,
+   "r5_end_s": 1885
+  },
+  "seldon/commands/dispatch_worktree.py:file_return_at_merge": {
+   "units": 49,
+   "now_s": 4394,
+   "end_s": 3618,
+   "r5_end_s": 1594
+  },
+  "seldon/commands/dispatch.py:OwnCodeMerged": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_record_pending": {
+   "units": 65,
+   "now_s": 5634,
+   "end_s": 4579,
+   "r5_end_s": 2002
+  },
+  "seldon/core/filing.py:git_index_waiting": {
+   "units": 105,
+   "now_s": 6734,
+   "end_s": 5471,
+   "r5_end_s": 2771
+  },
+  "seldon/core/filing.py:_commit_registered_file": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_stations.py:inspect_in_flight": {
+   "units": 6,
+   "now_s": 363,
+   "end_s": 257,
+   "r5_end_s": 87
+  },
+  "seldon/core/stations.py:spend_measure": {
+   "units": 67,
+   "now_s": 6027,
+   "end_s": 4821,
+   "r5_end_s": 1928
+  },
+  "seldon/core/stations.py:finish_spend": {
+   "units": 54,
+   "now_s": 5153,
+   "end_s": 4238,
+   "r5_end_s": 1806
+  },
+  "seldon/core/stations.py:task_class": {
+   "units": 67,
+   "now_s": 6027,
+   "end_s": 4821,
+   "r5_end_s": 1928
+  },
+  "seldon/core/controls.py:spend_look_control": {
+   "units": 64,
+   "now_s": 6010,
+   "end_s": 4820,
+   "r5_end_s": 1927
+  },
+  "seldon/core/prune.py:charge": {
+   "units": 2,
+   "now_s": 38,
+   "end_s": 35,
+   "r5_end_s": 35
+  },
+  "seldon/core/prune.py:SpendGuard": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/dispatch.py:unreadable_keys": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch.py:_config_unreadable": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/sessions_port.py:for_project": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/sessions_port.py:use_stand_in": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/core/stations.py:DirtWatch": {
+   "units": 0,
+   "now_s": 0,
+   "end_s": 0,
+   "r5_end_s": 0
+  },
+  "seldon/commands/dispatch_worktree.py:_commit_shared": {
+   "units": 51,
+   "now_s": 4555,
+   "end_s": 3774,
+   "r5_end_s": 1709
+  }
+ }
+}

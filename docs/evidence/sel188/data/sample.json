@@ -1,0 +1,2336 @@
+[
+ {
+  "id": "test_attr001_union_attribute.py::test_a_pass_leaves_an_edited_gitattributes_alone_and_c16_names_the_files",
+  "file": "test_attr001_union_attribute.py",
+  "seconds": 3.474,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_attr001_union_attribute.py::test_a_pass_declares_the_missing_attribute_itself_and_commits_it_alone",
+  "file": "test_attr001_union_attribute.py",
+  "seconds": 6.738,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_attr001_union_attribute.py::test_an_unreadable_prior_art_ref_is_a_named_error_not_a_skip",
+  "file": "test_attr001_union_attribute.py",
+  "seconds": 2.687,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_cadence_pass.py::test_a_period_that_is_not_due_creates_nothing_and_writes_no_event",
+  "file": "test_cadence_pass.py",
+  "seconds": 5.534,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_cadence_pass.py::test_a_due_period_renders_registers_commits_and_the_task_is_then_eligible",
+  "file": "test_cadence_pass.py",
+  "seconds": 29.656,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_cadence_pass.py::test_a_hand_cleared_last_instance_still_creates_nothing",
+  "file": "test_cadence_pass.py",
+  "seconds": 36.261,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_cut_over_accepts_its_own_dirty_store.py::test_a_tree_whose_only_dirt_is_the_store_cuts_over_and_carries_the_line[unstaged]",
+  "file": "test_cut_over_accepts_its_own_dirty_store.py",
+  "seconds": 6.297,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_cut_over_accepts_its_own_dirty_store.py::test_a_second_dirty_path_beside_the_store_still_refuses_naming_it",
+  "file": "test_cut_over_accepts_its_own_dirty_store.py",
+  "seconds": 3.502,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_cut_over_accepts_its_own_dirty_store.py::test_an_untracked_store_still_refuses",
+  "file": "test_cut_over_accepts_its_own_dirty_store.py",
+  "seconds": 3.936,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_desk004r_tool_commits_what_it_writes.py::test_install_is_idempotent_and_commits_nothing_twice",
+  "file": "test_desk004r_tool_commits_what_it_writes.py",
+  "seconds": 2.191,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_desk004r_tool_commits_what_it_writes.py::test_a_refused_hook_commit_raises_and_leaves_the_index_as_found",
+  "file": "test_desk004r_tool_commits_what_it_writes.py",
+  "seconds": 1.359,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_desk004r_tool_commits_what_it_writes.py::test_a_dispatcher_pass_commits_a_late_addendum_and_launches",
+  "file": "test_desk004r_tool_commits_what_it_writes.py",
+  "seconds": 22.42,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_disp001_launch.py::test_a_cli_exiting_before_its_first_turn_is_launch_failed_proposed_and_not_relaunched",
+  "file": "test_disp001_launch.py",
+  "seconds": 12.127,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_disp001_launch.py::test_the_long_stem_is_ninety_characters",
+  "file": "test_disp001_launch.py",
+  "seconds": 0.031,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_disp001_launch.py::test_a_changed_task_file_clears_the_launch_failed_hold",
+  "file": "test_disp001_launch.py",
+  "seconds": 24.957,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_disp002_allow.py::test_a_seldon_launch_carries_the_five_allow_rules_and_no_others",
+  "file": "test_disp002_allow.py",
+  "seconds": 0.22,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp002_allow.py::test_a_kept_branch_with_a_commit_beyond_main_is_never_deleted",
+  "file": "test_disp002_allow.py",
+  "seconds": 13.145,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp002_allow.py::test_untracked_files_keep_a_redriven_tree_and_go_with_a_superseded_one",
+  "file": "test_disp002_allow.py",
+  "seconds": 21.706,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp002_breaker.py::test_green_needs_a_gate_that_ran_and_passed",
+  "file": "test_disp002_breaker.py",
+  "seconds": 0.004,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp002_breaker.py::test_a_breaker_trip_with_the_gate_unpassed_stays_blocked",
+  "file": "test_disp002_breaker.py",
+  "seconds": 19.716,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp002_breaker.py::test_a_breaker_trip_with_green_work_is_merged_and_completed",
+  "file": "test_disp002_breaker.py",
+  "seconds": 27.726,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_disp003_regate.py::test_a_blocked_task_whose_checks_now_pass_is_regated_and_merged",
+  "file": "test_disp003_regate.py",
+  "seconds": 40.335,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_disp003_regate.py::test_regate_refuses_a_task_that_is_not_blocked_stop_gate_unpassed",
+  "file": "test_disp003_regate.py",
+  "seconds": 3.306,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_disp004r_cross_repo_push.py::test_a_push_segment_that_names_a_repository_pushes_that_one_only",
+  "file": "test_disp004r_cross_repo_push.py",
+  "seconds": 1.265,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_disp004r_cross_repo_push.py::test_a_line_with_no_cross_repo_push_pushes_nothing_else[seldon (primary); squiddy. L4: commit and merge in both.]",
+  "file": "test_disp004r_cross_repo_push.py",
+  "seconds": 1.146,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_disp004r_cross_repo_push.py::test_a_line_with_no_cross_repo_push_pushes_nothing_else[seldon (primary); squiddy and arnold.]",
+  "file": "test_disp004r_cross_repo_push.py",
+  "seconds": 1.263,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_disp004r_cross_repo_push.py::test_a_line_with_no_cross_repo_push_pushes_nothing_else[squiddy. Evidence read from `{r}/hazbrief-mcp` (read only). L4: commit, merge and push; the dispatcher merges.]",
+  "file": "test_disp004r_cross_repo_push.py",
+  "seconds": 1.159,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_dispatch_disk.py::test_a_pass_launching_several_worktrees_measures_again_before_each",
+  "file": "test_dispatch_disk.py",
+  "seconds": 17.97,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_disk.py::test_a_full_real_disk_cannot_fail_a_dispatcher_test",
+  "file": "test_dispatch_disk.py",
+  "seconds": 13.055,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_disk.py::test_a_bad_need_factor_refuses_at_load[True]",
+  "file": "test_dispatch_disk.py",
+  "seconds": 2.441,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_disk.py::test_enough_space_launches_and_records_the_measurement",
+  "file": "test_dispatch_disk.py",
+  "seconds": 12.317,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_model_receipt.py::test_a_task_whose_header_names_a_role_is_launched_as_that_role",
+  "file": "test_dispatch_model_receipt.py",
+  "seconds": 20.93,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_model_receipt.py::test_the_session_gets_the_lock_env_and_model_and_its_receipt_is_recorded",
+  "file": "test_dispatch_model_receipt.py",
+  "seconds": 20.156,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_model_receipt.py::test_a_substituted_model_blocks_the_task_as_model_substituted",
+  "file": "test_dispatch_model_receipt.py",
+  "seconds": 14.221,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_own_record.py::test_a_finished_dispatch_leaves_the_event_store_clean",
+  "file": "test_dispatch_own_record.py",
+  "seconds": 34.11,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_own_record.py::test_the_launch_lines_are_committed_before_the_session_starts",
+  "file": "test_dispatch_own_record.py",
+  "seconds": 34.297,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_own_record.py::test_no_commit_is_made_while_another_process_holds_the_lease",
+  "file": "test_dispatch_own_record.py",
+  "seconds": 3.925,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_parallel_held.py::test_the_dispatcher_holds_a_parallel_pass_with_no_opt_in_record_to_one_lane",
+  "file": "test_dispatch_parallel_held.py",
+  "seconds": 21.76,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_parallel_held.py::test_opt_ins_are_read_from_seldons_register_for_a_project_with_none",
+  "file": "test_dispatch_parallel_held.py",
+  "seconds": 3.583,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_parallel_held.py::test_a_worktree_is_named_by_its_primary_checkout",
+  "file": "test_dispatch_parallel_held.py",
+  "seconds": null,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_premises.py::test_environment_names_resolve_beside_the_project_from_a_relative_cwd",
+  "file": "test_dispatch_premises.py",
+  "seconds": 0.181,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_premises.py::test_a_task_with_no_premises_block_launches_and_its_launch_lists_the_review",
+  "file": "test_dispatch_premises.py",
+  "seconds": 37.912,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_premises.py::test_plant_a_held_lease_in_a_named_sibling_repository_refuses",
+  "file": "test_dispatch_premises.py",
+  "seconds": 26.597,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_dispatch_serial_transcript.py::test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]",
+  "file": "test_dispatch_serial_transcript.py",
+  "seconds": 45.775,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_dispatch_serial_transcript.py::test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]",
+  "file": "test_dispatch_serial_transcript.py",
+  "seconds": 42.061,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_dispatch_stuck_and_journal.py::test_a_pass_commits_an_uncommitted_desktop_line_and_dispatches",
+  "file": "test_dispatch_stuck_and_journal.py",
+  "seconds": 27.179,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_dispatch_stuck_and_journal.py::test_a_dirty_tree_alarms_on_the_first_pass_and_the_body_names_the_dirt",
+  "file": "test_dispatch_stuck_and_journal.py",
+  "seconds": 5.93,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_dispatch_stuck_and_journal.py::test_the_threshold_comes_from_the_config_and_is_validated",
+  "file": "test_dispatch_stuck_and_journal.py",
+  "seconds": 2.242,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_dispatch_stuck_and_journal.py::test_a_detached_clean_checkout_alarms_as_wrong_branch_with_the_branch_named",
+  "file": "test_dispatch_stuck_and_journal.py",
+  "seconds": 9.335,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_friction001_reconcile.py::test_every_class_is_recognised_and_the_rest_is_named",
+  "file": "test_friction001_reconcile.py",
+  "seconds": 0.25,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_reconcile.py::test_a_cc_line_is_committed_and_the_task_launches",
+  "file": "test_friction001_reconcile.py",
+  "seconds": 17.742,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_reconcile.py::test_a_non_append_only_store_change_refuses_and_is_named",
+  "file": "test_friction001_reconcile.py",
+  "seconds": 7.136,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_redrive.py::test_any_other_stop_waits_for_a_session",
+  "file": "test_friction001_redrive.py",
+  "seconds": 9.162,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_redrive.py::test_redrive_refuses_a_task_that_is_not_blocked",
+  "file": "test_friction001_redrive.py",
+  "seconds": 5.32,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_redrive.py::test_a_blocked_task_redriven_is_a_candidate_on_the_next_pass",
+  "file": "test_friction001_redrive.py",
+  "seconds": 19.321,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_friction001_registration_premises.py::test_an_unrunnable_premise_refuses_too",
+  "file": "test_friction001_registration_premises.py",
+  "seconds": 0.033,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction001_registration_premises.py::test_the_toil_measure_counts_each_week",
+  "file": "test_friction001_registration_premises.py",
+  "seconds": 0.021,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction001_registration_premises.py::test_a_false_premise_refuses_registration_with_its_output",
+  "file": "test_friction001_registration_premises.py",
+  "seconds": 0.59,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction001_stations_tree.py::test_a_missing_file_no_branch_holds_is_named_as_missing",
+  "file": "test_friction001_stations_tree.py",
+  "seconds": 0.002,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction001_stations_tree.py::test_an_existence_test_is_its_own_reading",
+  "file": "test_friction001_stations_tree.py",
+  "seconds": 0.003,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction001_stations_tree.py::test_a_genuinely_failing_test_is_a_defect_the_gate_holds_the_session_on",
+  "file": "test_friction001_stations_tree.py",
+  "seconds": 9.506,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_friction002_auto_mode.py::test_seldon_is_back_on_bypass_permissions_by_the_kill_rule",
+  "file": "test_friction002_auto_mode.py",
+  "seconds": 0.106,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_friction002_auto_mode.py::test_a_classifier_breaker_becomes_a_line_stop_with_the_classifiers_reason",
+  "file": "test_friction002_auto_mode.py",
+  "seconds": 14.103,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_friction002_auto_mode.py::test_a_project_in_auto_mode_launches_its_sessions_in_auto_mode",
+  "file": "test_friction002_auto_mode.py",
+  "seconds": 2.566,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_friction002_stop_hook_gate.py::test_a_session_let_go_with_its_gate_unpassed_is_never_merged[passing]",
+  "file": "test_friction002_stop_hook_gate.py",
+  "seconds": 19.703,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_friction002_stop_hook_gate.py::test_a_session_the_dispatcher_did_not_launch_ends_untouched",
+  "file": "test_friction002_stop_hook_gate.py",
+  "seconds": 3.16,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_friction002_stop_hook_gate.py::test_the_launch_installs_the_stop_gate_hook",
+  "file": "test_friction002_stop_hook_gate.py",
+  "seconds": 2.194,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_friction002_worktree_only.py::test_live_cli_refuses_a_write_to_the_primary",
+  "file": "test_friction002_worktree_only.py",
+  "seconds": 0.001,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_friction002_worktree_only.py::test_the_launch_enters_the_cut_worktree_with_the_cli_flag",
+  "file": "test_friction002_worktree_only.py",
+  "seconds": 0.153,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_friction002_worktree_only.py::test_a_write_to_the_primary_from_inside_the_session_is_refused_recorded_probe",
+  "file": "test_friction002_worktree_only.py",
+  "seconds": 0.013,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_gate_record_computed_limit.py::test_a_pass_that_prints_nothing_for_longer_than_the_stall_interval_is_stopped_as_stalled",
+  "file": "test_gate_record_computed_limit.py",
+  "seconds": 1.067,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_gate_record_computed_limit.py::test_the_limit_reads_only_the_same_commands_history_in_this_repository",
+  "file": "test_gate_record_computed_limit.py",
+  "seconds": 0.007,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_gate_record_computed_limit.py::test_with_history_above_timeout_s_a_pass_longer_than_timeout_s_and_under_the_limit_passes",
+  "file": "test_gate_record_computed_limit.py",
+  "seconds": 2.937,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_loop001_register_seq.py::test_the_records_a_merge_numbers_are_projected_into_the_graph",
+  "file": "test_loop001_register_seq.py",
+  "seconds": 1.494,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_loop001_register_seq.py::test_a_branch_writes_its_record_unnumbered",
+  "file": "test_loop001_register_seq.py",
+  "seconds": 0.566,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_loop001_register_seq.py::test_two_branches_creating_one_id_are_refused_before_the_merge",
+  "file": "test_loop001_register_seq.py",
+  "seconds": 0.898,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_merge_commit_refused_at_finish.py::test_merge_commits_names_only_merges_past_the_fork",
+  "file": "test_merge_commit_refused_at_finish.py",
+  "seconds": 7.611,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_merge_commit_refused_at_finish.py::test_part_complete_on_a_linear_branch_records_as_before",
+  "file": "test_merge_commit_refused_at_finish.py",
+  "seconds": 5.354,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_merge_commit_refused_at_finish.py::test_the_filings_case_is_refused_at_the_finish_not_blocked_after_the_round",
+  "file": "test_merge_commit_refused_at_finish.py",
+  "seconds": 14.191,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_premise_wait_releases_parallel_slot.py::test_the_serial_pass_records_its_outcome_too",
+  "file": "test_premise_wait_releases_parallel_slot.py",
+  "seconds": 10.434,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_premise_wait_releases_parallel_slot.py::test_the_outcome_set_is_closed",
+  "file": "test_premise_wait_releases_parallel_slot.py",
+  "seconds": 0.015,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_premise_wait_releases_parallel_slot.py::test_a_pass_that_evaluates_nothing_records_why",
+  "file": "test_premise_wait_releases_parallel_slot.py",
+  "seconds": 7.719,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_the_dispatchers_finish_files_the_return_and_pushes_the_consumer",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 21.911,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_a_task_with_no_answers_header_completes_as_before",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 0.975,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_an_absent_answers_header_is_nothing",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_registration_resolves_the_filing_in_the_consumer_graph_and_records_it[2026-10-27_HB-37_a_filing_into_the_producer]",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 4.579,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_fixture_an_answering_task_is_refused_then_returned_then_completed",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 5.963,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel013r_answers_files_its_return.py::test_a_heading_for_another_consumer_is_not_this_ones",
+  "file": "test_sel013r_answers_files_its_return.py",
+  "seconds": 0.002,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel017_links_hook_parts.py::test_a_declared_header_is_not_defaulted_and_a_broken_one_keeps_its_error",
+  "file": "test_sel017_links_hook_parts.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel017_links_hook_parts.py::test_registration_still_refuses_a_new_file_without_the_header",
+  "file": "test_sel017_links_hook_parts.py",
+  "seconds": 0.007,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel017_links_hook_parts.py::test_the_own_path_rule_holds_for_a_target_outside_the_primary",
+  "file": "test_sel017_links_hook_parts.py",
+  "seconds": 0.372,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel018_relative_dispatch_paths.py::test_negative_control_an_absent_sibling_still_refuses_naming_the_primary",
+  "file": "test_sel018_relative_dispatch_paths.py",
+  "seconds": 0.277,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel018_relative_dispatch_paths.py::test_outside_a_git_work_tree_the_directory_is_its_own_anchor",
+  "file": "test_sel018_relative_dispatch_paths.py",
+  "seconds": 0.069,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel018_relative_dispatch_paths.py::test_a_declared_interpreter_resolves_at_the_primary",
+  "file": "test_sel018_relative_dispatch_paths.py",
+  "seconds": 0.263,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel020_project_new_state_and_commit_paths.py::test_a_malformed_declared_list_is_refused[docs/]",
+  "file": "test_sel020_project_new_state_and_commit_paths.py",
+  "seconds": 3.036,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel020_project_new_state_and_commit_paths.py::test_a_malformed_declared_list_is_refused[bad6]",
+  "file": "test_sel020_project_new_state_and_commit_paths.py",
+  "seconds": 2.924,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel020_project_new_state_and_commit_paths.py::test_declared_paths_commit_a_file_and_a_directory_and_refuse_the_rest",
+  "file": "test_sel020_project_new_state_and_commit_paths.py",
+  "seconds": 4.012,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel020_project_new_state_and_commit_paths.py::test_a_declared_list_needs_a_scan_and_excludes_roots",
+  "file": "test_sel020_project_new_state_and_commit_paths.py",
+  "seconds": 3.08,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel022_standing_pre_lease_refusals.py::test_a_planted_key_rings_once_writes_nothing_more_and_clears_when_removed",
+  "file": "test_sel022_standing_pre_lease_refusals.py",
+  "seconds": 12.474,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel022_standing_pre_lease_refusals.py::test_a_dead_holder_lease_rings_once_naming_lease_reap",
+  "file": "test_sel022_standing_pre_lease_refusals.py",
+  "seconds": 9.741,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel022_standing_pre_lease_refusals.py::test_the_default_thresholds_ring_api_key_present_on_its_first_pass",
+  "file": "test_sel022_standing_pre_lease_refusals.py",
+  "seconds": 0.005,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_a_numbered_idea_with_a_parenthetical_holds_its_number[SQ-121: plain-SQ-121]",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.003,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_an_unparsable_dispatch_header_refuses",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.018,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_a_numbered_idea_with_a_parenthetical_holds_its_number[SQ-121 (idea, no file yet): a gate-killed release-SQ-121]",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_a_refused_cc_file_leaves_the_tree_as_it_was",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 3.212,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_the_same_file_without_the_kind_line_is_refused_as_today",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.014,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_the_kind_grammar[None-task]",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.003,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_the_kind_grammar[-None]",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.004,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_the_dispatch_grammar[hand-hand]",
+  "file": "test_sel023_filing_kind_hand_dispatch_file_and_push.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py::test_a_tracked_filing_edited_is_not_a_filing_commit",
+  "file": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py",
+  "seconds": 0.382,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py::test_this_repositorys_gitignore_ignores_every_log_path[logs/anything/at/all.txt]",
+  "file": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py",
+  "seconds": 0.041,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py::test_retention_deletes_an_old_rotation_and_keeps_a_young_one_and_the_session_logs",
+  "file": "test_sel025_dispatcher_cannot_dirty_its_own_tree.py",
+  "seconds": 0.363,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel034_kept_worktree_events.py::test_the_sessions_links_to_older_artifacts_are_removed_on_record",
+  "file": "test_sel034_kept_worktree_events.py",
+  "seconds": 5.997,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel034_kept_worktree_events.py::test_a_kept_tree_of_a_live_task_union_merges_its_events_into_mains_log",
+  "file": "test_sel034_kept_worktree_events.py",
+  "seconds": 5.315,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel034_kept_worktree_events.py::test_an_effect_another_hand_changed_since_is_left_as_that_hand_set_it",
+  "file": "test_sel034_kept_worktree_events.py",
+  "seconds": 6.028,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel034_terminal_task_stops_session.py::test_the_withdrawal_answers_the_task_terminal_stop_when_one_is_written",
+  "file": "test_sel034_terminal_task_stops_session.py",
+  "seconds": 0.012,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel034_terminal_task_stops_session.py::test_the_holders_inspection_writes_the_stop_and_reaps_a_live_session",
+  "file": "test_sel034_terminal_task_stops_session.py",
+  "seconds": 0.02,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel034_terminal_task_stops_session.py::test_the_session_withdrawing_its_own_task_is_not_halted_by_its_own_act",
+  "file": "test_sel034_terminal_task_stops_session.py",
+  "seconds": 0.159,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel038_journals_and_held_releases.py::test_with_a_governed_graph_the_verdict_ledger_is_the_governed_ledger_listed_once",
+  "file": "test_sel038_journals_and_held_releases.py",
+  "seconds": 5.923,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel038_journals_and_held_releases.py::test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[query_log]",
+  "file": "test_sel038_journals_and_held_releases.py",
+  "seconds": 19.978,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel038_journals_and_held_releases.py::test_the_files_git_named_are_read_from_the_filings_stderr",
+  "file": "test_sel038_journals_and_held_releases.py",
+  "seconds": 0.025,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel038_journals_and_held_releases.py::test_a_superseded_register_release_held_compressed_reads_its_rows[squiddy]",
+  "file": "test_sel038_journals_and_held_releases.py",
+  "seconds": 0.031,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel040_addendum_files_and_launch_premises.py::test_an_addendum_still_may_not_carry_a_candidacy_header[**Network:** api.example.com]",
+  "file": "test_sel040_addendum_files_and_launch_premises.py",
+  "seconds": 3.266,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel040_addendum_files_and_launch_premises.py::test_an_addendum_still_may_not_carry_a_candidacy_header[**Spend:** est. 5M tokens.]",
+  "file": "test_sel040_addendum_files_and_launch_premises.py",
+  "seconds": 2.981,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel040_addendum_files_and_launch_premises.py::test_the_dispatcher_re_checks_every_premise_at_launch_today",
+  "file": "test_sel040_addendum_files_and_launch_premises.py",
+  "seconds": 0.004,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel040_addendum_files_and_launch_premises.py::test_an_addendum_to_a_running_task_files_in_one_call",
+  "file": "test_sel040_addendum_files_and_launch_premises.py",
+  "seconds": 3.793,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel040_interrupted_session_resumed.py::test_no_resume_without_a_redrive_or_without_the_kept_tree",
+  "file": "test_sel040_interrupted_session_resumed.py",
+  "seconds": 0.004,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel040_interrupted_session_resumed.py::test_the_hb189_tail_is_interrupted_not_blocked_for_a_person",
+  "file": "test_sel040_interrupted_session_resumed.py",
+  "seconds": 14.104,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel040_interrupted_session_resumed.py::test_an_interrupted_task_resumes_in_its_kept_worktree_once_the_api_answers",
+  "file": "test_sel040_interrupted_session_resumed.py",
+  "seconds": 37.734,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel040_interrupted_session_resumed.py::test_the_config_block_refuses_what_it_cannot_read",
+  "file": "test_sel040_interrupted_session_resumed.py",
+  "seconds": 0.008,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel041_gate_call_sites.py::test_an_unmatched_path_makes_the_merge_gate_full_and_says_why",
+  "file": "test_sel041_gate_call_sites.py",
+  "seconds": 16.514,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel041_gate_call_sites.py::test_a_project_without_slices_runs_its_gate_command_and_records_it",
+  "file": "test_sel041_gate_call_sites.py",
+  "seconds": 16.593,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel041_gate_call_sites.py::test_the_regate_helper_plans_records_and_names_its_call_site",
+  "file": "test_sel041_gate_call_sites.py",
+  "seconds": 1.104,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel042_stopped_session_never_merges.py::test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt",
+  "file": "test_sel042_stopped_session_never_merges.py",
+  "seconds": 27.158,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel042_stopped_session_never_merges.py::test_both_hazbrief_runs_used_more_than_their_allowance_so_the_disk_stop_stands[HB-198]",
+  "file": "test_sel042_stopped_session_never_merges.py",
+  "seconds": 0.006,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel042_stopped_session_never_merges.py::test_each_evidence_counts_in_its_order",
+  "file": "test_sel042_stopped_session_never_merges.py",
+  "seconds": 0.055,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel042_verify_pending_and_name_limit.py::test_with_no_pending_record_the_summary_is_unchanged",
+  "file": "test_sel042_verify_pending_and_name_limit.py",
+  "seconds": 0.006,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel042_verify_pending_and_name_limit.py::test_verify_reports_the_pending_records_and_does_not_raise",
+  "file": "test_sel042_verify_pending_and_name_limit.py",
+  "seconds": 0.906,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel042_verify_pending_and_name_limit.py::test_registration_warns_when_the_stem_leaves_little_room_for_an_addendum",
+  "file": "test_sel042_verify_pending_and_name_limit.py",
+  "seconds": 0.008,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel043_environment_window.py::test_a_session_that_writes_a_repository_this_project_reads_or_this_project_itself_holds",
+  "file": "test_sel043_environment_window.py",
+  "seconds": 0.306,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel043_environment_window.py::test_the_review_pins_each_producer_at_the_revision_this_launch_reads",
+  "file": "test_sel043_environment_window.py",
+  "seconds": 0.534,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel043_environment_window.py::test_a_producer_writing_its_primary_holds_and_the_refusal_says_who_what_and_since_when[merge]",
+  "file": "test_sel043_environment_window.py",
+  "seconds": 0.059,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel043_scaffold_task_names.py::test_registering_a_name_an_earlier_scenario_left_in_the_graph_leaves_only_this_scenarios_task",
+  "file": "test_sel043_scaffold_task_names.py",
+  "seconds": 5.778,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel046_merged_kept_branch_dedupes.py::test_a_pair_under_one_id_that_differs_is_not_dropped_and_is_still_named",
+  "file": "test_sel046_merged_kept_branch_dedupes.py",
+  "seconds": 7.925,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel046_merged_kept_branch_dedupes.py::test_a_branch_that_merged_another_tasks_kept_branch_drops_the_reconciled_copies",
+  "file": "test_sel046_merged_kept_branch_dedupes.py",
+  "seconds": 10.324,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel052_filing_answers.py::test_decision_project_in_a_worktree_with_pending_records_projects_the_numbered_ones",
+  "file": "test_sel052_filing_answers.py",
+  "seconds": 1.233,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel052_filing_answers.py::test_a_disposition_is_shown_after_the_state_and_its_absence_changes_nothing",
+  "file": "test_sel052_filing_answers.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel052_filing_answers.py::test_the_mcp_verbs_are_the_cli_with_the_same_refusals",
+  "file": "test_sel052_filing_answers.py",
+  "seconds": 0.598,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel052_stop_gate_dirt.py::test_a_clean_worktree_ends_on_its_first_stop",
+  "file": "test_sel052_stop_gate_dirt.py",
+  "seconds": 5.175,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel052_stop_gate_dirt.py::test_a_session_that_leaves_an_untracked_path_is_held_to_remove_it",
+  "file": "test_sel052_stop_gate_dirt.py",
+  "seconds": 6.234,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel054_launch_path.py::test_an_ooda_filed_beside_an_exclusive_build_launches_during_the_build_and_merges_after",
+  "file": "test_sel054_launch_path.py",
+  "seconds": 32.572,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel054_launch_path.py::test_a_lane_task_launches_beside_a_running_exclusive_task",
+  "file": "test_sel054_launch_path.py",
+  "seconds": 0.003,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel054_launch_path.py::test_a_project_premise_needs_a_statement_and_a_check",
+  "file": "test_sel054_launch_path.py",
+  "seconds": 2.396,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel054_launch_path.py::test_lane_tasks_go_first_among_eligible_candidates",
+  "file": "test_sel054_launch_path.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel055_scheduled_gate.py::test_a_record_carries_main_red_and_lane_only_when_they_hold",
+  "file": "test_sel055_scheduled_gate.py",
+  "seconds": 0.793,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel055_scheduled_gate.py::test_a_lane_whose_writes_no_slice_covers_is_warned_about",
+  "file": "test_sel055_scheduled_gate.py",
+  "seconds": 0.005,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel055_scheduled_gate.py::test_the_anchor_is_the_newest_full_gate_scheduled_or_a_tasks_full_pass",
+  "file": "test_sel055_scheduled_gate.py",
+  "seconds": 0.007,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel055_scheduled_gate.py::test_a_merge_under_a_red_main_makes_the_schedule_due_at_once",
+  "file": "test_sel055_scheduled_gate.py",
+  "seconds": 0.005,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel055_scheduled_gate.py::test_under_the_closure_a_plan_that_selects_tests_also_runs_the_red_runs_failed_files",
+  "file": "test_sel055_scheduled_gate.py",
+  "seconds": 0.845,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel058_hazbrief_filings.py::test_a_worktree_resolves_imported_registers_against_the_primary_checkout",
+  "file": "test_sel058_hazbrief_filings.py",
+  "seconds": 0.49,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel058_hazbrief_filings.py::test_the_task_streak_pass_keeps_the_standing_streaks",
+  "file": "test_sel058_hazbrief_filings.py",
+  "seconds": 2.509,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel058_hazbrief_filings.py::test_a_failed_import_projection_is_retried_on_the_next_pass",
+  "file": "test_sel058_hazbrief_filings.py",
+  "seconds": 0.6,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_a.py::test_part_a_the_guard_refuses_the_spellings_the_probe_got_past[Bash-tool_input3]",
+  "file": "test_sel062_part_a.py",
+  "seconds": 0.019,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_a.py::test_part_a_a_harness_error_is_an_untried_control_not_a_limit_that_went_through",
+  "file": "test_sel062_part_a.py",
+  "seconds": 0.008,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_a.py::test_part_a_the_guard_refuses_the_spellings_the_probe_got_past[Glob-tool_input7]",
+  "file": "test_sel062_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_a.py::test_part_a_the_guard_refuses_the_spellings_the_probe_got_past[Bash-tool_input0]",
+  "file": "test_sel062_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_a.py::test_part_a_the_fingerprint_covers_the_code_that_enforces_the_limits",
+  "file": "test_sel062_part_a.py",
+  "seconds": 0.005,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel062_part_c.py::test_part_c_a_stop_gate_whose_only_check_is_its_own_results_presence_is_not_evidence",
+  "file": "test_sel062_part_c.py",
+  "seconds": 0.022,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel062_part_c.py::test_part_c_only_a_check_of_the_tasks_own_result_presence_is_tautological[test -s ./cc_tasks/2026-11-28_X-1_a_thing_RESULT.md-False]",
+  "file": "test_sel062_part_c.py",
+  "seconds": 0.002,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel062_part_c.py::test_part_c_the_gate_reading_counts_evidential_checks",
+  "file": "test_sel062_part_c.py",
+  "seconds": 0.019,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel062_part_c.py::test_part_c_the_dispatchers_merge_and_the_operators_override_pass_the_guard",
+  "file": "test_sel062_part_c.py",
+  "seconds": 5.419,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_a_non_finite_station_value_is_refused[nan-inspection_reserve_share]",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_with_every_station_live_the_hold_is_the_opt_in_record",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 4.022,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_a_non_finite_station_value_is_refused[inf-cpi_huddle_below]",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_a_non_finite_station_value_is_refused[inf-spend_ceiling_factor]",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.01,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_a_non_finite_station_value_is_refused[nan-spend_ceiling_factor]",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_the_registration_gate_applies_it",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.004,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel065_seven_filings.py::test_the_separated_forms_still_read_and_a_longer_name_is_not_taken_for_a",
+  "file": "test_sel065_seven_filings.py",
+  "seconds": 0.014,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_wildmatch_follows_gits_documented_semantics[for_operator/[!R]*.md-for_operator/README.md-False]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.014,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_a_malformed_pattern_is_refused[../x]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_wildmatch_follows_gits_documented_semantics[**/secret.yaml-secret.yaml-True]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.001,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_a_deletion_outside_the_roots_or_never_tracked_is_still_refused",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 4.1,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_a_malformed_pattern_is_refused[]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_wildmatch_follows_gits_documented_semantics[a/x**.md-a/xyz.md-True]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.003,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_a_branch_that_writes_no_protected_path_still_merges",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 15.226,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_wildmatch_follows_gits_documented_semantics[for_operator/*.md-for_operator/2026-11-28_top_up_x.md-True]",
+  "file": "test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+  "seconds": 0.003,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel069_r50_desktop_write_reconciled.py::test_a_malformed_reconcile_block_fails_loud",
+  "file": "test_sel069_r50_desktop_write_reconciled.py",
+  "seconds": 0.057,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel069_r50_desktop_write_reconciled.py::test_the_quiet_period_comes_from_configuration",
+  "file": "test_sel069_r50_desktop_write_reconciled.py",
+  "seconds": 1.705,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel069_r50_desktop_write_reconciled.py::test_a_malformed_quiet_period_fails_loud[600]",
+  "file": "test_sel069_r50_desktop_write_reconciled.py",
+  "seconds": 0.238,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel069_r50_desktop_write_reconciled.py::test_a_malformed_quiet_period_fails_loud[-1]",
+  "file": "test_sel069_r50_desktop_write_reconciled.py",
+  "seconds": 0.221,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_declared_evidential_patterns_invert_the_default",
+  "file": "test_sel070_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_a_check_that_cannot_fail_is_no_evidence[:]",
+  "file": "test_sel070_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_the_finish_counts_only_declared_evidence",
+  "file": "test_sel070_part_a.py",
+  "seconds": 2.967,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_a_wait_past_its_timeout_becomes_a_false_premise_with_one_issue",
+  "file": "test_sel070_part_a.py",
+  "seconds": 16.775,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_r41_does_not_hold_a_task_a_person_blocked_that_was_never_launched",
+  "file": "test_sel070_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_a.py::test_part_a_two_lane_slots_run_two_lane_tasks",
+  "file": "test_sel070_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_parser_is_marked_a_kludge_naming_pl018",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.003,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_guard_refuses_a_recursive_search_from_a_parent_and_a_glob[rg minter {v}]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.009,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_guard_refuses_a_recursive_search_from_a_parent_and_a_glob[grep --recursive minter {v}]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.009,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_guard_refuses_a_recursive_search_from_a_parent_and_a_glob[cat {v}/se*/token]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.009,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_a_merge_completion_records_its_evidence_on_the_task[evidence0-e-123]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.003,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_a_branch_andon_outside_the_shape_or_the_launchs_time_is_not_read[another_station]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.226,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_guard_refuses_a_recursive_search_from_a_parent_and_a_glob[grep -R minter .]",
+  "file": "test_sel070_part_b.py",
+  "seconds": 0.004,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_the_controls_try_the_new_spellings_and_report_the_known_gaps",
+  "file": "test_sel070_part_b.py",
+  "seconds": 56.847,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel070_part_b.py::test_part_b_a_registered_artifacts_source_file_is_not_deleted",
+  "file": "test_sel070_part_b.py",
+  "seconds": 4.994,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel072_part_b.py::test_part_b_a_merge_completion_outside_the_vocabulary_or_naming_nothing_is_refused[evidence2]",
+  "file": "test_sel072_part_b.py",
+  "seconds": 0.003,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel072_part_b.py::test_part_b_a_merge_completion_records_its_evidence_id_and_kind[evidence3-r-9-regate]",
+  "file": "test_sel072_part_b.py",
+  "seconds": 0.003,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel072_part_b.py::test_part_b_a_timeout_streak_is_consecutive_and_ends_at_a_launch",
+  "file": "test_sel072_part_b.py",
+  "seconds": 0.021,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel072_part_b.py::test_part_b_an_andon_only_on_the_branch_is_not_read",
+  "file": "test_sel072_part_b.py",
+  "seconds": 0.334,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel072_part_b.py::test_part_b_the_supervisors_inspector_records_its_first_inspection_once",
+  "file": "test_sel072_part_b.py",
+  "seconds": 0.006,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_cd_options_do_not_refuse_what_does_not_reach_the_guarded_directory[cd -P {p} && cat vault/notes.txt]",
+  "file": "test_sel073_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_cd_options_and_pushd_are_followed_to_the_guarded_directory[cd {p} && pushd vault && cat secrets/x]",
+  "file": "test_sel073_part_a.py",
+  "seconds": 0.005,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_the_controls_report_every_known_gap_and_still_say_ok",
+  "file": "test_sel073_part_a.py",
+  "seconds": 70.293,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_the_reviews_own_spellings_are_not_refused_and_so_must_be_reported[nested_shell]",
+  "file": "test_sel073_part_a.py",
+  "seconds": 0.006,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_the_four_reported_spellings_are_known_gaps",
+  "file": "test_sel073_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_a.py::test_part_a_the_home_spellings_r44_names_are_still_read",
+  "file": "test_sel073_part_a.py",
+  "seconds": 0.005,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel073_part_b.py::test_part_b_a_malformed_block_does_not_stop_the_event_store_commit[unknown]",
+  "file": "test_sel073_part_b.py",
+  "seconds": 0.463,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel073_part_b.py::test_part_b_a_non_finite_quiet_period_is_refused[-inf]",
+  "file": "test_sel073_part_b.py",
+  "seconds": 0.002,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel073_part_b.py::test_part_b_seldon_yaml_carries_a_deletable_example_that_loads",
+  "file": "test_sel073_part_b.py",
+  "seconds": 0.031,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel073_part_b.py::test_part_b_a_non_finite_quiet_period_is_refused[nan]",
+  "file": "test_sel073_part_b.py",
+  "seconds": 0.01,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel073_part_b.py::test_part_b_a_non_finite_quiet_period_is_refused[inf]",
+  "file": "test_sel073_part_b.py",
+  "seconds": 0.001,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel074_four_filings.py::test_the_answers_header_takes_a_list[`producer:F-1`, `producer:F-2`.-refs1]",
+  "file": "test_sel074_four_filings.py",
+  "seconds": 0.006,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel074_four_filings.py::test_the_claude_directory_key_encodes_every_non_alphanumeric_character",
+  "file": "test_sel074_four_filings.py",
+  "seconds": 0.178,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel074_four_filings.py::test_a_list_with_an_unqualified_item_is_refused[, producer:F-1]",
+  "file": "test_sel074_four_filings.py",
+  "seconds": 0.008,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider && /opt/anaconda3/bin/python -m pytest tests/test_it.py -q -p no:cacheprovider'-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 11.436,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -q pytest cc_tasks/2026-11-30_x_RESULT.md-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[/usr/local/bin/pytest tests/-False]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k 'sel076 and part_a'-True]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider || true'-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest -- --co-True]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.001,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/../../../green/proj/tests -q -p no:cacheprovider-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_research_domain_names_the_new_kind",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.091,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --fixtures -p no:cacheprovider-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.007,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_reported_forms_are_no_evidence[sh -c \"cd .. && pytest\"-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q --collect-only -p no:cacheprovider-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.005,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env PYTHONPATH=. /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 10.333,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider -o addopts=--co-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate plan-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_reported_forms_are_no_evidence[grep -e x cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_reported_forms_are_no_evidence[sh -c \"cd .. && pytest\"-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -c 'print(1)'-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -V-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate main-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.008,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest {green}/tests -q -p no:cacheprovider-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[bash -o pipefail -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider'-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 7.297,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env -S 'pytest tests/'-False]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.001,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -c 'print(1)'-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.006,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider --override-ini addopts=--co-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.001,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --markers -p no:cacheprovider-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate plan-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon verify-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --cache-show -p no:cacheprovider-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_the_reported_forms_are_no_evidence[bash x.sh -c pytest-seldon_declared]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel076_part_a.py::test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -e x cc_tasks/2026-11-30_x_RESULT.md-default]",
+  "file": "test_sel076_part_a.py",
+  "seconds": 0.001,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel078_store_lock.py::test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward",
+  "file": "test_sel078_store_lock.py",
+  "seconds": 39.185,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel078_store_lock.py::test_release_ends_the_hold_early_and_is_idempotent",
+  "file": "test_sel078_store_lock.py",
+  "seconds": 0.179,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel078_store_lock.py::test_an_append_waiting_on_a_file_that_is_replaced_writes_to_the_new_file",
+  "file": "test_sel078_store_lock.py",
+  "seconds": 3.302,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_a_file_tools_path_holding_a_dollar_under_a_guarded_root_is_refused[Edit-file_path-secrets/$/../x.md]",
+  "file": "test_sel080_part_a.py",
+  "seconds": 0.008,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_each_stack_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[cd_back]",
+  "file": "test_sel080_part_a.py",
+  "seconds": 0.041,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_the_sel073_cd_forms_are_still_followed",
+  "file": "test_sel080_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_a_stack_builtin_does_not_leave_the_parser_at_the_last_pushed_directory[pushd -n /tmp && cat secrets/x]",
+  "file": "test_sel080_part_a.py",
+  "seconds": 0.003,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_the_controls_hold_every_stack_plant",
+  "file": "test_sel080_part_a.py",
+  "seconds": 65.135,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel080_part_a.py::test_sel080_each_stack_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[pushd_no_change]",
+  "file": "test_sel080_part_a.py",
+  "seconds": 0.055,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel081_store_lock_and_reconcile.py::test_sel081_a_store_path_other_than_the_writers_is_refused_at_load",
+  "file": "test_sel081_store_lock_and_reconcile.py",
+  "seconds": 0.007,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[nan]",
+  "file": "test_sel081_store_lock_and_reconcile.py",
+  "seconds": 0.009,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel081_store_lock_and_reconcile.py::test_sel081_the_reconciler_registers_a_desktop_task_file_as_itself_on_desktops_behalf",
+  "file": "test_sel081_store_lock_and_reconcile.py",
+  "seconds": 7.004,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load[bool]",
+  "file": "test_sel081_store_lock_and_reconcile.py",
+  "seconds": 0.004,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_the_reviews_three_spellings_are_refused[builtin cd ~ && cat vault/secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.036,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_cd_the_line_does_not_run_as_a_builtin_does_not_move_the_reading[nice cd {o} && cat secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_cd_the_line_does_not_run_as_a_builtin_does_not_move_the_reading[command -V cd {o} && cat secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_each_followed_spelling_is_planted_and_cdpath_is_a_known_gap",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.037,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_wrapped_cd_is_followed_as_cd[builtin cd && cat vault/secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_bare_cd_line_that_cannot_reach_the_guarded_directory_is_not_refused[cd && cd {o} && cat vault/secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.027,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused[assigned_cd]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.032,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_bare_cd_line_that_cannot_reach_the_guarded_directory_is_not_refused[cd && cat secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.006,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel087_part_a.py::test_sel087_a_wrapped_cd_away_from_the_guarded_parent_is_not_refused[FOO=1 cd {o} && cat secrets/x]",
+  "file": "test_sel087_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel091_neo4j_tests_start_on_an_empty_graph.py::test_sel091_a_dispatcher_claim_left_by_an_earlier_test_does_not_stop_a_later_tests_pass",
+  "file": "test_sel091_neo4j_tests_start_on_an_empty_graph.py",
+  "seconds": 47.584,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel094_lock_times.py::test_lock_wait_of_a_waiting_acquire_is_journaled_once_with_the_time_waited",
+  "file": "test_sel094_lock_times.py",
+  "seconds": 1.827,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel094_lock_times.py::test_lease_hold_of_a_lease_given_no_kind_is_not_journaled",
+  "file": "test_sel094_lock_times.py",
+  "seconds": 0.003,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel094_lock_times.py::test_lock_wait_that_runs_out_is_journaled_refused_naming_the_holder",
+  "file": "test_sel094_lock_times.py",
+  "seconds": 3.405,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel096_store_placement.py::test_two_parallel_tasks_append_to_the_common_dir_store_and_merge_without_the_round_naming_it",
+  "file": "test_sel096_store_placement.py",
+  "seconds": 25.924,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel096_withdrawn_lines.py::test_a_wanted_tasks_lines_in_the_shared_store_need_no_reconcile",
+  "file": "test_sel096_withdrawn_lines.py",
+  "seconds": 2.587,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel096_withdrawn_lines.py::test_only_a_withdrawn_in_store_record_makes_replay_skip_lines",
+  "file": "test_sel096_withdrawn_lines.py",
+  "seconds": 0.002,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel096_withdrawn_lines.py::test_replay_of_the_withdrawn_lines_and_their_compensation_equals_replay_without_them",
+  "file": "test_sel096_withdrawn_lines.py",
+  "seconds": 4.002,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel097_writes_edge_dispatch.py::test_planner_a_waiting_partner_holds_nothing_back",
+  "file": "test_sel097_writes_edge_dispatch.py",
+  "seconds": 0.004,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel097_writes_edge_dispatch.py::test_c2_skips_only_a_writes_edge[reads-True]",
+  "file": "test_sel097_writes_edge_dispatch.py",
+  "seconds": 0.002,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel097_writes_edge_dispatch.py::test_met_compares_non_union_paths_and_says_why_a_side_is_unmeasured",
+  "file": "test_sel097_writes_edge_dispatch.py",
+  "seconds": 0.006,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel097_writes_edge_dispatch.py::test_an_unkinded_order_or_reads_edge_holds_its_successor_on_c2_as_before[order]",
+  "file": "test_sel097_writes_edge_dispatch.py",
+  "seconds": 29.968,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel098_optimistic_launch.py::test_fifo_puts_a_kept_branchs_redrive_first_and_is_unchanged_without_one",
+  "file": "test_sel098_optimistic_launch.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel098_optimistic_launch.py::test_planner_under_optimistic_exclusive_yes_still_runs_alone_and_touches_still_defers",
+  "file": "test_sel098_optimistic_launch.py",
+  "seconds": 0.002,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel098_optimistic_launch.py::test_optimistic_is_refused_at_load_without_a_record_naming_the_record_it_needs",
+  "file": "test_sel098_optimistic_launch.py",
+  "seconds": 0.007,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel098_optimistic_launch.py::test_concurrency_defaults_to_declared_and_reads_no_register",
+  "file": "test_sel098_optimistic_launch.py",
+  "seconds": 0.022,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_create_link_merges_on_from_rel_to",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.007,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_a_concurrent_line_of_the_registering_actor_is_not_the_registrations",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.51,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[HOME={v} && cd; cat secrets/x]",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_the_notice_says_what_kickstart_ends_and_whose_step_it_is",
+  "file": "test_sel101_part_a.py",
+  "seconds": 2.383,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[export HOME={v} && cd && cat secrets/x]",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_nested_captures_each_see_their_appends",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.004,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_a_guard_that_reads_only_a_prefix_home_fails_its_control",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.041,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel101_part_a.py::test_sel101_a_bare_cd_after_a_line_level_home_change_reads_that_home[builtin export HOME={v}; cd && cat secrets/x]",
+  "file": "test_sel101_part_a.py",
+  "seconds": 0.019,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel103_cut_over.py::test_refuses_a_dirty_tree",
+  "file": "test_sel103_cut_over.py",
+  "seconds": 2.54,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel103_cut_over.py::test_refuses_a_held_pass_lease",
+  "file": "test_sel103_cut_over.py",
+  "seconds": 3.624,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel103_cut_over.py::test_refuses_a_session_in_flight",
+  "file": "test_sel103_cut_over.py",
+  "seconds": 4.219,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel111_completion_reads_the_merged_launch.py::test_the_ordinary_merge_that_recorded_its_part_reads_nothing_missing",
+  "file": "test_sel111_completion_reads_the_merged_launch.py",
+  "seconds": 2.858,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel111_completion_reads_the_merged_launch.py::test_a_task_with_no_parts_header_is_not_read",
+  "file": "test_sel111_completion_reads_the_merged_launch.py",
+  "seconds": 2.826,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel111_completion_reads_the_merged_launch.py::test_r30_landing_with_a_part_unrecorded_is_blocked_and_the_merge_kept",
+  "file": "test_sel111_completion_reads_the_merged_launch.py",
+  "seconds": 18.346,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel111_return_closes_at_merge.py::test_an_in_progress_task_whose_finish_merged_closes_at_once",
+  "file": "test_sel111_return_closes_at_merge.py",
+  "seconds": 8.566,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel111_return_closes_at_merge.py::test_addendum_01_the_pass_landing_a_dead_supervisors_task_closes_the_filings_its_session_left_open",
+  "file": "test_sel111_return_closes_at_merge.py",
+  "seconds": 28.753,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel111_return_closes_at_merge.py::test_a_return_written_when_its_task_is_completed_closes_at_once",
+  "file": "test_sel111_return_closes_at_merge.py",
+  "seconds": 6.253,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel112_sweep_keeps_the_branch.py::test_the_callers_own_lease_does_not_hold_its_tree",
+  "file": "test_sel112_sweep_keeps_the_branch.py",
+  "seconds": 3.541,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel112_sweep_keeps_the_branch.py::test_a_redriven_tasks_empty_tree_goes_with_its_branch_as_before",
+  "file": "test_sel112_sweep_keeps_the_branch.py",
+  "seconds": 3.351,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel112_sweep_keeps_the_branch.py::test_a_redriven_tasks_tree_keeps_todays_rules[accepted]",
+  "file": "test_sel112_sweep_keeps_the_branch.py",
+  "seconds": 4.606,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel112_sweep_keeps_the_branch.py::test_an_ended_tasks_kept_tree_with_commits_beyond_main_goes_and_its_branch_stays[superseded]",
+  "file": "test_sel112_sweep_keeps_the_branch.py",
+  "seconds": 5.111,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel113_held_to_one_lane.py::test_a_record_that_does_not_count_holds_the_pass_to_one_lane_and_names_the_record[no_baseline]",
+  "file": "test_sel113_held_to_one_lane.py",
+  "seconds": 0.017,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel113_held_to_one_lane.py::test_a_record_that_does_not_count_holds_the_pass_to_one_lane_and_names_the_record[window]",
+  "file": "test_sel113_held_to_one_lane.py",
+  "seconds": 0.006,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel113_held_to_one_lane.py::test_a_counting_record_goes_to_the_parallel_pass_unheld",
+  "file": "test_sel113_held_to_one_lane.py",
+  "seconds": 0.023,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel114_promotion.py::test_seldons_own_pass_ends_after_a_merge_that_changed_its_code_or_configuration",
+  "file": "test_sel114_promotion.py",
+  "seconds": 2.929,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel114_promotion.py::test_a_candidate_that_fails_its_smoke_is_held_and_current_stays_where_it_was",
+  "file": "test_sel114_promotion.py",
+  "seconds": 1.178,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel114_promotion.py::test_a_pass_on_the_live_checkout_records_release_unpinned_once_per_condition",
+  "file": "test_sel114_promotion.py",
+  "seconds": 2.486,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel114_release_pin.py::test_planted_control_a_child_on_the_moving_checkout_dies_at_its_first_import_after_the_merge",
+  "file": "test_sel114_release_pin.py",
+  "seconds": 0.517,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel114_release_pin.py::test_seldon_release_live_runs_the_live_checkout",
+  "file": "test_sel114_release_pin.py",
+  "seconds": 0.82,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel114_release_pin.py::test_each_hook_line_names_the_release_and_the_session_carries_it_without_pythonpath",
+  "file": "test_sel114_release_pin.py",
+  "seconds": 2.386,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel114_release_pin.py::test_a_pinned_pass_starts_its_supervisor_on_the_release_root",
+  "file": "test_sel114_release_pin.py",
+  "seconds": 0.008,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel114_supervisor_lost.py::test_planted_control_a_session_that_did_not_exit_0_is_blocked",
+  "file": "test_sel114_supervisor_lost.py",
+  "seconds": 15.3,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel114_supervisor_lost.py::test_planted_control_a_holder_that_is_alive_is_left_alone",
+  "file": "test_sel114_supervisor_lost.py",
+  "seconds": 15.72,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel114_supervisor_lost.py::test_regate_lands_a_task_blocked_released_unfinished_before_this_landed",
+  "file": "test_sel114_supervisor_lost.py",
+  "seconds": 23.691,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel115_network_gate.py::test_the_finish_reads_the_sessions_log_against_its_header_and_records_it",
+  "file": "test_sel115_network_gate.py",
+  "seconds": 0.079,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel115_network_gate.py::test_an_allowlist_admits_a_webfetch_to_a_listed_host_only",
+  "file": "test_sel115_network_gate.py",
+  "seconds": 2.277,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel115_network_gate.py::test_the_reader_records_every_bash_command_naming_a_host_off_the_header",
+  "file": "test_sel115_network_gate.py",
+  "seconds": 0.009,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel115_network_gate.py::test_an_admitted_call_and_a_planted_call_write_nothing",
+  "file": "test_sel115_network_gate.py",
+  "seconds": 0.025,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel116_zero_spend_ceiling.py::test_a_zero_estimate_with_a_measured_floor_gets_the_floors_ceiling",
+  "file": "test_sel116_zero_spend_ceiling.py",
+  "seconds": 0.002,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel116_zero_spend_ceiling.py::test_the_stop_gate_gives_a_zero_spend_session_the_floors_ceiling",
+  "file": "test_sel116_zero_spend_ceiling.py",
+  "seconds": 2.189,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel116_zero_spend_ceiling.py::test_the_launch_record_carries_no_ceiling_absent_for_an_ordinary_estimate",
+  "file": "test_sel116_zero_spend_ceiling.py",
+  "seconds": 1.89,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_command_that_does_not_write_home_moves_nothing[printf %s HOME; cd && cat secrets/x]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.006,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_review_probes_no_longer_read_the_hooks_home_alone[read HOME <<< /tmp/p; cd && cat x/y]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.01,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[FOO=1 HOME+={a}; cd && cat secrets/x]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.023,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[command export HOME+={a}; cd && cat secrets/x]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.024,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[mapfile -t HOME <<< {v}; cd && cat secrets/x]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.023,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home[builtin export HOME+={a}; cd && cat secrets/x]",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.023,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel120_home_writers.py::test_sel120_a_guard_that_reads_only_sel101s_home_writers_fails_its_control",
+  "file": "test_sel120_home_writers.py",
+  "seconds": 0.019,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel124_answering_session_stops_with_its_consumer_section.py::test_an_answering_session_with_no_consumer_section_is_held_to_write_it[no_section]",
+  "file": "test_sel124_answering_session_stops_with_its_consumer_section.py",
+  "seconds": 6.261,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel124_answering_session_stops_with_its_consumer_section.py::test_the_gate_and_the_finish_refuse_with_one_reader",
+  "file": "test_sel124_answering_session_stops_with_its_consumer_section.py",
+  "seconds": 0.039,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel124_answering_session_stops_with_its_consumer_section.py::test_a_task_with_no_answers_header_is_not_judged_by_this_check",
+  "file": "test_sel124_answering_session_stops_with_its_consumer_section.py",
+  "seconds": 7.219,
+  "origin": "chunk_5"
+ },
+ {
+  "id": "test_sel125_r41_reads_a_merged_finish.py::test_a_gate_run_record_that_failed_or_ran_dirty_is_refused_whatever_the_summary_says",
+  "file": "test_sel125_r41_reads_a_merged_finish.py",
+  "seconds": 3.7,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel125_r41_reads_a_merged_finish.py::test_a_merge_gate_that_is_not_ok_or_not_full_is_refused[False-full]",
+  "file": "test_sel125_r41_reads_a_merged_finish.py",
+  "seconds": 3.118,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel125_r41_reads_a_merged_finish.py::test_a_merged_finish_on_a_passing_full_gate_completes_without_ungated_or_a_gate_of_main",
+  "file": "test_sel125_r41_reads_a_merged_finish.py",
+  "seconds": 2.875,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel125_r41_reads_a_merged_finish.py::test_a_redrive_after_a_merged_finish_reads_only_the_newest_launchs_finish",
+  "file": "test_sel125_r41_reads_a_merged_finish.py",
+  "seconds": 3.223,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel127_release_pass.py::test_prune_refuses_a_count_below_one",
+  "file": "test_sel127_release_pass.py",
+  "seconds": 0.004,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel127_release_pass.py::test_a_rename_that_fails_otherwise_is_a_held_candidate",
+  "file": "test_sel127_release_pass.py",
+  "seconds": 0.38,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel127_release_pass.py::test_a_promotion_with_no_configured_count_removes_nothing_and_says_so",
+  "file": "test_sel127_release_pass.py",
+  "seconds": 2.108,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_loader_refuses_a_malformed_list_or_a_name_that_changes_the_code_run[value10]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.002,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_loader_refuses_a_malformed_list_or_a_name_that_changes_the_code_run[value9]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.001,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_loader_refuses_a_malformed_list_or_a_name_that_changes_the_code_run[value12]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.002,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_a_declared_name_reads_through",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.017,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_a_name_the_allow_list_does_not_hold_is_no_evidence[env -u FOO pytest tests/]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.001,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_reported_env_forms_are_no_evidence[env BASH_ENV=/tmp/evil.sh bash -c 'pytest tests/'-seldon_declared]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.003,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_same_names_in_a_dotenv_file_are_no_evidence[HOME=/tmp/evil-default]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.008,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_gate_reading_uses_the_declared_names",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.027,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_loader_refuses_a_malformed_list_or_a_name_that_changes_the_code_run[value4]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.001,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel128_evidence_env_and_task.py::test_sel128_part_a_the_loader_refuses_a_malformed_list_or_a_name_that_changes_the_code_run[value6]",
+  "file": "test_sel128_evidence_env_and_task.py",
+  "seconds": 0.001,
+  "origin": "chunk_4"
+ },
+ {
+  "id": "test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_superseded_return_is_skipped_and_its_re_filing_is_the_return",
+  "file": "test_sel132_deferred_full_tier_is_not_merge_evidence.py",
+  "seconds": 0.596,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[None]",
+  "file": "test_sel132_deferred_full_tier_is_not_merge_evidence.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel132_deferred_full_tier_is_not_merge_evidence.py::test_a_stop_gate_that_deferred_nothing_is_read_as_before[record3]",
+  "file": "test_sel132_deferred_full_tier_is_not_merge_evidence.py",
+  "seconds": 0.002,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel135_landed_sweep_and_finish_path.py::test_a_store_that_cannot_be_read_after_the_session_is_recorded_not_raised",
+  "file": "test_sel135_landed_sweep_and_finish_path.py",
+  "seconds": 0.176,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel135_landed_sweep_and_finish_path.py::test_a_non_return_error_while_closing_at_the_merge_leaves_the_return_filed[_recorded_answers]",
+  "file": "test_sel135_landed_sweep_and_finish_path.py",
+  "seconds": 0.006,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel135_landed_sweep_and_finish_path.py::test_a_kept_tree_whose_branch_later_landed_is_left_to_the_merged_sweep",
+  "file": "test_sel135_landed_sweep_and_finish_path.py",
+  "seconds": 4.275,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel145_own_code_merged_routes.py::test_dispatch_regate_whose_merge_changed_seldons_own_code_exits_0_and_commits_the_stores_lines[land_lost]",
+  "file": "test_sel145_own_code_merged_routes.py",
+  "seconds": 8.97,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel145_own_code_merged_routes.py::test_a_pass_step_that_reports_every_exception_passes_own_code_merged_through",
+  "file": "test_sel145_own_code_merged_routes.py",
+  "seconds": 0.056,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel145_own_code_merged_routes.py::test_dispatch_once_ends_the_pass_when_a_breaker_and_stale_step_merges_seldons_own_code[regate]",
+  "file": "test_sel145_own_code_merged_routes.py",
+  "seconds": 3.288,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_registration_commit_that_meets_a_held_index_waits_and_commits",
+  "file": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py",
+  "seconds": 1.37,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_failure_that_is_not_the_index_lock_is_not_retried",
+  "file": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py",
+  "seconds": 0.456,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_the_wait_is_configured_and_a_malformed_one_refuses",
+  "file": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py",
+  "seconds": 0.006,
+  "origin": "chunk_3"
+ },
+ {
+  "id": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_reproduction_a_record_commit_that_meets_a_held_index_waits_and_commits",
+  "file": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py",
+  "seconds": 1.418,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_a_failure_that_is_not_the_index_lock_returns_at_once",
+  "file": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py",
+  "seconds": 0.657,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_a_malformed_bound_is_refused_loudly",
+  "file": "test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py",
+  "seconds": 0.164,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_the_look_is_once_per_launch_and_a_relaunch_looks_again",
+  "file": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py",
+  "seconds": 0.009,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_a_session_past_its_estimate_times_the_factor_is_not_halted_and_is_looked_at_once",
+  "file": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py",
+  "seconds": 0.043,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_the_look_rings_the_notifier_once_per_launch_not_once_per_poll",
+  "file": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py",
+  "seconds": 0.546,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_under_the_look_point_nothing_is_written",
+  "file": "test_sel158_a_passed_estimate_is_a_look_not_a_stop.py",
+  "seconds": 0.005,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_the_pass_promotes_the_newer_release_and_the_pass_after_it_reads_the_configuration[unknown_key_in_a_closed_block]",
+  "file": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py",
+  "seconds": 7.295,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_a_dry_run_records_and_promotes_nothing",
+  "file": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py",
+  "seconds": 3.768,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py::test_a_record_the_store_cannot_take_does_not_stop_the_promotion",
+  "file": "test_sel176_an_unreadable_config_value_does_not_stop_promotion.py",
+  "seconds": 4.411,
+  "origin": "chunk_2"
+ },
+ {
+  "id": "test_stop_gate_dirt_after_checks.py::test_a_check_that_writes_a_tracked_file_fails_the_gate_and_is_named",
+  "file": "test_stop_gate_dirt_after_checks.py",
+  "seconds": 7.974,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_stop_gate_dirt_after_checks.py::test_both_kinds_of_dirt_are_reported_each_as_its_own",
+  "file": "test_stop_gate_dirt_after_checks.py",
+  "seconds": 6.622,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_stop_gate_dirt_after_checks.py::test_a_writing_check_at_the_ceiling_is_held_like_a_failing_check",
+  "file": "test_stop_gate_dirt_after_checks.py",
+  "seconds": 6.133,
+  "origin": "chunk_6"
+ },
+ {
+  "id": "test_worktree_shared_state.py::test_primary_checkout_resolves_the_same_path_from_every_worktree",
+  "file": "test_worktree_shared_state.py",
+  "seconds": 3.042,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_worktree_shared_state.py::test_check_union_text_against_a_base_reports_only_what_the_branch_added",
+  "file": "test_worktree_shared_state.py",
+  "seconds": 0.005,
+  "origin": "chunk_1"
+ },
+ {
+  "id": "test_worktree_shared_state.py::test_the_ledger_lock_holds_under_two_processes_in_two_worktrees",
+  "file": "test_worktree_shared_state.py",
+  "seconds": 4.831,
+  "origin": "chunk_1"
+ }
+]
