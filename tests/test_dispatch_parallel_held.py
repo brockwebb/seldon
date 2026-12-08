@@ -47,15 +47,85 @@ def test_above_one_without_an_opt_in_record_is_a_finding_and_with_one_is_not(tmp
     assert qc.parallel_findings(_yaml(tmp_path, "one", {"enabled": True}), {}) == [], "absent means 1"
 
 
-def test_every_dispatch_block_in_the_portfolio_is_held_at_one():
+def _portfolio_files():
+    """Every `seldon.yaml` with a `dispatch:` block beside the primary checkout (the operator's GitHub root), with
+    this tree's own file in place of the primary's (SEL-181).
+
+    From a worktree `SELDON.parent` is `.claude/worktrees/`, so globbing it read every sibling worktree, not the
+    portfolio; and the branch's own value is the one a gate must check, not main's."""
+    from seldon.core.worktree import WorktreeError, primary_checkout
+    try:
+        primary = primary_checkout(SELDON)
+    except WorktreeError:
+        primary = SELDON
+    files = [p for p in sorted(primary.parent.glob("*/seldon.yaml")) if p != primary / "seldon.yaml"]
+    files = [SELDON / "seldon.yaml", *files]
+    return [p for p in files
+            if isinstance((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("dispatch"), dict)]
+
+
+def test_every_dispatch_block_in_the_portfolio_is_held_at_one(tmp_path):
     config = yaml.safe_load((SELDON / "seldon.yaml").read_text(encoding="utf-8"))
     u = decisions.universe(SELDON, config)
     readings = qc.parallel_readings([r for repo in u.scope_repos() for r in u.records(repo).values()])
-    files = [p for p in sorted(SELDON.parent.glob("*/seldon.yaml"))
-             if isinstance((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("dispatch"), dict)]
-    assert SELDON / "seldon.yaml" in files
+    files = _portfolio_files()
+    assert files[0] == SELDON / "seldon.yaml"
+    assert not any(".claude" in p.parts for p in files[1:]), "sibling worktrees are not the portfolio"
     findings = [f for p in files for f in qc.parallel_findings(p, readings)]
     assert findings == [], findings
+    # The check still finds what it exists for: a `max_parallel: 2` with no record naming its repository.
+    planted = _yaml(tmp_path, "no-record-names-this", {"enabled": True, "max_parallel": 2})
+    assert qc.parallel_findings(planted, readings), "a planted max_parallel 2 with no record must be a finding"
+
+
+# --------------------------------------------------------------------------------- SEL-181: the name from a worktree
+
+
+def _git(cwd, *args):
+    import subprocess
+    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, capture_output=True,
+                       text=True)
+    assert r.returncode == 0, r.stderr
+    return r
+
+
+def _scratch_worktree(tmp_path, block):
+    """A scratch repository named `proj` holding a `seldon.yaml` with `block`, and a linked worktree of it whose
+    directory is not `proj`, under `.claude/worktrees/` as every seldon task and merge gate runs (SEL-179)."""
+    repo = tmp_path / "proj"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    (repo / "seldon.yaml").write_text(yaml.safe_dump({"dispatch": block}), encoding="utf-8")
+    _git(repo, "add", "seldon.yaml")
+    _git(repo, "commit", "-q", "-m", "seed")
+    wt = repo / ".claude" / "worktrees" / "gentle-splashing-knuth"
+    _git(repo, "worktree", "add", "-q", "-b", "worktree-gentle-splashing-knuth", str(wt))
+    return repo, wt
+
+
+def test_a_worktree_is_named_by_its_primary_checkout(tmp_path, monkeypatch):
+    """SEL-181 (SEL-179's probe): `parallel_findings` and `parallel_opted_in` named the repository by the directory
+    they were given, so from `.claude/worktrees/<name>/` no record naming the repository opted it in. A worktree is
+    named by its primary checkout; a path in no git work tree keeps its own directory name."""
+    from seldon.core import stations as S
+    block = {"enabled": True, "max_parallel": 2}
+    repo, wt = _scratch_worktree(tmp_path, block)
+    assert qc.repository_name(wt) == "proj" == qc.repository_name(repo)
+    assert qc.repository_name(wt / "seldon.yaml") == "proj"
+    loose = tmp_path / "loose"
+    loose.mkdir()
+    assert qc.repository_name(loose) == "loose", "outside a git work tree the directory names itself"
+
+    recs = [_rec("seldon:OPT-PROJ", "AD-037-R9", ["proj"])]
+    readings = qc.parallel_readings(recs)
+    assert qc.parallel_findings(wt / "seldon.yaml", readings) == []
+    assert qc.parallel_findings(wt / "seldon.yaml", {}), "with no record the worktree's max_parallel 2 is still found"
+
+    monkeypatch.setattr(S, "stations_live", lambda: {"all": True})
+    monkeypatch.setattr(qc, "parallel_records", lambda project_dir, config: recs)
+    assert qc.parallel_opted_in(wt, {"dispatch": block}) is True
+    monkeypatch.setattr(qc, "parallel_records", lambda project_dir, config: [])
+    assert qc.parallel_opted_in(wt, {"dispatch": block}) is False
 
 
 # --------------------------------------------------------------------------------- SQ-012 Part F: at the dispatcher

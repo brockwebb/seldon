@@ -1,0 +1,3 @@
+seldon package: quirky-inventing-kurzweil
+worktree findings: ["<tmp>/proj/.claude/worktrees/gentle-splashing-knuth/seldon.yaml: dispatch.max_parallel is 2 with no accepted record anchored at AD-037-R9 naming 'gentle-splashing-knuth' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"]
+worktree opted in: False

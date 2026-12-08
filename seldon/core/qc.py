@@ -432,6 +432,39 @@ def configured_max_parallel(config: dict | None) -> int:
     return n if isinstance(n, int) and not isinstance(n, bool) else MAX_PARALLEL_DEFAULT
 
 
+#: Variables git reads to locate a repository instead of searching up from its working directory. A test run inside a
+#: commit hook inherits them (the hook's own repository), and `repository_name` would then name that repository for
+#: a scratch project in no repository at all; it asks git about the path it was given, so it drops them.
+_GIT_LOCATION_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX")
+
+
+def repository_name(path: Path) -> str:
+    """SEL-181: the name AD-037-R9's records use for the repository `path` is in, from a linked worktree or not.
+
+    A record's scope names a repository by its checkout's directory (`seldon`, `squiddy`). Every seldon task and merge
+    gate runs in `.claude/worktrees/<name>/`, where the directory reads as `<name>` (SEL-179's probe), so this names
+    the primary checkout instead (`seldon.core.worktree.primary_checkout`'s rule: the parent of the shared `.git`
+    directory). A directory below the work tree's top is mapped onto the primary and keeps its own name, as before.
+    A file names the repository of its directory. A path in no git work tree, or in a repository with no primary
+    checkout (bare), keeps its own directory name: a test's scratch project under `tmp_path`, and the old reading."""
+    import os
+    import subprocess
+    p = Path(path).resolve()
+    d = p.parent if p.is_file() else p
+    if not d.is_dir():
+        return d.name
+    env = {k: v for k, v in os.environ.items() if k not in _GIT_LOCATION_VARS}
+    r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"],
+                       cwd=d, capture_output=True, text=True, env={**env, "GIT_TERMINAL_PROMPT": "0"})
+    lines = r.stdout.splitlines()
+    if r.returncode != 0 or len(lines) != 2:
+        return d.name
+    top, common = Path(lines[0]).resolve(), Path(lines[1]).resolve()
+    if common.name != ".git":
+        return d.name
+    return (common.parent / d.relative_to(top)).name
+
+
 def parallel_opted_in(project_dir: Path, config: dict) -> bool:
     """AD-037-R9 AT THE DISPATCHER (QC-001 premise 7: the hold was a test, not a refusal). True when an accepted record
     anchored at AD-037-R9 names this project in its scope and states its baseline (`parallel_opt_ins`), and the
@@ -442,7 +475,7 @@ def parallel_opted_in(project_dir: Path, config: dict) -> bool:
     # parallel pass would launch. Until they are, no record opts a project in.
     if not stations.stations_live()["all"]:
         return False
-    repo = Path(project_dir).resolve().name
+    repo = repository_name(project_dir)
     recs = parallel_records(project_dir, config)
     if repo not in parallel_opt_ins(recs):
         return False
@@ -466,7 +499,7 @@ def parallel_findings(seldon_yaml: Path, readings: dict, config: dict | None = N
     if not isinstance(block, dict):
         return []
     n = block.get("max_parallel", MAX_PARALLEL_DEFAULT)
-    repo = Path(seldon_yaml).resolve().parent.name
+    repo = repository_name(Path(seldon_yaml).resolve().parent)
     mine = readings.get(repo, [])
     out = [_reading_finding(seldon_yaml, repo, r) for r in mine if not _counts(r)]
     if isinstance(n, int) and not isinstance(n, bool) and n <= 1:

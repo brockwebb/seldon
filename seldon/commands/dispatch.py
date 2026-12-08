@@ -2047,7 +2047,7 @@ def _held_to_one_lane(project_dir, config, session_id, cfg) -> dict:
           {"task_id": None, "max_parallel": cfg["max_parallel"], "lanes": HELD_LANES, "held_by": hold["held_by"],
            "stations_not_live": hold["stations_not_live"], "parallel_findings": findings})
     click.echo(f"dispatch.max_parallel is {cfg['max_parallel']}: {hold['line']} "
-               f"(project {Path(project_dir).resolve().name!r}; AD-037-R9: parallel dispatch stays at 1)", err=True)
+               f"(project {qc.repository_name(project_dir)!r}; AD-037-R9: parallel dispatch stays at 1)", err=True)
     for f in findings:
         click.echo(f"  {f}", err=True)
     return hold
@@ -3473,7 +3473,7 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
     # baseline, sets `max_parallel: 2`, and the first window at 2 is compared with it; status shows it both ways.
     base = qc.parallel_baseline(read_events(project_dir))
     measured = qc.baseline_words(base)
-    if not opted and Path(project_dir).resolve().name in qc.parallel_opt_ins(qc.parallel_records(project_dir, config)):
+    if not opted and qc.repository_name(project_dir) in qc.parallel_opt_ins(qc.parallel_records(project_dir, config)):
         # SEL-083 (REVIEW-006 F-06): opted in, but above the first opt-in's `max_parallel` with no comparison record.
         # SEL-086 (REVIEW-007 F-03): the line leads with what `_pass` then does; SEL-113: it runs at one lane.
         return _held_line(config, {
