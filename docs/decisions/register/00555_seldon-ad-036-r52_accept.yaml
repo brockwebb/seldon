@@ -1,3 +1,4 @@
+seq: 555
 event: accept
 id: seldon:AD-036-R52
 date: '2026-12-08'
@@ -36,3 +37,5 @@ consumer:
 - cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
 written_by: seldon decision 0.1.0
 provisional_id: f56591d91b7486b204f7f8778dfa39694a8446b15bafa6b2590da0676a705719
+prev_hash: 65fbec62d1e13df3f9506cb359cb2b062d741b66931c78d6c1fd926030ecf7b0
+record_hash: 758cd6fb107281244bf37a7a5ecb0324aa0573e3d92f3a57a8f31dd9135e2608
