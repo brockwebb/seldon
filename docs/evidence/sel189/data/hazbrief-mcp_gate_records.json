@@ -1,0 +1,248 @@
+{
+ "repo": "hazbrief-mcp",
+ "junits": [
+  {
+   "meta": "scheduled.gate.20261203T051039Z-f478ef8f.p10570.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 8692,
+   "exitstatus": 0,
+   "workers": 6,
+   "junit": "/Users/brock/GitHub/hazbrief-mcp/logs/dispatch/scheduled.gate.20261203T051039Z-f478ef8f.p10570.junit.xml",
+   "mtime": 1796277227.746939
+  },
+  {
+   "meta": "scheduled.gate.20261203T051039Z-f478ef8f.p24225.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 96,
+   "exitstatus": 0,
+   "workers": 3,
+   "junit": "/Users/brock/GitHub/hazbrief-mcp/logs/dispatch/scheduled.gate.20261203T051039Z-f478ef8f.p24225.junit.xml",
+   "mtime": 1796278320.4537575
+  },
+  {
+   "meta": "scheduled.gate.20261204T061627Z-dfc78e23.p45225.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 8692,
+   "exitstatus": 0,
+   "workers": 6,
+   "junit": "/Users/brock/GitHub/hazbrief-mcp/logs/dispatch/scheduled.gate.20261204T061627Z-dfc78e23.p45225.junit.xml",
+   "mtime": 1796367465.2439175
+  },
+  {
+   "meta": "scheduled.gate.20261204T061627Z-dfc78e23.p59269.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 96,
+   "exitstatus": 0,
+   "workers": 3,
+   "junit": "/Users/brock/GitHub/hazbrief-mcp/logs/dispatch/scheduled.gate.20261204T061627Z-dfc78e23.p59269.junit.xml",
+   "mtime": 1796368405.7728713
+  }
+ ],
+ "whole_suite_junit": {
+  "meta": "scheduled.gate.20261204T061627Z-dfc78e23.p59269.meta.json",
+  "whole_suite": true,
+  "files_given": 0,
+  "tests_recorded": 96,
+  "exitstatus": 0,
+  "workers": 3,
+  "junit": "/Users/brock/GitHub/hazbrief-mcp/logs/dispatch/scheduled.gate.20261204T061627Z-dfc78e23.p59269.junit.xml",
+  "mtime": 1796368405.7728713
+ },
+ "gate_runs_total": 61,
+ "last_gate_runs": [
+  {
+   "at": "2026-12-01T08:25:56.762240Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3683.973,
+   "task": "16c72253-fe08-4899-9947-4b4adf4b5751",
+   "call_site": "cli",
+   "reason": "requested: --full"
+  },
+  {
+   "at": "2026-12-01T09:00:17.417543Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 509.129,
+   "task": "20c81640-175c-4b35-9bcd-f90abca742e5",
+   "call_site": "cli",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-01T09:15:01.824692Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 811.78,
+   "task": "20c81640-175c-4b35-9bcd-f90abca742e5",
+   "call_site": "stop_gate",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-01T10:35:22.574995Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 4021.417,
+   "task": "14933a01-1b20-42ac-bd91-f2df9550353f",
+   "call_site": "cli",
+   "reason": "unmatched: scripts/future_work.py"
+  },
+  {
+   "at": "2026-12-01T12:15:11.318953Z",
+   "tier": "full",
+   "outcome": "fail",
+   "seconds": 3310.628,
+   "task": "922599ef-20e0-4e3d-803f-849868b166ce",
+   "call_site": "cli",
+   "reason": "gate_config_changed: seldon.yaml"
+  },
+  {
+   "at": "2026-12-01T13:27:09.118293Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3886.704,
+   "task": "922599ef-20e0-4e3d-803f-849868b166ce",
+   "call_site": "cli",
+   "reason": "gate_config_changed: seldon.yaml"
+  },
+  {
+   "at": "2026-12-01T13:59:18.447401Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 525.166,
+   "task": "8d4736b0-4a04-472d-b36a-fa8f0559e12f",
+   "call_site": "cli",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-01T14:09:11.234823Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 491.195,
+   "task": "8d4736b0-4a04-472d-b36a-fa8f0559e12f",
+   "call_site": "stop_gate",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-01T15:44:53.306856Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3983.947,
+   "task": "3656e35c-5bfd-4d44-8140-9bbe4e2305c4",
+   "call_site": "cli",
+   "reason": "unmatched: scripts/eval_harness.py"
+  },
+  {
+   "at": "2026-12-01T18:08:50.906177Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 5006.568,
+   "task": "258f5e4e-3f6e-4c36-812c-f1f621d0edc2",
+   "call_site": "cli",
+   "reason": "gate_config_changed: seldon.yaml"
+  },
+  {
+   "at": "2026-12-01T19:55:09.153270Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 5338.598,
+   "task": "7412a7f1-0270-47f5-9801-68afef168c54",
+   "call_site": "cli",
+   "reason": "gate_config_changed: seldon.yaml"
+  },
+  {
+   "at": "2026-12-01T21:33:30.443345Z",
+   "tier": "full",
+   "outcome": "fail",
+   "seconds": 2269.951,
+   "task": "e0d65d9c-f0fd-4e62-b4ec-88dc40e379e4",
+   "call_site": "cli",
+   "reason": "unmatched: docs/2026-12-01_what_changed_since_submission.md"
+  },
+  {
+   "at": "2026-12-01T22:25:42.500211Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 2871.496,
+   "task": "e0d65d9c-f0fd-4e62-b4ec-88dc40e379e4",
+   "call_site": "cli",
+   "reason": "gate_config_changed: seldon.yaml"
+  },
+  {
+   "at": "2026-12-02T00:38:54.093331Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 806.967,
+   "task": "79a9b239-532b-4866-afb6-02005cdc5bbb",
+   "call_site": "cli",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-02T00:49:58.548328Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 614.213,
+   "task": "79a9b239-532b-4866-afb6-02005cdc5bbb",
+   "call_site": "stop_gate",
+   "reason": "scoped: records, reviews_family"
+  },
+  {
+   "at": "2026-12-02T03:07:38.920207Z",
+   "tier": "full",
+   "outcome": "timeout",
+   "seconds": 7200.124,
+   "task": "61479d7f-7b22-4913-8b5c-c5172882ca0d",
+   "call_site": "cli",
+   "reason": "unmatched: scripts/eval_harness.py"
+  },
+  {
+   "at": "2026-12-02T04:05:30.877293Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3162.22,
+   "task": "61479d7f-7b22-4913-8b5c-c5172882ca0d",
+   "call_site": "cli",
+   "reason": "unmatched: scripts/eval_harness.py"
+  },
+  {
+   "at": "2026-12-02T05:05:44.290551Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3003.772,
+   "task": "61479d7f-7b22-4913-8b5c-c5172882ca0d",
+   "call_site": "merge_gate",
+   "reason": "unmatched: scripts/eval_harness.py"
+  },
+  {
+   "at": "2026-12-03T06:12:05.880262Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3682.343,
+   "task": null,
+   "call_site": "scheduled",
+   "reason": "scheduled: due: the newest full gate was at 2026-12-02T05:05:44.290551+00:00, 86684 s ago, past full_every_s 86400"
+  },
+  {
+   "at": "2026-12-04T07:13:34.437008Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 3419.867,
+   "task": null,
+   "call_site": "scheduled",
+   "reason": "scheduled: due: the newest full gate was at 2026-12-03T06:12:05.880262+00:00, 86645 s ago, past full_every_s 86400"
+  }
+ ],
+ "last_gate_seconds": {
+  "n": 20,
+  "median": 3236.424,
+  "min": 491.195,
+  "max": 7200.124,
+  "by_tier": {
+   "scoped": 569.6895,
+   "full": 3683.158
+  }
+ }
+}

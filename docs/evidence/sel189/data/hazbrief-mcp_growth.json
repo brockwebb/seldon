@@ -1,0 +1,2070 @@
+{
+ "repo": "hazbrief-mcp",
+ "files": 201,
+ "heavy_files": 48,
+ "heavy_seconds": 11017.5,
+ "all_seconds": 14350.9,
+ "by_kind": {
+  "replay-once store": {
+   "files": 30,
+   "seconds": 7456.5
+  },
+  "fresh replay": {
+   "files": 26,
+   "seconds": 8388.2
+  },
+  "live BriefRun": {
+   "files": 8,
+   "seconds": 6280.1
+  },
+  "chrome": {
+   "files": 18,
+   "seconds": 4644.7
+  }
+ },
+ "by_month": [
+  {
+   "month": "2026-10",
+   "new_files": 74,
+   "heavy_files": 7,
+   "heavy_share": 0.09,
+   "test_seconds": 2695.8,
+   "s_per_test": 1.249,
+   "s_per_test_heavy": 2.154,
+   "s_per_test_light": 0.906
+  },
+  {
+   "month": "2026-11",
+   "new_files": 126,
+   "heavy_files": 41,
+   "heavy_share": 0.33,
+   "test_seconds": 11587.1,
+   "s_per_test": 1.752,
+   "s_per_test_heavy": 3.774,
+   "s_per_test_light": 0.458
+  },
+  {
+   "month": "2026-12",
+   "new_files": 1,
+   "heavy_files": 0,
+   "heavy_share": 0.0,
+   "test_seconds": 68.0,
+   "s_per_test": 4.536,
+   "s_per_test_heavy": null,
+   "s_per_test_light": 4.536
+  }
+ ],
+ "by_week": [
+  {
+   "week": "2026-W43",
+   "new_files": 59,
+   "heavy_files": 5,
+   "heavy_share": 0.08,
+   "test_seconds": 2155.1,
+   "s_per_test": 1.319,
+   "s_per_test_heavy": 2.384,
+   "s_per_test_light": 0.913
+  },
+  {
+   "week": "2026-W44",
+   "new_files": 16,
+   "heavy_files": 2,
+   "heavy_share": 0.12,
+   "test_seconds": 540.8,
+   "s_per_test": 1.022,
+   "s_per_test_heavy": 1.423,
+   "s_per_test_light": 0.875
+  },
+  {
+   "week": "2026-W45",
+   "new_files": 30,
+   "heavy_files": 7,
+   "heavy_share": 0.23,
+   "test_seconds": 1638.8,
+   "s_per_test": 0.468,
+   "s_per_test_heavy": 4.634,
+   "s_per_test_light": 0.055
+  },
+  {
+   "week": "2026-W46",
+   "new_files": 48,
+   "heavy_files": 22,
+   "heavy_share": 0.46,
+   "test_seconds": 8476.2,
+   "s_per_test": 3.966,
+   "s_per_test_heavy": 4.216,
+   "s_per_test_light": 2.989
+  },
+  {
+   "week": "2026-W47",
+   "new_files": 35,
+   "heavy_files": 7,
+   "heavy_share": 0.2,
+   "test_seconds": 1391.6,
+   "s_per_test": 1.858,
+   "s_per_test_heavy": 2.318,
+   "s_per_test_light": 1.169
+  },
+  {
+   "week": "2026-W48",
+   "new_files": 12,
+   "heavy_files": 5,
+   "heavy_share": 0.42,
+   "test_seconds": 80.4,
+   "s_per_test": 0.356,
+   "s_per_test_heavy": 0.517,
+   "s_per_test_light": 0.192
+  },
+  {
+   "week": "2026-W49",
+   "new_files": 1,
+   "heavy_files": 0,
+   "heavy_share": 0.0,
+   "test_seconds": 68.0,
+   "s_per_test": 4.536,
+   "s_per_test_heavy": null,
+   "s_per_test_light": 4.536
+  }
+ ],
+ "rows": [
+  {
+   "file": "tests/test_acquisition_queue.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 34,
+   "seconds": 8.53
+  },
+  {
+   "file": "tests/test_agent_eval.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 67,
+   "seconds": 39.68
+  },
+  {
+   "file": "tests/test_agent_surface.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 28,
+   "seconds": 0.84
+  },
+  {
+   "file": "tests/test_ambiguous_load.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.33
+  },
+  {
+   "file": "tests/test_api_catalog.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 82,
+   "seconds": 11.2
+  },
+  {
+   "file": "tests/test_assess_incident.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 62,
+   "seconds": 1.59
+  },
+  {
+   "file": "tests/test_brief.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 37,
+   "seconds": 572.05
+  },
+  {
+   "file": "tests/test_brief_calm_stand_in.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 42,
+   "seconds": 69.2
+  },
+  {
+   "file": "tests/test_brief_cover.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_brief_dense_gas.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 3.12
+  },
+  {
+   "file": "tests/test_brief_dense_gas_layer.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay"
+   ],
+   "tests": 41,
+   "seconds": 306.04
+  },
+  {
+   "file": "tests/test_brief_derive.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 133,
+   "seconds": 192.99
+  },
+  {
+   "file": "tests/test_brief_footprint_citation.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 59,
+   "seconds": 470.31
+  },
+  {
+   "file": "tests/test_brief_location.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 46,
+   "seconds": 1.73
+  },
+  {
+   "file": "tests/test_brief_map.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 44,
+   "seconds": 133.45
+  },
+  {
+   "file": "tests/test_brief_puff.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 28,
+   "seconds": 0.48
+  },
+  {
+   "file": "tests/test_brief_release.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 23,
+   "seconds": 32.02
+  },
+  {
+   "file": "tests/test_brief_stated_wind.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 58,
+   "seconds": 79.66
+  },
+  {
+   "file": "tests/test_brief_union.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 9,
+   "seconds": 9.07
+  },
+  {
+   "file": "tests/test_build_ics_201.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 342,
+   "seconds": 279.09
+  },
+  {
+   "file": "tests/test_cfr_currency.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 2.76
+  },
+  {
+   "file": "tests/test_config_layering.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 2.28
+  },
+  {
+   "file": "tests/test_container_image.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 3.41
+  },
+  {
+   "file": "tests/test_corpus_claims.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 21,
+   "seconds": 29.98
+  },
+  {
+   "file": "tests/test_corpus_concepts.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 34.09
+  },
+  {
+   "file": "tests/test_corpus_intake.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 2.41
+  },
+  {
+   "file": "tests/test_corpus_text.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_deck.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 7.77
+  },
+  {
+   "file": "tests/test_diagnose_misses_exclusion.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 1.33
+  },
+  {
+   "file": "tests/test_double_wrap_hint.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.44
+  },
+  {
+   "file": "tests/test_erg_any_un.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 1.59
+  },
+  {
+   "file": "tests/test_erg_units.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 0.1
+  },
+  {
+   "file": "tests/test_eval_invariants.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.4
+  },
+  {
+   "file": "tests/test_eval_live.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 54.95
+  },
+  {
+   "file": "tests/test_eval_puff.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 94.0
+  },
+  {
+   "file": "tests/test_eval_regression.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 48.55
+  },
+  {
+   "file": "tests/test_evaluation_document.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 5.76
+  },
+  {
+   "file": "tests/test_evidence_labels.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 34,
+   "seconds": 20.68
+  },
+  {
+   "file": "tests/test_evidence_replay.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 242.98
+  },
+  {
+   "file": "tests/test_evidence_store.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 0.36
+  },
+  {
+   "file": "tests/test_extract_pilot_measure.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 1.97
+  },
+  {
+   "file": "tests/test_facilities.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 49,
+   "seconds": 24.74
+  },
+  {
+   "file": "tests/test_fetch_allowlisted.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 60,
+   "seconds": 9.23
+  },
+  {
+   "file": "tests/test_flag_rules_mined.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 39,
+   "seconds": 0.57
+  },
+  {
+   "file": "tests/test_footprint_surface.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_gate_ledger.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.53
+  },
+  {
+   "file": "tests/test_geo.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_hb103_weather_map.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 17,
+   "seconds": 38.37
+  },
+  {
+   "file": "tests/test_hb114_first_screen.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "chrome"
+   ],
+   "tests": 74,
+   "seconds": 40.54
+  },
+  {
+   "file": "tests/test_hb115_cue_block.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 40,
+   "seconds": 27.37
+  },
+  {
+   "file": "tests/test_hb115_serve_review.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 4.71
+  },
+  {
+   "file": "tests/test_hb122_ocr_converter.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 4.46
+  },
+  {
+   "file": "tests/test_hb127_base_rates.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 24.04
+  },
+  {
+   "file": "tests/test_hb128_smoke.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 2.17
+  },
+  {
+   "file": "tests/test_hb129_fire_smoke.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 82,
+   "seconds": 1.69
+  },
+  {
+   "file": "tests/test_hb130_event_stream.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "live BriefRun"
+   ],
+   "tests": 78,
+   "seconds": 569.57
+  },
+  {
+   "file": "tests/test_hb131_panels.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "live BriefRun"
+   ],
+   "tests": 143,
+   "seconds": 1839.17
+  },
+  {
+   "file": "tests/test_hb132_entry.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 91,
+   "seconds": 11.93
+  },
+  {
+   "file": "tests/test_hb132_load_read.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay"
+   ],
+   "tests": 134,
+   "seconds": 599.91
+  },
+  {
+   "file": "tests/test_hb133_bands.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 27.99
+  },
+  {
+   "file": "tests/test_hb133_one_wind.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay"
+   ],
+   "tests": 7,
+   "seconds": 12.12
+  },
+  {
+   "file": "tests/test_hb135_planning_sources.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 4.46
+  },
+  {
+   "file": "tests/test_hb136_incident_map.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 7.68
+  },
+  {
+   "file": "tests/test_hb139_weather_source.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "live BriefRun"
+   ],
+   "tests": 25,
+   "seconds": 58.4
+  },
+  {
+   "file": "tests/test_hb140_brief_used.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 9.53
+  },
+  {
+   "file": "tests/test_hb141_checklist.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "live BriefRun",
+    "chrome"
+   ],
+   "tests": 191,
+   "seconds": 1412.76
+  },
+  {
+   "file": "tests/test_hb142_nearby_roadblocks.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "chrome"
+   ],
+   "tests": 32,
+   "seconds": 13.26
+  },
+  {
+   "file": "tests/test_hb143_observed_wind.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 20,
+   "seconds": 1.1
+  },
+  {
+   "file": "tests/test_hb144_decision_register.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 1.96
+  },
+  {
+   "file": "tests/test_hb150_glyphs.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_hb150_smoke_engine.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_hb150_triage.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 1.81
+  },
+  {
+   "file": "tests/test_hb151_nearby_recorded.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 20,
+   "seconds": 9.32
+  },
+  {
+   "file": "tests/test_hb152_symbols.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 60,
+   "seconds": 7.86
+  },
+  {
+   "file": "tests/test_hb153_floor_archive_ingest.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 16.09
+  },
+  {
+   "file": "tests/test_hb154_shell.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "live BriefRun",
+    "chrome"
+   ],
+   "tests": 139,
+   "seconds": 631.76
+  },
+  {
+   "file": "tests/test_hb155_siting.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "live BriefRun",
+    "chrome"
+   ],
+   "tests": 47,
+   "seconds": 705.72
+  },
+  {
+   "file": "tests/test_hb156_oca_sources_held.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 26.69
+  },
+  {
+   "file": "tests/test_hb157_plume_over_time.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 60,
+   "seconds": 121.04
+  },
+  {
+   "file": "tests/test_hb158_less_at_once.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "live BriefRun",
+    "chrome"
+   ],
+   "tests": 162,
+   "seconds": 917.68
+  },
+  {
+   "file": "tests/test_hb159_findings_in_the_graph.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 5.58
+  },
+  {
+   "file": "tests/test_hb160_uncertainty_sources_and_archive.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 24.17
+  },
+  {
+   "file": "tests/test_hb161_tevv.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 183,
+   "seconds": 72.73
+  },
+  {
+   "file": "tests/test_hb162r_passive_follows_the_forecast.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 18,
+   "seconds": 135.45
+  },
+  {
+   "file": "tests/test_hb163_one_cloud.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "chrome"
+   ],
+   "tests": 124,
+   "seconds": 29.72
+  },
+  {
+   "file": "tests/test_hb164_parallel_gate.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.63
+  },
+  {
+   "file": "tests/test_hb167_scichem.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 20.69
+  },
+  {
+   "file": "tests/test_hb167_scichem_image.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 8.73
+  },
+  {
+   "file": "tests/test_hb169_night_gap.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 1.67
+  },
+  {
+   "file": "tests/test_hb170_cited_sources_held.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 62.49
+  },
+  {
+   "file": "tests/test_hb171_threat_timeline.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "chrome"
+   ],
+   "tests": 41,
+   "seconds": 189.76
+  },
+  {
+   "file": "tests/test_hb172_stable_layer_rerecord.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 154,
+   "seconds": 517.08
+  },
+  {
+   "file": "tests/test_hb173_two_engines.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 104,
+   "seconds": 284.24
+  },
+  {
+   "file": "tests/test_hb174_sourceforge_page_held.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 7.48
+  },
+  {
+   "file": "tests/test_hb175_off_chlorine.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay"
+   ],
+   "tests": 7,
+   "seconds": 8.14
+  },
+  {
+   "file": "tests/test_hb176_against_observation.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 3.86
+  },
+  {
+   "file": "tests/test_hb177_trace.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 117.05
+  },
+  {
+   "file": "tests/test_hb178_material_keyed_and_off_pair.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 29,
+   "seconds": 12.63
+  },
+  {
+   "file": "tests/test_hb180_diagnosis.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 86.54
+  },
+  {
+   "file": "tests/test_hb182_domain_cut.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 31,
+   "seconds": 1.98
+  },
+  {
+   "file": "tests/test_hb183_daytime_trace.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 97.89
+  },
+  {
+   "file": "tests/test_hb184_stable_levels.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 29,
+   "seconds": 2.26
+  },
+  {
+   "file": "tests/test_hb185_daytime_layer.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 186.16
+  },
+  {
+   "file": "tests/test_hb186_planning_area.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 32,
+   "seconds": 110.14
+  },
+  {
+   "file": "tests/test_hb187_evidence.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 83.59
+  },
+  {
+   "file": "tests/test_hb188_review.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 2.27
+  },
+  {
+   "file": "tests/test_hb189_night_clock.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 238,
+   "seconds": 651.07
+  },
+  {
+   "file": "tests/test_hb190_sources.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 12.5
+  },
+  {
+   "file": "tests/test_hb192_frames.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 82,
+   "seconds": 187.15
+  },
+  {
+   "file": "tests/test_hb194_serial_step.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 192.43
+  },
+  {
+   "file": "tests/test_hb195_sources.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 10.61
+  },
+  {
+   "file": "tests/test_hb196_submission.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 60,
+   "seconds": 17.41
+  },
+  {
+   "file": "tests/test_hb197_demo.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 2.75
+  },
+  {
+   "file": "tests/test_hb199_trial7.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.65
+  },
+  {
+   "file": "tests/test_hb201_evidence.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.79
+  },
+  {
+   "file": "tests/test_hb202_disk_rule.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_hb203_benchmark_words.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.76
+  },
+  {
+   "file": "tests/test_hb205_tevv_benchmark_reason.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 1.42
+  },
+  {
+   "file": "tests/test_hb206_trial7.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 1.06
+  },
+  {
+   "file": "tests/test_hb207_decision_support.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 24,
+   "seconds": 43.15
+  },
+  {
+   "file": "tests/test_hb207_live_path.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "chrome"
+   ],
+   "tests": 31,
+   "seconds": 7.23
+  },
+  {
+   "file": "tests/test_hb208_live_exchanges.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 9,
+   "seconds": 9.22
+  },
+  {
+   "file": "tests/test_hb208_start_page.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "chrome"
+   ],
+   "tests": 12,
+   "seconds": 38.05
+  },
+  {
+   "file": "tests/test_hb209_agents_md.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_hb209_backup_slides.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.24
+  },
+  {
+   "file": "tests/test_hb209_benchmark_numbers.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_hb210_google_traffic.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "fresh replay",
+    "live BriefRun",
+    "chrome"
+   ],
+   "tests": 10,
+   "seconds": 145.07
+  },
+  {
+   "file": "tests/test_hb212_benchmark_state.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_hb212_status_words.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.41
+  },
+  {
+   "file": "tests/test_hb214_benchmark_table.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.19
+  },
+  {
+   "file": "tests/test_hb215_census_key_check.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_hb215_problem_slide.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_hb215_sources_board.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 67,
+   "seconds": 3.21
+  },
+  {
+   "file": "tests/test_hb216_planning_slide.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_hb216_review_section.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_hb217_clean_copy_disk.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 1.8
+  },
+  {
+   "file": "tests/test_hb218r_gate_rule.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_hb219_plain_words.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.36
+  },
+  {
+   "file": "tests/test_hb219_review_table.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_hb21_diagnosis.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.74
+  },
+  {
+   "file": "tests/test_hb220_accepted_pitch_deck.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 0.43
+  },
+  {
+   "file": "tests/test_hb221_rain_does_not_refuse.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 17,
+   "seconds": 11.74
+  },
+  {
+   "file": "tests/test_hb222_animate_and_blocks.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "chrome"
+   ],
+   "tests": 3,
+   "seconds": 7.97
+  },
+  {
+   "file": "tests/test_hb223_replay_once.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "replay-once store",
+    "fresh replay"
+   ],
+   "tests": 37,
+   "seconds": 5.42
+  },
+  {
+   "file": "tests/test_hb227_modelled_population_count.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "replay-once store"
+   ],
+   "tests": 49,
+   "seconds": 29.63
+  },
+  {
+   "file": "tests/test_hb228_live_page_launches.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_hb231_archive_inbox.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 0.98
+  },
+  {
+   "file": "tests/test_hb232_emitter_classes.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.73
+  },
+  {
+   "file": "tests/test_hb246_dispositions.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 66,
+   "seconds": 17.79
+  },
+  {
+   "file": "tests/test_hb246_held_originals_resident.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.16
+  },
+  {
+   "file": "tests/test_hb248_chrome_hung_retry.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "chrome"
+   ],
+   "tests": 8,
+   "seconds": 4.17
+  },
+  {
+   "file": "tests/test_hb254_document_slices.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 68.04
+  },
+  {
+   "file": "tests/test_hb30_run_holds_its_cli.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 2.41
+  },
+  {
+   "file": "tests/test_hb32_sample.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 0.0
+  },
+  {
+   "file": "tests/test_hb64_kit_cost_control.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 3.12
+  },
+  {
+   "file": "tests/test_hb76_derivations.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 6.48
+  },
+  {
+   "file": "tests/test_hb88_edition_is_declared_content.py",
+   "month": "2026-11",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_hb91_held_bytes_moved_is_declared.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_hb92_text_record_moved_is_declared.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 2.48
+  },
+  {
+   "file": "tests/test_http_security.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 43,
+   "seconds": 0.74
+  },
+  {
+   "file": "tests/test_ibm_local_toolkit.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 7.0
+  },
+  {
+   "file": "tests/test_ics201_map.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_ingest_resume.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 29.28
+  },
+  {
+   "file": "tests/test_json_string_args.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.11
+  },
+  {
+   "file": "tests/test_judge_facing_documents.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 49,
+   "seconds": 7.54
+  },
+  {
+   "file": "tests/test_kit_builds_under_transport.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.16
+  },
+  {
+   "file": "tests/test_location.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 0.13
+  },
+  {
+   "file": "tests/test_manifest_completeness.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_material_response_guidance.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.28
+  },
+  {
+   "file": "tests/test_materials_resolver.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 22,
+   "seconds": 4.54
+  },
+  {
+   "file": "tests/test_models_image.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 10.75
+  },
+  {
+   "file": "tests/test_orchestrator_harness.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 14,
+   "seconds": 89.95
+  },
+  {
+   "file": "tests/test_package_manifest.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 28.17
+  },
+  {
+   "file": "tests/test_packs.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 95,
+   "seconds": 69.55
+  },
+  {
+   "file": "tests/test_packs_materials.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 129,
+   "seconds": 49.24
+  },
+  {
+   "file": "tests/test_parse_corpus.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 4.31
+  },
+  {
+   "file": "tests/test_population_at_risk.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 28,
+   "seconds": 14.1
+  },
+  {
+   "file": "tests/test_population_moe.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_promote_live_exchanges.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_protective_action_footprint.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 156.28
+  },
+  {
+   "file": "tests/test_public_tree.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 35.43
+  },
+  {
+   "file": "tests/test_receipt_text.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 3.74
+  },
+  {
+   "file": "tests/test_receipts_against_verdicts.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 3.85
+  },
+  {
+   "file": "tests/test_recording_client.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 8.66
+  },
+  {
+   "file": "tests/test_register_inbox.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 1.23
+  },
+  {
+   "file": "tests/test_release_routing.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2796,
+   "seconds": 47.42
+  },
+  {
+   "file": "tests/test_requirements.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 1.75
+  },
+  {
+   "file": "tests/test_retract_orphaned_rulings.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 0.26
+  },
+  {
+   "file": "tests/test_route_exposure.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.47
+  },
+  {
+   "file": "tests/test_rubric_comparison.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 4.53
+  },
+  {
+   "file": "tests/test_scenario_manifest.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 37.98
+  },
+  {
+   "file": "tests/test_server.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_slabx_reproduces_slab.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_source_catalog.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 22.37
+  },
+  {
+   "file": "tests/test_source_term.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 23,
+   "seconds": 9.25
+  },
+  {
+   "file": "tests/test_stylebook.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 56,
+   "seconds": 11.59
+  },
+  {
+   "file": "tests/test_tools_leave_tree_clean.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 8.91
+  },
+  {
+   "file": "tests/test_unidentified_load.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 68,
+   "seconds": 155.5
+  },
+  {
+   "file": "tests/test_unnumbered_names.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "fresh replay"
+   ],
+   "tests": 14,
+   "seconds": 0.81
+  },
+  {
+   "file": "tests/test_view_requirements.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 3.82
+  },
+  {
+   "file": "tests/test_workflows.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.03
+  }
+ ]
+}

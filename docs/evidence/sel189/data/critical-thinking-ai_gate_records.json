@@ -1,0 +1,257 @@
+{
+ "repo": "critical-thinking-ai",
+ "junits": [
+  {
+   "meta": "2026-12-05_CTAI-083_an_entry_whose_skip_text_re_parse_refuses_a_claim_keeps_always_by_its.gate.20261206T002249Z-aaa4abb4.p36281.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 1004,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-05_CTAI-083_an_entry_whose_skip_text_re_parse_refuses_a_claim_keeps_always_by_its.gate.20261206T002249Z-aaa4abb4.p36281.junit.xml",
+   "mtime": 1796518087.377603
+  },
+  {
+   "meta": "2026-12-05_CTAI-085_a_maintenance_text_unit_leaves_every_text_it_took_parsed_so_the_next_r.gate.20261206T012511Z-07b487c3.p16972.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 1004,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-05_CTAI-085_a_maintenance_text_unit_leaves_every_text_it_took_parsed_so_the_next_r.gate.20261206T012511Z-07b487c3.p16972.junit.xml",
+   "mtime": 1796521742.4217987
+  },
+  {
+   "meta": "2026-12-05_CTAI-086_a_fetched_copy_is_checked_against_its_record_before_it_lands_and_the_e.gate.20261206T022337Z-7dfda994.p70152.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 1004,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-05_CTAI-086_a_fetched_copy_is_checked_against_its_record_before_it_lands_and_the_e.gate.20261206T022337Z-7dfda994.p70152.junit.xml",
+   "mtime": 1796525032.469586
+  },
+  {
+   "meta": "2026-12-05_CTAI-088_the_elephant_paper_is_catalogued_as_its_own_work_acquired_under_r376_admitted_extracted_and_released.gate.20261206T153115Z-741149e5.p33658.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 1010,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-05_CTAI-088_the_elephant_paper_is_catalogued_as_its_own_work_acquired_under_r376_admitted_extracted_and_released.gate.20261206T153115Z-741149e5.p33658.junit.xml",
+   "mtime": 1796572032.7743607
+  },
+  {
+   "meta": "2026-12-06_CTAI-089_the_merge_gate_runs_what_a_change_touched_by_declared_slices_as_factory_fac312_did_and_the_whole_suite_runs_on_main_on_a_schedule.gate.20261206T170302Z-83a5058b.p41332.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 1010,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-06_CTAI-089_the_merge_gate_runs_what_a_change_touched_by_declared_slices_as_factory_fac312_did_and_the_whole_suite_runs_on_main_on_a_schedule.gate.20261206T170302Z-83a5058b.p41332.junit.xml",
+   "mtime": 1796578104.3484092
+  }
+ ],
+ "whole_suite_junit": {
+  "meta": "2026-12-06_CTAI-089_the_merge_gate_runs_what_a_change_touched_by_declared_slices_as_factory_fac312_did_and_the_whole_suite_runs_on_main_on_a_schedule.gate.20261206T170302Z-83a5058b.p41332.meta.json",
+  "whole_suite": true,
+  "files_given": 0,
+  "tests_recorded": 1010,
+  "exitstatus": 0,
+  "workers": 1,
+  "junit": "/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/2026-12-06_CTAI-089_the_merge_gate_runs_what_a_change_touched_by_declared_slices_as_factory_fac312_did_and_the_whole_suite_runs_on_main_on_a_schedule.gate.20261206T170302Z-83a5058b.p41332.junit.xml",
+  "mtime": 1796578104.3484092
+ },
+ "gate_runs_total": 53,
+ "last_gate_runs": [
+  {
+   "at": "2026-12-04T05:57:09.777472Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 977.22,
+   "task": "259e5fa4-235c-46cf-868c-013c803f7f55",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T01:03:51.366861Z",
+   "tier": "full",
+   "outcome": "fail",
+   "seconds": 1473.441,
+   "task": "897e50af-e683-4a29-b835-9a50f52eec85",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T03:13:45.822467Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1256.782,
+   "task": "097b90c1-9732-4316-8b88-4f6eafa4d93e",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T03:48:52.872505Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1551.655,
+   "task": "0c4bdf1b-101f-43ed-9e27-428ed80c7b01",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T05:26:03.610179Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1375.237,
+   "task": "6e6e6d5e-3a42-40ae-8a83-66a8a45d4e4a",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T06:58:44.385911Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1463.182,
+   "task": "04d60bbb-a75d-44d5-9a32-740a49f6c29d",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T08:24:48.329235Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1126.83,
+   "task": "8c73fa09-50d3-4a98-aace-a40bdb31717e",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T09:37:13.669690Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1540.94,
+   "task": "ac5582b0-a827-42cd-bf9a-08bf72ab8124",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T12:41:24.706551Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1130.902,
+   "task": "4077a4cf-d316-4309-b375-c6f9be799b1f",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T13:52:10.250381Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1396.793,
+   "task": "c4a9f4ae-ae81-4f71-8f72-20de9ec99579",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T14:49:24.692888Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1466.624,
+   "task": "cb6bd25f-f108-48d9-8a09-a8d330dce677",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T19:00:29.007473Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1484.349,
+   "task": "fed867d0-ba5e-4244-a330-5a69d99c892a",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T19:34:25.454266Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1459.73,
+   "task": "897e50af-e683-4a29-b835-9a50f52eec85",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T22:17:15.602020Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1565.223,
+   "task": "d80dc029-ca82-4e86-b6ab-7d91fcddfe78",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-05T23:16:28.507962Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1502.703,
+   "task": "a5339140-58b2-4669-8f0c-62df37cd413d",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T00:48:08.562042Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1519.004,
+   "task": "10862e46-2c02-421f-bacf-4a7211db9320",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T01:49:03.410579Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1432.055,
+   "task": "a010ea12-3d7b-4ff1-958c-e67fb802f4b9",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T02:43:53.759013Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1216.274,
+   "task": "90a0299b-2466-41fa-8d7f-fbf481ad198e",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T15:47:13.563017Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 958.438,
+   "task": "ac87a00a-bbc6-44ce-bb7c-7c4d87a0936d",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T17:28:25.641767Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 1523.119,
+   "task": "d5b04e51-5347-4802-846b-18ee70d1e8e9",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  }
+ ],
+ "last_gate_seconds": {
+  "n": 20,
+  "median": 1461.4560000000001,
+  "min": 958.438,
+  "max": 1565.223,
+  "by_tier": {
+   "full": 1461.4560000000001
+  }
+ }
+}

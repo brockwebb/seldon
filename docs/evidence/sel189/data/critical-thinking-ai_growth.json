@@ -1,0 +1,1080 @@
+{
+ "repo": "critical-thinking-ai",
+ "files": 91,
+ "heavy_files": 69,
+ "heavy_seconds": 1479.4,
+ "all_seconds": 1519.0,
+ "by_kind": {
+  "child process": {
+   "files": 50,
+   "seconds": 1220.1
+  },
+  "SIGKILL resume": {
+   "files": 27,
+   "seconds": 658.1
+  },
+  "real manifest": {
+   "files": 26,
+   "seconds": 373.8
+  },
+  "ledger replay in process": {
+   "files": 5,
+   "seconds": 260.9
+  },
+  "primary checkout's served export": {
+   "files": 9,
+   "seconds": 151.4
+  }
+ },
+ "by_month": [
+  {
+   "month": "2026-11",
+   "new_files": 38,
+   "heavy_files": 28,
+   "heavy_share": 0.74,
+   "test_seconds": 704.6,
+   "s_per_test": 1.784,
+   "s_per_test_heavy": 2.059,
+   "s_per_test_light": 0.249
+  },
+  {
+   "month": "2026-12",
+   "new_files": 53,
+   "heavy_files": 41,
+   "heavy_share": 0.77,
+   "test_seconds": 814.4,
+   "s_per_test": 1.324,
+   "s_per_test_heavy": 1.564,
+   "s_per_test_light": 0.224
+  }
+ ],
+ "by_week": [
+  {
+   "week": "2026-W48",
+   "new_files": 24,
+   "heavy_files": 17,
+   "heavy_share": 0.71,
+   "test_seconds": 437.7,
+   "s_per_test": 2.292,
+   "s_per_test_heavy": 3.035,
+   "s_per_test_light": 0.077
+  },
+  {
+   "week": "2026-W49",
+   "new_files": 67,
+   "heavy_files": 52,
+   "heavy_share": 0.78,
+   "test_seconds": 1081.3,
+   "s_per_test": 1.32,
+   "s_per_test_heavy": 1.5,
+   "s_per_test_light": 0.293
+  }
+ ],
+ "rows": [
+  {
+   "file": "tests/test_ctai004_scope.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_ctai004_verdicts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_ctai004_verify_checkpoint.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 1,
+   "seconds": 6.88
+  },
+  {
+   "file": "tests/test_ctai005_verdicts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_ctai007_fetch_checkpoint.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 3,
+   "seconds": 9.62
+  },
+  {
+   "file": "tests/test_ctai009.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 9,
+   "seconds": 21.3
+  },
+  {
+   "file": "tests/test_ctai011.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "primary checkout's served export"
+   ],
+   "tests": 4,
+   "seconds": 10.03
+  },
+  {
+   "file": "tests/test_ctai014.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "ledger replay in process"
+   ],
+   "tests": 4,
+   "seconds": 153.58
+  },
+  {
+   "file": "tests/test_ctai015.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 22,
+   "seconds": 15.64
+  },
+  {
+   "file": "tests/test_ctai022.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 4,
+   "seconds": 29.05
+  },
+  {
+   "file": "tests/test_ctai026.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 5,
+   "seconds": 3.53
+  },
+  {
+   "file": "tests/test_ctai027.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.16
+  },
+  {
+   "file": "tests/test_ctai028.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.24
+  },
+  {
+   "file": "tests/test_ctai029.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 6,
+   "seconds": 63.58
+  },
+  {
+   "file": "tests/test_ctai030.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 3,
+   "seconds": 50.07
+  },
+  {
+   "file": "tests/test_ctai031.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 8,
+   "seconds": 1.78
+  },
+  {
+   "file": "tests/test_ctai033.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 8,
+   "seconds": 20.58
+  },
+  {
+   "file": "tests/test_ctai034.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 4,
+   "seconds": 48.91
+  },
+  {
+   "file": "tests/test_ctai035.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 10,
+   "seconds": 2.01
+  },
+  {
+   "file": "tests/test_ctai036.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "ledger replay in process"
+   ],
+   "tests": 10,
+   "seconds": 12.34
+  },
+  {
+   "file": "tests/test_ctai037.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 1.97
+  },
+  {
+   "file": "tests/test_ctai038.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 6,
+   "seconds": 1.3
+  },
+  {
+   "file": "tests/test_ctai039.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "ledger replay in process"
+   ],
+   "tests": 5,
+   "seconds": 5.71
+  },
+  {
+   "file": "tests/test_ctai041.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 11.12
+  },
+  {
+   "file": "tests/test_ctai044.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_ctai046.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 9,
+   "seconds": 12.86
+  },
+  {
+   "file": "tests/test_ctai047.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 9,
+   "seconds": 47.9
+  },
+  {
+   "file": "tests/test_ctai050.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 8,
+   "seconds": 4.45
+  },
+  {
+   "file": "tests/test_ctai051.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume"
+   ],
+   "tests": 4,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_ctai052.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 10,
+   "seconds": 21.98
+  },
+  {
+   "file": "tests/test_ctai054.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume"
+   ],
+   "tests": 4,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_ctai055.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 4,
+   "seconds": 1.44
+  },
+  {
+   "file": "tests/test_ctai056.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 12,
+   "seconds": 20.36
+  },
+  {
+   "file": "tests/test_ctai057.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 9,
+   "seconds": 58.25
+  },
+  {
+   "file": "tests/test_ctai058.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 18,
+   "seconds": 1.02
+  },
+  {
+   "file": "tests/test_ctai059.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.46
+  },
+  {
+   "file": "tests/test_ctai061.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 12,
+   "seconds": 4.73
+  },
+  {
+   "file": "tests/test_ctai062.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 7,
+   "seconds": 34.82
+  },
+  {
+   "file": "tests/test_ctai063.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 8,
+   "seconds": 2.57
+  },
+  {
+   "file": "tests/test_ctai064.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 4,
+   "seconds": 1.64
+  },
+  {
+   "file": "tests/test_ctai065.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 13,
+   "seconds": 101.47
+  },
+  {
+   "file": "tests/test_ctai066.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 11,
+   "seconds": 132.74
+  },
+  {
+   "file": "tests/test_ctai067.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 7,
+   "seconds": 35.03
+  },
+  {
+   "file": "tests/test_ctai069.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 2,
+   "seconds": 2.08
+  },
+  {
+   "file": "tests/test_ctai070.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 5,
+   "seconds": 2.98
+  },
+  {
+   "file": "tests/test_ctai072.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 5,
+   "seconds": 21.93
+  },
+  {
+   "file": "tests/test_ctai074.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 5,
+   "seconds": 2.08
+  },
+  {
+   "file": "tests/test_ctai079.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 1.31
+  },
+  {
+   "file": "tests/test_ctai080.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 1.47
+  },
+  {
+   "file": "tests/test_ctai081.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 2.98
+  },
+  {
+   "file": "tests/test_ctai082.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 6,
+   "seconds": 3.02
+  },
+  {
+   "file": "tests/test_ctai088.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 6,
+   "seconds": 2.32
+  },
+  {
+   "file": "tests/test_review001_extract_ceilings_hold_across_resumes.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 2,
+   "seconds": 1.38
+  },
+  {
+   "file": "tests/test_review001f1_verifier_and_verdicts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 1.24
+  },
+  {
+   "file": "tests/test_review001f2_one_off_scripts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest"
+   ],
+   "tests": 42,
+   "seconds": 2.98
+  },
+  {
+   "file": "tests/test_review002f1_scope_search_seeds_and_entries.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 34,
+   "seconds": 38.61
+  },
+  {
+   "file": "tests/test_review002f1r_jasa_item_retired_and_released.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest",
+    "primary checkout's served export"
+   ],
+   "tests": 5,
+   "seconds": 36.52
+  },
+  {
+   "file": "tests/test_review002f2_ctai006r_scripts.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "real manifest"
+   ],
+   "tests": 18,
+   "seconds": 14.16
+  },
+  {
+   "file": "tests/test_review003_admit_never_overwrites_a_held_copy.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_review003f1_ctai009.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 31,
+   "seconds": 50.46
+  },
+  {
+   "file": "tests/test_review003f2_ctai007_ctai010_scripts.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest"
+   ],
+   "tests": 27,
+   "seconds": 6.22
+  },
+  {
+   "file": "tests/test_review004f1_ctai011.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume"
+   ],
+   "tests": 25,
+   "seconds": 18.04
+  },
+  {
+   "file": "tests/test_review004f2_ctai011_ctai012_ctai019.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest",
+    "primary checkout's served export"
+   ],
+   "tests": 21,
+   "seconds": 4.61
+  },
+  {
+   "file": "tests/test_review005f1_ctai014.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 14.67
+  },
+  {
+   "file": "tests/test_review005f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest",
+    "primary checkout's served export"
+   ],
+   "tests": 64,
+   "seconds": 10.27
+  },
+  {
+   "file": "tests/test_review006_remove_inputs_never_deletes_the_shared_parse_store.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 1,
+   "seconds": 0.19
+  },
+  {
+   "file": "tests/test_review006f1_claim_link_gate.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "ledger replay in process"
+   ],
+   "tests": 2,
+   "seconds": 20.95
+  },
+  {
+   "file": "tests/test_review006f1_claim_link_reports.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 8,
+   "seconds": 0.28
+  },
+  {
+   "file": "tests/test_review006f1_ctai026_ctai027.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 15,
+   "seconds": 0.22
+  },
+  {
+   "file": "tests/test_review006f1_ctai029.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest"
+   ],
+   "tests": 13,
+   "seconds": 2.06
+  },
+  {
+   "file": "tests/test_review006f1_ctai030_run_and_draw.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_review006f1_inbox_records.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.85
+  },
+  {
+   "file": "tests/test_review006f1_quality_page_splice.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.4
+  },
+  {
+   "file": "tests/test_review006f2_ctai039_page_and_held_text.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_review006f2_one_off_writers.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest"
+   ],
+   "tests": 22,
+   "seconds": 1.42
+  },
+  {
+   "file": "tests/test_review006f2_portability.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "primary checkout's served export"
+   ],
+   "tests": 9,
+   "seconds": 5.08
+  },
+  {
+   "file": "tests/test_review006f2_served_release.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 6,
+   "seconds": 0.69
+  },
+  {
+   "file": "tests/test_review006f2_verifier_and_candidates.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.13
+  },
+  {
+   "file": "tests/test_review007f1_served_release.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "primary checkout's served export"
+   ],
+   "tests": 8,
+   "seconds": 0.82
+  },
+  {
+   "file": "tests/test_review007f1_verdicts_and_checks.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 22,
+   "seconds": 3.98
+  },
+  {
+   "file": "tests/test_review007f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "real manifest"
+   ],
+   "tests": 38,
+   "seconds": 8.12
+  },
+  {
+   "file": "tests/test_review008_void_admission_never_cuts_another_writers_lines.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.07
+  },
+  {
+   "file": "tests/test_review008f1.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 30,
+   "seconds": 1.18
+  },
+  {
+   "file": "tests/test_review008f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 22,
+   "seconds": 2.01
+  },
+  {
+   "file": "tests/test_review009f1.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "SIGKILL resume",
+    "primary checkout's served export"
+   ],
+   "tests": 23,
+   "seconds": 82.62
+  },
+  {
+   "file": "tests/test_review009f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "ledger replay in process"
+   ],
+   "tests": 5,
+   "seconds": 68.28
+  },
+  {
+   "file": "tests/test_review010f1.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 20,
+   "seconds": 123.58
+  },
+  {
+   "file": "tests/test_review011f1.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "primary checkout's served export"
+   ],
+   "tests": 8,
+   "seconds": 0.58
+  },
+  {
+   "file": "tests/test_review011f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real manifest"
+   ],
+   "tests": 20,
+   "seconds": 1.59
+  },
+  {
+   "file": "tests/test_review012f1.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "primary checkout's served export"
+   ],
+   "tests": 9,
+   "seconds": 0.9
+  },
+  {
+   "file": "tests/test_review012f2.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 2.04
+  }
+ ]
+}

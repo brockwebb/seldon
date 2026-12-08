@@ -1,0 +1,3227 @@
+{
+ "repo": "squiddy",
+ "files": 296,
+ "heavy_files": 148,
+ "heavy_seconds": 3182.9,
+ "all_seconds": 4603.6,
+ "by_kind": {
+  "git": {
+   "files": 22,
+   "seconds": 218.8
+  },
+  "child process": {
+   "files": 75,
+   "seconds": 2712.6
+  },
+  "factory run": {
+   "files": 50,
+   "seconds": 605.5
+  },
+  "graph build": {
+   "files": 46,
+   "seconds": 445.7
+  },
+  "neo4j": {
+   "files": 8,
+   "seconds": 58.2
+  },
+  "nested pytest or kit pass": {
+   "files": 15,
+   "seconds": 1940.7
+  }
+ },
+ "by_month": [
+  {
+   "month": "2026-09",
+   "new_files": 86,
+   "heavy_files": 34,
+   "heavy_share": 0.4,
+   "test_seconds": 975.3,
+   "s_per_test": 0.615,
+   "s_per_test_heavy": 0.782,
+   "s_per_test_light": 0.53
+  },
+  {
+   "month": "2026-10",
+   "new_files": 91,
+   "heavy_files": 52,
+   "heavy_share": 0.57,
+   "test_seconds": 3361.7,
+   "s_per_test": 3.121,
+   "s_per_test_heavy": 3.611,
+   "s_per_test_light": 2.154
+  },
+  {
+   "month": "2026-11",
+   "new_files": 79,
+   "heavy_files": 39,
+   "heavy_share": 0.49,
+   "test_seconds": 266.6,
+   "s_per_test": 1.217,
+   "s_per_test_heavy": 1.185,
+   "s_per_test_light": 1.297
+  },
+  {
+   "month": "2026-12",
+   "new_files": 40,
+   "heavy_files": 23,
+   "heavy_share": 0.57,
+   "test_seconds": 0.0,
+   "s_per_test": null,
+   "s_per_test_heavy": null,
+   "s_per_test_light": null
+  }
+ ],
+ "by_week": [
+  {
+   "week": "2026-W37",
+   "new_files": 20,
+   "heavy_files": 4,
+   "heavy_share": 0.2,
+   "test_seconds": 73.5,
+   "s_per_test": 0.209,
+   "s_per_test_heavy": 0.072,
+   "s_per_test_light": 0.251
+  },
+  {
+   "week": "2026-W38",
+   "new_files": 22,
+   "heavy_files": 10,
+   "heavy_share": 0.45,
+   "test_seconds": 83.1,
+   "s_per_test": 0.14,
+   "s_per_test_heavy": 0.338,
+   "s_per_test_light": 0.022
+  },
+  {
+   "week": "2026-W39",
+   "new_files": 20,
+   "heavy_files": 6,
+   "heavy_share": 0.3,
+   "test_seconds": 458.9,
+   "s_per_test": 1.358,
+   "s_per_test_heavy": 0.127,
+   "s_per_test_light": 1.691
+  },
+  {
+   "week": "2026-W40",
+   "new_files": 43,
+   "heavy_files": 29,
+   "heavy_share": 0.67,
+   "test_seconds": 1011.7,
+   "s_per_test": 1.653,
+   "s_per_test_heavy": 1.237,
+   "s_per_test_light": 2.675
+  },
+  {
+   "week": "2026-W41",
+   "new_files": 13,
+   "heavy_files": 5,
+   "heavy_share": 0.38,
+   "test_seconds": 1899.6,
+   "s_per_test": 19.383,
+   "s_per_test_heavy": 41.071,
+   "s_per_test_light": 0.198
+  },
+  {
+   "week": "2026-W42",
+   "new_files": 14,
+   "heavy_files": 6,
+   "heavy_share": 0.43,
+   "test_seconds": 37.1,
+   "s_per_test": 0.265,
+   "s_per_test_heavy": 0.514,
+   "s_per_test_light": 0.084
+  },
+  {
+   "week": "2026-W43",
+   "new_files": 16,
+   "heavy_files": 12,
+   "heavy_share": 0.75,
+   "test_seconds": 178.0,
+   "s_per_test": 1.271,
+   "s_per_test_heavy": 1.629,
+   "s_per_test_light": 0.156
+  },
+  {
+   "week": "2026-W44",
+   "new_files": 29,
+   "heavy_files": 14,
+   "heavy_share": 0.48,
+   "test_seconds": 595.2,
+   "s_per_test": 1.53,
+   "s_per_test_heavy": 1.239,
+   "s_per_test_light": 1.925
+  },
+  {
+   "week": "2026-W45",
+   "new_files": 12,
+   "heavy_files": 7,
+   "heavy_share": 0.58,
+   "test_seconds": 189.0,
+   "s_per_test": 1.174,
+   "s_per_test_heavy": 1.047,
+   "s_per_test_light": 1.456
+  },
+  {
+   "week": "2026-W46",
+   "new_files": 10,
+   "heavy_files": 8,
+   "heavy_share": 0.8,
+   "test_seconds": 77.6,
+   "s_per_test": 1.338,
+   "s_per_test_heavy": 1.527,
+   "s_per_test_light": 0.686
+  },
+  {
+   "week": "2026-W48",
+   "new_files": 45,
+   "heavy_files": 19,
+   "heavy_share": 0.42,
+   "test_seconds": 0.0,
+   "s_per_test": null,
+   "s_per_test_heavy": null,
+   "s_per_test_light": null
+  },
+  {
+   "week": "2026-W49",
+   "new_files": 52,
+   "heavy_files": 28,
+   "heavy_share": 0.54,
+   "test_seconds": 0.0,
+   "s_per_test": null,
+   "s_per_test_heavy": null,
+   "s_per_test_light": null
+  }
+ ],
+ "rows": [
+  {
+   "file": "tests/egress/test_egress_tier.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 436.29
+  },
+  {
+   "file": "tests/test_acq001_text_routes.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 53,
+   "seconds": 76.13
+  },
+  {
+   "file": "tests/test_acquire_assess.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 0.97
+  },
+  {
+   "file": "tests/test_acquire_batch_resume.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 4,
+   "seconds": 6.9
+  },
+  {
+   "file": "tests/test_admit_batch.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 8,
+   "seconds": 13.66
+  },
+  {
+   "file": "tests/test_archive_digest_field.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_build.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 17,
+   "seconds": 2.04
+  },
+  {
+   "file": "tests/test_decisions_sources.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_design_doc_references.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_double_keys.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 38,
+   "seconds": 1.07
+  },
+  {
+   "file": "tests/test_e001_pack_protocol.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 6,
+   "seconds": 0.26
+  },
+  {
+   "file": "tests/test_emit_spec.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 23,
+   "seconds": 0.13
+  },
+  {
+   "file": "tests/test_export_frontier_carries_release.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_extract.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 21,
+   "seconds": 4.75
+  },
+  {
+   "file": "tests/test_extract_pipeline.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 25.05
+  },
+  {
+   "file": "tests/test_extraction_context.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 27,
+   "seconds": 0.77
+  },
+  {
+   "file": "tests/test_extraction_daemon.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 46,
+   "seconds": 1.3
+  },
+  {
+   "file": "tests/test_f001_factory.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 26,
+   "seconds": 4.64
+  },
+  {
+   "file": "tests/test_f001_runs.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 14,
+   "seconds": 131.64
+  },
+  {
+   "file": "tests/test_f001b_daemon_kill.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 1,
+   "seconds": 2.55
+  },
+  {
+   "file": "tests/test_f001b_gate.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 8,
+   "seconds": 18.57
+  },
+  {
+   "file": "tests/test_f001b_index_meta.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.24
+  },
+  {
+   "file": "tests/test_f001b_loops.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 22.46
+  },
+  {
+   "file": "tests/test_f001b_plan.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 8,
+   "seconds": 5.02
+  },
+  {
+   "file": "tests/test_f001c_anchors.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 5,
+   "seconds": 37.75
+  },
+  {
+   "file": "tests/test_f001c_querylog.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 7,
+   "seconds": 28.67
+  },
+  {
+   "file": "tests/test_f001c_scope.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 3,
+   "seconds": 21.38
+  },
+  {
+   "file": "tests/test_factory_client_transport.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 4,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_gates_config.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 9,
+   "seconds": 9.82
+  },
+  {
+   "file": "tests/test_grounding.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_h006_chart_order_version.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 35,
+   "seconds": 0.98
+  },
+  {
+   "file": "tests/test_h007_checkpoint_restarts.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 21,
+   "seconds": 0.42
+  },
+  {
+   "file": "tests/test_h009_quality_instrument.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 30,
+   "seconds": 0.49
+  },
+  {
+   "file": "tests/test_h009_referent_floor.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 35,
+   "seconds": 2.51
+  },
+  {
+   "file": "tests/test_h011_decontext_instrument.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 0.54
+  },
+  {
+   "file": "tests/test_h011a_repair_and_judge.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 24,
+   "seconds": 0.34
+  },
+  {
+   "file": "tests/test_harvest_prune.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_init.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "graph build",
+    "neo4j"
+   ],
+   "tests": 56,
+   "seconds": 39.84
+  },
+  {
+   "file": "tests/test_k003_index.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 22,
+   "seconds": 3.6
+  },
+  {
+   "file": "tests/test_kg001_anchors_after_index.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 9,
+   "seconds": 12.15
+  },
+  {
+   "file": "tests/test_l001_openalex_admin.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 15,
+   "seconds": 2.89
+  },
+  {
+   "file": "tests/test_l001_route.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.52
+  },
+  {
+   "file": "tests/test_l001_tier0.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 14,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_l002_reference_entry.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_l002_routes.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 5,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_l003_tier0_budget.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_label_matchability.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 23,
+   "seconds": 0.91
+  },
+  {
+   "file": "tests/test_ledger_manifest.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.27
+  },
+  {
+   "file": "tests/test_lessons.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 38,
+   "seconds": 0.78
+  },
+  {
+   "file": "tests/test_library_citation_emit.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 11,
+   "seconds": 0.17
+  },
+  {
+   "file": "tests/test_local_document.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_m001_maintenance.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 15,
+   "seconds": 10.54
+  },
+  {
+   "file": "tests/test_m002_authority.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 10,
+   "seconds": 5.56
+  },
+  {
+   "file": "tests/test_m002_layers.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 19,
+   "seconds": 13.98
+  },
+  {
+   "file": "tests/test_m002_records.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 10,
+   "seconds": 16.09
+  },
+  {
+   "file": "tests/test_m002_repair.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 16,
+   "seconds": 26.3
+  },
+  {
+   "file": "tests/test_meter_weighting.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.39
+  },
+  {
+   "file": "tests/test_model001_model_selection.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 14,
+   "seconds": 2.05
+  },
+  {
+   "file": "tests/test_model_client.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 14,
+   "seconds": 1.29
+  },
+  {
+   "file": "tests/test_pa001_effort_declared.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 1.08
+  },
+  {
+   "file": "tests/test_pa001_zero_model_calls.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 3,
+   "seconds": 1801.82
+  },
+  {
+   "file": "tests/test_parse_markdown.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 35,
+   "seconds": 0.22
+  },
+  {
+   "file": "tests/test_private_basetemp_root.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_protected_targets.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": true,
+   "kinds": [
+    "neo4j"
+   ],
+   "tests": 10,
+   "seconds": 0.76
+  },
+  {
+   "file": "tests/test_q001_cq_coverage.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 14,
+   "seconds": 2.56
+  },
+  {
+   "file": "tests/test_q002_paths.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_q003_amendment_2.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_q003_arms.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 17,
+   "seconds": 1.2
+  },
+  {
+   "file": "tests/test_q003_judge.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.51
+  },
+  {
+   "file": "tests/test_q003_judge_run.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 15,
+   "seconds": 2.18
+  },
+  {
+   "file": "tests/test_q003_list_entries.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_q003_write_update.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_q003b_meta_partition.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.33
+  },
+  {
+   "file": "tests/test_q003b_title_authority.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_q004_postmortem.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_q005_retest.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_questions_json_reply.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_refs.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 78,
+   "seconds": 0.46
+  },
+  {
+   "file": "tests/test_registry.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 2.62
+  },
+  {
+   "file": "tests/test_reingest.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 29,
+   "seconds": 2.34
+  },
+  {
+   "file": "tests/test_repodocs.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": true,
+   "kinds": [
+    "nested pytest or kit pass"
+   ],
+   "tests": 37,
+   "seconds": 3.23
+  },
+  {
+   "file": "tests/test_review001_f1_spend_and_extraction_findings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review001_f2_catalog_acquire_init_routes_rows_findings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review002_batch_watchdog_holds_on_a_partial_line.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review002_f1_parse_text_batch_path.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review002_f2_acquire_attach_and_page_range_passages.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review003_a_revisions_re_acquire_never_writes_over_the_text_of_record.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review003_f1_refresh_revision_and_repair_provenance.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review003_f2_parse_route_conformance_scope_and_emitter_set.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review003_the_watchdogs_drain_is_bounded.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review004_f1_revision_attachment_refresh_provenance_and_repair_receipt.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review004_f2_release_conformance_stage_export_window_batch_child_and_guard.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review005_events_cache_segmented.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review005_f1_reanchor_page_passages_and_parse_key.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review005_f2_held_copy_refusal.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review005_f2_rows_config.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review006_f1_held_byte_paths_and_atomic_attach.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review006_f2_batch_child_systemexit_page_range_receipt_hook_and_drift_scan.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review006_m09_refetch_writes_over_no_recorded_bytes.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review007_f1_declined_scan_is_answered_by_the_routes.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review009_f1_relocate_receipts_digest_and_removal_gate.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review011_f1_descriptive_revision_keeps_resolver_authorship.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_review011_f1_recover_never_truncates_a_live_writers_append.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_s016_contract.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 3.38
+  },
+  {
+   "file": "tests/test_s016_index.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 13,
+   "seconds": 3.32
+  },
+  {
+   "file": "tests/test_s016_serve.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_secrets.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": true,
+   "kinds": [
+    "neo4j"
+   ],
+   "tests": 11,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_seed001_mesh_seed.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 32,
+   "seconds": 19.17
+  },
+  {
+   "file": "tests/test_segments_epoch.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 1.83
+  },
+  {
+   "file": "tests/test_sel001_node_units.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 15,
+   "seconds": 2.81
+  },
+  {
+   "file": "tests/test_serve.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 14.48
+  },
+  {
+   "file": "tests/test_serve_backends.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": true,
+   "kinds": [
+    "neo4j"
+   ],
+   "tests": 25,
+   "seconds": 1.92
+  },
+  {
+   "file": "tests/test_serve_stale.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 3,
+   "seconds": 1.79
+  },
+  {
+   "file": "tests/test_sq001_kit.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run",
+    "graph build"
+   ],
+   "tests": 34,
+   "seconds": 22.24
+  },
+  {
+   "file": "tests/test_sq002_recall_reader.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 18,
+   "seconds": 2.05
+  },
+  {
+   "file": "tests/test_sq003_dn038.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 10,
+   "seconds": 0.8
+  },
+  {
+   "file": "tests/test_sq005_mesh.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run",
+    "graph build"
+   ],
+   "tests": 13,
+   "seconds": 33.89
+  },
+  {
+   "file": "tests/test_sq006_control_blocks.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 13,
+   "seconds": 4.68
+  },
+  {
+   "file": "tests/test_sq007_decisions_outrank_gates_report_all.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 18,
+   "seconds": 30.7
+  },
+  {
+   "file": "tests/test_sq008_record_tracked.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 10,
+   "seconds": 1.51
+  },
+  {
+   "file": "tests/test_sq008_secret_scan.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "neo4j"
+   ],
+   "tests": 14,
+   "seconds": 0.07
+  },
+  {
+   "file": "tests/test_sq009_client_governed.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.74
+  },
+  {
+   "file": "tests/test_sq009_factory_spend.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 1.59
+  },
+  {
+   "file": "tests/test_sq009_spend.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 20,
+   "seconds": 1.9
+  },
+  {
+   "file": "tests/test_sq010_admission_label.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.69
+  },
+  {
+   "file": "tests/test_sq010_admit_with_layer.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.18
+  },
+  {
+   "file": "tests/test_sq010_disk_budget.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "factory run",
+    "nested pytest or kit pass"
+   ],
+   "tests": 15,
+   "seconds": 13.64
+  },
+  {
+   "file": "tests/test_sq010_holder_leases.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 8,
+   "seconds": 2.4
+  },
+  {
+   "file": "tests/test_sq010_idempotent_stages.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 1.58
+  },
+  {
+   "file": "tests/test_sq010_kit_pass.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 10,
+   "seconds": 34.75
+  },
+  {
+   "file": "tests/test_sq010_recovery_pass.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.51
+  },
+  {
+   "file": "tests/test_sq010_reingest_idempotent.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_sq010_repin.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 10,
+   "seconds": 36.66
+  },
+  {
+   "file": "tests/test_sq010_resume_abandoned.py",
+   "month": "2026-10",
+   "week": "2026-W41",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 4.2
+  },
+  {
+   "file": "tests/test_sq011_intake_pick.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.83
+  },
+  {
+   "file": "tests/test_sq012_fixture_copies.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 6,
+   "seconds": 1.51
+  },
+  {
+   "file": "tests/test_sq012_halt_rule.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 30,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_sq012_halt_rule_kill.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 1,
+   "seconds": 8.03
+  },
+  {
+   "file": "tests/test_sq012_ledger_rollback.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 4,
+   "seconds": 1.19
+  },
+  {
+   "file": "tests/test_sq012_noop_outputs_resume_label_findings.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 1.16
+  },
+  {
+   "file": "tests/test_sq013_doi_existence.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 0.6
+  },
+  {
+   "file": "tests/test_sq013_keyed_stages_declare_outputs.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_sq014_admission_open_until_outputs_verify.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 13,
+   "seconds": 3.52
+  },
+  {
+   "file": "tests/test_sq015_completion_is_a_verifying_trace.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "neo4j",
+    "nested pytest or kit pass"
+   ],
+   "tests": 32,
+   "seconds": 14.29
+  },
+  {
+   "file": "tests/test_sq016_resume_in_ledger_order.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 1.4
+  },
+  {
+   "file": "tests/test_sq017_export_ledger_position.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 1.38
+  },
+  {
+   "file": "tests/test_sq018_stage_time_flat.py",
+   "month": "2026-10",
+   "week": "2026-W42",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 1.23
+  },
+  {
+   "file": "tests/test_sq019_adopt_airkg.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 2,
+   "seconds": 7.33
+  },
+  {
+   "file": "tests/test_sq019_catalog_import.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 4,
+   "seconds": 5.94
+  },
+  {
+   "file": "tests/test_sq019_init_inbox.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 6,
+   "seconds": 11.69
+  },
+  {
+   "file": "tests/test_sq019_l002_adopt_pinned.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 2,
+   "seconds": 3.46
+  },
+  {
+   "file": "tests/test_sq020r_live_controls.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq020r_posture.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": 29,
+   "seconds": 7.17
+  },
+  {
+   "file": "tests/test_sq020r_robots.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 32,
+   "seconds": 0.91
+  },
+  {
+   "file": "tests/test_sq021_graph_protocol.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "neo4j"
+   ],
+   "tests": 8,
+   "seconds": 1.19
+  },
+  {
+   "file": "tests/test_sq021_pilot.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 13,
+   "seconds": 8.1
+  },
+  {
+   "file": "tests/test_sq022_r217_normalized_grounding.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 9,
+   "seconds": 80.22
+  },
+  {
+   "file": "tests/test_sq022b_reemit.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 3,
+   "seconds": 17.51
+  },
+  {
+   "file": "tests/test_sq023_revision_and_retire.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 16,
+   "seconds": 24.37
+  },
+  {
+   "file": "tests/test_sq028r_text_of_record.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 25,
+   "seconds": 4.79
+  },
+  {
+   "file": "tests/test_sq029r_parse_tables.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 14,
+   "seconds": 1.57
+  },
+  {
+   "file": "tests/test_sq029r_parse_tables_pdf.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq036_burn_survives.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 24,
+   "seconds": 3.56
+  },
+  {
+   "file": "tests/test_sq038r_run_holds_binary.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 15,
+   "seconds": 7.42
+  },
+  {
+   "file": "tests/test_sq039r_rater_plan.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 24,
+   "seconds": 30.71
+  },
+  {
+   "file": "tests/test_sq040r_retracted_node_takes_its_edges.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 2.29
+  },
+  {
+   "file": "tests/test_sq043r_claim_fill.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.53
+  },
+  {
+   "file": "tests/test_sq043r_derivation_count.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_sq043r_derivation_edge.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 10.07
+  },
+  {
+   "file": "tests/test_sq043r_derivative_listing.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.8
+  },
+  {
+   "file": "tests/test_sq043r_resemblance.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_sq048r_concept_layer.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 16,
+   "seconds": 6.76
+  },
+  {
+   "file": "tests/test_sq049r_rating_stage.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 24,
+   "seconds": 22.98
+  },
+  {
+   "file": "tests/test_sq050r_wide_bucket_bulk.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "graph build"
+   ],
+   "tests": 37,
+   "seconds": 28.59
+  },
+  {
+   "file": "tests/test_sq051_segment_rule.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 1.46
+  },
+  {
+   "file": "tests/test_sq052_gate_measure_only.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 4.65
+  },
+  {
+   "file": "tests/test_sq086r_cost_one_rule.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 43,
+   "seconds": 154.79
+  },
+  {
+   "file": "tests/test_sq089_operator_ruling.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 16.59
+  },
+  {
+   "file": "tests/test_sq090_vocab_reimport.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 5,
+   "seconds": 3.07
+  },
+  {
+   "file": "tests/test_sq091r_rulings_complete_check.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 7,
+   "seconds": 3.0
+  },
+  {
+   "file": "tests/test_sq092_lock.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "graph build",
+    "nested pytest or kit pass"
+   ],
+   "tests": 9,
+   "seconds": 6.52
+  },
+  {
+   "file": "tests/test_sq093_reanchor.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 2.12
+  },
+  {
+   "file": "tests/test_sq094_parser_key.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 12,
+   "seconds": 0.98
+  },
+  {
+   "file": "tests/test_sq095_parse_text.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "factory run",
+    "graph build"
+   ],
+   "tests": 12,
+   "seconds": 6.67
+  },
+  {
+   "file": "tests/test_sq096_pass_ledger_fork.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 11,
+   "seconds": 9.04
+  },
+  {
+   "file": "tests/test_sq097_gate_ruling_edge_and_release_open.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 11.61
+  },
+  {
+   "file": "tests/test_sq100_exclusion_currency_hold.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 20.02
+  },
+  {
+   "file": "tests/test_sq101_derivations_node.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "factory run",
+    "graph build"
+   ],
+   "tests": 8,
+   "seconds": 19.77
+  },
+  {
+   "file": "tests/test_sq101_source_takes_the_place.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.88
+  },
+  {
+   "file": "tests/test_sq102_extraction_record.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 188.44
+  },
+  {
+   "file": "tests/test_sq103_metadata_reaches_an_assessed_entry.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 7.82
+  },
+  {
+   "file": "tests/test_sq103_parser_crash_is_a_recorded_refusal.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 5,
+   "seconds": 3.76
+  },
+  {
+   "file": "tests/test_sq105_catalog_refresh_findings.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 23.39
+  },
+  {
+   "file": "tests/test_sq105_parse_text_findings.py",
+   "month": "2026-10",
+   "week": "2026-W44",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 11,
+   "seconds": 8.57
+  },
+  {
+   "file": "tests/test_sq107_hazbrief_consumer_findings.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "graph build"
+   ],
+   "tests": 19,
+   "seconds": 17.97
+  },
+  {
+   "file": "tests/test_sq108_licence_correction.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 13,
+   "seconds": 19.12
+  },
+  {
+   "file": "tests/test_sq111_held_bytes_archive.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "graph build"
+   ],
+   "tests": 30,
+   "seconds": 51.23
+  },
+  {
+   "file": "tests/test_sq112_source_ledger_lag.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 6,
+   "seconds": 10.57
+  },
+  {
+   "file": "tests/test_sq113_dry_run_writes_nothing.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": 6,
+   "seconds": 9.85
+  },
+  {
+   "file": "tests/test_sq114r2_reader_in_index_key.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.45
+  },
+  {
+   "file": "tests/test_sq114r_pilot_only.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 3.19
+  },
+  {
+   "file": "tests/test_sq124_gate_record.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 8,
+   "seconds": 0.27
+  },
+  {
+   "file": "tests/test_sq125_claim_retract.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 68.24
+  },
+  {
+   "file": "tests/test_sq131_rate_daemon_records.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 7.9
+  },
+  {
+   "file": "tests/test_sq134_exports_held.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 10,
+   "seconds": 0.34
+  },
+  {
+   "file": "tests/test_sq134_override_is_a_valid_state.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 11,
+   "seconds": 5.96
+  },
+  {
+   "file": "tests/test_sq136_compressed_releases_are_ignored.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": 2,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_sq136_no_test_reads_the_hosts_free_space.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 2,
+   "seconds": 5.08
+  },
+  {
+   "file": "tests/test_sq139_index_reader_agrees_with_builder.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 1.02
+  },
+  {
+   "file": "tests/test_sq139_release_receipt_stage.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 9,
+   "seconds": 2.08
+  },
+  {
+   "file": "tests/test_sq140_side_by_side.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": 11,
+   "seconds": 55.15
+  },
+  {
+   "file": "tests/test_sq141_one_order_per_merge.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "nested pytest or kit pass"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq142_session_guard.py",
+   "month": "2026-11",
+   "week": "2026-W46",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq143r_release_rows.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq146_init_emitter_and_environment_halts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "factory run",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq147_breaker_recovers.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq148_books_graph_filings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "factory run",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq149_manifest_spec.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq150_union_catalog.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq151_passages_and_tier.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq151_rows_and_kinds.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "factory run",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_check40_outside_a_release.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_held_document_cost_line.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_landing_page_deposit.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_pool_halts_on_a_callback_exception.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_render_fails_closed.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_spend_approval_and_grant.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq152_text_expectation_follows_its_route.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_attachment_is_not_row_content.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_candidate_verdict_follows_its_row.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_disposition_vocabulary.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_extraction_read_nothing.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_kit_graphs_at_spec.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_receipt_in_a_fresh_checkout.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_release_reproducible.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq153_stopped_release_label.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq154_base_comments_and_authorship_guard.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq155_four_kit_filings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_a_cited_passage_is_located_in_its_pages_only.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_a_filled_copy_stub_is_folded_by_the_build.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_governed_runs_under_its_pinned_checkout.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_killed_acquire_bytes_are_attached.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_manifest_read_with_libyaml.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_parse_reads_the_held_bytes.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_parse_text_in_batches.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq156_served_release_says_whether_it_is_sealed.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq157_ctai_filings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq158_factory_filings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq159_four_rulings.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq161_diff_base_is_the_ledgers_last_cut.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq161_dispatch_block_names_no_machine_path.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq161_kit_changed_only_when_render_differs.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq161_zero_claim_document_passes_extract.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq162_claim_link.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq162_ctai_filings.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq165_default_disk_floor.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq166_stop_gate_limits.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq167_kit_pass_pins_its_environment.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "child process",
+    "nested pytest or kit pass"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq168_end_admission.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "neo4j"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq168_held_html.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq168_retracted_shared_node.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq168_single_entry_route.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq170_recall.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run",
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq170_recall_fails.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq171_copy.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq172_gate_record_limit.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq174_relocate.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq174_remove.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq174_same_text.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq177_record_pass_covered.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "git",
+    "nested pytest or kit pass"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq180_emitted_text_licence.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq181_refused_attach_writes_nothing.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq181_retire_restrict.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq182_descriptive_revision.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq183_run_host_scope.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq185_extend_base_class.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq186_entry_ocr.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq187_skip_text_refusal_keeps_always.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq188_signal_death_on_a_text_layer.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq189_update_path_carries_verification_method.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq197_admission_end_keeps_each_keys_owner.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq198_texts_held_parses_what_it_takes.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process",
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq199_killed_run_reaches_the_cost_ledger.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq200_fetched_copy_checked_against_its_record.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_sq200_wrong_text_corrected_by_revision.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "factory run"
+   ],
+   "tests": null,
+   "seconds": null
+  },
+  {
+   "file": "tests/test_stage_gate.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.4
+  },
+  {
+   "file": "tests/test_suite001_declared_interpreter.py",
+   "month": "2026-10",
+   "week": "2026-W43",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 3,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_text_acquisition.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": false,
+   "kinds": [],
+   "tests": 54,
+   "seconds": 0.72
+  },
+  {
+   "file": "tests/test_vocab_terms.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 22,
+   "seconds": 0.3
+  },
+  {
+   "file": "tests/test_work_identity.py",
+   "month": "2026-09",
+   "week": "2026-W38",
+   "heavy": true,
+   "kinds": [
+    "graph build"
+   ],
+   "tests": 21,
+   "seconds": 0.36
+  },
+  {
+   "file": "tests/test_write_project_export.py",
+   "month": "2026-09",
+   "week": "2026-W37",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 12.07
+  },
+  {
+   "file": "tests/test_x001_conformance.py",
+   "month": "2026-09",
+   "week": "2026-W39",
+   "heavy": false,
+   "kinds": [],
+   "tests": 96,
+   "seconds": 446.95
+  },
+  {
+   "file": "tests/test_x001_item17_seeded_controls.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 0.28
+  },
+  {
+   "file": "tests/test_x001_item18_valve.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 31,
+   "seconds": 3.22
+  },
+  {
+   "file": "tests/test_x001_items19_20.py",
+   "month": "2026-09",
+   "week": "2026-W40",
+   "heavy": false,
+   "kinds": [],
+   "tests": 28,
+   "seconds": 0.46
+  },
+  {
+   "file": "tests/test_x002_egress_policy.py",
+   "month": "2026-10",
+   "week": "2026-W40",
+   "heavy": true,
+   "kinds": [
+    "child process"
+   ],
+   "tests": 17,
+   "seconds": 4.06
+  }
+ ]
+}

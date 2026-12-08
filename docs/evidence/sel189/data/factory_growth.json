@@ -1,0 +1,2256 @@
+{
+ "repo": "factory",
+ "files": 216,
+ "heavy_files": 75,
+ "heavy_seconds": 322.7,
+ "all_seconds": 437.3,
+ "by_kind": {
+  "child python process": {
+   "files": 46,
+   "seconds": 224.5
+  },
+  "scratch git repository": {
+   "files": 27,
+   "seconds": 95.2
+  },
+  "SIGKILL resume": {
+   "files": 17,
+   "seconds": 101.3
+  },
+  "literal sleep >= 0.1 s": {
+   "files": 24,
+   "seconds": 131.0
+  },
+  "real-tree scan": {
+   "files": 28,
+   "seconds": 151.7
+  }
+ },
+ "by_month": [
+  {
+   "month": "2026-11",
+   "new_files": 87,
+   "heavy_files": 38,
+   "heavy_share": 0.44,
+   "test_seconds": 236.3,
+   "s_per_test": 0.194,
+   "s_per_test_heavy": 0.29,
+   "s_per_test_light": 0.082
+  },
+  {
+   "month": "2026-12",
+   "new_files": 129,
+   "heavy_files": 37,
+   "heavy_share": 0.29,
+   "test_seconds": 201.0,
+   "s_per_test": 0.146,
+   "s_per_test_heavy": 0.292,
+   "s_per_test_light": 0.074
+  }
+ ],
+ "by_week": [
+  {
+   "week": "2026-W45",
+   "new_files": 2,
+   "heavy_files": 1,
+   "heavy_share": 0.5,
+   "test_seconds": 9.2,
+   "s_per_test": 0.837,
+   "s_per_test_heavy": 2.297,
+   "s_per_test_light": 0.003
+  },
+  {
+   "week": "2026-W47",
+   "new_files": 1,
+   "heavy_files": 1,
+   "heavy_share": 1.0,
+   "test_seconds": 5.6,
+   "s_per_test": 0.328,
+   "s_per_test_heavy": 0.328,
+   "s_per_test_light": null
+  },
+  {
+   "week": "2026-W48",
+   "new_files": 73,
+   "heavy_files": 30,
+   "heavy_share": 0.41,
+   "test_seconds": 149.7,
+   "s_per_test": 0.143,
+   "s_per_test_heavy": 0.197,
+   "s_per_test_light": 0.081
+  },
+  {
+   "week": "2026-W49",
+   "new_files": 140,
+   "heavy_files": 43,
+   "heavy_share": 0.31,
+   "test_seconds": 272.8,
+   "s_per_test": 0.18,
+   "s_per_test_heavy": 0.375,
+   "s_per_test_light": 0.076
+  }
+ ],
+ "rows": [
+  {
+   "file": "tests/test_a_cause_found_after_filing_is_read_from_the_result.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.29
+  },
+  {
+   "file": "tests/test_a_dispatching_repository_with_no_merge_gate_is_reported.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.53
+  },
+  {
+   "file": "tests/test_a_fix_is_not_a_recurrence_of_its_class.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_a_fix_line_counts_in_the_class_it_names.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.3
+  },
+  {
+   "file": "tests/test_a_group_joined_by_shared_files_is_a_candidate.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 0.6
+  },
+  {
+   "file": "tests/test_a_refused_tasks_verdict_work_is_read_its_row_ends_and_the_hours_launched_past_it_are_said.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 0.61
+  },
+  {
+   "file": "tests/test_after_action_facts.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.83
+  },
+  {
+   "file": "tests/test_bank_holds_his_reset_and_use_by.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 14,
+   "seconds": 1.62
+  },
+  {
+   "file": "tests/test_bank_reader_keeps_event_time_and_every_window.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_bank_statement.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 9,
+   "seconds": 0.66
+  },
+  {
+   "file": "tests/test_citation_check.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 17,
+   "seconds": 0.33
+  },
+  {
+   "file": "tests/test_coordinator_tick.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 25,
+   "seconds": 2.71
+  },
+  {
+   "file": "tests/test_cost_manager.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository"
+   ],
+   "tests": 26,
+   "seconds": 3.17
+  },
+  {
+   "file": "tests/test_disk_where_reads_the_holders_outside_the_repositories.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 8,
+   "seconds": 0.6
+  },
+  {
+   "file": "tests/test_episode_enders.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 24,
+   "seconds": 1.63
+  },
+  {
+   "file": "tests/test_episode_readings.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.97
+  },
+  {
+   "file": "tests/test_evaluations_register.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 20,
+   "seconds": 0.07
+  },
+  {
+   "file": "tests/test_external_wait_refusal_is_read_with_its_target.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.36
+  },
+  {
+   "file": "tests/test_fac01_claim_check.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac01_fetch.py",
+   "month": "2026-11",
+   "week": "2026-W45",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 4,
+   "seconds": 9.19
+  },
+  {
+   "file": "tests/test_fac06_claim_check.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac101_ooda_filing_path.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_fac102_recommit.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 8,
+   "seconds": 1.31
+  },
+  {
+   "file": "tests/test_fac103_unclaimed_regen.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume"
+   ],
+   "tests": 19,
+   "seconds": 0.83
+  },
+  {
+   "file": "tests/test_fac105_r50_disposition.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac106.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 5,
+   "seconds": 0.5
+  },
+  {
+   "file": "tests/test_fac112_admit.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 9,
+   "seconds": 3.94
+  },
+  {
+   "file": "tests/test_fac113_ooda_lesson_order.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.18
+  },
+  {
+   "file": "tests/test_fac115_bad_option_disposition.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac119.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 30,
+   "seconds": 3.4
+  },
+  {
+   "file": "tests/test_fac120.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 25,
+   "seconds": 3.53
+  },
+  {
+   "file": "tests/test_fac122_disk_where.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 11,
+   "seconds": 11.76
+  },
+  {
+   "file": "tests/test_fac125_template_lines.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac127.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 7,
+   "seconds": 39.32
+  },
+  {
+   "file": "tests/test_fac131_review_table.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.08
+  },
+  {
+   "file": "tests/test_fac132_held_ooda.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.78
+  },
+  {
+   "file": "tests/test_fac133_full_runs.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 7,
+   "seconds": 5.44
+  },
+  {
+   "file": "tests/test_fac134_closed_on_his_word.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.91
+  },
+  {
+   "file": "tests/test_fac135_home_page.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 2.21
+  },
+  {
+   "file": "tests/test_fac138.py",
+   "month": "2026-11",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 15,
+   "seconds": 1.26
+  },
+  {
+   "file": "tests/test_fac13_portfolio.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_fac140_admit.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 12,
+   "seconds": 5.27
+  },
+  {
+   "file": "tests/test_fac140_conformance_glob.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac141_five_dispositions.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_fac142_review_records_hold.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 1.36
+  },
+  {
+   "file": "tests/test_fac144_api_key_place.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.25
+  },
+  {
+   "file": "tests/test_fac147.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_fac148.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.29
+  },
+  {
+   "file": "tests/test_fac14_register.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 4,
+   "seconds": 5.86
+  },
+  {
+   "file": "tests/test_fac150_api_review_refuses_in_session.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.5
+  },
+  {
+   "file": "tests/test_fac151.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 23,
+   "seconds": 12.17
+  },
+  {
+   "file": "tests/test_fac152.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 23,
+   "seconds": 2.21
+  },
+  {
+   "file": "tests/test_fac155_waits.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac157_admit.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 3,
+   "seconds": 1.77
+  },
+  {
+   "file": "tests/test_fac158_age_watch.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.55
+  },
+  {
+   "file": "tests/test_fac158_silent_intervals.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_fac161.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 20,
+   "seconds": 0.54
+  },
+  {
+   "file": "tests/test_fac161_parallel_return.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_fac162.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_fac165_desktop_reach.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac166.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 8,
+   "seconds": 2.26
+  },
+  {
+   "file": "tests/test_fac170_archive_root.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository",
+    "SIGKILL resume",
+    "real-tree scan"
+   ],
+   "tests": 15,
+   "seconds": 3.83
+  },
+  {
+   "file": "tests/test_fac172_age_watch_last_pass.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 1.94
+  },
+  {
+   "file": "tests/test_fac174_anti_patterns.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.64
+  },
+  {
+   "file": "tests/test_fac174_se_docs_gap.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 6,
+   "seconds": 0.38
+  },
+  {
+   "file": "tests/test_fac176.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 33,
+   "seconds": 1.97
+  },
+  {
+   "file": "tests/test_fac177.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume"
+   ],
+   "tests": 38,
+   "seconds": 5.58
+  },
+  {
+   "file": "tests/test_fac178_plans.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 18,
+   "seconds": 1.19
+  },
+  {
+   "file": "tests/test_fac179_tool_written_files.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 14,
+   "seconds": 1.63
+  },
+  {
+   "file": "tests/test_fac179_union_ledgers.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 9,
+   "seconds": 2.26
+  },
+  {
+   "file": "tests/test_fac180_voice_measure.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 14,
+   "seconds": 6.57
+  },
+  {
+   "file": "tests/test_fac182_review_followup_checks_only_read.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.0
+  },
+  {
+   "file": "tests/test_fac183_merge_block_facts.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 1.04
+  },
+  {
+   "file": "tests/test_fac184_blocked_while_landing.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 9,
+   "seconds": 2.65
+  },
+  {
+   "file": "tests/test_fac185_age_watch_unread_pass.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 2.24
+  },
+  {
+   "file": "tests/test_fac186_unanswered_filings_raised.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.92
+  },
+  {
+   "file": "tests/test_fac188_refusal_seen.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 1.17
+  },
+  {
+   "file": "tests/test_fac189_queue_not_moving.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 9.11
+  },
+  {
+   "file": "tests/test_fac190.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.52
+  },
+  {
+   "file": "tests/test_fac191.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 13,
+   "seconds": 10.97
+  },
+  {
+   "file": "tests/test_fac192_plan_date_wait.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.44
+  },
+  {
+   "file": "tests/test_fac193_landing_line.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 1.02
+  },
+  {
+   "file": "tests/test_fac197_lessons_dispositions.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_fac198_quiet_window.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 20,
+   "seconds": 4.64
+  },
+  {
+   "file": "tests/test_fac199_failure_classes.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 18,
+   "seconds": 0.75
+  },
+  {
+   "file": "tests/test_fac200_concurrency_headers.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 12,
+   "seconds": 2.39
+  },
+  {
+   "file": "tests/test_fac201_idle_wait_read_by_its_holder.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.26
+  },
+  {
+   "file": "tests/test_fac202_one_queue_one_diagnosis.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.74
+  },
+  {
+   "file": "tests/test_fac203_verify_diag_from_another_repository.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository"
+   ],
+   "tests": 5,
+   "seconds": 7.84
+  },
+  {
+   "file": "tests/test_fac204_lessons_no_progress_and_replay_codes.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_fac205_queue_replay.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.23
+  },
+  {
+   "file": "tests/test_fac207_line_ends_at_the_landing.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 1.03
+  },
+  {
+   "file": "tests/test_fac208_event_store_placement.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 12,
+   "seconds": 1.88
+  },
+  {
+   "file": "tests/test_fac209_landed_reads_ledger_lines_on_main.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 4.97
+  },
+  {
+   "file": "tests/test_fac211_spend_meters.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 7,
+   "seconds": 3.01
+  },
+  {
+   "file": "tests/test_fac212_tick_readings.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 1.1
+  },
+  {
+   "file": "tests/test_fac213_touches_lint.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository"
+   ],
+   "tests": 35,
+   "seconds": 2.35
+  },
+  {
+   "file": "tests/test_fac214_overlap_wait_read_by_what_met.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 1.58
+  },
+  {
+   "file": "tests/test_fac215_ooda_foreign_spec_edit.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 10,
+   "seconds": 2.74
+  },
+  {
+   "file": "tests/test_fac216_failure_class_in_the_tick.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 24,
+   "seconds": 0.76
+  },
+  {
+   "file": "tests/test_fac217_readers_follow_placement.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 24,
+   "seconds": 4.58
+  },
+  {
+   "file": "tests/test_fac218_live_queue_reads.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_fac219_baseline.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 10,
+   "seconds": 4.37
+  },
+  {
+   "file": "tests/test_fac220_alert_wording.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_fac221_line_watch.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.52
+  },
+  {
+   "file": "tests/test_fac222_quiet_window_drain.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 5.51
+  },
+  {
+   "file": "tests/test_fac226_lessons_reads_a_landed_finish_whose_completion_waits.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.07
+  },
+  {
+   "file": "tests/test_fac228_suite_leaves_the_live_hive_ledger_alone.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 1,
+   "seconds": 3.66
+  },
+  {
+   "file": "tests/test_fac229_stop_group_zombie.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 5,
+   "seconds": 3.94
+  },
+  {
+   "file": "tests/test_fac230_private_basetemp.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 5,
+   "seconds": 2.68
+  },
+  {
+   "file": "tests/test_fac233_lessons_dispositions.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac233_unread_and_unverified_readings.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.1
+  },
+  {
+   "file": "tests/test_fac235_a_landing_for_a_merged_block_is_read_and_a_stated_cause_holds_the_diagnosis.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.36
+  },
+  {
+   "file": "tests/test_fac236_the_check_in_amends_queued_siblings_at_first_sight.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.6
+  },
+  {
+   "file": "tests/test_fac237_the_class_trigger_counts_after_the_dispositions_day_and_reads_the_task_that_answers_its_filing.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 14,
+   "seconds": 0.34
+  },
+  {
+   "file": "tests/test_fac243r_network_gate_tally.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 2,
+   "seconds": 0.1
+  },
+  {
+   "file": "tests/test_fac247_sfv_class.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.64
+  },
+  {
+   "file": "tests/test_fac256_external_wait_is_not_a_stalled_queue.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 20,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_fac258_shell_check_dispositions_are_rules.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_fac259_shelved.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 3.19
+  },
+  {
+   "file": "tests/test_fac260_claude_md_rules.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.0
+  },
+  {
+   "file": "tests/test_fac262_plan_header_lines.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.31
+  },
+  {
+   "file": "tests/test_fac274_replay.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 10,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_fac279_parts_gate.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.47
+  },
+  {
+   "file": "tests/test_fac284_hosts_rows_and_the_word_ruling.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac289_return_settles_its_filing_and_its_answer.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_fac290_library_door.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 14,
+   "seconds": 1.77
+  },
+  {
+   "file": "tests/test_fac291_build_task_names_its_document_line.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 11,
+   "seconds": 2.1
+  },
+  {
+   "file": "tests/test_fac292_library_shelves.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 12,
+   "seconds": 5.09
+  },
+  {
+   "file": "tests/test_fac304_one_lane.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.14
+  },
+  {
+   "file": "tests/test_fac312_gate_slices.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository"
+   ],
+   "tests": 13,
+   "seconds": 3.57
+  },
+  {
+   "file": "tests/test_fac321_factory_cut_over_job.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 11,
+   "seconds": 4.52
+  },
+  {
+   "file": "tests/test_fac37_emitter_classes.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.04
+  },
+  {
+   "file": "tests/test_fac39_review_fixes.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.71
+  },
+  {
+   "file": "tests/test_fac40.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 30,
+   "seconds": 0.95
+  },
+  {
+   "file": "tests/test_fac40_resume.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 1,
+   "seconds": 0.79
+  },
+  {
+   "file": "tests/test_fac44_tick_and_bank.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 34,
+   "seconds": 4.29
+  },
+  {
+   "file": "tests/test_fac45_factory_stop.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 0.23
+  },
+  {
+   "file": "tests/test_fac45_hive.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 25,
+   "seconds": 1.33
+  },
+  {
+   "file": "tests/test_fac45_inbox.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 2.97
+  },
+  {
+   "file": "tests/test_fac46_pages_and_jobs.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 26,
+   "seconds": 7.8
+  },
+  {
+   "file": "tests/test_fac48_dispatch_config.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 6,
+   "seconds": 0.14
+  },
+  {
+   "file": "tests/test_fac51_day_limit.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 2.33
+  },
+  {
+   "file": "tests/test_fac60.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 15,
+   "seconds": 1.62
+  },
+  {
+   "file": "tests/test_fac61.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 17,
+   "seconds": 2.95
+  },
+  {
+   "file": "tests/test_fac62.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 2.65
+  },
+  {
+   "file": "tests/test_fac63.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 18,
+   "seconds": 3.91
+  },
+  {
+   "file": "tests/test_fac64_candidates.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.07
+  },
+  {
+   "file": "tests/test_fac65_operator_copy.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_fac67.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 22,
+   "seconds": 6.25
+  },
+  {
+   "file": "tests/test_fac69_bank.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 16,
+   "seconds": 0.86
+  },
+  {
+   "file": "tests/test_fac69_lessons.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.39
+  },
+  {
+   "file": "tests/test_fac69_pages_hive.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 3.9
+  },
+  {
+   "file": "tests/test_fac69_tick.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 15,
+   "seconds": 3.85
+  },
+  {
+   "file": "tests/test_fac70.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 23,
+   "seconds": 0.58
+  },
+  {
+   "file": "tests/test_fac71.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 16,
+   "seconds": 2.0
+  },
+  {
+   "file": "tests/test_fac72.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 9,
+   "seconds": 4.47
+  },
+  {
+   "file": "tests/test_fac74.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "scratch git repository"
+   ],
+   "tests": 8,
+   "seconds": 1.12
+  },
+  {
+   "file": "tests/test_fac76_not_the_work.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.01
+  },
+  {
+   "file": "tests/test_fac79_dispositions_and_lane.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_fac80.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 26,
+   "seconds": 5.31
+  },
+  {
+   "file": "tests/test_fac81.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 29,
+   "seconds": 10.45
+  },
+  {
+   "file": "tests/test_fac82.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 26,
+   "seconds": 2.98
+  },
+  {
+   "file": "tests/test_fac83_test_reach.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.3
+  },
+  {
+   "file": "tests/test_fac84.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 1.11
+  },
+  {
+   "file": "tests/test_fac88_open_copies.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 50,
+   "seconds": 13.36
+  },
+  {
+   "file": "tests/test_fac89_extract.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "SIGKILL resume",
+    "literal sleep >= 0.1 s",
+    "real-tree scan"
+   ],
+   "tests": 14,
+   "seconds": 12.71
+  },
+  {
+   "file": "tests/test_fac91_returns.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 28,
+   "seconds": 0.58
+  },
+  {
+   "file": "tests/test_fac94_filing_settled_by_open_return.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.11
+  },
+  {
+   "file": "tests/test_fac96_protected_and_governed_paths.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.25
+  },
+  {
+   "file": "tests/test_factory_pages.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 17,
+   "seconds": 5.34
+  },
+  {
+   "file": "tests/test_factory_stop.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.33
+  },
+  {
+   "file": "tests/test_failure_class_kind_key_with_or_without_the_stuck_prefix.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 8,
+   "seconds": 0.22
+  },
+  {
+   "file": "tests/test_failure_class_register_lists_a_line_in_a_file_with_no_task_code.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.67
+  },
+  {
+   "file": "tests/test_failure_class_register_lists_a_line_it_cannot_parse.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.39
+  },
+  {
+   "file": "tests/test_filed_task_checks_only_read.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 19,
+   "seconds": 0.54
+  },
+  {
+   "file": "tests/test_flowsheet.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 12,
+   "seconds": 3.03
+  },
+  {
+   "file": "tests/test_hive.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 24,
+   "seconds": 1.14
+  },
+  {
+   "file": "tests/test_hive_fac41.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 23,
+   "seconds": 1.36
+  },
+  {
+   "file": "tests/test_idle_slot_external_wait.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.05
+  },
+  {
+   "file": "tests/test_inbox_route.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "real-tree scan"
+   ],
+   "tests": 36,
+   "seconds": 6.0
+  },
+  {
+   "file": "tests/test_install_claude_code_handoff.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.1
+  },
+  {
+   "file": "tests/test_kit_rows.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 0.06
+  },
+  {
+   "file": "tests/test_lands_header_and_tick_actor.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 15,
+   "seconds": 0.26
+  },
+  {
+   "file": "tests/test_lessons_governing_unverified_disposition.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.12
+  },
+  {
+   "file": "tests/test_library_mcp.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process"
+   ],
+   "tests": 9,
+   "seconds": 9.5
+  },
+  {
+   "file": "tests/test_needs_check.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 40,
+   "seconds": 0.27
+  },
+  {
+   "file": "tests/test_one_red_that_names_many_files_is_one_failure.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 0.28
+  },
+  {
+   "file": "tests/test_plan_page.py",
+   "month": "2026-11",
+   "week": "2026-W47",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "real-tree scan"
+   ],
+   "tests": 17,
+   "seconds": 5.57
+  },
+  {
+   "file": "tests/test_plan_page_job.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.1
+  },
+  {
+   "file": "tests/test_review001.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.39
+  },
+  {
+   "file": "tests/test_review002.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.87
+  },
+  {
+   "file": "tests/test_review003.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.92
+  },
+  {
+   "file": "tests/test_review004.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 1.13
+  },
+  {
+   "file": "tests/test_review005.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.0
+  },
+  {
+   "file": "tests/test_review007.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "literal sleep >= 0.1 s"
+   ],
+   "tests": 4,
+   "seconds": 2.37
+  },
+  {
+   "file": "tests/test_review009.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 1.2
+  },
+  {
+   "file": "tests/test_review010.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.09
+  },
+  {
+   "file": "tests/test_review012_quiet_window_holds.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.64
+  },
+  {
+   "file": "tests/test_review013_fac89_signal_after_the_kit.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 3,
+   "seconds": 0.03
+  },
+  {
+   "file": "tests/test_review013_quiet_window_stop_mid_call.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 4,
+   "seconds": 0.87
+  },
+  {
+   "file": "tests/test_review014_acting_holds_and_filing_refs.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 18,
+   "seconds": 0.39
+  },
+  {
+   "file": "tests/test_review015.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 10,
+   "seconds": 0.52
+  },
+  {
+   "file": "tests/test_review015_a_broken_shelf_reaches_the_check_in_and_the_home_page.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 1.46
+  },
+  {
+   "file": "tests/test_review016.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 5,
+   "seconds": 0.26
+  },
+  {
+   "file": "tests/test_session_start.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 17,
+   "seconds": 0.24
+  },
+  {
+   "file": "tests/test_session_start_from_handoff.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 16,
+   "seconds": 2.46
+  },
+  {
+   "file": "tests/test_sfv_classed_at_diagnosis.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 40,
+   "seconds": 0.96
+  },
+  {
+   "file": "tests/test_spec_check.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": true,
+   "kinds": [
+    "child python process",
+    "scratch git repository",
+    "real-tree scan"
+   ],
+   "tests": 35,
+   "seconds": 3.93
+  },
+  {
+   "file": "tests/test_spend_ceiling_lesson_disposition.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 1,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_the_class_trigger_leaves_out_a_fix_a_diagnosis_listed.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 9,
+   "seconds": 0.16
+  },
+  {
+   "file": "tests/test_the_tick_waits_a_group_interval_before_filing_a_check_in.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 11,
+   "seconds": 0.87
+  },
+  {
+   "file": "tests/test_tick_keeps_what_a_filing_warned.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 13,
+   "seconds": 0.86
+  },
+  {
+   "file": "tests/test_timeline.py",
+   "month": "2026-11",
+   "week": "2026-W48",
+   "heavy": false,
+   "kinds": [],
+   "tests": 6,
+   "seconds": 1.81
+  },
+  {
+   "file": "tests/test_top_up_lesson_disposition.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 2,
+   "seconds": 0.02
+  },
+  {
+   "file": "tests/test_week_file_is_written_and_read.py",
+   "month": "2026-12",
+   "week": "2026-W49",
+   "heavy": false,
+   "kinds": [],
+   "tests": 7,
+   "seconds": 0.63
+  }
+ ]
+}

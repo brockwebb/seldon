@@ -1,0 +1,128 @@
+{
+ "gates": 13,
+ "last_n": 13,
+ "median_s": 3467.4,
+ "min_s": 1845.9,
+ "max_s": 5052.1,
+ "s_per_test_first": 0.6953877005347593,
+ "s_per_test_last": 1.3814875581077386,
+ "rows": [
+  {
+   "gate_log": "2026-11-26_SQ-150_one_catalog_reads_every_graphs_manifest_so_a_source_held_once_is_linked_and_not_acquired_again.gate.log",
+   "at": "2026-11-27T08:09:38.623457Z",
+   "rc": 0,
+   "passed": 2992,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 2080.6
+  },
+  {
+   "gate_log": "2026-11-28_REVIEW-001_review_4798_changed_lines_of_squiddy_code_merged_since_90b3761d.gate.log",
+   "at": "2026-11-28T08:11:08.794557Z",
+   "rc": 0,
+   "passed": 3145,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 2166.6
+  },
+  {
+   "gate_log": "2026-11-28_REVIEW-001-F1_spend_governor_and_extraction_review_findings.gate.log",
+   "at": "2026-11-28T11:02:33.706988Z",
+   "rc": 0,
+   "passed": 3160,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 1845.9
+  },
+  {
+   "gate_log": "2026-12-01_SQ-167_a_kit_pass_that_passes_every_test_is_recorded_fail_when_seldon_merges_during_it_the_cause_is_counted_and_fixed_from_sq069s_design.gate.log",
+   "at": "2026-12-02T04:29:47.990431Z",
+   "rc": 0,
+   "passed": 3387,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 2872.3
+  },
+  {
+   "gate_log": "2026-12-01_SQ-168_the_four_kit_defects_ctai054_found_are_fixed_so_held_html_retracted_shared_nodes_stopped_admissions_and_single_entry_text_routes_no_longer_stop_an_admission.gate.log",
+   "at": "2026-12-02T11:51:00.625193Z",
+   "rc": 0,
+   "passed": 3409,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 2723.9
+  },
+  {
+   "gate_log": "2026-12-02_SQ-175_squiddy_rules_on_seven_waiting_consumer_filings_each_gets_its_fix_task_or_a_recorded_decline.gate.log",
+   "at": "2026-12-03T05:09:16.565254Z",
+   "rc": 0,
+   "passed": 3458,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3842.0
+  },
+  {
+   "gate_log": "2026-12-02_SQ-176_squiddy_rules_on_two_more_consumer_filings_each_gets_its_fix_task_or_a_recorded_decline.gate.log",
+   "at": "2026-12-03T06:29:09.493827Z",
+   "rc": 0,
+   "passed": 3458,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3198.3
+  },
+  {
+   "gate_log": "2026-12-03_SQ-178R_sq178_lands_from_its_kept_branch_its_step_8_checked_by_the_condition_the_step_states.gate.log",
+   "at": "2026-12-04T02:26:19.036951Z",
+   "rc": 0,
+   "passed": 3560,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3632.7
+  },
+  {
+   "gate_log": "2026-12-03_SQ-190_sq180s_result_gets_its_for_critical_thinking_ai_section_and_its_return_is_filed.gate.log",
+   "at": "2026-12-04T06:16:20.069753Z",
+   "rc": 0,
+   "passed": 3563,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3964.5
+  },
+  {
+   "gate_log": "2026-12-03_SQ-191_sq183s_result_gets_its_for_critical_thinking_ai_section_and_its_return_is_filed.gate.log",
+   "at": "2026-12-04T07:36:49.257920Z",
+   "rc": 0,
+   "passed": 3563,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3467.4
+  },
+  {
+   "gate_log": "2026-12-05_SQ-196_squiddy_rules_on_five_filings_that_have_waited_with_no_answering_task.gate.log",
+   "at": "2026-12-05T04:13:13.165440Z",
+   "rc": 0,
+   "passed": 3618,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 4299.2
+  },
+  {
+   "gate_log": "2026-12-05_SQ-186R2_sq186_lands_from_its_kept_branch_its_spec_conflict_resolved_by_renumbering_it_0_80_0.gate.log",
+   "at": "2026-12-05T05:35:50.966207Z",
+   "rc": 0,
+   "passed": 3633,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 3916.5
+  },
+  {
+   "gate_log": "2026-12-05_REVIEW-011-F1R_review_011_f1_lands_from_its_kept_branch_its_merge_blocked_by_an_edit_of_its_task_file_on_main.gate.log",
+   "at": "2026-12-05T13:50:04.312521Z",
+   "rc": 0,
+   "passed": 3657,
+   "failed": 0,
+   "errors": 0,
+   "seconds": 5052.1
+  }
+ ]
+}

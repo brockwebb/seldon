@@ -1,0 +1,31 @@
+{
+ "_why": "SEL-189 step 3: per repository, the regexes that mark a test file as using a heavy fixture. Each comes from that repository's reading in ../work/<repo>_reading.md (the kinds that hold its seconds); a file is heavy when its current source matches any one. Edit here, not in growth_by_fixture.py.",
+ "factory": {
+  "child python process": "\\[\\s*(?:sys\\.executable|PY)\\s*,|command=sys\\.executable",
+  "scratch git repository": "(?s)[\"']git[\"'][^\\n]{0,80}?[\"']init[\"']|\\b_?g(?:it)?\\(\\s*(?:[^()\\n]*,\\s*)?[\"']init[\"']",
+  "SIGKILL resume": "SIGKILL",
+  "literal sleep >= 0.1 s": "time\\.sleep\\(\\s*(?:[1-9]|0?\\.\\d*[1-9])",
+  "real-tree scan": "\\.rglob\\(|event_log_of\\(|corpus/manifest\\.yaml|ls-files"
+ },
+ "critical-thinking-ai": {
+  "child process": "subprocess\\.(?:run|Popen|check_output|check_call|call)\\(",
+  "SIGKILL resume": "SIGKILL",
+  "real manifest": "corpus/manifest\\.yaml|\\bcommon\\.manifest\\(\\)|ROOT\\s*/\\s*c(?:fg)?\\[[\"']manifest[\"']\\]|load_manifest\\(|\\bMANIFEST\\b",
+  "ledger replay in process": "graph_state\\(|load_projection\\(|\\b(?:c|common15|ev\\.c|run\\.c)\\.Graph\\(|\\bev15\\.build\\(|\\bev\\.build\\(",
+  "primary checkout's served export": "primary_checkout\\(|served_exports\\(|SR\\.carries\\(|served_release\\.carries|home_ledger\\("
+ },
+ "hazbrief-mcp": {
+  "replay-once store": "from tests import replay_once|\\breplay_once\\.(?:brief|replayed)\\(|\\bR\\.(?:brief|replayed)\\(",
+  "fresh replay": "\\b(?:cli\\.)?replay_brief\\(|(?<![\\w.])assemble\\(|\\borchestrator\\.assemble\\(|\\bcli\\.main\\(",
+  "live BriefRun": "\\bBriefRun\\(",
+  "chrome": "\\brun_chrome\\(|\\bdump_live\\(|from tests\\.one_chrome import|xdist_group\\(\\s*[\"']chrome[\"']"
+ },
+ "squiddy": {
+  "git": "[\"']git[\"']\\s*,|\\bgit init\\b|[\"']clone[\"']|_git\\(|\\bgit_repo\\b",
+  "child process": "subprocess\\.(?:run|Popen|check_output|check_call|call)\\b|os\\.fork\\(|multiprocessing",
+  "factory run": "\\bfy\\.run\\(|\\bfactory\\.run\\(|\\bfy\\.main\\(",
+  "graph build": "write_graph|render_config|gen-pydantic|gen_pydantic|linkml|init_graph|from squiddy import init\\b|scaffold",
+  "neo4j": "\\bneo4j\\b|bolt://|GraphDatabase",
+  "nested pytest or kit pass": "[\"']pytest[\"']\\s*[,\\]]|pytest\\.main\\(|record_pass\\(|[\"']record-pass[\"']|-m[\"']\\s*,\\s*[\"']pytest"
+ }
+}

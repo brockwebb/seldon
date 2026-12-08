@@ -1,0 +1,258 @@
+{
+ "repo": "factory",
+ "junits": [
+  {
+   "meta": "2026-12-06_OODA-334_the_coordinators_check_in_found_2_changes_that_need_judgment.gate.20261206T164734Z-52c7efe4.p73024.meta.json",
+   "whole_suite": false,
+   "files_given": 10,
+   "tests_recorded": 114,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_OODA-334_the_coordinators_check_in_found_2_changes_that_need_judgment.gate.20261206T164734Z-52c7efe4.p73024.junit.xml",
+   "mtime": 1796575699.2399073
+  },
+  {
+   "meta": "2026-12-06_OODA-335_the_coordinators_check_in_found_1_changes_that_need_judgment.gate.20261206T173801Z-0f6c71ac.p91681.meta.json",
+   "whole_suite": false,
+   "files_given": 10,
+   "tests_recorded": 114,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_OODA-335_the_coordinators_check_in_found_1_changes_that_need_judgment.gate.20261206T173801Z-0f6c71ac.p91681.junit.xml",
+   "mtime": 1796578718.0795145
+  },
+  {
+   "meta": "2026-12-06_FAC-321_factorys_event_store_leaves_the_working_tree_by_the_cut_over_seldon_built.gate.20261206T174423Z-b2a54875.p422.meta.json",
+   "whole_suite": true,
+   "files_given": 0,
+   "tests_recorded": 2595,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_FAC-321_factorys_event_store_leaves_the_working_tree_by_the_cut_over_seldon_built.gate.20261206T174423Z-b2a54875.p422.junit.xml",
+   "mtime": 1796579519.886818
+  },
+  {
+   "meta": "2026-12-06_OODA-336_the_coordinators_check_in_found_1_changes_that_need_judgment.gate.20261206T181633Z-24d91ce4.p51534.meta.json",
+   "whole_suite": false,
+   "files_given": 10,
+   "tests_recorded": 114,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_OODA-336_the_coordinators_check_in_found_1_changes_that_need_judgment.gate.20261206T181633Z-24d91ce4.p51534.junit.xml",
+   "mtime": 1796581015.0393069
+  },
+  {
+   "meta": "2026-12-06_OODA-337_the_coordinators_check_in_found_5_changes_that_need_judgment.gate.20261206T182954Z-a96ab3c1.p64509.meta.json",
+   "whole_suite": false,
+   "files_given": 10,
+   "tests_recorded": 114,
+   "exitstatus": 0,
+   "workers": 1,
+   "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_OODA-337_the_coordinators_check_in_found_5_changes_that_need_judgment.gate.20261206T182954Z-a96ab3c1.p64509.junit.xml",
+   "mtime": 1796581825.1924677
+  }
+ ],
+ "whole_suite_junit": {
+  "meta": "2026-12-06_FAC-321_factorys_event_store_leaves_the_working_tree_by_the_cut_over_seldon_built.gate.20261206T174423Z-b2a54875.p422.meta.json",
+  "whole_suite": true,
+  "files_given": 0,
+  "tests_recorded": 2595,
+  "exitstatus": 0,
+  "workers": 1,
+  "junit": "/Users/brock/GitHub/factory/logs/dispatch/2026-12-06_FAC-321_factorys_event_store_leaves_the_working_tree_by_the_cut_over_seldon_built.gate.20261206T174423Z-b2a54875.p422.junit.xml",
+  "mtime": 1796579519.886818
+ },
+ "gate_runs_total": 262,
+ "last_gate_runs": [
+  {
+   "at": "2026-12-06T12:59:09.268406Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 448.077,
+   "task": "9d6b100d-0330-404e-87ad-1c631077e332",
+   "call_site": "merge_gate",
+   "reason": "no_slices"
+  },
+  {
+   "at": "2026-12-06T13:11:25.635767Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 194.197,
+   "task": "4133766e-70b7-4fa1-b204-5dc0b9a75bbd",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T13:25:31.647886Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 27.207,
+   "task": "d65f010f-9367-4e5e-a780-013086fbdc37",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T13:56:55.873833Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 643.563,
+   "task": "31603a19-c149-4485-88d6-b6feb8410d71",
+   "call_site": "merge_gate",
+   "reason": "requested: --full"
+  },
+  {
+   "at": "2026-12-06T14:10:41.681785Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 98.974,
+   "task": "dc09effa-ad90-41be-97b0-ed9d3bab1093",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T14:21:18.345008Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 407.768,
+   "task": "1a782d07-731e-4c5c-ba1f-e6545be63d42",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T14:38:15.814917Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 415.639,
+   "task": "d110b9ea-0be4-4645-8fd4-716160d3dff0",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T14:46:19.156584Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 26.22,
+   "task": "ab6961ee-2ae4-4d36-981c-6a2c38d3d31a",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T14:52:14.425334Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 290.401,
+   "task": "38fa5845-bd2f-4e85-93b1-d992953d1372",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T15:16:00.583563Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 47.342,
+   "task": "b04cae3b-4d84-4f83-b202-c7287af46de9",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T15:22:12.072266Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 382.823,
+   "task": "a4136656-0327-48c8-88d1-0e3810d16748",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T16:06:37.146473Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 27.73,
+   "task": "91d82920-caf5-4bc9-a9f4-021fcd727836",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T16:11:22.006913Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 567.237,
+   "task": "16eb2866-3719-4586-a23f-f81e1d2c5057",
+   "call_site": "merge_gate",
+   "reason": "requested: --full"
+  },
+  {
+   "at": "2026-12-06T16:27:16.513592Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 308.35,
+   "task": "34db9d1e-fec6-42fd-afc6-fefb4708d321",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T16:47:20.515596Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 360.083,
+   "task": "51a010a1-a58e-4f61-919e-98b7ba60aafd",
+   "call_site": "stop_gate",
+   "reason": "scoped: documents, lane"
+  },
+  {
+   "at": "2026-12-06T16:48:20.245675Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 45.543,
+   "task": "b7c1bd10-043b-4b03-9aba-286947e2e6d1",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T17:38:39.478482Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 37.967,
+   "task": "94ace11c-8308-477d-a9a1-ab3b47ec8d69",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T17:52:01.698286Z",
+   "tier": "full",
+   "outcome": "pass",
+   "seconds": 458.002,
+   "task": "e5e311c8-2521-48c9-8fa8-4f9017cc088a",
+   "call_site": "merge_gate",
+   "reason": "requested: --full"
+  },
+  {
+   "at": "2026-12-06T18:16:55.742575Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 22.439,
+   "task": "16f9e26b-09a8-4fb0-9d45-356e85ecd8e5",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  },
+  {
+   "at": "2026-12-06T18:30:26.388094Z",
+   "tier": "scoped",
+   "outcome": "pass",
+   "seconds": 31.376,
+   "task": "3f7d0ddf-1e95-4d24-9c04-d94d57177197",
+   "call_site": "stop_gate",
+   "reason": "scoped: lane"
+  }
+ ],
+ "last_gate_seconds": {
+  "n": 20,
+  "median": 242.299,
+  "min": 22.439,
+  "max": 643.563,
+  "by_tier": {
+   "full": 512.6195,
+   "scoped": 73.158
+  }
+ }
+}

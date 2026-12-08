@@ -1,0 +1,745 @@
+{
+ "repo": "critical-thinking-ai",
+ "junits": [
+  "2026-12-06_CTAI-089_the_merge_gate_runs_what_a_change_touched_by_declared_slices_as_factory_fac312_did_and_the_whole_suite_runs_on_main_on_a_schedule.gate.20261206T170302Z-83a5058b.p41332.junit.xml"
+ ],
+ "tests": 1010,
+ "files": 91,
+ "test_seconds": 1519.0,
+ "top10pct_tests": 101,
+ "top10pct_tests_seconds": 1434.3,
+ "top10pct_tests_share": 0.944,
+ "top10pct_files": 9,
+ "top10pct_files_share": 0.549,
+ "median_test_s": 0.026,
+ "files_ranked": [
+  {
+   "file": "tests/test_ctai014.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 153.58,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai066.py",
+   "exists": true,
+   "tests": 11,
+   "seconds": 132.74,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review010f1.py",
+   "exists": true,
+   "tests": 20,
+   "seconds": 123.58,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai065.py",
+   "exists": true,
+   "tests": 13,
+   "seconds": 101.47,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review009f1.py",
+   "exists": true,
+   "tests": 23,
+   "seconds": 82.62,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review009f2.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 68.28,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai029.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 63.58,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai057.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 58.25,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review003f1_ctai009.py",
+   "exists": true,
+   "tests": 31,
+   "seconds": 50.46,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai030.py",
+   "exists": true,
+   "tests": 3,
+   "seconds": 50.07,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai034.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 48.91,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai047.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 47.9,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review002f1_scope_search_seeds_and_entries.py",
+   "exists": true,
+   "tests": 34,
+   "seconds": 38.61,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review002f1r_jasa_item_retired_and_released.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 36.52,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai067.py",
+   "exists": true,
+   "tests": 7,
+   "seconds": 35.03,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai062.py",
+   "exists": true,
+   "tests": 7,
+   "seconds": 34.82,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai022.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 29.05,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai052.py",
+   "exists": true,
+   "tests": 10,
+   "seconds": 21.98,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai072.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 21.93,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai009.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 21.3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_claim_link_gate.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 20.95,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai033.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 20.58,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai056.py",
+   "exists": true,
+   "tests": 12,
+   "seconds": 20.36,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review004f1_ctai011.py",
+   "exists": true,
+   "tests": 25,
+   "seconds": 18.04,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai015.py",
+   "exists": true,
+   "tests": 22,
+   "seconds": 15.64,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review005f1_ctai014.py",
+   "exists": true,
+   "tests": 32,
+   "seconds": 14.67,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review002f2_ctai006r_scripts.py",
+   "exists": true,
+   "tests": 18,
+   "seconds": 14.16,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai046.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 12.86,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai036.py",
+   "exists": true,
+   "tests": 10,
+   "seconds": 12.34,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai041.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 11.12,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review005f2.py",
+   "exists": true,
+   "tests": 64,
+   "seconds": 10.27,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai011.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 10.03,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai007_fetch_checkpoint.py",
+   "exists": true,
+   "tests": 3,
+   "seconds": 9.62,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review007f2.py",
+   "exists": true,
+   "tests": 38,
+   "seconds": 8.12,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai004_verify_checkpoint.py",
+   "exists": true,
+   "tests": 1,
+   "seconds": 6.88,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review003f2_ctai007_ctai010_scripts.py",
+   "exists": true,
+   "tests": 27,
+   "seconds": 6.22,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai039.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 5.71,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f2_portability.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 5.08,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai061.py",
+   "exists": true,
+   "tests": 12,
+   "seconds": 4.73,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review004f2_ctai011_ctai012_ctai019.py",
+   "exists": true,
+   "tests": 21,
+   "seconds": 4.61,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai050.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 4.45,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review007f1_verdicts_and_checks.py",
+   "exists": true,
+   "tests": 22,
+   "seconds": 3.98,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai026.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 3.53,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai082.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 3.02,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai070.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 2.98,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai081.py",
+   "exists": true,
+   "tests": 15,
+   "seconds": 2.98,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review001f2_one_off_scripts.py",
+   "exists": true,
+   "tests": 42,
+   "seconds": 2.98,
+   "failed": 0,
+   "skipped": 1
+  },
+  {
+   "file": "tests/test_ctai063.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 2.57,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai088.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 2.32,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai069.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 2.08,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai074.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 2.08,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_ctai029.py",
+   "exists": true,
+   "tests": 13,
+   "seconds": 2.06,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review012f2.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 2.04,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review008f2.py",
+   "exists": true,
+   "tests": 22,
+   "seconds": 2.01,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai035.py",
+   "exists": true,
+   "tests": 10,
+   "seconds": 2.01,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai037.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 1.97,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai031.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 1.78,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai064.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 1.64,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review011f2.py",
+   "exists": true,
+   "tests": 20,
+   "seconds": 1.59,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai080.py",
+   "exists": true,
+   "tests": 11,
+   "seconds": 1.47,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai055.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 1.44,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f2_one_off_writers.py",
+   "exists": true,
+   "tests": 22,
+   "seconds": 1.42,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review001_extract_ceilings_hold_across_resumes.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 1.38,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai079.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 1.31,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai038.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 1.3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review001f1_verifier_and_verdicts.py",
+   "exists": true,
+   "tests": 18,
+   "seconds": 1.24,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review008f1.py",
+   "exists": true,
+   "tests": 30,
+   "seconds": 1.18,
+   "failed": 0,
+   "skipped": 11
+  },
+  {
+   "file": "tests/test_ctai058.py",
+   "exists": true,
+   "tests": 18,
+   "seconds": 1.02,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review012f1.py",
+   "exists": true,
+   "tests": 9,
+   "seconds": 0.9,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_inbox_records.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 0.85,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review007f1_served_release.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 0.82,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f2_served_release.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 0.69,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review011f1.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 0.58,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai059.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 0.46,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_quality_page_splice.py",
+   "exists": true,
+   "tests": 7,
+   "seconds": 0.4,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_claim_link_reports.py",
+   "exists": true,
+   "tests": 8,
+   "seconds": 0.28,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai028.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 0.24,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_ctai026_ctai027.py",
+   "exists": true,
+   "tests": 15,
+   "seconds": 0.22,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006_remove_inputs_never_deletes_the_shared_parse_store.py",
+   "exists": true,
+   "tests": 1,
+   "seconds": 0.19,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai027.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 0.16,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f2_verifier_and_candidates.py",
+   "exists": true,
+   "tests": 10,
+   "seconds": 0.13,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f1_ctai030_run_and_draw.py",
+   "exists": true,
+   "tests": 7,
+   "seconds": 0.12,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review006f2_ctai039_page_and_held_text.py",
+   "exists": true,
+   "tests": 5,
+   "seconds": 0.09,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai044.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 0.08,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review008_void_admission_never_cuts_another_writers_lines.py",
+   "exists": true,
+   "tests": 3,
+   "seconds": 0.07,
+   "failed": 0,
+   "skipped": 3
+  },
+  {
+   "file": "tests/test_ctai004_scope.py",
+   "exists": true,
+   "tests": 3,
+   "seconds": 0.06,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai005_verdicts.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 0.04,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai054.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 0.03,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai051.py",
+   "exists": true,
+   "tests": 4,
+   "seconds": 0.03,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_review003_admit_never_overwrites_a_held_copy.py",
+   "exists": true,
+   "tests": 2,
+   "seconds": 0.01,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "tests/test_ctai004_verdicts.py",
+   "exists": true,
+   "tests": 6,
+   "seconds": 0.01,
+   "failed": 0,
+   "skipped": 0
+  }
+ ]
+}
