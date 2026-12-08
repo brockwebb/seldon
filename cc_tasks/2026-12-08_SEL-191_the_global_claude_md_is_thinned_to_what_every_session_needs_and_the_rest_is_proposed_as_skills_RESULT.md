@@ -134,4 +134,5 @@ All in `docs/evidence/sel191/`:
 
 - **Model calls by tools:** two headless `claude -p` prompt-audit runs. The CLI's text output does not report their
   tokens.
-- **This session:** see the `part_complete` line below.
+- **This session:** at Part A's `part_complete` (`048c8757`), 190,525 tokens and 1,424 s of wall time, against an
+  estimate of 0.6M.
