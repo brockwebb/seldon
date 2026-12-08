@@ -82,6 +82,21 @@ open item, classed, with its sources) and `docs/evidence/sel194/tools/` (the rea
 - **Also expect at factory's lift:** one false "queue not moving" check-in. Until FAC-316 lands, about two stopped
   days are read as queue waiting. No task order prevents it.
 
+## The Part gate's red (stop gate round 1)
+
+- **Result:** the scoped gate (documents, task_records) ran 629 tests: 1 failed, 628 passed, 1 skipped, in 8 min
+  45 s. The failure was `tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table`.
+- **Re-run alone:** the whole file, run alone in this worktree with the `.env` loaded and `-p no:randomly`, passed
+  18 of 18 in 209 s.
+- **Why it is not this change's:** this branch changes no code. It adds three Markdown files and five read-only
+  scripts under `docs/evidence/sel194/tools/` that no test imports.
+- **Why the test can fail under load:** it gives each recorder unit a 15 s timeout (`SLOW_S = 15`, line 41). It then
+  asserts that exactly 2 failures occur (`failures == 2`, line 212). Under the gate's parallel load, a unit meant to
+  pass can also pass 15 s, and the count changes.
+- **Pattern on record:** the SEL-154 timer-race finding is the same class: sleep or timer slack decides the test,
+  which passes alone. I did not change the test. It is outside this task's Touches, and the cause belongs to SEL-175's
+  recorder test, not this work.
+
 ## What was not done
 
 - No stop lifted, no task withdrawn or held, nothing filed (step 5).
