@@ -1,0 +1,1331 @@
+{
+ "per_file": {
+  "test_dispatch_launch": {
+   "wall": 348.1823196411133,
+   "tests": 35,
+   "counts": {
+    "calls": 2789,
+    "writes": 419,
+    "reads": 2370,
+    "first": 1329,
+    "repeat": 1029,
+    "repeat_same_proc": 1029,
+    "changed": 12
+   },
+   "seconds": {
+    "calls": 115.84199810028076,
+    "writes": 73.62171721458435,
+    "reads": 42.22028088569641,
+    "repeat": 18.472790479660034,
+    "repeat_same_proc": 18.472790479660034,
+    "changed": 0.2164618968963623
+   }
+  },
+  "test_dispatch_parallel": {
+   "wall": 341.7049124240875,
+   "tests": 15,
+   "counts": {
+    "calls": 3807,
+    "writes": 455,
+    "reads": 3352,
+    "first": 2015,
+    "repeat": 1310,
+    "repeat_same_proc": 1116,
+    "changed": 27
+   },
+   "seconds": {
+    "calls": 164.13066959381104,
+    "writes": 106.09382820129395,
+    "reads": 58.03684139251709,
+    "repeat": 22.31092643737793,
+    "repeat_same_proc": 18.968334913253784,
+    "changed": 0.5829610824584961
+   }
+  },
+  "test_sel024_gate_record": {
+   "wall": 133.87038373947144,
+   "tests": 24,
+   "counts": {
+    "calls": 1284,
+    "writes": 359,
+    "reads": 925,
+    "first": 806,
+    "repeat": 108,
+    "repeat_same_proc": 103,
+    "changed": 11
+   },
+   "seconds": {
+    "calls": 67.47382831573486,
+    "writes": 51.74896955490112,
+    "reads": 15.72485876083374,
+    "repeat": 1.8469207286834717,
+    "repeat_same_proc": 1.7715675830841064,
+    "changed": 0.2463088035583496
+   }
+  },
+  "test_sel054_identity_and_controls": {
+   "wall": 365.3350639343262,
+   "tests": 21,
+   "counts": {
+    "calls": 561,
+    "writes": 163,
+    "reads": 398,
+    "first": 312,
+    "repeat": 82,
+    "repeat_same_proc": 82,
+    "changed": 4
+   },
+   "seconds": {
+    "calls": 31.929174661636353,
+    "writes": 23.712363481521606,
+    "reads": 8.216811180114746,
+    "repeat": 1.9042036533355713,
+    "repeat_same_proc": 1.9042036533355713,
+    "changed": 0.2848639488220215
+   }
+  },
+  "test_sel098_kept_hold": {
+   "wall": 205.24988436698914,
+   "tests": 13,
+   "counts": {
+    "calls": 1351,
+    "writes": 216,
+    "reads": 1135,
+    "first": 613,
+    "repeat": 512,
+    "repeat_same_proc": 439,
+    "changed": 10
+   },
+   "seconds": {
+    "calls": 64.80170440673828,
+    "writes": 43.794572830200195,
+    "reads": 21.007131576538086,
+    "repeat": 9.34478211402893,
+    "repeat_same_proc": 7.975434064865112,
+    "changed": 0.22106027603149414
+   }
+  }
+ },
+ "total": {
+  "counts": {
+   "calls": 9792,
+   "writes": 1612,
+   "reads": 8180,
+   "first": 5075,
+   "repeat": 3041,
+   "repeat_same_proc": 2769,
+   "changed": 64
+  },
+  "seconds": {
+   "calls": 444.1773750782013,
+   "writes": 298.9714512825012,
+   "reads": 145.20592379570007,
+   "repeat": 53.87962341308594,
+   "repeat_same_proc": 49.09233069419861,
+   "changed": 1.5516560077667236
+  },
+  "wall": 1394.3425641059875
+ },
+ "by_signature": [
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --path-format=absolute --git-common-dir",
+   "n": 1320,
+   "s": 23.030994176864624,
+   "tests": 37,
+   "same_proc": 1053,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1320
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --abbrev-ref HEAD",
+   "n": 238,
+   "s": 4.306175947189331,
+   "tests": 49,
+   "same_proc": 237,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 238
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain -z",
+   "n": 207,
+   "s": 3.9603769779205322,
+   "tests": 29,
+   "same_proc": 207,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 207
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "--no-optional-locks status --porcelain",
+   "n": 203,
+   "s": 3.9569568634033203,
+   "tests": 47,
+   "same_proc": 203,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 203
+   }
+  },
+  {
+   "verb": "check-ignore",
+   "sig": "-C <tmp>/proj check-ignore -q -- seldon_events.jsonl",
+   "n": 151,
+   "s": 2.4643607139587402,
+   "tests": 49,
+   "same_proc": 151,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 151
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get core.hooksPath",
+   "n": 112,
+   "s": 1.6284034252166748,
+   "tests": 52,
+   "same_proc": 112,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 112
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse HEAD",
+   "n": 82,
+   "s": 1.574998140335083,
+   "tests": 30,
+   "same_proc": 82,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 82
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "--no-optional-locks status --porcelain -z --untracked-files=all",
+   "n": 45,
+   "s": 0.7471873760223389,
+   "tests": 16,
+   "same_proc": 45,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 45
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t1.md",
+   "n": 37,
+   "s": 0.5872349739074707,
+   "tests": 13,
+   "same_proc": 37,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 37
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify --quiet HEAD^{commit}",
+   "n": 35,
+   "s": 0.683741569519043,
+   "tests": 26,
+   "same_proc": 35,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 35
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "-C <tmp>/proj rev-parse --show-toplevel",
+   "n": 34,
+   "s": 0.5152482986450195,
+   "tests": 14,
+   "same_proc": 34,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 34
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain --ignored",
+   "n": 32,
+   "s": 0.6749389171600342,
+   "tests": 25,
+   "same_proc": 32,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 32
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base HEAD <sha>",
+   "n": 30,
+   "s": 0.5858955383300781,
+   "tests": 19,
+   "same_proc": 30,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 30
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> HEAD",
+   "n": 29,
+   "s": 0.505622148513794,
+   "tests": 18,
+   "same_proc": 29,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 29
+   }
+  },
+  {
+   "verb": "check-ignore",
+   "sig": "check-ignore -q -- .claude/worktrees/cli-named",
+   "n": 27,
+   "s": 0.4392275810241699,
+   "tests": 15,
+   "same_proc": 27,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 27
+   }
+  },
+  {
+   "verb": "ls-tree",
+   "sig": "ls-tree -r -l -z main",
+   "n": 27,
+   "s": 0.5214071273803711,
+   "tests": 15,
+   "same_proc": 27,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 27
+   }
+  },
+  {
+   "verb": "rev-list",
+   "sig": "rev-list --count @{u}..HEAD",
+   "n": 24,
+   "s": 0.37085747718811035,
+   "tests": 9,
+   "same_proc": 24,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 24
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse HEAD^{tree}",
+   "n": 23,
+   "s": 0.42478275299072266,
+   "tests": 18,
+   "same_proc": 23,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 23
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --show-scope --get core.hooksPath",
+   "n": 22,
+   "s": 0.3655581474304199,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get seldon.python",
+   "n": 22,
+   "s": 0.3304569721221924,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "-C <tmp>/proj rev-parse --git-path hooks",
+   "n": 22,
+   "s": 0.3286149501800537,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get extensions.worktreeConfig",
+   "n": 22,
+   "s": 0.328671932220459,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --worktree --get core.hooksPath",
+   "n": 22,
+   "s": 0.33483171463012695,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --local --get core.hooksPath",
+   "n": 22,
+   "s": 0.3271660804748535,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "worktree",
+   "sig": "-C <tmp>/proj worktree list --porcelain",
+   "n": 22,
+   "s": 0.32796740531921387,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "-C <tmp>/proj ls-files --error-unmatch .githooks/pre-commit",
+   "n": 22,
+   "s": 0.34469032287597656,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 22
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/b.md",
+   "n": 16,
+   "s": 0.25685977935791016,
+   "tests": 9,
+   "same_proc": 16,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 16
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify --quiet main^{commit}",
+   "n": 15,
+   "s": 0.2378978729248047,
+   "tests": 10,
+   "same_proc": 14,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 15
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain -- .gitattributes",
+   "n": 13,
+   "s": 0.23191380500793457,
+   "tests": 4,
+   "same_proc": 13,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 13
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- seldon_events.jsonl",
+   "n": 13,
+   "s": 0.5601801872253418,
+   "tests": 8,
+   "same_proc": 13,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 13
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/a.md",
+   "n": 12,
+   "s": 0.1766951084136963,
+   "tests": 12,
+   "same_proc": 12,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 12
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- RED cc_tasks/k_RESULT.md shared.txt",
+   "n": 12,
+   "s": 0.1924426555633545,
+   "tests": 3,
+   "same_proc": 12,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 12
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/m_RESULT.md out/m.txt shared.txt",
+   "n": 10,
+   "s": 0.20897793769836426,
+   "tests": 2,
+   "same_proc": 10,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 10
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify -q refs/heads/worktree-k",
+   "n": 8,
+   "s": 0.15202999114990234,
+   "tests": 3,
+   "same_proc": 8,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 8
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base <sha> refs/heads/worktree-k",
+   "n": 8,
+   "s": 0.20373320579528809,
+   "tests": 3,
+   "same_proc": 8,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 8
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> refs/heads/worktree-k",
+   "n": 8,
+   "s": 0.18167972564697266,
+   "tests": 3,
+   "same_proc": 8,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 8
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --path-format=absolute --show-toplevel --git-common-dir",
+   "n": 5,
+   "s": 0.18966412544250488,
+   "tests": 5,
+   "same_proc": 5,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 5
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/k.md",
+   "n": 5,
+   "s": 0.0729978084564209,
+   "tests": 3,
+   "same_proc": 5,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 5
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t1_RESULT.md",
+   "n": 4,
+   "s": 0.06091952323913574,
+   "tests": 4,
+   "same_proc": 4,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 4
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/T-ctl.md",
+   "n": 4,
+   "s": 0.12198662757873535,
+   "tests": 1,
+   "same_proc": 4,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 4
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t1_RESULT.md",
+   "n": 3,
+   "s": 0.04276919364929199,
+   "tests": 3,
+   "same_proc": 3,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 3
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t2.md",
+   "n": 3,
+   "s": 0.17084836959838867,
+   "tests": 1,
+   "same_proc": 3,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 3
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-k:cc_tasks/k_RESULT.md",
+   "n": 3,
+   "s": 0.0454411506652832,
+   "tests": 3,
+   "same_proc": 3,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 3
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/n_RESULT.md out/n.txt",
+   "n": 3,
+   "s": 0.044080257415771484,
+   "tests": 1,
+   "same_proc": 3,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 3
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t6.md",
+   "n": 2,
+   "s": 0.0361328125,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> <sha>",
+   "n": 2,
+   "s": 0.0331268310546875,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md out/a.txt",
+   "n": 2,
+   "s": 0.027469873428344727,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/b_RESULT.md out/b.txt",
+   "n": 2,
+   "s": 0.029029130935668945,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/x.md",
+   "n": 2,
+   "s": 0.03610110282897949,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/bad.md",
+   "n": 2,
+   "s": 0.028421878814697266,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/m.md",
+   "n": 2,
+   "s": 0.03328108787536621,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/z.md",
+   "n": 2,
+   "s": 0.030173063278198242,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 2
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show HEAD:seldon_events.jsonl",
+   "n": 1,
+   "s": 0.018208026885986328,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t2_RESULT.md",
+   "n": 1,
+   "s": 0.01689910888671875,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t3.md",
+   "n": 1,
+   "s": 0.013798952102661133,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t3_RESULT.md",
+   "n": 1,
+   "s": 0.014406919479370117,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t4.md",
+   "n": 1,
+   "s": 0.015242815017700195,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t4_RESULT.md",
+   "n": 1,
+   "s": 0.01264500617980957,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t5.md",
+   "n": 1,
+   "s": 0.019428014755249023,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t7.md",
+   "n": 1,
+   "s": 0.013673067092895508,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t7_RESULT.md",
+   "n": 1,
+   "s": 0.018093109130859375,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t9.md",
+   "n": 1,
+   "s": 0.013477087020874023,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t9_RESULT.md",
+   "n": 1,
+   "s": 0.01714491844177246,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t10.md",
+   "n": 1,
+   "s": 0.015392065048217773,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/r.md",
+   "n": 1,
+   "s": 0.013628005981445312,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/x_RESULT.md out/x.txt seldon_events.jsonl",
+   "n": 1,
+   "s": 0.012942075729370117,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/b_RESULT.md out/b/1.txt",
+   "n": 1,
+   "s": 0.013194084167480469,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.013133049011230469,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-a:cc_tasks/a_RESULT.md",
+   "n": 1,
+   "s": 0.020174026489257812,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md",
+   "n": 1,
+   "s": 0.013922929763793945,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md out/a/1.txt",
+   "n": 1,
+   "s": 0.013487100601196289,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/r show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.017642974853515625,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "cat-file",
+   "sig": "-C <tmp>/r cat-file -e <sha>^{commit}",
+   "n": 1,
+   "s": 0.04227709770202637,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_recorded.md",
+   "n": 1,
+   "s": 0.016130924224853516,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_recorded_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.014127969741821289,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_discard.md",
+   "n": 1,
+   "s": 0.014104843139648438,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_discard_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.016510963439941406,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_discard show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.016392946243286133,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_unrecorded_fail.md",
+   "n": 1,
+   "s": 0.01217794418334961,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_unrecorded_fail_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.01437520980834961,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_unrecorded_none.md",
+   "n": 1,
+   "s": 0.017199039459228516,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_unrecorded_none_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.014628887176513672,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_unrecorded_none show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.01497507095336914,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-sel024_unrecorded_none:cc_tasks/sel024_unrecorded_none_RESULT.md",
+   "n": 1,
+   "s": 0.015698909759521484,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_undeclared.md",
+   "n": 1,
+   "s": 0.01355600357055664,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_undeclared_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.017551898956298828,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_regate_lock.md",
+   "n": 1,
+   "s": 0.011868000030517578,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --show-toplevel",
+   "n": 1,
+   "s": 0.014847040176391602,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base HEAD main",
+   "n": 1,
+   "s": 0.015208959579467773,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "log",
+   "sig": "log --merges --abbrev=8 --format=%H%x00%h%x00%s <sha>..HEAD",
+   "n": 1,
+   "s": 0.017702102661132812,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-sel024_regate_lock:cc_tasks/sel024_regate_lock_RESULT.md",
+   "n": 1,
+   "s": 0.015012979507446289,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_regate_lock_RESULT.md ledger/passes.jsonl out/work.txt",
+   "n": 1,
+   "s": 0.01197195053100586,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.01426076889038086,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "cat-file",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock cat-file -e <sha>^{commit}",
+   "n": 1,
+   "s": 0.015879154205322266,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock diff --name-only --no-renames <sha> <sha> -- out fix",
+   "n": 1,
+   "s": 0.014848947525024414,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/T-hive.md",
+   "n": 1,
+   "s": 0.015758991241455078,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/T-hive_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.0198519229888916,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/T-ctl_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.015828847885131836,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- ledger.jsonl shared.txt",
+   "n": 1,
+   "s": 0.01460409164428711,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/n.md",
+   "n": 1,
+   "s": 0.06451797485351562,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "(no seldon frame)": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+primary_checkout outside a pass (one git call): n=300 median 15.7 ms, p10 13.8 ms, p90 20.7 ms; inside a pass, remembered: median 90 us; load 5.1

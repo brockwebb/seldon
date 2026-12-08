@@ -20,7 +20,9 @@ if _log:
         while f is not None:
             co = f.f_code
             fn = co.co_filename
-            if "/seldon/" in fn and "/tests/" not in fn and "/sel192/" not in fn:
+            # `/sel192/tools/`, not `/sel192/`: the branch run's archive copy lived under /tmp/sel192/ and the
+            # wider filter dropped every frame of it (recorded in before_after.md).
+            if "/seldon/" in fn and "/tests/" not in fn and "/sel192/tools/" not in fn:
                 if len(out) < 14:
                     out.append(f"{fn.rsplit('/seldon/', 1)[1]}:{co.co_name}:{f.f_lineno}")
                 if co.co_name in _PASS:

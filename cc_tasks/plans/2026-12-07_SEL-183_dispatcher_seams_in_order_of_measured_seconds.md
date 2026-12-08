@@ -116,6 +116,16 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
 - **Hypothesis.** Step 1 finds at least a third of the calls repeat a question already answered in the same state. If
   so, step 2 saves **at least 7 % of the five files' time**.
 - **Refuted if** step 1 finds fewer than 15 % repeats. In that case step 2 is not built, and the seam's RESULT says so.
+- **Landed (SEL-192, measured; `docs/evidence/sel192/repeats.md`, `before_after.md`).**
+  - **Step 1 holds.** 45.4 % of 12,606 git calls repeat a question already answered in the same state (5,718
+    repeats). 66 % of the repeats are one question: `worktree.anchor` asks for the git common directory every time
+    `config_path` resolves a state file. The repeats are cheap, about 16 ms each, 98 s in all.
+  - **Step 2 was built for the invariant facts only.** `seldon/core/workspace_port.py` makes a pass ask a path's
+    common directory and top level once. It removed **2,814 calls (22.3 %)**, estimated at **44 s, 3.8 %** of the
+    five files' 1,171 test-seconds (one asking timed at 15.7 ms). No test's outcome changed (0 of 126).
+  - **The 7 % does not hold, and could not.** Every in-pass repeat together is about 5.7 %. The state questions
+    (`status`, `rev-parse HEAD`) are not remembered, because 63 of their answers moved without a git write.
+  - Left for later, measured: seven `tree_state(...)["branch"]` call sites that run a `status` they discard.
 
 ### 4. Launch planning (rule; the rule exists). Size: S. The first *rule* seam.
 
@@ -196,4 +206,5 @@ gate, and a similar share from a selected gate, because selection does not chang
 total is a sum of untested hypotheses. Each seam's measured result replaces its line. Item 1 has landed (SEL-184):
 its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured per-file probe share of 0 %. Item 2
 has landed (SEL-187): its 1,700 to 1,900 is replaced by an estimated 240 to 750, because `make_project` builds 522
-projects, not about 1,360.
+projects, not about 1,360. Item 3 has landed (SEL-192). It was not in the total; it adds an estimated 3.8 % of the
+five files, about 44 test-seconds there.

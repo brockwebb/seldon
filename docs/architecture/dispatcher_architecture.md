@@ -27,6 +27,13 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
   - **record**: the event store and the pass's journals (today: `seldon.core.events`, the state files beside the lease);
   - **workspace**: the repository, its worktrees and the files in them, including the registers and configuration the
     pass reads (today: `git` calls in `core/dispatch.py`, `core/worktree.py`, `core/reconcile.py`, `qc.parallel_records`);
+    **exists since SEL-192 (seam 3), as the pass's memory of two invariant facts:** `seldon/core/workspace_port.py`.
+    Inside `pass_scope()`, which `dispatch once` opens around its whole pass, a path's git common directory
+    (`worktree.primary_checkout`) and top level (`hooks.toplevel`) are asked of git once per path. Outside a pass every
+    asking goes to git as before. Only questions whose answer is fixed while the path exists may be remembered. State
+    questions (`status`, `rev-parse HEAD`) are not, because Part A saw their answers move with no git write in between
+    (`docs/evidence/sel192/repeats.md`). There is no stand-in yet. Tests:
+    `tests/test_sel192_a_pass_asks_a_paths_repository_once.py`.
   - **sessions**: start, watch, stop and probe child processes (today: `_run`, the gate runner, `controls.try_limits`).
     **Exists since SEL-184 (seam 1), one operation wide:** `seldon/core/sessions_port.py`, `Sessions.try_limits`.
     The real adapter is `controls.try_limits` (a child per plant); the stand-in runs the same plants through the
