@@ -29,6 +29,8 @@ import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 
+from seldon.core import workspace_port as WP
+
 #: The primary checkout's absolute path, set in every worktree session's environment. A
 #: non-Python tool reads it; Python code may call :func:`primary_checkout`, which derives the
 #: same path from git and needs no environment.
@@ -58,7 +60,8 @@ def primary_checkout(path: Path) -> Path:
         WorktreeError: `path` is not in a git work tree, or the repository's git directory is
             not a `.git` directory inside a checkout (a bare repository has no primary).
     """
-    r = git(Path(path), "rev-parse", "--path-format=absolute", "--git-common-dir")
+    # SEL-192: inside a pass the answer is asked once per path (`workspace_port`); outside one, every time.
+    r = WP.remembered(path, WP.COMMON_DIR, lambda: git(Path(path), *WP.COMMON_DIR))
     if r.returncode != 0:
         raise WorktreeError(f"{path} is not inside a git work tree: {r.stderr.strip()}")
     common = Path(r.stdout.strip())

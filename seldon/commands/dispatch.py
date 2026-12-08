@@ -51,6 +51,7 @@ from seldon.core import qc
 from seldon.core import dispatch as D
 from seldon.core import instruction_context as IC
 from seldon.core import stations as QS
+from seldon.core import workspace_port as WP
 from seldon.core import worktree as WT
 from seldon.core.artifacts import transition_task
 from seldon.core.events import append_event, make_event
@@ -993,6 +994,14 @@ def dispatch_once(dry_run):
     "disabled" and "STOP file present" — the same contract the burn's cap exhaustion has, so
     launchd does not learn to treat a healthy no-op as a failure.
     """
+    # SEL-192 (AD-041 seam 3): the whole pass runs inside the workspace port's pass scope, so a path's repository
+    # facts (its common directory, its top level) are asked of git once per pass, not once per state file resolved.
+    with WP.pass_scope():
+        return _dispatch_once(dry_run)
+
+
+def _dispatch_once(dry_run):
+    """The body of `dispatch once`, run inside `workspace_port.pass_scope()`."""
     project_dir, config, driver, database, domain_config, session_id = _open_project()
     try:
         # SEL-176 (AD-037-R32): a value only a newer release reads is recorded, and seldon's own pass promotes that

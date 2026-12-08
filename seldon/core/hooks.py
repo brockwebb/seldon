@@ -84,6 +84,8 @@ from typing import Iterable, Optional
 
 import yaml
 
+from seldon.core import workspace_port as WP
+
 #: The tracked hooks directory, relative to the top of the working tree.
 HOOKS_DIR = ".githooks"
 #: The hook this module installs.
@@ -200,7 +202,8 @@ def _git(repo: Path, *args: str, check: bool = True, input_bytes: bytes | None =
 
 def toplevel(path: Path) -> Path:
     """The top of the working tree containing `path`."""
-    return Path(_git(Path(path), "rev-parse", "--show-toplevel").stdout.strip())
+    # SEL-192: inside a pass the answer is asked once per path (`workspace_port`); outside one, every time.
+    return Path(WP.remembered(path, WP.TOPLEVEL, lambda: _git(Path(path), *WP.TOPLEVEL)).stdout.strip())
 
 
 # ---------------------------------------------------------------------------------- install
