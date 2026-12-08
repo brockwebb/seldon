@@ -1,0 +1,5 @@
+___ test_a_failed_template_build_fails_every_asking_test_with_its_own_cause ____
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6570/test_a_failed_template_build_f0')
+    def test_a_failed_template_build_fails_every_asking_test_with_its_own_cause(tmp_path, monkeypatch):
+E           FileExistsError: [Errno 17] File exists: '/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon_scaffold_templates_wir4wiul/t0/proj/cc_tasks'
+FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_failed_template_build_fails_every_asking_test_with_its_own_cause

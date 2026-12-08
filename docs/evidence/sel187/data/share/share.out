@@ -1,0 +1,9 @@
+before test_sel024_gate_record rc=0 wall=313.9s
+after test_sel024_gate_record rc=0 wall=313.9s
+before test_sel184_the_probes_stand_in_gives_the_real_probes_result rc=0 wall=134.8s
+after test_sel184_the_probes_stand_in_gives_the_real_probes_result rc=0 wall=134.8s
+before test_sel098_kept_hold rc=0 wall=209.8s
+after test_sel098_kept_hold rc=0 wall=209.8s
+before test_dispatch_parallel rc=0 wall=414.0s
+after test_dispatch_parallel rc=0 wall=414.0s
+SHARE DONE

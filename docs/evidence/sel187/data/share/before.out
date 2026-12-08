@@ -1,0 +1,9 @@
+before: ee6b1317 -> /tmp/sel187/before/tree
+before test_dispatch_launch rc=0 wall=366.2s load=8.4
+before test_dispatch_parallel rc=0 wall=578.8s load=6.4
+before test_sel054_identity_and_controls rc=0 wall=434.2s load=11.1
+before test_sel098_kept_hold rc=0 wall=325.2s load=14.9
+before test_sel024_gate_record rc=0 wall=265.2s load=7.3
+before test_sel184_the_probes_stand_in_gives_the_real_probes_result rc=0 wall=146.1s load=12.5
+before test_dispatch_serial_transcript rc=0 wall=118.5s load=10.2
+before DONE

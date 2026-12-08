@@ -168,6 +168,25 @@ def test_an_option_the_template_does_not_cover_builds_as_today(tmp_path):
     assert SP.for_project(p) is SP.STAND_IN
 
 
+def test_a_failed_template_build_fails_every_asking_test_with_its_own_cause(tmp_path, monkeypatch):
+    """Found by the step-5 seeds: a template build that fails is not kept, and the next test's attempt fails with the
+    same cause, not with the first attempt's half-built directory (`FileExistsError`), so each failing test still
+    names the break. Once the break is gone, the next call builds the template and copies it."""
+    opts = {"dispatch_extra": {"merge_attempts": 7}}
+    assert S.template_covers(tmp_path, **opts)
+
+    def broken(p):
+        raise RuntimeError("SEL187_BROKEN_BUILD")
+    monkeypatch.setattr(S, "install_commit_gate", broken)
+    for n in (1, 2):
+        with pytest.raises(RuntimeError, match="SEL187_BROKEN_BUILD"):
+            S.make_project(tmp_path / f"broken{n}", **opts)
+    monkeypatch.undo()
+    p = S.make_project(tmp_path / "mended", **opts)
+    assert S.git(p, "log", "--format=%s").stdout == "init\n"
+    assert S._template_for(tmp_path / "mended", **opts).exists()
+
+
 def test_the_template_is_built_once_per_process_for_each_covered_option(tmp_path):
     S.make_project(tmp_path / "a")
     first = S._template_for(tmp_path / "a")

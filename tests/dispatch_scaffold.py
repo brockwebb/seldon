@@ -11,6 +11,7 @@ recorded with this module against the dispatcher as it stood at main 77464f1, be
 """
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import re
@@ -87,6 +88,7 @@ def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
 #: options key -> template directory (`proj/`, `origin.git/`, `models_home/`, `init_commit`), for this process only.
 _TEMPLATES: dict[str, Path] = {}
 _TEMPLATE_HOME: list[Path] = []
+_ATTEMPTS = itertools.count()
 
 
 def _template_key(tmp_path: Path, dispatch_extra, track_store, union_store, placement) -> str | None:
@@ -132,10 +134,16 @@ def _build_template(**opts) -> Path:
         import tempfile
         _TEMPLATE_HOME.append(Path(tempfile.mkdtemp(prefix="seldon_scaffold_templates_")))
         atexit.register(_remove_template_home, _TEMPLATE_HOME[0])
-    root = _TEMPLATE_HOME[0] / f"t{len(_TEMPLATES)}"
+    # A directory per attempt, and a failed attempt's removed: a build that fails (a seeded break, S13 to S15 or S21)
+    # is not kept, so the next test's attempt fails with the same cause and not on the half-built directory.
+    root = _TEMPLATE_HOME[0] / f"t{next(_ATTEMPTS)}"
     prev_home = os.environ.get("SELDON_MODELS_HOME")
     try:
         p = build_project(root, real_probe=True, **opts)   # real_probe: never register the template's own path
+    except BaseException:
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)   # the build's own error is the one raised; a leftover is harmless
+        raise
     finally:
         # build_project points SELDON_MODELS_HOME at the template's lock; the copy points it at its own.
         if prev_home is None:

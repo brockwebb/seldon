@@ -1,0 +1,9 @@
+after: cd612f8b -> /tmp/sel187/after/tree
+after test_dispatch_launch rc=0 wall=366.2s load=8.4
+after test_dispatch_parallel rc=0 wall=578.7s load=6.4
+after test_sel054_identity_and_controls rc=0 wall=437.4s load=11.1
+after test_sel098_kept_hold rc=0 wall=322.2s load=14.9
+after test_sel024_gate_record rc=0 wall=337.5s load=8.5
+after test_sel184_the_probes_stand_in_gives_the_real_probes_result rc=0 wall=70.0s load=12.5
+after test_dispatch_serial_transcript rc=0 wall=122.4s load=10.2
+after DONE

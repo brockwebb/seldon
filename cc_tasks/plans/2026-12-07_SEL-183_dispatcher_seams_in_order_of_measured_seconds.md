@@ -89,6 +89,21 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
   the rest.
 - **Refuted if** a copied project costs more than 0.5 s, or if any test's outcome differs between a copied project and
   a built one.
+- **Landed (SEL-187, measured; `docs/evidence/sel187/before_after.md`).**
+  - **The per-project part holds.** A copied project costs **0.052 s** against 1.44 s built (medians of five, alone).
+    In pytest runs at load 10 to 15 the median copy was about 0.17 s. No test's outcome differs: 0 of 115 across
+    SEL-183's five files, the contract test and the serial transcript, which passes on copies, so no test keeps
+    building.
+  - **The suite saving does not hold.** It is estimated at **about 240 to 750 test-seconds** (2 % to 6 %), against the
+    predicted 1,700 to 1,900.
+    - The count premise was wrong. `make_project` builds 522 projects in 511 tests (83 files; static count,
+      `data/suite_projects.txt`), not 1,560 × 0.87. The 1,560 was SEL-183's count of every scaffold-class test.
+    - Of the 522, 32 name the test's own directory and build as today, and 27 pass parametrized options of their own,
+      so each of those pays one template build.
+    - `test_dispatch_launch.py`'s 35 projects come from its own fixture and do not move. ADDENDUM 01 kept that
+      fixture out of scope.
+    - The fixture's measured share fell from 7.6 % to 3.2 % in `test_dispatch_parallel` and from 3.1 % to 1.6 % in
+      `test_sel098_kept_hold`. It did not fall in `test_sel024_gate_record`, where no call's options repeat.
 
 ### 3. The tree read once per pass state (port: workspace, first slice). Size: M. Measure first.
 
@@ -179,4 +194,6 @@ Items 1, 2, 4, 5, 6 and 7 are predicted to save **3,700 to 5,900 test-seconds**,
 Items 1 and 2 account for most of it. At six workers this would cut about 10 to 16 minutes from a 45-minute whole-suite
 gate, and a similar share from a selected gate, because selection does not change which tests are expensive. This
 total is a sum of untested hypotheses. Each seam's measured result replaces its line. Item 1 has landed (SEL-184):
-its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured per-file probe share of 0 %.
+its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured per-file probe share of 0 %. Item 2
+has landed (SEL-187): its 1,700 to 1,900 is replaced by an estimated 240 to 750, because `make_project` builds 522
+projects, not about 1,360.
