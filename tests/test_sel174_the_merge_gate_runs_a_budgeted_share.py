@@ -280,11 +280,20 @@ def test_the_hypothesis_block_is_checked():
         GB.load_config(budget(hypothesis={"after_merges": 10}))
 
 
-def test_seldons_own_configuration_does_not_set_the_budget():
-    """ADDENDUM 02: the code lands with the parameter off; the switch-on is its own change after the release that
-    understands it is promoted."""
+#: AD-034-R56's range for `seconds`: the long run's natural limits floored at 0 and capped by the whole suite's unit
+#: seconds (ADDENDUM 34 section 3, docs/evidence/sel174/budget_replay.md).
+R56_RANGE = (0, 18682)
+
+
+def test_seldons_own_configuration_sets_a_budget_inside_r56s_range():
+    """SEL-186 switched the budget on (ADDENDUM 02's own change, after the release that reads it was promoted). The block
+    must load through the planner's own checks, and `seconds` must lie inside R56's range."""
     doc = yaml.safe_load((ROOT / "seldon.yaml").read_text(encoding="utf-8"))
-    assert "budget" not in (doc["dispatch"].get("gate") or {})
+    gate = doc["dispatch"].get("gate") or {}
+    assert "budget" in gate
+    cfg = GB.load_config(gate["budget"])
+    assert R56_RANGE[0] < cfg["seconds"] <= R56_RANGE[1]
+    assert cfg.get("hypothesis") is not None
 
 
 # ======================================================================================== the sensors

@@ -369,7 +369,26 @@ dispatch:
     # R36. Basis: the full suite's median over its last 19 recorded runs is 1,680 s (Part A). A scoped gate over 600 s
     # (about a third of that) means the slices select too much for the scoped tier to be worth having.
     warn_seconds: 600
-    # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): a code change, and any path no slice above names, is planned
+    # SEL-174R (AD-034 ADDENDUM 34, R56 to R59): the merge gate runs the always-run set and the rest of the selected
+    # tests up to `seconds` (reach-table unit seconds); the scheduled run on main runs the rest. Range 0 to 18,682
+    # (the long run's natural limits, floored and capped by the suite); 9,098 is the long run's centre line
+    # (docs/evidence/sel174/budget_replay.md). Wf 12 h and We 48 h are Elbaum 2014's (p. 6), We = full_overdue_s.
+    # SEL-186: set to 1,000 for AD-041's migration (the dispatcher's seams), from the replay's own numbers on the week's
+    # 77 scoped merges and SEL-169's 22 seeds: none 22/22 caught, median gate 2,047 s; 1 (as 0) 0/22, 16 s; 1,000 21/22,
+    # 171 s; 2,000 22/22, 341 s. The hypothesis is docs/evidence/sel186/prediction.md (centre 213 s, limits 0 to 441 s
+    # over the first 20 budgeted merges). After the migration the value is re-read from R59's gate_budget_reading.
+    budget:
+      seconds: 1000
+      failure_window_s: 43200
+      execution_window_s: 172800
+      recent_window_s: 604800
+      min_points: 10
+      hypothesis:
+        after_merges: 20
+        gate_s_centre: 213
+        gate_s_lnpl: 0
+        gate_s_unpl: 441
+    # SEL-171(AD-034 ADDENDUM 32, R30 to R32 as amended): a code change, and any path no slice above names, is planned
     # from the reach table, SEL-169's record of what each test file executed and read (docs/design/2026-12-06_SEL-169_
     # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on
     # after the built planner caught SEL-169's 22 real seeds with 0 misses (docs/evidence/sel171/seed_check.md).
