@@ -138,4 +138,4 @@ this worktree, at commit `dd9173cf`: 5585 passed, 8 skipped in 2125 s (35 min 25
 
 ## Spend
 
-Tokens at Part A's boundary: 111,547 (`part_complete`). Estimate: 0.4M.
+139,383 tokens at Part B's `part_complete` (Part A 111,547), against an estimate of 0.4M; wall 3,058 s, most of it the full suite.
