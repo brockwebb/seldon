@@ -1,0 +1,107 @@
+## wb2: 210 tests, 3 failed
+- other file: tests.test_dispatch_parallel_held::test_every_dispatch_block_in_the_portfolio_is_held_at_one
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- other file: tests.test_sel097_writes_edge_dispatch::test_the_successor_of_a_writes_edge_may_go_first_and_holds_its_predecessor_while_it_runs
+
+## wb3: 118 tests, 1 failed
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## wb4: 210 tests, 2 failed
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- other file: tests.test_dispatch_parallel_held::test_every_dispatch_block_in_the_portfolio_is_held_at_one
+
+## RB1_base: 88 tests, 8 failed
+- in-process: tests.test_dispatch_concurrency::test_named_resources_overlap_by_name_and_by_their_paths
+- in-process: tests.test_dispatch_concurrency::test_max_parallel_caps_launches_and_waiting_tasks_reserve_in_fifo_order
+- in-process: tests.test_dispatch_concurrency::test_overlapping_tasks_serialize_and_the_later_one_says_why
+- in-process: tests.test_dispatch_concurrency::test_two_neo4j_tasks_serialize
+- in-process: tests.test_dispatch_concurrency::test_a_running_task_holds_its_resources
+- in-process: tests.test_sel098_optimistic_launch::test_planner_under_optimistic_exclusive_yes_still_runs_alone_and_touches_still_defers
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize[overlapping_paths]
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize[two_neo4j_tasks]
+
+## RB1_branch: 91 tests, 9 failed
+- in-process: tests.test_dispatch_concurrency::test_max_parallel_caps_launches_and_waiting_tasks_reserve_in_fifo_order
+- in-process: tests.test_dispatch_concurrency::test_named_resources_overlap_by_name_and_by_their_paths
+- in-process: tests.test_dispatch_concurrency::test_overlapping_tasks_serialize_and_the_later_one_says_why
+- in-process: tests.test_dispatch_concurrency::test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it[two_neo4j_tasks]
+- in-process: tests.test_dispatch_concurrency::test_two_neo4j_tasks_serialize
+- in-process: tests.test_dispatch_concurrency::test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it[overlapping_paths]
+- in-process: tests.test_dispatch_concurrency::test_a_running_task_holds_its_resources
+- in-process: tests.test_sel098_optimistic_launch::test_planner_under_optimistic_exclusive_yes_still_runs_alone_and_touches_still_defers
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+
+## RB2_base: 88 tests, 6 failed
+- in-process: tests.test_dispatch_concurrency::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- in-process: tests.test_dispatch_concurrency::test_an_exclusive_task_launches_alone_when_nothing_runs
+- in-process: tests.test_sel098_optimistic_launch::test_planner_two_undeclared_tasks_launch_together_under_optimistic_and_one_at_a_time_declared
+- in-process: tests.test_sel098_optimistic_launch::test_planner_under_optimistic_exclusive_yes_still_runs_alone_and_touches_still_defers
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+
+## RB2_branch: 91 tests, 8 failed
+- in-process: tests.test_dispatch_concurrency::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- in-process: tests.test_dispatch_concurrency::test_an_exclusive_task_runs_between_the_running_task_and_a_later_disjoint_one
+- in-process: tests.test_dispatch_concurrency::test_an_exclusive_task_launches_alone_when_nothing_runs
+- in-process: tests.test_sel098_kept_hold::test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes
+- in-process: tests.test_sel098_optimistic_launch::test_planner_two_undeclared_tasks_launch_together_under_optimistic_and_one_at_a_time_declared
+- in-process: tests.test_sel098_optimistic_launch::test_planner_under_optimistic_exclusive_yes_still_runs_alone_and_touches_still_defers
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+
+## RB3_base: 88 tests, 3 failed
+- in-process: tests.test_finished_work_lands_first::test_finished_work_goes_ahead_of_older_work_fifo_among_itself_behind_the_lane
+- in-process: tests.test_sel098_optimistic_launch::test_fifo_puts_a_kept_branchs_redrive_first_and_is_unchanged_without_one
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## RB3_branch: 91 tests, 4 failed
+- in-process: tests.test_finished_work_lands_first::test_finished_work_goes_ahead_of_older_work_fifo_among_itself_behind_the_lane
+- in-process: tests.test_sel098_kept_hold::test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- in-process: tests.test_sel098_optimistic_launch::test_fifo_puts_a_kept_branchs_redrive_first_and_is_unchanged_without_one
+
+## RB4_base: 88 tests, 3 failed
+- in-process: tests.test_finished_work_lands_first::test_a_redrive_whose_kept_branch_exists_goes_first
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- in-process: tests.test_finished_work_lands_first::test_under_declared_the_pass_reads_kept_redrives_and_lands_edges
+
+## RB4_branch: 91 tests, 4 failed
+- in-process: tests.test_finished_work_lands_first::test_a_redrive_whose_kept_branch_exists_goes_first
+- in-process: tests.test_sel098_kept_hold::test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes
+- in-process: tests.test_finished_work_lands_first::test_under_declared_the_pass_reads_kept_redrives_and_lands_edges
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## RB5_base: 88 tests, 2 failed
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- in-process: tests.test_sel098_kept_hold::test_a_kept_branch_holds_its_non_union_paths_measured_as_the_edge_audit_measures_them
+
+## RB5_branch: 91 tests, 3 failed
+- in-process: tests.test_sel098_kept_hold::test_a_kept_branch_holds_its_non_union_paths_measured_as_the_edge_audit_measures_them
+- in-process: tests.test_sel098_kept_hold::test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## seed_S04: 3 tests, 3 failed
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+
+## seed_S13: 3 tests, 3 failed
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## seed_S14: 3 tests, 3 failed
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+
+## seed_S15: 3 tests, 3 failed
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+
+## seed_S21: 3 tests, 3 failed
+- pass: tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones
+- pass: tests.test_dispatch_parallel::test_overlapping_tasks_serialize
+- pass: tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches
+

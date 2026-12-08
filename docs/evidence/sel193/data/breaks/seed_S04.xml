@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="31.090" timestamp="2026-12-08T16:41:06.910286-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_sel098_kept_hold" name="test_the_holders_redrive_goes_first_among_launches" time="25.441"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw0/test_the_holders_redrive_goes_0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x12e879e20&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytestmark_db
+    def test_the_holders_redrive_goes_first_among_launches(tmp_path, neo4j_driver, clean_test_db, dc):
+        """Planted: `z` was created before `k`, so FIFO puts it first. Once `k` is redriven its kept branch still holds
+        `shared.txt`, and under `optimistic` it goes first. Under `declared` it goes first too since SEL-142 (AD-034
+        ADDENDUM 30: a redrive whose kept branch exists is finished work waiting to land); both tasks, undeclared, are
+        exclusive there, so only `k` would launch. Before SEL-142 `declared` was FIFO here and launched `z`.
+    
+        SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: the pass's queue (`evaluate_queue`) hands
+        `_redrive_first`'s reading of a real kept branch, made by a real pass, to `fifo`, under each mode, and the
+        `--dry-run` plan follows it. No other whole-pass test fails when that hand-off is dropped (`first=()`; SEL-193
+        break WB3, 11 files). The rule claim is
+        `test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes`."""
+&gt;       p, tk = _kept_holder(tmp_path, neo4j_driver, dc)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel098_kept_hold.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_sel098_kept_hold.py:245: in _kept_holder
+    out = _once(p)
+          ^^^^^^^^
+tests/test_sel098_kept_hold.py:205: in _once
+    res = run_cli(p, dispatch_group, ["once", *argv])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw0/test_the_holders_redrive_goes_0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones" time="10.874"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw2/test_an_exclusive_task_waits_f0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x17af5a4b0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones(
+            tmp_path, neo4j_driver, clean_test_db, dc):
+        """A task with neither header is exclusive. It waits for the running worktree task; a
+        disjoint task registered after it does not start ahead of it; it then runs ALONE (in its own
+        worktree since FRICTION-002); the disjoint task follows.
+    
+        SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: an exclusive task the plan launches takes the parallel
+        pass's in-place branch (`_launch_inplace`), which runs its session to its end inside the pass, in a worktree, and
+        only then does a later pass launch the disjoint task. No other whole-pass test fails when that branch is skipped
+        (SEL-193 break WB4, 18 files). The rule claim (who waits on whom, plan by plan) is
+        `test_dispatch_concurrency.py::test_an_exclusive_task_runs_between_the_running_task_and_a_later_disjoint_one`."""
+        p = _project(tmp_path)
+        marks = tmp_path / "marks.txt"
+        add_task(p, "r", NONEXCL.format(touches="out/r/"))
+        add_task(p, "x")
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        # SEL-049: r runs until this test releases it, by a rendezvous whose peer is the test itself (`checked`), so r is
+        # still running at the second pass whatever registering x and b costs. Its `sleep: 3` had to cover that, and
+        # under load did not: SEL-047's one failure found r's merge under way (`dirty_tree`), not `exclusive_waits`.
+        write_stub(p, {"r": {"write": {"out/r/1.txt": "r\n"}, "mark": str(marks),
+                             "rendezvous": {"peers": ["checked"], "ceiling_s": RENDEZVOUS_CEILING_S}},
+                       "x": {"write": {"out/x.txt": "x\n"}, "complete": True, "mark": str(marks)},
+                       "b": {"write": {"out/b/1.txt": "b\n"}, "mark": str(marks)}})
+        tr = register(p, neo4j_driver, dc, "r", "2026-10-07T00:00:01Z")
+&gt;       assert _once(p).count("launching") == 1
+               ^^^^^^^^
+
+tests/test_dispatch_parallel.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:66: in _once
+    res = run_cli(p, dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw2/test_an_exclusive_task_waits_f0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_overlapping_tasks_serialize" time="10.656"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw1/test_overlapping_tasks_seriali0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x14956de50&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_overlapping_tasks_serialize(tmp_path, neo4j_driver, clean_test_db, dc):
+        """Two overlapping tasks serialize: the later one waits, says on what, and starts on a later pass once the first
+        has merged.
+    
+        SEL-193 (AD-041-R5): the wiring claim, kept whole-pass: a pass reads both Touches headers from the task files on
+        disk, launches one, prints `waits (overlap) on &lt;id8&gt;` for the other and leaves it `proposed`, and a later pass
+        launches it once the first has merged, so their sessions do not overlap. The rule claim (which pairs overlap, the
+        deferral and its `overlap` text, plan by plan, for these paths and for two `neo4j` tasks) is
+        `test_dispatch_concurrency.py::test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it`.
+        The `two_neo4j_tasks` case was retired as a pass here: its wiring was this one's, word for word."""
+        p = _project(tmp_path)
+        marks = tmp_path / "marks.txt"
+        add_task(p, "a", NONEXCL.format(touches="out/**"))
+        add_task(p, "b", NONEXCL.format(touches="out/b.txt"))
+        write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}, "sleep": 2, "mark": str(marks)},
+                       "b": {"write": {"out/b.txt": "b\n"}, "mark": str(marks)}})
+        ta = register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+    
+&gt;       out = _once(p)
+              ^^^^^^^^
+
+tests/test_dispatch_parallel.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:66: in _once
+    res = run_cli(p, dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6599/popen-gw1/test_overlapping_tasks_seriali0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase></testsuite></testsuites>

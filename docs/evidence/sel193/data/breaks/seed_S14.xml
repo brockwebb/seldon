@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="9.905" timestamp="2026-12-08T16:42:13.394053-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_parallel" name="test_overlapping_tasks_serialize" time="6.597"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6601/popen-gw0/test_overlapping_tasks_seriali0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x145979ca0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_overlapping_tasks_serialize(tmp_path, neo4j_driver, clean_test_db, dc):
+        """Two overlapping tasks serialize: the later one waits, says on what, and starts on a later pass once the first
+        has merged.
+    
+        SEL-193 (AD-041-R5): the wiring claim, kept whole-pass: a pass reads both Touches headers from the task files on
+        disk, launches one, prints `waits (overlap) on &lt;id8&gt;` for the other and leaves it `proposed`, and a later pass
+        launches it once the first has merged, so their sessions do not overlap. The rule claim (which pairs overlap, the
+        deferral and its `overlap` text, plan by plan, for these paths and for two `neo4j` tasks) is
+        `test_dispatch_concurrency.py::test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it`.
+        The `two_neo4j_tasks` case was retired as a pass here: its wiring was this one's, word for word."""
+&gt;       p = _project(tmp_path)
+            ^^^^^^^^^^^^^^^^^^
+
+tests/test_dispatch_parallel.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:62: in _project
+    return make_project(tmp_path, dispatch_extra={**PARALLEL, **extra})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:78: in make_project
+    template = _build_template(dispatch_extra=dispatch_extra, track_store=track_store,
+tests/dispatch_scaffold.py:142: in _build_template
+    p = build_project(root, real_probe=True, **opts)   # real_probe: never register the template's own path
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:294: in build_project
+    git(p, "commit", "-q", "-m", "init")
+tests/dispatch_scaffold.py:45: in git
+    return subprocess.run(["git", *a], cwd=p, check=check, capture_output=True, text=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'commit', '-q', '-m', 'init'],)
+kwargs = {'cwd': PosixPath('/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon_scaffold_templates_y0yr_3po/t0/proj'), 'stderr': -1, 'stdout': -1, 'text': True}
+process = &lt;Popen: returncode: 1 args: ['git', 'commit', '-q', '-m', 'init']&gt;
+stdout = ''
+stderr = 'Traceback (most recent call last):\n  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main\n  File "&lt;frozen runpy&gt;...s/hooks.py", line 128, in hooks_commit_msg\n    raise RuntimeError("SEL169_SEED_S14")\nRuntimeError: SEL169_SEED_S14\n'
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output &amp; stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+&gt;               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.
+
+/opt/anaconda3/lib/python3.12/subprocess.py:571: CalledProcessError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones" time="6.336"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6601/popen-gw1/test_an_exclusive_task_waits_f0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x13c479b20&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones(
+            tmp_path, neo4j_driver, clean_test_db, dc):
+        """A task with neither header is exclusive. It waits for the running worktree task; a
+        disjoint task registered after it does not start ahead of it; it then runs ALONE (in its own
+        worktree since FRICTION-002); the disjoint task follows.
+    
+        SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: an exclusive task the plan launches takes the parallel
+        pass's in-place branch (`_launch_inplace`), which runs its session to its end inside the pass, in a worktree, and
+        only then does a later pass launch the disjoint task. No other whole-pass test fails when that branch is skipped
+        (SEL-193 break WB4, 18 files). The rule claim (who waits on whom, plan by plan) is
+        `test_dispatch_concurrency.py::test_an_exclusive_task_runs_between_the_running_task_and_a_later_disjoint_one`."""
+&gt;       p = _project(tmp_path)
+            ^^^^^^^^^^^^^^^^^^
+
+tests/test_dispatch_parallel.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:62: in _project
+    return make_project(tmp_path, dispatch_extra={**PARALLEL, **extra})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:78: in make_project
+    template = _build_template(dispatch_extra=dispatch_extra, track_store=track_store,
+tests/dispatch_scaffold.py:142: in _build_template
+    p = build_project(root, real_probe=True, **opts)   # real_probe: never register the template's own path
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:294: in build_project
+    git(p, "commit", "-q", "-m", "init")
+tests/dispatch_scaffold.py:45: in git
+    return subprocess.run(["git", *a], cwd=p, check=check, capture_output=True, text=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'commit', '-q', '-m', 'init'],)
+kwargs = {'cwd': PosixPath('/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon_scaffold_templates_xv50o2ul/t0/proj'), 'stderr': -1, 'stdout': -1, 'text': True}
+process = &lt;Popen: returncode: 1 args: ['git', 'commit', '-q', '-m', 'init']&gt;
+stdout = ''
+stderr = 'Traceback (most recent call last):\n  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main\n  File "&lt;frozen runpy&gt;...s/hooks.py", line 128, in hooks_commit_msg\n    raise RuntimeError("SEL169_SEED_S14")\nRuntimeError: SEL169_SEED_S14\n'
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output &amp; stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+&gt;               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.
+
+/opt/anaconda3/lib/python3.12/subprocess.py:571: CalledProcessError</failure></testcase><testcase classname="tests.test_sel098_kept_hold" name="test_the_holders_redrive_goes_first_among_launches" time="6.464"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6601/popen-gw2/test_the_holders_redrive_goes_0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16aa79d90&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytestmark_db
+    def test_the_holders_redrive_goes_first_among_launches(tmp_path, neo4j_driver, clean_test_db, dc):
+        """Planted: `z` was created before `k`, so FIFO puts it first. Once `k` is redriven its kept branch still holds
+        `shared.txt`, and under `optimistic` it goes first. Under `declared` it goes first too since SEL-142 (AD-034
+        ADDENDUM 30: a redrive whose kept branch exists is finished work waiting to land); both tasks, undeclared, are
+        exclusive there, so only `k` would launch. Before SEL-142 `declared` was FIFO here and launched `z`.
+    
+        SEL-193 (AD-041-R5): kept whole-pass for its wiring claim: the pass's queue (`evaluate_queue`) hands
+        `_redrive_first`'s reading of a real kept branch, made by a real pass, to `fifo`, under each mode, and the
+        `--dry-run` plan follows it. No other whole-pass test fails when that hand-off is dropped (`first=()`; SEL-193
+        break WB3, 11 files). The rule claim is
+        `test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes`."""
+&gt;       p, tk = _kept_holder(tmp_path, neo4j_driver, dc)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel098_kept_hold.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_sel098_kept_hold.py:235: in _kept_holder
+    p = make_project(tmp_path, dispatch_extra=PARALLEL)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:78: in make_project
+    template = _build_template(dispatch_extra=dispatch_extra, track_store=track_store,
+tests/dispatch_scaffold.py:142: in _build_template
+    p = build_project(root, real_probe=True, **opts)   # real_probe: never register the template's own path
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:294: in build_project
+    git(p, "commit", "-q", "-m", "init")
+tests/dispatch_scaffold.py:45: in git
+    return subprocess.run(["git", *a], cwd=p, check=check, capture_output=True, text=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'commit', '-q', '-m', 'init'],)
+kwargs = {'cwd': PosixPath('/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon_scaffold_templates_ti9nqnit/t0/proj'), 'stderr': -1, 'stdout': -1, 'text': True}
+process = &lt;Popen: returncode: 1 args: ['git', 'commit', '-q', '-m', 'init']&gt;
+stdout = ''
+stderr = 'Traceback (most recent call last):\n  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main\n  File "&lt;frozen runpy&gt;...s/hooks.py", line 128, in hooks_commit_msg\n    raise RuntimeError("SEL169_SEED_S14")\nRuntimeError: SEL169_SEED_S14\n'
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output &amp; stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+&gt;               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.
+
+/opt/anaconda3/lib/python3.12/subprocess.py:571: CalledProcessError</failure></testcase></testsuite></testsuites>

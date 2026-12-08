@@ -1,0 +1,4 @@
+suite 10194 test-s over 327 files (JUnit sel186_gate.junit.xml)
+before: a change to seldon/core/dispatch.py:plan_launches selects 21 files, 1757 s = 17.2%
+moved 1 tests holding 26 s (missing from JUnit: [])
+after: the same change selects 1731 s = 17.0% of a suite of 10167 s (the whole-pass tests that stay in those files still reach it)
