@@ -53,6 +53,7 @@ from seldon.core import events as EV
 from seldon.core import gate_record as GR
 from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
+from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
 from seldon.core import worktree as WT
 from seldon.core.artifacts import create_artifact, create_link, update_artifact, walk_to_completed
@@ -2120,15 +2121,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             unmerged(reason, files, **detail)
 
     def union_bad(tip, base_sha, writes):
-        bad = {}
-        for path in WT.union_files(wt, writes):
-            check = WT.check_union_text(WT.show(wt, tip, path) or b"",
-                                        cfg["union_unique_key"],
-                                        base=WT.show(wt, base_sha, path))
-            if not check["ok"]:
-                bad[path] = {"malformed_lines": check["malformed"],
-                             "duplicate_ids": check["duplicates"]}
-        return bad
+        # SEL-195: the round reads each union file at the tip and on main; the verdict is the rule's.
+        return MR.union_verdict({path: (WT.show(wt, tip, path) or b"", WT.show(wt, base_sha, path))
+                                 for path in WT.union_files(wt, writes)}, cfg["union_unique_key"])
 
     # SEL-041 (AD-034-R34): the tree the session left, before any rebase or drop commit of this round; a passing
     # `gate_run` for it is evidence.
@@ -2203,15 +2198,13 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if not rb["ok"]:
                 return blocked("rebase_conflict", rb["conflicts"] or WT.files_named(rb["stderr"]),
                                stderr=rb["stderr"][-500:], attempt=attempt)
-            # Append-only `merge=union` files are excluded: decision 4's check reads their
-            # merged content below, and every merge moves the event store, so counting it
-            # would re-gate every task whose main moved at all.
-            overlap = sorted((set(moved) & set(writes)) - union)
-            if overlap and not cfg.get("gate_command"):
-                # A serial project need not declare a gate (FRICTION-002): with none, a task whose files main
-                # changed under it cannot be re-gated and is not merged on faith.
-                return blocked("regate_unavailable", overlap, attempt=attempt)
-            if overlap:
+            # SEL-195: whether to re-gate, and on which files, is `merge_rule.regate_decision` (the union files are
+            # left out of the overlap; with no gate declared an overlap is `regate_unavailable`).
+            decision = MR.regate_decision(moved, writes, union, bool(cfg.get("gate_command")))
+            overlap = decision["overlap"]
+            if decision["action"] == MR.REGATE_UNAVAILABLE:
+                return blocked(MR.REGATE_UNAVAILABLE, overlap, attempt=attempt)
+            if decision["action"] == MR.REGATE:
                 regated, gate = True, _gate(project_dir, cfg, wt, stem, call_site="regate", base=main_sha,
                                             task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked,
                                             closure=red, lane=is_lane, full=owes_full)
@@ -2305,8 +2298,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             now = WT.rev(project_dir, cfg["branch"])
             if now != main_sha:
                 arrived = WT.changed_files(wt, main_sha, now)
-                housekeeping = set(WT.union_files(wt, arrived)) | set(cfg["shared_paths"])
-                if not set(arrived) <= housekeeping:
+                if not MR.housekeeping_only(arrived, WT.union_files(wt, arrived), cfg["shared_paths"]):
                     last = ("main_kept_moving", [], {"attempts": attempt})
                     continue   # real change landed while this was gated; rebase again
                 rb = WT.rebase(wt, now)
@@ -3794,8 +3786,7 @@ def _regate_unchanged(project_dir: Path, cfg: dict, wt: Path, last: dict | None,
     if not last or last.get("outcome") != "fail" or last.get("diff_key") != key or not last.get("main"):
         return False
     arrived = WT.changed_files(wt, last["main"], WT.rev(project_dir, cfg["branch"]))
-    housekeeping = set(WT.union_files(wt, arrived)) | set(cfg["shared_paths"])
-    return set(arrived) <= housekeeping
+    return MR.housekeeping_only(arrived, WT.union_files(wt, arrived), cfg["shared_paths"])
 
 
 def regate(project_dir, config, driver, database, domain_config, session_id, cfg, task_id: str | None = None,

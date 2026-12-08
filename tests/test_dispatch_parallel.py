@@ -321,7 +321,13 @@ def test_union_merge_of_two_event_appends_is_valid(tmp_path, neo4j_driver, clean
 def test_a_duplicate_event_id_in_a_union_file_is_merge_blocked(tmp_path, neo4j_driver,
                                                                clean_test_db, dc):
     """The union driver keeps both sides' lines and cannot see a duplicated record; the
-    post-merge check does, and the merge fails as merge_blocked."""
+    post-merge check does, and the merge fails as merge_blocked.
+
+    SEL-195 (AD-041-R5):
+    - Rule claim: `tests/test_merge_decision.py::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id`.
+    - Wiring claim, kept here: `_merge` reads each union file at the tip and on main and blocks on the verdict.
+    - Only this test catches the break of that call, WB3b in `docs/evidence/sel195/`. Breaking the first call site
+      alone (WB3) is caught by no test: the check inside the lease catches it."""
     p = _project(tmp_path)
     add_task(p, "a", NONEXCL.format(touches="out/a/"))
     register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
@@ -386,7 +392,15 @@ def test_main_moving_under_the_write_set_reruns_the_gate(tmp_path, neo4j_driver,
                                                          clean_test_db, dc, red):
     """Decision 3: when main moved and the rebase changed a file in the task's write set, the
     gate is rerun in the worktree. Green merges with `regated: true`; red is merge_blocked
-    with the overlapping files named and main untouched by the task."""
+    with the overlapping files named and main untouched by the task.
+
+    SEL-195 (AD-041-R5):
+    - Rule claim (which files a re-gate is due on):
+      `tests/test_merge_decision.py::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store`.
+    - Each case keeps its pass for a wiring claim no other test makes. The breaks are in `docs/evidence/sel195/`.
+    - `[green]`: a green re-gate lets the merge through. Only this case catches WB5.
+    - `[red]`: a red re-gate blocks the merge `regate_red`. Only this case catches WB2.
+    - Both cases catch WB1, the re-gate skipped."""
     # SEL-042 (AD-034-R26): a's own merge now runs the gate too (its session ran no check), so the gate must pass on
     # a's tree and fail only on b's tree rebased over a: red when a's RED and b's mark are both present.
     gate = "! { test -e RED && test -e out/b/mark; }"
@@ -507,26 +521,15 @@ def test_status_shows_a_running_worktree_and_why_the_next_task_waits(
     _wait_settled(p, neo4j_driver, ["a"])
 
 
-def test_a_busy_shared_ledger_does_not_cost_a_merge_attempt(tmp_path, neo4j_driver,
-                                                            clean_test_db, dc):
-    """Review finding: the sweep under the pass lease commits ledger lines, which moves main.
-    A move made only of housekeeping commits is rebased over inside the lease, so a task that
-    appends to the shared ledger still merges with `merge_attempts: 1`."""
-    p = _project(tmp_path, merge_attempts=1, shared_paths=["state/spend_ledger.jsonl"])
-    (p / "state").mkdir()
-    (p / "state" / "spend_ledger.jsonl").write_text('{"tokens": 1}\n')
-    git(p, "add", "state/spend_ledger.jsonl")
-    git(p, "commit", "-q", "-m", "ledger")
-    add_task(p, "a", NONEXCL.format(touches="out/a/"))
-    write_stub(p, {"a": {"primary_append": {"state/spend_ledger.jsonl": '{"tokens": 2}\n'},
-                         "write": {"out/a/1.txt": "a\n"}}})
-    register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
-    assert _once(p).count("launching") == 1
-    _wait_settled(p, neo4j_driver, ["a"])
-    fin = _finished(p, "a")[-1]
-    assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin
-    assert _show(p, "main", "state/spend_ledger.jsonl") == '{"tokens": 1}\n{"tokens": 2}\n'
-    assert git(p, "status", "--porcelain").stdout == ""
+# SEL-195 (AD-041-R5) retired `test_a_busy_shared_ledger_does_not_cost_a_merge_attempt`.
+# - Its rule claim is that a move of main made only of `shared_paths` and union files is housekeeping, so the round
+#   rebases over it inside the lease. That claim is now
+#   `tests/test_merge_decision.py::test_a_busy_shared_ledger_is_housekeeping_so_the_round_rebases_inside_the_lease`.
+# - Its wiring claim is that `_merge` acts on that decision inside the lease. A break of it (WB4,
+#   `docs/evidence/sel195/`) fails five other whole-pass tests: `test_sel038_journals_and_held_releases.py` (3),
+#   `test_sel042_stopped_session_never_merges.py` (1) and `test_sel078_store_lock.py` (1).
+# - The ledger lines' commit is carried by
+#   `test_worktree_shared_state.py::test_the_pass_commits_shared_ledger_appends_and_does_not_wait_on_them`.
 
 
 def test_a_supervisor_killed_alone_has_its_orphaned_session_terminated(

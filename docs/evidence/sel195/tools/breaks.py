@@ -22,9 +22,18 @@ BREAKS = {
     "WB2_regate_red_ignored": (DW,
         '                if not gate["ok"]:\n                    return blocked("regate_red", overlap,',
         '                if False:\n                    return blocked("regate_red", overlap,'),
+    # WB5: a green re-gate is read as red, so the round blocks what it should merge (what only [green] could carry)
+    "WB5_green_regate_blocks": (DW,
+        '                if not gate["ok"]:\n                    return blocked("regate_red", overlap,',
+        '                if True:\n                    return blocked("regate_red", overlap,'),
     "WB3_union_unchecked": (DW,
         '        if bad:\n            return blocked("union_invalid", sorted(bad), union=bad)',
         '        if False:\n            return blocked("union_invalid", sorted(bad), union=bad)'),
+    # WB3 breaks the first call site only; the round checks the union files again inside the lease after its journal
+    # commit moved main, so WB3b breaks the closure both sites call: the round never reads a verdict.
+    "WB3b_union_never_checked": (DW,
+        "        bad = {}\n        for path in WT.union_files(wt, writes):\n",
+        "        bad = {}\n        for path in []:\n"),
     "WB4_housekeeping_never": (DW,
         "                if not set(arrived) <= housekeeping:\n",
         "                if True:\n"),
@@ -39,8 +48,27 @@ BREAKS = {
         '            if not check["ok"]:\n                bad[path] = {"malformed_lines"',
         '            if check["malformed"]:\n                bad[path] = {"malformed_lines"'),
 }
-# the same claims on the branch, broken where the branch keeps them; filled in once the rule module is written
-BRANCH_BREAKS: dict = {}
+# the same claims on the branch, broken where the branch keeps them (the rule module and its call sites)
+BRANCH_BREAKS = {
+    "WB1_regate_skipped": (DW,
+        "            if decision[\"action\"] == MR.REGATE:\n                regated, gate = True, _gate(",
+        "            if False:\n                regated, gate = True, _gate("),
+    "WB3b_union_never_checked": (DW,
+        "        return MR.union_verdict({path:",
+        "        return {} and MR.union_verdict({path:"),
+    "WB4_housekeeping_never": (DW,
+        "                if not MR.housekeeping_only(",
+        "                if True or not MR.housekeeping_only("),
+    "RB1_union_counted_in_overlap": (MR,
+        "    overlap = sorted((set(moved) & set(writes)) - set(union))\n",
+        "    overlap = sorted(set(moved) & set(writes))\n"),
+    "RB2_shared_paths_not_housekeeping": (MR,
+        "    housekeeping = set(union_of_arrived) | set(shared_paths)\n",
+        "    housekeeping = set(union_of_arrived)\n"),
+    "RB3_duplicates_ignored": (MR,
+        '        if not check["ok"]:\n            bad[path]',
+        '        if check["malformed"]:\n            bad[path]'),
+}
 
 
 def main(argv):

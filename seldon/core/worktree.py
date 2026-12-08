@@ -22,13 +22,13 @@ when that changed what it touched, and fast-forwarded only if main has not moved
 from __future__ import annotations
 
 import fcntl
-import json
 import os
 import re
 import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 
+from seldon.core import merge_rule as MR
 from seldon.core import workspace_port as WP
 
 #: The primary checkout's absolute path, set in every worktree session's environment. A
@@ -381,49 +381,6 @@ def show(repo: Path, rev_: str, path: str) -> bytes | None:
     return r.stdout if r.returncode == 0 else None
 
 
-def check_union_text(data: bytes, key: str, base: bytes | None = None) -> dict:
-    """Decision 4's post-merge check on one `merge=union` file's content.
-
-    Every non-empty line must parse as a JSON object, and `key` must be unique among the lines
-    that carry it. The union driver keeps both sides' lines and can neither see a line that
-    lost its newline (two records fused into one unparseable line) nor a record both sides
-    appended under one id, so the check reads the result rather than trusting the driver.
-
-    With `base` (main's content before the merge) only what the merge ADDED is judged: a line
-    present in `base` is not the branch's, so a defect already on main does not block every
-    task that appends to the file. An added line is still a duplicate when its key is
-    already in `base`.
-
-    Returns `{ok, malformed: [line numbers], duplicates: [key values]}`.
-    """
-    def decode(raw):
-        try:
-            obj = json.loads(raw)
-        except json.JSONDecodeError:
-            return None
-        return obj if isinstance(obj, dict) else None
-
-    base_lines: dict[str, int] = {}
-    seen: set = set()
-    for raw in (base or b"").decode("utf-8", errors="replace").splitlines():
-        if raw.strip():
-            base_lines[raw] = base_lines.get(raw, 0) + 1
-            obj = decode(raw)
-            if obj is not None and key in obj:
-                seen.add(obj[key])
-    malformed, dupes = [], []
-    for n, raw in enumerate(data.decode("utf-8", errors="replace").splitlines(), start=1):
-        if not raw.strip():
-            continue
-        if base_lines.get(raw, 0) > 0:
-            base_lines[raw] -= 1   # this occurrence came from main
-            continue
-        obj = decode(raw)
-        if obj is None:
-            malformed.append(n)
-            continue
-        if key in obj:
-            if obj[key] in seen and obj[key] not in dupes:
-                dupes.append(obj[key])
-            seen.add(obj[key])
-    return {"ok": not malformed and not dupes, "malformed": malformed, "duplicates": dupes}
+# Decision 4's post-merge check is a rule over a file's bytes, so it lives in the merge stage's rule module
+# (SEL-195, AD-041-R2). This name is kept for its callers.
+check_union_text = MR.check_union_text
