@@ -1,0 +1,39 @@
+event: accept
+id: seldon:AD-036-R54
+date: '2026-12-08'
+decided_by: cc:7ac6bf92
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md:156: AD-036-R54'
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+reason: 'SEL-185: AD-036 ADDENDUM 27 section 4, AD-036-R54; demand from 1,177 dispatched sessions (docs/evidence/sel185/demand.md); the operator''s words of 2026-12-07 21:40, 21:46 and 21:54 EST'
+kind: decision
+status: accepted
+statement: 'A lesson is an accepted register record of `kind: lesson`, as an operator catch is a record of `kind: catch`: it binds no task, recall lists and pushes it, and it carries its statement, its reason, its `applies_to` keys (repository paths, command names, error texts), and its source with the lines it rests on quoted and hashed as a decision''s source is; it is retired only by the register''s own `supersede` or `deprecate`, with its reason, after which it is no longer pushed and stays in the record'
+source:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  lines:
+  - 156
+  - 165
+  sha256: d994b565eff681efffc3b0935aeb8ced87d083f79c66d073c429600339f82ba8
+  text: |-
+    - **AD-036-R54. A lesson is an accepted register record of `kind: lesson`, as an operator catch is a record of `kind: catch`: it binds no task, recall lists and pushes it, and it carries its statement, its reason, its `applies_to` keys (repository paths, command names, error texts), and its source with the lines it rests on quoted and hashed as a decision's source is; it is retired only by the register's own `supersede` or `deprecate`, with its reason, after which it is no longer pushed and stays in the record.**
+      Why:
+      - NASA's audit found lessons not cross-referenced to the governing standards lose their effect. The register is
+        seldon's governing record.
+      - RECALL-001 Part C already put an observation that binds nothing into it.
+      - Nothing is deleted (AD-033).
+      - **The user-confirmed retract is not adopted.** A retirement is reversible and recorded. Under `~/GitHub/CLAUDE.md`
+        section 2 it does not wait on the operator, who may override it.
+      - The register has no `contradicts` event. Two active lessons on one key are both pushed, and their count is a
+        reading.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  anchor: AD-036-R54
+consumer:
+- cc_tasks/plans/2026-12-08_SEL-185_the_record_reaches_a_session_at_the_point_of_use.md
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+written_by: seldon decision 0.1.0
+provisional_id: 69d16dc72333297ed0338531bde9d97fdca01f0617016e018b8660e383ab7deb

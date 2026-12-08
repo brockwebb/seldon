@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-036-R56
+date: '2026-12-08'
+decided_by: cc:7ac6bf92
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md:173: AD-036-R56'
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+reason: 'SEL-185: AD-036 ADDENDUM 27 section 4, AD-036-R56; demand from 1,177 dispatched sessions (docs/evidence/sel185/demand.md); the operator''s words of 2026-12-07 21:40, 21:46 and 21:54 EST'
+kind: decision
+status: accepted
+statement: A lesson that quotes lines is checked at push time against the file in the session's tree; if the quoted lines are gone it is pushed set apart and marked as not in the code now, never silently dropped; a lesson keyed on a command or an error is not checked by running
+source:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  lines:
+  - 173
+  - 175
+  sha256: d994b565eff681efffc3b0935aeb8ced87d083f79c66d073c429600339f82ba8
+  text: |-
+    - **AD-036-R56. A lesson that quotes lines is checked at push time against the file in the session's tree; if the quoted lines are gone it is pushed set apart and marked as not in the code now, never silently dropped; a lesson keyed on a command or an error is not checked by running.**
+      Why: the source shows a stale item and explains it as "how the code was ... a starting point, not a verdict". Hiding
+      it loses the history a re-hit needs. A command check by running costs a run per push, and no count here asks for it.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  anchor: AD-036-R56
+consumer:
+- cc_tasks/plans/2026-12-08_SEL-185_the_record_reaches_a_session_at_the_point_of_use.md
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+written_by: seldon decision 0.1.0
+provisional_id: ce644a029e7606e0806d107a6f0cb5a518a399cf49931afdf7675dd967f726f8

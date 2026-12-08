@@ -85,6 +85,11 @@ appeared earlier in a session of another task (history from 2026-11-10).
   - What the record holds and neither push carries is the **specific workaround for the shape just refused**: write the
     edit with the Edit tool; put compound or git-naming shell into a `/tmp` script run as one plain command; no
     heredoc, no `cd … &&`, no `/Users/…/GitHub` path in a chain.
+- **Whose refusal it is.** Split by text (`/tmp/sel185/guard_split.py`, all failed calls, not only re-hits):
+  - 3,998 calls in 1,086 sessions are **Claude Code's own worktree isolation**, which the CLI enforces when it is
+    launched with `--worktree`. The text "too complex to verify" is in no seldon, factory or `~/.claude` hook file.
+  - 27 calls in 23 sessions are seldon's session guard (`dispatch.guard.deny_paths`).
+  - So the cause sits in the vendor's CLI. What seldon owns is the launch: its prompt and its settings.
 - **The cause is not a recall gap.** The guard refuses ordinary shapes. `~/GitHub/CLAUDE.md` section 16 says a recurring
   class is diagnosed at its cause. That is a separate finding, given to the coordinator in the RESULT, and not decided
   here.

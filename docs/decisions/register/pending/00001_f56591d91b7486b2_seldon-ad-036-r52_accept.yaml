@@ -1,0 +1,38 @@
+event: accept
+id: seldon:AD-036-R52
+date: '2026-12-08'
+decided_by: cc:7ac6bf92
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md:136: AD-036-R52'
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+reason: 'SEL-185: AD-036 ADDENDUM 27 section 4, AD-036-R52; demand from 1,177 dispatched sessions (docs/evidence/sel185/demand.md); the operator''s words of 2026-12-07 21:40, 21:46 and 21:54 EST'
+kind: decision
+status: accepted
+statement: 'Inside a dispatched session the record is pushed at three moments and no others: its launch, in the launch prompt the dispatcher already writes; before an edit to a file (`PreToolUse` on `Edit|Write|MultiEdit|NotebookEdit`); and after a call fails or is denied (`PostToolUseFailure` and `PermissionDenied`); nothing is pushed before a shell command or a read; a coordinator run in Claude Code gets R49 at its start by a `SessionStart` command hook and R50 when it asks, and a Desktop thread gets R49 and R50 once their MCP forms exist'
+source:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  lines:
+  - 136
+  - 144
+  sha256: d994b565eff681efffc3b0935aeb8ced87d083f79c66d073c429600339f82ba8
+  text: |-
+    - **AD-036-R52. Inside a dispatched session the record is pushed at three moments and no others: its launch, in the launch prompt the dispatcher already writes; before an edit to a file (`PreToolUse` on `Edit|Write|MultiEdit|NotebookEdit`); and after a call fails or is denied (`PostToolUseFailure` and `PermissionDenied`); nothing is pushed before a shell command or a read; a coordinator run in Claude Code gets R49 at its start by a `SessionStart` command hook and R50 when it asks, and a Desktop thread gets R49 and R50 once their MCP forms exist.**
+      Why:
+      - 88% of failed calls are re-hits of a known error. About 6 to 7% of sessions edit a file a bearing lesson names.
+      - A shell command's failures here are about its shape, not its name, so the article's name-keyed lookup before a
+        command would not catch them. Reads were not counted.
+      - In a dispatched session the launch prompt is already the start moment, written and recorded by the dispatcher, so
+        no `SessionStart` hook is added there.
+      - `PermissionDenied` is included because the hooks reference says a denial does not fire `PostToolUseFailure`. Which
+        event each kind of refusal fires is measured before the trigger is built (plan item 2).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  anchor: AD-036-R52
+consumer:
+- cc_tasks/plans/2026-12-08_SEL-185_the_record_reaches_a_session_at_the_point_of_use.md
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+written_by: seldon decision 0.1.0
+provisional_id: f56591d91b7486b204f7f8778dfa39694a8446b15bafa6b2590da0676a705719

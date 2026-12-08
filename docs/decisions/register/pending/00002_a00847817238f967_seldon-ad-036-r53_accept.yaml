@@ -1,0 +1,40 @@
+event: accept
+id: seldon:AD-036-R53
+date: '2026-12-08'
+decided_by: cc:7ac6bf92
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md:145: AD-036-R53'
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+reason: 'SEL-185: AD-036 ADDENDUM 27 section 4, AD-036-R53; demand from 1,177 dispatched sessions (docs/evidence/sel185/demand.md); the operator''s words of 2026-12-07 21:40, 21:46 and 21:54 EST'
+kind: decision
+status: accepted
+statement: 'Each hook is a trigger that holds no rule: a standard-library reader, shipped in seldon and placed by the dispatcher''s per-launch settings (never a repository''s `.claude/settings.json` and never `~/.claude`), looks up an exact key in a per-launch index that seldon''s recall module builds when it writes the launch prompt, and returns at most `recall.top_n` lines as `additionalContext`, written as facts, each lesson at most once per session, with no model call and without importing seldon; every choice of what is pushed is a rule in the recall module, tested there (AD-041-R5)'
+source:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  lines:
+  - 145
+  - 155
+  sha256: d994b565eff681efffc3b0935aeb8ced87d083f79c66d073c429600339f82ba8
+  text: |-
+    - **AD-036-R53. Each hook is a trigger that holds no rule: a standard-library reader, shipped in seldon and placed by the dispatcher's per-launch settings (never a repository's `.claude/settings.json` and never `~/.claude`), looks up an exact key in a per-launch index that seldon's recall module builds when it writes the launch prompt, and returns at most `recall.top_n` lines as `additionalContext`, written as facts, each lesson at most once per session, with no model call and without importing seldon; every choice of what is pushed is a rule in the recall module, tested there (AD-041-R5).**
+      Why:
+      - A fresh `python -P -m seldon` costs 0.81 s just to start. `seldon recall` costs 19.4 s, and the record tier loads
+        in about 20 s. A standard-library reader of a 2,000-key index takes 0.02 s.
+      - The article gets its speed from a resident worker. A per-launch index gets the same lookup cost with nothing
+        resident.
+      - The keys: for an edit, the edited file's repository-relative path. For a failure, every recorded error text of at
+        least a configured length found inside the failure's text, as the source does. A payload is never a free-text
+        query (ADDENDUM 03 item 5).
+      - The dispatcher's `_session_settings` already places the stop gate and the tool gate on the launch line. That is
+        where a hook goes, and the March 2026 pile-up in `~/.claude` is why it goes nowhere else.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_27_what_a_session_learns_reaches_the_next_at_the_point_of_use_and_a_lesson_that_stops_being_true_is_retired.md
+  anchor: AD-036-R53
+consumer:
+- cc_tasks/plans/2026-12-08_SEL-185_the_record_reaches_a_session_at_the_point_of_use.md
+- cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md
+written_by: seldon decision 0.1.0
+provisional_id: a00847817238f9679dcfbf7cca4d1267edf862d09df7d8b8f89e50adcd0c9932
