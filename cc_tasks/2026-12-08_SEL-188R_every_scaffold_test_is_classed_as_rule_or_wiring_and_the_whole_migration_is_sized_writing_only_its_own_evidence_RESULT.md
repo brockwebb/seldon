@@ -107,4 +107,5 @@ files, to list their tests (`data/collect.txt`). The evidence files were secret-
 
 ## Spend
 
-Part A was recorded at 4,195,940 tokens and 3,007 s of wall time. Part B's figure is written below by `part_complete`.
+From `seldon dispatch part-complete`: Part A was recorded at 4,195,940 tokens and 3,007 s of wall time. Part B was
+recorded at 4,201,427 tokens and 3,074 s. Most of the spend is the 22 subagents' reading. The estimate was 1.2M.
