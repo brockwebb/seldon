@@ -105,6 +105,15 @@ section N". Each moved section keeps its heading and one line naming the skill, 
 - **An extra source was held.** `code.claude.com/docs/en/best-practices` is held because the skills page points to its
   "Keep CLAUDE.md short" section for the conciseness test.
 
+- **The stop gate went red in round 1 on a test this task cannot reach.** The red was
+  `tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows`
+  (1 failed, 421 passed). The task changes no code; its whole diff is `docs/evidence/sel191/` and this RESULT.
+  - **Load-sensitive by design.** The test asserts exactly one unit ran under a 0.1 s `wall_ceiling_s`, so a loaded
+    machine can change the count. This is the sub-second timer race already recorded for SEL-154.
+  - **Passes on its own.** Run alone with `-p no:randomly`, the file passed 18 of 18 in 262 s.
+  - **Not fixed here.** Changing the test is outside this task's `Touches`; it is left for whoever next owns
+    `gate_reach`.
+
 ## Install
 
 `diff_summary.md` "Install steps" gives the steps as numbered shell commands, to run in order after this branch merges:
