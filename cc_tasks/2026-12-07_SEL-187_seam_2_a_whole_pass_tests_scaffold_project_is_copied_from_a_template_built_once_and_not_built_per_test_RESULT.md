@@ -126,4 +126,4 @@ Plan item 2 in `cc_tasks/plans/2026-12-07_SEL-183_dispatcher_seams_in_order_of_m
 
 ## Spend
 
-SPEND_SECTION
+No tool made a model call (0 tokens). At Part A's `part_complete` (`114bca88`), the session had used 207,513 tokens and 7,697 s of wall time, against an estimate of 0.45M.
