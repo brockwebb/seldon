@@ -1,0 +1,1447 @@
+{
+ "per_file": {
+  "test_dispatch_launch": {
+   "wall": 316.2871198654175,
+   "tests": 35,
+   "counts": {
+    "calls": 4069,
+    "writes": 419,
+    "reads": 3650,
+    "first": 1362,
+    "repeat": 2276,
+    "repeat_same_proc": 2272,
+    "repeat_in_pass": 2145,
+    "changed": 12
+   },
+   "seconds": {
+    "calls": 130.03158569335938,
+    "writes": 69.83470749855042,
+    "reads": 60.19687819480896,
+    "repeat": 36.661017179489136,
+    "repeat_same_proc": 36.33499622344971,
+    "repeat_in_pass": 34.310067892074585,
+    "changed": 0.20801496505737305
+   }
+  },
+  "test_dispatch_parallel": {
+   "wall": 368.9174094200134,
+   "tests": 15,
+   "counts": {
+    "calls": 4584,
+    "writes": 455,
+    "reads": 4129,
+    "first": 2057,
+    "repeat": 2045,
+    "repeat_same_proc": 1868,
+    "repeat_in_pass": 948,
+    "changed": 27
+   },
+   "seconds": {
+    "calls": 183.13413643836975,
+    "writes": 106.31772780418396,
+    "reads": 76.81640863418579,
+    "repeat": 36.36586236953735,
+    "repeat_same_proc": 32.816641092300415,
+    "repeat_in_pass": 15.567389011383057,
+    "changed": 0.497236967086792
+   }
+  },
+  "test_sel024_gate_record": {
+   "wall": 131.21634125709534,
+   "tests": 24,
+   "counts": {
+    "calls": 1628,
+    "writes": 359,
+    "reads": 1269,
+    "first": 843,
+    "repeat": 415,
+    "repeat_same_proc": 409,
+    "repeat_in_pass": 402,
+    "changed": 11
+   },
+   "seconds": {
+    "calls": 71.14460611343384,
+    "writes": 49.988828897476196,
+    "reads": 21.15577721595764,
+    "repeat": 7.170639753341675,
+    "repeat_same_proc": 6.933796644210815,
+    "repeat_in_pass": 6.742431163787842,
+    "changed": 0.2235093116760254
+   }
+  },
+  "test_sel054_identity_and_controls": {
+   "wall": 335.8043019771576,
+   "tests": 21,
+   "counts": {
+    "calls": 735,
+    "writes": 163,
+    "reads": 572,
+    "first": 322,
+    "repeat": 246,
+    "repeat_same_proc": 246,
+    "repeat_in_pass": 243,
+    "changed": 4
+   },
+   "seconds": {
+    "calls": 33.33859968185425,
+    "writes": 22.565641403198242,
+    "reads": 10.772958278656006,
+    "repeat": 4.535935878753662,
+    "repeat_same_proc": 4.535935878753662,
+    "repeat_in_pass": 4.216224908828735,
+    "changed": 0.09167909622192383
+   }
+  },
+  "test_sel098_kept_hold": {
+   "wall": 196.79476594924927,
+   "tests": 13,
+   "counts": {
+    "calls": 1590,
+    "writes": 217,
+    "reads": 1373,
+    "first": 628,
+    "repeat": 736,
+    "repeat_same_proc": 650,
+    "repeat_in_pass": 311,
+    "changed": 9
+   },
+   "seconds": {
+    "calls": 69.64820528030396,
+    "writes": 44.39504837989807,
+    "reads": 25.253156900405884,
+    "repeat": 13.675005197525024,
+    "repeat_same_proc": 11.993702411651611,
+    "repeat_in_pass": 5.622838497161865,
+    "changed": 0.1356799602508545
+   }
+  }
+ },
+ "total": {
+  "counts": {
+   "calls": 12606,
+   "writes": 1613,
+   "reads": 10993,
+   "first": 5212,
+   "repeat": 5718,
+   "repeat_same_proc": 5445,
+   "repeat_in_pass": 4049,
+   "changed": 63
+  },
+  "seconds": {
+   "calls": 487.29713320732117,
+   "writes": 293.1019539833069,
+   "reads": 194.19517922401428,
+   "repeat": 98.40846037864685,
+   "repeat_same_proc": 92.61507225036621,
+   "repeat_in_pass": 66.45895147323608,
+   "changed": 1.1561203002929688
+  },
+  "wall": 1349.019938468933
+ },
+ "by_signature": [
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --path-format=absolute --git-common-dir",
+   "n": 3756,
+   "s": 65.94758296012878,
+   "tests": 61,
+   "same_proc": 3488,
+   "in_pass": 2482,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 292,
+    "commands/dispatch.py:_api_key_state_path": 95,
+    "commands/dispatch.py:_standing_cleared": 317,
+    "commands/dispatch.py:_release_step": 73,
+    "commands/dispatch.py:_pass": 31,
+    "commands/dispatch.py:evaluate_queue": 170,
+    "commands/dispatch.py:live_launches": 195,
+    "commands/dispatch.py:_record_last_pass": 73,
+    "commands/dispatch.py:_stuck": 142,
+    "commands/dispatch.py:_held": 146,
+    "commands/dispatch.py:_controls_state_path": 88,
+    "commands/dispatch_stations.py:premise_review": 106,
+    "commands/dispatch_stations.py:_lease_dir": 61,
+    "commands/dispatch.py:_record_outcome": 189,
+    "commands/dispatch.py:_launch_inplace": 205,
+    "commands/dispatch_worktree.py:_mark": 127,
+    "commands/dispatch_worktree.py:finish_session": 47,
+    "commands/dispatch_worktree.py:_gate": 61,
+    "commands/dispatch.py:_outage_path": 32,
+    "commands/dispatch.py:_config_readable_again": 44,
+    "commands/dispatch.py:_standing_streak": 5,
+    "commands/dispatch.py:_api_key_present": 1,
+    "commands/dispatch.py:_survey": 5,
+    "commands/dispatch_stations.py:environment_now": 16,
+    "commands/dispatch.py:dispatch_status": 26,
+    "commands/dispatch.py:_stuck_due": 8,
+    "commands/dispatch.py:parallel_hold": 15,
+    "core/worktree.py:git": 769,
+    "commands/dispatch_worktree.py:_launch_worktree": 54,
+    "commands/dispatch_worktree.py:_start_claimed": 26,
+    "commands/dispatch_worktree.py:dispatch_supervise": 71,
+    "commands/dispatch_worktree.py:_supervise": 54,
+    "commands/dispatch_worktree.py:_pass_lease": 51,
+    "commands/dispatch_worktree.py:_live_trees": 58,
+    "commands/dispatch_worktree.py:pass_parallel": 7,
+    "commands/dispatch_worktree.py:_classify": 5,
+    "commands/dispatch_worktree.py:_reap_stale": 7,
+    "commands/dispatch.py:lease_reap": 1,
+    "commands/dispatch_worktree.py:record_pass": 14,
+    "commands/dispatch_stations.py:_session_tree": 1,
+    "commands/dispatch_worktree.py:sweep": 33,
+    "commands/dispatch_worktree.py:sweep_stale_kept": 24,
+    "commands/dispatch.py:dispatch_controls": 1,
+    "commands/dispatch_worktree.py:project_imports": 5,
+    "commands/dispatch_worktree.py:number_merged_register": 1,
+    "commands/dispatch.py:dispatch_redrive": 4
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "-C <tmp>/proj rev-parse --show-toplevel",
+   "n": 303,
+   "s": 4.483536243438721,
+   "tests": 54,
+   "same_proc": 303,
+   "in_pass": 291,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 113,
+    "commands/dispatch.py:_declare_union": 140,
+    "commands/dispatch.py:evaluate_queue": 42,
+    "commands/dispatch.py:dispatch_status": 8
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --abbrev-ref HEAD",
+   "n": 235,
+   "s": 3.8211727142333984,
+   "tests": 49,
+   "same_proc": 234,
+   "in_pass": 204,
+   "callers": {
+    "commands/dispatch.py:_pass": 29,
+    "commands/dispatch.py:_record_own_lines": 45,
+    "commands/dispatch.py:_push": 59,
+    "commands/dispatch.py:_record_journals": 8,
+    "commands/dispatch_worktree.py:_commit_shared": 39,
+    "commands/dispatch_worktree.py:_merge": 6,
+    "commands/dispatch.py:_reconcile": 18,
+    "commands/dispatch.py:_survey": 2,
+    "commands/dispatch_worktree.py:pass_parallel": 27,
+    "commands/dispatch_worktree.py:survey": 1,
+    "commands/dispatch_stations.py:_session_tree": 1
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain -z",
+   "n": 205,
+   "s": 4.200803995132446,
+   "tests": 29,
+   "same_proc": 205,
+   "in_pass": 88,
+   "callers": {
+    "commands/dispatch_worktree.py:_merge": 42,
+    "commands/dispatch_worktree.py:_gate": 56,
+    "commands/dispatch_worktree.py:_tree_reading": 96,
+    "commands/dispatch_worktree.py:_ensure_record": 6,
+    "commands/dispatch_stations.py:_session_dirt": 3,
+    "commands/dispatch_worktree.py:regate": 2
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "--no-optional-locks status --porcelain",
+   "n": 200,
+   "s": 3.482656478881836,
+   "tests": 47,
+   "same_proc": 200,
+   "in_pass": 170,
+   "callers": {
+    "commands/dispatch.py:_pass": 29,
+    "commands/dispatch.py:_record_own_lines": 11,
+    "commands/dispatch.py:_push": 59,
+    "commands/dispatch.py:_record_journals": 8,
+    "commands/dispatch_worktree.py:_commit_shared": 39,
+    "commands/dispatch_worktree.py:_merge": 6,
+    "commands/dispatch.py:_reconcile": 18,
+    "commands/dispatch.py:_survey": 2,
+    "commands/dispatch_worktree.py:pass_parallel": 27,
+    "commands/dispatch_worktree.py:survey": 1
+   }
+  },
+  {
+   "verb": "check-ignore",
+   "sig": "-C <tmp>/proj check-ignore -q -- seldon_events.jsonl",
+   "n": 151,
+   "s": 2.5130786895751953,
+   "tests": 49,
+   "same_proc": 151,
+   "in_pass": 123,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 121,
+    "commands/dispatch.py:dispatch_status": 16,
+    "commands/dispatch.py:_declare_union": 14
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get core.hooksPath",
+   "n": 112,
+   "s": 1.7020421028137207,
+   "tests": 52,
+   "same_proc": 112,
+   "in_pass": 112,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 112
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse HEAD",
+   "n": 82,
+   "s": 1.1877591609954834,
+   "tests": 30,
+   "same_proc": 82,
+   "in_pass": 77,
+   "callers": {
+    "commands/dispatch.py:_head": 79,
+    "(no seldon frame)": 3
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "--no-optional-locks status --porcelain -z --untracked-files=all",
+   "n": 44,
+   "s": 0.7116460800170898,
+   "tests": 16,
+   "same_proc": 44,
+   "in_pass": 41,
+   "callers": {
+    "commands/dispatch.py:_record_own_lines": 8,
+    "commands/dispatch.py:_record_journals": 8,
+    "commands/dispatch.py:_reconcile": 14,
+    "commands/dispatch.py:_written_after": 14
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t1.md",
+   "n": 37,
+   "s": 0.4917569160461426,
+   "tests": 13,
+   "same_proc": 37,
+   "in_pass": 34,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 37
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify --quiet HEAD^{commit}",
+   "n": 34,
+   "s": 0.6020255088806152,
+   "tests": 26,
+   "same_proc": 34,
+   "in_pass": 14,
+   "callers": {
+    "commands/dispatch_worktree.py:_gate": 30,
+    "commands/dispatch_worktree.py:_merge": 2,
+    "commands/dispatch_worktree.py:_ensure_record": 2
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain --ignored",
+   "n": 30,
+   "s": 0.5319497585296631,
+   "tests": 24,
+   "same_proc": 30,
+   "in_pass": 14,
+   "callers": {
+    "commands/dispatch_worktree.py:sweep": 30
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base HEAD <sha>",
+   "n": 28,
+   "s": 0.5180964469909668,
+   "tests": 19,
+   "same_proc": 28,
+   "in_pass": 12,
+   "callers": {
+    "commands/dispatch_worktree.py:_gate": 22,
+    "commands/dispatch_worktree.py:_merge": 6
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> HEAD",
+   "n": 27,
+   "s": 0.5177984237670898,
+   "tests": 18,
+   "same_proc": 27,
+   "in_pass": 11,
+   "callers": {
+    "commands/dispatch_worktree.py:_gate": 22,
+    "commands/dispatch_worktree.py:_merge": 5
+   }
+  },
+  {
+   "verb": "check-ignore",
+   "sig": "check-ignore -q -- .claude/worktrees/cli-named",
+   "n": 27,
+   "s": 0.3932952880859375,
+   "tests": 15,
+   "same_proc": 27,
+   "in_pass": 25,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 27
+   }
+  },
+  {
+   "verb": "ls-tree",
+   "sig": "ls-tree -r -l -z main",
+   "n": 27,
+   "s": 0.634197473526001,
+   "tests": 15,
+   "same_proc": 27,
+   "in_pass": 25,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 27
+   }
+  },
+  {
+   "verb": "rev-list",
+   "sig": "rev-list --count @{u}..HEAD",
+   "n": 24,
+   "s": 0.34929490089416504,
+   "tests": 9,
+   "same_proc": 24,
+   "in_pass": 24,
+   "callers": {
+    "commands/dispatch.py:_push": 24
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse HEAD^{tree}",
+   "n": 22,
+   "s": 0.3928360939025879,
+   "tests": 18,
+   "same_proc": 22,
+   "in_pass": 11,
+   "callers": {
+    "commands/dispatch_worktree.py:_gate": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --show-scope --get core.hooksPath",
+   "n": 22,
+   "s": 0.3428168296813965,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get seldon.python",
+   "n": 22,
+   "s": 0.2897040843963623,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "-C <tmp>/proj rev-parse --git-path hooks",
+   "n": 22,
+   "s": 0.3037991523742676,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --get extensions.worktreeConfig",
+   "n": 22,
+   "s": 0.3217144012451172,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --worktree --get core.hooksPath",
+   "n": 22,
+   "s": 0.29500389099121094,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "config",
+   "sig": "-C <tmp>/proj config --local --get core.hooksPath",
+   "n": 22,
+   "s": 0.30589818954467773,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "worktree",
+   "sig": "-C <tmp>/proj worktree list --porcelain",
+   "n": 22,
+   "s": 0.310957670211792,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "-C <tmp>/proj ls-files --error-unmatch .githooks/pre-commit",
+   "n": 22,
+   "s": 0.3099548816680908,
+   "tests": 7,
+   "same_proc": 22,
+   "in_pass": 22,
+   "callers": {
+    "commands/dispatch.py:dispatch_once": 22
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/b.md",
+   "n": 16,
+   "s": 0.22532963752746582,
+   "tests": 9,
+   "same_proc": 16,
+   "in_pass": 13,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 16
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify --quiet main^{commit}",
+   "n": 13,
+   "s": 0.20752906799316406,
+   "tests": 10,
+   "same_proc": 12,
+   "in_pass": 6,
+   "callers": {
+    "commands/dispatch_worktree.py:_merge": 13
+   }
+  },
+  {
+   "verb": "status",
+   "sig": "status --porcelain -- .gitattributes",
+   "n": 13,
+   "s": 0.19734692573547363,
+   "tests": 4,
+   "same_proc": 13,
+   "in_pass": 13,
+   "callers": {
+    "commands/dispatch.py:_declare_union": 13
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- seldon_events.jsonl",
+   "n": 13,
+   "s": 0.1819782257080078,
+   "tests": 8,
+   "same_proc": 13,
+   "in_pass": 9,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 9,
+    "commands/dispatch.py:dispatch_status": 3,
+    "commands/dispatch.py:_declare_union": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/a.md",
+   "n": 12,
+   "s": 0.1656961441040039,
+   "tests": 12,
+   "same_proc": 12,
+   "in_pass": 12,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 12
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- RED cc_tasks/k_RESULT.md shared.txt",
+   "n": 11,
+   "s": 0.2994074821472168,
+   "tests": 3,
+   "same_proc": 11,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:_merge": 3,
+    "commands/dispatch_worktree.py:union_bad": 3,
+    "commands/dispatch_worktree.py:union_of": 5
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --verify -q refs/heads/worktree-k",
+   "n": 7,
+   "s": 0.24004316329956055,
+   "tests": 3,
+   "same_proc": 7,
+   "in_pass": 0,
+   "callers": {
+    "core/worktree.py:git": 2,
+    "commands/dispatch_worktree.py:measure": 5
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base <sha> refs/heads/worktree-k",
+   "n": 7,
+   "s": 0.11886262893676758,
+   "tests": 3,
+   "same_proc": 7,
+   "in_pass": 0,
+   "callers": {
+    "core/worktree.py:git": 2,
+    "commands/dispatch_worktree.py:measure": 5
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> refs/heads/worktree-k",
+   "n": 7,
+   "s": 0.1281599998474121,
+   "tests": 3,
+   "same_proc": 7,
+   "in_pass": 0,
+   "callers": {
+    "core/worktree.py:git": 2,
+    "commands/dispatch_worktree.py:measure": 5
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/m_RESULT.md out/m.txt shared.txt",
+   "n": 7,
+   "s": 0.12555503845214844,
+   "tests": 2,
+   "same_proc": 7,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_of": 4,
+    "commands/dispatch_worktree.py:_merge": 2,
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --path-format=absolute --show-toplevel --git-common-dir",
+   "n": 5,
+   "s": 0.1392807960510254,
+   "tests": 5,
+   "same_proc": 5,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch.py:parallel_hold": 5
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/k.md",
+   "n": 5,
+   "s": 0.0655670166015625,
+   "tests": 3,
+   "same_proc": 5,
+   "in_pass": 5,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 5
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t1_RESULT.md",
+   "n": 4,
+   "s": 0.06986594200134277,
+   "tests": 4,
+   "same_proc": 4,
+   "in_pass": 4,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 4
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/T-ctl.md",
+   "n": 4,
+   "s": 0.05577373504638672,
+   "tests": 1,
+   "same_proc": 4,
+   "in_pass": 4,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 4
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t1_RESULT.md",
+   "n": 3,
+   "s": 0.04406309127807617,
+   "tests": 3,
+   "same_proc": 3,
+   "in_pass": 3,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 3
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t2.md",
+   "n": 3,
+   "s": 0.04249715805053711,
+   "tests": 1,
+   "same_proc": 3,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 3
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-k:cc_tasks/k_RESULT.md",
+   "n": 3,
+   "s": 0.11642909049987793,
+   "tests": 3,
+   "same_proc": 3,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 3
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t6.md",
+   "n": 2,
+   "s": 0.029636859893798828,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1,
+    "core/dispatch.py:git": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md out/a.txt",
+   "n": 2,
+   "s": 0.026449918746948242,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 2
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/b_RESULT.md out/b.txt",
+   "n": 2,
+   "s": 0.03435111045837402,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/x.md",
+   "n": 2,
+   "s": 0.024471044540405273,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 2,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/bad.md",
+   "n": 2,
+   "s": 0.029507160186767578,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/m.md",
+   "n": 2,
+   "s": 0.028662919998168945,
+   "tests": 2,
+   "same_proc": 2,
+   "in_pass": 2,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 2
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/z.md",
+   "n": 2,
+   "s": 0.028645992279052734,
+   "tests": 1,
+   "same_proc": 2,
+   "in_pass": 2,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 2
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show HEAD:seldon_events.jsonl",
+   "n": 1,
+   "s": 0.01893019676208496,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:_record_own_lines": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t2_RESULT.md",
+   "n": 1,
+   "s": 0.019227981567382812,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t3.md",
+   "n": 1,
+   "s": 0.014088869094848633,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t3_RESULT.md",
+   "n": 1,
+   "s": 0.023582935333251953,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t4.md",
+   "n": 1,
+   "s": 0.011638164520263672,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t4_RESULT.md",
+   "n": 1,
+   "s": 0.014297008514404297,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t5.md",
+   "n": 1,
+   "s": 0.013801097869873047,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t7.md",
+   "n": 1,
+   "s": 0.015271902084350586,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-cli-t1:cc_tasks/t7_RESULT.md",
+   "n": 1,
+   "s": 0.014873981475830078,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t9.md",
+   "n": 1,
+   "s": 0.012809038162231445,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/t9_RESULT.md",
+   "n": 1,
+   "s": 0.017904996871948242,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/t10.md",
+   "n": 1,
+   "s": 0.012861013412475586,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/b_RESULT.md out/b/x.txt",
+   "n": 1,
+   "s": 0.015832901000976562,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "diff --name-only --no-renames <sha> <sha>",
+   "n": 1,
+   "s": 0.015866994857788086,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:_merge": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/r.md",
+   "n": 1,
+   "s": 0.013595104217529297,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/x_RESULT.md out/x.txt seldon_events.jsonl",
+   "n": 1,
+   "s": 0.01466512680053711,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/b_RESULT.md out/b/1.txt",
+   "n": 1,
+   "s": 0.013475894927978516,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.014504194259643555,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-a:cc_tasks/a_RESULT.md",
+   "n": 1,
+   "s": 0.015891075134277344,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md",
+   "n": 1,
+   "s": 0.013249874114990234,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/a_RESULT.md out/a/1.txt",
+   "n": 1,
+   "s": 0.015614986419677734,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/r show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.013715982437133789,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "core/gate_record.py:ledger_lines": 1
+   }
+  },
+  {
+   "verb": "cat-file",
+   "sig": "-C <tmp>/r cat-file -e <sha>^{commit}",
+   "n": 1,
+   "s": 0.014570951461791992,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "core/gate_record.py:_git": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_recorded.md",
+   "n": 1,
+   "s": 0.013231992721557617,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_recorded_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.013423919677734375,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_discard.md",
+   "n": 1,
+   "s": 0.015889883041381836,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_discard_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.013633966445922852,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_discard show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.013296842575073242,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_coverage": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_unrecorded_fail.md",
+   "n": 1,
+   "s": 0.014982223510742188,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_unrecorded_fail_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.016438961029052734,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_unrecorded_none.md",
+   "n": 1,
+   "s": 0.012182950973510742,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_unrecorded_none_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.01459813117980957,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_unrecorded_none show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.01682901382446289,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_coverage": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-sel024_unrecorded_none:cc_tasks/sel024_unrecorded_none_RESULT.md",
+   "n": 1,
+   "s": 0.014631032943725586,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_undeclared.md",
+   "n": 1,
+   "s": 0.01179194450378418,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_undeclared_RESULT.md out/a.txt",
+   "n": 1,
+   "s": 0.015147924423217773,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/sel024_regate_lock.md",
+   "n": 1,
+   "s": 0.013903141021728516,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "rev-parse",
+   "sig": "rev-parse --show-toplevel",
+   "n": 1,
+   "s": 0.015908002853393555,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_stations.py:_session_tree": 1
+   }
+  },
+  {
+   "verb": "merge-base",
+   "sig": "merge-base HEAD main",
+   "n": 1,
+   "s": 0.039793968200683594,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_stations.py:_session_merges": 1
+   }
+  },
+  {
+   "verb": "log",
+   "sig": "log --merges --abbrev=8 --format=%H%x00%h%x00%s <sha>..HEAD",
+   "n": 1,
+   "s": 0.015455007553100586,
+   "tests": 1,
+   "same_proc": 0,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_stations.py:_session_merges": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "show worktree-sel024_regate_lock:cc_tasks/sel024_regate_lock_RESULT.md",
+   "n": 1,
+   "s": 0.017930030822753906,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_result_reason": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/sel024_regate_lock_RESULT.md ledger/passes.jsonl out/work.txt",
+   "n": 1,
+   "s": 0.012977123260498047,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "show",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock show <sha>:ledger/passes.jsonl",
+   "n": 1,
+   "s": 0.013221979141235352,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_coverage": 1
+   }
+  },
+  {
+   "verb": "cat-file",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock cat-file -e <sha>^{commit}",
+   "n": 1,
+   "s": 0.015233039855957031,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_coverage": 1
+   }
+  },
+  {
+   "verb": "diff",
+   "sig": "-C <tmp>/proj/.claude/worktrees/sel024_regate_lock diff --name-only --no-renames <sha> <sha> -- out fix",
+   "n": 1,
+   "s": 0.016197919845581055,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:_coverage": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/T-hive.md",
+   "n": 1,
+   "s": 0.0324709415435791,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/T-hive_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.014281034469604492,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/T-ctl_RESULT.md seldon_events.jsonl",
+   "n": 1,
+   "s": 0.014724969863891602,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch_worktree.py:union_bad": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- ledger.jsonl shared.txt",
+   "n": 1,
+   "s": 0.02868795394897461,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "core/worktree.py:git": 1
+   }
+  },
+  {
+   "verb": "ls-files",
+   "sig": "ls-files --error-unmatch cc_tasks/n.md",
+   "n": 1,
+   "s": 0.01981377601623535,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 1,
+   "callers": {
+    "commands/dispatch.py:evaluate_queue": 1
+   }
+  },
+  {
+   "verb": "check-attr",
+   "sig": "check-attr merge -- cc_tasks/n_RESULT.md out/n.txt",
+   "n": 1,
+   "s": 0.015023946762084961,
+   "tests": 1,
+   "same_proc": 1,
+   "in_pass": 0,
+   "callers": {
+    "commands/dispatch_worktree.py:_merge": 1
+   }
+  }
+ ]
+}

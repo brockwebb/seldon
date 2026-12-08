@@ -1,0 +1,2 @@
+rev-parse --path-format=absolute --git-common-dir: n=200 median git 14.8 ms, shim 29.7 ms, overhead 14.9 ms; load 4.2
+--no-optional-locks status --porcelain: n=200 median git 15.0 ms, shim 28.6 ms, overhead 13.6 ms; load 4.2

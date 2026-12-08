@@ -1,0 +1,32 @@
+#!/usr/bin/perl
+# SEL-192 Part A instrument (extends SEL-183's git_shim.pl): log every git invocation with its FULL argv, its cwd,
+# every GIT_* environment variable, its exit code and an MD5 of its stdout, so a later pass can tell whether a
+# question repeated one already answered in the same state. stdout is passed through unchanged; stdin and stderr
+# are inherited. Inert (plain pass-through) without $SEL192_GIT_LOG.
+use strict; use warnings; use Time::HiRes qw(time); use Digest::MD5; use Cwd qw(getcwd);
+my $GIT = '/usr/bin/git';
+my $log = $ENV{SEL192_GIT_LOG};
+unless ($log) { exec($GIT, @ARGV) or die "SEL-192 shim: cannot exec $GIT: $!"; }
+my $t0 = time();
+my $md5 = Digest::MD5->new; my $n = 0;
+my $pid = open(my $fh, '-|');
+die "SEL-192 shim: fork failed: $!" unless defined $pid;
+if ($pid == 0) { exec($GIT, @ARGV) or die "SEL-192 shim: cannot exec $GIT: $!"; }
+binmode($fh); binmode(STDOUT);
+my $buf;
+while (my $r = sysread($fh, $buf, 65536)) { $md5->add($buf); $n += $r; print STDOUT $buf; }
+close($fh);
+my $rc = $?;
+my $code = $rc == -1 ? 127 : ($rc & 127 ? 128 + ($rc & 127) : $rc >> 8);
+my $t1 = time();
+sub js { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; $s =~ s/\n/\\n/g; $s =~ s/\t/\\t/g; $s =~ s/\r/\\r/g;
+         $s =~ s/([\x00-\x1f])/sprintf('\\u%04x', ord($1))/ge; return "\"$s\""; }
+my $argv = join(',', map { js(substr($_, 0, 400)) } @ARGV);
+my $env = join(',', map { js($_) . ':' . js($ENV{$_}) } sort grep { /^GIT_/ && $_ ne 'GIT_TRACE' } keys %ENV);
+if (open(my $f, '>>', $log)) {
+  printf $f "{\"kind\":\"git\",\"pid\":%d,\"ppid\":%d,\"t0\":%.6f,\"t1\":%.6f,\"rc\":%d,\"out\":\"%s\",\"out_n\":%d,"
+    . "\"cwd\":%s,\"argv\":[%s],\"env\":{%s}}\n",
+    $$, getppid(), $t0, $t1, $code, $md5->hexdigest, $n, js(getcwd() // ''), $argv, $env;
+  close $f;
+}
+exit $code;
