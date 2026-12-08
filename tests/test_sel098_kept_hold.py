@@ -134,6 +134,35 @@ def test_a_kept_branch_holds_its_non_union_paths_measured_as_the_edge_audit_meas
     assert OP.redrive_first(p, "main", [fin], _union(p)) == {"k"}
 
 
+def test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes(tmp_path):
+    """SEL-193 (AD-041-R1, R5; plan item 4): the rule half of `test_the_holders_redrive_goes_first_among_launches`,
+    on a real kept branch. `z` is older than `k`, so FIFO alone puts it first. Under `optimistic` the kept branch that
+    holds `shared.txt` makes `k`'s redrive first (`redrive_first`) and both undeclared tasks launch, `k` first. Under
+    `declared` the kept branch is finished work waiting to land (`finished_first`, SEL-142), so `k` goes first, and
+    both being exclusive only `k` launches."""
+    p, fin = _kept_repo(tmp_path)
+    rows = [{"task_id": "z", "created_at": "2026-12-02T00:00:01Z"},
+            {"task_id": "k", "created_at": "2026-12-02T00:00:02Z"}]
+    assert [r["task_id"] for r in D.fifo(rows, first=())] == ["z", "k"]
+
+    def plan(first, optimistic):
+        order = [r["task_id"] for r in D.fifo(rows, first=first)]
+        undeclared = D.parse_concurrency(None, None, {}, optimistic=optimistic)
+        return D.plan_launches([{"task_id": t, "concurrency": undeclared} for t in order], [], 3, {})
+
+    first = OP.redrive_first(p, "main", [fin], _union(p))
+    assert first == {"k"}
+    assert plan(first, optimistic=True) == {"launch": ["k", "z"], "deferred": {}}
+
+    def branch_exists(b):
+        return subprocess.run(["git", "rev-parse", "--verify", "-q", f"refs/heads/{b}"], cwd=p,
+                              capture_output=True).returncode == 0
+    first = D.finished_first([fin], set(), branch_exists)
+    assert first == {"k"}
+    assert plan(first, optimistic=False) == {"launch": ["k"], "deferred": {
+        "z": {"reason": "exclusive_waits", "with": ["k"], "overlap": []}}}
+
+
 @pytest.mark.parametrize("state", OP.ENDED_STATES)
 def test_an_ended_holder_holds_nothing(tmp_path, state):
     p, fin = _kept_repo(tmp_path)

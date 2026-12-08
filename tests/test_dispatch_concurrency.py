@@ -186,6 +186,52 @@ def test_max_parallel_caps_launches_and_waiting_tasks_reserve_in_fifo_order():
                                      "overlap": ["docs/** ~ docs/x.md"]}
 
 
+# ============================================ the scaffold's sequences, plan by plan (SEL-193)
+#
+# SEL-193 (AD-041-R1, R5; plan item 4): the rule claims of `test_dispatch_parallel.py`'s overlap and exclusive tests,
+# with those tests' own declarations and `dispatch.resources`, over the same sequence of passes. What stays whole-pass
+# there is the wiring each docstring names.
+
+SCAFFOLD_RESOURCES = {"neo4j": {"paths": []}}   # `test_dispatch_parallel.PARALLEL["resources"]`
+
+
+def _scaffold(tid, exclusive=None, touches=None):
+    return {"task_id": tid, "concurrency": D.parse_concurrency(exclusive, touches, SCAFFOLD_RESOURCES)}
+
+
+@pytest.mark.parametrize("touches_a,touches_b,overlap", [
+    ("out/**", "out/b.txt", ["out/** ~ out/b.txt"]),
+    ("neo4j", "neo4j, out/b/", ["neo4j"]),
+], ids=["overlapping_paths", "two_neo4j_tasks"])
+def test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it(
+        touches_a, touches_b, overlap):
+    """The rule half of `test_dispatch_parallel.py::test_overlapping_tasks_serialize`, both cases: the first pass
+    launches `a` and defers `b` on it, saying on what; while `a` runs `b` still waits on it; once `a` is gone `b`
+    launches."""
+    a, b = _scaffold("a", "no", touches_a), _scaffold("b", "no", touches_b)
+    waits = {"b": {"reason": "overlap", "with": ["a"], "overlap": overlap}}
+    assert D.plan_launches([a, b], [], 3, SCAFFOLD_RESOURCES) == {"launch": ["a"], "deferred": waits}
+    assert D.plan_launches([b], [a], 3, SCAFFOLD_RESOURCES) == {"launch": [], "deferred": waits}
+    assert D.plan_launches([b], [], 3, SCAFFOLD_RESOURCES) == {"launch": ["b"], "deferred": {}}
+
+
+def test_an_exclusive_task_runs_between_the_running_task_and_a_later_disjoint_one():
+    """The rule half of `test_dispatch_parallel.py::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones`:
+    `x` (neither header) waits on running `r`, and `b`, disjoint and later, waits on `x` rather than overtake it; with
+    nothing running `x` launches alone; while `x` runs `b` waits; then `b` launches."""
+    r, x, b = _scaffold("r", "no", "out/r/"), _scaffold("x"), _scaffold("b", "no", "out/b/")
+    assert x["concurrency"]["exclusive"] is True and x["concurrency"]["declared"] is False
+    assert D.plan_launches([r], [], 3, SCAFFOLD_RESOURCES) == {"launch": ["r"], "deferred": {}}
+    assert D.plan_launches([x, b], [r], 3, SCAFFOLD_RESOURCES) == {"launch": [], "deferred": {
+        "x": {"reason": "exclusive_waits", "with": ["r"], "overlap": []},
+        "b": {"reason": "exclusive", "with": ["x"], "overlap": []}}}
+    assert D.plan_launches([x, b], [], 3, SCAFFOLD_RESOURCES) == {"launch": ["x"], "deferred": {
+        "b": {"reason": "exclusive", "with": ["x"], "overlap": []}}}
+    assert D.plan_launches([b], [x], 3, SCAFFOLD_RESOURCES) == {"launch": [], "deferred": {
+        "b": {"reason": "exclusive", "with": ["x"], "overlap": []}}}
+    assert D.plan_launches([b], [], 3, SCAFFOLD_RESOURCES) == {"launch": ["b"], "deferred": {}}
+
+
 # =========================================================================== configuration
 
 def _cfg(**over):

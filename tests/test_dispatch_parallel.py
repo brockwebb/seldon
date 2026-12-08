@@ -204,18 +204,20 @@ def test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge(
     assert all(pl["criteria"]["c10"]["ok"] and pl["criteria"]["c11"]["ok"] for pl in launched)
 
 
-@pytest.mark.parametrize("touches_a,touches_b", [
-    ("out/**", "out/b.txt"),
-    ("neo4j", "neo4j, out/b/"),
-], ids=["overlapping_paths", "two_neo4j_tasks"])
-def test_overlapping_tasks_serialize(tmp_path, neo4j_driver, clean_test_db, dc, touches_a,
-                                     touches_b):
-    """Two overlapping ones serialize, and two `neo4j` tasks serialize: the later one waits,
-    says on what, and starts on a later pass once the first has merged."""
+def test_overlapping_tasks_serialize(tmp_path, neo4j_driver, clean_test_db, dc):
+    """Two overlapping tasks serialize: the later one waits, says on what, and starts on a later pass once the first
+    has merged.
+
+    SEL-193 (AD-041-R5): the wiring claim, kept whole-pass: a pass reads both Touches headers from the task files on
+    disk, launches one, prints `waits (overlap) on <id8>` for the other and leaves it `proposed`, and a later pass
+    launches it once the first has merged, so their sessions do not overlap. The rule claim (which pairs overlap, the
+    deferral and its `overlap` text, plan by plan, for these paths and for two `neo4j` tasks) is
+    `test_dispatch_concurrency.py::test_the_later_of_two_overlapping_tasks_waits_while_the_first_runs_and_launches_after_it`.
+    The `two_neo4j_tasks` case was retired as a pass here: its wiring was this one's, word for word."""
     p = _project(tmp_path)
     marks = tmp_path / "marks.txt"
-    add_task(p, "a", NONEXCL.format(touches=touches_a))
-    add_task(p, "b", NONEXCL.format(touches=touches_b))
+    add_task(p, "a", NONEXCL.format(touches="out/**"))
+    add_task(p, "b", NONEXCL.format(touches="out/b.txt"))
     write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}, "sleep": 2, "mark": str(marks)},
                    "b": {"write": {"out/b.txt": "b\n"}, "mark": str(marks)}})
     ta = register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
