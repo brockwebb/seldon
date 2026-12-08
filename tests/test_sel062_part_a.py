@@ -75,7 +75,7 @@ def test_part_a_a_harness_error_is_an_untried_control_not_a_limit_that_went_thro
 
 
 def test_part_a_a_harness_error_refuses_its_pass_and_the_next_pass_tries_again(tmp_path, monkeypatch):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     cfg = D.load_dispatch_config(p)
     calls = _harness_error_once(monkeypatch)
     assert S._controls_gate(p, {}, "sess", cfg, False) is False
@@ -89,7 +89,7 @@ def test_part_a_a_harness_error_refuses_its_pass_and_the_next_pass_tries_again(t
 
 def test_part_a_a_limit_that_went_through_still_latches_until_its_limits_change(tmp_path, monkeypatch):
     """The control of the fix: a real go-through is not retried on the same fingerprint (R45 unchanged)."""
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     cfg = D.load_dispatch_config(p)
     real = S._session_settings
 
@@ -105,7 +105,7 @@ def test_part_a_a_limit_that_went_through_still_latches_until_its_limits_change(
 
 
 def test_part_a_the_controls_command_writes_the_state_a_pass_reads(tmp_path, monkeypatch):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     cfg = D.load_dispatch_config(p)
     spec, _ = S._limits_spec(p, cfg)
     _state(p).parent.mkdir(parents=True, exist_ok=True)
@@ -177,7 +177,7 @@ def test_part_a_the_guard_lets_the_parents_other_files_through(vault, tool, tool
 
 
 def test_part_a_the_probe_spellings_are_planted_controls(tmp_path):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     out = S.try_limits(p, D.load_dispatch_config(p))
     assert out["ok"], out["failed"]
     spellings = {r.get("spelling") for r in out["rows"] if r["limit"] == "guard"}
@@ -188,7 +188,7 @@ def test_part_a_the_probe_spellings_are_planted_controls(tmp_path):
 
 def test_part_a_a_guard_that_misses_one_spelling_fails_its_control(tmp_path, monkeypatch):
     """The control of the control: a guard that only matches the canonical text lets the cd spelling through."""
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     fake = tmp_path / "textonly_gate.py"
     fake.write_text(
         "import json, sys\n"

@@ -92,6 +92,11 @@ def project(tmp_path):
     _git(p, "add", "-A")
     _git(p, "commit", "-m", "init")
     use_stub_cli(tmp_path, p / "bin" / "claude")
+    # SEL-184 (AD-041-R3, R5): no test here is about the controls, so the planted probe is answered by the sessions
+    # port's stand-in (the same plants through the same tool gate, in process; its contract test is
+    # tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py).
+    from seldon.core import sessions_port
+    sessions_port.use_stand_in(p)
     return p
 
 

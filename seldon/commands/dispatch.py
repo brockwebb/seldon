@@ -3898,7 +3898,11 @@ def _controls_gate(project_dir, config, session_id, cfg, dry_run) -> bool:
         if dry_run:
             click.echo(f"dry run: the launch line's limits ({fp}) have not been tried; a pass tries them first")
             return True
-        out = CT.try_limits(spec, scfg, Path(project_dir))
+        # SEL-184 (AD-041-R3, plan item 1): the probe is reached through the sessions port. In production the port is
+        # always the real adapter, today's `controls.try_limits`; a whole-pass test's scaffold installs the stand-in,
+        # which hands the same plants to the same tool gate in process.
+        from seldon.core import sessions_port as SP
+        out = SP.for_project(project_dir).try_limits(spec, scfg, Path(project_dir))
         state = _record_limits(project_dir, session_id, cfg, spec, out, by="pass")
         if not out["ok"]:
             # Nothing launches, so nothing else commits it. A pass whose limits held commits the line with its launch.

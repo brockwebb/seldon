@@ -55,8 +55,14 @@ def install_commit_gate(p: Path) -> None:
 
 
 def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
-                 track_store: bool = True, union_store: bool = True, placement: str | None = None) -> Path:
+                 track_store: bool = True, union_store: bool = True, placement: str | None = None,
+                 real_probe: bool = False) -> Path:
     """A git project with a dispatch block, a tracked event store and a bare origin.
+
+    SEL-184 (AD-041-R3, R5): a pass over the project reaches the controls' planted probe through the sessions port's
+    stand-in (`seldon.core.sessions_port`), which gives the real probe's result without a child process per plant.
+    `real_probe=True` keeps the real probe, for the tests of the controls themselves and any test asserting
+    `limits_tried` or `limit_control_failed`.
 
     `placement="common_dir"` (SEL-096, AD-040-R1) declares `event_store.placement: common_dir`: the store is
     `<git common dir>/seldon/events.jsonl`, so no store file is written, tracked or declared `merge=union` here."""
@@ -109,6 +115,9 @@ def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
     git(p, "remote", "add", "origin", str(origin))
     git(p, "push", "-q", "-u", "origin", "main")
     write_stub(p, {})
+    if not real_probe:
+        from seldon.core import sessions_port
+        sessions_port.use_stand_in(p)
     return p
 
 

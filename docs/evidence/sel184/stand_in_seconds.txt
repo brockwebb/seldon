@@ -1,0 +1,2 @@
+scaffold stand-in s 0.016 rows 15 ok True
+guarded stand-in s 0.049 rows 47 ok True

@@ -57,12 +57,12 @@ print(json.dumps({"token": "tok-" + os.environ["SELDON_SESSION_ID"][:8],
 # ============================================================================ configuration
 
 def test_hive_and_guard_are_absent_unless_declared(tmp_path):
-    cfg = D.load_dispatch_config(make_project(tmp_path))
+    cfg = D.load_dispatch_config(make_project(tmp_path, real_probe=True))
     assert cfg["hive"] is None and cfg["guard"] == {"deny_paths": []}
 
 
 def test_a_relative_secrets_dir_is_refused_at_load(tmp_path):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": "secrets"}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": "secrets"}})
     with pytest.raises(D.DispatchConfigError, match="absolute"):
         D.load_dispatch_config(p)
 
@@ -100,7 +100,7 @@ def test_no_mint_configured_mints_nothing(tmp_path):
 @pytest.mark.usefixtures("neo4j_available")
 def test_a_dispatched_session_gets_its_minted_token_in_its_environment_and_nowhere_else(tmp_path, neo4j_driver):
     dc = load_domain_config(RESEARCH_YAML)
-    p = make_project(tmp_path, dispatch_extra={"hive": {"mint_command": _mint_script(tmp_path, GOOD_MINT)}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"mint_command": _mint_script(tmp_path, GOOD_MINT)}})
     add_task(p, "T-hive")
     register(p, neo4j_driver, dc, "T-hive", "2026-11-26T01:00:00Z")
     dump = tmp_path / "env.json"
@@ -120,7 +120,7 @@ def test_a_dispatched_session_gets_its_minted_token_in_its_environment_and_nowhe
 # ============================================================================ the launch line
 
 def test_the_notices_hook_goes_on_every_launch_line_as_a_post_tool_use_hook(tmp_path):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"notices_hook": "/opt/py /x/hive.py notices --hook"}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"notices_hook": "/opt/py /x/hive.py notices --hook"}})
     settings = S._session_settings(p, D.load_dispatch_config(p))
     (entry,) = settings["hooks"]["PostToolUse"]
     assert entry["hooks"][0]["command"] == "/opt/py /x/hive.py notices --hook"
@@ -128,7 +128,7 @@ def test_the_notices_hook_goes_on_every_launch_line_as_a_post_tool_use_hook(tmp_
 
 def test_the_tool_gate_carries_every_guarded_path_on_its_own_command_line(tmp_path):
     secrets = tmp_path / "hive" / "secrets"
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(secrets)},
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(secrets)},
                                                "guard": {"deny_paths": [str(tmp_path / "check")]}})
     cmd = S._session_settings(p, D.load_dispatch_config(p))["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     assert f"--deny-path {(tmp_path / 'check').resolve()}" in cmd and f"--deny-path {secrets.resolve()}" in cmd
@@ -151,7 +151,7 @@ def _gate(p, deny, tool, tool_input, monkeypatch):
     ("Edit", {"file_path": "{s}/../secrets/minter.token", "old_string": "a", "new_string": "b"}),
 ])
 def test_the_guard_refuses_a_call_that_names_a_guarded_path(tmp_path, monkeypatch, tool, tool_input):
-    p = make_project(tmp_path)
+    p = make_project(tmp_path, real_probe=True)
     secrets = (tmp_path / "secrets").resolve()
     secrets.mkdir()
     planted = {k: v.replace("{s}", str(secrets)) for k, v in tool_input.items()}
@@ -162,7 +162,7 @@ def test_the_guard_refuses_a_call_that_names_a_guarded_path(tmp_path, monkeypatc
 
 
 def test_the_guard_lets_every_other_call_through(tmp_path, monkeypatch):
-    p = make_project(tmp_path)
+    p = make_project(tmp_path, real_probe=True)
     r = _gate(p, [tmp_path / "secrets"], "Read", {"file_path": str(p / "seldon.yaml")}, monkeypatch)
     assert r.exit_code == 0 and r.output.strip() == ""
 
@@ -181,7 +181,7 @@ def test_a_home_relative_spelling_is_refused_too():
 def test_the_launch_line_writes_no_file_path_rule_so_fac31s_syntax_failure_cannot_reach_it(tmp_path):
     """FAC-31 control C5's rule, `Write(/private/tmp/.../check/**)`, matched nothing. seldon's launch line writes only
     `dispatch.allow`, which refuses a non-Bash rule at load: its one path limit is the guard, tried by plants."""
-    p = make_project(tmp_path, dispatch_extra={"allow": [
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"allow": [
         {"rule": "Write(/private/tmp/x/check/**)", "instruction": "planted: the FAC-31 C5 rule"}]})
     with pytest.raises(D.DispatchConfigError, match="Bash"):
         D.load_dispatch_config(p)
@@ -195,7 +195,7 @@ def test_the_band_stops_its_planted_session():
 
 def test_every_installed_limit_refuses_its_planted_request(tmp_path):
     secrets = tmp_path / "secrets"
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(secrets)}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(secrets)}})
     cfg = D.load_dispatch_config(p)
     out = S.try_limits(p, cfg)
     assert out["ok"], out["failed"]
@@ -209,7 +209,7 @@ def test_every_installed_limit_refuses_its_planted_request(tmp_path):
 
 def test_a_guard_whose_path_never_reaches_the_hook_fails_its_control(tmp_path, monkeypatch):
     """The planted control of the control: a launch line that drops its `--deny-path` lets the plant through."""
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     cfg = D.load_dispatch_config(p)
     _drop_deny_paths(monkeypatch)
     out = S.try_limits(p, cfg)
@@ -231,7 +231,7 @@ def _drop_deny_paths(monkeypatch):
 @pytest.mark.usefixtures("neo4j_available")
 def test_a_failed_control_refuses_every_launch_and_is_recorded_once(tmp_path, neo4j_driver, monkeypatch):
     dc = load_domain_config(RESEARCH_YAML)
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     add_task(p, "T-ctl")
     register(p, neo4j_driver, dc, "T-ctl", "2026-11-26T01:00:00Z")
     write_stub(p, {"T-ctl": {"complete": True}})
@@ -250,7 +250,7 @@ def test_a_failed_control_refuses_every_launch_and_is_recorded_once(tmp_path, ne
 
 
 def test_the_controls_command_prints_each_limit_and_exits_nonzero_on_a_failure(tmp_path, monkeypatch):
-    p = make_project(tmp_path, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"secrets_dir": str(tmp_path / "secrets")}})
     res = run_cli(p, dispatch_group, ["controls"])
     assert res.exit_code == 0, res.output
     assert "guard" in res.output and "band" in res.output and "network" in res.output

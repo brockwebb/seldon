@@ -166,7 +166,7 @@ def _scenario(tmp_path, driver, dispatch_extra) -> str:
     # DESK-001 made `dirty_tree` alarm on its first pass. The recorded transcript is the serial
     # dispatcher's launch path, not its alarm thresholds, so the scenario keeps the uniform
     # threshold it was recorded under; the new default has its own tests.
-    p = make_project(tmp_path, dispatch_extra={"stuck_after_passes_by_criterion": {},
+    p = make_project(tmp_path, real_probe=True, dispatch_extra={"stuck_after_passes_by_criterion": {},
                                                **dispatch_extra})
     for stem in ("t1", "t2", "t3"):
         add_task(p, stem)
