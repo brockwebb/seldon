@@ -106,7 +106,9 @@ _LOOSE_RECEIPT_RE = re.compile(r"^\s*[-*]\s+.*\breceipt\s*:", re.IGNORECASE)
 _LIB_RE = re.compile(r'^query "([^"]+)" \| (?:graph ([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)?) \| )?'
                      r'release (\S+) sha256:([0-9a-f]{64}) '
                      r'\| rows (.+)$')
-_INT_RE = re.compile(r'^query "([^"]+)" \| repo ([A-Za-z0-9_.\-]+)@((?:tree:)?[0-9a-f]{40,64}) '
+#: AD-036-R48 (SEL-178R): `| tier record |` before `repo` names the record tier; a receipt naming no tier (every one
+#: written before R48) or `tier design` is the design tier's.
+_INT_RE = re.compile(r'^query "([^"]+)" \| (?:tier (design|record) \| )?repo ([A-Za-z0-9_.\-]+)@((?:tree:)?[0-9a-f]{40,64}) '
                      r'\| hits (.+)$')
 _WEB_RE = re.compile(r"^url (https?://\S+) \| retrieved (\d{4}-\d{2}-\d{2})$")
 _HIT_RE = re.compile(r"^(\S+?):(\d+)(?:#sha256=([0-9a-f]{12}))?$")
@@ -182,6 +184,12 @@ class Settings:
     #: SEL-063 (AD-036-R32 as amended by ADDENDUM 17): what this machine narrowed, said in every search's output and
     #: log line. A portfolio file not on disk is one; the search is then `internal_roots` alone.
     notes: tuple = ()
+    #: AD-036-R48 (SEL-178R): `prior_art.internal.record_include`, the record tier's globs (task RESULTs, after-action
+    #: reports, evidence); None when the key is absent, and then there is no record tier and every search is today's.
+    record_include: Optional[tuple] = None
+    #: AD-036-R48: the record tier's roots: every design-tier root, by the same name and path, with `record_include`
+    #: in place of its own include. Empty when `record_include` is None.
+    record_roots: tuple = ()
 
 
 _REQUIRED = ("log", "internal_roots", "internal", "library", "gate")
@@ -360,6 +368,9 @@ def settings(project_dir: Path, config: dict) -> Settings:
         own = library_graphs_of(block[OWN_GRAPHS_KEY], lambda p: at(own_repo, p),
                                 f"{project_dir / 'seldon.yaml'} prior_art", key=OWN_GRAPHS_KEY)
 
+    record_include = _record_include(internal, where)
+    record_roots = (tuple(Root(name=r.name, path=r.path, include=record_include) for r in roots)
+                    if record_include is not None else ())
     return Settings(project_dir=project_dir, log=at(project_dir, block["log"]), roots=tuple(roots),
                     suffixes=tuple(internal["suffixes"]), top_n=int(internal["top_n"]),
                     max_file_bytes=int(internal["max_file_bytes"]),
@@ -372,7 +383,34 @@ def settings(project_dir: Path, config: dict) -> Settings:
                     verdict_ledger_without_governed=at(project_dir,
                                                        gate["verdict_ledger_without_governed"]),
                     defined_in=defined_in, own_graphs=own, own_repo=own_repo,
-                    referenced_repo=corpus_dir if defined_in else None, notes=tuple(notes))
+                    referenced_repo=corpus_dir if defined_in else None, notes=tuple(notes),
+                    record_include=record_include, record_roots=record_roots)
+
+
+#: AD-036-R48 (SEL-178R): the key naming the record tier's globs, inside `prior_art.internal`. Optional: absent, there
+#: is no record tier, so a release that cannot read it and a project that has not turned it on search as before.
+RECORD_INCLUDE_KEY = "record_include"
+#: The two tiers of the internal arm (AD-036-R48). A receipt names `tier record`; a receipt naming no tier is the
+#: design tier's, which is every receipt written before R48.
+TIER_DESIGN = "design"
+TIER_RECORD = "record"
+TIERS = (TIER_DESIGN, TIER_RECORD)
+
+
+def _record_include(internal: dict, where: str) -> Optional[tuple]:
+    """`prior_art.internal.record_include` as a tuple of globs, or None when the key is absent.
+
+    Raises:
+        PriorArtError: The key is present and is not a non-empty list of non-empty glob strings. Present and empty
+            would be a tier that searches nothing, which is a mistake to name, not a silent no-op.
+    """
+    if RECORD_INCLUDE_KEY not in internal or internal[RECORD_INCLUDE_KEY] is None:
+        return None
+    value = internal[RECORD_INCLUDE_KEY]
+    if not isinstance(value, list) or not value or not all(isinstance(g, str) and g.strip() for g in value):
+        raise PriorArtError(f"{where}.internal.{RECORD_INCLUDE_KEY} must be a non-empty list of path globs "
+                            f"(AD-036-R48); got {value!r}")
+    return tuple(value)
 
 
 #: SEL-052 (factory's 2026-11-26 filing, item 1): the registered repositories come from ONE list, the portfolio's,
@@ -844,30 +882,55 @@ def search_corpora(query: str, corpora: list, s: Settings) -> list[Hit]:
 
 
 class Internal:
-    """The internal arm with a per-process corpus cache keyed by (root, identity)."""
+    """The internal arm with a per-process corpus cache keyed by (root, its include, identity).
 
-    def __init__(self, s: Settings):
+    `tier` (AD-036-R48) chooses the roots searched: the design tier's (`s.roots`, today's arm) or the record tier's
+    (`s.record_roots`), each ranked on its own BM25 statistics, so a record-tier hit never moves a design-tier rank.
+
+    Raises:
+        PriorArtError: `tier` is the record tier and the project sets no `record_include`.
+    """
+
+    def __init__(self, s: Settings, tier: str = TIER_DESIGN):
+        if tier not in TIERS:
+            raise PriorArtError(f"unknown internal tier {tier!r}; one of {TIERS} (AD-036-R48)")
+        if tier == TIER_RECORD and not s.record_roots:
+            raise PriorArtError(f"no record tier: prior_art.internal.{RECORD_INCLUDE_KEY} is not set (AD-036-R48)")
         self.s = s
+        self.tier = tier
+        self.roots = s.record_roots if tier == TIER_RECORD else s.roots
         self._cache: dict = {}
 
     def corpus(self, root: Root, commit: str | None = None) -> Corpus:
-        key = (root.name, commit or "HEAD")
+        # The include is part of the key: a record-tier root has a design-tier root's name and path (AD-036-R48).
+        key = (root.name, root.include, commit or "HEAD")
         if key not in self._cache:
             c = load_corpus(root, self.s, commit)
             self._cache[key] = c
-            self._cache[(root.name, c.identity)] = c
+            self._cache[(root.name, root.include, c.identity)] = c
         return self._cache[key]
 
     def search(self, query: str, roots: Iterable[str] | None = None, exclude: frozenset = frozenset()) -> dict:
         """`exclude` is `note_keys` of the note the receipts are for: a note is not prior art for itself, and a receipt
         naming its own bytes cannot verify once it is inserted (QC-001 premise 3)."""
         wanted = set(roots) if roots else None
-        corpora = [self.corpus(r) for r in self.s.roots if wanted is None or r.name in wanted]
+        corpora = [self.corpus(r) for r in self.roots if wanted is None or r.name in wanted]
         hits = [h for h in search_corpora(query, corpora, self.s) if (h.root, h.path) not in exclude]
         return {"query": query, "hits": hits,
                 "corpora": {c.root.name: {"identity": c.identity, "files": len(c.docs),
                                           "untracked": c.untracked, "dirty_tracked": c.dirty_tracked,
                                           "skipped_large": c.skipped_large} for c in corpora}}
+
+    def excerpt(self, hit: Hit) -> str:
+        """The text of a hit's paragraph, from a corpus this arm loaded (AD-036-R49, R50 print it beside the id);
+        empty when no loaded corpus holds the hit's file."""
+        for (name, _include, _rev), corpus in self._cache.items():
+            if name != hit.root:
+                continue
+            for d in corpus.docs:
+                if d.path == hit.path:
+                    return "\n".join(d.text.splitlines()[hit.start - 1: hit.end])
+        return ""
 
     def receipts(self, result: dict, top_n: int | None = None) -> list[str]:
         """One receipt per searched root, citing that root's top hits (or `hits none`)."""
@@ -876,7 +939,8 @@ class Internal:
         for name, meta in result["corpora"].items():
             mine = [h for h in result["hits"] if h.root == name][:top_n]
             cites = ", ".join(h.cite() for h in mine) or "none"
-            out.append(f'- internal receipt: query "{result["query"]}" | repo '
+            tier = f"tier {TIER_RECORD} | " if self.tier == TIER_RECORD else ""
+            out.append(f'- internal receipt: query "{result["query"]}" | {tier}repo '
                        f'{name}@{meta["identity"]} | hits {cites}')
         return out
 
@@ -1793,6 +1857,8 @@ class Receipt:
     rows: list = field(default_factory=list)
     repo: str | None = None
     commit: str | None = None
+    #: AD-036-R48: the internal tier the receipt names; None is the design tier (every receipt before R48).
+    tier: str | None = None
     hits: list = field(default_factory=list)      # (path, line, sha12 or None)
     url: str | None = None
     retrieved: str | None = None
@@ -1856,10 +1922,10 @@ def _parse_receipt(section: str, kind: str, body: str, line: int, source: str, r
     elif r.kind == "internal":
         m = _INT_RE.match(body)
         if not m:
-            r.error = ('expected: query "<q>" | repo <name>@<40-hex commit or tree:<64 hex>> | '
+            r.error = ('expected: query "<q>" | [tier record | ]repo <name>@<40-hex commit or tree:<64 hex>> | '
                        'hits <path>:<line>, ... or none')
             return r
-        r.query, r.repo, r.commit, hits = m.groups()
+        r.query, r.tier, r.repo, r.commit, hits = m.groups()
         if not (re.fullmatch(r"[0-9a-f]{40}", r.commit) or re.fullmatch(r"tree:[0-9a-f]{64}",
                                                                          r.commit)):
             r.error = "commit must be the full 40-hex sha (or tree:<64 hex> for a non-git root)"
@@ -2276,8 +2342,15 @@ def _verify_internal(receipts: list, s: Settings, internal: Internal, exclude: f
     search: a note is not prior art for itself (QC-001 premise 3). A cited location inside them is therefore a
     self-citation, not a miss (AD-036-R14): a receipt citing only such locations is `self_citation` and is not
     re-run; in a receipt that also cites other locations those are checked as usual and the self-citations named."""
-    roots = {r.name: r for r in s.roots}
+    by_tier = {TIER_DESIGN: {r.name: r for r in s.roots}, TIER_RECORD: {r.name: r for r in s.record_roots}}
     for r in receipts:
+        # AD-036-R48: a receipt is re-run in the tier it names, at its commit; no tier is the design tier.
+        tier = r.tier or TIER_DESIGN
+        if tier == TIER_RECORD and not s.record_roots:
+            r.status, r.detail = MALFORMED, (f"names the record tier, and prior_art.internal.{RECORD_INCLUDE_KEY} "
+                                             f"is not set here (AD-036-R48)")
+            continue
+        roots = by_tier[tier]
         root = roots.get(r.repo)
         if root is None:
             r.status, r.detail = MALFORMED, (f"repo {r.repo!r} is not in prior_art.internal_roots "
@@ -2295,7 +2368,8 @@ def _verify_internal(receipts: list, s: Settings, internal: Internal, exclude: f
             continue
         hits = [h for h in search_corpora(r.query, [corpus], s) if (h.root, h.path) not in exclude]
         log_query(s, {"arm": "internal", "purpose": "verify", "query": r.query,
-                      "corpora": {root.name: corpus.identity}, "hits": len(hits)})
+                      "corpora": {root.name: corpus.identity}, "hits": len(hits),
+                      **({"tier": TIER_RECORD} if tier == TIER_RECORD else {})})
         found = {(h.path, h.start): h for h in hits}
         missing, moved = [], []
         for path, line, sha12 in r.hits:

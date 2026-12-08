@@ -1,0 +1,347 @@
+{
+ "top_k": 5,
+ "looked": 28,
+ "kept": [
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "citation_discrepancies",
+   "answers": [
+    "seldon:docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md"
+   ],
+   "today": 1,
+   "W1_named": 3,
+   "W2_all_docs": 3
+  },
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "Saga continuous construction and serving of knowledge",
+   "answers": [
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md"
+   ],
+   "today": 2,
+   "W1_named": 4,
+   "W2_all_docs": 4
+  },
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "Saga",
+   "answers": [
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/design/AD-033_ADDENDUM_03_an_importers_graph_follows_its_imports_and_a_dead_binding_is_ended_by_fix.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md"
+   ],
+   "today": 3,
+   "W1_named": 14,
+   "W2_all_docs": 14
+  },
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "PL-011",
+   "answers": [
+    "seldon:docs/decisions/PL-011_ast_code_graph_analysis.md",
+    "seldon:docs/design/AD-012_paper_as_graph_assembly.md",
+    "seldon:docs/design/AD-013_documentation_as_traceability.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/seldon_architectural_decisions_updated.md",
+    "seldon:docs/design/seldon_architectural_decisions.md",
+    "seldon:docs/design/AD-033_decision_register.md"
+   ],
+   "today": 1,
+   "W1_named": 2,
+   "W2_all_docs": 2
+  },
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "ilyas2022saga",
+   "answers": [
+    "seldon:docs/design/AD-033_ADDENDUM_03_an_importers_graph_follows_its_imports_and_a_dead_binding_is_ended_by_fix.md",
+    "seldon:docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md",
+    "seldon:docs/design/AD-033_ADDENDUM_02_verify_reads_a_branchs_pending_records.md",
+    "seldon:docs/design/AD-034_ADDENDUM_14_a_blocked_task_completes_on_a_gate_of_mains_tree.md",
+    "seldon:docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md",
+    "seldon:docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md",
+    "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-036_ADDENDUM_16_the_commit_hooks_path_survives_the_cli_worktree_step_the_search_reads_every_registered_repository_and_a_return_never_waits_on_a_filing.md",
+    "seldon:docs/design/AD-033_ADDENDUM_03_an_importers_graph_follows_its_imports_and_a_dead_binding_is_ended_by_fix.md",
+    "seldon:docs/design/AD-036_ADDENDUM_21_a_held_fail_gets_its_verdict_work_filed_by_the_dispatcher_and_the_newest_verdict_still_governs.md",
+    "seldon:docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md",
+    "seldon:docs/design/AD-037_ADDENDUM_05_a_consumer_waits_on_a_producer_only_while_what_it_reads_can_change.md",
+    "seldon:docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md",
+    "seldon:docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md",
+    "seldon:docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md",
+    "seldon:docs/design/AD-036_ADDENDUM_17_a_missing_portfolio_narrows_the_search_and_hooks_are_judged_by_the_checkouts_own_config.md",
+    "seldon:docs/design/AD-034_ADDENDUM_15_a_presence_check_is_no_evidence_a_scoped_record_does_not_end_a_red_main_and_r41_guards_the_transition.md"
+   ],
+   "today": 1,
+   "W1_named": 3,
+   "W2_all_docs": 3
+  },
+  {
+   "note": "seldon:docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md",
+   "query": "seldon-biblio",
+   "answers": [
+    "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+    "seldon:docs/design/AD-013_ADDENDUM_02_authored_once_computed_everywhere_else.md",
+    "seldon:docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md",
+    "seldon:handoffs/2026-11-25_desktop_sld3_final_gate_work_on_main_thread_retires_to_factory.md",
+    "seldon:docs/design/AD-034_ADDENDUM_22_independence_is_validated_on_measured_write_sets_at_the_merge_and_a_precedes_edge_says_its_kind.md",
+    "seldon:docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md",
+    "seldon:docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md",
+    "seldon:docs/design/AD-036_ADDENDUM_14_the_library_arm_searches_the_projects_own_graphs_first_and_a_referenced_projects_bibliography_is_not_inherited.md",
+    "seldon:docs/design/AD-033_ADDENDUM_03_an_importers_graph_follows_its_imports_and_a_dead_binding_is_ended_by_fix.md",
+    "seldon:docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md",
+    "seldon:docs/design/AD-038_ADDENDUM_23_a_coordinators_held_task_escalates_to_the_operator_once_at_its_second_ring.md",
+    "seldon:docs/design/AD-033_ADDENDUM_02_verify_reads_a_branchs_pending_records.md",
+    "seldon:docs/design/AD-034_ADDENDUM_13_the_full_suite_runs_on_main_on_a_schedule_and_its_red_closes_the_merges_that_can_change_a_test.md",
+    "seldon:docs/design/AD-034_ADDENDUM_14_a_blocked_task_completes_on_a_gate_of_mains_tree.md",
+    "seldon:docs/design/AD-037_ADDENDUM_10_the_demand_condition_is_withdrawn_an_opt_in_states_its_baseline_and_the_disk_preflight_reserves_running_sessions.md",
+    "seldon:docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors.md",
+    "seldon:handoffs/2026-11-24_desktop_sld2_final_gate_work_not_yet_on_main_and_what_the_thread_got_wrong.md",
+    "seldon:docs/design/AD-036_ADDENDUM_19_one_return_answers_every_filing_its_task_answers.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md"
+   ],
+   "today": 1,
+   "W1_named": 28,
+   "W2_all_docs": 28
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "merge=union",
+   "answers": [
+    "seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md",
+    "seldon:docs/design/AD-034_worktree_per_task_dispatch.md",
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/decisions/register/00209_seldon-ad-034-r5_accept.yaml",
+    "seldon:docs/design/AD-034_worktree_per_task_dispatch.md",
+    "seldon:docs/decisions/register/00403_seldon-ad-038-r41_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md",
+    "seldon:docs/decisions/register/00351_seldon-ad-036-r23_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md",
+    "seldon:docs/design/2026-09-15_standing_dispatcher.md",
+    "seldon:docs/decisions/register/00211_seldon-ad-034-r7_accept.yaml",
+    "seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md",
+    "seldon:docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md",
+    "seldon:docs/design/AD-036_ADDENDUM_13_the_verdict_ledger_merges_by_union_and_a_held_release_is_read_through_squiddys_accessor.md",
+    "seldon:docs/design/AD-034_worktree_per_task_dispatch.md",
+    "seldon:docs/design/AD-034_ADDENDUM_05_union_attribute_in_every_governed_repo.md",
+    "seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md",
+    "seldon:docs/decisions/register/00330_seldon-ad-034-r16_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_08_the_merge_requires_the_declared_pass_record.md",
+    "seldon:docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md"
+   ],
+   "today": 1,
+   "W1_named": 3,
+   "W2_all_docs": 3
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "ff_refused",
+   "answers": [
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/decisions/register/00350_seldon-ad-034-r20_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md",
+    "seldon:handoffs/2026-11-24_desktop_sld2_final_gate_work_not_yet_on_main_and_what_the_thread_got_wrong.md"
+   ],
+   "today": 1,
+   "W1_named": 18,
+   "W2_all_docs": 18
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "store_lock",
+   "answers": [
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md"
+   ],
+   "today": 1,
+   "W1_named": 10,
+   "W2_all_docs": 10
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "journal commit fast-forward",
+   "answers": [
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/decisions/register/00349_seldon-ad-034-r19_accept.yaml",
+    "seldon:docs/decisions/register/00457_seldon-ad-034-r43_accept.yaml",
+    "seldon:docs/decisions/register/00367_seldon-ad-034-r27_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_09_every_journal_is_committed_before_the_fast_forward_and_a_block_names_the_files_git_named.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md",
+    "seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md",
+    "seldon:docs/design/AD-037_ADDENDUM_05_a_consumer_waits_on_a_producer_only_while_what_it_reads_can_change.md",
+    "seldon:docs/design/AD-034_ADDENDUM_20_the_event_store_has_one_path_and_every_wait_for_its_lock_is_bounded.md",
+    "seldon:docs/design/AD-034_ADDENDUM_19_no_append_lands_in_the_store_between_the_rounds_journal_commit_and_its_fast_forward.md",
+    "seldon:docs/design/AD-034_ADDENDUM_11_a_stopped_session_is_never_merged_and_the_round_cannot_refuse_itself.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 1,
+   "W1_named": 2,
+   "W2_all_docs": 2
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "git notes",
+   "answers": [
+    "seldon:docs/research/lestat-20260412-170403-544de5-notes.md",
+    "seldon:docs/research/2026-04-12_knowledge-graphs-structural-superiority.md",
+    "seldon:docs/requirements/conops.md",
+    "seldon:docs/design/evolution_burst_2026-04/cc1_pattern_extraction.md",
+    "seldon:docs/research/2026-04-20_authoring_workflow_evolution.md",
+    "seldon:docs/design/AD-036_ADDENDUM_02_commit_hook.md",
+    "seldon:docs/design/AD-036_ADDENDUM_05_drafts_commit_the_gate_holds_the_task.md",
+    "seldon:docs/design/evolution_burst_2026-04/cc2_infrastructure_state_2026-04-18.md",
+    "seldon:docs/design/AD-036_ADDENDUM_20_registration_produces_a_governing_notes_missing_verdict.md",
+    "seldon:docs/decisions/register/00284_seldon-ad-036-r13_accept.yaml",
+    "seldon:docs/design/AD-036_ADDENDUM_03_prior_art_by_reference.md",
+    "seldon:docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 1,
+   "W1_named": 2,
+   "W2_all_docs": 2
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "orphan branch",
+   "answers": [
+    "seldon:docs/design/AD-037_ADDENDUM_07_a_part_whose_checks_no_station_runs_is_refused_and_the_andon_keeps_a_branch_off_main.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 4,
+   "W1_named": 24,
+   "W2_all_docs": 24
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "one file across worktrees",
+   "answers": [
+    "seldon:docs/decisions/register/00212_seldon-ad-034-r8_accept.yaml",
+    "seldon:docs/design/AD-034_worktree_per_task_dispatch.md",
+    "seldon:docs/design/AD-036_ADDENDUM_08_ref_anchors_at_the_primary.md",
+    "seldon:docs/design/AD-034_ADDENDUM_07_session_links_worktree_hook_default_part.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 1,
+   "W1_named": 2,
+   "W2_all_docs": 2
+  },
+  {
+   "note": "seldon:docs/design/AD-040_the_event_store_leaves_the_working_tree_and_stays_in_git_on_its_own_ref.md",
+   "query": "event sourcing",
+   "answers": [
+    "seldon:docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture.md",
+    "seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md",
+    "seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md",
+    "seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md",
+    "seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md",
+    "seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md",
+    "seldon:docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md",
+    "seldon:docs/research/2026-04-12_obsidian-llm-wiki-pattern-as-foil.md",
+    "seldon:docs/design/AD-021_session_continuity_fidelity.md",
+    "seldon:docs/research/2026-04-12_cross-source-synthesis-memory-landscape.md",
+    "seldon:docs/design/evolution_burst_2026-04/phase_c_retirement_list.md",
+    "seldon:docs/research/2026-04-12_knowledge-graphs-structural-superiority.md",
+    "seldon:docs/research/2026-04-12_knowledge-graphs-structural-superiority.md",
+    "seldon:docs/design/AD-021_session_continuity_fidelity.md",
+    "seldon:docs/decisions/register/00010_seldon-ad-021_accept.yaml"
+   ],
+   "today": 1,
+   "W1_named": 1,
+   "W2_all_docs": 1
+  },
+  {
+   "note": "seldon:docs/design/AD-039_tracked_dirs.md",
+   "query": "handoffs tracked FC-02",
+   "answers": [
+    "seldon:docs/decisions/BASELINE_DB-1.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 3,
+   "W1_named": 3,
+   "W2_all_docs": 3
+  },
+  {
+   "note": "seldon:docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md",
+   "query": "actionable page",
+   "answers": [
+    "seldon:docs/design/AD-037_ADDENDUM_06_a_parts_own_check_line_is_read_and_a_wait_on_a_producer_rings.md",
+    "seldon:docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md"
+   ],
+   "today": 5,
+   "W1_named": 7,
+   "W2_all_docs": 7
+  },
+  {
+   "note": "seldon:docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md",
+   "query": "session guard deny path",
+   "answers": [
+    "seldon:docs/decisions/register/00406_seldon-ad-038-r44_accept.yaml",
+    "seldon:docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 2,
+   "W1_named": 2,
+   "W2_all_docs": 3
+  },
+  {
+   "note": "seldon:docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md",
+   "query": "planted control limits_tried",
+   "answers": [
+    "seldon:docs/decisions/register/00407_seldon-ad-038-r45_accept.yaml",
+    "seldon:docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md",
+    "seldon:docs/decisions/REGISTER.md"
+   ],
+   "today": 2,
+   "W1_named": 5,
+   "W2_all_docs": 5
+  },
+  {
+   "note": "seldon:docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md",
+   "query": "Hive identity mint",
+   "answers": [
+    "factory:docs/design/2026-11-26_DN-005_the_hive_is_msgboard_on_this_machine_a_post_is_context_and_answers_reach_a_session_by_code.md",
+    "factory:docs/decisions/register/00058_factory-f-046_accept.yaml",
+    "factory:docs/decisions/register/00058_factory-f-046_accept.yaml"
+   ],
+   "today": 2,
+   "W1_named": 11,
+   "W2_all_docs": 11
+  },
+  {
+   "note": "seldon:docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md",
+   "query": "hooksPath worktree",
+   "answers": [
+    "seldon:docs/decisions/register/00321_seldon-ad-034-r14_accept.yaml",
+    "seldon:docs/design/AD-034_ADDENDUM_07_session_links_worktree_hook_default_part.md",
+    "seldon:docs/design/AD-034_ADDENDUM_07_session_links_worktree_hook_default_part.md"
+   ],
+   "today": 1,
+   "W1_named": 4,
+   "W2_all_docs": 4
+  }
+ ]
+}

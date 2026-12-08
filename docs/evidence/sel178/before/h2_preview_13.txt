@@ -1,0 +1,207 @@
+handoff: handoffs/2026-11-26_FCT-6_spec_check_and_needs_check_built_book_extraction_refiled_after_a_three_hour_stall.md
+query terms: 18  hits printed: 8
+     - result  factory:2026-11-26_FAC-15_one_zero_token_command_says_whether_each_component_of_each_registered_repository_is_installed_and_operating_at_spec_RESULT  2026-11-26  RESULT: FAC-15, one zero-t
+     - result  factory:2026-11-26_FAC-17_what_the_operator_says_becomes_a_need_in_the_graph_with_a_disposition_and_a_check_fails_when_one_is_left_in_a_file_RESULT  2026-11-26  FAC-17 RESULT: what the ope
+     - result  factory:2026-11-26_FAC-16_the_works_the_coordinator_cited_to_the_operator_today_are_entered_and_each_claim_is_checked_against_the_text_RESULT  2026-11-26  FAC-16 RESULT: the six works are 
+     - result  factory:2026-11-26_FAC-19_the_hugging_face_swarm_report_is_held_its_claims_checked_and_legion_and_msgboard_evaluated_against_the_hive_RESULT  2026-11-26  FAC-19 RESULT: the swarm report is
+     - decision [accepted]  factory:F-035  2026-11-26  critical-thinking-ai's token budget for the week ending at the reset of 2026-11-28 is 30M tokens, replacing the coord...
+      why: the task cites F
+     - decision [accepted]  factory:F-038  2026-11-26  The catalog and the search index are two things. Everything looked at gets a manifest entry with its disposition (use...
+      why: the task cites F
+     - result  factory:2026-11-26_FAC-18_this_mornings_decisions_get_their_records_the_corrected_claims_replace_the_wrong_ones_and_the_spec_check_is_run_again_RESULT  2026-11-26  FAC-18 RESULT: this morn
+     - result  factory:2026-11-26_FAC-20_the_two_addenda_fac19_launched_before_are_done_the_google_material_is_cataloged_and_each_pattern_is_tied_to_its_source_and_lineage_RESULT  2026-11-26  FAC-20 RESU
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: F-030
+seconds: 9.5  exit 0
+
+handoff: handoffs/2026-11-28_FCT-7_the_factory_runs_itself_tick_bank_hive_review_and_lessons_built_the_books_graph_at_4364_claims.md
+query terms: 21  hits printed: 8
+     - result  factory:2026-11-26_FAC-21_one_zero_token_session_start_prints_every_repositorys_state_including_refused_tasks_and_gate_time_and_one_stop_halts_the_factory_RESULT  2026-11-26  FAC-21 RESULT
+     - result  factory:2026-11-26_FAC-24_the_28_older_needs_get_the_coordinators_dispositions_and_a_planned_need_whose_task_does_not_exist_fails_RESULT  2026-11-26  FAC-24 RESULT: the 28 older needs get 
+     - result  factory:2026-11-26_FAC-23_a_check_fails_any_work_cited_in_a_note_or_dictation_file_that_has_no_manifest_entry_RESULT  2026-11-26  FAC-23 RESULT: a check fails any work cited in a note or d
+     - result  factory:2026-11-26_FAC-22_a_claude_code_skill_writes_the_handoff_and_after_clear_a_session_start_hook_loads_it_RESULT  2026-11-26  FAC-22 RESULT: `/seldon-handoff` writes and commits the h
+     - result  factory:2026-11-26_FAC-20_the_two_addenda_fac19_launched_before_are_done_the_google_material_is_cataloged_and_each_pattern_is_tied_to_its_source_and_lineage_RESULT  2026-11-26  FAC-20 RESU
+     - result  factory:2026-11-26_FAC-19_the_hugging_face_swarm_report_is_held_its_claims_checked_and_legion_and_msgboard_evaluated_against_the_hive_RESULT  2026-11-26  FAC-19 RESULT: the swarm report is
+     - result  factory:2026-11-26_FAC-25_the_citation_and_planned_task_checks_report_and_never_block_and_a_source_found_by_search_is_used_and_flagged_not_gated_RESULT  2026-11-26  FAC-25 RESULT: the cita
+     - result  factory:2026-11-26_FAC-26_every_repository_stays_private_until_the_operator_says_otherwise_RESULT  2026-11-26  FAC-26 RESULT: every repository stays private until the operator says otherwi
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: DN-003, DN-006, F-030, F-047, FAC-29, FAC-31, FAC-35, FAC-44
+seconds: 3.5  exit 0
+
+handoff: handoffs/2026-11-28_FCT-8_design_session_the_after_action_of_hazbrief_comes_first_research_before_design_index_build_started.md
+query terms: 19  hits printed: 8
+     - result  factory:2026-11-28_FAC-75_the_after_action_of_hazbrief_mcp_is_read_from_its_record_and_nothing_is_designed_RESULT  2026-11-28  FAC-75 RESULT: hazbrief-mcp's after-action, read from its rec
+     - result  factory:2026-11-28_OODA-048_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  OODA-048 RESULT: the coordinator's check-in found 1 change(s) that need judgmen
+     - result  factory:2026-11-28_FAC-74_fac40_extract_reads_the_bytes_its_unit_key_names_not_the_live_file_RESULT  2026-11-28  FAC-74 RESULT: fac40_extract reads the bytes its unit key names, not the li
+     - result  factory:2026-11-28_OODA-049_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  OODA-049 RESULT: FAC-73's merge block was a clock-dependent test on main; fixed
+     - result  factory:2026-11-28_OODA-050_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  OODA-050 RESULT: the coordinator's check-in found 1 change(s) that need judgmen
+     - result  factory:2026-11-28_OODA-030_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  RESULT: OODA-030, the coordinator's check-in found 1 change that needs judgment
+     - result  factory:2026-11-28_OODA-039_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT  2026-11-28  RESULT: OODA-039, the coordinator's check-in found 2 changes that need judgment
+     - result  factory:2026-11-28_FAC-73_the_inbox_routers_provenance_stub_records_where_the_file_came_from_RESULT  2026-11-28  FAC-73 RESULT: the inbox router's stub records where the file came from, an
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: F-047
+seconds: 3.2  exit 0
+
+handoff: handoffs/2026-11-29_FCT-9_after_action_read_against_held_work_spend_is_the_coordinators_root_cause_first_five_queues_in_parallel_burn_to_tuesday_noon.md
+query terms: 25  hits printed: 8
+     - result  factory:2026-11-28_FAC-75_the_after_action_of_hazbrief_mcp_is_read_from_its_record_and_nothing_is_designed_RESULT  2026-11-28  FAC-75 RESULT: hazbrief-mcp's after-action, read from its rec
+     - decision [accepted]  factory:F-052  2026-11-29  A recurring problem is answered by fixing its root cause first. A check or gate is built only where it is required; t...
+      why: the task cites F
+     - result  factory:2026-11-28_OODA-051_the_coordinators_check_in_found_4_changes_that_need_judgment_RESULT  2026-11-28  OODA-051 RESULT: the coordinator's check-in found 4 change(s) that need judgmen
+     - result  factory:2026-11-28_FAC-76_the_published_answers_to_hazbriefs_nine_problems_are_held_and_quoted_and_nothing_is_designed_RESULT  2026-11-28  FAC-76 RESULT: 19 of 23 published works held and 
+     - result  factory:2026-11-28_OODA-052_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  RESULT: OODA-052, the coordinator's check-in found 1 change that needs judgment
+     - result  factory:2026-11-28_OODA-053_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT  2026-11-28  RESULT: OODA-053, the coordinator's check-in found 2 changes that need judgment
+     - result  factory:2026-11-28_FAC-78_the_19_published_works_fac76_holds_are_indexed_in_factory_kg_RESULT  2026-11-28  FAC-78 RESULT: FAC-76's works are indexed in 5 minutes, not 7.5 hours, and the te
+     - result  factory:2026-11-28_OODA-054_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-11-28  RESULT: OODA-054, the coordinator's check-in found 1 change that needs judgment
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: FAC-101, FAC-79, FAC-84, FAC-96, OODA-069, OODA-070
+seconds: 3.5  exit 0
+
+handoff: handoffs/2026-11-30_FCT-10_a_missing_piece_is_work_he_is_one_node_the_disk_was_in_the_worktrees_published_reading_on_stops_and_the_parallel_condition_filed.md
+query terms: 28  hits printed: 8
+     - result  factory:2026-11-30_FAC-122R_where_the_disk_went_inside_the_repositories_is_measured_and_factorys_merged_worktrees_are_removed_RESULT  2026-11-30  RESULT: FAC-122R, where the disk went insi
+     - decision [accepted]  factory:F-057  2026-11-30  FAC-125's open for_operator items are decided on their own recommendations under F-054: hazbrief's test-suite problem...
+      why: the task cites F
+     - result  factory:2026-11-30_FAC-125_a_missing_prerequisite_is_work_the_agent_does_and_an_item_with_a_recommendation_is_decided_not_asked_RESULT  2026-11-30  FAC-125 RESULT: a missing prerequisite i
+     - result  factory:2026-11-30_FAC-134_the_coordinator_closes_an_inbox_item_on_his_word_in_a_thread_and_vendor_published_work_is_admitted_and_judged_like_any_other_RESULT  2026-11-30  FAC-134 RESULT: 
+     - result  factory:2026-11-30_FAC-126_what_is_published_on_when_an_agent_acts_asks_or_is_stopped_is_held_and_read_before_any_guideline_is_written_RESULT  2026-11-30  FAC-126 RESULT: the published wor
+     - result  factory:2026-11-29_FAC-109_the_unclaimed_count_claims_factorys_own_fac62_dispositions_and_returns_to_fac107s_filings_can_land_RESULT  2026-11-29  FAC-109 RESULT: the unclaimed count is 0 o
+     - result  factory:2026-11-27_FAC-62_the_489_things_the_operator_said_that_nothing_acts_on_are_each_given_a_place_RESULT  2026-11-27  FAC-62 RESULT: the 489 things the operator said that nothing acts
+     - result  factory:2026-11-29_FAC-107_the_15_statements_nothing_cites_are_each_placed_or_named_with_the_filing_that_holds_them_RESULT  2026-11-29  FAC-107 RESULT: all 15 are placed. 10 were already d
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: F-027, F-047, F-054
+seconds: 3.2  exit 0
+
+handoff: handoffs/2026-12-01_FCT-11_causes_before_fixes_the_week_at_98_per_cent_parallel_at_two_and_the_factory_must_find_its_own_stuck_work.md
+query terms: 25  hits printed: 8
+     - decision [superseded]  factory:F-061  2026-12-01  Factory opts into parallel dispatch under seldon AD-037-R9 as amended (ADDENDUM 10) and sets dispatch.max_parallel: 2...
+      why: the task cites
+     - result  factory:2026-12-01_FAC-155_the_orchestration_design_note_is_written_from_the_held_scheduling_works_from_a_dependency_and_blast_radius_graph_RESULT  2026-12-01  RESULT: FAC-155: the orchest
+     - result  factory:2026-12-01_FAC-146_his_words_on_root_cause_analysis_as_part_of_the_factory_and_on_research_agent_tools_are_recorded_and_the_two_research_reports_are_put_on_pages_RESULT  2026-12-01
+     - result  factory:2026-12-01_FAC-153_his_words_on_time_limits_with_no_measured_basis_are_recorded_every_hard_coded_limit_is_listed_beside_the_durations_the_record_already_holds_and_the_prior_art_is_
+     - result  factory:2026-12-01_FAC-154_his_words_on_offloading_archived_originals_to_the_cloud_are_recorded_and_what_reads_a_held_original_after_it_is_ingested_is_measured_RESULT  2026-12-01  FAC-154 
+     - result  factory:2026-12-01_FAC-163_work_that_is_stuck_held_or_silently_refused_is_found_by_the_factory_itself_and_starts_its_own_diagnosis_decided_from_the_weeks_record_and_held_prior_art_RESULT  
+     - result  factory:2026-11-30_FAC-118_fac112s_admission_is_sealed_and_its_ten_held_works_are_extracted_once_the_disk_floor_clears_RESULT  2026-11-30  FAC-118 RESULT: 13 works extracted, claims served
+     - result  factory:2026-11-29_FAC-112_factory_kgs_held_works_not_yet_extracted_are_extracted_and_a_release_is_cut_RESULT  2026-11-29  FAC-112 RESULT: nothing was extracted and no release was cut; the
+M1_ctai089: not printed
+M2_spend: not printed
+seconds: 3.1  exit 0
+
+handoff: handoffs/2026-12-02_FCT-12_the_factory_watches_its_own_waiting_work_the_review_loop_is_ended_at_the_trigger_and_what_holds_the_queue_is_ordering_not_slots.md
+query terms: 28  hits printed: 8
+     - result  factory:2026-12-01_FAC-163_work_that_is_stuck_held_or_silently_refused_is_found_by_the_factory_itself_and_starts_its_own_diagnosis_decided_from_the_weeks_record_and_held_prior_art_RESULT  
+     - decision [accepted]  factory:F-063  2026-12-01  The tick reads how long each waiting episode has waited against a point to look read from the record (the 80th percen...
+      why: the task cites F
+     - result  factory:2026-12-01_FAC-166_a_reviews_fixes_are_reviewed_again_at_full_weight_and_the_chain_does_not_shrink_the_cause_is_measured_in_every_repository_and_fixed_in_the_tick_RESULT  2026-12-0
+     - decision [accepted]  factory:F-064  2026-12-01  A commit made by a fix task of a review finding does not start the next REVIEW (it is read by the next REVIEW filed f...
+      why: the task cites F
+     - result  factory:2026-12-01_FAC-165_a_desktop_threads_reach_is_written_where_every_thread_reads_it_and_no_thread_reports_a_missing_shell_or_folder_again_RESULT  2026-12-01  RESULT: FAC-165, a Deskt
+     - result  factory:2026-12-01_FAC-164_the_new_weeks_priorities_are_on_the_record_factory_first_hazbrief_kept_intact_the_book_on_spare_cycles_RESULT  2026-12-01  FAC-164 RESULT: this week's order is o
+     - result  factory:2026-12-01_FAC-168_where_the_task_graph_comes_from_what_is_published_on_declaring_a_workflow_before_it_runs_is_held_and_laid_beside_how_the_factory_files_work_RESULT  2026-12-01  F
+     - result  factory:2026-12-01_FAC-171_author_workers_what_seldon_and_the_factory_already_hold_what_is_published_and_a_design_note_on_the_graph_the_worker_and_how_he_reads_a_draft_RESULT  2026-12-01  
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: DN-003
+seconds: 3.0  exit 0
+
+handoff: handoffs/2026-12-03_FCT-13_three_repeat_blocks_were_traced_to_their_causes_and_the_fixes_landed_and_thursday_slows_the_plumbing_and_puts_the_tokens_into_the_book.md
+query terms: 28  hits printed: 8
+     - result  factory:2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal_RESULT  2026-12-02  FAC-195 RESULT: 
+     - result  factory:2026-12-03_FAC-200_the_ticks_templates_and_filing_sessions_stop_marking_tasks_exclusive_and_touches_names_a_tasks_own_files_RESULT  2026-12-03  FAC-200 RESULT: the tick's templates
+     - result  factory:2026-12-02_DIAG-004_why_a_stalled_queue_went_unseen_for_4_6_hours_with_the_age_watch_running_diagnosed_read_only_RESULT  2026-12-02  RESULT: DIAG-004. A task not due for fourteen d
+     - result  factory:2026-12-02_FAC-185_the_age_watch_reads_a_pass_that_launched_nothing_for_a_false_premise_and_a_check_in_launch_does_not_end_an_idle_episode_RESULT  2026-12-02  FAC-185 RESULT: with 
+     - result  factory:2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight_RESULT  2026-12-02  FAC-18
+     - result  factory:2026-12-02_FAC-183_a_merge_block_reaches_the_check_in_with_what_the_gate_saw_and_red_twice_means_two_red_gates_RESULT  2026-12-02  RESULT: FAC-183. A merge block now reaches the ch
+     - result  factory:2026-12-02_FAC-184_a_blocked_task_that_a_replay_is_landing_is_not_counted_as_waiting_and_one_whose_work_has_landed_is_closed_by_code_RESULT  2026-12-02  RESULT: FAC-184. A blocked 
+     - result  factory:2026-12-02_DIAG-001_why_blocked_parked_red_twice_keeps_waiting_diagnosed_read_only_RESULT  2026-12-02  RESULT: DIAG-001. "Red twice" is mostly a retry that lost twice at a gate who
+M1_ctai089: not printed
+M2_spend: not printed
+seconds: 3.0  exit 0
+
+handoff: handoffs/2026-12-05_FCT-14_the_components_are_baselined_the_prior_art_gate_is_narrowed_the_book_has_three_drafts_queued_and_a_cleared_block_is_not_a_diagnosed_one.md
+query terms: 29  hits printed: 8
+     - result  factory:2026-12-03_FAC-219_the_factorys_components_get_their_first_recorded_baseline_and_his_words_on_it_and_on_the_control_screen_are_kept_as_needs_RESULT  2026-12-03  FAC-219 RESULT: the
+     - decision [accepted]  factory:F-076  2026-12-03  The factory's configuration items (seldon, the squiddy kit, factory's tick with the age watch, pages with the flowshe...
+      why: the task cites F
+     - result  factory:2026-12-04_FAC-259_a_finished_product_leaves_the_floor_a_shelved_repository_shows_no_activity_and_no_faults_and_comes_back_on_his_word_RESULT  2026-12-04  FAC-259 RESULT: a finishe
+     - decision [accepted]  factory:F-078  2026-12-04  A finished product is shelved on his word, recorded in registry.md `## Shelved` with its day, his words and the commi...
+      why: the task cites F
+     - result  factory:2026-12-04_FAC-260_fetching_by_browser_and_drafting_are_never_put_to_him_and_his_read_is_required_only_before_a_public_release_RESULT  2026-12-04  RESULT: FAC-260. Fetching by brow
+     - result  factory:2026-12-04_FAC-247_the_factorys_own_failures_are_classed_by_state_fidelity_validity_and_three_cases_of_2026_12_03_are_written_up_as_candidate_examples_RESULT  2026-12-04  FAC-247 R
+     - result  factory:2026-12-05_FAC-274_his_calls_for_an_investigation_are_collected_as_cases_with_what_each_found_and_the_watch_is_read_against_them_RESULT  2026-12-05  FAC-274 RESULT: he called for a
+     - result  factory:2026-12-03_FAC-211_review011s_queued_findings_in_the_extract_drivers_and_the_voice_measurements_spend_meters_RESULT  2026-12-03  FAC-211 RESULT: REVIEW-011 F-02, F-03 and F-04 conf
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: FAC-84
+seconds: 3.1  exit 0
+
+handoff: handoffs/2026-12-06_FCT-15_factory_is_at_one_lane_on_his_word_the_library_is_named_and_its_door_built_the_dirty_tree_and_the_unread_usage_have_causes_and_seldon_is_where_the_work_waits.md
+query terms: 36  hits printed: 8
+     - result  factory:2026-12-05_FAC-304_factory_runs_one_task_at_a_time_until_the_collisions_are_understood_on_his_word_RESULT  2026-12-05  FAC-304 RESULT: factory runs one build task at a time from th
+     - decision [accepted]  factory:F-080  2026-12-05  Factory runs one build task at a time (seldon.yaml dispatch.max_parallel: 1), its coordination lane apart, on his wor...
+      why: the task cites F
+     - result  factory:2026-12-05_FAC-293_the_capability_is_named_library_and_nothing_else_and_every_other_thing_called_library_is_merged_into_it_or_renamed_RESULT  2026-12-05  RESULT: FAC-293. The capab
+     - result  factory:2026-12-05_FAC-287_the_library_is_designed_as_a_unit_operation_of_the_factory_and_written_into_the_system_documents_before_anything_is_built_RESULT  2026-12-05  RESULT: FAC-287. Mo
+     - result  factory:2026-12-05_FAC-280_his_words_of_0539_are_kept_as_needs_the_spend_ceiling_is_a_measurement_and_what_is_held_and_which_hosts_refuse_are_each_one_list_RESULT  2026-12-05  RESULT: FAC-
+     - decision [accepted]  factory:F-079  2026-12-05  Passing a task's Spend estimate is a measurement (estimate, actual, ratio, class) and a point to look that reaches th...
+      why: the task cites F
+     - result  factory:2026-12-05_FAC-294_the_cause_of_the_dirty_tree_of_2026_12_04_is_found_now_read_only_without_waiting_for_seldons_queue_RESULT  2026-12-05  FAC-294 RESULT: the dirty tree was two pro
+     - result  factory:2026-12-05_FAC-295_why_the_weeks_usage_did_not_reach_him_or_the_coordinator_for_fourteen_hours_diagnosed_read_only_RESULT  2026-12-05  RESULT: FAC-295. Tracking was not broken, it 
+M1_ctai089: not printed
+M2_spend: not printed
+seconds: 3.6  exit 0
+
+handoff: handoffs/2026-12-06_FCT-16_he_stopped_the_line_the_gates_now_run_what_a_change_touched_the_after_action_is_on_record_and_spend_is_monitored_not_stopped.md
+query terms: 28  hits printed: 8
+     - result  factory:2026-12-06_FAC-312_factorys_merge_gate_runs_what_a_change_touched_by_declared_slices_and_the_whole_suite_runs_on_main_on_a_schedule_RESULT  2026-12-06  RESULT: FAC-312. A check-in'
+     - result  factory:2026-12-05_FAC-307_ooda_306_is_superseded_by_fac_282_which_landed_its_work_and_ooda_324_a_RESULT  2026-12-05  FAC-307 RESULT: OODA-306 superseded by FAC-282, OODA-324 redriven, OOD
+     - result  factory:2026-12-05_OODA-306_the_kit_rules_on_a_docling_signal_death_on_a_pdf_that_has_a_text_layer_RESULT  2026-12-05  RESULT: OODA-306, squiddy R-373 applied: `mitchener2025kosmos` now ha
+     - result  factory:2026-12-05_FAC-282_ooda_306s_graph_build_lands_from_its_kept_branch_so_kosmoss_pdfium_text_reaches_main_RESULT  2026-12-05  RESULT: FAC-282, OODA-306's graph build lands by cherry-
+     - result  factory:2026-12-05_OODA-324_the_coordinators_check_in_found_3_changes_that_need_judgment_RESULT  2026-12-05  RESULT: OODA-324, three changes, one task filed to land the red-gate blocks onc
+     - result  factory:2026-12-05_OODA-325_a_killed_run_s_settled_calls_reach_the_cost_ledger_from_the_journal_th_RESULT  2026-12-05  RESULT: OODA-325. The kit's settle of a killed run is on squiddy main
+     - result  factory:2026-12-06_DIAG-017_why_the_failure_class_kind_session_failed_no_result_recurs_diagnosed_read_only  2026-12-06  DIAG-017: why the failure class `kind:session_failed:no_result` recu
+     - result  factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT  2026-12-06  RESULT: DIAG-019. The quiet-window test is not rec
+M1_ctai089: not printed
+M2_spend: not printed
+note: cited by more than 30% of this repository's tasks, so not a reason: DN-003
+seconds: 2.7  exit 0
+
+handoff: handoffs/2026-12-07_FCT-17_everything_is_stopped_but_one_seldon_lane_the_whole_suite_fault_has_its_research_and_three_fixes_queued_and_fixes_now_follow_a_written_sequence.md
+query terms: 29  hits printed: 8
+     - result  factory:2026-12-06_FAC-319_the_document_line_of_fac298_is_folded_into_the_architecture_document_RESULT  2026-12-06  FAC-319 RESULT: FAC-298's document line is in docs/architecture.md
+     
+     - result  factory:2026-12-05_FAC-298_the_tick_keeps_what_seldon_warned_when_a_filings_own_commit_did_not_happen_RESULT  2026-12-05  FAC-298 RESULT: the tick now keeps what a filing said about its ow
+     - result  factory:2026-12-06_OODA-334_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT  2026-12-06  RESULT: OODA-334, two finishes; FAC-318's document line and its anti-pattern in
+     - result  factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT  2026-12-06  RESULT: DIAG-019. The quiet-window test is not rec
+     - result  factory:2026-12-06_FAC-318_a_failure_class_is_counted_by_its_failures_a_fix_is_not_a_recurrence_o_RESULT  2026-12-06  RESULT: FAC-318. A failure class is now counted by its failures. The r
+     - result  factory:2026-12-06_FAC-320_the_after_action_study_s_eight_proposed_changes_are_read_against_what_RESULT  2026-12-06  RESULT: FAC-320. Of the after-action report's eight proposals, four are
+     - result  factory:2026-12-06_OODA-335_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-12-06  RESULT: OODA-335, one finish; FAC-320's plan has its two ready items filed, sel
+     - result  factory:2026-12-06_DIAG-017_why_the_failure_class_kind_session_failed_no_result_recurs_diagnosed_read_only  2026-12-06  DIAG-017: why the failure class `kind:session_failed:no_result` recu
+M1_ctai089: not printed
+M2_spend: not printed
+seconds: 3.3  exit 0
+
+handoff: handoffs/2026-12-07_FCT-18_four_fixes_landed_in_seldon_the_gate_now_selects_tests_and_tests_the_branch_a_second_read_only_lane_is_being_opened_and_the_budget_is_next.md
+query terms: 31  hits printed: 8
+     - result  factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT  2026-12-06  RESULT: DIAG-019. The quiet-window test is not rec
+     - result  factory:2026-12-06_FAC-318_a_failure_class_is_counted_by_its_failures_a_fix_is_not_a_recurrence_o_RESULT  2026-12-06  RESULT: FAC-318. A failure class is now counted by its failures. The r
+     - result  factory:2026-12-05_REVIEW-015_review_1807_changed_lines_of_factory_code_merged_since_666ae005_RESULT  2026-12-05  REVIEW-015 RESULT: factory's code merged 666ae005..cc0b16ae, reviewed by a
+     - decision [accepted]  factory:F-027  2026-11-24  The operator, 21:20 EST, pasting the seldon thread's report into this thread (SEL-043 red after an 86-minute merge
+      why: shares 5 terms with th
+     - decision [accepted]  factory:F-030  2026-11-25  The operator, 20:35 EST: "How are we going to orchestrate everything as factory? Does Factory not need its own graph
+      why: shares 5 terms with 
+     - decision [accepted]  factory:F-071  2026-12-02  A failure's class is kept and looked up by code where its fix is filed; a fix task carries one line (class, seen befo...
+      why: shares 5 terms w
+     - decision [accepted]  factory:F-073  2026-12-03  One waiting queue is one repeat event and one diagnosis: an idle episode's key names its holder, the three deferral r...
+      why: shares 5 terms w
+     - decision [accepted]  factory:F-077  2026-12-03  A line of kept work ends at the first merge that landed something of it, by the root itself or by a member that repla...
+      why: shares 5 terms w
+M1_ctai089: not printed
+M2_spend: not printed
+seconds: 2.9  exit 0
+

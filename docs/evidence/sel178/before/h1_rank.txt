@@ -1,0 +1,30 @@
+today        answered in top 5: 1/21  files 4296  19.7 s (first query includes corpus load)
+W1_named     answered in top 5: 16/21  files 12548  57.0 s (first query includes corpus load)
+W2_all_docs  answered in top 5: 16/21  files 13246  96.7 s (first query includes corpus load)
+T1_record_tier answered in top 5: 16/21  files 8496  66.5 s (first query includes corpus load)
+today OR T1_record_tier: 17/21 answered in either tier's own top 5
+
+id          today      W1_named   W2_all_docs  T1_record_tier
+Q01          None             1             1             1
+Q02          None             1             1             1
+Q03          None             1             1             1
+Q04          None             5             5             5
+Q05          None             1             1             1
+Q06          None             1             1             1
+Q07          None             1             1             1
+Q08          None             1             1             1
+Q09          None             1             1             1
+Q10          None             7             7             7
+Q11          None          None          None          None
+Q12          None             1             1             1
+Q13          None             1             1             1
+Q14          None          None          None          None
+Q15            11            17            11          None
+Q16             1             1             1          None
+Q17          None             1             1             1
+Q18          None             1             1             1
+Q19          None             6             6             3
+Q20          None             1             1             1
+Q21          None             1             1             1
+
+EXIT=0

@@ -50,6 +50,7 @@ SUBCOMMANDS = {
     "cadence": "seldon.commands.cadence:cadence_group",
     "models": "seldon.commands.models:models_group",
     "prior-art": "seldon.commands.prior_art:prior_art_group",
+    "recall": "seldon.commands.recall:recall_command",
     "hooks": "seldon.commands.hooks:hooks_group",
     "commit-governed": "seldon.commands.commit_governed:commit_governed_command",
     "qc": "seldon.commands.qc:qc_group",

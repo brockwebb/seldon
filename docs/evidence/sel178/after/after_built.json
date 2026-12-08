@@ -1,0 +1,730 @@
+{
+ "top_k": 5,
+ "first_value": [
+  "cc_tasks/**",
+  "docs/after_action/**",
+  "docs/evidence/**"
+ ],
+ "n_questions": 21,
+ "n_controls": 20,
+ "record_tier_load_s": 21.1,
+ "h1": {
+  "answered_either_top5": 17,
+  "rate": 0.81,
+  "record_alone_top5": 16,
+  "design_alone_top5": 1,
+  "r50_query_top5": 16,
+  "r50_question_sentence_top5": 5,
+  "record_median_s_after_load": 1.994,
+  "rows": [
+   {
+    "id": "Q01",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 5.904,
+    "r50_s": 11.789
+   },
+   {
+    "id": "Q02",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 2,
+    "r50_question_error": null,
+    "record_s": 2.42,
+    "r50_s": 1.869
+   },
+   {
+    "id": "Q03",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 1.808,
+    "r50_s": 3.262
+   },
+   {
+    "id": "Q04",
+    "design": null,
+    "record": 5,
+    "either_top5": true,
+    "r50_query": 5,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 2.667,
+    "r50_s": 3.997
+   },
+   {
+    "id": "Q05",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 8.716,
+    "r50_s": 2.675
+   },
+   {
+    "id": "Q06",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 5,
+    "r50_question_error": null,
+    "record_s": 6.53,
+    "r50_s": 4.732
+   },
+   {
+    "id": "Q07",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 3.012,
+    "r50_s": 2.854
+   },
+   {
+    "id": "Q08",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 1.766,
+    "r50_s": 1.883
+   },
+   {
+    "id": "Q09",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 2,
+    "r50_question_error": null,
+    "record_s": 0.981,
+    "r50_s": 1.061
+   },
+   {
+    "id": "Q10",
+    "design": null,
+    "record": 7,
+    "either_top5": false,
+    "r50_query": 7,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 2.47,
+    "r50_s": 2.13
+   },
+   {
+    "id": "Q11",
+    "design": null,
+    "record": null,
+    "either_top5": false,
+    "r50_query": null,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 6,
+    "r50_question_error": null,
+    "record_s": 2.049,
+    "r50_s": 3.794
+   },
+   {
+    "id": "Q12",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 2,
+    "r50_question_error": null,
+    "record_s": 2.392,
+    "r50_s": 4.174
+   },
+   {
+    "id": "Q13",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 10.461,
+    "r50_s": 3.507
+   },
+   {
+    "id": "Q14",
+    "design": null,
+    "record": null,
+    "either_top5": false,
+    "r50_query": null,
+    "r50_query_lines": 1,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 0.42,
+    "r50_s": 0.737
+   },
+   {
+    "id": "Q15",
+    "design": 11,
+    "record": null,
+    "either_top5": false,
+    "r50_query": null,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 1.994,
+    "r50_s": 1.098
+   },
+   {
+    "id": "Q16",
+    "design": 1,
+    "record": null,
+    "either_top5": true,
+    "r50_query": null,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 0.71,
+    "r50_s": 0.811
+   },
+   {
+    "id": "Q17",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 0.599,
+    "r50_s": 1.629
+   },
+   {
+    "id": "Q18",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 2,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 1.323,
+    "r50_s": 1.366
+   },
+   {
+    "id": "Q19",
+    "design": null,
+    "record": 3,
+    "either_top5": true,
+    "r50_query": 3,
+    "r50_query_lines": 8,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 0.606,
+    "r50_s": 2.143
+   },
+   {
+    "id": "Q20",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 8,
+    "r50_question_sentence": 3,
+    "r50_question_error": null,
+    "record_s": 0.961,
+    "r50_s": 1.357
+   },
+   {
+    "id": "Q21",
+    "design": null,
+    "record": 1,
+    "either_top5": true,
+    "r50_query": 1,
+    "r50_query_lines": 4,
+    "r50_question_sentence": null,
+    "r50_question_error": null,
+    "record_s": 0.58,
+    "r50_s": 2.035
+   }
+  ]
+ },
+ "controls": {
+  "stay_in_design_top5": 20,
+  "n": 20,
+  "design_identical_with_and_without_key": true,
+  "rows": [
+   {
+    "query": "citation_discrepancies",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "Saga continuous construction and serving of knowledge",
+    "selected_rank": 2,
+    "design_key_absent": 2,
+    "design_key_set": 2
+   },
+   {
+    "query": "Saga",
+    "selected_rank": 3,
+    "design_key_absent": 3,
+    "design_key_set": 3
+   },
+   {
+    "query": "PL-011",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "ilyas2022saga",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "seldon-biblio",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "merge=union",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "ff_refused",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "store_lock",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "journal commit fast-forward",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "git notes",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "orphan branch",
+    "selected_rank": 4,
+    "design_key_absent": 4,
+    "design_key_set": 4
+   },
+   {
+    "query": "one file across worktrees",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "event sourcing",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   },
+   {
+    "query": "handoffs tracked FC-02",
+    "selected_rank": 3,
+    "design_key_absent": 3,
+    "design_key_set": 3
+   },
+   {
+    "query": "actionable page",
+    "selected_rank": 5,
+    "design_key_absent": 5,
+    "design_key_set": 5
+   },
+   {
+    "query": "session guard deny path",
+    "selected_rank": 2,
+    "design_key_absent": 2,
+    "design_key_set": 2
+   },
+   {
+    "query": "planted control limits_tried",
+    "selected_rank": 2,
+    "design_key_absent": 2,
+    "design_key_set": 2
+   },
+   {
+    "query": "Hive identity mint",
+    "selected_rank": 2,
+    "design_key_absent": 2,
+    "design_key_set": 2
+   },
+   {
+    "query": "hooksPath worktree",
+    "selected_rank": 1,
+    "design_key_absent": 1,
+    "design_key_set": 1
+   }
+  ]
+ },
+ "h2a": {
+  "all_within_bounds": true,
+  "rows": [
+   {
+    "handoff": "2026-11-26_FCT-6_spec_check_and_needs_check_built_book_extraction_refiled_after_a_three_hour_stall.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 6.173,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-11-26_FAC-15_one_zero_token_command_says_whether_each_component_of_each_registered_repository_is_installed_and_operating_at_spec_RESULT",
+     "factory:2026-11-26_FAC-17_what_the_operator_says_becomes_a_need_in_the_graph_with_a_disposition_and_a_check_fails_when_one_is_left_in_a_file_RESULT",
+     "factory:2026-11-26_FAC-16_the_works_the_coordinator_cited_to_the_operator_today_are_entered_and_each_claim_is_checked_against_the_text_RESULT",
+     "factory:2026-11-26_FAC-19_the_hugging_face_swarm_report_is_held_its_claims_checked_and_legion_and_msgboard_evaluated_against_the_hive_RESULT",
+     "factory:F-035",
+     "factory:F-038",
+     "factory:2026-11-26_FAC-18_this_mornings_decisions_get_their_records_the_corrected_claims_replace_the_wrong_ones_and_the_spec_check_is_run_again_RESULT",
+     "factory:2026-11-26_FAC-20_the_two_addenda_fac19_launched_before_are_done_the_google_material_is_cataloged_and_each_pattern_is_tied_to_its_source_and_lineage_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-11-28_FCT-7_the_factory_runs_itself_tick_bank_hive_review_and_lessons_built_the_books_graph_at_4364_claims.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 4.056,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-11-26_FAC-21_one_zero_token_session_start_prints_every_repositorys_state_including_refused_tasks_and_gate_time_and_one_stop_halts_the_factory_RESULT",
+     "factory:2026-11-26_FAC-24_the_28_older_needs_get_the_coordinators_dispositions_and_a_planned_need_whose_task_does_not_exist_fails_RESULT",
+     "factory:2026-11-26_FAC-23_a_check_fails_any_work_cited_in_a_note_or_dictation_file_that_has_no_manifest_entry_RESULT",
+     "factory:2026-11-26_FAC-22_a_claude_code_skill_writes_the_handoff_and_after_clear_a_session_start_hook_loads_it_RESULT",
+     "factory:2026-11-26_FAC-20_the_two_addenda_fac19_launched_before_are_done_the_google_material_is_cataloged_and_each_pattern_is_tied_to_its_source_and_lineage_RESULT",
+     "factory:2026-11-26_FAC-19_the_hugging_face_swarm_report_is_held_its_claims_checked_and_legion_and_msgboard_evaluated_against_the_hive_RESULT",
+     "factory:2026-11-26_FAC-25_the_citation_and_planned_task_checks_report_and_never_block_and_a_source_found_by_search_is_used_and_flagged_not_gated_RESULT",
+     "factory:2026-11-26_FAC-26_every_repository_stays_private_until_the_operator_says_otherwise_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-11-28_FCT-8_design_session_the_after_action_of_hazbrief_comes_first_research_before_design_index_build_started.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 2.248,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-11-28_FAC-75_the_after_action_of_hazbrief_mcp_is_read_from_its_record_and_nothing_is_designed_RESULT",
+     "factory:2026-11-28_OODA-048_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_FAC-74_fac40_extract_reads_the_bytes_its_unit_key_names_not_the_live_file_RESULT",
+     "factory:2026-11-28_OODA-049_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_OODA-050_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_OODA-030_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_OODA-039_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_FAC-73_the_inbox_routers_provenance_stub_records_where_the_file_came_from_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-11-29_FCT-9_after_action_read_against_held_work_spend_is_the_coordinators_root_cause_first_five_queues_in_parallel_burn_to_tuesday_noon.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 2.399,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-11-28_FAC-75_the_after_action_of_hazbrief_mcp_is_read_from_its_record_and_nothing_is_designed_RESULT",
+     "factory:F-052",
+     "factory:2026-11-28_OODA-051_the_coordinators_check_in_found_4_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_FAC-76_the_published_answers_to_hazbriefs_nine_problems_are_held_and_quoted_and_nothing_is_designed_RESULT",
+     "factory:2026-11-28_OODA-052_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_OODA-053_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT",
+     "factory:2026-11-28_FAC-78_the_19_published_works_fac76_holds_are_indexed_in_factory_kg_RESULT",
+     "factory:2026-11-28_OODA-054_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-11-30_FCT-10_a_missing_piece_is_work_he_is_one_node_the_disk_was_in_the_worktrees_published_reading_on_stops_and_the_parallel_condition_filed.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 2.725,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-11-30_FAC-122R_where_the_disk_went_inside_the_repositories_is_measured_and_factorys_merged_worktrees_are_removed_RESULT",
+     "factory:F-057",
+     "factory:2026-11-30_FAC-125_a_missing_prerequisite_is_work_the_agent_does_and_an_item_with_a_recommendation_is_decided_not_asked_RESULT",
+     "factory:2026-11-30_FAC-134_the_coordinator_closes_an_inbox_item_on_his_word_in_a_thread_and_vendor_published_work_is_admitted_and_judged_like_any_other_RESULT",
+     "factory:2026-11-30_FAC-126_what_is_published_on_when_an_agent_acts_asks_or_is_stopped_is_held_and_read_before_any_guideline_is_written_RESULT",
+     "factory:2026-11-29_FAC-109_the_unclaimed_count_claims_factorys_own_fac62_dispositions_and_returns_to_fac107s_filings_can_land_RESULT",
+     "factory:2026-11-27_FAC-62_the_489_things_the_operator_said_that_nothing_acts_on_are_each_given_a_place_RESULT",
+     "factory:2026-11-29_FAC-107_the_15_statements_nothing_cites_are_each_placed_or_named_with_the_filing_that_holds_them_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-01_FCT-11_causes_before_fixes_the_week_at_98_per_cent_parallel_at_two_and_the_factory_must_find_its_own_stuck_work.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.274,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:F-061",
+     "factory:2026-12-01_FAC-155_the_orchestration_design_note_is_written_from_the_held_scheduling_works_from_a_dependency_and_blast_radius_graph_RESULT",
+     "factory:2026-12-01_FAC-146_his_words_on_root_cause_analysis_as_part_of_the_factory_and_on_research_agent_tools_are_recorded_and_the_two_research_reports_are_put_on_pages_RESULT",
+     "factory:2026-12-01_FAC-153_his_words_on_time_limits_with_no_measured_basis_are_recorded_every_hard_coded_limit_is_listed_beside_the_durations_the_record_already_holds_and_the_prior_art_is_held_RESULT",
+     "factory:2026-12-01_FAC-154_his_words_on_offloading_archived_originals_to_the_cloud_are_recorded_and_what_reads_a_held_original_after_it_is_ingested_is_measured_RESULT",
+     "factory:2026-12-01_FAC-163_work_that_is_stuck_held_or_silently_refused_is_found_by_the_factory_itself_and_starts_its_own_diagnosis_decided_from_the_weeks_record_and_held_prior_art_RESULT",
+     "factory:2026-11-30_FAC-118_fac112s_admission_is_sealed_and_its_ten_held_works_are_extracted_once_the_disk_floor_clears_RESULT",
+     "factory:2026-11-29_FAC-112_factory_kgs_held_works_not_yet_extracted_are_extracted_and_a_release_is_cut_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-02_FCT-12_the_factory_watches_its_own_waiting_work_the_review_loop_is_ended_at_the_trigger_and_what_holds_the_queue_is_ordering_not_slots.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 2.743,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-01_FAC-163_work_that_is_stuck_held_or_silently_refused_is_found_by_the_factory_itself_and_starts_its_own_diagnosis_decided_from_the_weeks_record_and_held_prior_art_RESULT",
+     "factory:F-063",
+     "factory:2026-12-01_FAC-166_a_reviews_fixes_are_reviewed_again_at_full_weight_and_the_chain_does_not_shrink_the_cause_is_measured_in_every_repository_and_fixed_in_the_tick_RESULT",
+     "factory:F-064",
+     "factory:2026-12-01_FAC-165_a_desktop_threads_reach_is_written_where_every_thread_reads_it_and_no_thread_reports_a_missing_shell_or_folder_again_RESULT",
+     "factory:2026-12-01_FAC-164_the_new_weeks_priorities_are_on_the_record_factory_first_hazbrief_kept_intact_the_book_on_spare_cycles_RESULT",
+     "factory:2026-12-01_FAC-168_where_the_task_graph_comes_from_what_is_published_on_declaring_a_workflow_before_it_runs_is_held_and_laid_beside_how_the_factory_files_work_RESULT",
+     "factory:2026-12-01_FAC-171_author_workers_what_seldon_and_the_factory_already_hold_what_is_published_and_a_design_note_on_the_graph_the_worker_and_how_he_reads_a_draft_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-03_FCT-13_three_repeat_blocks_were_traced_to_their_causes_and_the_fixes_landed_and_thursday_slows_the_plumbing_and_puts_the_tokens_into_the_book.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 2.589,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-02_FAC-195_a_failure_class_is_recognised_when_a_fix_is_filed_decided_from_the_count_the_published_methods_and_his_words_with_no_refusal_RESULT",
+     "factory:2026-12-03_FAC-200_the_ticks_templates_and_filing_sessions_stop_marking_tasks_exclusive_and_touches_names_a_tasks_own_files_RESULT",
+     "factory:2026-12-02_DIAG-004_why_a_stalled_queue_went_unseen_for_4_6_hours_with_the_age_watch_running_diagnosed_read_only_RESULT",
+     "factory:2026-12-02_FAC-185_the_age_watch_reads_a_pass_that_launched_nothing_for_a_false_premise_and_a_check_in_launch_does_not_end_an_idle_episode_RESULT",
+     "factory:2026-12-02_FAC-189_a_queue_whose_build_work_has_not_moved_is_found_from_the_event_store_and_a_premise_waiting_on_a_date_reaches_a_check_in_at_first_sight_RESULT",
+     "factory:2026-12-02_FAC-183_a_merge_block_reaches_the_check_in_with_what_the_gate_saw_and_red_twice_means_two_red_gates_RESULT",
+     "factory:2026-12-02_FAC-184_a_blocked_task_that_a_replay_is_landing_is_not_counted_as_waiting_and_one_whose_work_has_landed_is_closed_by_code_RESULT",
+     "factory:2026-12-02_DIAG-001_why_blocked_parked_red_twice_keeps_waiting_diagnosed_read_only_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-05_FCT-14_the_components_are_baselined_the_prior_art_gate_is_narrowed_the_book_has_three_drafts_queued_and_a_cleared_block_is_not_a_diagnosed_one.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.501,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-03_FAC-219_the_factorys_components_get_their_first_recorded_baseline_and_his_words_on_it_and_on_the_control_screen_are_kept_as_needs_RESULT",
+     "factory:F-076",
+     "factory:2026-12-04_FAC-259_a_finished_product_leaves_the_floor_a_shelved_repository_shows_no_activity_and_no_faults_and_comes_back_on_his_word_RESULT",
+     "factory:F-078",
+     "factory:2026-12-04_FAC-260_fetching_by_browser_and_drafting_are_never_put_to_him_and_his_read_is_required_only_before_a_public_release_RESULT",
+     "factory:2026-12-04_FAC-247_the_factorys_own_failures_are_classed_by_state_fidelity_validity_and_three_cases_of_2026_12_03_are_written_up_as_candidate_examples_RESULT",
+     "factory:2026-12-05_FAC-274_his_calls_for_an_investigation_are_collected_as_cases_with_what_each_found_and_the_watch_is_read_against_them_RESULT",
+     "factory:2026-12-03_FAC-211_review011s_queued_findings_in_the_extract_drivers_and_the_voice_measurements_spend_meters_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-06_FCT-15_factory_is_at_one_lane_on_his_word_the_library_is_named_and_its_door_built_the_dirty_tree_and_the_unread_usage_have_causes_and_seldon_is_where_the_work_waits.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.063,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-05_FAC-304_factory_runs_one_task_at_a_time_until_the_collisions_are_understood_on_his_word_RESULT",
+     "factory:F-080",
+     "factory:2026-12-05_FAC-293_the_capability_is_named_library_and_nothing_else_and_every_other_thing_called_library_is_merged_into_it_or_renamed_RESULT",
+     "factory:2026-12-05_FAC-287_the_library_is_designed_as_a_unit_operation_of_the_factory_and_written_into_the_system_documents_before_anything_is_built_RESULT",
+     "factory:2026-12-05_FAC-280_his_words_of_0539_are_kept_as_needs_the_spend_ceiling_is_a_measurement_and_what_is_held_and_which_hosts_refuse_are_each_one_list_RESULT",
+     "factory:F-079",
+     "factory:2026-12-05_FAC-294_the_cause_of_the_dirty_tree_of_2026_12_04_is_found_now_read_only_without_waiting_for_seldons_queue_RESULT",
+     "factory:2026-12-05_FAC-295_why_the_weeks_usage_did_not_reach_him_or_the_coordinator_for_fourteen_hours_diagnosed_read_only_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-06_FCT-16_he_stopped_the_line_the_gates_now_run_what_a_change_touched_the_after_action_is_on_record_and_spend_is_monitored_not_stopped.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.466,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-06_FAC-312_factorys_merge_gate_runs_what_a_change_touched_by_declared_slices_and_the_whole_suite_runs_on_main_on_a_schedule_RESULT",
+     "factory:2026-12-05_FAC-307_ooda_306_is_superseded_by_fac_282_which_landed_its_work_and_ooda_324_a_RESULT",
+     "factory:2026-12-05_OODA-306_the_kit_rules_on_a_docling_signal_death_on_a_pdf_that_has_a_text_layer_RESULT",
+     "factory:2026-12-05_FAC-282_ooda_306s_graph_build_lands_from_its_kept_branch_so_kosmoss_pdfium_text_reaches_main_RESULT",
+     "factory:2026-12-05_OODA-324_the_coordinators_check_in_found_3_changes_that_need_judgment_RESULT",
+     "factory:2026-12-05_OODA-325_a_killed_run_s_settled_calls_reach_the_cost_ledger_from_the_journal_th_RESULT",
+     "factory:2026-12-06_DIAG-017_why_the_failure_class_kind_session_failed_no_result_recurs_diagnosed_read_only",
+     "factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-07_FCT-17_everything_is_stopped_but_one_seldon_lane_the_whole_suite_fault_has_its_research_and_three_fixes_queued_and_fixes_now_follow_a_written_sequence.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.507,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-06_FAC-319_the_document_line_of_fac298_is_folded_into_the_architecture_document_RESULT",
+     "factory:2026-12-05_FAC-298_the_tick_keeps_what_seldon_warned_when_a_filings_own_commit_did_not_happen_RESULT",
+     "factory:2026-12-06_OODA-334_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT",
+     "factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT",
+     "factory:2026-12-06_FAC-318_a_failure_class_is_counted_by_its_failures_a_fix_is_not_a_recurrence_o_RESULT",
+     "factory:2026-12-06_FAC-320_the_after_action_study_s_eight_proposed_changes_are_read_against_what_RESULT",
+     "factory:2026-12-06_OODA-335_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT",
+     "factory:2026-12-06_DIAG-017_why_the_failure_class_kind_session_failed_no_result_recurs_diagnosed_read_only"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   },
+   {
+    "handoff": "2026-12-07_FCT-18_four_fixes_landed_in_seldon_the_gate_now_selects_tests_and_tests_the_branch_a_second_read_only_lane_is_being_opened_and_the_budget_is_next.md",
+    "lines": 8,
+    "top_n": 8,
+    "seconds": 3.03,
+    "sources": [
+     "recall"
+    ],
+    "ids": [
+     "factory:2026-12-06_DIAG-019_why_the_failure_class_test_factory_tests_test_fac198_quiet_win_recurs_diagnosed_read_only_RESULT",
+     "factory:2026-12-06_FAC-318_a_failure_class_is_counted_by_its_failures_a_fix_is_not_a_recurrence_o_RESULT",
+     "factory:2026-12-05_REVIEW-015_review_1807_changed_lines_of_factory_code_merged_since_666ae005_RESULT",
+     "factory:F-027",
+     "factory:F-030",
+     "factory:F-071",
+     "factory:F-073",
+     "factory:F-077"
+    ],
+    "M1_ctai089": false,
+    "M2_spend": false
+   }
+  ]
+ },
+ "h2b": {
+  "start_line_printed_a_miss": false,
+  "r50": {
+   "Q01": {
+    "query_rank": 1,
+    "question_sentence_rank": null
+   },
+   "Q02": {
+    "query_rank": 1,
+    "question_sentence_rank": 2
+   }
+  }
+ },
+ "predicted_vs_actual": [
+  {
+   "what": "H1 answered in either tier's top 5",
+   "predicted": ">= 14 of 21 (preview 17)",
+   "actual": "17 of 21",
+   "as_predicted": true
+  },
+  {
+   "what": "H1 controls stay in the design tier's top 5",
+   "predicted": "20 of 20",
+   "actual": "20 of 20",
+   "as_predicted": true
+  },
+  {
+   "what": "H1 record tier median s per query after load",
+   "predicted": "<= 3.0",
+   "actual": "1.99",
+   "as_predicted": true
+  },
+  {
+   "what": "H2(a) start line: 1..top_n lines within 30 s, each of 13",
+   "predicted": "13 of 13",
+   "actual": "13 of 13",
+   "as_predicted": true
+  },
+  {
+   "what": "H2(b) start line prints a miss",
+   "predicted": "no (predicted to fail)",
+   "actual": "no",
+   "as_predicted": true
+  },
+  {
+   "what": "H2(b) R50 puts Q01's and Q02's answer in its top 5 (query text)",
+   "predicted": "both",
+   "actual": "Q01 rank 1, Q02 rank 1",
+   "as_predicted": true
+  }
+ ]
+}

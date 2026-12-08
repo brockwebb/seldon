@@ -74,6 +74,11 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
                          "hits": len(res["hits"]),
                          "top": [f"{h.root}:{h.cite()}" for h in res["hits"][:n]],
                          **({"notes": list(s.notes)} if s.notes else {})})
+        if s.record_roots:
+            # AD-036-R48 (SEL-178R): the record tier, ranked on its own and reported under its own key and heading,
+            # after the design tier's, which is left exactly as it was. Absent `record_include`, no key is added.
+            rec = record_search(s, query, roots, n, exclude)
+            out["record"] = {k: v for k, v in rec.items() if k not in ("hits", "tool")}
     elif arm == "library":
         # AD-036-R21 (SEL-036): one receipt per graph that answered. AD-036-R25 (SEL-039): the project's own graphs
         # first, then the shared list less the referenced project's own; or exactly the graphs the call names.
@@ -123,6 +128,24 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
     return out
 
 
+def record_search(s: pa.Settings, query: str, roots: tuple = (), n: int | None = None,
+                  exclude: frozenset = frozenset(), tool: pa.Internal | None = None) -> dict:
+    """One search of the record tier (AD-036-R48), logged with `tier: record`: its receipts (each naming the tier),
+    corpora, hit count and top `n` hits, in the design tier's shape, plus the `hits` and the `tool` for an in-process
+    caller (`seldon recall`), which may pass a `tool` to reuse its loaded corpora."""
+    n = n or s.top_n
+    tool = tool or pa.Internal(s, pa.TIER_RECORD)
+    res = tool.search(query, roots or None, exclude=exclude)
+    pa.log_query(s, {"arm": "internal", "tier": pa.TIER_RECORD, "purpose": "search", "query": query,
+                     "corpora": {k: v["identity"] for k, v in res["corpora"].items()},
+                     "hits": len(res["hits"]), "top": [f"{h.root}:{h.cite()}" for h in res["hits"][:n]]})
+    return {"tier": pa.TIER_RECORD, "receipts": tool.receipts(res, n), "corpora": res["corpora"],
+            "total_hits": len(res["hits"]),
+            "top": [{"root": h.root, "cite": h.cite(), "lines": f"{h.start}-{h.end}", "score": h.score}
+                    for h in res["hits"][:n]],
+            "hits": res["hits"], "tool": tool}
+
+
 def run_verify(note: str, record: bool = True, project_dir: Path | None = None,
                config: dict | None = None, cwd: Path | None = None) -> dict:
     """Verify one note in its own repository (or `project_dir`), record the verdict unless told not to, and commit
@@ -150,6 +173,16 @@ def _report_commit(out: dict) -> None:
     detail = f" ({c['stderr']})" if c.get("stderr") else ""
     click.echo(f"prior-art: lines in {out.get('project')} NOT committed: {c.get('reason')}{detail}"
                + ("; the dispatcher's next pass commits them" if c.get("reason") == "lease_held" else ""), err=True)
+
+
+def _print_corpora(corpora: dict) -> None:
+    for name, meta in corpora.items():
+        note = f", {meta['untracked']} untracked read from disk" if meta["untracked"] else ""
+        if meta["dirty_tracked"]:
+            note += f", {meta['dirty_tracked']} modified file(s) read at the commit"
+        if meta["skipped_large"]:
+            note += f", {meta['skipped_large']} over the size bound skipped"
+        click.echo(f"  {name}@{meta['identity'][:12]}: {meta['files']} file(s){note}")
 
 
 @click.group("prior-art")
@@ -191,13 +224,7 @@ def search_command(query, arm, graphs, roots, top, note, project, as_json):
     for n in out.get("notes") or []:
         click.echo(f"  (note: {n})", err=True)
     if arm == "internal":
-        for name, meta in out["corpora"].items():
-            note = f", {meta['untracked']} untracked read from disk" if meta["untracked"] else ""
-            if meta["dirty_tracked"]:
-                note += f", {meta['dirty_tracked']} modified file(s) read at the commit"
-            if meta["skipped_large"]:
-                note += f", {meta['skipped_large']} over the size bound skipped"
-            click.echo(f"  {name}@{meta['identity'][:12]}: {meta['files']} file(s){note}")
+        _print_corpora(out["corpora"])
         for h in out["top"]:
             click.echo(f"  {h['score']:>8.3f}  {h['root']}:{h['cite']}  (lines {h['lines']})")
     else:
@@ -221,6 +248,16 @@ def search_command(query, arm, graphs, roots, top, note, project, as_json):
     click.echo("\nReceipts:")
     for r in out["receipts"]:
         click.echo(r)
+    rec = out.get("record")
+    if rec:
+        # AD-036-R48: the record tier under its own heading, beside (after) the design tier's, never merged into it.
+        click.echo(f"\nRecord tier (AD-036-R48; RESULTs, after-action reports, evidence): {rec['total_hits']} hit(s)")
+        _print_corpora(rec["corpora"])
+        for h in rec["top"]:
+            click.echo(f"  {h['score']:>8.3f}  {h['root']}:{h['cite']}  (lines {h['lines']})")
+        click.echo("\nRecord-tier receipts:")
+        for r in rec["receipts"]:
+            click.echo(r)
 
 
 @prior_art_group.command("verify")

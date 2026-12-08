@@ -615,6 +615,35 @@ def _get_project_state_section(project_dir: str) -> str:
         return "## Project State\n\n*Seldon graph not available. Project may not be initialized.*"
 
 
+def _get_handoff_recall_section(project_dir: str, handoff_path: Optional[str]) -> Optional[str]:
+    """AD-036-R49 (SEL-178R): `## Recall for this handoff`, the records that bear on the handoff a thread opens from,
+    at most `recall.top_n` one-line hits with ids, by code and with no model call (`seldon.core.record_recall`).
+
+    None when no handoff is named or the project has no `recall:` block: then `seldon go` prints exactly what it did
+    before. A recall that cannot run is printed as one line saying why, never dropped: `seldon go` must render."""
+    if not handoff_path:
+        return None
+    from seldon.core import prior_art as pa
+    from seldon.core import record_recall as RR
+    from seldon.core.recall import RecallError
+    try:
+        config = load_project_config(project_dir)
+    except FileNotFoundError:
+        return None
+    if config.get("recall") is None:
+        return None
+    heading = "## Recall for this handoff (AD-036-R49)"
+    try:
+        found = RR.for_handoff(Path(project_dir), config, Path(handoff_path))
+    except (RecallError, pa.PriorArtError, OSError) as exc:
+        return f"{heading}\n\nRecall could not run: {type(exc).__name__}: {exc}"
+    c = found.logged or {}
+    unlogged = ("" if not found.logged or c.get("committed") or c.get("reason") in ("nothing_to_commit",
+                                                                                      "not_a_work_tree")
+                else f"\n  (note: the run's log line was NOT committed: {c.get('reason')})")
+    return f"{heading}\n\n{RR.render(found, 'Records')}{unlogged}"
+
+
 def _get_register_notice(project_dir: str) -> Optional[str]:
     """AD-033-R13 (SEL-033): the `## Decision register` section when the project declares no `decisions:` block,
     else None. hazbrief-mcp's `seldon go` reported its state on every session for twenty days and never this.
@@ -1216,6 +1245,12 @@ def assemble_go_context(
     path = _context_path(in_claude_code)
     sections = []
 
+    # Section -1: the records that bear on the named handoff (AD-036-R49), before anything else the brief prints:
+    # what is first in a context is what is read (ADDENDUM 26 section 2, "Lost in the Middle").
+    handoff_recall = _get_handoff_recall_section(project_dir, handoff_path)
+    if handoff_recall is not None:
+        sections.append(handoff_recall)
+
     # Section 0 — what is moving (TRIAGE-001 Part B), first so it is the first thing read; the
     # context path (PRUNE-002 Part B) rides on the same first line.
     sections.append(f"{_get_moving_line(project_dir)} {_context_line(path)}")
@@ -1358,7 +1393,11 @@ def assemble_go_context_as_dict(
     # Available Commands
     available_commands = _available_commands_section()
 
+    # AD-036-R49: the key is present only when the section is (a named handoff, a `recall:` block), so a call without
+    # one returns exactly the keys it did before.
+    handoff_recall = _get_handoff_recall_section(project_dir, handoff_path)
     return {
+        **({"handoff_recall": handoff_recall} if handoff_recall is not None else {}),
         "moving": _get_moving_line(project_dir),
         "context_path": path,
         "role": role,

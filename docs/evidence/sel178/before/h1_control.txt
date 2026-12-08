@@ -1,0 +1,25 @@
+looked at 28 receipts, kept 20 that pass today
+W1_named     still in top 5: 13/20  42.5 s
+W2_all_docs  still in top 5: 13/20  48.4 s
+  today 1  W1_named 3  W2_all_docs 3  | citation_discrepancies
+  today 2  W1_named 4  W2_all_docs 4  | Saga continuous construction and serving of knowledge
+  today 3  W1_named 14  W2_all_docs 14  | Saga
+  today 1  W1_named 2  W2_all_docs 2  | PL-011
+  today 1  W1_named 3  W2_all_docs 3  | ilyas2022saga
+  today 1  W1_named 28  W2_all_docs 28  | seldon-biblio
+  today 1  W1_named 3  W2_all_docs 3  | merge=union
+  today 1  W1_named 18  W2_all_docs 18  | ff_refused
+  today 1  W1_named 10  W2_all_docs 10  | store_lock
+  today 1  W1_named 2  W2_all_docs 2  | journal commit fast-forward
+  today 1  W1_named 2  W2_all_docs 2  | git notes
+  today 4  W1_named 24  W2_all_docs 24  | orphan branch
+  today 1  W1_named 2  W2_all_docs 2  | one file across worktrees
+  today 1  W1_named 1  W2_all_docs 1  | event sourcing
+  today 3  W1_named 3  W2_all_docs 3  | handoffs tracked FC-02
+  today 5  W1_named 7  W2_all_docs 7  | actionable page
+  today 2  W1_named 2  W2_all_docs 3  | session guard deny path
+  today 2  W1_named 5  W2_all_docs 5  | planted control limits_tried
+  today 2  W1_named 11  W2_all_docs 11  | Hive identity mint
+  today 1  W1_named 4  W2_all_docs 4  | hooksPath worktree
+
+EXIT=0

@@ -1,0 +1,44 @@
+Q01  design None  record 1  R50(query) 1  R50(question) None
+Q02  design None  record 1  R50(query) 1  R50(question) 2
+Q03  design None  record 1  R50(query) 1  R50(question) None
+Q04  design None  record 5  R50(query) 5  R50(question) None
+Q05  design None  record 1  R50(query) 1  R50(question) None
+Q06  design None  record 1  R50(query) 1  R50(question) 5
+Q07  design None  record 1  R50(query) 1  R50(question) None
+Q08  design None  record 1  R50(query) 1  R50(question) None
+Q09  design None  record 1  R50(query) 1  R50(question) 2
+Q10  design None  record 7  R50(query) 7  R50(question) None
+Q11  design None  record None  R50(query) None  R50(question) 6
+Q12  design None  record 1  R50(query) 1  R50(question) 2
+Q13  design None  record 1  R50(query) 1  R50(question) None
+Q14  design None  record None  R50(query) None  R50(question) None
+Q15  design 11  record None  R50(query) None  R50(question) None
+Q16  design 1  record None  R50(query) None  R50(question) None
+Q17  design None  record 1  R50(query) 1  R50(question) None
+Q18  design None  record 1  R50(query) 1  R50(question) None
+Q19  design None  record 3  R50(query) 3  R50(question) None
+Q20  design None  record 1  R50(query) 1  R50(question) 3
+Q21  design None  record 1  R50(query) 1  R50(question) None
+controls: 20/20 stay in the design tier's top 5; identical with and without the key: True
+2026-11-26_FCT-6_spec_check_and_needs_ch  lines 8  6.173 s  M1 False  M2 False
+2026-11-28_FCT-7_the_factory_runs_itself  lines 8  4.056 s  M1 False  M2 False
+2026-11-28_FCT-8_design_session_the_afte  lines 8  2.248 s  M1 False  M2 False
+2026-11-29_FCT-9_after_action_read_again  lines 8  2.399 s  M1 False  M2 False
+2026-11-30_FCT-10_a_missing_piece_is_wor  lines 8  2.725 s  M1 False  M2 False
+2026-12-01_FCT-11_causes_before_fixes_th  lines 8  3.274 s  M1 False  M2 False
+2026-12-02_FCT-12_the_factory_watches_it  lines 8  2.743 s  M1 False  M2 False
+2026-12-03_FCT-13_three_repeat_blocks_we  lines 8  2.589 s  M1 False  M2 False
+2026-12-05_FCT-14_the_components_are_bas  lines 8  3.501 s  M1 False  M2 False
+2026-12-06_FCT-15_factory_is_at_one_lane  lines 8  3.063 s  M1 False  M2 False
+2026-12-06_FCT-16_he_stopped_the_line_th  lines 8  3.466 s  M1 False  M2 False
+2026-12-07_FCT-17_everything_is_stopped_  lines 8  3.507 s  M1 False  M2 False
+2026-12-07_FCT-18_four_fixes_landed_in_s  lines 8  3.03 s  M1 False  M2 False
+
+predicted beside actual
+  OK    H1 answered in either tier's top 5: predicted >= 14 of 21 (preview 17); actual 17 of 21
+  OK    H1 controls stay in the design tier's top 5: predicted 20 of 20; actual 20 of 20
+  OK    H1 record tier median s per query after load: predicted <= 3.0; actual 1.99
+  OK    H2(a) start line: 1..top_n lines within 30 s, each of 13: predicted 13 of 13; actual 13 of 13
+  OK    H2(b) start line prints a miss: predicted no (predicted to fail); actual no
+  OK    H2(b) R50 puts Q01's and Q02's answer in its top 5 (query text): predicted both; actual Q01 rank 1, Q02 rank 1
+EXIT=0
