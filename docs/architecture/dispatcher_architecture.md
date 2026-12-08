@@ -28,6 +28,14 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
   - **workspace**: the repository, its worktrees and the files in them, including the registers and configuration the
     pass reads (today: `git` calls in `core/dispatch.py`, `core/worktree.py`, `core/reconcile.py`, `qc.parallel_records`);
   - **sessions**: start, watch, stop and probe child processes (today: `_run`, the gate runner, `controls.try_limits`).
+    **Exists since SEL-184 (seam 1), one operation wide:** `seldon/core/sessions_port.py`, `Sessions.try_limits`.
+    The real adapter is `controls.try_limits` (a child per plant); the stand-in runs the same plants through the
+    same tool gate in process and falls back to a real child for any hook line that is not this interpreter's
+    own `seldon dispatch tool-gate`. The pass receives it from `sessions_port.for_project(project_dir)`, which
+    answers the real adapter unless a test named the project with `use_stand_in` (only the scaffold and
+    `tests/test_dispatch_launch.py`'s fixture do; `make_project(real_probe=True)` keeps the real one). No
+    environment variable selects it. Contract tests:
+    `tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py`.
   The clock is not a port: the pass reads it once and passes it.
 - **The pass:** `_pass`, `dispatch_once`, `_merge`, `finish_session`, each shrunk to read, decide, apply.
 - **The command line:** the `click` group.
@@ -45,7 +53,7 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
 | merge decision | regate, union check, merge or block | `worktree.check_union_text` (pure); the regate-on-overlap and housekeeping decisions inline in `_merge` :2200-2219, :2305-2312 | 5 |
 | sweep and reconcile | which paths the pass commits, and when it may | `reconcile.classify` (reads file text and mtimes) and `_reconcile`'s preconditions | 10 |
 | standing conditions and streaks | record a condition once; alarm once per streak | `advance_stuck`, `advance_held` (pure); `_stop_already_observed`, `_lease_acquisition_already_refused` (read the store) | 11 |
-| controls and limits | does the launch line hold; refuse launches if not | `controls.refusal`, `spend_control` (pure); `_controls_gate`'s state decision inline | **1** (the probe through the sessions port) |
+| controls and limits | does the launch line hold; refuse launches if not | `controls.refusal`, `spend_control` (pure); `_controls_gate`'s state decision inline; the probe reached through the sessions port (SEL-184) | 1 (landed: the probe through the sessions port) |
 | release and promotion | which release runs | `release_view`, inline in `_promote_release` | later |
 | check-in | the session's milestones and stops | `core/stations.py` (`inspect` and others) | later |
 
@@ -65,7 +73,7 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
 | `seldon/commands/dispatch.py` | 4,042 | the command line, the pass (`_pass`, `dispatch_once`), launch (`_run`), controls gate, standing conditions, status | command line + thin pass; decisions to rule modules (seams 1, 11, 12) |
 | `seldon/commands/dispatch_worktree.py` | 3,878 | the worktree pass, `finish_session`, `_merge`, supervisors | thin pass; finish and merge decisions to rules (seams 5, 7) |
 | `seldon/core/reconcile.py` | 579 | `classify` (near-rule) + commits | rule + workspace (seam 10) |
-| `seldon/core/controls.py` | 1,447 | guard rules (pure) + `try_limits` (children) | rules + sessions port (seam 1) |
+| `seldon/core/controls.py` | 1,447 | guard rules (pure) + `try_limits` (children), reached by the pass through `core/sessions_port.py` (seam 1, landed) | rules + sessions port |
 | `seldon/core/qc.py` | 499 | parallel opt-in rules + register reads | rules + workspace port (seam 8) |
 | `seldon/core/interruption.py` | 353 | finish rule (pure) | rules (seam 7) |
 | `seldon/core/gate_plan.py`, `gate_budget.py`, `gate_record.py` | 1,155 / 409 / 354 | gate rules, mostly pure | rules (seam 6) |

@@ -1,0 +1,21 @@
+suite 12095 test-s over 323 files (JUnit 2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_tab)
+a change to controls.try_limits selects 64 files, 8531 s (70.5%)
+  stand-in: 53 files, 6747 s
+  real: 11 files, 1784 s
+  absent: 0 files, 0 s
+estimated saving (low, 18% of the stand-in files' seconds): 1214 test-s (10.0% of the suite)
+estimated saving (aggregate, 32% of the stand-in files' seconds): 2159 test-s (17.8% of the suite)
+estimated saving (high, 37% of the stand-in files' seconds): 2496 test-s (20.6% of the suite)
+
+real-probe files, by seconds:
+      474 s  tests/test_sel054_identity_and_controls.py
+      235 s  tests/test_sel062_part_a.py
+      224 s  tests/test_dispatch_own_record.py
+      203 s  tests/test_dispatch_stuck_and_journal.py
+      165 s  tests/test_cadence_pass.py
+      133 s  tests/test_sel038_journals_and_held_releases.py
+      104 s  tests/test_dispatch_serial_transcript.py
+       79 s  tests/test_sel111_return_closes_at_merge.py
+       74 s  tests/test_sel091_neo4j_tests_start_on_an_empty_graph.py
+       55 s  tests/test_sel078_store_lock.py
+       39 s  tests/test_sel094_lock_times.py

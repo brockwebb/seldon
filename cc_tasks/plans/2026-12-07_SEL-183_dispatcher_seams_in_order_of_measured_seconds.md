@@ -60,6 +60,16 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
   about 10 s.
 - **Refuted if** the measured saving is under 1,000 s, or if a re-profiled `test_dispatch_launch.py` still shows the
   probe above 5 % of its time.
+- **Landed (SEL-184, measured; `docs/evidence/sel184/before_after.md`).** The probe in a re-profiled
+  `test_dispatch_launch.py` is **0 s, 0 %** (131 s, 35 % before; 169 `tool-gate` children to 0). In the four
+  non-controls files of the five it is 388 s to 0 s; the controls' own file keeps its real probe by design. Each test
+  that paid the probe fell by a median **10.2 s** (13 tests, three plain runs each side). Whole suite, **estimated**
+  (not run in the task): **1,214 to 2,496 test-seconds**, 2,159 at the measured aggregate share, which is 10 % to
+  21 % of SEL-175's suite; the merge gate's JUnit is the measurement. The estimate is lower than the plan's because
+  11 of the 64 files still build their projects without the scaffold (their own fixtures, 1,784 s; listed in
+  `docs/evidence/sel184/suite_estimate.txt`). **The hypothesis stands.** The stand-in is not a recorded answer: it
+  hands the same plants to the same tool gate in process (`seldon/core/sessions_port.py`), so a break in the tool gate
+  (seed S17) now also fails the whole-pass tests that launch.
 
 ### 2. One scaffold project per test, copied from a template (the whole-pass fixture). Size: S.
 
@@ -168,4 +178,5 @@ the items above have landed.
 Items 1, 2, 4, 5, 6 and 7 are predicted to save **3,700 to 5,900 test-seconds**, 31 % to 49 % of SEL-175's suite.
 Items 1 and 2 account for most of it. At six workers this would cut about 10 to 16 minutes from a 45-minute whole-suite
 gate, and a similar share from a selected gate, because selection does not change which tests are expensive. This
-total is a sum of untested hypotheses. Each seam's measured result replaces its line.
+total is a sum of untested hypotheses. Each seam's measured result replaces its line. Item 1 has landed (SEL-184):
+its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured per-file probe share of 0 %.

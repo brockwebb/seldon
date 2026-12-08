@@ -1,0 +1,1005 @@
+{
+ "tests": [
+  {
+   "test": "test_a_clean_task_is_claimed_launched_and_finished",
+   "wall": 30.306884050369263,
+   "attr": {
+    "in-process": 17.81372380256653,
+    "git": 6.4374940395355225,
+    "python: git hook": 1.9071040153503418,
+    "python: -c (stub's graph walk etc.)": 4.14856219291687
+   },
+   "counts": {
+    "git": 164,
+    "python: git hook": 6,
+    "python: -c (stub's graph walk etc.)": 1
+   },
+   "neo4j_s": 5.857425504364073,
+   "neo4j_calls": 78,
+   "phases": {
+    "setup": 6.789566959254444,
+    "call": 22.85342324990779,
+    "teardown": 0.039824084378778934
+   },
+   "git_verbs": {
+    "rev-parse": 81,
+    "status": 26,
+    "config": 22,
+    "worktree": 5,
+    "ls-files": 4,
+    "check-ignore": 4
+   }
+  },
+  {
+   "test": "test_the_child_session_id_is_propagated_and_recorded",
+   "wall": 11.687832117080688,
+   "attr": {
+    "in-process": 4.191275358200073,
+    "git": 4.699506759643555,
+    "python: git hook": 0.6140046119689941,
+    "python: -c (stub's graph walk etc.)": 2.1830453872680664
+   },
+   "counts": {
+    "git": 163,
+    "python: git hook": 6,
+    "python: -c (stub's graph walk etc.)": 1
+   },
+   "neo4j_s": 0.5632356638088822,
+   "neo4j_calls": 72,
+   "phases": {
+    "setup": 2.3134893346577883,
+    "call": 9.260942124761641,
+    "teardown": 0.0005375426262617111
+   },
+   "git_verbs": {
+    "rev-parse": 80,
+    "status": 26,
+    "config": 22,
+    "worktree": 5,
+    "ls-files": 4,
+    "check-ignore": 4
+   }
+  },
+  {
+   "test": "test_an_allowlist_task_is_launched_with_its_hosts",
+   "wall": 16.63277316093445,
+   "attr": {
+    "in-process": 4.850833177566528,
+    "git": 5.368891954421997,
+    "python: git hook": 1.2007761001586914,
+    "python: -c (stub's graph walk etc.)": 5.2122719287872314
+   },
+   "counts": {
+    "git": 164,
+    "python: git hook": 9,
+    "python: -c (stub's graph walk etc.)": 1
+   },
+   "neo4j_s": 0.4367253426462412,
+   "neo4j_calls": 72,
+   "phases": {
+    "setup": 2.0715481247752905,
+    "call": 14.555403375066817,
+    "teardown": 0.00035070907324552536
+   },
+   "git_verbs": {
+    "rev-parse": 80,
+    "status": 26,
+    "config": 22,
+    "worktree": 5,
+    "ls-files": 4,
+    "check-ignore": 4
+   }
+  },
+  {
+   "test": "test_a_none_task_never_inherits_an_allowlist",
+   "wall": 12.19159722328186,
+   "attr": {
+    "in-process": 3.6064252853393555,
+    "git": 5.491857290267944,
+    "python: git hook": 0.7077155113220215,
+    "python: -c (stub's graph walk etc.)": 2.385599136352539
+   },
+   "counts": {
+    "git": 163,
+    "python: git hook": 6,
+    "python: -c (stub's graph walk etc.)": 1
+   },
+   "neo4j_s": 0.42156466841697693,
+   "neo4j_calls": 72,
+   "phases": {
+    "setup": 1.8166950419545174,
+    "call": 10.368926000781357,
+    "teardown": 0.0005014166235923767
+   },
+   "git_verbs": {
+    "rev-parse": 80,
+    "status": 26,
+    "config": 22,
+    "worktree": 5,
+    "ls-files": 4,
+    "check-ignore": 4
+   }
+  },
+  {
+   "test": "test_the_launch_runs_from_the_project_root_so_claude_md_loads",
+   "wall": 7.333796262741089,
+   "attr": {
+    "in-process": 3.7775609493255615,
+    "git": 3.1669301986694336,
+    "python: git hook": 0.38930511474609375
+   },
+   "counts": {
+    "git": 106,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.4010634543374181,
+   "neo4j_calls": 81,
+   "phases": {
+    "setup": 2.6277601243928075,
+    "call": 4.704291666857898,
+    "teardown": 0.00030691735446453094
+   },
+   "git_verbs": {
+    "rev-parse": 58,
+    "config": 20,
+    "status": 10,
+    "check-ignore": 4,
+    "ls-files": 3,
+    "worktree": 2
+   }
+  },
+  {
+   "test": "test_a_failing_session_blocks_the_task_and_is_never_retried",
+   "wall": 7.630952835083008,
+   "attr": {
+    "in-process": 3.997514486312866,
+    "git": 3.315260648727417,
+    "python: git hook": 0.3181777000427246
+   },
+   "counts": {
+    "git": 165,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.3895891644060612,
+   "neo4j_calls": 85,
+   "phases": {
+    "setup": 1.6260444168001413,
+    "call": 5.99346112459898,
+    "teardown": 0.0004449170082807541
+   },
+   "git_verbs": {
+    "rev-parse": 94,
+    "config": 29,
+    "status": 15,
+    "check-ignore": 7,
+    "show": 5,
+    "worktree": 4
+   }
+  },
+  {
+   "test": "test_a_zero_exit_with_no_result_file_still_blocks",
+   "wall": 6.294171094894409,
+   "attr": {
+    "in-process": 3.2543632984161377,
+    "git": 2.7120964527130127,
+    "python: git hook": 0.3277113437652588
+   },
+   "counts": {
+    "git": 115,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.34739303309470415,
+   "neo4j_calls": 74,
+   "phases": {
+    "setup": 1.6945604579523206,
+    "call": 4.59120670799166,
+    "teardown": 0.00038391631096601486
+   },
+   "git_verbs": {
+    "rev-parse": 62,
+    "config": 22,
+    "status": 10,
+    "show": 5,
+    "check-ignore": 4,
+    "worktree": 3
+   }
+  },
+  {
+   "test": "test_a_result_not_committed_on_the_branch_still_blocks",
+   "wall": 6.110687971115112,
+   "attr": {
+    "in-process": 3.045792579650879,
+    "git": 2.687037944793701,
+    "python: git hook": 0.3778574466705322
+   },
+   "counts": {
+    "git": 115,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.16955796536058187,
+   "neo4j_calls": 74,
+   "phases": {
+    "setup": 2.009993875399232,
+    "call": 4.09497999958694,
+    "teardown": 0.0003182496875524521
+   },
+   "git_verbs": {
+    "rev-parse": 62,
+    "config": 22,
+    "status": 10,
+    "show": 5,
+    "check-ignore": 4,
+    "worktree": 3
+   }
+  },
+  {
+   "test": "test_disabled_writes_no_event_and_launches_nothing",
+   "wall": 1.8995120525360107,
+   "attr": {
+    "in-process": 0.4452190399169922,
+    "git": 1.169193983078003,
+    "python: git hook": 0.2850990295410156
+   },
+   "counts": {
+    "git": 24,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.007446915842592716,
+   "neo4j_calls": 3,
+   "phases": {
+    "setup": 1.6365329176187515,
+    "call": 0.2617061249911785,
+    "teardown": 0.000256500206887722
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 7,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_stop_file_is_observed_once_per_appearance",
+   "wall": 4.88284707069397,
+   "attr": {
+    "in-process": 2.991516590118408,
+    "git": 1.3652527332305908,
+    "python: git hook": 0.5260777473449707
+   },
+   "counts": {
+    "git": 30,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.03869691677391529,
+   "neo4j_calls": 4,
+   "phases": {
+    "setup": 4.1460219994187355,
+    "call": 0.7215189170092344,
+    "teardown": 0.0003887088969349861
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 13,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_second_pass_refuses_on_the_lease_and_exits_zero",
+   "wall": 3.314286947250366,
+   "attr": {
+    "in-process": 1.243182897567749,
+    "git": 1.7460052967071533,
+    "python: git hook": 0.32509875297546387
+   },
+   "counts": {
+    "git": 44,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.3409240422770381,
+   "neo4j_calls": 3,
+   "phases": {
+    "setup": 2.2268534591421485,
+    "call": 1.0857613747939467,
+    "teardown": 0.000360916368663311
+   },
+   "git_verbs": {
+    "config": 20,
+    "rev-parse": 16,
+    "worktree": 2,
+    "init": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_an_api_key_refuses_before_any_claim",
+   "wall": 2.2589268684387207,
+   "attr": {
+    "in-process": 0.738849401473999,
+    "git": 1.2292885780334473,
+    "python: git hook": 0.2907888889312744
+   },
+   "counts": {
+    "git": 29,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.0319977942854166,
+   "neo4j_calls": 4,
+   "phases": {
+    "setup": 1.6731365425512195,
+    "call": 0.5720628751441836,
+    "teardown": 0.00037120748311281204
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 10,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_pass_with_nothing_eligible_writes_no_event",
+   "wall": 19.344976902008057,
+   "attr": {
+    "in-process": 15.938220500946045,
+    "git": 2.719165563583374,
+    "python: git hook": 0.6875908374786377
+   },
+   "counts": {
+    "git": 92,
+    "python: git hook": 6
+   },
+   "neo4j_s": 0.6962605807930231,
+   "neo4j_calls": 16,
+   "phases": {
+    "setup": 1.929019084200263,
+    "call": 17.408942624926567,
+    "teardown": 0.0011631250381469727
+   },
+   "git_verbs": {
+    "rev-parse": 50,
+    "config": 20,
+    "check-ignore": 7,
+    "status": 6,
+    "worktree": 2,
+    "add": 2
+   }
+  },
+  {
+   "test": "test_a_dirty_tree_refuses_the_candidate_names_the_paths_and_writes_no_event",
+   "wall": 9.705398082733154,
+   "attr": {
+    "in-process": 6.726688623428345,
+    "git": 2.4230265617370605,
+    "python: git hook": 0.555682897567749
+   },
+   "counts": {
+    "git": 101,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.3298482932150364,
+   "neo4j_calls": 18,
+   "phases": {
+    "setup": 2.126495041884482,
+    "call": 7.554011750034988,
+    "teardown": 0.0006535006687045097
+   },
+   "git_verbs": {
+    "rev-parse": 52,
+    "config": 20,
+    "check-ignore": 9,
+    "status": 7,
+    "ls-files": 5,
+    "worktree": 2
+   }
+  },
+  {
+   "test": "test_ten_passes_over_a_dirty_tree_write_one_line_and_then_nothing",
+   "wall": 24.727162837982178,
+   "attr": {
+    "in-process": 11.005342483520508,
+    "git": 11.783119678497314,
+    "python: git hook": 1.9387006759643555
+   },
+   "counts": {
+    "git": 623,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.8129742098972201,
+   "neo4j_calls": 112,
+   "phases": {
+    "setup": 5.334791459143162,
+    "call": 19.38862904254347,
+    "teardown": 0.0003709588199853897
+   },
+   "git_verbs": {
+    "rev-parse": 353,
+    "config": 90,
+    "status": 66,
+    "check-ignore": 44,
+    "ls-files": 33,
+    "worktree": 12
+   }
+  },
+  {
+   "test": "test_status_writes_no_event_and_reports_the_vector",
+   "wall": 7.8154990673065186,
+   "attr": {
+    "in-process": 5.864111661911011,
+    "git": 1.5708091259002686,
+    "python: git hook": 0.38057827949523926
+   },
+   "counts": {
+    "git": 46,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.05851579084992409,
+   "neo4j_calls": 7,
+   "phases": {
+    "setup": 1.8123515825718641,
+    "call": 5.972869167104363,
+    "teardown": 0.020609375089406967
+   },
+   "git_verbs": {
+    "rev-parse": 20,
+    "config": 13,
+    "check-ignore": 5,
+    "ls-files": 2,
+    "init": 1,
+    "worktree": 1
+   }
+  },
+  {
+   "test": "test_status_renders_a_non_candidate_without_a_criteria_vector",
+   "wall": 7.330942869186401,
+   "attr": {
+    "in-process": 5.121916055679321,
+    "git": 1.5458531379699707,
+    "python: git hook": 0.6631736755371094
+   },
+   "counts": {
+    "git": 43,
+    "python: git hook": 6
+   },
+   "neo4j_s": 0.0545043321326375,
+   "neo4j_calls": 7,
+   "phases": {
+    "setup": 1.752146708779037,
+    "call": 5.570339875295758,
+    "teardown": 0.000927874818444252
+   },
+   "git_verbs": {
+    "rev-parse": 19,
+    "config": 13,
+    "check-ignore": 4,
+    "add": 2,
+    "commit": 2,
+    "init": 1
+   }
+  },
+  {
+   "test": "test_lease_reap_refuses_a_live_holder_through_the_cli",
+   "wall": 2.7134478092193604,
+   "attr": {
+    "in-process": 1.188452959060669,
+    "git": 1.2114577293395996,
+    "python: git hook": 0.3135371208190918
+   },
+   "counts": {
+    "git": 19,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.05098583176732063,
+   "neo4j_calls": 2,
+   "phases": {
+    "setup": 2.514841082505882,
+    "call": 0.19625674933195114,
+    "teardown": 0.00036562513560056686
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 2,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_held_lease_is_refused_once_per_acquisition_and_not_once_per_pass",
+   "wall": 7.957244157791138,
+   "attr": {
+    "in-process": 3.7061753273010254,
+    "git": 3.930039644241333,
+    "python: git hook": 0.3210291862487793
+   },
+   "counts": {
+    "git": 174,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.02789654117077589,
+   "neo4j_calls": 8,
+   "phases": {
+    "setup": 1.820215916261077,
+    "call": 6.134676290675998,
+    "teardown": 0.00036950036883354187
+   },
+   "git_verbs": {
+    "rev-parse": 91,
+    "config": 55,
+    "worktree": 7,
+    "ls-files": 6,
+    "status": 6,
+    "rev-list": 6
+   }
+  },
+  {
+   "test": "test_the_refusal_names_the_acquisition_it_is_about",
+   "wall": 3.7403976917266846,
+   "attr": {
+    "in-process": 1.1495747566223145,
+    "git": 2.269575834274292,
+    "python: git hook": 0.3212471008300781
+   },
+   "counts": {
+    "git": 44,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.036414957605302334,
+   "neo4j_calls": 3,
+   "phases": {
+    "setup": 2.3544033328071237,
+    "call": 1.3772885417565703,
+    "teardown": 0.00027962494641542435
+   },
+   "git_verbs": {
+    "config": 20,
+    "rev-parse": 16,
+    "worktree": 2,
+    "init": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_second_acquisition_is_refused_again_because_the_condition_changed",
+   "wall": 5.336174964904785,
+   "attr": {
+    "in-process": 1.973071575164795,
+    "git": 3.1115660667419434,
+    "python: git hook": 0.2515373229980469
+   },
+   "counts": {
+    "git": 122,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.011379334144294262,
+   "neo4j_calls": 6,
+   "phases": {
+    "setup": 2.0477017499506474,
+    "call": 3.286566416732967,
+    "teardown": 0.00038179196417331696
+   },
+   "git_verbs": {
+    "rev-parse": 61,
+    "config": 41,
+    "worktree": 5,
+    "ls-files": 4,
+    "status": 4,
+    "rev-list": 4
+   }
+  },
+  {
+   "test": "test_a_second_pass_under_a_standing_condition_leaves_the_event_log_byte_identical[nothing_eligible]",
+   "wall": 6.335481882095337,
+   "attr": {
+    "in-process": 2.454080820083618,
+    "git": 3.14839243888855,
+    "python: git hook": 0.733008623123169
+   },
+   "counts": {
+    "git": 118,
+    "python: git hook": 6
+   },
+   "neo4j_s": 0.17641566321253777,
+   "neo4j_calls": 20,
+   "phases": {
+    "setup": 1.9272795831784606,
+    "call": 4.351658541709185,
+    "teardown": 0.004933458752930164
+   },
+   "git_verbs": {
+    "rev-parse": 63,
+    "config": 27,
+    "status": 10,
+    "check-ignore": 6,
+    "worktree": 3,
+    "add": 2
+   }
+  },
+  {
+   "test": "test_a_second_pass_under_a_standing_condition_leaves_the_event_log_byte_identical[lease_held]",
+   "wall": 3.9742650985717773,
+   "attr": {
+    "in-process": 1.2188658714294434,
+    "git": 2.3847403526306152,
+    "python: git hook": 0.37065887451171875
+   },
+   "counts": {
+    "git": 70,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.010516751557588577,
+   "neo4j_calls": 4,
+   "phases": {
+    "setup": 2.1852342914789915,
+    "call": 1.742112166248262,
+    "teardown": 0.000757499597966671
+   },
+   "git_verbs": {
+    "rev-parse": 31,
+    "config": 27,
+    "worktree": 3,
+    "ls-files": 2,
+    "status": 2,
+    "rev-list": 2
+   }
+  },
+  {
+   "test": "test_a_second_pass_under_a_standing_condition_leaves_the_event_log_byte_identical[stop_file]",
+   "wall": 2.5671520233154297,
+   "attr": {
+    "in-process": 0.8731794357299805,
+    "git": 1.4079854488372803,
+    "python: git hook": 0.28598713874816895
+   },
+   "counts": {
+    "git": 30,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.02531512640416622,
+   "neo4j_calls": 4,
+   "phases": {
+    "setup": 1.9001604160293937,
+    "call": 0.6451369589194655,
+    "teardown": 0.00034624990075826645
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 13,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_a_second_pass_under_a_standing_condition_leaves_the_event_log_byte_identical[dirty_tree]",
+   "wall": 6.639040946960449,
+   "attr": {
+    "in-process": 3.5556581020355225,
+    "git": 2.713696002960205,
+    "python: git hook": 0.3696868419647217
+   },
+   "counts": {
+    "git": 128,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.1528916647657752,
+   "neo4j_calls": 22,
+   "phases": {
+    "setup": 3.3163684997707605,
+    "call": 3.318905499763787,
+    "teardown": 0.0003648744896054268
+   },
+   "git_verbs": {
+    "rev-parse": 65,
+    "config": 27,
+    "status": 12,
+    "check-ignore": 8,
+    "ls-files": 6,
+    "worktree": 3
+   }
+  },
+  {
+   "test": "test_a_second_pass_under_a_standing_condition_leaves_the_event_log_byte_identical[disabled]",
+   "wall": 2.5743398666381836,
+   "attr": {
+    "in-process": 0.7772057056427002,
+    "git": 1.4737739562988281,
+    "python: git hook": 0.3233602046966553
+   },
+   "counts": {
+    "git": 30,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.010081415995955467,
+   "neo4j_calls": 4,
+   "phases": {
+    "setup": 2.0842661252245307,
+    "call": 0.4882939588278532,
+    "teardown": 0.0003727506846189499
+   },
+   "git_verbs": {
+    "config": 13,
+    "rev-parse": 13,
+    "init": 1,
+    "worktree": 1,
+    "add": 1,
+    "commit": 1
+   }
+  },
+  {
+   "test": "test_the_dispatcher_commits_a_registered_task_file_nobody_committed",
+   "wall": 15.125771045684814,
+   "attr": {
+    "in-process": 8.4785315990448,
+    "git": 5.846951723098755,
+    "python: git hook": 0.8002877235412598
+   },
+   "counts": {
+    "git": 197,
+    "python: git hook": 9
+   },
+   "neo4j_s": 0.3195025362074375,
+   "neo4j_calls": 81,
+   "phases": {
+    "setup": 2.0522811245173216,
+    "call": 13.065481666475534,
+    "teardown": 0.001279749907553196
+   },
+   "git_verbs": {
+    "rev-parse": 99,
+    "status": 27,
+    "config": 22,
+    "check-ignore": 10,
+    "ls-files": 8,
+    "worktree": 5
+   }
+  },
+  {
+   "test": "test_an_untracked_addendum_beside_a_registered_task_is_committed_with_it",
+   "wall": 6.518978118896484,
+   "attr": {
+    "in-process": 2.3633828163146973,
+    "git": 3.385120153427124,
+    "python: git hook": 0.7704751491546631
+   },
+   "counts": {
+    "git": 124,
+    "python: git hook": 9
+   },
+   "neo4j_s": 0.34453863371163607,
+   "neo4j_calls": 73,
+   "phases": {
+    "setup": 1.7629664996638894,
+    "call": 4.754232916980982,
+    "teardown": 0.00027579255402088165
+   },
+   "git_verbs": {
+    "rev-parse": 63,
+    "config": 22,
+    "status": 10,
+    "check-ignore": 6,
+    "show": 6,
+    "ls-files": 4
+   }
+  },
+  {
+   "test": "test_the_dispatcher_commits_the_registration_record_with_the_file_it_records",
+   "wall": 12.921690940856934,
+   "attr": {
+    "in-process": 4.340824842453003,
+    "git": 6.045998573303223,
+    "python: git hook": 2.534867525100708
+   },
+   "counts": {
+    "git": 202,
+    "python: git hook": 28
+   },
+   "neo4j_s": 1.156104415655136,
+   "neo4j_calls": 76,
+   "phases": {
+    "setup": 1.7007835833355784,
+    "call": 11.208624082617462,
+    "teardown": 0.0012568756937980652
+   },
+   "git_verbs": {
+    "rev-parse": 87,
+    "status": 28,
+    "config": 22,
+    "add": 9,
+    "commit": 9,
+    "check-ignore": 9
+   }
+  },
+  {
+   "test": "test_the_dispatcher_commits_nothing_else_that_is_lying_in_the_checkout",
+   "wall": 4.50341796875,
+   "attr": {
+    "in-process": 1.5715551376342773,
+    "git": 2.3794355392456055,
+    "python: git hook": 0.5524272918701172
+   },
+   "counts": {
+    "git": 79,
+    "python: git hook": 6
+   },
+   "neo4j_s": 0.13001116458326578,
+   "neo4j_calls": 12,
+   "phases": {
+    "setup": 1.982023042626679,
+    "call": 2.5171093745157123,
+    "teardown": 0.00044720806181430817
+   },
+   "git_verbs": {
+    "rev-parse": 34,
+    "config": 20,
+    "status": 7,
+    "check-ignore": 5,
+    "ls-files": 3,
+    "worktree": 2
+   }
+  },
+  {
+   "test": "test_a_registered_file_that_is_already_tracked_is_not_committed_again",
+   "wall": 3.2566449642181396,
+   "attr": {
+    "in-process": 0.9775712490081787,
+    "git": 1.8807239532470703,
+    "python: git hook": 0.3983497619628906
+   },
+   "counts": {
+    "git": 53,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.042217375710606575,
+   "neo4j_calls": 7,
+   "phases": {
+    "setup": 1.710423999466002,
+    "call": 1.5274767922237515,
+    "teardown": 0.0005207918584346771
+   },
+   "git_verbs": {
+    "config": 20,
+    "rev-parse": 20,
+    "ls-files": 3,
+    "check-ignore": 3,
+    "worktree": 2,
+    "init": 1
+   }
+  },
+  {
+   "test": "test_the_dispatcher_does_not_commit_into_a_checkout_a_claim_is_in_flight_in",
+   "wall": 4.076820135116577,
+   "attr": {
+    "in-process": 1.5902347564697266,
+    "git": 2.140571117401123,
+    "python: git hook": 0.34601426124572754
+   },
+   "counts": {
+    "git": 67,
+    "python: git hook": 3
+   },
+   "neo4j_s": 0.2524225013330579,
+   "neo4j_calls": 11,
+   "phases": {
+    "setup": 1.8776110829785466,
+    "call": 2.1964892083778977,
+    "teardown": 0.00047287531197071075
+   },
+   "git_verbs": {
+    "rev-parse": 30,
+    "config": 20,
+    "ls-files": 4,
+    "status": 3,
+    "check-ignore": 3,
+    "worktree": 2
+   }
+  },
+  {
+   "test": "test_the_commit_is_reported_on_stdout_where_the_wrapper_log_carries_it",
+   "wall": 7.538063049316406,
+   "attr": {
+    "in-process": 2.641770601272583,
+    "git": 3.877927780151367,
+    "python: git hook": 1.018364667892456
+   },
+   "counts": {
+    "git": 121,
+    "python: git hook": 9
+   },
+   "neo4j_s": 0.20401937700808048,
+   "neo4j_calls": 73,
+   "phases": {
+    "setup": 2.265804042108357,
+    "call": 5.268890957348049,
+    "teardown": 0.00039624981582164764
+   },
+   "git_verbs": {
+    "rev-parse": 63,
+    "config": 22,
+    "status": 10,
+    "check-ignore": 5,
+    "show": 5,
+    "worktree": 3
+   }
+  },
+  {
+   "test": "test_the_record_of_a_self_committing_registration_is_committed_by_the_registration",
+   "wall": 12.910384178161621,
+   "attr": {
+    "in-process": 4.0298521518707275,
+    "git": 6.122807741165161,
+    "python: git hook": 2.7577242851257324
+   },
+   "counts": {
+    "git": 208,
+    "python: git hook": 28
+   },
+   "neo4j_s": 0.38815187476575375,
+   "neo4j_calls": 78,
+   "phases": {
+    "setup": 1.50784158334136,
+    "call": 11.396105291321874,
+    "teardown": 0.001563291996717453
+   },
+   "git_verbs": {
+    "rev-parse": 90,
+    "status": 27,
+    "config": 22,
+    "add": 9,
+    "commit": 9,
+    "check-ignore": 9
+   }
+  },
+  {
+   "test": "test_a_record_is_not_committed_while_a_claim_is_in_flight",
+   "wall": 8.223996877670288,
+   "attr": {
+    "in-process": 3.637422800064087,
+    "git": 3.1734049320220947,
+    "python: git hook": 1.4131691455841064
+   },
+   "counts": {
+    "git": 86,
+    "python: git hook": 15
+   },
+   "neo4j_s": 1.886532581411302,
+   "neo4j_calls": 14,
+   "phases": {
+    "setup": 1.7602191669866443,
+    "call": 4.520928459241986,
+    "teardown": 1.9359040828421712
+   },
+   "git_verbs": {
+    "rev-parse": 35,
+    "config": 20,
+    "ls-files": 6,
+    "add": 5,
+    "commit": 5,
+    "check-ignore": 5
+   }
+  }
+ ],
+ "totals": {
+  "in-process": 141.13994669914246,
+  "git": 115.93495893478394,
+  "python: git hook": 25.377174854278564,
+  "python: -c (stub's graph walk etc.)": 13.929478645324707,
+  "neo4j (in-process, part of in-process)": 16.183121419511735,
+  "wall": 296.38155913352966
+ },
+ "counts": {
+  "git": 4059,
+  "python: git hook": 212,
+  "python: -c (stub's graph walk etc.)": 4
+ }
+}
