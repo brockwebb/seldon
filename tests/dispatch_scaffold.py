@@ -57,7 +57,182 @@ def install_commit_gate(p: Path) -> None:
 def make_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
                  track_store: bool = True, union_store: bool = True, placement: str | None = None,
                  real_probe: bool = False) -> Path:
-    """A git project with a dispatch block, a tracked event store and a bare origin.
+    """A git project with a dispatch block, a tracked event store and a bare origin: `build_project`'s project, copied.
+
+    SEL-187 (AD-041-R5, plan item 2): building costs about 1.6 s, most of it the `init` commit through the three commit
+    hooks (three Python starts), and the bytes are the same every time for the same options. So the project is built
+    once per process (once per xdist worker) for each set of options into a template, and each call copies it and
+    gives the copy its own paths (`_copy_template`). Options whose bytes would name the test's own directory, or that
+    are not plain data, are not covered: they build as today (`template_covers`). `real_probe` writes no byte, so it is
+    covered: the stand-in is registered on the copy's own path, as `build_project` registers it on its own.
+
+    The template is built from this process's code, so a seeded break in the build (S21, `install_commit_gate`) or in
+    the hooks (S13 to S15) fails the template's build, and with it every test that asks for the project."""
+    key = _template_key(tmp_path, dispatch_extra, track_store, union_store, placement)
+    if key is None:
+        return build_project(tmp_path, dispatch_extra=dispatch_extra, track_store=track_store,
+                             union_store=union_store, placement=placement, real_probe=real_probe)
+    template = _TEMPLATES.get(key)
+    if template is None:
+        template = _build_template(dispatch_extra=dispatch_extra, track_store=track_store,
+                                   union_store=union_store, placement=placement)
+        _TEMPLATES[key] = template
+    p = _copy_template(template, tmp_path)
+    if not real_probe:
+        from seldon.core import sessions_port
+        sessions_port.use_stand_in(p)
+    return p
+
+
+#: options key -> template directory (`proj/`, `origin.git/`, `models_home/`, `init_commit`), for this process only.
+_TEMPLATES: dict[str, Path] = {}
+_TEMPLATE_HOME: list[Path] = []
+
+
+def _template_key(tmp_path: Path, dispatch_extra, track_store, union_store, placement) -> str | None:
+    """The options as canonical JSON, or None when the template cannot cover them.
+
+    Not covered: options that are not plain data (`json.dumps` refuses them), and options naming the test's own
+    directory (a secrets directory, a recorder script), which no template built elsewhere can hold. The test database
+    and the Neo4j URI are part of the key because `seldon.yaml`, which is committed, carries them."""
+    try:
+        key = json.dumps({"dispatch_extra": dispatch_extra, "track_store": track_store, "union_store": union_store,
+                          "placement": placement, "database": NEO4J_DB,
+                          "uri": os.getenv("NEO4J_URI", "bolt://localhost:7687")}, sort_keys=True)
+    except (TypeError, ValueError):
+        return None
+    tmp = Path(tmp_path)
+    if any(form in key for form in {str(tmp), str(tmp.resolve()), json.dumps(str(tmp))[1:-1],
+                                     json.dumps(str(tmp.resolve()))[1:-1]}):
+        return None
+    return key
+
+
+def template_covers(tmp_path: Path, *, dispatch_extra: dict | None = None, track_store: bool = True,
+                    union_store: bool = True, placement: str | None = None, real_probe: bool = False) -> bool:
+    """Whether `make_project` copies a template for these options (`real_probe` never changes that)."""
+    return _template_key(tmp_path, dispatch_extra, track_store, union_store, placement) is not None
+
+
+def _template_for(tmp_path: Path, **opts) -> Path:
+    """The template these options are copied from (tests only); it must already exist."""
+    opts.pop("real_probe", None)
+    return _TEMPLATES[_template_key(tmp_path, opts.get("dispatch_extra"), opts.get("track_store", True),
+                                    opts.get("union_store", True), opts.get("placement"))]
+
+
+def _template_roots() -> list[Path]:
+    return list(_TEMPLATES.values())
+
+
+def _build_template(**opts) -> Path:
+    """Build the project once into a fresh directory of this process's template home and record its `init` commit."""
+    if not _TEMPLATE_HOME:
+        import atexit
+        import tempfile
+        _TEMPLATE_HOME.append(Path(tempfile.mkdtemp(prefix="seldon_scaffold_templates_")))
+        atexit.register(_remove_template_home, _TEMPLATE_HOME[0])
+    root = _TEMPLATE_HOME[0] / f"t{len(_TEMPLATES)}"
+    prev_home = os.environ.get("SELDON_MODELS_HOME")
+    try:
+        p = build_project(root, real_probe=True, **opts)   # real_probe: never register the template's own path
+    finally:
+        # build_project points SELDON_MODELS_HOME at the template's lock; the copy points it at its own.
+        if prev_home is None:
+            os.environ.pop("SELDON_MODELS_HOME", None)
+        else:
+            os.environ["SELDON_MODELS_HOME"] = prev_home
+    raw = subprocess.run(["git", "cat-file", "commit", "HEAD"], cwd=p, check=True, capture_output=True).stdout
+    (root / "init_commit").write_bytes(raw)
+    return root
+
+
+def _remove_template_home(home: Path) -> None:
+    import shutil
+    try:
+        shutil.rmtree(home)
+    except OSError as e:   # at exit there is no test to fail; say so rather than leave the directory unannounced
+        print(f"dispatch_scaffold: could not remove the template directory {home}: {e}", file=sys.stderr)
+
+
+_COMMIT_TIME_RE = re.compile(rb"^((?:author|committer) .* )(\d+) ([+-]\d{4})$", re.M)
+
+
+def _copy_template(template: Path, tmp_path: Path) -> Path:
+    """Copy the template's project and origin into `tmp_path` and make them the test's own.
+
+    - Paths: the template's directory is replaced by the test's in both repositories' `.git/config` (the origin URL
+      and the absolute `core.hooksPath`, each in the form `build_project` writes it); the stub `claude` is rewritten
+      to name its own spec, and the models home is written under `tmp_path`, as `build_project` does.
+    - The `init` commit: a built project's carries the time it was built, so no two tests share it. The copy's is the
+      template's commit object with the time of the copy (same tree, message, author and committer), written into
+      both repositories, with the refs and reflogs that named the template's commit naming it instead. The
+      template's commit object is not left in the copy.
+    - Files are copied, not linked, without their times (`shutil.copy`), so nothing a test writes reaches the template.
+    """
+    import shutil
+    import time
+    import zlib
+    tmp = Path(tmp_path)
+    p, origin = tmp / "proj", tmp / "origin.git"
+    for name in ("proj", "origin.git"):
+        shutil.copytree(template / name, tmp / name, symlinks=True, copy_function=shutil.copy)
+    # Longest form first, so a resolved path (`/private/var/...`) is not cut at its `/var/...` suffix.
+    forms = sorted({(str(template.resolve()), str(tmp.resolve())), (str(template), str(tmp))},
+                   key=lambda f: len(f[0]), reverse=True)
+    pattern = re.compile("|".join(re.escape(old) for old, _ in forms))
+    mapping = dict(forms)
+    for cfg in (p / ".git" / "config", origin / "config"):
+        text = cfg.read_text(encoding="utf-8")
+        cfg.write_text(pattern.sub(lambda m: mapping[m.group(0)], text), encoding="utf-8")
+
+    old_raw = (template / "init_commit").read_bytes()
+    now = int(time.time())
+    off = time.localtime(now).tm_gmtoff
+    tz = f"{'-' if off < 0 else '+'}{abs(off) // 3600:02d}{abs(off) % 3600 // 60:02d}".encode()
+    old_times = {m.group(2) for m in _COMMIT_TIME_RE.finditer(old_raw)}
+    new_raw = _COMMIT_TIME_RE.sub(lambda m: m.group(1) + str(now).encode() + b" " + tz, old_raw)
+    old_sha, new_sha = (_object_sha(b"commit", raw) for raw in (old_raw, new_raw))
+    stored = zlib.compress(b"commit %d\0" % len(new_raw) + new_raw)
+    for repo_git in (p / ".git", origin):
+        new_obj = repo_git / "objects" / new_sha[:2] / new_sha[2:]
+        new_obj.parent.mkdir(exist_ok=True)
+        new_obj.write_bytes(stored)
+        old_obj = repo_git / "objects" / old_sha[:2] / old_sha[2:]
+        old_obj.unlink()
+        if not any(old_obj.parent.iterdir()):
+            old_obj.parent.rmdir()
+        for f in [repo_git / "packed-refs", *(repo_git / "refs").rglob("*"), *(repo_git / "logs").rglob("*")]:
+            if f.is_file():
+                _retarget(f, old_sha, new_sha, old_times, str(now).encode() + b" " + tz)
+    use_stub_lock(tmp, p)
+    write_stub(p, {})
+    return p
+
+
+def _object_sha(kind: bytes, raw: bytes) -> str:
+    import hashlib
+    return hashlib.sha1(kind + b" %d\0" % len(raw) + raw).hexdigest()
+
+
+def _retarget(f: Path, old_sha: str, new_sha: str, old_times: set, new_time: bytes) -> None:
+    """Name `new_sha` where `f` (a ref or a reflog) named `old_sha`; a reflog line's time becomes the copy's."""
+    data = f.read_bytes()
+    out = data.replace(old_sha.encode(), new_sha.encode())
+    if "logs" in f.parts:
+        out = re.sub(rb"(> )(" + b"|".join(re.escape(t) for t in old_times) + rb") [+-]\d{4}(\t)",
+                     lambda m: m.group(1) + new_time + m.group(3), out)
+    if out != data:
+        f.write_bytes(out)
+
+
+def build_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
+                  track_store: bool = True, union_store: bool = True, placement: str | None = None,
+                  real_probe: bool = False) -> Path:
+    """A git project with a dispatch block, a tracked event store and a bare origin, built from nothing.
+
+    `make_project` copies this function's project from a template (SEL-187); it calls this function itself for options
+    the template does not cover, and the equality test compares the two.
 
     SEL-184 (AD-041-R3, R5): a pass over the project reaches the controls' planted probe through the sessions port's
     stand-in (`seldon.core.sessions_port`), which gives the real probe's result without a child process per plant.

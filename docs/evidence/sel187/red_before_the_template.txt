@@ -1,0 +1,15 @@
+   1 11 failed, 1 passed in 21.70s
+   2 E       AttributeError: module 'tests.dispatch_scaffold' has no attribute '_template_for'
+   8 E       AttributeError: module 'tests.dispatch_scaffold' has no attribute 'build_project'
+   1 E       AttributeError: module 'tests.dispatch_scaffold' has no attribute 'template_covers'
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[common_dir_store]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[default]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[no_gate]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[no_union_store]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[parallel]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[real_probe]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_a_copied_project_equals_a_built_one[untracked_store]
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_an_option_the_template_does_not_cover_builds_as_today
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_each_copy_has_its_own_fresh_init_commit_and_the_template_is_untouched
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_the_stand_in_is_registered_on_the_copys_own_path
+   1 FAILED tests/test_sel187_a_copied_scaffold_project_equals_a_built_one.py::test_the_template_is_built_once_per_process_for_each_covered_option
