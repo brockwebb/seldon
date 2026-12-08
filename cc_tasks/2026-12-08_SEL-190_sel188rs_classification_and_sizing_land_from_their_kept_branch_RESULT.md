@@ -7,6 +7,8 @@ re-run, re-measured, extended or edited, and no seam task was filed.
 **Date:** 2026-12-08. **Task:** `cc_tasks/2026-12-08_SEL-190_sel188rs_classification_and_sizing_land_from_their_kept_branch.md`.
 It has no addenda. SEL-188R's task file was read.
 
+**Spend:** 70,123 tokens at `part_complete` Part A (`3273cea3`; est. 0.15M), wall 133.9 s.
+
 Recall used: none
 
 - The task file named the branch and the record to confirm it from. SEL-157R's RESULT is the precedent the task
