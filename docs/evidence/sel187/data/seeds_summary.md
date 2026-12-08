@@ -1,122 +1,32 @@
 ## none: rc 0, 0 failing, 0 naming the seed
 
-## S21: rc 1, 68 failing, 45 naming the seed
+## S21: rc 1, 69 failing, 69 naming the seed
 - test_dispatch_launch: 35
-- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 2
-- test_sel187_a_copied_scaffold_project_equals_a_built_one: 8
-- failing without naming the seed: 23
-  - tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: no seed named
-  - tests.test_dispatch_parallel::test_a_conflicting_rebase_ends_merge_blocked_with_an_issue: no seed named
-  - tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: no seed named
-  - tests.test_dispatch_parallel::test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept: no seed named
-  - tests.test_dispatch_parallel::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated: no seed named
-  - tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones: no seed named
-  - tests.test_dispatch_parallel::test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[overlapping_paths]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[two_neo4j_tasks]: no seed named
-  - tests.test_dispatch_parallel::test_status_shows_a_running_worktree_and_why_the_next_task_waits: no seed named
-  - tests.test_dispatch_parallel::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge: no seed named
-  - tests.test_dispatch_parallel::test_union_merge_of_two_event_appends_is_valid: no seed named
-  - tests.test_sel098_kept_hold::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse: no seed named
-  - tests.test_sel098_kept_hold::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends: no seed named
-  - tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_the_scaffold_installs_the_stand_in_unless_a_test_asks_for_the_real_probe: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_a_copy_commits_through_its_own_hooks_and_pushes_to_its_own_origin: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_each_copy_has_its_own_fresh_init_commit_and_the_template_is_untouched: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_stand_in_is_registered_on_the_copys_own_path: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_template_is_built_once_per_process_for_each_covered_option: no seed named
+- test_dispatch_parallel: 14
+- test_sel098_kept_hold: 3
+- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 4
+- test_sel187_a_copied_scaffold_project_equals_a_built_one: 13
 
-## S13: rc 1, 68 failing, 45 naming the seed
+## S13: rc 1, 69 failing, 69 naming the seed
 - test_dispatch_launch: 35
-- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 2
-- test_sel187_a_copied_scaffold_project_equals_a_built_one: 8
-- failing without naming the seed: 23
-  - tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: no seed named
-  - tests.test_dispatch_parallel::test_a_conflicting_rebase_ends_merge_blocked_with_an_issue: no seed named
-  - tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: no seed named
-  - tests.test_dispatch_parallel::test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept: no seed named
-  - tests.test_dispatch_parallel::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated: no seed named
-  - tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones: no seed named
-  - tests.test_dispatch_parallel::test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[overlapping_paths]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[two_neo4j_tasks]: no seed named
-  - tests.test_dispatch_parallel::test_status_shows_a_running_worktree_and_why_the_next_task_waits: no seed named
-  - tests.test_dispatch_parallel::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge: no seed named
-  - tests.test_dispatch_parallel::test_union_merge_of_two_event_appends_is_valid: no seed named
-  - tests.test_sel098_kept_hold::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse: no seed named
-  - tests.test_sel098_kept_hold::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends: no seed named
-  - tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_the_scaffold_installs_the_stand_in_unless_a_test_asks_for_the_real_probe: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_a_copy_commits_through_its_own_hooks_and_pushes_to_its_own_origin: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_each_copy_has_its_own_fresh_init_commit_and_the_template_is_untouched: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_stand_in_is_registered_on_the_copys_own_path: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_template_is_built_once_per_process_for_each_covered_option: no seed named
+- test_dispatch_parallel: 14
+- test_sel098_kept_hold: 3
+- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 4
+- test_sel187_a_copied_scaffold_project_equals_a_built_one: 13
 
-## S14: rc 1, 68 failing, 45 naming the seed
+## S14: rc 1, 69 failing, 69 naming the seed
 - test_dispatch_launch: 35
-- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 2
-- test_sel187_a_copied_scaffold_project_equals_a_built_one: 8
-- failing without naming the seed: 23
-  - tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: no seed named
-  - tests.test_dispatch_parallel::test_a_conflicting_rebase_ends_merge_blocked_with_an_issue: no seed named
-  - tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: no seed named
-  - tests.test_dispatch_parallel::test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept: no seed named
-  - tests.test_dispatch_parallel::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated: no seed named
-  - tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones: no seed named
-  - tests.test_dispatch_parallel::test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[overlapping_paths]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[two_neo4j_tasks]: no seed named
-  - tests.test_dispatch_parallel::test_status_shows_a_running_worktree_and_why_the_next_task_waits: no seed named
-  - tests.test_dispatch_parallel::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge: no seed named
-  - tests.test_dispatch_parallel::test_union_merge_of_two_event_appends_is_valid: no seed named
-  - tests.test_sel098_kept_hold::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse: no seed named
-  - tests.test_sel098_kept_hold::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends: no seed named
-  - tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_the_scaffold_installs_the_stand_in_unless_a_test_asks_for_the_real_probe: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_a_copy_commits_through_its_own_hooks_and_pushes_to_its_own_origin: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_each_copy_has_its_own_fresh_init_commit_and_the_template_is_untouched: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_stand_in_is_registered_on_the_copys_own_path: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_template_is_built_once_per_process_for_each_covered_option: no seed named
+- test_dispatch_parallel: 14
+- test_sel098_kept_hold: 3
+- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 4
+- test_sel187_a_copied_scaffold_project_equals_a_built_one: 13
 
-## S15: rc 1, 68 failing, 45 naming the seed
+## S15: rc 1, 69 failing, 69 naming the seed
 - test_dispatch_launch: 35
-- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 2
-- test_sel187_a_copied_scaffold_project_equals_a_built_one: 8
-- failing without naming the seed: 23
-  - tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: no seed named
-  - tests.test_dispatch_parallel::test_a_conflicting_rebase_ends_merge_blocked_with_an_issue: no seed named
-  - tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: no seed named
-  - tests.test_dispatch_parallel::test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept: no seed named
-  - tests.test_dispatch_parallel::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated: no seed named
-  - tests.test_dispatch_parallel::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones: no seed named
-  - tests.test_dispatch_parallel::test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: no seed named
-  - tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[overlapping_paths]: no seed named
-  - tests.test_dispatch_parallel::test_overlapping_tasks_serialize[two_neo4j_tasks]: no seed named
-  - tests.test_dispatch_parallel::test_status_shows_a_running_worktree_and_why_the_next_task_waits: no seed named
-  - tests.test_dispatch_parallel::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge: no seed named
-  - tests.test_dispatch_parallel::test_union_merge_of_two_event_appends_is_valid: no seed named
-  - tests.test_sel098_kept_hold::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse: no seed named
-  - tests.test_sel098_kept_hold::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends: no seed named
-  - tests.test_sel098_kept_hold::test_the_holders_redrive_goes_first_among_launches: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child: no seed named
-  - tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_the_scaffold_installs_the_stand_in_unless_a_test_asks_for_the_real_probe: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_a_copy_commits_through_its_own_hooks_and_pushes_to_its_own_origin: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_each_copy_has_its_own_fresh_init_commit_and_the_template_is_untouched: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_stand_in_is_registered_on_the_copys_own_path: no seed named
-  - tests.test_sel187_a_copied_scaffold_project_equals_a_built_one::test_the_template_is_built_once_per_process_for_each_covered_option: no seed named
+- test_dispatch_parallel: 14
+- test_sel098_kept_hold: 3
+- test_sel184_the_probes_stand_in_gives_the_real_probes_result: 4
+- test_sel187_a_copied_scaffold_project_equals_a_built_one: 13
 
-## S21 against SEL-184: 39 then, 45 now, 37 in both
-- left: tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child
-- left: tests.test_sel184_the_probes_stand_in_gives_the_real_probes_result::test_the_scaffold_installs_the_stand_in_unless_a_test_asks_for_the_real_probe
-- new: 8
+## S21 against SEL-184: 39 then, 69 now, 39 in both
+- new: 30
