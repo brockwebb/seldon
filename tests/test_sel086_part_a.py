@@ -63,7 +63,7 @@ def _harness(monkeypatch, events):
         return {"task_id": task["artifact_id"], "name": task.get("name"), "created_at": "", "candidate": True,
                 "eligible": c12["ok"], "failed": [] if c12["ok"] else ["c12"], "criteria": {"c12": c12}}
     monkeypatch.setattr(D, "evaluate", fake_evaluate)
-    monkeypatch.setattr(D, "fifo", lambda rows, _lane, first=(): rows)
+    monkeypatch.setattr(D, "fifo", lambda rows, _lane, first=(), fixes=(): rows)
 
 
 def _pass_lease(project_dir: Path, pid: int, task: str) -> None:
