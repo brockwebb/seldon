@@ -179,3 +179,28 @@ def test_under_xdist_each_workers_directory_sits_under_the_private_root(tmp_path
         assert worker_dir.parent.parent.parent == root, used
     assert not list(root.glob("pytest-of-*")), "an xdist session made pytest's shared numbered root"
     assert _private_roots(root) == [], f"the private root outlived its session: {_private_roots(root)}"
+
+
+def test_a_killed_sessions_root_is_pruned_at_the_next_start_and_a_live_ones_is_not(tmp_path):
+    """A killed session runs no pytest_unconfigure, so its private root outlives it; under pytest's numbered root the
+    retention count pruned such leftovers, so the next session prunes them here (factory FAC-230's owner file). A root
+    whose owner is alive, or that has no owner file yet, is never touched."""
+    from tests.pytest_basetemp import OWNER_FILE
+    root = tmp_path / "root"
+    root.mkdir()
+    gone = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
+    dead_pid = int(gone.stdout)
+    killed = root / f"{PRIVATE_ROOT_PREFIX}killed"
+    (killed / "basetemp").mkdir(parents=True)
+    (killed / OWNER_FILE).write_text(str(dead_pid), encoding="utf-8")
+    live = root / f"{PRIVATE_ROOT_PREFIX}live"
+    (live / "basetemp").mkdir(parents=True)
+    (live / OWNER_FILE).write_text(str(os.getpid()), encoding="utf-8")
+    unstamped = root / f"{PRIVATE_ROOT_PREFIX}unstamped"
+    unstamped.mkdir()
+    r = _run(_suite(tmp_path / "toy", TOY), _env(tmp_path, root))
+    assert "2 passed" in r.stdout, r.stdout + r.stderr
+    assert not killed.exists(), "a killed session's private root outlived the next session's start"
+    assert (live / "basetemp").is_dir(), "a live session's private root was pruned"
+    assert unstamped.is_dir(), "a root with no owner file yet was pruned"
+    assert _private_roots(root) == [live, unstamped]

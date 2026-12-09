@@ -22,7 +22,8 @@ basetemp that exists, and the unique mkdtemp name must stay ours throughout. pyt
 `<basetemp>/popen-gw<N>`, so the workers' directories sit under the same private root, and the controller removes the
 root whole at the end (`pytest_unconfigure`, after pytest's own `pytest_sessionfinish` has read the basetemp). Nothing
 under `pytest-of-<user>` is touched. A `--basetemp` the user gave is theirs, as before: the plugin neither chooses nor
-removes it.
+removes it. A session that is killed runs no `pytest_unconfigure`; its root carries the controller's pid in
+`owner.pid`, and the next session's start removes every root whose owner has exited (factory FAC-230's owner file).
 
 **Why not pytest's own `tmp_path_retention_policy = "none"`.** Under "none" a session takes no lock on its own
 basetemp (`_pytest/pathlib.py make_numbered_dir_with_cleanup`: "Only lock the current dir when keep is not 0"), and
@@ -44,6 +45,8 @@ import pytest
 
 #: name prefix of a seldon session's private temp root; pytest's basetemp is `<root>/basetemp`
 PRIVATE_ROOT_PREFIX = "seldon-pytest-"
+#: file in the private root naming the controller's pid; a root whose owner is alive is never pruned (factory FAC-230)
+OWNER_FILE = "owner.pid"
 #: the attribute on the config recording the private root this plugin chose (absent when it chose none)
 _ROOT_ATTR = "_seldon_private_basetemp_root"
 
@@ -55,13 +58,46 @@ def _temproot() -> Path:
     return Path(os.environ.get("PYTEST_DEBUG_TEMPROOT") or tempfile.gettempdir())
 
 
+def _owner_alive(root: Path) -> bool:
+    """False only when the root's owner file names a process that no longer exists. A root with no owner file yet
+    (made, not yet stamped) or an unreadable one counts as alive: keeping it is the safe direction. A recycled pid
+    reads as alive too, which only delays a prune."""
+    try:
+        pid = int((root / OWNER_FILE).read_text(encoding="utf-8").strip())
+    except (FileNotFoundError, ValueError):
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # the process exists and is another user's
+    return True
+
+
+def _prune_killed_sessions_roots(temproot: Path) -> None:
+    """Remove private roots whose owner has exited. A session that ends normally removes its own root; a killed one
+    (a gate timeout's SIGTERM, a stall kill) runs no pytest_unconfigure and leaves it. pytest's numbered root pruned
+    such leftovers by its retention count, so this keeps the disk bound D3.3 holds. Seldon keeps no failed session's
+    root (it removes its basetemp passed or failed), so every dead owner's root goes."""
+    for old in temproot.glob(f"{PRIVATE_ROOT_PREFIX}*"):
+        if not old.is_dir() or old.is_symlink() or _owner_alive(old):
+            continue
+        try:
+            shutil.rmtree(old)
+        except FileNotFoundError:
+            pass  # another session starting at the same time pruned it first: the outcome wanted
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
     # tryfirst: pytest's tmpdir plugin reads `config.option.basetemp` in its own pytest_configure. An xdist worker
     # (`workerinput`) is handed `<controller basetemp>/popen-gw<N>` by the controller, so it chooses nothing.
     if config.option.basetemp is not None or hasattr(config, "workerinput"):
         return
+    _prune_killed_sessions_roots(_temproot())
     root = Path(tempfile.mkdtemp(prefix=PRIVATE_ROOT_PREFIX, dir=_temproot())).resolve()
+    (root / OWNER_FILE).write_text(str(os.getpid()), encoding="utf-8")
     setattr(config, _ROOT_ATTR, root)
     config.option.basetemp = str(root / "basetemp")
 
