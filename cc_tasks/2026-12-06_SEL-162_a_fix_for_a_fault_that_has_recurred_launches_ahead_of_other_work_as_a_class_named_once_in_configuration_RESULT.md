@@ -11,6 +11,24 @@ Recall used: seldon:2026-12-04_SEL-142_filing_4584424b_is_answered_finished_work
 - SEL-157 gave the readers: the replay imports the after-action's `evidence/lib.py` and the same window, so its
   numbers can be set beside section 2's.
 
+## Second launch (2026-12-09 23:26 UTC)
+
+The first launch (09:03 to 10:59 UTC, worktree `partitioned-greeting-pie`) finished, but its merge was blocked
+`regate_red` (issue 9cd5d445). The gate ran 1 failed, 5711 passed, 8 skipped. The one failure was
+`tests/test_dispatch_parallel.py::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated`, which asserts
+`orphaned_session_terminated is True` and got `False`.
+
+That failure is not this task's:
+- The test exercises the orphan-termination path (`dispatch_worktree._reap_stale`), which this change does not touch.
+- The same test failed on the gate of SEL-136, an unrelated task (`logs/dispatch/2026-12-04_SEL-136_*.gate.log`).
+- On this branch it passed 3 of 3 times alone.
+
+I filed it as issue a639de6e. This launch carries the first launch's three commits unchanged (cherry-picked onto
+today's main with no conflict), plus this section. Main added no new `fifo` caller or stub since then.
+
+On this branch the task's tests and their neighbours pass: 251 passed. These are the SEL-162 tests, finished-work,
+concurrency, `test_dispatch`, `test_sel054_launch_path`, both `test_sel098_*` and the three updated stub files.
+
 ## What was built
 
 - **The class** (`seldon/core/fix_first.py`). `dispatch.recurring_fix_first: {min_seen: 2, register:
