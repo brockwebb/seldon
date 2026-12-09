@@ -1,3 +1,4 @@
+seq: 562
 event: accept
 id: seldon:AD-036-R59
 date: '2026-12-09'
@@ -33,3 +34,5 @@ consumer:
 - cc_tasks/2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm.md
 written_by: seldon decision 0.1.0
 provisional_id: f0f4f50dabad2480f783448a35f1214ccef467f4fa544972a164a085c2032251
+prev_hash: c3ecf59c2f22c3cb06b3cb2a1222aed788c098b33a465f9dbdca52df72bacb3a
+record_hash: 64298e736f094ea28b67a29507daf9ebb40f068b5718f36f2719e81b50157697

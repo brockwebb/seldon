@@ -1,3 +1,4 @@
+seq: 566
 event: amend
 id: seldon:AD-036-R2
 date: '2026-12-09'
@@ -13,3 +14,5 @@ amendment:
   by: seldon:AD-036-R59
 written_by: seldon decision 0.1.0
 provisional_id: 6956e8e700ad0a7c4d2636e41c07d1df6465a0461e6bd2592b002c6f8ac4e8d5
+prev_hash: 8d47829361bcda30119ff41164f7fbad2266e718a93efaafeeb2fefdfaed5537
+record_hash: affcaf8751327d43fbbe0587f5f060535141e8833f15908c3a99c43279c554e0
