@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="20" time="48.109" timestamp="2026-12-08T18:53:59.580819-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_merge_decision" name="test_the_overlap_is_sorted_and_counts_each_file_once" time="0.485" /><testcase classname="tests.test_merge_decision" name="test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[True]" time="0.485" /><testcase classname="tests.test_merge_decision" name="test_a_union_file_is_housekeeping_and_any_other_file_is_a_real_change" time="0.491" /><testcase classname="tests.test_merge_decision" name="test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[False]" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_a_busy_shared_ledger_is_housekeeping_so_the_round_rebases_inside_the_lease" time="0.001" /><testcase classname="tests.test_merge_decision" name="test_only_the_files_that_fail_are_named_and_a_file_new_on_the_branch_is_judged_whole" time="0.001"><failure message="AssertionError: assert {} == {'other.jsonl...d_lines': []}}&#10;  &#10;  Right contains 1 more item:&#10;  {'other.jsonl': {'duplicate_ids': ['k'], 'malformed_lines': []}}&#10;  Use -v to get more diff">def test_only_the_files_that_fail_are_named_and_a_file_new_on_the_branch_is_judged_whole():
+        base = _line("e1").encode()
+        texts = {STORE: (base + _line("e2").encode(), base),
+                 "other.jsonl": ((_line("k") + _line("k")).encode(), None)}
+&gt;       assert MR.union_verdict(texts, KEY) == {"other.jsonl": {"malformed_lines": [], "duplicate_ids": ["k"]}}
+E       AssertionError: assert {} == {'other.jsonl...d_lines': []}}
+E         
+E         Right contains 1 more item:
+E         {'other.jsonl': {'duplicate_ids': ['k'], 'malformed_lines': []}}
+E         Use -v to get more diff
+
+tests/test_merge_decision.py:101: AssertionError</failure></testcase><testcase classname="tests.test_merge_decision" name="test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store" time="0.492" /><testcase classname="tests.test_merge_decision" name="test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id" time="0.001"><failure message="AssertionError: assert {} == {'seldon_even...d_lines': []}}&#10;  &#10;  Right contains 1 more item:&#10;  {'seldon_events.jsonl': {'duplicate_ids': ['e1'], 'malformed_lines': []}}&#10;  Use -v to get more diff">def test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id():
+        """The claim of `test_a_duplicate_event_id_in_a_union_file_is_merge_blocked`: the session appended a copy of the
+        store's first line. The union driver keeps both, the verdict names the store and the id, and the round blocks
+        `union_invalid` on it."""
+        base = (_line("e1", stem="x") + _line("e2", stem="y")).encode()
+        tip = base + _line("e1", stem="x").encode()
+&gt;       assert MR.union_verdict({STORE: (tip, base)}, KEY) == {
+            STORE: {"malformed_lines": [], "duplicate_ids": ["e1"]}}
+E       AssertionError: assert {} == {'seldon_even...d_lines': []}}
+E         
+E         Right contains 1 more item:
+E         {'seldon_events.jsonl': {'duplicate_ids': ['e1'], 'malformed_lines': []}}
+E         Use -v to get more diff
+
+tests/test_merge_decision.py:86: AssertionError</failure></testcase><testcase classname="tests.test_merge_decision" name="test_without_a_declared_gate_an_overlap_is_regate_unavailable_and_names_the_files" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_a_fused_line_is_named_as_malformed_and_a_clean_append_passes" time="0.001" /><testcase classname="tests.test_worktree_shared_state" name="test_the_ledger_lock_holds_under_two_processes_in_two_worktrees" time="5.065" /><testcase classname="tests.test_merge_decision" name="test_the_union_check_keeps_its_name_in_the_git_module" time="0.000" /><testcase classname="tests.test_worktree_shared_state" name="test_primary_checkout_resolves_the_same_path_from_every_worktree" time="4.001" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="25.485" /><testcase classname="tests.test_worktree_shared_state" name="test_the_pass_commits_shared_ledger_appends_and_does_not_wait_on_them" time="9.333" /><testcase classname="tests.test_worktree_shared_state" name="test_check_union_text_against_a_base_reports_only_what_the_branch_added" time="0.001" /><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="15.166"><failure message="seldon.core.events.DuplicateEventError: Duplicate event_id '10ee2a6f-b00c-4755-9159-87d7577fbbb5' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6621/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6621/popen-gw1/test_a_duplicate_event_id_in_a0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x12ad69a00&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_a_duplicate_event_id_in_a_union_file_is_merge_blocked(tmp_path, neo4j_driver,
+                                                                   clean_test_db, dc):
+        """The union driver keeps both sides' lines and cannot see a duplicated record; the
+        post-merge check does, and the merge fails as merge_blocked.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim: `tests/test_merge_decision.py::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id`.
+        - Wiring claim, kept here: `_merge` reads each union file at the tip and on main and blocks on the verdict.
+        - Only this test catches the break of that call, WB3b in `docs/evidence/sel195/`. Breaking the first call site
+          alone (WB3) is caught by no test: the check inside the lease catches it."""
+        p = _project(tmp_path)
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        first = (p / "seldon_events.jsonl").read_text().splitlines()[0]
+        write_stub(p, {"a": {"write": {"seldon_events.jsonl": first + "\n"}}})
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+&gt;       fin = _finished(p, "a")[-1]
+              ^^^^^^^^^^^^^^^^^
+
+tests/test_dispatch_parallel.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:152: in _finished
+    evs = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_FINISHED]
+                                 ^^^^^^^^^^^^^^
+seldon/core/events.py:690: in read_events
+    return read_events_uncached(project_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/core/events.py:703: in read_events_uncached
+    return _parse(data, path, set(), 0, 0)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'{"event_id": "10ee2a6f-b00c-4755-9159-87d7577fbbb5", "event_type": "artifact_created", "timestamp": "2026-12-08T23:5...282-48b2-81a1-efa5d4c54043", "artifact_type": "ResearchTask", "from_state": "in_progress", "to_state": "completed"}}\n'
+path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6621/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl')
+seen_ids = {'10ee2a6f-b00c-4755-9159-87d7577fbbb5', '182d6dcd-c507-48ba-9377-911204c2524b', '2b9311b9-76e4-4456-8f0f-593a47fb4183...1ed8-5123-42ba-9201-45404d523fa3', '8db4ad60-d5f5-4035-a17b-3a27fdb404f3', 'a05da377-d1f1-40a0-a2fb-7cba1db7bfa3', ...}
+ordinal = 9, lineno = 9
+
+    def _parse(data: bytes, path: Path, seen_ids: set, ordinal: int, lineno: int) -&gt; tuple:
+        """Parse JSONL bytes as `read_events` does, continuing from `ordinal` and `lineno` with `seen_ids`.
+    
+        Returns `(events, ordinal, lineno)`. Shared by the full read and the pass scope's tail read, so a tail is parsed
+        exactly as it would be in a full read (the legacy ordinal and the duplicate check included)."""
+        # Imported here rather than at module scope: legacy_events documents the
+        # repair in terms of this reader, and a module-level import in both
+        # directions would be circular.
+        from seldon.core.legacy_events import is_legacy_record, normalise_legacy_record
+    
+        events: List[Dict[str, Any]] = []
+        for raw_line in data.decode("utf-8").split("\n"):
+            lineno += 1
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                logger.warning(
+                    "Malformed line in event log (line %d, skipped): %r",
+                    lineno,
+                    line[:120],
+                )
+                continue
+    
+            # Ordinal counts parsed records only, and must stay in lockstep
+            # with legacy_events.raw_records — the derived id embeds it.
+            ordinal += 1
+    
+            if is_legacy_record(event):
+                event = normalise_legacy_record(ordinal, event)
+                logger.debug(
+                    "Repaired legacy event log record at line %d as %s",
+                    lineno,
+                    event["event_id"],
+                )
+    
+            event_id = event.get("event_id")
+            if event_id in seen_ids:
+&gt;               raise DuplicateEventError(
+                    f"Duplicate event_id '{event_id}' found at line {lineno} "
+                    f"of {path}"
+                )
+E               seldon.core.events.DuplicateEventError: Duplicate event_id '10ee2a6f-b00c-4755-9159-87d7577fbbb5' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6621/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl
+
+seldon/core/events.py:746: DuplicateEventError</failure></testcase><testcase classname="tests.test_worktree_shared_state" name="test_two_worktrees_register_and_complete_concurrently" time="18.644" /><testcase classname="tests.test_worktree_shared_state" name="test_check_union_text_names_malformed_lines_and_duplicate_ids" time="0.749" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="17.921" /></testsuite></testsuites>

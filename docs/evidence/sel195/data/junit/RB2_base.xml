@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="43.715" timestamp="2026-12-08T18:51:19.278704-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_worktree_shared_state" name="test_primary_checkout_resolves_the_same_path_from_every_worktree" time="4.170" /><testcase classname="tests.test_worktree_shared_state" name="test_check_union_text_names_malformed_lines_and_duplicate_ids" time="0.093" /><testcase classname="tests.test_worktree_shared_state" name="test_check_union_text_against_a_base_reports_only_what_the_branch_added" time="0.001" /><testcase classname="tests.test_worktree_shared_state" name="test_the_pass_commits_shared_ledger_appends_and_does_not_wait_on_them" time="9.550" /><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="14.290" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="23.963" /><testcase classname="tests.test_worktree_shared_state" name="test_the_ledger_lock_holds_under_two_processes_in_two_worktrees" time="3.029" /><testcase classname="tests.test_worktree_shared_state" name="test_two_worktrees_register_and_complete_concurrently" time="16.723" /><testcase classname="tests.test_dispatch_parallel" name="test_a_busy_shared_ledger_does_not_cost_a_merge_attempt" time="14.048"><failure message="AssertionError: {'base': 'ad8847b3e27e5674f05d3fc5b74893fc908617af', 'branch': 'worktree-a', 'child_session_id': 'a726437d-c20f-41ad-8bb7-d7334a401f56', 'classifier_blocks': 0, ...}&#10;assert ('merge_blocked' == 'merged'&#10;  &#10;  - merged&#10;  + merge_blocked)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6618/popen-gw2/test_a_busy_shared_ledger_does0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x137a60680&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_a_busy_shared_ledger_does_not_cost_a_merge_attempt(tmp_path, neo4j_driver,
+                                                                clean_test_db, dc):
+        """Review finding: the sweep under the pass lease commits ledger lines, which moves main.
+        A move made only of housekeeping commits is rebased over inside the lease, so a task that
+        appends to the shared ledger still merges with `merge_attempts: 1`."""
+        p = _project(tmp_path, merge_attempts=1, shared_paths=["state/spend_ledger.jsonl"])
+        (p / "state").mkdir()
+        (p / "state" / "spend_ledger.jsonl").write_text('{"tokens": 1}\n')
+        git(p, "add", "state/spend_ledger.jsonl")
+        git(p, "commit", "-q", "-m", "ledger")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        write_stub(p, {"a": {"primary_append": {"state/spend_ledger.jsonl": '{"tokens": 2}\n'},
+                             "write": {"out/a/1.txt": "a\n"}}})
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin
+E       AssertionError: {'base': 'ad8847b3e27e5674f05d3fc5b74893fc908617af', 'branch': 'worktree-a', 'child_session_id': 'a726437d-c20f-41ad-8bb7-d7334a401f56', 'classifier_blocks': 0, ...}
+E       assert ('merge_blocked' == 'merged'
+E         
+E         - merged
+E         + merge_blocked)
+
+tests/test_dispatch_parallel.py:527: AssertionError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="16.673" /></testsuite></testsuites>

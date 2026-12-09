@@ -1,0 +1,13 @@
+## before (nothing retired)
+regate_decision: 50 files, 4463 test-s = 43.8% of 10194; about 12.9 min at 5.75
+housekeeping_only: 50 files, 4463 test-s = 43.8% of 10194; about 12.9 min at 5.75
+union_verdict / check_union_text: 54 files, 4610 test-s = 45.2% of 10194; about 13.4 min at 5.75
+## after (data/retired.txt taken out)
+regate_decision: 50 files, 4447 test-s = 43.7% of 10178; about 12.9 min at 5.75
+housekeeping_only: 50 files, 4447 test-s = 43.7% of 10178; about 12.9 min at 5.75
+union_verdict / check_union_text: 54 files, 4594 test-s = 45.1% of 10178; about 13.3 min at 5.75
+## _merge, by docs/evidence/sel183/tools/reach_share.py
+suite 10194 test-s over 327 files (JUnit 2026-12-07_SEL-186_the_merge_gate_is_switched_to_a_short_run)
+before: a change to seldon/commands/dispatch_worktree.py:_merge selects 50 files, 4463 s = 43.8%
+moved 1 tests holding 16 s (missing from JUnit: [])
+after: the same change selects 4447 s = 43.7% of a suite of 10178 s (the whole-pass tests that stay in those files still reach it)

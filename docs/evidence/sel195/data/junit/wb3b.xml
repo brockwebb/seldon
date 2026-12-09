@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="32" time="104.934" timestamp="2026-12-08T18:33:03.606820-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="32.079" /><testcase classname="tests.test_dispatch_parallel" name="test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept" time="22.058" /><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="22.917"><failure message="seldon.core.events.DuplicateEventError: Duplicate event_id '5af7edb4-b94b-4ead-8fdb-709623775ff8' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6614/popen-gw2/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6614/popen-gw2/test_a_duplicate_event_id_in_a0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x12f753710&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_a_duplicate_event_id_in_a_union_file_is_merge_blocked(tmp_path, neo4j_driver,
+                                                                   clean_test_db, dc):
+        """The union driver keeps both sides' lines and cannot see a duplicated record; the
+        post-merge check does, and the merge fails as merge_blocked."""
+        p = _project(tmp_path)
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        first = (p / "seldon_events.jsonl").read_text().splitlines()[0]
+        write_stub(p, {"a": {"write": {"seldon_events.jsonl": first + "\n"}}})
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+&gt;       fin = _finished(p, "a")[-1]
+              ^^^^^^^^^^^^^^^^^
+
+tests/test_dispatch_parallel.py:332: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:152: in _finished
+    evs = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_FINISHED]
+                                 ^^^^^^^^^^^^^^
+seldon/core/events.py:690: in read_events
+    return read_events_uncached(project_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/core/events.py:703: in read_events_uncached
+    return _parse(data, path, set(), 0, 0)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'{"event_id": "5af7edb4-b94b-4ead-8fdb-709623775ff8", "event_type": "artifact_created", "timestamp": "2026-12-08T23:3...b37-4e8b-a4b1-c6d52e9196a0", "artifact_type": "ResearchTask", "from_state": "in_progress", "to_state": "completed"}}\n'
+path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6614/popen-gw2/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl')
+seen_ids = {'28157e54-5452-4ab2-b8a2-51d3bbebc8ed', '2eca34a8-adb0-46ff-bff4-cecacc96ec0f', '59efdc37-31df-496e-93af-6e246d0f87e3...edb4-b94b-4ead-8fdb-709623775ff8', '763fe085-231b-4c8c-bcc9-1e40d7c935f3', '9511faa9-60ca-47ab-ad0a-b5f2778fc26e', ...}
+ordinal = 9, lineno = 9
+
+    def _parse(data: bytes, path: Path, seen_ids: set, ordinal: int, lineno: int) -&gt; tuple:
+        """Parse JSONL bytes as `read_events` does, continuing from `ordinal` and `lineno` with `seen_ids`.
+    
+        Returns `(events, ordinal, lineno)`. Shared by the full read and the pass scope's tail read, so a tail is parsed
+        exactly as it would be in a full read (the legacy ordinal and the duplicate check included)."""
+        # Imported here rather than at module scope: legacy_events documents the
+        # repair in terms of this reader, and a module-level import in both
+        # directions would be circular.
+        from seldon.core.legacy_events import is_legacy_record, normalise_legacy_record
+    
+        events: List[Dict[str, Any]] = []
+        for raw_line in data.decode("utf-8").split("\n"):
+            lineno += 1
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                logger.warning(
+                    "Malformed line in event log (line %d, skipped): %r",
+                    lineno,
+                    line[:120],
+                )
+                continue
+    
+            # Ordinal counts parsed records only, and must stay in lockstep
+            # with legacy_events.raw_records — the derived id embeds it.
+            ordinal += 1
+    
+            if is_legacy_record(event):
+                event = normalise_legacy_record(ordinal, event)
+                logger.debug(
+                    "Repaired legacy event log record at line %d as %s",
+                    lineno,
+                    event["event_id"],
+                )
+    
+            event_id = event.get("event_id")
+            if event_id in seen_ids:
+&gt;               raise DuplicateEventError(
+                    f"Duplicate event_id '{event_id}' found at line {lineno} "
+                    f"of {path}"
+                )
+E               seldon.core.events.DuplicateEventError: Duplicate event_id '5af7edb4-b94b-4ead-8fdb-709623775ff8' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6614/popen-gw2/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl
+
+seldon/core/events.py:746: DuplicateEventError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones" time="50.378" /><testcase classname="tests.test_dispatch_parallel" name="test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge" time="32.811" /><testcase classname="tests.test_dispatch_parallel" name="test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits" time="4.668" /><testcase classname="tests.test_dispatch_parallel" name="test_a_conflicting_rebase_ends_merge_blocked_with_an_issue" time="20.656" /><testcase classname="tests.test_dispatch_parallel" name="test_status_shows_a_running_worktree_and_why_the_next_task_waits" time="25.948" /><testcase classname="tests.test_dispatch_parallel" name="test_overlapping_tasks_serialize" time="26.356" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="18.387" /><testcase classname="tests.test_dispatch_parallel" name="test_a_busy_shared_ledger_does_not_cost_a_merge_attempt" time="18.717" /><testcase classname="tests.test_dispatch_parallel" name="test_union_merge_of_two_event_appends_is_valid" time="24.081" /><testcase classname="tests.test_dispatch_parallel" name="test_the_wait_reads_a_holder_that_died_holding_its_lease_as_dead_and_a_release_as_not" time="0.249" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_with_a_governed_graph_the_verdict_ledger_is_the_governed_ledger_listed_once" time="3.125" /><testcase classname="tests.test_dispatch_parallel" name="test_a_supervisor_killed_alone_has_its_orphaned_session_terminated" time="11.352" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_block_without_the_fallback_key_declares_no_verdict_ledger" time="2.899" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[query_log]" time="24.909" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_the_files_git_named_are_read_from_the_filings_stderr" time="0.006" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_ff_refused_block_and_its_issue_name_the_file_git_named" time="15.384" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_untracked_and_conflict_forms_are_read_and_a_message_naming_none_gives_none" time="0.001" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_receipt_naming_a_held_release_verifies[squiddy]" time="0.010" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_superseded_register_release_held_compressed_reads_its_rows[contract]" time="0.008" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_superseded_register_release_held_compressed_reads_its_rows[squiddy]" time="0.006" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_held_release_that_does_not_decompress_to_its_record_is_unavailable_not_an_exit[contract]" time="0.009" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_held_release_that_does_not_decompress_to_its_record_is_unavailable_not_an_exit[squiddy]" time="0.023" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_absent_release_is_still_unavailable_naming_both_names[contract]" time="0.024" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_absent_release_is_still_unavailable_naming_both_names[squiddy]" time="0.029" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_without_the_accessor_a_held_release_is_named_as_held_and_a_plain_one_still_reads" time="2.463" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_rebase_where_both_sides_appended_a_verdict_keeps_every_line_once" time="6.904" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_receipt_naming_a_held_release_verifies[contract]" time="0.944" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_the_verdict_ledger_is_one_of_the_append_only_paths" time="5.516" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[verdict_ledger]" time="16.659" /></testsuite></testsuites>

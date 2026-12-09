@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="14" time="15.923" timestamp="2026-12-08T18:57:57.045051-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_merge_decision" name="test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store" time="0.509" /><testcase classname="tests.test_merge_decision" name="test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[True]" time="0.509" /><testcase classname="tests.test_merge_decision" name="test_the_overlap_is_sorted_and_counts_each_file_once" time="0.510" /><testcase classname="tests.test_merge_decision" name="test_without_a_declared_gate_an_overlap_is_regate_unavailable_and_names_the_files" time="0.001" /><testcase classname="tests.test_merge_decision" name="test_a_busy_shared_ledger_is_housekeeping_so_the_round_rebases_inside_the_lease" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[False]" time="0.001" /><testcase classname="tests.test_merge_decision" name="test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_a_union_file_is_housekeeping_and_any_other_file_is_a_real_change" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_a_fused_line_is_named_as_malformed_and_a_clean_append_passes" time="0.001" /><testcase classname="tests.test_merge_decision" name="test_the_union_check_keeps_its_name_in_the_git_module" time="0.000" /><testcase classname="tests.test_merge_decision" name="test_only_the_files_that_fail_are_named_and_a_file_new_on_the_branch_is_judged_whole" time="0.000" /><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="11.642"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw2/test_a_duplicate_event_id_in_a0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x17656d280&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_a_duplicate_event_id_in_a_union_file_is_merge_blocked(tmp_path, neo4j_driver,
+                                                                   clean_test_db, dc):
+        """The union driver keeps both sides' lines and cannot see a duplicated record; the
+        post-merge check does, and the merge fails as merge_blocked.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim: `tests/test_merge_decision.py::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id`.
+        - Wiring claim, kept here: `_merge` reads each union file at the tip and on main and blocks on the verdict.
+        - Only this test catches the break of that call, WB3b in `docs/evidence/sel195/`. Breaking the first call site
+          alone (WB3) is caught by no test: the check inside the lease catches it."""
+        p = _project(tmp_path)
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        first = (p / "seldon_events.jsonl").read_text().splitlines()[0]
+        write_stub(p, {"a": {"write": {"seldon_events.jsonl": first + "\n"}}})
+&gt;       assert _once(p).count("launching") == 1
+               ^^^^^^^^
+
+tests/test_dispatch_parallel.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:66: in _once
+    res = run_cli(p, dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw2/test_a_duplicate_event_id_in_a0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="11.385"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw0/test_main_moving_under_the_wri0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x14fa6c110&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+red = True
+
+    @pytest.mark.parametrize("red", [False, True], ids=["green", "red"])
+    def test_main_moving_under_the_write_set_reruns_the_gate(tmp_path, neo4j_driver,
+                                                             clean_test_db, dc, red):
+        """Decision 3: when main moved and the rebase changed a file in the task's write set, the
+        gate is rerun in the worktree. Green merges with `regated: true`; red is merge_blocked
+        with the overlapping files named and main untouched by the task.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim (which files a re-gate is due on):
+          `tests/test_merge_decision.py::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store`.
+        - Each case keeps its pass for a wiring claim no other test makes. The breaks are in `docs/evidence/sel195/`.
+        - `[green]`: a green re-gate lets the merge through. Only this case catches WB5.
+        - `[red]`: a red re-gate blocks the merge `regate_red`. Only this case catches WB2.
+        - Both cases catch WB1, the re-gate skipped."""
+        # SEL-042 (AD-034-R26): a's own merge now runs the gate too (its session ran no check), so the gate must pass on
+        # a's tree and fail only on b's tree rebased over a: red when a's RED and b's mark are both present.
+        gate = "! { test -e RED &amp;&amp; test -e out/b/mark; }"
+        p = _project(tmp_path, gate_command=gate)
+        (p / "shared.txt").write_text("one\ntwo\nthree\nfour\nfive\nsix\n")
+        git(p, "add", "shared.txt")
+        git(p, "commit", "-q", "-m", "shared")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        a_spec = {"replace": {"shared.txt": ["one\n", "ONE\n"]}, "sleep": 1}
+        if red:
+            a_spec["write"] = {"RED": "the gate fails while this file exists beside b's mark\n"}
+        write_stub(p, {"a": a_spec, "b": {"replace": {"shared.txt": ["six\n", "SIX\n"]},
+                                          "write": {"out/b/mark": "b\n"}, "sleep": 3}})
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+&gt;       assert _once(p).count("launching") == 2
+               ^^^^^^^^
+
+tests/test_dispatch_parallel.py:420: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:66: in _once
+    res = run_cli(p, dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw0/test_main_moving_under_the_wri0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="11.432"><failure message="RuntimeError: SEL169_SEED_S04">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw1/test_main_moving_under_the_wri0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x13725c740&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+red = False
+
+    @pytest.mark.parametrize("red", [False, True], ids=["green", "red"])
+    def test_main_moving_under_the_write_set_reruns_the_gate(tmp_path, neo4j_driver,
+                                                             clean_test_db, dc, red):
+        """Decision 3: when main moved and the rebase changed a file in the task's write set, the
+        gate is rerun in the worktree. Green merges with `regated: true`; red is merge_blocked
+        with the overlapping files named and main untouched by the task.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim (which files a re-gate is due on):
+          `tests/test_merge_decision.py::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store`.
+        - Each case keeps its pass for a wiring claim no other test makes. The breaks are in `docs/evidence/sel195/`.
+        - `[green]`: a green re-gate lets the merge through. Only this case catches WB5.
+        - `[red]`: a red re-gate blocks the merge `regate_red`. Only this case catches WB2.
+        - Both cases catch WB1, the re-gate skipped."""
+        # SEL-042 (AD-034-R26): a's own merge now runs the gate too (its session ran no check), so the gate must pass on
+        # a's tree and fail only on b's tree rebased over a: red when a's RED and b's mark are both present.
+        gate = "! { test -e RED &amp;&amp; test -e out/b/mark; }"
+        p = _project(tmp_path, gate_command=gate)
+        (p / "shared.txt").write_text("one\ntwo\nthree\nfour\nfive\nsix\n")
+        git(p, "add", "shared.txt")
+        git(p, "commit", "-q", "-m", "shared")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        a_spec = {"replace": {"shared.txt": ["one\n", "ONE\n"]}, "sleep": 1}
+        if red:
+            a_spec["write"] = {"RED": "the gate fails while this file exists beside b's mark\n"}
+        write_stub(p, {"a": a_spec, "b": {"replace": {"shared.txt": ["six\n", "SIX\n"]},
+                                          "write": {"out/b/mark": "b\n"}, "sleep": 3}})
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+&gt;       assert _once(p).count("launching") == 2
+               ^^^^^^^^
+
+tests/test_dispatch_parallel.py:420: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:66: in _once
+    res = run_cli(p, dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:537: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1000: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1032: in _dispatch_once
+    _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
+seldon/commands/dispatch.py:1826: in _standing_cleared
+    state = D.read_stuck_state(project_dir, cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6625/popen-gw1/test_main_moving_under_the_wri0/proj')
+cfg = {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}
+
+    def read_stuck_state(project_dir: Path, cfg: dict) -&gt; dict:
+&gt;       raise RuntimeError("SEL169_SEED_S04")
+E       RuntimeError: SEL169_SEED_S04
+
+seldon/core/dispatch.py:2360: RuntimeError</failure></testcase></testsuite></testsuites>

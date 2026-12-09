@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="26.843" timestamp="2026-12-08T18:54:51.546959-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="22.163"><failure message="AssertionError: assert [] == ['shared.txt']&#10;  &#10;  Right contains one more item: 'shared.txt'&#10;  Use -v to get more diff">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6622/popen-gw1/test_main_moving_under_the_wri0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x17bdcfad0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+red = True
+
+    @pytest.mark.parametrize("red", [False, True], ids=["green", "red"])
+    def test_main_moving_under_the_write_set_reruns_the_gate(tmp_path, neo4j_driver,
+                                                             clean_test_db, dc, red):
+        """Decision 3: when main moved and the rebase changed a file in the task's write set, the
+        gate is rerun in the worktree. Green merges with `regated: true`; red is merge_blocked
+        with the overlapping files named and main untouched by the task.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim (which files a re-gate is due on):
+          `tests/test_merge_decision.py::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store`.
+        - Each case keeps its pass for a wiring claim no other test makes. The breaks are in `docs/evidence/sel195/`.
+        - `[green]`: a green re-gate lets the merge through. Only this case catches WB5.
+        - `[red]`: a red re-gate blocks the merge `regate_red`. Only this case catches WB2.
+        - Both cases catch WB1, the re-gate skipped."""
+        # SEL-042 (AD-034-R26): a's own merge now runs the gate too (its session ran no check), so the gate must pass on
+        # a's tree and fail only on b's tree rebased over a: red when a's RED and b's mark are both present.
+        gate = "! { test -e RED &amp;&amp; test -e out/b/mark; }"
+        p = _project(tmp_path, gate_command=gate)
+        (p / "shared.txt").write_text("one\ntwo\nthree\nfour\nfive\nsix\n")
+        git(p, "add", "shared.txt")
+        git(p, "commit", "-q", "-m", "shared")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        a_spec = {"replace": {"shared.txt": ["one\n", "ONE\n"]}, "sleep": 1}
+        if red:
+            a_spec["write"] = {"RED": "the gate fails while this file exists beside b's mark\n"}
+        write_stub(p, {"a": a_spec, "b": {"replace": {"shared.txt": ["six\n", "SIX\n"]},
+                                          "write": {"out/b/mark": "b\n"}, "sleep": 3}})
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+        assert _once(p).count("launching") == 2
+        _wait_settled(p, neo4j_driver, ["a", "b"])
+    
+        fa, fb = _finished(p, "a")[-1], _finished(p, "b")[-1]
+        assert fa["outcome"] == "merged" and fa["merge"]["regated"] is False
+        gate_log = p / "logs" / "dispatch" / "b.gate.log"
+        assert gate_log.is_file() and gate in gate_log.read_text()
+        assert fa["merge"]["gate_evidence"]["source"] == "merge_gate"
+        if red:
+            assert fb["outcome"] == "merge_blocked" and fb["merge"]["reason"] == "regate_red"
+&gt;           assert fb["merge"]["files"] == ["shared.txt"]
+E           AssertionError: assert [] == ['shared.txt']
+E             
+E             Right contains one more item: 'shared.txt'
+E             Use -v to get more diff
+
+tests/test_dispatch_parallel.py:430: AssertionError</failure></testcase><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="23.265"><failure message="AssertionError: assert ('merged' == 'merged'&#10;  &#10;    merged and False is True)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6622/popen-gw0/test_main_moving_under_the_wri0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x1675de7e0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+red = False
+
+    @pytest.mark.parametrize("red", [False, True], ids=["green", "red"])
+    def test_main_moving_under_the_write_set_reruns_the_gate(tmp_path, neo4j_driver,
+                                                             clean_test_db, dc, red):
+        """Decision 3: when main moved and the rebase changed a file in the task's write set, the
+        gate is rerun in the worktree. Green merges with `regated: true`; red is merge_blocked
+        with the overlapping files named and main untouched by the task.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim (which files a re-gate is due on):
+          `tests/test_merge_decision.py::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store`.
+        - Each case keeps its pass for a wiring claim no other test makes. The breaks are in `docs/evidence/sel195/`.
+        - `[green]`: a green re-gate lets the merge through. Only this case catches WB5.
+        - `[red]`: a red re-gate blocks the merge `regate_red`. Only this case catches WB2.
+        - Both cases catch WB1, the re-gate skipped."""
+        # SEL-042 (AD-034-R26): a's own merge now runs the gate too (its session ran no check), so the gate must pass on
+        # a's tree and fail only on b's tree rebased over a: red when a's RED and b's mark are both present.
+        gate = "! { test -e RED &amp;&amp; test -e out/b/mark; }"
+        p = _project(tmp_path, gate_command=gate)
+        (p / "shared.txt").write_text("one\ntwo\nthree\nfour\nfive\nsix\n")
+        git(p, "add", "shared.txt")
+        git(p, "commit", "-q", "-m", "shared")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        add_task(p, "b", NONEXCL.format(touches="out/b/"))
+        a_spec = {"replace": {"shared.txt": ["one\n", "ONE\n"]}, "sleep": 1}
+        if red:
+            a_spec["write"] = {"RED": "the gate fails while this file exists beside b's mark\n"}
+        write_stub(p, {"a": a_spec, "b": {"replace": {"shared.txt": ["six\n", "SIX\n"]},
+                                          "write": {"out/b/mark": "b\n"}, "sleep": 3}})
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
+        assert _once(p).count("launching") == 2
+        _wait_settled(p, neo4j_driver, ["a", "b"])
+    
+        fa, fb = _finished(p, "a")[-1], _finished(p, "b")[-1]
+        assert fa["outcome"] == "merged" and fa["merge"]["regated"] is False
+        gate_log = p / "logs" / "dispatch" / "b.gate.log"
+        assert gate_log.is_file() and gate in gate_log.read_text()
+        assert fa["merge"]["gate_evidence"]["source"] == "merge_gate"
+        if red:
+            assert fb["outcome"] == "merge_blocked" and fb["merge"]["reason"] == "regate_red"
+            assert fb["merge"]["files"] == ["shared.txt"]
+            assert task_states(neo4j_driver)["b"] == "blocked"
+            assert _show(p, "main", "shared.txt").endswith("six\n")
+        else:
+&gt;           assert fb["outcome"] == "merged" and fb["merge"]["regated"] is True
+E           AssertionError: assert ('merged' == 'merged'
+E             
+E               merged and False is True)
+
+tests/test_dispatch_parallel.py:434: AssertionError</failure></testcase></testsuite></testsuites>

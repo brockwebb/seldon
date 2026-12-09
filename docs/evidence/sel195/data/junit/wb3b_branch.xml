@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="17.026" timestamp="2026-12-08T18:55:25.328484-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="13.280"><failure message="seldon.core.events.DuplicateEventError: Duplicate event_id '41d79020-5be9-47f2-a8a4-fab6b50603a8' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6623/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6623/popen-gw1/test_a_duplicate_event_id_in_a0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x157d72750&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    def test_a_duplicate_event_id_in_a_union_file_is_merge_blocked(tmp_path, neo4j_driver,
+                                                                   clean_test_db, dc):
+        """The union driver keeps both sides' lines and cannot see a duplicated record; the
+        post-merge check does, and the merge fails as merge_blocked.
+    
+        SEL-195 (AD-041-R5):
+        - Rule claim: `tests/test_merge_decision.py::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id`.
+        - Wiring claim, kept here: `_merge` reads each union file at the tip and on main and blocks on the verdict.
+        - Only this test catches the break of that call, WB3b in `docs/evidence/sel195/`. Breaking the first call site
+          alone (WB3) is caught by no test: the check inside the lease catches it."""
+        p = _project(tmp_path)
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
+        first = (p / "seldon_events.jsonl").read_text().splitlines()[0]
+        write_stub(p, {"a": {"write": {"seldon_events.jsonl": first + "\n"}}})
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+&gt;       fin = _finished(p, "a")[-1]
+              ^^^^^^^^^^^^^^^^^
+
+tests/test_dispatch_parallel.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dispatch_parallel.py:152: in _finished
+    evs = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_FINISHED]
+                                 ^^^^^^^^^^^^^^
+seldon/core/events.py:690: in read_events
+    return read_events_uncached(project_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/core/events.py:703: in read_events_uncached
+    return _parse(data, path, set(), 0, 0)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'{"event_id": "41d79020-5be9-47f2-a8a4-fab6b50603a8", "event_type": "artifact_created", "timestamp": "2026-12-08T23:5...108-4819-a20f-c7864c7651c9", "artifact_type": "ResearchTask", "from_state": "in_progress", "to_state": "completed"}}\n'
+path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6623/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl')
+seen_ids = {'2517f139-0e31-4328-a601-b1080aef7cf3', '41d79020-5be9-47f2-a8a4-fab6b50603a8', '4697d85b-dcea-42ee-b3a3-9467fdb3a528...ca03-1e36-47ee-99ae-6132aff139af', '5af83310-846d-47b8-9a0d-d9318ce2754d', '5e64f322-51e7-4fcd-af7b-ffbdba24d91d', ...}
+ordinal = 9, lineno = 9
+
+    def _parse(data: bytes, path: Path, seen_ids: set, ordinal: int, lineno: int) -&gt; tuple:
+        """Parse JSONL bytes as `read_events` does, continuing from `ordinal` and `lineno` with `seen_ids`.
+    
+        Returns `(events, ordinal, lineno)`. Shared by the full read and the pass scope's tail read, so a tail is parsed
+        exactly as it would be in a full read (the legacy ordinal and the duplicate check included)."""
+        # Imported here rather than at module scope: legacy_events documents the
+        # repair in terms of this reader, and a module-level import in both
+        # directions would be circular.
+        from seldon.core.legacy_events import is_legacy_record, normalise_legacy_record
+    
+        events: List[Dict[str, Any]] = []
+        for raw_line in data.decode("utf-8").split("\n"):
+            lineno += 1
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                logger.warning(
+                    "Malformed line in event log (line %d, skipped): %r",
+                    lineno,
+                    line[:120],
+                )
+                continue
+    
+            # Ordinal counts parsed records only, and must stay in lockstep
+            # with legacy_events.raw_records — the derived id embeds it.
+            ordinal += 1
+    
+            if is_legacy_record(event):
+                event = normalise_legacy_record(ordinal, event)
+                logger.debug(
+                    "Repaired legacy event log record at line %d as %s",
+                    lineno,
+                    event["event_id"],
+                )
+    
+            event_id = event.get("event_id")
+            if event_id in seen_ids:
+&gt;               raise DuplicateEventError(
+                    f"Duplicate event_id '{event_id}' found at line {lineno} "
+                    f"of {path}"
+                )
+E               seldon.core.events.DuplicateEventError: Duplicate event_id '41d79020-5be9-47f2-a8a4-fab6b50603a8' found at line 9 of /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6623/popen-gw1/test_a_duplicate_event_id_in_a0/proj/seldon_events.jsonl
+
+seldon/core/events.py:746: DuplicateEventError</failure></testcase></testsuite></testsuites>

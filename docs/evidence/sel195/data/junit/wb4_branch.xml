@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="46" time="121.440" timestamp="2026-12-08T18:55:46.115830-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_parallel" name="test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones" time="48.214" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[green]" time="30.838" /><testcase classname="tests.test_dispatch_parallel" name="test_a_duplicate_event_id_in_a_union_file_is_merge_blocked" time="20.381" /><testcase classname="tests.test_dispatch_parallel" name="test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge" time="31.723" /><testcase classname="tests.test_dispatch_parallel" name="test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept" time="18.293" /><testcase classname="tests.test_dispatch_parallel" name="test_a_conflicting_rebase_ends_merge_blocked_with_an_issue" time="21.338" /><testcase classname="tests.test_dispatch_parallel" name="test_an_unparseable_declaration_refuses_with_the_grammar_and_status_shows_waits" time="6.800" /><testcase classname="tests.test_dispatch_parallel" name="test_status_shows_a_running_worktree_and_why_the_next_task_waits" time="26.555" /><testcase classname="tests.test_dispatch_parallel" name="test_main_moving_under_the_write_set_reruns_the_gate[red]" time="17.629" /><testcase classname="tests.test_dispatch_parallel" name="test_overlapping_tasks_serialize" time="23.741" /><testcase classname="tests.test_dispatch_parallel" name="test_the_wait_reads_a_holder_that_died_holding_its_lease_as_dead_and_a_release_as_not" time="0.141" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_the_files_git_named_are_read_from_the_filings_stderr" time="0.001" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_rebase_where_both_sides_appended_a_verdict_keeps_every_line_once" time="5.762" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[query_log]" time="18.116"><failure message="AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}&#10;assert ('merge_blocked' == 'merged'&#10;  &#10;  - merged&#10;  + merge_blocked)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6624/popen-gw3/test_a_journal_dirty_in_main_d0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x12ef490d0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+journal = 'state/prior_art_queries.jsonl'
+branch_line = {'query': "the branch's receipt", 'tool': 'prior-art/1'}
+main_line = {'query': "Desktop's search during the run", 'tool': 'prior-art/1'}
+
+    @pytest.mark.usefixtures("neo4j_available")
+    @pytest.mark.parametrize("journal,branch_line,main_line", [
+        (QUERY_LOG, {"tool": "prior-art/1", "query": "the branch's receipt"},
+         {"tool": "prior-art/1", "query": "Desktop's search during the run"}),
+        (VERDICTS, {"event_id": "v-branch", "type": "prior_art_verdict"},
+         {"event_id": "v-main", "type": "prior_art_verdict"}),
+    ], ids=["query_log", "verdict_ledger"])
+    def test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge(
+            tmp_path, neo4j_driver, clean_test_db, dc, journal, branch_line, main_line):
+        """HB-155, reproduced: the branch appends to a prior-art journal and commits it; during the run a Desktop tool
+        appends to the same journal in main and leaves it uncommitted. With one merge attempt the round must merge: it
+        commits every journal class under the lease, rebases over that housekeeping commit by union, and fast-forwards."""
+        p = _prior_art_dispatch_project(tmp_path, merge_attempts=1)
+        add_task(p, "a", "**Exclusive:** no\n**Touches:** out/a/\n")
+        write_stub(p, {"a": {"write": {journal: json.dumps(branch_line) + "\n", "out/a/1.txt": "a\n"},
+                             "primary_append": {journal: json.dumps(main_line) + "\n"}}})
+        register(p, neo4j_driver, dc, "a", "2026-11-11T00:00:01Z")
+    
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+    
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin["merge"]
+E       AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}
+E       assert ('merge_blocked' == 'merged'
+E         
+E         - merged
+E         + merge_blocked)
+
+tests/test_sel038_journals_and_held_releases.py:223: AssertionError</failure></testcase><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_untracked_and_conflict_forms_are_read_and_a_message_naming_none_gives_none" time="0.002" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_the_verdict_ledger_is_one_of_the_append_only_paths" time="2.588" /><testcase classname="tests.test_dispatch_parallel" name="test_union_merge_of_two_event_appends_is_valid" time="19.911" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_receipt_naming_a_held_release_verifies[contract]" time="0.034" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_receipt_naming_a_held_release_verifies[squiddy]" time="0.081" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_superseded_register_release_held_compressed_reads_its_rows[contract]" time="0.003" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_superseded_register_release_held_compressed_reads_its_rows[squiddy]" time="0.004" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_held_release_that_does_not_decompress_to_its_record_is_unavailable_not_an_exit[contract]" time="0.004" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_held_release_that_does_not_decompress_to_its_record_is_unavailable_not_an_exit[squiddy]" time="0.004" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_absent_release_is_still_unavailable_naming_both_names[contract]" time="0.003" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_absent_release_is_still_unavailable_naming_both_names[squiddy]" time="0.002" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_without_the_accessor_a_held_release_is_named_as_held_and_a_plain_one_still_reads" time="0.003" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_the_hazbrief_stop_gates_passed_with_no_check_run_and_are_not_evidence[HB-197]" time="0.002" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_the_hazbrief_stop_gates_passed_with_no_check_run_and_are_not_evidence[HB-198]" time="0.002" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_each_evidence_counts_in_its_order" time="0.000" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_both_hazbrief_runs_used_more_than_their_allowance_so_the_disk_stop_stands[HB-197]" time="0.002" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_both_hazbrief_runs_used_more_than_their_allowance_so_the_disk_stop_stands[HB-198]" time="0.001" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_a_run_inside_its_allowance_is_not_stopped_for_its_own_disk" time="0.000" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_a_hard_stopped_session_is_blocked_with_the_stops_reason_and_never_merged" time="14.370" /><testcase classname="tests.test_dispatch_parallel" name="test_a_supervisor_killed_alone_has_its_orphaned_session_terminated" time="10.043" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_with_a_governed_graph_the_verdict_ledger_is_the_governed_ledger_listed_once" time="2.584" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_block_without_the_fallback_key_declares_no_verdict_ledger" time="2.889" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_the_rounds_own_gate_red_keeps_the_branch_off_main" time="16.607" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_a_normal_green_finish_merges_on_the_rounds_own_gate" time="16.430" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_a_branch_with_no_gate_evidence_in_a_project_with_no_gate_is_ungated" time="11.590" /><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[verdict_ledger]" time="16.016"><failure message="AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}&#10;assert ('merge_blocked' == 'merged'&#10;  &#10;  - merged&#10;  + merge_blocked)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6624/popen-gw3/test_a_journal_dirty_in_main_d1')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x12ef490d0&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+journal = 'state/prior_art_verdicts.jsonl'
+branch_line = {'event_id': 'v-branch', 'type': 'prior_art_verdict'}
+main_line = {'event_id': 'v-main', 'type': 'prior_art_verdict'}
+
+    @pytest.mark.usefixtures("neo4j_available")
+    @pytest.mark.parametrize("journal,branch_line,main_line", [
+        (QUERY_LOG, {"tool": "prior-art/1", "query": "the branch's receipt"},
+         {"tool": "prior-art/1", "query": "Desktop's search during the run"}),
+        (VERDICTS, {"event_id": "v-branch", "type": "prior_art_verdict"},
+         {"event_id": "v-main", "type": "prior_art_verdict"}),
+    ], ids=["query_log", "verdict_ledger"])
+    def test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge(
+            tmp_path, neo4j_driver, clean_test_db, dc, journal, branch_line, main_line):
+        """HB-155, reproduced: the branch appends to a prior-art journal and commits it; during the run a Desktop tool
+        appends to the same journal in main and leaves it uncommitted. With one merge attempt the round must merge: it
+        commits every journal class under the lease, rebases over that housekeeping commit by union, and fast-forwards."""
+        p = _prior_art_dispatch_project(tmp_path, merge_attempts=1)
+        add_task(p, "a", "**Exclusive:** no\n**Touches:** out/a/\n")
+        write_stub(p, {"a": {"write": {journal: json.dumps(branch_line) + "\n", "out/a/1.txt": "a\n"},
+                             "primary_append": {journal: json.dumps(main_line) + "\n"}}})
+        register(p, neo4j_driver, dc, "a", "2026-11-11T00:00:01Z")
+    
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+    
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin["merge"]
+E       AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}
+E       assert ('merge_blocked' == 'merged'
+E         
+E         - merged
+E         + merge_blocked)
+
+tests/test_sel038_journals_and_held_releases.py:223: AssertionError</failure></testcase><testcase classname="tests.test_sel038_journals_and_held_releases" name="test_an_ff_refused_block_and_its_issue_name_the_file_git_named" time="13.847"><failure message="AssertionError: {'base': '52ca2188a09bc63890f8306d4884de93d97c53f7', 'branch': 'worktree-a', 'child_session_id': 'cfed557b-831d-4a14-95dd-7e201e85e794', 'classifier_blocks': 0, ...}&#10;assert ('merge_blocked' == 'merge_blocked'&#10;  &#10;    merge_blocked and 'main_kept_moving' == 'ff_refused'&#10;  &#10;  - ff_refused&#10;  + main_kept_moving)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6624/popen-gw1/test_an_ff_refused_block_and_i0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x14f87cb00&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_an_ff_refused_block_and_its_issue_name_the_file_git_named(tmp_path, neo4j_driver, clean_test_db, dc):
+        """AD-034-R20: a fast-forward git refuses over a file that is not a journal (an untracked file in main at a path
+        the branch adds) is still `ff_refused`, and the record and the Issue carry the path from git's stderr."""
+        p = _project(tmp_path, merge_attempts=1)
+        add_task(p, "a", "**Exclusive:** no\n**Touches:** out/a/\n")
+        write_stub(p, {"a": {"write": {"out/a/x.txt": "the branch's\n"},
+                             "primary_append": {"out/a/x.txt": "an operator's file in main\n"}}})
+        register(p, neo4j_driver, dc, "a", "2026-11-11T00:00:01Z")
+    
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+    
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merge_blocked" and fin["merge"]["reason"] == "ff_refused", fin
+E       AssertionError: {'base': '52ca2188a09bc63890f8306d4884de93d97c53f7', 'branch': 'worktree-a', 'child_session_id': 'cfed557b-831d-4a14-95dd-7e201e85e794', 'classifier_blocks': 0, ...}
+E       assert ('merge_blocked' == 'merge_blocked'
+E         
+E           merge_blocked and 'main_kept_moving' == 'ff_refused'
+E         
+E         - ff_refused
+E         + main_kept_moving)
+
+tests/test_sel038_journals_and_held_releases.py:248: AssertionError</failure></testcase><testcase classname="tests.test_sel078_store_lock" name="test_an_append_waiting_on_a_file_that_is_replaced_writes_to_the_new_file" time="5.040" /><testcase classname="tests.test_sel042_stopped_session_never_merges" name="test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt" time="14.309"><failure message="AssertionError: {'attempts': 2, 'commit': '55cba39608ada74d11d4db5f406abba816257c82', 'discarded_ignored': [], 'gate': {'exit_code': 0, 'gate_run': 'e4b5aff4-2fc2-4d46-8c64-e1e0aa311fda', 'log_path': 'logs/dispatch/a.gate.log', 'ok': True, ...}, ...}&#10;assert ('merged' == 'merged'&#10;  &#10;    merged and 2 == 1)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6624/popen-gw0/test_a_branch_whose_rebase_res0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x13c67cd70&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt(tmp_path, neo4j_driver, dc):
+        """hazbrief HB-189, reproduced. The session's own commit appended three event lines; its first finish was kept,
+        and the kept-events reconcile put those lines on main (AD-038-R25). Every rebase replays that commit, so the
+        branch holds each id twice until the round drops its copy. With a journal line waiting in main (what a station
+        wrote during the run), the round commits the journals, rebases over that housekeeping commit, drops again, and
+        fast-forwards. Before this task the drop's record was appended to main's store in between, so git refused the
+        fast-forward on every attempt (`ff_refused` after three). Now: one attempt, merged, each id once on main."""
+        p = make_project(tmp_path, dispatch_extra={"merge_attempts": 3})
+        add_task(p, "a")
+        tid = register(p, neo4j_driver, dc, "a", "2026-11-21T00:00:01Z")
+        lines = _session_lines(3)
+        ids = [json.loads(x)["event_id"] for x in lines.splitlines()]
+        write_stub(p, {"a": {"write": {"out/a.txt": "a\n", STORE: lines}, "worktree_name": "a", "exit": 1}})
+        _once(p)
+        kept = _finished(p, "a")[-1]
+        assert kept["outcome"] == "session_failed", kept
+        assert set(ids) &lt;= K.reconciled_ids(p, STORE, tid), "the first finish reconciled the branch's lines into main"
+        # HB-189's second session, merged into the first's branch: lines of its own that main does not hold yet, so the
+        # fast-forward changes main's store (without them it would not touch the store, and git would not refuse).
+        wt = p / kept["worktree"]
+        second = _session_lines(2)
+        with (wt / STORE).open("a", encoding="utf-8") as fh:
+            fh.write(second)
+        git(wt, "commit", "-q", "-m", "the second session's work", "--", STORE)
+    
+        # A station's line in main's store, uncommitted, as the round finds it.
+        with (p / STORE).open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(make_event("stop_gate", "cc", "accepted", {"task_id": tid, "verdict": "pass"})) + "\n")
+        S.transition_task(project_dir=p, driver=neo4j_driver, database=NEO4J_DB, domain_config=dc, artifact_id=tid,
+                          current_state="blocked", new_state="in_progress", actor=S.ACTOR, authority="accepted")
+        extra = {"stem": "a", "branch": kept["branch"], "source_file": kept["source_file"],
+                 "worktree": kept["worktree"], "linked": kept.get("linked") or []}
+        config = load_project_config(p)
+        W._merge(p, config, neo4j_driver, NEO4J_DB, dc, None, D.load_dispatch_config(p, config), kept, "a", extra)
+    
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin.get("merge")
+E       AssertionError: {'attempts': 2, 'commit': '55cba39608ada74d11d4db5f406abba816257c82', 'discarded_ignored': [], 'gate': {'exit_code': 0, 'gate_run': 'e4b5aff4-2fc2-4d46-8c64-e1e0aa311fda', 'log_path': 'logs/dispatch/a.gate.log', 'ok': True, ...}, ...}
+E       assert ('merged' == 'merged'
+E         
+E           merged and 2 == 1)
+
+tests/test_sel042_stopped_session_never_merges.py:247: AssertionError</failure></testcase><testcase classname="tests.test_sel078_store_lock" name="test_an_append_waits_while_the_store_is_held_and_lands_after_the_holders_own" time="3.926" /><testcase classname="tests.test_sel078_store_lock" name="test_release_ends_the_hold_early_and_is_idempotent" time="0.829" /><testcase classname="tests.test_sel078_store_lock" name="test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward" time="34.327"><failure message="AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}&#10;assert ('merge_blocked' == 'merged'&#10;  &#10;  - merged&#10;  + merge_blocked)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6624/popen-gw1/test_an_append_inside_the_merg0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x14f87cb00&gt;
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward(tmp_path, neo4j_driver, clean_test_db,
+                                                                                dc):
+        """With one merge attempt, a line another process appends to the primary's store right after the round's journal
+        commit must not cost the round: before SEL-078 git refused the fast-forward (`ff_refused`) because the store was
+        modified and the branch had appended to it too."""
+        p = _project(tmp_path, merge_attempts=1)
+        top = os.path.realpath(p)
+        marks, fired, done = tmp_path / "marks.txt", tmp_path / "fired", tmp_path / "desktop.done"
+        hook = p / ".githooks" / "post-commit"
+        hook.write_text(POST_COMMIT.format(top=top, marks=marks, fired=fired, python=sys.executable,
+                                           appender=_appender(tmp_path), done=done, ticks=HOOK_TICKS))
+        hook.chmod(0o755)
+        git(p, "add", ".githooks/post-commit")
+        git(p, "commit", "-q", "-m", "post-commit hook")
+        git(p, "push", "-q")
+        add_task(p, "a", NONEXCL.format(touches="out/a/"))
+        write_stub(p, {"a": {"append_event": True, "mark": str(marks)}})
+        register(p, neo4j_driver, dc, "a", "2026-11-30T00:00:01Z")
+    
+        assert _once(p).count("launching") == 1
+        _wait_settled(p, neo4j_driver, ["a"])
+        _wait_for(done.exists, "the appender's line to land")
+    
+        assert (fired / "subject").read_text().startswith("record:"), "the hook fired on the round's journal commit"
+        fin = _finished(p, "a")[-1]
+&gt;       assert fin["outcome"] == "merged" and fin["merge"]["attempts"] == 1, fin.get("merge")
+E       AssertionError: {'attempts': 1, 'files': [], 'reason': 'main_kept_moving'}
+E       assert ('merge_blocked' == 'merged'
+E         
+E         - merged
+E         + merge_blocked)
+
+tests/test_sel078_store_lock.py:165: AssertionError</failure></testcase></testsuite></testsuites>

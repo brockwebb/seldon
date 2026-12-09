@@ -1,0 +1,95 @@
+## wb1: 325 tests, 2 failed
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+
+## wb2: 325 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+
+## wb5: 325 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+
+## wb3: 32 tests, 0 failed
+
+## wb3b: 32 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+
+## wb4: 47 tests, 6 failed
+- file: tests.test_sel038_journals_and_held_releases::test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[query_log]
+- file: tests.test_sel038_journals_and_held_releases::test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[verdict_ledger]
+- file: tests.test_sel038_journals_and_held_releases::test_an_ff_refused_block_and_its_issue_name_the_file_git_named
+- file: tests.test_sel042_stopped_session_never_merges::test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt
+- file: tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt
+- file: tests.test_sel078_store_lock::test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward
+
+## wb1_branch: 2 tests, 2 failed
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+
+## wb3b_branch: 1 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+
+## wb4_branch: 46 tests, 5 failed
+- file: tests.test_sel038_journals_and_held_releases::test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[query_log]
+- file: tests.test_sel038_journals_and_held_releases::test_a_journal_dirty_in_main_during_the_run_does_not_block_the_merge[verdict_ledger]
+- file: tests.test_sel038_journals_and_held_releases::test_an_ff_refused_block_and_its_issue_name_the_file_git_named
+- file: tests.test_sel042_stopped_session_never_merges::test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt
+- file: tests.test_sel078_store_lock::test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward
+
+## hk_branch_none: 46 tests, 0 failed
+
+## RB1_base: 10 tests, 0 failed
+
+## RB1_branch: 20 tests, 4 failed
+- in-process: tests.test_merge_decision::test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[True]
+- in-process: tests.test_merge_decision::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store
+- in-process: tests.test_merge_decision::test_without_a_declared_gate_an_overlap_is_regate_unavailable_and_names_the_files
+- in-process: tests.test_merge_decision::test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[False]
+
+## RB2_base: 10 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt
+
+## RB2_branch: 20 tests, 2 failed
+- in-process: tests.test_merge_decision::test_a_union_file_is_housekeeping_and_any_other_file_is_a_real_change
+- in-process: tests.test_merge_decision::test_a_busy_shared_ledger_is_housekeeping_so_the_round_rebases_inside_the_lease
+
+## RB3_base: 10 tests, 1 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+
+## RB3_branch: 20 tests, 3 failed
+- in-process: tests.test_merge_decision::test_only_the_files_that_fail_are_named_and_a_file_new_on_the_branch_is_judged_whole
+- in-process: tests.test_merge_decision::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+
+## seed_S04: 14 tests, 3 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+
+## seed_S13: 14 tests, 3 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+
+## seed_S14: 14 tests, 3 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+
+## seed_S15: 14 tests, 3 failed
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+
+## seed_S21: 14 tests, 3 failed
+- file: tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]
+- file: tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]
+
+## seed_S01: 14 tests, 0 failed
+
+## seed_S02: 14 tests, 0 failed
+
+## seed_S03: 14 tests, 0 failed
+
+## seed_S08: 14 tests, 0 failed
+

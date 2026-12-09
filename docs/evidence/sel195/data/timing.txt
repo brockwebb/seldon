@@ -1,0 +1,35 @@
+## base: 16 tests, 344.3 test-s
+- file tests.test_dispatch_parallel: 309.2
+- file tests.test_disp003_regate: 35.1
+- tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: 18.05
+- tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: 21.74
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: 30.93
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: 19.80
+
+## base2: 16 tests, 759.4 test-s
+- file tests.test_dispatch_parallel: 699.6
+- file tests.test_disp003_regate: 59.9
+- tests.test_dispatch_parallel::test_a_busy_shared_ledger_does_not_cost_a_merge_attempt: 49.96
+- tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: 51.66
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: 74.58
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: 57.09
+
+## branch: 26 tests, 284.7 test-s
+- file tests.test_dispatch_parallel: 252.6
+- file tests.test_merge_decision: 3.1
+- file tests.test_disp003_regate: 29.0
+- tests.test_dispatch_parallel::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked: 16.66
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[green]: 25.08
+- tests.test_dispatch_parallel::test_main_moving_under_the_write_set_reruns_the_gate[red]: 19.36
+- tests.test_merge_decision::test_a_busy_shared_ledger_is_housekeeping_so_the_round_rebases_inside_the_lease: 0.00
+- tests.test_merge_decision::test_a_duplicate_event_id_in_a_union_file_blocks_and_names_the_file_and_the_id: 0.00
+- tests.test_merge_decision::test_a_fused_line_is_named_as_malformed_and_a_clean_append_passes: 0.00
+- tests.test_merge_decision::test_a_union_file_is_housekeeping_and_any_other_file_is_a_real_change: 0.00
+- tests.test_merge_decision::test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[False]: 0.00
+- tests.test_merge_decision::test_main_moving_only_elsewhere_or_only_in_union_files_needs_no_regate[True]: 0.00
+- tests.test_merge_decision::test_main_moving_under_the_write_set_regates_on_the_files_both_changed_and_not_on_the_union_store: 0.64
+- tests.test_merge_decision::test_only_the_files_that_fail_are_named_and_a_file_new_on_the_branch_is_judged_whole: 0.00
+- tests.test_merge_decision::test_the_overlap_is_sorted_and_counts_each_file_once: 0.00
+- tests.test_merge_decision::test_the_union_check_keeps_its_name_in_the_git_module: 1.59
+- tests.test_merge_decision::test_without_a_declared_gate_an_overlap_is_regate_unavailable_and_names_the_files: 0.86
+
