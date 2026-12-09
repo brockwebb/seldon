@@ -33,6 +33,9 @@ from tests.dispatch_scaffold import (
 CAP = 300
 STEP = 10
 TRIES = 40
+#: How long the test waits for both reservers to finish importing seldon before it fails (SEL-159). A cold start
+#: under the full suite's load takes seconds, not tens of them; the bound stops a reserver that hangs at import.
+READY_TIMEOUT_S = 60
 
 RESERVER = r'''
 import json, os, sys, time
@@ -40,6 +43,7 @@ from pathlib import Path
 sys.path.insert(0, {repo!r})
 from seldon.core.worktree import locked, primary_checkout
 ledger = primary_checkout(Path.cwd()) / "state" / "spend_ledger.jsonl"
+Path({ready!r} + sys.argv[1]).write_text("ready")   # SEL-159: imported and resolved; the test waits on this
 while not Path({go!r}).exists():
     time.sleep(0.01)
 granted = 0
@@ -68,6 +72,42 @@ def _ledger_repo(tmp_path):
     return p
 
 
+def _reserve_in_both_worktrees(p: Path, tmp_path: Path) -> list[int]:
+    """Start one reserver per worktree, write `go` only once BOTH are ready, and return each one's grant count.
+
+    SEL-159: `go` used to follow a fixed `time.sleep(0.5)`. A reserver imports seldon and resolves the primary
+    checkout before it polls for `go`, so under load one could still be starting when the other had taken all 30
+    grants (`granted == [0, 30]`, SEL-066 and SEL-148). That is the Async Wait class of flaky test (Luo et al.,
+    FSE 2014), fixed as they and factory FAC-255 fix it: wait on the condition, not on a time. Each reserver writes
+    `ready-<name>` after its imports and `primary_checkout`; a reserver that never gets there fails the test here,
+    by name, instead of reading as an unfair lock."""
+    go = tmp_path / "go"
+    ready = tmp_path / "ready-"
+    script = tmp_path / "reserve.py"
+    script.write_text(RESERVER.format(repo=str(SELDON_REPO), go=str(go), ready=str(ready), tries=TRIES,
+                                      step=STEP, cap=CAP))
+    names = ("wa", "wb")
+    procs = [subprocess.Popen([sys.executable, str(script), name],
+                              cwd=p / ".worktrees" / name, stdout=subprocess.PIPE, text=True)
+             for name in names]
+    try:
+        deadline = time.monotonic() + READY_TIMEOUT_S
+        while not all(Path(f"{ready}{name}").exists() for name in names):
+            dead = [name for name, proc in zip(names, procs) if proc.poll() is not None]
+            assert not dead, f"reserver(s) {dead} exited before they were ready"
+            assert time.monotonic() < deadline, (
+                f"reserver(s) {[n for n in names if not Path(f'{ready}{n}').exists()]} not ready "
+                f"after {READY_TIMEOUT_S} s (imports and primary_checkout)")
+            time.sleep(0.01)
+        go.write_text("go")
+        return [int(proc.communicate(timeout=60)[0].strip()) for proc in procs]
+    finally:
+        for proc in procs:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+
+
 def test_primary_checkout_resolves_the_same_path_from_every_worktree(tmp_path):
     p = _ledger_repo(tmp_path)
     assert WT.primary_checkout(p) == p.resolve()
@@ -82,16 +122,7 @@ def test_the_ledger_lock_holds_under_two_processes_in_two_worktrees(tmp_path):
     Exactly 30 are granted in total, every one in the primary's ledger, none in either
     worktree's own copy: one cap, not one per worktree (DD-019 at worktree grain)."""
     p = _ledger_repo(tmp_path)
-    go = tmp_path / "go"
-    script = tmp_path / "reserve.py"
-    script.write_text(RESERVER.format(repo=str(SELDON_REPO), go=str(go), tries=TRIES,
-                                      step=STEP, cap=CAP))
-    procs = [subprocess.Popen([sys.executable, str(script), name],
-                              cwd=p / ".worktrees" / name, stdout=subprocess.PIPE, text=True)
-             for name in ("wa", "wb")]
-    time.sleep(0.5)
-    go.write_text("go")
-    granted = [int(proc.communicate(timeout=60)[0].strip()) for proc in procs]
+    granted = _reserve_in_both_worktrees(p, tmp_path)
 
     lines = [json.loads(ln) for ln in
              (p / "state" / "spend_ledger.jsonl").read_text().splitlines() if ln.strip()]
