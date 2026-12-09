@@ -271,4 +271,7 @@ that task's first step, not this one's.
 
 ## Spend
 
-282,228 tokens at Part A's `part_complete` record (wall 1,209 s) against an estimate of 450k: 63 percent.
+Second launch: 282,228 tokens at Part A's `part_complete` record (wall 1,209 s) against an estimate of 450k: 63
+percent. Third launch: 240,219 tokens at its `part_complete` record (wall 1,072 s): 53 percent. The first launch
+ended `session_failed` after 200,305 tokens with no RESULT. The three together are 722,752 tokens, 1.6 times the
+estimate; the third was spent because a red test this branch does not touch blocked the second's merge.
