@@ -20,6 +20,12 @@ whose gate passed re-records the reach table in the same checkout (`record_reach
 stays `gate_command`, which R39 and R41 read) and commits it on main as its own record commit, with one
 `gate_reach_recorded` record.
 
+SEL-208 (AD-034-R38 as amended by AD-034 ADDENDUM 35): where `record` is declared, the run is ALSO due by the reach
+table's age on main's head (`gate_plan.table_age_due`), on a pass with no session in flight whether or not a task is
+eligible; past `max_age_s`, `launch_hold` holds new launches in both passes (`dispatch._launch_gates`) until the run is
+made, so the lanes empty and it starts. A task's whole-suite gate moves R38's anchor and re-records nothing, so before
+this the run never came due in the table's life (DIAG-008).
+
 SEL-174R (AD-034 ADDENDUM 34, R58, R59): after its own record, every scheduled run writes one `gate_budget_escape` per
 test file it failed that a landed change's budgeted gate left out since the last green run, and, where
 `dispatch.gate.budget` is set, one `gate_budget_reading` (the budget's range from the long run, the recent window's
@@ -379,7 +385,10 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
     gcfg = cfg.get(GP.CONFIG_KEY)
     if not GP.declared(gcfg) or not cfg.get("gate_command"):
         return None
-    why = GP.scheduled_due(read_events(project_dir), gcfg, idle=idle)
+    events = read_events(project_dir)
+    # SEL-208 (AD-034-R38 as amended by ADDENDUM 35): also due by the reach table's age where `record` is declared.
+    why = (GP.scheduled_due(events, gcfg, idle=idle)
+           or GP.table_age_due(events, gcfg, GP.reach_age(project_dir, gcfg, cfg["branch"])))
     if why is None:
         return None
     try:
@@ -404,6 +413,23 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
     from seldon.commands import dispatch as S
     S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
     return out
+
+
+def launch_hold(project_dir: Path, cfg: dict) -> dict | None:
+    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the one hold on new launches, read by both passes through
+    `dispatch._launch_gates`. `{why, recorded_on}` while the reach table is past `max_age_s` (or cannot be trusted)
+    and no scheduled run of any outcome is newer than `full_every_s`, else None. Only where the scheduled run can be
+    made (slices, a gate command and a coverage map that declares `record`): a hold on a run that cannot start would
+    never end."""
+    gcfg = cfg.get(GP.CONFIG_KEY)
+    if not GP.declared(gcfg) or not cfg.get("gate_command"):
+        return None
+    reach = GP.reach_age(project_dir, gcfg, cfg["branch"])
+    if reach is None:
+        return None   # no `record`: no table schedule, and the store is not read on every launch for nothing
+    why = GP.scheduled_hold(read_events(project_dir), gcfg, reach)
+    return None if why is None else {"why": why, "recorded_on": reach.get("recorded_on"),
+                                     "untrusted": reach.get("untrusted")}
 
 
 def _refused_streak(project_dir: Path, cfg: dict, session_id: str | None, why: str, error: str) -> None:

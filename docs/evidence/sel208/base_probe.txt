@@ -1,0 +1,4 @@
+(a) table 25 h old, task gates 18 h apart, a task eligible: maybe_run -> None runs started: []
+(a) same, nothing eligible: maybe_run -> None runs started: []
+(b) table 49 h old, a session in flight: _launch_gates -> True (True = the pass launches)
+(b) first pass with none in flight, a task eligible: maybe_run -> None runs started: []

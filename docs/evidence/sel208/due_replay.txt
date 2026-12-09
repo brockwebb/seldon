@@ -1,0 +1,262 @@
+window 2026-12-07T05:33:47Z to 2026-12-09T12:00:00Z: 204 pass(es)
+table recorded on 38a53fb045, commit time 2026-12-07T02:36:47Z; full_every_s 86400, full_overdue_s 172800, max_age_s 172800, run_s 5640
+scheduled runs on record (any time): 2 ['2026-12-05T01:12:49Z', '2026-12-05T04:02:22Z']
+
+every pass: time, kind, sessions in flight (source), main's head, table age on the planner's clock (s), the proposed rule, today's rule
+  2026-12-07T06:13:47Z other             0 (store) 60de0bdaa9 age   12699  -                                           today: -
+  2026-12-07T06:18:48Z other             0 (store) 60de0bdaa9 age   12699  -                                           today: -
+  2026-12-07T06:23:49Z nothing_eligible  0 (log  ) 60de0bdaa9 age   12699  -                                           today: -
+  2026-12-07T06:32:29Z launched          0 (store) ff634a6b49 age   13864  -                                           today: -
+  2026-12-07T08:06:19Z launched          0 (store) b2928f0a36 age   19452  -                                           today: -
+  2026-12-07T15:51:51Z launched          0 (store) ed40dfb65c age   47384  -                                           today: -
+  2026-12-07T16:18:18Z launched          0 (store) 80dc639646 age   48972  -                                           today: -
+  2026-12-07T18:53:06Z launched          0 (store) 80476b4aa3 age   58254  -                                           today: -
+  2026-12-07T21:14:32Z launched          0 (store) cc735777be age   66735  -                                           today: -
+  2026-12-07T22:51:11Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T22:56:27Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:01:43Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:06:55Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:12:04Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:17:12Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:22:24Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:27:37Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:32:47Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:37:57Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:43:04Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:48:15Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:53:27Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-07T23:58:37Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:03:44Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:08:51Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:14:00Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:19:08Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:24:16Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:29:23Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:34:30Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:39:38Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:44:46Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:49:53Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T00:55:00Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:00:07Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:05:16Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:10:25Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:15:33Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:20:40Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:25:49Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:31:00Z nothing_eligible  0 (log  ) a9c7ebb225 age   72533  -                                           today: -
+  2026-12-08T01:36:10Z nothing_eligible  0 (log  ) 96146b246c age   82560  -                                           today: -
+  2026-12-08T01:43:51Z launched          0 (store) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:10:41Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:16:28Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:21:37Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:26:47Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:32:38Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:37:46Z nothing_eligible  0 (log  ) 6ac9715b53 age   82966  -                                           today: -
+  2026-12-08T02:42:57Z nothing_eligible  0 (log  ) 288d203c93 age   86698  fire (past full_every_s, none in flight)    today: -
+  2026-12-08T02:48:27Z launched          0 (store) 9ff1e8d264 age   87060  -                                           today: -
+  2026-12-08T04:57:54Z launched          0 (store) 8f0af78a47 age    7849  -                                           today: -
+  2026-12-08T05:47:46Z launched          0 (store) 9c274154aa age    9023  -                                           today: -
+  2026-12-08T06:54:56Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:06:00Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:11:36Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:16:52Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:22:16Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:27:30Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:32:52Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:38:06Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:43:20Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:48:35Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:53:48Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T07:59:03Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:04:24Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:09:38Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:14:52Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:20:05Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:25:19Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:30:36Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:35:50Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:41:04Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:46:18Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:51:30Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T08:56:46Z nothing_launched  0 (log  ) c9056f7c07 age   14874  -                                           today: -
+  2026-12-08T09:02:07Z launched          0 (store) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:08:48Z launched          1 (store) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:15:07Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:20:52Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:26:35Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:31:55Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:37:39Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:43:02Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:48:21Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:53:43Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T09:59:29Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:06:21Z nothing_launched  2 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:12:03Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:17:53Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:24:27Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:29:54Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:35:47Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:41:28Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:46:53Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:52:17Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T10:57:38Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T11:03:14Z nothing_launched  1 (log  ) b3ff87ac69 age   22782  -                                           today: -
+  2026-12-08T11:08:56Z launched          0 (store) a5339586cb age   30056  -                                           today: -
+  2026-12-08T13:12:04Z launched          0 (store) d5fa0452a7 age   37432  -                                           today: -
+  2026-12-08T13:19:22Z nothing_launched  1 (log  ) d5fa0452a7 age   37432  -                                           today: -
+  2026-12-08T13:24:57Z launched          0 (store) ee6b13175c age   38499  -                                           today: -
+  2026-12-08T15:50:21Z launched          0 (store) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:00:13Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:06:16Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:12:14Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:17:42Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:23:21Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:29:20Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:35:08Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:41:07Z nothing_launched  2 (log  ) da12235ccb age   46371  -                                           today: -
+  2026-12-08T16:46:35Z nothing_launched  1 (log  ) 1840d37415 age   49873  -                                           today: -
+  2026-12-08T16:52:08Z nothing_launched  1 (log  ) 1840d37415 age   49873  -                                           today: -
+  2026-12-08T16:57:26Z nothing_launched  0 (log  ) 289f25dec8 age   51285  -                                           today: -
+  2026-12-08T17:03:13Z nothing_launched  0 (log  ) 289f25dec8 age   51285  -                                           today: -
+  2026-12-08T17:08:36Z nothing_launched  0 (log  ) 289f25dec8 age   51285  -                                           today: -
+  2026-12-08T17:13:56Z launched          0 (store) e2de03225a age   52166  -                                           today: -
+  2026-12-08T19:34:14Z nothing_launched  0 (log  ) cd37dbc60c age   59966  -                                           today: -
+  2026-12-08T19:44:30Z launched          0 (store) bb947ad5fc age   61338  -                                           today: -
+  2026-12-08T22:08:19Z launched          0 (store) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:14:45Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:20:47Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:26:12Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:31:26Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:37:51Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:43:33Z nothing_launched  1 (log  ) 9042f7dbe4 age   69661  -                                           today: -
+  2026-12-08T22:49:47Z nothing_launched  0 (log  ) d245704c9b age   71950  -                                           today: -
+  2026-12-08T22:55:14Z launched          0 (store) c076c10d36 age   72628  -                                           today: -
+  2026-12-09T00:29:57Z launched          0 (store) a6593c2482 age   78425  -                                           today: -
+  2026-12-09T00:42:44Z nothing_launched  2 (log  ) d8ebc92af9 age   78729  -                                           today: -
+  2026-12-09T00:48:36Z nothing_launched  2 (log  ) d8ebc92af9 age   78729  -                                           today: -
+  2026-12-09T00:54:05Z launched          0 (store) d8ebc92af9 age   78729  -                                           today: -
+  2026-12-09T01:03:01Z launched          0 (store) d8ebc92af9 age   78729  -                                           today: -
+  2026-12-09T02:11:08Z launched          0 (store) 17c7c675af age   83917  -                                           today: -
+  2026-12-09T02:23:31Z nothing_launched  2 (log  ) 3fcf1b2fe3 age   84782  -                                           today: -
+  2026-12-09T02:29:10Z nothing_launched  2 (log  ) 3fcf1b2fe3 age   84782  -                                           today: -
+  2026-12-09T02:36:33Z nothing_launched  2 (log  ) 3fcf1b2fe3 age   84782  -                                           today: -
+  2026-12-09T02:44:16Z launched          0 (store) cebf56a310 age   86447  fire (past full_every_s, none in flight)    today: -
+  2026-12-09T02:57:27Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:02:50Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:08:21Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:14:04Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:19:56Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:25:40Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:32:00Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:37:25Z nothing_launched  1 (log  ) cebf56a310 age   86447  -                                           today: -
+  2026-12-09T03:42:49Z lease_held        1 (store) 7926ad8b09 age   87829  -                                           today: -
+  2026-12-09T03:48:09Z other             0 (store) 7926ad8b09 age   87829  -                                           today: -
+  2026-12-09T03:56:46Z launched          0 (store) 7926ad8b09 age   87829  -                                           today: -
+  2026-12-09T04:05:40Z nothing_launched  2 (log  ) 29364a666d age   91270  -                                           today: -
+  2026-12-09T04:13:06Z nothing_launched  2 (log  ) 29364a666d age   91270  -                                           today: -
+  2026-12-09T04:28:21Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T04:34:07Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T04:40:50Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T04:47:11Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T04:52:55Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T04:58:55Z nothing_launched  2 (log  ) 29364a666d age    4823  -                                           today: -
+  2026-12-09T05:04:32Z launched          1 (store) 67db14ea0e age    4829  -                                           today: -
+  2026-12-09T05:10:45Z nothing_launched  2 (log  ) 67db14ea0e age    4829  -                                           today: -
+  2026-12-09T05:19:37Z nothing_launched  2 (log  ) 7d0ef41194 age    9263  -                                           today: -
+  2026-12-09T05:38:59Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T05:45:56Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T05:54:59Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T06:07:02Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T06:13:42Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T06:20:21Z nothing_launched  2 (log  ) 01832d4055 age   10274  -                                           today: -
+  2026-12-09T06:26:56Z launched          1 (store) 984cea5056 age   13277  -                                           today: -
+  2026-12-09T06:47:32Z launched          1 (store) 20df2be4a6 age   14536  -                                           today: -
+  2026-12-09T06:57:44Z nothing_launched  2 (log  ) 20df2be4a6 age   14536  -                                           today: -
+  2026-12-09T07:03:13Z nothing_launched  2 (log  ) bbf1d5f22b age   15605  -                                           today: -
+  2026-12-09T07:10:18Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:15:55Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:22:03Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:41:10Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:46:58Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:53:02Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T07:59:37Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T08:06:08Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T08:12:18Z launched          1 (store) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T08:19:23Z nothing_launched  2 (log  ) 3aa59eb209 age   15756  -                                           today: -
+  2026-12-09T08:32:47Z nothing_launched  2 (log  ) 97a75e4dae age   20688  -                                           today: -
+  2026-12-09T08:38:52Z nothing_launched  2 (log  ) 97a75e4dae age   20688  -                                           today: -
+  2026-12-09T08:48:54Z other             2 (store) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T08:56:27Z launched          1 (store) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:08:16Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:14:02Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:20:07Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:26:14Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:36:06Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:43:08Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:49:54Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T09:56:57Z nothing_launched  2 (log  ) 9de590dc0d age   21947  -                                           today: -
+  2026-12-09T10:03:18Z lease_held        1 (store) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T10:08:38Z launched          1 (store) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T10:17:40Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T10:42:55Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T10:49:19Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T10:55:27Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T11:01:04Z launched          1 (store) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T11:08:02Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T11:38:19Z nothing_launched  2 (log  ) 03fa52addf age   26417  -                                           today: -
+  2026-12-09T11:44:02Z nothing_launched  2 (log  ) 59e6dc788e age   32304  -                                           today: -
+  2026-12-09T11:52:37Z nothing_launched  2 (log  ) 10fbb5af1c age   32780  -                                           today: -
+  2026-12-09T11:58:25Z launched          1 (store) 10fbb5af1c age   32780  -                                           today: -
+
+passes with no session in flight: 97 of 204
+
+today's rule due on a pass with no session in flight: 0
+
+the proposed rule fires: 2
+  2026-12-08T02:42:57Z fire (past full_every_s, none in flight): main 288d203c93, table age 86698 s (24.08 h), 0 in flight (log), pass nothing_eligible
+  2026-12-09T02:44:16Z fire (past full_every_s, none in flight): main cebf56a310, table age 86447 s (24.01 h), 0 in flight (store), pass launched
+passes the proposed rule holds (past max_age_s, a session in flight): 0
+
+every gate the store records in the window: the age of the table its fork met, as it was and under the proposed rule (the fork's commit time less the table's, the table being the newest one landed on main before the fork's commit landed)
+  2026-12-07T06:08:12Z line 21119 merge_gate b2f043dc full   fork 8644eab15a as it was    1960 s        proposed    1960 s (table 38a53fb045)
+  2026-12-07T07:28:23Z line 21149 cli        029bd3b7 scoped fork ff634a6b49 as it was   13864 s        proposed   13864 s (table 38a53fb045)
+  2026-12-07T08:00:14Z line 21164 stop_gate  029bd3b7 scoped fork ff634a6b49 as it was   13864 s        proposed   13864 s (table 38a53fb045)
+  2026-12-07T15:46:27Z line 21267 merge_gate 547a01c3 full   fork 53d1a44eaa as it was   38846 s        proposed   38846 s (table 38a53fb045)
+  2026-12-07T16:11:52Z line 21299 stop_gate  a9499a5d scoped fork 4498dfe723 as it was   47866 s        proposed   47866 s (table 38a53fb045)
+  2026-12-07T18:35:29Z line 21322 stop_gate  6a2cb38c scoped fork 80dc639646 as it was   48972 s        proposed   48972 s (table 38a53fb045)
+  2026-12-07T20:48:06Z line 21402 stop_gate  a8a6f9aa scoped fork 80476b4aa3 as it was   58254 s        proposed   58254 s (table 38a53fb045)
+  2026-12-07T21:08:50Z line 21420 merge_gate a8a6f9aa scoped fork b6ec718d88 as it was   65740 s        proposed   65740 s (table 38a53fb045)
+  2026-12-07T22:37:53Z line 21451 stop_gate  b9de5e0e scoped fork cc735777be as it was   66735 s        proposed   66735 s (table 38a53fb045)
+  2026-12-07T22:45:20Z line 21458 stop_gate  b9de5e0e scoped fork cc735777be as it was   66735 s        proposed   66735 s (table 38a53fb045)
+  2026-12-08T01:55:24Z line 21518 stop_gate  e93e6358 scoped fork 6ac9715b53 as it was   82966 s        proposed   82966 s (table 38a53fb045)
+  2026-12-08T02:04:55Z line 21521 stop_gate  e93e6358 scoped fork 6ac9715b53 as it was   82966 s        proposed   82966 s (table 38a53fb045)
+  2026-12-08T04:51:19Z line 21632 stop_gate  7e14f1ca scoped fork 1f17cf0548 as it was   87251 s        proposed   87251 s (table 38a53fb045)
+  2026-12-08T05:42:24Z line 21655 merge_gate 49cf6ed9 full   fork 259b9b5564 as it was   95137 s        proposed    8439 s (table 288d203c93)
+  2026-12-08T06:47:47Z line 21673 stop_gate  09bb55c1 scoped fork 279454be85 as it was   97983 s        proposed   11285 s (table 288d203c93)
+  2026-12-08T10:06:32Z line 21726 stop_gate  76140824 scoped fork b3ff87ac69 as it was  109480 s        proposed   22782 s (table 288d203c93)
+  2026-12-08T10:52:36Z line 21737 stop_gate  1085a84c scoped fork b3ff87ac69 as it was  109480 s        proposed   22782 s (table 288d203c93)
+  2026-12-08T13:04:08Z line 21782 stop_gate  7ac6bf92 scoped fork f2411c8820 as it was  119158 s        proposed   32460 s (table 288d203c93)
+  2026-12-08T13:23:13Z line 21814 stop_gate  3273cea3 scoped fork d5fa0452a7 as it was  124130 s        proposed   37432 s (table 288d203c93)
+  2026-12-08T15:42:52Z line 21829 stop_gate  114bca88 scoped fork ee6b13175c as it was  125197 s        proposed   38499 s (table 288d203c93)
+  2026-12-08T16:27:15Z line 21851 stop_gate  048c8757 scoped fork da12235ccb as it was  133069 s        proposed   46371 s (table 288d203c93)
+  2026-12-08T16:41:54Z line 21854 stop_gate  048c8757 scoped fork da12235ccb as it was  133069 s        proposed   46371 s (table 288d203c93)
+  2026-12-08T16:55:54Z line 21864 stop_gate  adef5d04 scoped fork da12235ccb as it was  133069 s        proposed   46371 s (table 288d203c93)
+  2026-12-08T19:28:30Z line 21892 stop_gate  b7573157 scoped fork e2de03225a as it was  138864 s        proposed   52166 s (table 288d203c93)
+  2026-12-08T22:02:35Z line 21933 stop_gate  ddf292f2 scoped fork bb947ad5fc as it was  148036 s        proposed   61338 s (table 288d203c93)
+  2026-12-08T22:36:24Z line 21950 stop_gate  c78de8d8 scoped fork 9042f7dbe4 as it was  156359 s        proposed   69661 s (table 288d203c93)
+  2026-12-08T22:48:02Z line 21953 stop_gate  c78de8d8 scoped fork 9042f7dbe4 as it was  156359 s        proposed   69661 s (table 288d203c93)
+  2026-12-09T00:23:32Z line 22040 stop_gate  a596a8b8 scoped fork 4691e75278 as it was  159538 s        proposed   72840 s (table 288d203c93)
+  2026-12-09T02:05:25Z line 22158 stop_gate  eaf02d89 scoped fork d8ebc92af9 as it was  165427 s        proposed   78729 s (table 288d203c93)
+  2026-12-09T02:39:45Z line 22200 stop_gate  e2fc8b60 scoped fork 3fcf1b2fe3 as it was  171480 s        proposed   84782 s (table 288d203c93)
+  2026-12-09T02:40:27Z line 22203 stop_gate  a829a0d7 scoped fork 3fcf1b2fe3 as it was  171480 s        proposed   84782 s (table 288d203c93)
+  2026-12-09T03:41:46Z line 22293 merge_gate ca3f1870 full   fork cebf56a310 as it was  173145 s STALE  proposed   86447 s (table 288d203c93)
+  2026-12-09T05:01:58Z line 22371 merge_gate 1fdc95bb full   fork 29364a666d as it was  177968 s STALE  proposed   91270 s (table 288d203c93)
+  2026-12-09T06:23:08Z line 22431 merge_gate f577432d full   fork 67db14ea0e as it was  177974 s STALE  proposed   91276 s (table 288d203c93)
+  2026-12-09T06:44:40Z line 22469 merge_gate bdbef075 full   fork 01832d4055 as it was  183419 s STALE  proposed   10274 s (table cebf56a310)
+  2026-12-09T08:10:38Z line 22538 merge_gate 398f9a95 full   fork 3aa59eb209 as it was  188901 s STALE  proposed   15756 s (table cebf56a310)
+  2026-12-09T08:49:44Z line 22563 merge_gate 6da00a59 full   fork 3aa59eb209 as it was  188901 s STALE  proposed   15756 s (table cebf56a310)
+  2026-12-09T10:02:39Z line 22588 merge_gate 23db13f7 full   fork 9de590dc0d as it was  195092 s STALE  proposed   21947 s (table cebf56a310)
+  2026-12-09T10:59:01Z line 22610 merge_gate 9b2e3ae0 full   fork 9de590dc0d as it was  195092 s STALE  proposed   21947 s (table cebf56a310)
+  2026-12-09T11:58:08Z line 22650 merge_gate 21c38a01 full   fork 03fa52addf as it was  199562 s STALE  proposed   26417 s (table cebf56a310)
+
+gates in the window: 40; forks that met a table past max_age_s: as it was 9, under the proposed rule 0

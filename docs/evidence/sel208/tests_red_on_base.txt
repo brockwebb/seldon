@@ -1,0 +1,258 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_ test_a_the_table_past_full_every_s_makes_the_run_due_on_a_pass_with_none_in_flight _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_a_the_table_past_full_eve0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104b1ad20>
+captured = []
+
+    def test_a_the_table_past_full_every_s_makes_the_run_due_on_a_pass_with_none_in_flight(tmp_path, monkeypatch,
+                                                                                             captured):
+        repo = make_repo(tmp_path, age_s=DAY + 3600)
+        gcfg = _gcfg(repo)
+        now = datetime.now(timezone.utc)
+        events = _shape_of_2026_12_09(now)
+        # Today's anchor (the newest passing full gate, 2 h old) says not due, idle or not: the defect DIAG-008 read.
+        assert GP.scheduled_due(events, gcfg, idle=True, now=now) is None
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:155: AttributeError
+________ test_a_a_table_younger_than_full_every_s_is_not_due_by_its_age ________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_a_a_table_younger_than_fu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c817f0>
+captured = []
+
+    def test_a_a_table_younger_than_full_every_s_is_not_due_by_its_age(tmp_path, monkeypatch, captured):
+        repo = make_repo(tmp_path, age_s=DAY - 3600)
+        now = datetime.now(timezone.utc)
+        _events(monkeypatch, _shape_of_2026_12_09(now))
+        assert GATE.maybe_run(repo, _cfg(repo), idle=True) is None
+        assert captured == []
+>       assert GATE.launch_hold(repo, _cfg(repo)) is None
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_gate' has no attribute 'launch_hold'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:172: AttributeError
+_ test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_wall_clock _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_a_the_age_is_main_heads_c0')
+
+    def test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_wall_clock(tmp_path):
+        # The table's commit is far in the past by the wall clock, but main has not moved past it: no fork can meet a
+        # stale table, so its age is small (gate_reach.load's clock, with main's head for the fork).
+        repo = make_repo(tmp_path, age_s=600)
+>       reach = GP.reach_age(repo, _gcfg(repo), "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:179: AttributeError
+_ test_b_past_max_age_s_no_new_launch_is_made_and_the_hold_is_said_once_per_episode _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_past_max_age_s_no_new_l0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c82360>
+capsys = <_pytest.capture.CaptureFixture object at 0x144c83f50>
+
+    def test_b_past_max_age_s_no_new_launch_is_made_and_the_hold_is_said_once_per_episode(tmp_path, monkeypatch,
+                                                                                         capsys):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        cfg = _cfg(repo)
+        now = datetime.now(timezone.utc)
+        _events(monkeypatch, _shape_of_2026_12_09(now))
+>       why = GATE.launch_hold(repo, cfg)
+              ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_gate' has no attribute 'launch_hold'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:192: AttributeError
+_________ test_b_the_run_starts_on_the_first_pass_with_none_in_flight __________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_the_run_starts_on_the_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c82d20>
+captured = []
+
+    def test_b_the_run_starts_on_the_first_pass_with_none_in_flight(tmp_path, monkeypatch, captured):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        _events(monkeypatch, _shape_of_2026_12_09(now))
+        # A task is eligible: the run still starts (past max_age_s, as past full_overdue_s).
+>       assert GATE.maybe_run(repo, _cfg(repo), idle=False) is not None
+E       AssertionError: assert None is not None
+E        +  where None = <function maybe_run at 0x144b8fba0>(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_the_run_starts_on_the_f0/proj'), {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...}, idle=False)
+E        +    where <function maybe_run at 0x144b8fba0> = GATE.maybe_run
+E        +    and   {'allow': [], 'branch': 'main', 'cadence': [], 'candidacy_headers': ('Spend', 'Network', 'Framework layer served'), ...} = _cfg(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_the_run_starts_on_the_f0/proj'))
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:218: AssertionError
+__________ test_b_launches_resume_once_the_scheduled_run_is_on_record __________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_launches_resume_once_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c1de50>
+
+    def test_b_launches_resume_once_the_scheduled_run_is_on_record(tmp_path, monkeypatch):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        _events(monkeypatch, _shape_of_2026_12_09(now) + [_gate(now - timedelta(minutes=5), "s2",
+                                                                site=GP.CALL_SITE_SCHEDULED)])
+>       assert GATE.launch_hold(repo, _cfg(repo)) is None
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch_gate' has no attribute 'launch_hold'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:227: AttributeError
+_________ test_b_a_table_the_planner_cannot_read_holds_as_a_stale_one __________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_b_a_table_the_planner_can0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c811c0>
+
+    def test_b_a_table_the_planner_cannot_read_holds_as_a_stale_one(tmp_path, monkeypatch):
+        # coverage_map_missing makes every plan full, as coverage_map_stale does; the run records a missing table.
+        repo = make_repo(tmp_path, age_s=None)
+        gcfg = _gcfg(repo)
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:237: AttributeError
+_ test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[pass-extra0] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_c_a_scheduled_run_of_any_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c80d10>
+captured = [], outcome = 'pass', extra = {}
+
+    @pytest.mark.parametrize("outcome, extra", [
+        ("pass", {}),                                   # the gate passed and the re-record was `not_recorded`
+        ("fail", {}),                                   # the gate was red: no table is written
+        ("timeout", {}),
+    ])
+    def test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age(
+            tmp_path, monkeypatch, captured, outcome, extra):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        events = _shape_of_2026_12_09(now) + [_gate(now - timedelta(hours=1), "s2", site=GP.CALL_SITE_SCHEDULED,
+                                                     outcome=outcome, **extra)]
+        gcfg = _gcfg(repo)
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:259: AttributeError
+_ test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[fail-extra1] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_c_a_scheduled_run_of_any_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c839e0>
+captured = [], outcome = 'fail', extra = {}
+
+    @pytest.mark.parametrize("outcome, extra", [
+        ("pass", {}),                                   # the gate passed and the re-record was `not_recorded`
+        ("fail", {}),                                   # the gate was red: no table is written
+        ("timeout", {}),
+    ])
+    def test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age(
+            tmp_path, monkeypatch, captured, outcome, extra):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        events = _shape_of_2026_12_09(now) + [_gate(now - timedelta(hours=1), "s2", site=GP.CALL_SITE_SCHEDULED,
+                                                     outcome=outcome, **extra)]
+        gcfg = _gcfg(repo)
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:259: AttributeError
+_ test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[timeout-extra2] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_c_a_scheduled_run_of_any_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144c83110>
+captured = [], outcome = 'timeout', extra = {}
+
+    @pytest.mark.parametrize("outcome, extra", [
+        ("pass", {}),                                   # the gate passed and the re-record was `not_recorded`
+        ("fail", {}),                                   # the gate was red: no table is written
+        ("timeout", {}),
+    ])
+    def test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age(
+            tmp_path, monkeypatch, captured, outcome, extra):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        events = _shape_of_2026_12_09(now) + [_gate(now - timedelta(hours=1), "s2", site=GP.CALL_SITE_SCHEDULED,
+                                                     outcome=outcome, **extra)]
+        gcfg = _gcfg(repo)
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:259: AttributeError
+__ test_c_past_full_every_s_since_that_run_the_tables_age_makes_it_due_again ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_c_past_full_every_s_since0')
+
+    def test_c_past_full_every_s_since_that_run_the_tables_age_makes_it_due_again(tmp_path):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
+        now = datetime.now(timezone.utc)
+        gcfg = _gcfg(repo)
+        events = [_gate(now - timedelta(seconds=gcfg["full_every_s"] + 60), "s2", site=GP.CALL_SITE_SCHEDULED,
+                        outcome="pass"), _gate(now - timedelta(hours=1), "m3")]
+>       reach = GP.reach_age(repo, gcfg, "main")
+                ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:275: AttributeError
+_ test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before[False-True] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_d_a_project_with_no_recor0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144cf0e30>
+captured = [], record = False, cmap = True
+
+    @pytest.mark.parametrize("record, cmap", [(False, True), (False, False)])
+    def test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before(tmp_path, monkeypatch, captured,
+                                                                                 record, cmap):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600 if cmap else None, record=record, cmap=cmap)
+        gcfg = _gcfg(repo)
+>       assert GP.reach_age(repo, gcfg, "main") is None
+               ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:287: AttributeError
+_ test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before[False-False] _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_d_a_project_with_no_recor1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x144cf1c10>
+captured = [], record = False, cmap = False
+
+    @pytest.mark.parametrize("record, cmap", [(False, True), (False, False)])
+    def test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before(tmp_path, monkeypatch, captured,
+                                                                                 record, cmap):
+        repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600 if cmap else None, record=record, cmap=cmap)
+        gcfg = _gcfg(repo)
+>       assert GP.reach_age(repo, gcfg, "main") is None
+               ^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_plan' has no attribute 'reach_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:287: AttributeError
+__ test_status_shows_the_tables_recorded_commit_and_age_beside_the_full_gate ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-13/test_status_shows_the_tables_r0')
+
+    def test_status_shows_the_tables_recorded_commit_and_age_beside_the_full_gate(tmp_path):
+        repo = make_repo(tmp_path, age_s=DAY + 3600)
+>       got = S._reach_table_age(repo, _cfg(repo))
+              ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute '_reach_table_age'
+
+tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py:307: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_a_the_table_past_full_every_s_makes_the_run_due_on_a_pass_with_none_in_flight
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_a_a_table_younger_than_full_every_s_is_not_due_by_its_age
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_wall_clock
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_b_past_max_age_s_no_new_launch_is_made_and_the_hold_is_said_once_per_episode
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_b_the_run_starts_on_the_first_pass_with_none_in_flight
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_b_launches_resume_once_the_scheduled_run_is_on_record
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_b_a_table_the_planner_cannot_read_holds_as_a_stale_one
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[pass-extra0]
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[fail-extra1]
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age[timeout-extra2]
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_c_past_full_every_s_since_that_run_the_tables_age_makes_it_due_again
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before[False-True]
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before[False-False]
+FAILED tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py::test_status_shows_the_tables_recorded_commit_and_age_beside_the_full_gate
+14 failed in 3.05s
