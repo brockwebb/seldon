@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-038-R48
+date: '2026-12-09'
+decided_by: cc:6a3b2a0e
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_sel168r_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md
+- tests/test_sel164_foreign_spec_modified.py
+- factory filing 7e62621f (cc_tasks/2026-12-03_filing_from_factory_a_registered_tasks_exclusive_and_touches_can_be_changed_only_by_editing_its_spec.md)
+reason: 'SEL-168R answering factory filing 7e62621f as ruled by SEL-152 (filing 1): 11 merges refused spec_modified on a file the blocked branch never touched (DIAG-007; SQ-186 at 6,382 s; REVIEW-011-F1 at 7,091 s). Items 1 and 2 declined. Prior art: githooks(5) pre-receive protected paths; Shore 2004 fail fast.'
+amendment:
+  clause: every registered task's spec, at the editing branch's merge
+  text: 'Amendment sel168r.1 (docs/design/AD-038_ADDENDUM_sel168r_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md): the merge round, beside the own-file spec_modified check, reads every cc_tasks/ .md file the branch wrote other than its own, looks each up by source file among registered tasks once per round, and blocks foreign_spec_modified, naming each file and task, when the file''s spec region at the tip matches none of its registered hashes (legacy: whole-file) and differs from main''s; findings appends, RESULTs, ADDENDUM files and unregistered files merge; an unreadable graph blocks foreign_spec_unread. Amendment sel168r.2: the Prior art advice (registration and seldon go''s backlog listing) says to give the line in an ADDENDUM file or by supersede and re-file, never by editing the registered file; the listing reads the task''s addenda.'
+written_by: seldon decision 0.1.0
+provisional_id: 1b1133702d7dc53e82638d13ce2c2d835be6335eccd0acc3b40ea1c35bd761e7
