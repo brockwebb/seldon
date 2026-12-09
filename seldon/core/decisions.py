@@ -453,10 +453,27 @@ class Register:
         return sorted(self.pending_path.glob("*.yaml"))
 
     def verify(self) -> list[str]:
-        """Every finding about files the command did not write, or []."""
-        return self._verify_chain() + self._verify_pending()
+        """Every finding about files the command did not write, or [].
 
-    def _verify_pending(self) -> list[str]:
+        SEL-155: the chain is read once, and both checks use that read. `_verify_pending` used to parse every chain
+        file again, so a branch holding a pending record paid two whole-register parses on every register read (the
+        dispatcher's config load reads the register through `qc.parallel_records`)."""
+        chain = self._read_chain()
+        return self._verify_chain(chain) + self._verify_pending(chain)
+
+    def _read_chain(self) -> list[tuple[Path, str, Any, yaml.YAMLError | None]]:
+        """`(path, raw, data, error)` for every chain file, in seq order: `data` is None when the file is not YAML,
+        and `error` is the parse error then."""
+        out = []
+        for p in self.files():
+            raw = p.read_text(encoding="utf-8")
+            try:
+                out.append((p, raw, yaml.safe_load(raw), None))
+            except yaml.YAMLError as exc:
+                out.append((p, raw, None, exc))
+        return out
+
+    def _verify_pending(self, chain: list | None = None) -> list[str]:
         """The pending records' own checks (LOOP-001 Part B): name, canonical bytes, provisional id, shape, and no
         create of an id the chain or an earlier pending record already created. A pending record the chain already
         holds (its provisional id is there; a rebase re-adds the file main's numbering removed) is not a finding:
@@ -467,8 +484,7 @@ class Register:
             return out
         created: set[str] = set()
         numbered: set[str] = set()
-        for p in self.files():
-            data = _load_quiet(p)
+        for _p, _raw, data, _err in (self._read_chain() if chain is None else chain):
             if not isinstance(data, dict):
                 continue
             if event_form(data) == "DecisionRecord":
@@ -530,20 +546,17 @@ class Register:
                 out[data["provisional_id"]] = data.get("seq")
         return out
 
-    def _verify_chain(self) -> list[str]:
+    def _verify_chain(self, chain: list | None = None) -> list[str]:
         out: list[str] = []
         prev = CHAIN_START
-        for n, p in enumerate(self.files(), 1):
+        for n, (p, raw, data, err) in enumerate(self._read_chain() if chain is None else chain, 1):
             rel = p.relative_to(self.root).as_posix()
             m = _FILE_RE.match(p.name)
             if not m:
                 out.append(f"{rel}: the name is not <seq>_<id-slug>_<event>.yaml")
                 continue
-            raw = p.read_text(encoding="utf-8")
-            try:
-                data = yaml.safe_load(raw)
-            except yaml.YAMLError as exc:
-                out.append(f"{rel}: not YAML ({exc})")
+            if err is not None:
+                out.append(f"{rel}: not YAML ({err})")
                 prev = None
                 continue
             if not isinstance(data, dict):

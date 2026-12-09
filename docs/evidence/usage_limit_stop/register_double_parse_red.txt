@@ -1,0 +1,5 @@
+        whose settle bound then failed SEL-155's gate under load. One parse serves both checks; the findings are unchanged
+        assert reg.verify() == []
+>       assert reads == {p.name: 1 for p in chain}, reads
+E       AssertionError: {'00001_proj-r-1_accept.yaml': 2}
+E       assert {'00001_proj-...cept.yaml': 2} == {'00001_proj-...cept.yaml': 1}

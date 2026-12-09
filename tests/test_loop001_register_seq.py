@@ -103,6 +103,30 @@ def test_a_branch_writes_its_record_unnumbered(repo):
         reg.number()
 
 
+def test_verify_on_a_branch_with_a_pending_record_reads_each_chain_file_once(repo, monkeypatch):
+    """SEL-155: `_verify_pending` parsed every chain file again after `_verify_chain` had, so a branch holding a pending
+    record paid a second whole-register parse on every register read (the dispatcher's config load reads it through
+    `qc.parallel_records`): 2,875 extra parses and 14.6 s in one run of
+    `tests/test_sel098_optimistic_launch.py::test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge`,
+    whose settle bound then failed SEL-155's gate under load. One parse serves both checks; the findings are unchanged
+    (the tests above and `tests/test_sel042_verify_pending_and_name_limit.py`)."""
+    wt = repo.parent / "wt-a"
+    _accept(wt, "R-2", 7, "The multiple stays as a reported number under a control chart.")
+    reg = dr.Register("proj", wt)
+    chain = set(reg.files())
+    reads: dict = {}
+    real = Path.read_text
+
+    def counting(self, *a, **k):
+        if self in chain:
+            reads[self.name] = reads.get(self.name, 0) + 1
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(Path, "read_text", counting)
+    assert reg.verify() == []
+    assert reads == {p.name: 1 for p in chain}, reads
+
+
 def test_two_branches_merge_in_sequence_and_take_consecutive_seqs(repo):
     wa, wb = repo.parent / "wt-a", repo.parent / "wt-b"
     _accept(wa, "R-2", 7, "The multiple stays as a reported number under a control chart.")
