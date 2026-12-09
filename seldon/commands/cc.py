@@ -748,6 +748,13 @@ def _commit_registered_file(
     return head.stdout.strip(), None
 
 
+#: SEL-198 (filing 6414b62a, SEL-152 ruling "Filing 5"): what a registration says when its store is sealed outside the
+#: tree (`event_store.placement: common_dir`, SEL-096, AD-040-R1). `_commit_registration_lines` returns
+#: `store_not_in_tree` by design there; no store line is in the tree, so c7 has nothing to refuse and the c7 warning
+#: would be false. The CLI and MCP replies both print this line.
+SEALED_STORE_LINE = "event lines: in the sealed store (AD-040-R1), nothing to commit"
+
+
 def _commit_registration_lines(project_dir: Path, config: dict, rel_path: str, task_id: str,
                                store_before: dict, own_ids: set) -> dict:
     """Commit the event-store lines this registration wrote, path-scoped, through the hooks (DESK-002 Part B).
@@ -1879,6 +1886,8 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     record_commit = _commit_registration_lines(project_dir, config, rel_path, artifact_id, store_before, own_ids)
     if record_commit.get("committed"):
         say(f"  event lines committed: {record_commit.get('commit')}")
+    elif record_commit.get("reason") == "store_not_in_tree":
+        say(f"  {SEALED_STORE_LINE}")
     elif record_commit.get("reason") not in ("untracked", "nothing_to_commit", "clean"):
         say(f"Warning: this registration's event lines were NOT committed ({record_commit.get('reason')}"
             f"{': ' + ', '.join(record_commit['foreign_events']) if record_commit.get('foreign_events') else ''}"

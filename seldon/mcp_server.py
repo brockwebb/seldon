@@ -224,8 +224,9 @@ def _commit_append(project_dir: str, tool: str) -> str | None:
         return f"  (event store not committed: {type(exc).__name__}: {exc})"
     if outcome.get("committed"):
         return f"  committed {outcome.get('commit')} — {outcome.get('message')}"
+    # SEL-198: `store_not_in_tree` (AD-040-R1) has no line in the tree to commit, so "the next pass commits it" is false.
     if outcome.get("reason") in (None, "clean", "untracked", "nothing_to_commit",
-                                 "no_dispatch_block"):
+                                 "no_dispatch_block", "store_not_in_tree"):
         return None
     return (f"  event store NOT committed ({outcome['reason']}); "
             f"the standing dispatcher's next pass commits it")
@@ -1732,6 +1733,9 @@ def seldon_cc_register(
     rc = outcome.get("record_commit") or {}
     if rc.get("committed"):
         lines.append(f"  event lines committed: {rc.get('commit')}")
+    elif rc.get("reason") == "store_not_in_tree":
+        from seldon.commands.cc import SEALED_STORE_LINE   # SEL-198: not a c7 risk; the store is sealed (AD-040-R1)
+        lines.append(f"  {SEALED_STORE_LINE}")
     elif rc.get("reason") not in (None, "untracked", "nothing_to_commit", "clean"):
         lines.append(f"  event lines NOT committed ({rc['reason']}"
                      f"{': ' + ', '.join(rc['foreign_events']) if rc.get('foreign_events') else ''}); "
