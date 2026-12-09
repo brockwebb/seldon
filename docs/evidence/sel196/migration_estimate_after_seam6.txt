@@ -1,0 +1,9 @@
+suite now (SEL-186): 10194 test-s, 29.5 min at 5.75
+non-scaffold 3013; moves 1084 / 1286 s (of which >=0.5 s: 284 / 1260 s); two-claim 340 / 3669 s; wiring+adapter 155 / 2225 s
+retire share p = 0.33, 95 % Wilson 0.14 to 0.61
+central (p = 0.33, seam 2 and 3 mid, no hidden carriers): 7183 test-s = 20.8 min
+best (p at its upper bound, seams 2 and 3 high, no hidden carriers): 5906 test-s = 17.1 min
+worst (p at its lower bound, seams 2 and 3 low, half the big 'moves' seconds stay): 8787 test-s = 25.5 min
+SEL-188R's 'kept' row, re-based (p = 0, seams 2 and 3 mid): 8406 test-s = 24.4 min
+SEL-188R's 'retired' row, re-based (p = 1, seams 2 and 3 mid): 4737 test-s = 13.7 min
+suite now (after seams 2-5, estimated): 9345 to 9874 test-s = 27.1 to 28.6 min

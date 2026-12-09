@@ -11,6 +11,8 @@ case $key in
   all) files="$REC tests/test_dispatch_serial_transcript.py";;
   allrule) files="$REC tests/test_dispatch_serial_transcript.py tests/test_gate_record_rule.py";;
   rule) files="tests/test_gate_record_rule.py";;
+  recrule) files="$REC tests/test_gate_record_rule.py";;
+  transcript) files="tests/test_dispatch_serial_transcript.py";;
   *) echo "unknown key $key"; exit 2;;
 esac
 for b in "$@"; do

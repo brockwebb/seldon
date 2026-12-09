@@ -12,7 +12,8 @@ tests over 0.5 s.
 
 Every row's seconds are SEL-186's (the newest whole-suite JUnit, seam 1 landed).
 
-Usage: python migration_estimate.py <sel188 data dir> <SEL-186 junit.xml>
+Usage: python migration_estimate.py <sel188 data dir> <SEL-186 junit.xml> [<retired> <decided>]
+The optional pair replaces 2 and 8 (after seam 6: 4 and 12).
 """
 import collections
 import json
@@ -37,6 +38,8 @@ def wilson(k, n):
 
 
 data_dir, junit = sys.argv[1:3]
+if len(sys.argv) > 4:
+    RETIRED, DECIDED = int(sys.argv[3]), int(sys.argv[4])
 rows = json.load(open(os.path.join(data_dir, "all.json")))
 root = ET.parse(junit).getroot()
 suite = root.find("testsuite") if root.tag == "testsuites" else root
@@ -74,7 +77,7 @@ def end(p_retire, seam2, seam3, moves_stay_share):
 
 
 cases = {
-    "central (p = 0.25, seam 2 and 3 mid, no hidden carriers)": end(p, sum(SEAM2) / 2, sum(SEAM3) / 2, 0.0),
+    f"central (p = {p:.2f}, seam 2 and 3 mid, no hidden carriers)": end(p, sum(SEAM2) / 2, sum(SEAM3) / 2, 0.0),
     "best (p at its upper bound, seams 2 and 3 high, no hidden carriers)": end(p_hi, SEAM2[1], SEAM3[1], 0.0),
     "worst (p at its lower bound, seams 2 and 3 low, half the big 'moves' seconds stay)":
         end(p_lo, SEAM2[0], SEAM3[0], 0.5),

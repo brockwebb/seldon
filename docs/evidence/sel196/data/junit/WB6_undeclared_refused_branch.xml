@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="204.007" timestamp="2026-12-08T20:38:25.647593-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]" time="179.996"><failure message="AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 615 identical leading characters in diff, use -v to show&#10;    cks=0&#10;  + reconcile: 1 event line(s) of kept .claude/worktrees/t1 union-merged into seldon_events.jsonl (merge_blocked; task completed)&#10;  + GRAPH SAYS COMPLETED for &lt;HEX-1&gt;, whose branch did not merge&#10;  + MERGE BLOCKED &lt;HEX-1&gt; (pass_unre [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6665/popen-gw2/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x147d564e0&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x12226afc0&gt;
+dispatch_extra = {'max_parallel': 1}
+
+    @pytest.mark.parametrize("dispatch_extra", [{},
+[... trimmed by SEL-196 trim_junit.py from 2108 chars]</failure></testcase><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]" time="179.543"><failure message="AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 615 identical leading characters in diff, use -v to show&#10;    cks=0&#10;  + reconcile: 1 event line(s) of kept .claude/worktrees/t1 union-merged into seldon_events.jsonl (merge_blocked; task completed)&#10;  + GRAPH SAYS COMPLETED for &lt;HEX-1&gt;, whose branch did not merge&#10;  + MERGE BLOCKED &lt;HEX-1&gt; (pass_unre [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6665/popen-gw0/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x13ed3f380&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x107dc6b10&gt;
+dispatch_extra = {}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel":
+[... trimmed by SEL-196 trim_junit.py from 2091 chars]</failure></testcase></testsuite></testsuites>

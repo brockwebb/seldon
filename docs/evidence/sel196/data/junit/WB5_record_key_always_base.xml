@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="228.147" timestamp="2026-12-08T20:19:55.896693-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]" time="206.284"><failure message="assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 18416 identical leading characters in diff, use -v to show&#10;  - _gate&quot;}, &quot;linked_by_session&quot;: [], &quot;regated&quot;: false, &quot;undeclared_writes&quot;: [&quot;out/t1.txt&quot;]}, &quot;mode&quot;: &quot;worktree&quot;, &quot;model_receipt&quot;: {&quot;cli_version&quot;: &quot;9.9.9&quot;, &quot;effort&quot;: &quot;medium&quot;, &quot;lock_resolved_on&quot;: &quot;2026-10-09&quot;, &quot;ok&quot;: true, &quot;requested&quot;: &quot;claude-opus-5-5&quot;, &quot; [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6648/popen-gw0/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16815ec60&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x16818bc50&gt;
+dispatch_extra = {'max_parallel': 1}
+
+    @pytest.mark.parametrize("dispatch_extra", [{},
+[... trimmed by SEL-196 trim_junit.py from 2047 chars]</failure></testcase><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]" time="204.984"><failure message="assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 18416 identical leading characters in diff, use -v to show&#10;  - _gate&quot;}, &quot;linked_by_session&quot;: [], &quot;regated&quot;: false, &quot;undeclared_writes&quot;: [&quot;out/t1.txt&quot;]}, &quot;mode&quot;: &quot;worktree&quot;, &quot;model_receipt&quot;: {&quot;cli_version&quot;: &quot;9.9.9&quot;, &quot;effort&quot;: &quot;medium&quot;, &quot;lock_resolved_on&quot;: &quot;2026-10-09&quot;, &quot;ok&quot;: true, &quot;requested&quot;: &quot;claude-opus-5-5&quot;, &quot; [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6648/popen-gw1/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x13f66e510&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1065ec380&gt;
+dispatch_extra = {}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel":
+[... trimmed by SEL-196 trim_junit.py from 2030 chars]</failure></testcase><testcase classname="tests.test_sel024_gate_record" name="test_no_declaration_merges_as_today" time="72.640"><failure message="AssertionError: {'base': '33624ea5ded4d3f25308d258bc3aebdff14a8461', 'branch': 'worktree-sel024_undeclared', 'child_session_id': '55f97c8e-4445-44e4-ad52-7035506e2c9b', 'classifier_blocks': 0, ...}&#10;assert ('merged' == 'merged'&#10;  &#10;    merged and 'gate_record' not in {'attempts': 1, 'commit': '19ef35eca0c96b6f20e7ba15b3baece1fed3d50d', 'discarded_ignored': [], 'gate': {'exit_code': 0... 'd6b0021b-dc [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6648/popen-gw2/test_no_declaration_merges_as_0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x17eb4e4e0&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 1573 chars]</failure></testcase></testsuite></testsuites>

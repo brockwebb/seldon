@@ -1,0 +1,1 @@
+SEL-196: tests/test_gate_record_rule.py alone, serial, quiet machine (after every break and seed run ended): 22 passed in 1.04 s of wall (collection and imports); every call 0.00 s at pytest's two-decimal --durations (each under 0.005 s).

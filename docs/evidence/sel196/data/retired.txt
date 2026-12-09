@@ -1,0 +1,3 @@
+# SEL-196: whole-pass tests retired (AD-041-R5)
+test_sel024_gate_record::test_fixture_a_tip_without_a_record_is_refused[none-no_line]
+test_sel024_gate_record::test_no_declaration_merges_as_today

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="218.547" timestamp="2026-12-08T20:20:03.927568-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]" time="185.355"><failure message="AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 615 identical leading characters in diff, use -v to show&#10;    cks=0&#10;  + reconcile: 1 event line(s) of kept .claude/worktrees/t1 union-merged into seldon_events.jsonl (merge_blocked; task completed)&#10;  + GRAPH SAYS COMPLETED for &lt;HEX-1&gt;, whose branch did not merge&#10;  + MERGE BLOCKED &lt;HEX-1&gt; (pass_unre [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6649/popen-gw1/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x127f82c00&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1222f71d0&gt;
+dispatch_extra = {'max_parallel': 1}
+
+    @pytest.mark.parametrize("dispatch_extra", [{},
+[... trimmed by SEL-196 trim_junit.py from 2108 chars]</failure></testcase><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]" time="185.703"><failure message="AssertionError: assert '## pass: t1 ...t3 proposed\n' == '## pass: t1 ...t3 proposed\n'&#10;  &#10;  Skipping 615 identical leading characters in diff, use -v to show&#10;    cks=0&#10;  + reconcile: 1 event line(s) of kept .claude/worktrees/t1 union-merged into seldon_events.jsonl (merge_blocked; task completed)&#10;  + GRAPH SAYS COMPLETED for &lt;HEX-1&gt;, whose branch did not merge&#10;  + MERGE BLOCKED &lt;HEX-1&gt; (pass_unre [... trimmed]">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6649/popen-gw0/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x17e95ef60&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x17e9369f0&gt;
+dispatch_extra = {}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel":
+[... trimmed by SEL-196 trim_junit.py from 2091 chars]</failure></testcase><testcase classname="tests.test_sel024_gate_record" name="test_no_declaration_merges_as_today" time="61.687"><failure message="AssertionError: {'base': '7714a590304427b6cc4b1c66bd2890a91a654078', 'branch': 'worktree-sel024_undeclared', 'child_session_id': 'ff57bae9-7612-48ec-be79-f1b53965870b', 'classifier_blocks': 0, ...}&#10;assert ('merge_blocked' == 'merged'&#10;  &#10;  - merged&#10;  + merge_blocked)">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6649/popen-gw2/test_no_declaration_merges_as_0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x137f6f2c0&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 1340 chars]</failure></testcase></testsuite></testsuites>

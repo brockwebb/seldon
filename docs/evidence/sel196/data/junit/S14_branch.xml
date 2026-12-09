@@ -1,0 +1,592 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="109" failures="10" skipped="0" tests="210" time="40.238" timestamp="2026-12-08T20:51:19.085563-05:00" hostname="HexagonMBP.local"><testcase classname="tests.test_gate_record_computed_limit" name="test_a_pass_that_prints_nothing_for_longer_than_the_stall_interval_is_stopped_as_stalled" time="1.395" /><testcase classname="tests.test_sel024_gate_record" name="test_absent_or_none_asks_for_no_record" time="0.283" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[yes-mapping]" time="0.001" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad1-missing]" time="0.001" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad2-repository-relative]" time="0.025" /><testcase classname="tests.test_sel024_gate_record" name="test_a_newer_fail_for_the_same_tree_is_not_a_pass" time="1.494" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[bash x.sh -c pytest-default]" time="0.309" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[bash x.sh -c pytest-seldon_declared]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[sh -c &quot;cd .. &amp;&amp; pytest&quot;-default]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[sh -c &quot;cd .. &amp;&amp; pytest&quot;-seldon_declared]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[grep -e x cc_tasks/2026-11-30_x_RESULT.md-default]" time="0.002" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad3-positive]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[grep -e x cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]" time="0.001" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad4-requires]" time="0.009" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad5-unrunnable_exits]" time="0.002" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad6-unknown]" time="0.001" /><testcase classname="tests.test_sel024_gate_record" name="test_a_malformed_declaration_refuses_at_load[bad7-branch_line]" time="0.001" /><testcase classname="tests.test_sel024_gate_record" name="test_a_declaration_loads_and_parses_again_unchanged" time="0.304" /><testcase classname="tests.test_sel024_gate_record" name="test_a_pass_line_covers_the_commit_it_names_and_the_ledger_commit_on_top" time="1.445" /><testcase classname="tests.test_gate_record_computed_limit" name="test_a_pass_that_keeps_printing_is_not_stopped_by_the_stall_bound" time="4.659" /><testcase classname="tests.test_sel024_gate_record" name="test_a_line_naming_an_unknown_commit_covers_nothing" time="0.720" /><testcase classname="tests.test_sel024_gate_record" name="test_a_code_change_after_the_record_is_a_tree_nobody_recorded" time="0.732" /><testcase classname="tests.test_sel024_gate_record" name="test_a_gate_with_ruff_absent_is_unrunnable_and_names_it" time="0.020" /><testcase classname="tests.test_sel024_gate_record" name="test_a_missing_module_and_a_declared_exit_are_unrunnable" time="0.139" /><testcase classname="tests.test_sel024_gate_record" name="test_declared_tree_paths_scope_what_a_pass_covers" time="1.426" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --version-default]" time="3.249"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --version-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --co -q-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --co -q-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest-watch-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest-watch-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[bash x.sh -c pytest-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env PYTHONPATH=. /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-default]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env PYTHONPATH=. /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -m dotenv -f .env run -- env PYTHONPATH=. /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider -k it-default]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -m dotenv -f .env run -- env PYTHONPATH=. /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider -k it-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider &amp;&amp; /opt/anaconda3/bin/python -m pytest tests/test_it.py -q -p no:cacheprovider'-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider &amp;&amp; /opt/anaconda3/bin/python -m pytest tests/test_it.py -q -p no:cacheprovider'-seldon_declared]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[bash -o pipefail -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider'-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[bash -o pipefail -c '/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider'-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q -p no:cacheprovider -o console_output_style=classic-default]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q -p no:cacheprovider -o console_output_style=classic-seldon_declared]" time="0.007"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run --full-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run --full-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q --collect-only -p no:cacheprovider-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q --collect-only -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --fixtures -p no:cacheprovider-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --fixtures -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --markers -p no:cacheprovider-default]" time="0.003"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --markers -p no:cacheprovider-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -V-default]" time="0.020"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -V-seldon_declared]" time="0.019"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -qV-default]" time="0.009"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -qV-seldon_declared]" time="0.016"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -hq-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest -hq-seldon_declared]" time="0.005"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --help-default]" time="0.009"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --help-seldon_declared]" time="0.007"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --setup-plan -p no:cacheprovider-default]" time="0.008"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --setup-plan -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_gate_record_computed_limit" name="test_a_heartbeat_that_repeats_the_same_count_is_not_progress" time="1.109" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --setup-only -p no:cacheprovider-default]" time="0.009"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ --setup-only -p no:cacheprovider-seldon_declared]" time="0.014"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --cache-show -p no:cacheprovider-default]" time="0.018"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --cache-show -p no:cacheprovider-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider -o addopts=--co-default]" time="0.007"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider -o addopts=--co-seldon_declared]" time="0.006"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider --override-ini addopts=--co-default]" time="0.004"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider --override-ini addopts=--co-seldon_declared]" time="0.012"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env PYTEST_ADDOPTS=--co pytest tests/ -p no:cacheprovider-default]" time="0.011"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env PYTEST_ADDOPTS=--co pytest tests/ -p no:cacheprovider-seldon_declared]" time="0.011"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest {green}/tests -q -p no:cacheprovider-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest {green}/tests -q -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest ../../green/proj/tests -q -p no:cacheprovider-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_gate_record_computed_limit" name="test_a_declared_progress_file_that_keeps_changing_is_progress" time="4.239" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest ../../green/proj/tests -q -p no:cacheprovider-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel024_gate_record" name="test_fixture_a_tip_with_a_record_merges" time="7.774"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw1/test_fixture_a_tip_with_a_reco0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a07b200&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 5797 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/../../../green/proj/tests -q -p no:cacheprovider-default]" time="0.005"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/../../../green/proj/tests -q -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env -C ../../green/proj /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[env -C ../../green/proj /opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --rootdir={green} {green}/tests -q -p no:cacheprovider-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest --rootdir={green} {green}/tests -q -p no:cacheprovider-seldon_declared]" time="0.034"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate plan-default]" time="0.011"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate plan-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate main-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate main-seldon_declared]" time="0.038"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[bash x.sh -c pytest-seldon_declared]" time="4.084"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run --help-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c &quot;cd .. &amp;&amp; pytest&quot;-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c &quot;cd .. &amp;&amp; pytest&quot;-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon gate run --help-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon verify-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -e x cc_tasks/2026-11-30_x_RESULT.md-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -e x cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[seldon verify-seldon_declared]" time="0.003"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q -p no:cacheprovider-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[true &amp;&amp; pytest tests/-default]" time="0.006"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -q -p no:cacheprovider-seldon_declared]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[true &amp;&amp; pytest tests/-seldon_declared]" time="0.008"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -m pytest tests/ -q -p no:cacheprovider-seldon_declared]" time="0.006"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[echo ok &amp;&amp; seldon verify-default]" time="0.029"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[echo ok &amp;&amp; seldon verify-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[python -m pytest tests/ -qx -p no:cacheprovider-default]" time="0.004"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -q pytest cc_tasks/2026-11-30_x_RESULT.md-default]" time="0.007"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[python -m pytest tests/ -qx -p no:cacheprovider-seldon_declared]" time="0.005"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider || true'-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[grep -q pytest cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider || true-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c 'true &amp;&amp; /opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c 'true &amp;&amp; /opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider'-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[pytest tests/ -p no:cacheprovider || true-seldon_declared]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider || true'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider | cat'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider | cat'-seldon_declared]" time="0.002"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c 'PYTEST_ADDOPTS=--co /opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider'-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c 'PYTEST_ADDOPTS=--co /opt/anaconda3/bin/python -m pytest tests/ -p no:cacheprovider'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest $(echo --co) tests/ -p no:cacheprovider'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[make test-seldon_declared]" time="0.014"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[sh -c '/opt/anaconda3/bin/python -m pytest $(echo --co) tests/ -p no:cacheprovider'-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -c 'print(1)'-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel024_gate_record" name="test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line" time="4.198"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw1/test_fixture_branch_line_disca0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a07b200&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 5928 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[test -f cc_tasks/2026-11-30_x_RESULT.md-default]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[test -f cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[/opt/anaconda3/bin/python -c 'print(1)'-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_corpus_holds_accepted_forms_under_each_template_set" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[cat cc_tasks/2026-11-30_x_RESULT.md-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[pytest --version]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[pytest --co -q]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_gate_record_computed_limit" name="test_the_stall_interval_is_config_with_a_stated_default" time="0.004" /><testcase classname="tests.test_gate_record_computed_limit" name="test_without_a_limit_run_is_todays_timeout_only_pass" time="1.017" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[cat cc_tasks/2026-11-30_x_RESULT.md-seldon_declared]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[seldon gate plan]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[python -m pytest tests/ -q -p no:cacheprovider -n 6-True]" time="0.035" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/x.py::test_y -q-True]" time="0.003" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ -k 'a or b' -m 'not slow' -W error -r a-True]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ -k 'a or b' -c pytest.ini-False]" time="0.003" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ -c /dev/null-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ -pno:cacheprovider-True]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ --rootdir=..-False]" time="0.006" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ --pyargs seldon-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest tests/ --fixtures-per-test-False]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytest -- --co-True]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[seldon gate run --task abc-False]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[seldon gate run --version-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[seldon gate-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[pytestx tests/-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[/usr/local/bin/pytest tests/-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env -S 'pytest tests/'-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env --chdir=.. pytest tests/-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env -i PATH=/usr/bin pytest tests/-False]" time="0.002" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env -i NEO4J_URI=x pytest tests/-True]" time="0.004" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env -i FOO=1 pytest tests/-False]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[dotenv list-False]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_a_launcher_the_reading_cannot_follow_is_read_as_itself" time="0.002" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_evidence_commands_default_and_validation" time="3.437"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0/test_sel076_part_a_evidence_co0')
+
+    def test_sel076_part_a_evidence_commands_default_and_validation(tmp_path):
+        assert D.load_evidence_commands(None) == D.DEFAULT_EVIDENCE_COMMANDS == (("pytest",),)
+        assert D.load_evidence_commands(["uv run pytest", "seldon gate run
+[... trimmed by SEL-196 trim_junit.py from 6176 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_every_accepted_check_passes_green_and_fails_on_a_planted_red_tree[make test-default]" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[pytest {green}/tests -q]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[sh -c &quot;cd .. &amp;&amp; pytest&quot;]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_refused_forms_pass_on_the_red_tree_or_run_none_of_it[env PYTEST_ADDOPTS=--co pytest tests/]" time="0.001"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/py.../yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def trees(tmp_path_factory) -&gt; dict:
+        """Two trees, `&lt;root&gt;/green/proj` and `&lt;root&gt;/red/proj
+[... trimmed by SEL-196 trim_junit.py from 5968 chars]</error></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[python -m dotenv -f &quot;$SELDON_PRIMARY_CHECKOUT/.env&quot; run -- env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k &quot;sel076 and part_a&quot;-False]" time="0.002" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_allow_list_reads_the_executed_argv_word_for_word[env PYTHONPATH=. python -m pytest tests/ -q -p no:cacheprovider -k 'sel076 and part_a'-True]" time="0.045" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_gate_reading_counts_only_allow_listed_passing_checks" time="0.010" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_a_line_read_from_a_gate_recorded_event_is_recorded_as_that_event" time="0.666" /><testcase classname="tests.test_gate_record_computed_limit" name="test_record_pass_runs_the_command_under_the_computed_limit_and_records_the_looks" time="5.903"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw3/test_record_pass_runs_the_comm0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x17ed215b0&gt;
+
+    def test_record_pass_runs_the_command_under_the_computed_limit_and_records_the_looks(tmp_path, monkeypatch):
+        from seldon.commands import dispatch_worktree as W
+      
+[... trimmed by SEL-196 trim_junit.py from 5902 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_a_line_the_ledger_holds_is_still_a_ledger_commit" time="0.691" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_a_read_line_naming_no_event_is_refused_as_evidence" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_research_domain_names_the_new_kind" time="0.178" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_retired_regular_expressions_key_is_refused_loud" time="4.718"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw0/test_sel076_part_a_the_retired0')
+
+    def test_sel076_part_a_the_retired_regular_expressions_key_is_refused_loud(tmp_path):
+&gt;       p = make_project(tmp_path, dispatch_extra={"evidential_checks": [r"pytest\b"]})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[... trimmed by SEL-196 trim_junit.py from 5554 chars]</failure></testcase><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[no_key]" time="6.149"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2/test_max_parallel_1_reproduces0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a1effe0&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x14feec5f0&gt;
+dispatch_extra = {}
+
+    @pytest.mark.parametrize("dispatch_extra", [{}, {"max_parallel":
+[... trimmed by SEL-196 trim_junit.py from 6203 chars]</failure></testcase><testcase classname="tests.test_sel024_gate_record" name="test_fixture_a_tip_without_a_record_is_refused[fail-recorded_fail]" time="5.315"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw1/test_fixture_a_tip_without_a_r0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a07b200&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 7069 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_seldon_declares_its_gate_not_its_graph_check" time="0.082" /><testcase classname="tests.test_dispatch_serial_transcript" name="test_max_parallel_1_reproduces_the_recorded_serial_transcript[max_parallel_1]" time="4.339"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw2/test_max_parallel_1_reproduces1')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a1effe0&gt;
+clean_test_db = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x16a1e1b50&gt;
+dispatch_extra = {'max_parallel': 1}
+
+    @pytest.mark.parametrize("dispatch_extra", [{},
+[... trimmed by SEL-196 trim_junit.py from 6220 chars]</failure></testcase><testcase classname="tests.test_gate_record_rule" name="test_no_line_is_no_line" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_code_change_after_the_record_is_a_tree_nobody_recorded" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_newer_fail_for_the_same_tree_is_not_a_pass" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_newer_pass_after_a_fail_covers" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_line_naming_an_unknown_commit_decides_nothing_and_an_older_line_still_can" time="0.000" /><testcase classname="tests.test_gate_record_rule" name="test_the_newest_line_for_the_tip_tree_decides_and_a_line_for_another_tree_is_passed_over" time="0.000" /><testcase classname="tests.test_gate_record_rule" name="test_a_read_line_is_newer_than_the_ledger_and_names_its_event" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_the_rule_is_what_gate_record_coverage_answers" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_the_command_runs_only_for_an_uncovered_tip_and_a_caller_that_may_run_it[cov0-True-False]" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_the_command_runs_only_for_an_uncovered_tip_and_a_caller_that_may_run_it[cov1-False-False]" time="0.000" /><testcase classname="tests.test_gate_record_rule" name="test_the_command_runs_only_for_an_uncovered_tip_and_a_caller_that_may_run_it[cov2-True-True]" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_the_command_runs_only_for_an_uncovered_tip_and_a_caller_that_may_run_it[cov3-False-False]" time="0.000" /><testcase classname="tests.test_gate_record_rule" name="test_a_covered_tip_merges_as_it_is_and_nothing_ran" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_without_a_run_a_tree_whose_last_run_could_not_run_the_gate_is_gate_unrunnable" time="0.042" /><testcase classname="tests.test_gate_record_rule" name="test_without_a_run_a_tree_whose_last_run_failed_is_pass_unrecorded_naming_that_run" time="0.002" /><testcase classname="tests.test_gate_record_rule" name="test_without_a_run_and_with_no_run_recorded_the_record_is_deferred_to_the_pass" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_gate_that_could_not_run_is_gate_unrunnable_and_never_a_pass" time="0.045" /><testcase classname="tests.test_gate_record_rule" name="test_a_run_that_left_anything_uncommitted_blocks_naming_the_paths" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_run_whose_line_does_not_cover_the_new_tip_is_pass_unrecorded[recorded_fail-False]" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_run_whose_line_does_not_cover_the_new_tip_is_pass_unrecorded[no_line-None]" time="0.039" /><testcase classname="tests.test_gate_record_rule" name="test_a_run_whose_line_covers_the_new_tip_merges_the_new_tip" time="0.011" /><testcase classname="tests.test_sel024_gate_record" name="test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle" time="4.329"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw1/test_fixture_a_gate_with_ruff_0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a07b200&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 6762 chars]</failure></testcase><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest --version-default]" time="0.005" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest --version-seldon_declared]" time="0.002" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest --co -q-default]" time="0.000" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest --co -q-seldon_declared]" time="0.002" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest-watch-default]" time="0.001" /><testcase classname="tests.test_sel076_part_a" name="test_sel076_part_a_the_reported_forms_are_no_evidence[pytest-watch-seldon_declared]" time="0.001" /><testcase classname="tests.test_gate_record_rule" name="test_a_pass_line_covers_a_tip_that_differs_from_its_commit_by_the_ledger_and_housekeeping_only" time="0.672" /><testcase classname="tests.test_sel024_gate_record" name="test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concurrent_filing" time="2.907"><failure message="subprocess.CalledProcessError: Command '['git', 'commit', '-q', '-m', 'init']' returned non-zero exit status 1.">tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6675/popen-gw1/test_fixture_a_regate_whose_ga0')
+neo4j_driver = &lt;neo4j._sync.driver.BoltDriver object at 0x16a07b200&gt;
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['reso
+[... trimmed by SEL-196 trim_junit.py from 6362 chars]</failure></testcase><testcase classname="tests.test_gate_record_computed_limit" name="test_with_history_above_timeout_s_a_pass_longer_than_timeout_s_and_under_the_limit_passes" time="3.032" /><testcase classname="tests.test_gate_record_computed_limit" name="test_with_no_history_timeout_s_bounds_the_pass_exactly_as_before" time="1.103" /><testcase classname="tests.test_gate_record_computed_limit" name="test_the_limit_reads_only_the_same_commands_history_in_this_repository" time="0.004" /><testcase classname="tests.test_gate_record_computed_limit" name="test_the_round_limit_is_the_stop_gates_limit_with_the_stall_interval_as_its_gap_stop" time="0.747" /></testsuite></testsuites>

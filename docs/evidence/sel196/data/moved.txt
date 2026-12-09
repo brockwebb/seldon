@@ -1,0 +1,10 @@
+# SEL-196: the nine load tests, moved in process
+test_sel024_gate_record::test_a_declaration_loads_and_parses_again_unchanged
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[yes-mapping]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad1-missing]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad2-repository-relative]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad3-positive]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad4-requires]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad5-unrunnable_exits]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad6-unknown]
+test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad7-branch_line]
