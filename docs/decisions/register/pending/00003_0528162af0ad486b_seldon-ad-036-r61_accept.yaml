@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-036-R61
+date: '2026-12-09'
+decided_by: cc:f577432d
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md:79: AD-036-R61'
+- cc_tasks/2026-12-05_filing_from_factory_the_operator_wants_one_thing_called_library_factor.md
+reason: 'SEL-201: AD-036 ADDENDUM 29; factory filing f8637fd8; operator 2026-12-05 13:25 EST "Library is supposed to be the ONE thing. Anything else is merged into it or renamed."; factory other_libraries.md row 5 adopted'
+kind: decision
+status: accepted
+statement: The graph arm's block is `prior_art.graphs`; a block naming both `graphs` and `library` is refused at load, naming both; a block naming only `library` is read as `graphs` until `seldon.yaml` is switched by SEL-202, which waits until both the current and the previous seldon release read `graphs`
+source:
+  path: docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md
+  lines:
+  - 79
+  - 84
+  sha256: feedd53ea35e90433de34558305f997ededafcacd5b6569ccf8945ca280fa6c3
+  text: |-
+    - **AD-036-R61. The graph arm's block is `prior_art.graphs`; a block naming both `graphs` and `library` is refused at load, naming both; a block naming only `library` is read as `graphs` until `seldon.yaml` is switched by SEL-202, which waits until both the current and the previous seldon release read `graphs`.**
+      Why: every consumer takes seldon's block by `ref`, and the release promoted on 2026-12-08 (`7b04458e`) requires
+      `library` (`_REQUIRED` in `prior_art.py`), so switching the key in this commit would make that release refuse every
+      consumer's prior-art block until promotion, and again on a rollback. Reading either word first and writing the new
+      one later is the deprecation order of section 2. A block naming both is refused because the two would be one block
+      under two names, and which one governs would be a guess.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md
+  anchor: AD-036-R61
+consumer:
+- seldon/core/prior_art.py
+- cc_tasks/2026-12-09_SEL-202_seldon_yaml_names_the_graph_arms_block_prior_art_graphs_once_the_release_reads_it.md
+- cc_tasks/2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm.md
+written_by: seldon decision 0.1.0
+provisional_id: 0528162af0ad486bd1bec353ee0dbdfc04ad9304027e32d1ef6f7ee4044d3c2b

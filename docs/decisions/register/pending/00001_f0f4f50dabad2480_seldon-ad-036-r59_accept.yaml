@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-036-R59
+date: '2026-12-09'
+decided_by: cc:f577432d
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md:68: AD-036-R59'
+- cc_tasks/2026-12-05_filing_from_factory_the_operator_wants_one_thing_called_library_factor.md
+reason: 'SEL-201: AD-036 ADDENDUM 29; factory filing f8637fd8; operator 2026-12-05 13:25 EST "Library is supposed to be the ONE thing. Anything else is merged into it or renamed."; factory other_libraries.md row 5 adopted'
+kind: decision
+status: accepted
+statement: 'The prior-art arm that searches built graph indexes is the graph arm: `seldon prior-art search --graphs`, the MCP tool''s `arm: graphs`, and the query log''s `arm: graphs`; `--library` (and the arm name `library`) is refused in one line naming `--graphs` and this ruling, and every line seldon prints for the arm names it the graph arm or "Graphs:", never "Library"'
+source:
+  path: docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md
+  lines:
+  - 68
+  - 71
+  sha256: feedd53ea35e90433de34558305f997ededafcacd5b6569ccf8945ca280fa6c3
+  text: |-
+    - **AD-036-R59. The prior-art arm that searches built graph indexes is the graph arm: `seldon prior-art search --graphs`, the MCP tool's `arm: graphs`, and the query log's `arm: graphs`; `--library` (and the arm name `library`) is refused in one line naming `--graphs` and this ruling, and every line seldon prints for the arm names it the graph arm or "Graphs:", never "Library".**
+      Why: the operator's ruling that "Library" names one thing, factory's Library. A refused old flag, rather than a
+      silent alias, is what moves a session's habit and every script that calls it (factory `fac75_library_search.py`)
+      onto the new name; it names the new flag, so the move costs one read. `--graph NAME` (pick one graph) is unchanged.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md
+  anchor: AD-036-R59
+consumer:
+- seldon/commands/prior_art.py
+- seldon/mcp_server.py
+- seldon/core/filing_look.py
+- cc_tasks/2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm.md
+written_by: seldon decision 0.1.0
+provisional_id: f0f4f50dabad2480f783448a35f1214ccef467f4fa544972a164a085c2032251

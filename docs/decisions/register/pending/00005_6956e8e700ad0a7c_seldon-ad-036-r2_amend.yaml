@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R2
+date: '2026-12-09'
+decided_by: cc:f577432d
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_29_the_library_arm_is_renamed_the_graph_arm_and_every_library_receipt_keeps_verifying.md:92: Amendment 29.2'
+- cc_tasks/2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm.md
+reason: 'SEL-201: AD-036 ADDENDUM 29; factory filing f8637fd8; operator 2026-12-05 13:25 EST "Library is supposed to be the ONE thing. Anything else is merged into it or renamed."; factory other_libraries.md row 5 adopted'
+amendment:
+  clause: re-runs each library query against the named release
+  text: each graph receipt, in either word, is re-run against the release it names, as before. (AD-036 ADDENDUM 29, amendment 29.2).
+  by: seldon:AD-036-R59
+written_by: seldon decision 0.1.0
+provisional_id: 6956e8e700ad0a7c4d2636e41c07d1df6465a0461e6bd2592b002c6f8ac4e8d5
