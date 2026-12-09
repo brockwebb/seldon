@@ -1,0 +1,18 @@
+SEL-197 test runs, 2026-12-09, worktree branch worktree-snuggly-forging-seahorse (seldon imported from the worktree).
+
+Red, on the base (returns.py unchanged), the new file:
+  $ /opt/anaconda3/bin/python -m pytest tests/test_return_prefix_skips_coordination_lane.py -q -p no:cacheprovider
+  3 failed, 2 passed in 5.27s
+  (failed: the lane-majority case, the every-prefix-in-the-lane case and the malformed-lane case; the two passing are
+  the no-lane case and the explicit --prefix case, which keep today's answer by design)
+
+Green, on the branch:
+  $ /opt/anaconda3/bin/python -m pytest tests/test_return_prefix_skips_coordination_lane.py -q -p no:cacheprovider
+  5 passed in 6.02s
+
+  $ python -m dotenv -f $SELDON_PRIMARY_CHECKOUT/.env run -- python -m pytest tests/test_sel065_seven_filings.py -q -p no:cacheprovider
+  32 passed in 73.69s (0:01:13)
+
+Also run (they reach returns.py through AD-036-R18 returns):
+  $ ... -m pytest tests/test_sel074_four_filings.py tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py -q -p no:cacheprovider
+  21 passed in 75.15s (0:01:15)

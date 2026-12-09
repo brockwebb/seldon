@@ -588,14 +588,42 @@ def _prefix_for(answered: Answered, prefix: Optional[str], driver=None, database
     return tok.prefix
 
 
+def _consumer_lane(answered: Answered) -> Optional[dict]:
+    """The consumer's `dispatch.coordination_lane`, loaded as its dispatcher loads it; None when it declares none.
+
+    A malformed lane is refused, not read as no lane: the consumer's dispatcher refuses the same block, and reading it
+    as absent would put the vote back on the prefix this rule exists to skip (SEL-197)."""
+    from seldon.config import load_project_config
+    from seldon.core import lane as L
+    cfg = load_project_config(Path(answered.root))
+    try:
+        return L.load_lane(((cfg or {}).get("dispatch") or {}).get(L.LANE_KEY))
+    except L.LaneConfigError as exc:
+        raise ReturnError(f"{answered.project}'s seldon.yaml: {exc}; fix it or pass --prefix") from exc
+
+
 def _consumer_prefix(answered: Answered, driver, database: Optional[str]) -> str:
+    """The prefix most of the consumer's numbered tasks carry, among those its coordination lane does not match.
+
+    AD-036-R58 (SEL-197, filing ccb65b31): a return is build work, and a lane task's branch may change only the lane's
+    `writes` (AD-038-R41), so a return numbered into the lane is refused `lane_wrote_outside` at its merge. factory's
+    check-ins (`OODA-`, its lane `^OODA-\\d+`) come to outnumber its build tasks (`FAC-`), and OODA-306's return did all
+    its work and was refused. A prefix is in the lane when the pattern matches `<PREFIX>-1`, the name a task of that
+    prefix carries (`lane.is_lane` reads the graph name the same way)."""
     from collections import Counter
 
+    from seldon.core import lane as L
     from seldon.core.numbering import graph_holders
     counts = Counter(h.token.prefix for h in graph_holders(driver, database)) if driver is not None else Counter()
     if not counts:
         raise ReturnError(f"{answered.project}'s graph holds no numbered task to read its prefix from; pass --prefix")
-    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+    lane = _consumer_lane(answered)
+    voted = [p for p, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if not L.is_lane(f"{p}-1", lane)]
+    if not voted:
+        raise ReturnError(f"every prefix {answered.project}'s numbered tasks carry ({', '.join(sorted(counts))}) is in "
+                          f"its coordination lane ({lane['name_pattern']}), whose branches may change only "
+                          f"{lane['writes']}; pass --prefix with the prefix its build tasks use (AD-036-R58)")
+    return voted[0]
 
 
 def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, rel_path: str,

@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R58
+date: '2026-12-08'
+decided_by: cc:a829a0d7
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_28_a_return_never_takes_a_prefix_the_consumers_coordination_lane_matches.md:33: AD-036-R58'
+- cc_tasks/2026-12-05_filing_from_factory_a_return_takes_the_majority_prefix_which_in_factory_is_the_coordination_lanes_ooda.md
+reason: 'SEL-197: AD-036 ADDENDUM 28, AD-036-R58; factory filing ccb65b31; lane_wrote_outside seen 7 times (OODA-030, -039, -049, -051, -306, -318, -325)'
+kind: decision
+status: accepted
+statement: A return numbered without `--prefix` takes the prefix most of the consumer's numbered tasks carry among those its `dispatch.coordination_lane.name_pattern` does not match, a prefix being in the lane when the pattern matches `<PREFIX>-1`; when every prefix is in the lane the return is refused and names `--prefix`; a consumer with no lane keeps R18's majority; a malformed lane is refused, never read as no lane
+source:
+  path: docs/design/AD-036_ADDENDUM_28_a_return_never_takes_a_prefix_the_consumers_coordination_lane_matches.md
+  lines:
+  - 33
+  - 37
+  sha256: 889485b098050ab041d140d36064580a3934b88a89f9b3f0732bd88e5cefd27d
+  text: |-
+    - **AD-036-R58. A return numbered without `--prefix` takes the prefix most of the consumer's numbered tasks carry among those its `dispatch.coordination_lane.name_pattern` does not match, a prefix being in the lane when the pattern matches `<PREFIX>-1`; when every prefix is in the lane the return is refused and names `--prefix`; a consumer with no lane keeps R18's majority; a malformed lane is refused, never read as no lane.**
+      Why: a return is build work, and a lane branch may change only the lane's `writes` (AD-038-R41), so a return
+      numbered into the lane cannot merge. The lane is loaded as the consumer's dispatcher loads it (`lane.load_lane`). A
+      malformed lane is refused because its dispatcher refuses the same block, and reading it as absent would put the vote
+      back on the prefix this rule skips.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_28_a_return_never_takes_a_prefix_the_consumers_coordination_lane_matches.md
+  anchor: AD-036-R58
+consumer:
+- seldon/core/returns.py
+- cc_tasks/2026-12-09_SEL-197_a_return_never_takes_a_prefix_the_consumer_s_coordination_lane_matches.md
+written_by: seldon decision 0.1.0
+provisional_id: 94ed6ae8495147cea7d6ca94e5d72252ecea5e6b95837074bb61e8662b9b7f5d

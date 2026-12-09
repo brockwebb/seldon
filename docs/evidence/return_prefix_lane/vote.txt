@@ -1,0 +1,8 @@
+consumer: /Users/brock/GitHub/factory (graph seldon-factory)
+coordination_lane.name_pattern: ^OODA-\d+
+       FAC   348  lane matches FAC-1: False
+      OODA   341  lane matches OODA-1: True
+      DIAG    20  lane matches DIAG-1: False
+    REVIEW    17  lane matches REVIEW-1: False
+vote before SEL-197 (majority prefix): FAC
+vote after SEL-197 (majority prefix the lane does not match): FAC
