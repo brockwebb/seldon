@@ -27,6 +27,29 @@ after (`tools/count2.py`, "factory tree changed by the run: False").
 2. **`line_started_classes.txt` was written after this session filed its two fixes**, so the class shows 5 fixes
    there. Before the filings the lookup said 3 (`fix_lines_and_lookups.txt`, written before).
 
+3. **`pass_log_refusals_since_12_06.txt` did not read squiddy or ai-readiness-kg.** `tools/passlog.py` opens
+   `logs/seldon_dispatch.log` in each repository, and those two name their pass logs `squiddy_dispatch.log` and
+   `airkg_dispatch.log`. Its three repositories (seldon, critical-thinking-ai, factory) were read correctly.
+   `relaunch/tools/passlog2.py` reads every repository's pass log by its own name.
+
+## The third launch's reads (`relaunch/`)
+
+The files above are the second launch's (2026-12-09, 06:50Z to 07:08Z), whose merge a red whole-suite gate blocked.
+The third launch carried them over unchanged and read the record again between 22:58Z and 23:12Z the same day.
+Scripts are in `relaunch/tools/`; `keep2.py` and `keep3.py` ran them. Each output's first line is the command.
+
+| File | What it is |
+|---|---|
+| `relaunch/pass_log_runs_every_repository.txt` | every run of consecutive passes that refused a task `dirty_tree` since 2026-12-01, from each repository's pass log under its own name, beside the `dispatch_stuck` events its store holds for the run: nine runs, eight with their events (56) and squiddy's with none |
+| `relaunch/episode_9_squiddy.txt` | episode E9: SQ-206's station events, squiddy's passes by hour on 2026-12-09, the commits that carried the store's lines, and the settings that make its pass serial |
+| `relaunch/dead_holders.txt` | every supervisor that died under a task on record, by repository, beside whether that repository's pass is serial with no lane |
+| `relaunch/stores_still_tracked_and_open_cut_over_tasks.txt` | which repositories still track `seldon_events.jsonl`, and every open task that names the event store's cut-over |
+| `relaunch/states_of_the_fixes_and_lookup.txt` | the state at 23:04Z of every fix and diagnosis the RESULT names, and the register's lookup as it then answered |
+| `relaunch/factory_passes_that_evaluated.txt` | `tools/evaluated.py` again: 62 evaluated factory passes from the stop's lift to 22:50Z, none refused |
+| `relaunch/stuck_events_summary.txt` | `tools/stuck.py` again: still 140 events |
+| `relaunch/exclude_files.txt` | when four repositories' `.git/info/exclude` gained a `.DS_Store` line (what ended E8) |
+| `relaunch/sel211_as_registered.txt` | the third fix's registration events |
+
 ## One reading of the measuring rule (DIAG-002's lesson)
 
 `count_rows_reason_dirty_tree.csv` says who ended each refusal. Laid beside the commits, two rows groups are misread:

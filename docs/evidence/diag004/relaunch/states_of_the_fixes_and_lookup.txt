@@ -1,0 +1,39 @@
+$ python tools/states.py
+(exit 0)
+
+
+seldon (events.jsonl):
+  cb65b632 | completed since 2026-12-05T20:21:01Z | RESULT on primary: True | last finish: merged | 2026-12-05_SEL-149_a_filing_whose_commit_did_not_happen_leaves_no_registered_uncommitted_file_and_th
+  d1ad3ae7 | completed since 2026-12-06T08:06:53Z | RESULT on primary: True | last finish: merged | 2026-12-05_SEL-153_the_dispatchers_record_commits_wait_for_a_held_index_as_a_filings_commit_does_sin
+  398f9a95 | in_progress since 2026-12-09T22:55:42Z | RESULT on primary: False | last finish: merge_blocked (regate_red) | 2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only
+  d301941f | accepted since 2026-12-09T15:24:36Z | RESULT on primary: False | last finish: session_failed | 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only
+  4c10239a | proposed since 2026-12-09T07:05:08Z | RESULT on primary: False |  | 2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_waits_for_a_held_index_as_the
+  3ecfeeb6 | proposed since 2026-12-09T18:55:37Z | RESULT on primary: False |  | 2026-12-09_filing_from_factory_a_serial_projects_dead_supervisor_is_never_reaped_and_its_launch_line
+
+factory (events.jsonl):
+  000205ed | completed since 2026-12-06T17:52:56Z | RESULT on primary: False |  | 2026-12-01_filing_from_seldon_the_event_store_cut_over_in_every_repository_after_sel096
+  1d6f8630 | withdrawn since 2026-12-06T17:16:28Z | RESULT on primary: False |  | 2026-12-06_DIAG-018_why_the_failure_class_kind_stuck_dirty_tree_task_or_design_wri_recurs_diagnosed_
+  e5e311c8 | completed since 2026-12-06T17:52:56Z | RESULT on primary: True | last finish: merged | 2026-12-06_FAC-321_factorys_event_store_leaves_the_working_tree_by_the_cut_over_seldon_built
+  e4a13d0e | completed since 2026-12-09T15:28:32Z | RESULT on primary: True | last finish: merged | 2026-12-09_FAC-330_the_tick_writes_and_commits_the_grants_and_its_own_for_operator_items
+  7540b7cb | proposed since 2026-12-09T07:06:50Z | RESULT on primary: False |  | 2026-12-09_FAC-339_a_refusal_s_fix_line_is_counted_in_the_class_its_failure_events_are_in
+  76109584 | proposed since 2026-12-09T08:33:54Z | RESULT on primary: False |  | 2026-12-09_FAC-341_the_event_store_cut_over_is_judged_on_48_hours_of_passes_that_evaluated_and_claud
+
+factory `failure_classes.py lookup` now:
+$ failure_classes.py lookup kind:refused:dirty_tree --repo seldon (exit 0)
+  class: keys: kind:refused:dirty_tree | sfv: none (a deterministic naming rule in the register's code, the paper's INC-006 boundary) [stated by factory:FAC-339]; none (two processes meeting on git's index lock, a concurrency fault and not a fault o) [stated by seldon:SEL-206]
+  instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 5 (seldon:SEL-153, factory:FAC-321, factory:FAC-330, seldon:SEL-206, factory:FAC-339); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+  fixes: 5 (seldon:SEL-153, factory:FAC-321, factory:FAC-330, seldon:SEL-206, factory:FAC-339); 482,802 tokens over 4 days
+  cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+  since the cause: 0 instances, 0 fixes (before it: 0 instances, 2 fixes)
+$ failure_classes.py lookup dirty_tree --repo seldon (exit 0)
+  class: keys: kind:refused:dirty_tree | sfv: none (a deterministic naming rule in the register's code, the paper's INC-006 boundary) [stated by factory:FAC-339]; none (two processes meeting on git's index lock, a concurrency fault and not a fault o) [stated by seldon:SEL-206]
+  instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 5 (seldon:SEL-153, factory:FAC-321, factory:FAC-330, seldon:SEL-206, factory:FAC-339); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+  fixes: 5 (seldon:SEL-153, factory:FAC-321, factory:FAC-330, seldon:SEL-206, factory:FAC-339); 482,802 tokens over 4 days
+  cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+  since the cause: 0 instances, 0 fixes (before it: 0 instances, 2 fixes)
+$ failure_classes.py lookup kind:stuck:dirty_tree:other --repo seldon (exit 0)
+  class: keys: kind:stuck:dirty_tree:other | sfv: unclassed
+  instances: 11 in 10 task(s), 2026-10-12 to 2026-12-08; seen before a fix filed now: 10 (seldon:MODEL-002, seldon:SEC-001, squiddy:SUITE-001, factory:FAC-04, factory:FAC-09, factory:FAC-73, factory:FAC-75, factory:FAC-161, ...); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can mis
+  fixes: 0 (); 0 tokens over 57 days
+  cause not stated: no fix's line names a cause with a record; diagnoses: seldon:DIAG-005; its lessons disposition since 2026-11-29: rule: the tracked log a build in the primary writes (logs/fac40_index_build.log; not the whole of logs/, REVIEW-004 F-06) joins seldon.yaml desktop_commit.paths, so i
+  count since: no cause yet; 11 instances and 0 fixes so far

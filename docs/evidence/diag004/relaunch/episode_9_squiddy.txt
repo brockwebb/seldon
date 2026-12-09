@@ -1,0 +1,79 @@
+$ python tools/episode9.py
+(exit 0)
+
+store: /Users/brock/GitHub/squiddy/seldon_events.jsonl (in the working tree: True, symlink: False)
+git tracks seldon_events.jsonl in squiddy: True
+
+1. SQ-206's station events on 2026-12-09 (store line | time | type | actor | what):
+  14959 | 2026-12-09T03:45:10Z | artifact_created | desktop | {"from_state": "None", "to_state": "proposed"}
+  14968 | 2026-12-09T03:45:41Z | recall_listed | desktop | {}
+  14969 | 2026-12-09T03:46:11Z | filing_look_listed | desktop | {}
+  14994 | 2026-12-09T03:52:56Z | artifact_state_changed | dispatcher | {"from_state": "proposed", "to_state": "accepted"}
+  14995 | 2026-12-09T03:52:56Z | artifact_updated | dispatcher | {"claimed_by": "dispatcher:HexagonMBP.local:73184"}
+  14996 | 2026-12-09T03:52:56Z | artifact_state_changed | dispatcher | {"from_state": "accepted", "to_state": "in_progress"}
+  14997 | 2026-12-09T03:53:07Z | dispatch_launched | dispatcher | {"branch": "None", "claimed_by": "dispatcher:HexagonMBP.local:73184", "worktree": "None"}
+  14998 | 2026-12-09T03:53:14Z | session_identity | dispatcher | {}
+  14999 | 2026-12-09T03:53:26Z | dispatch_worktree_named | dispatcher | {"branch": "worktree-delegated-weaving-bee", "worktree": ".claude/worktrees/delegated-weaving-bee"}
+  15000 | 2026-12-09T18:54:06Z | artifact_updated | cc | {"block_reason": "supervisor lost: OODA-358 (factory) found SQ-206's session log ending mid-tool-call at 2026-12-09T14:07:51Z wi"}
+  15001 | 2026-12-09T18:54:06Z | artifact_state_changed | cc | {"from_state": "in_progress", "to_state": "blocked"}
+  15002 | 2026-12-09T18:55:01Z | artifact_updated | cc | {"claimed_by": "None"}
+  15003 | 2026-12-09T18:55:01Z | dispatch_redrive | cc | {"by": "cc", "cleared_block_reason": "supervisor lost: OODA-358 (factory) found SQ-206's session log ending mid-tool-call at 2026-12-09T14:07:51Z wi"}
+  15004 | 2026-12-09T18:55:01Z | artifact_updated | cc | {"block_reason": "None"}
+  15005 | 2026-12-09T18:55:01Z | artifact_state_changed | cc | {"from_state": "blocked", "to_state": "accepted"}
+  15007 | 2026-12-09T18:59:49Z | artifact_updated | dispatcher | {"claimed_by": "dispatcher:HexagonMBP.local:43060"}
+  15008 | 2026-12-09T18:59:49Z | artifact_state_changed | dispatcher | {"from_state": "accepted", "to_state": "in_progress"}
+  15009 | 2026-12-09T18:59:54Z | dispatch_launched | dispatcher | {"branch": "None", "claimed_by": "dispatcher:HexagonMBP.local:43060", "worktree": "None"}
+  15010 | 2026-12-09T18:59:59Z | session_identity | dispatcher | {}
+  15011 | 2026-12-09T19:00:04Z | dispatch_worktree_named | dispatcher | {"branch": "worktree-warm-honking-brook", "worktree": ".claude/worktrees/warm-honking-brook"}
+  15012 | 2026-12-09T19:50:31Z | part_complete | cc | {"branch": "worktree-warm-honking-brook"}
+  15013 | 2026-12-09T19:50:39Z | stop_gate | cc | {"branch": "worktree-warm-honking-brook"}
+  15018 | 2026-12-09T19:51:05Z | register_numbered | dispatcher | {"branch": "worktree-warm-honking-brook"}
+  15019 | 2026-12-09T19:51:05Z | artifact_updated | dispatcher | {}
+  15020 | 2026-12-09T19:51:05Z | artifact_updated | dispatcher | {}
+  15021 | 2026-12-09T19:51:05Z | artifact_state_changed | dispatcher | {"from_state": "in_progress", "to_state": "completed"}
+  15022 | 2026-12-09T19:51:05Z | recall_used | dispatcher | {}
+  15023 | 2026-12-09T19:51:05Z | dispatch_finished | dispatcher | {"branch": "worktree-warm-honking-brook", "exit_code": "0", "outcome": "merged", "worktree": ".claude/worktrees/warm-honking-brook"}
+  15024 | 2026-12-09T19:51:07Z | worktree_removed | dispatcher | {"branch": "worktree-warm-honking-brook", "worktree": ".claude/worktrees/warm-honking-brook"}
+  15045 | 2026-12-09T22:30:08Z | dispatch_finished | dispatcher | {"branch": "worktree-refactored-gliding-puppy", "exit_code": "0", "outcome": "merged", "worktree": ".claude/worktrees/refactored-gliding-puppy"}
+
+   last store line written on 2026-12-09 before 18:50Z: (14999, '2026-12-09T03:53:26', 'dispatch_worktree_named')
+   dispatch_stuck events of any criterion in squiddy's store on 2026-12-09: 0
+   dispatch_held / dispatch_observed_stop events 10:00Z to 19:59Z: {}
+
+2. squiddy's pass log on 2026-12-09, by hour: fires | passes that refused dirty_tree | lease-held or in-flight lines | 'nothing evaluated'
+  00Z: 12 | 0 | 0 | 12
+  01Z: 12 | 0 | 0 | 12
+  02Z: 12 | 0 | 0 | 12
+  03Z: 10 | 0 | 0 | 9
+  14Z: 9 | 9 | 9 | 0
+  15Z: 12 | 12 | 12 | 0
+  16Z: 11 | 11 | 11 | 0
+  17Z: 12 | 12 | 12 | 0
+  18Z: 12 | 11 | 11 | 0
+  19Z: 1 | 0 | 0 | 0
+  22Z: 1 | 0 | 0 | 0
+   first line after the fire, 2026-12-09 (digits folded):
+     55 x nothing eligible (N open, N candidate(s))
+     45 x dispatch is stop_file; nothing evaluated
+     1 x N-N-NTN:N:N.N+N:N | kit record-pass Nd | record-pass Nd: no recorded pass covers it (no line for its tree, ove
+     1 x N-N-NTN:N:N.N+N:N | kit record-pass NbN | record-pass NbN: no recorded pass covers it (no line for its tree, o
+     1 x N-N-NTN:N:N.N+N:N | kit record-pass ccNdaNcNfba | record-pass ccNdaNcNfba: no recorded pass covers it (no line
+     1 x N-N-NTN:N:N.N+N:N | kit record-pass NfNbNc | record-pass NfNbNc: no recorded pass covers it (no line for its t
+   gaps of more than an hour between fires: [('2026-12-09T03:50:34Z', '2026-12-09T14:15:56Z'), ('2026-12-09T19:56:12Z', '2026-12-09T22:35:17Z')]
+   passes naming a reap or holder_gone on 2026-12-09: 0
+   refusing passes: 55, first 2026-12-09T14:15:56Z, last 2026-12-09T18:53:42Z
+   first pass after the last refusal: 2026-12-09T18:58:51Z: 2026-12-09T19:02:21.476916+00:00 | kit record-pass 746b13778059 | record-pass 746b13778059: no recorded pass covers it (no line for its tree, over sel
+
+3. squiddy commits 2026-12-09T03:50Z to 19:30Z that touched seldon_events.jsonl (the commits that ended the dirt):
+  5821177a | 2026-12-09T13:59:55-05:00 | record: limits_tried, artifact_updated, artifact_state_changed, dispatch_launched 4456f5dc — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1)
+  b1881254 | 2026-12-09T13:55:02-05:00 | cc: session_identity, dispatch_worktree_named, artifact_updated, artifact_state_changed, dispatch_redrive 4456f5dc — 8 line(s) written by seldon dispatch redrive
+  66354f12 | 2026-12-08T22:53:08-05:00 | record: dispatch_held, limits_tried, artifact_state_changed, artifact_updated, dispatch_launched 3f38eaec, 7939522d, 16c090de, 4456f5dc — 8 line(s) written by dispatcher; reconciled by the st
+  16a93d64 | 2026-12-08T22:51:24-05:00 | record: worktree_removed 8a673089 — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1)
+   (4 commit(s))
+
+4. squiddy seldon.yaml dispatch keys that decide the pass's form:
+   max_parallel: 1; coordination_lane: None; stuck thresholds: None
+
+5. last-pass record now: at 2026-12-09T22:35:25.588317Z, outcome launched, claim_in_flight False, refused [], dirty_paths []
+   .seldon/dispatch_stuck.json now: {}
+

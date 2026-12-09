@@ -1,0 +1,18 @@
+$ python tools/cutover.py
+(exit 0)
+
+repository | seldon_events.jsonl tracked by git | sealed store at .git/seldon/events.jsonl | max_parallel | lane
+  seldon | False | True | 2 | None
+  squiddy | True | False | 1 | None
+  hazbrief-mcp | True | False | 1 | None
+  ai-readiness-kg | True | False | 1 | None
+  icsp_notebook | True | False | None | None
+  arnold | False | False | 1 | None
+  aacps-ai-policy | True | False | 1 | None
+  critical-thinking-ai | True | False | 1 | None
+  factory | False | True | 1 | {'name_pattern': '^OODA-\\d+', 'slots': 1, 'writes': ['cc_tasks/**', 'for_operator/[0-9]*.md', 'for_operator/closed/[0-9]*.md']}
+
+open tasks whose file name or first 40 lines name the event store's cut-over (repository | state | file):
+  seldon | accepted | 2c1bbd23 | cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the_cut_over_seldon_b.md
+  seldon | in_progress | 398f9a95 | cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only.md
+  factory | proposed | 76109584 | cc_tasks/2026-12-09_FAC-341_the_event_store_cut_over_is_judged_on_48_hours_of_passes_that_evaluated_and_claude_md_says_it_ran.md

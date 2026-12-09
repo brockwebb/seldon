@@ -1,0 +1,14 @@
+$ python tools/dead_holders.py
+(exit 0)
+
+repository | serial, no lane | dead-holder finishes (by outcome) | supervisor_lost | hand blocks naming a lost supervisor | first .. last
+  seldon | False | {'holder_gone': 2} | 0 | 0 | 2026-12-09 .. 2026-12-09
+  squiddy | True | {} | 0 | 1 | 2026-12-09 .. 2026-12-09
+  hazbrief-mcp | True | {} | 0 | 0 | -
+  ai-readiness-kg | True | {} | 0 | 0 | -
+  icsp_notebook | True | {} | 0 | 0 | -
+  arnold | True | {} | 0 | 0 | -
+  aacps-ai-policy | True | {} | 0 | 0 | -
+  critical-thinking-ai | True | {} | 0 | 0 | -
+  factory | False | {'released_unfinished': 3} | 0 | 0 | 2026-12-01 .. 2026-12-02
+all repositories: {'holder_gone': 2, 'supervisor_lost': 0, 'hand': 1, 'released_unfinished': 3}

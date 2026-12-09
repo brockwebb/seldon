@@ -1,0 +1,6 @@
+$ python tools/station.py seldon 6289801f
+(exit 0)
+
+22994 2026-12-09T23:07:58 artifact_created cc {"answers_external": "seldon:3ecfeeb6-3516-4f7e-a577-7a1e14b8a2d6", "hash_scope": "spec", "source_commit": "ad0b297e9102a28a5bd6de9c2ee6ef1b16bbeab3", "source_file": "cc_tasks/2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_whose_supervisor_is_gone_as_the.md"}
+23007 2026-12-09T23:08:21 recall_listed cc {"hits": [{"arms": ["previous"], "date": "2026-12-09", "dead_end": false, "headline": "RESULT: SEL-208, the scheduled run on main comes due by the reach table's age, and a due run is not starved by sessio...", "id": "seldon:2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight_RES
+23008 2026-12-09T23:09:05 filing_look_listed cc {"dropped": [], "error": null, "graphs_answered": ["seldon-biblio", "library"], "hits": [{"graph": "seldon-biblio", "row": "doc_omg_sysml_v2_1#b1080:401738-402094"}, {"graph": "seldon-biblio", "row": "clark2014micropublications#b110:33413-34749"}, {"graph": "seldon-biblio", "row": "liu2024lostmiddle#b130:43425-43543"}, {"graph": "library", "row": "le

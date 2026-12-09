@@ -1,0 +1,25 @@
+$ python tools/stuck.py
+(exit 0)
+
+total dispatch_stuck dirty_tree events since the stores began: 140
+payload keys seen: [('criterion', 140), ('dirty_count', 140), ('dirty_paths', 140), ('failed', 140), ('first_seen', 140), ('name', 140), ('passes', 140), ('poll_interval_s', 140), ('source_file', 140), ('task_id', 140), ('threshold', 140), ('branch', 131), ('configured_branch', 131), ('unreconciled', 56)]
+
+repo | day | events by path class
+hazbrief-mcp | 2026-11-25 | task_or_design_write 1
+squiddy | 2026-11-26 | prior_art_ledger 1
+factory | 2026-11-27 | event_log 2
+factory | 2026-11-28 | event_log 2, graph_files 2, other 2
+factory | 2026-12-01 | event_log 5
+factory | 2026-12-02 | event_log 23, other 10
+factory | 2026-12-05 | task_or_design_write 8
+seldon | 2026-12-07 | other 8
+critical-thinking-ai | 2026-12-08 | other 2
+
+by path class, whole record and since 2026-11-25:
+  event_log: 37 (32 since 2026-11-25)
+  graph_files: 6 (2 since 2026-11-25)
+  held_copies: 2 (0 since 2026-11-25)
+  lock_file: 1 (0 since 2026-11-25)
+  other: 33 (22 since 2026-11-25)
+  prior_art_ledger: 5 (1 since 2026-11-25)
+  task_or_design_write: 56 (9 since 2026-11-25)

@@ -1,0 +1,7 @@
+$ python tools/exclude_stat.py
+(exit 0)
+
+critical-thinking-ai: .git/info/exclude last written 2026-12-08T18:26:03Z; has a .DS_Store line: True
+seldon: .git/info/exclude last written 2026-12-08T18:26:05Z; has a .DS_Store line: True
+factory: .git/info/exclude last written 2026-12-08T18:26:06Z; has a .DS_Store line: True
+squiddy: .git/info/exclude last written 2026-12-08T18:26:08Z; has a .DS_Store line: True
