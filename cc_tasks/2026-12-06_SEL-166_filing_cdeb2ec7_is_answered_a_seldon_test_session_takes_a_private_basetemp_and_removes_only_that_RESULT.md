@@ -81,3 +81,13 @@ session that was killed would leak its root permanently. This session saw it hap
 
 Nothing under `$TMPDIR/pytest-of-<user>` was removed by hand, and no process was signalled. Squiddy's copy of the
 fixture was not changed. No `for_operator` item was written.
+
+## For factory
+
+Filing `cdeb2ec7` is answered by this change once it merges. Its two questions: yes, a seldon test session now takes
+its basetemp outside the shared numbered root (`<temproot>/seldon-pytest-*/basetemp`, `tests/pytest_basetemp.py`),
+and it removes only that private root, never anything under `pytest-of-<user>`.
+
+1. Record the filing as answered by seldon SEL-166, citing this RESULT.
+2. Nothing else is asked. Seldon adopted FAC-230's owner-file prune of killed sessions' roots as well; factory already
+   has it. Squiddy's copy of the old fixture is unchanged here, because factory filed that one with squiddy.
