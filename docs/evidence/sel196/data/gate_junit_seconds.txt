@@ -1,0 +1,54 @@
+## SEL-172: 5567 tests, 18734.3 test-s
+- file tests.test_sel024_gate_record: 415.1
+- tests.test_sel024_gate_record::test_a_code_change_after_the_record_is_a_tree_nobody_recorded: 0.56 
+- tests.test_sel024_gate_record::test_a_declaration_loads_and_parses_again_unchanged: 2.74 
+- tests.test_sel024_gate_record::test_a_gate_with_ruff_absent_is_unrunnable_and_names_it: 0.02 
+- tests.test_sel024_gate_record::test_a_line_naming_an_unknown_commit_covers_nothing: 0.61 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad1-missing]: 3.38 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad2-repository-relative]: 3.16 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad3-positive]: 2.40 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad4-requires]: 2.20 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad5-unrunnable_exits]: 3.05 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad6-unknown]: 2.18 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad7-branch_line]: 3.98 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[yes-mapping]: 2.38 
+- tests.test_sel024_gate_record::test_a_missing_module_and_a_declared_exit_are_unrunnable: 0.12 
+- tests.test_sel024_gate_record::test_a_newer_fail_for_the_same_tree_is_not_a_pass: 0.70 
+- tests.test_sel024_gate_record::test_a_pass_line_covers_the_commit_it_names_and_the_ledger_commit_on_top: 0.87 
+- tests.test_sel024_gate_record::test_absent_or_none_asks_for_no_record: 0.10 
+- tests.test_sel024_gate_record::test_declared_tree_paths_scope_what_a_pass_covers: 1.03 
+- tests.test_sel024_gate_record::test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle: 35.72 
+- tests.test_sel024_gate_record::test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concurrent_filing: 69.31 
+- tests.test_sel024_gate_record::test_fixture_a_tip_with_a_record_merges: 58.72 
+- tests.test_sel024_gate_record::test_fixture_a_tip_without_a_record_is_refused[fail-recorded_fail]: 63.60 
+- tests.test_sel024_gate_record::test_fixture_a_tip_without_a_record_is_refused[none-no_line]: 35.53 
+- tests.test_sel024_gate_record::test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line: 62.46 
+- tests.test_sel024_gate_record::test_no_declaration_merges_as_today: 60.33 
+
+## SEL-186: 5592 tests, 10193.9 test-s
+- file tests.test_sel024_gate_record: 135.7
+- tests.test_sel024_gate_record::test_a_code_change_after_the_record_is_a_tree_nobody_recorded: 0.60 
+- tests.test_sel024_gate_record::test_a_declaration_loads_and_parses_again_unchanged: 2.05 
+- tests.test_sel024_gate_record::test_a_gate_with_ruff_absent_is_unrunnable_and_names_it: 0.04 
+- tests.test_sel024_gate_record::test_a_line_naming_an_unknown_commit_covers_nothing: 0.31 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad1-missing]: 1.83 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad2-repository-relative]: 1.66 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad3-positive]: 2.17 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad4-requires]: 2.30 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad5-unrunnable_exits]: 2.11 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad6-unknown]: 1.77 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[bad7-branch_line]: 1.63 
+- tests.test_sel024_gate_record::test_a_malformed_declaration_refuses_at_load[yes-mapping]: 1.72 
+- tests.test_sel024_gate_record::test_a_missing_module_and_a_declared_exit_are_unrunnable: 0.26 
+- tests.test_sel024_gate_record::test_a_newer_fail_for_the_same_tree_is_not_a_pass: 0.48 
+- tests.test_sel024_gate_record::test_a_pass_line_covers_the_commit_it_names_and_the_ledger_commit_on_top: 0.74 
+- tests.test_sel024_gate_record::test_absent_or_none_asks_for_no_record: 0.00 
+- tests.test_sel024_gate_record::test_declared_tree_paths_scope_what_a_pass_covers: 0.71 
+- tests.test_sel024_gate_record::test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle: 10.99 
+- tests.test_sel024_gate_record::test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concurrent_filing: 31.30 
+- tests.test_sel024_gate_record::test_fixture_a_tip_with_a_record_merges: 16.74 
+- tests.test_sel024_gate_record::test_fixture_a_tip_without_a_record_is_refused[fail-recorded_fail]: 13.14 
+- tests.test_sel024_gate_record::test_fixture_a_tip_without_a_record_is_refused[none-no_line]: 10.73 
+- tests.test_sel024_gate_record::test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line: 18.05 
+- tests.test_sel024_gate_record::test_no_declaration_merges_as_today: 14.34 
+
