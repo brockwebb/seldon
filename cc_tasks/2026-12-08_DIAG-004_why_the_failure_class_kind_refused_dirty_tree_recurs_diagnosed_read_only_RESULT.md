@@ -187,4 +187,4 @@ No test suite was run: the branch holds no code.
 
 ## Spend
 
-Read from the `part_complete` record for Part A; the estimate was 450k tokens.
+282,228 tokens at Part A's `part_complete` record (wall 1,209 s) against an estimate of 450k: 63 percent.
