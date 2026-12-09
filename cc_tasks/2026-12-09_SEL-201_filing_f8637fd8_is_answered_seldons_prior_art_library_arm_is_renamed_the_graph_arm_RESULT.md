@@ -98,7 +98,9 @@ the AD-036 family verify runs past the tool limit, so it ran detached and was po
 
 ## Spend
 
-Estimate 0.8M. The actual is in the `part_complete` record (see the commit after this one).
+Estimate 0.8M. Actual at Part A's `part_complete`: 243,913 tokens and 3,980 s of wall time. That is 0.30 of the
+estimate, near the build class's median actual-over-estimate of 0.313. About 14 of the 66 minutes were the AD-036
+family verify, and about 13 were the 84-file test run.
 
 ## For factory
 
