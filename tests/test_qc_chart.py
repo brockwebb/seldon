@@ -75,7 +75,8 @@ def test_station_rates_are_counted_from_the_records(tmp_path):
     out = S.chart(F.events(p), "proj", seed=[], min_points=10)
     assert out["milestone_defect_rate"] == {"k": 0, "n": 1, "rate": 0.0}
     (row,) = out["tasks"]
-    assert row["cpi"] == pytest.approx(0.5 / 0.9, 1e-3) and row["huddles"] == 1
+    # SEL-204 (AD-037-R36): the low CPI is the chart's row and opens no huddle (it opened one before).
+    assert row["cpi"] == pytest.approx(0.5 / 0.9, 1e-3) and row.get("huddles", 0) == 0 and out["huddles"] == 0
 
 
 def test_seldon_qc_chart_prints_the_five_rows(monkeypatch):

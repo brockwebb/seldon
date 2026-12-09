@@ -112,9 +112,6 @@ STOP_KINDS = ("line", "andon", "hard")
 #: `dispatch.stations` defaults. Each value's basis is stated, and each is overridable per project, so installing
 #: this build changes no config file.
 STATIONS_DEFAULTS = {
-    # AD-037-R6 (c): "CPI below 0.8 opens a huddle without stopping." No measured basis; FC-15's chart replaces it
-    # once 10 tasks exist.
-    "cpi_huddle_below": 0.8,
     # AD-037-R7: inspection costs at most 10% of the task's estimate. No measured basis; the actual share is charted.
     "inspection_reserve_share": 0.10,
     # The judgment sampler's rate with a full reserve. ASSUMPTION, inert until QC-003 calibrates a checker: no
@@ -187,6 +184,9 @@ STATIONS_DEFAULTS = {
 WITHDRAWN_KEYS = {
     "stop_hook_block_cap": "withdrawn by LOOP-001 (AD-034 ADDENDUM 04): the Stop hook lets a session go when two "
                            "consecutive rounds make no progress, not at a count; the CLI's own cap is the backstop",
+    "cpi_huddle_below": "withdrawn by SEL-204 (AD-037-R36, AD-037 ADDENDUM 15): a CPI reading is a `milestone` row for "
+                        "R8's chart and opens no huddle; the launch's spend signal is SEL-158's "
+                        "`spend_estimate_passed`",
 }
 
 #: A `**Parts:**` header's shares must sum to 1 within this. Two-decimal shares of four Parts round to within 0.01.
@@ -214,7 +214,7 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
     if unknown:
         raise StationsConfigError(f"dispatch.stations has unknown key(s) {unknown}; known: {sorted(STATIONS_DEFAULTS)}")
     out = {**STATIONS_DEFAULTS, **block}
-    for key in ("cpi_huddle_below", "inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
+    for key in ("inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
                 "check_timeout_s", "premise_wait_timeout_s"):
         v = out[key]
         # SEL-065 (factory bd6d853d): IEEE 754 NaN compares false with everything, so `nan <= 0` is False and a YAML
@@ -951,7 +951,8 @@ def floor_by_week(project_dir: Path, events: list, within_s: float, launches: in
 def cpi(parts: list, completed: list, tokens: int | None, estimate: int | None) -> dict:
     """Earned value over actual cost, both as shares of the task's estimate (AD-037-R6 c).
 
-    Earned is the planned share of the completed Parts; actual is tokens used over the estimate. CPI above 1 is
+    Earned is the planned share of the completed Parts (which Parts are complete at a reading is the caller's:
+    `complete_by`, AD-037-R36); actual is tokens used over the estimate. CPI above 1 is
     under budget. `None` when the estimate is zero or unknown, or no token has been counted: no ratio is invented."""
     shares = {p["name"]: p["share"] for p in parts}
     unknown = [c for c in completed if c not in shares]
@@ -2112,15 +2113,36 @@ def gate_reading(records: list, part_event_id: str) -> dict | None:
     return None
 
 
+def complete_by(part_records: list, record: dict) -> list:
+    """The Parts complete at `record`'s reading (AD-037-R36, SEL-204): every Part whose `part_complete` of the launch
+    carries a token count no higher than `record`'s. This is earned value at a status date (ANSI/EIA-748: the work
+    complete by the date is earned, against the actual cost through the same date), so Parts recorded together get one
+    reading. `part_records` are the launch's `part_complete` records in the order written. A record with no token count
+    has no status date and earns what was written up to it, the rule before SEL-204; its CPI is None anyway."""
+    tokens = (record.get("payload") or {}).get("tokens")
+    if tokens is None:
+        upto = part_records[:part_records.index(record) + 1]
+        return [(e.get("payload") or {}).get("part") for e in upto]
+    return [(e.get("payload") or {}).get("part") for e in part_records
+            if (e.get("payload") or {}).get("tokens") is not None and e["payload"]["tokens"] <= tokens]
+
+
 def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_interval_s: float, emit: Emit, *,
             run: Callable[..., dict] = run_check, judge: Callable[[], str] | None = None,
-            disk: Callable[[], dict] | None = None, now: datetime | None = None, band: int | None = None) -> dict:
+            disk: Callable[[], dict] | None = None, now: datetime | None = None, band: int | None = None,
+            exited: bool = False) -> dict:
     """One inspection of an in-flight task: stations (b), (c) and (d). Idempotent: every record it answers is keyed
     by the answered record's event id, so two inspectors (the holder's loop and a later pass) never answer twice.
 
     SEL-158 (factory F-079): spend past the estimate times `spend_ceiling_factor` (over the measured floor) writes
     one `spend_estimate_passed` per launch (`looks` in the result) and stops nothing; spend past `band`, the machine's
     token cap, writes the hard stop `band`. `band` None (no reference resolved) writes no spend stop.
+
+    SEL-204 (AD-037-R36): `exited` is the one inspection taken after the session has exited and before its merge
+    round (`dispatch_stations.inspect_after_exit`). It answers the milestones (c) and takes the spend look, and it
+    writes no `session_stop` of any kind and reaps nothing: the session is gone, and a stop written now would only
+    reclassify its finish (`dispatch_worktree.launch_hard_stops` and the interruption reading). First articles (b)
+    are a live loop's, so they are left to the inspections taken while the session runs.
 
     Returns what it did, and `reap`: the hard stop due for reaping, or None. Only the lease holder acts on `reap`.
     """
@@ -2141,7 +2163,7 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
     reserve = int((estimate or 0) * scfg["inspection_reserve_share"])
     judge = judge or (lambda: (_ for _ in ()).throw(RuntimeError("no checker wired")))
     out = {"task_id": task_id, "milestones": [], "first_articles": [], "stops": [], "huddles": [], "reap": None,
-           "looks": [], "band": band}
+           "looks": [], "band": band, "exited": exited}
 
     def stop(station: str, kind: str, reason: str, **extra) -> None:
         payload = {"task_id": task_id, "station": station, "kind": kind, "reason": reason, "by": "dispatcher",
@@ -2155,13 +2177,10 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
         out["huddles"].append(payload)
 
     # (c) milestones, in the order the session wrote them.
-    completed: list[str] = []
+    part_records = [e for e in records if e.get("event_type") == EVENT_PART_COMPLETE]
     spent_inspection = 0
-    for e in records:
-        if e.get("event_type") != EVENT_PART_COMPLETE:
-            continue
+    for e in part_records:
         p = e.get("payload") or {}
-        completed.append(p.get("part"))
         if e["event_id"] in answered:
             continue
         crit = part_criteria(text, p.get("part"))
@@ -2173,7 +2192,7 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
         if gate is None:
             continue
         results = gate["checks"]
-        value = cpi(parts["parts"], completed, p.get("tokens"), estimate)
+        value = cpi(parts["parts"], complete_by(part_records, e), p.get("tokens"), estimate)
         plan = judgment_plan(crit["judgments"], (reserve - spent_inspection) / reserve if reserve else 0.0,
                              scfg["judgment_sample_rate"], judge)
         defects = [r for r in results if r["outcome"] == "fail"]
@@ -2195,13 +2214,12 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
             huddle(f"check could not run at Part {p.get('part')}: `{r['command']}` exit {r['exit']}"
                    + (f" ({r['reason']}: {', '.join(r['missing'])} absent from {r['cwd']})" if extra else ""),
                    "check_unrunnable", part=p.get("part"), **extra)
-        if value["cpi"] is not None and value["cpi"] < scfg["cpi_huddle_below"]:
-            huddle(f"CPI {value['cpi']} below {scfg['cpi_huddle_below']} at Part {p.get('part')} "
-                   f"(earned {value['earned']}, actual {value['actual']})", "cpi", part=p.get("part"))
+        # SEL-204 (AD-037-R36): no CPI reading opens a huddle. The 0.8 line had no measured basis (R6 c); the reading
+        # is this milestone's row on R8's chart, and the launch's spend signal is SEL-158's `spend_estimate_passed`.
 
-    # (b) first articles.
+    # (b) first articles: a live loop's, so not after exit (SEL-204).
     declared = {fa["loop"]: fa["command"] for fa in parse_first_articles(text)}
-    for e in records:
+    for e in ([] if exited else records):
         if e.get("event_type") != EVENT_FIRST_ARTICLE or e["event_id"] in answered:
             continue
         p = e.get("payload") or {}
@@ -2253,6 +2271,9 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
                 "class": task_class(text, lp.get("source_file")), "band": band}
         emit(EVENT_SPEND_ESTIMATE_PASSED, look)
         out["looks"].append(look)
+    if exited:
+        # SEL-204 (AD-037-R36): the session is gone; no stop is written and nothing is reaped.
+        return out
     # SEL-158: the one hard spend bound, for a runaway: the band.
     if band is not None and used is not None and used > band and STOP_REASON_BAND not in hard_reasons:
         stop("dispatcher", "hard", STOP_REASON_BAND, reading={"tokens": used, "band": band, "estimate": estimate})
@@ -2810,4 +2831,7 @@ def stations_live() -> dict:
         # `SUPERVISOR_INSPECTOR`. Parallel dispatch is what R9 gates, so this reads that binding.
         "worktree": getattr(wt, "SUPERVISOR_INSPECTOR", None) is st.holder_inspector,
     }
-    return {**live, "all": all(live.values())}
+    # SEL-204 (AD-037-R36): whether both launchers take the reading after their session exits. Reported beside R9's
+    # precondition, not part of it: a reading is a row, and its absence holds no dispatch (F-079).
+    exited = getattr(wt, "SUPERVISOR_EXIT_INSPECTOR", None) is getattr(st, "inspect_after_exit", object())
+    return {**live, "all": all(live.values()), "exited": exited}

@@ -1,6 +1,7 @@
 """QC-002 Part A (AD-037-R6 c): the milestone station. A dispatched session appends `part_complete` at each Part
 boundary; the dispatcher runs that Part's `check:` criteria, computes CPI (earned value over actual cost) and records
-`milestone`. A failed check stops the session; CPI below 0.8 opens a huddle and does not stop; a task with no
+`milestone`. A failed check stops the session; CPI below 0.8 opens a huddle and does not stop (withdrawn by SEL-204,
+AD-037-R36: the reading is a row and opens no huddle); a task with no
 `**Parts:**` header is refused at registration as `parts_undeclared`.
 
 The three plants are the three tests named `test_plant_*`; each fails on the HEAD before QC-002
@@ -68,8 +69,9 @@ def test_plant_a_failing_check_at_a_part_boundary_is_a_defect_the_gate_holds(tmp
     assert r.exit_code == 0, r.output
 
 
-def test_plant_cpi_below_the_line_opens_a_huddle_and_does_not_stop(tmp_path, monkeypatch):
+def test_plant_cpi_below_the_old_line_is_a_row_and_does_not_stop(tmp_path, monkeypatch):
     # Part A is half the estimate (1M); 800k tokens spent on it: CPI 0.5 / 0.8 = 0.625.
+    # Erratum, SEL-204 (AD-037-R36): the 0.8 line is withdrawn; the reading is a `milestone` row and opens no huddle.
     p = F.make_project(tmp_path)
     F.launch(p, at=F.ago(60))
     F.write_log(p, 800_000)
@@ -82,9 +84,8 @@ def test_plant_cpi_below_the_line_opens_a_huddle_and_does_not_stop(tmp_path, mon
     _inspect(p)
     (m,) = F.events(p, S.EVENT_MILESTONE)
     assert m["payload"]["cpi"] == pytest.approx(0.625) and m["payload"]["defect"] is False
-    (h,) = F.events(p, S.EVENT_HUDDLE)
-    assert h["payload"]["opened_by"] == "cpi" and h["payload"]["cause"] is None and h["payload"]["gate"] is None
-    assert F.events(p, S.EVENT_SESSION_STOP) == [], "CPI below the line opens a huddle without stopping"
+    assert F.events(p, S.EVENT_HUDDLE) == [], "SEL-204: no CPI reading opens a huddle"
+    assert F.events(p, S.EVENT_SESSION_STOP) == [], "a low CPI never stops the session"
     r = CliRunner().invoke(main, ["dispatch", "boundary"])
     assert r.exit_code == 0, r.output
 

@@ -1,0 +1,25 @@
+E       AssertionError: [0.4, 1.0, 2.0]
+E       assert {0.4, 1.0, 2.0} == {2.0}
+E       assert (0.5 == 1.0 ± 1.0e-06
+E       TypeError: _run() got an unexpected keyword argument 'on_exit'
+E       AssertionError: {'a': True, 'all': True, 'b': True, 'c': True, ...}
+E       assert None is True
+E       AttributeError: module 'seldon.commands.dispatch_stations' has no attribute 'inspect_after_exit'
+E       TypeError: inspect() got an unexpected keyword argument 'exited'
+E       AttributeError: module 'seldon.commands.dispatch_stations' has no attribute 'inspect_after_exit'
+E       AttributeError: module 'seldon.commands.dispatch_stations' has no attribute 'inspect_after_exit'
+E       AssertionError: assert [{'actor': 'd...huddle', ...}] == []
+E       AssertionError: assert 'cpi_huddle_below' not in {'check_limit': None, 'check_timeout_s': 1800, 'cpi_huddle_below': 0.8, 'environment_ref': None, ...}
+E       AssertionError: assert 'cpi_huddle_below' not in (({'cpi_huddle_below': 0.8, 'first_article_polls': 3, 'inspection_reserve_share': 0.1, 'premise_timeouts_before_unrunnable': 3, ...}))
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_three_parts_recorded_at_one_token_count_get_one_cpi
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_a_part_recorded_at_a_lower_count_earns_only_what_was_complete_by_it
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_a_session_that_exits_right_after_its_stop_gate_has_its_milestones_before_the_merge_round
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_both_launchers_take_the_reading_after_exit
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_the_exit_inspection_waits_for_the_stations_lock_rather_than_skipping
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_the_exit_inspection_writes_no_stop_and_reaps_nothing
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_a_failing_exit_inspection_is_a_station_error_never_an_exception
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_a_second_inspection_writes_nothing
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_a_low_reading_is_a_row_and_opens_no_huddle
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_the_hand_line_is_withdrawn_and_a_config_that_carries_it_is_refused_by_name
+FAILED tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py::test_seldons_own_configuration_loads
+base: 963a00f4cb460dffadc47d3f38ba8fea2b647412 (main 8203eaa2 + Part A commits; no code change)

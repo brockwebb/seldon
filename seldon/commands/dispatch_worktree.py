@@ -96,6 +96,10 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
 #: tick also pushes (AD-038-R21) because no pass runs beside a serial session; passes run beside a supervisor and
 #: push, so the supervisor's tick does not.
 SUPERVISOR_INSPECTOR = ST.holder_inspector
+#: SEL-204 (AD-037-R36): the inspection both the supervisor and the serial holder hand `_run` as `on_exit`, so every
+#: inspected launch gets its milestones after its session exits and before `finish_session`. `stations_live()
+#: ['exited']` reads this binding.
+SUPERVISOR_EXIT_INSPECTOR = ST.inspect_after_exit
 
 
 def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session_id: str):
@@ -1145,7 +1149,9 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
                                                extra["child_session_id"]),
                   inspect_every_s=cfg["poll_interval_s"],
                   on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, task_id, reap, pid, sig),
-                  on_init=named, on_spawn=spawned)
+                  on_init=named, on_spawn=spawned,
+                  # SEL-204 (AD-037-R36): the launch's reading, after its session exits and before the merge round.
+                  on_exit=lambda: SUPERVISOR_EXIT_INSPECTOR(project_dir, cfg, task_id))
     # REVIEW-003 F-05: `_run` has waited for the session, so its pid is free for the kernel to reuse. The finish and
     # merge that follow can run for an hour; a pass that found this supervisor dead in that window would `killpg` a
     # stranger's group. Before this line the pid is the live or unreaped child, and cannot have been reused.

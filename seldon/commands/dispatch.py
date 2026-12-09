@@ -2450,7 +2450,9 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
                 inspector=inspector,
                 inspect_every_s=cfg["poll_interval_s"],
                 on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, chosen["task_id"], reap, pid, sig),
-                on_init=lambda init: W.name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"]))
+                on_init=lambda init: W.name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"]),
+                # SEL-204 (AD-037-R36): the launch's reading, after its session exits and before the merge round.
+                on_exit=lambda: W.SUPERVISOR_EXIT_INSPECTOR(project_dir, cfg, chosen["task_id"]))
     wall = round(time.monotonic() - started, 3)
     W.finish_session(project_dir, config, driver, database, domain_config, session_id, cfg,
                      chosen["task_id"], extra, code, wall, log_path, offset, spec,
@@ -3301,7 +3303,7 @@ INIT_POLL_S = 0.2
 def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
          network_allowlist: list | None = None, extra_env: dict | None = None,
          inspector=None, inspect_every_s: float | None = None, on_reap=None, on_init=None,
-         on_spawn=None) -> int:
+         on_spawn=None, on_exit=None) -> int:
     """Detached, logged, `EXIT=$?` appended.
 
     Working directory is the PROJECT ROOT, so `CLAUDE.md` loads — the exact inverse of
@@ -3319,6 +3321,10 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     (ai-readiness-kg/cc_tasks/2026-09-18_network_allowlist.md decision 2). It is stripped
     whenever the task declared no allowlist, so an inherited list can never license a `none`
     task's fetches: the helper that reads it refuses to run when it is unset.
+
+    SEL-204 (AD-037-R36): `on_exit`, when given, is called once after the session has exited
+    and before `_run` returns, so before the caller's `finish_session` (the merge round). It is
+    the stations' inspection after exit (`dispatch_stations.inspect_after_exit`), which is total.
     """
     # SEL-054 (AD-038-R43): a board token in the dispatcher's own environment is no session's identity; a session gets
     # only the one minted for it (`extra_env`).
@@ -3372,6 +3378,8 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
         fh.write(f"\nEXIT={returncode}\n")
     # SEL-115 Part B: the Bash egress the tool gate cannot read, read from this session's log against its header.
     _read_egress(project_dir, log_path, start, child_session_id, network_allowlist)
+    if on_exit is not None:
+        on_exit()
     return returncode
 
 

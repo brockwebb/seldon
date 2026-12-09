@@ -66,15 +66,19 @@ def _lease_dir(project_dir: Path, cfg: dict) -> Path:
 # ----------------------------------------------------------------------------------------- dispatcher side
 
 def inspect_in_flight(project_dir: Path, cfg: dict, task_id: str, holder: bool, now: datetime | None = None,
-                      run=S.run_check) -> dict:
+                      run=S.run_check, exited: bool = False) -> dict:
     """One inspection of `task_id` under the stations lock. Returns `stations.inspect`'s result, or
     `{"skipped": ...}` when another inspector holds the lock. Every record the inspection writes is appended to
-    `events` as well as the store, so the reap reads what was just written."""
+    `events` as well as the store, so the reap reads what was just written.
+
+    SEL-204 (AD-037-R36): `exited` is the inspection after the session's exit (`inspect_after_exit`). It waits for
+    the lock rather than skipping: the other inspector's is one pass, and this reading is the launch's last chance
+    before its merge round."""
     lock_path = _lease_dir(project_dir, cfg) / STATIONS_LOCK
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with lock_path.open("a+") as fh:
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX if exited else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return {"task_id": task_id, "skipped": "another inspector holds the stations lock", "reap": None}
         try:
@@ -93,7 +97,7 @@ def inspect_in_flight(project_dir: Path, cfg: dict, task_id: str, holder: bool, 
                 run=run, judge=lambda: models.resolve_judge(models.CHECKER_ROLE, role),
                 disk=lambda: D.disk_in_run(D.disk_state(project_dir, cfg, worktree=False),
                                            (((launch or {}).get("payload") or {}).get("criteria") or {}).get("c12")),
-                now=now, band=band)
+                now=now, band=band, exited=exited)
             if band_error:
                 out["band_error"] = band_error
             for look in out.get("looks") or []:
@@ -148,6 +152,23 @@ def holder_inspector(project_dir: Path, cfg: dict, task_id: str):
             _emit(project_dir, EVENT_STATION_ERROR, {"task_id": task_id, "error": f"{type(exc).__name__}: {exc}"})
             return {"task_id": task_id, "error": str(exc), "reap": None}
     return inspect_once
+
+
+def inspect_after_exit(project_dir: Path, cfg: dict, task_id: str) -> dict:
+    """SEL-204 (AD-037-R36): the reading taken for every inspected launch, once, after its session exits and before
+    its merge round. `_run` calls it (`on_exit`) when its wait returns, and both the serial holder and the worktree
+    supervisor call `finish_session` only after `_run` returns, so the session's last `stop_gate` record is already in
+    the store and every `part_complete` it answers gets its `milestone`. Idempotent by `answers`, as every inspection
+    is. Total: a failure is a `station_error` row (with `exited`), never an exception out of `_run`."""
+    try:
+        return inspect_in_flight(project_dir, cfg, task_id, holder=True, exited=True)
+    except Exception as exc:                                        # noqa: BLE001 - recorded, the finish goes on
+        error = f"{type(exc).__name__}: {exc}"
+        try:
+            _emit(project_dir, EVENT_STATION_ERROR, {"task_id": task_id, "error": error, "exited": True})
+        except Exception as rec_exc:                                # noqa: BLE001 - the store itself failed
+            click.echo(f"station_error not recorded for {task_id}: {error}; recording failed: {rec_exc}", err=True)
+        return {"task_id": task_id, "error": error, "reap": None, "exited": True}
 
 
 def record_reap(project_dir: Path, task_id: str, reap: dict, pid: int, signal_name: str) -> None:

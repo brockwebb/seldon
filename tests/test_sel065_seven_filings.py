@@ -54,7 +54,8 @@ def dc():
 
 # ================================================================== bd6d853d: non-finite station values
 
-FINITE_KEYS = ("cpi_huddle_below", "inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
+# `cpi_huddle_below` left this list with SEL-204 (AD-037-R36): the key is withdrawn and refused by name.
+FINITE_KEYS = ("inspection_reserve_share", "judgment_sample_rate", "spend_ceiling_factor",
                "check_timeout_s")
 
 

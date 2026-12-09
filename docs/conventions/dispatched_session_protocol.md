@@ -53,8 +53,12 @@ huddle (QC-002 Part A, the first one recorded).
   `seldon dispatch stop <task>` (`andon`), and the dispatcher's own spend or disk ceiling, or an operator's `--hard`
   for FC-32's toxic tier (`hard`). Nothing is killed by hand. A hard stop not answered by `andon_halted` within
   `reap_after_intervals` poll intervals is reaped by the lease holder (`andon_reaped`).
-- **Huddles** (`huddle`, FC-29): opened by CPI below `cpi_huddle_below`, by an unrunnable check, or by a first-article
-  wait, with the reading filled and cause and gate left open. Close one with
+- **Milestones** (`milestone`, AD-037-R36, SEL-204): a Part's CPI earns every Part whose `part_complete` carries a
+  token count no higher than its own, so Parts recorded together get one reading. The dispatcher takes the reading
+  once after the session exits and before the merge round; it is a row for R8's chart and opens no huddle. The
+  launch's spend signal is `spend_estimate_passed` (SEL-158).
+- **Huddles** (`huddle`, FC-29): opened by an unrunnable check or by a first-article wait, with the reading filled
+  and cause and gate left open. (CPI below `cpi_huddle_below` opened one until SEL-204 withdrew the line.) Close one with
   `seldon dispatch huddle <task> --id <id> --cause <c> --gate <g>`; `seldon go` lists the open ones.
 - **R7's reserve:** `dispatch_launched` records `inspection_reserve` (10% of the estimate). Each `milestone` records
   the inspection actually spent (check seconds, model tokens: zero until QC-003).

@@ -551,8 +551,9 @@ dispatch:
   # AD-037-R6's four stations (QC-002; seldon/core/stations.py). Every key is optional with the default and basis
   # in `STATIONS_DEFAULTS`; the ones whose basis is a ruling are written here so the number is beside its reason.
   stations:
-    # AD-037-R6 (c): CPI below this opens a huddle and does not stop. No measured basis; FC-15's chart replaces it.
-    cpi_huddle_below: 0.8
+    # AD-037-R6 (c)'s `cpi_huddle_below` (0.8, no measured basis) is withdrawn by SEL-204 (AD-037-R36): a Part's CPI
+    # is a `milestone` row for R8's chart, taken once after the session exits, and opens no huddle; the launch's
+    # spend signal is `spend_estimate_passed` (`spend_ceiling_factor` below). The loader refuses the key by name.
     # AD-037-R7: the share of the task's estimate reserved for inspection. No measured basis; charted.
     inspection_reserve_share: 0.10
     # QC-002 Part C: no first-article verdict in this many polls is a huddle; a hard stop unanswered by
