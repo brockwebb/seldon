@@ -8,6 +8,7 @@
 - `f8637fd8`: fix (the arm is renamed `--graphs`, `prior_art.graphs`, `graph receipt:`; old receipts verify for all time). SEL-201 `f577432d`.
 
 **Task:** SEL-199 (`ca3f1870`). **From:** factory OODA-339 change 5, on the `filing_unanswered` episode for `4f82a76a`.
+**Spend:** 159,535 tokens at the Part A boundary (`part_complete`, wall 820 s), against an estimate of 0.5M.
 **Branch:** `worktree-compressed-jingling-pudding`, based on main at `cebf56a3`. **Addenda:** none (no
 `*SEL-199*ADDENDUM*.md` exists).
 
