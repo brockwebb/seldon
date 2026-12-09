@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-037-R34
+date: '2026-12-09'
+decided_by: cc:b7498272
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md:91: AD-037-R34'
+- cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md
+reason: 'SEL-161: AD-037 ADDENDUM 14 section 6, AD-037-R34'
+kind: decision
+status: accepted
+statement: At the first pass of a pinned repository at or after each stated time in seldon's `release.rollout_at_utc` (UTC), when its link is not `current`, the pass runs `dispatch status` and then its declared gate under `current` in a scratch checkout of its main; it moves its link to `current` only if both pass, and otherwise writes one `release_trial` naming the failed test files and the seldon commits in the candidate, and notifies once
+source:
+  path: docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+  lines:
+  - 91
+  - 98
+  sha256: de06f13c504d974f3efa2497fa24a3042de527697be8c21d3a75abf17e735b85
+  text: |
+    - **AD-037-R34. At the first pass of a pinned repository at or after each stated time in seldon's `release.rollout_at_utc` (UTC), when its link is not `current`, the pass runs `dispatch status` and then its declared gate under `current` in a scratch checkout of its main; it moves its link to `current` only if both pass, and otherwise writes one `release_trial` naming the failed test files and the seldon commits in the candidate, and notifies once.**
+      One trial per slot, read from the repository's own `release_trial` records. It runs where the scheduled run (R38)
+      does, under the same conditions (no claim, no lane session) and the same scratch checkout's lock; a busy lock leaves
+      it for the next pass and records nothing. The gate's environment is the candidate's (`release.child_env`: its root
+      first on `PYTHONPATH`). It writes no `gate_run`, so a red trial never opens R39's closure on the consumer's main.
+      Every `release_trial` carries `slot`, `repository`, `candidate`, `from`, `commits`, `outcome` (pass, fail, error),
+      `step` (smoke, gate, trial), `failed_files`, `main`, `log_path`, `last_line` and `seconds`. Missing or malformed
+      times: no trial runs and each pass says why.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+  anchor: AD-037-R34
+consumer:
+- cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md
+written_by: seldon decision 0.1.0
+provisional_id: 5dc72be7cfe2b6bb802c3c453e21ab2a727e81e05f97950b853780d430ddd1bf

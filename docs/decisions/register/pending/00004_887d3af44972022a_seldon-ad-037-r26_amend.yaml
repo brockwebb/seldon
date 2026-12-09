@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-037-R26
+date: '2026-12-09'
+decided_by: cc:b7498272
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+reason: 'SEL-161: AD-037 ADDENDUM 14 amends it (its header)'
+amendment:
+  clause: which release a console-script process reads
+  text: It reads `SELDON_RELEASE` if named, else the link of the nearest repository at or above its working directory that has one (AD-037-R33), else `current`.
+  by: seldon:AD-037-R33
+written_by: seldon decision 0.1.0
+provisional_id: 887d3af44972022aa35796258c0e50cfc72538ac5e6a1851e06bc0d504664903

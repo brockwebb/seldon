@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-037-R35
+date: '2026-12-09'
+decided_by: cc:b7498272
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md:99: AD-037-R35'
+- cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md
+reason: 'SEL-161: AD-037 ADDENDUM 14 section 6, AD-037-R35'
+kind: decision
+status: accepted
+statement: 'A pinned repository whose `dispatch:` block its own release cannot read moves its link to `current` (`release_pinned`, `by: config_unreadable`, with the refusal), and its next pass starts there; nothing else of that pass runs (R32)'
+source:
+  path: docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+  lines:
+  - 99
+  - 101
+  sha256: de06f13c504d974f3efa2497fa24a3042de527697be8c21d3a75abf17e735b85
+  text: |
+    - **AD-037-R35. A pinned repository whose `dispatch:` block its own release cannot read moves its link to `current` (`release_pinned`, `by: config_unreadable`, with the refusal), and its next pass starts there; nothing else of that pass runs (R32).**
+      Its own main already asks for a newer seldon than its link; without this it would refuse every pass and never
+      reach a trial. A link already on `current` is left alone and the pass refuses as R32 says.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+  anchor: AD-037-R35
+consumer:
+- cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md
+written_by: seldon decision 0.1.0
+provisional_id: 7d7c0692ddb75b309b12856354c7ebd726f6ec1dce090043395958658ae6c4b2

@@ -66,5 +66,8 @@ Declared gates (`dispatch.gate_command`) of the registered repositories, and the
 | an operator's roll-back by hand | 0 | — |
 
 No real roll-back has happened. The 78 were the test suite writing into the store; the test is corrected in this task
-(`--checkout` passed), and a test in `tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py` pins that
-a by-hand command run against a stand-in checkout writes nothing into the checkout running the tests.
+(`--checkout` passed), and now asserts that its one roll-back record is in the stand-in checkout's store.
+
+Tools (run from the worktree, `PYTHONPATH` at it): `tools/release_records.py <seldon checkout>` (sections 3 and 4),
+`tools/gate_seconds.py <repo>...` and `tools/consumer_gates.py <seldon checkout>` (section 2's table),
+`tools/consumer_seldon_imports.sh` (its last column).

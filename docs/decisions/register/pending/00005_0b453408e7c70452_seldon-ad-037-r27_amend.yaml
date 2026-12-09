@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-037-R27
+date: '2026-12-09'
+decided_by: cc:b7498272
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_14_a_seldon_release_reaches_each_consumer_at_stated_times_after_its_own_gate_has_passed_on_it.md
+reason: 'SEL-161: AD-037 ADDENDUM 14 amends it (its header)'
+amendment:
+  clause: where the smoke runs
+  text: The smoke runs in seldon and in every dispatching repository that follows `current`; a repository pinned under AD-037-R33 is pinned before `current` moves and is tried at its own stated times (AD-037-R34).
+  by: seldon:AD-037-R33
+written_by: seldon decision 0.1.0
+provisional_id: 0b453408e7c7045247e234ec1b6e4a1db77fc564e068a8c3e6417932279d477b
