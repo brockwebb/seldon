@@ -13,9 +13,9 @@ statement: The refused limit a finish reads is recorded once per machine, in `us
 source:
   path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
   lines:
-  - 85
-  - 91
-  sha256: b67443a7f92ad223c88bee976772a72425ebab442fd07945d681991c98a77a9b
+  - 87
+  - 93
+  sha256: 692120b868bfda40f970c948a9917fe68d50c1d33016ab645fe7eab777f6fe65
   text: |
     - **AD-038-R54. The refused limit a finish reads is recorded once per machine, in `usage_limit.json` beside the model registry's `refresh.holds_dir`, and while its `resets_at` is ahead no dispatcher pass on the machine (serial, parallel or coordination lane) launches a session; the pass records `refused` with detail `usage_limit` and the limit's type and reset time in `.seldon/dispatch_last_pass.json`.**
       Every repository's dispatcher launches the same CLI under the same account, so one refusal is a fact for all of
@@ -38,4 +38,4 @@ consumer:
 - tests/test_usage_limit_stop_is_redriven_at_its_reset.py
 review_only: none
 written_by: seldon decision 0.1.0
-provisional_id: f63e72fc7994333df08b3de1e54dbca9744a381d8df22cbb74585138c343ef2b
+provisional_id: 4c057eb46de361498c447b8eed4a48f79780f61a4acb75b0cd46439796bd71f5

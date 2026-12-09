@@ -13,9 +13,9 @@ statement: 'A dispatched session whose stream carries a `rate_limit_event` with 
 source:
   path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
   lines:
-  - 78
-  - 84
-  sha256: b67443a7f92ad223c88bee976772a72425ebab442fd07945d681991c98a77a9b
+  - 80
+  - 86
+  sha256: 692120b868bfda40f970c948a9917fe68d50c1d33016ab645fe7eab777f6fe65
   text: |
     - **AD-038-R53. A dispatched session whose stream carries a `rate_limit_event` with `rate_limit_info.status: rejected` and a `resetsAt`, and that exited non-zero with no model turn, no served model and no committed RESULT, is finished `usage_limit` (its outcome, its `failure` and its block reason), with the refused limit's type and `resets_at` recorded on the finish; `usage_limit` is an automatic redrive reason that is due only at or after that `resets_at`, redriven once per stop, and is not one of AD-034-R22's resumes.**
       This extends AD-038-R2: the refusal is the account's, not the session's, which did no work. The relaunch is fresh.
@@ -36,6 +36,7 @@ consumer:
 - seldon/core/interruption.py
 - seldon/commands/dispatch_worktree.py
 - tests/test_usage_limit_stop_is_redriven_at_its_reset.py
+- seldon/core/finish_rule.py
 review_only: none
 written_by: seldon decision 0.1.0
-provisional_id: 727a43070583f88808ba31b9ecb0cbd91f970c8877ec06ba03085531e3a20a79
+provisional_id: efb85858e6a82ac94df96131fa5a3f7990bc5421d7223633f9b351d379a68371

@@ -10,11 +10,13 @@ filed by factory OODA-307.
 `interrupted`. **New:** AD-038-R53, AD-038-R54.
 **Code:** `seldon/core/usage_limit.py` (new: `read_stream`, `classify`, `due`, `record_path`, `remember`,
 `in_force`); `seldon/core/redrive.py` (`AUTO_REDRIVE_REASONS`, `TIMED_REASONS`, `_time_has_come`);
-`seldon/commands/dispatch_worktree.py` (`finish_session`'s classification, `_remember_usage_limit`, `OUTCOMES`, the
-block label, and `pass_parallel`'s automatic redrive and hold); `seldon/commands/dispatch.py` (`_usage_limit_holds`,
+`seldon/core/finish_rule.py` (`classify_finish`'s step 5a, the `usage_limit()` reader);
+`seldon/commands/dispatch_worktree.py` (`finish_session` passes the reader and records the refusal,
+`_remember_usage_limit`, `OUTCOMES`, the block label, and `pass_parallel`'s automatic redrive and hold); `seldon/commands/dispatch.py` (`_usage_limit_holds`,
 `USAGE_LIMIT_DETAIL`, `_record_outcome(usage_limit=)`); `seldon/commands/dispatch_lane.py` (the lane launch's hold);
 `seldon/core/interruption.py` (`resume_plan` passes over a refused launch).
-**Tests:** `tests/test_usage_limit_stop_is_redriven_at_its_reset.py` (10). Red first on main's code:
+**Tests:** `tests/test_usage_limit_stop_is_redriven_at_its_reset.py` (10) and the rule's own in
+`tests/test_finish_rule.py` (3). Red first on main's code:
 `docs/evidence/usage_limit_stop/red_before_fix.txt`.
 
 ## 1. Evidence
