@@ -49,9 +49,11 @@ def _no_inherited_session_identity(monkeypatch):
     monkeypatch.setattr(config, "_process_session_id", None)
 
 
-# ── Basetemp removal (SQ-010 ADDENDUM 02 D3.3) ────────────────────────────────
+# ── A private basetemp, removed whole (SQ-010 ADDENDUM 02 D3.3; SEL-166) ──────
+# A plugin, not an imported fixture: it sets `--basetemp` in a tryfirst pytest_configure and removes it in
+# pytest_unconfigure on the controller, where an xdist run has no session fixtures. See tests/pytest_basetemp.py.
 
-from tests.pytest_basetemp import _basetemp_removed_at_session_end  # noqa: E402,F401  (an autouse fixture)
+pytest_plugins = ["tests.pytest_basetemp"]
 
 
 # ── Zero model calls by default (AD-036-R9, run on the session since SEL-043, AD-036-R28) ─────────────────────────

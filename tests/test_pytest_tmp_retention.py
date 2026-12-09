@@ -47,7 +47,9 @@ def test_a_session_leaves_no_basetemp_passed_or_failed(tmp_path):
     root.mkdir()
     r = _toy_session(tmp_path, root)
     assert "1 failed, 1 passed" in r.stdout, r.stdout + r.stderr
-    assert list(root.glob("pytest-of-*")), "the toy session made no temp root: the check below would be vacuous"
+    # SEL-166: the session's basetemp is a private root beside pytest's shared one, made nowhere else
+    assert not list(root.glob("pytest-of-*")), "the toy session used pytest's shared numbered root"
+    assert sorted(p.name for p in root.iterdir()) == [], f"left behind in the temp root: {list(root.iterdir())}"
     assert _basetemps(root) == [], f"basetemps left behind: {_basetemps(root)}"
 
 
