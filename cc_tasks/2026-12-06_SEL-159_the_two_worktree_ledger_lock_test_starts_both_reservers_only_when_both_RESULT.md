@@ -12,6 +12,7 @@ whole 30-grant run can be as short as 0.203 s. Per the task, that is recorded an
 
 **Date:** 2026-12-09. **Task:** `cc_tasks/2026-12-06_SEL-159_the_two_worktree_ledger_lock_test_starts_both_reservers_only_when_both.md`. It has no addenda.
 **Recall used:** none. The hits (SEL-157R, SEL-148, SEL-066, DIAG-001, SEL-004, SEL-143, arnold ADR-014, AD-029) were read through their titles and reasons. The method came from the task's own prior art, factory FAC-255's `docs/evidence/fac255/`, whose load and harness pattern `reproduce.py` follows.
+**Spend:** 106,651 tokens at `part_complete` Part A (est. 0.3M), wall 3,148.8 s, most of it the four bounded load rounds.
 
 **Failure class:** test:seldon:tests/test_worktree_shared_state.py | seen before: 1 (seldon:SEL-066) | cause: two races in the test, both under load: the fixed sleep let go precede a reserver's imports by up to 0.271 s, and after both were ready flock gave no order among waiters, so one reserver waited up to 0.495 s while the other re-took the lock, longer than a whole 30-grant run of 0.203 s or more; the first is removed, the second gave 1 red in 300 fixed runs and is filed as SEL-207 (record: seldon docs/evidence/sel159/reproduce.md) | change: removes the cause | sfv: none (a timing race in a test's start of two child processes: no pipeline state was lost, invented or superseded)
 
