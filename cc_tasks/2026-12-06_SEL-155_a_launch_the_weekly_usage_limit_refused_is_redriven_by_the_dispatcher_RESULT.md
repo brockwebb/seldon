@@ -151,7 +151,12 @@ The failing test was also run alone 3 times on this branch before the register f
 
 ## Spend
 
-SPEND
+Estimate 0.6M tokens.
+
+- **This launch**, at Part A's `part_complete`: 191,858 tokens and 3,649 s of wall time. Most of the wall time went
+  to timing the sel098 test. The recorded AD-038 verify took about 4 minutes.
+- **The first launch**, at its `part_complete`: 259,252 tokens and 3,458 s.
+- **Together:** 451,110 tokens, 0.75 of the estimate.
 
 ## For factory
 
