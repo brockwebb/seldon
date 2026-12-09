@@ -63,9 +63,23 @@ writing factory files). They are cited, not re-measured.
 - **List scheduling** (Graham 1966/1969; Coffman 1972), held by factory and used in its DN-012, where a critical-path
   priority was declined on a replay that kept FIFO order and **did not model conflicts** (DN-012 section 8). This
   decision differs exactly there: FAC-155's 0, 2, 8 is the conflict cost DN-012's replay left out. Not re-read here.
-- **Kanban's "finish before start" pull rule** (Sugimori, Kusunoki, Cho and Uchikawa 1977, "Toyota production system
-  and Kanban system", *International Journal of Production Research* 15(6)), held by factory
-  (`corpus/admission/fac20_dispositions.yaml` id `sugimori1977tps`), not read for this decision.
+- **Kanban's pull rule, downstream withdrawal** (Sugimori, Kusunoki, Cho and Uchikawa 1977, "Toyota production system
+  and Kanban system", *International Journal of Production Research* 15(6), 553-564). In the paper's words, p. 555:
+  "Toyota adopted a reverse method of 'the following process withdrawing the parts from the preceding process' instead
+  of the 'the preceding process supplying the parts to the following process'." New work starts only to replace what
+  downstream has withdrawn: the same direction as this ruling. Held by factory (`corpus/admission/fac20_dispositions.yaml`
+  id `sugimori1977tps`; `corpus/inbox/sugimori1977tps.pdf`, FAC-137) and read by factory FAC-286 from that held copy on
+  2026-12-05; see factory `docs/evidence/srpt_works/verdict.md`, statement 5.
+- **Factory's verdict on the three closed works** (factory FAC-286, `docs/evidence/srpt_works/verdict.md`): the
+  bibliographic details of Schrage 1968, Schrage and Miller 1966 and Smith 1956 hold against both their OpenAlex and
+  Crossref records. No open copy of any of them exists, so their statements above stay **not verified against a held
+  copy**. Precision note: Schrage and Miller 1966's abstract is the M/G/1 analysis of SRPT (transforms of the waiting
+  and time-in-system distributions, compared with other disciplines); the optimality result above rests on Schrage 1968.
+- *Erratum 2026-12-09 (SEL-200, filing `4f82a76a`):* the Sugimori item above earlier read **Kanban's "finish before
+  start" pull rule**, with the phrase in quotation marks as if the paper's, and said the paper was "not read for this
+  decision". The phrase is not in the paper; its rule is now quoted from p. 555 with pages 553-564, and the reading is
+  factory's. The line on factory's verdict for the three closed works was added. No verdict and no ruling changed.
+  Record: `docs/evidence/sel200/what_changed.md`.
 
 ### 3.3 Against DN-006 decision 9 ("FIFO and nothing else, unless measured")
 
