@@ -1,3 +1,4 @@
+seq: 561
 event: accept
 id: seldon:AD-036-R58
 date: '2026-12-08'
@@ -32,3 +33,5 @@ consumer:
 - cc_tasks/2026-12-09_SEL-197_a_return_never_takes_a_prefix_the_consumer_s_coordination_lane_matches.md
 written_by: seldon decision 0.1.0
 provisional_id: 94ed6ae8495147cea7d6ca94e5d72252ecea5e6b95837074bb61e8662b9b7f5d
+prev_hash: 9554373408211c5e49ca0f66f726d8f1876db307839811fd927e64b8722fc853
+record_hash: c3ecf59c2f22c3cb06b3cb2a1222aed788c098b33a465f9dbdca52df72bacb3a
