@@ -1,3 +1,4 @@
+seq: 575
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-09'
@@ -31,3 +32,5 @@ changes:
   - tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py
 written_by: seldon decision 0.1.0
 provisional_id: c834140ecb1c0ccc6ea69df4b32277c18a274791fc985749ec9acd579f0fc649
+prev_hash: c42b8e4aa60a4803fce902d617fbd66d9673f1bf758ab7a59b35bb8a95bae76b
+record_hash: c9c9642d9627d7deb966dd81173eab76b9cda97824d5edd86f478d6b62e1c014
