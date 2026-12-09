@@ -1,0 +1,115 @@
+<All keys matched successfully>
+<All keys matched successfully>
+prior-art verify docs/design/AD-038_the_machine_reconciles_its_own_state.md (sha256 27a9d6e70162): PASS
+  with addendum docs/design/AD-038_ADDENDUM_01_every_tool_runs_fresh.md
+  with addendum docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md
+  with addendum docs/design/AD-038_ADDENDUM_03_the_ooda_between_chained_tasks_and_adoption.md
+  with addendum docs/design/AD-038_ADDENDUM_04_registration_runs_the_dispatchers_static_checks.md
+  with addendum docs/design/AD-038_ADDENDUM_05_task_numbers_allocated_and_headers_read_from_the_header_block.md
+  with addendum docs/design/AD-038_ADDENDUM_06_the_hooks_installer_commits_what_it_writes.md
+  with addendum docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md
+  with addendum docs/design/AD-038_ADDENDUM_08_hand_dispatch_one_call_filing_and_a_push_on_every_pass.md
+  with addendum docs/design/AD-038_ADDENDUM_09_the_dispatcher_cannot_dirty_its_own_tree.md
+  with addendum docs/design/AD-038_ADDENDUM_10_an_addendum_cannot_carry_a_candidacy_header.md
+  with addendum docs/design/AD-038_ADDENDUM_11_a_kept_worktrees_events_reach_mains_log_or_are_discarded_on_record.md
+  with addendum docs/design/AD-038_ADDENDUM_12_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md
+  with addendum docs/design/AD-038_ADDENDUM_13_a_name_too_long_is_a_refusal_and_the_ooda_runs_nothing_outside_its_worktree.md
+  with addendum docs/design/AD-038_ADDENDUM_14_one_brief_and_one_handoff_read_every_repository_the_portfolio_project_declares.md
+  with addendum docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md
+  with addendum docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md
+  with addendum docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md
+  with addendum docs/design/AD-038_ADDENDUM_18_a_launch_premise_waits_a_sessions_own_spec_is_refused_at_the_tool_and_paths_no_branch_may_change.md
+  with addendum docs/design/AD-038_ADDENDUM_19_a_renumbered_task_carries_its_own_references_and_a_desktop_write_left_uncommitted_is_reconciled.md
+  with addendum docs/design/AD-038_ADDENDUM_20_a_launch_premise_wait_ends_at_its_timeout_lane_slots_act_a_desktop_deletion_needs_a_declaration_and_the_guard_reports_what_it_cannot_read.md
+  with addendum docs/design/AD-038_ADDENDUM_21_a_premise_check_that_times_out_waits_until_it_has_timed_out_three_passes_running.md
+  with addendum docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md
+  with addendum docs/design/AD-038_ADDENDUM_23_a_coordinators_held_task_escalates_to_the_operator_once_at_its_second_ring.md
+  with addendum docs/design/AD-038_ADDENDUM_24_the_network_header_is_held_at_the_tool_gate_and_bash_egress_is_read_against_it.md
+  with addendum docs/design/AD-038_ADDENDUM_25_a_task_above_the_band_is_refused_at_registration_and_alarmed_on_its_first_pass.md
+  with addendum docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+  pass                 External web      docs/design/AD-038_the_machine_reconciles_its_own_state.md:23  'https://opengitops.dev/'
+  pass                 External web      docs/design/AD-038_the_machine_reconciles_its_own_state.md:24  'https://sre.google/sre-book/eliminating-toil/'
+  pass                 External web      docs/design/AD-038_the_machine_reconciles_its_own_state.md:25  'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html'
+  pass                 External web      docs/design/AD-038_the_machine_reconciles_its_own_state.md:26  'https://docs.python.org/3/library/importlib.html'
+  pass (superseded)    External library  docs/design/AD-038_the_machine_reconciles_its_own_state.md:36  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass (superseded)    External library  docs/design/AD-038_the_machine_reconciles_its_own_state.md:37  'blocked task redrive relaunch stale MCP server restart'
+  pass (superseded)    External library  docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md:94  'task dependency on a task in another project or repository blocked by external task'
+  pass (superseded)    External library  docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:149  'blackboard multi-agent shared memory'
+  pass (superseded)    External library  docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:150  'spreading activation memory retrieval'
+  pass (superseded)    External library  docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:151  'agent self-correction retry repair'
+  pass                 External library  docs/design/AD-038_ADDENDUM_14_one_brief_and_one_handoff_read_every_repository_the_portfolio_project_declares.md:46  'manage multiple git repositories status'
+  pass                 External library  docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:51  'alerting on symptoms that require human action'
+  pass                 External library  docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:64  'reserved capacity for a class of work beside an exclusive job'
+  pass                 External library  docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:65  'workload identity issued at launch'
+  pass                 External library  docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:66  'every control is tested by a request it must refuse'
+  pass                 External library  docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:88  'guard condition refuses a request that names a protected path'
+  pass                 External library  docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:89  'incremental reading of an append-only log from a saved offset'
+  pass                 External library  docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:90  'a control that could not run is not a control that failed'
+  pass                 External library  docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:66  'retry after a rate limit refusal at the time the server states'
+  pass                 External library  docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:67  'retry after a rate limit refusal at the time the server states'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:43  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:44  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:45  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:46  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:47  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:48  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:49  'dispatcher reconciles uncommitted machine-written state before clean tree gate'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:50  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:51  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:52  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:53  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:54  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:55  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_the_machine_reconciles_its_own_state.md:56  'blocked task redrive relaunch stale MCP server restart'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md:116  'SQ-048'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md:117  'SQ-048'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md:118  'cross-project dependency'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_02_waits_on_across_graphs_and_a_stored_block_reason.md:119  'block reason'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:168  'blackboard knowledge source'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:169  'blackboard knowledge source'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:170  'ooda chain proceeded on grace'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:171  'ooda chain proceeded on grace'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:172  'number_taken retry'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_07_the_ooda_as_a_knowledge_source.md:173  'sh -c premise check unexpected operator'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_12_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md:48  'filing lock'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_12_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md:49  'premise at registration'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_12_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch.md:50  'redrive'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_13_a_name_too_long_is_a_refusal_and_the_ooda_runs_nothing_outside_its_worktree.md:50  'File name too long'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_14_one_brief_and_one_handoff_read_every_repository_the_portfolio_project_declares.md:50  'portfolio brief across repositories'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:55  'blocked task notify'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_15_a_blocked_task_rings_with_its_age_a_session_cannot_end_with_what_the_merge_refuses_and_a_stale_schema_says_so.md:56  'hooksPath worktree'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:70  'planted control deny rule'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:71  'planted control deny rule'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:72  'planted control deny rule'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_16_a_coordination_lane_project_premises_a_minted_session_identity_and_tried_limits.md:73  'Hive identity mint'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:99  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:100  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:101  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:102  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:103  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:104  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:105  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:106  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:107  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:108  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:109  'session guard deny path'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:110  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:111  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:112  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:113  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:114  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:115  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:116  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:117  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:118  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:119  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_17_a_limit_untried_is_tried_again_the_guard_reads_the_probes_spellings_and_every_pass_evaluates_through_one_stage.md:120  'planted control limits_tried'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md:30  'actionable page'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_22_a_held_coordination_lane_task_is_the_coordinators_not_the_operators.md:31  'alert routing owner actionable page notify coordinator'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:50  'interrupted probe redrive'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:51  'AUTO_REDRIVE_REASONS'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:55  'Retry-After'
+  pass                 Internal internal docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md:59  'rate_limit_event'
+  verdict recorded in the governed ledger: event 29df17c79e4048289f351de132fffdfc
+
+EXIT=0

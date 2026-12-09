@@ -1,0 +1,41 @@
+event: accept
+id: seldon:AD-038-R53
+date: '2026-12-09'
+decided_by: cc:6da00a59
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+- cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md
+reason: 'SEL-155 (seldon filing b274a116, factory OODA-307): a launch the weekly limit refused (SEL-147 af9df3d0, rejected rate_limit_event resetsAt 02:00Z) was blocked session_failed and 21 such were redriven by hand; RFC 6585 s4 Retry-After: retry at the stated time, send nothing before it'
+kind: decision
+status: accepted
+statement: 'A dispatched session whose stream carries a `rate_limit_event` with `rate_limit_info.status: rejected` and a `resetsAt`, and that exited non-zero with no model turn, no served model and no committed RESULT, is finished `usage_limit` (its outcome, its `failure` and its block reason), with the refused limit''s type and `resets_at` recorded on the finish; `usage_limit` is an automatic redrive reason that is due only at or after that `resets_at`, redriven once per stop, and is not one of AD-034-R22''s resumes'
+source:
+  path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+  lines:
+  - 78
+  - 84
+  sha256: b67443a7f92ad223c88bee976772a72425ebab442fd07945d681991c98a77a9b
+  text: |
+    - **AD-038-R53. A dispatched session whose stream carries a `rate_limit_event` with `rate_limit_info.status: rejected` and a `resetsAt`, and that exited non-zero with no model turn, no served model and no committed RESULT, is finished `usage_limit` (its outcome, its `failure` and its block reason), with the refused limit's type and `resets_at` recorded on the finish; `usage_limit` is an automatic redrive reason that is due only at or after that `resets_at`, redriven once per stop, and is not one of AD-034-R22's resumes.**
+      This extends AD-038-R2: the refusal is the account's, not the session's, which did no work. The relaunch is fresh.
+      When the refused launch was itself a resume of an interrupted session, the launch after the reset resumes that
+      session's kept tree (`interruption.resume_plan` passes over the refused launch). Only `rate_limit_info.status` is
+      read. `overageStatus` reads `rejected` on every event of an account with overage disabled, an `allowed_warning`
+      included. A session that met the limit after doing work keeps the finish it had. `session_failed` itself stays out
+      of `AUTO_REDRIVE_REASONS`.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+  anchor: AD-038-R53
+consumer:
+- cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md
+- seldon/core/usage_limit.py
+- seldon/core/redrive.py
+- seldon/core/interruption.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_usage_limit_stop_is_redriven_at_its_reset.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 727a43070583f88808ba31b9ecb0cbd91f970c8877ec06ba03085531e3a20a79

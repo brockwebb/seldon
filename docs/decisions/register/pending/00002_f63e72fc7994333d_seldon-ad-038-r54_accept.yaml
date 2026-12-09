@@ -1,0 +1,41 @@
+event: accept
+id: seldon:AD-038-R54
+date: '2026-12-09'
+decided_by: cc:6da00a59
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+- cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md
+reason: 'SEL-155 (seldon filing b274a116, factory OODA-307): a launch the weekly limit refused (SEL-147 af9df3d0, rejected rate_limit_event resetsAt 02:00Z) was blocked session_failed and 21 such were redriven by hand; RFC 6585 s4 Retry-After: retry at the stated time, send nothing before it'
+kind: decision
+status: accepted
+statement: The refused limit a finish reads is recorded once per machine, in `usage_limit.json` beside the model registry's `refresh.holds_dir`, and while its `resets_at` is ahead no dispatcher pass on the machine (serial, parallel or coordination lane) launches a session; the pass records `refused` with detail `usage_limit` and the limit's type and reset time in `.seldon/dispatch_last_pass.json`
+source:
+  path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+  lines:
+  - 85
+  - 91
+  sha256: b67443a7f92ad223c88bee976772a72425ebab442fd07945d681991c98a77a9b
+  text: |
+    - **AD-038-R54. The refused limit a finish reads is recorded once per machine, in `usage_limit.json` beside the model registry's `refresh.holds_dir`, and while its `resets_at` is ahead no dispatcher pass on the machine (serial, parallel or coordination lane) launches a session; the pass records `refused` with detail `usage_limit` and the limit's type and reset time in `.seldon/dispatch_last_pass.json`.**
+      Every repository's dispatcher launches the same CLI under the same account, so one refusal is a fact for all of
+      them. The record sits beside the run holds that every dispatcher already reads (AD-035-R13), in the directory the
+      CLI is installed in, and not in any one repository's `.seldon/`. A newer refusal replaces the record unless one
+      still in force resets later. A record that cannot be read holds nothing and is printed every pass it lasts. A
+      launch into the limit is then classed and redriven by R53, which costs one launch. A hold on a file nobody can read
+      could stop dispatch for good. This is a standing condition, so it writes no event (DN-006 decision 7).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md
+  anchor: AD-038-R54
+consumer:
+- cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md
+- seldon/core/usage_limit.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/commands/dispatch_lane.py
+- tests/test_usage_limit_stop_is_redriven_at_its_reset.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: f63e72fc7994333df08b3de1e54dbca9744a381d8df22cbb74585138c343ef2b
