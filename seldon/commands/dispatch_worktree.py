@@ -50,6 +50,7 @@ from seldon.commands import dispatch as S
 from seldon.commands import dispatch_stations as ST
 from seldon.core import dispatch as D
 from seldon.core import events as EV
+from seldon.core import finish_rule as FR
 from seldon.core import gate_record as GR
 from seldon.core import gate_record_rule as RR
 from seldon.core import interruption as INT
@@ -1237,12 +1238,25 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                f"classifier_blocks={classifier['blocks']}")
     # DISP-002 (AD-034 ADDENDUM 02): the breaker does not veto green work. A trip whose session exited 0 with its
     # RESULT committed and its Stop gate passed goes on to the merge, carrying the denials; only an unpassed one stops.
-    breaker_green = classifier["breaker"] and is_green(code, committed, gate)
-    if breaker_green:
+    green = is_green(code, committed, gate)
+    if classifier["breaker"] and green:
         finish["breaker"] = breaker_record(classifier["blocks"], classifier["reasons"])
     elif classifier["breaker"]:
         S._classifier_stop(project_dir, session_id, task_id, classifier)
-    if db_failure:
+    # SEL-205 (AD-041-R1, R8): which outcome this finish records is `finish_rule.classify_finish`, a rule over the
+    # facts read above; the stops and the interruption reading are read only when the cascade reaches them, as before.
+    # The cascade's order and each outcome's grounds (SEL-034, SEL-040, SEL-042, SEL-065, AD-035-R6) are in that module.
+    child = extra["child_session_id"]
+    decision = FR.classify_finish(
+        {"exit_code": code, "committed": committed, "gate": gate, "green": green, "breaker": classifier["breaker"],
+         "database_failed": bool(db_failure), "graph_state": graph_state,
+         "terminal_states": S.QS.TERMINAL_TASK_STATES, "receipt_ok": receipt["ok"],
+         "max_resumes": INT.MAX_RESUMES},
+        hard_stops=lambda: launch_hard_stops(project_dir, task_id, child),
+        andon=lambda: launch_andon_stops(project_dir, task_id, child),
+        interruption=lambda: _interruption_fact(project_dir, cfg, task_id, child, log_path, offset, code,
+                                                committed, gate))
+    if decision["outcome"] == FR.DATABASE_UNAVAILABLE:
         with lease_cm():
             _finish_unreadable(project_dir, config, driver, database, domain_config, session_id, cfg,
                                {**finish, "failure": "database_unavailable", "database_error": db_failure},
@@ -1250,74 +1264,13 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         return
     name = name or _task_name(driver, database, task_id) or stem
     try:
-        if classifier["breaker"] and not breaker_green:
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config,
-                                 session_id, cfg, finish, name, "classifier_breaker")
+        if decision["outcome"] == FR.MERGE:
+            _merge(project_dir, config, driver, database, domain_config, session_id, cfg,
+                   finish, name, extra, lease_cm=lease_cm)
             return
-        if graph_state in S.QS.TERMINAL_TASK_STATES:
-            # SEL-034 Part A: the task ended under its session (HB-140, SEL-030). Nothing merges whatever its gate
-            # said; the kept tree's events are discarded on record by the unmerged finish (Part B).
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                 {**finish, "task_terminal": graph_state}, name, "session_failed")
-            return
-        stops = launch_hard_stops(project_dir, task_id, extra["child_session_id"])
-        if stops:
-            # SEL-042 Part B (AD-034-R25): the dispatcher stopped this session, so its gate did not finish whatever
-            # the Stop hook or the RESULT then said (hazbrief HB-197, HB-198). Blocked with the stop's reason, never
-            # merged or completed, so no successor is released from it.
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                 {**finish, "hard_stop": {"reasons": [s.get("reason") for s in stops],
-                                                          "stops": stops}}, name, HARD_STOPPED)
-            return
-        andon = launch_andon_stops(project_dir, task_id, extra["child_session_id"])
-        if andon:
-            # SEL-065 (factory 294f6326, AD-037-R25): the andon was pulled on this launch (by the session or the
-            # operator), so the session said its work must not land, whatever the Stop gate then read. Blocked with
-            # the stop's reason, never merged or completed, so `seldon dispatch redrive` can run it again.
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                 {**finish, "andon": {"reasons": [s.get("reason") for s in andon], "stops": andon}},
-                                 name, SESSION_STOPPED)
-            return
-        if not gate["passed"] or code != 0:
-            # SEL-040 Part B (AD-034-R21): how the session ended is classed before a block is recorded. A session its
-            # transport cut off is `interrupted`, which the dispatcher redrives into its kept worktree once the API
-            # answers (at most twice, R22); the evidence is recorded either way.
-            reading = interruption_reading(project_dir, cfg, task_id, extra["child_session_id"], log_path, offset,
-                                           code, committed, gate)
-            if INT.worth_recording(reading):
-                finish["interruption"] = reading
-            if reading["interrupted"]:
-                outcome = (INT.INTERRUPTED if reading["resumes_before"] < INT.MAX_RESUMES
-                           else INT.INTERRUPTED_THRICE)
-                with lease_cm():
-                    _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                     {**finish, "failure": outcome}, name, outcome)
-                return
-        if not gate["passed"]:
-            # Part C: a session the CLI let end with a declared Part's check failing (its block cap, or the token
-            # ceiling) is not merged; the work stays on its branch with the failing commands named.
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                 finish, name, "stop_gate_unpassed")
-            return
-        if code != 0 or not committed or graph_state not in ("in_progress", "completed"):
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config,
-                                 session_id, cfg, finish, name, "session_failed")
-            return
-        if not receipt["ok"]:
-            # AD-035 R6: a branch written by an unverified model is never merged.
-            with lease_cm():
-                _finish_unmerged(project_dir, config, driver, database, domain_config,
-                                 session_id, cfg, {**finish, "failure": S.models.SUBSTITUTED}, name,
-                                 "model_substituted")
-            return
-        _merge(project_dir, config, driver, database, domain_config, session_id, cfg,
-               finish, name, extra, lease_cm=lease_cm)
+        with lease_cm():
+            _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
+                             {**finish, **decision["record"]}, name, decision["outcome"])
     except D.LeaseHeld as held:
         # Nothing is recorded without the pass lease. The worktree lease is released by the
         # caller with no finish, which the next pass reads as `released_unfinished`.
@@ -1326,7 +1279,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
 
 
 #: SEL-042 (AD-034-R25): the outcome of a session the dispatcher hard-stopped. Never merged, never completed.
-HARD_STOPPED = "hard_stopped"
+#: Named in the finish rule since SEL-205.
+HARD_STOPPED = FR.HARD_STOPPED
 #: SEL-042 (AD-034-R26): the merge reason of a branch with no recorded evidence that a gate passed for its tip.
 UNGATED = "ungated"
 
@@ -1365,7 +1319,7 @@ def launch_hard_stops(project_dir: Path, task_id: str, child_session_id: str) ->
 
 
 #: SEL-065 (AD-037-R25): the outcome of a session whose launch carries an andon (`seldon dispatch stop`). Never merged.
-SESSION_STOPPED = "session_stopped"
+SESSION_STOPPED = FR.SESSION_STOPPED
 
 
 def launch_andon_stops(project_dir: Path, task_id: str, child_session_id: str) -> list:
@@ -1891,6 +1845,15 @@ def interruption_reading(project_dir: Path, cfg: dict, task_id: str, child_sessi
                 "carried_tokens": tokens + prior,
                 "resumes_before": len(INT.prior_interruptions(events, task_id))})
     return out
+
+
+def _interruption_fact(project_dir: Path, cfg: dict, task_id: str, child_session_id: str, log_path: Path,
+                       offset: int, code, committed: bool, gate: dict) -> tuple:
+    """The finish rule's `interruption()` reader (SEL-205): `interruption_reading` and whether it says more than an
+    ordinary failure (`interruption.worth_recording`), which is when the finish carries it."""
+    reading = interruption_reading(project_dir, cfg, task_id, child_session_id, log_path, offset, code, committed,
+                                   gate)
+    return reading, INT.worth_recording(reading)
 
 
 def resume_for(project_dir: Path, task_id: str) -> dict | None:
@@ -3635,11 +3598,10 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
 BREAKER_MERGED = "breaker_tripped_merged"
 
 
-def is_green(exit_code, result_committed, gate: dict) -> bool:
-    """The session's own evidence that its work is done: exit 0, its RESULT committed on the branch, and a Stop gate
-    that RAN and passed. A gate that never ran (no Part declared) is not evidence here, though it lets an ordinary
-    finish through: the breaker's veto is lifted only by a pass on the record."""
-    return exit_code == 0 and bool(result_committed) and (gate or {}).get("verdict") == "pass"
+#: The session's own evidence that its work is done (exit 0, RESULT committed, a Stop gate that RAN and passed): a
+#: rule, in the finish rule since SEL-205; the name stays here for its other readers (`finish_session`,
+#: `lost_landing`, `remerge_breaker_green`).
+is_green = FR.is_green
 
 
 def breaker_record(blocks, reasons) -> dict:

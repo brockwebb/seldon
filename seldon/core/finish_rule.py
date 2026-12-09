@@ -1,0 +1,114 @@
+"""Finish classification: the finish stage's rule module (AD-041-R1, R2; SEL-205, plan item 7).
+
+A worktree session has exited and `commands/dispatch_worktree.py:finish_session` has read what it left: its exit
+code, whether its RESULT is committed on the branch, its Stop gate, the classifier's breaker, the task's graph state
+and the model receipt. Which outcome the finish records, and so whether the branch goes on to the merge round or the
+task is blocked with its worktree kept, is a rule over those facts. It lives here as `classify_finish`, and it is
+tested here (`tests/test_finish_rule.py`), one test per outcome.
+
+The cascade, in its order (the first that holds decides):
+
+1. the graph could not be read: `database_unavailable` (AD-038-R2, R6);
+2. the classifier's breaker tripped on work that is not green: `classifier_breaker` (DISP-002);
+3. the task ended under its session (a terminal state): `session_failed`, recording `task_terminal` (SEL-034);
+4. the dispatcher hard-stopped the session: `hard_stopped`, with the stops' reasons (SEL-042, AD-034-R25);
+5. the andon was pulled on the launch: `session_stopped`, with its reasons (SEL-065, AD-037-R25);
+6. the Stop gate did not pass or the exit was not 0, and the session was cut off by its transport: `interrupted`,
+   or `interrupted_thrice` once two redrives came before it (SEL-040, AD-034-R21, R22);
+7. the Stop gate did not pass: `stop_gate_unpassed` (FRICTION-002 Part C);
+8. the exit was not 0, the RESULT is not committed, or the task is neither `in_progress` nor `completed`:
+   `session_failed` (DN-006 decision 4, AD-034-R6);
+9. the model receipt is not verified: `model_substituted` (AD-035-R6);
+10. otherwise: `merge`.
+
+The finish's step before the cascade, a CLI that exited before its first model turn (`launch_failed`, DISP-001R), is
+read from the log before any of these facts exist, and stays in `finish_session`.
+
+Rules only (AD-041-R1): nothing here touches git, a file, the graph, a child process or the clock, and the module
+imports only the standard library. **One departure, as SEL-196 made for `coverage_decision`:** three facts are
+readers, `hard_stops()`, `andon()` and `interruption()`, asked only when the cascade reaches them, as the inline
+cascade read them. The first two each read the whole event store, and the third stamps the finish's `ended_at` from
+the clock and reads the session's log; reading them first would add two store reads to every finish. The rule tests
+pass constants. The outcome names the rest of seldon also defines (`interruption.INTERRUPTED`,
+`models.SUBSTITUTED`) are pinned equal in the tests, since this module may not import them.
+
+No event, refusal, exit code or merge outcome changed when the cascade moved here (AD-041-R8).
+
+Prior art: functional core, imperative shell (Bernhardt, 2012), the split AD-041 adopts between this module and
+`finish_session`, which reads the facts and applies the outcome.
+"""
+from __future__ import annotations
+
+from typing import Callable, Iterable, Optional, Tuple
+
+#: The outcome that sends the branch on to the merge round (`dispatch_worktree._merge`); every other is unmerged.
+MERGE = "merge"
+DATABASE_UNAVAILABLE = "database_unavailable"
+CLASSIFIER_BREAKER = "classifier_breaker"
+SESSION_FAILED = "session_failed"
+#: SEL-042 (AD-034-R25): the outcome of a session the dispatcher hard-stopped. Never merged, never completed.
+HARD_STOPPED = "hard_stopped"
+#: SEL-065 (AD-037-R25): the outcome of a session whose andon was pulled.
+SESSION_STOPPED = "session_stopped"
+#: The same names as `core/interruption.py`'s (pinned in the tests).
+INTERRUPTED = "interrupted"
+INTERRUPTED_THRICE = "interrupted_thrice"
+STOP_GATE_UNPASSED = "stop_gate_unpassed"
+#: The same name as `seldon.models.SUBSTITUTED` (pinned in the tests).
+MODEL_SUBSTITUTED = "model_substituted"
+
+#: The graph states a finished session may leave its task in and still merge.
+RUNNING_OR_DONE = ("in_progress", "completed")
+
+
+def is_green(exit_code, result_committed, gate: Optional[dict]) -> bool:
+    """The session's own evidence that its work is done: exit 0, its RESULT committed on the branch, and a Stop gate
+    that RAN and passed. A gate that never ran (no Part declared) is not evidence here, though it lets an ordinary
+    finish through: the breaker's veto is lifted only by a pass on the record."""
+    return exit_code == 0 and bool(result_committed) and (gate or {}).get("verdict") == "pass"
+
+
+def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], andon: Callable[[], Iterable[dict]],
+                    interruption: Callable[[], Tuple[dict, bool]]) -> dict:
+    """The outcome of a worktree session's finish: `{outcome, record}`, where `record` is what the finish record
+    carries for that outcome beyond the facts (empty for most).
+
+    `facts`: `exit_code`; `committed` (the RESULT is on the branch); `gate` (the Stop gate reading, whose `passed`
+    decides); `green` (`is_green` over those three, which the shell reads first for the breaker's record, so the
+    record and the outcome read one value); `breaker` (the classifier's breaker tripped); `database_failed` (the
+    graph could not be read);
+    `graph_state`; `terminal_states`; `receipt_ok`; `max_resumes` (AD-034-R22's redrives).
+
+    The readers are asked only when the cascade reaches them: `hard_stops()` and `andon()` return this launch's
+    stops, oldest first; `interruption()` returns `(reading, worth_recording)`, the interruption reading and whether
+    it says more than an ordinary failure (only then is it recorded).
+    """
+    if facts["database_failed"]:
+        return {"outcome": DATABASE_UNAVAILABLE, "record": {}}
+    if facts["breaker"] and not facts["green"]:
+        return {"outcome": CLASSIFIER_BREAKER, "record": {}}
+    if facts["graph_state"] in facts["terminal_states"]:
+        return {"outcome": SESSION_FAILED, "record": {"task_terminal": facts["graph_state"]}}
+    stops = list(hard_stops())
+    if stops:
+        return {"outcome": HARD_STOPPED,
+                "record": {"hard_stop": {"reasons": [s.get("reason") for s in stops], "stops": stops}}}
+    pulled = list(andon())
+    if pulled:
+        return {"outcome": SESSION_STOPPED,
+                "record": {"andon": {"reasons": [s.get("reason") for s in pulled], "stops": pulled}}}
+    record: dict = {}
+    if not facts["gate"]["passed"] or facts["exit_code"] != 0:
+        reading, worth = interruption()
+        if worth:
+            record["interruption"] = reading
+        if reading["interrupted"]:
+            outcome = INTERRUPTED if reading["resumes_before"] < facts["max_resumes"] else INTERRUPTED_THRICE
+            return {"outcome": outcome, "record": {**record, "failure": outcome}}
+    if not facts["gate"]["passed"]:
+        return {"outcome": STOP_GATE_UNPASSED, "record": record}
+    if facts["exit_code"] != 0 or not facts["committed"] or facts["graph_state"] not in RUNNING_OR_DONE:
+        return {"outcome": SESSION_FAILED, "record": record}
+    if not facts["receipt_ok"]:
+        return {"outcome": MODEL_SUBSTITUTED, "record": {"failure": MODEL_SUBSTITUTED}}
+    return {"outcome": MERGE, "record": {}}

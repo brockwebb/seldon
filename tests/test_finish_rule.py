@@ -73,7 +73,7 @@ def test_a_gate_that_never_ran_lets_an_ordinary_finish_through():
     assert Readers().classify(facts(gate=GATE_NOT_RUN, green=False))["outcome"] == FR.MERGE
 
 
-# ------------------------------------------------------------- the plan's three tests' rule claims (test_dispatch_launch)
+# ----------------------------------------------------------- the plan's three tests' rule claims (test_dispatch_launch)
 
 def test_a_failing_session_is_session_failed():
     """`test_a_failing_session_blocks_the_task_and_is_never_retried`'s rule claim: exit 3, no RESULT."""

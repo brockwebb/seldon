@@ -82,7 +82,7 @@ BRANCH_BREAKS = {
         "            outcome = INTERRUPTED\n"),
     "RB5_substituted_merges": (FR, '    if not facts["receipt_ok"]:\n', "    if False:\n"),
     "RB6_breaker_vetoes_green": (FR,
-        '    if facts["breaker"] and not is_green(facts["exit_code"], facts["committed"], facts["gate"]):\n',
+        '    if facts["breaker"] and not facts["green"]:\n',
         '    if facts["breaker"]:\n'),
 }
 
