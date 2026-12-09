@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-037-R6
+date: '2026-12-09'
+decided_by: cc:0c6c975e
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_15_a_parts_reading_counts_every_part_recorded_by_its_token_count_is_taken_for_every_launch_once_its_session_exits_and_opens_no_huddle_on_a_hand_line.md
+reason: 'SEL-204: AD-037 ADDENDUM 15 amends it (its header and section 6)'
+amendment:
+  clause: (c) what earned value counts, when the reading is taken, and the huddle at CPI below 0.8
+  text: Earned value is the planned share of every Part whose `part_complete` carries a token count no higher than the reading's; the reading is taken for every inspected launch once after its session exits and before its merge round; a CPI reading opens no huddle, and the 0.8 line (`cpi_huddle_below`) is withdrawn (AD-037-R36).
+  by: seldon:AD-037-R36
+written_by: seldon decision 0.1.0
+provisional_id: a6f7b73c6a56976268d766f4d70fb68c615bfa05bf69935c193b846610279b33

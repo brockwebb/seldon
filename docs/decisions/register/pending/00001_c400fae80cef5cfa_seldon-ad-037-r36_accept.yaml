@@ -1,0 +1,37 @@
+event: accept
+id: seldon:AD-037-R36
+date: '2026-12-09'
+decided_by: cc:0c6c975e
+operator_stated: false
+receipts:
+- 'docs/design/AD-037_ADDENDUM_15_a_parts_reading_counts_every_part_recorded_by_its_token_count_is_taken_for_every_launch_once_its_session_exits_and_opens_no_huddle_on_a_hand_line.md:94: AD-037-R36'
+- cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md
+reason: 'SEL-204: AD-037 ADDENDUM 15 section 5, AD-037-R36'
+kind: decision
+status: accepted
+statement: A milestone's earned value is the planned share of every Part whose `part_complete` record of the launch carries a token count no higher than the reading's; the reading is taken for every inspected launch once after its session exits and before its merge round; and no CPI reading opens a huddle
+source:
+  path: docs/design/AD-037_ADDENDUM_15_a_parts_reading_counts_every_part_recorded_by_its_token_count_is_taken_for_every_launch_once_its_session_exits_and_opens_no_huddle_on_a_hand_line.md
+  lines:
+  - 94
+  - 102
+  sha256: 2de431884d5c30757043696bb90e9855e1b641cfe4486672bc7a133cf236a07b
+  text: |
+    - **AD-037-R36. A milestone's earned value is the planned share of every Part whose `part_complete` record of the launch carries a token count no higher than the reading's; the reading is taken for every inspected launch once after its session exits and before its merge round; and no CPI reading opens a huddle.**
+      The Parts recorded together therefore get one reading. The inspection after exit is `stations.inspect(...,
+      exited=True)`, called at the return of `_run`'s wait, which both the serial pass and the worktree supervisor run
+      before `finish_session`; it is idempotent by `answers`, waits for the stations lock (another inspector's single
+      pass), writes no hard stop and reaps nothing (the session is gone), and a failure is a `station_error` row, never
+      an exception out of `_run`. A milestone keeps every field (`cpi`, `earned`, `actual` among them) as a row for R8's
+      chart. `dispatch.stations.cpi_huddle_below` is withdrawn: a `seldon.yaml` that still carries it is refused with
+      this ruling's name. The launch's spend signal is SEL-158's `spend_estimate_passed` alone. Earlier `huddle` and
+      `milestone` records are not closed or rewritten.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_15_a_parts_reading_counts_every_part_recorded_by_its_token_count_is_taken_for_every_launch_once_its_session_exits_and_opens_no_huddle_on_a_hand_line.md
+  anchor: AD-037-R36
+consumer:
+- cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md
+written_by: seldon decision 0.1.0
+provisional_id: c400fae80cef5cfad877978f3825ea83f71bbfa59b159df69bf5a26e62a29328
