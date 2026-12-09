@@ -1,0 +1,13 @@
+$ python tools/tracked.py
+(exit 0)
+
+repo | store tracked in the tree now | store read at | event-store dirty_tree notices (whole record) | last one
+seldon | no | seldon/.git/seldon/events.jsonl | 0 | -
+squiddy | yes | squiddy/seldon_events.jsonl | 4 | 2026-11-05T11:37:51Z
+hazbrief-mcp | yes | hazbrief-mcp/seldon_events.jsonl | 0 | -
+ai-readiness-kg | yes | ai-readiness-kg/seldon_events.jsonl | 0 | -
+icsp_notebook | yes | icsp_notebook/seldon_events.jsonl | 0 | -
+arnold | no | arnold/seldon_events.jsonl | 0 | -
+aacps-ai-policy | yes | aacps-ai-policy/seldon_events.jsonl | 0 | -
+critical-thinking-ai | yes | critical-thinking-ai/seldon_events.jsonl | 0 | -
+factory | no | factory/.git/seldon/events.jsonl | 33 | 2026-12-02T07:36:57Z

@@ -1,0 +1,61 @@
+$ python tools/lines.py
+(exit 0)
+
+
+2026-12-05_SEL-149_a_filing_wh line 15 (454 chars)
+  text: **Failure class:** kind:refused:dirty_tree | seen before: 41 stuck refusals in factory's dispatcher log since 2026-12-02 (23 on `seldon_events.jsonl`, 10 on `bank/grants/2026-12-05.yaml`, 8 on this task file) | cause: stated below as read by the thread, to be confirmed in Part A before anything is built (record: factory logs/seldon_dispatch.log lines 13329 to 13338; factory logs/factory_pages.log 
+  parse_line: None
+
+2026-12-05_SEL-153_the_dispatc line 14 (363 chars)
+  text: **Failure class:** kind:refused:dirty_tree | seen before: 1 (seldon:SEL-149) | cause: the dispatcher's record commit (`core/dispatch.py` `commit_paths`) fails at once on an `index.lock` another git writer holds (factory `logs/seldon_dispatch.log` line 9775, `git_add_failed`), so its lines stay in the tracked store until the next pass | change: removes the cause
+  parse_line: {'key': 'kind:refused:dirty_tree', 'seen': 1, 'ids': ['seldon:SEL-149'], 'cause': "the dispatcher's record commit (`core/dispatch.py` `commit_paths`) fails at once on an `index.lock` another git writer holds (factory `logs/seldon_dispatch.log` line 9775, `git_add_failed`), so its lines stay in the tracked store until the next pass", 'cause_record': None, 'change': 'removes the cause'}
+
+2026-12-06_FAC-321_factorys_ev line 16 (316 chars)
+  text: **Failure class:** kind:refused:dirty_tree | seen before: 46 notices in 2026-12-01 to 12-06 (the after-action's count; 28 of the first 38 named the tracked event store) | cause: the machine's own record is a tracked file many processes write, in the checkout the dispatcher requires clean | change: removes the cause
+  parse_line: {'key': 'kind:refused:dirty_tree', 'seen': 46, 'ids': [], 'cause': "the machine's own record is a tracked file many processes write, in the checkout the dispatcher requires clean", 'cause_record': None, 'change': 'removes the cause'}
+
+2026-12-09_FAC-330_the_tick_wr line 9 (644 chars)
+  text: **Failure class:** kind:refused:dirty_tree | seen before: 2 (seldon:SEL-153, factory:FAC-321) | cause: `scripts/coordinator_tick.py` `bank_step` writes `bank/grants/<date>.yaml` and then commits it through `seldon_commit` (line 3263) without seldon's pass lease or filing lock, so a dispatcher pass that reads the tree between the write and the commit refuses its tasks `dirty_tree` (record: seldon `
+  parse_line: {'key': 'kind:refused:dirty_tree', 'seen': 2, 'ids': ['seldon:SEL-153', 'factory:FAC-321'], 'cause': '`scripts/coordinator_tick.py` `bank_step` writes `bank/grants/<date>.yaml` and then commits it through `seldon_commit` (line 3263) without seldon\'s pass lease or filing lock, so a dispatcher pass that reads the tree between the write and the commit refuses its tasks `dirty_tree` (record: seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory\'s pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`)', 'cause_record': 'seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory\'s pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`', 'change': 'removes the cause', 'sfv': 'unclassed'}
+
+LINE_RE: ^\*\*Failure class:\*\*\s*(?P<key>[^|]+?)\s*\|\s*seen before:\s*(?P<seen>first|\d+)(?:\s*\((?P<ids>[^)]*)\)|(?![\w.])[^|\n]*)?\s*\|\s*cause:\s*(?P<cause>.+?)\s*\|\s*change:\s*(?P<change>removes the cause|catches its effects)\s*\.?(?:\s*\|\s*sfv:\s*(?P<sfv>[^|\n]*?))?\s*\.?\s*$
+
+=== lookup dirty_tree (exit 0)
+class: keys: kind:refused:dirty_tree | sfv: unclassed
+instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+fixes: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); 320,777 tokens over 4 days
+cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+since the cause: 0 instances, 0 fixes (before it: 0 instances, 2 fixes)
+
+
+=== lookup refused:dirty_tree (exit 0)
+class: keys: kind:refused:dirty_tree | sfv: unclassed
+instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+fixes: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); 320,777 tokens over 4 days
+cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+since the cause: 0 instances, 0 fixes (before it: 0 instances, 2 fixes)
+
+
+=== lookup kind:dirty_tree (exit 0)
+no class holds kind:dirty_tree in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-09T06:49:59Z
+
+
+=== lookup kind:stuck:dirty_tree (exit 0)
+no class holds kind:stuck:dirty_tree in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-09T06:49:59Z
+
+
+=== lookup stuck:dirty_tree:event_log (exit 0)
+no class holds stuck:dirty_tree:event_log in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-09T06:49:59Z
+
+
+=== lookup kind:stuck:dirty_tree:event_log (exit 0)
+no class holds kind:stuck:dirty_tree:event_log in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-09T06:49:59Z
+
+
+=== lookup kind:stuck:dirty_tree:other (exit 0)
+class: keys: kind:stuck:dirty_tree:other | sfv: unclassed
+instances: 11 in 10 task(s), 2026-10-12 to 2026-12-08; seen before a fix filed now: 10 (seldon:MODEL-002, seldon:SEC-001, squiddy:SUITE-001, factory:FAC-04, factory:FAC-09, factory:FAC-73, factory:FAC-75, factory:FAC-161, ...); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+fixes: 0 (); 0 tokens over 57 days
+cause not stated: no fix's line names a cause with a record; diagnoses: seldon:DIAG-005; its lessons disposition since 2026-11-29: rule: the tracked log a build in the primary writes (logs/fac40_index_build.log; not the whole of logs/, REVIEW-004 F-06) joins seldon.yaml desktop_commit.paths, so i
+count since: no cause yet; 11 instances and 0 fixes so far
+

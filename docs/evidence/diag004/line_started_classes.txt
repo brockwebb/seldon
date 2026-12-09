@@ -1,0 +1,61 @@
+$ python tools/prefile.py
+(exit 0)
+
+=== lookup kind:refused:dirty_tree --repo factory (exit 0)
+class: keys: kind:refused:dirty_tree | sfv: unclassed
+instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss 
+fixes: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); 320,777 tokens over 4 days
+cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+=== lookup kind:refused:dirty_tree --repo seldon (exit 0)
+class: keys: kind:refused:dirty_tree | sfv: unclassed
+instances: 0 in 0 task(s), 2026-12-05 to 2026-12-09; seen before a fix filed now: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss 
+fixes: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330); 320,777 tokens over 4 days
+cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+scripts/coordinator_tick.yaml:177: filed_task_max_tokens: 1800000
+scripts/coordinator_tick.yaml:186: writing_checks:
+register built 2026-12-09T06:58:29Z
+classes a fix's line started that hold 0 failure events: 44 of 197 classes; of 44 line-started classes
+  first | fixes 19 | cause stated True | diagnoses factory:DIAG-001, factory:DIAG-002, factory:DIAG-003, factory:DIAG-004, factory:DIAG-005, factory:DIAG-006, factory:DIAG-007, factory:DIAG-008, factory:DIAG-009, factory:DIAG-010, factory:DIAG-011, factory:DIAG-012, factory:DIAG-013, factory:DIAG-014, factory:DIAG-015, factory:DIAG-016, factory:DIAG-017, factory:DIAG-018, factory:DIAG-019, factory:DIAG-020, seldon:DIAG-001, seldon:DIAG-002, seldon:DIAG-003, seldon:DIAG-004, seldon:DIAG-005, seldon:DIAG-006, seldon:DIAG-007
+  seldon:filing | fixes 5 | cause stated True | diagnoses -
+  kind:refused:dirty_tree | fixes 3 | cause stated True | diagnoses factory:DIAG-018, seldon:DIAG-002, seldon:DIAG-004, seldon:DIAG-005
+  blocked_ungated | fixes 2 | cause stated True | diagnoses factory:DIAG-008, factory:DIAG-011, factory:DIAG-013
+  decision:factory:AD-038 | fixes 2 | cause stated True | diagnoses -
+  none | fixes 2 | cause stated True | diagnoses factory:DIAG-001, factory:DIAG-002, factory:DIAG-003, factory:DIAG-004, factory:DIAG-005, factory:DIAG-006, factory:DIAG-007, factory:DIAG-008, factory:DIAG-009, factory:DIAG-010, factory:DIAG-011, factory:DIAG-012, factory:DIAG-013, factory:DIAG-014, factory:DIAG-015, factory:DIAG-016, factory:DIAG-017, factory:DIAG-018, factory:DIAG-019, factory:DIAG-020, seldon:DIAG-001, seldon:DIAG-002, seldon:DIAG-003, seldon:DIAG-004, seldon:DIAG-005, seldon:DIAG-006, seldon:DIAG-007
+  refused:waits_on_unsatisfied | fixes 2 | cause stated True | diagnoses factory:DIAG-012, factory:DIAG-013, factory:DIAG-015
+  2af9ceb5 | fixes 1 | cause stated True | diagnoses -
+  35f96767 | fixes 1 | cause stated True | diagnoses -
+  399a1752 | fixes 1 | cause stated True | diagnoses -
+  4584424b | fixes 1 | cause stated True | diagnoses factory:DIAG-003, factory:DIAG-005, factory:DIAG-006, factory:DIAG-008, factory:DIAG-009, factory:DIAG-012
+  99960d24 | fixes 1 | cause stated True | diagnoses factory:DIAG-007
+  critical-thinking-ai:filing | fixes 1 | cause stated True | diagnoses -
+  decision:seldon:AD-040 | fixes 1 | cause stated True | diagnoses -
+  decision:squiddy:DN-026 | fixes 1 | cause stated True | diagnoses -
+  decision:squiddy:DN-032 | fixes 1 | cause stated True | diagnoses -
+  decision:squiddy:DN-048 | fixes 1 | cause stated True | diagnoses -
+  held-digest-mismatch | fixes 1 | cause stated True | diagnoses -
+  idle_slot:waits_on_unsatisfied | fixes 1 | cause stated True | diagnoses -
+  kind:aged:fix_waited_behind_other_work | fixes 1 | cause stated False | diagnoses -
+  kind:finish:classifier_breaker | fixes 1 | cause stated True | diagnoses -
+  kind:gate_red:basetemp_lost | fixes 1 | cause stated True | diagnoses -
+  kind:hard_stopped:spend | fixes 1 | cause stated False | diagnoses -
+  kind:hard_stopped:spend_ceiling | fixes 1 | cause stated False | diagnoses seldon:DIAG-003
+  no_goal | fixes 1 | cause stated True | diagnoses -
+  none (lookup of tests/test_sel115_network_gate.py: no class holds it) | fixes 1 | cause stated True | diagnoses -
+  none (lookup: no class holds a11a308e, fbdf66dc or 8f17ed37) | fixes 1 | cause stated True | diagnoses -
+  none (the lookup finds no class holding 31275b98, 2026-12-08T23:40Z) | fixes 1 | cause stated False | diagnoses -
+  none (the lookup finds no class holding 6176fc4e) | fixes 1 | cause stated True | diagnoses -
+  none (the lookup finds no class holding d0b4bb78) | fixes 1 | cause stated True | diagnoses -
+  none (the lookup finds no class holding tools/admit_batch.py) | fixes 1 | cause stated False | diagnoses -
+  none (the lookup of seldon/core/filing.py returned paths:seldon:seldon.yaml, which this defect is not in; tests/test_plan_item_filed_once.py: no class) | fixes 1 | cause stated True | diagnoses -
+  ooda_stale_change | fixes 1 | cause stated True | diagnoses -
+  path:scripts/ctai061/admit.py | fixes 1 | cause stated True | diagnoses -
+  path:scripts/egress.py | fixes 1 | cause stated True | diagnoses -
+  path:scripts/lessons.py | fixes 1 | cause stated True | diagnoses -
+  path:scripts/served_release.py | fixes 1 | cause stated True | diagnoses -
+  paths:factory:scripts/flowsheet.py | fixes 1 | cause stated True | diagnoses -
+  paths:factory:tests/test_hive.py | fixes 1 | cause stated True | diagnoses -
+  paths:seldon:seldon/core/gate_plan.py | fixes 1 | cause stated True | diagnoses -
+  refused:above_band | fixes 1 | cause stated True | diagnoses factory:DIAG-002
+  templates/ooda_task.md | fixes 1 | cause stated True | diagnoses factory:DIAG-001, factory:DIAG-002, factory:DIAG-004, factory:DIAG-005, factory:DIAG-012
+  tick:top_up | fixes 1 | cause stated True | diagnoses -
+  verify-ooda:spec-edits:plan_file | fixes 1 | cause stated True | diagnoses -

@@ -1,0 +1,83 @@
+$ python tools/stuck.py --rows
+(exit 0)
+
+total dispatch_stuck dirty_tree events since the stores began: 140
+payload keys seen: [('criterion', 140), ('dirty_count', 140), ('dirty_paths', 140), ('failed', 140), ('first_seen', 140), ('name', 140), ('passes', 140), ('poll_interval_s', 140), ('source_file', 140), ('task_id', 140), ('threshold', 140), ('branch', 131), ('configured_branch', 131), ('unreconciled', 56)]
+
+repo | day | events by path class
+hazbrief-mcp | 2026-11-25 | task_or_design_write 1
+squiddy | 2026-11-26 | prior_art_ledger 1
+factory | 2026-11-27 | event_log 2
+factory | 2026-11-28 | event_log 2, graph_files 2, other 2
+factory | 2026-12-01 | event_log 5
+factory | 2026-12-02 | event_log 23, other 10
+factory | 2026-12-05 | task_or_design_write 8
+seldon | 2026-12-07 | other 8
+critical-thinking-ai | 2026-12-08 | other 2
+
+by path class, whole record and since 2026-11-25:
+  event_log: 37 (32 since 2026-11-25)
+  graph_files: 6 (2 since 2026-11-25)
+  held_copies: 2 (0 since 2026-11-25)
+  lock_file: 1 (0 since 2026-11-25)
+  other: 33 (22 since 2026-11-25)
+  prior_art_ledger: 5 (1 since 2026-11-25)
+  task_or_design_write: 56 (9 since 2026-11-25)
+
+rows since 2026-11-30 (repo | store line | at | task | class | paths):
+seldon | 21058 | 2026-12-07T02:59:22 | 2c1bbd23 | other | seldon.yaml
+seldon | 21059 | 2026-12-07T02:59:22 | 547a01c3 | other | seldon.yaml
+seldon | 21060 | 2026-12-07T02:59:22 | e4ed9095 | other | seldon.yaml
+seldon | 21061 | 2026-12-07T02:59:23 | b2f043dc | other | seldon.yaml
+seldon | 21132 | 2026-12-07T06:27:18 | 2c1bbd23 | other | seldon.yaml
+seldon | 21133 | 2026-12-07T06:27:19 | 547a01c3 | other | seldon.yaml
+seldon | 21134 | 2026-12-07T06:27:19 | 6a2cb38c | other | seldon.yaml
+seldon | 21135 | 2026-12-07T06:27:19 | 029bd3b7 | other | seldon.yaml
+critical-thinking-ai | 4958 | 2026-12-08T17:59:19 | 8b9bd942 | other | .DS_Store, docs/.DS_Store
+critical-thinking-ai | 4959 | 2026-12-08T17:59:20 | f21d22e8 | other | .DS_Store, docs/.DS_Store
+factory | 10033 | 2026-12-01T10:00:28 | 0aa169b2 | event_log | seldon_events.jsonl
+factory | 10034 | 2026-12-01T10:00:28 | a9701752 | event_log | seldon_events.jsonl
+factory | 10035 | 2026-12-01T10:00:28 | 73a45538 | event_log | seldon_events.jsonl
+factory | 10036 | 2026-12-01T10:00:28 | 21f73563 | event_log | seldon_events.jsonl
+factory | 10037 | 2026-12-01T10:00:29 | dbed3242 | event_log | seldon_events.jsonl
+factory | 11614 | 2026-12-02T01:50:17 | eaa31b50 | other | bank/grants/2026-12-05.yaml
+factory | 11615 | 2026-12-02T01:50:18 | ae583532 | other | bank/grants/2026-12-05.yaml
+factory | 11616 | 2026-12-02T01:50:18 | 21825b30 | other | bank/grants/2026-12-05.yaml
+factory | 11617 | 2026-12-02T01:50:19 | 0e4a68c9 | other | bank/grants/2026-12-05.yaml
+factory | 11618 | 2026-12-02T01:50:19 | 4b8d16c6 | other | bank/grants/2026-12-05.yaml
+factory | 11619 | 2026-12-02T01:50:20 | 57febc8d | other | bank/grants/2026-12-05.yaml
+factory | 11620 | 2026-12-02T01:50:21 | d5c18a60 | other | bank/grants/2026-12-05.yaml
+factory | 11621 | 2026-12-02T01:50:22 | a950975a | other | bank/grants/2026-12-05.yaml
+factory | 11622 | 2026-12-02T01:50:22 | 07a9cffe | other | bank/grants/2026-12-05.yaml
+factory | 11623 | 2026-12-02T01:50:23 | 6d52a1e6 | other | bank/grants/2026-12-05.yaml
+factory | 12187 | 2026-12-02T06:43:43 | 730d6457 | event_log | seldon_events.jsonl
+factory | 12188 | 2026-12-02T06:43:43 | 214e4656 | event_log | seldon_events.jsonl
+factory | 12189 | 2026-12-02T06:43:44 | d59adbeb | event_log | seldon_events.jsonl
+factory | 12190 | 2026-12-02T06:43:44 | 25640f35 | event_log | seldon_events.jsonl
+factory | 12191 | 2026-12-02T06:43:44 | a302191e | event_log | seldon_events.jsonl
+factory | 12192 | 2026-12-02T06:43:44 | bdf34301 | event_log | seldon_events.jsonl
+factory | 12193 | 2026-12-02T06:43:45 | 65726456 | event_log | seldon_events.jsonl
+factory | 12194 | 2026-12-02T06:43:45 | ac894aa9 | event_log | seldon_events.jsonl
+factory | 12195 | 2026-12-02T06:43:45 | 39850782 | event_log | seldon_events.jsonl
+factory | 12196 | 2026-12-02T06:43:45 | 15e61728 | event_log | seldon_events.jsonl
+factory | 12197 | 2026-12-02T06:43:46 | 01abd278 | event_log | seldon_events.jsonl
+factory | 12353 | 2026-12-02T07:36:54 | 214e4656 | event_log | seldon_events.jsonl
+factory | 12354 | 2026-12-02T07:36:55 | d59adbeb | event_log | seldon_events.jsonl
+factory | 12355 | 2026-12-02T07:36:55 | 25640f35 | event_log | seldon_events.jsonl
+factory | 12356 | 2026-12-02T07:36:55 | a302191e | event_log | seldon_events.jsonl
+factory | 12357 | 2026-12-02T07:36:55 | bdf34301 | event_log | seldon_events.jsonl
+factory | 12358 | 2026-12-02T07:36:55 | 65726456 | event_log | seldon_events.jsonl
+factory | 12359 | 2026-12-02T07:36:56 | ac894aa9 | event_log | seldon_events.jsonl
+factory | 12360 | 2026-12-02T07:36:56 | 39850782 | event_log | seldon_events.jsonl
+factory | 12361 | 2026-12-02T07:36:56 | 15e61728 | event_log | seldon_events.jsonl
+factory | 12362 | 2026-12-02T07:36:57 | 01abd278 | event_log | seldon_events.jsonl
+factory | 12363 | 2026-12-02T07:36:57 | 077d11bd | event_log | seldon_events.jsonl
+factory | 12364 | 2026-12-02T07:36:57 | 67c6d553 | event_log | seldon_events.jsonl
+factory | 19298 | 2026-12-05T04:13:20 | 35912534 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19299 | 2026-12-05T04:13:20 | c52b38a6 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19300 | 2026-12-05T04:13:21 | 41f8c3b0 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19301 | 2026-12-05T04:13:21 | baa247f7 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19302 | 2026-12-05T04:13:21 | 17a56a4e | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19303 | 2026-12-05T04:13:21 | f84fa2a1 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19304 | 2026-12-05T04:13:21 | 455fcc46 | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md
+factory | 19319 | 2026-12-05T04:19:01 | 938809fb | task_or_design_write | cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md

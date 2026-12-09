@@ -1,0 +1,19 @@
+$ python tools/promotions.py
+(exit 0)
+
+passes read: 5316 (2026-11-08T05:04:38Z to 2026-12-09T06:57:44Z); passes that promoted a release: 53
+promotion range changed seldon.yaml | pass refused dirty_tree on seldon.yaml | passes
+  True  | True  | 2
+  True  | False | 6
+  False | True  | 0
+  False | False | 45
+rows where either holds:
+  2026-12-04T06:56:36Z 71d9a908->52b50e75 range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+  2026-12-05T08:04:21Z 44a979d7->a75cafef range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+  2026-12-06T00:17:41Z 535afb34->3cae3008 range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+  2026-12-06T17:45:25Z 9df9e16a->c73a75ec range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+  2026-12-07T02:57:10Z c73a75ec->b576053e range changed seldon.yaml: True; pass refused on seldon.yaml: True (4 task(s))
+  2026-12-07T06:23:49Z b576053e->cb8ea887 range changed seldon.yaml: True; pass refused on seldon.yaml: True (4 task(s))
+  2026-12-08T06:54:56Z 41985cea->ee9427eb range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+  2026-12-08T11:08:56Z ee9427eb->063aaccb range changed seldon.yaml: True; pass refused on seldon.yaml: False (0 task(s))
+passes with `seldon.yaml NOT committed` and no promotion: 0

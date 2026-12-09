@@ -1,0 +1,17 @@
+$ python tools/passlog.py
+(exit 0)
+
+
+seldon: passes since 2026-12-06T00:00:00Z that refused a task dirty_tree: 2 (logs read: 9)
+  2026-12-07T02:59:22Z refused 4 | {'seldon.yaml': 4} | seldon_dispatch.20261208T102953Z.log
+  2026-12-07T06:27:18Z refused 4 | {'seldon.yaml': 4} | seldon_dispatch.20261208T102953Z.log
+
+critical-thinking-ai: passes since 2026-12-06T00:00:00Z that refused a task dirty_tree: 6 (logs read: 1)
+  2026-12-08T17:59:19Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+  2026-12-08T18:04:22Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+  2026-12-08T18:09:36Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+  2026-12-08T18:14:48Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+  2026-12-08T18:20:20Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+  2026-12-08T18:25:32Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+
+factory: passes since 2026-12-06T00:00:00Z that refused a task dirty_tree: 0 (logs read: 4)

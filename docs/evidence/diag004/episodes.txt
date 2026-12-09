@@ -1,0 +1,53 @@
+$ python tools/episodes.py
+(exit 0)
+
+
+E1 factory | events 5 (store lines 10033-10037) | tasks 5 | notices 2026-12-01T10:00:28Z to 2026-12-01T10:00:29Z
+   first_seen ['2026-12-01T10:00:27'] | passes [1] | threshold [1]
+   dirty paths: ['seldon_events.jsonl']
+   unreconciled: {"path": "seldon_events.jsonl", "why": "written after this pass reconciled (class event_store); the next pass commits it (AD-038-R1)"}
+   seldon_events.jsonl: first commit after it began 2026-12-01T10:00:32Z 6e132455 `record: stop_gate, dispatch_worktree_named, dispatch_stuck 0988bd91, 0aa169b2, a9701752, 73a45538, 21f73563, d` -> machine; 5 s after first_seen
+
+E2 factory | events 10 (store lines 11614-11623) | tasks 10 | notices 2026-12-02T01:50:17Z to 2026-12-02T01:50:23Z
+   first_seen ['2026-12-02T01:50:17'] | passes [1] | threshold [1]
+   dirty paths: ['bank/grants/2026-12-05.yaml']
+   unreconciled: {"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}
+   bank/grants/2026-12-05.yaml: first commit after it began 2026-12-02T02:34:41Z 3d31e3a5 `desktop: bank: 2026-12-05.yaml` -> hand (a Desktop thread's governed commit); 2664 s after first_seen
+
+E3 factory | events 11 (store lines 12187-12197) | tasks 11 | notices 2026-12-02T06:43:43Z to 2026-12-02T06:43:46Z
+   first_seen ['2026-12-02T06:43:43'] | passes [1] | threshold [1]
+   dirty paths: ['seldon_events.jsonl']
+   unreconciled: {"path": "seldon_events.jsonl", "why": "written after this pass reconciled (class event_store); the next pass commits it (AD-038-R1)"}
+   seldon_events.jsonl: first commit after it began 2026-12-02T06:43:52Z 88d7a72c `record: gate_run, dispatch_stuck 55a5f908, 730d6457, 214e4656, d59adbeb, 25640f35, a302191e, bdf34301, 6572645` -> machine; 9 s after first_seen
+
+E4 factory | events 12 (store lines 12353-12364) | tasks 12 | notices 2026-12-02T07:36:54Z to 2026-12-02T07:36:57Z
+   first_seen ['2026-12-02T07:36:54'] | passes [1] | threshold [1]
+   dirty paths: ['seldon_events.jsonl']
+   unreconciled: {"path": "seldon_events.jsonl", "why": "written after this pass reconciled (class event_store); the next pass commits it (AD-038-R1)"}
+   seldon_events.jsonl: first commit after it began 2026-12-02T07:37:15Z 58d1bb51 `record: andon_halted, dispatch_stuck, stop_gate, dispatch_worktree_named, dispatch_finished, artifact_updated,` -> machine; 21 s after first_seen
+
+E5 factory | events 8 (store lines 19298-19319) | tasks 8 | notices 2026-12-05T04:13:20Z to 2026-12-05T04:19:01Z
+   first_seen ['2026-12-05T04:13:20', '2026-12-05T04:19:01'] | passes [1] | threshold [1]
+   dirty paths: ['cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md']
+   unreconciled: {"path": "cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md", "why": "a registered task file edited after registration"}
+   cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md: first commit after it began 2026-12-05T04:24:13Z 3afd40a2 `desktop: task: 2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md` -> hand (a Desktop thread's governed commit); 653 s after first_seen
+
+E6 seldon | events 4 (store lines 21058-21061) | tasks 4 | notices 2026-12-07T02:59:22Z to 2026-12-07T02:59:23Z
+   first_seen ['2026-12-07T02:59:22'] | passes [1] | threshold [1]
+   dirty paths: ['seldon.yaml']
+   unreconciled: {"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}
+   seldon.yaml: first commit after it began 2026-12-07T05:33:47Z 6e0ae6cc `feat(SEL-175): the reach recorder moves into the package (gate_reach.record, gate_reach_hook)` -> unknown by subject; 9265 s after first_seen
+
+E7 seldon | events 4 (store lines 21132-21135) | tasks 4 | notices 2026-12-07T06:27:18Z to 2026-12-07T06:27:19Z
+   first_seen ['2026-12-07T06:27:18'] | passes [1] | threshold [1]
+   dirty paths: ['seldon.yaml']
+   unreconciled: {"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}
+   seldon.yaml: first commit after it began 2026-12-08T05:11:09Z 380b8f43 `SEL-186: the merge gate budget is switched on at 1,000 unit-seconds for AD-041's migration` -> unknown by subject; 81831 s after first_seen
+
+E8 critical-thinking-ai | events 2 (store lines 4958-4959) | tasks 2 | notices 2026-12-08T17:59:19Z to 2026-12-08T17:59:20Z
+   first_seen ['2026-12-08T17:59:19'] | passes [1] | threshold [1]
+   dirty paths: ['.DS_Store', 'docs/.DS_Store']
+   unreconciled: {"path": ".DS_Store", "why": "not machine-written governed state (untracked)"}
+   unreconciled: {"path": "docs/.DS_Store", "why": "not machine-written governed state (untracked)"}
+   .DS_Store: no commit on main touched it since 2026-12-08T17:59:19Z; tracked now: False; ignored now: .git/info/exclude:7:.DS_Store	.DS_Store
+   docs/.DS_Store: no commit on main touched it since 2026-12-08T17:59:19Z; tracked now: False; ignored now: .git/info/exclude:7:.DS_Store	docs/.DS_Store

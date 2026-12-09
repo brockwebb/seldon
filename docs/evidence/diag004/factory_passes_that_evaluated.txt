@@ -1,0 +1,9 @@
+$ python tools/evaluated.py
+(exit 0)
+
+48 h before factory's cut-over (FAC-321 reading, 'before'): 2026-12-04T18:12:58Z to 2026-12-06T18:12:58Z: fires 364; {'evaluated': 273, 'stop_file': 91}; passes that refused a task dirty_tree 2; last fire 2026-12-06T18:08:20Z
+48 h after factory's cut-over (FAC-321 reading, 'after'): 2026-12-06T18:12:58Z to 2026-12-08T18:12:58Z: fires 551; {'evaluated': 3, 'stop_file': 548}; passes that refused a task dirty_tree 0; last fire 2026-12-08T18:12:48Z
+SEL-149 merged to the operator's stop: 2026-12-05T20:21:00Z to 2026-12-06T18:27:00Z: fires 132; {'evaluated': 41, 'stop_file': 91}; passes that refused a task dirty_tree 0; last fire 2026-12-06T18:26:23Z
+SEL-153 merged to the operator's stop: 2026-12-06T08:06:00Z to 2026-12-06T18:27:00Z: fires 47; {'stop_file': 31, 'evaluated': 16}; passes that refused a task dirty_tree 0; last fire 2026-12-06T18:26:23Z
+stop lifted to this reading: 2026-12-08T23:00:00Z to 2026-12-09T23:59:59Z: fires 17; {'evaluated': 17}; passes that refused a task dirty_tree 0; last fire 2026-12-09T07:00:21Z
+first stop_file fire on or after 2026-12-06T12:00Z: 2026-12-06T17:58:16Z; last stop_file fire on record: 2026-12-08T22:51:43Z
