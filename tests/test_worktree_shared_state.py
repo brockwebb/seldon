@@ -36,28 +36,47 @@ TRIES = 40
 #: How long the test waits for both reservers to finish importing seldon before it fails (SEL-159). A cold start
 #: under the full suite's load takes seconds, not tens of them; the bound stops a reserver that hangs at import.
 READY_TIMEOUT_S = 60
+#: How long a reserver holding the lock for the first time waits for the other to ask for it before it fails
+#: (SEL-207). The other has already seen `go` or is about to; under load that took at most 0.2 s in SEL-159's
+#: 600 timed runs. The bound only stops a reserver that died or hung, so it is far above that, and below the
+#: 60 s the test gives each reserver to finish.
+ASK_TIMEOUT_S = 30
 
 RESERVER = r'''
 import json, os, sys, time
 from pathlib import Path
 sys.path.insert(0, {repo!r})
 from seldon.core.worktree import locked, primary_checkout
+me, other = sys.argv[1], sys.argv[2]
 ledger = primary_checkout(Path.cwd()) / "state" / "spend_ledger.jsonl"
-Path({ready!r} + sys.argv[1]).write_text("ready")   # SEL-159: imported and resolved; the test waits on this
+Path({ready!r} + me).write_text("ready")   # SEL-159: imported and resolved; the test waits on this
 while not Path({go!r}).exists():
     time.sleep(0.01)
 granted = 0
+first_ask = last_ask = None
 for i in range({tries}):
+    last_ask = time.time()   # SEL-207: the asking window, first ask to last, which the test checks overlap
+    if first_ask is None:
+        first_ask = last_ask
+        Path({asking!r} + me).write_text("asking")
     with locked(ledger) as fh:
+        if i == 0:
+            # SEL-207: the first time in the lock, hold it until the other reserver has asked for it, so the two
+            # contend whatever the scheduler does. A condition wait, not a sleep: it ends the moment the other asks.
+            deadline = time.monotonic() + {ask_timeout}
+            while not Path({asking!r} + other).exists():
+                if time.monotonic() > deadline:
+                    sys.exit(f"reserver {{me}}: {{other}} did not ask for the lock within {ask_timeout} s")
+                time.sleep(0.001)
         fh.seek(0)
         used = sum(json.loads(l)["tokens"] for l in fh if l.strip())
         if used + {step} <= {cap}:
             time.sleep(0.002)   # widen the read-to-append window a race would need
-            fh.write(json.dumps({{"who": sys.argv[1], "i": i, "tokens": {step}}}) + "\n")
+            fh.write(json.dumps({{"who": me, "i": i, "tokens": {step}}}) + "\n")
             fh.flush()
             os.fsync(fh.fileno())
             granted += 1
-print(granted)
+print(json.dumps({{"granted": granted, "first_ask": first_ask, "last_ask": last_ask}}))
 '''
 
 
@@ -72,24 +91,30 @@ def _ledger_repo(tmp_path):
     return p
 
 
-def _reserve_in_both_worktrees(p: Path, tmp_path: Path) -> list[int]:
-    """Start one reserver per worktree, write `go` only once BOTH are ready, and return each one's grant count.
+def _reserve_in_both_worktrees(p: Path, tmp_path: Path) -> list[dict]:
+    """Start one reserver per worktree, write `go` only once BOTH are ready, and return each one's record:
+    `granted` (its grant count) and `first_ask`/`last_ask` (wall times of its first and last ask for the lock).
 
     SEL-159: `go` used to follow a fixed `time.sleep(0.5)`. A reserver imports seldon and resolves the primary
     checkout before it polls for `go`, so under load one could still be starting when the other had taken all 30
     grants (`granted == [0, 30]`, SEL-066 and SEL-148). That is the Async Wait class of flaky test (Luo et al.,
     FSE 2014), fixed as they and factory FAC-255 fix it: wait on the condition, not on a time. Each reserver writes
     `ready-<name>` after its imports and `primary_checkout`; a reserver that never gets there fails the test here,
-    by name, instead of reading as an unfair lock."""
+    by name, instead of reading as an unfair lock.
+
+    SEL-207: whichever reserver first holds the lock keeps it until the other has asked for it (`asking-<name>`),
+    so the two asking windows overlap by construction and the test's contention check does not rest on timing."""
     go = tmp_path / "go"
     ready = tmp_path / "ready-"
+    asking = tmp_path / "asking-"
     script = tmp_path / "reserve.py"
-    script.write_text(RESERVER.format(repo=str(SELDON_REPO), go=str(go), ready=str(ready), tries=TRIES,
-                                      step=STEP, cap=CAP))
+    script.write_text(RESERVER.format(repo=str(SELDON_REPO), go=str(go), ready=str(ready), asking=str(asking),
+                                      ask_timeout=ASK_TIMEOUT_S, tries=TRIES, step=STEP, cap=CAP))
     names = ("wa", "wb")
-    procs = [subprocess.Popen([sys.executable, str(script), name],
-                              cwd=p / ".worktrees" / name, stdout=subprocess.PIPE, text=True)
-             for name in names]
+    procs = [subprocess.Popen([sys.executable, str(script), name, other],
+                              cwd=p / ".worktrees" / name, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True)
+             for name, other in zip(names, reversed(names))]
     try:
         deadline = time.monotonic() + READY_TIMEOUT_S
         while not all(Path(f"{ready}{name}").exists() for name in names):
@@ -100,7 +125,10 @@ def _reserve_in_both_worktrees(p: Path, tmp_path: Path) -> list[int]:
                 f"after {READY_TIMEOUT_S} s (imports and primary_checkout)")
             time.sleep(0.01)
         go.write_text("go")
-        return [int(proc.communicate(timeout=60)[0].strip()) for proc in procs]
+        outs = [proc.communicate(timeout=60) for proc in procs]
+        for name, proc, (_, err) in zip(names, procs, outs):
+            assert proc.returncode == 0, f"reserver {name} exited {proc.returncode}: {err}"
+        return [json.loads(out) for out, _ in outs]
     finally:
         for proc in procs:
             if proc.poll() is None:
@@ -122,15 +150,42 @@ def test_the_ledger_lock_holds_under_two_processes_in_two_worktrees(tmp_path):
     Exactly 30 are granted in total, every one in the primary's ledger, none in either
     worktree's own copy: one cap, not one per worktree (DD-019 at worktree grain)."""
     p = _ledger_repo(tmp_path)
-    granted = _reserve_in_both_worktrees(p, tmp_path)
+    _assert_one_cap_under_contention(p, _reserve_in_both_worktrees(p, tmp_path))
 
+
+def _assert_one_cap_under_contention(p: Path, records: list[dict]) -> None:
+    """The ledger-lock test's checks, apart so `docs/evidence/sel207/reproduce.py` applies the same ones.
+
+    SEL-207: the test used to assert `all(g > 0 for g in granted)` to show both processes contended. That is a
+    fairness `flock(2)` does not promise (no order among waiters): under load one reserver re-took the lock while
+    the other waited up to 0.495 s, and the test read `[30, 0]` with exclusion intact (SEL-159 evidence). It now
+    asserts the contention itself: the two asking windows overlap. Any wake order satisfies it."""
+    granted = [r["granted"] for r in records]
     lines = [json.loads(ln) for ln in
              (p / "state" / "spend_ledger.jsonl").read_text().splitlines() if ln.strip()]
     assert sum(granted) == CAP // STEP == len(lines)
     assert sum(ln["tokens"] for ln in lines) == CAP
-    assert all(g > 0 for g in granted), granted
+    assert max(r["first_ask"] for r in records) < min(r["last_ask"] for r in records), records
     for name in ("wa", "wb"):
         assert (p / ".worktrees" / name / "state" / "spend_ledger.jsonl").read_text() == ""
+
+
+def test_the_ledger_lock_checks_refuse_reservers_that_never_contended_and_admit_any_split(tmp_path):
+    """SEL-207: the contention check fails when one reserver's asking began after the other's ended (a start race,
+    no contention), and passes a `[30, 0]` split whose windows overlap (barging, which `flock` allows)."""
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "spend_ledger.jsonl").write_text(
+        "".join(json.dumps({"who": "wa", "i": i, "tokens": STEP}) + "\n" for i in range(CAP // STEP)))
+    for name in ("wa", "wb"):
+        (tmp_path / ".worktrees" / name / "state").mkdir(parents=True)
+        (tmp_path / ".worktrees" / name / "state" / "spend_ledger.jsonl").write_text("")
+    barged = [{"granted": 30, "first_ask": 100.0, "last_ask": 100.5},
+              {"granted": 0, "first_ask": 100.1, "last_ask": 100.6}]
+    _assert_one_cap_under_contention(tmp_path, barged)
+    apart = [{"granted": 30, "first_ask": 100.0, "last_ask": 100.5},
+             {"granted": 0, "first_ask": 100.7, "last_ask": 100.9}]
+    with pytest.raises(AssertionError):
+        _assert_one_cap_under_contention(tmp_path, apart)
 
 
 @pytest.mark.usefixtures("neo4j_available")
