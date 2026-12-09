@@ -15,6 +15,9 @@ Recall used: seldon:2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_re
 - AD-034-R18 is why the trial runs only after the filing lock is released.
 - SEL-146's RESULT, AD-034-R26 and the superseded SEL-157 branch did not change the approach.
 
+Spend: 259,008 tokens at Part A's boundary (`seldon dispatch part-complete --part A`, wall 5,120 s), against the
+0.9M estimate.
+
 ## What changed
 
 1. **One release link per consumer, AD-037-R33.** A gated repository gets its own release link:
@@ -156,9 +159,10 @@ and ai-readiness-kg has 26 (`observed.md` section 2); both have more seldon-faci
 
 ## For factory
 
-**Nothing to build:** factory already declares `dispatch.gate_command`. From the second seldon package promotion after
-this merges, factory runs its own pinned release, and that release moves only when factory's own full gate passes on
-the candidate at 00:00, 06:00, 12:00 or 18:00 UTC.
+**Nothing to build:** factory already declares `dispatch.gate_command`, which is all a pinned consumer needs.
+
+From the second seldon package promotion after this merges, factory runs its own pinned release, and that release
+moves only when factory's own full gate passes on the candidate at 00:00, 06:00, 12:00 or 18:00 UTC.
 - `seldon release status`, run in seldon's checkout, shows factory as `pinned to <sha>`.
 - A red trial leaves factory where it was, writes one `release_trial` record in factory's store naming the failed
   test files and the seldon commits, and notifies once.
