@@ -49,6 +49,9 @@ Recall used: seldon:2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_re
 
 Evidence: `docs/evidence/diag008/` (`README.md` lists each file, the tool that made it, and the code read, by line).
 
+**Spend:** 365,322 tokens at the Part A record (`seldon dispatch part-complete --part A`, wall 2,998 s) against the
+task's estimate of 450k.
+
 ## Each condition, with its record
 
 ### 1. A table past `max_age_s` makes every plan full (the direct cause)
