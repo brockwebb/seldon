@@ -1,0 +1,32 @@
+launches with an estimate of 60,000 or under: 28 first 2026-10-30 last 2026-12-06
+   ('2026-10-30', 'hazbrief-mcp') 1
+   ('2026-11-27', 'aacps-ai-policy') 1
+   ('2026-11-27', 'factory') 4
+   ('2026-11-27', 'hazbrief-mcp') 2
+   ('2026-11-27', 'seldon') 5
+   ('2026-11-28', 'aacps-ai-policy') 1
+   ('2026-11-28', 'critical-thinking-ai') 3
+   ('2026-11-28', 'factory') 3
+   ('2026-11-28', 'seldon') 1
+   ('2026-11-29', 'critical-thinking-ai') 2
+   ('2026-11-29', 'factory') 2
+   ('2026-11-30', 'critical-thinking-ai') 1
+   ('2026-11-30', 'factory') 1
+   ('2026-12-06', 'factory') 1
+outcomes: Counter({'merged': 23, 'merge_blocked': 3, 'hard_stopped': 2})
+   2026-11-28T09:48 seldon 2026-11-28_SEL-064_squiddy_sq_156_search_says_whether_its_rel 20000 96173 0.208 merged
+   2026-11-29T16:27 factory 2026-11-29_FAC-99_squiddy_sq_158_folded_copies_have_a_reason_ 30000 77173 0.3887 merged
+   2026-11-29T17:38 factory 2026-11-29_FAC-97_seldon_declares_its_grant_premise_and_its_r 50000 70875 0.7055 merged
+   2026-11-29T19:12 critical-thinking-ai 2026-11-29_CTAI-032_squiddy_sq_157_retire_the_txt_parse_f_01_ 40000 90969 0.4397 merge_blocked
+   2026-11-29T22:19 critical-thinking-ai 2026-11-29_CTAI-032_squiddy_sq_157_retire_the_txt_parse_f_01_ 40000 81156 0.4929 merged
+   2026-11-30T15:19 factory 2026-11-30_FAC-128_squiddy_sq_161_kit_changed_fires_only_when 20000 59464 0.3363 merged
+   2026-11-30T17:14 critical-thinking-ai 2026-11-30_CTAI-043_squiddy_sq_162_held_copies_attach_with_no 50000 151574 0.3299 hard_stopped
+   2026-12-06T14:14 factory 2026-12-06_FAC-311_squiddy_answered_filing_6176fc4e_its_test_ 50000 63976 0.7815 merged
+hard_stopped launches with a Part record:
+   2026-11-25T06:39 factory 2026-11-24_FAC-10_each_borrowed_pattern_is_checked_against_wh D 400000 578375 0.0692
+   2026-11-27T18:20 factory 2026-11-27_FAC-49_squiddy_sq_152_a_render_fails_closed_a_rout A 50000 105926 0.472
+   2026-11-30T17:14 critical-thinking-ai 2026-11-30_CTAI-043_squiddy_sq_162_held_copies_attach_with_no A 50000 151574 0.3299
+   2026-12-01T15:22 factory 2026-12-01_OODA-150_the_coordinators_check_in_found_3_changes A 100000 132519 0.7546
+   2026-12-06T13:53 seldon 2026-12-06_SEL-157_after_action_on_2026_12_01_to_12_06_what_w A 1000000 1284831 0.7783
+   2026-12-08T09:53 seldon 2026-12-08_SEL-188R_every_scaffold_test_is_classed_as_rule_or A 1200000 4195940 0.1716
+   2026-12-08T09:54 seldon 2026-12-08_SEL-188R_every_scaffold_test_is_classed_as_rule_or B 1200000 4201427 0.2856

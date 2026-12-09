@@ -1,0 +1,169 @@
+{
+ "seldon": {
+  "launched_tasks": 232,
+  "with_part_complete": 223,
+  "with_milestone": 27,
+  "milestones": 55,
+  "cpi_huddles": 4
+ },
+ "squiddy": {
+  "launched_tasks": 160,
+  "with_part_complete": 147,
+  "with_milestone": 4,
+  "milestones": 5,
+  "cpi_huddles": 1
+ },
+ "hazbrief-mcp": {
+  "launched_tasks": 189,
+  "with_part_complete": 184,
+  "with_milestone": 1,
+  "milestones": 2,
+  "cpi_huddles": 0
+ },
+ "ai-readiness-kg": {
+  "launched_tasks": 85,
+  "with_part_complete": 13,
+  "with_milestone": 0,
+  "milestones": 0,
+  "cpi_huddles": 0
+ },
+ "icsp_notebook": {
+  "launched_tasks": 0,
+  "with_part_complete": 0,
+  "with_milestone": 0,
+  "milestones": 0,
+  "cpi_huddles": 0
+ },
+ "arnold": {
+  "launched_tasks": 0,
+  "with_part_complete": 0,
+  "with_milestone": 0,
+  "milestones": 0,
+  "cpi_huddles": 0
+ },
+ "aacps-ai-policy": {
+  "launched_tasks": 9,
+  "with_part_complete": 8,
+  "with_milestone": 0,
+  "milestones": 0,
+  "cpi_huddles": 0
+ },
+ "critical-thinking-ai": {
+  "launched_tasks": 140,
+  "with_part_complete": 137,
+  "with_milestone": 5,
+  "milestones": 6,
+  "cpi_huddles": 0
+ },
+ "factory": {
+  "launched_tasks": 689,
+  "with_part_complete": 671,
+  "with_milestone": 37,
+  "milestones": 50,
+  "cpi_huddles": 2
+ }
+}
+TOTAL {'launched_tasks': 1504, 'with_part_complete': 1383, 'with_milestone': 74, 'milestones': 118, 'cpi_huddles': 7}
+milestones by position and reading:
+   ('first Part', '0.8 or above') 20
+   ('first Part', 'below 0.8') 5
+   ('first Part', 'no cpi') 1
+   ('last Part', '0.8 or above') 26
+   ('middle Part', '0.8 or above') 17
+   ('middle Part', 'below 0.8') 1
+   ('only Part', '0.8 or above') 46
+   ('only Part', 'below 0.8') 1
+   ('only Part', 'no cpi') 1
+below 0.8 with no huddle recorded: []
+only Part n 47 median 2.727 min 0.472 max 9.7468
+first Part n 25 median 1.235 min 0.3306 max 5.6567
+middle Part n 18 median 2.345 min 0.6602 max 4.8724
+last Part n 26 median 2.842 min 0.8557 max 8.3181
+first Parts (multi-Part tasks): planned tokens for the Part, tokens at its reading, cpi, final cpi, final actual share
+   seldon 2026-12-07_SEL-183_the_dispatcher_gets_a_modular_ar A planned 210000 tokens 635217 cpi 0.3306 same_reading 2 last 0.8557 final_actual 1.168687 merged H
+   squiddy 2026-10-21_SQ-019_ai_readiness_kg_onto_the_kit.md A planned 350000 tokens 690788 cpi 0.5067 same_reading 2 last 1.4469 final_actual 0.691151 merged H
+   seldon 2026-10-14_DISP-c7_prior_art_log_lives_in_calling_r A planned 90000 tokens 166313 cpi 0.5411 same_reading 1 last 2.0896 final_actual 0.382848 None H
+   factory 2026-12-01_FAC-163_work_that_is_stuck_held_or_silen A planned 300000 tokens 499414 cpi 0.6007 same_reading 3 last 3.0035 final_actual 0.332943 merged H
+   seldon 2026-10-17_DESK-002R_desktop_rulings_commit_with_th A planned 90000 tokens 142675 cpi 0.6308 same_reading 2 last 3.9102 final_actual 0.255738 None H
+   seldon 2026-10-19_PA-002_receipts_verify_against_the_relea A planned 150000 tokens 186617 cpi 0.8038 same_reading 1 last 1.1353 final_actual 0.880832 merged 
+   factory 2026-12-01_FAC-166_a_reviews_fixes_are_reviewed_aga A planned 225000 tokens 261525 cpi 0.8603 same_reading 2 last 2.6014 final_actual 0.384409 merged 
+   factory 2026-12-04_OODA-276_the_coordinators_check_in_found A planned 100000 tokens 93184 cpi 1.0731 same_reading 2 last 1.0647 final_actual 0.93927 merged 
+   factory 2026-12-02_fac_180_his_voice_corpus_is_assembled_fr A planned 240000 tokens 221358 cpi 1.0842 same_reading 2 last 2.7077 final_actual 0.369313 merged 
+   seldon 2026-10-17_DESK-003_secret_scan_runs_in_squiddys_ve A planned 72000 tokens 65475 cpi 1.0997 same_reading 1 last 1.7364 final_actual 0.575917 None 
+   seldon 2026-10-17_PRUNE-001_weekly_prune_of_open_artifacts A planned 240000 tokens 211110 cpi 1.1368 same_reading 1 last 1.8262 final_actual 0.54759 None 
+   critical-thinking-ai 2026-12-02_CTAI-064_what_ctai_062_held_is_admitted_ A planned 240000 tokens 202148 cpi 1.1872 same_reading 2 last 2.9681 final_actual 0.336913 merged 
+   seldon 2026-10-17_FRICTION-001_the_machine_reconciles_its_ A planned 450000 tokens 364337 cpi 1.2351 same_reading 5 last 4.1083 final_actual 0.243412 None 
+   seldon 2026-10-15_SEL-006_registration_commits_the_governi A planned 250000 tokens 196215 cpi 1.2741 same_reading 1 last 2.0145 final_actual 0.496396 None 
+   seldon 2026-12-02_SEL-111_a_task_completes_only_on_parts_i A planned 330000 tokens 229377 cpi 1.4387 same_reading 2 last 2.6158 final_actual 0.382295 merged 
+   seldon 2026-12-04_REVIEW-012_review_1389_changed_lines_of_ A planned 475000 tokens 317809 cpi 1.4946 same_reading 1 last 2.9234 final_actual 0.342071 merged 
+   factory 2026-11-29_FAC-87R_the_four_held_check_ins_land_or_ A planned 240000 tokens 140658 cpi 1.7063 same_reading 3 last 2.8438 final_actual 0.351645 merged 
+   seldon 2026-10-15_DESK-001_desktop_writes_are_committed.md A planned 480000 tokens 255346 cpi 1.8798 same_reading 1 last 3.4748 final_actual 0.244617 None 
+   seldon 2026-11-29_REVIEW-002_review_2864_changed_lines_of_ A planned 700000 tokens 361904 cpi 1.9342 same_reading 1 last 3.7594 final_actual 0.266001 merged 
+   factory 2026-11-29_FAC-112_factory_kgs_held_works_not_yet_e A planned 450000 tokens 215997 cpi 2.0834 same_reading 2 last 6.9102 final_actual 0.144713 merged 
+   factory 2026-11-28_FAC-55R_fac_55s_finished_dispositions_re A planned 140000 tokens 60477 cpi 2.3149 same_reading 2 last 2.5456 final_actual 0.392835 merged 
+   seldon 2026-10-17_FRICTION-002_vendor_isolation_replaces_h A planned 150000 tokens 61747 cpi 2.4293 same_reading 1 last 2.8409 final_actual 0.351997 None 
+   factory 2026-11-30_FAC-140_fac137s_sixteen_held_works_are_a A planned 640000 tokens 244480 cpi 2.6178 same_reading 1 last 5.2249 final_actual 0.191391 merge_blocked 
+   hazbrief-mcp 2026-11-27_HB-232_hazbrief_corpus_spec_declares_wha A planned 600000 tokens 172808 cpi 3.4721 same_reading 1 last 8.3181 final_actual 0.288013 merged 
+   seldon 2026-10-15_TRIAGE-001_open_proposals_closed_as_hist A planned 650000 tokens 114909 cpi 5.6567 same_reading 1 last 6.1142 final_actual 0.163553 None 
+   seldon 2026-10-14_QC-002_ad037_r6_four_stations_in_the_dis A planned 0 tokens 226435 cpi None same_reading 1 last 5.0428 final_actual 0.198301 None 
+only Parts:
+   factory 2026-11-27_FAC-49_squiddy_sq_152_a_render_fails_clo est 50000 tokens 105926 cpi 0.472 hard_stopped H
+   seldon 2026-12-02_DIAG-001_why_idle_slot_exclusive_keeps_w est 450000 tokens 476299 cpi 0.9448 merged 
+   factory 2026-12-05_OODA-320_the_coordinators_check_in_found est 100000 tokens 89945 cpi 1.1118 merged 
+   factory 2026-12-03_OODA-238_the_coordinators_check_in_found est 100000 tokens 86332 cpi 1.1583 merged 
+   factory 2026-12-04_FAC-262_filing_35f96767_is_answered_a_se est 100000 tokens 82310 cpi 1.2149 merged 
+   factory 2026-12-04_OODA-275_the_coordinators_check_in_found est 100000 tokens 78456 cpi 1.2746 merged 
+   seldon 2026-12-04_SEL-145_dispatch_regate_reports_a_merge_ est 150000 tokens 113378 cpi 1.323 merged 
+   factory 2026-12-01_OODA-159_the_coordinators_check_in_found est 100000 tokens 67570 cpi 1.4799 merged 
+   factory 2026-12-09_OODA-341_the_coordinators_check_in_found est 200000 tokens 127746 cpi 1.5656 merged 
+   factory 2026-12-03_DIAG-006_why_not_landed_uncommitted_chan est 450000 tokens 284963 cpi 1.5792 merged 
+   factory 2026-12-02_DIAG-003_why_blocked_merge_blocked_keeps est 450000 tokens 282781 cpi 1.5913 merged 
+   factory 2026-12-05_OODA-317_the_coordinators_check_in_found est 100000 tokens 62150 cpi 1.609 merged 
+   factory 2026-12-04_OODA-242_the_coordinators_check_in_found est 150000 tokens 89740 cpi 1.6715 merged 
+   factory 2026-12-02_OODA-185_the_coordinators_check_in_found est 100000 tokens 59116 cpi 1.6916 merged 
+   factory 2026-12-04_OODA-248_the_coordinators_check_in_found est 150000 tokens 87884 cpi 1.7068 merged 
+   factory 2026-12-03_OODA-227_the_coordinators_check_in_found est 150000 tokens 87646 cpi 1.7114 merged 
+   seldon 2026-12-03_DIAG-002_why_queue_not_moving_keeps_wait est 450000 tokens 243183 cpi 1.8505 merged 
+   factory 2026-12-04_OODA-240_the_coordinators_check_in_found est 200000 tokens 106581 cpi 1.8765 merged 
+   factory 2026-11-30_FAC-133_hazbriefs_whole_suite_gate_runs_ est 550000 tokens 278970 cpi 1.9715 merged 
+   factory 2026-12-05_FAC-294_the_cause_of_the_dirty_tree_of_2 est 400000 tokens 179561 cpi 2.2277 merged 
+   critical-thinking-ai 2026-11-29_REVIEW-002-F1_scope_search_seeds_and_gra est 700000 tokens 280819 cpi 2.4927 merged 
+   critical-thinking-ai 2026-11-29_CTAI-031_the_13_router_stubs_that_give_a est 400000 tokens 153385 cpi 2.6078 merged 
+   factory 2026-12-04_FAC-249_ooda249s_red_merge_gate_is_repro est 400000 tokens 150367 cpi 2.6602 merged 
+   factory 2026-12-04_OODA-265_the_coordinators_check_in_found est 200000 tokens 73329 cpi 2.7274 merged 
+   seldon 2026-12-07_SEL-182R_before_merge_the_gate_runs_only est 250000 tokens 90897 cpi 2.7504 stop_gate_unpassed 
+   seldon 2026-12-08_SEL-194_the_open_fix_work_in_factory_and est 700000 tokens 245010 cpi 2.857 merged 
+   factory 2026-12-03_FAC-209_the_ticks_landing_rule_reads_a_k est 500000 tokens 166601 cpi 3.0012 merged 
+   seldon 2026-12-04_SEL-144_filing_16479e62_is_answered_the_ est 600000 tokens 192749 cpi 3.1129 merged 
+   seldon 2026-12-09_SEL-199_seldon_rules_on_the_six_filings_ est 500000 tokens 159535 cpi 3.1341 merged 
+   factory 2026-12-01_FAC-155_the_orchestration_design_note_is est 800000 tokens 255218 cpi 3.1346 merged 
+   seldon 2026-12-08_SEL-191_the_global_claude_md_is_thinned_ est 600000 tokens 190525 cpi 3.1492 merged 
+   squiddy 2026-12-01_REVIEW-006-F2_batch_child_systemexit_pag est 500000 tokens 154488 cpi 3.2365 merge_blocked 
+   critical-thinking-ai 2026-11-30_CTAI-033R2_ctai_033_lands_with_its_rebas est 500000 tokens 144949 cpi 3.4495 stop_gate_unpassed 
+   factory 2026-12-02_FAC-196_f066_is_amended_with_what_fac180 est 300000 tokens 80021 cpi 3.749 merged 
+   factory 2026-11-29_FAC-92R_fac92s_spec_probe_fix_two_built_ est 200000 tokens 52117 cpi 3.8375 merged 
+   squiddy 2026-12-01_REVIEW-006-F1_held_byte_paths_all_go_thr est 500000 tokens 128617 cpi 3.8875 merge_blocked 
+   factory 2026-12-05_FAC-281_a_task_the_coordinator_files_by_ est 400000 tokens 99809 cpi 4.0077 merged 
+   factory 2026-11-28_OODA-027_the_coordinators_check_in_found est 400000 tokens 99036 cpi 4.0389 merged 
+   factory 2026-12-05_FAC-267_review015s_queued_finding_a_brok est 600000 tokens 148409 cpi 4.0429 merged 
+   seldon 2026-10-13_designnote_cites_citation_ADDENDUM_01_sl est 250000 tokens 61624 cpi 4.0569 None 
+   factory 2026-12-03_FAC-221_review012s_queued_findings_in_th est 600000 tokens 140701 cpi 4.2644 merged 
+   squiddy 2026-12-05_SQ-202_squiddys_test_sessions_take_a_pri est 400000 tokens 93273 cpi 4.2885 merged 
+   factory 2026-11-29_FAC-94_the_tick_settles_a_filing_closed_ est 500000 tokens 100329 cpi 4.9836 merged 
+   critical-thinking-ai 2026-12-05_CTAI-076R_ctai_076_lands_from_its_kept_b est 800000 tokens 154953 cpi 5.1629 merged 
+   factory 2026-12-05_FAC-289_the_tick_settles_a_finished_fili est 600000 tokens 89302 cpi 6.7188 merged 
+   seldon 2026-12-01_SEL-094_the_design_notes_and_addenda_who est 1650000 tokens 196724 cpi 8.3874 merged 
+   seldon 2026-12-02_SEL-099_ad_031_addendum_01_gets_a_passin est 550000 tokens 56429 cpi 9.7468 merged 
+   seldon 2026-10-16_DESK-002_desktop_rulings_commit_with_the est 800000 tokens None cpi None None 
+huddles and closures:
+   seldon 2026-10-14_QC-002_ad037_r6_four_stations_ 2026-10-14T14:07:53 check_unrunnable A CLOSED 2026-10-14T14:11:22 by cc | finish: None | stops: []
+   seldon 2026-10-14_DISP-c7_prior_art_log_lives_in 2026-10-14T15:27:40 cpi A open | finish: None | stops: []
+   seldon 2026-10-15_SEL-006_registration_commits_t 2026-10-15T02:28:17 check_unrunnable C CLOSED 2026-10-15T02:49:37 by cc | finish: None | stops: []
+   seldon 2026-10-17_DESK-002R_desktop_rulings_comm 2026-10-17T01:40:02 cpi A CLOSED 2026-10-17T02:05:22 by cc | finish: None | stops: []
+   seldon 2026-10-17_DESK-003_secret_scan_runs_in_s 2026-10-17T17:37:58 check_unrunnable A open | finish: None | stops: []
+   seldon 2026-12-07_SEL-183_the_dispatcher_gets_a_ 2026-12-07T22:41:41 cpi A open | finish: merged | stops: []
+   seldon 2026-12-07_SEL-183_the_dispatcher_gets_a_ 2026-12-07T22:41:41 cpi B open | finish: merged | stops: []
+   squiddy 2026-10-21_SQ-019_ai_readiness_kg_onto_th 2026-10-21T21:12:06 cpi A open | finish: merged | stops: []
+   critical-thinking-ai 2026-11-30_CTAI-033R2_ctai_033_lands_with 2026-11-30T09:26:56 check_unrunnable A open | finish: stop_gate_unpassed | stops: []
+   factory 2026-11-27_FAC-49_squiddy_sq_152_a_render 2026-11-27T18:20:43 cpi A open | finish: hard_stopped | stops: [('hard', 'spend_ceiling')]
+   factory 2026-12-01_FAC-163_work_that_is_stuck_hel 2026-12-02T02:23:07 cpi A open | finish: merged | stops: []

@@ -1,0 +1,19 @@
+one part_complete in the launch, estimate 0..60,000: n 28, below 0.8: 21, median tokens 70327
+one part_complete in the launch, estimate 60,001..131,000: n 192, below 0.8: 6, median tokens 75330
+one part_complete in the launch, estimate 131,001..300,000: n 293, below 0.8: 2, median tokens 88058
+one part_complete in the launch, estimate 300,001..999,999,999: n 326, below 0.8: 10, median tokens 159912
+first of several, planned tokens for the Part 0..60,000: n 12, below 0.8: 10, by status-date rule: 5, median tokens at the reading 114002
+first of several, planned tokens for the Part 60,001..131,000: n 65, below 0.8: 36, by status-date rule: 14, median tokens at the reading 141868
+first of several, planned tokens for the Part 131,001..300,000: n 196, below 0.8: 56, by status-date rule: 14, median tokens at the reading 202074
+first of several, planned tokens for the Part 300,001..999,999,999: n 298, below 0.8: 13, by status-date rule: 3, median tokens at the reading 275187
+tokens at a launch's first part_complete: n 1410 p5 56181 p25 82204 median 132495 min 42844
+final reading of a launch: n 1391 below 0.8: 40 below 1.0: 81 median 2.5595 p5 0.9448
+2026-W42 Part readings computable 34 below 0.8 2 of them read 2
+2026-W43 Part readings computable 71 below 0.8 23 of them read 1
+2026-W44 Part readings computable 134 below 0.8 24 of them read 0
+2026-W45 Part readings computable 163 below 0.8 18 of them read 0
+2026-W46 Part readings computable 219 below 0.8 17 of them read 0
+2026-W47 Part readings computable 116 below 0.8 3 of them read 0
+2026-W48 Part readings computable 562 below 0.8 49 of them read 1
+2026-W49 Part readings computable 998 below 0.8 26 of them read 1
+2026-W50 Part readings computable 56 below 0.8 7 of them read 2

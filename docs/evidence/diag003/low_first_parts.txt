@@ -1,0 +1,3 @@
+low first Parts: 115 whose launch's last recorded Part reads 0.8 or above by the station rule: 114
+defca7cc [('2026-10-14T15:17:35', 'proposed', 'accepted'), ('2026-10-14T15:17:35', 'accepted', 'in_progress'), ('2026-10-14T16:35:49', 'in_progress', 'completed')]
+3bb19003 [('2026-10-17T00:49:12', 'proposed', 'accepted'), ('2026-10-17T00:49:12', 'accepted', 'in_progress'), ('2026-10-17T02:06:59', 'in_progress', 'completed')]

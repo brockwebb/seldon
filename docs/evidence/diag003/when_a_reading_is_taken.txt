@@ -1,0 +1,43 @@
+launches since 2026-10-18 with a part_complete, a stop_gate record and a timed session: 1420
+  session ended under..60 s after its first stop_gate record: n 1386, milestone written 32, of them while the session ran 5
+  session ended 60..300 s after its first stop_gate record: n 8, milestone written 5, of them while the session ran 5
+  session ended 300..600 s after its first stop_gate record: n 9, milestone written 9, of them while the session ran 9
+  session ended 600..over s after its first stop_gate record: n 17, milestone written 17, of them while the session ran 17
+  milestones for sessions that ended inside one poll: 37
+      seldon 2026-12-03_DIAG-002_why_queue_not_moving_ lived 260 s; milestone -15 s after session end; -22 s after finish record
+      seldon 2026-12-04_SEL-144_filing_16479e62_is_ans lived -1 s; milestone 4 s after session end; -3739 s after finish record
+      seldon 2026-12-09_SEL-199_seldon_rules_on_the_si lived -9 s; milestone 2236 s after session end; -63 s after finish record
+      squiddy 2026-10-21_SQ-019_ai_readiness_kg_onto_th lived -1962 s; milestone 2185 s after session end; -9 s after finish record
+      squiddy 2026-12-05_SQ-202_squiddys_test_sessions_ lived 47 s; milestone -10 s after session end; -112 s after finish record
+      critical-thinking-ai 2026-11-29_REVIEW-002-F1_scope_search_see lived 93 s; milestone -70 s after session end; -78 s after finish record
+      critical-thinking-ai 2026-11-30_CTAI-033R2_ctai_033_lands_with lived 19 s; milestone -6 s after session end; -17 s after finish record
+      critical-thinking-ai 2026-12-02_CTAI-064_what_ctai_062_held_is lived -2 s; milestone 3 s after session end; -876 s after finish record
+      factory 2026-11-27_FAC-49_squiddy_sq_152_a_render lived -3 s; milestone 3 s after session end; -2 s after finish record
+      factory 2026-11-28_OODA-027_the_coordinators_chec lived -5 s; milestone 12 s after session end; -7 s after finish record
+      factory 2026-11-28_FAC-55R_fac_55s_finished_dispo lived 220 s; milestone -25 s after session end; -41 s after finish record
+      factory 2026-11-29_FAC-112_factory_kgs_held_works lived 251 s; milestone -94 s after session end; -129 s after finish record
+      factory 2026-12-01_FAC-155_the_orchestration_desi lived -10 s; milestone 54 s after session end; 6 s after finish record
+      factory 2026-12-01_OODA-159_the_coordinators_chec lived -33 s; milestone 93 s after session end; 25 s after finish record
+      factory 2026-12-01_FAC-163_work_that_is_stuck_hel lived -6 s; milestone 46 s after session end; 5 s after finish record
+      factory 2026-12-01_FAC-166_a_reviews_fixes_are_re lived -10 s; milestone 43 s after session end; 12 s after finish record
+      factory 2026-12-02_OODA-185_the_coordinators_chec lived -5 s; milestone 253 s after session end; 7 s after finish record
+      factory 2026-12-02_DIAG-003_why_blocked_merge_blo lived -5 s; milestone 449 s after session end; 11 s after finish record
+      factory 2026-12-02_fac_180_his_voice_corpus_is_as lived -8 s; milestone 27 s after session end; 10 s after finish record
+      factory 2026-12-02_FAC-196_f066_is_amended_with_w lived -5 s; milestone 337 s after session end; -1 s after finish record
+      factory 2026-12-03_DIAG-006_why_not_landed_uncomm lived -6 s; milestone 635 s after session end; 10 s after finish record
+      factory 2026-12-03_OODA-227_the_coordinators_chec lived -7 s; milestone 354 s after session end; 6 s after finish record
+      factory 2026-12-03_OODA-238_the_coordinators_chec lived -6 s; milestone 447 s after session end; 4 s after finish record
+      factory 2026-12-04_OODA-240_the_coordinators_chec lived -6 s; milestone 441 s after session end; -3 s after finish record
+      factory 2026-12-04_OODA-242_the_coordinators_chec lived -9 s; milestone 844 s after session end; -8 s after finish record
+      factory 2026-12-04_OODA-248_the_coordinators_chec lived -6 s; milestone 806 s after session end; 10 s after finish record
+      factory 2026-12-04_OODA-265_the_coordinators_chec lived -5 s; milestone 542 s after session end; 23 s after finish record
+      factory 2026-12-04_FAC-262_filing_35f96767_is_ans lived -10 s; milestone 740 s after session end; -6 s after finish record
+      factory 2026-12-04_OODA-275_the_coordinators_chec lived -6 s; milestone 454 s after session end; 4 s after finish record
+      factory 2026-12-04_OODA-276_the_coordinators_chec lived -9 s; milestone 760 s after session end; 16 s after finish record
+      factory 2026-12-05_FAC-267_review015s_queued_find lived -9 s; milestone 32 s after session end; 3 s after finish record
+      factory 2026-12-05_FAC-281_a_task_the_coordinator lived -13 s; milestone 58 s after session end; -92 s after finish record
+      factory 2026-12-05_FAC-289_the_tick_settles_a_fin lived -17 s; milestone 94 s after session end; 56 s after finish record
+      factory 2026-12-05_OODA-317_the_coordinators_chec lived -14 s; milestone 1240 s after session end; 33 s after finish record
+      factory 2026-12-05_OODA-320_the_coordinators_chec lived 37 s; milestone 797 s after session end; 8 s after finish record
+      factory 2026-12-05_FAC-294_the_cause_of_the_dirty lived -12 s; milestone 969 s after session end; 2 s after finish record
+      factory 2026-12-09_OODA-341_the_coordinators_chec lived 173 s; milestone -5 s after session end; -2069 s after finish record

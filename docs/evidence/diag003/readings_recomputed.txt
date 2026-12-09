@@ -1,0 +1,195 @@
+launches 1595 with part_complete 1441 with milestone 75
+1. reading taken, by what the Stop gate did:
+    ('gate blocked at least once', 'milestone') 34
+    ('gate blocked at least once', 'no milestone') 28
+    ('gate passed first time', 'milestone') 29
+    ('gate passed first time', 'no milestone') 1334
+    ('no stop_gate record', 'milestone') 12
+    ('no stop_gate record', 'no milestone') 4
+    first stop_gate to finish, milestone n 63 median s 584 quartiles [242, 584, 896] share over 300 s 0.714
+    first stop_gate to finish, no milestone n 1361 median s 21 quartiles [9, 21, 440] share over 300 s 0.287
+    milestones written after their launch finished: 25 of 118
+    before 2026-10-18 (station ran the checks) launches with part_complete 14 with milestone 12
+    2026-10-18 on (reading waits for the Stop gate) launches with part_complete 1427 with milestone 63
+2. Part readings that could be computed: 2353 in 1381 launches
+    only n 839 median cpi 2.012 | below 0.8 by the station rule 39 of which read 1 | below 0.8 by the status-date rule 39
+    first n 571 median cpi 1.421 | below 0.8 by the station rule 115 of which read 5 | below 0.8 by the status-date rule 36
+    middle n 391 median cpi 2.406 | below 0.8 by the station rule 14 of which read 1 | below 0.8 by the status-date rule 4
+    last n 552 median cpi 3.229 | below 0.8 by the station rule 1 of which read 0 | below 0.8 by the status-date rule 1
+    launches-with-task below 0.8 at some Part by the station rule: 154 | readings below: 169 | of them a milestone was written for 7 | huddled 7
+    by the status-date rule: readings below 80 tasks 75
+    outcomes of the launches behind the below-0.8 readings (station rule): {None: 2, 'classifier_breaker': 2, 'merged': 140, 'merge_blocked': 14, 'hard_stopped': 7, 'parts_not_in_merge': 1, 'session_failed': 2, 'return_unfiled': 1}
+    outcomes of all launches with a part_complete: {None: 14, 'merged': 1288, 'classifier_breaker': 4, 'stop_gate_unpassed': 22, 'merge_blocked': 90, 'interrupted': 1, 'return_unfiled': 7, 'hard_stopped': 6, 'parts_not_in_merge': 2, 'session_failed': 4, 'released_unfinished': 3}
+    first Parts whose planned tokens (share x estimate) are under 150,000: 96 below 0.8: 54 | 150,000 or more: 475 below 0.8: 61
+    tokens at the first part_complete of a launch (any position first/only): median 132394 min 42844
+    first Parts written with another Part at the same token reading: 285 of 571 | below 0.8 among them 82 | below 0.8 among the rest 33
+    only-Part readings below 0.8 (tokens over 1.25 x estimate): [('seldon', '2026-10-19_DISP-002_breaker_does_not_veto', 300000, 255980, 0.3516, 'classifier_breaker', 'unread'), ('seldon', '2026-11-27_SEL-056_squiddy_sq_151_the_coa', 50000, 117845, 0.4243, 'merged', 'unread'), ('seldon', '2026-11-27_SEL-059_squiddy_sq_155_init_ch', 10000, 59963, 0.1668, 'merged', 'unread'), ('seldon', '2026-11-28_SEL-064_squiddy_sq_156_search_', 20000, 96173, 0.208, 'merged', 'unread'), ('seldon', '2026-12-06_SEL-157_after_action_on_2026_1', 1000000, 1284831, 0.7783, 'hard_stopped', 'unread'), ('seldon', '2026-12-06_SEL-169_a_code_change_runs_the', 900000, 612014, 0.5882, 'parts_not_in_merge', 'unread'), ('seldon', '2026-12-07_SEL-189_where_each_other_repos', 800000, 1510083, 0.5298, 'merged', 'unread'), ('squiddy', '2026-11-05_SQ-114R_library_release_unbloc', 700000, 194853, 0.7185, 'merge_blocked', 'unread'), ('hazbrief-mcp', '2026-10-30_HB-74_the_two_kept_worktrees_r', 50000, 79235, 0.631, 'merged', 'unread'), ('hazbrief-mcp', '2026-11-04_HB-105_lint_joins_the_gate_sla', 150000, 221067, 0.1018, 'merged', 'unread'), ('hazbrief-mcp', '2026-11-10_HB-149_a_requirement_is_author', 100000, 144672, 0.6912, 'merged', 'unread'), ('hazbrief-mcp', '2026-11-27_HB-231_squiddy_sq_149_hazbrief', 50000, 111153, 0.4498, 'merged', 'unread'), ('hazbrief-mcp', '2026-11-27_HB-243_squiddy_sq_155_an_exist', 30000, 93783, 0.3199, 'merged', 'unread'), ('ai-readiness-kg', '2026-11-02_v3_measurement_sheet.md', 800000, 451160, 0.3546, 'merged', 'unread'), ('ai-readiness-kg', '2026-11-04_sixteen_checks_on_the_usafacts', 1000000, 412183, 0.3639, 'merged', 'unread'), ('critical-thinking-ai', '2026-11-26_CTAI-008_a_lane_s_breaker_clos', 100000, 128756, 0.7767, 'merge_blocked', 'unread'), ('critical-thinking-ai', '2026-11-27_CTAI-013_squiddy_sq_150_a_work', 100000, 129713, 0.7709, 'merged', 'unread'), ('critical-thinking-ai', '2026-11-27_CTAI-018_squiddy_sq_153_readin', 50000, 92908, 0.5382, 'merged', 'unread'), ('critical-thinking-ai', '2026-11-27_CTAI-020_squiddy_sq_155_your_t', 30000, 61038, 0.4915, 'merged', 'unread'), ('critical-thinking-ai', '2026-11-29_CTAI-032_squiddy_sq_157_retire', 40000, 90969, 0.4397, 'merge_blocked', 'unread'), ('critical-thinking-ai', '2026-11-29_CTAI-032_squiddy_sq_157_retire', 40000, 81156, 0.4929, 'merged', 'unread'), ('critical-thinking-ai', '2026-11-30_CTAI-043_squiddy_sq_162_held_c', 50000, 151574, 0.3299, 'hard_stopped', 'unread'), ('factory', '2026-11-24_FAC-10_each_borrowed_pattern_i', 400000, 578375, 0.0692, 'hard_stopped', 'unread'), ('factory', '2026-11-26_FAC-22_a_claude_code_skill_wri', 600000, 201576, 0.5953, 'merged', 'unread'), ('factory', '2026-11-27_FAC-36_squiddy_sq_149_the_mani', 50000, 68441, 0.7306, 'merged', 'unread'), ('factory', '2026-11-27_FAC-38_squiddy_sq_150_one_cata', 50000, 71094, 0.7033, 'merged', 'unread'), ('factory', '2026-11-27_FAC-49_squiddy_sq_152_a_render', 50000, 105926, 0.472, 'hard_stopped', 'read'), ('factory', '2026-11-27_FAC-54_squiddy_sq_153_the_libr', 30000, 95050, 0.3156, 'merged', 'unread'), ('factory', '2026-11-27_FAC-56_squiddy_sq_155_the_hive', 10000, 51628, 0.1937, 'merged', 'unread'), ('factory', '2026-11-28_FAC-68_squiddy_sq_156_factory_', 50000, 69779, 0.7165, 'merged', 'unread'), ('factory', '2026-11-28_FAC-76_the_published_answers_t', 800000, 318270, 0.377, 'merge_blocked', 'unread'), ('factory', '2026-11-29_FAC-84_spend_is_the_coordinato', 600000, 356176, 0.5896, 'merged', 'unread'), ('factory', '2026-11-29_FAC-99_squiddy_sq_158_folded_c', 30000, 77173, 0.3887, 'merged', 'unread'), ('factory', '2026-11-29_FAC-97_seldon_declares_its_gra', 50000, 70875, 0.7055, 'merged', 'unread'), ('factory', '2026-11-30_FAC-128_squiddy_sq_161_kit_cha', 20000, 59464, 0.3363, 'merged', 'unread'), ('factory', '2026-11-30_OODA-123_the_coordinators_chec', 100000, 134186, 0.7452, 'merged', 'unread'), ('factory', '2026-12-01_OODA-150_the_coordinators_chec', 100000, 132519, 0.7546, 'hard_stopped', 'unread'), ('factory', '2026-12-04_FAC-241R_read_sel_112_s_answer', 100000, 140391, 0.7123, 'merged', 'unread'), ('factory', '2026-12-06_FAC-311_squiddy_answered_filin', 50000, 63976, 0.7815, 'merged', 'unread')]
+    2026-10-14T15:25 seldon 2026-10-14_DISP-c7_prior_art_log_lives_in_calling A first est 600000 tok 166313 cpi 0.5411 status-date 0.5411 READ None
+    2026-10-17T01:37 seldon 2026-10-17_DESK-002R_desktop_rulings_commit_with_ A first est 600000 tok 142675 cpi 0.6308 status-date 1.0513 READ None
+    2026-10-19T14:56 seldon 2026-10-19_DISP-001R_worktree_name_and_spend_floo B first est 350000 tok 284962 cpi 0.6141 status-date 0.8598  classifier_breaker
+    2026-10-20T00:17 seldon 2026-10-19_DISP-002_breaker_does_not_veto_a_green C only est 300000 tok 255980 cpi 0.3516 status-date 0.3516  classifier_breaker
+    2026-10-20T13:36 seldon 2026-10-17_MCP-001_every_mcp_tool_runs_the_checko A first est 150000 tok 143859 cpi 0.7299 status-date 0.7299  merged
+    2026-10-20T21:15 seldon 2026-10-20_DISP-003R_gate_runs_the_branch_code.md A first est 300000 tok 156903 cpi 0.6692 status-date 0.6692  merged
+    2026-10-21T02:39 seldon 2026-10-20_LOOP-001_stop_hook_no_progress_rule.md A first est 250000 tok 201999 cpi 0.7426 status-date 0.7426  merged
+    2026-10-21T04:31 seldon 2026-10-20_PRUNE-002_claude_md_is_a_bootloader.md B middle est 250000 tok 238207 cpi 0.7347 status-date 1.0495  merged
+    2026-10-21T21:07 squiddy 2026-10-21_SQ-019_ai_readiness_kg_onto_the_kit.md A first est 1000000 tok 690788 cpi 0.5067 status-date 1.4476 READ merged
+    2026-10-22T12:49 seldon 2026-10-22_STATION-001_a_check_runs_the_projects_ A first est 250000 tok 145864 cpi 0.5142 status-date 1.7139  merged
+    2026-10-22T13:50 squiddy 2026-10-22_SQ-029R_the_parse_keeps_tables_and_a_c A first est 300000 tok 201594 cpi 0.2232 status-date 1.0417  merged
+    2026-10-22T15:37 squiddy 2026-10-22_SQ-028R_one_text_of_record_per_documen A first est 500000 tok 431308 cpi 0.1739 status-date 1.1593  merged
+    2026-10-22T15:37 squiddy 2026-10-22_SQ-028R_one_text_of_record_per_documen B middle est 500000 tok 431308 cpi 0.7535 status-date 1.1593  merged
+    2026-10-22T23:08 squiddy 2026-10-22_SQ-022_ai_readiness_graph_in_its_own_n A first est 600000 tok 401843 cpi 0.224 status-date 1.1198  merged
+    2026-10-22T23:08 squiddy 2026-10-22_SQ-022_ai_readiness_graph_in_its_own_n B middle est 600000 tok 402100 cpi 0.5969 status-date 1.1191  merged
+    2026-10-23T01:19 seldon 2026-10-22_HOOK-002_prior_art_ref_anchors_at_the_ A first est 200000 tok 131358 cpi 0.3045 status-date 1.0658  merged
+    2026-10-23T02:24 squiddy 2026-10-22_SQ-021_extraction_pilot_for_the_ai_rea A first est 900000 tok 322461 cpi 0.4187 status-date 0.4187  merge_blocked
+    2026-10-24T00:42 seldon 2026-10-23_ATTR-001_every_governed_repo_merges_it A first est 300000 tok 209065 cpi 0.287 status-date 0.287  merged
+    2026-10-24T12:51 squiddy 2026-10-23_SQ-038R_a_run_holds_the_binary_it_was_ A first est 400000 tok 266211 cpi 0.3756 status-date 1.5026  merged
+    2026-10-24T13:26 squiddy 2026-10-24_SQ-048R_a_parsed_index_cuts_no_text_fr A first est 350000 tok 206768 cpi 0.237 status-date 0.237  merged
+    2026-10-24T14:01 squiddy 2026-10-24_SQ-048R_a_parsed_index_cuts_no_text_fr B middle est 350000 tok 258806 cpi 0.5815 status-date 1.3524  merged
+    2026-10-24T14:13 squiddy 2026-10-24_SQ-087_the_served_recall_indexes_rebui A first est 150000 tok 95364 cpi 0.3146 status-date 1.5729  merged
+    2026-10-24T15:23 squiddy 2026-10-24_SQ-051_the_segment_rule_has_a_ceiling_ A first est 450000 tok 222331 cpi 0.6679 status-date 2.024  merged
+    2026-10-24T16:34 squiddy 2026-10-24_SQ-040R_a_retracted_node_takes_its_dep A first est 200000 tok 126722 cpi 0.7102 status-date 0.7102  merged
+    2026-10-24T18:18 squiddy 2026-10-24_SQ-022b_declared_slots_filled_derived_ A first est 600000 tok 398478 cpi 0.6324 status-date 1.0088  merged
+    2026-10-26T04:38 squiddy 2026-10-25_SQ-043R_the_claim_reading_fills_places A first est 500000 tok 284745 cpi 0.5268 status-date 1.756  merged
+    2026-10-27T02:53 squiddy 2026-10-26_SQ-092_the_kits_environment_is_a_commi A first est 400000 tok 212530 cpi 0.5646 status-date 1.3175  merged
+    2026-10-27T07:29 squiddy 2026-10-27_SQ-093_a_re_fetched_works_claims_re_an A first est 250000 tok 254331 cpi 0.2949 status-date 0.7864  merged
+    2026-10-27T07:29 squiddy 2026-10-27_SQ-093_a_re_fetched_works_claims_re_an B middle est 250000 tok 254331 cpi 0.7864 status-date 0.7864  merged
+    2026-10-27T18:07 squiddy 2026-10-22_SQ-036_the_burn_survives_the_quota_win A first est 400000 tok 204896 cpi 0.2928 status-date 1.9522  merged
+    2026-10-28T01:24 squiddy 2026-10-27_SQ-052R_the_pilot_gate_measures_withou A first est 300000 tok 141868 cpi 0.6344 status-date 1.6917  merged
+    2026-10-28T02:32 squiddy 2026-10-27_SQ-086R_cost_control_is_one_rule_basel A first est 800000 tok 274881 cpi 0.7276 status-date 1.8917  merged
+    2026-10-28T04:12 squiddy 2026-10-27_SQ-089R_an_operator_ruling_on_a_claims A first est 400000 tok 242113 cpi 0.4956 status-date 1.1565  merged
+    2026-10-28T05:21 squiddy 2026-10-27_SQ-096_a_pass_reaches_main_only_on_mai A first est 300000 tok 237433 cpi 0.6318 status-date 1.2635  merged
+    2026-10-28T11:20 squiddy 2026-10-28_SQ-098_sq039r_sq049r_and_sq050r_are_fi A first est 200000 tok 147704 cpi 0.5416 status-date 0.5416  merged
+    2026-10-28T11:42 squiddy 2026-10-28_SQ-039R_the_rater_line_is_a_sampling_p A first est 300000 tok 160439 cpi 0.6545 status-date 1.5894  merged
+    2026-10-28T12:58 squiddy 2026-10-28_SQ-050R_extraction_runs_wide_inside_on A first est 700000 tok 363721 cpi 0.2887 status-date 1.6359  merge_blocked
+    2026-10-28T12:58 squiddy 2026-10-28_SQ-050R_extraction_runs_wide_inside_on B middle est 700000 tok 363721 cpi 0.6736 status-date 1.6359  merge_blocked
+    2026-10-28T14:21 seldon 2026-10-28_SEL-013R_a_consumer_filings_answer_fil A first est 400000 tok 156526 cpi 0.7666 status-date 0.7666  merged
+    2026-10-29T02:01 squiddy 2026-10-28_SQ-050RM_sq050rs_branch_rebased_onto_m A first est 200000 tok 74007 cpi 0.5405 status-date 0.5405  session_failed
+    2026-10-29T20:53 squiddy 2026-10-28_SQ-049R_a_graphs_claims_are_rated_as_a A first est 500000 tok 370774 cpi 0.5394 status-date 1.0788  merged
+    2026-10-30T04:01 hazbrief-mcp 2026-10-29_HB-73_hb64_and_hb72_merged_once_a_link A first est 300000 tok 96645 cpi 0.4656 status-date 0.4656  merged
+    2026-10-30T11:22 hazbrief-mcp 2026-10-30_HB-74_the_two_kept_worktrees_removed_a A only est 50000 tok 79235 cpi 0.631 status-date 0.631  merged
+    2026-10-30T12:33 squiddy 2026-10-30_SQ-100_consumer_filing_from_hazbrief_h A first est 600000 tok 306569 cpi 0.5871 status-date 1.9571  merged
+    2026-10-30T15:46 squiddy 2026-10-30_SQ-101_a_declared_derivation_reaches_a A first est 600000 tok 249028 cpi 0.7228 status-date 2.4094  merged
+    2026-10-30T16:53 squiddy 2026-10-30_SQ-102_an_extraction_that_grounds_noth A first est 400000 tok 228982 cpi 0.6114 status-date 1.4848  merged
+    2026-10-31T12:13 squiddy 2026-10-31_SQ-103_a_corrected_metadata_reaches_an A first est 350000 tok 283744 cpi 0.4934 status-date 1.2335  merged
+    2026-11-01T07:10 hazbrief-mcp 2026-10-31_HB-87R_review_items_1_2_disclosure_and A first est 300000 tok 198147 cpi 0.6813 status-date 1.3626  merged
+    2026-11-01T22:19 factory 2026-11-01_FAC-01_hold_every_cited_source_and_che A first est 1200000 tok 263487 cpi 0.6831 status-date 3.8712  session_failed
+    2026-11-02T15:40 ai-readiness-kg 2026-11-02_icsp_rollup_of_the_sixteen_checks.md A first est 700000 tok 397334 cpi 0.4404 status-date 1.7617  merged
+    2026-11-02T16:33 factory 2026-11-02_FAC-03_land_fac01_and_fac02_result_nam A first est 100000 tok 64640 cpi 0.7735 status-date 1.2376  merged
+    2026-11-02T17:14 ai-readiness-kg 2026-11-02_v3_measurement_sheet.md C only est 800000 tok 451160 cpi 0.3546 status-date 0.3546  merged
+    2026-11-03T06:27 ai-readiness-kg 2026-11-02_admit_usafacts_three_track_framework.m A first est 300000 tok 273168 cpi 0.6589 status-date 1.0982  merged
+    2026-11-03T11:52 ai-readiness-kg 2026-11-03_rematerialize_worktree_admissions_in_p A first est 200000 tok 191746 cpi 0.5737 status-date 1.043  merged
+    2026-11-03T22:20 squiddy 2026-11-03_SQ-108_a_licence_correction_on_a_held_ A first est 600000 tok 404066 cpi 0.7425 status-date 1.2622  merged
+    2026-11-04T21:48 hazbrief-mcp 2026-11-04_HB-105_lint_joins_the_gate_slabs_licen A only est 150000 tok 221067 cpi 0.1018 status-date 0.1018  merged
+    2026-11-05T02:14 hazbrief-mcp 2026-11-04_HB-106_the_four_dense_gas_entries_go_r A first est 400000 tok 184720 cpi 0.6496 status-date 2.1654  merge_blocked
+    2026-11-05T03:17 ai-readiness-kg 2026-11-04_sixteen_checks_on_the_usafacts_ladder_ D only est 1000000 tok 412183 cpi 0.3639 status-date 0.3639  merged
+    2026-11-05T04:09 ai-readiness-kg 2026-11-04_AR-001_worktree_admissions_answered_by A first est 400000 tok 275775 cpi 0.5802 status-date 1.4505  merged
+    2026-11-05T14:19 squiddy 2026-11-05_SQ-113_a_dry_run_writes_nothing_its_co A first est 300000 tok 169361 cpi 0.7085 status-date 0.7085  merged
+    2026-11-05T22:13 squiddy 2026-11-05_SQ-114R_library_release_unblocked_at_i B only est 700000 tok 194853 cpi 0.7185 status-date 0.7185  merge_blocked
+    2026-11-06T13:51 seldon 2026-11-03_SEL-023_a_consumer_filing_is_a_kind_th A first est 600000 tok 333557 cpi 0.4497 status-date 1.7988  merged
+    2026-11-06T13:51 seldon 2026-11-03_SEL-023_a_consumer_filing_is_a_kind_th B middle est 600000 tok 333927 cpi 0.7187 status-date 1.7968  merged
+    2026-11-06T17:22 seldon 2026-11-06_SEL-025_the_dispatcher_cannot_dirty_it A first est 200000 tok 125481 cpi 0.6375 status-date 1.5939  merged
+    2026-11-06T23:21 hazbrief-mcp 2026-11-04_HB-109_the_properties_pack_carries_the A first est 800000 tok 301156 cpi 0.7969 status-date 1.9923  merged
+    2026-11-07T02:35 hazbrief-mcp 2026-11-04_HB-110_the_source_term_from_the_contai A first est 1000000 tok 543269 cpi 0.6442 status-date 1.2885  merged
+    2026-11-07T08:48 hazbrief-mcp 2026-11-06_HB-119_properties_for_any_material_res A first est 900000 tok 484971 cpi 0.5567 status-date 1.299  merged
+    2026-11-09T16:28 seldon 2026-11-09_SEL-034_a_terminal_task_stops_its_sess A first est 500000 tok 244912 cpi 0.7145 status-date 0.7145  merged
+    2026-11-10T04:14 hazbrief-mcp 2026-11-10_HB-149_a_requirement_is_authored_once_ A only est 100000 tok 144672 cpi 0.6912 status-date 0.6912  merged
+    2026-11-10T18:42 squiddy 2026-11-10_SQ-134_a_valid_operator_override_keeps A first est 400000 tok 293141 cpi 0.4776 status-date 1.1599  merge_blocked
+    2026-11-12T06:23 seldon 2026-11-11_SEL-038_a_system_written_journal_never A first est 600000 tok 210802 cpi 0.4269 status-date 0.4269  merged
+    2026-11-13T00:33 hazbrief-mcp 2026-11-12_HB-171_the_threat_timeline_what_the_cl A first est 3000000 tok 817124 cpi 0.7343 status-date 3.1207  merged
+    2026-11-13T02:35 hazbrief-mcp 2026-11-12_HB-172_a_stable_class_release_takes_sc A first est 2000000 tok 440598 cpi 0.6809 status-date 3.8584  merged
+    2026-11-13T15:05 squiddy 2026-11-10_SQ-133R_sq133s_kept_branch_lands_and_t A first est 300000 tok 135630 cpi 0.4424 status-date 0.4424  merged
+    2026-11-13T17:17 ai-readiness-kg 2026-11-13_the_icsp_page_and_explainer_rewritten_ A first est 600000 tok 265706 cpi 0.3387 status-date 2.2581  merged
+    2026-11-14T00:50 squiddy 2026-11-13_SQ-139_an_index_built_for_an_earlier_r A first est 300000 tok 186250 cpi 0.4832 status-date 0.4832  merged
+    2026-11-14T05:24 factory 2026-11-13_FAC-05_the_factory_document_set_drafte A first est 900000 tok 267194 cpi 0.5053 status-date 3.3683  merged
+    2026-11-14T06:11 hazbrief-mcp 2026-11-13_HB-180_the_scichem_discrepancy_diagnos A first est 3000000 tok 590130 cpi 0.7625 status-date 2.5418  merged
+    2026-11-15T02:25 squiddy 2026-11-14_SQ-140_the_record_pass_is_measured_its A first est 400000 tok 351752 cpi 0.2843 status-date 0.9097  merged
+    2026-11-15T02:25 squiddy 2026-11-14_SQ-140_the_record_pass_is_measured_its B middle est 400000 tok 351752 cpi 0.4549 status-date 0.9097  merged
+    2026-11-15T10:16 squiddy 2026-11-14_SQ-141_a_merge_pays_one_random_order_r A first est 300000 tok 361229 cpi 0.2076 status-date 0.8305  merge_blocked
+    2026-11-15T10:16 squiddy 2026-11-14_SQ-141_a_merge_pays_one_random_order_r B middle est 300000 tok 361229 cpi 0.4152 status-date 0.8305  merge_blocked
+    2026-11-15T20:47 hazbrief-mcp 2026-11-15_HB-188_what_is_already_published_on_a_ A first est 1500000 tok 1547782 cpi 0.1454 status-date 0.9691  merged
+    2026-11-15T20:47 hazbrief-mcp 2026-11-15_HB-188_what_is_already_published_on_a_ B middle est 1500000 tok 1547782 cpi 0.6299 status-date 0.9691  merged
+    2026-11-16T04:58 seldon 2026-11-15_SEL-039_the_library_arm_searches_the_p A first est 450000 tok 194103 cpi 0.3478 status-date 0.3478  merged
+    2026-11-19T20:44 hazbrief-mcp 2026-11-19_HB-207_the_live_path_a_typed_line_with A first est 5000000 tok 632401 cpi 0.7906 status-date 6.7204  merged
+    2026-11-21T15:11 seldon 2026-11-21_SEL-042_a_stopped_session_is_never_mer A first est 1200000 tok 369072 cpi 0.3251 status-date 2.9263  merged
+    2026-11-24T23:37 seldon 2026-11-21_SEL-043_a_consumer_waits_on_a_producer A first est 1100000 tok 398083 cpi 0.5526 status-date 2.7632  merge_blocked
+    2026-11-25T06:20 seldon 2026-11-21_SEL-044_one_brief_and_one_handoff_read A first est 600000 tok 116589 cpi 0.7719 status-date 0.7719  merged
+    2026-11-25T06:28 seldon 2026-11-21_SEL-044_one_brief_and_one_handoff_read B middle est 600000 tok 193404 cpi 0.7756 status-date 0.7756  merged
+    2026-11-25T06:39 factory 2026-11-24_FAC-10_each_borrowed_pattern_is_checke D only est 400000 tok 578375 cpi 0.0692 status-date 0.0692  hard_stopped
+    2026-11-25T15:56 seldon 2026-11-25_SEL-047_the_gate_time_measured_before_ A first est 1000000 tok 136977 cpi 0.73 status-date 0.73  merged
+    2026-11-26T04:49 critical-thinking-ai 2026-11-25_CTAI-004_the_evidence_graph_stands_up_ A first est 1600000 tok 422241 cpi 0.5684 status-date 3.7893  merged
+    2026-11-26T12:05 squiddy 2026-11-26_SQ-143R_an_older_releases_rows_are_rea A first est 400000 tok 127042 cpi 0.7871 status-date 0.7871  merged
+    2026-11-26T14:45 critical-thinking-ai 2026-11-26_CTAI-005_every_verified_source_with_an A first est 1800000 tok 485173 cpi 0.742 status-date 3.71  merged
+    2026-11-26T18:37 factory 2026-11-26_FAC-20_the_two_addenda_fac19_launched_ A first est 600000 tok 410766 cpi 0.6573 status-date 1.4607  merged
+    2026-11-26T19:22 factory 2026-11-26_FAC-21_one_zero_token_session_start_pr A first est 900000 tok 266710 cpi 0.6749 status-date 3.3745  merged
+    2026-11-26T19:39 squiddy 2026-11-26_SQ-146_init_refuses_a_spec_its_emitter A first est 400000 tok 285666 cpi 0.7001 status-date 0.7001  merged
+    2026-11-26T19:58 factory 2026-11-26_FAC-22_a_claude_code_skill_writes_the_ C only est 600000 tok 201576 cpi 0.5953 status-date 0.5953  merged
+    2026-11-26T22:35 critical-thinking-ai 2026-11-26_CTAI-006R_the_open_copies_on_unlisted_ A first est 1800000 tok 487978 cpi 0.3689 status-date 3.1354  merge_blocked
+    2026-11-26T22:35 critical-thinking-ai 2026-11-26_CTAI-006R_the_open_copies_on_unlisted_ B middle est 1800000 tok 487978 cpi 0.7377 status-date 3.1354  merge_blocked
+    2026-11-27T02:04 critical-thinking-ai 2026-11-26_CTAI-008_a_lane_s_breaker_closes_again A only est 100000 tok 128756 cpi 0.7767 status-date 0.7767  merge_blocked
+    2026-11-27T02:18 factory 2026-11-26_FAC-28_the_bank_counts_the_management_ A first est 900000 tok 334072 cpi 0.4041 status-date 0.4041  merged
+    2026-11-27T04:40 factory 2026-11-26_FAC-31_the_hive_is_stood_up_on_msgboar A first est 1800000 tok 646836 cpi 0.5566 status-date 2.7828  merged
+    2026-11-27T05:39 factory 2026-11-27_FAC-35_an_ooda_task_does_not_wait_behi A first est 800000 tok 288107 cpi 0.5553 status-date 2.7767  merged
+    2026-11-27T06:17 hazbrief-mcp 2026-11-27_HB-231_squiddy_sq_149_hazbrief_corpus_ A only est 50000 tok 111153 cpi 0.4498 status-date 0.4498  merged
+    2026-11-27T06:50 critical-thinking-ai 2026-11-26_CTAI-009_the_graph_gets_its_citation_e A first est 1200000 tok 310218 cpi 0.3868 status-date 3.0946  merged
+    2026-11-27T06:57 factory 2026-11-27_FAC-36_squiddy_sq_149_the_manifest_has A only est 50000 tok 68441 cpi 0.7306 status-date 0.7306  merged
+    2026-11-27T08:13 factory 2026-11-27_FAC-38_squiddy_sq_150_one_catalog_read A only est 50000 tok 71094 cpi 0.7033 status-date 0.7033  merged
+    2026-11-27T10:09 critical-thinking-ai 2026-11-26_CTAI-011_the_source_list_grows_again_w A first est 1800000 tok 364602 cpi 0.7405 status-date 1.9748  merged
+    2026-11-27T15:03 seldon 2026-11-27_SEL-056_squiddy_sq_151_the_coarse_tier A only est 50000 tok 117845 cpi 0.4243 status-date 0.4243  merged
+    2026-11-27T18:20 factory 2026-11-27_FAC-49_squiddy_sq_152_a_render_fails_c A only est 50000 tok 105926 cpi 0.472 status-date 0.472 READ hard_stopped
+    2026-11-27T19:12 factory 2026-11-27_FAC-54_squiddy_sq_153_the_library_s_se A only est 30000 tok 95050 cpi 0.3156 status-date 0.3156  merged
+    2026-11-27T19:14 critical-thinking-ai 2026-11-26_CTAI-011_the_source_list_grows_again_w C middle est 1800000 tok 1729833 cpi 0.5723 status-date 0.5723  merged
+    2026-11-27T20:41 seldon 2026-11-27_SEL-059_squiddy_sq_155_init_check_coun A only est 10000 tok 59963 cpi 0.1668 status-date 0.1668  merged
+    2026-11-27T21:42 hazbrief-mcp 2026-11-27_HB-243_squiddy_sq_155_an_existing_voca A only est 30000 tok 93783 cpi 0.3199 status-date 0.3199  merged
+    2026-11-27T22:28 critical-thinking-ai 2026-11-27_CTAI-013_squiddy_sq_150_a_work_another A only est 100000 tok 129713 cpi 0.7709 status-date 0.7709  merged
+    2026-11-28T03:35 critical-thinking-ai 2026-11-27_CTAI-014_the_graph_gets_its_concepts_r A first est 1600000 tok 431383 cpi 0.7418 status-date 3.709  merged
+    2026-11-28T04:25 factory 2026-11-27_FAC-63_new_code_is_reviewed_by_a_sessi A first est 1600000 tok 772148 cpi 0.6216 status-date 0.6216  merged
+    2026-11-28T05:01 factory 2026-11-27_FAC-56_squiddy_sq_155_the_hive_and_the A only est 10000 tok 51628 cpi 0.1937 status-date 0.1937  merged
+    2026-11-28T05:25 seldon 2026-11-28_REVIEW-001_review_4227_changed_lines_o A first est 950000 tok 1058838 cpi 0.4486 status-date 0.8972  merged
+    2026-11-28T06:55 critical-thinking-ai 2026-11-27_CTAI-018_squiddy_sq_153_reading_nothin A only est 50000 tok 92908 cpi 0.5382 status-date 0.5382  merged
+    2026-11-28T07:04 critical-thinking-ai 2026-11-27_CTAI-020_squiddy_sq_155_your_two_filin A only est 30000 tok 61038 cpi 0.4915 status-date 0.4915  merged
+    2026-11-28T08:26 factory 2026-11-28_FAC-68_squiddy_sq_156_factory_kg_s_par A only est 50000 tok 69779 cpi 0.7165 status-date 0.7165  merged
+    2026-11-28T09:48 seldon 2026-11-28_SEL-064_squiddy_sq_156_search_says_whe A only est 20000 tok 96173 cpi 0.208 status-date 0.208  merged
+    2026-11-28T18:02 factory 2026-11-28_FAC-75_the_after_action_of_hazbrief_mc A first est 1200000 tok 316122 cpi 0.3796 status-date 3.6062  merged
+    2026-11-28T22:30 factory 2026-11-28_FAC-76_the_published_answers_to_hazbri D only est 800000 tok 318270 cpi 0.377 status-date 0.377  merge_blocked
+    2026-11-29T03:52 factory 2026-11-29_FAC-83_which_of_the_two_published_caus A first est 700000 tok 378491 cpi 0.1849 status-date 1.8494  merged
+    2026-11-29T05:08 factory 2026-11-29_FAC-84_spend_is_the_coordinators_to_ma D only est 600000 tok 356176 cpi 0.5896 status-date 0.5896  merged
+    2026-11-29T05:48 factory 2026-11-29_FAC-85_the_weeks_allowance_is_used_in_ A first est 600000 tok 229665 cpi 0.6531 status-date 0.6531  merged
+    2026-11-29T13:10 factory 2026-11-29_FAC-90_fac75s_four_open_items_are_done A first est 600000 tok 251972 cpi 0.5953 status-date 2.3812  merged
+    2026-11-29T16:01 factory 2026-11-29_FAC-98_his_answer_on_cause_and_check_i A first est 500000 tok 267714 cpi 0.3735 status-date 1.8677  merged
+    2026-11-29T16:27 factory 2026-11-29_FAC-99_squiddy_sq_158_folded_copies_ha A only est 30000 tok 77173 cpi 0.3887 status-date 0.3887  merged
+    2026-11-29T17:38 factory 2026-11-29_FAC-97_seldon_declares_its_grant_premi A only est 50000 tok 70875 cpi 0.7055 status-date 0.7055  merged
+    2026-11-29T19:12 critical-thinking-ai 2026-11-29_CTAI-032_squiddy_sq_157_retire_the_txt A only est 40000 tok 90969 cpi 0.4397 status-date 0.4397  merge_blocked
+    2026-11-29T22:19 critical-thinking-ai 2026-11-29_CTAI-032_squiddy_sq_157_retire_the_txt A only est 40000 tok 81156 cpi 0.4929 status-date 0.4929  merged
+    2026-11-30T00:03 factory 2026-11-29_FAC-110_the_queues_are_refilled_for_th A first est 500000 tok 230880 cpi 0.6497 status-date 0.6497  merged
+    2026-11-30T15:19 factory 2026-11-30_FAC-128_squiddy_sq_161_kit_changed_fir A only est 20000 tok 59464 cpi 0.3363 status-date 0.3363  merged
+    2026-11-30T17:14 critical-thinking-ai 2026-11-30_CTAI-043_squiddy_sq_162_held_copies_at A only est 50000 tok 151574 cpi 0.3299 status-date 0.3299  hard_stopped
+    2026-11-30T19:38 factory 2026-11-30_OODA-123_the_coordinators_check_in_fou A only est 100000 tok 134186 cpi 0.7452 status-date 0.7452  merged
+    2026-11-30T21:07 factory 2026-11-30_FAC-134_the_coordinator_closes_an_inbo A first est 550000 tok 341043 cpi 0.4838 status-date 1.6127  merged
+    2026-12-01T00:30 critical-thinking-ai 2026-11-30_CTAI-046_two_scope_candidates_lose_the A first est 500000 tok 232953 cpi 0.6439 status-date 2.1464  merged
+    2026-12-01T01:28 critical-thinking-ai 2026-11-30_CTAI-047_the_fundamentals_list_and_the A first est 600000 tok 316963 cpi 0.7572 status-date 1.893  merged
+    2026-12-01T03:35 critical-thinking-ai 2026-11-30_CTAI-048_the_operators_held_copy_of_le A first est 300000 tok 223122 cpi 0.4034 status-date 1.3446  merged
+    2026-12-01T13:51 critical-thinking-ai 2026-12-01_CTAI-052_the_candidate_sources_behind_ A first est 700000 tok 388932 cpi 0.7199 status-date 1.7998  merged
+    2026-12-01T15:22 factory 2026-12-01_OODA-150_the_coordinators_check_in_fou A only est 100000 tok 132519 cpi 0.7546 status-date 0.7546  hard_stopped
+    2026-12-02T01:19 critical-thinking-ai 2026-12-02_REVIEW-007_review_11788_changed_lines_ A first est 1600000 tok 1088547 cpi 0.7349 status-date 0.7349  merged
+    2026-12-02T02:21 factory 2026-12-01_FAC-163_work_that_is_stuck_held_or_sil A first est 1500000 tok 499414 cpi 0.6007 status-date 3.0035 READ merged
+    2026-12-02T06:46 factory 2026-12-01_FAC-171_author_workers_what_seldon_and A first est 1000000 tok 666441 cpi 0.4502 status-date 0.4502  merged
+    2026-12-02T22:28 critical-thinking-ai 2026-12-02_CTAI-063_the_red_and_green_buttons_wor A first est 600000 tok 465252 cpi 0.5158 status-date 0.5158  merged
+    2026-12-03T03:49 ai-readiness-kg 2026-12-02_AR-004_main_is_green_again_and_the_two A first est 1600000 tok 777448 cpi 0.4116 status-date 0.8232  merged
+    2026-12-03T18:48 squiddy 2026-12-03_SQ-183_a_build_is_held_to_its_tasks_ho A first est 600000 tok 217487 cpi 0.6897 status-date 0.6897  return_unfiled
+    2026-12-03T23:23 critical-thinking-ai 2026-12-03_CTAI-070_what_ctai067_held_for_chapter A first est 600000 tok 414410 cpi 0.5791 status-date 1.4478  merged
+    2026-12-04T10:26 seldon 2026-12-04_SEL-130_the_prior_art_gate_acts_where_ A first est 900000 tok 287697 cpi 0.7821 status-date 0.7821  merged
+    2026-12-04T12:13 factory 2026-12-04_FAC-259_a_finished_product_leaves_the_ A first est 700000 tok 293025 cpi 0.7167 status-date 2.3889  merged
+    2026-12-05T04:17 factory 2026-12-04_FAC-241R_read_sel_112_s_answer_to_fili A only est 100000 tok 140391 cpi 0.7123 status-date 0.7123  merged
+    2026-12-05T05:43 factory 2026-12-05_FAC-272_a_fix_s_line_counts_in_the_cla A first est 450000 tok 225422 cpi 0.7985 status-date 0.7985  merged
+    2026-12-05T22:01 squiddy 2026-12-05_SQ-200_a_fetched_copy_is_checked_again A first est 1000000 tok 481561 cpi 0.4153 status-date 1.5574  merged
+    2026-12-05T23:25 factory 2026-12-05_FAC-296_why_seldon_holds_forty_filings A first est 500000 tok 322511 cpi 0.7752 status-date 1.5503  merged
+    2026-12-06T13:53 seldon 2026-12-06_SEL-157_after_action_on_2026_12_01_to_ A only est 1000000 tok 1284831 cpi 0.7783 status-date 0.7783  hard_stopped
+    2026-12-06T14:14 factory 2026-12-06_FAC-311_squiddy_answered_filing_6176fc A only est 50000 tok 63976 cpi 0.7815 status-date 0.7815  merged
+    2026-12-06T22:07 seldon 2026-12-06_SEL-169_a_code_change_runs_the_tests_t A only est 900000 tok 612014 cpi 0.5882 status-date 0.5882  parts_not_in_merge
+    2026-12-07T17:49 seldon 2026-12-06_SEL-174R_the_merge_gate_runs_a_budgete A first est 700000 tok 415922 cpi 0.6732 status-date 1.683  merged
+    2026-12-07T21:57 seldon 2026-12-07_SEL-183_the_dispatcher_gets_a_modular_ A first est 700000 tok 635217 cpi 0.3306 status-date 0.6612 READ merged
+    2026-12-07T21:57 seldon 2026-12-07_SEL-183_the_dispatcher_gets_a_modular_ B middle est 700000 tok 636128 cpi 0.6602 status-date 0.6602 READ merged
+    2026-12-08T09:53 seldon 2026-12-08_SEL-188R_every_scaffold_test_is_classe A first est 1200000 tok 4195940 cpi 0.1716 status-date 0.286  hard_stopped
+    2026-12-08T09:54 seldon 2026-12-08_SEL-188R_every_scaffold_test_is_classe B last est 1200000 tok 4201427 cpi 0.2856 status-date 0.2856  hard_stopped
+    2026-12-08T12:11 seldon 2026-12-07_SEL-185_what_a_session_learns_reaches_ A first est 500000 tok 261001 cpi 0.7663 status-date 0.7663  merged
+    2026-12-08T16:46 seldon 2026-12-07_SEL-189_where_each_other_repositorys_t A only est 800000 tok 1510083 cpi 0.5298 status-date 0.5298  merged
