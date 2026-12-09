@@ -104,6 +104,10 @@ def launch_beside(project_dir, config, driver, database, domain_config, session_
         if not eligible:
             return {"launched": None, "why": "no eligible lane task",
                     "refused": {r["task_id"]: r.get("failed") for r in rows}}
+        if S._usage_limit_holds(project_dir, cfg, dry_run=False):
+            # SEL-155 (AD-038-R54): factory's coordinator check-ins OODA-282 to OODA-289 were lane launches into the
+            # refused limit of 2026-12-05; a lane launch is held as any other.
+            return {"launched": None, "why": S.USAGE_LIMIT_DETAIL}
         if not S._launch_gates(project_dir, config, session_id, cfg, dry_run=False):
             return {"launched": None, "why": "launch gates"}
         reviewed, stopped = S.review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,

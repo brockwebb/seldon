@@ -57,6 +57,7 @@ from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
 from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
+from seldon.core import usage_limit as UL
 from seldon.core import worktree as WT
 from seldon.core.artifacts import create_artifact, create_link, update_artifact, walk_to_completed
 
@@ -139,7 +140,9 @@ OUTCOMES = ("merged", "session_failed", "merge_blocked", "worktree_add_failed",
             # SEL-040 Part B (AD-034-R21, R22): the session's transport cut it off; redriven, or, the third time, not.
             INT.INTERRUPTED, INT.INTERRUPTED_THRICE,
             # SEL-065 (AD-037-R25): the andon was pulled on the launch; blocked with its reason, never merged.
-            "session_stopped")
+            "session_stopped",
+            # SEL-155 (AD-038-R53): the account's usage limit refused the launch; redriven at its reset.
+            UL.USAGE_LIMIT)
 
 #: The notify outcome of a merged finish whose cross-repo push was refused somewhere (DISP-004R, AD-034-R12).
 CROSS_REPO_PUSH_REFUSED = "cross_repo_push_refused"
@@ -295,6 +298,11 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     if inplace_claim is None and not dry_run:
         sweep(project_dir, session_id)
         S._breaker_and_stale(project_dir, config, driver, database, domain_config, session_id, cfg)
+        # AD-038-R2: the serial pass's automatic redrive, at the same point. SEL-155 found the parallel pass ran none
+        # (since FRICTION-001 only `_pass` called it), so in a project above one lane, seldon since SEL-181, no stop
+        # the dispatcher answers itself (an interruption, an outage, a usage limit's reset, a satisfied wait) was
+        # answered.
+        S._auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
         # AD-038-R1: the serial pass's reconcile, before the shared files and before the tree is read.
         done = S._reconcile(project_dir, config, cfg, driver, database)
         _commit_shared(project_dir, cfg)
@@ -345,6 +353,11 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     any_ready, evaluated = bool(ready), _as_evaluated(ready)
     plan = _plan(ready, running, cfg, lane)
     chosen = [r for r in ready if r["eligible"]]
+    # SEL-155 (AD-038-R54): nothing is launched into the account's refused usage limit, before a claim.
+    if chosen and S._usage_limit_holds(project_dir, cfg, dry_run):
+        if not dry_run and inplace_claim is None:
+            S._push(project_dir, cfg)
+        return
     # SEL-054 (AD-038-R42, R45): the project's own conditions on any launch, before a claim.
     if chosen and not S._launch_gates(project_dir, config, session_id, cfg, dry_run):
         S._record_outcome(project_dir, cfg, "refused", detail=S.LAUNCH_GATES_DETAIL, dry_run=dry_run)
@@ -1245,7 +1258,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         S._classifier_stop(project_dir, session_id, task_id, classifier)
     # SEL-205 (AD-041-R1, R8): which outcome this finish records is `finish_rule.classify_finish`, a rule over the
     # facts read above; the stops and the interruption reading are read only when the cascade reaches them, as before.
-    # The cascade's order and each outcome's grounds (SEL-034, SEL-040, SEL-042, SEL-065, AD-035-R6) are in that module.
+    # The cascade's order and each outcome's grounds (SEL-034, SEL-040, SEL-042, SEL-065, SEL-155, AD-035-R6) are in
+    # that module.
     child = extra["child_session_id"]
     decision = FR.classify_finish(
         {"exit_code": code, "committed": committed, "gate": gate, "green": green, "breaker": classifier["breaker"],
@@ -1254,6 +1268,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
          "max_resumes": INT.MAX_RESUMES},
         hard_stops=lambda: launch_hard_stops(project_dir, task_id, child),
         andon=lambda: launch_andon_stops(project_dir, task_id, child),
+        usage_limit=lambda: UL.classify(_segment(log_path, offset), exit_code=code, result_committed=committed,
+                                        served=receipt.get("served")),
         interruption=lambda: _interruption_fact(project_dir, cfg, task_id, child, log_path, offset, code,
                                                 committed, gate))
     if decision["outcome"] == FR.DATABASE_UNAVAILABLE:
@@ -1268,6 +1284,10 @@ def finish_session(project_dir, config, driver, database, domain_config, session
             _merge(project_dir, config, driver, database, domain_config, session_id, cfg,
                    finish, name, extra, lease_cm=lease_cm)
             return
+        if decision["outcome"] == FR.USAGE_LIMIT:
+            # SEL-155 (AD-038-R54): the refusal is recorded for every dispatcher on this machine, which holds its
+            # launches until the reset; the task itself is redriven at that reset (R53).
+            _remember_usage_limit(project_dir, task_id, extra, decision["record"]["usage_limit"], finish)
         with lease_cm():
             _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
                              {**finish, **decision["record"]}, name, decision["outcome"])
@@ -1276,6 +1296,22 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         # caller with no finish, which the next pass reads as `released_unfinished`.
         click.echo(f"could not take the pass lease in {cfg['merge_lock_timeout_s']}s (held by "
                    f"{held.body.get('holder')}); left for the next pass", err=True)
+
+
+def _remember_usage_limit(project_dir: Path, task_id: str, extra: dict, limit: dict, finish: dict) -> None:
+    """SEL-155 (AD-038-R54): record the refused limit where every dispatcher on this machine reads it
+    (`usage_limit.record_path`). A record that cannot be written is said on stderr and on the finish
+    (`usage_limit_record_error`), never raised: the finish must still be written, and the task is still redriven at
+    its own reset; only the other dispatchers' hold is lost."""
+    source = {"project": str(Path(project_dir).resolve()), "task_id": task_id,
+              "source_file": extra.get("source_file"), "child_session_id": extra.get("child_session_id"),
+              "log_path": finish.get("log_path")}
+    try:
+        UL.remember(limit, source)
+    except (UL.UsageLimitError, OSError) as exc:
+        finish["usage_limit_record_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"usage limit: the machine's record was NOT written ({finish['usage_limit_record_error']}); "
+                   f"other dispatchers will not hold their launches until {limit.get('resets_at')}", err=True)
 
 
 #: SEL-042 (AD-034-R25): the outcome of a session the dispatcher hard-stopped. Never merged, never completed.
@@ -3029,7 +3065,10 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
     label = (f"{HARD_STOPPED}: {', '.join(str(r) for r in finish['hard_stop']['reasons'])}"
              if outcome == HARD_STOPPED else
              f"{SESSION_STOPPED}: {'; '.join(str(r) for r in finish['andon']['reasons'])}"[:300]
-             if outcome == SESSION_STOPPED else outcome)
+             if outcome == SESSION_STOPPED else
+             f"{UL.USAGE_LIMIT}: {(finish.get('usage_limit') or {}).get('rate_limit_type')} refused until "
+             f"{(finish.get('usage_limit') or {}).get('resets_at')}"
+             if outcome == UL.USAGE_LIMIT else outcome)
     S._emit(project_dir, session_id, D.EVENT_FINISHED, record)
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state,
              finish.get("exit_code"), finish["log_path"],

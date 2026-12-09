@@ -32,11 +32,11 @@ def facts(**over) -> dict:
 
 
 class Readers:
-    """The three readers the cascade asks only when it reaches them, counting the asks."""
+    """The four readers the cascade asks only when it reaches them, counting the asks."""
 
-    def __init__(self, stops=(), andon=(), reading=None, worth=False):
+    def __init__(self, stops=(), andon=(), reading=None, worth=False, limit=None):
         self.asked = []
-        self._stops, self._andon = list(stops), list(andon)
+        self._stops, self._andon, self._limit = list(stops), list(andon), limit
         self._reading = reading or {"interrupted": False, "resumes_before": 0}
         self._worth = worth
 
@@ -52,8 +52,13 @@ class Readers:
         self.asked.append("interruption")
         return self._reading, self._worth
 
+    def usage_limit(self):
+        self.asked.append("usage_limit")
+        return self._limit
+
     def classify(self, f):
-        return FR.classify_finish(f, hard_stops=self.hard_stops, andon=self.andon, interruption=self.interruption)
+        return FR.classify_finish(f, hard_stops=self.hard_stops, andon=self.andon, interruption=self.interruption,
+                                  usage_limit=self.usage_limit)
 
 
 # ------------------------------------------------------------------------------------------------ the green path
@@ -80,7 +85,8 @@ def test_a_failing_session_is_session_failed():
     r = Readers()
     d = r.classify(facts(exit_code=3, committed=False))
     assert d == {"outcome": FR.SESSION_FAILED, "record": {}}
-    assert r.asked == ["hard_stops", "andon", "interruption"]
+    # SEL-155: a non-zero exit is read for a refused usage limit before the interruption reading.
+    assert r.asked == ["hard_stops", "andon", "usage_limit", "interruption"]
 
 
 def test_a_non_zero_exit_with_its_result_committed_is_still_session_failed():
@@ -169,6 +175,34 @@ def test_an_interrupted_session_is_redriven_twice_then_interrupted_thrice(before
     assert d == {"outcome": outcome, "record": {"interruption": reading, "failure": outcome}}
 
 
+LIMIT = {"rate_limit_type": "seven_day", "resets_at": "2026-12-05T02:00:00Z"}
+
+
+def test_a_launch_the_usage_limit_refused_is_usage_limit_with_its_reset_and_no_interruption_read():
+    """SEL-155 (AD-038-R53): a non-zero exit whose log carries a refused limit and no model turn is the account's
+    stop, classed before SEL-040's interruption reading, with the limit the redrive answers at its reset."""
+    r = Readers(limit=LIMIT, reading={"interrupted": True, "resumes_before": 0}, worth=True)
+    d = r.classify(facts(exit_code=1, committed=False, gate=GATE_NOT_RUN))
+    assert d == {"outcome": FR.USAGE_LIMIT, "record": {"failure": FR.USAGE_LIMIT, "usage_limit": LIMIT}}
+    assert r.asked == ["hard_stops", "andon", "usage_limit"]
+
+
+def test_the_usage_limit_is_read_after_the_andon_and_never_for_a_zero_exit():
+    andon = [{"reason": "operator"}]
+    r = Readers(andon=andon, limit=LIMIT)
+    assert r.classify(facts(exit_code=1))["outcome"] == FR.SESSION_STOPPED
+    assert "usage_limit" not in r.asked
+    r = Readers(limit=LIMIT)
+    assert r.classify(facts(gate=GATE_UNPASSED))["outcome"] == FR.STOP_GATE_UNPASSED
+    assert "usage_limit" not in r.asked
+
+
+def test_a_failed_session_with_no_refused_limit_goes_on_to_the_interruption_reading():
+    r = Readers(limit=None)
+    assert r.classify(facts(exit_code=1))["outcome"] == FR.SESSION_FAILED
+    assert r.asked == ["hard_stops", "andon", "usage_limit", "interruption"]
+
+
 def test_an_unpassed_stop_gate_is_stop_gate_unpassed_with_the_reading_when_it_says_something():
     reading = {"interrupted": False, "resumes_before": 0, "undecided": True}
     d = Readers(reading=reading, worth=True).classify(facts(gate=GATE_UNPASSED))
@@ -205,7 +239,9 @@ def test_the_outcome_names_are_the_ones_the_records_carry():
     from seldon.commands import dispatch_worktree as W
     from seldon.core import interruption as INT
     from seldon.core import stations as QS
+    from seldon.core import usage_limit as UL
     assert (FR.INTERRUPTED, FR.INTERRUPTED_THRICE) == (INT.INTERRUPTED, INT.INTERRUPTED_THRICE)
+    assert FR.USAGE_LIMIT == UL.USAGE_LIMIT
     assert FR.MODEL_SUBSTITUTED == models.SUBSTITUTED
     assert (W.HARD_STOPPED, W.SESSION_STOPPED) == (FR.HARD_STOPPED, FR.SESSION_STOPPED)
     assert W.is_green is FR.is_green

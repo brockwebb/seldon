@@ -1,0 +1,1 @@
+af9df3d0-fb12-4583-ba77-460666f01082 2026-12-05T01:53:06.460604Z {'exit_code': 1, 'wall_clock_s': 3.202, 'outcome': 'session_failed', 'failure': None, 'result_present': False} None False

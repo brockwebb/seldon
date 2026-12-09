@@ -1,0 +1,278 @@
+# SEL-155 red run on main code: an archive of the task base (984cea50) with only the test file and its fixtures added
+# (docs/evidence/usage_limit_stop/red_run.sh). 2026-12-09.
+
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_the_sel147_stream_reads_as_a_refused_seven_day_limit_resetting_at_0200z _
+
+    def test_the_sel147_stream_reads_as_a_refused_seven_day_limit_resetting_at_0200z():
+>       from seldon.core import usage_limit as UL
+E       ImportError: cannot import name 'usage_limit' from 'seldon.core' (/private/tmp/sel155_red_main/seldon/core/__init__.py)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:88: ImportError
+______ test_an_allowed_warning_whose_overage_is_rejected_is_not_a_refusal ______
+
+    def test_an_allowed_warning_whose_overage_is_rejected_is_not_a_refusal():
+        """`overageStatus: rejected` is on every event of an account with overage disabled (SEL-147's log line 52)."""
+>       from seldon.core import usage_limit as UL
+E       ImportError: cannot import name 'usage_limit' from 'seldon.core' (/private/tmp/sel155_red_main/seldon/core/__init__.py)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:98: ImportError
+______ test_a_rejected_limit_in_a_session_that_did_work_is_not_reclassed _______
+
+    def test_a_rejected_limit_in_a_session_that_did_work_is_not_reclassed():
+>       from seldon.core import usage_limit as UL
+E       ImportError: cannot import name 'usage_limit' from 'seldon.core' (/private/tmp/sel155_red_main/seldon/core/__init__.py)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:104: ImportError
+____ test_the_machine_record_keeps_the_later_reset_and_is_in_force_until_it ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_the_machine_record_keeps_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x131c15e80>
+
+    def test_the_machine_record_keeps_the_later_reset_and_is_in_force_until_it(tmp_path, monkeypatch):
+>       from seldon.core import usage_limit as UL
+E       ImportError: cannot import name 'usage_limit' from 'seldon.core' (/private/tmp/sel155_red_main/seldon/core/__init__.py)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:115: ImportError
+_____________ test_the_record_lives_beside_the_registrys_holds_dir _____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_the_record_lives_beside_t0')
+
+    def test_the_record_lives_beside_the_registrys_holds_dir(tmp_path):
+>       from seldon.core import usage_limit as UL
+E       ImportError: cannot import name 'usage_limit' from 'seldon.core' (/private/tmp/sel155_red_main/seldon/core/__init__.py)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:129: ImportError
+_ test_a_usage_limit_finish_does_not_count_as_a_resume_and_keeps_an_interrupted_tasks_kept_tree _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_a_usage_limit_finish_does0')
+
+    def test_a_usage_limit_finish_does_not_count_as_a_resume_and_keeps_an_interrupted_tasks_kept_tree(tmp_path):
+        """The redrive is not one of SEL-040's resumes, and a resumed launch the limit refused keeps the interrupted
+        session's kept worktree for the launch after the reset."""
+        from types import SimpleNamespace
+    
+        from seldon.core import interruption as INT
+        wt = tmp_path / ".claude" / "worktrees" / "a"
+        wt.mkdir(parents=True)
+    
+        def ev(kind, ts, **p):
+            return {"event_id": f"{kind}-{ts}", "event_type": kind, "timestamp": ts, "payload": {"task_id": "t", **p}}
+    
+        kept = {"worktree": ".claude/worktrees/a", "branch": "worktree-a", "base": "b0"}
+        events = [ev("dispatch_launched", "2026-12-05T00:00:00Z", child_session_id="s1"),
+                  ev("dispatch_finished", "2026-12-05T00:30:00Z", outcome="interrupted", **kept,
+                     interruption={"carried_tokens": 7, "evidence": ["transport_error"]}),
+                  ev("dispatch_redrive", "2026-12-05T01:00:00Z"),
+                  ev("dispatch_launched", "2026-12-05T01:53:00Z", child_session_id="s2"),
+                  ev("dispatch_finished", "2026-12-05T01:53:06Z", outcome="usage_limit", failure="usage_limit", **kept,
+                     child_session_id="s2"),
+                  ev("dispatch_redrive", "2026-12-05T02:00:01Z")]
+    
+        def git(path, *args):
+            out = "worktree-a\n" if "--abbrev-ref" in args else "c1\x00a: work\n"
+            return SimpleNamespace(returncode=0, stdout=out)
+    
+        assert len(INT.prior_interruptions(events, "t")) == 1, "the usage-limit finish is not an interruption"
+        plan = INT.resume_plan(tmp_path, events, "t", git=git)
+>       assert plan is not None and plan["worktree"] == ".claude/worktrees/a" and plan["resumes"] == 1, plan
+E       AssertionError: None
+E       assert (None is not None)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:163: AssertionError
+_ test_a_refused_launch_is_classed_usage_limit_with_its_reset_and_recorded_for_the_machine _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_a_refused_launch_is_class0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x131d0aa20>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_refused_launch_is_classed_usage_limit_with_its_reset_and_recorded_for_the_machine(tmp_path,
+                                                                                                neo4j_driver, dc):
+        """The reproduction: before SEL-155 this finish recorded `session_failed` (af9df3d0)."""
+        p = make_project(tmp_path)
+        add_task(p, "a")
+        tid = register(p, neo4j_driver, dc, "a", "2026-12-05T00:00:00Z")
+        write_stub(p, {"a": REFUSED_SPEC})
+        _once(p)
+        fin = _finishes(p)[-1]["payload"]
+>       assert fin["outcome"] == "usage_limit", fin.get("outcome")
+E       AssertionError: session_failed
+E       assert 'session_failed' == 'usage_limit'
+E         
+E         - usage_limit
+E         + session_failed
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:179: AssertionError
+____ test_the_serial_pass_redrives_at_the_reset_and_holds_launches_until_it ____
+
+name = 'seldon.core.usage_limit'
+
+    def resolve(name: str) -> object:
+        # Simplified from zope.dottedname.
+        parts = name.split(".")
+    
+        used = parts.pop(0)
+        found: object = __import__(used)
+        for part in parts:
+            used += "." + part
+            try:
+                found = getattr(found, part)
+            except AttributeError:
+                pass
+            else:
+                continue
+            # We use explicit un-nesting of the handling block in order
+            # to avoid nested exceptions.
+            try:
+>               __import__(used)
+E               ModuleNotFoundError: No module named 'seldon.core.usage_limit'
+
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:79: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_the_serial_pass_redrives_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x131d0aa20>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x136989ee0>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_the_serial_pass_redrives_at_the_reset_and_holds_launches_until_it(tmp_path, neo4j_driver, dc, monkeypatch):
+>       _refused_then_reset(make_project(tmp_path), neo4j_driver, dc, monkeypatch, parallel=False)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:194: in _refused_then_reset
+    _clock(monkeypatch, BEFORE_RESET)
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:59: in _clock
+    monkeypatch.setattr("seldon.core.usage_limit.now", lambda: at)
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:104: in derive_importpath
+    target = resolve(module)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'seldon.core.usage_limit'
+
+    def resolve(name: str) -> object:
+        # Simplified from zope.dottedname.
+        parts = name.split(".")
+    
+        used = parts.pop(0)
+        found: object = __import__(used)
+        for part in parts:
+            used += "." + part
+            try:
+                found = getattr(found, part)
+            except AttributeError:
+                pass
+            else:
+                continue
+            # We use explicit un-nesting of the handling block in order
+            # to avoid nested exceptions.
+            try:
+                __import__(used)
+            except ImportError as ex:
+                expected = str(ex).split()[-1]
+                if expected == used:
+                    raise
+                else:
+>                   raise ImportError(f"import error in {used}: {ex}") from ex
+E                   ImportError: import error in seldon.core.usage_limit: No module named 'seldon.core.usage_limit'
+
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:85: ImportError
+___ test_the_parallel_pass_redrives_at_the_reset_and_holds_launches_until_it ___
+
+name = 'seldon.core.usage_limit'
+
+    def resolve(name: str) -> object:
+        # Simplified from zope.dottedname.
+        parts = name.split(".")
+    
+        used = parts.pop(0)
+        found: object = __import__(used)
+        for part in parts:
+            used += "." + part
+            try:
+                found = getattr(found, part)
+            except AttributeError:
+                pass
+            else:
+                continue
+            # We use explicit un-nesting of the handling block in order
+            # to avoid nested exceptions.
+            try:
+>               __import__(used)
+E               ModuleNotFoundError: No module named 'seldon.core.usage_limit'
+
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:79: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6713/test_the_parallel_pass_redrive0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x131d0aa20>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x131c17a10>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_the_parallel_pass_redrives_at_the_reset_and_holds_launches_until_it(tmp_path, neo4j_driver, dc,
+                                                                                 monkeypatch):
+        """seldon runs the parallel pass (two lanes since SEL-181), which ran no automatic redrive at all before SEL-155."""
+        from seldon.core import qc
+        monkeypatch.setattr(qc, "parallel_opted_in", lambda project_dir, config: True)
+>       _refused_then_reset(make_project(tmp_path, dispatch_extra=PARALLEL), neo4j_driver, dc, monkeypatch,
+                            parallel=True)
+
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:194: in _refused_then_reset
+    _clock(monkeypatch, BEFORE_RESET)
+tests/test_usage_limit_stop_is_redriven_at_its_reset.py:59: in _clock
+    monkeypatch.setattr("seldon.core.usage_limit.now", lambda: at)
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:104: in derive_importpath
+    target = resolve(module)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'seldon.core.usage_limit'
+
+    def resolve(name: str) -> object:
+        # Simplified from zope.dottedname.
+        parts = name.split(".")
+    
+        used = parts.pop(0)
+        found: object = __import__(used)
+        for part in parts:
+            used += "." + part
+            try:
+                found = getattr(found, part)
+            except AttributeError:
+                pass
+            else:
+                continue
+            # We use explicit un-nesting of the handling block in order
+            # to avoid nested exceptions.
+            try:
+                __import__(used)
+            except ImportError as ex:
+                expected = str(ex).split()[-1]
+                if expected == used:
+                    raise
+                else:
+>                   raise ImportError(f"import error in {used}: {ex}") from ex
+E                   ImportError: import error in seldon.core.usage_limit: No module named 'seldon.core.usage_limit'
+
+/opt/anaconda3/lib/python3.12/site-packages/_pytest/monkeypatch.py:85: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_the_sel147_stream_reads_as_a_refused_seven_day_limit_resetting_at_0200z
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_an_allowed_warning_whose_overage_is_rejected_is_not_a_refusal
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_a_rejected_limit_in_a_session_that_did_work_is_not_reclassed
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_the_machine_record_keeps_the_later_reset_and_is_in_force_until_it
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_the_record_lives_beside_the_registrys_holds_dir
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_a_usage_limit_finish_does_not_count_as_a_resume_and_keeps_an_interrupted_tasks_kept_tree
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_a_refused_launch_is_classed_usage_limit_with_its_reset_and_recorded_for_the_machine
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_the_serial_pass_redrives_at_the_reset_and_holds_launches_until_it
+FAILED tests/test_usage_limit_stop_is_redriven_at_its_reset.py::test_the_parallel_pass_redrives_at_the_reset_and_holds_launches_until_it
+9 failed in 25.61s
+EXIT=1

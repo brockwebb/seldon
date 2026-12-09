@@ -2295,7 +2295,12 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # AD-037-R6 (a): premise review, BEFORE the claim, over the eligible tasks in FIFO order. A false premise
     # refuses that task (an Issue names it) and the next eligible task is reviewed; a sibling's lease on this
     # project's environment refuses the pass, since it holds for every task here alike.
-    # SEL-054 (AD-038-R42, R45): first the project's own conditions, which hold for every task here alike.
+    # SEL-155 (AD-038-R54): first, nothing is launched into the account's refused usage limit.
+    if _usage_limit_holds(project_dir, cfg, dry_run):
+        if not dry_run:
+            _push(project_dir, cfg)
+        return
+    # SEL-054 (AD-038-R42, R45): then the project's own conditions, which hold for every task here alike.
     if not _launch_gates(project_dir, config, session_id, cfg, dry_run):
         _record_outcome(project_dir, cfg, "refused", detail=LAUNCH_GATES_DETAIL, dry_run=dry_run)
         if not dry_run:
@@ -2663,7 +2668,8 @@ LAUNCH_GATES_DETAIL = "launch_gates"
 
 
 def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | None = None,
-                    dry_run: bool = False, unless_recorded_since: str | None = None) -> None:
+                    dry_run: bool = False, unless_recorded_since: str | None = None,
+                    usage_limit: dict | None = None) -> None:
     """SEL-137: write this pass's `outcome` (one of `PASS_OUTCOMES`), `outcome_at`, `outcome_detail` and
     `premise_waits` into the last-pass record, after the review (a launch's is written before the launch, which may
     run a session for hours). Every field `_record_last_pass` wrote is kept. A pass that ended before it evaluated the
@@ -2696,6 +2702,10 @@ def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | 
     known = premise_waits(read_events(project_dir)) if ids else {}
     body.update({"outcome": outcome, "outcome_at": _now(), "outcome_detail": detail,
                  "premise_waits": {t: known.get(t) or {} for t in ids}})
+    # SEL-155: the refused usage limit a held pass names (its type and reset time); gone from any other outcome.
+    body.pop("usage_limit", None)
+    if usage_limit is not None:
+        body["usage_limit"] = usage_limit
     D.write_last_pass(project_dir, cfg, body)
 
 
@@ -4091,6 +4101,36 @@ def _project_premise_gate(project_dir, config, session_id, cfg, dry_run) -> bool
                      remedy="the project's premise is false (seldon.yaml dispatch.premises); launches resume when "
                             "its check passes")
     return False
+
+
+#: SEL-155: `outcome_detail` of a pass `refused` because the account's usage limit is refused until a time ahead.
+USAGE_LIMIT_DETAIL = "usage_limit"
+
+
+def _usage_limit_holds(project_dir, cfg, dry_run) -> dict | None:
+    """SEL-155 (AD-038-R54): the refused usage limit that holds every launch on this machine until its reset, or None.
+
+    Read from the machine's record (`seldon.core.usage_limit.record_path`), which the finish of any repository's
+    refused launch writes, so one refusal holds every dispatcher, not one per repository. When it holds, the pass says
+    so on stdout and records `refused` with detail `usage_limit` and the limit (its type, `resets_at`, who read it) in
+    `.seldon/dispatch_last_pass.json`. A standing condition: no event (DN-006 decision 7). A record that cannot be read
+    holds nothing and is printed every pass it lasts: a launch into the limit is then classed and redriven at its reset
+    as before, which costs one launch, while a hold on an unreadable file could stop dispatch for good."""
+    from seldon.core import usage_limit as UL
+    try:
+        held = UL.in_force()
+    except UL.UsageLimitError as exc:
+        click.echo(f"usage limit: the machine's record could not be read ({exc}); launches are not held", err=True)
+        return None
+    if held is None:
+        return None
+    src = held.get("source") or {}
+    click.echo(f"usage limit: {held.get('rate_limit_type')} refused until {held.get('resets_at')} (read by "
+               f"{Path(str(src.get('project') or '?')).name} {str(src.get('task_id') or '')[:8]}); nothing is "
+               f"launched until then (AD-038-R54)")
+    _record_outcome(project_dir, cfg, "refused", detail=USAGE_LIMIT_DETAIL, dry_run=dry_run,
+                    usage_limit={k: held.get(k) for k in ("rate_limit_type", "resets_at", "recorded_at", "source")})
+    return held
 
 
 def _launch_gates(project_dir, config, session_id, cfg, dry_run) -> bool:

@@ -293,14 +293,20 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
     """The kept worktree a relaunch of this task resumes in, or None for a fresh launch.
 
     A plan exists when the task's newest finish is `interrupted`, a `dispatch_redrive` answered it, no launch came
-    after that redrive, and the finish's worktree is still on disk on its branch. Returns ``{worktree, name,
-    branch, base, last_commit, last_subject, interrupted_at, evidence, prior_tokens, resumes, answers}``.
-    ``prior_tokens`` is every interrupted session's tokens so far (AD-034-R22: they count toward the task's cap).
+    after that redrive, and the finish's worktree is still on disk on its branch. A launch the usage limit refused,
+    and its finish, are passed over (SEL-155, AD-038-R53): it did no work, so the launch after the reset resumes the
+    interrupted session's kept tree. Returns ``{worktree, name, branch, base, last_commit, last_subject,
+    interrupted_at, evidence, prior_tokens, resumes, answers}``. ``prior_tokens`` is every interrupted session's
+    tokens so far (AD-034-R22: they count toward the task's cap).
     """
     from seldon.core import worktree as WT
+    from seldon.core.usage_limit import USAGE_LIMIT
     git = git or WT.git
     finishes = [e for e in events if e.get("event_type") == "dispatch_finished"
                 and (e.get("payload") or {}).get("task_id") == task_id]
+    refused = {(e.get("payload") or {}).get("child_session_id") for e in finishes
+               if (e.get("payload") or {}).get("outcome") == USAGE_LIMIT} - {None}
+    finishes =[e for e in finishes if (e.get("payload") or {}).get("outcome") != USAGE_LIMIT]
     if not finishes or (finishes[-1].get("payload") or {}).get("outcome") != INTERRUPTED:
         return None
     fin = finishes[-1]
@@ -309,7 +315,7 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
     redriven = any(e.get("event_type") == "dispatch_redrive" and (e.get("payload") or {}).get("task_id") == task_id
                    for e in after)
     relaunched = any(e.get("event_type") == "dispatch_launched" and (e.get("payload") or {}).get("task_id") == task_id
-                     for e in after)
+                     and (e.get("payload") or {}).get("child_session_id") not in refused for e in after)
     if not redriven or relaunched:
         return None
     rel, branch = fp.get("worktree"), fp.get("branch")

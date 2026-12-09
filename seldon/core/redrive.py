@@ -10,13 +10,16 @@ dead-letter queue to a source queue." A blocked task is a dead-lettered message;
 message. The task keeps its file, its id and its history; `blocked -> accepted` is the one new edge.
 
 `redrive` clears `claimed_by` (and, through the transition out of `blocked`, `block_reason`), records `dispatch_redrive` naming the stop it answers, and walks the
-task to `accepted`. The dispatcher redrives on its own in two cases:
+task to `accepted`. The dispatcher redrives on its own in these cases:
 
 - a session it halted, when the stop's cause is one of its own recorded defects (`AUTO_REDRIVE_REASONS`): a station
   that ran its check in the wrong tree (AD-038-R4) or a database outage (R6's 59b2db84);
 - a session its transport cut off (`interrupted`, SEL-040, AD-034-R21), once the API's host answers a probe: the
   relaunch reopens the kept worktree (`seldon.core.interruption.resume_plan`). The finish caps it at two
   (`interrupted_thrice`, which is not here, waits for a person);
+- a launch the account's usage limit refused (`usage_limit`, SEL-155, AD-038-R53), at or after the reset time the
+  refusal stated (`resetsAt`, recorded on the finish as `usage_limit.resets_at`). No probe: the stream said when.
+  It is not one of SEL-040's resumes, since no work was done;
 - a DECLARED block (one no dispatcher claim set) on a task with cross-project waits, once every wait's target has
   reached terminal success (AD-038-R8, SEL-008). The block's stored reason (AD-038-R7) and the waits are what make
   this a rule rather than a memory: Airflow's `ExternalTaskSensor` releases a waiting task on the same condition.
@@ -31,11 +34,17 @@ EVENT_REDRIVE = "dispatch_redrive"
 
 #: Stops that are the dispatcher's own defects, so it answers them itself (AD-038-R2). Not a tunable: adding a reason
 #: here decides that a class of stop is never the session's fault, which is a ruling, not a setting.
-AUTO_REDRIVE_REASONS = ("check_unrunnable_wrong_tree", "database_unavailable", "interrupted")
+#: SEL-155 (AD-038-R53) added `usage_limit`: a launch the account's limit refused before any model turn did no work of
+#: its own, so its stop is the account's, not the session's. `session_failed` itself stays out.
+AUTO_REDRIVE_REASONS = ("check_unrunnable_wrong_tree", "database_unavailable", "interrupted", "usage_limit")
 
 #: Of those, the reasons redriven only once a probe says the outside service is back (SEL-040, AD-034-R21): a relaunch
 #: while the network is still down would be cut off again and spend one of its two resumes on nothing.
 PROBED_REASONS = ("interrupted",)
+
+#: Of those, the reasons redriven only at or after the time the stop itself named (SEL-155, AD-038-R53): the refusal's
+#: `resetsAt`, as RFC 6585 section 4's `Retry-After`. A relaunch before it would be refused again.
+TIMED_REASONS = ("usage_limit",)
 
 #: The stop reason a lifted declared block records (AD-038-R8).
 WAITS_SATISFIED = "waits_on_satisfied"
@@ -147,6 +156,7 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     """Redrive every dispatcher-claimed blocked task whose stop is one of `AUTO_REDRIVE_REASONS`, once per stop, and
     every declared block whose cross-project waits are all satisfied (:func:`lift_satisfied_waits`).
 
+    A stop in `TIMED_REASONS` is redriven only once the time its finish recorded has come (SEL-155).
     A stop in `PROBED_REASONS` is redriven only when `probe()` returns ``{"ok": True, ...}``; with no probe it waits.
     Each probe's answer is recorded (`interruption_probe`) when it differs from the last one recorded for that stop,
     so a long outage writes one line, not one per pass.
@@ -166,12 +176,23 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
             stop = answered_stop(events, b["id"])
             if stop is None or stop["reason"] not in AUTO_REDRIVE_REASONS or already_redriven(events, stop):
                 continue
+            if stop["reason"] in TIMED_REASONS and not _time_has_come(events, stop):
+                continue
             if stop["reason"] in PROBED_REASONS and not _probe_answers(project_dir, events, b["id"], stop, probe,
                                                                          session_id):
                 continue
             done.append(redrive(project_dir, driver, database, domain_config, b["id"], "dispatcher", session_id,
                                 events=events))
     return done + lift_satisfied_waits(project_dir, driver, database, domain_config, session_id)
+
+
+def _time_has_come(events: list, stop: dict) -> bool:
+    """SEL-155: has the reset the stop's finish recorded (`usage_limit.resets_at`) come? A finish with no readable
+    reset time is never due, so it waits for a person as `session_failed` did."""
+    from seldon.core import usage_limit as UL
+
+    fin = next((e for e in events if e.get("event_id") == stop["event_id"]), None)
+    return UL.due(((fin or {}).get("payload") or {}).get(UL.USAGE_LIMIT))
 
 
 def _probe_answers(project_dir: Path, events: list, task_id: str, stop: dict, probe, session_id) -> bool:
