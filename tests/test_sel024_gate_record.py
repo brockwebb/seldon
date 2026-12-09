@@ -86,6 +86,18 @@ def _decl(command: str, **extra) -> dict:
             "timeout_s": 120, **extra}
 
 
+#: SEL-196: the keys `load_dispatch_config` requires of a `dispatch:` block, and nothing else. The load tests below
+#: load a block in process (`config=`); building a scaffold project only to have a `seldon.yaml` to read cost them
+#: about 1.9 s each in SEL-186's gate, and reading the file is wiring every whole-pass test makes.
+DISPATCH_BLOCK = {"enabled": True, "branch": "main", "standing_band_ref": "kg/standing_band.yaml",
+                  "poll_interval_s": 60, "permission_mode": "auto", "stop_file": "STOP", "log_dir": "logs/dispatch",
+                  "lease_file": ".seldon/dispatch.lease"}
+
+
+def _load(tmp_path: Path, gate_record) -> dict:
+    return D.load_dispatch_config(tmp_path, config={"dispatch": {**DISPATCH_BLOCK, "gate_record": gate_record}})
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # The declaration (no Neo4j)
 # ══════════════════════════════════════════════════════════════════════════════
@@ -108,17 +120,15 @@ def test_absent_or_none_asks_for_no_record():
 def test_a_malformed_declaration_refuses_at_load(tmp_path, bad, match):
     with pytest.raises(GR.GateRecordError, match=match):
         GR.parse(bad)
-    p = make_project(tmp_path, dispatch_extra={"gate_record": bad})
     with pytest.raises(D.DispatchConfigError, match=match):
-        D.load_dispatch_config(p)
+        _load(tmp_path, bad)
 
 
 def test_a_declaration_loads_and_parses_again_unchanged(tmp_path):
-    p = make_project(tmp_path, dispatch_extra={"gate_record": _decl("python -m kit record-pass",
-                                                                    requires=["ruff"])})
-    cfg = D.load_dispatch_config(p)
+    cfg = _load(tmp_path, _decl("python -m kit record-pass", requires=["ruff"]))
     assert cfg["gate_record"]["requires"] == ["ruff"] and cfg["gate_record"]["unrunnable_exits"] == []
     assert GR.parse(cfg["gate_record"]) == cfg["gate_record"]
+    assert _load(tmp_path, "none")["gate_record"] is None and _load(tmp_path, None)["gate_record"] is None
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -318,8 +328,18 @@ def test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line(tmp_
 
 
 @pytest.mark.usefixtures("neo4j_available")
-@pytest.mark.parametrize("outcome, reason", [("fail", "recorded_fail"), ("none", "no_line")])
+# SEL-196 (AD-041-R5): the `("none", "no_line")` case was retired. Its rule claim (a run that appended no line is
+# `pass_unrecorded` with `no_line`) is `tests/test_gate_record_rule.py::
+# test_a_run_whose_line_does_not_cover_the_new_tip_is_pass_unrecorded[no_line-None]`.
+# Its wiring (the round blocks on the step's refusal, at either site, WB1b) is also caught by `[fail]` and the huddle
+# test below, and no hand-made break was caught by it alone (`docs/evidence/sel196/hand_made_breaks.txt`).
+@pytest.mark.parametrize("outcome, reason", [("fail", "recorded_fail")])
 def test_fixture_a_tip_without_a_record_is_refused(tmp_path, neo4j_driver, dc, outcome, reason):
+    """Wiring (AD-041-R5): the round runs the declared command when no line covers the tip, commits the failing line
+    it appended, reads the coverage on the new tip and blocks the task `pass_unrecorded` with nothing merged. Only this
+    test catches WB3 (a failing run's line left uncommitted, so the round refuses `uncommitted_changes`). WB2 (the
+    coverage after the run read on the old tip) is also caught by `test_fixture_a_tip_with_a_record_merges`. The rule
+    half is `tests/test_gate_record_rule.py::test_a_run_whose_line_does_not_cover_the_new_tip_is_pass_unrecorded`."""
     p = make_project(tmp_path, dispatch_extra={"gate_record": _decl(_recorder(tmp_path, "--outcome", outcome))})
     tid = _session(p, neo4j_driver, dc, f"sel024_unrecorded_{outcome}")
     out = _once(p)
@@ -335,6 +355,11 @@ def test_fixture_a_tip_without_a_record_is_refused(tmp_path, neo4j_driver, dc, o
 @pytest.mark.usefixtures("neo4j_available")
 def test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle(tmp_path, neo4j_driver, dc,
                                                                              monkeypatch):
+    """Wiring (AD-041-R5): a gate that cannot run blocks the task `gate_unrunnable`, opens a huddle naming the tool,
+    is recorded `unrunnable` and leaves no ledger line on the branch. Only this test catches WB4 (no huddle) and WB1
+    (the round ignores the step's refusal at its first site: the lease's re-check then blocks `pass_unrecorded`, so
+    only a refusal with another reason shows the break). The rule half is
+    `tests/test_gate_record_rule.py::test_a_gate_that_could_not_run_is_gate_unrunnable_and_never_a_pass`."""
     monkeypatch.setenv("PATH", _no_ruff_env()["PATH"])
     p = make_project(tmp_path, dispatch_extra={"gate_record": _decl("ruff check .", requires=["ruff"])})
     tid = _session(p, neo4j_driver, dc, "sel024_no_ruff")
@@ -351,15 +376,11 @@ def test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle(t
     assert _state(neo4j_driver, tid) == "blocked"
 
 
-@pytest.mark.usefixtures("neo4j_available")
-def test_no_declaration_merges_as_today(tmp_path, neo4j_driver, dc):
-    """The negative control: a project with no `gate_record` (or `none`) is not asked for a record."""
-    p = make_project(tmp_path, dispatch_extra={"gate_record": "none"})
-    _session(p, neo4j_driver, dc, "sel024_undeclared")
-    _once(p)
-    fin = _payloads(p, D.EVENT_FINISHED)[-1]
-    assert fin["outcome"] == "merged" and "gate_record" not in fin["merge"], fin
-    assert _payloads(p, GR.EVENT_RECORDED) == []
+# SEL-196 (AD-041-R5): `test_no_declaration_merges_as_today` was retired. Its rule claim (absent or `none` asks for no
+# record) is `test_absent_or_none_asks_for_no_record` and `test_a_declaration_loads_and_parses_again_unchanged` above.
+# Its wiring claims are made by `tests/test_dispatch_serial_transcript.py`, whose scaffold declares no record and whose
+# transcript pins the merged finish's `merge` payload and every event: a round that wrote `gate_record: null` (WB5) or
+# refused an undeclared project (WB6) fails both of its cases (`docs/evidence/sel196/hand_made_breaks.txt`).
 
 
 # ── ADDENDUM 01 section 1: the gate command never runs while the pass holds the filing lock ──────────────────────

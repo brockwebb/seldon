@@ -51,6 +51,7 @@ from seldon.commands import dispatch_stations as ST
 from seldon.core import dispatch as D
 from seldon.core import events as EV
 from seldon.core import gate_record as GR
+from seldon.core import gate_record_rule as RR
 from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
 from seldon.core import merge_rule as MR
@@ -2506,37 +2507,26 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
     return payload
 
 
-def _refusal(reason: str, gr: dict, **detail) -> dict:
-    return {"ok": False, "reason": reason, "files": [gr["ledger"]], "detail": detail}
-
-
 def _ensure_record(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task_id: str, session_id,
                    linked: list, run_record: bool, stem: str | None = None) -> dict:
     """The merge round's record step: `{ok, tip, record}` with the tip to merge, or `{ok: False, reason, files,
-    detail}`, the block. Reads the ledger first; runs the command only when `run_record` and no line covers the tip."""
+    detail}`, the block. Reads the ledger first; runs the command only when `run_record` and no line covers the tip.
+
+    SEL-196 (AD-041-R2): the decisions are `gate_record_rule`'s (`must_run`, `without_running`, `after_running`); this
+    function reads their facts and runs the command. Each fact is read only where the rule needs it, as before."""
     cov = _coverage(project_dir, cfg, wt, tip, gr, task_id)
-    if cov["covered"]:
-        return {"ok": True, "tip": tip, "record": {"coverage": cov, "ran": False}}
-    if not run_record:
-        last = last_recorded(project_dir, task_id, _tree_of(wt, tip))
-        if last and last["outcome"] == "unrunnable":
-            return _refusal(GR.GATE_UNRUNNABLE, gr, record=cov, gate=last["gate"])
-        return _refusal(GR.PASS_UNRECORDED, gr, record=cov, gate=(last or {}).get("gate"),
-                        deferred=None if last else "filing_lock")
+    if not RR.must_run(cov, run_record):
+        last = None if cov["covered"] else last_recorded(project_dir, task_id, _tree_of(wt, tip))
+        return RR.without_running(cov, tip, last, gr["ledger"])
     rec = record_pass(project_dir, cfg, wt, tip, gr, task_id, session_id, stem=stem)
-    if rec["outcome"] == "unrunnable":
-        return _refusal(GR.GATE_UNRUNNABLE, gr, record=cov, gate=rec["gate"])
-    dirt = WT.dirty_paths(wt, exclude=linked)
-    if dirt:
+    dirt = after = new_tip = None
+    if rec["outcome"] != "unrunnable":
         # The command wrote something besides its ledger line: nothing merges on a tree nobody committed.
-        return {"ok": False, "reason": "uncommitted_changes", "files": dirt, "detail": {"gate": rec["gate"]}}
-    new_tip = WT.rev(wt, "HEAD")
-    after = _coverage(project_dir, cfg, wt, new_tip, gr, task_id)
-    if not after["covered"]:
-        return _refusal(GR.PASS_UNRECORDED, gr, record=after, gate=rec["gate"],
-                        commit_error=rec.get("commit_error"))
-    return {"ok": True, "tip": new_tip, "record": {"coverage": after, "ran": True, "gate": rec["gate"],
-                                                   "ledger_commit": rec["ledger_commit"]}}
+        dirt = WT.dirty_paths(wt, exclude=linked)
+        if not dirt:
+            new_tip = WT.rev(wt, "HEAD")
+            after = _coverage(project_dir, cfg, wt, new_tip, gr, task_id)
+    return RR.after_running(cov, rec, dirt, after, new_tip, gr["ledger"])
 
 
 def record_ready_under_lock(project_dir: Path, cfg: dict, wt: Path, task_id: str, session_id, by: str) -> bool:

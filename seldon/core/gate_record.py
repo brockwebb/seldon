@@ -70,13 +70,15 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
+from seldon.core import gate_record_rule as RR
+
 #: The `dispatch:` key.
 CONFIG_KEY = "gate_record"
 #: The explicit "this project keeps no pass ledger" value.
 NONE = "none"
-#: Merge-round refusal reasons (AD-034-R16, R17).
-PASS_UNRECORDED = "pass_unrecorded"
-GATE_UNRUNNABLE = "gate_unrunnable"
+#: Merge-round refusal reasons (AD-034-R16, R17). SEL-196: defined in the rule module, which decides them.
+PASS_UNRECORDED = RR.PASS_UNRECORDED
+GATE_UNRUNNABLE = RR.GATE_UNRUNNABLE
 #: The events the record path writes: a pending record a locked path left (`PENDING`), and one run of the command
 #: (`RECORDED`), whatever its outcome.
 EVENT_PENDING = "gate_record_pending"
@@ -239,21 +241,13 @@ def coverage(repo: Path, tip: str, decl: dict, housekeeping, read: tuple | list 
     ledger at `tip` holds it) or `gate_recorded` (a line in `read`, which no ledger commit holds: `branch_line:
     discard`), and for the latter `recorded_event` names the `gate_recorded` event, when `read`'s entry carries its id
     as a third element (`dispatch_worktree._read_lines`).
+
+    SEL-196 (AD-041-R2): which line decides is `gate_record_rule.coverage_decision`; this function reads the ledger
+    and answers its tree-difference questions from git.
     """
-    lines = [(c, p, None) for c, p in ledger_lines(repo, tip, decl)] + \
-        [(x[0], x[1], {"event_id": x[2] if len(x) > 2 else None}) for x in read]
-    for commit, passed, read_from in reversed(lines):
-        diff = tree_differences(repo, commit, tip, decl.get("tree_paths"))
-        if diff is None:
-            continue
-        rest = set(diff) - {decl["ledger"]}
-        if rest and not rest <= set(housekeeping(sorted(rest))):
-            continue
-        origin = {"recorded_kind": "ledger_commit"} if read_from is None else \
-            {"recorded_kind": "gate_recorded", "recorded_event": read_from["event_id"]}
-        return {"covered": passed, "tip": tip, "recorded": commit, "lines": len(lines),
-                "reason": None if passed else "recorded_fail", **origin}
-    return {"covered": False, "tip": tip, "recorded": None, "lines": len(lines), "reason": "no_line"}
+    return RR.coverage_decision(tip, ledger_lines(repo, tip, decl), read, decl["ledger"],
+                                lambda commit: tree_differences(repo, commit, tip, decl.get("tree_paths")),
+                                housekeeping)
 
 
 # ------------------------------------------------------------------------------------------------- the gate run
