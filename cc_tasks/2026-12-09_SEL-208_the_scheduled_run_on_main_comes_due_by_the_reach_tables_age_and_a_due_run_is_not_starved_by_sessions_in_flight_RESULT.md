@@ -17,6 +17,7 @@ No value in `seldon.yaml` changed.
 
 **Date:** 2026-12-09. **Task:** `cc_tasks/2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight.md` and its ADDENDUM 01 (an erratum: the second anchor gate was SEL-172's; read and applied in the addendum's section 1).
 **Recall used:** none. The hits (SEL-203, SEL-199, AD-034-R38, AD-034-R32, SEL-171, SEL-175, SEL-186, SEL-176) were read by title and reason. The method came from the task file and DIAG-008's evidence, read from its kept branch `worktree-twinkly-herding-teacup`, since it is not on main.
+**Spend:** 240,394 tokens at `part_complete` Part A (est. 0.45M), wall 1,329.1 s.
 
 **Failure class:** kind:gate_full:coverage_map_stale | seen before: 9 whole-suite merge gates of 9 seldon tasks in 9 hours on 2026-12-09, 4 of them red and blocked (seldon event store lines 22293 to 22650) | cause: the reach table is re-recorded only by the scheduled run on main, whose clock is reset by any task's passing whole-suite gate while the table's own age is not, so the run never came due before the table passed max_age_s, and nothing holds a launch for a due run while a session is in flight (record: seldon docs/evidence/diag008/README.md, sections 1 and 4) | change: removes the cause | sfv: none (two clocks with different anchors in the scheduling code, a deterministic defect with a code cause)
 
