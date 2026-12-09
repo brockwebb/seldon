@@ -159,6 +159,10 @@ and ai-readiness-kg has 26 (`observed.md` section 2); both have more seldon-faci
 
 ## For factory
 
+(Filed from this section by `seldon cc return ... --to factory --answers seldon:2026-12-05_filing_from_factory_sel_146_removed_a_parameter_factory_s_merge_gate_t`
+as factory FAC-343, task `ab9cd8b7`, completed at filing: nothing to build. Filing `d5747148` stays open until this
+task merges, AD-036-R17.)
+
 **Nothing to build:** factory already declares `dispatch.gate_command`, which is all a pinned consumer needs.
 
 From the second seldon package promotion after this merges, factory runs its own pinned release, and that release
