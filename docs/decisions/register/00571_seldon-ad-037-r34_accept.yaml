@@ -1,3 +1,4 @@
+seq: 571
 event: accept
 id: seldon:AD-037-R34
 date: '2026-12-09'
@@ -34,3 +35,5 @@ consumer:
 - cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md
 written_by: seldon decision 0.1.0
 provisional_id: 5dc72be7cfe2b6bb802c3c453e21ab2a727e81e05f97950b853780d430ddd1bf
+prev_hash: e60814b24b0b877652590a9ad00be22a3ee7572d02847b18b7dac200a53fc4c3
+record_hash: 942d53ec06bbf3d6b3652e4de82c511677e35c7f0b8bbceadca853d7fe46aede
