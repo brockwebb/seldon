@@ -51,6 +51,9 @@ account's model limit (HTTP 429) and filed nothing. Its uncommitted evidence is 
 a milestone and 34 of 61 with two or more rounds; mine, five hours later, 29 of 1,363 and 34 of 62) and used nothing
 else of it.
 
+**Spend:** 332,920 tokens at the Part A record (`seldon dispatch part-complete --part A`, wall 2,280 s) against the
+450k estimate, this launch only; the first launch's 15 minutes are on its own record. No model call by any script.
+
 ## What was read
 
 - The nine registered event stores, every line (`docs/evidence/diag003/stores.py`); the six tasks' files and RESULTs;
