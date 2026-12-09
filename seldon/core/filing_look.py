@@ -18,6 +18,12 @@ the child is killed at the bound, as `subprocess.run(timeout=)` does.
 (the header 68 seldon, squiddy and factory task files already carry). A task filed with hits and no such line is
 listed in `seldon go`'s `## Prior-art backlog`, beside the notes without a passing verdict (AD-036-R45). Never refused.
 
+**Where the line goes once the task is registered (SEL-168R, filing 7e62621f).** Never into the registered file: the
+line sits in its hashed spec region, and the branch that adds it is refused `foreign_spec_modified` at its own merge
+(or `spec_modified`, if it is the task's own session; AD-038-R48). Say why in an ADDENDUM file to the task
+(`<stem>_ADDENDUM_NN_<slug>.md`, carrying the `**Prior art:**` line), or supersede the task and re-file it with the
+line. `unanswered` reads the task and its addenda, so the addendum route clears the listing.
+
 The worker (`python -m seldon.core.filing_look`) reads `{project_dir, query, k}` as JSON on stdin and prints a line per
 graph: `{graph, origin, release, sha256, hits: [{doc_id, row, text}]}` or `{graph, origin, error}`, then
 `{"done": true}`. `prior_art.filing_look.command` replaces it (tests stand a script in for the graph arm).
@@ -46,6 +52,13 @@ WHY_HEADER = "Prior art"
 EVENT_LISTED = "filing_look_listed"
 #: Characters of a hit's text printed.
 TEXT_SHOWN = 160
+
+#: SEL-168R (filing 7e62621f): how a registered task takes the line without breaking a merge, printed wherever the
+#: line is asked for. Editing the registered file changes its hashed spec region, and the branch that does it is
+#: refused at its own merge (`foreign_spec_modified`, or `spec_modified` for the task's own session; AD-038-R48).
+ADD_LATER = (f"Once the task is registered, never add the `**{WHY_HEADER}:**` line by editing its file (its merge "
+             f"refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task "
+             f"(`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.")
 
 _H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 #: A leading task code or "CC Task" label on a title: `SEL-130:`, `CC Task:`, `SQ-181 ADDENDUM 01:`.
@@ -105,6 +118,15 @@ def subject(task_text: str) -> str:
 def says_why(task_text: str) -> bool:
     """Does the task carry a non-empty `**Prior art...:**` line (AD-036-R47)?"""
     return bool(_WHY_RE.search(task_text or ""))
+
+
+def says_why_with_addenda(task_file: Path) -> bool:
+    """SEL-168R: does the task, or any of its `<stem>_ADDENDUM*.md` files, carry the `**Prior art:**` line? A registered
+    task's spec cannot take the line (AD-038-R48), so its addendum is where a filer gives the reason."""
+    from seldon.core.dispatch import addenda_for
+    task_file = Path(task_file)
+    return any(says_why(f.read_text(encoding="utf-8", errors="replace"))
+               for f in [task_file, *addenda_for(task_file)] if f.is_file())
 
 
 def graphs_to_search(project_dir: Path, config: dict) -> tuple[list, list]:
@@ -184,6 +206,7 @@ def render(res: dict, look: dict) -> str:
             lines.append(f"  - {h['graph']} {h['row']}: {text}")
         lines.append(f"  Going ahead against these? Say why in one `**{WHY_HEADER}:**` line of the task. Nothing is "
                      f"refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).")
+        lines.append(f"  {ADD_LATER}")
     elif not res.get("timed_out") and not res.get("error") and not res.get("not_searched"):
         lines.append(f"Graphs: no hit for \"{res['query']}\" ({res['seconds']} s).")
     if errors:
@@ -246,7 +269,7 @@ def unanswered(project_dir: Path) -> list:
         if not p.get("hits"):
             continue
         f = Path(project_dir) / (p.get("source_file") or "")
-        if not f.is_file() or says_why(f.read_text(encoding="utf-8", errors="replace")):
+        if not f.is_file() or says_why_with_addenda(f):
             continue
         out.append({"task_id": tid, "source_file": p["source_file"], "hits": len(p["hits"])})
     return out

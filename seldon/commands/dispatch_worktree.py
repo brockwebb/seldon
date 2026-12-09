@@ -2060,6 +2060,94 @@ def _spec_modified(driver, database, task_id: str, path: Path) -> bool:
     return not (scope != HASH_SCOPE_SPEC and _file_hash(path) == registered)
 
 
+#: SEL-168R (AD-038-R48 as amended by its sel168r addendum): the merge round's refusal of a branch that changes the
+#: spec region of a registered task other than its own, and of a graph that cannot say which files are registered.
+FOREIGN_SPEC_MODIFIED = "foreign_spec_modified"
+FOREIGN_SPEC_UNREAD = "foreign_spec_unread"
+
+
+def _task_files(writes, own_rel: str) -> list:
+    """The task files a branch wrote other than its own: every `.md` under `cc_tasks/`. Whether one is registered is
+    the graph's answer (`_registered_specs`), so a RESULT, an addendum or an unregistered note is read and passes."""
+    return sorted(w for w in writes if w.startswith("cc_tasks/") and w.endswith(".md") and w != own_rel)
+
+
+def _registered_specs(driver, database, files) -> dict:
+    """`{source_file: [(artifact_id, file_hash, hash_scope), ...]}` for every registered ResearchTask whose source file
+    is one of `files`: one graph read for the round. Raises what the driver raises; the caller blocks on it."""
+    if not files:
+        return {}
+    out: dict = {}
+    with driver.session(database=database) as s:
+        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.source_file IN $files AND t.file_hash IS NOT NULL "
+                     "RETURN t.artifact_id AS id, t.source_file AS sf, t.file_hash AS fh, t.hash_scope AS scope "
+                     "ORDER BY t.artifact_id", files=list(files)).data()
+    for r in rows:
+        out.setdefault(r["sf"], []).append((r["id"], r["fh"], r["scope"]))
+    return out
+
+
+def _spec_changed_from(registered: str, scope, data: bytes | None) -> bool:
+    """`_spec_modified`'s predicate over a file's bytes: the spec region (or, for a legacy whole-file registration,
+    the whole file) no longer hashes to what registration recorded. A file absent at the tip is not a spec edit."""
+    import hashlib
+
+    from seldon.commands.cc import HASH_SCOPE_SPEC, _split_spec
+    if data is None:
+        return False
+    spec, _ = _split_spec(data.decode("utf-8", errors="surrogateescape"))
+    if hashlib.sha256(spec.encode("utf-8", errors="surrogateescape")).hexdigest() == registered:
+        return False
+    return not (scope != HASH_SCOPE_SPEC and hashlib.sha256(data).hexdigest() == registered)
+
+
+def _spec_region(data: bytes | None) -> str | None:
+    from seldon.commands.cc import _split_spec
+    return None if data is None else _split_spec(data.decode("utf-8", errors="surrogateescape"))[0]
+
+
+def foreign_spec_modified(wt: Path, tip: str, base: str, own_rel: str, writes, registrations: dict) -> dict:
+    """SEL-168R: the registered task files, other than the branch's own, whose spec this branch changed.
+
+    A file counts when its spec at the tip no longer matches its registered hash AND differs from the spec on `base`
+    (main): the branch's own change is charged to it, and an edit main already carries is not (that is the defect the
+    filing names, charged to the wrong branch). A file registered on this branch and absent from main counts on the
+    hash alone. Returns `{"files": [...], "tasks": [...]}`, empty when nothing is charged."""
+    files, tasks = [], []
+    for rel in _task_files(writes, own_rel):
+        regs = registrations.get(rel) or []
+        if not regs:
+            continue
+        at_tip = WT.show(wt, tip, rel)
+        if _spec_region(at_tip) == _spec_region(WT.show(wt, base, rel)):
+            continue
+        # Every registration of the file must disagree: a file one of its registrations still matches is that
+        # agreement, unchanged.
+        if all(_spec_changed_from(fh, scope, at_tip) for _tid, fh, scope in regs):
+            files.append(rel)
+            tasks.extend(tid for tid, _fh, _scope in regs)
+    return {"files": files, "tasks": tasks}
+
+
+def foreign_spec_block(driver, database, wt: Path, tip: str, base: str, own_rel: str, writes) -> dict | None:
+    """The merge round's SEL-168R check: None, or `{reason, files, detail}` to block on. The registrations are read
+    once, for every other task file the branch wrote; a graph that cannot be read is `foreign_spec_unread`, naming
+    the files it could not judge and the driver's error. It never passes unread."""
+    from neo4j.exceptions import DriverError, Neo4jError
+    others = _task_files(writes, own_rel)
+    if not others:
+        return None
+    try:
+        regs = _registered_specs(driver, database, others)
+    except (Neo4jError, DriverError) as exc:
+        return {"reason": FOREIGN_SPEC_UNREAD, "files": others,
+                "detail": {"error": f"{type(exc).__name__}: {exc}"[:500]}}
+    found = foreign_spec_modified(wt, tip, base, own_rel, writes, regs)
+    if not found["files"]:
+        return None
+    return {"reason": FOREIGN_SPEC_MODIFIED, "files": found["files"], "detail": {"tasks": found["tasks"]}}
+
+
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
            name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False) -> None:
     """Decision 3: rebase onto main, re-gate if main changed the write set, check the union
@@ -2228,6 +2316,12 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 return blocked(LN.MERGE_LANE_WROTE_OUTSIDE, outside, writes=cfg["coordination_lane"]["writes"])
         if _spec_modified(driver, database, finish["task_id"], wt / rel):
             return blocked("spec_modified", [rel])
+        # SEL-168R (filing 7e62621f): every other registered task file the branch wrote is held to the same predicate,
+        # here, at the editing branch's own merge, not at the edited task's merge hours later. The registrations are
+        # read once for the round; a graph that cannot be read blocks with its reason and never passes.
+        foreign = foreign_spec_block(driver, database, wt, tip, main_sha, rel, writes)
+        if foreign is not None:
+            return blocked(foreign["reason"], foreign["files"], **foreign["detail"])
         gr = cfg.get(GR.CONFIG_KEY)
         record = None
         if gr:

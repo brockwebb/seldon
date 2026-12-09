@@ -786,6 +786,9 @@ def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
                          + (" (task states not read: the graph is unavailable)" if open_ids is None else "") + ":")
             for u in shown:
                 lines.append(f"- `{u['source_file']}` ({u['task_id'][:8]}): {u['hits']} hit(s)")
+            # SEL-168R (filing 7e62621f): REVIEW-011-F1 gained its line on this listing's advice, by an edit of the
+            # registered file, and its merge was refused `spec_modified` at 7,091 s. The listing says the safe route.
+            lines.append(f"  {FL.ADD_LATER}")
     if not lines:
         return None
     return "## Prior-art backlog\n\n" + "\n".join(lines)
