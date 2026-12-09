@@ -287,9 +287,12 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     if running_ids is not None or reservation["by_task"] or reservation["unmeasured"] or reservation["stale"]:
         running["disk_reserved"] = reservation["bytes"]
         running["disk_stale"] = reservation["stale"]
-    rows = D.fifo([D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
-                              launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running)
-                   for t in tasks], lane, first=_redrive_first(project_dir, cfg, driver, database))
+    rows = [D.evaluate(project_dir, t, cfg, band, tree, claim, lease_body, premise_holds=holds,
+                       launch_holds=launch_holds, union=union, cross_waits=cross, ooda=ooda, **running) for t in tasks]
+    # SEL-162 (AD-034 ADDENDUM 35): fixes for a fault that has recurred go after finished work, before the rest.
+    from seldon.core import fix_first as FF
+    fixes = FF.annotate(rows, project_dir, cfg.get(FF.KEY))
+    rows = D.fifo(rows, lane, first=_redrive_first(project_dir, cfg, driver, database), fixes=fixes)
     LANE.mark_lane_rows(rows, list(lane_running), lane)
     return band, rows
 
@@ -321,6 +324,22 @@ def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, databas
     _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run)
     _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run)
     _held(project_dir, session_id, cfg, driver, database, dry_run)
+    _fix_first_records(project_dir, session_id, rows, dry_run)
+
+
+def _fix_first_records(project_dir, session_id, rows, dry_run) -> list:
+    """SEL-162 (AD-034 ADDENDUM 35): one `dispatch_fix_first_ordinary` per task, key and reason for a task whose
+    `**Failure class:**` line claims the recurring-fix class but has no register behind it, so it is ordered as
+    ordinary work. Nothing on a dry run, and nothing read when no row carries such a claim."""
+    from seldon.core import fix_first as FF
+    if dry_run or not any((r.get(FF.ROW_KEY) or {}).get("claims") and not r[FF.ROW_KEY]["member"] for r in rows):
+        return []
+    from seldon.core.events import read_events
+    due = FF.records_due(rows, read_events(project_dir))
+    for payload in due:
+        _emit(project_dir, session_id, FF.EVENT_ORDINARY, payload)
+        click.echo(f"fix first: {payload['task_id']} ordered as ordinary work: {payload['reason']}")
+    return due
 
 
 def review_launches(project_dir, config, driver, database, domain_config, session_id, cfg, rows: list, dry_run,

@@ -1362,6 +1362,14 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         block[CT.GUARD_KEY] = CT.load_guard(block.get(CT.GUARD_KEY))
     except (LN.LaneConfigError, HV.HiveConfigError, CT.GuardConfigError) as exc:
         raise DispatchConfigError(str(exc)) from exc
+    # SEL-162 (AD-034 ADDENDUM 35): the recurring-fix class. Optional; absent changes nothing. Its register resolves
+    # against the primary, where factory's gitignored register lies.
+    from seldon.core import fix_first as FF
+    try:
+        fx_block = block.get(FF.KEY)
+        block[FF.KEY] = FF.load(fx_block, base=WT.anchor(Path(project_dir)) if fx_block else Path(project_dir))
+    except FF.FixFirstConfigError as exc:
+        raise DispatchConfigError(str(exc)) from exc
     block["candidacy_headers"] = load_candidacy_headers(block.get("candidacy_headers"))
     block["allow"] = _load_allow(block.get("allow"))
     if RETIRED_EVIDENCE_KEY in block:
@@ -3546,7 +3554,7 @@ def c7_reason(c7: dict) -> str:
     return "wrong_branch"
 
 
-def fifo(rows: list, lane: dict | None = None, first=()) -> list:
+def fifo(rows: list, lane: dict | None = None, first=(), fixes=()) -> list:
     """DN-006 decision 9: FIFO by `created_at` among eligible tasks, and nothing else. The
     Desktop orders work with `precedes` edges; a priority field would be a value nobody
     measured.
@@ -3558,11 +3566,16 @@ def fifo(rows: list, lane: dict | None = None, first=()) -> list:
     `optimistic` (`optimistic.redrive_first`), FIFO among themselves. Measured, not set: the branch holds paths now.
 
     SEL-142 (AD-034 ADDENDUM 30, factory filing 4584424b): under `declared`, `first` is `finished_first`, the finished
-    work waiting to land. A `declared` project with none orders exactly as before."""
+    work waiting to land. A `declared` project with none orders exactly as before.
+
+    SEL-162 (AD-034 ADDENDUM 35): `fixes` names the fixes for a fault that has recurred (`fix_first.annotate`, the
+    class `dispatch.recurring_fix_first` names once), which go next after `first`, FIFO among themselves. A task in
+    both is in `first`. A project without the key passes none and orders exactly as before."""
     from seldon.core import lane as LN
     first = set(first or ())
-    return LN.order(sorted(rows, key=lambda r: (r.get("task_id") not in first, r.get("created_at") or "",
-                                                r.get("task_id") or "")), lane)
+    fixes = set(fixes or ())
+    return LN.order(sorted(rows, key=lambda r: (r.get("task_id") not in first, r.get("task_id") not in fixes,
+                                                r.get("created_at") or "", r.get("task_id") or "")), lane)
 
 
 def finished_first(events: list, landing, branch_exists) -> set:

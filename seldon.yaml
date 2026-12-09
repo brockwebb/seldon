@@ -513,6 +513,17 @@ dispatch:
   # for tasks that change no code; back to 1 by that record's return rule or SEL-179's refutation conditions
   # (docs/evidence/sel179/prediction.md).
   max_parallel: 2
+  # SEL-162 (AD-034 ADDENDUM 35): a fix for a fault that has recurred launches after finished work waiting to land and
+  # before everything else, a class named here once, not a priority an author sets. A member's `**Failure class:**` line
+  # (factory DN-019 D3) says seen before >= min_seen and "change: removes the cause", and the register below holds its
+  # key as a failure class counting >= min_seen tasks. min_seen 2: once is an event, twice a recurrence (the
+  # fixing-a-fault skill); over 2026-12-01..06 it held 5% of seldon's tasks, 2% of all four repositories'
+  # (docs/evidence/sel162/replay.out.txt), under the fifth the task allows, so it was not tightened. The register is
+  # factory's, gitignored and rewritten every tick; relative to the primary checkout. Unreadable, it admits no claim
+  # and each claim is recorded (`dispatch_fix_first_ordinary`).
+  recurring_fix_first:
+    min_seen: 2
+    register: ../factory/state/failure_classes.json
   # SEL-005: the launchd job that runs the passes (scripts/jobs/com.brock.seldon-dispatch.plist,
   # installed by symlink). `seldon go` reports `dispatch: on` only while it is loaded.
   launchd_label: com.brock.seldon-dispatch

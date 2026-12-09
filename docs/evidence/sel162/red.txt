@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_sel162_a_recurring_faults_fix_launches_first.py __
+ImportError while importing test module '/Users/brock/GitHub/seldon/.claude/worktrees/partitioned-greeting-pie/tests/test_sel162_a_recurring_faults_fix_launches_first.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_sel162_a_recurring_faults_fix_launches_first.py:22: in <module>
+    from seldon.core import fix_first as FF
+E   ImportError: cannot import name 'fix_first' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/partitioned-greeting-pie/seldon/core/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_sel162_a_recurring_faults_fix_launches_first.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.57s

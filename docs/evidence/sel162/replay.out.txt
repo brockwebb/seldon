@@ -1,0 +1,30 @@
+register /Users/brock/GitHub/factory/state/failure_classes.json generated 2026-12-09T08:56:47Z, 200 classes; min_seen 2; register read at each filing
+
+== seldon: 94 tasks in the window (filings and lane tasks left out)
+   with a Failure class line: 29; claiming the class: 11; members: 5 (5% of tasks)
+   claims ordered as ordinary work, by reason: {'no_register_entry': 5, 'register_count_below_min_seen': 1}
+   with a Lands header (finished-work tier, SEL-142): 1
+   members: filed to launch, median h: actual 6.7 (n=5), replayed 0.6 (n=5)
+   others: filed to launch, median h: actual 8.5 (n=89), replayed 8.8 (n=89)
+
+== factory: 217 tasks in the window (filings and lane tasks left out)
+   with a Failure class line: 46; claiming the class: 13; members: 5 (2% of tasks)
+   claims ordered as ordinary work, by reason: {'no_register_entry': 8}
+   with a Lands header (finished-work tier, SEL-142): 1
+   members: filed to launch, median h: actual 0.8 (n=5), replayed 0.4 (n=5)
+   others: filed to launch, median h: actual 4.4 (n=212), replayed 4.5 (n=212)
+
+== squiddy: 65 tasks in the window (filings and lane tasks left out)
+   with a Failure class line: 16; claiming the class: 1; members: 1 (2% of tasks)
+   with a Lands header (finished-work tier, SEL-142): 0
+   members: filed to launch, median h: actual 7.3 (n=1), replayed 2.4 (n=1)
+   others: filed to launch, median h: actual 11.4 (n=64), replayed 11.4 (n=64)
+
+== critical-thinking-ai: 73 tasks in the window (filings and lane tasks left out)
+   with a Failure class line: 6; claiming the class: 1; members: 0 (0% of tasks)
+   claims ordered as ordinary work, by reason: {'no_register_entry': 1}
+   with a Lands header (finished-work tier, SEL-142): 0
+   members: filed to launch, median h: actual None (n=0), replayed None (n=0)
+   others: filed to launch, median h: actual 3.0 (n=73), replayed 3.0 (n=73)
+
+== all four: 449 tasks, 11 members (2%); rows written: replay_rows.json
