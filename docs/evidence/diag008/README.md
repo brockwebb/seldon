@@ -15,7 +15,7 @@ another task's file. The store read is seldon's sealed-outside-the-tree event st
 | `changed_paths.txt` | for each gate the stale table made whole, whether its change had a path the table plans | `tools/changed_paths.py` |
 | `red_test_history.txt` | the four red tests in every gate junit since 12-05: outcome, seconds, the gate's size and wall | `tools/red_test_history.py` |
 | `machine_load.txt` | sessions and gates of six repositories overlapping each seldon gate since 12-08 22:00 | `tools/machine_load.py` |
-| `alone_runs.jsonl`, `alone_progress.log` | the four red tests run alone on main's head `10fbb5af`, three times each | `tools/alone_run.py` |
+| `alone_runs.jsonl`, `alone_progress.txt` | the four red tests run alone on main's head `10fbb5af`, three times each | `tools/alone_run.py` |
 | `kept_worktree_runs.txt`, `kept_worktree_runs.jsonl` | each blocked code task's one red test run alone in that task's own kept worktree, three times | `tools/alone_run.py`, run from each worktree |
 | `machine_memory.txt` | the machine's memory as read at 12:08 to 12:25 | commands named in the file |
 

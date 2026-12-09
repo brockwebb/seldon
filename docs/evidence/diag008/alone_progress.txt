@@ -1,0 +1,14 @@
+2026-12-09T12:09:44Z start: 12 unit(s) to run, 0 already in the checkpoint; HEAD 10fbb5af1c
+2026-12-09T12:11:26Z 1/12 pass 101.8 s load1 5.23->5.25 run 1 test_a_merge_meeting_a_held_path_waits_then_proceeds_and_rec; elapsed 102 s; PILOT: projected 1226 s for all 12 unit(s), ceiling 2400 s
+2026-12-09T12:18:31Z 2/12 pass 423.5 s load1 5.25->4.83 run 1 test_two_undeclared_tasks_launch_together_under_optimistic_a; elapsed 527 s; eta 2634 s
+2026-12-09T12:21:59Z 3/12 pass 207.2 s load1 4.83->5.1 run 1 test_a_supervisor_killed_alone_has_its_orphaned_session_term; elapsed 735 s; eta 2205 s
+2026-12-09T12:23:00Z 4/12 pass 60.3 s load1 5.1->7.05 run 1 test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows; elapsed 796 s; eta 1592 s
+2026-12-09T12:27:30Z 5/12 pass 269.6 s load1 7.05->6.3 run 2 test_a_merge_meeting_a_held_path_waits_then_proceeds_and_rec; elapsed 1066 s; eta 1492 s
+2026-12-09T12:28:30Z 6/12 pass 59.8 s load1 6.3->9.46 run 2 test_two_undeclared_tasks_launch_together_under_optimistic_a; elapsed 1126 s; eta 1126 s
+2026-12-09T12:28:47Z 7/12 pass 16.8 s load1 9.46->8.62 run 2 test_a_supervisor_killed_alone_has_its_orphaned_session_term; elapsed 1143 s; eta 816 s
+2026-12-09T12:28:53Z 8/12 pass 6.0 s load1 8.62->8.09 run 2 test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows; elapsed 1149 s; eta 574 s
+2026-12-09T12:30:01Z 9/12 pass 68.5 s load1 8.09->4.39 run 3 test_a_merge_meeting_a_held_path_waits_then_proceeds_and_rec; elapsed 1217 s; eta 406 s
+2026-12-09T12:31:06Z 10/12 pass 64.8 s load1 4.39->3.78 run 3 test_two_undeclared_tasks_launch_together_under_optimistic_a; elapsed 1282 s; eta 256 s
+2026-12-09T12:31:25Z 11/12 pass 18.6 s load1 3.78->3.89 run 3 test_a_supervisor_killed_alone_has_its_orphaned_session_term; elapsed 1301 s; eta 118 s
+2026-12-09T12:31:30Z 12/12 pass 4.7 s load1 3.89->3.89 run 3 test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows; elapsed 1306 s; eta 0 s
+2026-12-09T12:31:30Z EXIT=0
