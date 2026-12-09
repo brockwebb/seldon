@@ -329,46 +329,16 @@ def test_the_launch_runs_from_the_project_root_so_claude_md_loads(project, neo4j
 
 # ================================================================== the blocked path, no retry
 
-def test_a_failing_session_blocks_the_task_and_is_never_retried(project, neo4j_driver,
-                                                                domain_config, clean_test_db,
-                                                                monkeypatch):
-    """DN-006 decision 4's last clause, and the assertion the task file asks for by name: run
-    the failing stub twice and see ONE launch.
-
-    A retry is a decision. A loop that cannot see why the last attempt failed cannot make it,
-    and would spend a full CC session on each guess.
-    """
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    tid = _register(project, neo4j_driver, domain_config)
-    _stub(project, exit_code=3, write_result=False, complete=False)
-
-    first = _run(project, ["once"])
-    assert first.exit_code == 0
-    assert _state(neo4j_driver, tid)[0] == "blocked"
-    fl = _events(project, D.EVENT_FINISHED)[0]["payload"]
-    assert fl["exit_code"] == 3 and fl["result_present"] is False
-    assert fl["graph_state_observed"] == "in_progress" and fl["ok"] is False
-    assert fl["log_path"] == "logs/dispatch/t1.log"
-
-    second = _run(project, ["once"])
-    assert second.exit_code == 0
-    assert len(_events(project, D.EVENT_LAUNCHED)) == 1, "the dispatcher retried"
-    assert len(_events(project, D.EVENT_FINISHED)) == 1
-    assert _state(neo4j_driver, tid)[0] == "blocked"
-
-
-def test_a_zero_exit_with_no_result_file_still_blocks(project, neo4j_driver, domain_config,
-                                                      clean_test_db, monkeypatch):
-    """Exit 0 is not completion. A session that returned cleanly and wrote no RESULT has left
-    no execution record, which is the state CLAUDE.md's "the RESULT waits for the suite" rule
-    exists to make impossible."""
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    tid = _register(project, neo4j_driver, domain_config)
-    _stub(project, exit_code=0, write_result=False, complete=False)
-    _run(project, ["once"])
-    assert _state(neo4j_driver, tid)[0] == "blocked"
-    assert _events(project, D.EVENT_FINISHED)[0]["payload"]["result_present"] is False
-
+# SEL-205 (AD-041-R5, plan item 7): two tests stood here and are retired, their rule claims moved in process.
+# - `test_a_failing_session_blocks_the_task_and_is_never_retried`: exit 3 with no RESULT is `session_failed`, now
+#   `tests/test_finish_rule.py::test_a_failing_session_is_session_failed`. Its wiring (the exit code, log path and
+#   graph state on the finish record, the walk to `blocked`, no relaunch) is carried by
+#   `test_dispatch_serial_transcript.py`, whose t2 is a failing session recorded byte for byte over several passes,
+#   and by the tests named in `docs/evidence/sel205/hand_made_breaks.txt` (breaks WB2 to WB7).
+# - `test_a_zero_exit_with_no_result_file_still_blocks`: exit 0 is not completion, now
+#   `tests/test_finish_rule.py::test_a_zero_exit_with_no_result_is_session_failed`; its wiring (the walk to `blocked`,
+#   `result_present` on the record) is caught by the serial transcript and others (WB2, WB3).
+# The third test below is kept: it alone catches a RESULT read from the worktree's disk instead of the branch (WB1).
 
 def test_a_result_not_committed_on_the_branch_still_blocks(project, neo4j_driver,
                                                            domain_config, clean_test_db,

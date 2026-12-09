@@ -48,6 +48,15 @@ BREAKS = {
         '              "exit_code": 0, "wall_clock_s": wall, "result_present": committed,\n'),
     # WB5: a blocked task is a candidate again, so the next pass relaunches it
     "WB5_blocked_relaunched": _BLOCKED_TOO,
+    # WB6 (added on resume): the finish record carries no log path (the session that reached the model)
+    "WB6_log_path_dropped": (DW,
+        '              "log_path": D.config_rel(project_dir, log_path), "mode": "worktree",\n'
+        '              "worktree": extra["worktree"],',
+        '              "log_path": None, "mode": "worktree",\n'
+        '              "worktree": extra["worktree"],'),
+    # WB7 (added on resume): the finish record does not carry the graph state the finish observed
+    "WB7_graph_state_dropped": (DW, '"result_path": result_rel, "graph_state_observed": graph_state,\n',
+                                '"result_path": result_rel, "graph_state_observed": None,\n'),
     # ---- rule breaks on the base, where each rule is still inline in finish_session
     # RB1: a non-zero exit with the RESULT committed is not a failed session
     "RB1_exit_ignored": (DW,

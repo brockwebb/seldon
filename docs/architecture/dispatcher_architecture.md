@@ -55,9 +55,9 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
 | eligibility | the criteria c1-c18 and the static checks | `static_checks`, `parse_*`, most of `evaluate` (`core/dispatch.py`; `evaluate` reads git for c1, c11, c12) | 9 |
 | launch planning | which candidates launch now, in what order, and why the rest wait | `plan_launches`, `touches_overlap`, `fifo`, `finished_first`, `optimistic.redrive_first` (pure) | 4 (first rule seam) |
 | launch | the session's command line and environment | inline in `_run` :3209-3214 and `_launch_cmd` | 12 |
-| finish classification | merged, blocked, kept, interrupted, hard-stopped | `interruption.classify` (pure) plus the if/return cascade in `finish_session` (`dispatch_worktree.py` :1250-1300+) | 7 |
-| gate plan and record | which tests run and what record a merge needs | `gate_plan`, `gate_budget` (mostly pure); `_ensure_record`, `gate_record.coverage` | 6 |
-| merge decision | regate, union check, merge or block | `worktree.check_union_text` (pure); the regate-on-overlap and housekeeping decisions inline in `_merge` :2200-2219, :2305-2312 | 5 |
+| finish classification | merged, blocked, kept, interrupted, hard-stopped | `core/finish_rule.py` (`classify_finish`, `is_green`; pure, the hard stops, andon and interruption reading asked as readers only when the cascade reaches them) beside `interruption.classify` (pure); `finish_session` gathers the facts and applies the outcome | 7 (landed, SEL-205) |
+| gate plan and record | which tests run and what record a merge needs | `gate_plan`, `gate_budget` (mostly pure); `core/gate_record_rule.py` (`coverage_decision`, `must_run`, `without_running`, `after_running`); `_ensure_record` gathers and applies | 6 (landed, SEL-196) |
+| merge decision | regate, union check, merge or block | `core/merge_rule.py` (`regate_decision`, `housekeeping_only`, `check_union_text`, `union_verdict`; pure); `_merge` gathers and applies | 5 (landed, SEL-195) |
 | sweep and reconcile | which paths the pass commits, and when it may | `reconcile.classify` (reads file text and mtimes) and `_reconcile`'s preconditions | 10 |
 | standing conditions and streaks | record a condition once; alarm once per streak | `advance_stuck`, `advance_held` (pure); `_stop_already_observed`, `_lease_acquisition_already_refused` (read the store) | 11 |
 | controls and limits | does the launch line hold; refuse launches if not | `controls.refusal`, `spend_control` (pure); `_controls_gate`'s state decision inline; the probe reached through the sessions port (SEL-184) | 1 (landed: the probe through the sessions port) |
@@ -82,7 +82,7 @@ sits today. Update section 4 as each seam lands (the plan: `cc_tasks/plans/2026-
 | `seldon/core/reconcile.py` | 579 | `classify` (near-rule) + commits | rule + workspace (seam 10) |
 | `seldon/core/controls.py` | 1,447 | guard rules (pure) + `try_limits` (children), reached by the pass through `core/sessions_port.py` (seam 1, landed) | rules + sessions port |
 | `seldon/core/qc.py` | 499 | parallel opt-in rules + register reads | rules + workspace port (seam 8) |
-| `seldon/core/interruption.py` | 353 | finish rule (pure) | rules (seam 7) |
+| `seldon/core/interruption.py` | 353 | the interruption reading's rule (pure), read by `core/finish_rule.py` through `finish_session` | rules (seam 7, landed) |
 | `seldon/core/gate_plan.py`, `gate_budget.py`, `gate_record.py` | 1,155 / 409 / 354 | gate rules, mostly pure | rules (seam 6) |
 | `seldon/core/optimistic.py` | 389 | `KeptHold`, `redrive_first` (pure, clock injected) | rules (seam 4) |
 | `seldon/core/worktree.py` | 426 | union check (pure) + git | rule + workspace (seam 5) |
