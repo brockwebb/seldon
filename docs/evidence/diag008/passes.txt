@@ -1,0 +1,142 @@
+387 pass(es) from 2026-12-01T16:10:54Z to 2026-12-09T12:12:37Z
+  2026-12-01: {'launched': 5, 'other': 11}
+  2026-12-02: {'launched': 22}
+  2026-12-03: {'launched': 21, 'other': 1}
+  2026-12-04: {'launched': 20}
+  2026-12-05: {'launched': 21, 'other': 1}
+  2026-12-06: {'launched': 15, 'no session in flight': 50}
+  2026-12-07: {'no session in flight': 24, 'launched': 8, 'other': 5}
+  2026-12-08: {'no session in flight': 54, 'launched': 14, 'a session in flight': 37}
+  2026-12-09: {'launched': 14, 'a session in flight': 60, 'lease_held': 2, 'other': 2}
+
+passes with no session in flight: 128 of 387
+  2026-12-06T08:12:02Z nothing_eligible
+  2026-12-06T08:19:14Z nothing_eligible
+  2026-12-06T08:24:19Z nothing_eligible
+  2026-12-06T08:29:23Z nothing_eligible
+  2026-12-06T08:34:28Z nothing_eligible
+  2026-12-06T08:39:38Z nothing_eligible
+  2026-12-06T08:44:43Z nothing_eligible
+  2026-12-06T08:49:48Z nothing_eligible
+  2026-12-06T08:54:53Z nothing_eligible
+  2026-12-06T08:59:58Z nothing_eligible
+  2026-12-06T09:05:03Z nothing_eligible
+  2026-12-06T09:10:08Z nothing_eligible
+  2026-12-06T09:15:13Z nothing_eligible
+  2026-12-06T09:20:18Z nothing_eligible
+  2026-12-06T09:25:23Z nothing_eligible
+  2026-12-06T09:30:28Z nothing_eligible
+  2026-12-06T09:35:38Z nothing_eligible
+  2026-12-06T09:40:50Z nothing_eligible
+  2026-12-06T09:45:56Z nothing_eligible
+  2026-12-06T09:51:02Z nothing_eligible
+  2026-12-06T09:56:07Z nothing_eligible
+  2026-12-06T10:01:13Z nothing_eligible
+  2026-12-06T10:06:19Z nothing_eligible
+  2026-12-06T10:11:31Z nothing_eligible
+  2026-12-06T10:16:36Z nothing_eligible
+  2026-12-06T10:21:41Z nothing_eligible
+  2026-12-06T10:26:46Z nothing_eligible
+  2026-12-06T10:31:52Z nothing_eligible
+  2026-12-06T10:36:57Z nothing_eligible
+  2026-12-06T22:17:09Z nothing_eligible
+  2026-12-06T22:22:16Z nothing_eligible
+  2026-12-06T22:27:28Z nothing_eligible
+  2026-12-06T22:32:34Z nothing_eligible
+  2026-12-06T22:37:45Z nothing_eligible
+  2026-12-06T22:42:50Z nothing_eligible
+  2026-12-06T22:47:55Z nothing_eligible
+  2026-12-06T22:53:01Z nothing_eligible
+  2026-12-06T22:58:07Z nothing_eligible
+  2026-12-06T23:03:12Z nothing_eligible
+  2026-12-06T23:08:17Z nothing_eligible
+  2026-12-06T23:13:23Z nothing_eligible
+  2026-12-06T23:18:29Z nothing_eligible
+  2026-12-06T23:23:34Z nothing_eligible
+  2026-12-06T23:28:41Z nothing_eligible
+  2026-12-06T23:33:46Z nothing_eligible
+  2026-12-06T23:38:52Z nothing_eligible
+  2026-12-06T23:43:58Z nothing_eligible
+  2026-12-06T23:49:03Z nothing_eligible
+  2026-12-06T23:54:09Z nothing_eligible
+  2026-12-06T23:59:15Z nothing_eligible
+  2026-12-07T00:04:20Z nothing_eligible
+  2026-12-07T00:09:26Z nothing_eligible
+  2026-12-07T00:14:31Z nothing_eligible
+  2026-12-07T00:19:37Z nothing_eligible
+  2026-12-07T00:24:43Z nothing_eligible
+  2026-12-07T00:29:49Z nothing_eligible
+  2026-12-07T00:34:55Z nothing_eligible
+  2026-12-07T00:40:01Z nothing_eligible
+  2026-12-07T02:57:10Z nothing_eligible
+  2026-12-07T06:23:49Z nothing_eligible
+  2026-12-07T22:51:11Z nothing_eligible
+  2026-12-07T22:56:27Z nothing_eligible
+  2026-12-07T23:01:43Z nothing_eligible
+  2026-12-07T23:06:55Z nothing_eligible
+  2026-12-07T23:12:04Z nothing_eligible
+  2026-12-07T23:17:12Z nothing_eligible
+  2026-12-07T23:22:24Z nothing_eligible
+  2026-12-07T23:27:37Z nothing_eligible
+  2026-12-07T23:32:47Z nothing_eligible
+  2026-12-07T23:37:57Z nothing_eligible
+  2026-12-07T23:43:04Z nothing_eligible
+  2026-12-07T23:48:15Z nothing_eligible
+  2026-12-07T23:53:27Z nothing_eligible
+  2026-12-07T23:58:37Z nothing_eligible
+  2026-12-08T00:03:44Z nothing_eligible
+  2026-12-08T00:08:51Z nothing_eligible
+  2026-12-08T00:14:00Z nothing_eligible
+  2026-12-08T00:19:08Z nothing_eligible
+  2026-12-08T00:24:16Z nothing_eligible
+  2026-12-08T00:29:23Z nothing_eligible
+  2026-12-08T00:34:30Z nothing_eligible
+  2026-12-08T00:39:38Z nothing_eligible
+  2026-12-08T00:44:46Z nothing_eligible
+  2026-12-08T00:49:53Z nothing_eligible
+  2026-12-08T00:55:00Z nothing_eligible
+  2026-12-08T01:00:07Z nothing_eligible
+  2026-12-08T01:05:16Z nothing_eligible
+  2026-12-08T01:10:25Z nothing_eligible
+  2026-12-08T01:15:33Z nothing_eligible
+  2026-12-08T01:20:40Z nothing_eligible
+  2026-12-08T01:25:49Z nothing_eligible
+  2026-12-08T01:31:00Z nothing_eligible
+  2026-12-08T01:36:10Z nothing_eligible
+  2026-12-08T02:10:41Z nothing_eligible
+  2026-12-08T02:16:28Z nothing_eligible
+  2026-12-08T02:21:37Z nothing_eligible
+  2026-12-08T02:26:47Z nothing_eligible
+  2026-12-08T02:32:38Z nothing_eligible
+  2026-12-08T02:37:46Z nothing_eligible
+  2026-12-08T02:42:57Z nothing_eligible
+  2026-12-08T06:54:56Z nothing_launched
+  2026-12-08T07:06:00Z nothing_launched
+  2026-12-08T07:11:36Z nothing_launched
+  2026-12-08T07:16:52Z nothing_launched
+  2026-12-08T07:22:16Z nothing_launched
+  2026-12-08T07:27:30Z nothing_launched
+  2026-12-08T07:32:52Z nothing_launched
+  2026-12-08T07:38:06Z nothing_launched
+  2026-12-08T07:43:20Z nothing_launched
+  2026-12-08T07:48:35Z nothing_launched
+  2026-12-08T07:53:48Z nothing_launched
+  2026-12-08T07:59:03Z nothing_launched
+  2026-12-08T08:04:24Z nothing_launched
+  2026-12-08T08:09:38Z nothing_launched
+  2026-12-08T08:14:52Z nothing_launched
+  2026-12-08T08:20:05Z nothing_launched
+  2026-12-08T08:25:19Z nothing_launched
+  2026-12-08T08:30:36Z nothing_launched
+  2026-12-08T08:35:50Z nothing_launched
+  2026-12-08T08:41:04Z nothing_launched
+  2026-12-08T08:46:18Z nothing_launched
+  2026-12-08T08:51:30Z nothing_launched
+  2026-12-08T08:56:46Z nothing_launched
+  2026-12-08T16:57:26Z nothing_launched
+  2026-12-08T17:03:13Z nothing_launched
+  2026-12-08T17:08:36Z nothing_launched
+  2026-12-08T19:34:14Z nothing_launched
+  2026-12-08T22:49:47Z nothing_launched
+
+passes that printed a `scheduled gate:` line: 0

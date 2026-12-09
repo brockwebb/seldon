@@ -1,0 +1,37 @@
+DIAG-008: the machine's memory as read on 2026-12-09 (times UTC). Read with the commands named; nothing was changed.
+The machine: 10 cores, 32 GB (`sysctl -n hw.ncpu hw.memsize`: 10, 34359738368), up 68 days (`uptime`).
+
+12:08  uptime             load averages: 4.89 6.07 9.05
+12:08  sysctl -n vm.swapusage
+       total = 34816.00M  used = 33969.50M  free = 846.50M  (encrypted)
+12:20  sysctl -n vm.swapusage
+       total = 36864.00M  used = 36351.06M  free = 512.94M  (encrypted)
+12:20  memory_pressure | tail -1
+       System-wide memory free percentage: 15%
+12:21  top -l 1 -o mem -n 14 -stats pid,command,mem,cmprs,time     (MEM counts compressed and swapped pages)
+       PID    COMMAND          MEM   CMPRS TIME
+       31576  fseventsd        24G   23G   49:36:23
+       33470  python3.12       5516M 5505M 43:06.63      <- squiddy's kit pass (pytest .../record_pass/.../squiddy/tests), 6 h 33 min old
+       84085  java             3608M 3547M 89:48:13      <- Neo4j
+       52539  python3.12       2430M 2428M 00:15.26
+       53776  python3.12       2425M 2423M 00:13.81
+       52353  Claude Helper (R 1651M 1627M 97:23.73
+       58982  Google Chrome He 939M  846M  12:03:19
+       45680  com.apple.appkit 807M  804M  03:33:59
+       68767  Google Chrome He 764M  726M  05:30:13
+       676    Finder           744M  723M  19:19:56
+       410    WindowServer     716M  333M  106 hrs
+       68832  Google Chrome He 716M  713M  11:15:18
+       40606  com.apple.Virtua 704M  965M  00:28.32
+       74428  Google Chrome He 628M  597M  96:34.65
+12:25  df -g /System/Volumes/Data
+       926 GB, 826 used, 29 available, 97%
+
+Earlier readings of the same machine, in the repositories' own records:
+- squiddy cc_tasks/2026-11-14_SQ-140_..._RESULT.md, lines 234 and 293: "The cause is memory"; at 03:00Z that day
+  18.6 GB wired, swap 15 to 24 GB, `fseventsd` at 9.7 GB.
+- factory docs/evidence/diag014/evidence.md, line 63: swap "28 to 30 at rest, 36.5 to 38.7 in a gate", the machine up
+  47 days; line 67: a gate draws 8 to 9.5 GB of swap and "finishes when it starts with about 14.5 GB free".
+- this task's file: squiddy SQ-206's session read swap at 35.8 of 36.9 GB at 07:56Z on 2026-12-09.
+
+Not read: what makes `fseventsd` grow (9.7 GB on 11-14, 24 GB on 12-09), and which of its clients holds it.

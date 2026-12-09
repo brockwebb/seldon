@@ -1,0 +1,61 @@
+
+records since 2026-11-27T00:00: {'gate_run': 155, 'scheduled': 2, 'gate_reach_recorded': 0, 'gate_scheduled_error': 0}
+
+the table's recorded commit 38a53fb045 has commit time 2026-12-07T02:36:47+00:00
+a fork committed after 2026-12-09T02:36:47+00:00 makes every plan full (max_age_s 172800)
+
+the schedule's anchors (a scheduled run, or a passing full gate at any call site), and how long each stood:
+  2026-11-27T12:42:17Z line 14548 cli        5ef8838d pass stood  21.81 h  [unmatched: seldon/commands/dispatch.py]
+  2026-11-28T10:30:38Z line 15156 merge_gate 3dffb4f2 pass stood  38.96 h  [unmatched: seldon/commands/prior_art.py]  <-- past full_every_s: due on an idle pass with no session in flight
+  2026-11-30T01:28:01Z line 15820 merge_gate 32e90ff1 pass stood   4.42 h  [unmatched: seldon/commands/dispatch_worktree.py]
+  2026-11-30T05:53:00Z line 15946 merge_gate 73ad8c5b pass stood  17.13 h  [unmatched: README.md]
+  2026-11-30T23:00:40Z line 16295 merge_gate 32c13a97 pass stood   1.20 h  [full_path: pyproject.toml]
+  2026-12-01T00:12:22Z line 16356 merge_gate 247c3b91 pass stood   1.83 h  [unmatched: scripts/observability_collect.py]
+  2026-12-01T02:02:05Z line 16395 merge_gate fc28ac6b pass stood  13.39 h  [unmatched: seldon/commands/dispatch.py]
+  2026-12-01T15:25:41Z line 16926 merge_gate 36b028f5 pass stood   2.00 h  [unmatched: scripts/sel084/census.py]
+  2026-12-01T17:25:50Z line 17020 merge_gate 0106ea87 pass stood  12.52 h  [unmatched: seldon/commands/issue.py]
+  2026-12-02T05:56:47Z line 17337 merge_gate ea0600b7 pass stood   2.96 h  [unmatched: scripts/sel093_write_sets.py]
+  2026-12-02T08:54:20Z line 17452 cli        7fcf79f7 pass stood   1.71 h  [gate_config_changed: seldon.yaml]
+  2026-12-02T10:36:52Z line 17511 cli        7fcf79f7 pass stood   3.22 h  [gate_config_changed: seldon.yaml]
+  2026-12-02T13:49:46Z line 17681 cli        4d7be970 pass stood   0.53 h  [gate_config_changed: seldon.yaml]
+  2026-12-02T14:21:48Z line 17705 cli        a0d58ca3 pass stood  10.58 h  [gate_config_changed: seldon.yaml]
+  2026-12-03T00:56:33Z line 18016 merge_gate f024376c pass stood   2.42 h  [unmatched: for_operator/2026-12-02_seldons_event_store_cut_over_needs_]
+  2026-12-03T03:21:52Z line 18140 merge_gate b39a338d pass stood   6.67 h  [unmatched: seldon/core/dispatch.py]
+  2026-12-03T10:02:15Z line 18468 merge_gate d177be03 pass stood  25.08 h  [unmatched: seldon/commands/verify.py]  <-- past full_every_s: due on an idle pass with no session in flight
+  2026-12-04T11:06:49Z line 19257 cli        67bfa8c1 pass stood   5.02 h  [unmatched: seldon/commands/cc.py]
+  2026-12-04T16:07:54Z line 19425 merge_gate 67bf01a4 pass stood   2.14 h  [unmatched: seldon/commands/dispatch_stations.py]
+  2026-12-04T18:16:13Z line 19464 merge_gate 0a2aea49 pass stood   4.43 h  [unmatched: seldon/commands/dispatch.py]
+  2026-12-04T22:41:53Z line 19652 merge_gate f10cc92a pass stood   1.64 h  [unmatched: seldon/commands/dispatch.py]
+  2026-12-05T00:20:04Z line 19699 merge_gate e087940f pass stood   0.88 h  [unmatched: seldon/commands/cc.py]
+  2026-12-05T01:12:49Z line 19737 scheduled  -        pass stood   2.83 h  [scheduled: requested: seldon gate main]
+  2026-12-05T04:02:22Z line 19935 scheduled  -        pass stood   1.94 h  [scheduled: requested: seldon gate main]
+  2026-12-05T05:58:59Z line 20041 merge_gate ec0fe4f8 pass stood   2.00 h  [unmatched: seldon/commands/cc.py]
+  2026-12-05T07:58:41Z line 20072 merge_gate 2098b773 pass stood   1.84 h  [unmatched: seldon.yaml]
+  2026-12-05T09:48:58Z line 20109 merge_gate 61c9757c pass stood   2.40 h  [unmatched: seldon/core/gate_plan.py]
+  2026-12-05T12:13:07Z line 20139 merge_gate 5c1ea701 pass stood   1.90 h  [unmatched: seldon/commands/artifact.py]
+  2026-12-05T14:07:21Z line 20179 merge_gate 5370ff56 pass stood   2.29 h  [unmatched: seldon/commands/dispatch_stations.py]
+  2026-12-05T16:24:46Z line 20213 merge_gate 156f9f96 pass stood   1.84 h  [unmatched: seldon/commands/dispatch_worktree.py]
+  2026-12-05T18:15:21Z line 20254 merge_gate 9376c2ee pass stood   2.09 h  [unmatched: seldon/core/dispatch.py]
+  2026-12-05T20:20:56Z line 20296 merge_gate cb65b632 pass stood   3.11 h  [unmatched: seldon/commands/cc.py]
+  2026-12-05T23:27:15Z line 20346 cli        52bb68ae pass stood   0.75 h  [gate_config_changed: seldon.yaml]
+  2026-12-06T00:12:21Z line 20351 merge_gate 52bb68ae pass stood   0.92 h  [gate_config_changed: seldon.yaml]
+  2026-12-06T01:07:21Z line 20385 cli        fcf6659d pass stood   2.17 h  [unmatched: seldon/core/filing.py]
+  2026-12-06T03:17:34Z line 20414 cli        1cbd3b5f pass stood   1.49 h  [requested: --full]
+  2026-12-06T04:47:05Z line 20440 merge_gate f3515640 pass stood   1.29 h  [unmatched: seldon/core/controls.py]
+  2026-12-06T06:04:46Z line 20466 merge_gate 8d83b6ee pass stood   2.03 h  [unmatched: seldon/core/event_ref.py]
+  2026-12-06T08:06:51Z line 20516 merge_gate d1ad3ae7 pass stood   4.03 h  [unmatched: seldon/core/dispatch.py]
+  2026-12-06T12:08:28Z line 20597 merge_gate a5e1a91c pass stood   3.32 h  [unmatched: seldon/commands/dispatch.py]
+  2026-12-06T15:27:29Z line 20685 merge_gate fcf6659d pass stood   2.19 h  [unmatched: seldon/core/filing.py]
+  2026-12-06T17:38:50Z line 20780 merge_gate e4087f82 pass stood   8.96 h  [unmatched: seldon.yaml]
+  2026-12-07T02:36:39Z line 21045 merge_gate 290188d4 pass stood   3.53 h  [gate_config_changed: seldon.yaml]
+  2026-12-07T06:08:12Z line 21119 merge_gate b2f043dc pass stood   9.64 h  [gate_config_changed: seldon.yaml]
+  2026-12-07T15:46:27Z line 21267 merge_gate 547a01c3 pass stood  13.93 h  [conftest: tests/conftest.py]
+  2026-12-08T05:42:24Z line 21655 merge_gate 49cf6ed9 pass stood  21.99 h  [gate_config_changed: seldon.yaml]
+  2026-12-09T03:41:46Z line 22293 merge_gate ca3f1870 pass stood   1.34 h  [coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb0]
+  2026-12-09T05:01:58Z line 22371 merge_gate 1fdc95bb pass stood   1.35 h  [coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb0]
+  2026-12-09T06:23:08Z line 22431 merge_gate f577432d pass stood   0.36 h  [coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb0]
+  2026-12-09T06:44:40Z line 22469 merge_gate bdbef075 pass stood   3.30 h  [coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb0]
+  2026-12-09T10:02:39Z line 22588 merge_gate 23db13f7 pass stood   2.23 h  [coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb0]
+
+longest an anchor stood: 38.96 h (full_every_s is 24 h, full_overdue_s 48 h)
+newest anchor 2026-12-09T10:02:39Z; by it the run is next due on an idle pass after 2026-12-10T10:02:39Z and on any pass after 2026-12-11T10:02:39Z, unless a full gate passes first

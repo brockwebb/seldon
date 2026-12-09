@@ -1,0 +1,143 @@
+seldon: store /Users/brock/GitHub/seldon/.git/seldon/events.jsonl; 22 session(s), 16 gate(s) ending since 2026-12-08T22:00Z
+squiddy: store /Users/brock/GitHub/squiddy/seldon_events.jsonl; 1 session(s), 0 gate(s) ending since 2026-12-08T22:00Z
+factory: store /Users/brock/GitHub/factory/.git/seldon/events.jsonl; 21 session(s), 22 gate(s) ending since 2026-12-08T22:00Z
+hazbrief-mcp: store /Users/brock/GitHub/hazbrief-mcp/seldon_events.jsonl; 0 session(s), 0 gate(s) ending since 2026-12-08T22:00Z
+aacps-ai-policy: store /Users/brock/GitHub/aacps-ai-policy/seldon_events.jsonl; 0 session(s), 0 gate(s) ending since 2026-12-08T22:00Z
+critical-thinking-ai: store /Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl; 2 session(s), 1 gate(s) ending since 2026-12-08T22:00Z
+
+seldon gate 21:57-12-08T22:02Z task ddf292f2 scoped 182 tests   5.4 min pass load1 5.14->6.9 on 10 cores, asleep 0.0 s
+    overlapping: 2 session(s), most at once 2; 0 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 1
+      critical-thinking-ai session 19:09-01:24Z overlap   5.4 min  CTAI-092_what_the_opera
+      seldon         session 19:47-22:02Z overlap   5.4 min  SEL-193_seam_4_launch_p
+seldon gate 22:27-12-08T22:36Z task c78de8d8 scoped 629 tests   8.8 min fail load1 4.22->5.73 on 10 cores, asleep 0.0 s
+    overlapping: 2 session(s), most at once 2; 0 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 1
+      critical-thinking-ai session 19:09-01:24Z overlap   8.8 min  CTAI-092_what_the_opera
+      seldon         session 22:09-22:48Z overlap   8.8 min  SEL-194_the_open_fix_wo
+seldon gate 22:41-12-08T22:48Z task c78de8d8 scoped 629 tests   6.9 min pass load1 6.39->6.34 on 10 cores, asleep 0.0 s
+    overlapping: 2 session(s), most at once 2; 0 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 1
+      critical-thinking-ai session 19:09-01:24Z overlap   6.9 min  CTAI-092_what_the_opera
+      seldon         session 22:09-22:48Z overlap   6.9 min  SEL-194_the_open_fix_wo
+seldon gate 00:17-12-09T00:23Z task a596a8b8 scoped 370 tests   6.2 min pass load1 6.76->8.64 on 10 cores, asleep 0.0 s
+    overlapping: 4 session(s), most at once 4; 0 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 1
+      critical-thinking-ai session 19:09-01:24Z overlap   6.2 min  CTAI-092_what_the_opera
+      seldon         session 22:56-00:24Z overlap   6.2 min  SEL-195_seam_5_the_merg
+      factory        session 00:09-01:07Z overlap   6.2 min  FAC-308_a_change_whose_
+      factory        session 00:16-01:07Z overlap   6.2 min  OODA-339_the_coordinato
+seldon gate 02:00-12-09T02:05Z task eaf02d89 scoped 318 tests   4.5 min pass load1 4.09->6.76 on 10 cores, asleep 0.0 s
+    overlapping: 1 session(s), most at once 1; 0 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 1
+      seldon         session 01:04-02:05Z overlap   4.5 min  SEL-196_seam_6_the_gate
+seldon gate 02:26-12-09T02:39Z task e2fc8b60 scoped 448 tests  13.7 min pass load1 6.03->6.87 on 10 cores, asleep 0.0 s
+    overlapping: 5 session(s), most at once 5; 2 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 3
+      seldon         session 02:17-02:44Z overlap  13.7 min  SEL-197_a_return_never_
+      seldon         session 02:18-02:42Z overlap  13.7 min  SEL-198_registration_do
+      factory        session 02:19-03:13Z overlap  13.7 min  OODA-341_the_coordinato
+      factory        session 02:25-03:12Z overlap  13.7 min  FAC-309_a_build_queue_t
+      factory        gate    02:28-02:35Z overlap   7.1 min  stop_gate scoped 114 tests pass load1 13.82->5.67
+      seldon         gate    02:28-02:40Z overlap  11.1 min  stop_gate scoped 518 tests pass load1 10.38->8.14
+      critical-thinking-ai session 02:39-02:54Z overlap   0.2 min  CTAI-094_the_three_pilo
+seldon gate 02:28-12-09T02:40Z task a829a0d7 scoped 518 tests  11.8 min pass load1 10.38->8.14 on 10 cores, asleep 0.0 s
+    overlapping: 5 session(s), most at once 5; 2 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 3
+      seldon         session 02:17-02:44Z overlap  11.8 min  SEL-197_a_return_never_
+      seldon         session 02:18-02:42Z overlap  11.8 min  SEL-198_registration_do
+      factory        session 02:19-03:13Z overlap  11.8 min  OODA-341_the_coordinato
+      factory        session 02:25-03:12Z overlap  11.8 min  FAC-309_a_build_queue_t
+      seldon         gate    02:26-02:39Z overlap  11.1 min  stop_gate scoped 448 tests pass load1 6.03->6.87
+      factory        gate    02:28-02:35Z overlap   6.7 min  stop_gate scoped 114 tests pass load1 13.82->5.67
+      critical-thinking-ai session 02:39-02:54Z overlap   0.9 min  CTAI-094_the_three_pilo
+seldon gate 03:06-12-09T03:41Z task ca3f1870 full 5667 tests  35.6 min pass load1 6.29->6.45 on 10 cores, asleep 0.0 s
+    overlapping: 5 session(s), most at once 3; 2 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 2
+      factory        session 02:19-03:13Z overlap   7.5 min  OODA-341_the_coordinato
+      factory        session 02:25-03:12Z overlap   6.8 min  FAC-309_a_build_queue_t
+      seldon         session 02:51-03:44Z overlap  35.6 min  SEL-199_seldon_rules_on
+      factory        gate    02:58-03:12Z overlap   6.7 min  merge_gate full 2632 tests pass load1 5.17->10.31
+      factory        session 03:22-04:40Z overlap  19.6 min  FAC-315_a_launch_refuse
+      factory        session 03:28-04:41Z overlap  13.0 min  OODA-342_the_coordinato
+      factory        gate    03:32-03:35Z overlap   2.9 min  stop_gate scoped 114 tests pass load1 12.57->10.68
+seldon gate 04:03-12-09T05:01Z task 1fdc95bb full 5667 tests  58.9 min pass load1 6.97->7.68 on 10 cores, asleep 0.0 s
+    overlapping: 6 session(s), most at once 5; 1 other gate(s), 0 of them whole-suite; most gates at once, this one counted, 2
+      factory        session 03:22-04:40Z overlap  37.9 min  FAC-315_a_launch_refuse
+      factory        session 03:28-04:41Z overlap  38.8 min  OODA-342_the_coordinato
+      squiddy        session 03:53-12:18Z overlap  58.9 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 03:59-05:03Z overlap  58.9 min  SEL-200_filing_4f82a76a
+      factory        gate    03:59-04:40Z overlap  37.4 min  merge_gate full 2639 tests pass load1 5.98->17.8
+      seldon         session 04:00-06:24Z overlap  58.9 min  SEL-201_filing_f8637fd8
+      factory        session 04:59-06:25Z overlap   2.0 min  OODA-343_the_coordinato
+seldon gate 05:14-12-09T06:23Z task f577432d full 5690 tests  68.2 min pass load1 4.76->14.48 on 10 cores, asleep 0.0 s
+    overlapping: 5 session(s), most at once 5; 4 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  68.2 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 04:00-06:24Z overlap  68.2 min  SEL-201_filing_f8637fd8
+      factory        session 04:59-06:25Z overlap  68.2 min  OODA-343_the_coordinato
+      seldon         session 05:05-06:45Z overlap  68.2 min  DIAG-003_why_the_failur
+      factory        session 05:06-06:24Z overlap  68.2 min  FAC-316_a_stopped_dispa
+      factory        gate    05:38-05:40Z overlap   2.4 min  stop_gate scoped 114 tests fail load1 13.08->13.91
+      factory        gate    05:43-05:44Z overlap   1.3 min  stop_gate scoped 114 tests pass load1 14.23->14.18
+      seldon         gate    05:45-06:44Z overlap  37.7 min  merge_gate full 5667 tests pass load1 15.09->7.97
+      factory        gate    05:52-06:24Z overlap  30.3 min  merge_gate full 2655 tests pass load1 19.56->11.94
+seldon gate 05:45-12-09T06:44Z task bdbef075 full 5667 tests  59.3 min pass load1 15.09->7.97 on 10 cores, asleep 0.0 s
+    overlapping: 6 session(s), most at once 5; 2 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  59.3 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 04:00-06:24Z overlap  39.5 min  SEL-201_filing_f8637fd8
+      factory        session 04:59-06:25Z overlap  39.8 min  OODA-343_the_coordinato
+      seldon         session 05:05-06:45Z overlap  59.3 min  DIAG-003_why_the_failur
+      factory        session 05:06-06:24Z overlap  39.3 min  FAC-316_a_stopped_dispa
+      seldon         gate    05:14-06:23Z overlap  37.7 min  merge_gate full 5690 tests pass load1 4.76->14.48
+      factory        gate    05:52-06:24Z overlap  31.5 min  merge_gate full 2655 tests pass load1 19.56->11.94
+      seldon         session 06:41-08:51Z overlap   2.7 min  SEL-155_a_launch_the_we
+seldon gate 07:15-12-09T08:10Z task 398f9a95 full 5690 tests  55.2 min fail load1 5.32->9.58 on 10 cores, asleep 0.0 s
+    overlapping: 6 session(s), most at once 5; 3 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  55.2 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 06:41-08:51Z overlap  55.2 min  SEL-155_a_launch_the_we
+      seldon         session 06:52-08:10Z overlap  55.2 min  DIAG-004_why_the_failur
+      factory        session 06:55-07:36Z overlap  21.4 min  OODA-344_the_coordinato
+      factory        session 07:01-07:36Z overlap  21.0 min  FAC-324_what_factory_ho
+      factory        gate    07:11-07:23Z overlap   8.3 min  stop_gate scoped 877 tests pass load1 7.79->7.73
+      factory        session 07:42-08:07Z overlap  24.9 min  FAC-323_ap_19_is_given_
+      factory        gate    07:46-08:07Z overlap  20.8 min  merge_gate full 2655 tests pass load1 14.31->16.03
+      seldon         gate    07:47-08:49Z overlap  23.2 min  merge_gate full 5700 tests fail load1 14.09->6.36
+seldon gate 07:47-12-09T08:49Z task 6da00a59 full 5700 tests  62.3 min fail load1 14.09->6.36 on 10 cores, asleep 0.0 s
+    overlapping: 7 session(s), most at once 5; 3 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  62.3 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 06:41-08:51Z overlap  62.3 min  SEL-155_a_launch_the_we
+      seldon         session 06:52-08:10Z overlap  23.3 min  DIAG-004_why_the_failur
+      seldon         gate    07:15-08:10Z overlap  23.2 min  merge_gate full 5690 tests fail load1 5.32->9.58
+      factory        session 07:42-08:07Z overlap  20.5 min  FAC-323_ap_19_is_given_
+      factory        gate    07:46-08:07Z overlap  20.2 min  merge_gate full 2655 tests pass load1 14.31->16.03
+      seldon         session 08:13-10:03Z overlap  36.0 min  SEL-159_the_two_worktre
+      factory        session 08:14-09:39Z overlap  35.3 min  OODA-345_the_coordinato
+      factory        session 08:34-09:38Z overlap  15.0 min  FAC-322_fac318s_documen
+      factory        gate    08:38-08:40Z overlap   1.7 min  stop_gate scoped 114 tests pass load1 52.08->51.8
+seldon gate 09:07-12-09T10:02Z task 23db13f7 full 5690 tests  55.6 min pass load1 6.15->14.05 on 10 cores, asleep 0.0 s
+    overlapping: 7 session(s), most at once 5; 3 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  55.6 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 08:13-10:03Z overlap  55.6 min  SEL-159_the_two_worktre
+      factory        session 08:14-09:39Z overlap  32.3 min  OODA-345_the_coordinato
+      factory        session 08:34-09:38Z overlap  31.7 min  FAC-322_fac318s_documen
+      seldon         session 09:02-10:59Z overlap  55.6 min  SEL-162_a_fix_for_a_fau
+      factory        gate    09:10-09:38Z overlap  27.8 min  merge_gate full 2661 tests pass load1 17.81->19.18
+      factory        session 09:45-10:56Z overlap  16.8 min  FAC-306_the_extract_dri
+      factory        session 09:52-10:56Z overlap  10.1 min  OODA-346_the_coordinato
+      seldon         gate    09:58-10:59Z overlap   4.6 min  merge_gate full 5712 tests fail load1 14.24->13.69
+      factory        gate    10:00-10:02Z overlap   1.2 min  stop_gate scoped 114 tests pass load1 13.88->16.26
+seldon gate 09:58-12-09T10:59Z task 9b2e3ae0 full 5712 tests  60.9 min fail load1 14.24->13.69 on 10 cores, asleep 0.0 s
+    overlapping: 6 session(s), most at once 5; 4 other gate(s), 2 of them whole-suite; most gates at once, this one counted, 3
+      squiddy        session 03:53-12:18Z overlap  60.9 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 08:13-10:03Z overlap   5.0 min  SEL-159_the_two_worktre
+      seldon         session 09:02-10:59Z overlap  60.9 min  SEL-162_a_fix_for_a_fau
+      seldon         gate    09:07-10:02Z overlap   4.6 min  merge_gate full 5690 tests pass load1 6.15->14.05
+      factory        session 09:45-10:56Z overlap  58.0 min  FAC-306_the_extract_dri
+      factory        session 09:52-10:56Z overlap  58.4 min  OODA-346_the_coordinato
+      factory        gate    10:00-10:02Z overlap   1.2 min  stop_gate scoped 114 tests pass load1 13.88->16.26
+      seldon         session 10:12-11:58Z overlap  47.0 min  SEL-166_filing_cdeb2ec7
+      factory        gate    10:37-10:55Z overlap  18.1 min  merge_gate full 2668 tests pass load1 13.44->12.96
+      seldon         gate    10:56-11:58Z overlap   2.6 min  merge_gate full 5695 tests fail load1 11.15->6.14
+seldon gate 10:56-12-09T11:58Z task 21c38a01 full 5695 tests  61.8 min fail load1 11.15->6.14 on 10 cores, asleep 1472.0 s
+    overlapping: 7 session(s), most at once 5; 2 other gate(s), 1 of them whole-suite; most gates at once, this one counted, 2
+      squiddy        session 03:53-12:18Z overlap  61.8 min  SQ-206_assess_reads_an_ (open)
+      seldon         session 09:02-10:59Z overlap   2.7 min  SEL-162_a_fix_for_a_fau
+      factory        session 09:52-10:56Z overlap   0.1 min  OODA-346_the_coordinato
+      seldon         gate    09:58-10:59Z overlap   2.6 min  merge_gate full 5712 tests fail load1 14.24->13.69
+      seldon         session 10:12-11:58Z overlap  61.8 min  SEL-166_filing_cdeb2ec7
+      seldon         session 11:02-12:18Z overlap  55.6 min  SEL-161_a_seldon_releas (open)
+      factory        session 11:39-12:18Z overlap  18.4 min  OODA-347_the_coordinato (open)
+      factory        session 11:48-12:18Z overlap   9.9 min  FAC-328_estimate_lesson (open)
+      factory        gate    11:51-11:52Z overlap   0.9 min  stop_gate scoped 114 tests pass load1 18.39->15.67
