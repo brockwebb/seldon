@@ -1,0 +1,33 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-09'
+decided_by: cc:cbbc822a
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_35_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_holds_new_launches_once_the_table_is_stale.md#AD-034-R38-SEL-208
+- cc_tasks/2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight.md
+- docs/evidence/sel208/due_replay.txt
+reason: 'DIAG-008: R38''s anchor is moved by any task''s passing whole-suite gate, which re-records nothing, so in the table''s life the run never came due (longest anchor 21.99 h) and 9 of 9 merge gates from 2026-12-09T03:06Z ran whole on coverage_map_stale; nothing in the launch path read the schedule (0 of 75 passes on 12-09 had no session in flight). SEL-208''s replay over 204 passes: the table-age rule first fires 2026-12-08T02:42:57Z, 23.9 h before the table went stale, and stale forks fall from 9 to 0 of 40 gates. The hold is writer preference (Courtois, Heymans and Parnas 1971, doi:10.1145/362759.362813); backfilling (Mu''alem and Feitelson 2001) is departed from because a session''s length is unknown at launch.'
+amendment:
+  clause: When the scheduled run is due, and what the pass does while a due run waits
+  text: 'SEL-208 (AD-034 ADDENDUM 35, Amendment 35.1): where dispatch.gate.coverage_map declares record, the scheduled run is also due by the reach table''s age on main''s head (past full_every_s on a pass with no session in flight; past max_age_s it holds new launches in both passes until the run is made), and only while no scheduled run of any outcome is newer than full_every_s; seldon dispatch status shows the table''s age.'
+changes:
+  statement: 'Where a project declares slices, its full suite runs on main on a schedule, not on a task''s change: the dispatcher''s pass runs `dispatch.gate_command` in a detached checkout of main''s head (call site `scheduled`, one `gate_run` record) when `dispatch.gate.full_every_s` has passed since the newest full gate on record, on a pass with no session in flight and nothing eligible to launch, and before a launch once `dispatch.gate.full_overdue_s` has passed; `seldon gate main` runs it by hand; `seldon dispatch status` shows the newest full gate''s time and age against both thresholds; the pass''s call never raises; an error other than a busy checkout or a configuration error is recorded as `gate_scheduled_error` and printed, and a configuration error (a checkout the scheduled run did not create) is recorded once per episode as `gate_scheduled_error` with `refused: true` and counted in the stuck streak until a scheduled run starts. Where the project''s `dispatch.gate.coverage_map` declares `record`, a scheduled run whose gate passed then re-records the reach table in the same checkout (one pytest process per test file, as `record` says) and commits it on main as its own record commit; a red or timed-out gate writes no table; a test file in error or whose tests fail is recorded again up to `record.retries` times; a recording that crosses `record.wall_ceiling_s`, or leaves a test file in error after its retries, writes none, while a test file whose tests still fail keeps its newest row and is named in the record; a main whose tree is the recorded tree but for the table records nothing; and each outcome is one `gate_reach_recorded` record (`recorded`, `current` or `not_recorded` with its reason). Where `record` is declared, the scheduled run is also due by the reach table''s age, read on the planner''s clock (the commit time of main''s head less the commit time of the commit the table was recorded on; a table that is missing, unreadable or whose commit dates cannot be read counts as past `max_age_s`), and only while no scheduled run of any outcome is newer than `full_every_s`: past `full_every_s`, on a pass with no session in flight whether or not a task is eligible; past `coverage_map.max_age_s`, likewise, and until that run has been made both passes launch nothing new (one hold, in the launch gate both passes read, printed on every held pass and recorded as one `dispatch_refused` with reason `scheduled_run_held` per episode), so the lanes empty and the run starts; `seldon dispatch status` shows the table''s recorded commit and age beside the full gate''s. The cadence never promotes a task''s gate'
+  consumer:
+  - cc_tasks/2026-11-27_SEL-055_the_gate_runs_what_a_change_can_break_and_no_queue_waits_an_hour_for_a_one_line_change.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/dispatch_gate.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/gate.py
+  - tests/test_sel055_scheduled_gate.py
+  - cc_tasks/2026-11-28_SEL-062_the_dispatchers_limits_passes_and_merge_evidence_hold_what_their_rulings_say.md
+  - tests/test_sel062_part_b.py
+  - cc_tasks/2026-11-29_SEL-070_launch_premise_waits_lane_slots_desktop_deletions_and_the_guards_residual_spellings_hold_what_their_rulings_say.md
+  - tests/test_sel070_part_a.py
+  - cc_tasks/2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current.md
+  - seldon/core/gate_reach.py
+  - tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py
+  - cc_tasks/2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight.md
+  - tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py
+written_by: seldon decision 0.1.0
+provisional_id: c834140ecb1c0ccc6ea69df4b32277c18a274791fc985749ec9acd579f0fc649
