@@ -71,7 +71,7 @@ operator's own `git rm` included, and that deletion is the operator's authority 
 
 **Drafts.** A gated design note with no passing prior-art verdict for its bytes is committed with
 `draft:` in the subject (`desktop: draft: design: <name>`), which the commit-msg hook admits
-(AD-036 ADDENDUM 05). Verification is not run here: it costs library searches, and registration
+(AD-036 ADDENDUM 05). Verification is not run here: it costs graph searches, and registration
 runs it for the notes a task names (SEL-006). The return says which notes went in as drafts and the
 command that clears each.
 """

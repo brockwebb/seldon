@@ -1,7 +1,7 @@
 """`seldon prior-art`: search the prior art and verify a note's receipts (AD-036).
 
     seldon prior-art search --internal "<query>" [--root NAME ...] [--top N] [--note N] [--project DIR] [--json]
-    seldon prior-art search --library "<query>" [--graph NAME ...] [--project DIR] [--json]
+    seldon prior-art search --graphs "<query>" [--graph NAME ...] [--project DIR] [--json]
     seldon prior-art verify docs/design/<note>.md [--no-record] [--project DIR] [--json]
 
 `search` prints receipts in AD-036-R1's form, ready to paste under `### Internal` or
@@ -50,13 +50,16 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
     premise 3), and the log goes to its repository (AD-036-R10). `project_dir` is an explicit project; without one
     the note's repository, else the project at or above `cwd` (default: the working directory).
 
-    Library arm (AD-036-R25, R26): without `graphs`, the project's own graphs first, then the shared list less the
+    Graph arm (`graphs`; the "library" arm before AD-036-R59, a name `run_search` refuses) (AD-036-R25, R26): without
+    `graphs`, the project's own graphs first, then the shared list less the
     referenced project's own; `not_searched` names what was left out and why. `graphs` names exactly the graphs to
     search instead: a graph of this project's by its name, or another project's as `<repository>/<graph>`."""
     project_dir, note = _resolve(project_dir, note, Path(cwd or Path.cwd()))
     config = config if config is not None else load_project_config(project_dir)
     s = pa.settings(project_dir, config)
     before = pa.append_state(project_dir, [s.log])
+    if arm == pa.LEGACY_GRAPHS_KEY:
+        raise pa.PriorArtError(pa.LIBRARY_FLAG_REFUSED)
     started = time.monotonic()
     if arm == "internal":
         tool = pa.Internal(s)
@@ -79,7 +82,7 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
             # after the design tier's, which is left exactly as it was. Absent `record_include`, no key is added.
             rec = record_search(s, query, roots, n, exclude)
             out["record"] = {k: v for k, v in rec.items() if k not in ("hits", "tool")}
-    elif arm == "library":
+    elif arm == pa.GRAPHS_ARM:
         # AD-036-R21 (SEL-036): one receipt per graph that answered. AD-036-R25 (SEL-039): the project's own graphs
         # first, then the shared list less the referenced project's own; or exactly the graphs the call names.
         tool = pa.Libraries(s, graphs or None)
@@ -89,14 +92,14 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
             tool.close()
         answered = [r for r in results if not r.get("error")]
         if not answered:
-            raise pa.PriorArtError("no library graph answered: "
+            raise pa.PriorArtError("no graph answered: "
                                    + "; ".join(f"{r['graph']}: {r['error']}" for r in results))
         searched = []
         for res in results:
             origin = res.get("origin")
             if res.get("error"):
                 searched.append({"graph": res["graph"], "origin": origin, "error": res["error"]})
-                pa.log_query(s, {"arm": "library", "purpose": "search", "query": query, "graph": res["graph"],
+                pa.log_query(s, {"arm": pa.GRAPHS_ARM, "purpose": "search", "query": query, "graph": res["graph"],
                                  "origin": origin, "error": res["error"][:300]})
                 continue
             searched.append({"graph": res["graph"], "origin": origin, "release": res["release"],
@@ -106,7 +109,7 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
                              "top": [{"doc_id": h["doc_id"], "rows": [r["receipt"]["row_id"] for r in h["rows"]],
                                       "text": h["rows"][0]["text"][:200] if h["rows"] else ""}
                                      for h in res["hits"]]})
-            pa.log_query(s, {"arm": "library", "purpose": "search", "query": query, "graph": res["graph"],
+            pa.log_query(s, {"arm": pa.GRAPHS_ARM, "purpose": "search", "query": query, "graph": res["graph"],
                              "origin": origin, "release": res["release"], "sha256": res["sha256"],
                              "release_sealed": res.get("release_sealed"), "rows": len(res["rows"])})
         first = answered[0]
@@ -193,10 +196,12 @@ def prior_art_group():
 @prior_art_group.command("search")
 @click.argument("query")
 @click.option("--internal", "arm", flag_value="internal", help="The operator's own repositories.")
-@click.option("--library", "arm", flag_value="library",
-              help="The library graphs: the project's own first, then the shared list (AD-036-R25).")
+@click.option(pa.GRAPHS_FLAG, "arm", flag_value=pa.GRAPHS_ARM,
+              help="The graphs' built indexes: the project's own first, then the shared list (AD-036-R25, R59).")
+# AD-036-R59: the old flag is kept only to refuse it in one line naming the new one; it is not shown in --help.
+@click.option("--library", "old_library", is_flag=True, hidden=True)
 @click.option("--graph", "graphs", multiple=True,
-              help="Library arm: search exactly this graph instead (repeatable): one of the project's graphs by name, "
+              help="Graph arm: search exactly this graph instead (repeatable): one of the project's graphs by name, "
                    "or another project's as <repository>/<graph> (AD-036-R26).")
 @click.option("--root", "roots", multiple=True, help="Internal arm: only these roots.")
 @click.option("--top", type=int, default=None, help="Hits to print (default: config top_n).")
@@ -206,12 +211,14 @@ def prior_art_group():
               help="The project whose evidence this search is (default: the note's repository, else the project at "
                    "or above the working directory). Its log gets the line, and the commit (AD-036-R10).")
 @click.option("--json", "as_json", is_flag=True, help="Print the full result as JSON.")
-def search_command(query, arm, graphs, roots, top, note, project, as_json):
+def search_command(query, arm, old_library, graphs, roots, top, note, project, as_json):
     """Run QUERY on one arm; print receipts to paste into a note's `## Prior art` section."""
+    if old_library:
+        raise click.UsageError(pa.LIBRARY_FLAG_REFUSED)
     if arm is None:
-        raise click.UsageError("choose --internal or --library")
-    if graphs and arm != "library":
-        raise click.UsageError("--graph names a library graph; use it with --library")
+        raise click.UsageError(f"choose --internal or {pa.GRAPHS_FLAG}")
+    if graphs and arm != pa.GRAPHS_ARM:
+        raise click.UsageError(f"--graph names a graph; use it with {pa.GRAPHS_FLAG}")
     try:
         out = run_search(arm, query, roots, top, project, note=note, graphs=tuple(graphs))
     except (pa.PriorArtError, FileNotFoundError) as exc:
@@ -228,6 +235,7 @@ def search_command(query, arm, graphs, roots, top, note, project, as_json):
         for h in out["top"]:
             click.echo(f"  {h['score']:>8.3f}  {h['root']}:{h['cite']}  (lines {h['lines']})")
     else:
+        # A result without `graphs` predates AD-036-R21, when the one graph was squiddy's `library` (its name, kept).
         for g in out.get("graphs") or [{"graph": "library", **out}]:
             origin = f" ({g['origin']})" if g.get("origin") else ""
             if g.get("error"):

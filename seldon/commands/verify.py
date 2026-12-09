@@ -364,7 +364,7 @@ def check_prior_art(project_dir: Path, config: dict) -> CheckResult:
 
     `seldon verify` is the commit gate (CLAUDE.md: run it before committing), so this is where a
     note without receipts is refused at commit. The check reads verdicts; it does not run them,
-    because a verification re-runs library searches (seconds each) and `verify` must stay cheap.
+    because a verification re-runs graph searches (seconds each) and `verify` must stay cheap.
     `--fix` runs `seldon prior-art verify` on each note that has no verdict for its bytes.
 
     A project with no `prior_art:` block passes and says so: the gate is per project.
@@ -406,7 +406,7 @@ def check_prior_art(project_dir: Path, config: dict) -> CheckResult:
 
 def check_own_graphs(project_dir: Path, config: dict) -> CheckResult:
     """AD-036-R27 (SEL-039): warn when the project has a `prior_art:` block and a graph directory of its own, and the
-    prior-art library arm can read none of its own graphs (a served export and a served index), so its library searches
+    prior-art graph arm can read none of its own graphs (a served export and a served index), so its graph searches
     never reach its own literature. A warning, never a failure, as a missing decision register is (AD-033-R13):
     building a graph's index is the project's own act. A malformed prior_art block is check 16's to fail."""
     from seldon.core import prior_art as pa
@@ -418,7 +418,7 @@ def check_own_graphs(project_dir: Path, config: dict) -> CheckResult:
         return CheckResult(name=name, symbol="warn", summary=f"not checked: the prior_art block: {str(exc)[:200]}")
     if notice is None:
         return CheckResult(name=name, symbol="pass",
-                           summary="the library arm reads this project's own graphs first, or it has none "
+                           summary="the graph arm reads this project's own graphs first, or it has none "
                                    "(AD-036-R25)")
     return CheckResult(name=name, symbol="warn", summary=notice[:300], details=[notice])
 

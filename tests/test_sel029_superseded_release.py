@@ -79,7 +79,7 @@ def _body(rows: str, proj, sha=OLD_SHA, release="library_graph_20261105_sq114_a_
 
 
 def _lib(v):
-    (r,) = [r for r in v.receipts if r.kind == "library"]
+    (r,) = [r for r in v.receipts if r.kind == "graph"]
     return r
 
 
@@ -96,7 +96,7 @@ def test_a_receipt_against_a_removed_release_passes_superseded_when_the_served_r
     assert "served.json" in r.detail and "is not on disk" in r.detail, "names the release and why the named one failed"
     assert v.verdict == "pass", v.problems
     payload = v.as_payload()
-    (lr,) = [x for x in payload["receipts"] if x["kind"] == "library"]
+    (lr,) = [x for x in payload["receipts"] if x["kind"] == "graph"]
     assert lr["verified_against"]["release"] == "served.json", "the ledger carries the resolution"
     assert note.read_bytes() == before, "a superseded receipt is not rewritten in the note"
 

@@ -102,7 +102,7 @@ _AUDIT_ONLY_EVENT_TYPES = frozenset(
         "prior_art_work_filed",
         "prior_art_work_refused",
         "prior_art_work_exhausted",
-        # SEL-130 (AD-036-R47): what the library look at registration showed a task; `seldon go` reads it.
+        # SEL-130 (AD-036-R47): what the graph look at registration showed a task; `seldon go` reads it.
         "filing_look_listed",
         # SEL-034 (AD-038-R25) and SEL-096 (AD-040-R4): a kept session's lines were discarded. The record projects
         # nothing itself; under `common_dir` replay applies it by skipping the lines it withdraws (`withdrawn_ids`).

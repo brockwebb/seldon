@@ -206,14 +206,14 @@ def test_a_library_row_the_query_does_not_return_fails(proj):
     s = _settings(proj)
     v = pa.verify_note(_note(proj, "AD-099_x.md", _good_body(proj, rows="lesson:y#p9:9:0-1")), s,
                        library=StubLibrary())
-    assert [r.status for r in v.receipts if r.kind == "library"] == [pa.ID_NOT_RETURNED]
+    assert [r.status for r in v.receipts if r.kind == "graph"] == [pa.ID_NOT_RETURNED]
 
 
 def test_a_library_receipt_for_another_release_is_release_unavailable(proj):
     s = _settings(proj)
     v = pa.verify_note(_note(proj, "AD-099_x.md", _good_body(proj)), s,
                        library=StubLibrary(sha="b" * 64))
-    assert [r.status for r in v.receipts if r.kind == "library"] == [pa.RELEASE_UNAVAILABLE]
+    assert [r.status for r in v.receipts if r.kind == "graph"] == [pa.RELEASE_UNAVAILABLE]
 
 
 def test_one_library_query_cited_twice_runs_once(proj):
@@ -411,7 +411,7 @@ def test_verification_logs_every_query(proj):
     s = _settings(proj)
     pa.verify_note(_note(proj, "AD-099_x.md", _good_body(proj)), s, library=StubLibrary())
     rows = [json.loads(x) for x in s.log.read_text().splitlines()]
-    assert {r["arm"] for r in rows} == {"internal", "library"}
+    assert {r["arm"] for r in rows} == {"internal", "graphs"}
     assert all(r["purpose"] == "verify" and r["tool"] == pa.TOOL_VERSION for r in rows)
 
 

@@ -186,7 +186,7 @@ def test_a_fix_task_on_a_subject_the_library_holds_prints_a_library_hit_and_is_l
     _set_look(held_family, command=_fake_look(tmp_path, f"print(json.dumps({hit!r}), flush=True)\n"), timeout_s=30)
     out = seldon_cc_register(TASK, project_dir=str(d))
     assert out.startswith("Registered:"), out
-    assert "Library: 1 hit(s)" in out and "rfc8493#b170:1-9" in out, out
+    assert "Graphs: 1 hit(s)" in out and "rfc8493#b170:1-9" in out, out
     assert "**Prior art:**" in out                                      # the line a filer adds to say why
     section = G._get_prior_art_backlog_section(str(d))
     assert section is not None and TASK in section, section
@@ -215,7 +215,7 @@ def test_registration_is_not_refused_when_the_look_times_out_and_says_so(held_fa
     _set_look(held_family, command=_fake_look(tmp_path, "time.sleep(30)\n"), timeout_s=1)
     out = seldon_cc_register(TASK, project_dir=str(d))
     assert out.startswith("Registered:"), out
-    assert "Library: timed out after 1 s" in out and "prior_art.filing_look.timeout_s" in out, out
+    assert "Graphs: timed out after 1 s" in out and "prior_art.filing_look.timeout_s" in out, out
 
 
 def test_a_look_that_timed_out_keeps_the_graphs_that_answered_and_names_the_ones_dropped(tmp_path):
@@ -266,7 +266,7 @@ def test_a_project_with_no_served_graph_is_told_so_without_a_child_process(tmp_p
     calls = []
     monkeypatch.setattr(FL, "run", lambda *a, **k: calls.append(a))
     res, text = FL.look(r["dir"], r["config"], "# SEL-T: a fix\n")
-    assert calls == [] and res["not_searched"] and text.startswith("Library: not searched (no library graph")
+    assert calls == [] and res["not_searched"] and text.startswith("Graphs: not searched (no graph")
     assert "failed" not in text
 
 

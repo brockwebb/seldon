@@ -1,13 +1,13 @@
-"""The look at filing (SEL-130, AD-036-R47): registration runs the library arm on the task's subject, bounded, and prints
+"""The look at filing (SEL-130, AD-036-R47): registration runs the graph arm on the task's subject, bounded, and prints
 the hits beside recall. Nothing is refused for what it finds or for not finishing.
 
 **Why here.** AD-036 ADDENDUM 25, ruling 5, from the operator's words of 2026-12-03 22:18 and 22:35 EST: one principle,
 look before a design and before a fix, "the adopt before create". Recall (RECALL-001) already puts the repositories'
-own history in front of whoever files. The library arm (AD-036-R3, R25: the project's own graphs, then the shared list)
+own history in front of whoever files. The graph arm (AD-036-R3, R25: the project's own graphs, then the shared list)
 was run only by a person writing a design note, so a fix was never shown the literature at filing
 (`docs/evidence/sel130/cause.md`, "the look at filing").
 
-**The bound.** One library query took 48.7 s on factory-kg and the shared library (FCT-14), 28 to 29 s per graph in
+**The bound.** One graph-arm query took 48.7 s on factory-kg and the shared library (FCT-14), 28 to 29 s per graph in
 SEL-121. Registration must stay usable, so the arm runs in a child process under `prior_art.filing_look.timeout_s`. The
 child prints one JSON line per graph as that graph answers, so a timeout keeps the graphs that answered and names the
 ones it dropped; it never keeps part of one graph. Prior art: a deadline on a remote call that returns partial results
@@ -20,7 +20,7 @@ listed in `seldon go`'s `## Prior-art backlog`, beside the notes without a passi
 
 The worker (`python -m seldon.core.filing_look`) reads `{project_dir, query, k}` as JSON on stdin and prints a line per
 graph: `{graph, origin, release, sha256, hits: [{doc_id, row, text}]}` or `{graph, origin, error}`, then
-`{"done": true}`. `prior_art.filing_look.command` replaces it (tests stand a script in for the library).
+`{"done": true}`. `prior_art.filing_look.command` replaces it (tests stand a script in for the graph arm).
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ CONFIG_KEY = "filing_look"
 #: (FCT-14, 2026-12-03) and 28 s per graph in SEL-121; 60 s lets a two-graph search answer its first graph on a
 #: loaded machine, and drops the rest by name. Registration's own bounded verify (600 s) is the slower step.
 TIMEOUT_S_DEFAULT = 60
-#: Hits printed per graph; the arm returns `library.k` (20) documents, and a filer reads the top few.
+#: Hits printed per graph; the arm returns `graphs.k` (20) documents, and a filer reads the top few.
 HITS_SHOWN_DEFAULT = 3
 #: The task header that says why a filer goes ahead against a printed hit (AD-036-R47).
 WHY_HEADER = "Prior art"
@@ -164,20 +164,20 @@ def hits(res: dict) -> list:
 
 
 def render(res: dict, look: dict) -> str:
-    """The registration output's `Library:` block."""
+    """The registration output's `Graphs:` block (`Library:` before AD-036-R59)."""
     found = hits(res)
     lines = []
     if res.get("timed_out"):
-        lines.append(f"Library: timed out after {look['timeout_s']} s (prior_art.{CONFIG_KEY}.timeout_s); "
+        lines.append(f"Graphs: timed out after {look['timeout_s']} s (prior_art.{CONFIG_KEY}.timeout_s); "
                      f"not searched: {', '.join(res['dropped']) or 'none'}; registration goes on (AD-036-R47).")
     if res.get("not_searched"):
-        lines.append(f"Library: not searched ({res['not_searched']}; AD-036-R47).")
+        lines.append(f"Graphs: not searched ({res['not_searched']}; AD-036-R47).")
     if res.get("error"):
-        lines.append(f"Library: the look failed ({res['error']}); registration goes on (AD-036-R47).")
+        lines.append(f"Graphs: the look failed ({res['error']}); registration goes on (AD-036-R47).")
     errors = [f"{a['graph']}: {a['error']}" for a in res.get("answered") or [] if a.get("error")]
     if found:
         graphs = sorted({h["graph"] for h in found})
-        lines.append(f"Library: {len(found)} hit(s) for \"{res['query']}\" from {', '.join(graphs)} "
+        lines.append(f"Graphs: {len(found)} hit(s) for \"{res['query']}\" from {', '.join(graphs)} "
                      f"({res['seconds']} s):")
         for h in found:
             text = " ".join((h.get("text") or "").split())[:TEXT_SHOWN]
@@ -185,7 +185,7 @@ def render(res: dict, look: dict) -> str:
         lines.append(f"  Going ahead against these? Say why in one `**{WHY_HEADER}:**` line of the task. Nothing is "
                      f"refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).")
     elif not res.get("timed_out") and not res.get("error") and not res.get("not_searched"):
-        lines.append(f"Library: no hit for \"{res['query']}\" ({res['seconds']} s).")
+        lines.append(f"Graphs: no hit for \"{res['query']}\" ({res['seconds']} s).")
     if errors:
         lines.append("  graphs that could not answer: " + "; ".join(errors))
     return "\n".join(lines)
@@ -215,7 +215,7 @@ def look(project_dir: Path, config: dict, task_text: str) -> Optional[tuple[dict
     names, skipped = graphs_to_search(Path(project_dir), config)
     if not names and not look_cfg["command"]:
         res = {"query": query, "answered": [], "dropped": [], "timed_out": False, "seconds": 0.0, "error": None,
-               "not_searched": "no library graph with a served export: "
+               "not_searched": "no graph with a served export: "
                                + ("; ".join(f"{g['name']}: {' '.join(str(g['why']).split())[:160]}" for g in skipped)
                                   or "none declared")}
         return res, render(res, look_cfg)

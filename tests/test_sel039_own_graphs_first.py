@@ -166,7 +166,7 @@ def test_seldons_own_search_still_returns_seldon_biblio_and_the_squiddy_library(
 
 
 def test_a_search_returns_own_rows_first_and_no_row_from_the_referenced_projects_bibliography(machine):
-    out = cmd.run_search("library", "dense gas dispersion", project_dir=machine["hazbrief"])
+    out = cmd.run_search("graphs", "dense gas dispersion", project_dir=machine["hazbrief"])
     assert [g["graph"] for g in out["graphs"]] == ["hazbrief-corpus", "library"]
     assert [g["origin"] for g in out["graphs"]] == ["own", "shared"]
     assert out["top"][0]["doc_id"] == "hazbrief-corpus-doc"
@@ -180,7 +180,7 @@ def test_a_search_returns_own_rows_first_and_no_row_from_the_referenced_projects
 
 
 def test_seldons_search_receipts_name_seldon_biblio_and_the_library(machine):
-    out = cmd.run_search("library", "suspect link", project_dir=machine["seldon"])
+    out = cmd.run_search("graphs", "suspect link", project_dir=machine["seldon"])
     assert [g["graph"] for g in out["graphs"]] == ["seldon-biblio", "library"]
     assert "| graph seldon-biblio |" in out["receipts"][0]
 
@@ -257,7 +257,7 @@ def test_every_receipt_written_before_r25_still_verifies_in_the_graph_it_names(m
             + "\n### Internal\n\n- internal receipt: query \"x\" | repo seldon@" + "0" * 40 + " | hits none\n")
     s = _settings(machine["hazbrief"])
     v = pa.verify_note(_note(machine["hazbrief"], body), s)
-    lib = [r for r in v.receipts if r.kind == "library"]
+    lib = [r for r in v.receipts if r.kind == "graph"]
     assert [r.status for r in lib] == [pa.PASS] * 4, [(r.graph, r.status, r.detail) for r in lib]
     by = {b.name: b.calls for b in StubLibrary.built}
     assert by["seldon-biblio"] == ["q seldon-biblio"]
@@ -266,13 +266,13 @@ def test_every_receipt_written_before_r25_still_verifies_in_the_graph_it_names(m
 
 
 def test_naming_the_referenced_projects_graph_on_the_call_searches_it_and_the_receipt_says_which(machine):
-    out = cmd.run_search("library", "q", project_dir=machine["hazbrief"], graphs=("seldon-biblio",))
+    out = cmd.run_search("graphs", "q", project_dir=machine["hazbrief"], graphs=("seldon-biblio",))
     assert [(g["graph"], g["origin"]) for g in out["graphs"]] == [("seldon-biblio", "named")]
     assert "| graph seldon-biblio |" in out["receipts"][0]
 
 
 def test_naming_another_projects_graph_searches_it_and_its_receipt_names_the_repository(machine, tmp_path):
-    out = cmd.run_search("library", "q", project_dir=machine["seldon"], graphs=("other/othergraph",))
+    out = cmd.run_search("graphs", "q", project_dir=machine["seldon"], graphs=("other/othergraph",))
     assert [(g["graph"], g["origin"]) for g in out["graphs"]] == [("other/othergraph", "named")]
     line = out["receipts"][0]
     assert "| graph other/othergraph |" in line
@@ -285,11 +285,11 @@ def test_naming_another_projects_graph_searches_it_and_its_receipt_names_the_rep
     r = pa.parse_note(note).subsections["External"][0]
     assert r.graph == "other/othergraph" and r.error is None
     v = pa.verify_note(note, _settings(machine["seldon"]))
-    assert [x.status for x in v.receipts if x.kind == "library"] == [pa.PASS]
+    assert [x.status for x in v.receipts if x.kind == "graph"] == [pa.PASS]
 
 
 def test_a_qualified_name_naming_ones_own_graph_is_receipted_by_its_own_name(machine):
-    out = cmd.run_search("library", "q", project_dir=machine["hazbrief"], graphs=("hazbrief/hazbrief-corpus",))
+    out = cmd.run_search("graphs", "q", project_dir=machine["hazbrief"], graphs=("hazbrief/hazbrief-corpus",))
     assert "| graph hazbrief-corpus |" in out["receipts"][0]
 
 

@@ -60,7 +60,7 @@ def _run_cli(monkeypatch, sealed):
                        "release_sealed": sealed, "total_hits": 1, "receipt": "- library receipt: RECEIPT-LINE",
                        "top": []}]}
     monkeypatch.setattr(cmd, "run_search", lambda *a, **k: out)
-    return CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--library"])
+    return CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--graphs"])
 
 
 def test_cli_flags_an_unsealed_release_and_still_prints_the_receipt(monkeypatch):

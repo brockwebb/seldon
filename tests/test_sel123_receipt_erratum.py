@@ -58,7 +58,7 @@ def test_sel123_the_family_fails_without_an_erratum(proj):
     _family(proj)
     v = _verify(proj)
     assert v.verdict == "fail"
-    assert any(p.startswith(f"{ADD}:{BAD_LINE} library receipt malformed") for p in v.problems), v.problems
+    assert any(p.startswith(f"{ADD}:{BAD_LINE} graph receipt malformed") for p in v.problems), v.problems
     assert v.as_payload()["substitutions"] == []
 
 
@@ -104,7 +104,7 @@ def test_sel123_a_correction_whose_sha256_is_not_the_members_fails_with_that_rea
     mine = [p for p in v.problems if p.startswith(f"{ERR}:5 receipt correction")]
     assert mine and "sha256" in mine[0] and "is not the member's" in mine[0], v.problems
     # The original line is judged as itself: a refused correction substitutes nothing.
-    assert any(p.startswith(f"{ADD}:{BAD_LINE} library receipt malformed") for p in v.problems)
+    assert any(p.startswith(f"{ADD}:{BAD_LINE} graph receipt malformed") for p in v.problems)
     assert v.as_payload()["substitutions"] == []
 
 
@@ -129,7 +129,7 @@ def test_sel123_a_correction_of_a_line_in_the_erratum_itself_fails(proj):
     assert v.verdict == "fail"
     assert any("names a line of the erratum that carries it" in p for p in v.problems), v.problems
     # The other bad line is still bad: nothing was substituted.
-    assert any(p.startswith(f"{ADD}:{BAD_LINE} library receipt malformed") for p in v.problems)
+    assert any(p.startswith(f"{ADD}:{BAD_LINE} graph receipt malformed") for p in v.problems)
     assert add.read_text() == ADD_BODY
 
 
@@ -158,7 +158,7 @@ def test_sel123_a_correction_naming_no_member_or_a_line_twice_or_malformed_fails
     assert f"{ERR}:7 receipt correction: {ADD}:{BAD_LINE} is corrected more than once" in text
     assert f"{ERR}:8 receipt correction malformed" in text
     # A corrected receipt outside R1's grammar is malformed like any receipt: no second parser.
-    assert f"{ERR}:9 library receipt malformed" in text
+    assert f"{ERR}:9 graph receipt malformed" in text
     assert [s["line"] for s in v.as_payload()["substitutions"]] == [BAD_LINE - 1]
 
 
@@ -167,7 +167,7 @@ def test_sel123_a_malformed_corrected_receipt_fails_as_a_receipt(proj):
     _erratum(proj, _correction(ADD, BAD_LINE, _sha(add), receipt="library receipt: rows none"))
     v = _verify(proj)
     assert v.verdict == "fail"
-    assert any(p.startswith(f"{ERR}:5 library receipt malformed") for p in v.problems), v.problems
+    assert any(p.startswith(f"{ERR}:5 graph receipt malformed") for p in v.problems), v.problems
 
 
 def test_sel123_a_receipt_correction_line_is_never_read_as_a_receipt(proj):

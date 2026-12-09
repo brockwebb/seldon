@@ -1872,7 +1872,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         recall_mod.record_listed(project_dir, found, task_id=artifact_id, source_file=rel_path, actor=actor,
                                  session_id=session_id)
         recall_text = recall_mod.render(found)
-    # SEL-130 (AD-036-R47, ADDENDUM 25 ruling 5): the look at filing. The library arm on the task's subject, bounded
+    # SEL-130 (AD-036-R47, ADDENDUM 25 ruling 5): the look at filing. The graph arm on the task's subject, bounded
     # (`prior_art.filing_look.timeout_s`), printed beside recall and recorded (`filing_look_listed`) so `seldon go` can
     # list a task filed against hits with no `**Prior art:**` line. Refuses nothing; a timeout is said. A filing is a
     # report that designs and fixes nothing, so it is not looked for, as it gets no recall.
@@ -1912,7 +1912,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         say("")
         say(reference_text)
     return {"artifact_id": artifact_id, "name": name, "rel_path": rel_path, "recall": recall_text,
-            "library_look": look_text, "reference_class": reference_text,
+            "graphs_look": look_text, "reference_class": reference_text,
             "description": description, "existing": False, "rulings": matches,
             "edges_written": written, "warning": warning, "source_commit": source_commit,
             "after": predecessors, "after_edges": after_edges, "lands": [t["task_id"] for t in lands],

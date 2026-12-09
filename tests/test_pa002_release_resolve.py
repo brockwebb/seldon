@@ -91,7 +91,7 @@ def _body(release: str, sha: str, rows: str, proj) -> str:
 
 
 def _lib_status(v):
-    return [(r.status, r.detail) for r in v.receipts if r.kind == "library"]
+    return [(r.status, r.detail) for r in v.receipts if r.kind == "graph"]
 
 
 def _log(s) -> list[dict]:
@@ -106,7 +106,7 @@ def test_a_receipt_naming_a_present_older_release_verifies(proj):
     assert _lib_status(v) == [(pa.PASS, f"{len(OLD_ROWS)} row(s) returned")]
     assert v.verdict == "pass", v.problems
     assert lib.rebuilds == [sha]
-    lines = [x for x in _log(s) if x.get("arm") == "library" and x.get("purpose") == "verify"]
+    lines = [x for x in _log(s) if x.get("arm") == "graphs" and x.get("purpose") == "verify"]
     ran = [(x["release"], x["sha256"]) for x in lines]
     assert ("old.json", sha) in ran, "the query log names the release the verification ran against"
     old = next(x for x in lines if x["release"] == "old.json")

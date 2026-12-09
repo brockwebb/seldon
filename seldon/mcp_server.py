@@ -1759,8 +1759,8 @@ def seldon_cc_register(
     lines.extend(["", render_rulings(outcome["rulings"], outcome["edges_written"])])
     if outcome.get("recall"):
         lines.extend(["", outcome["recall"]])
-    if outcome.get("library_look"):
-        lines.append(outcome["library_look"])              # SEL-130 (AD-036-R47): the look at filing
+    if outcome.get("graphs_look"):
+        lines.append(outcome["graphs_look"])              # SEL-130 (AD-036-R47): the look at filing
     if outcome.get("reference_class"):
         lines.extend(["", outcome["reference_class"]])     # SEL-066 (factory 9ba1d312)
     return "\n".join(lines)
@@ -1812,8 +1812,8 @@ def seldon_cc_file(
         lines.append(retry_line(out))
     if out.get("recall"):
         lines.extend(["", out["recall"]])
-    if out.get("library_look"):
-        lines.append(out["library_look"])              # SEL-130 (AD-036-R47): the look at filing
+    if out.get("graphs_look"):
+        lines.append(out["graphs_look"])              # SEL-130 (AD-036-R47): the look at filing
     if out.get("reference_class"):
         lines.extend(["", out["reference_class"]])     # SEL-066 (factory 9ba1d312)
     return "\n".join(lines)
@@ -2498,9 +2498,9 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
     """Search the prior art BEFORE writing a design note, and get receipts to paste (AD-036).
 
     `arm` is `internal` (the operator's own repositories: seldon, squiddy, ai-readiness-kg,
-    arnold, icsp_notebook, Wintermute, the 2026-10-03 audit, at their HEAD commits), `library`
-    (the literature: the project's OWN graphs first, then the shared library list; a graph another
-    project owns only when `graphs` names it, AD-036-R25) or `both`. Internal matching is lexical: every
+    arnold, icsp_notebook, Wintermute, the 2026-10-03 audit, at their HEAD commits), `graphs`
+    (the literature in built graph indexes: the project's OWN graphs first, then the shared list; a graph another
+    project owns only when `graphs` names it, AD-036-R25; `library` before AD-036-R59, now refused) or `both`. Internal matching is lexical: every
     query word must occur in one paragraph, so search with a few topic words and run several
     queries. Each receipt line goes, verbatim, under `### Internal` or `### External` of the
     note's `## Prior art` section; a query that found nothing is still a receipt (`hits none`),
@@ -2508,25 +2508,25 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
 
     Args:
         query: A few topic words. No double quotes.
-        arm: internal, library or both.
+        arm: internal, graphs or both.
         project_dir: The project whose evidence this search is; its query log gets the line and the commit
             (AD-036-R10). "." means the note's repository when `note` is given, else the default project.
         top: Hits to show per arm (0: the configured top_n).
         note: The note these receipts are for (absolute, or relative to the default project). It is left out of the
             internal search, and the query is logged in its repository.
-        graphs: Library arm only: search exactly these graphs instead of the project's own and the shared list,
+        graphs: Graph arm only: search exactly these graphs instead of the project's own and the shared list,
             each one of the project's graphs by name or another project's as `<repository>/<graph>`
             (AD-036-R26). Its receipts name the graph.
     """
     from seldon.commands.prior_art import run_search
-    from seldon.core.prior_art import PriorArtError
-    arms = ("internal", "library") if arm == "both" else (arm,)
+    from seldon.core.prior_art import GRAPHS_ARM, PriorArtError
+    arms = ("internal", GRAPHS_ARM) if arm == "both" else (arm,)
     out = []
     for a in arms:
         try:
             r = run_search(a, query, top=top or None, project_dir=None if project_dir == "." else project_dir,
                            note=note or None, cwd=Path(_project_path(".")),
-                           graphs=tuple(graphs or ()) if a == "library" else ())
+                           graphs=tuple(graphs or ()) if a == GRAPHS_ARM else ())
         except (PriorArtError, ValueError) as exc:
             out.append(f"## {a}: error\n{exc}")
             continue
@@ -2535,7 +2535,8 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
             for h in r["top"]:
                 lines.append(f"- {h['root']}:{h['cite']} (lines {h['lines']}, score {h['score']})")
         else:
-            # AD-036-R21: one block per library graph, each with its own release; R25: own first, labelled
+            # AD-036-R21: one block per graph, each with its own release; R25: own first, labelled. A result without
+            # `graphs` predates R21, when the one graph was squiddy's `library` (its name, kept).
             for g in r.get("graphs") or [{"graph": "library", **r}]:
                 origin = f" ({g['origin']})" if g.get("origin") else ""
                 if g.get("error"):

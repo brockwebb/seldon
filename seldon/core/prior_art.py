@@ -1,7 +1,7 @@
 """Prior-art receipts: search, verify, record (AD-036).
 
     seldon prior-art search --internal "<query>"   # the operator's own repositories
-    seldon prior-art search --library "<query>"    # the squiddy library graph, in-process
+    seldon prior-art search --graphs "<query>"     # the built graph indexes, in-process (AD-036-R59)
     seldon prior-art verify docs/design/<note>.md  # re-run every receipt the note carries
 
 **Why this exists.** The rule "search the prior art, internal and external, before writing a
@@ -12,7 +12,7 @@ re-runs a note's receipts to check that each cited hit is really there (AD-036-R
 
 **A receipt is a re-runnable query, not a logged assertion** (reproducible builds: a second party
 re-derives the claim from declared inputs). So every receipt names the exact corpus it ran
-against: a library receipt names the index release and its sha256; an internal receipt names the
+against: a graph receipt names the index release and its sha256; an internal receipt names the
 repository and its commit. Verification re-runs the query against that named corpus and passes the
 receipt only when every cited id or line is in the result. A corpus that is no longer loadable
 fails as `release_unavailable`, naming it.
@@ -20,9 +20,13 @@ fails as `release_unavailable`, naming it.
 **The receipt grammar** (one bullet per receipt, inside `### External` or `### Internal` under a
 `## Prior art` heading; prose around the bullets is allowed and ignored):
 
-    - library receipt: query "<q>" | release <export file> sha256:<64 hex> | rows <row id>, <row id>
+    - graph receipt: query "<q>" | release <export file> sha256:<64 hex> | rows <row id>, <row id>
     - internal receipt: query "<q>" | repo <name>@<40-hex commit> | hits <path>:<line>, <path>:<line>
     - web receipt: url <https://...> | retrieved <YYYY-MM-DD>
+
+**The graph arm was the "library" arm** until AD-036-R59 (SEL-201, operator ruling of 2026-12-05: "Library" names
+one thing, factory's Library). A `library receipt:` line written before it is the same receipt in its old words and
+verifies, for all time, exactly as a `graph receipt:` line does (R60); a search writes only `graph receipt:`.
 
 `rows none` / `hits none` is the receipt of a search that found nothing, which is the only form a
 "no prior art" finding may take (R1). A hit in a file the repository does not track (a gitignored
@@ -48,7 +52,7 @@ addendum's, each receipt's status and the overall verdict (AD-036-R4). `provenan
 kind for statements about the graph that no projection imports, so `seldon governed sync` is
 unchanged. `seldon verify` reads the newest verdict for a note's current hash.
 
-**Dependencies.** The library arm and the ledger write import squiddy lazily; everything else is
+**Dependencies.** The graph arm and the ledger write import squiddy lazily; everything else is
 the standard library, PyYAML and git.
 """
 from __future__ import annotations
@@ -96,11 +100,24 @@ VERDICT_EVENT = "prior_art_verdict"
 
 _HEADING_RE = re.compile(r"^##\s+(?:\d+\.\s*)?Prior art\s*$", re.IGNORECASE)
 _SUB_RE = re.compile(r"^###\s+(External|Internal)\b", re.IGNORECASE)
-_RECEIPT_START_RE = re.compile(r"^\s*[-*]\s+(library|internal|web)\s+receipt:\s*(.*)$",
+#: AD-036-R59, R60 (SEL-201): the graph arm's receipt kind, and the word its receipts were written with before R59.
+#: The reader takes both and parses each to `GRAPH_KIND`; the writer writes only `graph receipt:`. A note is never
+#: rewritten, so the old word is read for all time.
+GRAPH_KIND = "graph"
+LEGACY_GRAPH_KIND = "library"
+#: The query log's `arm` for the graph arm (search and verify), and the `seldon prior-art search` flag that runs it.
+GRAPHS_ARM = "graphs"
+GRAPHS_FLAG = "--graphs"
+#: Where the rename is ruled, named in every refusal of an old name.
+RENAMED_IN = "AD-036-R59, AD-036 ADDENDUM 29"
+#: The one-line refusal of the old flag (or arm name), naming the new one and the ruling.
+LIBRARY_FLAG_REFUSED = (f"--library is renamed {GRAPHS_FLAG} ({RENAMED_IN}): \"Library\" names factory's Library "
+                        f"only; run `seldon prior-art search {GRAPHS_FLAG} \"<query>\"`")
+_RECEIPT_START_RE = re.compile(r"^\s*[-*]\s+(graph|library|internal|web)\s+receipt:\s*(.*)$",
                                re.IGNORECASE)
 _LOOSE_RECEIPT_RE = re.compile(r"^\s*[-*]\s+.*\breceipt\s*:", re.IGNORECASE)
-#: AD-036-R21 (SEL-036): `| graph <name> |` names the library graph a receipt's rows came from. Optional: a receipt
-#: without it names the FIRST graph `prior_art.library.graph` lists, which is the only graph every receipt written
+#: AD-036-R21 (SEL-036): `| graph <name> |` names the graph a receipt's rows came from. Optional: a receipt
+#: without it names the FIRST graph `prior_art.graphs.graph` lists, which is the only graph every receipt written
 #: before R21 could name (squiddy's library), so each of them verifies as it did. AD-036-R26 (SEL-039): another
 #: project's graph, named on a call, is `<repository>/<graph>`, so the name takes one optional `/`.
 _LIB_RE = re.compile(r'^query "([^"]+)" \| (?:graph ([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)?) \| )?'
@@ -116,11 +133,11 @@ _ROW_RE = re.compile(r"^\S+#\S+$|^\S+$")
 #: AD-036-R41 (SEL-123): an erratum's `receipt correction:` line names one receipt line of a committed family member
 #: and carries the receipt to judge in its place. Matched before any receipt pattern, wherever it stands in a file, so
 #: the receipt it carries is never read as a receipt of the section it sits in. The grammar:
-#: `<member path>:<line> sha256:<64 hex> | reason <text> | <library|internal|web> receipt: <R1 body>`; the carried
+#: `<member path>:<line> sha256:<64 hex> | reason <text> | <graph|library|internal|web> receipt: <R1 body>`; the carried
 #: receipt goes through `_parse_receipt`, the one receipt parser.
 _CORRECTION_START_RE = re.compile(r"^\s*[-*]\s+receipt\s+correction\s*:\s*(.*)$", re.IGNORECASE)
 _CORRECTION_RE = re.compile(r"^(\S+):(\d+) sha256:([0-9a-f]{64}) \| reason (.+?) \| "
-                            r"(library|internal|web) receipt:\s*(.*)$", re.IGNORECASE)
+                            r"(graph|library|internal|web) receipt:\s*(.*)$", re.IGNORECASE)
 #: The name markers of an erratum, the one family member a receipt correction is honoured in (AD-036-R41).
 ERRATUM_MARKERS = ("_erratum_", "_ERRATUM_")
 #: A sentence asserting that nothing was found. Allowed only beside a receipt that found nothing.
@@ -192,7 +209,24 @@ class Settings:
     record_roots: tuple = ()
 
 
-_REQUIRED = ("log", "internal_roots", "internal", "library", "gate")
+_REQUIRED = ("log", "internal_roots", "internal", "gate")
+#: AD-036-R61 (SEL-201): the graph arm's config block, `prior_art.graphs`, and its name before R59. A block carries
+#: exactly one of them. The promoted release (SEL-114's pin) requires `library`, so seldon.yaml keeps the old key until
+#: a follow-up switches it once this release is promoted; this release reads either.
+GRAPHS_KEY = "graphs"
+LEGACY_GRAPHS_KEY = "library"
+
+
+def graphs_block(block: dict, where: str) -> dict:
+    """The graph arm's block: `prior_art.graphs`, else `prior_art.library` (AD-036-R61). Both, or neither, refused."""
+    has = [k for k in (GRAPHS_KEY, LEGACY_GRAPHS_KEY) if k in block]
+    if len(has) == 2:
+        raise PriorArtError(f"{where} names both `{GRAPHS_KEY}` and `{LEGACY_GRAPHS_KEY}`: they are one block, the graph "
+                            f"arm's, renamed ({RENAMED_IN}); keep `{GRAPHS_KEY}` only")
+    if not has:
+        raise PriorArtError(f"{where} block missing ['{GRAPHS_KEY}'] (the graph arm's block; `{LEGACY_GRAPHS_KEY}` "
+                            f"before {RENAMED_IN})")
+    return block[has[0]]
 
 #: The key that makes a project's `prior_art:` block a reference (AD-036 ADDENDUM 03).
 REF_KEY = "ref"
@@ -318,7 +352,7 @@ def settings(project_dir: Path, config: dict) -> Settings:
     The block may be a reference (`resolve_block`). Paths then resolve by origin, the rule
     TypeScript's tsconfig `extends` uses ("relative paths found in the configuration file will be
     resolved relative to the configuration file they originated in"), split by what a path names:
-    the CORPUS (internal_roots[].path, library.graph) is the machine's and resolves against the
+    the CORPUS (internal_roots[].path, graphs.graph) is the machine's and resolves against the
     defining file's directory; the PROJECT'S OWN STATE (log, gate.design_dir, gate.baseline,
     gate.verdict_ledger_without_governed) resolves against the project using the block. For a
     block a project defines itself the two directories are the same.
@@ -334,10 +368,12 @@ def settings(project_dir: Path, config: dict) -> Settings:
     missing = [k for k in _REQUIRED if k not in block]
     if missing:
         raise PriorArtError(f"{where} block missing {missing}")
-    internal, library, gate = block["internal"], block["library"], block["gate"]
+    internal, gate = block["internal"], block["gate"]
+    library = graphs_block(block, where)
+    library_key = GRAPHS_KEY if GRAPHS_KEY in block else LEGACY_GRAPHS_KEY
     for name, sub, keys in (("internal", internal, ("default_include", "suffixes", "top_n",
                                                      "max_file_bytes", "bm25")),
-                            ("library", library, ("graph", "k")),
+                            (library_key, library, ("graph", "k")),
                             ("gate", gate, ("design_dir", "baseline", "exempt_globs",
                                             "verdict_ledger_without_governed"))):
         miss = [k for k in keys if k not in (sub or {})]
@@ -359,7 +395,7 @@ def settings(project_dir: Path, config: dict) -> Settings:
         raise PriorArtError(f"prior_art.internal_roots names are not unique: {names}")
     notes: list = []
     roots += portfolio_roots(block, corpus_dir, internal, roots, where, notes)
-    graphs = library_graphs_of(library["graph"], lambda p: at(corpus_dir, p), where)
+    graphs = library_graphs_of(library["graph"], lambda p: at(corpus_dir, p), where, key=f"{library_key}.graph")
     # AD-036-R25: the project's own graphs live in ITS repository, at the primary checkout like every corpus path
     # (ADDENDUM 06: a worktree holds no served export, which is gitignored).
     own_repo = corpus_anchor(project_dir)
@@ -465,8 +501,8 @@ def portfolio_roots(block: dict, corpus_dir: Path, internal: dict, explicit: lis
     return out
 
 
-def library_graphs_of(value, resolve, where: str = "seldon.yaml prior_art", key: str = "library.graph") -> tuple:
-    """`library.graph` (or `own_graphs`) as `((name, path), ...)`: one path, or a list of them searched together
+def library_graphs_of(value, resolve, where: str = "seldon.yaml prior_art", key: str = "graphs.graph") -> tuple:
+    """`graphs.graph` (or `own_graphs`) as `((name, path), ...)`: one path, or a list of them searched together
     (AD-036-R21, R25). A graph's name is its directory's name (`library`, `seldon-biblio`); a receipt names it, so two
     graphs may not share one."""
     paths = [value] if isinstance(value, str) else value
@@ -582,7 +618,7 @@ def library_plan(s: Settings) -> dict:
               + [{"name": n, "path": p, "origin": "shared"} for n, p in shared])
     names = [g["name"] for g in search]
     if len(set(names)) != len(names):
-        raise PriorArtError(f"the library arm's graphs for {s.project_dir} name two graphs with one directory name: "
+        raise PriorArtError(f"the graph arm's graphs for {s.project_dir} name two graphs with one directory name: "
                             + ", ".join(f"{g['name']} ({g['origin']}: {g['path']})" for g in search)
                             + "; a receipt names its graph by that name (AD-036-R21, R25). Declare "
                               "`prior_art.own_graphs` to choose")
@@ -611,8 +647,8 @@ def own_graph_notice(project_dir: Path, config: dict) -> Optional[str]:
         if why is None:
             return None
         lacking.append(f"{name}: {why}")
-    return (f"the project has {len(dirs)} graph(s) of its own and the prior-art library arm can read none, so its "
-            f"library searches never reach its own literature (AD-036-R27): " + "; ".join(lacking))
+    return (f"the project has {len(dirs)} graph(s) of its own and the prior-art graph arm can read none, so its "
+            f"graph searches never reach its own literature (AD-036-R27): " + "; ".join(lacking))
 
 
 def _glob_re(pattern: str) -> re.Pattern:
@@ -990,10 +1026,10 @@ class Library:
             try:
                 from squiddy.config import load_graph
             except ImportError as exc:
-                raise PriorArtError(f"the library arm needs squiddy installed in this interpreter "
+                raise PriorArtError(f"the graph arm needs squiddy installed in this interpreter "
                                     f"(pip install -e <squiddy> --no-deps): {exc}") from exc
             if not self.path.is_dir():
-                raise PriorArtError(f"{RELEASE_UNAVAILABLE}: library graph "
+                raise PriorArtError(f"{RELEASE_UNAVAILABLE}: graph "
                                     f"{self.path} does not exist")
             self._graph = load_graph(str(self.path))
         return self._graph
@@ -1028,9 +1064,9 @@ class Library:
         except SystemExit as exc:
             # squiddy's verbs stop with SystemExit on a graph with no served export (a fresh graph, or a checkout the
             # release was not cut in); that is this graph being unavailable, not the process ending.
-            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: library graph {self.name} has no served index: {exc}") from exc
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: graph {self.name} has no served index: {exc}") from exc
         if res.get("error"):
-            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: library search failed: {res['error']}")
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: graph search failed: {res['error']}")
         index = res.get("index") or {}
         rel = index.get("release") or {}
         # SEL-064 (squiddy SQ-156, DN-063 ADDENDUM 02 R-318; seldon's filing c923eb5a): squiddy serves the index from
@@ -1049,7 +1085,7 @@ class Library:
         """The export file a receipt's `release` names. A release is a file NAME in the exports directory; a name
         carrying a path is refused rather than followed out of it."""
         if not release or Path(release).name != release or release in (".", ".."):
-            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: release {release!r} is not a file name in the library's "
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: release {release!r} is not a file name in the graph's "
                                 f"exports directory")
         return self.exports_dir() / release
 
@@ -1159,7 +1195,7 @@ class Library:
             try:
                 cfg = ix.load_config(graph)
             except ix.NotApplicable as exc:
-                raise PriorArtError(f"the library declares no index ({exc})") from exc
+                raise PriorArtError(f"the graph declares no index ({exc})") from exc
             wd = Path(ix.work_dir(graph, cfg))
             mp = wd / ix.INDEX_MANIFEST
             if not mp.is_file():
@@ -1233,10 +1269,11 @@ class Library:
 
     @staticmethod
     def receipt(result: dict) -> str:
-        """The receipt line, naming the graph its rows came from when the result says (AD-036-R21)."""
+        """The receipt line, naming the graph its rows came from when the result says (AD-036-R21). Always the
+        `graph receipt:` form (AD-036-R60): the old `library receipt:` word is read, never written."""
         rows = ", ".join(result["rows"]) or "none"
         graph = f'graph {result["graph"]} | ' if result.get("graph") else ""
-        return (f'- library receipt: query "{result["query"]}" | {graph}release {result["release"]} '
+        return (f'- {GRAPH_KIND} receipt: query "{result["query"]}" | {graph}release {result["release"]} '
                 f'sha256:{result["sha256"]} | rows {rows}')
 
 
@@ -1294,7 +1331,7 @@ class Libraries:
             return name, reach[name]
         known = sorted(set(reach) | set(self.libs))
         if "/" not in name:
-            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: the receipt names library graph {name!r}, which is not one of "
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: the receipt names graph {name!r}, which is not one of "
                                 f"this project's graphs ({known}); another project's graph is named "
                                 f"`<repository>/<graph>` (AD-036-R26)")
         parts = name.split("/")
@@ -1307,7 +1344,7 @@ class Libraries:
             if p == path:
                 return n, p
         if not (path / GRAPH_FILE).is_file():
-            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: library graph {name!r} names {path}, which holds no "
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: graph {name!r} names {path}, which holds no "
                                 f"{GRAPH_FILE} (AD-036-R26)")
         return name, path
 
@@ -1480,7 +1517,7 @@ def _release_rows(graph, sha256: str, unavailable: str) -> dict:
     try:
         cfg = ix.load_config(graph)
     except ix.NotApplicable as exc:
-        raise PriorArtError(f"{unavailable}: the library declares no index ({exc})") from exc
+        raise PriorArtError(f"{unavailable}: the graph declares no index ({exc})") from exc
     if ix.units_source(cfg) == ix.UNITS_LEDGER_NODES:
         raise PriorArtError(f"{unavailable}: an index over ledger nodes depends on the ledger at the release, which "
                             f"this rebuild does not replay")
@@ -1845,7 +1882,7 @@ def commit_leftovers(project_dir: Path, config: dict) -> dict:
 @dataclass
 class Receipt:
     section: str             # External | Internal
-    kind: str                # library | internal | web | unknown
+    kind: str                # graph | internal | web | unknown (`library receipt:` parses to graph, R60)
     line: int                # 1-based line in its file
     source: str              # the file it was read from (note or addendum)
     raw: str
@@ -1874,7 +1911,7 @@ class Receipt:
 
     @property
     def empty(self) -> bool:
-        return self.kind in ("library", "internal") and not (self.rows or self.hits)
+        return self.kind in (GRAPH_KIND, "internal") and not (self.rows or self.hits)
 
     def as_dict(self) -> dict:
         return {k: v for k, v in self.__dict__.items() if v not in (None, [], "")}
@@ -1906,9 +1943,12 @@ class Correction:
 
 
 def _parse_receipt(section: str, kind: str, body: str, line: int, source: str, raw: str) -> Receipt:
-    r = Receipt(section=section, kind=kind.lower(), line=line, source=source, raw=raw.strip())
+    kind = kind.lower()
+    # AD-036-R60: the old word names the same receipt; `raw` keeps the words it was written in.
+    r = Receipt(section=section, kind=GRAPH_KIND if kind == LEGACY_GRAPH_KIND else kind, line=line, source=source,
+                raw=raw.strip())
     body = body.strip()
-    if r.kind == "library":
+    if r.kind == GRAPH_KIND:
         m = _LIB_RE.match(body)
         if not m:
             r.error = ('expected: query "<q>" | [graph <name> | ]release <file> sha256:<64 hex> | rows <id>, ... '
@@ -1956,7 +1996,7 @@ def _parse_correction(body: str, line: int, source: str, raw: str) -> Correction
     m = _CORRECTION_RE.match(body.strip())
     if not m:
         c.error = ("expected: <member path>:<line> sha256:<64 hex> | reason <text> | "
-                   "<library|internal|web> receipt: <receipt>")
+                   "<graph|internal|web> receipt: <receipt>")
         return c
     c.member, target, c.sha256, c.reason, kind, rbody = m.groups()
     c.target_line, c.reason = int(target), c.reason.strip()
@@ -2003,8 +2043,8 @@ def parse_note(path: Path, display: str | None = None) -> Parsed:
                                                        out.path, line))
         elif _LOOSE_RECEIPT_RE.match(line):
             r = Receipt(section=sub, kind="unknown", line=i, source=out.path, raw=line.strip(),
-                        error="a receipt is `library receipt:`, `internal receipt:` or "
-                              "`web receipt:`")
+                        error="a receipt is `graph receipt:` (`library receipt:` before AD-036-R59), "
+                              "`internal receipt:` or `web receipt:`")
             out.subsections[sub].append(r)
         elif _NO_PRIOR_ART_RE.search(line):
             out.no_prior_art_sentences.setdefault(sub, []).append(i)
@@ -2147,7 +2187,7 @@ def verify_note(note: Path, s: Settings, internal: Internal | None = None,
                             f"receipt in it found nothing (AD-036-R1)")
     ext = by_sub["External"]
     if ext and all(r.kind == "web" for r in ext):
-        problems.append("External carries only web receipts; at least one library receipt is "
+        problems.append("External carries only web receipts; at least one graph receipt is "
                         "required, even one that found nothing (AD-036-R1)")
     if any(r.kind == "web" for r in by_sub["Internal"]):
         problems.append("a web receipt is allowed in External only (AD-036-R1)")
@@ -2156,7 +2196,7 @@ def verify_note(note: Path, s: Settings, internal: Internal | None = None,
         if r.error:
             r.status, r.detail = MALFORMED, r.error
     try:
-        _verify_library([r for r in receipts if r.kind == "library" and not r.status], s, library)
+        _verify_library([r for r in receipts if r.kind == GRAPH_KIND and not r.status], s, library)
     finally:
         if owned:
             library.close()       # a rebuilt release's temporary index goes with the Library that built it
@@ -2273,7 +2313,7 @@ def _verify_library_one(receipts: list, s: Settings, library: Library) -> None:
             r.status, r.detail = PASS, f"{len(r.rows)} row(s) returned"
 
     def logged(res: dict) -> None:
-        log_query(s, {"arm": "library", "purpose": "verify", "query": res["query"],
+        log_query(s, {"arm": GRAPHS_ARM, "purpose": "verify", "query": res["query"],
                       **({"graph": res["graph"]} if res.get("graph") else {}), "release": res["release"],
                       "sha256": res["sha256"], "rows": len(res["rows"]), "index": res.get("index", "served"),
                       **{k: res[k] for k in ("export_path", "commit") if res.get(k)}})

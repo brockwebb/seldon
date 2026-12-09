@@ -704,7 +704,7 @@ def _get_store_lock_notice(project_dir: str) -> Optional[str]:
 
 def _get_own_graph_notice(project_dir: str) -> Optional[str]:
     """AD-036-R27 (SEL-039): the `## Prior-art own graphs` section when the project has a graph of its own that the
-    prior-art library arm cannot read, so its library searches never reach its own literature; else None. Never
+    prior-art graph arm cannot read, so its graph searches never reach its own literature; else None. Never
     raises: `seldon go` renders with no seldon.yaml, and a malformed prior_art block is `seldon verify`'s to fail."""
     from seldon.core import prior_art as pa
     try:
@@ -721,7 +721,7 @@ def _get_own_graph_notice(project_dir: str) -> Optional[str]:
             f"(squiddy `index`), or declare `prior_art.own_graphs` naming the graphs to search (AD-036-R25).")
 
 
-#: Open task states, for the backlog's list of tasks filed against library hits with no `**Prior art:**` line.
+#: Open task states, for the backlog's list of tasks filed against graph hits with no `**Prior art:**` line.
 _OPEN_TASK_STATES = ("proposed", "accepted", "in_progress", "blocked")
 
 
@@ -747,7 +747,7 @@ def _open_task_ids(project_dir: str, ids: list) -> Optional[set]:
 
 def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
     """SEL-130 (AD-036-R45, R47): the `## Prior-art backlog` section: the notes without a passing verdict (listed,
-    holding nothing; each corrected when next amended or by backlog work) and the open tasks filed against library hits
+    holding nothing; each corrected when next amended or by backlog work) and the open tasks filed against graph hits
     with no `**Prior art:**` line. None when there are neither. Never raises: a read that fails is said in the
     section."""
     from seldon.core import filing_look as FL
@@ -781,7 +781,7 @@ def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
         shown = unanswered if open_ids is None else [u for u in unanswered if u["task_id"] in open_ids]
         if shown:
             lines.append("")
-            lines.append(f"{len(shown)} task(s) filed against library hits with no `**Prior art:**` line saying why "
+            lines.append(f"{len(shown)} task(s) filed against graph hits with no `**Prior art:**` line saying why "
                          f"they go ahead (AD-036-R47; nothing is refused for it)"
                          + (" (task states not read: the graph is unavailable)" if open_ids is None else "") + ":")
             for u in shown:
@@ -1297,12 +1297,12 @@ def assemble_go_context(
     if register is not None:
         sections.append(register)
 
-    # Section 5.2 — own graphs the prior-art library arm cannot read (AD-036-R27), only when there are such
+    # Section 5.2 — own graphs the prior-art graph arm cannot read (AD-036-R27), only when there are such
     own_graphs = _get_own_graph_notice(project_dir)
     if own_graphs is not None:
         sections.append(own_graphs)
 
-    # Section 5.25 — notes without a passing verdict and tasks filed against library hits (SEL-130, AD-036-R45, R47)
+    # Section 5.25 — notes without a passing verdict and tasks filed against graph hits (SEL-130, AD-036-R45, R47)
     backlog = _get_prior_art_backlog_section(project_dir)
     if backlog is not None:
         sections.append(backlog)

@@ -18,7 +18,7 @@ never the held note, so c14 cannot hold the work that clears c14.
 once that many have ended is escalated to a person once per note bytes (`prior_art_work_exhausted`, rung through
 `notify` with `owner: person`): a retry budget that has run out is one of the published triggers for asking a person
 (factory FAC-126's reading of OpenAI's "A practical guide to building agents" p. 31; DSPy Assertions' bounded retry
-count R, held in the library). No verdict is waived, no refused task's file is edited, and no note is removed from a
+count R, held in squiddy's library graph). No verdict is waived, no refused task's file is edited, and no note is removed from a
 Governing line: the work is filed, the hold stands until the note passes.
 
 **Per family, one write, a stall counted (SEL-100, REVIEW-008 F-01, F-04, F-05).** c14 judges an addendum or
@@ -404,7 +404,7 @@ def render(item: dict, *, token: str, project: str, date: str, spend_tokens: int
         f"so in the RESULT and stop.",
         "2. Read the note's `## Prior art` section and list each receipt the verify failed and each external item "
         "cited from memory.",
-        "3. Run the internal and library arms (`seldon prior-art search --internal`, `--library`), one query at a time, "
+        "3. Run the internal and graph arms (`seldon prior-art search --internal`, `--graphs`), one query at a time, "
         "for the note's subject and for each item from step 2. Keep the receipts.",
         "4. For each external item: if a held copy supports the sentence that cites it, cite the held passage with its "
         "receipt. If nothing held supports it, mark it \"from recall, not held; not relied on\" and list it in the "
