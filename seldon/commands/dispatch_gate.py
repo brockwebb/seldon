@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import fcntl
 import shutil
+from contextlib import contextmanager
 from pathlib import Path
 
 import click
@@ -163,6 +164,74 @@ def _lock_path(wt: Path) -> Path:
     return wt.parent / f"{wt.name}.lock"
 
 
+@contextmanager
+def _main_lock(project_dir: Path, gcfg: dict):
+    """Hold the scratch checkout's lock (`dispatch.gate.scheduled_worktree`) for the block; yields its path. Shared by
+    the scheduled run and SEL-161's release trial, so one project never runs two full gates on main at once.
+    `ScheduledBusy` when another run holds it."""
+    wt = D.config_path(project_dir, gcfg["scheduled_worktree"])
+    wt.parent.mkdir(parents=True, exist_ok=True)
+    lock = _lock_path(wt).open("a")
+    try:
+        try:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ScheduledBusy(f"a scheduled run holds {_lock_path(wt)}") from exc
+        yield wt
+    finally:
+        lock.close()
+
+
+def _check_out_main(project_dir: Path, cfg: dict, wt: Path) -> str:
+    """Main's head checked out detached at `wt` (whatever a killed run left there removed first, under its marker),
+    with `dispatch.worktree_links` linked in. Returns the commit. The caller removes it with `_clear`."""
+    main_sha = WT.rev(project_dir, cfg["branch"])
+    if not main_sha:
+        raise GP.GateConfigError(f"no commit for branch {cfg['branch']!r} in {project_dir}")
+    _clear(project_dir, wt)
+    _marker_path(wt).write_text(f"{wt}\n", encoding="utf-8")
+    r = WT.git(project_dir, "worktree", "add", "-q", "--detach", str(wt), main_sha)
+    if r.returncode != 0:
+        raise GP.GateConfigError(f"git worktree add --detach {wt} {main_sha[:12]} failed: "
+                                 f"{(r.stderr or r.stdout).strip()}")
+    return main_sha
+
+
+#: SEL-161 (AD-037-R34): the call site a release trial's gate phase names on the pass lease, and its log's name under
+#: `dispatch.log_dir`.
+CALL_SITE_RELEASE_TRIAL = "release_trial"
+RELEASE_TRIAL_LOG = "release_trial.gate.log"
+
+
+def trial_gate(project_dir: Path, cfg: dict, root: Path, sha: str) -> dict:
+    """SEL-161 (AD-037-R34): the project's declared full gate (`dispatch.gate_command`) on main's head, in the scratch
+    checkout, under release `root` (`sha`): its root first on `PYTHONPATH`, as a pass that runs it would give its gate
+    (`release.child_env`). `gate_plan.run`'s result plus `commit` (main's head). Writes no `gate_run` record: a red
+    trial is the candidate's, not main's, so it must not open R39's closure."""
+    from seldon import release as REL
+    from seldon.commands import dispatch_worktree as W
+    from seldon.commands import release as RC
+    project_dir = Path(project_dir)
+    gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
+    if not cfg.get("gate_command"):
+        raise GP.GateConfigError("a release trial needs dispatch.gate_command")
+    with _main_lock(project_dir, gcfg) as wt:
+        main_sha = _check_out_main(project_dir, cfg, wt)
+        try:
+            WT.link(project_dir, wt, list(cfg.get("worktree_links") or []))
+            plan = GP.scheduled_plan(wt, gcfg, f"release trial of {sha[:12]}", cfg["branch"])
+            log = D.config_path(project_dir, cfg["log_dir"]) / RELEASE_TRIAL_LOG
+            env = REL.child_env(Path(root), sha, RC._base_env())
+            click.echo(f"release trial: running the full gate on {cfg['branch']} {main_sha[:12]} under seldon "
+                       f"{sha[:12]}; output {D.config_rel(project_dir, log)} (AD-037-R34)")
+            with W._gate_phase(project_dir, cfg, CALL_SITE_RELEASE_TRIAL, log, None):
+                result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=cfg["gate_timeout_s"],
+                                log_path=log, primary=project_dir, env=env)
+        finally:
+            _clear(project_dir, wt)
+    return {**result, "commit": main_sha}
+
+
 def _marker_path(wt: Path) -> Path:
     """The ownership marker `run_scheduled` writes before it checks out `wt` and `_clear` removes after it: beside the
     checkout, as the lock is, so nothing the gate command does inside the checkout can forge or remove it."""
@@ -206,23 +275,8 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
     if not cfg.get("gate_command"):
         raise GP.GateConfigError("the scheduled run needs dispatch.gate_command, the full tier")
-    wt = D.config_path(project_dir, gcfg["scheduled_worktree"])
-    wt.parent.mkdir(parents=True, exist_ok=True)
-    lock = _lock_path(wt).open("a")
-    try:
-        try:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise ScheduledBusy(f"a scheduled run holds {_lock_path(wt)}") from exc
-        main_sha = WT.rev(project_dir, cfg["branch"])
-        if not main_sha:
-            raise GP.GateConfigError(f"no commit for branch {cfg['branch']!r} in {project_dir}")
-        _clear(project_dir, wt)
-        _marker_path(wt).write_text(f"{wt}\n", encoding="utf-8")
-        r = WT.git(project_dir, "worktree", "add", "-q", "--detach", str(wt), main_sha)
-        if r.returncode != 0:
-            raise GP.GateConfigError(f"git worktree add --detach {wt} {main_sha[:12]} failed: "
-                                     f"{(r.stderr or r.stdout).strip()}")
+    with _main_lock(project_dir, gcfg) as wt:
+        main_sha = _check_out_main(project_dir, cfg, wt)
         try:
             WT.link(project_dir, wt, list(cfg.get("worktree_links") or []))
             plan = GP.scheduled_plan(wt, gcfg, why, cfg["branch"])
@@ -261,8 +315,6 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                        + (f" (commit {str(reach.get('table_commit'))[:12]})" if reach.get("table_commit") else "")
                        + (f": {reach['reason']}" if reach.get("reason") else ""),
                        err=bool(reach.get("reason")))
-    finally:
-        lock.close()
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
            "opened": False, "closed": False, "issue": None, "reach": reach, "budget": budget}

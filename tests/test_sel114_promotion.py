@@ -184,9 +184,13 @@ def test_status_build_promote_and_rollback_by_command(tmp_path, home, monkeypatc
     got = json.loads(r.output)
     assert got["current"] == sha1 and got["previous"] == sha0 and got["newest_package_commit"] == sha1
     assert "good" in got["repositories"]
-    r = runner.invoke(main, ["release", "rollback"])
+    # SEL-161: `--checkout` is named. Without it the command records into the checkout running the tests: that was
+    # every one of the 114 `release_rolled_back` records in seldon's real store (docs/evidence/sel161/observed.md).
+    r = runner.invoke(main, ["release", "rollback", "--checkout", str(src), "--branch", "main"])
     assert r.exit_code == 0, r.output
     assert REL.current(home).name == sha0
+    from seldon.core.events import read_events
+    assert [e["payload"]["to"] for e in read_events(src) if e["event_type"] == "release_rolled_back"] == [sha0]
 
 
 # ============================================================================= seldon's own pass after its own merge

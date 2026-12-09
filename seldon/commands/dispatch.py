@@ -1253,8 +1253,18 @@ def _config_unreadable(project_dir, config, session_id, exc, dry_run: bool) -> b
         if not view["enabled"] or D.config_path(project_dir, view["stop_file"]).exists():
             click.echo("release: step not run: dispatch is disabled or its STOP file is present", err=True)
         elif Path(project_dir).resolve() != Path(REL.source_checkout()).resolve():
-            click.echo("release: nothing to promote from this project's pass; seldon's own pass promotes the release "
-                       "it runs (AD-037-R27)", err=True)
+            # SEL-161 (AD-037-R35): a pinned consumer's main already asks for a newer seldon than its link; it moves
+            # to `current`, and its next fire starts there. Nothing else of the pass runs (R32).
+            from seldon.commands import release as RC
+            moved = RC.follow_current(REL.home(), project_dir, lambda t, p: _emit(project_dir, session_id, t, p),
+                                      message)
+            if moved is not None:
+                click.echo(f"release: this repository's link moved {moved['from'][:12]} -> {moved['to'][:12]} "
+                           f"(current), whose code may read the configuration; the next pass starts on it "
+                           f"(AD-037-R35)", err=True)
+            else:
+                click.echo("release: nothing to promote from this project's pass; seldon's own pass promotes the "
+                           "release it runs (AD-037-R27)", err=True)
         else:
             promoted = _promote_under_lease(project_dir, session_id, view)
     finally:
@@ -1296,6 +1306,49 @@ def _config_readable_again(project_dir, cfg) -> None:
     click.echo(f"dispatch: the configuration is readable again by release "
                f"{running['sha'][:12] if running else 'live checkout'} (unreadable since {prior.get('first_seen')}: "
                f"{', '.join(prior.get('keys') or [])}); the condition is cleared")
+
+
+def _release_trial(project_dir, session_id, cfg, now=None) -> dict | None:
+    """SEL-161 (AD-037-R34): `seldon.commands.release.trial_if_due` for this project's pass, its records in this
+    project's store. Returns the trial's record, or None when none ran. Never raises (a bulkhead, as the release step
+    is): a trial that cannot start is said on stderr and the next pass asks again."""
+    from seldon import release as REL
+    from seldon.commands import dispatch_gate as GATE
+    from seldon.commands import release as RC
+    from seldon.core.events import read_events
+
+    def tried(slot: str) -> bool:
+        return any(e.get("event_type") == REL.EVENT_RELEASE_TRIAL and (e.get("payload") or {}).get("slot") == slot
+                   for e in read_events(project_dir))
+
+    def notify(trial: dict) -> None:
+        files = trial.get("failed_files") or []
+        message = (f"release trial in {trial['repository']}: seldon {trial['candidate'][:12]} {trial['outcome']} at "
+                   f"its {trial['step']}" + (f" ({', '.join(files[:10])})" if files else
+                                             f": {trial.get('last_line') or 'no line'}")
+                   + f"; it stays on {trial['from'][:12]}; seldon commits in the candidate: {len(trial['commits'])}")
+        click.echo(f"release: {message}", err=True)
+        _run_notifier(project_dir, session_id, cfg, {
+            "SELDON_NOTIFY_TASK_ID": f"release:{trial['candidate'][:12]}", "SELDON_NOTIFY_TASK_NAME": "release trial",
+            "SELDON_NOTIFY_OK": "false", "SELDON_NOTIFY_OUTCOME": REL.EVENT_RELEASE_TRIAL,
+            "SELDON_NOTIFY_MESSAGE": message, "SELDON_NOTIFY_RESULT_PATH": "",
+            "SELDON_NOTIFY_LOG_PATH": trial.get("log_path") or "",
+            "SELDON_NOTIFY_WALL_SECONDS": str(int(trial.get("seconds") or 0))},
+            task_id=f"release:{trial['candidate'][:12]}", label=REL.EVENT_RELEASE_TRIAL)
+    try:
+        out = RC.trial_if_due(project_dir, cfg, home_dir=REL.home(), seldon_checkout=REL.source_checkout(),
+                              now=now or datetime.now(timezone.utc),
+                              record=lambda t, p: _emit(project_dir, session_id, t, p), tried=tried, notify=notify)
+    except GATE.ScheduledBusy as exc:
+        click.echo(f"release trial: not run: {exc}", err=True)
+        return None
+    except Exception as exc:                                    # noqa: BLE001  (printed every pass it lasts)
+        click.echo(f"release trial: NOT run: {type(exc).__name__}: {exc}", err=True)
+        return None
+    if out is not None:
+        click.echo(f"release trial: {out['repository']} {out['outcome']} on seldon {out['candidate'][:12]} "
+                   f"(from {out['from'][:12]}, slot {out['slot']})")
+    return out
 
 
 def _promote_release(project_dir, session_id, cfg) -> dict | None:
@@ -2158,6 +2211,10 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         from seldon.commands import dispatch_gate as GATE
         if GATE.maybe_run(project_dir, cfg, idle=not eligible, session_id=session_id, driver=driver,
                           database=database, domain_config=domain_config) is not None:
+            _record_and_push(project_dir, config, cfg)
+        # SEL-161 (AD-037-R34): at a stated time, a pinned consumer runs its own gate on seldon's candidate, under the
+        # same conditions and the same scratch checkout's lock as the scheduled run, and moves only if it passes.
+        if _release_trial(project_dir, session_id, cfg) is not None:
             _record_and_push(project_dir, config, cfg)
     if claim is None and not dry_run:
         # SEL-058 (AD-033-R15): an imported register's new records reach this project's graph on the pass.

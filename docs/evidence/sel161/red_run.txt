@@ -1,0 +1,20 @@
+>       out = RC.follow_current(home, repo, rec.record, "dispatch.x: unknown key(s) ['y']")
+              ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.release' has no attribute 'follow_current'
+
+tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py:289: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_seldon_merge_cuts_a_candidate_and_promotes_it_to_nobody_but_seldon
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_seldons_own_checkout_is_never_pinned_even_when_it_declares_a_gate
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_pinned_consumer_whose_status_fails_does_not_hold_seldons_own_head
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_follower_is_still_smoked_and_holds_the_candidate_as_before
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_at_the_stated_time_a_consumer_whose_gate_passes_moves_to_the_candidate
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_whose_gate_fails_stays_and_one_record_names_the_failed_files_and_the_seldon_commits
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_whose_candidate_fails_dispatch_status_stays_and_names_the_step
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_with_no_gate_command_is_not_pinned_and_follows_current
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_the_stated_times_come_from_seldon_yaml_and_a_bad_value_is_refused
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_seldons_own_yaml_states_the_times
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_by_hand_promote_and_rollback_of_one_consumer_and_of_current
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_retention_keeps_every_release_a_consumer_is_pinned_to
+FAILED tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_whose_configuration_its_release_cannot_read_moves_to_current
+13 failed in 17.22s

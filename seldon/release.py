@@ -77,6 +77,16 @@ EVENT_RELEASE_UNPINNED = "release_unpinned"
 EVENT_RELEASE_ROLLED_BACK = "release_rolled_back"
 #: SEL-127: the releases a promotion removed under the retention rule (`prune`).
 EVENT_RELEASE_REMOVED = "release_removed"
+#: SEL-161 (AD-037-R33): a consumer's own link moved (`by`: first, trial, command, config_unreadable).
+EVENT_RELEASE_PINNED = "release_pinned"
+#: SEL-161 (AD-037-R34): a consumer's gate run on the candidate at a stated time, in a scratch checkout of its main.
+EVENT_RELEASE_TRIAL = "release_trial"
+
+#: SEL-161 (AD-037-R33): the directory under the releases home holding one link per pinned consumer repository, named
+#: by the repository's resolved path (`consumer_key`). A repository with a link runs it; one without runs `current`.
+CONSUMERS = "consumers"
+#: The suffix of a consumer's link to the release it ran before its last move (its by-hand roll-back target).
+PREVIOUS_SUFFIX = ".previous"
 
 #: The paths whose change makes a new release: the package and what installs it. A commit touching only docs or a
 #: ledger runs the same code, and promoting it would only churn the releases directory.
@@ -228,11 +238,12 @@ def previous(home_dir) -> Path | None:
 
 
 def _point(home_dir: Path, name: str, target: Path) -> None:
-    """`name` -> `target`, by a link made under a temporary name and `os.replace`d onto it (rename(2) is atomic)."""
+    """`name` -> `target`, by a link made under a temporary name and `os.replace`d onto it (rename(2) is atomic).
+    The link is relative to the directory that holds it, so a releases home can be moved whole."""
     tmp = home_dir / f".{name}.{os.getpid()}"
     if tmp.is_symlink() or tmp.exists():
         tmp.unlink()
-    os.symlink(target.name, tmp)
+    os.symlink(os.path.relpath(Path(target).resolve(), Path(home_dir).resolve()), tmp)
     os.replace(tmp, home_dir / name)
 
 
@@ -263,6 +274,88 @@ def rollback(home_dir) -> dict:
     return {"from": was.name if was is not None else None, "to": back.name}
 
 
+# ======================================================================================= one link per consumer (R33)
+
+def consumer_key(repo) -> str:
+    """The name of `repo`'s link under `<home>/consumers/`: its resolved path with `/` as `%` (`%Users%me%GitHub%x`).
+    A path, not a registered name, because `repin()` runs before any configuration can be read and knows only where
+    the process started."""
+    return str(Path(repo).resolve()).strip(os.sep).replace(os.sep, "%")
+
+
+def _consumers(home_dir) -> Path:
+    return Path(home_dir) / CONSUMERS
+
+
+def consumer_release(home_dir, repo) -> Path | None:
+    """The release `repo` is pinned to, or None when it has no link (it runs `current`: seldon itself, or a consumer
+    left on promotion at merge)."""
+    return _link(_consumers(home_dir), consumer_key(repo))
+
+
+def consumer_previous(home_dir, repo) -> Path | None:
+    return _link(_consumers(home_dir), consumer_key(repo) + PREVIOUS_SUFFIX)
+
+
+def pin_consumer(home_dir, repo, sha: str) -> dict:
+    """Point `repo`'s link at the built release `sha`, keeping the one it replaced as its previous. `{from, to}`."""
+    home_dir = Path(home_dir)
+    target = home_dir / sha
+    if not (target / MANIFEST).is_file():
+        raise ReleaseError(f"no release {sha} under {home_dir}; build it first")
+    where = _consumers(home_dir)
+    where.mkdir(parents=True, exist_ok=True)
+    key = consumer_key(repo)
+    was = consumer_release(home_dir, repo)
+    if was is not None and was.name == target.name:
+        return {"from": was.name, "to": target.name}
+    if was is not None:
+        _point(where, key + PREVIOUS_SUFFIX, was)
+    _point(where, key, target)
+    return {"from": was.name if was is not None else None, "to": target.name}
+
+
+def rollback_consumer(home_dir, repo) -> dict:
+    """Point `repo`'s link back at its previous release (and its previous at what it ran). `{from, to}`."""
+    was, back = consumer_release(home_dir, repo), consumer_previous(home_dir, repo)
+    if back is None:
+        raise ReleaseError(f"{repo} has no previous release under {_consumers(home_dir)} to roll back to")
+    where, key = _consumers(home_dir), consumer_key(repo)
+    if was is not None:
+        _point(where, key + PREVIOUS_SUFFIX, was)
+    _point(where, key, back)
+    return {"from": was.name if was is not None else None, "to": back.name}
+
+
+def pinned_releases(home_dir) -> set:
+    """Every release a consumer's link or its previous names: none of them is ever pruned. A link to something that
+    is not a release raises, as `current` does: a release some process may run is never removed on a guess."""
+    where = _consumers(home_dir)
+    out = set()
+    for entry in where.iterdir() if where.is_dir() else []:
+        if entry.name.startswith(".") or not entry.is_symlink():
+            continue
+        out.add(_link(where, entry.name).name)
+    return out
+
+
+def _consumer_for(home_dir, cwd) -> tuple:
+    """`(directory, release root)` of the nearest directory at or above `cwd` that has a consumer link, else
+    `(None, None)`. Nearest first, so a consumer's worktree under `<repo>/.claude/worktrees/` runs the repo's link."""
+    if cwd is None:
+        return None, None
+    try:
+        here = Path(cwd).resolve()
+    except OSError:
+        return None, None
+    for d in (here, *here.parents):
+        root = _link(_consumers(home_dir), consumer_key(d)) if (_consumers(home_dir) / consumer_key(d)).is_symlink() \
+            else None
+        if root is not None:
+            return d, root
+    return None, None
+
+
 # ===================================================================================================== retention
 
 def releases(home_dir) -> list:
@@ -289,7 +382,7 @@ def prune(home_dir, keep, protect) -> dict:
     if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
         raise ReleaseError(f"the number of releases to keep is {keep!r}; it must be an integer of at least 1")
     home_dir = Path(home_dir)
-    pinned = {p.name for p in (current(home_dir), previous(home_dir)) if p is not None}
+    pinned = {p.name for p in (current(home_dir), previous(home_dir)) if p is not None} | pinned_releases(home_dir)
     every = releases(home_dir)
     kept = {r["sha"] for r in every[:keep]} | pinned | set(protect or ())
     removed, failed = [], []
@@ -321,23 +414,27 @@ def newest_package_commit(checkout, branch: str) -> str | None:
 
 # ============================================================================================= what a process runs
 
-def resolve(env, home_dir) -> dict:
-    """The release a starting process runs: `{root, sha, why, note}`. `root` None means the live checkout, `why`
-    says why. `SELDON_RELEASE` naming a release that exists wins; otherwise `current`."""
+def resolve(env, home_dir, cwd=None) -> dict:
+    """The release a starting process runs: `{root, sha, why, note, consumer}`. `root` None means the live checkout,
+    `why` says why. `SELDON_RELEASE` naming a release that exists wins; then the link of the nearest consumer
+    repository at or above `cwd` (SEL-161, AD-037-R33; `consumer` names it); otherwise `current`."""
     named = env.get(RELEASE_ENV)
     if named == LIVE:
-        return {"root": None, "sha": None, "why": f"{RELEASE_ENV}={LIVE}", "note": None}
+        return {"root": None, "sha": None, "why": f"{RELEASE_ENV}={LIVE}", "note": None, "consumer": None}
     note = None
     if named:
         root = Path(home_dir) / named
         if (root / MANIFEST).is_file():
-            return {"root": root, "sha": named, "why": None, "note": None}
+            return {"root": root, "sha": named, "why": None, "note": None, "consumer": None}
         note = f"{RELEASE_ENV}={named} names no release under {home_dir}"
+    repo, root = _consumer_for(home_dir, cwd)
+    if root is not None:
+        return {"root": root, "sha": root.name, "why": None, "note": note, "consumer": str(repo)}
     root = current(home_dir)
     if root is None:
         why = f"no release promoted under {home_dir}"
-        return {"root": None, "sha": None, "why": f"{note}; {why}" if note else why, "note": None}
-    return {"root": root, "sha": root.name, "why": None, "note": note}
+        return {"root": None, "sha": None, "why": f"{note}; {why}" if note else why, "note": None, "consumer": None}
+    return {"root": root, "sha": root.name, "why": None, "note": note, "consumer": None}
 
 
 def child_env(root, sha: str, env) -> dict:
@@ -366,6 +463,14 @@ def session_env(env) -> dict:
     if r:
         out[RELEASE_ENV] = r["sha"]
     return out
+
+
+def _cwd() -> Path | None:
+    """The working directory, or None when it was removed under the process (it then runs `current`)."""
+    try:
+        return Path.cwd()
+    except OSError:
+        return None
 
 
 def _started_as_console_script() -> bool:
@@ -402,13 +507,16 @@ def repin() -> None:
     if not _started_as_console_script() or os.environ.get(PINNED_ENV):
         return
     try:
-        picked = resolve(os.environ, home())
+        # SEL-161 (AD-037-R33): where the process starts says which repository's link it runs; a dispatcher's job
+        # starts in its repository (`scripts/jobs/seldon_dispatch.sh`: `cd "$REPO" && seldon dispatch once`).
+        picked = resolve(os.environ, home(), _cwd())
     except ReleaseError as exc:
         # A broken `current` (a link to something that is not a release) must not stop every dispatcher: a process
         # that runs nothing is worse than one that runs the live checkout and says so (filing `a16f4a24`).
-        picked = {"root": None, "sha": None, "why": f"current is unreadable: {exc}", "note": None}
+        picked = {"root": None, "sha": None, "why": f"current is unreadable: {exc}", "note": None, "consumer": None}
     if picked["note"]:
-        sys.stderr.write(f"release: {picked['note']}; running current {picked['sha']}\n")
+        whose = f"{picked['consumer']}'s pinned release" if picked.get("consumer") else "current"
+        sys.stderr.write(f"release: {picked['note']}; running {whose} {picked['sha']}\n")
     if picked["root"] is None:
         sys.stderr.write(f"release: unpinned ({picked['why']})\n")
         os.environ[UNPINNED_ENV] = picked["why"]

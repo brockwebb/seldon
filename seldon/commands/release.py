@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import click
@@ -182,15 +183,182 @@ def _build_smoke_promote(checkout, sha, home_dir, record, notify, smoke_fn, was)
         repos = registered_repositories(checkout)
     except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
         return _hold(record, notify, sha, "(registered repositories)", _said(exc), None, was)
+    # SEL-161 (AD-037-R33): every consumer that can run its own trial is pinned to what it runs now BEFORE `current`
+    # moves, so this promotion reaches seldon and the followers only; the pinned move at their own trials (R34).
     try:
-        result = smoke_fn(root, sha, repos)
+        pinned = pin_newcomers(checkout, home_dir, repos, was, record)
+    except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
+        return _hold(record, notify, sha, "(pin consumers)", _said(exc), None, was)
+    followers = {n: p for n, p in repos.items() if n not in pinned}
+    try:
+        result = smoke_fn(root, sha, followers)
     except Exception as exc:                                        # noqa: BLE001  (held with the error, F-03)
         return _hold(record, notify, sha, "(smoke)", _said(exc), None, was)
     if not result["ok"]:
         return _hold(record, notify, sha, result["repository"], result["last_line"], result["exit_code"], was)
     moved = REL.promote(home_dir, sha)
-    record(REL.EVENT_RELEASE_PROMOTED, {**moved, "smoke": {"ran": result["ran"], "skipped": result["skipped"]}})
+    record(REL.EVENT_RELEASE_PROMOTED, {**moved, "smoke": {"ran": result["ran"], "skipped": result["skipped"]},
+                                        "pinned": sorted(pinned)})
     return {"outcome": "promoted", "sha": sha, **moved, "retention": retain(checkout, home_dir, repos, record)}
+
+
+# ================================================================================= consumers pinned (R33)
+
+def gated(repo: Path) -> bool:
+    """Whether `repo` declares a gate seldon can run on a candidate: a `dispatch:` block with a non-empty
+    `gate_command`. One that does not stays on promotion at merge (the task's stop condition): squiddy,
+    ai-readiness-kg and arnold on 2026-12-09 (`docs/evidence/sel161/observed.md` section 2)."""
+    path = Path(repo) / "seldon.yaml"
+    if not path.is_file():
+        return False
+    block = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("dispatch")
+    command = block.get("gate_command") if isinstance(block, dict) else None
+    return isinstance(command, str) and bool(command.strip())
+
+
+def pin_newcomers(checkout, home_dir, repos: dict, was, record) -> set:
+    """The names of every registered repository with a consumer link after this call. A gated repository (not
+    seldon's own checkout) with no link yet is pinned to `was`, the release it runs now, with one `release_pinned`
+    (`by: first`); with no release promoted yet (`was` None) nothing is pinned, and the first promotion reaches all."""
+    own = Path(checkout).resolve()
+    out = set()
+    for name, repo in sorted(repos.items()):
+        if Path(repo).resolve() == own:
+            continue
+        if REL.consumer_release(home_dir, repo) is not None:
+            out.add(name)
+            continue
+        if was is None or not Path(repo).is_dir() or not gated(repo):
+            continue
+        moved = REL.pin_consumer(home_dir, repo, was.name)
+        record(REL.EVENT_RELEASE_PINNED, {"repository": name, "path": str(Path(repo).resolve()), **moved,
+                                          "by": "first"})
+        out.add(name)
+    return out
+
+
+def follow_current(home_dir, repo, record, why: str) -> dict | None:
+    """SEL-161 (AD-037-R35): a pinned consumer whose own `seldon.yaml` its release cannot read (AD-037-R32's other
+    side) moves to `current`: its main already asks for a newer seldon, and every pass it stays refuses. `{from, to}`
+    and one `release_pinned` (`by: config_unreadable`), or None when it has no link or already runs `current`."""
+    pinned, cur = REL.consumer_release(home_dir, repo), REL.current(home_dir)
+    if pinned is None or cur is None or pinned.name == cur.name:
+        return None
+    moved = REL.pin_consumer(home_dir, repo, cur.name)
+    record(REL.EVENT_RELEASE_PINNED, {"repository": Path(repo).resolve().name, "path": str(Path(repo).resolve()),
+                                      **moved, "by": "config_unreadable", "why": why[:400]})
+    return moved
+
+
+# ================================================================================= the trial at stated times (R34)
+
+#: SEL-161 (AD-037-R34): where the stated times are configured: `release.rollout_at_utc` in seldon's own `seldon.yaml`,
+#: a list of "HH:MM" in UTC. Top-level `release:` for SEL-127's reason (no loader validates top-level keys, so the
+#: release running when the key merges reads past it). The value's basis is written beside it there.
+ROLLOUT_KEY = "rollout_at_utc"
+
+
+def rollout_times(checkout) -> list:
+    """`[(hour, minute)]`, sorted, from `release.rollout_at_utc`. Missing or malformed raises: a consumer is never
+    moved on a guessed time, and the trial is said not to run on every pass until it is set."""
+    path = Path(checkout) / "seldon.yaml"
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    block = cfg.get(RETENTION_BLOCK)
+    value = block.get(ROLLOUT_KEY) if isinstance(block, dict) else None
+    bad = REL.ReleaseError(f"{path} `{RETENTION_BLOCK}.{ROLLOUT_KEY}` is {value!r}, not a non-empty list of \"HH:MM\" "
+                           f"in UTC: no consumer is moved until it is set (SEL-161)")
+    if not isinstance(value, list) or not value:
+        raise bad
+    out = set()
+    for item in value:
+        if not isinstance(item, str) or len(item.split(":")) != 2:
+            raise bad
+        h, m = item.split(":")
+        if not (h.isdigit() and m.isdigit() and len(m) == 2 and 0 <= int(h) < 24 and 0 <= int(m) < 60):
+            raise bad
+        out.add((int(h), int(m)))
+    return sorted(out)
+
+
+def slot(times: list, now: datetime) -> str:
+    """The newest stated time at or before `now` (UTC), as `YYYY-MM-DDTHH:MM:00Z`: the slot a trial belongs to."""
+    now = now.astimezone(timezone.utc)
+    for day in (now, now - timedelta(days=1)):
+        for h, m in reversed(times):
+            at = day.replace(hour=h, minute=m, second=0, microsecond=0)
+            if at <= now:
+                return at.strftime("%Y-%m-%dT%H:%M:%SZ")
+    raise REL.ReleaseError(f"no stated time in {times!r}")
+
+
+def seldon_commits(checkout, frm: str | None, to: str) -> list:
+    """The package commits in release `to` that release `frm` does not have, newest first (`git log frm..to`)."""
+    rng = f"{frm}..{to}" if frm else to
+    r = subprocess.run(["git", "-C", str(checkout), "log", "--format=%H", rng, "--", *REL.PACKAGE_PATHS],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise REL.ReleaseError(f"git log {rng} in {checkout}: {(r.stderr or r.stdout).strip()[-300:]}")
+    return r.stdout.split()
+
+
+def _registered_name(seldon_checkout, repo: Path) -> str:
+    for name, path in registered_repositories(seldon_checkout).items():
+        if Path(path).resolve() == repo:
+            return name
+    return repo.name
+
+
+def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: datetime, record, tried, notify,
+                 smoke_fn=smoke, gate_fn=None) -> dict | None:
+    """SEL-161 (AD-037-R34), a consumer's pass's step: at the first pass at or after a stated time, a pinned consumer
+    whose release is not `current` runs `current` (the candidate) in its own repository, `dispatch status` and then
+    its declared gate in a scratch checkout of its main, under the candidate. A pass moves its link to the candidate;
+    a failure leaves it where it is, writes one `release_trial` naming the failed test files and the seldon commits
+    in the candidate, and notifies once. One trial per slot (`tried(slot)` reads this repository's records).
+
+    None when there is nothing to do: no link (seldon itself, or a follower), already on `current`, or this slot
+    already tried. A scratch checkout another run holds (`ScheduledBusy`) is raised and nothing is recorded, so the
+    next pass tries again; any other failure is recorded as outcome `error` for the slot, and notified."""
+    from seldon.commands import dispatch_gate as GATE
+    project_dir, home_dir = Path(project_dir).resolve(), Path(home_dir)
+    pinned = REL.consumer_release(home_dir, project_dir)
+    if pinned is None:
+        return None
+    cand = REL.current(home_dir)
+    if cand is None or cand.name == pinned.name:
+        return None
+    at = slot(rollout_times(seldon_checkout), now)
+    if tried(at):
+        return None
+    name = _registered_name(seldon_checkout, project_dir)
+    out = {"slot": at, "repository": name, "candidate": cand.name, "from": pinned.name,
+           "commits": seldon_commits(seldon_checkout, pinned.name, cand.name)}
+    started = time.monotonic()
+    try:
+        sm = smoke_fn(cand, cand.name, {name: project_dir})
+        if not sm["ok"]:
+            out.update({"outcome": "fail", "step": "smoke", "failed_files": [], "last_line": sm["last_line"],
+                        "exit_code": sm["exit_code"], "main": None, "log_path": None})
+        else:
+            g = (gate_fn or GATE.trial_gate)(project_dir, cfg, cand, cand.name)
+            out.update({"outcome": "pass" if g["ok"] else "fail", "step": "gate", "gate_outcome": g["outcome"],
+                        "failed_files": list(g["failed_files"]), "exit_code": g["exit_code"],
+                        "tests_run": g.get("tests_run"), "main": g["commit"], "log_path": g["log_path"],
+                        "last_line": None if g["ok"] else (_last_line(g.get("tail") or "") or None)})
+    except GATE.ScheduledBusy:
+        raise
+    except Exception as exc:                                        # noqa: BLE001  (recorded and notified below)
+        out.update({"outcome": "error", "step": "trial", "failed_files": [], "last_line": _said(exc),
+                    "exit_code": None, "main": None, "log_path": None})
+    out["seconds"] = round(time.monotonic() - started, 3)
+    record(REL.EVENT_RELEASE_TRIAL, out)
+    if out["outcome"] == "pass":
+        moved = REL.pin_consumer(home_dir, project_dir, cand.name)
+        record(REL.EVENT_RELEASE_PINNED, {"repository": name, "path": str(project_dir), **moved, "by": "trial",
+                                          "slot": at})
+    else:
+        notify(out)
+    return out
 
 
 # ===================================================================================================== retention
@@ -310,15 +478,18 @@ def release_status(checkout, branch, as_json):
     held = [e["payload"] for e in read_events(checkout) if e.get("event_type") == REL.EVENT_RELEASE_HELD]
     newest = REL.newest_package_commit(checkout, branch)
     held_now = [h for h in held if h.get("sha") == newest and (cur is None or cur.name != newest)]
-    repos = {}
+    repos, pinned = {}, {}
     try:
         for name, repo in registered_repositories(checkout).items():
             repos[name] = _leases(repo) if _dispatches(repo) else []
+            link = REL.consumer_release(home_dir, repo)
+            if link is not None:
+                pinned[name] = link.name
     except REL.ReleaseError as exc:
         repos = {"error": str(exc)}
     out = {"home": str(home_dir), "current": cur.name if cur else None, "previous": prev.name if prev else None,
            "newest_package_commit": newest, "held": held_now[-1] if held_now else None, "repositories": repos,
-           "running": REL.running()}
+           "pinned": pinned, "running": REL.running()}
     if as_json:
         click.echo(json.dumps(out, indent=1, default=str))
         return
@@ -332,6 +503,10 @@ def release_status(checkout, branch, as_json):
     if "error" in repos:
         click.echo(f"repositories: {repos['error']}", err=True)
         return
+    for name in sorted(repos):
+        # SEL-161 (AD-037-R33): a pinned repository runs its own link; the rest follow `current` at every promotion.
+        click.echo(f"  {name}: " + (f"pinned to {pinned[name]}" if name in pinned
+                                    else "follows current (promoted at each seldon merge)"))
     for name, leases in sorted(repos.items()):
         for lease in leases:
             click.echo(f"  {name}: {lease.get('lease')} {str(lease.get('task') or '')[:8]} runs "
@@ -352,17 +527,39 @@ def release_build(sha, checkout, branch):
     click.echo(f"built {root}")
 
 
+def _repository_option(f):
+    return click.option("--repository", "repository", default=None, metavar="NAME",
+                        help="act on this registered repository's own link instead of `current` (SEL-161)")(f)
+
+
+def _registered(checkout, name: str) -> Path:
+    try:
+        repos = registered_repositories(checkout)
+    except REL.ReleaseError as exc:
+        raise click.ClickException(str(exc))
+    if name not in repos:
+        raise click.ClickException(f"{name!r} is not a registered repository (registered: {', '.join(sorted(repos))})")
+    return Path(repos[name]).resolve()
+
+
 @release_group.command("promote")
 @click.argument("sha")
 @_checkout_option
-def release_promote(sha, checkout, branch):
-    """Build SHA if needed, smoke it in every registered repository, and point `current` at it; refuse if it fails."""
+@_repository_option
+def release_promote(sha, checkout, branch, repository):
+    """Build SHA if needed, smoke it in every registered repository, and point `current` at it; refuse if it fails.
+
+    With `--repository NAME`: build SHA if needed, smoke it in that repository alone, and point that repository's own
+    link at it (SEL-161, AD-037-R33): the operator's hand, which no stated time or trial gate binds."""
     checkout, branch = _where(checkout, branch)
     home_dir = REL.home()
     try:
         full = REL.resolve_commit(checkout, sha)
     except REL.ReleaseError as exc:
         raise click.ClickException(str(exc))
+    if repository is not None:
+        _promote_one(checkout, home_dir, full, repository)
+        return
     records = []
     out = _build_smoke_promote(checkout, full, home_dir, lambda t, p: records.append((t, p)), lambda p: None,
                                smoke, REL.current(home_dir))
@@ -383,17 +580,39 @@ def retention_line(retained: dict) -> str:
     return line
 
 
+def _promote_one(checkout: Path, home_dir: Path, sha: str, name: str) -> None:
+    """`release promote SHA --repository NAME`: build, smoke in NAME alone, move NAME's link; refuse on a failure."""
+    repo = _registered(checkout, name)
+    try:
+        root = REL.build(checkout, sha, home_dir)
+    except REL.ReleaseError as exc:
+        raise click.ClickException(str(exc))
+    result = smoke(root, sha, {name: repo})
+    if not result["ok"]:
+        raise click.ClickException(f"{sha[:12]} not pinned for {name}: {result['repository']}: {result['last_line']}")
+    try:
+        moved = REL.pin_consumer(home_dir, repo, sha)
+    except REL.ReleaseError as exc:
+        raise click.ClickException(str(exc))
+    _record_by_hand(checkout, [(REL.EVENT_RELEASE_PINNED, {"repository": name, "path": str(repo), **moved})])
+    click.echo(f"{name}: pinned {moved['from'] or '(current)'} -> {moved['to']}")
+
+
 @release_group.command("rollback")
 @_checkout_option
-def release_rollback(checkout, branch):
-    """Point `current` back at `previous`."""
+@_repository_option
+def release_rollback(checkout, branch, repository):
+    """Point `current` back at `previous`; with `--repository NAME`, that repository's own link back at its previous."""
     checkout, _ = _where(checkout, branch)
     try:
-        moved = REL.rollback(REL.home())
+        if repository is not None:
+            moved = {**REL.rollback_consumer(REL.home(), _registered(checkout, repository)), "repository": repository}
+        else:
+            moved = REL.rollback(REL.home())
     except REL.ReleaseError as exc:
         raise click.ClickException(str(exc))
     _record_by_hand(checkout, [(REL.EVENT_RELEASE_ROLLED_BACK, moved)])
-    click.echo(f"rolled back {moved['from']} -> {moved['to']}")
+    click.echo(f"rolled back {repository + ' ' if repository else ''}{moved['from']} -> {moved['to']}")
 
 
 def _record_by_hand(checkout: Path, records: list) -> None:

@@ -359,7 +359,9 @@ def _promote_four(tmp_path, home, also: dict, RC) -> tuple:
         out = RC.promote_if_due(src, "main", home, rec.record, rec.notify, rec.held)
         assert out["outcome"] == "promoted", out
         shas.append(sha)
-    on_disk = sorted(x.name for x in home.iterdir() if not x.name.startswith(".") and not x.is_symlink())
+    # SEL-161: releases only; `consumers/` (the pinned repositories' links, AD-037-R33) sits beside them.
+    on_disk = sorted(x.name for x in home.iterdir() if not x.name.startswith(".") and not x.is_symlink()
+                     and (x / "RELEASE.json").is_file())
     return shas, on_disk, rec, out
 
 

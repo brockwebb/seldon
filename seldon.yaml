@@ -893,3 +893,12 @@ recall:
 # Missing or below 1, nothing is removed and the pass says why.
 release:
   keep: 5
+  # SEL-161 (AD-037-R34): the stated times, in UTC, at which a pinned consumer's own pass runs its declared gate on
+  # `current` (the candidate) in a scratch checkout of its main, and moves to it only if the gate passes. Seldon itself
+  # runs its own head at every merge. Basis (docs/evidence/sel161/observed.md): before, 8.7 to 10 promotions a day each
+  # moved every consumer with no test of theirs run; four times a day bounds a consumer at four moves a day, each after
+  # its own gate. Six hours apart because the slowest consumer gate is hazbrief-mcp's (median 3,561 s, p90 4,410 s,
+  # timeout 7,200 s), so a trial ends well before the next slot; and a seldon fix for a consumer reaches it within
+  # 6 hours (the after-action's main finding was how long fixes waited), or at once by hand:
+  # `seldon release promote <sha> --repository <name>`. Missing or malformed: no consumer moves, and each pass says so.
+  rollout_at_utc: ["00:00", "06:00", "12:00", "18:00"]

@@ -846,7 +846,7 @@ def seed_record(per_test: dict, chosen: int) -> dict:
 
 
 def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s: float, log_path: Path,
-        primary: Path) -> dict:
+        primary: Path, env: dict | None = None) -> dict:
     """Run a plan's steps in `tree`, appending their output to `log_path`. Every step runs, in order, until one fails
     or the shared deadline passes: `{ok, outcome, exit_code, timed_out, seconds, steps, tests_run, failed_files,
     tail, log_path}`. A scoped plan with nothing to run passes at once (R34's `declared_none`). pytest's exit 5 (no
@@ -856,10 +856,13 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     <id>`); `log_offset` is where the run's first header starts, its boundary in a log several runs share. Every pytest
     the steps start loads the recorder (`gate_recorder_plugin`), which writes the JUnit XML, each worker's order and
     the pytest-randomly seed (chosen here) beside the log: `per_test` and `randomly_seed`. `load1_start`, `load1_end`
-    and `cpu_count` are the machine's load around the run."""
+    and `cpu_count` are the machine's load around the run.
+
+    SEL-161 (AD-037-R34): `env` replaces this process's environment as the steps' base (a release trial gives the
+    candidate's); None, every other caller, is this process's, as before."""
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, WT.PRIMARY_CHECKOUT_ENV: str(primary)}
+    env = {**(os.environ if env is None else env), WT.PRIMARY_CHECKOUT_ENV: str(primary)}
     steps = _steps(p, gcfg, gate_command)
     load = host_load.start()
     start = time.monotonic()
