@@ -1,0 +1,31 @@
+old: tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py at 84c7fc21; new: tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py in this tree; load1 6.06
+
+=== old: SEL221_PERTURB=delay test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows: exit 1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   assert (True and 0 == 1)
+/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/sel221-old-cjv48wpg/test_sel175_old.py:263: assert (True and 0 == 1)
+=========================== short test summary info ============================
+FAILED ../../../../../../../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/sel221-old-cjv48wpg/test_sel175_old.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows
+1 failed in 0.98s
+
+=== new: SEL221_PERTURB=delay test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows: exit 0
+.                                                                        [100%]
+1 passed in 3.13s
+
+=== old: SEL221_PERTURB=slow test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table: exit 1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: a failed unit does not take the others down
+    assert (6 == 4)
+/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/sel221-old-cjv48wpg/test_sel175_old.py:212: AssertionError: a failed unit does not take the others down
+=========================== short test summary info ============================
+FAILED ../../../../../../../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/sel221-old-cjv48wpg/test_sel175_old.py::test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table
+1 failed in 90.94s (0:01:30)
+
+=== new: SEL221_PERTURB=slow test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table: exit 0
+.                                                                        [100%]
+1 passed in 37.13s
+
+delay: old exit 1 (expect 1, red), new exit 0 (expect 0)
+slow: old exit 1 (expect 1, red), new exit 0 (expect 0)

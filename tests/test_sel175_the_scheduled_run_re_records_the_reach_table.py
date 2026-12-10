@@ -36,8 +36,10 @@ from seldon.core.events import read_events
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = "reach/table.json.gz"
 RAN_LOG_ENV = "SEL175_TEST_RAN_LOG"
-#: The unit timeout of the tests that make a unit time out. A unit's pytest under coverage took over 2 s to start on a
-#: loaded machine (the first version of this test timed every unit out), so 15 s, with the slow test sleeping 120 s.
+#: The unit timeout of the test that makes a unit time out (the scheduled run's). A unit's pytest under coverage took
+#: over 2 s to start on a loaded machine (the first version of this test timed every unit out), so 15 s, with the slow
+#: test sleeping 120 s. That test's assertions name only test_c and the run's outcome, which hold whether or not the
+#: passing units also miss it; the retry test no longer uses it (SEL-221).
 SLOW_S = 15
 
 #: The scaffold's recorder settings. One worker so the kill lands between units; a short progress interval so the
@@ -201,14 +203,25 @@ def test_the_same_call_resumes_and_runs_nothing_that_landed(tmp_path):
 
 def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table(
         tmp_path, monkeypatch):
+    # SEL-221 (AD-034 ADDENDUM 39 draft D3): test_c errors by a crash the test raises, not by a timeout. The timeout
+    # this test used to share among all three units failed it when test_a and test_b, meant to pass, missed it on a
+    # slow machine (`ran 6`, factory DIAG-021). A crash in a unit's run is the recorder's other error path (`record`'s
+    # run_batch writes it as an `error` row); the timeout path keeps its own test below (the scheduled-run one).
     repo = make_repo(tmp_path)
     out = tmp_path / "out"
-    monkeypatch.setenv("SEL175_TEST_SLEEP", "120")
-    cfg = rcfg(unit_timeout_s=SLOW_S)
+    real = GR._run_unit
+
+    def run_unit(unit, *a, **k):
+        if unit == "tests/test_c.py":
+            raise RuntimeError("test_c crashed")
+        return real(unit, *a, **k)
+
+    monkeypatch.setattr(GR, "_run_unit", run_unit)
+    cfg = rcfg()
     first = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
     got = [r for r in rows(out) if r["unit"] == "tests/test_c.py"]
-    assert [(r["error"], r["attempt"]) for r in got] == [(f"timeout after {SLOW_S} s", 1),
-                                                          (f"timeout after {SLOW_S} s", 2)]
+    assert [(r["error"], r["attempt"]) for r in got] == [("RuntimeError: test_c crashed", 1),
+                                                          ("RuntimeError: test_c crashed", 2)]
     assert first["ran"] == 4 and first["failures"] == 2, "a failed unit does not take the others down"
     assert first["failing_tests"] == [], "a unit in error is not a failing-tests row: it blocks the table"
     second = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
@@ -255,9 +268,34 @@ def test_a_unit_with_no_row_blocks_the_table(tmp_path):
                                  commit=got["commit"], rcfg=rcfg(), copies={}, source="test")
 
 
-def test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows(tmp_path):
+class _Clock:
+    """`gate_reach`'s `time` module with `monotonic` the test's (SEL-221, draft D3): the recorder's clock moves only
+    when the test moves it, so its ceiling is crossed by a condition the test sees, not by wall time spent."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def __getattr__(self, name):
+        return getattr(time, name)
+
+
+def test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows(tmp_path, monkeypatch):
+    # The ceiling is crossed once the first unit has run, by the injected clock. Read off wall time, any 0.1 s spent
+    # before the first unit started (a loaded machine) gave `ran 0` (factory DIAG-021).
     repo = make_repo(tmp_path)
     out = tmp_path / "out"
+    clock, real = _Clock(), GR._run_unit
+
+    def run_unit(*a, **k):
+        row = real(*a, **k)
+        clock.now += 1.0   # past the 0.1 s ceiling: no unit starts after this one
+        return row
+
+    monkeypatch.setattr(GR, "time", clock)
+    monkeypatch.setattr(GR, "_run_unit", run_unit)
     got = GR.record(repo, out, rcfg(wall_ceiling_s=0.1, pilot=0), {}, primary=None, env_primary=repo,
                     say=lambda s: None)
     assert got["ceiling"] and got["ran"] == 1 and len(rows(out)) == 1
