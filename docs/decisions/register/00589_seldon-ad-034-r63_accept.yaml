@@ -1,3 +1,4 @@
+seq: 589
 event: accept
 id: seldon:AD-034-R63
 date: '2026-12-10'
@@ -28,3 +29,5 @@ rationale:
 review_only: none
 written_by: seldon decision 0.1.0
 provisional_id: 5860941b91ea53cf9221d8a62d04e267e543d00c8bf04eacc29c9e5fe0032aa1
+prev_hash: 5e7cb3b64980f72ea00afdc5a586f29414b5d206324954bd4b559b4f4301183e
+record_hash: 688dd4ab5cbfd78cf661d8736b1b5e2c88afa6e0b101ab8c2c2dc8e93c46270b
