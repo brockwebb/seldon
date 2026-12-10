@@ -1,0 +1,89 @@
+Source: factory/corpus/inbox/flyvbjerg2006nobel.pdf (Flyvbjerg 2006, "From Nobel Prize to project management:
+getting risks right", held copy), `pdftotext -layout`, lines 222-250 (pp. 7-8) and 445-500 (pp. 13-14). Extracted
+2026-12-10 by SEL-216.
+
+called taking an "outside view" and it is the cure to the planning fallacy. Reference class
+forecasting is a method for systematically taking an outside view on planned actions.
+                                              7/32
+
+
+
+
+More specifically, reference class forecasting for a particular project requires the
+following three steps:
+
+
+(1)      Identification of a relevant reference class of past, similar projects. The class
+         must be broad enough to be statistically meaningful but narrow enough to be
+         truly comparable with the specific project.
+(2)      Establishing a probability distribution for the selected reference class.
+         This requires access to credible, empirical data for a sufficient number of
+         projects within the reference class to make statistically meaningful conclusions.
+(3)      Comparing the specific project with the reference class distribution, in order to
+         establish the most likely outcome for the specific project.
+
+
+Thus reference class forecasting does not try to forecast the specific uncertain events that
+will affect the particular project, but instead places the project in a statistical distribution
+of outcomes from the class of reference projects. In statisticians vernacular, reference
+class forecasting consists of regressing forecasters' best guess toward the average of the
+reference class and expanding their estimate of credible interval toward the
+corresponding interval for the class (Kahneman and Tversky 1979b: 326).
+
+
+expensive (rising marginal costs) for roads and fixed links below 20% risk, whereas for
+rail the cost of increased risk reduction rises more slowly, albeit from a high level.
+
+
+Table 4 presents an overview of applicable optimism bias uplifts for the 50% and 80%
+percentiles for all the project categories listed in Table 3. The 50% percentile is pertinent
+to the investor with a large project portfolio, where cost overruns on one project may be
+offset by cost savings on another. The 80% percentile--corresponding to a risk of cost
+overrun of 20%--is the level of risk that the UK Department for Transport is typically
+willing to accept for large investments in local transportation infrastructure.
+
+
+The established uplifts for optimism bias should be applied to estimated budgets at the
+time of decision to build a project. In the UK, the approval stage for a large
+transportation project is equivalent to the time of presenting the business case for the
+project to the Department for Transport with a view to obtaining the go or no-go for that
+project.
+
+
+If, for instance, a group of project managers were preparing the business case for a new
+motorway, and if they or their client had decided that the risk of cost overrun must be
+less than 20%, then they would use an uplift of 32% on their estimated capital
+expenditure budget. Thus, if the initially estimated budget were £100 million, then the
+final budget--taking into account optimism bias at the 80%-level--would be £132 million
+                                           13/32
+
+
+(£1 = $1.8). If the project managers or their client decided instead that a 50% risk of cost
+overrun was acceptable, then the uplift would be 15% and the final budget £115 million.
+
+
+Similarly, if a group of project managers were preparing the business case for a metro
+rail project, and if they or their client had decided that with 80% certainty they wanted to
+stay within budget, then they would use an uplift on capital costs of 57%. An initial
+capital expenditure budget of £300 million would then become a final budget of £504
+million. If the project managers or their client required only 50% certainty they would
+stay within budget, then the final budget would be £420 million.
+
+
+It follows that the 50% percentile should be used only in instances where investors are
+willing to take a high degree of risk that cost overrun will occur and/or in situations
+where investors are funding a large number of projects and where cost savings
+(underruns) on one project may be used to cover the costs of overruns on other projects.
+The upper percentiles (80-90%) should be used when investors want a high degree of
+certainty that cost overrun will not occur, for instance in stand-alone projects with no
+access to additional funds beyond the approved budget. Other percentiles may be
+employed to reflect other degrees of willingness to accept risk and the associated uplifts
+as shown in Figures 5-7.
+
+
+Only if project managers have evidence to substantiate that they would be significantly
+better at estimating costs for the project at hand than their colleagues were for the
+projects in the reference class would the managers be justified in using lower uplifts than
+those described above. Conversely, if there is evidence that the project managers are
+worse at estimating costs than their colleagues, then higher uplifts should be used.
+

@@ -1,0 +1,44 @@
+rows 1716 with a ratio 1582 kinds {'authored': 1053, 'return': 61, 'tick_template': 468}
+
+returns, newest 15:
+  2026-12-05 factory OODA 100000 91921 cc_tasks/2026-12-05_OODA-325_a_killed_run_s_settled_calls_reach_the_cost_ledger_
+  2026-12-06 critical-thinking-ai CTAI 100000 124180 cc_tasks/2026-12-05_CTAI-083_an_entry_whose_skip_text_re_parse_refuses_a_claim_k
+  2026-12-06 critical-thinking-ai CTAI 100000 95713 cc_tasks/2026-12-05_CTAI-085_a_maintenance_text_unit_leaves_every_text_it_took_p
+  2026-12-06 critical-thinking-ai CTAI 100000 106443 cc_tasks/2026-12-05_CTAI-086_a_fetched_copy_is_checked_against_its_record_before
+  2026-12-06 factory FAC 100000 69425 cc_tasks/2026-12-06_FAC-313_the_event_store_cut_over_accepts_a_tree_whose_only_d
+  2026-12-06 factory FAC 100000 59555 cc_tasks/2026-12-06_FAC-314_the_outage_test_creates_the_per_process_test_databas
+  2026-12-09 factory FAC 100000 66069 cc_tasks/2026-12-09_FAC-331_registration_does_not_warn_of_a_c7_refusal_when_the_
+  2026-12-09 factory FAC 100000 73588 cc_tasks/2026-12-09_FAC-333_the_three_pilot_chapters_stop_opening_with_the_same_
+  2026-12-09 factory FAC 100000 96477 cc_tasks/2026-12-09_FAC-334_seldon_rules_on_the_six_filings_from_factory_that_ha
+  2026-12-09 factory FAC 100000 56184 cc_tasks/2026-12-09_FAC-335_filing_4f82a76a_is_answered_the_finished_work_first_
+  2026-12-09 factory FAC 100000 81852 cc_tasks/2026-12-09_FAC-338_filing_f8637fd8_is_answered_seldon_s_prior_art_libra
+  2026-12-10 factory FAC 100000 140170 cc_tasks/2026-12-09_FAC-340_a_launch_the_weekly_usage_limit_refused_is_redriven_
+  2026-12-10 seldon SEL 100000 102258 cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the
+  2026-12-10 seldon SEL 100000 83186 cc_tasks/2026-12-09_SEL-210_the_tick_writes_and_commits_the_grants_and_its_own_f
+  2026-12-10 factory FAC 100000 146202 cc_tasks/2026-12-06_FAC-326_a_session_that_passes_its_spend_estimate_is_recorded
+returns by repository/class: {('squiddy', 'SQ'): 3, ('hazbrief-mcp', 'HB'): 13, ('factory', 'FAC'): 27, ('critical-thinking-ai', 'CTAI'): 9, ('aacps-ai-policy', 'AP'): 1, ('factory', 'OODA'): 6, ('seldon', 'SEL'): 2}
+
+class sd of ln(actual/estimate): {'SQ': 0.561, 'unnumbered': 0.52, 'SEL': 0.71, 'HB': 0.862, 'FAC': 0.654, 'CTAI': 0.765, 'OODA': 0.438, 'REVIEW': 0.585, 'DIAG': 0.34}
+
+would be refused (departure = max(own/computed, computed/own) > tolerance), classes with n >= 30:
+  computed=median actual tolerance=2x           authored 796/1015, return 16/60, tick_template 163/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('return', 'HB'): 13, ('tick_template', 'OODA'): 101, ('tick_template', 'REVIEW'): 62}
+  computed=median actual tolerance=e^sd(class)  authored 810/1015, return 16/60, tick_template 327/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('return', 'HB'): 13, ('tick_template', 'OODA'): 230, ('tick_template', 'REVIEW'): 64, ('tick_template', 'DIAG'): 33}
+  computed=median actual tolerance=3x           authored 578/1015, return 13/60, tick_template 63/468; machine-written refused by (kind, class) {('return', 'HB'): 13, ('tick_template', 'OODA'): 30, ('tick_template', 'REVIEW'): 33}
+  computed=median actual tolerance=e^2sd(class) authored 442/1015, return 0/60, tick_template 130/468; machine-written refused by (kind, class) {('tick_template', 'OODA'): 101, ('tick_template', 'REVIEW'): 29}
+  computed=p80 actual    tolerance=2x           authored 558/1015, return 54/60, tick_template 64/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('return', 'HB'): 13, ('return', 'FAC'): 27, ('return', 'CTAI'): 9, ('tick_template', 'OODA'): 30, ('tick_template', 'CTAI'): 1, ('tick_template', 'REVIEW'): 33, ('return', 'SEL'): 2}
+  computed=p80 actual    tolerance=e^sd(class)  authored 599/1015, return 54/60, tick_template 149/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('return', 'HB'): 13, ('return', 'FAC'): 27, ('return', 'CTAI'): 9, ('tick_template', 'OODA'): 101, ('tick_template', 'REVIEW'): 48, ('return', 'SEL'): 2}
+  computed=p80 actual    tolerance=3x           authored 316/1015, return 25/60, tick_template 38/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('return', 'HB'): 13, ('return', 'CTAI'): 9, ('tick_template', 'OODA'): 30, ('tick_template', 'REVIEW'): 8}
+  computed=p80 actual    tolerance=e^2sd(class) authored 184/1015, return 3/60, tick_template 30/468; machine-written refused by (kind, class) {('return', 'SQ'): 3, ('tick_template', 'OODA'): 30}
+
+machine-written Spend lines by kind and class (estimate: count):
+  return         AP     n=   1 estimates {100000: 1}
+  return         CTAI   n=   9 estimates {100000: 9}  class median actual 145626
+  return         FAC    n=  27 estimates {100000: 27}  class median actual 135999
+  return         HB     n=  13 estimates {100000: 13}  class median actual 303088
+  return         OODA   n=   6 estimates {100000: 6}  class median actual 83158
+  return         SEL    n=   2 estimates {100000: 2}  class median actual 162324
+  return         SQ     n=   3 estimates {100000: 3}  class median actual 207750
+  tick_template  CTAI   n=   1 estimates {150000: 1}  class median actual 145626
+  tick_template  DIAG   n=  33 estimates {450000: 33}  class median actual 285823
+  tick_template  OODA   n= 370 estimates {100000: 140, 150000: 129, 200000: 71, 400000: 30}  class median actual 83158
+  tick_template  REVIEW n=  64 estimates {1400000: 19, 950000: 15, 900000: 14, 1600000: 8}  class median actual 359649
