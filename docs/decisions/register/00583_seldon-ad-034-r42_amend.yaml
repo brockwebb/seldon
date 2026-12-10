@@ -1,3 +1,4 @@
+seq: 583
 event: amend
 id: seldon:AD-034-R42
 date: '2026-12-10'
@@ -27,3 +28,5 @@ changes:
   - tests/test_a_red_merge_gate_runs_its_failed_files_alone_on_the_tip_and_on_the_base.py
 written_by: seldon decision 0.1.0
 provisional_id: a46fae6c3e89a16336b5cee160dadae8e539d39d276b3b3000f1d008e9d63902
+prev_hash: 527ee2fe8ee54dbef5410d3a2bee2554d4824d6e0912980879dfe372d41cdadb
+record_hash: 1abc9629b1c5685cf2efc81bd8c6b8b8abbfbfe420a69005bfd8599629614ed4
