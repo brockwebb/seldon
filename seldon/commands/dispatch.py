@@ -457,9 +457,17 @@ def _with_load(project_dir, event_type, payload):
 
 def _emit(project_dir, session_id, event_type, payload):
     payload = _with_load(project_dir, event_type, payload)
+    reading = None
+    if event_type == D.EVENT_FINISHED:
+        # SEL-167: every finish, by whichever of its writers, carries what the launch's last Stop gate could not run.
+        reading = _unrunnable_reading(project_dir, payload.get("child_session_id"))
+        payload = {"checks_unrunnable": reading["checks_unrunnable"],
+                   "parts_with_no_check_run": reading["parts_with_no_check_run"], **payload}
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
                                          authority="accepted", payload=payload,
                                          session_id=session_id))
+    if reading is not None:
+        _announce_unrunnable(project_dir, session_id, payload, reading)
 
 
 def _store_rel(config) -> str:
@@ -2540,6 +2548,68 @@ def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, eviden
     return {"passed": True, "verdict": None, "runs": 0, "why": None}
 
 
+def _unrunnable_reading(project_dir: Path, child_session_id: str | None) -> dict:
+    """SEL-167 (filing 61723744): what the launch's last `stop_gate` record could not run, read at the finish.
+
+    `checks_unrunnable` is `[{part, command, exit, reason}]`, one row per check recorded `unrunnable`; `reason` is the
+    row's own (`check_unrunnable_missing_file`, ...) or else the last line of its output. `parts_with_no_check_run`
+    names each Part of that gate none of whose checks ran (no `pass` and no `fail`), the case the filing says matters
+    most. Both are empty when the launch ran no gate. An unrunnable check never blocks the Stop gate
+    (`stations.stop_gate`) and is not merge evidence (SEL-072, `_gate_reading`); this reading changes neither the
+    verdict nor the merge (ruling, `docs/evidence/filing_rulings_2026_12_05/rulings.md` filing 8). It is the signal
+    `stations.py`'s rule for an unrunnable check promises, made reachable after the session has exited."""
+    from seldon.core.events import read_events
+    last, last_id = None, None
+    if child_session_id:
+        for e in read_events(project_dir):
+            p = e.get("payload") or {}
+            if e.get("event_type") == QS.EVENT_STOP_GATE and p.get("child_session_id") == child_session_id:
+                last, last_id = p, e.get("event_id")
+    rows, idle = [], []
+    for part in ((last or {}).get("parts") or []):
+        if not isinstance(part, dict):
+            continue
+        checks = [c for c in (part.get("checks") or []) if isinstance(c, dict)]
+        for c in checks:
+            if c.get("outcome") == "unrunnable":
+                tail = [ln for ln in str(c.get("tail") or "").splitlines() if ln.strip()]
+                rows.append({"part": part.get("part"), "command": c.get("command"), "exit": c.get("exit"),
+                             "reason": c.get("reason") or (tail[-1].strip()[:300] if tail else None)})
+        if not any(c.get("outcome") in ("pass", "fail") for c in checks):
+            idle.append(part.get("part"))
+    return {"stop_gate_event_id": last_id, "checks_unrunnable": rows, "parts_with_no_check_run": idle}
+
+
+def _announce_unrunnable(project_dir: Path, session_id, finish: dict, reading: dict) -> None:
+    """SEL-167: open one `check_unrunnable` huddle for a launch whose last Stop gate could not run a check, or ran no
+    check of some Part, through the same payload and event the milestone station's huddle uses
+    (`stations.huddle_payload`). Once per launch: a later finish of the same launch (a merge after a block) finds the
+    huddle keyed by its `stop_gate_event_id` and opens none. The session has exited, so this is the first reader of
+    the record that is not a count made days later (filing 61723744, item 2)."""
+    from seldon.core.events import read_events
+    rows, idle = reading["checks_unrunnable"], reading["parts_with_no_check_run"]
+    gate_id = reading["stop_gate_event_id"]
+    if not (rows or idle) or gate_id is None:
+        return
+    for e in read_events(project_dir):
+        p = e.get("payload") or {}
+        if (e.get("event_type") == QS.EVENT_HUDDLE and p.get("opened_by") == "check_unrunnable"
+                and p.get("stop_gate_event_id") == gate_id):
+            return
+    text = (f"{len(rows)} check(s) could not run in the last Stop gate of launch "
+            f"{str(finish.get('child_session_id'))[:8]}, which does not fail the gate: "
+            + "; ".join(f"Part {r['part']}: `{r['command']}` exit {r['exit']}"
+                        + (f" ({r['reason']})" if r.get("reason") else "") for r in rows[:10])
+            + (f" (+{len(rows) - 10} more)" if len(rows) > 10 else "")
+            + (f"; no check of Part {', '.join(str(x) for x in idle)} ran" if idle else ""))
+    payload = QS.huddle_payload(finish.get("task_id"), text, "check_unrunnable",
+                                child_session_id=finish.get("child_session_id"), stop_gate_event_id=gate_id,
+                                checks_unrunnable=rows, parts_with_no_check_run=idle)
+    append_event(project_dir, make_event(event_type=QS.EVENT_HUDDLE, actor=ACTOR, authority="accepted",
+                                         payload=payload, session_id=session_id))
+    click.echo(f"huddle: {str(finish.get('task_id'))[:8]} {text}", err=True)
+
+
 def _classifier_stop(project_dir: Path, session_id, task_id: str, reading: dict) -> None:
     """FRICTION-002 Part D: the CLI's breaker (3 consecutive or 20 total blocks) aborted a headless session. That is a
     `line` stop with the classifier's reason, answered by a redrive from the operator or Desktop (AD-038-R2), never
@@ -3056,7 +3126,13 @@ def _notify(project_dir, session_id, cfg, finish: dict, task_name: str,
     at `notify_timeout_s`. **Nothing here may alter the dispatch record or raise**: a missing,
     failing or hanging notifier is one `dispatch_notify_failed` event and the pass goes on.
     """
+    # SEL-167: the count of checks the launch's last Stop gate could not run is named on the message and the label.
+    unrunnable = finish.get("checks_unrunnable")
+    if unrunnable is None:
+        unrunnable = _unrunnable_reading(project_dir, finish.get("child_session_id"))["checks_unrunnable"]
+    said = f" ({len(unrunnable)} check(s) could not run)" if unrunnable else ""
     _run_notifier(project_dir, session_id, cfg, {
+        "SELDON_NOTIFY_CHECKS_UNRUNNABLE": str(len(unrunnable)),
         "SELDON_NOTIFY_TASK_ID": str(finish["task_id"]),
         "SELDON_NOTIFY_TASK_NAME": str(task_name),
         "SELDON_NOTIFY_OK": "true" if finish["ok"] else "false",
@@ -3064,12 +3140,12 @@ def _notify(project_dir, session_id, cfg, finish: dict, task_name: str,
         "SELDON_NOTIFY_OUTCOME": outcome or ("ok" if finish["ok"] else "blocked"),
         # DESK-001: the body text, set on every notification so one template serves both kinds.
         # DISP-001R: `message` carries a launch failure's stderr line.
-        "SELDON_NOTIFY_MESSAGE": message or outcome or ("ok" if finish["ok"] else "blocked"),
+        "SELDON_NOTIFY_MESSAGE": (message or outcome or ("ok" if finish["ok"] else "blocked")) + said,
         "SELDON_NOTIFY_RESULT_PATH": finish["result_path"],
         "SELDON_NOTIFY_LOG_PATH": finish["log_path"],
         "SELDON_NOTIFY_WALL_SECONDS": str(finish["wall_clock_s"]),
     }, task_id=finish["task_id"],
-        label=outcome or ("ok" if finish["ok"] else "blocked"))
+        label=(outcome or ("ok" if finish["ok"] else "blocked")) + said)
 
 
 def _run_notifier(project_dir, session_id, cfg, env_updates: dict, task_id: str,

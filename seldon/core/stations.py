@@ -532,6 +532,15 @@ _SHELL_PROGRAMS = ("sh", "bash", "dash", "zsh", "ksh")
 _SHELL_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
+#: SEL-167 (§2.9.2): what a command's first word may follow for a `!` there to be the reserved word: the start
+#: (None), a list or pipeline separator, or a subshell's `(`. After a redirection operator the next word is a file.
+_BANG_FOLLOWS = (None, ";", "&&", "||", "|", "(")
+#: The two ways out of a `bang` refusal (SEL-167; filing 61723744).
+BANG_WAYS_OUT = ("a leading `!` negates only under a shell: put the command under one, `sh -c \"! ...\"`, or "
+                 "use an inverted test whose exit itself says absence (`test ! -f a`, or a check that passes when "
+                 "the thing is absent)")
+
+
 def _is_shell_script_word(words: list) -> bool:
     """Whether the word after `words` is a shell's `-c` script: the first word is a shell and the one before is a
     single-dash option cluster holding `c` (`-c`, `-ec`, `-lc`)."""
@@ -566,6 +575,9 @@ def shell_syntax(command: str) -> list:
     * `assignment`: a word `NAME=...` (unquoted name, unquoted `=`) before a command's name (§2.9.1): `FOO=1 pytest`
       execs a program named `FOO=1`. The same word as a later argument (`env PYTHONPATH=. pytest`) is the argv it
       says and is not named (SEL-146).
+    * `bang`: an unquoted `!` that is a command's first word, at the start or after `;`, `&&`, `||`, `|` or `(`
+      (§2.9.2: the reserved word that negates a pipeline's exit status). Under exec it is a program named `!`, exit
+      127 (SEL-167, factory FAC-228). A `!` that is an argument (`test ! -f a`) is the argv it says and is not named.
 
     A quoted character is one argv character for its program and is never named, so `grep -q "a|b" f` and
     `sh -c "ls x_*.json"` pass. The `-c` script of a shell (`_SHELL_PROGRAMS`) is never named either, though §2.6.2
@@ -582,6 +594,7 @@ def shell_syntax(command: str) -> list:
     bracket_open = None      # index in `word` of an unquoted `[` not yet closed
     started = False          # whether a word has begun (`""` is a word)
     assigning = True         # whether every word of this command so far is an assignment (§2.9.1)
+    after = None             # the operator this command follows, None at the start (SEL-167: where `!` is reserved)
 
     def is_assignment(text: str) -> bool:
         eq = text.find("=")
@@ -596,6 +609,8 @@ def shell_syntax(command: str) -> list:
                 kinds.append("tilde")
             if assigning and is_assignment(text):
                 kinds.append("assignment")
+            if text == "!" and not quoted[0] and not words and after in _BANG_FOLLOWS:
+                kinds.append("bang")
             for kind in dict.fromkeys(kinds + flags):
                 found.append({"word": text, "kind": kind})
         if started:
@@ -660,6 +675,7 @@ def shell_syntax(command: str) -> list:
             found.append({"word": command[i:j], "kind": "operator"})
             words.clear()          # the next word begins a new command (§2.9.1)
             assigning = True
+            after = command[i:j]
             i = j
             continue
         if c == "$" and _expansion_at(command, i):
@@ -693,9 +709,10 @@ def check_shell_refusal(commands: list, what: str = "check") -> str | None:
     """`check_needs_shell` naming each command whose meaning needs a shell and the words in it, else None (SEL-110,
     AD-037-R24 as amended). Fail-safe defaults (AD-034-R26): a check that cannot mean what it says is refused where its author
     can still fix it; the spec cannot be corrected after registration (AD-038-R48)."""
-    bad = []
+    bad, bang = [], False
     for cmd in dict.fromkeys(commands):
         hits = shell_syntax(cmd)
+        bang = bang or any(h["kind"] == "bang" for h in hits)
         if hits:
             words = ", ".join(f"`{h['word']}` ({h['kind']})" for h in hits)
             bad.append(f"`{cmd}`: {words}")
@@ -705,7 +722,8 @@ def check_shell_refusal(commands: list, what: str = "check") -> str | None:
             f"checks and premises run by exec with no shell (`stations.check_argv`: shlex.split, then exec), so the "
             f"word reaches the program literally and the check cannot mean what it says. " + "; ".join(bad)
             + ". Two forms run: one check per command (split `a && b` into two checks), or the whole command quoted "
-              "under a shell, `sh -c \"...\"`. Nothing is expanded for a check (SEL-110, SEL-146, AD-037-R24)")
+              "under a shell, `sh -c \"...\"`. Nothing is expanded for a check (SEL-110, SEL-146, AD-037-R24)"
+            + (f". For `!` (SEL-167): {BANG_WAYS_OUT}" if bang else ""))
 
 
 def checks_registration_refusal(text: str) -> str | None:
