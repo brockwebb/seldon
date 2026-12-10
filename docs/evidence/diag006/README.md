@@ -1,6 +1,6 @@
 # DIAG-006 evidence: the failure class `kind:merge_blocked:regate_red`
 
-Read-only, zero tokens for every figure. Read at 2026-12-10T02:37Z to 03:00Z from nine event stores
+Read-only, zero tokens for every figure. Read at 2026-12-10T02:37Z to 02:58Z from nine event stores
 (seldon, squiddy, hazbrief-mcp, ai-readiness-kg, icsp_notebook, arnold, aacps-ai-policy, critical-thinking-ai,
 factory), factory's `state/failure_classes.json` (generated 2026-12-10T02:29:26Z) and the gate logs still on disk.
 The RESULT is `cc_tasks/2026-12-08_DIAG-006_..._RESULT.md`. Start with `mechanism.txt`.

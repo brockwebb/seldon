@@ -259,8 +259,19 @@ does not do in factory.
 
 ## Checks
 
-CHECKS_PLACEHOLDER
+Run on 2026-12-10 at 02:58Z from the worktree, with the evidence and this file committed (`7af95f56`):
+
+- `sh -c "ls cc_tasks/*DIAG-006_*_RESULT.md"`: exit 0.
+- `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`:
+  exit 0. The branch changes only `docs/evidence/diag006/` (28 files) and this file.
+- `coordinator_tick.py verify-diag … --home seldon --root /Users/brock/GitHub/factory`: exit 0, "3 new task(s): OK"
+  (SEL-214 and SEL-215 at 600k each; the unnumbered copy "superseded by ... SEL-214: its header is read on the
+  replacement"; the ten under "Fixes already filed by others" each "filed by another session: not counted"), and
+  "1 cc_tasks/ file(s) changed: OK" (this file).
+
+No test suite was run: the branch holds no code. Neither fix has been built, so neither hypothesis has been tested;
+each task's replay is its first test.
 
 ## Spend
 
-SPEND_PLACEHOLDER
+Estimate 450k tokens. The figure at Part A's `part_complete` record is added below once that record is written.
