@@ -1,0 +1,10 @@
+distinct regate_red blocks in either window: 43
+- branch: 2; next round: merged 2
+- main: 15; next round: merge_blocked 2, merged 13
+- no_gate_record: 5; next round: None 3, merged 2
+- unclassed: 4; next round: merge_blocked 2, merged 2
+- unshared: 17; next round: None 1, merge_blocked 2, merged 14
+R42 re-gates (main or unshared): 32; with a green reading: 32; hours after the green reading to the next act: 71.4; of them after the operator's stop 2026-12-06T02:42:00Z (no pass ran): 10.0 h in 1 (SEL-148 a )
+R42 blocks whose next act came before the green reading (a hand redrove first): 21
+who acted next on the R42 blocks: cc 25, desktop 3, human 4
+evidence kind for the main-classed blocks' files: other_task 15

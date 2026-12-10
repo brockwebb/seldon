@@ -2050,7 +2050,9 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
                                                 branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
     out = {"ok": result["ok"], "exit_code": result["exit_code"], "timed_out": result["timed_out"], "log_path": rel,
            "tier": plan["tier"], "reason": plan["reason"], "seconds": result["seconds"],
-           "gate_run": ev["event_id"]}
+           "gate_run": ev["event_id"],
+           # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): the files the gate failed, which a red's class reads.
+           "failed_files": list(result.get("failed_files") or [])}
     if plan.get("main_red"):
         out["main_red"] = plan["main_red"]
     return out
@@ -2217,6 +2219,20 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         with lease_cm():
             unmerged(reason, files, **detail)
 
+    def red_shared(gate, base, writes):
+        """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): what a red gate's block records besides the gate: the
+        base it ran on, the red's class (`gate_plan.red_class`), and `main_red` when the class is main's, so R42's
+        re-gate reads it in a project with no schedule as well."""
+        from datetime import datetime, timezone
+        cls = GP.red_class(_read_events(project_dir), task_id=finish["task_id"], failed_files=gate.get("failed_files"),
+                           writes=writes, base=base, at=datetime.now(timezone.utc),
+                           window_s=cfg.get("red_shared_window_s", D.PARALLEL_DEFAULTS["red_shared_window_s"]),
+                           closure=red)
+        out = {"base": base, "red_class": cls}
+        if cls.get("main_red"):
+            out["main_red"] = cls["main_red"]
+        return out
+
     def union_bad(tip, base_sha, writes):
         # SEL-195: the round reads each union file at the tip and on main; the verdict is the rule's.
         return MR.union_verdict({path: (WT.show(wt, tip, path) or b"", WT.show(wt, base_sha, path))
@@ -2306,7 +2322,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                                             task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked,
                                             closure=red, lane=is_lane, full=owes_full)
                 if not gate["ok"]:
-                    return blocked("regate_red", overlap, gate=gate, attempt=attempt)
+                    return blocked("regate_red", overlap, gate=gate, attempt=attempt,
+                                   **red_shared(gate, main_sha, writes))
         tip = dedupe() or WT.rev(wt, "HEAD")
         bad = union_bad(tip, main_sha, writes)
         if bad:
@@ -2345,9 +2362,15 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         # none, the round runs the project's gate command itself (the re-gate is one of the three evidences); with no
         # gate command either, the task is blocked `ungated`. Kept across attempts: an attempt that rebases over a
         # change outside the branch's write set re-gates on overlap as before, and needs nothing new here.
-        evidence = evidence or gate_evidence(finish, gate if regated else None, record,
-                                             _gate_run_for(project_dir, session_tree), gate_record_decl=gr,
-                                             stop_gate_record=sg_record)
+        if not evidence:
+            evidence = gate_evidence(finish, gate if regated else None, record,
+                                     _gate_run_for(project_dir, session_tree), gate_record_decl=gr,
+                                     stop_gate_record=sg_record)
+            if finish.get(GP.R42_FINISH_KEY) and not regated:
+                # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): an R42 re-merge answers a red gate, so the tip
+                # merges only on a gate this round runs; the session's checks or a pass of the old tree stood
+                # before that red and are not evidence now.
+                evidence = None
         if not GP.closure_admits(evidence, red):
             # R39: main is red, and this evidence was made without the closure (a session's checks, a kept regate, a
             # scoped record planned before main went red). The round runs its own evidence gate under the closure.
@@ -2369,7 +2392,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                          task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked, closure=red,
                          lane=is_lane, full=owes_full)
             if not gate["ok"]:
-                return blocked("regate_red", [], gate=gate, attempt=attempt, evidence_gate=True)
+                return blocked("regate_red", [], gate=gate, attempt=attempt, evidence_gate=True,
+                               **red_shared(gate, main_sha, writes))
             evidence = {"source": "merge_gate", "gate": gate}
             if owes_full and not GP.full_pass_evidence(evidence):
                 # SEL-132: the round asked for the full gate; a green gate of a narrower tier is not the gate the Stop
@@ -3218,7 +3242,11 @@ def _merge_issue(project_dir, driver, database, domain_config, session_id, task_
         + ("The graph shows the task completed, because the session ran `seldon cc "
            "complete`; its work is NOT on main. " if merge.get("graph_completed_unmerged")
            else "") +
-        f"Files: {', '.join(files) or 'none named'}. The branch {finish['branch']} and the "
+        f"Files: {', '.join(files) or 'none named'}. "
+        # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): a red gate says whose red it is.
+        + (f"The red is classed {merge['red_class'].get('class')}: {merge['red_class'].get('why')}. "
+           if isinstance(merge.get("red_class"), dict) else "") +
+        f"The branch {finish['branch']} and the "
         f"worktree {finish['worktree']} are kept as the session left them; the dispatcher "
         f"resolves nothing (SEL-004 decision 3). To finish by hand: resolve in the worktree, "
         f"run the gate, fast-forward main, `seldon cc complete {finish['source_file']}`, "
@@ -3958,6 +3986,66 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         name = _task_name(driver, database, tid) or wt.name
         click.echo(f"regate: {tid[:8]} blocked stop_gate_unpassed; its {len(record['checks'])} check(s) pass in "
                    f"{fin['worktree']}; merging {branch} (AD-034 ADDENDUM 03)")
+        _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
+               lease_cm=nullcontext, run_record=run_record, pass_made=True)
+    return out
+
+
+def regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg,
+                    run_record: bool = False) -> list:
+    """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate, once, the kept branch of each task blocked
+    `regate_red` on a red that was main's, once main is green (`gate_plan.r42_due`).
+
+    Each due task gets one `dispatch_main_red_regated` record (the block it answers, the green reading, why), is walked
+    `blocked -> in_progress`, and is handed to `_merge`, which rebases onto main and merges only on a gate it runs
+    itself (`gate_plan.R42_FINISH_KEY`), or blocks again with a classed red. The record is written first, so a second
+    red is never redriven by this rule (factory F-027 item 2). Called as `regate` is: the pass lease held, no session
+    in flight, `run_record` False under the filing lock. Returns the records written."""
+    from seldon.core import gate_plan as GP
+    from seldon.core.events import read_events
+    project_dir = Path(project_dir)
+    main = WT.rev(project_dir, cfg["branch"])
+
+    def is_ancestor(a: str, b: str) -> bool:
+        return WT.git(project_dir, "merge-base", "--is-ancestor", a, b).returncode == 0
+
+    events = read_events(project_dir)
+    tasks = []
+    for e in events:
+        p = e.get("payload") or {}
+        if (e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merge_blocked"
+                and (p.get("merge") or {}).get("reason") == "regate_red" and p.get("task_id") not in tasks):
+            tasks.append(p["task_id"])
+    out = []
+    for tid in tasks:
+        due = GP.r42_due(events, tid, is_ancestor=is_ancestor, main=main)
+        if not due["due"]:
+            continue
+        fin = due["block"]["payload"]
+        if (fin.get("mode") != "worktree" or not fin.get("worktree") or not fin.get("branch")
+                or not (project_dir / fin["worktree"]).exists()):
+            continue
+        if S._state_of(driver, database, tid) != "blocked":
+            continue
+        wt = project_dir / fin["worktree"]
+        if not run_record and not record_ready_under_lock(project_dir, cfg, wt, tid, session_id, by="regate"):
+            continue
+        merge = fin.get("merge") or {}
+        record = {"task_id": tid, "answers": due["block"].get("event_id"), "branch": fin["branch"],
+                  "worktree": fin["worktree"], "main": main, "main_red": merge.get("main_red"),
+                  "red_class": (merge.get("red_class") or {}).get("class"),
+                  "green": due["green"].get("event_id"), "why": due["why"]}
+        S._emit(project_dir, session_id, GP.EVENT_MAIN_RED_REGATED, record)
+        out.append(record)
+        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                          artifact_id=tid, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
+                          authority="accepted", session_id=session_id)
+        finish = {**fin, GP.R42_FINISH_KEY: {"answers": record["answers"], "green": record["green"]}}
+        finish.pop("regate", None)          # a kept regate's checks are not evidence for this re-gate
+        extra = {"stem": wt.name, "branch": fin["branch"], "source_file": fin["source_file"],
+                 "worktree": fin["worktree"], "linked": fin.get("linked") or []}
+        name = _task_name(driver, database, tid) or wt.name
+        click.echo(f"regate: {tid[:8]} blocked regate_red on main's red; {due['why']}; merging {fin['branch']}")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
                lease_cm=nullcontext, run_record=run_record, pass_made=True)
     return out

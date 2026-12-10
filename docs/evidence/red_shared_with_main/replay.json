@@ -1,0 +1,2392 @@
+{
+ "windows": {
+  "diag001": [
+   "2026-11-18T11:43:00Z",
+   "2026-12-02T11:43:00Z"
+  ],
+  "after_action": [
+   "2026-12-01T00:00:00Z",
+   "2026-12-06T07:00:00Z"
+  ]
+ },
+ "until": "2026-12-09T23:59:59Z",
+ "window_s": 86400,
+ "ran_at": "2026-12-10T01:26:11.913019+00:00",
+ "repos": {
+  "aacps-ai-policy": {
+   "store": "/Users/brock/GitHub/aacps-ai-policy/seldon_events.jsonl",
+   "main": "46c0e9a478b7daccd1440f254358849f51fcb146",
+   "blocks": [],
+   "gates": [],
+   "full_gates": {
+    "diag001": 1,
+    "after_action": 0
+   }
+  },
+  "ai-readiness-kg": {
+   "store": "/Users/brock/GitHub/ai-readiness-kg/seldon_events.jsonl",
+   "main": "82a50596a7e8094f73f35999c1aaaa637009b4b6",
+   "blocks": [],
+   "gates": [],
+   "full_gates": {
+    "diag001": 0,
+    "after_action": 0
+   }
+  },
+  "arnold": {
+   "store": "/Users/brock/GitHub/arnold/seldon_events.jsonl",
+   "main": "d7c0e9e0e843b24b7fee88980ee175beac247a4a",
+   "blocks": [],
+   "gates": [],
+   "full_gates": {
+    "diag001": 0,
+    "after_action": 0
+   }
+  },
+  "critical-thinking-ai": {
+   "store": "/Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl",
+   "main": "a88dcdead46238721fa69270b6eb4d08177bd76b",
+   "blocks": [
+    {
+     "task": "CTAI-032 squiddy sq 157 retire the txt parse f 01 s refresh the metadata only n",
+     "task_id": "70ab4378-1c5d-4178-a64c-d2470fd53809",
+     "at": "2026-11-29T19:18:55.423433Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "9c538cd3-5bc7-4664-a456-d96a1fca2df6",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_ctai015.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai015.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-29T19:31:12.251123Z",
+      "what": "dispatch_redrive by human"
+     },
+     "green": {
+      "at": "2026-11-29T22:27:06.414044Z",
+      "event": "dispatch_finished",
+      "id": "17c8dbb8-59c5-4a52-ab60-c7ae5fd7714d"
+     },
+     "waited_h": 0.2,
+     "saved_h": 0.0
+    },
+    {
+     "task": "CTAI-058 the pilots lesson kit for chapters 2 10 and 12 the worked problem the in flow activity the 30 minute class and the trials measures",
+     "task_id": "adbb4b40-0fe8-4f20-8bc8-dd3543325eab",
+     "at": "2026-12-02T04:46:25.346983Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "gate_run": "94e5c6fa-7b2e-4832-9838-6c84a9aa7b77",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_review003f1_ctai009.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_review003f1_ctai009.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-02T04:53:22.843914Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-02T07:33:53.493267Z",
+      "event": "dispatch_finished",
+      "id": "299bb693-34cf-431f-9d06-a50df306099e"
+     },
+     "waited_h": 0.12,
+     "saved_h": 0.0
+    },
+    {
+     "task": "REVIEW-007-F1 served release by ancestry verdicts bind to measured rows and checks fail on failure",
+     "task_id": "bb7af51c-33e0-4757-a82e-81c7765ec134",
+     "at": "2026-12-02T06:03:07.724101Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "gate_run": "b42e889c-1cd9-4a84-bc82-8619f8cd1362",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_review003f1_ctai009.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_review003f1_ctai009.py: other_task 94e5c6fa (task adbb4b40-0fe8-4f20-8bc8-dd3543325eab)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_review003f1_ctai009.py": {
+       "by": "other_task",
+       "event_id": "94e5c6fa-7b2e-4832-9838-6c84a9aa7b77",
+       "task_id": "adbb4b40-0fe8-4f20-8bc8-dd3543325eab",
+       "at": "2026-12-02T04:46:25.211288Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-02T06:34:29.410269Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-02T07:33:53.493267Z",
+      "event": "dispatch_finished",
+      "id": "299bb693-34cf-431f-9d06-a50df306099e"
+     },
+     "waited_h": 0.52,
+     "saved_h": 0.0
+    },
+    {
+     "task": "CTAI-067 the works ctai066 named for chapters 3 and 14 are catalogued verified and held where open",
+     "task_id": "1d096ea9-7c62-4cf7-b893-43edc9e5dd70",
+     "at": "2026-12-03T08:56:35.352597Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "cdfd794c-1eb4-4163-918f-64fc2892ccdb",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_ctai067.py"
+     ],
+     "writes_known": true,
+     "class": "branch",
+     "why": "the branch changed the failed file(s) tests/test_ctai067.py: the red is the branch's to answer",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-03T17:46:22.412153Z",
+      "what": "dispatch_redrive by desktop"
+     }
+    },
+    {
+     "task": "CTAI-078 ctai 074 s wait on squiddy sq 183 is lifted because sq 183 s work has",
+     "task_id": "897e50af-e683-4a29-b835-9a50f52eec85",
+     "at": "2026-12-05T01:03:51.534499Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "ea2ec96d-289b-4579-83d2-aeb3d97af4e9",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_ctai009.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai009.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-05T18:32:33.811496Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T03:13:48.972928Z",
+      "event": "dispatch_finished",
+      "id": "73bb7353-1b43-4072-a018-71592a54f523"
+     },
+     "waited_h": 17.48,
+     "saved_h": 15.31
+    }
+   ],
+   "gates": [
+    {
+     "id": "9c538cd3-5bc7-4664-a456-d96a1fca2df6",
+     "at": "2026-11-29T19:18:55.372480Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "CTAI-032 squiddy sq 157 retire the txt parse f 01 s refresh the metadata only n",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_ctai015.py"
+     ]
+    },
+    {
+     "id": "94e5c6fa-7b2e-4832-9838-6c84a9aa7b77",
+     "at": "2026-12-02T04:46:25.211288Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "CTAI-058 the pilots lesson kit for chapters 2 10 and 12 the worked problem the in flow activity the 30 minute class and the trials measures",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_review003f1_ctai009.py"
+     ]
+    },
+    {
+     "id": "b42e889c-1cd9-4a84-bc82-8619f8cd1362",
+     "at": "2026-12-02T06:03:07.593377Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "REVIEW-007-F1 served release by ancestry verdicts bind to measured rows and checks fail on failure",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_review003f1_ctai009.py"
+     ]
+    },
+    {
+     "id": "cdfd794c-1eb4-4163-918f-64fc2892ccdb",
+     "at": "2026-12-03T08:56:35.276743Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "CTAI-067 the works ctai066 named for chapters 3 and 14 are catalogued verified and held where open",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "branch",
+     "writes_known": true,
+     "failed": [
+      "tests/test_ctai067.py"
+     ]
+    },
+    {
+     "id": "ea2ec96d-289b-4579-83d2-aeb3d97af4e9",
+     "at": "2026-12-05T01:03:51.366861Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "CTAI-078 ctai 074 s wait on squiddy sq 183 is lifted because sq 183 s work has",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_ctai009.py"
+     ]
+    }
+   ],
+   "full_gates": {
+    "diag001": 8,
+    "after_action": 49
+   }
+  },
+  "factory": {
+   "store": "/Users/brock/GitHub/factory/.git/seldon/events.jsonl",
+   "main": "e369442b8564082b74e8e5752f20e28168d10d75",
+   "blocks": [
+    {
+     "task": "FAC-73 the inbox routers provenance stub records where the file came from",
+     "task_id": "43645a21-3678-438c-adc7-50ffe9a34d6e",
+     "at": "2026-11-28T12:00:41.739134Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "6ff1ba65-569e-4667-882a-18954b9b2904",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac46_pages_and_jobs.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac46_pages_and_jobs.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-28T12:10:32.612886Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-28T18:09:06.980572Z",
+      "event": "dispatch_finished",
+      "id": "84a6a3f4-574c-4943-bda5-f60594d32f41"
+     },
+     "waited_h": 0.16,
+     "saved_h": 0.0
+    },
+    {
+     "task": "FAC-181 the copies fac170 moved are removed from kg archive by its verified remover and the pages jobs write into documents is measured",
+     "task_id": "67c6d553-2e6a-4c01-ab2c-89343037af69",
+     "at": "2026-12-02T19:07:54.839383Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "a1fc0d2d-49f2-4218-82a0-d042587276f0",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac151.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac151.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-03T03:25:53.862790Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-02T19:23:31.429054Z",
+      "event": "dispatch_finished",
+      "id": "9f9bf725-4538-4099-a1c5-5856ce3f911f"
+     },
+     "waited_h": 8.3,
+     "saved_h": 8.04
+    },
+    {
+     "task": "OODA-228 the coordinators check in found 6 changes that need judgment",
+     "task_id": "90341999-a1b5-4755-be82-777c1bb9dcca",
+     "at": "2026-12-03T13:17:46.776332Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "df702945-994d-4cf9-9467-eaf1a500a17f",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac89_extract.py",
+      "tests/test_review007.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac89_extract.py, tests/test_review007.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-03T13:35:56.051875Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-03T13:48:01.562874Z",
+      "event": "dispatch_finished",
+      "id": "89648321-cc58-418c-ae5c-a71e1e696f46"
+     },
+     "waited_h": 0.3,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-235 the coordinators check in found 4 changes that need judgment",
+     "task_id": "7d8a97f9-6ad5-489f-a838-e72cf288989f",
+     "at": "2026-12-03T22:15:20.895480Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "2e6867de-c604-4321-a700-22ac1847e5ad",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_after_action_facts.py",
+      "tests/test_bank_statement.py",
+      "tests/test_coordinator_tick.py",
+      "tests/test_cost_manager.py",
+      "tests/test_fac01_claim_check.py",
+      "tests/test_fac01_fetch.py",
+      "tests/test_fac06_claim_check.py",
+      "tests/test_fac102_recommit.py",
+      "tests/test_fac103_unclaimed_regen.py",
+      "tests/test_fac106.py",
+      "tests/test_fac112_admit.py",
+      "tests/test_fac113_ooda_lesson_order.py",
+      "tests/test_fac119.py",
+      "tests/test_fac131_review_table.py",
+      "tests/test_fac132_held_ooda.py",
+      "tests/test_fac133_full_runs.py",
+      "tests/test_fac134_closed_on_his_word.py",
+      "tests/test_fac135_home_page.py",
+      "tests/test_fac140_admit.py",
+      "tests/test_fac152.py",
+      "tests/test_fac155_waits.py",
+      "tests/test_fac161.py",
+      "tests/test_fac161_parallel_return.py",
+      "tests/test_fac162.py",
+      "tests/test_fac174_anti_patterns.py",
+      "tests/test_fac174_se_docs_gap.py",
+      "tests/test_fac176.py",
+      "tests/test_fac177.py",
+      "tests/test_fac178_plans.py",
+      "tests/test_fac179_tool_written_files.py",
+      "tests/test_fac180_voice_measure.py",
+      "tests/test_fac185_age_watch_unread_pass.py",
+      "tests/test_fac188_refusal_seen.py",
+      "tests/test_fac189_queue_not_moving.py",
+      "tests/test_fac190.py",
+      "tests/test_fac193_landing_line.py",
+      "tests/test_fac198_quiet_window.py",
+      "tests/test_fac199_failure_classes.py",
+      "tests/test_fac200_concurrency_headers.py",
+      "tests/test_fac201_idle_wait_read_by_its_holder.py",
+      "tests/test_fac203_verify_diag_from_another_repository.py",
+      "tests/test_fac205_queue_replay.py",
+      "tests/test_fac211_spend_meters.py",
+      "tests/test_fac213_touches_lint.py",
+      "tests/test_fac215_ooda_foreign_spec_edit.py",
+      "tests/test_fac220_alert_wording.py",
+      "tests/test_fac221_line_watch.py",
+      "tests/test_fac222_quiet_window_drain.py",
+      "tests/test_fac226_lessons_reads_a_landed_finish_whose_completion_waits.py",
+      "tests/test_fac40.py",
+      "tests/test_fac45_factory_stop.py",
+      "tests/test_fac45_inbox.py",
+      "tests/test_fac46_pages_and_jobs.py",
+      "tests/test_fac51_day_limit.py",
+      "tests/test_fac60.py",
+      "tests/test_fac65_operator_copy.py",
+      "tests/test_fac67.py",
+      "tests/test_fac69_tick.py",
+      "tests/test_fac70.py",
+      "tests/test_fac71.py",
+      "tests/test_fac76_not_the_work.py",
+      "tests/test_fac81.py",
+      "tests/test_fac83_test_reach.py",
+      "tests/test_fac84.py",
+      "tests/test_fac88_open_copies.py",
+      "tests/test_fac89_extract.py",
+      "tests/test_fac94_filing_settled_by_open_return.py",
+      "tests/test_flowsheet.py",
+      "tests/test_hive.py",
+      "tests/test_hive_fac41.py",
+      "tests/test_inbox_route.py",
+      "tests/test_install_claude_code_handoff.py",
+      "tests/test_plan_page.py",
+      "tests/test_review003.py",
+      "tests/test_review007.py",
+      "tests/test_review010.py",
+      "tests/test_session_start_from_handoff.py",
+      "tests/test_spec_check.py",
+      "tests/test_timeline.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_after_action_facts.py, tests/test_bank_statement.py, tests/test_coordinator_tick.py, tests/test_cost_manager.py, tests/test_fac01_claim_check.py, tests/test_fac01_fetch.py, tests/test_fac06_claim_check.py, tests/test_fac102_recommit.py, tests/test_fac103_unclaimed_regen.py, tests/test_fac106.py, tests/test_fac112_admit.py, tests/test_fac113_ooda_lesson_order.py, tests/test_fac119.py, tests/test_fac131_review_table.py, tests/test_fac132_held_ooda.py, tests/test_fac133_full_runs.py, tests/test_fac134_closed_on_his_word.py, tests/test_fac135_home_page.py, tests/test_fac140_admit.py, tests/test_fac152.py, tests/test_fac155_waits.py, tests/test_fac161.py, tests/test_fac161_parallel_return.py, tests/test_fac162.py, tests/test_fac174_anti_patterns.py, tests/test_fac174_se_docs_gap.py, tests/test_fac176.py, tests/test_fac177.py, tests/test_fac178_plans.py, tests/test_fac179_tool_written_files.py, tests/test_fac180_voice_measure.py, tests/test_fac185_age_watch_unread_pass.py, tests/test_fac188_refusal_seen.py, tests/test_fac189_queue_not_moving.py, tests/test_fac190.py, tests/test_fac193_landing_line.py, tests/test_fac198_quiet_window.py, tests/test_fac199_failure_classes.py, tests/test_fac200_concurrency_headers.py, tests/test_fac201_idle_wait_read_by_its_holder.py, tests/test_fac203_verify_diag_from_another_repository.py, tests/test_fac205_queue_replay.py, tests/test_fac211_spend_meters.py, tests/test_fac213_touches_lint.py, tests/test_fac215_ooda_foreign_spec_edit.py, tests/test_fac220_alert_wording.py, tests/test_fac221_line_watch.py, tests/test_fac222_quiet_window_drain.py, tests/test_fac226_lessons_reads_a_landed_finish_whose_completion_waits.py, tests/test_fac40.py, tests/test_fac45_factory_stop.py, tests/test_fac45_inbox.py, tests/test_fac46_pages_and_jobs.py, tests/test_fac51_day_limit.py, tests/test_fac60.py, tests/test_fac65_operator_copy.py, tests/test_fac67.py, tests/test_fac69_tick.py, tests/test_fac70.py, tests/test_fac71.py, tests/test_fac76_not_the_work.py, tests/test_fac81.py, tests/test_fac83_test_reach.py, tests/test_fac84.py, tests/test_fac88_open_copies.py, tests/test_fac94_filing_settled_by_open_return.py, tests/test_flowsheet.py, tests/test_hive.py, tests/test_hive_fac41.py, tests/test_inbox_route.py, tests/test_install_claude_code_handoff.py, tests/test_plan_page.py, tests/test_review003.py, tests/test_review010.py, tests/test_session_start_from_handoff.py, tests/test_spec_check.py, tests/test_timeline.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac89_extract.py": {
+       "by": "other_task",
+       "event_id": "df702945-994d-4cf9-9467-eaf1a500a17f",
+       "task_id": "90341999-a1b5-4755-be82-777c1bb9dcca",
+       "at": "2026-12-03T13:16:50.535880Z"
+      },
+      "tests/test_review007.py": {
+       "by": "other_task",
+       "event_id": "df702945-994d-4cf9-9467-eaf1a500a17f",
+       "task_id": "90341999-a1b5-4755-be82-777c1bb9dcca",
+       "at": "2026-12-03T13:16:50.535880Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-03T23:26:02.355820Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-03T22:32:38.169976Z",
+      "event": "dispatch_finished",
+      "id": "6b4db0c8-2a39-4905-8bd4-29b36c74b41f"
+     },
+     "waited_h": 1.18,
+     "saved_h": 0.89
+    },
+    {
+     "task": "OODA-249 the coordinators check in found 2 changes that need judgment",
+     "task_id": "6d3d5f47-3192-4b4e-b426-d383e79b6aa3",
+     "at": "2026-12-04T04:12:24.616049Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "7b10cd56-f571-421d-82e7-5a51e196ec8f",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac127.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac127.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-04T05:41:39.480563Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-04T04:25:35.193529Z",
+      "event": "dispatch_finished",
+      "id": "a8edd354-9aaf-44d9-832e-1a52c65f25dc"
+     },
+     "waited_h": 1.49,
+     "saved_h": 1.27
+    },
+    {
+     "task": "OODA-250 the coordinators check in found 2 changes that need judgment",
+     "task_id": "ce5ca4f2-69e7-4813-a29f-717392ff85c0",
+     "at": "2026-12-04T04:40:20.084770Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "dc1a13c3-cce4-40e6-9401-7a2cea06d9d8",
+     "next_finish": "merged",
+     "failed": [],
+     "writes_known": true,
+     "class": "unclassed",
+     "why": "the gate named no failed test file (a timeout, a gate that ran no test, or a crash)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-04T14:56:20.128699Z",
+      "what": "dispatch_redrive by cc"
+     }
+    },
+    {
+     "task": "OODA-255 the coordinators check in found 2 changes that need judgment",
+     "task_id": "c03ce796-518a-41e5-a643-eef723f90438",
+     "at": "2026-12-04T07:05:25.559167Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "f8556456-38e8-4a55-be29-765651bf2209",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac198_quiet_window.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac198_quiet_window.py: other_task 2e6867de (task 7d8a97f9-6ad5-489f-a838-e72cf288989f)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac198_quiet_window.py": {
+       "by": "other_task",
+       "event_id": "2e6867de-c604-4321-a700-22ac1847e5ad",
+       "task_id": "7d8a97f9-6ad5-489f-a838-e72cf288989f",
+       "at": "2026-12-03T22:15:20.036425Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-04T08:25:32.108385Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-04T07:36:56.909004Z",
+      "event": "dispatch_finished",
+      "id": "076c778e-9955-4430-8206-f111fa80c698"
+     },
+     "waited_h": 1.34,
+     "saved_h": 0.81
+    },
+    {
+     "task": "OODA-300 the coordinators check in found 1 changes that need judgment",
+     "task_id": "a65b9577-e5a8-48c4-9275-0624445fac59",
+     "at": "2026-12-05T07:18:38.927922Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "667b45f7-768e-408d-a257-c06b9b31dfca",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac72.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac72.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-05T07:58:00.727748Z",
+      "what": "dispatch_redrive by human"
+     },
+     "green": {
+      "at": "2026-12-05T08:06:21.002189Z",
+      "event": "dispatch_finished",
+      "id": "dac50019-1c32-46c4-a853-fbd185a40859"
+     },
+     "waited_h": 0.66,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-301 the coordinators check in found 3 changes that need judgment",
+     "task_id": "fa414a1f-402a-4f50-8f8a-41925e8f36f7",
+     "at": "2026-12-05T07:46:20.536804Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "5f94b107-0bf1-4d36-a2ef-9e9239dcaf5a",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac72.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac72.py: other_task 667b45f7 (task a65b9577-e5a8-48c4-9275-0624445fac59)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac72.py": {
+       "by": "other_task",
+       "event_id": "667b45f7-768e-408d-a257-c06b9b31dfca",
+       "task_id": "a65b9577-e5a8-48c4-9275-0624445fac59",
+       "at": "2026-12-05T07:18:38.452845Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T07:58:04.279941Z",
+      "what": "dispatch_redrive by human"
+     },
+     "green": {
+      "at": "2026-12-05T08:06:21.002189Z",
+      "event": "dispatch_finished",
+      "id": "dac50019-1c32-46c4-a853-fbd185a40859"
+     },
+     "waited_h": 0.2,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-321 the coordinators check in found 2 changes that need judgment",
+     "task_id": "ddc22e5b-69e9-4d63-8590-0fbc889ade89",
+     "at": "2026-12-05T18:50:08.673681Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "e4858853-e752-4540-a40d-ac6edc563658",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac279_parts_gate.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-05T20:26:24.887770Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 1.6,
+     "saved_h": 0.0
+    },
+    {
+     "task": "FAC-294 the cause of the dirty tree of 2026 12 04 is found now read only without waiting for seldons queue",
+     "task_id": "416d4139-d488-4884-814f-3936d507c1ef",
+     "at": "2026-12-05T19:23:37.452905Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "24ce5981-4524-4220-9e6d-5ceee9c2de7d",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task e4858853 (task ddc22e5b-69e9-4d63-8590-0fbc889ade89)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "e4858853-e752-4540-a40d-ac6edc563658",
+       "task_id": "ddc22e5b-69e9-4d63-8590-0fbc889ade89",
+       "at": "2026-12-05T18:50:07.594188Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T20:26:20.596202Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 1.05,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-322 the coordinators check in found 4 changes that need judgment",
+     "task_id": "20ff4ca6-5095-497b-b0f0-ad5288937cc6",
+     "at": "2026-12-05T19:26:20.770131Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "14a9298c-c1a1-40b5-b484-6b1584230c0b",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 24ce5981 (task 416d4139-d488-4884-814f-3936d507c1ef)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "24ce5981-4524-4220-9e6d-5ceee9c2de7d",
+       "task_id": "416d4139-d488-4884-814f-3936d507c1ef",
+       "at": "2026-12-05T19:21:48.151882Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T20:26:29.171617Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 1.0,
+     "saved_h": 0.0
+    },
+    {
+     "task": "FAC-293 the capability is named library and nothing else and every other thing called library is merged into it or renamed",
+     "task_id": "2d23311b-b6dd-4dc0-ba6e-b3ce20b8058d",
+     "at": "2026-12-05T19:44:37.238248Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "91b05918-0627-4bc5-b1a3-9e3dad5a55bc",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 14a9298c (task 20ff4ca6-5095-497b-b0f0-ad5288937cc6)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "14a9298c-c1a1-40b5-b484-6b1584230c0b",
+       "task_id": "20ff4ca6-5095-497b-b0f0-ad5288937cc6",
+       "at": "2026-12-05T19:26:20.113138Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T20:26:13.759368Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 0.69,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-323 the coordinators check in found 1 changes that need judgment",
+     "task_id": "e4b879b9-a766-4fde-bd51-85e18fa84b6d",
+     "at": "2026-12-05T19:59:40.305636Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "af568bfe-86e2-4dbb-8f9b-73ca2b680aff",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 91b05918 (task 2d23311b-b6dd-4dc0-ba6e-b3ce20b8058d)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "91b05918-0627-4bc5-b1a3-9e3dad5a55bc",
+       "task_id": "2d23311b-b6dd-4dc0-ba6e-b3ce20b8058d",
+       "at": "2026-12-05T19:43:03.015147Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T20:26:33.476275Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 0.45,
+     "saved_h": 0.0
+    },
+    {
+     "task": "FAC-295 why the weeks usage did not reach him or the coordinator for fourteen hours diagnosed read only",
+     "task_id": "6475d276-10bd-457c-b364-556becb2c932",
+     "at": "2026-12-05T20:18:18.910047Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "4be7da87-26bc-4bb9-a0a4-8aff852baefe",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task af568bfe (task e4b879b9-a766-4fde-bd51-85e18fa84b6d)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "af568bfe-86e2-4dbb-8f9b-73ca2b680aff",
+       "task_id": "e4b879b9-a766-4fde-bd51-85e18fa84b6d",
+       "at": "2026-12-05T19:57:33.312467Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T20:26:37.933193Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 0.14,
+     "saved_h": 0.0
+    },
+    {
+     "task": "OODA-324 the coordinators check in found 3 changes that need judgment",
+     "task_id": "229c2d88-3f9e-4dea-8c73-937a8b5ca013",
+     "at": "2026-12-05T20:29:21.008070Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "785e879f-89ee-425c-a00d-4f9b19033e48",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 4be7da87 (task 6475d276-10bd-457c-b364-556becb2c932)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_fac279_parts_gate.py": {
+       "by": "other_task",
+       "event_id": "4be7da87-26bc-4bb9-a0a4-8aff852baefe",
+       "task_id": "6475d276-10bd-457c-b364-556becb2c932",
+       "at": "2026-12-05T20:14:44.398100Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-05T23:48:31.333256Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-05T20:43:25.471129Z",
+      "event": "dispatch_finished",
+      "id": "7cdcc990-3de0-4751-aef7-4faedfbd2dd3"
+     },
+     "waited_h": 3.32,
+     "saved_h": 3.08
+    }
+   ],
+   "gates": [
+    {
+     "id": "6ff1ba65-569e-4667-882a-18954b9b2904",
+     "at": "2026-11-28T12:00:41.715416Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "FAC-73 the inbox routers provenance stub records where the file came from",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac46_pages_and_jobs.py"
+     ]
+    },
+    {
+     "id": "a1fc0d2d-49f2-4218-82a0-d042587276f0",
+     "at": "2026-12-02T19:07:54.636713Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "FAC-181 the copies fac170 moved are removed from kg archive by its verified remover and the pages jobs write into documents is measured",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac151.py"
+     ]
+    },
+    {
+     "id": "df702945-994d-4cf9-9467-eaf1a500a17f",
+     "at": "2026-12-03T13:16:50.535880Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-228 the coordinators check in found 6 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac89_extract.py",
+      "tests/test_review007.py"
+     ]
+    },
+    {
+     "id": "2e6867de-c604-4321-a700-22ac1847e5ad",
+     "at": "2026-12-03T22:15:20.036425Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-235 the coordinators check in found 4 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_after_action_facts.py",
+      "tests/test_bank_statement.py",
+      "tests/test_coordinator_tick.py",
+      "tests/test_cost_manager.py",
+      "tests/test_fac01_claim_check.py",
+      "tests/test_fac01_fetch.py",
+      "tests/test_fac06_claim_check.py",
+      "tests/test_fac102_recommit.py",
+      "tests/test_fac103_unclaimed_regen.py",
+      "tests/test_fac106.py",
+      "tests/test_fac112_admit.py",
+      "tests/test_fac113_ooda_lesson_order.py",
+      "tests/test_fac119.py",
+      "tests/test_fac131_review_table.py",
+      "tests/test_fac132_held_ooda.py",
+      "tests/test_fac133_full_runs.py",
+      "tests/test_fac134_closed_on_his_word.py",
+      "tests/test_fac135_home_page.py",
+      "tests/test_fac140_admit.py",
+      "tests/test_fac152.py",
+      "tests/test_fac155_waits.py",
+      "tests/test_fac161.py",
+      "tests/test_fac161_parallel_return.py",
+      "tests/test_fac162.py",
+      "tests/test_fac174_anti_patterns.py",
+      "tests/test_fac174_se_docs_gap.py",
+      "tests/test_fac176.py",
+      "tests/test_fac177.py",
+      "tests/test_fac178_plans.py",
+      "tests/test_fac179_tool_written_files.py",
+      "tests/test_fac180_voice_measure.py",
+      "tests/test_fac185_age_watch_unread_pass.py",
+      "tests/test_fac188_refusal_seen.py",
+      "tests/test_fac189_queue_not_moving.py",
+      "tests/test_fac190.py",
+      "tests/test_fac193_landing_line.py",
+      "tests/test_fac198_quiet_window.py",
+      "tests/test_fac199_failure_classes.py",
+      "tests/test_fac200_concurrency_headers.py",
+      "tests/test_fac201_idle_wait_read_by_its_holder.py",
+      "tests/test_fac203_verify_diag_from_another_repository.py",
+      "tests/test_fac205_queue_replay.py",
+      "tests/test_fac211_spend_meters.py",
+      "tests/test_fac213_touches_lint.py",
+      "tests/test_fac215_ooda_foreign_spec_edit.py",
+      "tests/test_fac220_alert_wording.py",
+      "tests/test_fac221_line_watch.py",
+      "tests/test_fac222_quiet_window_drain.py",
+      "tests/test_fac226_lessons_reads_a_landed_finish_whose_completion_waits.py",
+      "tests/test_fac40.py",
+      "tests/test_fac45_factory_stop.py",
+      "tests/test_fac45_inbox.py",
+      "tests/test_fac46_pages_and_jobs.py",
+      "tests/test_fac51_day_limit.py",
+      "tests/test_fac60.py",
+      "tests/test_fac65_operator_copy.py",
+      "tests/test_fac67.py",
+      "tests/test_fac69_tick.py",
+      "tests/test_fac70.py",
+      "tests/test_fac71.py",
+      "tests/test_fac76_not_the_work.py",
+      "tests/test_fac81.py",
+      "tests/test_fac83_test_reach.py",
+      "tests/test_fac84.py",
+      "tests/test_fac88_open_copies.py",
+      "tests/test_fac89_extract.py",
+      "tests/test_fac94_filing_settled_by_open_return.py",
+      "tests/test_flowsheet.py",
+      "tests/test_hive.py",
+      "tests/test_hive_fac41.py",
+      "tests/test_inbox_route.py",
+      "tests/test_install_claude_code_handoff.py",
+      "tests/test_plan_page.py",
+      "tests/test_review003.py",
+      "tests/test_review007.py",
+      "tests/test_review010.py",
+      "tests/test_session_start_from_handoff.py",
+      "tests/test_spec_check.py",
+      "tests/test_timeline.py"
+     ]
+    },
+    {
+     "id": "7b10cd56-f571-421d-82e7-5a51e196ec8f",
+     "at": "2026-12-04T04:11:54.732552Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-249 the coordinators check in found 2 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac127.py"
+     ]
+    },
+    {
+     "id": "dc1a13c3-cce4-40e6-9401-7a2cea06d9d8",
+     "at": "2026-12-04T04:39:30.349271Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-250 the coordinators check in found 2 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    },
+    {
+     "id": "f8556456-38e8-4a55-be29-765651bf2209",
+     "at": "2026-12-04T07:05:25.295200Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-255 the coordinators check in found 2 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac198_quiet_window.py"
+     ]
+    },
+    {
+     "id": "667b45f7-768e-408d-a257-c06b9b31dfca",
+     "at": "2026-12-05T07:18:38.452845Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-300 the coordinators check in found 1 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac72.py"
+     ]
+    },
+    {
+     "id": "5f94b107-0bf1-4d36-a2ef-9e9239dcaf5a",
+     "at": "2026-12-05T07:46:19.930891Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-301 the coordinators check in found 3 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac72.py"
+     ]
+    },
+    {
+     "id": "e4858853-e752-4540-a40d-ac6edc563658",
+     "at": "2026-12-05T18:50:07.594188Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-321 the coordinators check in found 2 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "24ce5981-4524-4220-9e6d-5ceee9c2de7d",
+     "at": "2026-12-05T19:21:48.151882Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "FAC-294 the cause of the dirty tree of 2026 12 04 is found now read only without waiting for seldons queue",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "14a9298c-c1a1-40b5-b484-6b1584230c0b",
+     "at": "2026-12-05T19:26:20.113138Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-322 the coordinators check in found 4 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "91b05918-0627-4bc5-b1a3-9e3dad5a55bc",
+     "at": "2026-12-05T19:43:03.015147Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "FAC-293 the capability is named library and nothing else and every other thing called library is merged into it or renamed",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "af568bfe-86e2-4dbb-8f9b-73ca2b680aff",
+     "at": "2026-12-05T19:57:33.312467Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-323 the coordinators check in found 1 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "4be7da87-26bc-4bb9-a0a4-8aff852baefe",
+     "at": "2026-12-05T20:14:44.398100Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "FAC-295 why the weeks usage did not reach him or the coordinator for fourteen hours diagnosed read only",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    },
+    {
+     "id": "785e879f-89ee-425c-a00d-4f9b19033e48",
+     "at": "2026-12-05T20:29:20.132237Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "OODA-324 the coordinators check in found 3 changes that need judgment",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_fac279_parts_gate.py"
+     ]
+    }
+   ],
+   "full_gates": {
+    "diag001": 41,
+    "after_action": 220
+   }
+  },
+  "hazbrief-mcp": {
+   "store": "/Users/brock/GitHub/hazbrief-mcp/seldon_events.jsonl",
+   "main": "9970cd554b6e317f817302f63c674d84ed47fa3b",
+   "blocks": [
+    {
+     "task": "HB-217 a session the dispatcher stopped is never merged or completed the merg",
+     "task_id": "084beda4-e3ff-4139-abb1-1b402125d70a",
+     "at": "2026-11-21T16:58:51.898583Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": null,
+     "next_finish": "merged",
+     "class": "no_gate_record",
+     "why": "the block names no gate_run the store holds"
+    },
+    {
+     "task": "HB-221 forecast rain no longer refuses the cloud",
+     "task_id": "34d34d30-00d4-4bd8-bdae-f46e7850f51e",
+     "at": "2026-11-23T19:37:07.968246Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": null,
+     "next_finish": null,
+     "class": "no_gate_record",
+     "why": "the block names no gate_run the store holds"
+    },
+    {
+     "task": "HB-223 a committed brief is replayed once in a gate",
+     "task_id": "79715e5f-4e7d-4f3f-a8fe-b2def746229c",
+     "at": "2026-11-24T07:48:54.144575Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": null,
+     "next_finish": "merged",
+     "class": "no_gate_record",
+     "why": "the block names no gate_run the store holds"
+    },
+    {
+     "task": "HB-246 hazbrief mcps tests stop failing on held originals icloud evicted and its review and his words are placed",
+     "task_id": "771c9bfc-5832-42ba-b082-9fcca553592a",
+     "at": "2026-11-29T09:12:02.594928Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "88b76542-05c7-4e92-9559-bfe93d9bf84d",
+     "next_finish": "merge_blocked",
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_hb154_shell.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-29T12:08:05.439266Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-29T20:33:52.086335Z",
+      "event": "dispatch_finished",
+      "id": "e0e0247f-63b5-4516-b440-3d2856f2eb59"
+     },
+     "waited_h": 2.93,
+     "saved_h": 0.0
+    },
+    {
+     "task": "HB-246 hazbrief mcps tests stop failing on held originals icloud evicted and its review and his words are placed",
+     "task_id": "771c9bfc-5832-42ba-b082-9fcca553592a",
+     "at": "2026-11-29T14:39:35.050049Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "045d72cb-2caf-407d-8257-644c7be85529",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_hb232_emitter_classes.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_hb232_emitter_classes.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-29T23:58:17.664978Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-29T20:33:52.086335Z",
+      "event": "dispatch_finished",
+      "id": "e0e0247f-63b5-4516-b440-3d2856f2eb59"
+     },
+     "waited_h": 9.31,
+     "saved_h": 3.41
+    },
+    {
+     "task": "HB-247 hazbrief corpus is rerendered against the kit sq159 changed so its full gate is green",
+     "task_id": "0ca1de9c-7510-4e26-bb18-6ec5db765dca",
+     "at": "2026-11-29T18:07:34.889099Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "93d8d60b-793a-4fb7-80bc-66ebc36cd162",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_hb154_shell.py: other_task 88b76542 (task 771c9bfc-5832-42ba-b082-9fcca553592a)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_hb154_shell.py": {
+       "by": "other_task",
+       "event_id": "88b76542-05c7-4e92-9559-bfe93d9bf84d",
+       "task_id": "771c9bfc-5832-42ba-b082-9fcca553592a",
+       "at": "2026-11-29T09:12:02.395077Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-11-29T18:15:19.069097Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-29T20:33:52.086335Z",
+      "event": "dispatch_finished",
+      "id": "e0e0247f-63b5-4516-b440-3d2856f2eb59"
+     },
+     "waited_h": 0.13,
+     "saved_h": 0.0
+    }
+   ],
+   "gates": [
+    {
+     "id": "9cab3152-310e-4272-b549-ad9911ec5715",
+     "at": "2026-11-27T05:22:36.271569Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-231 squiddy sq 149 hazbrief corpus gets an inbox under its archive root an",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb160_uncertainty_sources_and_archive.py"
+     ]
+    },
+    {
+     "id": "a9112700-1df6-4747-a116-e090da68c4ed",
+     "at": "2026-11-27T09:45:15.765732Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-232 hazbrief corpus spec declares what its emitter writes for a work",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ]
+    },
+    {
+     "id": "b1b2bccb-d2a1-4cd4-925d-283fbd9003a0",
+     "at": "2026-11-27T15:21:31.118468Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-241 the gate runs what a change can break and no queue waits an hour for a",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_package_manifest.py"
+     ]
+    },
+    {
+     "id": "5276e127-b3bf-4c21-a84f-ec34b73ab844",
+     "at": "2026-11-29T03:26:49.138368Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": null,
+     "call_site": "scheduled",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_corpus_intake.py",
+      "tests/test_fetch_allowlisted.py",
+      "tests/test_hb160_uncertainty_sources_and_archive.py",
+      "tests/test_hb169_night_gap.py",
+      "tests/test_hb170_cited_sources_held.py",
+      "tests/test_hb194_serial_step.py",
+      "tests/test_hb195_sources.py"
+     ]
+    },
+    {
+     "id": "1e7fcf71-8e3c-4df5-8ba8-076441400d5b",
+     "at": "2026-11-29T07:07:46.392878Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-246 hazbrief mcps tests stop failing on held originals icloud evicted and its review and his words are placed",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb209_agents_md.py"
+     ]
+    },
+    {
+     "id": "88b76542-05c7-4e92-9559-bfe93d9bf84d",
+     "at": "2026-11-29T09:12:02.395077Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-246 hazbrief mcps tests stop failing on held originals icloud evicted and its review and his words are placed",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ]
+    },
+    {
+     "id": "045d72cb-2caf-407d-8257-644c7be85529",
+     "at": "2026-11-29T14:39:34.869020Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-246 hazbrief mcps tests stop failing on held originals icloud evicted and its review and his words are placed",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb232_emitter_classes.py"
+     ]
+    },
+    {
+     "id": "590f0287-d2b4-48cd-bb32-0211c65c304d",
+     "at": "2026-11-29T15:50:34.669357Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-247 hazbrief corpus is rerendered against the kit sq159 changed so its full gate is green",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb196_submission.py"
+     ]
+    },
+    {
+     "id": "93d8d60b-793a-4fb7-80bc-66ebc36cd162",
+     "at": "2026-11-29T18:07:34.792759Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "HB-247 hazbrief corpus is rerendered against the kit sq159 changed so its full gate is green",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ]
+    },
+    {
+     "id": "8ba95a79-3c03-4528-9684-dc56b85bbd8d",
+     "at": "2026-12-01T07:20:04.302229Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "HB-254 a change to hazbriefs documents and records runs the tests that read them",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb154_shell.py"
+     ]
+    },
+    {
+     "id": "fb18060f-c04f-4811-9547-10cdfc6c2eb7",
+     "at": "2026-12-01T12:15:11.318953Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "HB-256 hb246 dispositions reads the event log once compares it with the graph without a race and names every malformed input",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_eval_live.py"
+     ]
+    },
+    {
+     "id": "d72b8752-a059-4a51-a20b-2bab8d694da7",
+     "at": "2026-12-01T21:33:30.443345Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "HB-260 the submitted state is marked and shown still working and what changed since is on one page",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_hb254_document_slices.py"
+     ]
+    },
+    {
+     "id": "14ed4336-01ea-47a1-8519-30ccbf308f16",
+     "at": "2026-12-02T03:07:38.920207Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "HB-263 the live recorders reconciled rows and the future work page refuse what they cannot read",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    }
+   ],
+   "full_gates": {
+    "diag001": 50,
+    "after_action": 15
+   }
+  },
+  "icsp_notebook": {
+   "store": "/Users/brock/GitHub/icsp_notebook/seldon_events.jsonl",
+   "main": "071c20bb39993c3ea251021b897f67b9ea6a0850",
+   "blocks": [],
+   "gates": [],
+   "full_gates": {
+    "diag001": 0,
+    "after_action": 0
+   }
+  },
+  "seldon": {
+   "store": "/Users/brock/GitHub/seldon/.git/seldon/events.jsonl",
+   "main": "98fdfcb279d207cc51dd7555895bb067f8c41a73",
+   "blocks": [
+    {
+     "task": "SEL-041 the gate runs what a change touched and the whole suite only at declared points",
+     "task_id": "9d9caf94-e3d6-4d5b-9c07-111d31b551d8",
+     "at": "2026-11-21T19:58:00.716995Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": null,
+     "next_finish": null,
+     "class": "no_gate_record",
+     "why": "the block names no gate_run the store holds"
+    },
+    {
+     "task": "SEL-045 sel041s kept branch lands on main with no task filed into any consumer",
+     "task_id": "09520bb0-2e5b-4113-9918-2470a3ea836f",
+     "at": "2026-11-24T17:03:21.431087Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": null,
+     "next_finish": null,
+     "class": "no_gate_record",
+     "why": "the block names no gate_run the store holds"
+    },
+    {
+     "task": "SEL-043 a consumer waits on a producer only for what can hurt it and a running gate shows its progress and its wall time",
+     "task_id": "bf0b7a06-43ec-4c07-b121-58773a8ea831",
+     "at": "2026-11-25T01:39:03.090103Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "4768235c-c94a-461c-a348-d8d92ad4b08f",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_friction002_stop_hook_gate.py",
+      "tests/test_friction002_worktree_only.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_friction002_stop_hook_gate.py, tests/test_friction002_worktree_only.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-25T01:48:49.523701Z",
+      "what": "dispatch_redrive by desktop"
+     },
+     "green": {
+      "at": "2026-11-25T06:10:10.621556Z",
+      "event": "dispatch_finished",
+      "id": "1447f60a-a686-4934-8c86-7d925995722b"
+     },
+     "waited_h": 0.16,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-051 one zero token session start prints every repository s state including",
+     "task_id": "e32c45ea-c0cc-4d5e-85e4-27ab8ff67ddd",
+     "at": "2026-11-27T04:15:31.468491Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "e075888b-f1ff-4f7a-aa97-3eaa16eff771",
+     "next_finish": "merge_blocked",
+     "failed": [
+      "tests/test_sel019_project_new.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel019_project_new.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-27T06:48:20.188981Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-27T12:44:35.892191Z",
+      "event": "dispatch_finished",
+      "id": "d9c77c06-cf0c-4f0b-b015-beeacead6f4b"
+     },
+     "waited_h": 2.55,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-051 one zero token session start prints every repository s state including",
+     "task_id": "e32c45ea-c0cc-4d5e-85e4-27ab8ff67ddd",
+     "at": "2026-11-27T07:44:13.988514Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "a1c0828e-f2f7-4106-9f58-2d2a483222cf",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_dispatch_parallel.py",
+      "tests/test_sel052_held_alarm.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_dispatch_parallel.py, tests/test_sel052_held_alarm.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-11-27T18:50:24.958391Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-27T12:44:35.892191Z",
+      "event": "dispatch_finished",
+      "id": "d9c77c06-cf0c-4f0b-b015-beeacead6f4b"
+     },
+     "waited_h": 11.1,
+     "saved_h": 6.1
+    },
+    {
+     "task": "REVIEW-003 review 879 changed lines of seldon code merged since fe88fb5c",
+     "task_id": "32e90ff1-9d61-4cb2-816b-8c8874cc8eaf",
+     "at": "2026-11-29T23:48:59.949254Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "84b7ed67-9e97-4db3-9879-82cfee7b42d2",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task fe262063 (task bd13a536-b1aa-4653-ba01-7500319ec7e3)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_dispatch_parallel.py": {
+       "by": "other_task",
+       "event_id": "fe262063-1a0a-473c-b616-ce69f9ae94b9",
+       "task_id": "bd13a536-b1aa-4653-ba01-7500319ec7e3",
+       "at": "2026-11-29T18:01:32.793502Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-11-30T00:21:05.211299Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-30T01:28:28.209073Z",
+      "event": "dispatch_finished",
+      "id": "1c7853f9-4180-45cd-916b-4ae811e82e0f"
+     },
+     "waited_h": 0.53,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-074 five open filings are answered a return that answers two the held ring the dashboards other protected paths and fc26",
+     "task_id": "247c3b91-80fe-43e4-a2cb-9ef0229eaa75",
+     "at": "2026-11-30T09:43:00.964699Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "aaf09c90-cc51-40e0-8125-ce2f702e877d",
+     "next_finish": "merge_blocked",
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 84b7ed67 (task 32e90ff1-9d61-4cb2-816b-8c8874cc8eaf)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_dispatch_parallel.py": {
+       "by": "other_task",
+       "event_id": "84b7ed67-9e97-4db3-9879-82cfee7b42d2",
+       "task_id": "32e90ff1-9d61-4cb2-816b-8c8874cc8eaf",
+       "at": "2026-11-29T23:48:59.696278Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-11-30T13:13:05.937997Z",
+      "what": "dispatch_redrive by desktop"
+     },
+     "green": {
+      "at": "2026-11-30T23:00:57.697345Z",
+      "event": "dispatch_finished",
+      "id": "bc26d219-2a1f-4250-921f-e4d9953ba0c5"
+     },
+     "waited_h": 3.5,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-074 five open filings are answered a return that answers two the held ring the dashboards other protected paths and fc26",
+     "task_id": "247c3b91-80fe-43e4-a2cb-9ef0229eaa75",
+     "at": "2026-11-30T14:38:20.216948Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "7d25f320-60d0-42d4-933a-8004fc945498",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 84b7ed67 (task 32e90ff1-9d61-4cb2-816b-8c8874cc8eaf)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_dispatch_parallel.py": {
+       "by": "other_task",
+       "event_id": "84b7ed67-9e97-4db3-9879-82cfee7b42d2",
+       "task_id": "32e90ff1-9d61-4cb2-816b-8c8874cc8eaf",
+       "at": "2026-11-29T23:48:59.696278Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-11-30T19:47:34.514212Z",
+      "what": "dispatch_redrive by desktop"
+     },
+     "green": {
+      "at": "2026-11-30T23:00:57.697345Z",
+      "event": "dispatch_finished",
+      "id": "bc26d219-2a1f-4250-921f-e4d9953ba0c5"
+     },
+     "waited_h": 5.15,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-076 merge evidence is an allow list of declared commands and a verifications evidence is a tracked file",
+     "task_id": "68107b7d-0209-489b-888c-7c073d3aa392",
+     "at": "2026-11-30T17:25:17.453813Z",
+     "windows": [
+      "diag001"
+     ],
+     "gate_run": "6bce23b3-679b-4911-aeae-3f01aaf5e971",
+     "next_finish": "merge_blocked",
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 7d25f320 (task 247c3b91-80fe-43e4-a2cb-9ef0229eaa75)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_dispatch_parallel.py": {
+       "by": "other_task",
+       "event_id": "7d25f320-60d0-42d4-933a-8004fc945498",
+       "task_id": "247c3b91-80fe-43e4-a2cb-9ef0229eaa75",
+       "at": "2026-11-30T14:38:20.063288Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-11-30T19:35:19.761677Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-11-30T23:00:57.697345Z",
+      "event": "dispatch_finished",
+      "id": "bc26d219-2a1f-4250-921f-e4d9953ba0c5"
+     },
+     "waited_h": 2.17,
+     "saved_h": 0.0
+    },
+    {
+     "task": "SEL-076 merge evidence is an allow list of declared commands and a verifications evidence is a tracked file",
+     "task_id": "68107b7d-0209-489b-888c-7c073d3aa392",
+     "at": "2026-12-01T06:55:33.091484Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "gate_run": "42b59898-109e-470f-aafe-3773ba09c8b9",
+     "next_finish": null,
+     "failed": [
+      "tests/test_friction002_auto_mode.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_friction002_auto_mode.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-02T03:27:23.531826Z",
+      "what": "state -> superseded by human"
+     },
+     "green": {
+      "at": "2026-12-01T15:26:07.168218Z",
+      "event": "dispatch_finished",
+      "id": "262ac7f0-e157-4d21-8690-6881422e9ab5"
+     },
+     "waited_h": 20.53,
+     "saved_h": 12.02
+    },
+    {
+     "task": "SEL-094 the design notes and addenda whose prior art verdict is fail get a pas",
+     "task_id": "7fcf79f7-1381-408f-932d-c840e9c4ef33",
+     "at": "2026-12-02T08:58:41.673277Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "gate_run": "58feae52-e26f-47e2-b25f-897502a28e53",
+     "next_finish": "merge_blocked",
+     "failed": [],
+     "writes_known": true,
+     "class": "unclassed",
+     "why": "the gate named no failed test file (a timeout, a gate that ran no test, or a crash)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-02T09:06:41.041546Z",
+      "what": "dispatch_redrive by cc"
+     }
+    },
+    {
+     "task": "SEL-094 the design notes and addenda whose prior art verdict is fail get a pas",
+     "task_id": "7fcf79f7-1381-408f-932d-c840e9c4ef33",
+     "at": "2026-12-02T11:39:19.694798Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "gate_run": "434b4e26-2abc-4ff2-8a35-c7be4984bee7",
+     "next_finish": "merged",
+     "failed": [],
+     "writes_known": true,
+     "class": "unclassed",
+     "why": "the gate named no failed test file (a timeout, a gate that ran no test, or a crash)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-02T12:20:39.917856Z",
+      "what": "dispatch_redrive by cc"
+     }
+    },
+    {
+     "task": "SEL-099 ad 031 addendum 01 gets a passing prior art verdict",
+     "task_id": "4d7be970-3c04-4dfa-81e0-999103dcf02a",
+     "at": "2026-12-02T13:51:47.730743Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "794c9abe-8ae0-41d1-a60f-55a9d01c01ad",
+     "next_finish": "merge_blocked",
+     "failed": [],
+     "writes_known": true,
+     "class": "unclassed",
+     "why": "the gate named no failed test file (a timeout, a gate that ran no test, or a crash)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-02T14:18:19.366694Z",
+      "what": "dispatch_redrive by cc"
+     }
+    },
+    {
+     "task": "SEL-136 the network header holds the mcp resource tools",
+     "task_id": "f3515640-6ef3-49a6-9ab1-57274604396b",
+     "at": "2026-12-04T19:43:32.157182Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "337c9cce-9243-4903-bba5-9bcd7409ae3e",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_cadence_pass.py",
+      "tests/test_desk004r_tool_commits_what_it_writes.py",
+      "tests/test_disp001_launch.py",
+      "tests/test_disp002_allow.py",
+      "tests/test_disp002_breaker.py",
+      "tests/test_disp003_regate.py",
+      "tests/test_disp004r_cross_repo_push.py",
+      "tests/test_dispatch_disk.py",
+      "tests/test_dispatch_launch.py",
+      "tests/test_dispatch_model_receipt.py",
+      "tests/test_dispatch_notify.py",
+      "tests/test_dispatch_own_record.py",
+      "tests/test_dispatch_parallel.py",
+      "tests/test_dispatch_parallel_held.py",
+      "tests/test_dispatch_premises.py",
+      "tests/test_dispatch_serial_transcript.py",
+      "tests/test_dispatch_stuck_and_journal.py",
+      "tests/test_friction001_reconcile.py",
+      "tests/test_friction001_redrive.py",
+      "tests/test_friction002_auto_mode.py",
+      "tests/test_friction002_stop_hook_gate.py",
+      "tests/test_friction002_worktree_only.py",
+      "tests/test_sel013r_answers_files_its_return.py",
+      "tests/test_sel017_links_hook_parts.py",
+      "tests/test_sel024_gate_record.py",
+      "tests/test_sel025_dispatcher_cannot_dirty_its_own_tree.py",
+      "tests/test_sel038_journals_and_held_releases.py",
+      "tests/test_sel040_addendum_files_and_launch_premises.py",
+      "tests/test_sel040_interrupted_session_resumed.py",
+      "tests/test_sel041_gate_call_sites.py",
+      "tests/test_sel042_stopped_session_never_merges.py",
+      "tests/test_sel043_environment_window.py",
+      "tests/test_sel054_launch_path.py",
+      "tests/test_sel055_scheduled_gate.py",
+      "tests/test_sel065_seven_filings.py",
+      "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+      "tests/test_sel069_r50_desktop_write_reconciled.py",
+      "tests/test_sel070_part_a.py",
+      "tests/test_sel072_part_b.py",
+      "tests/test_sel078_store_lock.py",
+      "tests/test_sel094_lock_times.py",
+      "tests/test_sel096_store_placement.py",
+      "tests/test_sel097_writes_edge_dispatch.py",
+      "tests/test_sel098_kept_hold.py",
+      "tests/test_sel098_optimistic_launch.py",
+      "tests/test_sel103_cut_over.py",
+      "tests/test_sel111_completion_reads_the_merged_launch.py",
+      "tests/test_sel111_return_closes_at_merge.py",
+      "tests/test_sel113_held_to_one_lane.py",
+      "tests/test_sel114_supervisor_lost.py",
+      "tests/test_sel127_release_pass.py",
+      "tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py"
+     ],
+     "writes_known": true,
+     "class": "branch",
+     "why": "the branch changed the failed file(s) tests/test_dispatch_serial_transcript.py: the red is the branch's to answer",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-06T02:01:16.034863Z",
+      "what": "dispatch_redrive by cc"
+     }
+    },
+    {
+     "task": "SEL-145 dispatch regate reports a merge that changed seldons own code and every own code merge route is tested",
+     "task_id": "a5e1a91c-8d05-4360-be85-9a7c89982b41",
+     "at": "2026-12-05T22:28:33.599664Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "127f5d80-7622-4775-8956-28f71919fe94",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py"
+     ],
+     "writes_known": true,
+     "class": "unshared",
+     "why": "the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {},
+     "next_act": {
+      "at": "2026-12-06T10:37:47.782320Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-06T00:12:21.811862Z",
+      "event": "gate_run",
+      "id": "5ee36bb2-3447-4667-8498-b98a93ed377c"
+     },
+     "waited_h": 12.15,
+     "saved_h": 10.42
+    },
+    {
+     "task": "SEL-148 a filing that quotes a plan item is not that items holder",
+     "task_id": "fcf6659d-4351-4387-ae88-f5c8c9a125aa",
+     "at": "2026-12-06T01:47:13.767816Z",
+     "windows": [
+      "after_action"
+     ],
+     "gate_run": "be632b0b-083c-4475-b2e8-276543021dc1",
+     "next_finish": "merged",
+     "failed": [
+      "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py"
+     ],
+     "writes_known": true,
+     "class": "main",
+     "why": "main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py: other_task 127f5d80 (task a5e1a91c-8d05-4360-be85-9a7c89982b41)) (AD-034-R42 as amended by ADDENDUM 38)",
+     "evidence": {
+      "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py": {
+       "by": "other_task",
+       "event_id": "127f5d80-7622-4775-8956-28f71919fe94",
+       "task_id": "a5e1a91c-8d05-4360-be85-9a7c89982b41",
+       "at": "2026-12-05T22:28:33.061920Z"
+      }
+     },
+     "next_act": {
+      "at": "2026-12-06T13:19:53.108912Z",
+      "what": "dispatch_redrive by cc"
+     },
+     "green": {
+      "at": "2026-12-06T03:17:34.105838Z",
+      "event": "gate_run",
+      "id": "e07efdda-b748-4e60-8d1d-5a2c44b8cb5d"
+     },
+     "waited_h": 11.54,
+     "saved_h": 10.04
+    }
+   ],
+   "gates": [
+    {
+     "id": "ee863fab-4fee-4a1a-a420-62718463c312",
+     "at": "2026-11-21T18:11:47.767971Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-041 the gate runs what a change touched and the whole suite only at declared points",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    },
+    {
+     "id": "4768235c-c94a-461c-a348-d8d92ad4b08f",
+     "at": "2026-11-25T01:39:03.065749Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-043 a consumer waits on a producer only for what can hurt it and a running gate shows its progress and its wall time",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_friction002_stop_hook_gate.py",
+      "tests/test_friction002_worktree_only.py"
+     ]
+    },
+    {
+     "id": "e075888b-f1ff-4f7a-aa97-3eaa16eff771",
+     "at": "2026-11-27T04:15:31.373017Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-051 one zero token session start prints every repository s state including",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_sel019_project_new.py"
+     ]
+    },
+    {
+     "id": "a1c0828e-f2f7-4106-9f58-2d2a483222cf",
+     "at": "2026-11-27T07:44:13.759548Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-051 one zero token session start prints every repository s state including",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py",
+      "tests/test_sel052_held_alarm.py"
+     ]
+    },
+    {
+     "id": "8b3ab882-796b-4f3e-ae0d-51070de14e97",
+     "at": "2026-11-29T07:22:17.259441Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-065 seven open filings about the dispatchers launches merges and stations are answered",
+     "call_site": "cli",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py",
+      "tests/test_dispatch_serial_transcript.py",
+      "tests/test_friction001_mcp_head.py"
+     ]
+    },
+    {
+     "id": "8a0c5520-2703-4330-9b79-c3af5f5ad9cd",
+     "at": "2026-11-29T09:07:47.258285Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-066 seven open filings about filing governed commits the reconciler and the cost dashboard are answered",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_verify_event_log.py"
+     ]
+    },
+    {
+     "id": "a768ce11-9e28-4534-85a4-6137a842179c",
+     "at": "2026-11-29T10:01:31.836952Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-066 seven open filings about filing governed commits the reconciler and the cost dashboard are answered",
+     "call_site": "cli",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py",
+      "tests/test_worktree_shared_state.py"
+     ]
+    },
+    {
+     "id": "fe262063-1a0a-473c-b616-ce69f9ae94b9",
+     "at": "2026-11-29T18:01:32.793502Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-069 the reconciler commits a desktop sessions untracked governed write once it has been quiet",
+     "call_site": "cli",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ]
+    },
+    {
+     "id": "84b7ed67-9e97-4db3-9879-82cfee7b42d2",
+     "at": "2026-11-29T23:48:59.696278Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "REVIEW-003 review 879 changed lines of seldon code merged since fe88fb5c",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ]
+    },
+    {
+     "id": "aaf09c90-cc51-40e0-8125-ce2f702e877d",
+     "at": "2026-11-30T09:43:00.809584Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-074 five open filings are answered a return that answers two the held ring the dashboards other protected paths and fc26",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ]
+    },
+    {
+     "id": "7d25f320-60d0-42d4-933a-8004fc945498",
+     "at": "2026-11-30T14:38:20.063288Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-074 five open filings are answered a return that answers two the held ring the dashboards other protected paths and fc26",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ]
+    },
+    {
+     "id": "6bce23b3-679b-4911-aeae-3f01aaf5e971",
+     "at": "2026-11-30T17:25:17.252930Z",
+     "windows": [
+      "diag001"
+     ],
+     "task": "SEL-076 merge evidence is an allow list of declared commands and a verifications evidence is a tracked file",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_dispatch_parallel.py"
+     ]
+    },
+    {
+     "id": "42b59898-109e-470f-aafe-3773ba09c8b9",
+     "at": "2026-12-01T06:55:32.962843Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "SEL-076 merge evidence is an allow list of declared commands and a verifications evidence is a tracked file",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_friction002_auto_mode.py"
+     ]
+    },
+    {
+     "id": "58feae52-e26f-47e2-b25f-897502a28e53",
+     "at": "2026-12-02T08:58:41.417493Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "SEL-094 the design notes and addenda whose prior art verdict is fail get a pas",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    },
+    {
+     "id": "434b4e26-2abc-4ff2-8a35-c7be4984bee7",
+     "at": "2026-12-02T11:39:19.415985Z",
+     "windows": [
+      "diag001",
+      "after_action"
+     ],
+     "task": "SEL-094 the design notes and addenda whose prior art verdict is fail get a pas",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    },
+    {
+     "id": "794c9abe-8ae0-41d1-a60f-55a9d01c01ad",
+     "at": "2026-12-02T13:51:47.564385Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "SEL-099 ad 031 addendum 01 gets a passing prior art verdict",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "unclassed",
+     "writes_known": true,
+     "failed": []
+    },
+    {
+     "id": "337c9cce-9243-4903-bba5-9bcd7409ae3e",
+     "at": "2026-12-04T19:43:31.181712Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "SEL-136 the network header holds the mcp resource tools",
+     "call_site": "merge_gate",
+     "n4_shared": false,
+     "class": "branch",
+     "writes_known": true,
+     "failed": [
+      "tests/test_cadence_pass.py",
+      "tests/test_desk004r_tool_commits_what_it_writes.py",
+      "tests/test_disp001_launch.py",
+      "tests/test_disp002_allow.py",
+      "tests/test_disp002_breaker.py",
+      "tests/test_disp003_regate.py",
+      "tests/test_disp004r_cross_repo_push.py",
+      "tests/test_dispatch_disk.py",
+      "tests/test_dispatch_launch.py",
+      "tests/test_dispatch_model_receipt.py",
+      "tests/test_dispatch_notify.py",
+      "tests/test_dispatch_own_record.py",
+      "tests/test_dispatch_parallel.py",
+      "tests/test_dispatch_parallel_held.py",
+      "tests/test_dispatch_premises.py",
+      "tests/test_dispatch_serial_transcript.py",
+      "tests/test_dispatch_stuck_and_journal.py",
+      "tests/test_friction001_reconcile.py",
+      "tests/test_friction001_redrive.py",
+      "tests/test_friction002_auto_mode.py",
+      "tests/test_friction002_stop_hook_gate.py",
+      "tests/test_friction002_worktree_only.py",
+      "tests/test_sel013r_answers_files_its_return.py",
+      "tests/test_sel017_links_hook_parts.py",
+      "tests/test_sel024_gate_record.py",
+      "tests/test_sel025_dispatcher_cannot_dirty_its_own_tree.py",
+      "tests/test_sel038_journals_and_held_releases.py",
+      "tests/test_sel040_addendum_files_and_launch_premises.py",
+      "tests/test_sel040_interrupted_session_resumed.py",
+      "tests/test_sel041_gate_call_sites.py",
+      "tests/test_sel042_stopped_session_never_merges.py",
+      "tests/test_sel043_environment_window.py",
+      "tests/test_sel054_launch_path.py",
+      "tests/test_sel055_scheduled_gate.py",
+      "tests/test_sel065_seven_filings.py",
+      "tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py",
+      "tests/test_sel069_r50_desktop_write_reconciled.py",
+      "tests/test_sel070_part_a.py",
+      "tests/test_sel072_part_b.py",
+      "tests/test_sel078_store_lock.py",
+      "tests/test_sel094_lock_times.py",
+      "tests/test_sel096_store_placement.py",
+      "tests/test_sel097_writes_edge_dispatch.py",
+      "tests/test_sel098_kept_hold.py",
+      "tests/test_sel098_optimistic_launch.py",
+      "tests/test_sel103_cut_over.py",
+      "tests/test_sel111_completion_reads_the_merged_launch.py",
+      "tests/test_sel111_return_closes_at_merge.py",
+      "tests/test_sel113_held_to_one_lane.py",
+      "tests/test_sel114_supervisor_lost.py",
+      "tests/test_sel127_release_pass.py",
+      "tests/test_sel132_deferred_full_tier_is_not_merge_evidence.py"
+     ]
+    },
+    {
+     "id": "127f5d80-7622-4775-8956-28f71919fe94",
+     "at": "2026-12-05T22:28:33.061920Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "SEL-145 dispatch regate reports a merge that changed seldons own code and every own code merge route is tested",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py"
+     ]
+    },
+    {
+     "id": "be632b0b-083c-4475-b2e8-276543021dc1",
+     "at": "2026-12-06T01:47:13.347247Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "SEL-148 a filing that quotes a plan item is not that items holder",
+     "call_site": "merge_gate",
+     "n4_shared": true,
+     "class": "main",
+     "writes_known": true,
+     "failed": [
+      "tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py"
+     ]
+    },
+    {
+     "id": "e23d123c-ec7b-4d33-94e5-70a09f6d0a30",
+     "at": "2026-12-06T04:05:51.921306Z",
+     "windows": [
+      "after_action"
+     ],
+     "task": "SEL-136 the network header holds the mcp resource tools",
+     "call_site": "cli",
+     "n4_shared": false,
+     "class": "unshared",
+     "writes_known": true,
+     "failed": [
+      "tests/test_replay_check.py"
+     ]
+    }
+   ],
+   "full_gates": {
+    "diag001": 29,
+    "after_action": 41
+   }
+  },
+  "squiddy": {
+   "store": "/Users/brock/GitHub/squiddy/seldon_events.jsonl",
+   "main": "b46ba6d0d72b824fb21daa214a5ee56fdf416143",
+   "blocks": [],
+   "gates": [],
+   "full_gates": {
+    "diag001": 0,
+    "after_action": 0
+   }
+  }
+ }
+}

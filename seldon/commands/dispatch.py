@@ -622,6 +622,10 @@ def _breaker_and_stale(project_dir, config, driver, database, domain_config, ses
                        # DISP-003R (AD-034 ADDENDUM 03): kept work blocked `stop_gate_unpassed` is re-gated in place.
                        ("regate", lambda: W.regate(project_dir, config, driver, database, domain_config,
                                                    session_id, cfg)),
+                       # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): kept work blocked `regate_red` on a red
+                       # that was main's is re-gated once main is green.
+                       ("main_red_regate", lambda: W.regate_main_red(project_dir, config, driver, database,
+                                                                     domain_config, session_id, cfg)),
                        # SEL-114 (AD-037-R30): a dead supervisor's green work its stale path left on the gate record.
                        ("supervisor_lost", lambda: W.land_lost_pending(project_dir, config, driver, database,
                                                                        domain_config, session_id, cfg)),

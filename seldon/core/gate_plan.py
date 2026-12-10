@@ -455,6 +455,161 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     return None
 
 
+# ================================================= SEL-163: a red shared with main is main's, and R42 re-gates by code
+#
+# AD-034 ADDENDUM 38 (Amendment 38.1 of AD-034-R42). R42 redrove a `regate_red` only on a recorded `main_red`, which
+# only a red scheduled run makes, and a scheduled run is due only where slices are declared: in a project with none
+# (critical-thinking-ai's CTAI-078) a red that was main's waited for a hand. Two readings close that, both over the
+# records the store already holds. `red_class` classes a red at the merge gate as main's when every failed file is one
+# the branch did not change and that failed on main's base, in the red scheduled run the closure holds, or in another
+# task's gate inside `dispatch.red_shared_window_s`. `r42_due` reads "main is green" from any later passing full gate
+# whose tree holds the red's base and is on main, so a project with no schedule has the reading too.
+#
+# Prior art (the addendum's section 2): culprit finding on a red trunk (Memon and others 2017, Google TAP), a submit
+# queue that never charges a change for its base (Ananthanarayanan and others 2019, Uber), and "every failure on main
+# is a flake, by definition" (matklad, "Catch Flakes On Main", 2026). A red shared across unrelated changes is the
+# signature those sources give of a base or test-infrastructure fault (Gruber and others 2021: 28% of Python flaky
+# tests are infrastructure) rather than of either change.
+
+#: The class of a red at the merge gate (`red_class`): main's (another red names every failed file), the branch's (it
+#: changed a failed file), unshared (failed files named, none the branch's, not every one named elsewhere), or
+#: unclassed (the gate named no failed file: a timeout, a gate that ran no test, a crash).
+RED_MAIN, RED_BRANCH, RED_UNSHARED, RED_UNCLASSED = "main", "branch", "unshared", "unclassed"
+#: The classes R42 re-gates once main is green. `unshared` is CTAI-078's (filing 3d50239c): the branch changed no
+#: failed file and nothing else was recorded red on it, yet main was red at the base; a later green main is the
+#: reading that tells (the filing's first shape). `branch` and `unclassed` wait for a person.
+R42_CLASSES = (RED_MAIN, RED_UNSHARED)
+#: What showed a failed file was main's: a recorded run on main's base, the red scheduled run the closure holds, or
+#: another task's gate inside the window. Read in that order; the first that names the file is recorded.
+RED_BY_BASE_RUN, RED_BY_CLOSURE, RED_BY_OTHER_TASK = "base_run", "scheduled_red", "other_task"
+#: The record of one R42 re-gate (`dispatch_worktree.regate_main_red`): which block it answers, which green reading
+#: let it run, and why. `r42_due` counts them, so the rule redrives a task once.
+EVENT_MAIN_RED_REGATED = "dispatch_main_red_regated"
+#: The regate key a finish carries when R42 re-merges it: the round must then gate the tip itself.
+R42_FINISH_KEY = "main_red_regate"
+
+
+def _failed_in(e: dict) -> set:
+    p = e.get("payload") or {}
+    return set(p.get("failed_files") or []) if p.get("outcome") != OUTCOME_PASS else set()
+
+
+def red_class(events: list, *, task_id: str | None, failed_files, writes, base: str | None, at: datetime,
+              window_s: float, closure: dict | None = None) -> dict:
+    """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): the class of a red at the merge gate, from the records alone.
+
+    `branch` when a failed file is one the branch changed (`writes`, fork..tip): the red may be the change's own.
+    `main` when every failed file is explained by a red run that is not this branch's: a `gate_run` on `base` (main's
+    tip the round rebased onto), the red scheduled run `closure` holds (R39), or another task's gate at most
+    `window_s` before `at`. `unshared` when failed files are named, none is the branch's, and not every one is
+    explained; `unclassed` when the gate named no failed file. Returns `{class, files, evidence, why}`, and `main_red`
+    (the event id of the first evidence) when the class is `main`; `unexplained` lists the files no reading named."""
+    failed = sorted(set(failed_files or []))
+    if not failed:
+        return {"class": RED_UNCLASSED, "files": [], "evidence": {},
+                "why": "the gate named no failed test file (a timeout, a gate that ran no test, or a crash)"}
+    own = [f for f in failed if f in set(writes or [])]
+    if own:
+        return {"class": RED_BRANCH, "files": own, "evidence": {},
+                "why": f"the branch changed the failed file(s) {', '.join(own)}: the red is the branch's to answer"}
+    lo = at.timestamp() - float(window_s)
+    readings = []
+    for e in reversed(runs(events)):
+        p = e.get("payload") or {}
+        bad = _failed_in(e)
+        if not bad:
+            continue
+        if base and p.get("commit") == base:
+            readings.append((0, RED_BY_BASE_RUN, e, bad))
+        t = _ts(e)
+        if (p.get("task_id") and p.get("task_id") != task_id and t is not None and lo <= t.timestamp() <= at.timestamp()):
+            readings.append((2, RED_BY_OTHER_TASK, e, bad))
+    if closure is not None:
+        readings.append((1, RED_BY_CLOSURE, closure, _failed_in(closure)))
+    readings.sort(key=lambda r: r[0])           # stable: within a kind, newest first
+    evidence = {}
+    for f in failed:
+        for _rank, by, e, bad in readings:
+            if f in bad:
+                evidence[f] = {"by": by, "event_id": e.get("event_id"), "task_id": (e.get("payload") or {}).get("task_id"),
+                               "at": e.get("timestamp")}
+                break
+    unexplained = [f for f in failed if f not in evidence]
+    if unexplained:
+        return {"class": RED_UNSHARED, "files": failed, "evidence": evidence, "unexplained": unexplained,
+                "why": f"the branch changed no failed file, and no red on main's base and no other task's red "
+                       f"inside {float(window_s):g} s names {', '.join(unexplained)}: whose red it is waits for "
+                       f"main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)"}
+    first = evidence[failed[0]]
+    named = "; ".join(f"{f}: {v['by']} {str(v['event_id'])[:8]}" + (f" (task {v['task_id']})" if v["task_id"] else "")
+                      for f, v in evidence.items())
+    return {"class": RED_MAIN, "files": failed, "evidence": evidence, "main_red": first["event_id"],
+            "why": f"main's red, not the branch's: the branch changed no failed file, and each failed elsewhere "
+                   f"({named}) (AD-034-R42 as amended by ADDENDUM 38)"}
+
+
+def _green_reading(e: dict, block_at: datetime, base: str, is_ancestor, main: str) -> bool:
+    """Whether `e`, after the block, is a passing full gate of a tree that holds `base` and is on `main`."""
+    t = _ts(e)
+    if t is None or t <= block_at:
+        return False
+    p = e.get("payload") or {}
+    if e.get("event_type") == EVENT_GATE_RUN:
+        commit = p.get("commit")
+        if p.get("tier") != TIER_FULL or p.get("outcome") != OUTCOME_PASS or not commit:
+            return False
+    elif e.get("event_type") == _EVENT_FINISHED:
+        if not _merged_on_full_pass(e):
+            return False
+        commit = (p.get("merge") or {}).get("commit")
+        if not commit:
+            return False
+    else:
+        return False
+    return bool(is_ancestor(base, commit) and is_ancestor(commit, main))
+
+
+def r42_due(events: list, task_id: str, *, is_ancestor, main: str) -> dict:
+    """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): whether the pass re-gates this task's kept branch now.
+
+    Due when the task's newest finish is `merge_blocked` `regate_red` classed `main` or `unshared` (`red_class`,
+    `R42_CLASSES`), no
+    `EVENT_MAIN_RED_REGATED` has answered any block of the task (the rule redrives once: red again stays a park, factory
+    F-027 item 2), no red scheduled run holds R39's closure, and main is green: after the block, a passing full gate
+    at any call site, or a landed finish on one, of a commit that holds the block's base and is an ancestor of `main`.
+    `is_ancestor(a, b)` is git's `merge-base --is-ancestor a b`. Returns `{due, why, block, green}`."""
+    block = None
+    for e in events:
+        if e.get("event_type") == _EVENT_FINISHED and (e.get("payload") or {}).get("task_id") == task_id:
+            block = e
+    p = (block or {}).get("payload") or {}
+    merge = p.get("merge") or {}
+    if (block is None or p.get("outcome") != "merge_blocked" or merge.get("reason") != "regate_red"
+            or (merge.get("red_class") or {}).get("class") not in R42_CLASSES):
+        return {"due": False, "why": "the task's newest finish is not a regate_red classed main's or unshared",
+                "block": None, "green": None}
+    if any(e.get("event_type") == EVENT_MAIN_RED_REGATED and (e.get("payload") or {}).get("task_id") == task_id
+           for e in events):
+        return {"due": False, "why": "AD-034-R42 re-gated this task once already; red again is a park for a person",
+                "block": block, "green": None}
+    red = main_red(events)
+    if red is not None:
+        return {"due": False, "why": f"main is red: scheduled run {str(red.get('event_id'))[:8]} holds the closure",
+                "block": block, "green": None}
+    base, at = merge.get("base"), _ts(block)
+    if not base or at is None:
+        return {"due": False, "why": "the block recorded no base", "block": block, "green": None}
+    for e in events:
+        if _green_reading(e, at, base, is_ancestor, main):
+            return {"due": True, "block": block, "green": e,
+                    "why": (f"main is green: {e.get('event_type')} {str(e.get('event_id'))[:8]} at "
+                            f"{e.get('timestamp')} passed in full on a main holding the red's base {base[:8]}; the "
+                            f"red was classed {merge['red_class']['class']}"
+                            + (f" (main_red {str(merge.get('main_red'))[:8]})" if merge.get("main_red") else "")
+                            + ", so the kept branch is re-gated once (AD-034-R42 as amended by ADDENDUM 38)")}
+    return {"due": False, "why": "no passing full gate on main since the block", "block": block, "green": None}
+
+
 # ========================================================== SEL-208: the schedule is also due by the reach table's age
 
 #: SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reason code of a scheduled run due by the reach table's age, and

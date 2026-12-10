@@ -1,0 +1,9 @@
+aacps-ai-policy: store=/Users/brock/GitHub/aacps-ai-policy/seldon_events.jsonl blocks=0 main=0 red_full_gates=0
+ai-readiness-kg: store=/Users/brock/GitHub/ai-readiness-kg/seldon_events.jsonl blocks=0 main=0 red_full_gates=0
+arnold: store=/Users/brock/GitHub/arnold/seldon_events.jsonl blocks=0 main=0 red_full_gates=0
+critical-thinking-ai: store=/Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl blocks=5 main=1 red_full_gates=5
+factory: store=/Users/brock/GitHub/factory/.git/seldon/events.jsonl blocks=16 main=8 red_full_gates=16
+hazbrief-mcp: store=/Users/brock/GitHub/hazbrief-mcp/seldon_events.jsonl blocks=6 main=1 red_full_gates=13
+icsp_notebook: store=/Users/brock/GitHub/icsp_notebook/seldon_events.jsonl blocks=0 main=0 red_full_gates=0
+seldon: store=/Users/brock/GitHub/seldon/.git/seldon/events.jsonl blocks=16 main=5 red_full_gates=20
+squiddy: store=/Users/brock/GitHub/squiddy/seldon_events.jsonl blocks=0 main=0 red_full_gates=0

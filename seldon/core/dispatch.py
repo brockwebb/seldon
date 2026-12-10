@@ -1497,6 +1497,12 @@ PARALLEL_DEFAULTS = {
     "gate_timeout_s": 3600,
     # The field that must be unique across every line of a `merge=union` file (decision 4).
     "union_unique_key": "event_id",
+    # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): how far back another task's red gate on the same failed file
+    # classes a merge gate's red as main's. A day, the after-action report's N4 window (SEL-157 section 7a): it
+    # covers the reds a red main caused in one day's queue (CTAI-078's main was red and green again within ~14 h;
+    # factory DIAG-001's shared reds fell within one to four days). **Measured basis, one week**: the replay in
+    # `docs/evidence/red_shared_with_main/replay.md` gives the count at this window.
+    "red_shared_window_s": 86400,
 }
 
 
