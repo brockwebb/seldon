@@ -201,9 +201,9 @@ Each failure is a bound in seconds that the machine did not meet. Alone on main'
   second process reached 24 GB in at most 20.8 days.
 - **Did the first occurrence follow a run of whole-suite gates?** It followed heavy suites, of other repositories:
   11-14 was squiddy's record passes run side by side (SQ-140: "the cause is memory"), and 11-18 was hazbrief's gates
-  of about 8,000 tests at six workers on a volume that had filled (HB-202; factory DIAG-014). Seldon's reach table
-  did not exist then; seldon's own whole-suite gates were the rule before SEL-186 (12-08). So both large readings
-  came in weeks of whole suites, and so did every other week: the record cannot separate them by that.
+  of about 8,000 tests at six workers on a volume that had filled (HB-202; factory DIAG-014). Seldon had no
+  scoped gate before 2026-11-24 (SEL-045R), so every seldon merge then ran the whole suite too. So both large
+  readings came in weeks of whole suites, and so did every other week: the record cannot separate them by that.
 - Memory per hour of the process's own CPU time: 0.25 GB (pid 340) and 0.48 GB (pid 31576). At those rates pid 337
   would hold 100 to 195 MB after 24 minutes of CPU. It holds 5 MB.
 
