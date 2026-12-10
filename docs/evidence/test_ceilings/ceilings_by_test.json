@@ -1,0 +1,740 @@
+{
+"test_audit_dispatch.py::test_dispatch_raises_on_timeout": [
+"300.0"
+],
+"test_disp001r_stations.py::test_a_hard_stop_on_the_ledger_makes_the_next_tool_call_refuse_with_its_reason": [
+"96000.0"
+],
+"test_disp004r_cross_repo_push.py::test_a_parallel_supervisor_carries_the_reading_to_its_finish_and_pushes": [
+"60.0",
+"90.0"
+],
+"test_dispatch.py::test_the_lease_is_held_against_a_REAL_second_process": [
+"10.0"
+],
+"test_dispatch_andon.py::test_the_holder_reaps_its_own_session_group_when_the_inspector_says_so": [
+"300.0"
+],
+"test_dispatch_first_article.py::test_plant_a_first_article_fail_stops_the_loop": [
+"30.0"
+],
+"test_dispatch_first_article.py::test_plant_a_first_article_pass_continues_the_loop": [
+"30.0"
+],
+"test_dispatch_notify.py::test_a_failing_notifier_is_one_event_and_alters_nothing": [
+"1.0"
+],
+"test_dispatch_notify.py::test_a_notify_timeout_that_is_not_a_positive_number_refuses": [
+"None"
+],
+"test_dispatch_parallel.py::test_a_conflicting_rebase_ends_merge_blocked_with_an_issue": [
+"90.0"
+],
+"test_dispatch_parallel.py::test_a_duplicate_event_id_in_a_union_file_is_merge_blocked": [
+"90.0"
+],
+"test_dispatch_parallel.py::test_a_killed_supervisor_is_marked_by_the_next_pass_and_its_worktree_kept": [
+"20.0",
+"90.0",
+"None"
+],
+"test_dispatch_parallel.py::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated": [
+"20.0",
+"90.0",
+"None"
+],
+"test_dispatch_parallel.py::test_an_exclusive_task_waits_for_running_ones_and_blocks_new_ones": [
+"60.0",
+"90.0"
+],
+"test_dispatch_parallel.py::test_main_moving_under_the_write_set_reruns_the_gate": [
+"90.0"
+],
+"test_dispatch_parallel.py::test_overlapping_tasks_serialize": [
+"90.0"
+],
+"test_dispatch_parallel.py::test_status_shows_a_running_worktree_and_why_the_next_task_waits": [
+"90.0"
+],
+"test_dispatch_parallel.py::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge": [
+"60.0",
+"90.0"
+],
+"test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid": [
+"90.0"
+],
+"test_dispatch_parallel_held.py::test_a_session_a_parallel_pass_launched_is_inspected_by_its_supervisor": [
+"120.0",
+"45.0",
+"60.0"
+],
+"test_friction002_worktree_only.py::test_live_cli_refuses_a_write_to_the_primary": [
+"600.0"
+],
+"test_gate_commands_load_the_recorder.py::test_each_configured_gate_command_runs_pytest_with_the_recorder_loaded": [
+"300.0"
+],
+"test_gate_pythonpath_is_absolute.py::test_each_gate_command_puts_the_tree_first_on_pythonpath_by_its_absolute_path": [
+"300.0"
+],
+"test_gate_record_computed_limit.py::test_a_declared_progress_file_that_keeps_changing_is_progress": [
+"1.0",
+"30.0"
+],
+"test_gate_record_computed_limit.py::test_a_heartbeat_that_repeats_the_same_count_is_not_progress": [
+"1.0",
+"30.0"
+],
+"test_gate_record_computed_limit.py::test_a_pass_that_keeps_printing_is_not_stopped_by_the_stall_bound": [
+"1.0",
+"30.0"
+],
+"test_gate_record_computed_limit.py::test_a_pass_that_prints_nothing_for_longer_than_the_stall_interval_is_stopped_as_stalled": [
+"1.0",
+"30.0"
+],
+"test_gate_record_computed_limit.py::test_record_pass_runs_the_command_under_the_computed_limit_and_records_the_looks": [
+"1.0"
+],
+"test_gate_record_computed_limit.py::test_the_limit_reads_only_the_same_commands_history_in_this_repository": [
+"1.0"
+],
+"test_gate_record_computed_limit.py::test_the_round_limit_is_the_stop_gates_limit_with_the_stall_interval_as_its_gap_stop": [
+"1.0",
+"7.0"
+],
+"test_gate_record_computed_limit.py::test_the_stall_interval_is_config_with_a_stated_default": [
+"1.0"
+],
+"test_gate_record_computed_limit.py::test_with_history_above_timeout_s_a_pass_longer_than_timeout_s_and_under_the_limit_passes": [
+"1.0"
+],
+"test_gate_record_computed_limit.py::test_with_no_history_timeout_s_bounds_the_pass_exactly_as_before": [
+"1.0"
+],
+"test_gate_record_computed_limit.py::test_without_a_limit_run_is_todays_timeout_only_pass": [
+"1.0"
+],
+"test_main_module.py::test_python_m_seldon_exposes_the_same_commands_as_the_console_script": [
+"120.0"
+],
+"test_main_module.py::test_python_m_seldon_help_succeeds": [
+"120.0"
+],
+"test_main_module.py::test_verify_fix_subcommands_are_reachable_as_modules": [
+"120.0"
+],
+"test_mcp001_fresh_process.py::test_the_server_process_imports_nothing_from_seldon_core_to_answer_a_call": [
+"300.0"
+],
+"test_models.py::test_refresh_bumps_when_a_family_moves_and_names_old_and_new": [
+"None"
+],
+"test_models.py::test_refresh_commits_the_lock_and_its_evidence_in_one_commit": [
+"None"
+],
+"test_models.py::test_refresh_off_the_commit_branch_writes_nothing_and_probes_nothing": [
+"None"
+],
+"test_models.py::test_refresh_refuses_a_probe_served_outside_its_family": [
+"None"
+],
+"test_models.py::test_refresh_writes_the_lock_and_one_event_and_is_idempotent": [
+"None"
+],
+"test_models_catalog.py::test_a_named_probe_that_times_out_is_a_row_not_a_crash": [
+"None"
+],
+"test_neo4j_fixture_gate.py::test_an_excuse_other_than_1_does_not_excuse": [
+"120.0"
+],
+"test_neo4j_fixture_gate.py::test_either_spelling_reaches_the_connect_and_an_unreachable_server_fails": [
+"120.0"
+],
+"test_neo4j_fixture_gate.py::test_no_credentials_and_no_excuse_fails_and_names_both_pairs": [
+"120.0"
+],
+"test_neo4j_fixture_gate.py::test_no_credentials_with_the_excuse_skips_on_the_record": [
+"120.0"
+],
+"test_no_live_model_calls.py::test_negative_control_a_clean_session_passes": [
+"300.0"
+],
+"test_no_live_model_calls.py::test_positive_control_a_planted_call_fails_its_session_and_is_named": [
+"300.0"
+],
+"test_no_live_model_calls.py::test_positive_control_under_xdist_the_workers_calls_are_recorded": [
+"300.0"
+],
+"test_pa001_latency_checkpoint.py::test_sigkill_mid_loop_then_resume_equals_an_uninterrupted_run": [
+"30.0",
+"60.0"
+],
+"test_sel014r_replay_script_checkpoint.py::test_a_killed_run_resumes_to_the_same_checkpoint_without_repeating_a_finished_call": [
+"60.0"
+],
+"test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_a_pass_that_finds_the_filing_lock_held_evaluates_nothing": [
+"0.0"
+],
+"test_sel023_filing_kind_hand_dispatch_file_and_push.py::test_cc_file_writes_commits_and_registers_under_the_lock_a_pass_cannot_enter": [
+"0.0"
+],
+"test_sel024_gate_record.py::test_a_code_change_after_the_record_is_a_tree_nobody_recorded": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_declaration_loads_and_parses_again_unchanged": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_gate_with_ruff_absent_is_unrunnable_and_names_it": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_line_naming_an_unknown_commit_covers_nothing": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_malformed_declaration_refuses_at_load": [
+"0.0",
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_missing_module_and_a_declared_exit_are_unrunnable": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_newer_fail_for_the_same_tree_is_not_a_pass": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_a_pass_line_covers_the_commit_it_names_and_the_ledger_commit_on_top": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_declared_tree_paths_scope_what_a_pass_covers": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_fixture_a_gate_with_ruff_absent_is_gate_unrunnable_and_opens_a_huddle": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concurrent_filing": [
+"1.0",
+"120.0",
+"180.0"
+],
+"test_sel024_gate_record.py::test_fixture_a_tip_with_a_record_merges": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_fixture_a_tip_without_a_record_is_refused": [
+"120.0"
+],
+"test_sel024_gate_record.py::test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line": [
+"120.0"
+],
+"test_sel025_dispatcher_cannot_dirty_its_own_tree.py::test_retention_deletes_an_old_rotation_and_keeps_a_young_one_and_the_session_logs": [
+"60.0"
+],
+"test_sel025_dispatcher_cannot_dirty_its_own_tree.py::test_the_wrapper_rotates_to_a_dot_log_name_under_logs_dispatch_and_it_is_ignored": [
+"60.0"
+],
+"test_sel036_resolve_checkpoint.py::test_a_killed_run_resumes_to_the_uninterrupted_answer_and_repeats_no_finished_call": [
+"10.0",
+"120.0",
+"60.0"
+],
+"test_sel037_fetch_checkpoint.py::test_a_killed_fetch_resumes_to_the_uninterrupted_outcome_and_repeats_no_finished_call": [
+"10.0",
+"120.0",
+"60.0"
+],
+"test_sel041_gate_call_sites.py::test_the_regate_helper_plans_records_and_names_its_call_site": [
+"60.0"
+],
+"test_sel041_gate_plan.py::test_a_change_in_one_slice_selects_that_slice_only": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_change_to_the_gates_own_configuration_goes_full": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_deleted_test_file_needs_nothing_run": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_documents_only_change_selects_nothing_and_passes_in_seconds": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_failure_the_scoped_gate_selected_is_not_an_escape": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_passing_clean_record_for_the_tree_is_evidence_and_others_are_not": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_project_without_slices_plans_full_as_before": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_requested_full_gate": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_a_slice_whose_tests_match_nothing_goes_full": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_markers_and_commands_run_as_declared": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_tests_that_failed_in_the_last_recorded_gate_always_run": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_tests_the_branch_added_or_changed_always_run": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_the_cadence_never_promotes_a_tasks_gate": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_the_cli_plans_and_runs_and_records": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_the_record_is_written_and_an_escape_is_recorded": [
+"300.0"
+],
+"test_sel041_gate_plan.py::test_what_selection_cannot_vouch_for_goes_full_with_the_reason": [
+"300.0"
+],
+"test_sel043_running_gate.py::test_a_gate_run_record_carries_wall_clock_start_end_and_sleep": [
+"30.0"
+],
+"test_sel043_running_gate.py::test_run_check_streams_each_line_to_the_log_while_the_command_runs": [
+"10.0"
+],
+"test_sel043_running_gate.py::test_the_declared_pass_record_streams_and_its_summary_keeps_the_wall_clock": [
+"30.0"
+],
+"test_sel054_launch_path.py::test_a_lane_branch_that_writes_outside_its_lane_is_not_merged": [
+"120.0",
+"None"
+],
+"test_sel054_launch_path.py::test_an_ooda_filed_beside_an_exclusive_build_launches_during_the_build_and_merges_after": [
+"120.0",
+"60.0",
+"None"
+],
+"test_sel055_scheduled_gate.py::test_a_lane_branch_with_no_evidence_merges_on_its_selected_gate_and_the_record_says_so": [
+"120.0",
+"None"
+],
+"test_sel055_scheduled_gate.py::test_a_red_scheduled_run_rings_once_per_closure_and_a_pass_lifts_it": [
+"120.0",
+"30.0"
+],
+"test_sel055_scheduled_gate.py::test_a_second_scheduled_run_while_one_holds_the_lock_is_refused": [
+"120.0",
+"30.0"
+],
+"test_sel055_scheduled_gate.py::test_the_scheduled_run_checks_out_main_records_it_and_leaves_no_checkout": [
+"120.0",
+"30.0"
+],
+"test_sel062_part_a.py::test_part_a_a_harness_error_is_an_untried_control_not_a_limit_that_went_through": [
+"1.2",
+"None"
+],
+"test_sel062_part_a.py::test_part_a_a_harness_error_refuses_its_pass_and_the_next_pass_tries_again": [
+"None"
+],
+"test_sel062_part_a.py::test_part_a_the_fingerprint_covers_the_code_that_enforces_the_limits": [
+"1.2"
+],
+"test_sel063_part_b.py::test_part_b_trial_refuses_a_scratch_directory_it_did_not_make": [
+"120.0"
+],
+"test_sel065_seven_filings.py::test_yaml_nan_and_inf_are_refused_as_the_filing_wrote_them": [
+"1.5"
+],
+"test_sel066_part_a_filing_governed_commits_and_protected_paths.py::test_a_lane_branch_whose_writes_list_bank_grants_is_refused_all_the_same": [
+"120.0"
+],
+"test_sel070_part_a.py::test_part_a_a_wait_past_its_timeout_becomes_a_false_premise_with_one_issue": [
+"1.0"
+],
+"test_sel070_part_a.py::test_part_a_the_wait_timeout_is_a_station_key_with_airflows_default": [
+"0.0"
+],
+"test_sel072_part_b.py::test_part_b_a_premise_that_times_out_waits_twice_and_is_unrunnable_on_the_third": [
+"0.3"
+],
+"test_sel072_part_b.py::test_part_b_the_timeout_threshold_is_a_station_key_with_kubernetes_default": [
+"0.0"
+],
+"test_sel073_part_a.py::test_part_a_each_new_known_gap_is_planted_and_reaches_the_guarded_file_in_a_real_shell": [
+"30.0"
+],
+"test_sel076_part_a.py::test_sel076_part_a_a_line_read_from_a_gate_recorded_event_is_recorded_as_that_event": [
+"120.0"
+],
+"test_sel076_part_a.py::test_sel076_part_a_a_line_the_ledger_holds_is_still_a_ledger_commit": [
+"120.0"
+],
+"test_sel077_part_a.py::test_sel077_part_a_a_project_premise_and_a_task_premise_read_one_run_alike": [
+"5.0"
+],
+"test_sel078_store_lock.py::test_an_append_inside_the_merge_window_does_not_refuse_the_fast_forward": [
+"60.0",
+"None"
+],
+"test_sel078_store_lock.py::test_an_append_waiting_on_a_file_that_is_replaced_writes_to_the_new_file": [
+"60.0",
+"None"
+],
+"test_sel078_store_lock.py::test_an_append_waits_while_the_store_is_held_and_lands_after_the_holders_own": [
+"60.0",
+"None"
+],
+"test_sel078_store_lock.py::test_release_ends_the_hold_early_and_is_idempotent": [
+"60.0"
+],
+"test_sel079_lazy_cli.py::test_a_hook_command_imports_neither_the_other_commands_nor_the_graph_driver": [
+"120.0"
+],
+"test_sel079_lazy_cli.py::test_the_pre_commit_hook_of_a_store_line_imports_no_graph_driver": [
+"120.0"
+],
+"test_sel080_part_a.py::test_sel080_each_stack_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused": [
+"30.0"
+],
+"test_sel081_store_lock_and_reconcile.py::test_sel081_a_configured_wait_is_read_and_the_default_stands_without_one": [
+"2.5"
+],
+"test_sel081_store_lock_and_reconcile.py::test_sel081_a_malformed_event_store_block_is_refused_at_load": [
+"0.0",
+"None"
+],
+"test_sel081_store_lock_and_reconcile.py::test_sel081_an_appender_waiting_on_a_held_lock_gets_the_named_error_at_the_deadline": [
+"0.5",
+"60.0"
+],
+"test_sel081_store_lock_and_reconcile.py::test_sel081_an_appender_whose_holder_releases_before_the_deadline_writes": [
+"30.0",
+"60.0"
+],
+"test_sel087_part_a.py::test_sel087_a_guard_that_does_not_follow_a_wrapped_cd_fails_its_control": [
+"None"
+],
+"test_sel087_part_a.py::test_sel087_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused": [
+"30.0"
+],
+"test_sel087_part_a.py::test_sel087_the_bare_cd_plant_for_a_root_outside_home_assigns_home": [
+"30.0"
+],
+"test_sel087_part_a.py::test_sel087_the_cdpath_plant_reaches_the_guarded_file_and_the_guard_does_not_refuse_it": [
+"30.0"
+],
+"test_sel088_held_fail_gets_verdict_work.py::test_sel088_the_dispatch_block_validates_verdict_work": [
+"600.0"
+],
+"test_sel089_verify_all_resumes.py::test_a_census_that_saw_no_gated_repository_is_refused": [
+"0.0",
+"30.0",
+"60.0",
+"600.0"
+],
+"test_sel089_verify_all_resumes.py::test_a_missing_checkout_is_refused_and_named": [
+"0.0",
+"30.0",
+"60.0",
+"600.0"
+],
+"test_sel089_verify_all_resumes.py::test_an_erroring_unit_is_a_row_and_retried_once": [
+"0.0",
+"120.0",
+"30.0",
+"600.0"
+],
+"test_sel089_verify_all_resumes.py::test_sigkill_mid_loop_then_resume_equals_an_uninterrupted_run": [
+"0.0",
+"120.0",
+"30.0",
+"60.0",
+"600.0"
+],
+"test_sel089_verify_all_resumes.py::test_the_wall_clock_ceiling_stops_new_units_and_exits_3": [
+"0.0",
+"30.0",
+"60.0",
+"600.0"
+],
+"test_sel094_gate_records.py::test_a_full_gate_writes_junit_with_one_row_per_test_and_gate_run_names_it_and_its_sha256": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_a_gate_command_that_disables_randomly_records_that_not_a_randomly_seed": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_a_gate_commands_own_junitxml_is_kept_and_named_per_test": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_a_gate_killed_at_its_deadline_keeps_the_per_test_rows_of_finished_tests": [
+"8.0"
+],
+"test_sel094_gate_records.py::test_a_gate_that_runs_no_pytest_records_per_test_unavailable_with_the_reason": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_a_randomly_seed_the_gate_command_sets_is_recorded_not_replaced": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_a_scoped_gate_that_selects_nothing_records_per_test_unavailable": [
+"60.0"
+],
+"test_sel094_gate_records.py::test_load1_and_cpu_count_are_on_each_gate_run": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_the_runner_chooses_the_randomly_seed_and_the_gate_run_records_it": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_two_runs_of_one_tasks_gate_share_its_log_and_are_told_apart_by_run_boundary": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_worker_order_of_a_gate_without_xdist_records_one_worker": [
+"300.0"
+],
+"test_sel094_gate_records.py::test_worker_order_of_a_two_worker_gate_is_recorded_and_replays_in_one_process": [
+"300.0"
+],
+"test_sel095_check_limit.py::test_check_limit_config_is_named_and_validated": [
+"None"
+],
+"test_sel095_check_limit.py::test_nesting_a_kit_pass_check_is_never_stopped_below_its_ceiling": [
+"10800.0",
+"None"
+],
+"test_sel095_check_limit.py::test_nesting_a_kit_pass_task_launches_with_a_raised_stop_hook": [
+"10800.0",
+"None"
+],
+"test_sel095_check_limit.py::test_nesting_a_ledger_pass_the_checks_own_sample_spans_is_not_counted_twice": [
+"10800.0",
+"None"
+],
+"test_sel095_check_limit.py::test_nesting_the_kit_ledgers_passing_passes_are_samples": [
+"10800.0",
+"None"
+],
+"test_sel096_store_placement.py::test_two_parallel_tasks_append_to_the_common_dir_store_and_merge_without_the_round_naming_it": [
+"90.0"
+],
+"test_sel097_writes_edge_dispatch.py::test_a_writes_pair_declared_disjoint_never_runs_at_once_and_the_merge_records_the_meet": [
+"90.0"
+],
+"test_sel097_writes_edge_dispatch.py::test_an_unkinded_order_or_reads_edge_holds_its_successor_on_c2_as_before": [
+"90.0"
+],
+"test_sel097_writes_edge_dispatch.py::test_the_successor_of_a_writes_edge_may_go_first_and_holds_its_predecessor_while_it_runs": [
+"60.0",
+"90.0"
+],
+"test_sel098_kept_hold.py::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse": [
+"120.0"
+],
+"test_sel098_kept_hold.py::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends": [
+"120.0"
+],
+"test_sel098_kept_hold.py::test_the_holders_redrive_goes_first_among_launches": [
+"120.0"
+],
+"test_sel098_optimistic_launch.py::test_the_same_two_tasks_under_declared_run_one_at_a_time": [
+"60.0",
+"90.0"
+],
+"test_sel098_optimistic_launch.py::test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge": [
+"60.0",
+"90.0"
+],
+"test_sel098_optimistic_launch.py::test_under_optimistic_a_writes_edge_still_holds_two_undeclared_tasks_apart": [
+"60.0",
+"90.0"
+],
+"test_sel100_verdict_work_per_family.py::test_sel100_registrations_verify_is_bounded_and_records_nothing_past_the_bound": [
+"0.3",
+"30.0"
+],
+"test_sel100_verdict_work_per_family.py::test_sel100_the_new_keys_are_validated_with_defaults": [
+"None"
+],
+"test_sel101_part_a.py::test_sel101_a_touched_file_with_the_same_bytes_gives_no_notice": [
+"3600.0"
+],
+"test_sel101_part_a.py::test_sel101_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused": [
+"30.0"
+],
+"test_sel101_part_a.py::test_sel101_the_tilde_plant_reaches_the_guarded_file_and_the_guard_does_not_refuse_it": [
+"30.0"
+],
+"test_sel103_cut_over.py::test_cut_over_then_two_parallel_tasks_then_back": [
+"90.0"
+],
+"test_sel113_held_to_one_lane.py::test_a_held_pass_reaps_a_worktree_task_whose_supervisor_died": [
+"120.0",
+"60.0",
+"90.0"
+],
+"test_sel114_release_pin.py::test_a_child_started_through_the_release_pin_survives_the_merge_and_runs_the_commit_it_started_with": [
+"60.0"
+],
+"test_sel114_release_pin.py::test_a_pinned_process_is_not_touched": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_a_release_reads_the_checkouts_data_from_the_checkout": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_planted_control_a_child_on_the_moving_checkout_dies_at_its_first_import_after_the_merge": [
+"60.0"
+],
+"test_sel114_release_pin.py::test_python_dash_m_seldon_is_never_repinned": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_seldon_release_live_runs_the_live_checkout": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_seldon_release_names_a_release_other_than_current": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_the_console_script_execs_into_current_with_the_same_arguments": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_the_execd_process_exits_2_when_it_does_not_import_the_release": [
+"120.0"
+],
+"test_sel114_release_pin.py::test_with_no_release_promoted_the_process_runs_live_and_says_so": [
+"120.0"
+],
+"test_sel120_home_writers.py::test_sel120_a_bare_cd_after_a_home_writer_is_read_in_the_written_home": [
+"30.0"
+],
+"test_sel120_home_writers.py::test_sel120_each_plant_reaches_the_guarded_file_in_a_real_shell_and_is_refused": [
+"30.0"
+],
+"test_sel120_home_writers.py::test_sel120_getopts_naming_home_moves_the_lines_home": [
+"30.0"
+],
+"test_sel127_release_pass.py::test_the_supervisor_argv_imports_seldon_from_the_release_root_and_not_from_its_cwd": [
+"60.0"
+],
+"test_sel127_release_pass.py::test_the_supervisor_argv_runs_without_the_cwd_on_its_path_in_this_interpreter": [
+"60.0"
+],
+"test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_fix_task_on_a_subject_the_library_holds_prints_a_library_hit_and_is_listed_without_its_line": [
+"30.0"
+],
+"test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_look_that_timed_out_keeps_the_graphs_that_answered_and_names_the_ones_dropped": [
+"2.0"
+],
+"test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_a_task_that_says_why_against_its_hits_is_not_listed": [
+"30.0"
+],
+"test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py::test_registration_is_not_refused_when_the_look_times_out_and_says_so": [
+"1.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged": [
+"0.4",
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_failure_that_is_not_the_index_lock_is_not_retried": [
+"5.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_filing_whose_commit_cannot_happen_leaves_nothing_registered_and_nothing_on_disk": [
+"0.5",
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_an_addendum_whose_commit_meets_a_held_index_waits_and_commits": [
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_git_index_waiting_retries_only_the_lock_and_stops_at_its_bound": [
+"2.0",
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_filing_whose_commit_meets_a_held_index_is_committed_and_registered": [
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_reproduction_a_registration_commit_that_meets_a_held_index_waits_and_commits": [
+"30.0"
+],
+"test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_the_wait_is_configured_and_a_malformed_one_refuses": [
+"5.0",
+"None"
+],
+"test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_a_deletion_waits_for_a_held_index": [
+"30.0",
+"None"
+],
+"test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_a_failure_that_is_not_the_index_lock_returns_at_once": [
+"None"
+],
+"test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_a_malformed_bound_is_refused_loudly": [
+"None"
+],
+"test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_reproduction_a_record_commit_that_meets_a_held_index_waits_and_commits": [
+"None"
+],
+"test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py::test_the_wait_is_bounded_by_filings_index_lock_wait_s_and_the_index_is_left_as_found": [
+"None"
+],
+"test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_a_session_past_its_estimate_runs_on_and_merges_on_a_green_gate": [
+"45.0"
+],
+"test_sel158_a_passed_estimate_is_a_look_not_a_stop.py::test_a_session_past_the_band_is_hard_stopped_band_and_kept": [
+"45.0"
+],
+"test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_whose_candidate_fails_dispatch_status_stays_and_names_the_step": [
+"120.0"
+],
+"test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_whose_gate_fails_stays_and_one_record_names_the_failed_files_and_the_seldon_commits": [
+"120.0"
+],
+"test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_a_consumer_with_no_gate_command_is_not_pinned_and_follows_current": [
+"120.0"
+],
+"test_sel161_a_release_is_promoted_after_the_consumers_gate.py::test_at_the_stated_time_a_consumer_whose_gate_passes_moves_to_the_candidate": [
+"120.0"
+],
+"test_sel164_foreign_spec_modified.py::test_the_registration_advice_says_how_to_add_the_line_without_breaking_the_merge": [
+"60.0"
+],
+"test_sel167_unrunnable_announced_and_bang_refused.py::test_a_clean_finish_notifies_as_before": [
+"10.0"
+],
+"test_sel167_unrunnable_announced_and_bang_refused.py::test_the_notify_message_names_the_count": [
+"10.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_passing_scheduled_run_re_records_the_table_and_commits_it_on_main_as_its_own_commit": [
+"120.0",
+"30.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_project_whose_map_declares_no_record_is_not_re_recorded": [
+"120.0",
+"30.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_recording_that_cannot_make_a_whole_table_commits_nothing_and_says_why": [
+"120.0",
+"15.0",
+"30.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_red_scheduled_run_writes_no_table": [
+"120.0",
+"30.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_sigkilled_recording_resumes_runs_no_landed_unit_twice_and_equals_an_uninterrupted_one": [
+"120.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table": [
+"15.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_planner_trusts_the_table_the_scheduled_run_committed": [
+"120.0",
+"30.0"
+],
+"test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows": [
+"0.1"
+],
+"test_sel184_the_probes_stand_in_gives_the_real_probes_result.py::test_a_hook_line_the_stand_in_does_not_own_goes_to_a_real_child": [
+"1.2"
+],
+"test_sel201_the_graph_arm_is_not_called_library.py::test_registrations_look_prints_graphs_never_library": [
+"1.0"
+],
+"test_worktree_shared_state.py::test_the_ledger_lock_holds_under_two_processes_in_two_worktrees": [
+"30.0",
+"60.0"
+],
+"test_worktree_shared_state.py::test_two_worktrees_register_and_complete_concurrently": [
+"120.0"
+]
+}

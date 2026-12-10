@@ -1,0 +1,310 @@
+{
+ "rows": [
+  {
+   "key": "test_sel054_identity_and_controls.py::test_every_installed_limit_refuses_its_planted_request",
+   "ts": "2026-12-09T13:51",
+   "task": "e51134eb",
+   "tier": "full",
+   "red_s": 109.168,
+   "load1": [
+    15.8,
+    6.88,
+    10
+   ],
+   "n_before": 54,
+   "median_before": 67.92349999999999,
+   "max_before": 148.198,
+   "look": 196.61676308866492,
+   "stop": 296.396,
+   "inside": true,
+   "green_same_file": 29,
+   "green_same_tree": 0,
+   "all_greens": 71,
+   "carried": null,
+   "carried_all": [],
+   "basis": "DIAG-006 mechanism row 50 (DIAG-008 README lines 167 to 173)",
+   "message": "AssertionError: [] assert False tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6765/p"
+  },
+  {
+   "key": "test_sel054_identity_and_controls.py::test_every_installed_limit_refuses_its_planted_request",
+   "ts": "2026-12-09T17:45",
+   "task": "0c6c975e",
+   "tier": "full",
+   "red_s": 463.763,
+   "load1": [
+    133.43,
+    39.08,
+    10
+   ],
+   "n_before": 57,
+   "median_before": 68.987,
+   "max_before": 169.593,
+   "look": 256.0458000194241,
+   "stop": 339.186,
+   "inside": false,
+   "green_same_file": 29,
+   "green_same_tree": 0,
+   "all_greens": 71,
+   "carried": null,
+   "carried_all": [],
+   "basis": "same test, second red, same message as row 50 (not in DIAG-006's window)",
+   "message": "AssertionError: [] assert False tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-43/pop"
+  },
+  {
+   "key": "test_dispatch_parallel.py::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated",
+   "ts": "2026-12-09T10:59",
+   "task": "9b2e3ae0",
+   "tier": "full",
+   "red_s": 919.492,
+   "load1": [
+    14.24,
+    13.69,
+    10
+   ],
+   "n_before": 53,
+   "median_before": 27.966,
+   "max_before": 63.553,
+   "look": 42.051469884389185,
+   "stop": 127.106,
+   "inside": false,
+   "green_same_file": 17,
+   "green_same_tree": 0,
+   "all_greens": 62,
+   "carried": 90.0,
+   "carried_all": [
+    "20.0",
+    "90.0",
+    "None"
+   ],
+   "basis": "DIAG-008 README section 5 (the session not yet terminated when the test read the finish)",
+   "message": "AssertionError: assert ('holder_gone' == 'holder_gone'        holder_gone and False is True) tmp_path = PosixPath('/private/var/folders/s1/y"
+  },
+  {
+   "key": "test_sel098_kept_hold.py::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse",
+   "ts": "2026-12-09T08:10",
+   "task": "398f9a95",
+   "tier": "full",
+   "red_s": 669.034,
+   "load1": [
+    5.32,
+    9.58,
+    10
+   ],
+   "n_before": 45,
+   "median_before": 113.67,
+   "max_before": 273.375,
+   "look": 272.87173417536826,
+   "stop": 546.75,
+   "inside": false,
+   "green_same_file": 17,
+   "green_same_tree": 0,
+   "all_greens": 57,
+   "carried": 120.0,
+   "carried_all": [
+    "120.0"
+   ],
+   "basis": "message: not settled after",
+   "message": "AssertionError: not settled after 120 s: {'k': 'blocked', 'm': 'in_progress', 'n': 'completed'} --- m session exit=0 result_committed=True g"
+  },
+  {
+   "key": "test_sel098_optimistic_launch.py::test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge",
+   "ts": "2026-12-09T08:49",
+   "task": "6da00a59",
+   "tier": "full",
+   "red_s": 209.691,
+   "load1": [
+    14.09,
+    6.36,
+    10
+   ],
+   "n_before": 45,
+   "median_before": 90.488,
+   "max_before": 226.622,
+   "look": 246.96442289249453,
+   "stop": 453.244,
+   "inside": true,
+   "green_same_file": 53,
+   "green_same_tree": 0,
+   "all_greens": 56,
+   "carried": 90.0,
+   "carried_all": [
+    "60.0",
+    "90.0"
+   ],
+   "basis": "message: not settled after",
+   "message": "AssertionError: not settled after 90 s: {'a': 'completed', 'b': 'completed'} --- a session exit=0 result_committed=True graph=in_progress mo"
+  },
+  {
+   "key": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged",
+   "ts": "2026-12-05T22:28",
+   "task": "a5e1a91c",
+   "tier": "full",
+   "red_s": 1.716,
+   "load1": [
+    6.9,
+    12.37,
+    10
+   ],
+   "n_before": 1,
+   "median_before": 1.897,
+   "max_before": 1.897,
+   "look": 5.691,
+   "stop": 3.794,
+   "inside": true,
+   "green_same_file": 4,
+   "green_same_tree": 0,
+   "all_greens": 36,
+   "carried": 30.0,
+   "carried_all": [
+    "0.4",
+    "30.0"
+   ],
+   "basis": "SEL-154's RESULT (a 0.8 s Timer against two 0.4 s waits; DIAG-006 row 42)",
+   "message": "AssertionError: untracked, not `A` assert 'A  cc_tasks/..._bounded.md\\n' == '?? cc_tasks/..._bounded.md\\n'      - ?? cc_tasks/2026-12-05_bou"
+  },
+  {
+   "key": "test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged",
+   "ts": "2026-12-06T01:47",
+   "task": "fcf6659d",
+   "tier": "full",
+   "red_s": 1.162,
+   "load1": [
+    12.5,
+    9.77,
+    10
+   ],
+   "n_before": 4,
+   "median_before": 1.9365,
+   "max_before": 2.327,
+   "look": 4.182947265625,
+   "stop": 4.654,
+   "inside": true,
+   "green_same_file": 4,
+   "green_same_tree": 0,
+   "all_greens": 36,
+   "carried": 30.0,
+   "carried_all": [
+    "0.4",
+    "30.0"
+   ],
+   "basis": "SEL-154's RESULT (DIAG-006 row 43)",
+   "message": "AssertionError: untracked, not `A` assert 'A  cc_tasks/..._bounded.md\\n' == '?? cc_tasks/..._bounded.md\\n'      - ?? cc_tasks/2026-12-05_bou"
+  },
+  {
+   "key": "test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows",
+   "ts": "2026-12-08T16:27",
+   "task": "048c8757",
+   "tier": "scoped",
+   "red_s": 3.349,
+   "load1": [
+    14.46,
+    10.91,
+    10
+   ],
+   "n_before": 20,
+   "median_before": 3.77,
+   "max_before": 7.962,
+   "look": 7.044459840937915,
+   "stop": 15.924,
+   "inside": true,
+   "green_same_file": 48,
+   "green_same_tree": 0,
+   "all_greens": 48,
+   "carried": 0.1,
+   "carried_all": [
+    "0.1"
+   ],
+   "basis": "DIAG-008 README section 5 (SEL-191's Stop gate; the same 0.1 s ceiling)",
+   "message": "assert (True and 0 == 1) tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-6571/popen-gw"
+  },
+  {
+   "key": "test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows",
+   "ts": "2026-12-09T11:58",
+   "task": "21c38a01",
+   "tier": "full",
+   "red_s": 1.055,
+   "load1": [
+    11.15,
+    6.14,
+    10
+   ],
+   "n_before": 38,
+   "median_before": 3.9085,
+   "max_before": 16.863,
+   "look": 16.25669278345442,
+   "stop": 33.726,
+   "inside": true,
+   "green_same_file": 48,
+   "green_same_tree": 0,
+   "all_greens": 48,
+   "carried": 0.1,
+   "carried_all": [
+    "0.1"
+   ],
+   "basis": "DIAG-008 README section 5 (a 0.1 s wall ceiling passed before the first unit started)",
+   "message": "assert (True and 0 == 1) tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-3f8fw4pz/basetemp/pope"
+  }
+ ],
+ "in_scope": 9,
+ "decided": 9,
+ "inside": 6,
+ "ratios_n": 200,
+ "ratios_over5": 15,
+ "mass_reds": 154,
+ "other_reds": [
+  [
+   "test_sel014r_replay_overnight_chain.py::test_the_overnight_chain_needs_no_human_reading",
+   "2026-12-09T17:45",
+   "0c6c975e",
+   "seldon.core.dispatch.DispatchConfigError: dispatch.stations.cpi_huddle_below is withdrawn by SEL-204 (AD-037-R36, AD-037"
+  ],
+  [
+   "test_sel054_identity_and_controls.py::test_a_failed_control_refuses_every_launch_and_is_recorded_once",
+   "2026-12-09T13:51",
+   "e51134eb",
+   "AssertionError: the limits changed and held: launches resume\nassert 'proposed' == 'completed'\n  \n  - completed\n  + propo"
+  ],
+  [
+   "test_replay_check.py::test_replay_check_leaves_no_scratch_database_behind",
+   "2026-12-06T04:05",
+   "f3515640",
+   "AssertionError: assert ['seldon-repl...944-9957ada4'] == []\n  \n  Left contains one more item: 'seldon-replaycheck-p94944"
+  ],
+  [
+   "test_friction001_registration_premises.py::test_an_outage_is_one_refusal_and_one_notification_not_a_traceback",
+   "2026-12-03T04:08",
+   "8d09342e",
+   "neo4j.exceptions.ClientError: {neo4j_code: Neo.ClientError.Database.DatabaseNotFound} {message: Database does not exist."
+  ],
+  [
+   "test_friction001_registration_premises.py::test_an_outage_is_one_refusal_and_one_notification_not_a_traceback",
+   "2026-12-04T09:26",
+   "7a8a5f71",
+   "neo4j.exceptions.ClientError: {neo4j_code: Neo.ClientError.Database.DatabaseNotFound} {message: Database does not exist."
+  ],
+  [
+   "test_sel171_a_code_change_plans_the_tests_that_reach_it.py::test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader",
+   "2026-12-09T15:20",
+   "6a3b2a0e",
+   "AssertionError: read source as text but are not in coverage_map.source_readers: ['tests/test_sel164_foreign_spec_modifie"
+  ],
+  [
+   "test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table",
+   "2026-12-08T22:36",
+   "c78de8d8",
+   "AssertionError: a failed unit does not take the others down\nassert (6 == 4) tmp_path = PosixPath('/private/var/folders/s"
+  ],
+  [
+   ".py::docs.evidence.sel183.tools.per_test",
+   "2026-12-07T22:37",
+   "b9de5e0e",
+   "collection failure docs/evidence/sel183/tools/per_test.py:5: in <module>\n    junit = sys.argv[1]\n            ^^^^^^^^^^^"
+  ],
+  [
+   "test_sel184_the_probes_stand_in_gives_the_real_probes_result.py::test_the_stand_in_gives_the_real_probes_result_for_the_scaffolds_launch_line[scaffold_with_a_guarded_directory]",
+   "2026-12-09T17:45",
+   "0c6c975e",
+   "AssertionError: {'failed': [], 'fingerprint': 'af485af0b31636fd', 'known_gaps': [{'exit': 0, 'known_gap': True, 'limit':"
+  ]
+ ]
+}
