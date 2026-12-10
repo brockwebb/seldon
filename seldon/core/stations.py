@@ -474,18 +474,32 @@ def judgment_criterion(criterion: str) -> str | None:
 
 #: SEL-058 (AD-037-R22): a marked line standing on its own at the start of a line in a Part, outside an Acceptance list.
 _BARE_MARK_RE = re.compile(r"^`?(?:check|judgment):")
+#: SEL-224: the same mark opening a column-0 list item with no Acceptance label above it (SEL-215's form,
+#: ``- `check: CMD` passes.``). `- premise: ... | check: ...` opens with `premise:`, so it is not one.
+_LIST_MARK_RE = re.compile(r"^(?:[-*]|\d+[.)])\s+(?P<item>`?(?:check|judgment):.*)$")
 
 
 def bare_marked_lines(section: str) -> list[str]:
-    """The Part's marked lines written on their own (`check: CMD`, `` `check: CMD` ``, `judgment: why`) at column 0,
-    outside a fenced block: HB-221's form, directly under `## Part A:`. A list item is the Acceptance reader's."""
+    """The Part's marked lines outside a fenced block, at column 0: written on their own (`check: CMD`,
+    `` `check: CMD` ``, `judgment: why`; HB-221's form, directly under `## Part A:`, SEL-058), or opening a list item
+    with no Acceptance label above it (``- `check: CMD` passes.``; SEL-215's form, SEL-224). SEL-058 chose to read a
+    marked line an author wrote rather than refuse it, and the list form is read for the same reason: an absent check
+    denies (AD-034-R26), so a check nobody reads is a defect. An indented item is not read here: a nested list quotes
+    or explains (this task's own step 2 quotes the form), and a labelled list is `criteria.acceptance_criteria`'s.
+    A column-0 item under a label is read by both; the callers keep each command once."""
     out, fenced = [], False
     for line in section.splitlines():
         if line.lstrip().startswith("```"):
             fenced = not fenced
             continue
-        if not fenced and _BARE_MARK_RE.match(line):
+        if fenced:
+            continue
+        if _BARE_MARK_RE.match(line):
             out.append(line.strip())
+            continue
+        m = _LIST_MARK_RE.match(line)
+        if m:
+            out.append(m.group("item").strip())
     return out
 
 
@@ -495,7 +509,8 @@ def part_criteria(text: str, name: str) -> dict:
     SEL-058 (AD-037-R22): both forms are read, each command once, in order: the criteria under an Acceptance label
     (AD-037-R1) and a marked line standing on its own in the Part. hazbrief HB-221 and HB-222 wrote the second form
     under every Part, as SEL-042's return told them to ("give each Part a `check:` line"), and the Stop gate recorded
-    `checks: []`, so the merge round ran the full gate as their evidence."""
+    `checks: []`, so the merge round ran the full gate as their evidence. SEL-224: the second form includes a column-0
+    list item that opens with the mark under no label (SEL-215's two checks were recorded `checks: []` the same way)."""
     section = part_section(text, name)
     if section is None:
         return {"checks": [], "judgments": [], "section_found": False}

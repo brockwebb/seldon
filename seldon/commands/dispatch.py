@@ -2631,7 +2631,10 @@ def _unrunnable_reading(project_dir: Path, child_session_id: str | None) -> dict
     `checks_unrunnable` is `[{part, command, exit, reason}]`, one row per check recorded `unrunnable`; `reason` is the
     row's own (`check_unrunnable_missing_file`, ...) or else the last line of its output. `parts_with_no_check_run`
     names each Part of that gate none of whose checks ran (no `pass` and no `fail`), the case the filing says matters
-    most. Both are empty when the launch ran no gate. An unrunnable check never blocks the Stop gate
+    most. `parts_declared_no_check_run` is the subset of those that declared at least one check (SEL-224): a Part
+    with no check at all (a return's Part A, whose evidence is the gate under AD-034-R26) is named in
+    `parts_with_no_check_run` on the finish, as SEL-167 recorded it, and is not in this subset. All are empty when the
+    launch ran no gate. An unrunnable check never blocks the Stop gate
     (`stations.stop_gate`) and is not merge evidence (SEL-072, `_gate_reading`); this reading changes neither the
     verdict nor the merge (ruling, `docs/evidence/filing_rulings_2026_12_05/rulings.md` filing 8). It is the signal
     `stations.py`'s rule for an unrunnable check promises, made reachable after the session has exited."""
@@ -2642,7 +2645,7 @@ def _unrunnable_reading(project_dir: Path, child_session_id: str | None) -> dict
             p = e.get("payload") or {}
             if e.get("event_type") == QS.EVENT_STOP_GATE and p.get("child_session_id") == child_session_id:
                 last, last_id = p, e.get("event_id")
-    rows, idle = [], []
+    rows, idle, declared_idle = [], [], []
     for part in ((last or {}).get("parts") or []):
         if not isinstance(part, dict):
             continue
@@ -2654,19 +2657,25 @@ def _unrunnable_reading(project_dir: Path, child_session_id: str | None) -> dict
                              "reason": c.get("reason") or (tail[-1].strip()[:300] if tail else None)})
         if not any(c.get("outcome") in ("pass", "fail") for c in checks):
             idle.append(part.get("part"))
-    return {"stop_gate_event_id": last_id, "checks_unrunnable": rows, "parts_with_no_check_run": idle}
+            if checks:
+                declared_idle.append(part.get("part"))
+    return {"stop_gate_event_id": last_id, "checks_unrunnable": rows, "parts_with_no_check_run": idle,
+            "parts_declared_no_check_run": declared_idle}
 
 
 def _announce_unrunnable(project_dir: Path, session_id, finish: dict, reading: dict) -> None:
     """SEL-167: open one `check_unrunnable` huddle for a launch whose last Stop gate could not run a check, or ran no
-    check of some Part, through the same payload and event the milestone station's huddle uses
+    check of some Part that declared checks (SEL-224), through the same payload and event the milestone station's huddle uses
     (`stations.huddle_payload`). Once per launch: a later finish of the same launch (a merge after a block) finds the
     huddle keyed by its `stop_gate_event_id` and opens none. The session has exited, so this is the first reader of
     the record that is not a count made days later (filing 61723744, item 2)."""
     from seldon.core.events import read_events
     rows, idle = reading["checks_unrunnable"], reading["parts_with_no_check_run"]
     gate_id = reading["stop_gate_event_id"]
-    if not (rows or idle) or gate_id is None:
+    # SEL-224: only a declared check that did not run opens the huddle. A Part that declared none had nothing to run;
+    # four of the five huddles that started SEL-213's hold on 2026-12-10 were that and no failure
+    # (docs/evidence/part_checks_read/observed.md). Its name stays on the finish (`parts_with_no_check_run`).
+    if not (rows or reading.get("parts_declared_no_check_run")) or gate_id is None:
         return
     for e in read_events(project_dir):
         p = e.get("payload") or {}
