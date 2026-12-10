@@ -1,3 +1,4 @@
+seq: 584
 event: amend
 id: seldon:AD-037-R17
 date: '2026-12-10'
@@ -30,3 +31,5 @@ changes:
   - tests/test_a_reach_re_record_does_not_hold_a_consumer.py
 written_by: seldon decision 0.1.0
 provisional_id: 24c810a8120da7a9bd897e5fefb5ea11a7b094a79ee88d6979f185bf8b387046
+prev_hash: 1abc9629b1c5685cf2efc81bd8c6b8b8abbfbfe420a69005bfd8599629614ed4
+record_hash: 1837a59b3e94b40160cdf41417285d71ac221b26288c3c3c7f918a9b47f6f248
