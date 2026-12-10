@@ -1,0 +1,492 @@
+{
+ "passes": {
+  "n": 1285,
+  "poll_s": 308.0,
+  "by_kind": {
+   "launched a build under a supervisor": 80,
+   "nothing eligible or launched": 307,
+   "launched only a check-in": 112,
+   "refused whole for a lease": 43,
+   "launched a build in the foreground": 60,
+   "stopped": 681,
+   "ran a release trial's gate and launched no build": 2
+  }
+ },
+ "by_day": {
+  "2026-12-03": {
+   "passes": 85,
+   "lease": 2,
+   "lane_only": 11,
+   "stopped": 0,
+   "fg": 0
+  },
+  "2026-12-04": {
+   "passes": 222,
+   "lease": 9,
+   "lane_only": 38,
+   "stopped": 0,
+   "fg": 0
+  },
+  "2026-12-05": {
+   "passes": 195,
+   "lease": 11,
+   "lane_only": 41,
+   "stopped": 0,
+   "fg": 3
+  },
+  "2026-12-06": {
+   "passes": 180,
+   "lease": 2,
+   "lane_only": 5,
+   "stopped": 157,
+   "fg": 17
+  },
+  "2026-12-07": {
+   "passes": 272,
+   "lease": 0,
+   "lane_only": 0,
+   "stopped": 272,
+   "fg": 0
+  },
+  "2026-12-08": {
+   "passes": 253,
+   "lease": 0,
+   "lane_only": 0,
+   "stopped": 252,
+   "fg": 1
+  },
+  "2026-12-09": {
+   "passes": 64,
+   "lease": 18,
+   "lane_only": 14,
+   "stopped": 0,
+   "fg": 33
+  },
+  "2026-12-10": {
+   "passes": 14,
+   "lease": 4,
+   "lane_only": 5,
+   "stopped": 0,
+   "fg": 6
+  }
+ },
+ "rows_past": {
+  "n": 27,
+  "lost": {
+   "2": 4,
+   "4": 7,
+   "1": 12,
+   "3": 3,
+   "0": 1
+  },
+  "tags": {
+   "n": 5,
+   "L": 24,
+   "d": 10,
+   "a": 1,
+   "none": 1,
+   "e": 1,
+   "t": 2
+  },
+  "first_fire_median_s": 317.0,
+  "last_pass_median_s": 82.0
+ },
+ "rows_within": {
+  "n": 167,
+  "lost": {
+   "0": 152,
+   "1": 12,
+   "2": 1,
+   "4": 2
+  },
+  "tags": {
+   "none": 141,
+   "n": 2,
+   "d": 4,
+   "e": 12,
+   "L": 5,
+   "a": 3,
+   "b": 1,
+   "o": 1
+  },
+  "first_fire_median_s": 271.0,
+  "last_pass_median_s": 95.0
+ },
+ "rows_past_since_lift": {
+  "n": 16,
+  "lost": {
+   "1": 7,
+   "3": 3,
+   "4": 2,
+   "2": 3,
+   "0": 1
+  },
+  "tags": {
+   "L": 14,
+   "d": 8,
+   "none": 1,
+   "e": 1,
+   "t": 2
+  },
+  "first_fire_median_s": 317.5,
+  "last_pass_median_s": 86.5
+ },
+ "rows_within_since_lift": {
+  "n": 26,
+  "lost": {
+   "1": 6,
+   "0": 20
+  },
+  "tags": {
+   "a": 1,
+   "b": 1,
+   "none": 20,
+   "L": 4,
+   "e": 1,
+   "o": 1
+  },
+  "first_fire_median_s": 312.0,
+  "last_pass_median_s": 43.5
+ },
+ "events": [
+  {
+   "n": 1,
+   "start": "2026-12-04T07:23:00Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": false,
+   "lost": "n n n L n n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 2,
+   "start": "2026-12-04T08:45:50Z",
+   "made_of": [
+    "raise idle_slot:waits_on_unsatisfied"
+   ],
+   "row": false,
+   "lost": "n L n n n n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 3,
+   "start": "2026-12-04T10:52:20Z",
+   "made_of": [
+    "hand-ended idle_slot:waits_on_unsatisfied"
+   ],
+   "row": false,
+   "lost": "",
+   "tags": [],
+   "ender_pre": ""
+  },
+  {
+   "n": 4,
+   "start": "2026-12-04T11:50:13Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "n n n L n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 5,
+   "start": "2026-12-04T14:32:31Z",
+   "made_of": [
+    "hand-ended idle_slot:waits_on_unsatisfied",
+    "raise queue_not_moving"
+   ],
+   "row": false,
+   "lost": "L n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 6,
+   "start": "2026-12-05T01:33:58Z",
+   "made_of": [
+    "hand-ended idle_slot:waits_on_unsatisfied"
+   ],
+   "row": false,
+   "lost": "L L L L n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 7,
+   "start": "2026-12-05T18:00:17Z",
+   "made_of": [
+    "raise idle_slot:unnamed"
+   ],
+   "row": false,
+   "lost": "d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 8,
+   "start": "2026-12-05T21:27:32Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "L n n n n",
+   "tags": [
+    "L",
+    "n"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 9,
+   "start": "2026-12-06T03:00:07Z",
+   "made_of": [
+    "hand-ended queue_not_moving",
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+   "tags": [
+    "a"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 10,
+   "start": "2026-12-06T13:11:33Z",
+   "made_of": [
+    "hand-ended queue_not_moving"
+   ],
+   "row": true,
+   "lost": "L",
+   "tags": [
+    "L"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 11,
+   "start": "2026-12-06T13:57:11Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "L",
+   "tags": [
+    "L"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 12,
+   "start": "2026-12-06T17:52:59Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "a a a L d L a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+   "tags": [
+    "L",
+    "a",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 13,
+   "start": "2026-12-08T22:50:29Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "a",
+   "tags": [
+    "a",
+    "b"
+   ],
+   "ender_pre": "b"
+  },
+  {
+   "n": 14,
+   "start": "2026-12-09T01:59:40Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "d d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 15,
+   "start": "2026-12-09T04:40:58Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "d d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 16,
+   "start": "2026-12-09T06:24:41Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "d d d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 17,
+   "start": "2026-12-09T10:56:04Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "d d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 18,
+   "start": "2026-12-09T13:05:43Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "L d d d d d d d L",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 19,
+   "start": "2026-12-09T23:07:57Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "tL",
+   "tags": [
+    "L",
+    "t"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 20,
+   "start": "2026-12-10T00:00:53Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "tL",
+   "tags": [
+    "L",
+    "t"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 21,
+   "start": "2026-12-10T01:11:51Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "d d",
+   "tags": [
+    "d"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 22,
+   "start": "2026-12-10T01:48:03Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "L d",
+   "tags": [
+    "L",
+    "d"
+   ],
+   "ender_pre": ""
+  }
+ ],
+ "event_tags events 1 to 14 (the task's count)": {
+  "L": 11,
+  "n": 6,
+  "none": 1,
+  "d": 3,
+  "a": 3,
+  "b": 1
+ },
+ "event_tags events 15 on (after filing)": {
+  "L": 7,
+  "d": 6,
+  "t": 2
+ },
+ "seldon_scheduled": [
+  [
+   "2026-12-05T00:32:03Z",
+   "2026-12-05T01:12:49Z",
+   "gate_run scheduled full pass 2445.004 s"
+  ],
+  [
+   "2026-12-05T03:18:27Z",
+   "2026-12-05T04:02:22Z",
+   "gate_run scheduled full pass 2634.09 s"
+  ],
+  [
+   "2026-12-09T21:06:11Z",
+   "2026-12-09T22:10:56Z",
+   "gate_run scheduled full pass 1179.879 s"
+  ],
+  [
+   "2026-12-09T22:10:56Z",
+   "2026-12-09T22:10:56Z",
+   "gate_reach_recorded 0 s"
+  ]
+ ]
+}
