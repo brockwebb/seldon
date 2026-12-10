@@ -4,6 +4,8 @@
                                                        tests and commands (reads only)
     seldon gate run  [--base main] [--full]            run them and write the `gate_run` record (R33); exit 0 on a
                                                        pass, 1 on a red or timed-out gate
+    seldon gate alone FILES [--tip] [--base]           SEL-214: run a red's failed files alone on the tip and on main's
+                                                       base, in throwaway checkouts, and print the class (no record)
     seldon gate main                                   SEL-055 (R38): the scheduled full gate on main's head, now, in
                                                        a fresh checkout; exit 0 on a pass, 1 on a red or timed-out gate
 
@@ -143,6 +145,59 @@ def run_command(base, full, task):
         if result["failed_files"]:
             click.echo(f"  failed: {', '.join(result['failed_files'])}")
         sys.exit(1)
+
+
+@gate_group.command("alone")
+@click.argument("files", nargs=-1, required=True)
+@click.option("--tip", default="HEAD", help="the commit the red gate ran on (default: this checkout's HEAD)")
+@click.option("--base", default=None, help="main's base the red is compared against (default: dispatch.branch)")
+@click.option("--timeout-s", type=float, default=None,
+              help="each run's ceiling; default dispatch.gate.red_alone.timeout_s")
+@click.option("--json", "as_json", is_flag=True, help="the two runs and the class as JSON")
+def alone_command(files, tip, base, timeout_s, as_json):
+    """SEL-214 (AD-034 ADDENDUM 40): run a red's failed FILES alone at --tip and at --base, each in a throwaway
+    checkout, and print the class the pair gives (branch, main, flake, or none). Writes no record: the merge round
+    records its own runs. Uses dispatch.gate.red_alone, or dispatch.gate.test_command with --timeout-s."""
+    tree = Path.cwd().resolve()
+    primary = WT.anchor(tree)
+    config = load_project_config()
+    if not config.get("dispatch"):
+        raise click.ClickException("seldon.yaml has no `dispatch:` block: there is no test command to run")
+    try:
+        cfg = D.load_dispatch_config(tree, config)
+    except D.DispatchConfigError as exc:
+        raise click.ClickException(f"the dispatch block does not load: {exc}") from exc
+    gcfg = cfg[GP.CONFIG_KEY]
+    ra = gcfg.get("red_alone")
+    if ra is None or timeout_s is not None:
+        try:
+            ra = GP.load_red_alone({"timeout_s": timeout_s if timeout_s is not None else (ra or {}).get("timeout_s"),
+                                    **({"test_command": ra["test_command"]} if ra else {})},
+                                   gcfg.get("test_command"))
+        except GP.GateConfigError as exc:
+            raise click.ClickException(f"{exc} (declare dispatch.gate.red_alone, or pass --timeout-s)") from exc
+    tip_sha, base_sha = WT.rev(tree, tip), WT.rev(primary, base or cfg["branch"])
+    if not tip_sha or not base_sha:
+        raise click.ClickException(f"git holds no commit for --tip {tip!r} or --base {base or cfg['branch']!r}")
+    log = D.config_path(primary, cfg["log_dir"]) / "gate_alone.log"
+    pair = GP.alone_pair(primary, tip=tip_sha, base=base_sha, files=list(files), ra=ra, gcfg=gcfg, log_path=log,
+                         links=list(cfg.get("worktree_links") or []))
+    ac = GP.alone_class(list(files), tip=pair["tip"], base=pair["base"], absent_on_base=pair["absent_on_base"])
+    if as_json:
+        import json
+        click.echo(json.dumps({"pair": pair, "class": ac}, indent=2, sort_keys=True))
+        return
+    for side in ("tip", "base"):
+        r = pair[side]
+        if r is None:
+            click.echo(f"{side}: not run")
+            continue
+        click.echo(f"{side} {r['commit'][:12]}: " + (r["error"] if r.get("error") else
+                   f"{r['outcome']} in {r['seconds']:.1f} s, failed {r['failed_files'] or 'none'}"))
+    if pair["why"]:
+        click.echo(f"  {pair['why']}")
+    click.echo(f"class: {ac['class'] if ac else 'none (the records decide)'}"
+               + (f"; per file {ac['per_file']}" if ac else "") + f"; log {D.config_rel(primary, log)}")
 
 
 @gate_group.command("main")

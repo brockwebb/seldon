@@ -2310,14 +2310,42 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         base it ran on, the red's class (`gate_plan.red_class`), and `main_red` when the class is main's, so R42's
         re-gate reads it in a project with no schedule as well."""
         from datetime import datetime, timezone
+        window_s = cfg.get("red_shared_window_s", D.PARALLEL_DEFAULTS["red_shared_window_s"])
         cls = GP.red_class(_read_events(project_dir), task_id=finish["task_id"], failed_files=gate.get("failed_files"),
-                           writes=writes, base=base, at=datetime.now(timezone.utc),
-                           window_s=cfg.get("red_shared_window_s", D.PARALLEL_DEFAULTS["red_shared_window_s"]),
-                           closure=red)
+                           writes=writes, base=base, at=datetime.now(timezone.utc), window_s=window_s, closure=red)
         out = {"base": base, "red_class": cls}
+        ra = (cfg.get(GP.CONFIG_KEY) or {}).get("red_alone")
+        if ra and gate.get("failed_files"):
+            # SEL-214 (AD-034 ADDENDUM 40): the failed files run alone at the merged tip and at main's base, each in a
+            # throwaway checkout, before the block; the class is read from the pair, and from the records only when
+            # the pair gives none (a ceiling passed, a run that named none of the files).
+            pair = red_alone(gate, base)
+            out["red_alone"] = pair
+            cls = GP.class_from_alone(cls, pair, gate["failed_files"], _read_events(project_dir),
+                                      task_id=finish["task_id"], base=base, at=datetime.now(timezone.utc),
+                                      window_s=window_s)
+            out["red_class"] = cls
+            GP.emit_flakes(project_dir, GP.flake_payloads(cls, pair, task_id=finish["task_id"], branch=branch,
+                                                          gate_run=gate.get("gate_run")), actor=S.ACTOR)
         if cls.get("main_red"):
             out["main_red"] = cls["main_red"]
         return out
+
+    def red_alone(gate, base):
+        """SEL-214: `gate_plan.alone_pair` for this round's red, each run recorded as a `gate_run` at call site
+        `red_alone` (never evidence: `gate_plan.runs` leaves it out), under the pass lease's gate phase."""
+        gcfg = cfg.get(GP.CONFIG_KEY)
+        log = D.config_path(project_dir, cfg["log_dir"]) / f"{stem}.red_alone.log"
+        events = _read_events(project_dir)
+
+        def record(plan, result):
+            return GP.emit(project_dir, GP.record_payload(plan, result, call_site=GP.CALL_SITE_RED_ALONE,
+                                                          events=events, task_id=finish["task_id"], branch=branch,
+                                                          log_rel=D.config_rel(project_dir, log)), actor=S.ACTOR)
+        with _gate_phase(project_dir, cfg, GP.CALL_SITE_RED_ALONE, log, finish["task_id"]):
+            return GP.alone_pair(project_dir, tip=WT.rev(wt, "HEAD"), base=base, files=gate["failed_files"],
+                                 ra=gcfg["red_alone"], gcfg=gcfg, log_path=log,
+                                 links=list(cfg.get("worktree_links") or []), record=record)
 
     def union_bad(tip, base_sha, writes):
         # SEL-195: the round reads each union file at the tip and on main; the verdict is the rule's.

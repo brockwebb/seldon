@@ -63,8 +63,12 @@ TIER_SCOPED, TIER_FULL = "scoped", "full"
 OUTCOME_PASS, OUTCOME_FAIL, OUTCOME_TIMEOUT = "pass", "fail", "timeout"
 #: The call sites a record names (R35). `cli` is `seldon gate run` by hand or from a session.
 #: SEL-055 (AD-034-R38): `scheduled` is the full suite on main's head, run by the dispatcher's pass or `seldon gate main`.
-CALL_SITES = ("cli", "stop_gate", "regate", "merge_gate", "scheduled")
+#: SEL-214 (AD-034 ADDENDUM 40): `red_alone` is a red merge gate's failed files run alone, on the merged tip or on main's
+#: base, in a throwaway checkout. Such a record is never evidence and never a gate of a change: `runs` leaves it out
+#: unless asked (`alone=True`), and only `red_class`'s base reading asks.
+CALL_SITES = ("cli", "stop_gate", "regate", "merge_gate", "scheduled", "red_alone")
 CALL_SITE_SCHEDULED = "scheduled"
+CALL_SITE_RED_ALONE = "red_alone"
 #: R30: `dispatch.gate.coverage_map` is `none` (SEL-041 Part C measured testmon on seldon's suite and did not ship it)
 #: or, since SEL-171 (AD-034 ADDENDUM 32), a mapping that names a reach table; `gate_reach.load_map_config` checks it.
 #: The task-file header that asks for the full tier (R29).
@@ -103,6 +107,9 @@ DEFAULTS = {
     "coverage_map": "none",
     # SEL-174R (AD-034 ADDENDUM 34, R56): `none`, or the mapping `gate_budget.load_config` checks. Off unless set.
     "budget": "none",
+    # SEL-214 (AD-034 ADDENDUM 40): `none`, or `{timeout_s, test_command}` (`load_red_alone`): a red merge gate's failed
+    # files run alone on the merged tip and on main's base before the block, each run under `timeout_s`. Off unless set.
+    "red_alone": "none",
 }
 #: R36's window: "the median scoped gate over its last ten runs".
 WARN_WINDOW = 10
@@ -221,6 +228,7 @@ def load_gate_config(block, gate_command: str | None) -> dict:
         out["budget"] = GB.load_config(out["budget"])
     except GB.BudgetConfigError as exc:
         raise GateConfigError(str(exc)) from exc
+    out["red_alone"] = load_red_alone(out["red_alone"], tc)
     if out["budget"] is not None and out["coverage_map"] is None:
         raise GateConfigError("dispatch.gate.budget needs dispatch.gate.coverage_map: a file's cost is its unit seconds "
                               "in the reach table, and the budget trims what the table selected (AD-034-R56)")
@@ -325,9 +333,12 @@ def _ts(e: dict) -> datetime | None:
         return None
 
 
-def runs(events: list) -> list:
-    """Every `gate_run` event, oldest first."""
-    return [e for e in events if e.get("event_type") == EVENT_GATE_RUN]
+def runs(events: list, alone: bool = False) -> list:
+    """Every `gate_run` event, oldest first. SEL-214: a `red_alone` record (a red's failed files run alone) only when
+    `alone` is asked: it ran a few named files, so it is no gate of a change, no evidence and no full or scoped tier any
+    reader of this list counts."""
+    return [e for e in events if e.get("event_type") == EVENT_GATE_RUN
+            and (alone or (e.get("payload") or {}).get("call_site") != CALL_SITE_RED_ALONE)]
 
 
 def last_full_pass(events: list) -> dict | None:
@@ -475,10 +486,15 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
 #: changed a failed file), unshared (failed files named, none the branch's, not every one named elsewhere), or
 #: unclassed (the gate named no failed file: a timeout, a gate that ran no test, a crash).
 RED_MAIN, RED_BRANCH, RED_UNSHARED, RED_UNCLASSED = "main", "branch", "unshared", "unclassed"
+#: SEL-214 (AD-034 ADDENDUM 40): the failed files passed when run alone on the merged tip (`alone_class`): the red did
+#: not repeat. Recorded per test file (`EVENT_RED_FLAKE`) and re-gated by R42 as `unshared` was.
+RED_FLAKE = "flake"
 #: The classes R42 re-gates once main is green. `unshared` is CTAI-078's (filing 3d50239c): the branch changed no
 #: failed file and nothing else was recorded red on it, yet main was red at the base; a later green main is the
 #: reading that tells (the filing's first shape). `branch` and `unclassed` wait for a person.
-R42_CLASSES = (RED_MAIN, RED_UNSHARED)
+#: SEL-214 (Amendment 40.1): `flake` too, decided in ADDENDUM 40 section 3 (a re-gate after main's next green reading
+#: is not a retry of the same draw, and it runs once). A `branch` class read from the two runs is never re-gated.
+R42_CLASSES = (RED_MAIN, RED_UNSHARED, RED_FLAKE)
 #: What showed a failed file was main's: a recorded run on main's base, the red scheduled run the closure holds, or
 #: another task's gate inside the window. Read in that order; the first that names the file is recorded.
 RED_BY_BASE_RUN, RED_BY_CLOSURE, RED_BY_OTHER_TASK = "base_run", "scheduled_red", "other_task"
@@ -514,13 +530,16 @@ def red_class(events: list, *, task_id: str | None, failed_files, writes, base: 
                 "why": f"the branch changed the failed file(s) {', '.join(own)}: the red is the branch's to answer"}
     lo = at.timestamp() - float(window_s)
     readings = []
-    for e in reversed(runs(events)):
+    for e in reversed(runs(events, alone=True)):
         p = e.get("payload") or {}
         bad = _failed_in(e)
         if not bad:
             continue
         if base and p.get("commit") == base:
             readings.append((0, RED_BY_BASE_RUN, e, bad))
+        if p.get("call_site") == CALL_SITE_RED_ALONE:
+            # SEL-214: a file run alone is read only as a run on the base; off the base it is a tip's, not main's.
+            continue
         t = _ts(e)
         if (p.get("task_id") and p.get("task_id") != task_id and t is not None and lo <= t.timestamp() <= at.timestamp()):
             readings.append((2, RED_BY_OTHER_TASK, e, bad))
@@ -608,6 +627,247 @@ def r42_due(events: list, task_id: str, *, is_ancestor, main: str) -> dict:
                             + (f" (main_red {str(merge.get('main_red'))[:8]})" if merge.get("main_red") else "")
                             + ", so the kept branch is re-gated once (AD-034-R42 as amended by ADDENDUM 38)")}
     return {"due": False, "why": "no passing full gate on main since the block", "block": block, "green": None}
+
+
+# =========================================== SEL-214: a red's failed files run alone on the merged tip and on main's base
+#
+# AD-034 ADDENDUM 40 (Amendment 40.1 of AD-034-R42). `red_class` reads only the records, so a red the branch caused in a
+# file it did not change was `unshared` (SEL-168R, SEL-204), a test that failed a bound in seconds once looked like
+# main's red, and a main's red was found only when another task had met it first. Where `dispatch.gate.red_alone` is
+# declared, the round runs the failed files alone, once at the merged tip and once at main's base, each in a throwaway
+# checkout, and reads the class from the pair (`alone_class`):
+#
+#     tip alone red,   base alone green  -> the branch's     (a file the base does not hold counts as green there)
+#     tip alone red,   base alone red    -> main's           (the base run is a `gate_run` `red_class` reads as base_run)
+#     tip alone green, base either       -> a flake          (one `EVENT_RED_FLAKE` record per test file)
+#
+# A run past its ceiling, a run that names none of the files it ran, or a checkout git refuses leaves the class as
+# `red_class` gives it. Prior art (the addendum's section 2): the rerun on the same code that Luo and others 2014 report
+# of Google (a test that passes on a rerun is labelled flaky, never passing), the "with patch, without patch" rerun
+# named for Chromium's commit queue (named from memory, not verified), and DeFlaker (Bell and others 2018, not held).
+
+#: Where a class read from the two runs says it came from (`red_class` result's `by`).
+RED_BY_ALONE = "alone_runs"
+#: One record per test file whose red did not repeat alone on the tip: what factory's register keys to that file.
+EVENT_RED_FLAKE = "gate_red_flake"
+#: The temp-directory prefix of a throwaway checkout: never the primary, never a session's kept worktree.
+ALONE_CHECKOUT_PREFIX = "seldon-red-alone-"
+RED_ALONE_KEYS = ("timeout_s", "test_command")
+
+
+def load_red_alone(value, test_command: str | None) -> dict | None:
+    """`dispatch.gate.red_alone`, checked: None for absent or `none` (the round behaves exactly as before), else
+    `{timeout_s, test_command}`. `timeout_s` is each run's ceiling; `test_command` (with `{tests}`) defaults to
+    `dispatch.gate.test_command`, and a project with neither is refused."""
+    if value is None or value == "none":
+        return None
+    if not isinstance(value, dict):
+        raise GateConfigError(f"dispatch.gate.red_alone must be `none` or a mapping with timeout_s and test_command, "
+                              f"got {value!r}")
+    unknown = sorted(set(value) - set(RED_ALONE_KEYS))
+    if unknown:
+        raise GateConfigError(f"dispatch.gate.red_alone has unknown key(s) {unknown}; the keys are {list(RED_ALONE_KEYS)}")
+    t = value.get("timeout_s")
+    if isinstance(t, bool) or not isinstance(t, (int, float)) or not (0 < t < float("inf")):
+        raise GateConfigError(f"dispatch.gate.red_alone.timeout_s must be a positive number of seconds (each alone "
+                              f"run's ceiling), got {t!r}")
+    tc = value.get("test_command", test_command)
+    if tc is None:
+        raise GateConfigError("dispatch.gate.red_alone needs a test_command containing `{tests}`: its own, or "
+                              "dispatch.gate.test_command")
+    if not isinstance(tc, str) or "{tests}" not in tc:
+        raise GateConfigError(f"dispatch.gate.red_alone.test_command must be a shell command containing `{{tests}}`, "
+                              f"got {tc!r}")
+    return {"timeout_s": float(t), "test_command": tc}
+
+
+def _reads(r: dict | None, files) -> bool:
+    """Whether an alone run says anything of `files`: it finished inside its ceiling and passed, or failed naming at
+    least one of them. A red naming none (a collection error elsewhere, a crash) is no reading."""
+    if not r or r.get("error") or r.get("timed_out"):
+        return False
+    if r.get("outcome") == OUTCOME_PASS:
+        return True
+    return bool(set(r.get("failed_files") or []) & set(files))
+
+
+def alone_class(failed, *, tip: dict | None, base: dict | None, absent_on_base) -> dict | None:
+    """The class the two alone runs give a red's `failed` files, or None when they give none (the caller keeps
+    `red_class`'s). Per file: `flake` when it passed alone on the tip; `branch` when it failed alone on the tip and
+    passed alone on the base, or the base does not hold it; `main` when it failed alone on both. The block is `branch`
+    when any file is, else `main` when any file is, else `flake`. `{class, files, per_file, flakes}`."""
+    failed = sorted(set(failed or []))
+    if not failed or not _reads(tip, failed):
+        return None
+    tip_bad = set(tip.get("failed_files") or []) if tip.get("outcome") != OUTCOME_PASS else set()
+    absent = set(absent_on_base or [])
+    on_base = [f for f in failed if f in tip_bad and f not in absent]
+    if on_base and not _reads(base, on_base):
+        return None
+    base_bad = set((base or {}).get("failed_files") or []) if (base or {}).get("outcome") != OUTCOME_PASS else set()
+    per = {}
+    for f in failed:
+        if f not in tip_bad:
+            per[f] = RED_FLAKE
+        elif f in absent or f not in base_bad:
+            per[f] = RED_BRANCH
+        else:
+            per[f] = RED_MAIN
+    cls = RED_BRANCH if RED_BRANCH in per.values() else RED_MAIN if RED_MAIN in per.values() else RED_FLAKE
+    return {"class": cls, "files": [f for f in failed if per[f] == cls], "per_file": per,
+            "flakes": [f for f in failed if per[f] == RED_FLAKE]}
+
+
+def alone_plan(tree: Path, commit: str, files, base: str | None, why: str) -> dict:
+    """The plan of one alone run: a scoped plan whose tests are `files`, so `run` and `record_payload` take it as they
+    take any plan. Its call site (`red_alone`) is what keeps it from every reader of gate records."""
+    tree_hash = WT.git(Path(tree), "rev-parse", "HEAD^{tree}").stdout.strip() or None
+    reason = f"red_alone: {why}"
+    return {"base": base, "fork": None, "commit": commit, "tree": tree_hash, "dirty": False, "changed": [],
+            "change_set": None, "slices": {}, "unmatched": [], "tests": sorted(set(files)), "markers": [],
+            "commands": [], "always": {"changed_tests": [], "last_failed": []}, "files_total": len(set(files)),
+            "files_selected": len(set(files)), "reasons": [reason], "tier": TIER_SCOPED, "reason": reason}
+
+
+def _drop_checkout(primary: Path, root: Path, tree: Path) -> None:
+    """Remove a throwaway checkout: git's worktree, the directory, git's record of it. A failure is said, not hidden."""
+    r = WT.git(Path(primary), "worktree", "remove", "--force", str(tree))
+    if r.returncode != 0 and tree.exists():
+        print(f"red_alone: git worktree remove {tree} failed: {(r.stderr or r.stdout).strip()}", file=sys.stderr)
+    try:
+        shutil.rmtree(root)
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        print(f"red_alone: the throwaway checkout {root} was not removed ({exc})", file=sys.stderr)
+    WT.git(Path(primary), "worktree", "prune")
+
+
+def run_alone(primary: Path, *, commit: str, files, ra: dict, gcfg: dict, base: str | None, why: str,
+              log_path: Path, links=(), env: dict | None = None) -> dict:
+    """Run `files` alone at `commit` in a throwaway checkout made and removed here (`git worktree add --detach` under a
+    fresh temp directory, `links` linked in from `primary`), under `ra["timeout_s"]`. `{plan, result}`, or `{error}`
+    when git will not check the commit out. Writes no record: the caller records it (`record_payload`, call site
+    `red_alone`) or, in a replay, does not."""
+    primary = Path(primary)
+    root = Path(tempfile.mkdtemp(prefix=ALONE_CHECKOUT_PREFIX))
+    tree = root / "tree"
+    try:
+        r = WT.git(primary, "worktree", "add", "-q", "--detach", str(tree), commit)
+        if r.returncode != 0:
+            return {"error": f"git worktree add --detach {commit[:12]} failed: {(r.stderr or r.stdout).strip()[:300]}"}
+        WT.link(primary, tree, list(links))
+        plan = alone_plan(tree, commit, files, base, why)
+        result = run(tree, plan, {**gcfg, "test_command": ra["test_command"]}, gate_command=None,
+                     timeout_s=ra["timeout_s"], log_path=log_path, primary=primary, env=env)
+        return {"plan": plan, "result": result}
+    finally:
+        _drop_checkout(primary, root, tree)
+
+
+def _summary(commit: str, out: dict, event_id: str | None) -> dict:
+    if out.get("error"):
+        return {"commit": commit, "error": out["error"]}
+    res = out["result"]
+    return {"commit": commit, "tree": out["plan"]["tree"], "outcome": res["outcome"], "timed_out": res["timed_out"],
+            "failed_files": list(res.get("failed_files") or []), "seconds": res["seconds"],
+            "tests_run": res.get("tests_run"), "gate_run": event_id, "run_id": res.get("run_id")}
+
+
+def absent_at(primary: Path, commit: str, files) -> list:
+    """The files `commit` does not hold (a test the branch added has no run on the base)."""
+    return [f for f in sorted(set(files))
+            if WT.git(Path(primary), "cat-file", "-e", f"{commit}:{f}").returncode != 0]
+
+
+def alone_pair(primary: Path, *, tip: str, base: str, files, ra: dict, gcfg: dict, log_path: Path, links=(),
+               record=None, env: dict | None = None) -> dict:
+    """The two alone runs of a red's failed `files`: at `tip`, then at `base` (skipped when the tip's run gave no
+    reading, or the base holds none of the files). `record(plan, result)` writes a run's record and returns its event
+    (the round), or is None (a replay). `{tip, base, absent_on_base, timeout_s, seconds, why}`."""
+    files = sorted(set(files))
+    t0 = time.monotonic()
+    tip_out = run_alone(primary, commit=tip, files=files, ra=ra, gcfg=gcfg, base=base, log_path=log_path,
+                        links=links, env=env, why=f"the red's failed files alone on the merged tip {tip[:12]}")
+    tip_ev = record(tip_out["plan"], tip_out["result"]) if record and not tip_out.get("error") else None
+    tip_s = _summary(tip, tip_out, (tip_ev or {}).get("event_id"))
+    absent = absent_at(primary, base, files)
+    base_s, why = None, None
+    if not _reads(tip_s, files):
+        why = ("the tip's run passed its ceiling of " f"{ra['timeout_s']:g} s" if tip_s.get("timed_out")
+               else tip_s.get("error") or "the tip's run named none of the failed files")
+        why += "; the base was not run and the class is the records' (AD-034 ADDENDUM 40)"
+    elif not [f for f in files if f not in absent]:
+        why = "main's base holds none of the failed files; the base was not run"
+    else:
+        on_base = [f for f in files if f not in absent]
+        base_out = run_alone(primary, commit=base, files=on_base, ra=ra, gcfg=gcfg, base=base, log_path=log_path,
+                             links=links, env=env, why=f"the red's failed files alone on main's base {base[:12]}")
+        base_ev = record(base_out["plan"], base_out["result"]) if record and not base_out.get("error") else None
+        base_s = _summary(base, base_out, (base_ev or {}).get("event_id"))
+        if base_s.get("timed_out"):
+            why = (f"the base's run passed its ceiling of {ra['timeout_s']:g} s; the class is the records' "
+                   f"(AD-034 ADDENDUM 40)")
+    return {"tip": tip_s, "base": base_s, "absent_on_base": absent, "timeout_s": ra["timeout_s"],
+            "seconds": round(time.monotonic() - t0, 3), "why": why}
+
+
+def class_from_alone(records: dict, pair: dict, failed, events: list, *, task_id: str | None, base: str,
+                     at: datetime, window_s: float) -> dict:
+    """The red's class once the two runs are in: `alone_class`'s, with `by: alone_runs` and `records_class` (what
+    `red_class` gave from the records), or `records` unchanged when the runs give none. A `main` class carries the
+    evidence `red_class`'s base reading gives over `events` (which hold the base run's record), and `main_red`."""
+    ac = alone_class(failed, tip=pair.get("tip"), base=pair.get("base"), absent_on_base=pair.get("absent_on_base"))
+    if ac is None:
+        return records
+    out = {"class": ac["class"], "files": ac["files"], "by": RED_BY_ALONE, "records_class": records.get("class"),
+           "per_file": ac["per_file"], "flakes": ac["flakes"], "evidence": {}}
+    tip_run, base_run = (pair.get("tip") or {}).get("gate_run"), (pair.get("base") or {}).get("gate_run")
+    if ac["class"] == RED_MAIN:
+        rc = red_class(events, task_id=task_id, failed_files=ac["files"], writes=(), base=base, at=at,
+                       window_s=window_s)
+        ev = {f: v for f, v in (rc.get("evidence") or {}).items() if v.get("by") == RED_BY_BASE_RUN}
+        if len(ev) == len(ac["files"]):
+            out["evidence"], out["main_red"] = ev, ev[ac["files"][0]]["event_id"]
+        out["why"] = (f"main's red: {', '.join(ac['files'])} failed alone on the merged tip and alone on main's base "
+                      f"{base[:12]} (base run {str(base_run)[:8]}) (AD-034-R42 as amended by ADDENDUM 40)")
+    elif ac["class"] == RED_BRANCH:
+        out["why"] = (f"the branch's red: {', '.join(ac['files'])} failed alone on the merged tip (run "
+                      f"{str(tip_run)[:8]}) and passed alone on main's base or is not on it, whatever the branch "
+                      f"changed (AD-034-R42 as amended by ADDENDUM 40)")
+    else:
+        out["why"] = (f"a red that did not repeat: {', '.join(ac['flakes'])} passed alone on the merged tip (run "
+                      f"{str(tip_run)[:8]}); recorded per file as {EVENT_RED_FLAKE}, never as a pass, and re-gated "
+                      f"once main is green (AD-034-R42 as amended by ADDENDUM 40)")
+    return out
+
+
+def flake_payloads(cls: dict, pair: dict, *, task_id: str | None, branch: str | None, gate_run: str | None) -> list:
+    """One `EVENT_RED_FLAKE` payload per test file a class read from the runs names as not repeating."""
+    if cls.get("by") != RED_BY_ALONE:
+        return []
+    tip, base = pair.get("tip") or {}, pair.get("base") or {}
+    base_bad = set(base.get("failed_files") or [])
+    absent = set(pair.get("absent_on_base") or [])
+    out = []
+    for f in cls.get("flakes") or []:
+        on_base = ("absent" if f in absent else None if not base or base.get("error") or base.get("timed_out")
+                   else OUTCOME_FAIL if f in base_bad and base.get("outcome") != OUTCOME_PASS else OUTCOME_PASS)
+        out.append({"task_id": task_id, "branch": branch, "test_file": f, "gate_run": gate_run,
+                    "tip_run": tip.get("gate_run"), "base_run": base.get("gate_run"), "commit": tip.get("commit"),
+                    "base": base.get("commit"), "on_base": on_base, "class": cls.get("class")})
+    return out
+
+
+def emit_flakes(primary: Path, payloads: list, actor: str) -> list:
+    """Append each `EVENT_RED_FLAKE` record to the primary checkout's store."""
+    from seldon.core.events import append_event, make_event
+    out = []
+    for p in payloads:
+        ev = make_event(event_type=EVENT_RED_FLAKE, actor=actor, authority="accepted", payload=p)
+        append_event(Path(primary), ev)
+        out.append(ev)
+    return out
 
 
 # ========================================================== SEL-208: the schedule is also due by the reach table's age
