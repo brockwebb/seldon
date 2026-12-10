@@ -202,7 +202,10 @@ def _copy_template(template: Path, tmp_path: Path) -> Path:
     new_raw = _COMMIT_TIME_RE.sub(lambda m: m.group(1) + str(now).encode() + b" " + tz, old_raw)
     old_sha, new_sha = (_object_sha(b"commit", raw) for raw in (old_raw, new_raw))
     stored = zlib.compress(b"commit %d\0" % len(new_raw) + new_raw)
-    for repo_git in (p / ".git", origin):
+    # SEL-217: copied in the second the template was built, the re-timed commit IS the template's, which the copy
+    # already holds (read-only, as git writes objects); there is nothing to re-time, and writing it over itself raised
+    # `PermissionError` (test_a_serial_pass_launches_a_build_beside_its_check_in.py, the same-second test).
+    for repo_git in ((p / ".git", origin) if new_sha != old_sha else ()):
         new_obj = repo_git / "objects" / new_sha[:2] / new_sha[2:]
         new_obj.parent.mkdir(exist_ok=True)
         new_obj.write_bytes(stored)

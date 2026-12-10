@@ -11,6 +11,8 @@ Real `seldon dispatch once` passes against a scratch repository and the per-proc
 """
 from __future__ import annotations
 
+import os
+import re
 import time
 
 import pytest
@@ -25,8 +27,6 @@ from tests.dispatch_scaffold import (
 )
 
 LANE = {"name_pattern": r"^OODA-\d+", "slots": 1, "writes": ["notes/**"], "merge_wait_s": 120}
-
-pytestmark = pytest.mark.usefixtures("neo4j_available")
 
 
 @pytest.fixture
@@ -50,19 +50,41 @@ def _launched(p) -> dict:
     return {e["payload"]["source_file"]: e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_LAUNCHED}
 
 
-def _lane_finish(p, stem, timeout=120):
-    """The lane task's supervisor finishes after the pass; the test waits for it so nothing outlives the scenario."""
+def _gone(pid: int) -> bool:
+    """Whether the supervisor has exited. It is this process's child (`Popen`, never waited by the pass), so an exited
+    one is a zombie that `os.kill(pid, 0)` still finds: it is reaped here, and read by signal once it is not ours."""
+    try:
+        done, _ = os.waitpid(pid, os.WNOHANG)
+        return done == pid
+    except ChildProcessError:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        return False
+
+
+def _lane_finish(p, stem, output, timeout=120):
+    """The lane task's supervisor finishes after the pass. The test waits for its finish record and then for the
+    process itself, which goes on writing under the test's directory after the record (its worktree's removal, its
+    log): a supervisor alive at the session's end makes SEL-166's removal of the private basetemp fail."""
+    pid = int(re.search(r"\(supervisor pid (\d+)\)", output).group(1))
     deadline = time.monotonic() + timeout
+    fin = None
     while time.monotonic() < deadline:
-        fin = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_FINISHED
-               and e["payload"].get("source_file") == f"cc_tasks/{stem}.md"]
-        if fin:
-            return fin[-1]
+        if fin is None:
+            got = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_FINISHED
+                   and e["payload"].get("source_file") == f"cc_tasks/{stem}.md"]
+            fin = got[-1] if got else None
+        if fin is not None and _gone(pid):
+            return fin
         time.sleep(0.25)
     log = p / "logs" / "dispatch" / f"{stem}.supervisor.log"
-    raise AssertionError(f"timed out waiting for {stem}'s finish: {log.read_text() if log.exists() else '(no log)'}")
+    raise AssertionError(f"timed out waiting for {stem}'s finish (record {fin is not None}, supervisor {pid}): "
+                         f"{log.read_text() if log.exists() else '(no log)'}")
 
 
+@pytest.mark.usefixtures("neo4j_available")
 def test_one_pass_launches_the_check_in_under_its_supervisor_and_the_build_in_place(tmp_path, neo4j_driver, dc):
     p = _project(tmp_path)
     add_task(p, "FAC-1-build")
@@ -82,9 +104,10 @@ def test_one_pass_launches_the_check_in_under_its_supervisor_and_the_build_in_pl
     order = [e["payload"]["source_file"] for e in read_events(p) if e["event_type"] == D.EVENT_LAUNCHED]
     assert order == ["cc_tasks/OODA-010.md", "cc_tasks/FAC-1-build.md"]
     assert task_states(neo4j_driver)["FAC-1-build"] == "completed", res.output
-    assert _lane_finish(p, "OODA-010")["outcome"] == "merged"
+    assert _lane_finish(p, "OODA-010", res.output)["outcome"] == "merged"
 
 
+@pytest.mark.usefixtures("neo4j_available")
 def test_a_pass_with_a_check_in_and_no_eligible_build_launches_the_check_in_and_ends(tmp_path, neo4j_driver, dc):
     p = _project(tmp_path)
     add_task(p, "OODA-011")
@@ -94,9 +117,10 @@ def test_a_pass_with_a_check_in_and_no_eligible_build_launches_the_check_in_and_
     assert res.exit_code == 0, res.output
     assert list(_launched(p)) == ["cc_tasks/OODA-011.md"], res.output
     assert "every eligible task has a false premise" not in res.output
-    assert _lane_finish(p, "OODA-011")["outcome"] == "merged"
+    assert _lane_finish(p, "OODA-011", res.output)["outcome"] == "merged"
 
 
+@pytest.mark.usefixtures("neo4j_available")
 def test_a_build_refused_at_its_premise_review_does_not_hold_back_the_check_in(tmp_path, neo4j_driver, dc):
     p = _project(tmp_path)
     add_task(p, "FAC-2-build", "**Parts:** A 1.0.\n**Premises:**\n- premise: the export exists | "
@@ -113,4 +137,23 @@ def test_a_build_refused_at_its_premise_review_does_not_hold_back_the_check_in(t
                and e["payload"].get("reason") == QS.REFUSED_PREMISE_FALSE]
     assert [r["task_id"] for r in refused] and refused[-1]["false"][0]["statement"] == "the export exists", res.output
     assert task_states(neo4j_driver)["FAC-2-build"] in ("proposed", "accepted")
-    assert _lane_finish(p, "OODA-012")["outcome"] == "merged"
+    assert _lane_finish(p, "OODA-012", res.output)["outcome"] == "merged"
+
+
+def test_a_project_copied_in_the_second_its_template_was_built_is_made(tmp_path, monkeypatch):
+    """Found running this file's acceptance check (1 in 4 runs failed in `make_project`, before any pass): the copy
+    re-times the template's `init` commit to the copy's second, and when that is the second the template was built
+    the re-timed commit is the template's own, already copied read-only, so writing it raised `PermissionError`.
+    `tests/dispatch_scaffold.py` `_copy_template` (SEL-187). The second is pinned here, so the case is not left to
+    the clock."""
+    import re as _re
+    from tests import dispatch_scaffold as SC
+    extra = {"poll_interval_s": 217}
+    SC.make_project(tmp_path / "first", dispatch_extra=extra)
+    template = SC._template_for(tmp_path / "first", dispatch_extra=extra)
+    built = int(_re.search(rb"^committer .* (\d+) [+-]\d{4}$", (template / "init_commit").read_bytes(),
+                           _re.M).group(1))
+    monkeypatch.setattr(time, "time", lambda: float(built))
+    p = SC._copy_template(template, tmp_path / "second")
+    assert git(p, "rev-parse", "HEAD").stdout.strip() == git(template / "proj", "rev-parse", "HEAD").stdout.strip()
+    assert git(p, "fsck", "--no-progress", check=False).returncode == 0
