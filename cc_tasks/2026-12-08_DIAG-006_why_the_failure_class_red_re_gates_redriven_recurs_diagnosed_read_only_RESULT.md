@@ -274,4 +274,4 @@ each task's replay is its first test.
 
 ## Spend
 
-Estimate 450k tokens. The figure at Part A's `part_complete` record is added below once that record is written.
+319,442 tokens at Part A's `part_complete` record (wall 1,590 s) against an estimate of 450k: 71 percent.
