@@ -98,12 +98,17 @@ def parse_line(value: str | None) -> dict | None:
 
 
 def read_register(path: Path | None) -> dict:
-    """The register's failure classes by every key they carry: `{keys: {key: {id, tasks}}, generated, error, path}`.
+    """The register's failure classes by every key they carry: `{keys: {key: {id, tasks}}, classes, generated, error,
+    path}`.
 
     Read fresh each pass (factory rewrites it every tick). An absent or unreadable register is not raised: the order
     is an expedite, not a gate, so a pass goes on and every claim it would have admitted is recorded as unreadable.
-    `path` None is no register configured."""
-    out = {"keys": {}, "generated": None, "error": None, "path": None if path is None else str(path)}
+    `path` None is no register configured.
+
+    SEL-213 (AD-034 ADDENDUM 36): `classes` is every failure class once, `{id, keys, instances, in_place}`, for the
+    recurring-class hold's window: each instance's `{repo, code, at}` (factory's `instance_list`, `at` ISO UTC) and
+    `cause.in_place`, when the cause's fix took effect. Candidate groups are left out here too (FAC-272)."""
+    out = {"keys": {}, "classes": [], "generated": None, "error": None, "path": None if path is None else str(path)}
     if path is None:
         return out
     try:
@@ -117,9 +122,14 @@ def read_register(path: Path | None) -> dict:
         if not isinstance(c, dict) or c.get("candidate"):
             continue     # FAC-272: a candidate group is not a failure class; the lookup offers no key from it.
         entry = {"id": c.get("id"), "tasks": int(c.get("instance_tasks") or 0)}
-        for k in [c.get("id"), *(c.get("keys") or [])]:
-            if isinstance(k, str) and k:
-                out["keys"].setdefault(k, entry)
+        keys = [k for k in [c.get("id"), *(c.get("keys") or [])] if isinstance(k, str) and k]
+        for k in keys:
+            out["keys"].setdefault(k, entry)
+        cause = c.get("cause") if isinstance(c.get("cause"), dict) else {}
+        out["classes"].append({
+            "id": c.get("id"), "keys": list(dict.fromkeys(keys)), "in_place": cause.get("in_place"),
+            "instances": [{"repo": i.get("repo"), "code": i.get("code"), "at": i.get("at")}
+                          for i in c.get("instance_list") or [] if isinstance(i, dict) and i.get("at")]})
     return out
 
 

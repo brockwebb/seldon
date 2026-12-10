@@ -1,0 +1,5 @@
+E   ImportError: cannot import name 'recurring_hold' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/warm-crunching-wolf/seldon/core/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_a_recurring_class_holds_build_launches_but_not_its_fix.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.24s

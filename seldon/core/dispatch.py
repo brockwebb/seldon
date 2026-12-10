@@ -972,7 +972,10 @@ REFUSAL_REASONS = ("lease_held", "stop_file", "disabled", "dirty_tree", "above_b
                    "project_premise_false", "limit_control_failed",
                    # SEL-062 (AD-038-R45 amended, REVIEW-001 F-05): a planted control the harness could not run. It
                    # refuses its pass and is tried again on the next; it is not a limit that let its plant through.
-                   "limit_control_untried")
+                   "limit_control_untried",
+                   # SEL-213 (AD-034 ADDENDUM 36, c19): a failure class recurred past its count in its window, so the
+                   # repository's ordinary build launches wait while its fixes, finished work and the lane go.
+                   "recurring_class_hold")
 
 #: The outage file, beside the lease: `{first_seen, passes, error}` while the database is unreachable,
 #: removed by the first pass that reaches it. Runtime state, gitignored with the lease.
@@ -1369,6 +1372,13 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         fx_block = block.get(FF.KEY)
         block[FF.KEY] = FF.load(fx_block, base=WT.anchor(Path(project_dir)) if fx_block else Path(project_dir))
     except FF.FixFirstConfigError as exc:
+        raise DispatchConfigError(str(exc)) from exc
+    # SEL-213 (AD-034 ADDENDUM 36): the recurring-class hold. Optional; absent changes nothing. It counts from the
+    # recurring-fix class's register and lets that class through, so it is refused at load without it.
+    from seldon.core import recurring_hold as RH
+    try:
+        block[RH.KEY] = RH.load(block.get(RH.KEY), block[FF.KEY])
+    except RH.RecurringHoldConfigError as exc:
         raise DispatchConfigError(str(exc)) from exc
     block["candidacy_headers"] = load_candidacy_headers(block.get("candidacy_headers"))
     block["allow"] = _load_allow(block.get("allow"))
@@ -3523,6 +3533,9 @@ def first_refusal_reason(row: dict) -> str | None:
     if not c.get("c18", {}).get("ok", True):
         return ("ooda_blocked" if any(w.get("held") == "blocked" for w in c["c18"]["predecessors"])
                 else "ooda_pending")
+    # SEL-213 (AD-034 ADDENDUM 36): last, so a task another criterion holds is reported by that one.
+    if not c.get("c19", {}).get("ok", True):
+        return "recurring_class_hold"
     return None
 
 

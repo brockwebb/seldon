@@ -292,9 +292,40 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     # SEL-162 (AD-034 ADDENDUM 35): fixes for a fault that has recurred go after finished work, before the rest.
     from seldon.core import fix_first as FF
     fixes = FF.annotate(rows, project_dir, cfg.get(FF.KEY))
-    rows = D.fifo(rows, lane, first=_redrive_first(project_dir, cfg, driver, database), fixes=fixes)
+    first = _redrive_first(project_dir, cfg, driver, database)
+    rows = D.fifo(rows, lane, first=first, fixes=fixes)
+    # SEL-213 (AD-034 ADDENDUM 36): a class recurring past its count holds the ordinary builds. A filter on `fifo`'s
+    # output, after the order is set, not a `fifo` argument (SEL-213 ADDENDUM 01 section 01.3: stubs pin the signature).
+    _recurring_hold(project_dir, cfg, rows, exempt=set(first) | set(fixes), lane=lane)
     LANE.mark_lane_rows(rows, list(lane_running), lane)
     return band, rows
+
+
+def _recurring_hold(project_dir, cfg, rows, *, exempt: set, lane, repo: str | None = None, now=None) -> list:
+    """SEL-213 (AD-034 ADDENDUM 36): c19 on every ordinary candidate while a failure class is held; returns the held
+    task ids. Nothing read and nothing changed without `dispatch.recurring_class_hold`. `repo` and `now` default to
+    this repository's name (`qc.repository_name`: the primary's directory, from a worktree too) and the clock."""
+    from seldon.core import recurring_hold as RH
+    hold = cfg.get(RH.KEY)
+    if not hold:
+        return []
+    return RH.apply(rows, _recurring_hold_state(project_dir, cfg, hold, repo, now), hold, exempt, lane)
+
+
+def _hold_repo(project_dir, hold, repo):
+    from seldon.core import recurring_hold as RH
+    if repo is None and hold["scope"] == RH.SCOPE_REPOSITORY:
+        return qc.repository_name(Path(project_dir))
+    return repo
+
+
+def _recurring_hold_state(project_dir, cfg, hold, repo, now) -> dict:
+    """The hold's state, from SEL-162's register reader (one reading of the register, no second reader)."""
+    from datetime import datetime, timezone
+    from seldon.core import fix_first as FF
+    from seldon.core import recurring_hold as RH
+    register = FF.read_register(cfg[FF.KEY]["register_path"])
+    return RH.evaluate(register, hold, _hold_repo(project_dir, hold, repo), now or datetime.now(timezone.utc))
 
 
 def _redrive_first(project_dir, cfg, driver, database) -> set:
@@ -325,6 +356,33 @@ def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, databas
     _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run)
     _held(project_dir, session_id, cfg, driver, database, dry_run)
     _fix_first_records(project_dir, session_id, rows, dry_run)
+    _recurring_hold_records(project_dir, session_id, cfg, rows, dry_run)
+
+
+def _recurring_hold_records(project_dir, session_id, cfg, rows, dry_run, *, repo: str | None = None,
+                            now=None) -> dict | None:
+    """SEL-213 (AD-034 ADDENDUM 36): one `dispatch_recurring_class_hold` when the hold starts, ends or changes the
+    classes or tasks it holds, and one when the register cannot be read; never one per pass while nothing changes.
+    Nothing on a dry run, and nothing read without the key. The register is read again here, after the evaluation,
+    because a hold that has ended leaves no c19 on any row to say why it ended."""
+    from seldon.core import recurring_hold as RH
+    hold = cfg.get(RH.KEY)
+    if dry_run or not hold:
+        return None
+    from seldon.core.events import read_events
+    repo = _hold_repo(project_dir, hold, repo)
+    state = _recurring_hold_state(project_dir, cfg, hold, repo, now)
+    held = [r for r in rows if not (r.get("criteria") or {}).get(RH.CRITERION, {}).get("ok", True)]
+    last = None
+    for e in read_events(project_dir):
+        if e.get("event_type") == RH.EVENT:
+            last = e.get("payload") or {}
+    payload = RH.record_due(state, hold, held, last, repo)
+    if payload is None:
+        return None
+    _emit(project_dir, session_id, RH.EVENT, payload)
+    click.echo(f"recurring class hold: {payload['state']}: {payload['why']}")
+    return payload
 
 
 def _fix_first_records(project_dir, session_id, rows, dry_run) -> list:
@@ -3092,7 +3150,9 @@ def _stuck_refusals(rows: list) -> dict:
         if not row.get("candidate"):
             continue
         reason = D.first_refusal_reason(row)
-        if reason:
+        # SEL-213 (AD-034 ADDENDUM 36): a task the recurring-class hold alone holds is not stuck. The hold writes its
+        # own record once per change; a streak per held task would be the per-pass line again.
+        if reason and reason != "recurring_class_hold":
             refusals[row["task_id"]] = {"criterion": reason, "row": row}
     return refusals
 

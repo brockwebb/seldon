@@ -529,6 +529,17 @@ dispatch:
   recurring_fix_first:
     min_seen: 2
     register: ../factory/state/failure_classes.json
+  # SEL-213 (AD-034 ADDENDUM 36): when one failure class (from the register above) has met `count` distinct tasks in
+  # the last `window_h` hours, counting only instances after its fix took effect, this repository's ordinary build
+  # launches wait; the class above, finished work and the lane still go. It never touches the stop file. Values from the
+  # replay of 2026-12-01..06 (docs/evidence/recurring_class_hold/replay.md): of the settings that hold at most a fifth
+  # of any repository's build launches (the task's bound), count 3 in 6 h prevents the most recurrences (5; 4 for
+  # count 4, 5 or 6 in 6 h) and holds 10% of seldon's, 16% of factory's. scope repository: a line stops for its own
+  # abnormality; counting every repository's instances held over a third of each repository's launches at 3 in 6 h.
+  recurring_class_hold:
+    count: 3
+    window_h: 6
+    scope: repository
   # SEL-005: the launchd job that runs the passes (scripts/jobs/com.brock.seldon-dispatch.plist,
   # installed by symlink). `seldon go` reports `dispatch: on` only while it is loaded.
   launchd_label: com.brock.seldon-dispatch

@@ -1,0 +1,67 @@
+register /Users/brock/GitHub/factory/state/failure_classes.json generated 2026-12-10T04:34:36Z, 144 failure classes (candidate groups left out); window 2026-12-01T00:00:00Z to 2026-12-06T07:00:00Z
+
+######## count 3, window_h 6, scope repository (configured)
+
+== seldon: 63 build launches in the window (lane, finished work and fix-class members left out)
+   held: 6 (10%); holds placed: 2; recurrences after the threshold: 7; of them on a task whose first launch the hold would have held: 3
+   hold 2026-12-03T17:14:45Z to 2026-12-03T23:33:07.800896Z: 3 launch(es) held; classes ['kind:return_unfiled']
+   hold 2026-12-05T01:18:39Z to 2026-12-05T18:24:17.150709Z: 3 launch(es) held; classes ['kind:session_failed:no_result']
+
+== factory: 141 build launches in the window (lane, finished work and fix-class members left out)
+   held: 23 (16%); holds placed: 3; recurrences after the threshold: 19; of them on a task whose first launch the hold would have held: 2
+   hold 2026-12-04T07:05:25Z to 2026-12-04T10:59:43.615289Z: 3 launch(es) held; classes ['red re-gates redriven']
+   hold 2026-12-05T01:02:13Z to 2026-12-05T08:59:02.336629Z: 12 launch(es) held; classes ['kind:session_failed:no_result']
+   hold 2026-12-05T19:26:20Z to 2026-12-06T02:18:54.584226Z: 8 launch(es) held; classes ['red re-gates redriven', 'test:factory:tests/test_fac279_parts_gate.py']
+
+== squiddy: 37 build launches in the window (lane, finished work and fix-class members left out)
+   held: 0 (0%); holds placed: 1; recurrences after the threshold: 1; of them on a task whose first launch the hold would have held: 0
+   hold 2026-12-03T11:42:25Z to 2026-12-03T15:44:00.815803Z: 0 launch(es) held; classes ['kind:stuck:governing_unverified']
+
+== critical-thinking-ai: 43 build launches in the window (lane, finished work and fix-class members left out)
+   held: 0 (0%); holds placed: 0; recurrences after the threshold: 0; of them on a task whose first launch the hold would have held: 0
+
+   all four: holds placed 6; launches held 29 of 284; recurrences after the threshold 27, on held tasks 5
+
+######## count 3, window_h 6, scope all
+
+== seldon: 63 build launches in the window (lane, finished work and fix-class members left out)
+   held: 24 (38%); holds placed: 7; recurrences after the threshold: 39; of them on a task whose first launch the hold would have held: 7
+   hold 2026-12-01T15:09:42Z to 2026-12-01T19:33:10.629358Z: 3 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-01T22:12:35Z to 2026-12-02T00:03:44.230907Z: 1 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-02T04:42:29Z to 2026-12-02T11:39:19Z: 4 launch(es) held; classes ['kind:regate:fail', 'red re-gates redriven']
+   hold 2026-12-03T11:42:25Z to 2026-12-04T00:26:25.915126Z: 9 launch(es) held; classes ['kind:return_unfiled', 'kind:stuck:governing_unverified']
+   hold 2026-12-04T07:05:25Z to 2026-12-04T11:50:04.876909Z: 1 launch(es) held; classes ['red re-gates redriven']
+   hold 2026-12-05T01:02:13Z to 2026-12-05T11:09:10Z: 4 launch(es) held; classes ['kind:session_failed:no_result']
+   hold 2026-12-05T19:26:20Z to 2026-12-06T04:05:51Z: 2 launch(es) held; classes ['red re-gates redriven', 'test:factory:tests/test_fac279_parts_gate.py']
+
+== factory: 141 build launches in the window (lane, finished work and fix-class members left out)
+   held: 54 (38%); holds placed: 7; recurrences after the threshold: 39; of them on a task whose first launch the hold would have held: 2
+   hold 2026-12-01T15:09:42Z to 2026-12-01T20:51:52.936672Z: 5 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-01T22:12:35Z to 2026-12-02T00:07:37Z: 2 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-02T04:42:29Z to 2026-12-02T11:39:19Z: 5 launch(es) held; classes ['kind:regate:fail', 'red re-gates redriven']
+   hold 2026-12-03T11:42:25Z to 2026-12-04T01:54:10.691400Z: 18 launch(es) held; classes ['kind:return_unfiled', 'kind:stuck:governing_unverified']
+   hold 2026-12-04T07:05:25Z to 2026-12-04T10:59:43.615289Z: 3 launch(es) held; classes ['red re-gates redriven']
+   hold 2026-12-05T01:02:13Z to 2026-12-05T08:59:02.336629Z: 12 launch(es) held; classes ['kind:session_failed:no_result']
+   hold 2026-12-05T19:26:20Z to 2026-12-06T02:37:58.195419Z: 9 launch(es) held; classes ['red re-gates redriven', 'test:factory:tests/test_fac279_parts_gate.py']
+
+== squiddy: 37 build launches in the window (lane, finished work and fix-class members left out)
+   held: 13 (35%); holds placed: 7; recurrences after the threshold: 39; of them on a task whose first launch the hold would have held: 4
+   hold 2026-12-01T15:09:42Z to 2026-12-01T21:07:06Z: 0 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-01T22:12:35Z to 2026-12-02T00:07:37Z: 1 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-02T04:42:29Z to 2026-12-02T11:39:19Z: 1 launch(es) held; classes ['kind:regate:fail', 'red re-gates redriven']
+   hold 2026-12-03T11:42:25Z to 2026-12-04T03:36:28.535526Z: 4 launch(es) held; classes ['kind:return_unfiled', 'kind:stuck:governing_unverified']
+   hold 2026-12-04T07:05:25Z to 2026-12-04T11:04:00.655161Z: 1 launch(es) held; classes ['red re-gates redriven']
+   hold 2026-12-05T01:02:13Z to 2026-12-05T08:26:10.456820Z: 3 launch(es) held; classes ['kind:session_failed:no_result']
+   hold 2026-12-05T19:26:20Z to 2026-12-06T04:05:51Z: 3 launch(es) held; classes ['red re-gates redriven', 'test:factory:tests/test_fac279_parts_gate.py']
+
+== critical-thinking-ai: 43 build launches in the window (lane, finished work and fix-class members left out)
+   held: 17 (40%); holds placed: 7; recurrences after the threshold: 39; of them on a task whose first launch the hold would have held: 1
+   hold 2026-12-01T15:09:42Z to 2026-12-01T21:07:06Z: 4 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-01T22:12:35Z to 2026-12-02T00:07:37Z: 0 launch(es) held; classes ['kind:regate:fail']
+   hold 2026-12-02T04:42:29Z to 2026-12-02T11:39:19Z: 1 launch(es) held; classes ['kind:regate:fail', 'red re-gates redriven']
+   hold 2026-12-03T11:42:25Z to 2026-12-04T00:53:02.513698Z: 3 launch(es) held; classes ['kind:return_unfiled', 'kind:stuck:governing_unverified']
+   hold 2026-12-04T07:05:25Z to 2026-12-04T16:17:44Z: 0 launch(es) held; classes ['red re-gates redriven']
+   hold 2026-12-05T01:02:13Z to 2026-12-05T08:31:36.941794Z: 5 launch(es) held; classes ['kind:session_failed:no_result']
+   hold 2026-12-05T19:26:20Z to 2026-12-06T04:05:51Z: 4 launch(es) held; classes ['red re-gates redriven', 'test:factory:tests/test_fac279_parts_gate.py']
+
+   all four: holds placed 28; launches held 108 of 284; recurrences after the threshold 156, on held tasks 14
