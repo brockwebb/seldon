@@ -1,0 +1,4 @@
+control: refused both second takes
+commit_governed under the pass lease and filing lock: committed=False in 2.58s; tree clean: False; last commit: 'init\n\n.gitignore\nseldon.yaml'
+refusal: REFUSED planted_lock: filing_lock_timeout: <tmp>/probe/.seldon/filing.lock is held by dispatcher:HexagonMBP.local:92810 (SEL-210 probe) past 2.0s
+EXIT 1

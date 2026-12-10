@@ -1,0 +1,3 @@
+control: refused both second takes
+commit_governed under the pass lease and filing lock: committed=True in 0.21s; tree clean: True; last commit: 'desktop: bank: 2026-12-12.yaml\n\nbank/grants/2026-12-12.yaml'
+EXIT 0
