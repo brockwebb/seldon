@@ -1,0 +1,133 @@
+## 1. The store against the cut-over's seal
+store /Users/brock/GitHub/seldon/.git/seldon/events.jsonl: 24008 lines, 33717217 bytes
+ref root commit 40d0364d (cut-over seal 40d0364d): same; 704 seal commits on the ref
+cut-over seal blob: 18262 lines, 24273263 bytes
+ref head 35bf06ab blob is an append to the cut-over seal: True
+store on disk is an append to the ref head blob: True
+events: 24008; after the cut-over (line > 18262): 5746
+duplicate event ids in the whole store: 0; of them with a copy after the cut-over: 0
+tail events reusing an id from before the cut-over: 0
+tail timestamps out of order with the line before: 47; tail events stamped before the cut-over: 0 []
+the same count over the 5746 lines before the cut-over (baseline): 176
+
+## 2. Today's MISMATCH items against the same comparison on the cut-over's store
+
+### live_only_artifact: 2 today, 2 identical in the cut-over-store run
+- ('a3defc3f-aceb-4d8b-a968-f0235c169a07', 'DesignNote', 'active') : in cut-over-store run True; live node {'c': neo4j.time.DateTime(2026, 4, 5, 13, 28, 13, 116000000, tzinfo=<UTC>), 'u': neo4j.time.DateTime(2026, 4, 5, 13, 28, 13, 116000000, tzinfo=<UTC>), 'name': 'sprint_contracts_for_cc_tasks'}; post-cut-over events []
+- ('c28689c9-153f-4a0d-9f3f-25221b940d7c', 'DesignNote', 'active') : in cut-over-store run True; live node {'c': neo4j.time.DateTime(2026, 4, 5, 13, 28, 23, 924000000, tzinfo=<UTC>), 'u': neo4j.time.DateTime(2026, 4, 5, 13, 28, 23, 924000000, tzinfo=<UTC>), 'name': 'hard_threshold_gating_for_mechanical_qc'}; post-cut-over events []
+
+### replay_only_artifact: 2 today, 2 identical in the cut-over-store run
+- ('b90ebeef-f41a-4e15-a5e6-ea4739047332', 'ResearchTask') : in cut-over-store run True; live node None; post-cut-over events []
+- ('c8e02c9f-8e0b-4c80-b497-1ebf92e1cd91', 'ResearchTask') : in cut-over-store run True; live node None; post-cut-over events []
+
+### state: 18 today, 18 identical in the cut-over-store run
+- ('0adabae9-c722-4c9f-ac03-ca45b57c36b6', 'Workflow', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.611279Z', 'u': '2026-03-16T18:08:54.611279Z', 'name': 'write_paper_section'}; post-cut-over events []
+- ('14d2e57a-93bb-422c-9786-f8f967d7e378', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:28:05.145771Z', 'u': '2026-04-18T13:28:05.145771Z', 'name': None}; post-cut-over events []
+- ('188fc871-5607-479c-b340-5748f1230f52', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.504843Z', 'u': '2026-03-16T18:08:54.504843Z', 'name': 'methods'}; post-cut-over events []
+- ('22e6e45f-5189-4b5c-b4f2-82d8d76a8da9', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.564220Z', 'u': '2026-03-16T18:08:54.564220Z', 'name': 'literature'}; post-cut-over events []
+- ('3754fa65-4d05-4b1d-b74e-c36a54a247e4', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:28:39.245932Z', 'u': '2026-04-18T13:28:39.245932Z', 'name': None}; post-cut-over events []
+- ('38b0698b-9465-4c3d-a245-8905077c827a', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:27:23.353333Z', 'u': '2026-04-18T13:27:23.353333Z', 'name': None}; post-cut-over events []
+- ('3cf1d01e-c97d-4cc7-9d15-6f8704bb1d22', 'Workflow', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.671336Z', 'u': '2026-03-16T18:08:54.671336Z', 'name': 'verification_pass'}; post-cut-over events []
+- ('3d5d178e-54d4-41b8-a77a-22d67f53f5a0', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.524890Z', 'u': '2026-03-16T18:08:54.524890Z', 'name': 'verifier'}; post-cut-over events []
+- ('5d15c856-937f-4e34-a7ec-9e582ab9d2a0', 'DesignNote', 'proposed', 'final') : in cut-over-store run True; live node {'c': '2026-04-18T17:23:31.106608Z', 'u': '2026-04-18T17:23:31.106608Z', 'name': 'phase_c_evolution_burst_closeout_2026-04-18'}; post-cut-over events []
+- ('5d2f0178-36f6-444e-b3a7-b0ab88f45bb9', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.543392Z', 'u': '2026-03-16T18:08:54.543392Z', 'name': 'writer'}; post-cut-over events []
+- ('5e7dec49-6cf6-4735-b7bb-2ba916f0f217', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.585656Z', 'u': '2026-03-16T18:08:54.585656Z', 'name': 'red_team'}; post-cut-over events []
+- ('6813530a-6593-4201-b494-3cd588858f19', 'AgentRole', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.368908Z', 'u': '2026-03-16T18:08:54.368908Z', 'name': 'lead'}; post-cut-over events []
+- ('71bc12e4-0026-4edc-9d7e-e091356481cc', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:27:53.018571Z', 'u': '2026-04-18T13:27:53.018571Z', 'name': None}; post-cut-over events []
+- ('92f7a5bc-16cb-4cbd-886f-c2e7ff0468bc', 'DesignNote', 'proposed', 'active') : in cut-over-store run True; live node {'c': '2026-04-18T17:23:21.458191Z', 'u': '2026-04-18T17:23:21.458191Z', 'name': 'phase_c_roadmap_75_15_10'}; post-cut-over events []
+- ('a3e3810b-9edd-4c08-b51b-55d64f8947f5', 'DesignNote', 'proposed', 'active') : in cut-over-store run True; live node {'c': '2026-04-18T17:23:15.108279Z', 'u': '2026-11-29T10:29:18.866232+00:00', 'name': 'phase_c_retirement_list'}; post-cut-over events []
+- ('d40b94e6-772a-48a0-a41f-5ec679486bd5', 'Workflow', 'active', 'proposed') : in cut-over-store run True; live node {'c': '2026-03-16T18:08:54.699812Z', 'u': '2026-03-16T18:08:54.699812Z', 'name': 'documentation_audit'}; post-cut-over events []
+- ('de84cb6a-44fd-4dd9-afea-9482c1c64e1f', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:28:57.375413Z', 'u': '2026-04-18T13:28:57.375413Z', 'name': None}; post-cut-over events []
+- ('e5af26f8-19f2-4f75-a129-8996356297e5', 'ResearchTask', 'completed', 'proposed') : in cut-over-store run True; live node {'c': '2026-04-18T13:28:20.208751Z', 'u': '2026-04-18T13:28:20.208751Z', 'name': None}; post-cut-over events []
+
+### live_only_edge: 84 today, 84 identical in the cut-over-store run
+- 06d0874a -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:43.636748Z', '2026-11-29T19:16:08.099497Z']}; post-cut-over events naming both ends []
+- 0a3097ab -[REMEDIATED_BY]-> bf0b7a06: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-25T01:39:03.806716Z', '2026-11-25T15:26:25.600755Z']}; post-cut-over events naming both ends []
+- 0eedf000 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:44.199088Z', '2026-11-28T07:25:34.859656Z']}; post-cut-over events naming both ends []
+- 12a963a1 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:40.085260Z', '2026-11-30T03:55:13.207139Z']}; post-cut-over events naming both ends []
+- 12fc7361 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:38.807249Z', '2026-11-28T07:25:21.056136Z']}; post-cut-over events naming both ends []
+- 19c1af43 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:55.162900Z', '2026-11-28T09:25:30.372678Z']}; post-cut-over events naming both ends []
+- 19d56776 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:33.534850Z', '2026-11-28T07:25:07.599769Z']}; post-cut-over events naming both ends []
+- 1a448a6f -[REMEDIATED_BY]-> 8315cc7a: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-24T17:41:19.214947Z', '2026-11-24T22:30:19.476919Z']}; post-cut-over events naming both ends []
+- 1d60e493 -[REMEDIATED_BY]-> 08adff65: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T07:15:25.033803Z', '2026-12-01T08:20:21.595609Z']}; post-cut-over events naming both ends []
+- 1e834652 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:21:00.759371Z', '2026-11-29T20:54:09.467178Z']}; post-cut-over events naming both ends []
+- 209ff55d -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:43.077024Z', '2026-11-30T21:07:11.509318Z']}; post-cut-over events naming both ends []
+- 2728e368 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:37.770685Z', '2026-11-28T07:25:18.513496Z']}; post-cut-over events naming both ends []
+- 2e9bb936 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:50.433506Z', '2026-11-28T07:25:47.885596Z']}; post-cut-over events naming both ends []
+- 2f6e4e4d -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:46.498235Z', '2026-11-28T07:25:40.614515Z']}; post-cut-over events naming both ends []
+- 320940f6 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:39.544826Z', '2026-11-29T19:16:00.145364Z']}; post-cut-over events naming both ends []
+- 393c0767 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:45.220487Z', '2026-11-28T07:25:37.778172Z']}; post-cut-over events naming both ends []
+- 3cdd45dc -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:42.133850Z', '2026-11-29T19:16:05.444770Z']}; post-cut-over events naming both ends []
+- 3d9c189c -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:56.248791Z', '2026-11-28T09:25:31.454195Z']}; post-cut-over events naming both ends []
+- 3ea63331 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:49.688694Z', '2026-11-30T03:55:20.886845Z']}; post-cut-over events naming both ends []
+- 409ac8c8 -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:21.531344Z', '2026-12-01T10:03:19.294107Z']}; post-cut-over events naming both ends []
+- 45fa4a11 -[REMEDIATED_BY]-> b0ce4240: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:15.164490Z', '2026-12-01T16:02:46.820611Z']}; post-cut-over events naming both ends []
+- 481d2c09 -[PRECEDES]-> 3dffb4f2: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-11-28T06:02:39.393937Z']}; post-cut-over events naming both ends []
+- 4ce35271 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:55.730287Z', '2026-11-29T20:53:57.487278Z']}; post-cut-over events naming both ends []
+- 50731c95 -[REMEDIATED_BY]-> 08adff65: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T07:15:23.922716Z', '2026-12-01T08:20:17.477738Z']}; post-cut-over events naming both ends []
+- 5a4c8d39 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:47.098122Z', '2026-11-29T19:16:13.338934Z']}; post-cut-over events naming both ends []
+- 5b081fb1 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:50.165117Z', '2026-11-29T19:16:18.713707Z']}; post-cut-over events naming both ends []
+- 6273e201 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:25:00.613245Z', '2026-11-28T09:25:35.674894Z']}; post-cut-over events naming both ends []
+- 66fe13c9 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:25:03.455867Z', '2026-11-28T09:25:39.084322Z']}; post-cut-over events naming both ends []
+- 68040e30 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:25:01.689957Z', '2026-11-28T09:25:36.783046Z']}; post-cut-over events naming both ends []
+- 6875cf91 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:57.230313Z', '2026-11-28T09:25:32.528662Z']}; post-cut-over events naming both ends []
+- 6b4a5674 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:51.679664Z', '2026-11-28T07:25:50.526639Z']}; post-cut-over events naming both ends []
+- 6c44472c -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:40.076934Z', '2026-11-30T21:07:06.067574Z']}; post-cut-over events naming both ends []
+- 6ddcfad1 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:42.209070Z', '2026-11-28T07:25:29.377936Z']}; post-cut-over events naming both ends []
+- 6fca72a2 -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:24.175880Z', '2026-12-01T10:03:22.691156Z']}; post-cut-over events naming both ends []
+- 757cec6e -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:38.317108Z', '2026-11-29T19:15:47.508331Z']}; post-cut-over events naming both ends []
+- 75db4b79 -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:18.984097Z', '2026-12-01T10:03:11.719462Z']}; post-cut-over events naming both ends []
+- 7636910d -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:16.603629Z', '2026-12-01T10:03:05.305957Z']}; post-cut-over events naming both ends []
+- 78718032 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:39.074023Z', '2026-11-30T03:55:11.332677Z']}; post-cut-over events naming both ends []
+- 7cc153f3 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:36.690598Z', '2026-11-28T07:25:15.918948Z']}; post-cut-over events naming both ends []
+- 7f84c43e -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:59.498756Z', '2026-11-28T09:25:34.669568Z']}; post-cut-over events naming both ends []
+- 80044e57 -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:47.273184Z', '2026-11-30T21:07:16.627327Z']}; post-cut-over events naming both ends []
+- 855a1c52 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:41.210657Z', '2026-11-28T07:25:26.551041Z']}; post-cut-over events naming both ends []
+- 9208b8f0 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:42.091616Z', '2026-11-30T03:55:15.080443Z']}; post-cut-over events naming both ends []
+- 94c2d2fa -[REMEDIATED_BY]-> 8315cc7a: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-24T21:52:46.634298Z', '2026-11-24T22:30:25.426407Z']}; post-cut-over events naming both ends []
+- 994bce1e -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:59.563962Z', '2026-11-29T20:54:06.530920Z']}; post-cut-over events naming both ends []
+- 9bb70e54 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:58.399926Z', '2026-11-28T09:25:33.582376Z']}; post-cut-over events naming both ends []
+- a23eca14 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:48.654885Z', '2026-11-29T19:16:16.199123Z']}; post-cut-over events naming both ends []
+- a3defc3f -[INFORMS]-> 886086a5: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-04-05T13:28:35.815000000+00:00']}; post-cut-over events naming both ends []
+- a3defc3f -[INFORMS]-> 8fce3818: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-04-05T13:28:35.815000000+00:00']}; post-cut-over events naming both ends []
+- a5cfa3d1 -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:41.636581Z', '2026-11-30T21:07:08.553667Z']}; post-cut-over events naming both ends []
+- aac3dee8 -[REMEDIATED_BY]-> b0ce4240: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:22.865524Z', '2026-12-01T16:02:56.346825Z']}; post-cut-over events naming both ends []
+- ad882bc9 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:25:04.395763Z', '2026-11-28T09:25:40.190928Z']}; post-cut-over events naming both ends []
+- adb12314 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:35.549157Z', '2026-11-28T07:25:13.301343Z']}; post-cut-over events naming both ends []
+- b01c8c04 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:48.649004Z', '2026-11-30T03:55:19.108883Z']}; post-cut-over events naming both ends []
+- b34a7348 -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:20.264157Z', '2026-12-01T10:03:15.695276Z']}; post-cut-over events naming both ends []
+- bb403bf0 -[REMEDIATED_BY]-> 1a74cdad: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-12-01T08:58:17.707104Z', '2026-12-01T10:03:09.332104Z']}; post-cut-over events naming both ends []
+- bb541bda -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:47.864019Z', '2026-11-28T07:25:43.151419Z']}; post-cut-over events naming both ends []
+- bd57f715 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:54.451028Z', '2026-11-29T20:53:54.314934Z']}; post-cut-over events naming both ends []
+- c1857717 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:43.195173Z', '2026-11-28T07:25:32.289253Z']}; post-cut-over events naming both ends []
+- c28689c9 -[INFORMS]-> 886086a5: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-04-05T13:28:44.055000000+00:00']}; post-cut-over events naming both ends []
+- c28689c9 -[INFORMS]-> 9ad12dbc: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-04-05T13:28:44.055000000+00:00']}; post-cut-over events naming both ends []
+- c28689c9 -[INFORMS]-> e0857685: in cut-over-store run True; edge props {'live copies': 1, 'created_at': ['2026-04-05T13:28:44.055000000+00:00']}; post-cut-over events naming both ends []
+- c3dbe860 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:45.523586Z', '2026-11-29T19:16:10.596682Z']}; post-cut-over events naming both ends []
+- c6632f30 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:21:03.197349Z', '2026-11-29T20:54:15.105770Z']}; post-cut-over events naming both ends []
+- c9044a35 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:35.767286Z', '2026-11-29T19:16:32.214381Z']}; post-cut-over events naming both ends []
+- c952d4ae -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:37.040884Z', '2026-11-29T19:15:57.657897Z']}; post-cut-over events naming both ends []
+- c96f26d3 -[REMEDIATED_BY]-> 1b747ec7: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:40.819551Z', '2026-11-29T19:16:02.710350Z']}; post-cut-over events naming both ends []
+- ccc2f85c -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:54.117493Z', '2026-11-28T09:25:29.235581Z']}; post-cut-over events naming both ends []
+- cee31f4c -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:58.331957Z', '2026-11-29T20:54:03.526864Z']}; post-cut-over events naming both ends []
+- cf6d3517 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:40.139377Z', '2026-11-28T07:25:23.913566Z']}; post-cut-over events naming both ends []
+- db744507 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:36.113230Z', '2026-11-30T03:55:07.634064Z']}; post-cut-over events naming both ends []
+- dd5df4a3 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:57.054149Z', '2026-11-29T20:54:00.385109Z']}; post-cut-over events naming both ends []
+- e9372189 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:51.711790Z', '2026-11-29T20:53:47.917098Z']}; post-cut-over events naming both ends []
+- e9b43076 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:52.976586Z', '2026-11-28T07:25:52.880478Z']}; post-cut-over events naming both ends []
+- ec1e667f -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:38.461305Z', '2026-11-30T21:07:03.257558Z']}; post-cut-over events naming both ends []
+- ec33e7cf -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:21:01.995344Z', '2026-11-29T20:54:12.468789Z']}; post-cut-over events naming both ends []
+- ed6dc623 -[REMEDIATED_BY]-> 32c13a97: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-30T10:07:44.555281Z', '2026-11-30T21:07:14.199922Z']}; post-cut-over events naming both ends []
+- eea12cb7 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:35.228301Z', '2026-11-30T03:55:00.238349Z']}; post-cut-over events naming both ends []
+- f4c2ad73 -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:34.533943Z', '2026-11-28T07:25:10.564554Z']}; post-cut-over events naming both ends []
+- f6118977 -[REMEDIATED_BY]-> 481d2c09: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:25:02.543457Z', '2026-11-28T09:25:37.925167Z']}; post-cut-over events naming both ends []
+- f6452893 -[REMEDIATED_BY]-> 5e3e07ec: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T13:20:53.149207Z', '2026-11-29T20:53:50.910561Z']}; post-cut-over events naming both ends []
+- f7b6724b -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:47.663853Z', '2026-11-30T03:55:17.131135Z']}; post-cut-over events naming both ends []
+- f9fd1a1c -[REMEDIATED_BY]-> 67146282: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-28T05:24:49.158784Z', '2026-11-28T07:25:45.300391Z']}; post-cut-over events naming both ends []
+- fdb26394 -[REMEDIATED_BY]-> 73ad8c5b: in cut-over-store run True; edge props {'live copies': 2, 'created_at': ['2026-11-29T22:15:37.942112Z', '2026-11-30T03:55:09.518390Z']}; post-cut-over events naming both ends []
+
+## 3. Verdict counts
+live_only_artifact: present before 2
+live_only_edge: present before 84
+replay_only_artifact: present before 2
+state: present before 18
