@@ -1,3 +1,4 @@
+seq: 579
 event: accept
 id: seldon:AD-037-R36
 date: '2026-12-09'
@@ -35,3 +36,5 @@ consumer:
 - cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md
 written_by: seldon decision 0.1.0
 provisional_id: c400fae80cef5cfad877978f3825ea83f71bbfa59b159df69bf5a26e62a29328
+prev_hash: fe63749a0cccb41ac13825157037d8a95d11e3950db7bca5b101e69a67bb97fa
+record_hash: 1b3714e68326b273b35f228ebf5113dbf8374d8d791340eb2e68939fb115fb78
