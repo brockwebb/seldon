@@ -245,11 +245,16 @@ def test_a_table_recorded_on_a_commit_outside_the_branchs_history_plans_everythi
     git(repo, "checkout", "-q", "feat")
     GR.write_table(repo / TABLE, commit=other, recorder="fixture", copies=COPIES, code_roots=["pkg", "tests"],
                    test_roots=["tests"], units=UNITS, source="recorded on another branch")
-    # The table change itself is forced; the staleness reason is recorded beside it.
+    # The table change itself is forced. SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1 of R32): no other path reaches
+    # the table, so its staleness is recorded as the plan's `reach.untrusted` field, not as a reason for the tier.
+    # tests/test_sel209_an_untrusted_table_makes_whole_only_a_change_it_plans.py holds the off-history table with a code
+    # path, where the reason still makes the plan full.
     commit(repo, "foreign table", T0 + 120)
     p = plan(repo)
     assert p["tier"] == GP.TIER_FULL
-    assert any(r.startswith("coverage_map_stale: ") and "not in the branch's history" in r for r in p["reasons"])
+    assert p["reasons"] == [f"coverage_forced: {TABLE}"]
+    assert any(r.startswith("coverage_map_stale: ") and "not in the branch's history" in r
+               for r in p["reach"]["untrusted"])
 
 
 def test_a_function_main_added_after_the_table_plans_every_importer(repo):

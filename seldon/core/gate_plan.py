@@ -668,15 +668,20 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     selected, markers, commands = set(), [], []
     # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): where the project names a reach table, a path no slice
     # names is planned from the table (code by the functions and names its lines touch, anything else by the test
-    # files that read it) instead of making the plan full; a table that cannot be trusted makes it full.
+    # files that read it) instead of making the plan full. SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1 of R32): a
+    # table that cannot be trusted makes the plan full only when a changed path would be planned from it (`to_table`
+    # below); its reasons go in at `untrusted_at`, where they always stood, so `reason` names the table first as before.
     cmap = gcfg.get("coverage_map")
-    table, reach_sel, rstate = None, set(), {}
+    table, reach_sel, rstate, untrusted, to_table = None, set(), {}, [], []
     if cmap is not None:
-        table, stale = GR.load(tree, cmap, fork)
-        reasons.extend(stale)
+        table, untrusted = GR.load(tree, cmap, fork)
+        untrusted_at = len(reasons)
         out["selection"] = GR.KIND
         out["reach"] = {"table": cmap["table"], "table_commit": table.commit if table else None, "paths": {},
                         "widened": []}
+        if untrusted:
+            # The table's state is recorded whatever the tier: a field, not a reason (Amendment 37.1).
+            out["reach"]["untrusted"] = list(untrusted)
     for p in changed:
         if Path(p).name == "conftest.py":
             reasons.append(f"conftest: {p}")
@@ -700,6 +705,10 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             if (tree / p).is_file():
                 selected.add(p)
                 out["always"]["changed_tests"].append(p)
+        if not hit and cmap is not None:
+            # R30 as amended sends this path to the table: no slice names it, it is no test file, and nothing above
+            # made the plan full for it.
+            to_table.append(p)
         if not hit and table is not None:
             hit = True
             if table.is_code(p):
@@ -717,6 +726,13 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             out["unmatched"].append(p)
     for p in out["unmatched"]:
         reasons.append(f"unmatched: {p}")
+    if untrusted and to_table:
+        # R32 as amended: a path the table plans, under a table that cannot be trusted, makes the plan full.
+        reasons[untrusted_at:untrusted_at] = untrusted
+    elif untrusted:
+        # No path reaches the table: the plan is made as before ADDENDUM 32, so nothing below reads the table it
+        # does not trust (R31's not-held files, R56's budget, which costs each file by the table's unit seconds).
+        table = None
     for s in gcfg["slices"]:
         if s["name"] not in out["slices"]:
             continue
@@ -1072,6 +1088,9 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         extra["reach"] = {"table": r.get("table"), "table_commit": r.get("table_commit"),
                           "widened": (r.get("widened") or [])[:RECORD_LIST_CAP],
                           "paths": dict(list(paths.items())[:RECORD_LIST_CAP]), "paths_count": len(paths)}
+        if r.get("untrusted"):
+            # SEL-209R2 (Amendment 37.1 of R32): why the table was not trusted, whether or not it made the plan full.
+            extra["reach"]["untrusted"] = r["untrusted"]
     if p.get("budget"):
         # SEL-174R (AD-034-R56, R58): the budget and every file it left out, by name (not capped: the escape sensor
         # reads the whole list, and it is bounded by the suite's test files).
