@@ -65,9 +65,13 @@ def test_the_ignore_step_accepts_a_tracked_rule_written_another_way(tmp_path):
     d = tmp_path / "p"
     d.mkdir()
     _git(d, "init", "-q", "-b", "main")
-    (d / ".gitignore").write_text(".seldon\n")
+    (d / ".gitignore").write_text(".seldon\n.DS_Store\n")   # SEL-212: the step also keeps `.DS_Store`
     assert PN.ignore_step(d).status == "ok"
-    assert (d / ".gitignore").read_text() == ".seldon\n"
+    assert (d / ".gitignore").read_text() == ".seldon\n.DS_Store\n"
+    # Without the `.DS_Store` rule, only that line is appended; `.seldon` written another way gains no second line.
+    (d / ".gitignore").write_text(".seldon\n")
+    assert PN.ignore_step(d).wrote == [".gitignore"]
+    assert ".seldon/" not in (d / ".gitignore").read_text().splitlines()
 
 
 def test_a_rule_only_in_info_exclude_is_not_enough(tmp_path):

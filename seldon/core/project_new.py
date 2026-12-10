@@ -212,6 +212,20 @@ SESSION_STATE_LINE = ".seldon/"
 SESSION_STATE_COMMENT = ("# Seldon's per-machine session state (lease, stuck streak, runtime logs); never a record "
                          "(SEL-020).")
 
+#: macOS Finder's per-folder view file, written into any folder it opens. An untracked one is a path the reconciler
+#: names in no class, so c7 refuses every task until a person acts (seldon DIAG-005 P10: critical-thinking-ai,
+#: 2026-12-08, six passes, 1,580 s; SEL-212). No other operating-system file is on record as having refused a queue.
+OS_FILE_LINE = ".DS_Store"
+OS_FILE_COMMENT = "# macOS Finder's per-folder file; never a record (SEL-212)."
+
+#: Each line the ignore step keeps in the project's tracked `.gitignore`: `(line, probes, comment)`. A line is
+#: appended, with its comment, only when no tracked rule already ignores every probe; the probes are paths the rule
+#: must cover (`.DS_Store` at the root and one level down, since Finder writes it at any depth).
+TRACKED_IGNORE_LINES = (
+    (SESSION_STATE_LINE, (SESSION_STATE_LINE + "x",), SESSION_STATE_COMMENT),
+    (OS_FILE_LINE, (OS_FILE_LINE, "docs/" + OS_FILE_LINE), OS_FILE_COMMENT),
+)
+
 
 def _tracked_ignore_rule(project_dir: Path, probe: str) -> bool:
     """Whether a `.gitignore` inside the repository ignores `probe`. `.git/info/exclude` and the global excludes
@@ -244,17 +258,20 @@ def refspec_step(project_dir: Path) -> Step:
 
 
 def ignore_step(project_dir: Path) -> Step:
-    """`.seldon/` ignored by the project's own `.gitignore`, appended when absent (SEL-020 Part A). Without it, the
-    first dispatcher pass leaves `.seldon/` files untracked, and a dirty tree holds every task (c7)."""
-    probe = SESSION_STATE_LINE + "x"
-    if _tracked_ignore_rule(project_dir, probe):
-        return Step("ignore", "ok", f"{SESSION_STATE_LINE} ignored")
+    """Each of `TRACKED_IGNORE_LINES` ignored by the project's own `.gitignore`, appended with its comment when
+    absent (SEL-020 Part A for `.seldon/`, SEL-212 for `.DS_Store`). Without them, the first dispatcher pass leaves
+    `.seldon/` files untracked, or a Finder visit leaves `.DS_Store`, and a dirty tree holds every task (c7)."""
+    missing = [(line, comment) for line, probes, comment in TRACKED_IGNORE_LINES
+               if not all(_tracked_ignore_rule(project_dir, p) for p in probes)]
+    if not missing:
+        return Step("ignore", "ok", ", ".join(line for line, _p, _c in TRACKED_IGNORE_LINES) + " ignored")
     gi = project_dir / ".gitignore"
     old = gi.read_text(encoding="utf-8") if gi.is_file() else ""
-    sep = "" if not old or old.endswith("\n") else "\n"
-    gi.write_text(old + sep + ("\n" if old else "") + SESSION_STATE_COMMENT + "\n" + SESSION_STATE_LINE + "\n",
-                  encoding="utf-8")
-    return Step("ignore", "changed", f".gitignore + {SESSION_STATE_LINE}", [".gitignore"])
+    text = old + ("" if not old or old.endswith("\n") else "\n")
+    for line, comment in missing:
+        text += ("\n" if text else "") + comment + "\n" + line + "\n"
+    gi.write_text(text, encoding="utf-8")
+    return Step("ignore", "changed", ".gitignore + " + ", ".join(line for line, _c in missing), [".gitignore"])
 
 
 # ───────────────────────────────────────────────────────────────── seldon.yaml additions
