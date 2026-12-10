@@ -30,6 +30,7 @@ import yaml
 from seldon.commands import dispatch_ooda as DO
 from seldon.core import dispatch as D
 from seldon.core import ooda as O
+from seldon.core import stations as S
 from seldon.core.events import read_events
 from tests.models_fixture import use_stub_cli
 from tests.test_dispatch import _commit, _seldon_yaml, _task_file, project  # noqa: F401  (fixture)
@@ -120,6 +121,12 @@ def test_the_overnight_chain_needs_no_human_reading(clone, tmp_path):
         assert (tree / f"cc_tasks/{sstem}.md").is_file(), f"{sstem} was not filed at {sha[:8]}"
         config = yaml.safe_load((tree / "seldon.yaml").read_text(encoding="utf-8"))
         config.pop("recall", None)          # the sibling corpora are not beside a /tmp clone; Recall is the model run's
+        # An older seldon.yaml is replayed under today's code. A stations key withdrawn since that commit (e.g.
+        # cpi_huddle_below, SEL-204 / AD-037 ADDENDUM 15) is refused by today's loader, and that refusal of a live
+        # config is not what this replay tests, so drop the withdrawn keys from the old block here only.
+        stations = (config.get("dispatch") or {}).get("stations") or {}
+        for key in S.WITHDRAWN_KEYS:
+            stations.pop(key, None)
         pred = {"artifact_id": pid, "state": "completed", "name": pstem, "source_file": f"cc_tasks/{pstem}.md"}
         succ = {"artifact_id": sid, "state": "proposed", "name": sstem, "source_file": f"cc_tasks/{sstem}.md",
                 "predecessors": [pred]}
