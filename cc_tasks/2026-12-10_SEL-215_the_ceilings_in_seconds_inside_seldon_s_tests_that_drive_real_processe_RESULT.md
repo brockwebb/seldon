@@ -28,7 +28,7 @@ SEL-095's addendum gave the replayed rule and sample rule. SEL-079's A3 named th
 cause-at-source fix (D7). SEL-154 classed the SEL-149 reds as a timer race (kind C). DIAG-006's mechanism rows and
 DIAG-008's section 5 gave the hand-classed reds. SEL-183/SEL-188R gave the classes and the migration split. SEL-212,
 SEL-041 and SEL-045 were read by title only.
-**Spend:** see the line appended after `part_complete` below.
+**Spend:** 234,604 tokens at `part_complete` Part A (est. 0.6M), wall 823.0 s.
 
 ## Part A
 
