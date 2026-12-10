@@ -75,6 +75,10 @@ Recall used: seldon:2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_re
 
 Evidence: `docs/evidence/diag008/` (`README.md` lists each file, the tool that made it, and the code read, by line).
 
+**Spend, second launch:** 206,546 tokens at its Part A record (wall 1,387 s). With the first launch's 424,881 at
+its finish, the task has spent about 631,000 against an estimate of 450k for one launch; the second launch exists
+because the first one's whole-suite gate went red.
+
 **Spend:** 365,322 tokens at the Part A record (`seldon dispatch part-complete --part A`, wall 2,998 s) against the
 task's estimate of 450k.
 
@@ -318,3 +322,18 @@ Run from this worktree at 12:50Z, after the evidence commit `e62b425c`:
 No test was added or changed, so no suite was run for this branch. The dispatcher's own gate for it will be a whole
 suite, for the reason this RESULT gives. If that gate goes red on a test of timing, this RESULT and its evidence are
 on the kept branch `worktree-twinkly-herding-teacup`; SEL-208 and SEL-209 name it as their fallback.
+
+*12-10: that is what happened (the gate went red on `tests/test_sel054_identity_and_controls.py`, 13:51Z).*
+
+Second launch, run from `worktree-steady-imagining-wave` at 00:25Z on 12-10, after the commit of this RESULT:
+
+- `sh -c "ls cc_tasks/*DIAG-008_*_RESULT.md"`: exit 0.
+- The second check: the worktree guard refused the `sh -c` form from this session ("hands text naming git to a
+  shell"), so it was read in its parts. `git diff --name-only main...` lists 35 paths: this RESULT and 34 files
+  under `docs/evidence/diag008/`. None is outside `cc_tasks/` and `docs/`, so the check passes; the Stop gate runs
+  the command itself.
+- `git status --short`: clean.
+- `seldon dispatch part-complete --part A`: recorded, 206,546 tokens and 1,387 s at that point for this launch.
+
+No test was added or changed. With the table renewed, this branch's plan should be scoped (documents and task
+records).
