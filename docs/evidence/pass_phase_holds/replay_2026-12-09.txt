@@ -1,0 +1,128 @@
+
+## 1. read 02:11:51Z, holder 54593, acquired 02:11:09Z, released 02:18:29Z (held 440 s)
+   02:11:13 release_built 03ce223b307d865cd545b1c50f6422bd0873b58d 
+   02:11:51 <<< the consumer read the lease here
+   02:15:04 release_promoted  
+   02:15:06 release_removed  
+   02:16:13 worktree_removed eaf02d89-2ddb-4452-a872-58c91da90a6e 
+   02:16:23 dispatch_held cc_tasks/2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_recurs_diagno 
+   02:16:23 dispatch_held cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recur 
+   02:16:23 dispatch_held cc_tasks/2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_r 
+   02:16:23 dispatch_held cc_tasks/2026-12-08_DIAG-006_why_the_failure_class_red_re_gates_redriven_recurs_ 
+   02:17:34 artifact_state_changed a829a0d7-0d01-4a00-ad5b-6afb53b41c5a accepted
+   02:17:34 artifact_updated a829a0d7-0d01-4a00-ad5b-6afb53b41c5a 
+   02:17:34 artifact_state_changed a829a0d7-0d01-4a00-ad5b-6afb53b41c5a in_progress
+   02:17:35 stop_hook_limit_raised a829a0d7-0d01-4a00-ad5b-6afb53b41c5a 
+   02:17:36 dispatch_launched cc_tasks/2026-12-09_SEL-197_a_return_never_takes_a_prefix_the_consumer_s_coordin 
+   02:17:53 session_identity a829a0d7-0d01-4a00-ad5b-6afb53b41c5a 
+   02:18:08 artifact_state_changed e2fc8b60-51bc-4983-8536-d64bf2d7857e accepted
+   02:18:08 artifact_updated e2fc8b60-51bc-4983-8536-d64bf2d7857e 
+   02:18:08 artifact_state_changed e2fc8b60-51bc-4983-8536-d64bf2d7857e in_progress
+   02:18:09 stop_hook_limit_raised e2fc8b60-51bc-4983-8536-d64bf2d7857e 
+   02:18:09 dispatch_launched cc_tasks/2026-12-09_SEL-198_registration_does_not_warn_of_a_c7_refusal_when_the_ 
+   02:18:19 session_identity e2fc8b60-51bc-4983-8536-d64bf2d7857e 
+   (records by other hands in the hold: {'coordinator-tick': 3, 'governed_sync': 8})
+
+## 2. read 04:47:31Z, holder 33320, acquired 04:47:13Z, released 04:47:54Z (held 41 s)
+   04:47:31 <<< the consumer read the lease here
+
+## 3. read 04:53:43Z, holder 61529, acquired 04:52:58Z, released 04:53:53Z (held 55 s)
+   04:53:43 <<< the consumer read the lease here
+   (records by other hands in the hold: {'human': 1})
+
+## 4. read 06:31:19Z, holder 28594, acquired 06:26:58Z, released 06:42:31Z (held 932 s)
+   06:27:11 release_built 9a3512688bcb1083f59c329b9b8a47fac3c8dc01 
+   06:31:19 <<< the consumer read the lease here
+   06:40:18 release_promoted  
+   06:40:22 release_removed  
+   06:40:47 worktree_removed f577432d-a39c-4e48-8fd0-b42c67047583 
+   06:41:50 artifact_updated 6da00a59-e7e3-4d2a-9384-2fa061b87459 
+   06:41:50 artifact_state_changed 6da00a59-e7e3-4d2a-9384-2fa061b87459 in_progress
+   06:41:55 stop_hook_limit_raised 6da00a59-e7e3-4d2a-9384-2fa061b87459 
+   06:41:56 dispatch_launched cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_ 
+   06:42:11 session_identity 6da00a59-e7e3-4d2a-9384-2fa061b87459 
+
+## 5. read 06:48:40Z, holder 93149, acquired 06:47:34Z, released 06:52:43Z (held 308 s)
+   06:47:44 supervisor_inspected 6da00a59-e7e3-4d2a-9384-2fa061b87459 
+   06:48:00 worktree_removed bdbef075-ef2b-43bf-8a19-5bdb7e20fe3a 
+   06:48:40 <<< the consumer read the lease here
+   06:49:29 ooda_ok bdbef075-ef2b-43bf-8a19-5bdb7e20fe3a 
+   06:52:18 limits_tried  
+   06:52:19 artifact_updated 398f9a95-df61-460f-9cab-e43dfc51764b 
+   06:52:19 artifact_state_changed 398f9a95-df61-460f-9cab-e43dfc51764b in_progress
+   06:52:23 stop_hook_limit_raised 398f9a95-df61-460f-9cab-e43dfc51764b 
+   06:52:23 dispatch_launched cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recur 
+   06:52:34 session_identity 398f9a95-df61-460f-9cab-e43dfc51764b 
+
+## 6. read 08:27:08Z, holder 18631, acquired 08:19:32Z, released 08:27:43Z (held 490 s)
+   08:26:25 supervisor_inspected 23db13f7-23f9-4f1e-a4df-a59ba3b2cd3c 
+   08:27:08 <<< the consumer read the lease here
+   08:27:18 dispatch_held cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recur 
+
+## 7. read 11:02:33Z, holder 75359, acquired 11:01:07Z, released 11:03:00Z (held 113 s)
+   11:02:31 artifact_updated b7498272-c2ff-4e8e-8c76-0eb09c5486a3 
+   11:02:31 artifact_state_changed b7498272-c2ff-4e8e-8c76-0eb09c5486a3 in_progress
+   11:02:33 <<< the consumer read the lease here
+   11:02:34 dispatch_launched cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_s 
+   11:02:45 session_identity b7498272-c2ff-4e8e-8c76-0eb09c5486a3 
+
+## 8. read 11:08:55Z, holder 13556, acquired 11:08:06Z, released 11:08:54Z (held 49 s)
+   11:08:14 supervisor_inspected b7498272-c2ff-4e8e-8c76-0eb09c5486a3 
+   11:08:55 <<< the consumer read the lease here
+
+## 9. read 13:20:54Z, holder 88309, acquired 13:19:43Z, released 13:45:28Z (held 1545 s)
+   13:19:52 release_built 182c1a4f93077192721f5fd9f05b6cb23af9eda1 
+   13:20:54 <<< the consumer read the lease here
+   13:28:21 release_held 182c1a4f93077192721f5fd9f05b6cb23af9eda1 factory
+   13:43:34 worktree_removed b7498272-c2ff-4e8e-8c76-0eb09c5486a3 
+   13:44:56 artifact_state_changed 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 accepted
+   13:44:56 artifact_updated 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 
+   13:44:56 artifact_state_changed 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 in_progress
+   13:44:58 stop_hook_limit_raised 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 
+   13:44:59 dispatch_launched cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_th 
+   13:45:16 session_identity 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 
+   (records by other hands in the hold: {'cc': 8, 'governed_sync': 11})
+
+## 10. read 13:51:11Z, holder 45959, acquired 13:50:34Z, released 13:51:18Z (held 44 s)
+   13:50:34 supervisor_inspected 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 
+   13:51:11 <<< the consumer read the lease here
+
+## 11. read 13:57:13Z, holder 48166, acquired 13:56:24Z, released 13:57:33Z (held 68 s)
+   13:57:12 artifact_state_changed 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 accepted
+   13:57:13 <<< the consumer read the lease here
+   13:57:13 artifact_updated 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 
+   13:57:13 artifact_state_changed 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 in_progress
+   13:57:14 stop_hook_limit_raised 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 
+   13:57:14 dispatch_launched cc_tasks/2026-12-09_SEL-205_seam_7_finish_classification_is_extracted_as_a_rule_ 
+   13:57:25 session_identity 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 
+
+## 12. read 14:03:19Z, holder 50866, acquired 14:02:36Z, released 14:03:20Z (held 43 s)
+   14:02:40 supervisor_inspected 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 
+   14:03:19 <<< the consumer read the lease here
+   (records by other hands in the hold: {'cc': 1})
+
+## 13. read 14:16:24Z, holder 4402, acquired 14:15:58Z, released 14:16:49Z (held 51 s)
+   14:16:04 dispatch_finished cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_th holder_gone
+   14:16:04 artifact_updated 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 
+   14:16:04 artifact_state_changed 0c6c975e-712a-4f4e-a53a-3f01933ec9f6 blocked
+   14:16:05 dispatch_finished cc_tasks/2026-12-09_SEL-205_seam_7_finish_classification_is_extracted_as_a_rule_ holder_gone
+   14:16:05 artifact_updated 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 
+   14:16:05 artifact_state_changed 44fbc98e-5589-426c-8c1c-d87cbbfe22c0 blocked
+   14:16:14 dispatch_held cc_tasks/2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_su 
+   14:16:24 <<< the consumer read the lease here
+   14:16:24 artifact_state_changed 6a3b2a0e-54d9-45c9-8ba4-228b816e541d accepted
+   14:16:24 artifact_updated 6a3b2a0e-54d9-45c9-8ba4-228b816e541d 
+   14:16:24 artifact_state_changed 6a3b2a0e-54d9-45c9-8ba4-228b816e541d in_progress
+   14:16:25 stop_hook_limit_raised 6a3b2a0e-54d9-45c9-8ba4-228b816e541d 
+   14:16:25 dispatch_launched cc_tasks/2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a 
+   14:16:34 session_identity 6a3b2a0e-54d9-45c9-8ba4-228b816e541d 
+   14:16:38 artifact_state_changed a49cef90-64a7-480a-83ab-87b15d916991 accepted
+   14:16:38 artifact_updated a49cef90-64a7-480a-83ab-87b15d916991 
+   14:16:38 artifact_state_changed a49cef90-64a7-480a-83ab-87b15d916991 in_progress
+   14:16:38 dispatch_launched cc_tasks/2026-12-09_SEL-207_the_two_worktree_ledger_lock_test_asserts_the_conten 
+   14:16:46 session_identity a49cef90-64a7-480a-83ab-87b15d916991 
+
+## 14. read 14:22:25Z, holder 59028, acquired 14:22:02Z, released 14:23:19Z (held 77 s)
+   14:22:25 <<< the consumer read the lease here
+
+14 refusals naming seldon in phase pass on 2026-12-09

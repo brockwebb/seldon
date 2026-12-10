@@ -1,0 +1,32 @@
+event: amend
+id: seldon:AD-037-R17
+date: '2026-12-10'
+decided_by: cc:1d60c796
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_16_a_consumer_pinned_to_a_release_is_not_held_by_its_producers_release_step_and_no_consumer_by_the_reach_tables_recording.md#AD-037-R17-SEL-218-1
+- cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md
+- docs/evidence/pass_phase_holds/replay.md
+- docs/evidence/pass_phase_holds/reads_and_writes.md
+reason: 'DIAG-007 condition 3: run_scheduled called record_reach after the gate phase was put back, so the lease read pass for the whole recording (2,702.6 s by hand on 2026-12-09, about eight of factory''s fires); GR.record writes only .seldon/reach_record/<sha>/, gitignored runtime state no consumer reads (reads_and_writes.md (b)).'
+amendment:
+  clause: The phase of the scheduled run's reach-table recording
+  text: 'SEL-218 (AD-037 ADDENDUM 16, Amendment 16.1): the re-record''s recording and table build run in the gate phase at call site reach_record with the recorder''s progress log; only the table''s copy into the primary and its commit are in pass.'
+changes:
+  statement: 'Station (a) shall hold a consumer on a producer''s lease only while the producer can be changing what the consumer reads: in the producer''s pass and merge phases, when the lease records no phase, and in any phase while the producer''s task writes, by path, the consumer or a repository the consumer reads; the scheduled run''s recording of the reach table is in the gate phase, and only the table''s copy and commit in pass.'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time.md
+  - cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md
+  - seldon/core/dispatch.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - seldon/commands/dispatch_gate.py
+  - seldon/core/gate_record.py
+  - seldon/core/gate_plan.py
+  - tests/test_sel043_environment_window.py
+  - tests/test_sel043_running_gate.py
+  - tests/test_a_reach_re_record_does_not_hold_a_consumer.py
+written_by: seldon decision 0.1.0
+provisional_id: 24c810a8120da7a9bd897e5fefb5ea11a7b094a79ee88d6979f185bf8b387046

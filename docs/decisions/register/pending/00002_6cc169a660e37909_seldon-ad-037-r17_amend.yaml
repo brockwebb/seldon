@@ -1,0 +1,32 @@
+event: amend
+id: seldon:AD-037-R17
+date: '2026-12-10'
+decided_by: cc:1d60c796
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_16_a_consumer_pinned_to_a_release_is_not_held_by_its_producers_release_step_and_no_consumer_by_the_reach_tables_recording.md#AD-037-R17-SEL-218-2
+- cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md
+- docs/evidence/pass_phase_holds/replay.md
+- docs/evidence/pass_phase_holds/reads_and_writes.md
+reason: 'Replay of factory''s 16 passes refused naming seldon in phase pass on 2026-12-09: 5 fell in seldon''s release step (holds of 440, 932 and 1,545 s), which writes the releases home and current and nothing under the primary, and does not move a pinned consumer''s link (SEL-161 R33); 11 fell in stretches that commit seldon.yaml, OODA addenda, task files or prior-art lines, which are kept. 2026-12-10: 3 of 8 in the release step, factory pinned.'
+amendment:
+  clause: Which stretches of the pass phase hold a consumer pinned to a release
+  text: 'SEL-218 (AD-037 ADDENDUM 16, Amendment 16.2): the lease names a release stretch within pass while seldon''s release step runs; it does not hold a consumer with its own release link and holds one without; every other stretch of pass, the merge phase and a lease with no phase hold as before.'
+changes:
+  statement: 'Station (a) shall hold a consumer on a producer''s lease only while the producer can be changing what the consumer reads: in the producer''s merge phase, in its pass phase except its release stretch for a consumer pinned to its own release link, when the lease records no phase, and in any phase while the producer''s task writes, by path, the consumer or a repository the consumer reads; the scheduled run''s recording of the reach table is in the gate phase, and only the table''s copy and commit in pass.'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time.md
+  - cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md
+  - seldon/core/dispatch.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - seldon/commands/dispatch_gate.py
+  - seldon/core/gate_record.py
+  - seldon/core/gate_plan.py
+  - tests/test_sel043_environment_window.py
+  - tests/test_sel043_running_gate.py
+  - tests/test_a_reach_re_record_does_not_hold_a_consumer.py
+written_by: seldon decision 0.1.0
+provisional_id: 6cc169a660e379090595e9ad9835b8dc53e6790d9f92fa1f5853422cb4f1e9e7

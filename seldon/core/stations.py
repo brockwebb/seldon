@@ -2524,18 +2524,46 @@ def environment_repositories(project_dir: Path, config: dict, scfg: dict) -> dic
 #: is what every consumer imports (Part A: each consumer's seldon and squiddy are editable installs of the producers'
 #: primary checkouts). A lease with no phase (a holder running code from before R17) is read as writing: fail-safe.
 HOLDING_PHASES = ("pass", "merge")
+#: SEL-218 (AD-037 ADDENDUM 16, Amendment 16.2 of AD-037-R17): the stretches of the `pass` phase that do not hold a
+#: consumer pinned to a release (`seldon.core.dispatch.PASS_STRETCHES`, named here as HOLDING_PHASES names its phases):
+#: they write nothing under the producer's primary checkout, and what they write outside it (the releases home,
+#: `current`) a pinned consumer does not run. Measured on 2026-12-09: 5 of factory's 16 refused passes fell in the
+#: release stretch (docs/evidence/pass_phase_holds/replay.md). Every other stretch of `pass` still holds: it commits
+#: tracked files (a cadence's `seldon.yaml`, the OODA source's addenda, the prior-art log, task files).
+PINNED_PASS_STRETCHES = ("release",)
 
 
-def _holds(body: dict, consumer: Path, reads: dict) -> str | None:
+def _pinned(consumer: Path) -> bool:
+    """Whether `consumer` runs its own seldon release link (SEL-161, AD-037-R33), so a promotion does not move what it
+    runs. `seldon.release` is standard library only and reads no configuration.
+
+    A link that points at something that is not a release (`ReleaseError`) is read as not pinned, so the stretch holds
+    (fail-safe). The broken link itself is `repin()`'s to refuse when this project's next process starts."""
+    from seldon import release as REL
+    try:
+        return REL.consumer_release(REL.home(), consumer) is not None
+    except REL.ReleaseError:
+        return False
+
+
+def _holds(body: dict, consumer: Path, reads: dict, pinned: bool = False) -> str | None:
     """Why a producer's held lease holds this consumer now, or None when it does not (AD-037-R17).
 
     It holds while the producer writes its primary checkout (`HOLDING_PHASES`, or no phase recorded), and, in any
     phase, while its session writes by path into this consumer or into a repository this consumer reads (`writes`,
-    the task's Repo line, DISP-004R)."""
+    the task's Repo line, DISP-004R).
+
+    SEL-218 (Amendment 16.2): in the `pass` phase, a stretch in `PINNED_PASS_STRETCHES` does not hold a consumer that
+    is `pinned` to a release; it holds one that is not, and an unknown stretch holds as the phase does."""
     phase = body.get("phase")
     if phase is None:
         return "the holder records no phase (code from before AD-037-R17), so it may be writing its primary checkout"
-    if phase in HOLDING_PHASES:
+    stretch = body.get("stretch")
+    if phase == "pass" and stretch in PINNED_PASS_STRETCHES:
+        if not pinned:
+            return (f"the holder is in its pass phase, in its {stretch} stretch, and this project is not pinned to a "
+                    f"release, so the promotion moves what its next process runs (AD-037 ADDENDUM 16)")
+    elif phase in HOLDING_PHASES:
         return f"the holder is in its {phase} phase, in which it writes its primary checkout"
     mine = {str(Path(consumer).resolve()): "this project"} | {str(Path(p).resolve()): n for n, p in reads.items()}
     hit = sorted(mine[str(Path(w).resolve())] for w in body.get("writes") or [] if str(Path(w).resolve()) in mine)
@@ -2561,31 +2589,42 @@ def environment_pin(repo: Path) -> dict:
 def _lease_view(body: dict, path: str, why: str) -> dict:
     """What a refusal record and `seldon dispatch status` say about a producer's lease (AD-037-R17)."""
     return {"path": path, "holder": body.get("holder"), "task": body.get("task"), "acquired_at": body.get("acquired_at"),
-            "phase": body.get("phase"), "phase_since": body.get("phase_since"), "writes": body.get("writes") or [],
+            "phase": body.get("phase"), "phase_since": body.get("phase_since"), "stretch": body.get("stretch"),
+            "writes": body.get("writes") or [],
             "gate": gate_progress(body.get("gate")) if body.get("gate") else None, "why": why}
 
 
-def environment_premise(project_dir: Path, config: dict, scfg: dict, lease_held: Callable[[Path], dict | None]) -> dict:
+def environment_premise(project_dir: Path, config: dict, scfg: dict, lease_held: Callable[[Path], dict | None], *,
+                        pinned: Callable[[Path], bool] | None = None) -> dict:
     """The premise the dispatcher adds to every task (QC-002 Part B step 3, from SQ-015's kit pass), narrowed by
     SEL-043 (AD-037-R17): no other project's dispatcher is changing what this task reads from a repository its
-    environment names. `lease_held(repo)` returns the holding lease body or None.
+    environment names. `lease_held(repo)` returns the holding lease body or None. `pinned(project)` says whether this
+    project runs its own seldon release link (SEL-218; default `_pinned`), read only when a lease names a stretch.
 
-    `held` names each lease that holds this task now (`_holds`), with its holder, task, phase, since when and its
-    gate's progress; `not_holding` names each held lease that does not, and why; `pins` is each producer's revision
+    `held` names each lease that holds this task now (`_holds`), with its holder, task, phase, stretch, since when and
+    its gate's progress; `not_holding` names each held lease that does not, and why; `pins` is each producer's revision
     as this review read it (AD-037-R18)."""
     from seldon.core import worktree as WT
     here = WT.anchor(Path(project_dir)).resolve()
     reads = {n: p for n, p in environment_repositories(project_dir, config, scfg).items()
              if Path(p).resolve() != here}
     held, not_holding, pins = {}, {}, {}
+    is_pinned = None
     for name, path in reads.items():
         pins[name] = environment_pin(Path(path))
         body = lease_held(Path(path))
         if not body:
             continue
-        why = _holds(body, here, reads)
+        stretch = body.get("stretch")
+        if stretch and is_pinned is None:
+            is_pinned = bool((pinned or _pinned)(here))
+        why = _holds(body, here, reads, pinned=bool(is_pinned))
         if why:
             held[name] = _lease_view(body, path, why)
+        elif stretch and body.get("phase") == "pass":
+            not_holding[name] = _lease_view(body, path, (
+                f"the holder is in its pass phase, in its {stretch} stretch, which writes nothing under its primary "
+                f"checkout, and this project is pinned to a release the stretch does not move (AD-037 ADDENDUM 16)"))
         else:
             not_holding[name] = _lease_view(body, path, f"the holder is in its {body.get('phase')} phase, which "
                                                          f"changes nothing this project reads (AD-037-R17)")

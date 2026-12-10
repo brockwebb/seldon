@@ -35,7 +35,7 @@ import subprocess
 import sys
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -1481,9 +1481,15 @@ def _promote_release(project_dir, session_id, cfg) -> dict | None:
             "SELDON_NOTIFY_MESSAGE": message, "SELDON_NOTIFY_RESULT_PATH": "", "SELDON_NOTIFY_LOG_PATH": "",
             "SELDON_NOTIFY_WALL_SECONDS": "0"}, task_id=f"release:{payload['sha'][:12]}",
             label=REL.EVENT_RELEASE_HELD)
+    # SEL-218 (AD-037 ADDENDUM 16, Amendment 16.2 of AD-037-R17): the step writes the releases home and `current`, not
+    # this checkout, so the lease names the stretch and a consumer pinned to a release is not held for it (the smoke ran
+    # 932 s and 1,545 s on 2026-12-09). Both callers hold the pass lease: `_release_step` and `_promote_under_lease`.
+    stretch = (D.in_stretch(D.config_path(project_dir, cfg["lease_file"]), D.STRETCH_RELEASE)
+               if cfg.get("lease_file") else nullcontext())
     try:
-        out = RC.promote_if_due(project_dir, cfg["branch"], REL.home(),
-                                lambda t, p: _emit(project_dir, session_id, t, p), notify, held_before)
+        with stretch:
+            out = RC.promote_if_due(project_dir, cfg["branch"], REL.home(),
+                                    lambda t, p: _emit(project_dir, session_id, t, p), notify, held_before)
     except REL.ReleaseError as exc:
         # Printed every pass while it lasts (it names a defect in the checkout or the releases home); the
         # consumers keep running what `current` names, or the live checkout, as before.

@@ -34,6 +34,7 @@ import subprocess
 import sys
 import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -2654,19 +2655,65 @@ def mark_phase(path: Path, phase: str, *, task: str | None = None, gate: dict | 
     if not body.get("holder") or body.get("pid") != os.getpid():
         return None
     prev = body.get("phase")
+    # SEL-218: a phase change ends any stretch of the phase it leaves (`mark_stretch`).
     body.update({"phase": phase, "phase_since": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-                 "gate": gate})
+                 "gate": gate, "stretch": None})
     if task is not None:
         body["task"] = task
     if writes is not None:
         body["writes"] = list(writes)
+    _rewrite_lease(path, body)
+    return prev
+
+
+def _rewrite_lease(path: Path, body: dict) -> None:
+    """The lease body written whole, in place (same inode: the holder's flock is on the file), in one `write`."""
     with path.open("r+", encoding="utf-8") as fh:
         fh.seek(0)
         fh.truncate()
         fh.write(json.dumps(body, indent=1) + "\n")
         fh.flush()
         os.fsync(fh.fileno())
-    return prev
+
+
+#: SEL-218 (AD-037 ADDENDUM 16, Amendment 16.2 of AD-037-R17): a named stretch of the `pass` phase that writes nothing
+#: under the producer's primary checkout. The lease keeps its phase (`pass`), so a reader that does not know the
+#: `stretch` field holds as before (fail-safe); `stations._holds` lets a consumer pinned to a release through.
+#: `release`: seldon's release step (`seldon.commands.release.promote_if_due`: build, smoke, promote, retain), which
+#: writes the releases home, the consumers' first links and `current`, and records events. On 2026-12-09 it held the
+#: lease 440 s, 932 s and 1,545 s and fell under 5 of factory's 16 refused passes (docs/evidence/pass_phase_holds/).
+STRETCH_RELEASE = "release"
+PASS_STRETCHES = (STRETCH_RELEASE,)
+
+
+def mark_stretch(path: Path, stretch: str | None) -> bool:
+    """Name (or with None, end) a stretch of the `pass` phase on the pass lease at `path` when THIS process holds it and
+    the lease is in `pass`. True when written; False when the lease is not this process's or is in another phase.
+
+    Raises:
+        ValueError: `stretch` is not None or one of `PASS_STRETCHES`.
+    """
+    if stretch is not None and stretch not in PASS_STRETCHES:
+        raise ValueError(f"lease stretch must be one of {PASS_STRETCHES} or None, got {stretch!r}")
+    path = Path(path)
+    body = read_lease(path)
+    if not body.get("holder") or body.get("pid") != os.getpid() or body.get("phase") != PHASE_PASS:
+        return False
+    body["stretch"] = stretch
+    _rewrite_lease(path, body)
+    return True
+
+
+@contextmanager
+def in_stretch(path: Path, stretch: str):
+    """`mark_stretch(path, stretch)` for the block, ended after it whatever it raised. A lease this process does not
+    hold, or one not in `pass`, is left as it is."""
+    marked = mark_stretch(path, stretch)
+    try:
+        yield marked
+    finally:
+        if marked:
+            mark_stretch(path, None)
 
 
 #: SEL-094 Part B: the dispatcher's three locks, as the lock journal names them. The merge lock is

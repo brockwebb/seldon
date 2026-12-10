@@ -110,6 +110,110 @@ def test_the_review_pins_each_producer_at_the_revision_this_launch_reads(tmp_pat
     assert S.environment_premise(p, {}, scfg, _held_by({}))["pins"]["prod"]["dirty"] is True
 
 
+# ------------------------------------------------- SEL-218: the release stretch of the pass phase (Amendment 16.2)
+
+def test_the_release_stretch_does_not_hold_a_consumer_pinned_to_a_release(tmp_path):
+    """SEL-218 (AD-037 ADDENDUM 16, Amendment 16.2 of R17): seldon's release step (build, smoke, promote) writes the
+    releases home and the `current` link, never the primary checkout, and a pinned consumer runs its own link, which a
+    promotion does not move (SEL-161, AD-037-R33). On 2026-12-09, 5 of factory's 16 passes refused naming seldon in
+    phase `pass` fell in this stretch (docs/evidence/pass_phase_holds/replay.md)."""
+    p, scfg = _consumer(tmp_path)
+    body = _body(D.PHASE_PASS, task=None, stretch=D.STRETCH_RELEASE)
+    env = S.environment_premise(p, {}, scfg, _held_by({"prod": body}), pinned=lambda repo: True)
+    assert env["outcome"] == "true" and env["held"] == {}
+    seen = env["not_holding"]["prod"]
+    assert seen["phase"] == D.PHASE_PASS and seen["stretch"] == D.STRETCH_RELEASE
+    assert "release" in seen["why"] and "pinned" in seen["why"]
+
+
+def test_the_release_stretch_still_holds_a_consumer_that_is_not_pinned(tmp_path):
+    """Nothing is narrowed for a consumer that runs `current` (squiddy, a follower): the promotion moves what its next
+    process runs."""
+    p, scfg = _consumer(tmp_path)
+    body = _body(D.PHASE_PASS, task=None, stretch=D.STRETCH_RELEASE)
+    env = S.environment_premise(p, {}, scfg, _held_by({"prod": body}), pinned=lambda repo: False)
+    assert env["outcome"] == "false"
+    held = env["held"]["prod"]
+    assert held["stretch"] == D.STRETCH_RELEASE and "not pinned" in held["why"]
+
+
+@pytest.mark.parametrize("phase,stretch", [(D.PHASE_PASS, None), (D.PHASE_PASS, "napping"), (D.PHASE_MERGE, None),
+                                           (D.PHASE_MERGE, D.STRETCH_RELEASE), (None, D.STRETCH_RELEASE)])
+def test_every_other_stretch_of_the_pass_the_merge_and_a_lease_with_no_phase_still_hold_a_pinned_consumer(
+        tmp_path, phase, stretch):
+    """Only a named stretch that writes nothing under the producer's primary is narrowed; an unknown stretch, the merge
+    phase and a lease with no phase hold as before (fail-safe)."""
+    p, scfg = _consumer(tmp_path)
+    body = _body(phase, task=None, **({"stretch": stretch} if stretch else {}))
+    env = S.environment_premise(p, {}, scfg, _held_by({"prod": body}), pinned=lambda repo: True)
+    assert env["outcome"] == "false"
+
+
+def test_a_consumer_is_pinned_when_it_has_its_own_link_under_the_releases_home(tmp_path, monkeypatch):
+    """The default reading of `pinned`: `seldon.release.consumer_release` under `SELDON_RELEASES_HOME`. A link to
+    something that is not a release reads as not pinned (fail-safe)."""
+    from seldon import release as REL
+    home = tmp_path / "releases"
+    (home / "abc").mkdir(parents=True)
+    (home / "notarelease").mkdir()
+    monkeypatch.setenv(REL.HOME_ENV, str(home))
+    p, scfg = _consumer(tmp_path)
+    body = _body(D.PHASE_PASS, task=None, stretch=D.STRETCH_RELEASE)
+    assert S.environment_premise(p, {}, scfg, _held_by({"prod": body}))["outcome"] == "false"
+    (home / REL.CONSUMERS).mkdir()
+    link = home / REL.CONSUMERS / REL.consumer_key(p)
+    link.symlink_to(Path("..") / "notarelease")
+    assert S.environment_premise(p, {}, scfg, _held_by({"prod": body}))["outcome"] == "false"
+    link.unlink()
+    (home / "abc" / REL.MANIFEST).write_text(json.dumps({"sha": "abc"}), encoding="utf-8")
+    link.symlink_to(Path("..") / "abc")
+    assert S.environment_premise(p, {}, scfg, _held_by({"prod": body}))["outcome"] == "true"
+
+
+def test_mark_stretch_names_a_stretch_on_this_process_lease_and_a_phase_change_ends_it(tmp_path):
+    path = tmp_path / "dispatch.lock"
+    lease = D.Lease(path).__enter__()
+    try:
+        assert D.read_lease(path).get("stretch") is None
+        with D.in_stretch(path, D.STRETCH_RELEASE):
+            body = D.read_lease(path)
+            assert body["phase"] == D.PHASE_PASS and body["stretch"] == D.STRETCH_RELEASE
+        assert D.read_lease(path)["stretch"] is None, "the stretch ends with its block"
+        with D.in_stretch(path, D.STRETCH_RELEASE):
+            D.mark_phase(path, D.PHASE_MERGE)
+            assert D.read_lease(path)["stretch"] is None, "a phase change ends a stretch"
+        with pytest.raises(ValueError):
+            D.mark_stretch(path, "napping")
+    finally:
+        lease.__exit__(None, None, None)
+    released = D.read_lease(path)
+    assert D.mark_stretch(path, D.STRETCH_RELEASE) is False and D.read_lease(path) == released
+
+
+def test_the_pass_runs_its_release_step_in_the_release_stretch(tmp_path, monkeypatch):
+    """`_promote_release` (both callers: `_release_step` and the config-unreadable promotion) runs
+    `promote_if_due` inside the stretch, and the lease is back to a plain `pass` after it, whatever it returned."""
+    from seldon.commands import dispatch as CMD
+    from seldon.commands import release as RC
+    lease_rel = ".seldon/dispatch.lock"
+    path = tmp_path / lease_rel
+    path.parent.mkdir(parents=True)
+    seen = []
+
+    def promote_if_due(*a, **k):
+        seen.append(D.read_lease(path).get("stretch"))
+        return {"outcome": "current", "sha": "abc"}
+
+    monkeypatch.setattr(RC, "promote_if_due", promote_if_due)
+    lease = D.Lease(path).__enter__()
+    try:
+        CMD._promote_release(tmp_path, "s", {"lease_file": lease_rel, "branch": "main"})
+        assert seen == [D.STRETCH_RELEASE]
+        assert D.read_lease(path)["stretch"] is None and D.read_lease(path)["phase"] == D.PHASE_PASS
+    finally:
+        lease.__exit__(None, None, None)
+
+
 # --------------------------------------------------------------------------------------- the holder's phases
 
 def test_mark_phase_rewrites_only_a_lease_this_process_holds(tmp_path):

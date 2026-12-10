@@ -1,0 +1,57 @@
+
+## 1. read 01:17:42Z, holder 22455, acquired 01:17:40Z, released 01:18:16Z (held 36 s)
+   01:17:42 <<< the consumer read the lease here
+
+## 2. read 01:23:31Z, holder 43685, acquired 01:23:19Z, released 01:26:16Z (held 177 s)
+   01:23:23 release_built 67a43dba9ce37af7949aad3eb1b9449e25f9fa9b 
+   01:23:31 <<< the consumer read the lease here
+   01:24:45 release_promoted  
+   01:24:52 worktree_removed 774ce354-7ddc-4e02-8d89-983e3d1b6c2c 
+   01:26:01 limits_tried  
+   01:26:01 artifact_updated befda1af-76e5-4ec1-b0cd-035114ae6b91 
+   01:26:01 artifact_state_changed befda1af-76e5-4ec1-b0cd-035114ae6b91 in_progress
+   01:26:02 stop_hook_limit_raised befda1af-76e5-4ec1-b0cd-035114ae6b91 
+   01:26:02 dispatch_launched cc_tasks/2026-12-06_SEL-167_filing_61723744_is_answered_an_unrunnable_check_is_a 
+   01:26:12 session_identity befda1af-76e5-4ec1-b0cd-035114ae6b91 
+   (records by other hands in the hold: {'seldon-models': 2})
+
+## 3. read 01:59:33Z, holder 44866, acquired 01:56:36Z, released 02:00:44Z (held 248 s)
+   01:56:39 release_built 7300941c7eaae06c87cb23ec0d6e83b62a30b233 
+   01:58:17 release_promoted  
+   01:58:20 release_removed  
+   01:58:27 worktree_removed c6a5772e-b456-4363-9415-66c12bf37979 
+   01:59:15 ooda_ok c6a5772e-b456-4363-9415-66c12bf37979 
+   01:59:33 <<< the consumer read the lease here
+   02:00:27 limits_tried  
+   02:00:27 artifact_updated 2c1bbd23-3fb4-4e5a-b87d-f12044170329 
+   02:00:27 artifact_state_changed 2c1bbd23-3fb4-4e5a-b87d-f12044170329 in_progress
+   02:00:28 dispatch_launched cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the 
+   02:00:40 session_identity 2c1bbd23-3fb4-4e5a-b87d-f12044170329 
+   (records by other hands in the hold: {'seldon-models': 1})
+
+## 4. read 05:09:49Z, holder 54906, acquired 05:09:05Z, released 05:10:37Z (held 92 s)
+   05:09:07 release_built 01179261520ea2b227458d958aefab7dee399c85 
+   05:09:49 <<< the consumer read the lease here
+   05:10:15 release_promoted  
+   05:10:17 release_removed  
+   05:10:23 worktree_removed 6289801f-56e6-48d1-9c13-35273cc66aee 
+   05:10:31 dispatch_recurring_class_hold  seldon
+   (records by other hands in the hold: {'cc': 1})
+
+## 5. read 05:20:59Z, holder 91106, acquired 05:20:52Z, released 05:21:05Z (held 13 s)
+   05:20:59 <<< the consumer read the lease here
+
+## 6. read 07:11:00Z, holder 48901, acquired 07:10:22Z, released 07:11:03Z (held 41 s)
+   07:11:00 <<< the consumer read the lease here
+
+## 7. read 08:06:58Z, holder 59896, acquired 08:06:53Z, released 08:07:13Z (held 20 s)
+   08:06:58 <<< the consumer read the lease here
+
+## 8. read 08:12:31Z, holder 68989, acquired 08:12:15Z, released 08:13:36Z (held 81 s)
+   08:12:17 release_built 870a633bb35cdfeeaf18792fd0c4cbe485e47f39 
+   08:12:31 <<< the consumer read the lease here
+   08:13:16 release_promoted  
+   08:13:17 release_removed  
+   08:13:23 worktree_removed 854ccc53-89a2-4ec2-ab39-83d7f2e4eb7b 
+
+8 refusals naming seldon in phase pass on 2026-12-10
