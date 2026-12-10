@@ -1,0 +1,12 @@
+{"label": "control_pilot", "step": "before", "at": "2026-12-09T23:51:50Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.922, "load1": 33.728515625, "folder": "/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/diag008_churn_jqurpb02", "subscriber": null}
+{"label": "control_pilot", "step": "after_round", "at": "2026-12-09T23:52:07Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.938, "load1": 38.017578125, "round": 1, "files": 50000, "dirs": 500, "churn_s": 15.61}
+{"label": "control_pilot", "step": "settled", "at": "2026-12-09T23:52:23Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.906, "load1": 40.79296875, "after_s": 15}
+{"label": "stuck_3", "step": "before", "at": "2026-12-09T23:52:31Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.953, "load1": 40.48876953125, "folder": "/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/diag008_churn_0w2ck1kd", "subscriber": "stuck"}
+{"label": "stuck_3", "step": "subscriber_started", "at": "2026-12-09T23:52:34Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.906, "load1": 39.248046875, "subscriber_pid": 72923}
+{"label": "stuck_3", "step": "after_round", "at": "2026-12-09T23:52:55Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.938, "load1": 39.12646484375, "round": 1, "files": 50000, "dirs": 500, "churn_s": 19.86}
+{"label": "stuck_3", "step": "after_round", "at": "2026-12-09T23:53:12Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.953, "load1": 42.357421875, "round": 2, "files": 50000, "dirs": 500, "churn_s": 16.17}
+{"label": "stuck_3", "step": "after_round", "at": "2026-12-09T23:53:28Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.891, "load1": 43.63134765625, "round": 3, "files": 50000, "dirs": 500, "churn_s": 15.49}
+{"label": "stuck_3", "step": "settled", "at": "2026-12-09T23:53:44Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.922, "load1": 42.619140625, "after_s": 15}
+{"label": "stuck_3", "step": "subscriber_killed", "at": "2026-12-09T23:53:45Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.859, "load1": 42.619140625, "subscriber_said": ["started: pid 72923, mode stuck, watching /var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/diag008_churn_0w2ck1kd", "batch 1: 32 events, 32 in all, 0 flagged dropped or must-scan", "stuck: the callback does not return from here"]}
+{"label": "stuck_3", "step": "after_kill", "at": "2026-12-09T23:53:51Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.875, "load1": 40.8876953125, "after_s": 5}
+{"label": "stuck_3", "step": "after_kill", "at": "2026-12-09T23:54:17Z", "fseventsd_pid": 337, "fseventsd_mem_mb": 4.828, "load1": 33.8515625, "after_s": 30}

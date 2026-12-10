@@ -1,0 +1,49 @@
+2026-12-09T11:58:08Z line 22650 merge_gate task 21c38a01 tier=full tests=5695 s=2236.387 outcome=fail fork=03fa52addf table=38a53fb045 budget=False files=338/338 load1=11.15->6.14 cpus=10 asleep=1472.0
+    changed: 5
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 199562 s before the fork 03fa52addf; max_age_s is 172800
+    reason: conftest: tests/conftest.py
+    failed_files: ['tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py']
+2026-12-09T13:14:34Z line 22709 merge_gate task b7498272 tier=full tests=5704 s=2575.77 outcome=pass fork=10fbb5af1c table=38a53fb045 budget=False files=338/338 load1=4.16->14.93 cpus=10 asleep=0.0
+    changed: 24
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 205925 s before the fork 10fbb5af1c; max_age_s is 172800
+2026-12-09T13:51:22Z line 22755 merge_gate task e51134eb tier=full tests=5690 s=3564.223 outcome=fail fork=5029fa30b5 table=38a53fb045 budget=False files=337/337 load1=15.8->6.88 cpus=10 asleep=0.0
+    changed: 22
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 209653 s before the fork 5029fa30b5; max_age_s is 172800
+    failed_files: ['tests/test_sel054_identity_and_controls.py']
+2026-12-09T15:15:17Z line 22801 merge_gate task a49cef90 tier=full tests=5705 s=2514.447 outcome=pass fork=be759b91f9 table=38a53fb045 budget=False files=338/338 load1=23.7->59.31 cpus=10 asleep=0.0
+    changed: 8
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 211514 s before the fork be759b91f9; max_age_s is 172800
+2026-12-09T15:20:09Z line 22808 merge_gate task 6a3b2a0e tier=full tests=5720 s=2479.305 outcome=fail fork=7645888971 table=38a53fb045 budget=False files=339/339 load1=34.92->25.45 cpus=10 asleep=0.0
+    changed: 9
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800
+    failed_files: ['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py']
+2026-12-09T16:11:27Z line 22898 merge_gate task cbbc822a tier=full tests=5719 s=1574.129 outcome=pass fork=120b800307 table=38a53fb045 budget=False files=339/339 load1=9.28->46.23 cpus=10 asleep=0.0
+    changed: 16
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 220062 s before the fork 120b800307; max_age_s is 172800
+2026-12-09T17:45:22Z line 22933 merge_gate task 0c6c975e tier=full tests=5728 s=2647.709 outcome=fail fork=8203eaa2c8 table=38a53fb045 budget=False files=340/340 load1=133.43->39.08 cpus=10 asleep=0.0
+    changed: 23
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+    failed_files: ['tests/test_sel014r_replay_overnight_chain.py', 'tests/test_sel054_identity_and_controls.py', 'tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py']
+2026-12-09T18:02:31Z line 22941 merge_gate task 44fbc98e tier=full tests=5754 s=1898.278 outcome=pass fork=8203eaa2c8 table=38a53fb045 budget=False files=340/340 load1=40.37->49.31 cpus=10 asleep=0.0
+    changed: 20
+    reason: requested: --full
+    reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+2026-12-09T22:10:56Z line 22957 scheduled task  tier=full tests=5754 s=1179.879 outcome=pass fork=899a5d73fa table= budget=False files=340/340 load1=8.84->51.18 cpus=10 asleep=0.0
+    changed: 0
+    reason: scheduled: requested: seldon gate main
+2026-12-09T23:18:45Z line 23010 stop_gate task 398f9a95 tier=scoped tests=670 s=266.569 outcome=pass fork=8194e7a902 table=899a5d73fa budget=True files=28/340 load1=36.11->71.94 cpus=10 asleep=0.0
+    changed: 44
+    reason: scoped: documents, task_records
+2026-12-09T23:39:20Z line 23042 stop_gate task 9b2e3ae0 tier=scoped tests=188 s=260.411 outcome=pass fork=76ba76009e table=899a5d73fa budget=True files=15/341 load1=8.92->15.25 cpus=10 asleep=0.0
+    changed: 16
+    reason: scoped: documents, task_records, reach
+2026-12-10T00:01:14Z line 23067 stop_gate task 6da00a59 tier=scoped tests=177 s=268.666 outcome=pass fork=8194e7a902 table=899a5d73fa budget=True files=13/341 load1=14.18->15.35 cpus=10 asleep=0.0
+    changed: 26
+    reason: scoped: documents, ledgers, task_records, reach

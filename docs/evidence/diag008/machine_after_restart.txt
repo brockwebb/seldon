@@ -1,0 +1,78 @@
+== date (UTC)
+Thu Dec 10 00:03:05 UTC 2026
+== uptime, boot time
+19:03  up  9:54, 3 users, load averages: 16.40 19.01 20.88
+{ sec = 1796825338, usec = 800614 } Wed Dec  9 09:08:58 2026
+== swap
+total = 4096.00M  used = 3036.38M  free = 1059.62M  (encrypted)
+== fseventsd (top's MEM counts compressed and swapped pages; TIME is its CPU time)
+PID  COMMAND   MEM   CMPRS TIME     #TH #PORTS
+337  fseventsd 4976K 1552K 24:06.96 14  155   
+  PID  PPID  ELAPSED    RSS
+  337     1 09:52:55  14608
+== the eight largest holders of memory
+PID    COMMAND          MEM   CMPRS TIME    
+3079   java             2454M 741M  54:02.66
+74141  python3.12       2431M 2429M 00:12.86
+75237  python3.12       2430M 2428M 00:11.68
+880    python3.12       861M  5712K 52:42.12
+73903  Claude Helper (R 651M  486M  05:56.20
+15903  python3.12       485M  0B    00:06.23
+44877  com.apple.Virtua 439M  586M  00:08.95
+6027   Google Chrome He 433M  148M  00:52.70
+== the data volume
+/dev/disk3s5       926  797        90    90% 7099636 946581160    1%   /System/Volumes/Data
+== date
+Thu Dec 10 00:03:08 UTC 2026
+== Spotlight indexing status
+/System/Volumes/Data:
+	Indexing enabled. 
+/:
+	Indexing enabled. 
+== Time Machine
+tmutil: No destinations configured.
+[Included]  /Users/brock/GitHub
+[Included]  /Users/brock/.cache
+[Excluded]  /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T
+Failed to mount backup destination, error: Error Domain=com.apple.backupd.ErrorDomain Code=17 "Failed to mount destination." UserInfo={NSLocalizedDescription=Failed to mount destination.}
+== the on-disk event log directories
+ls: /.fseventsd: No such file or directory
+drwx------  6212 root  wheel  198784 Dec  9 19:03 /System/Volumes/Data/.fseventsd
+ls: /System/Volumes/Data/.fseventsd: Permission denied
+== Spotlight metadata flags on the folders
+ls: /Users/brock/.cache/.metadata_never_index: No such file or directory
+ls: /Users/brock/GitHub/.metadata_never_index: No such file or directory
+ls: /var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T//.metadata_never_index: No such file or directory
+== processes by name that commonly hold an FSEvents stream
+  41 74108 07:24:27 624 disclaimer
+  18 15993 00:01 128048 Google
+  16 73746 07:24:34 199904 Claude
+   9 36982 01:29:47 26080 node
+   2 687 09:52:12 27184 cloudd
+   2 619 09:52:14 2096 IOUserBluetoothSerialDriver
+   2 423 09:52:56 13456 lsd
+   2 36892 01:29:51 309088 claude
+   1 96723 08:18:42 31296 Terminal
+   1 863 09:52:05 11968 com.apple.CloudDocs.iCloudDriveFileProvider
+   1 75560 10:11 7248 backupd-helper
+   1 73840 07:24:32 8272 Electron
+   1 71178 06:53:35 35376 photolibraryd
+   1 681 09:52:12 17344 bird
+   1 677 09:52:12 22464 fileproviderd
+   1 661 09:52:13 57360 Finder
+   1 623 09:52:14 2080 com.apple.AppleUserHIDDrivers
+   1 620 09:52:14 2080 com.apple.DriverKit-IOUserDockChannelSerial
+   1 618 09:52:14 38416 com.apple.DriverKit-AppleBCMWLAN
+   1 601 09:52:15 5008 com.docker.vmnetd
+   1 58433 15:31 5952 ContainerMetadataExtractor
+   1 553 09:52:53 274432 mds_stores
+   1 532 09:52:54 4688 com.apple.cmio.videodriverkithostextension
+   1 525 09:52:54 4000 com.apple.CodeSigningHelper
+   1 523 09:52:55 7328 backupd
+   1 505 09:52:55 6336 Core
+   1 48952 21:54 4816 IMTranscoderAgent
+   1 44877 01:14:30 90624 com.apple.Virtualization.VirtualMachine
+   1 416 09:52:56 6400 coreservicesd
+   1 393 09:52:56 6096 revisiond
+   1 362 09:52:56 31024 mds
+   1 22768 09:18:44 4352 chrome-native-host

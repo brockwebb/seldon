@@ -1,0 +1,42 @@
+{
+ "at": "2026-12-10T00:01:06Z",
+ "head": "a3b052d8",
+ "test_files_in_suite": 339,
+ "sample_every": 20,
+ "sample_files": [
+  "tests/test_above_band_at_registration.py",
+  "tests/test_cli_actor.py",
+  "tests/test_disp004r_cross_repo_push.py",
+  "tests/test_document_structure.py",
+  "tests/test_go.py",
+  "tests/test_merge_decision.py",
+  "tests/test_paper_qc.py",
+  "tests/test_recall001_registration.py",
+  "tests/test_sel011_registration_refuses_what_dispatch_would_refuse.py",
+  "tests/test_sel034_terminal_task_stops_session.py",
+  "tests/test_sel044_portfolio.py",
+  "tests/test_sel062_part_b.py",
+  "tests/test_sel076_part_a.py",
+  "tests/test_sel095_check_limit.py",
+  "tests/test_sel114_supervisor_lost.py",
+  "tests/test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py",
+  "tests/test_stale_decided_not_drifted.py"
+ ],
+ "workers": 2,
+ "seconds": 307.9,
+ "timed_out": false,
+ "exit": 0,
+ "junit": {
+  "tests": 472,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "left_in_basetemp": {
+  "files": 6734,
+  "dirs": 4700,
+  "symlinks": 0,
+  "bytes": 6395710
+ },
+ "pytest_last_line": "472 passed in 307.21s (0:05:07)"
+}

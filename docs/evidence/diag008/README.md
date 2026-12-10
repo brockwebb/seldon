@@ -19,6 +19,19 @@ another task's file. The store read is seldon's sealed-outside-the-tree event st
 | `kept_worktree_runs.txt`, `kept_worktree_runs.jsonl` | each blocked code task's one red test run alone in that task's own kept worktree, three times | `tools/alone_run.py`, run from each worktree |
 | `machine_memory.txt` | the machine's memory as read at 12:08 to 12:25 | commands named in the file |
 
+Added by the second launch (2026-12-09 23:45 to 2026-12-10 00:30, after the operator's restart; ADDENDUM 01):
+
+| file | what it holds | made by |
+|---|---|---|
+| `gate_records_after_restart.txt` | every `gate_run` record from 12-09 11:30 on: the whole suites after the restart, the scheduled run, the first scoped plans | `tools/with_store.py tools/gate_records.py STORE 2026-12-09T11:30` |
+| `machine_after_restart.txt` | boot time, swap, `fseventsd`'s memory and CPU time, the largest holders, then Spotlight, Time Machine and the processes that commonly subscribe to file events | `tools/machine_now.sh`, `tools/watchers.sh` |
+| `fseventsd_in_the_record.txt` | every mention of `fseventsd` in the repositories' task records and documents | `tools/mentions.py fseventsd` |
+| `file_counts_sample.json` | what a one-in-twenty sample of the suite left in its temporary root | `tools/file_counts.py` |
+| `fse_churn.jsonl` | `fseventsd`'s memory before, during and after files are made and removed, with and without a subscriber that has stopped reading | `tools/fse_churn.py`, `tools/stuck_subscriber.c` |
+
+`tools/with_store.py` runs a tool with the store's path filled in (the worktree guard refuses a command line that
+names a path under `.git/`); `tools/task_timeline.py` prints one line per store record naming a task.
+
 ## 1. The rule that makes a plan full, and the rule that would have prevented it
 
 `seldon/core/gate_reach.py` `load` (lines 274 to 303), called by `gate_plan.plan` for EVERY plan where a coverage map
@@ -146,3 +159,111 @@ Each failure is a bound in seconds that the machine did not meet. Alone on main'
   3 of 3 at load 12.6 to 16.2. The worktrees were clean afterwards.
 - `machine_memory.txt`: swap 36.35 of 36.86 GB at 12:20Z; `fseventsd` 24 GB, 23 GB of it compressed; up 68 days.
 - No whole-suite run was made on a quiet machine: none was to be had, and one more suite would have added to the load.
+
+## 8. Second launch: what the record shows after the first launch ended (12-09 12:51 on)
+
+`gate_records_after_restart.txt`; store lines in brackets.
+
+- The first launch's own merge gate was a whole suite and went red on `tests/test_sel054_identity_and_controls.py`
+  [22755, 13:51:22Z, 3,564 s, load 15.8 at its start]. The task was blocked `regate_red` and redriven at 22:49Z
+  [22961]. This launch carries the first launch's three commits (cherry-picked) and adds to them.
+- The operator restarted the machine at **2026-12-09T14:08:58Z** (`sysctl kern.boottime`).
+- Five more whole-suite merge gates ran after the restart, all `coverage_map_stale` [22801, 22808, 22898, 22933,
+  22941]; two went red on tests the first launch did not name (`test_sel171...`, then `test_sel014r...`,
+  `test_sel054...` and `test_sel184...` in one gate that started at a load of 133).
+- **SEL-208 merged at 16:11:47Z** [22903; `eb7cccf2` on main].
+- **A scheduled run on main passed at 22:10:56Z** [22957]: 5,754 tests, 1,180 s. Its reason is `scheduled: requested:
+  seldon gate main`, the words of a run started from the command line (`seldon/commands/gate.py` 171), and the pass
+  log has no `scheduled gate:` line: it was run by hand. SEL-208's rule has not yet started a run itself.
+- **The re-record ran for the first time and worked** [22959, `gate_reach_recorded`, outcome `recorded`, 343 units,
+  3,202 rows, 2,702.6 s, committed as `8194e7a9`, recorded on `899a5d73`].
+- **Every plan since is scoped and budgeted**, reading the table of `899a5d73`: DIAG-004's redrive, 670 tests, 267 s
+  [23010]; SEL-162's, 188 tests, 260 s [23042]; SEL-155's, 177 tests, 269 s [23067]. DIAG-004 and SEL-162 completed
+  [23015, 23047].
+
+## 9. `fseventsd` in the record: three large readings, two processes
+
+`fseventsd_in_the_record.txt`. The readings:
+
+| read at (UTC) | process | MEM (`top`) | its CPU time | record |
+|---|---|---|---|---|
+| 11-14 03:00 | not recorded | 9.7 GB | not recorded | squiddy `cc_tasks/2026-11-14_SQ-140_..._RESULT.md` line 293 |
+| 11-18 18:06 | pid 340, elapsed 47 d 07:16:30, so started with the boot of about 10-02 | 22 GB (20 GB compressed) | 87:46:25 | hazbrief-mcp `docs/evidence/hb202/memory_top.txt` lines 3, 21 |
+| 12-09 12:21 | pid 31576 (the machine up 68 days: the same boot, a different process) | 24 GB (23 GB compressed) | 49:36:23 | `machine_memory.txt` |
+| 12-10 00:03 | pid 337, 9.9 h after the restart | 4,976 K | 24:07 | `machine_after_restart.txt` |
+
+- "The second time" in the operator's words fits 11-18 and 12-09. The first occurrence is in the record (HB-202,
+  which told the operator that restarting the process or the machine would return the swap).
+- The process was replaced between 11-18 18:06Z and 12-09 without a restart of the machine. When is not recorded.
+  The one dated trace: on 11-18 swap fell from 28 to 30 GB to 16 to 18 GB between 18:06Z and 20:56Z (hazbrief-mcp
+  `docs/evidence/hb203/disk_account.md` lines 27 to 37, "12.2 GB more is swap given back").
+- Growth is not steady: 9.7 GB in the first 42.7 days (0.23 GB a day), then 12.3 GB in 4.6 days (2.7 GB a day). The
+  second process reached 24 GB in at most 20.8 days.
+- **Did the first occurrence follow a run of whole-suite gates?** It followed heavy suites, of other repositories:
+  11-14 was squiddy's record passes run side by side (SQ-140: "the cause is memory"), and 11-18 was hazbrief's gates
+  of about 8,000 tests at six workers on a volume that had filled (HB-202; factory DIAG-014). Seldon's reach table
+  did not exist then; seldon's own whole-suite gates were the rule before SEL-186 (12-08). So both large readings
+  came in weeks of whole suites, and so did every other week: the record cannot separate them by that.
+- Memory per hour of the process's own CPU time: 0.25 GB (pid 340) and 0.48 GB (pid 31576). At those rates pid 337
+  would hold 100 to 195 MB after 24 minutes of CPU. It holds 5 MB.
+
+## 10. What one whole-suite gate writes, and how many ran
+
+- No record holds a count: the suite removes its temporary root when it ends (`tests/pytest_basetemp.py`).
+- Measured on a sample (`file_counts_sample.json`): every 20th test file, 17 of 339, 472 tests, 308 s at 2 workers,
+  all passed, left **6,734 files and 4,700 directories** (6.4 MB) under the root. A lower bound: files a test made and
+  removed, and files outside the root, are not in it.
+- Scaled to a gate of 5,754 tests: by tests (x 12.2) 82,000 files and 57,000 directories; by test files (x 19.9)
+  134,000 and 94,000. So **at least 140,000 to 230,000 entries made and then removed by one gate**, from one sample.
+- Not in that count: each dispatched session's worktree (4,162 tracked files, made at launch and removed at merge);
+  the folders tests leave in `$TMPDIR` itself (2,166 entries there at 00:05Z: 552 `seldon-r9*`, 468 `seldon-sel172*`,
+  224 `seldon-models-probe*`); squiddy's record-pass clones (`~/.cache/squiddy/record_pass/` holds 199 folders, one
+  a commit; a finished pass's clone is removed, the one read held 4 entries).
+- **Gates between 12-09 03:06 and 13:00Z:** seldon 11 whole suites started (9 ended before 12:00; `gate_records.txt`
+  and `gate_records_after_restart.txt`), about 63,000 tests, so 1.5 to 2.5 million entries made and removed. Factory:
+  6 merge gates of 2,632 to 2,668 tests (`machine_load.txt`). Squiddy: one kit pass throughout.
+- **After the restart, to 12-10 00:03Z:** seldon 6 whole suites [22801 to 22957] and the re-record, which ran every
+  test file once more. `fseventsd` at 5 MB.
+
+## 11. Two experiments (`fse_churn.jsonl`), on macOS 26.5.2, `fseventsd` pid 337
+
+`tools/fse_churn.py` makes 50,000 files in 500 directories under a private folder in `$TMPDIR` and removes them (one
+round), and reads `fseventsd`'s MEM around each round.
+
+| run | subscriber | files made and removed | MEM before | after each round | 15 s later | after the subscriber is killed |
+|---|---|---|---|---|---|---|
+| `control_pilot` | none of this session's | 50,000 | 4.922 MB | 4.938 | 4.906 | |
+| `stuck_3` | `tools/stuck_subscriber.c`: one stream on the folder, per-file events, no latency; its callback took the first batch (32 events) and never returned | 150,000 | 4.953 MB | 4.938, 4.953, 4.891 | 4.922 | 4.875 (5 s), 4.828 (30 s) |
+
+- **Files made and removed do not grow it** (the control, and section 10's six gates).
+- **A subscriber that has stopped reading does not grow it, in this form.** The coordinator's hypothesis is refuted
+  for one stuck stream and 150,000 files. Not tested: many streams, a stream asking for history from an old event
+  id, a subscriber stuck for days, a process weeks old, a full volume.
+- Apple's header for the interface says the same of the design: when buffering fails, events are coalesced or dropped
+  and the subscriber is told to scan again (`FSEvents.h` in the macOS 26.5 SDK, lines 385 to 414:
+  `kFSEventStreamEventFlagMustScanSubDirs`, `kFSEventStreamEventFlagUserDropped`,
+  `kFSEventStreamEventFlagKernelDropped`).
+
+## 12. Who subscribes, and what could not be read
+
+`machine_after_restart.txt`:
+
+- Spotlight indexing is enabled on the data volume; none of `~/GitHub`, `~/.cache`, `$TMPDIR` carries a
+  `.metadata_never_index` mark. (Spotlight's privacy list is root-only and was not read.)
+- Time Machine has no destination configured. `~/GitHub` and `~/.cache` are not excluded; `$TMPDIR` is.
+- No git file monitor (`core.fsmonitor` unset; no `fsmonitor--daemon`, `watchman` or `fswatch` process).
+- Running, and of a kind that opens file-event streams: Spotlight (`mds`, `mds_stores`), Finder, iCloud Drive
+  (`bird`, `fileproviderd`, `cloudd`), `revisiond`, Claude Desktop (16 processes), Claude Code sessions (6 `claude`,
+  11 `node`), Chrome, one `com.apple.Virtualization` machine.
+- Docker Desktop's virtual machine was running on 11-18 (hazbrief `memory_top.txt`: 3.4 GB) and is not now (only
+  `com.docker.vmnetd`). Whether it ran on 12-09 before the restart is not in `machine_memory.txt`'s fourteen rows.
+- `/System/Volumes/Data/.fseventsd` (the on-disk event log) holds 5,839 entries; its contents are root-only.
+
+Not readable from this session:
+
+- which process actually holds a stream on which folder (root: `lsof -p`, `fs_usage`);
+- the system log: `log show` answers "Could not open local log store: Operation not permitted";
+- the system's diagnostic reports (`/Library/Logs/DiagnosticReports`: permission denied);
+- anything published on the web, or held in Wintermute: the task's `Network: none` is held at the tool gate and the
+  one call tried (Wintermute's search) was refused and recorded as `network_refused`. To read what Apple and others
+  have published, a task's header has to allow it.
