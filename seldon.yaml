@@ -374,6 +374,13 @@ dispatch:
     # R36. Basis: the full suite's median over its last 19 recorded runs is 1,680 s (Part A). A scoped gate over 600 s
     # (about a third of that) means the slices select too much for the scoped tier to be worth having.
     warn_seconds: 600
+    # SEL-214 (AD-034 ADDENDUM 40): a red merge gate's failed files run alone on the merged tip and on main's base before
+    # the block; the class is read from the pair. 300 s per run: the replay's slowest finished run was 247 s under load
+    # 60 to 85, and a worst pair of 600 s stays inside a quarter of the median red gate (662 s). test_command defaults
+    # to test_command above. Switched on by SEL-226 after the promoted release carried SEL-214's e95cb88b; its
+    # hypothesis is docs/evidence/red_alone_switch_on/prediction.md.
+    red_alone:
+      timeout_s: 300
     # SEL-174R (AD-034 ADDENDUM 34, R56 to R59): the merge gate runs the always-run set and the rest of the selected
     # tests up to `seconds` (reach-table unit seconds); the scheduled run on main runs the rest. Range 0 to 18,682
     # (the long run's natural limits, floored and capped by the suite); 9,098 is the long run's centre line
