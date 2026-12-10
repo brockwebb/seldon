@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import fcntl
 import shutil
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 import click
@@ -63,6 +63,14 @@ NAMED_FILES_CAP = 10
 #: `record`, saying whether the reach table was re-recorded and committed, and if not, why.
 EVENT_REACH_RECORDED = "gate_reach_recorded"
 REACH_RECORDED, REACH_CURRENT, REACH_NOT_RECORDED = "recorded", "current", "not_recorded"
+#: SEL-218 (AD-037 ADDENDUM 16, Amendment 16.1 of AD-037-R17): the `gate.call_site` the pass lease names while the
+#: re-record's recorder runs. The recording writes only its scratch directory (gitignored runtime state no consumer
+#: reads), so the lease is in the `gate` phase for it, as for the gate it follows; only the table's copy into the
+#: primary and its commit are in `pass`.
+CALL_SITE_REACH_RECORD = "reach_record"
+#: The recorder's own progress log in its scratch directory (`gate_reach.record`), which `seldon dispatch status` and a
+#: consumer's refusal read for the recording's progress (AD-037-R20).
+REACH_PROGRESS_LOG = "progress.log"
 
 
 def _append(project_dir: Path, ev: dict) -> None:
@@ -87,14 +95,19 @@ def budget_records(project_dir: Path, gcfg: dict, events: list, scheduled: dict,
     return {"escapes": len(got), "reading": reading}
 
 
-def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str) -> dict | None:
+def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phase=None) -> dict | None:
     """SEL-175 (AD-034 ADDENDUM 33): after a passing scheduled gate, re-record the reach table in the same checkout of
     main's head and commit it on the primary as its own record commit. None when the project's coverage map declares
     no `record`. Otherwise `{outcome, commit, table, ...}`: `current` when the table on the checkout already records
     this commit, `recorded` (with `table_commit`, the record commit's sha, or `committed: False` and the reason) or
     `not_recorded` with `reason` (a ceiling, a unit that failed after its retries, a recorder that cannot start). Never
-    raises for what the recording finds: the gate's record is already made, and the plans name a stale table."""
+    raises for what the recording finds: the gate's record is already made, and the plans name a stale table.
+
+    SEL-218 (AD-037 ADDENDUM 16): `phase(log)` is a context manager the recording and the table's build run inside
+    (`run_scheduled` passes the gate phase's mark, with the recorder's progress log); the copy into the primary and the
+    commit run after it, in the phase the caller holds. None runs everything as the caller holds it."""
     from seldon.core import gate_reach as GR
+    phase = phase or (lambda log: nullcontext())
 
     cmap = gcfg.get("coverage_map")
     if not cmap or "record" not in cmap:
@@ -121,29 +134,32 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str) -> dict
             if d.is_dir() and d.name != run_dir.name:
                 shutil.rmtree(d)
     out["scratch"] = D.config_rel(project_dir, run_dir)
-    try:
-        got = GR.record(wt, run_dir, rcfg, cmap["copies"], primary=project_dir, env_primary=project_dir,
-                        say=click.echo)
-    except GR.RecordError as exc:
-        out["reason"] = f"recorder: {exc}"[:500]
-        return out
-    out.update({"units": len(got["units"]), "ran": got["ran"], "failures": got["failures"], "wall_s": got["wall_s"],
-                "recorder": got["recorder"], "pilot": got["pilot"],
-                # Test files whose tests still failed after the retries: their rows stand (a failing test records less
-                # than its file reaches), named here so a person can see which rows are short.
-                "failing_tests": got["failing_tests"]})
-    if got["ceiling"]:
-        out["reason"] = f"wall_ceiling_s: the recording crossed {rcfg['wall_ceiling_s']} s; the partial checkpoint is kept"
-        return out
     built = run_dir / "reach_table.json.gz"
-    try:
-        table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=got["units"], commit=got["commit"],
-                                         rcfg=rcfg, copies=cmap["copies"],
-                                         source=f"R38's scheduled run (seldon.core.gate_reach.record, row format "
-                                                f"{GR.ROW_FORMAT}) on {main_sha[:12]}")
-    except GR.RecordError as exc:
-        out["reason"] = f"table: {exc}"[:500]
-        return out
+    # SEL-218: everything up to the table's copy writes only `run_dir` (and the recorder's units run in `wt`).
+    with phase(run_dir / REACH_PROGRESS_LOG):
+        try:
+            got = GR.record(wt, run_dir, rcfg, cmap["copies"], primary=project_dir, env_primary=project_dir,
+                            say=click.echo)
+        except GR.RecordError as exc:
+            out["reason"] = f"recorder: {exc}"[:500]
+            return out
+        out.update({"units": len(got["units"]), "ran": got["ran"], "failures": got["failures"],
+                    "wall_s": got["wall_s"], "recorder": got["recorder"], "pilot": got["pilot"],
+                    # Test files whose tests still failed after the retries: their rows stand (a failing test records
+                    # less than its file reaches), named here so a person can see which rows are short.
+                    "failing_tests": got["failing_tests"]})
+        if got["ceiling"]:
+            out["reason"] = (f"wall_ceiling_s: the recording crossed {rcfg['wall_ceiling_s']} s; the partial "
+                             f"checkpoint is kept")
+            return out
+        try:
+            table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=got["units"], commit=got["commit"],
+                                             rcfg=rcfg, copies=cmap["copies"],
+                                             source=f"R38's scheduled run (seldon.core.gate_reach.record, row format "
+                                                    f"{GR.ROW_FORMAT}) on {main_sha[:12]}")
+        except GR.RecordError as exc:
+            out["reason"] = f"table: {exc}"[:500]
+            return out
     dest = Path(project_dir) / cmap["table"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(built, dest)
@@ -297,7 +313,10 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             reach = None
             if result["ok"]:
                 try:
-                    reach = record_reach(project_dir, wt, gcfg, main_sha)
+                    # SEL-218 (AD-037 ADDENDUM 16): the recording is marked as the gate is; before, the lease read
+                    # `pass` for all of it (2,702.6 s on 2026-12-09) and refused every consumer's pass meanwhile.
+                    reach = record_reach(project_dir, wt, gcfg, main_sha, phase=lambda progress: W._gate_phase(
+                        project_dir, cfg, CALL_SITE_REACH_RECORD, progress, None))
                 except Exception as exc:  # noqa: BLE001 -- recorded below and printed: the gate's record must still land
                     reach = {"commit": main_sha, "outcome": REACH_NOT_RECORDED,
                              "reason": f"{type(exc).__name__}: {exc}"[:500]}
