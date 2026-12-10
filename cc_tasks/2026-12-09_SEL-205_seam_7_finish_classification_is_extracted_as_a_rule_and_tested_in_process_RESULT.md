@@ -85,6 +85,20 @@ them. `launch_failed` (3) is decided before the cascade and stays in `finish_ses
 merge-decision rows now name `core/finish_rule.py`, `core/gate_record_rule.py` and `core/merge_rule.py`, each marked
 landed with its task. The `interruption.py` module row says the finish rule reads it.
 
+## Replayed (ADDENDUM 02)
+
+- Confirmed on main before acting: `git log --oneline main -- seldon/core/finish_rule.py tests/test_finish_rule.py`
+  lists `e78fcaa6` and `f319112c`, and the RESULT on main (`3f60ac0e`) has its "Resumed (ADDENDUM 01)" section.
+  Nothing was rebuilt, and no measurement was re-run.
+- `seldon dispatch part-complete --part A` was run again in this launch (`worktree-ticklish-yawning-candy`), and
+  passed its check: "Part A: planned share 0.3, tokens so far 53380, wall 26.4s". Part B was not recorded again: the
+  merging launch's B (17:29:22Z) counts, because its finish landed.
+- Part A was recorded again only because the earlier record (14:03:07Z) was on `worktree-serialized-forging-koala`,
+  a branch the rule does not read as landed: its commit reached main as the cherry-pick `21f56f37`, so the branch is
+  not an ancestor of main (`parts_reading`).
+- **This second record's 53,380 tokens are this replay's, not Part A's work.** A Part CPI reading should not add them
+  to Part A; Part A's work is the 14:03:07Z record.
+
 ## Checks
 
 - `test -f docs/evidence/sel205/prediction.md`: passes.
