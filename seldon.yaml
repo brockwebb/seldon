@@ -132,7 +132,9 @@ prior_art:
     # BM25's textbook parameters (Robertson and Zaragoza 2009), untuned: ranking only orders the
     # print-out and R5's top 20; verification is by membership.
     bm25: {k1: 1.2, b: 0.75}
-  library:
+  # The graph arm's block (AD-036-R61): `library` before SEL-201 renamed the arm, switched here by SEL-202R once the
+  # current and previous releases both read `graphs`. Squiddy's graph named `library` below is squiddy's name and stays.
+  graphs:
     # The graphs whose built indexes `search` serves (DN-025 R-110), searched together, each receipted on its own
     # (AD-036-R21): squiddy's library (the works cited in the operator's Claude conversations) FIRST, because a receipt
     # naming no graph is verified in the first one listed and every receipt before R21 named none; then Seldon's
@@ -146,7 +148,7 @@ prior_art:
     graph:
       - ../squiddy/graphs/library
       - graphs/seldon-biblio
-    # Documents returned per library query; a receipt's rows must be among them. The served
+    # Documents returned per graph-arm query; a receipt's rows must be among them. The served
     # verb's default is 10; 20 matches the internal arm's top 20.
     k: 20
     # AD-036-R19 (SEL-029): a receipt whose release cannot be rebuilt passes `pass (superseded)` when a carried

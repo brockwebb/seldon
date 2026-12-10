@@ -1,0 +1,11 @@
+# SEL-202R premises, re-checked by hand 2026-12-10T04:03:05Z
+$ readlink /Users/brock/.seldon/releases/current
+6b9491d7ac9e942c813c8e5005c49f676628cec9
+$ grep -n "def graphs_block" /Users/brock/.seldon/releases/current/seldon/core/prior_art.py
+220:def graphs_block(block: dict, where: str) -> dict:
+exit=0
+$ readlink /Users/brock/.seldon/releases/previous
+e25389926d47d9f9df7f2591b383858a104555a8
+$ grep -n "def graphs_block" /Users/brock/.seldon/releases/previous/seldon/core/prior_art.py
+220:def graphs_block(block: dict, where: str) -> dict:
+exit=0
