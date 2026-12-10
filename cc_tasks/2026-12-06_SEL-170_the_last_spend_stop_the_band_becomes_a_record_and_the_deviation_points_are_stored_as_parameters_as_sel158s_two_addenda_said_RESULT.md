@@ -331,4 +331,6 @@ Registration prints it, and the author's Spend stands (ADDENDUM 02 item 3 below)
   re-recording equals the pre-change fixture once those keys and SEL-170's control rows are removed
   (`docs/evidence/sel170/transcript_check.py` prints `True`; a planted rename prints `False`).
 - **Pyflakes gate:** passed.
-- **Whole suite:** SUITE_LINE
+- **Whole suite** (`python -m dotenv -f .env run -- env PYTHONPATH=<worktree> python -m pytest tests/ -q -n 6`, run on
+  `fa4600bf`): 5,915 passed, 8 skipped, in 35 min 24 s, `EXIT=0` (`docs/evidence/sel170/suite.txt`). The later
+  commits change only a `seldon.yaml` comment, this RESULT and the evidence.
