@@ -14,18 +14,53 @@ The replay on the built rule confirmed all three predictions (`docs/evidence/sel
 
 The decision is AD-037 ADDENDUM 15 (new ruling AD-037-R36, amending R6 (c)), written in Part A.
 
-**Date:** 2026-12-09. **Task:** `cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md` and its ADDENDUM 01 (resume after the operator's restart; applied, see "Resumed").
+**Date:** 2026-12-09. **Task:** `cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md` and its ADDENDA 01 (resume after the operator's restart; see "Resumed"), 02 (the merge gate was red; see "Gate red") and 03 (Parts recorded again; see "Recorded again").
 **Recall used:** none. The hits (SEL-203, DIAG-003's kept worktree, SEL-158, DESK-002R, SQ-019, SEL-183, SEL-144, SEL-111) were read by title and reason. SEL-158 and DIAG-003's evidence came in through the task file and Part A's `prior_art.md`, not through recall.
-**Spend:** Part A 188,935 tokens at its `part_complete` (the earlier session); Part B 147,618 tokens at its `part_complete` in this session (est. 0.6M for the task), wall 948.4 s to Part B.
+**Spend:** Part A 188,935 tokens at its `part_complete` (the earlier session); Part B 147,618 tokens at its `part_complete` in the second launch (est. 0.6M for the task), wall 948.4 s to Part B; Part C at 16:56:39Z in the same launch. The third launch (ADDENDA 02 and 03) re-recorded A, B and C at 76,365 tokens.
 
 **Failure class:** kind:huddle:cpi | seen before: 6 (seldon:DISP-c7, seldon:DESK-002R, squiddy:SQ-019, factory:FAC-49, factory:FAC-163, seldon:SEL-183) | cause: station c divides the shares of only the Parts written before a Part by the session's whole token count since launch, so a first Part carries the launch's reading-in and every Part recorded with it, and it takes the reading only when an inspection happens to run after the Stop gate's record, by when the session that could state a cause is ending or gone (record: seldon/core/stations.py:2164-2200 and docs/evidence/diag003/readings_recomputed.txt) | change: removes the cause | sfv: none (a rule that computes a reading from the wrong denominator; no state was lost, drifted, injected or superseded)
 
 ## Resumed (ADDENDUM 01)
 
-This launch got a fresh worktree on `8203eaa2` (main) without Part A. I cherry-picked the six commits of
+The second launch got a fresh worktree on `8203eaa2` (main) without Part A. I cherry-picked the six commits of
 `main..worktree-sprightly-noodling-leaf` in order, and all six applied cleanly: `9ddfe4d8`, `2897945c`, `fe076eff`,
-`21e519d3`, `abe99927`, `c7da1916`. They are `41d1c5fb` to `963a00f4` here. Part B started from `963a00f4`, the
-cherry-picked `c7da1916`. Part A was not redone, and `part-complete --part A` was not run again.
+`21e519d3`, `abe99927`, `c7da1916`. They were `41d1c5fb` to `963a00f4` on `worktree-synthetic-sparking-abelson`.
+Part B started from `963a00f4`, the cherry-picked `c7da1916`. Part A was not redone, and `part-complete --part A` was
+not run again in that launch.
+
+## Gate red (ADDENDUM 02)
+
+This launch (third) got a fresh worktree on main `10815dab`, without the second launch's work. I cherry-picked the
+eight commits of `main..worktree-synthetic-sparking-abelson` in order (`41d1c5fb` … `e538e5b2`); all applied cleanly
+and are `a2ae8d8e` to `756320bf` here. The fix started from `756320bf` (the cherry-picked `e538e5b2`). Parts A to C
+were not redone.
+
+- **`test_sel014r_replay_overnight_chain.py`: this branch's, fixed.** Alone on `756320bf` it failed with
+  `DispatchConfigError: dispatch.stations.cpi_huddle_below is withdrawn by SEL-204`: the replay loads each older
+  commit's `seldon.yaml` under today's code. The replay now pops `stations.WITHDRAWN_KEYS` from each older
+  `dispatch.stations` block, beside the existing `recall` pop, with a comment saying why. The refusal of a live config
+  is unchanged. Alone after the fix: 2 passed. The file is outside the Touches header (recorded as undeclared).
+- **`test_sel054` and `test_sel184`: not this branch's.** Run alone three times each on this branch and on base
+  `8203eaa2` (detached `/tmp` worktree, removed): 12 of 12 green, at loads 15.7 to 26.9
+  (`docs/evidence/sel204/regate_red_reproduction.md`). Neither file was changed. Their red also happens without this
+  branch's work: gate_run `0c9fee86` (this task, full tier, load 8 rising to 39) and task `e51134eb`'s gate at
+  2026-12-09T13:51:22Z (`worktree-twinkly-herding-teacup`, without SEL-204). The next check-in should file it against
+  the real guard probe under the whole-suite gate, not against SEL-204.
+- **Touched tests on the rebased build:** the SEL-204 file, `test_dispatch_milestone`, `test_qc_chart`,
+  `test_sel065_seven_filings`, `test_disp001r_stations`, `test_friction001_stations_tree` and
+  `test_sel014r_replay_overnight_chain`: 71 passed.
+
+**Failure class:** test:seldon:tests/test_sel014r_replay_overnight_chain.py | seen before: 2 (seldon:DIAG-008, seldon:SEL-204) | cause: the replay loads each older commit's seldon.yaml under today's code, and SEL-204 withdrew dispatch.stations.cpi_huddle_below, which today's loader refuses by name, so every older config with the key raised DispatchConfigError (record: seldon/core/stations.py:184-212 WITHDRAWN_KEYS; logs/dispatch/2026-12-09_SEL-204_…gate.log lines 300-345, gate_run 0c9fee86) | change: removes the cause
+
+## Recorded again (ADDENDUM 03)
+
+`git merge-base --is-ancestor` exited 1 for both recording branches (`worktree-sprightly-noodling-leaf` for A,
+`worktree-synthetic-sparking-abelson` for B and C): their commits came into this branch as cherry-picks, so those
+launches' `part_complete` records will not count at the merge. I ran `seldon dispatch part-complete` for A, B and C
+in this launch (records `0c6c975e` A, B, C, each at 76,365 tokens, wall 999.9 s to 1,010.1 s). Those tokens are this
+launch's work (cherry-picks, the ADDENDUM 02 fix and its twelve probe runs), not the Parts' own work, so a Part CPI
+reading must not add them to the Parts. The Parts' own readings are the earlier ones: A 188,935, B 147,618 tokens.
+All three were recorded at one token count, the case AD-037-R36's status-date rule reads as one reading.
 
 ## Part A (the earlier session, cherry-picked)
 
