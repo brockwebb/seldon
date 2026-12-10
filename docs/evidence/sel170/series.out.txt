@@ -1,0 +1,42 @@
+repositories: ['aacps-ai-policy', 'ai-readiness-kg', 'arnold', 'critical-thinking-ai', 'factory', 'hazbrief-mcp', 'icsp_notebook', 'seldon', 'squiddy']; unread: []
+rows: 1694; earliest 2026-09-16T05:04:44.881643Z; latest 2026-12-10T02:39:59.359734Z
+by source: {'reconstructed': 1551, 'recorded': 143}
+by repository: {'ai-readiness-kg': 86, 'squiddy': 169, 'seldon': 298, 'hazbrief-mcp': 198, 'factory': 782, 'critical-thinking-ai': 152, 'aacps-ai-policy': 9}
+no ratio, by why: {has a ratio: 1560, no_actual: 12, no_estimate: 90, zero_estimate: 32}
+launches with no finish (a session that ended without a row), per repository:
+  aacps-ai-policy: 9 launches, 0 with no finish: {}
+  ai-readiness-kg: 86 launches, 0 with no finish: {}
+  arnold: 0 launches, 0 with no finish: {}
+  critical-thinking-ai: 151 launches, 1 with no finish: {'no finish record (in flight, or the holder ended without one)': 1}
+  factory: 782 launches, 2 with no finish: {'no finish record (in flight, or the holder ended without one)': 2}
+  hazbrief-mcp: 198 launches, 0 with no finish: {}
+  icsp_notebook: 0 launches, 0 with no finish: {}
+  seldon: 293 launches, 2 with no finish: {'no finish record (in flight, or the holder ended without one)': 2}
+  squiddy: 171 launches, 2 with no finish: {'no finish record (in flight, or the holder ended without one)': 2}
+
+XmR on ln(actual/estimate), finish order (multiples of the estimate):
+  overall {"n": 1560, "centre_mult": 0.3959, "mr_bar": 0.7007, "sigma_log": 0.6212, "ucl_mult": 2.5523, "lcl_mult": 0.0614, "above_ucl": 11, "below_lcl": 23, "kill_10_in_sigma": 5.2, "mr_ucl_log": 2.2898}
+  CTAI {"n": 109, "centre_mult": 0.3969, "mr_bar": 0.6731, "sigma_log": 0.5967, "ucl_mult": 2.3777, "lcl_mult": 0.0663, "above_ucl": 2, "below_lcl": 2, "kill_10_in_sigma": 5.41, "mr_ucl_log": 2.1996}
+  DIAG {"n": 34, "centre_mult": 0.6224, "mr_bar": 0.2879, "sigma_log": 0.2552, "ucl_mult": 1.3386, "lcl_mult": 0.2894, "above_ucl": 0, "below_lcl": 2, "kill_10_in_sigma": 10.88, "mr_ucl_log": 0.9409}
+  FAC {"n": 359, "centre_mult": 0.3597, "mr_bar": 0.6127, "sigma_log": 0.5432, "ucl_mult": 1.835, "lcl_mult": 0.0705, "above_ucl": 7, "below_lcl": 2, "kill_10_in_sigma": 6.12, "mr_ucl_log": 2.0022}
+  HB {"n": 161, "centre_mult": 0.2554, "mr_bar": 0.6824, "sigma_log": 0.6049, "ucl_mult": 1.5682, "lcl_mult": 0.0416, "above_ucl": 4, "below_lcl": 4, "kill_10_in_sigma": 6.06, "mr_ucl_log": 2.23}
+  OODA {"n": 373, "centre_mult": 0.5811, "mr_bar": 0.2754, "sigma_log": 0.2441, "ucl_mult": 1.2087, "lcl_mult": 0.2794, "above_ucl": 6, "below_lcl": 27, "kill_10_in_sigma": 11.66, "mr_ucl_log": 0.8999}
+  REVIEW {"n": 64, "centre_mult": 0.312, "mr_bar": 0.3482, "sigma_log": 0.3087, "ucl_mult": 0.7877, "lcl_mult": 0.1236, "above_ucl": 1, "below_lcl": 3, "kill_10_in_sigma": 11.23, "mr_ucl_log": 1.1381}
+  SEL {"n": 220, "centre_mult": 0.3442, "mr_bar": 0.6465, "sigma_log": 0.5731, "ucl_mult": 1.921, "lcl_mult": 0.0617, "above_ucl": 4, "below_lcl": 6, "kill_10_in_sigma": 5.88, "mr_ucl_log": 2.1127}
+  SQ {"n": 125, "centre_mult": 0.3952, "mr_bar": 0.4007, "sigma_log": 0.3552, "ucl_mult": 1.1473, "lcl_mult": 0.1362, "above_ucl": 4, "below_lcl": 1, "kill_10_in_sigma": 9.1, "mr_ucl_log": 1.3094}
+  unnumbered {"n": 77, "centre_mult": 0.2975, "mr_bar": 0.364, "sigma_log": 0.3227, "ucl_mult": 0.7834, "lcl_mult": 0.113, "above_ucl": 3, "below_lcl": 2, "kill_10_in_sigma": 10.89, "mr_ucl_log": 1.1896}
+
+rows past 10 times their estimate:
+  factory cc_tasks/2026-11-29_FAC-92_critical_thinking_ai_ctai_028_the_hive_the_grant_premise_and_review_ar.md estimate 10000 actual 118170 ratio 11.817 outcome hard_stopped hard_stop ['spend_ceiling'] finished 2026-11-29T13:48:08.520374Z source reconstructed
+
+the ten largest ratios:
+    11.817 factory cc_tasks/2026-11-29_FAC-92_critical_thinking_ai_ctai_028_the_hive_the_grant_premise_and_review_ar.md outcome hard_stopped (reconstructed)
+    6.0893 seldon cc_tasks/2026-11-27_SEL-059_squiddy_sq_155_init_check_counts_passage_passageof_and_a_declared_rows.md outcome merged (reconstructed)
+    5.1864 factory cc_tasks/2026-11-27_FAC-56_squiddy_sq_155_the_hive_and_the_seldon_sessions_grant_premise_are_decl.md outcome merged (reconstructed)
+    4.8758 seldon cc_tasks/2026-11-28_SEL-064_squiddy_sq_156_search_says_whether_its_release_is_sealed_and_a_cited_p.md outcome merged (reconstructed)
+    3.5044 seldon cc_tasks/2026-12-08_SEL-188R_every_scaffold_test_is_classed_as_rule_or_wiring_and_the_whole_migration_is_sized_writing_only_its_own_evidence.md outcome hard_stopped (recorded)
+    3.3679 critical-thinking-ai cc_tasks/2026-11-28_CTAI-022_squiddy_sq_156_a_text_held_under_the_archive_parses_without_its_checko.md outcome hard_stopped (reconstructed)
+    3.1935 hazbrief-mcp cc_tasks/2026-11-27_HB-243_squiddy_sq_155_an_existing_vocabulary_entry_gains_sha256_bytes_and_ver.md outcome merged (reconstructed)
+    3.1854 factory cc_tasks/2026-11-27_FAC-54_squiddy_sq_153_the_library_s_served_release_is_reproducible_and_squidd.md outcome merged (reconstructed)
+    3.0358 critical-thinking-ai cc_tasks/2026-11-30_CTAI-043_squiddy_sq_162_held_copies_attach_with_no_network_a_text_layer_pdf_may.md outcome hard_stopped (reconstructed)
+    2.9879 factory cc_tasks/2026-11-30_FAC-128_squiddy_sq_161_kit_changed_fires_only_when_a_graph_s_render_would_diff.md outcome merged (reconstructed)

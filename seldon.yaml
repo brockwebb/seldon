@@ -561,10 +561,12 @@ dispatch:
     first_article_polls: 3
     reap_after_intervals: 1
     # SEL-158 (factory F-079): where the LOOK is taken, not where a session is stopped. A session whose tokens pass
-    # its estimate times this writes one `spend_estimate_passed` (estimate, tokens, ratio, class), rings `notify`,
-    # and runs on; the one hard spend stop is the band (`standing_band_ref` above), reason `band`. The key keeps its
-    # name because the launch record and the controls' fingerprint read it. Inherited, no measured basis: every
-    # QC/SQ task's stop condition was the estimate plus 20 percent.
+    # its estimate times this writes one `spend_estimate_passed` (estimate, tokens, ratio, class) and runs on.
+    # SEL-170: it rings nobody, and the band (`standing_band_ref` above) stops nothing either: passing it is one
+    # `spend_point_passed` record, as passing `qc.spend_points`' sd2 and sd3 is. The one spend stop is the code's
+    # `spend_kill_multiple`, absent here, so off. The key keeps its name because the launch record and the controls'
+    # fingerprint read it. Inherited, no measured basis: every QC/SQ task's stop condition was the estimate plus 20
+    # percent.
     spend_ceiling_factor: 1.2
     # SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): a launch premise that has waited this long
     # (from the later of its first record and the date it names) becomes a false premise with its Issue. Airflow's
