@@ -3555,10 +3555,25 @@ def _compensate_discard(project_dir, driver, database, domain_config, session_id
 
 def commit_paths_on_main(project_dir: Path, paths: list, message: str) -> dict:
     """Commit `paths` alone on the primary checkout through its hooks. `{committed, commit}` or `{committed: False,
-    reason, stderr}`, shown on stderr: an uncommitted evidence file is c7 dirt the next pass names, never silent."""
-    added = WT.git(project_dir, "add", "--", *paths)
-    done = added if added.returncode != 0 else WT.git(project_dir, "commit", "-q", "-m", message, "--", *paths)
+    reason, stderr}`, shown on stderr: an uncommitted evidence file is c7 dirt the next pass names, never silent.
+
+    SEL-206: the add, the commit and the unstage after a refused commit each run through `filing.git_index_waiting`
+    with the project's `filings.index_lock_wait_s`, as `dispatch.commit_paths` does since SEL-153: a write refused only
+    because another git writer holds `index.lock` is tried again, backing off, up to that bound; any other failure (a
+    hook's refusal) returns at once. Before this, a held index failed the commit at once and left the file STAGED,
+    which c7 refuses as edited (DIAG-004 E5, factory 2026-12-05, 653 s). The filing lock is not taken (held ~65 s)."""
+    from seldon.core import filing as F   # here, as `dispatch.commit_paths` imports it: `filing` imports `dispatch`
+    wait_s = F.settings(D._project_config(project_dir))["index_lock_wait_s"]
+
+    def run(*args: str):
+        return F.git_index_waiting(project_dir, *args, wait_s=wait_s, git=WT.git)
+
+    added = run("add", "--", *paths)
+    done = added if added.returncode != 0 else run("commit", "-q", "-m", message, "--", *paths)
     if done.returncode != 0:
+        if added.returncode == 0:
+            # Leave the index as it was found: a staged evidence file is what the reconciler refuses as edited.
+            run("reset", "-q", "--", *paths)
         err = (done.stderr or done.stdout).strip()
         click.echo(f"evidence: {', '.join(paths)} NOT committed: {err[-300:]}", err=True)
         return {"committed": False, "commit": None, "reason": "git_failed", "stderr": err[-500:]}
