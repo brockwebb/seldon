@@ -145,4 +145,5 @@ promoted release:
 
 ## Spend
 
-Estimate 0.8M tokens. The actual is recorded below from `part_complete`.
+Estimate 0.8M tokens. Actual at Part A's `part_complete`: 270,877 tokens and 1,402 s of wall time, 0.34 of the
+estimate.
