@@ -1,0 +1,40 @@
+reads 99 seconds 668.8 median 6.8242 min 3.549 max 10.0592 errors 0
+records n: Counter({355: 54, 356: 45})
+
+by call path:
+   18 qc.py:479:parallel_opted_in < dispatch.py:3822:parallel_hold < dispatch.py:995:dispatch_status
+   18 dispatch.py:3827:parallel_hold < dispatch.py:995:dispatch_status
+   15 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch_worktree.py:3817:sweep
+   10 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch_worktree.py:1163:dispatch_supervise
+    9 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch.py:1120:_dispatch_once
+    8 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch_worktree.py:3899:sweep_stale_kept
+    3 qc.py:479:parallel_opted_in
+    3 qc.py:479:parallel_opted_in < dispatch.py:2236:_pass < dispatch.py:1241:_dispatch_once
+    3 qc.py:479:parallel_opted_in < dispatch.py:3822:parallel_hold < dispatch.py:2221:_held_to_one_lane
+    3 dispatch.py:3827:parallel_hold < dispatch.py:2221:_held_to_one_lane < dispatch.py:2247:_pass
+    2 dispatch.py:3827:parallel_hold
+    2 dispatch.py:2222:_held_to_one_lane < dispatch.py:2247:_pass < dispatch.py:1241:_dispatch_once
+    1 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch.py:436:_survey
+    1 dispatch.py:3871:concurrency_state < dispatch.py:998:dispatch_status
+    1 optimistic.py:123:load_settings < dispatch.py:1399:load_dispatch_config < dispatch.py:2352:commit_journal_append
+    1 qc.py:479:parallel_opted_in < dispatch.py:2236:_pass
+    1 dispatch.py:2222:_held_to_one_lane < dispatch.py:2247:_pass
+
+by test file:
+   26   183.3s tests/test_sel098_kept_hold.py
+   19   111.5s tests/test_sel098_optimistic_launch.py
+   10    83.5s tests/test_dispatch_launch.py
+   10    74.8s tests/test_sel062_part_b.py
+    7    57.6s tests/test_dispatch_parallel_held.py
+    9    37.4s tests/test_sel113_held_to_one_lane.py
+    3    24.8s tests/test_sel065_seven_filings.py
+    4    24.8s tests/test_cadence_pass.py
+    4    21.8s tests/test_sel043_environment_window.py
+    2    19.0s tests/test_sel052_status_json_stdout.py
+    2    13.3s tests/test_sel018_relative_dispatch_paths.py
+    2    10.1s tests/test_dispatch_premises.py
+    1     6.9s tests/test_sel075_parallel_ruling.py
+
+processes: 16  reads per (process, test): [(1, 8), (2, 21), (4, 3), (5, 2), (6, 3), (9, 1)]
+in a child process (argv not pytest): 99
+argv kinds: [('-c', 82), ('__main__.py dispatch supervise 4ffc99e7-8cac-47ab-85fb-a31bd6f075e3', 2), ('__main__.py dispatch supervise 6e670870-858c-4955-90c4-60387fff92b3', 2), ('__main__.py dispatch supervise a0ef95b2-9f79-4aaa-9620-c7cd12561c90', 2), ('__main__.py dispatch supervise af348403-fdfe-4fea-b08f-7c9f0e0f81f8', 2), ('__main__.py dispatch supervise b768e335-e68e-4ad8-a38d-2d18db894d9f', 2), ('__main__.py dispatch supervise 05ed6eb0-fe13-460e-b9e4-0133aba9d11c', 2), ('__main__.py dispatch supervise fe0899f7-6092-44cf-afe5-e4b626afdc93', 2)]
