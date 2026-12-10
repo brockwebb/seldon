@@ -1,3 +1,4 @@
+seq: 581
 event: amend
 id: seldon:AD-034-R32
 date: '2026-12-09'
@@ -34,3 +35,5 @@ changes:
   - tests/test_sel209_an_untrusted_table_makes_whole_only_a_change_it_plans.py
 written_by: seldon decision 0.1.0
 provisional_id: 3ed6a05336a7423e32f82bb5f2a02896f5836a069c8b0adecd1b432a086a8078
+prev_hash: deb65ee0f5929e863a9d5b2eaf1cd25e3ee97ad515b726de6a88ca46bb7298d7
+record_hash: 0a68dff2e339dd5c9b323b6d7e1236ae7ddcb178695162105d9420f9c5b78c82
