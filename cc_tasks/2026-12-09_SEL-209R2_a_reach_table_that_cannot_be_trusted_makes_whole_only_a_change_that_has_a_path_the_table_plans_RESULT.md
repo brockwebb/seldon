@@ -17,6 +17,7 @@ work started.
 **Recall used:** none. The hits (SEL-209, SEL-171, DIAG-008, SEL-199, AD-034-R32, AD-034-R30, SEL-200, DIAG-003) were
 read by title and reason. The task file states every fact the work used, and the ADDENDUM 32 and DIAG-008 evidence it
 names were read directly.
+**Spend:** 167,541 tokens at `part_complete` Part A (est. 0.3M), wall 1,115.5 s.
 **Addendum number:** 37, as Touches names. On main at writing, AD-034 has two ADDENDUM 35s (SEL-208's and SEL-162's)
 and no 36 or 37.
 
