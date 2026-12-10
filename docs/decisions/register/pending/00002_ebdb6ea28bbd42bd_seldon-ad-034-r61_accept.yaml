@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R61
+date: '2026-12-10'
+decided_by: cc:fedb9995
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+- cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe_RESULT.md
+reason: 'SEL-220 registers SEL-215''s draft as AD-034 ADDENDUM 39 (draft D2): SEL-215 refuted a computed test ceiling, 1 of 3 kind-A reds inside 2 x max of earlier greens; Berndt 2024 section 6, its adopters shipped a static bound'
+kind: decision
+status: accepted
+statement: No statistic is adopted and no test ceiling value moves; a later revisit must first record each wait's own elapsed seconds in the shared wait helpers, and would then use AD-034-R50's statistic per wait, with the values in one configuration those helpers read, never a literal in a test.
+source:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  lines:
+  - 49
+  - 54
+  sha256: 25ed1abc30e8c835205aaab97d48217b33a2f5c4911fc329f932dff2f19cc239
+  text: |
+    - **AD-034-R61 (D2). No statistic is adopted, and no value moves.** If a later task revisits this, it must first record each
+      wait's own elapsed seconds (the shared wait helpers `_wait` / `_wait_settled` returning and recording it), since
+      `2 x max` over whole-test seconds is not a wait's statistic. The statistic would then be R50's (`2 x` the longest
+      of at least 20 passing samples, per wait, doubled per stop). Its values would live in one configuration the shared
+      wait helpers read, never as a literal in a test. Until then the named constants stay as they are (SEL-079 named
+      them, `ceilings.md` lists them).
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  anchor: AD-034-R61
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: ebdb6ea28bbd42bd50b862eaf19795c5ba042f53bb76174ecbe357159c6d6760

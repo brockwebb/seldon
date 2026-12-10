@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R64
+date: '2026-12-10'
+decided_by: cc:fedb9995
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+- cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe_RESULT.md
+reason: 'SEL-220 registers SEL-215''s draft as AD-034 ADDENDUM 39 (draft D5): SEL-215 refuted a computed test ceiling, 1 of 3 kind-A reds inside 2 x max of earlier greens; Berndt 2024 section 6, its adopters shipped a static bound'
+kind: decision
+status: accepted
+statement: A bound in the code under test (kind D), such as controls.HOOK_TIMEOUT_S, is the code's, not the test's; the probe's cost is removed from tests that do not claim the probe by AD-041's probe stand-in, and whether the code's bound is itself computed stays AD-034 ADDENDUM 23 section 4's open question.
+source:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  lines:
+  - 62
+  - 67
+  sha256: 25ed1abc30e8c835205aaab97d48217b33a2f5c4911fc329f932dff2f19cc239
+  text: |
+    - **AD-034-R64 (D5). A bound in the code under test (kind D) is the code's, not the test's.** `controls.HOOK_TIMEOUT_S` (30 s)
+      bounds each planted hook call of the real probe. When a test drives the real probe under load and gets an
+      "untried" plant, it has met the probe's cost. AD-041's plan item 1 (the probe answered by a stand-in through the
+      sessions port, everywhere but the probe's own contract test) removes that cost from the tests that do not claim
+      the probe. Whether the code's 30 s should itself be computed is AD-034 ADDENDUM 23 section 4's "other limits"
+      question, and it is not answered here.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  anchor: AD-034-R64
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: f50990c80d795364b4822a9a8f60b0f4492453c5c1ca708d92609fb1428a0e19

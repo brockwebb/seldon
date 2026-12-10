@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R62
+date: '2026-12-10'
+decided_by: cc:fedb9995
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+- cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe_RESULT.md
+reason: 'SEL-220 registers SEL-215''s draft as AD-034 ADDENDUM 39 (draft D3): SEL-215 refuted a computed test ceiling, 1 of 3 kind-A reds inside 2 x max of earlier greens; Berndt 2024 section 6, its adopters shipped a static bound'
+kind: decision
+status: accepted
+statement: A ceiling that is its own subject (kind B) is never computed or widened; the test must not let the wall clock race the subject, so the subject reads an injected clock (AD-041-R1) or the test asserts from the subject's own record, fixed per test.
+source:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  lines:
+  - 55
+  - 58
+  sha256: 25ed1abc30e8c835205aaab97d48217b33a2f5c4911fc329f932dff2f19cc239
+  text: |
+    - **AD-034-R62 (D3). A ceiling that is its own subject (kind B) is never computed or widened.** It is the input under test. Such a
+      test must not let the wall clock race the subject. By AD-041-R1 ("takes the time as an argument") the subject reads
+      an injected clock, or the test asserts the behaviour from the subject's own record instead of from wall time. That
+      is a fix per test: SEL-175's two recorder tests, which the 2026-12-09 filing from factory asks for.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  anchor: AD-034-R62
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 4d582b3ddde5e8caff0f1141e97c86da47c1be1eb8154ce148c797e7fef77cf3

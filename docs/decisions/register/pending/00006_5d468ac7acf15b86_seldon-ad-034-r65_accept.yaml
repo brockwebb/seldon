@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R65
+date: '2026-12-10'
+decided_by: cc:fedb9995
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+- cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe_RESULT.md
+reason: 'SEL-220 registers SEL-215''s draft as AD-034 ADDENDUM 39 (draft D6): SEL-215 refuted a computed test ceiling, 1 of 3 kind-A reds inside 2 x max of earlier greens; Berndt 2024 section 6, its adopters shipped a static bound'
+kind: decision
+status: accepted
+statement: SEL-183's migration moves 34 of the 221 ceiling-carrying tests into rule tests with no wait, but removes none of the tests that gave the window's kind-A or kind-D reds, so it does not answer the reds of the wiring tests AD-041-R5 keeps.
+source:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  lines:
+  - 68
+  - 73
+  sha256: 25ed1abc30e8c835205aaab97d48217b33a2f5c4911fc329f932dff2f19cc239
+  text: |
+    - **AD-034-R65 (D6). Which tests SEL-183's migration removes before any of this applies.** Of the 221 tests that carry a ceiling
+      (`ceilings.md`, `baseline.md`), the migration moves 34, which become rule tests with no wait (SEL-188R `moves`:
+      R1 23, R2 11). It keeps 44 rule-class tests that carry a second claim (R1 35, R2 9) and 44 wiring tests (W 22,
+      W-adapter 22). 99 more are outside the scaffold files and outside the migration. **The migration removes none of
+      the tests that gave this window's kind-A or kind-D reds.** It shortens the suite and narrows how many waits exist.
+      It does not answer the reds of the wiring tests R5 keeps.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  anchor: AD-034-R65
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 5d468ac7acf15b86344920b60103806bd530697f7815a18bbf28134f4696fac1

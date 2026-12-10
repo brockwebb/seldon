@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R60
+date: '2026-12-10'
+decided_by: cc:fedb9995
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+- cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe_RESULT.md
+reason: 'SEL-220 registers SEL-215''s draft as AD-034 ADDENDUM 39 (draft D1): SEL-215 refuted a computed test ceiling, 1 of 3 kind-A reds inside 2 x max of earlier greens; Berndt 2024 section 6, its adopters shipped a static bound'
+kind: decision
+status: accepted
+statement: 'A test''s ceiling in seconds is not computed from the gate record: the computed ceiling (2 x the longest earlier green) held for 1 of 3 kind-A reds, and the held study''s own adopters shipped a static bound instead.'
+source:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  lines:
+  - 43
+  - 48
+  sha256: 25ed1abc30e8c835205aaab97d48217b33a2f5c4911fc329f932dff2f19cc239
+  text: |
+    - **AD-034-R60 (D1). A test's ceiling in seconds is not computed from the gate record.**
+      The prediction failed for the class it is about: 1 of 3, under the half the task set as refutation. The literal 6
+      of 9 counted reds whose bound is not a wait a computed ceiling could replace. The held study's own adopters did not
+      ship the computed values: "For all tests, we now set the timeout value to a static value of two hours" (Berndt
+      2024, section 6), because of the cold start after a change and because the static bound removed 99.5 % of flaky
+      timeouts against the computed values' 80 %.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md
+  anchor: AD-034-R60
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 28245bb501e868f3b7405ae882ae8f5ea89203a284cee1b38cee055abd49331f

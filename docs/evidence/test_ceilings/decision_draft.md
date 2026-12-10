@@ -1,3 +1,4 @@
+**Registered as** `docs/design/AD-034_ADDENDUM_39_a_tests_ceiling_in_seconds_is_not_computed_from_the_gate_record.md` (AD-034 ADDENDUM 39, rulings D1 to D7 as AD-034-R60 to R66, by SEL-220 on 2026-12-10). The draft below is kept as SEL-215 wrote it.
 # DRAFT AD-034 ADDENDUM (unnumbered; the next free number is 39 as of 2026-12-10): a test's ceiling in seconds is not computed from the gate record; each bound is treated by its kind
 
 **Status:** DRAFT, written by SEL-215 Part A step 5. Not registered (the task forbids it). If accepted, it extends
