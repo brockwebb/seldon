@@ -1,3 +1,4 @@
+seq: 582
 event: amend
 id: seldon:AD-034-R42
 date: '2026-12-09'
@@ -24,3 +25,5 @@ changes:
   - tests/test_a_red_shared_with_main_is_mains_and_regates_by_code.py
 written_by: seldon decision 0.1.0
 provisional_id: a2d9e99e56fb23c010224e6cf1469a73e4573714fa3abc5c44d419e531e8abeb
+prev_hash: 0a68dff2e339dd5c9b323b6d7e1236ae7ddcb178695162105d9420f9c5b78c82
+record_hash: 527ee2fe8ee54dbef5410d3a2bee2554d4824d6e0912980879dfe372d41cdadb
