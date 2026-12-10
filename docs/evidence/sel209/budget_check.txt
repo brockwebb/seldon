@@ -1,0 +1,7 @@
+task ca3f1870 scoped files 28 (held by the table 28) unit seconds 1399.2; budget 1000: binds True
+task 1fdc95bb scoped files 28 (held by the table 28) unit seconds 1399.2; budget 1000: binds True
+task bdbef075 scoped files 28 (held by the table 28) unit seconds 1399.2; budget 1000: binds True
+task 398f9a95 scoped files 28 (held by the table 28) unit seconds 1399.2; budget 1000: binds True
+task 23db13f7 scoped files 29 (held by the table 29) unit seconds 1436.8; budget 1000: binds True
+task e51134eb scoped files 28 (held by the table 28) unit seconds 1399.2; budget 1000: binds True
+task a49cef90 scoped files 29 (held by the table 29) unit seconds 1436.8; budget 1000: binds True

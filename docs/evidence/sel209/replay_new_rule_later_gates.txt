@@ -1,0 +1,49 @@
+2026-12-09T13:14:34Z task b7498272 merge_gate record: full (5704 tests, 2575.77 s)
+    fork 10fbb5af1c commit 155996f323; changed 24: slice 15, test 3, full 0, table 6
+    replayed: full (338/338 files); reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 205925 s before the fork 10fbb5af1c; max_age_s is 172800
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 205925 s before the fork 10fbb5af1c; max_age_s is 172800']
+      table seldon.yaml
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_gate.py
+      table seldon/commands/release.py
+      table seldon/core/gate_plan.py
+      table seldon/release.py
+2026-12-09T13:51:22Z task e51134eb merge_gate record: full (5690 tests, 3564.223 s)
+    fork 5029fa30b5 commit aacae9526d; changed 22: slice 22, test 0, full 0, table 0
+    replayed: scoped (28/337 files); reason: scoped: documents, task_records
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 209653 s before the fork 5029fa30b5; max_age_s is 172800']
+2026-12-09T15:15:17Z task a49cef90 merge_gate record: full (5705 tests, 2514.447 s)
+    fork be759b91f9 commit 656010ec76; changed 8: slice 7, test 1, full 0, table 0
+    replayed: scoped (29/338 files); reason: scoped: documents, task_records
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 211514 s before the fork be759b91f9; max_age_s is 172800']
+2026-12-09T15:20:09Z task 6a3b2a0e merge_gate record: full (5720 tests, 2479.305 s)
+    fork 7645888971 commit e9b3136d3b; changed 9: slice 5, test 1, full 0, table 3
+    replayed: full (339/339 files); reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800']
+      table seldon/commands/dispatch_worktree.py
+      table seldon/commands/go.py
+      table seldon/core/filing_look.py
+2026-12-09T16:11:27Z task cbbc822a merge_gate record: full (5719 tests, 1574.129 s)
+    fork 120b800307 commit 2726616587; changed 16: slice 12, test 1, full 0, table 3
+    replayed: full (339/339 files); reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 220062 s before the fork 120b800307; max_age_s is 172800
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 220062 s before the fork 120b800307; max_age_s is 172800']
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_gate.py
+      table seldon/core/gate_plan.py
+2026-12-09T17:45:22Z task 0c6c975e merge_gate record: full (5728 tests, 2647.709 s)
+    fork 8203eaa2c8 commit e538e5b23d; changed 23: slice 14, test 4, full 0, table 5
+    replayed: full (340/340 files); reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800']
+      table seldon.yaml
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_stations.py
+      table seldon/commands/dispatch_worktree.py
+      table seldon/core/stations.py
+2026-12-09T18:02:31Z task 44fbc98e merge_gate record: full (5754 tests, 1898.278 s)
+    fork 8203eaa2c8 commit 3f60ac0eaf; changed 20: slice 16, test 2, full 0, table 2
+    replayed: full (340/340 files); reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+    table not trusted, recorded as a field: ['coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800']
+      table seldon/commands/dispatch_worktree.py
+      table seldon/core/finish_rule.py
+
+7 table-reason gate record(s) between 2026-12-09T12:30 and 2026-12-10T23:59; replayed scoped 2, full 5; 2 of 7 had no changed path the table plans

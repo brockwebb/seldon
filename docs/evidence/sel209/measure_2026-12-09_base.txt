@@ -1,0 +1,89 @@
+2026-12-09T03:41:46Z task ca3f1870 5667 tests 2137 s pass: slice 4, test 0, full 0, table 0   <-- no path of this change reads the table
+2026-12-09T05:01:58Z task 1fdc95bb 5667 tests 3533 s pass: slice 3, test 0, full 0, table 0   <-- no path of this change reads the table
+2026-12-09T06:23:08Z task f577432d 5690 tests 4089 s pass: slice 18, test 8, full 0, table 10
+      test  tests/test_pa002_release_resolve.py
+      test  tests/test_prior_art.py
+      test  tests/test_sel029_superseded_release.py
+      test  tests/test_sel039_own_graphs_first.py
+      test  tests/test_sel064_release_sealed.py
+      test  tests/test_sel123_receipt_erratum.py
+      test  tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
+      test  tests/test_sel201_the_graph_arm_is_not_called_library.py
+      table seldon/commands/cc.py
+      table seldon/commands/go.py
+      table seldon/commands/prior_art.py
+      table seldon/commands/verify.py
+      table seldon/core/desktop_commit.py
+      table seldon/core/filing_look.py
+      table seldon/core/prior_art.py
+      table seldon/core/sync.py
+      table seldon/core/verdict_work.py
+      table seldon/mcp_server.py
+2026-12-09T06:44:40Z task bdbef075 5667 tests 3556 s pass: slice 17, test 0, full 0, table 0   <-- no path of this change reads the table
+2026-12-09T08:10:38Z task 398f9a95 5690 tests 3308 s fail: slice 21, test 0, full 0, table 0   <-- no path of this change reads the table
+2026-12-09T08:49:44Z task 6da00a59 5700 tests 3680 s fail: slice 11, test 1, full 0, table 8
+      test  tests/test_usage_limit_stop_is_redriven_at_its_reset.py
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_lane.py
+      table seldon/commands/dispatch_worktree.py
+      table seldon/core/interruption.py
+      table seldon/core/redrive.py
+      table seldon/core/usage_limit.py
+      table tests/fixtures/usage_limit_stop/allowed_warning_overage_rejected.jsonl
+      table tests/fixtures/usage_limit_stop/sel147_refused_launch.jsonl
+2026-12-09T10:02:39Z task 23db13f7 5690 tests 3335 s pass: slice 8, test 1, full 0, table 0   <-- no path of this change reads the table
+      test  tests/test_worktree_shared_state.py
+2026-12-09T10:59:01Z task 9b2e3ae0 5712 tests 3655 s fail: slice 8, test 4, full 0, table 4
+      test  tests/test_sel075_parallel_ruling.py
+      test  tests/test_sel083_held_reservation_remedy.py
+      test  tests/test_sel086_part_a.py
+      test  tests/test_sel162_a_recurring_faults_fix_launches_first.py
+      table seldon.yaml
+      table seldon/commands/dispatch.py
+      table seldon/core/dispatch.py
+      table seldon/core/fix_first.py
+2026-12-09T11:58:08Z task 21c38a01 5695 tests 2236 s fail: slice 1, test 2, full 1, table 1; other reasons ['conftest: tests/conftest.py']
+      test  tests/test_pytest_tmp_retention.py
+      test  tests/test_sel166_private_basetemp.py
+      full  tests/conftest.py
+      table tests/pytest_basetemp.py
+2026-12-09T13:14:34Z task b7498272 5704 tests 2576 s pass: slice 15, test 3, full 0, table 6
+      test  tests/test_sel114_promotion.py
+      test  tests/test_sel127_release_pass.py
+      test  tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py
+      table seldon.yaml
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_gate.py
+      table seldon/commands/release.py
+      table seldon/core/gate_plan.py
+      table seldon/release.py
+2026-12-09T13:51:22Z task e51134eb 5690 tests 3564 s fail: slice 22, test 0, full 0, table 0   <-- no path of this change reads the table
+2026-12-09T15:15:17Z task a49cef90 5705 tests 2514 s pass: slice 7, test 1, full 0, table 0   <-- no path of this change reads the table
+      test  tests/test_worktree_shared_state.py
+2026-12-09T15:20:09Z task 6a3b2a0e 5720 tests 2479 s fail: slice 5, test 1, full 0, table 3
+      test  tests/test_sel164_foreign_spec_modified.py
+      table seldon/commands/dispatch_worktree.py
+      table seldon/commands/go.py
+      table seldon/core/filing_look.py
+2026-12-09T16:11:27Z task cbbc822a 5719 tests 1574 s pass: slice 12, test 1, full 0, table 3
+      test  tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_gate.py
+      table seldon/core/gate_plan.py
+2026-12-09T17:45:22Z task 0c6c975e 5728 tests 2648 s fail: slice 14, test 4, full 0, table 5
+      test  tests/test_dispatch_milestone.py
+      test  tests/test_qc_chart.py
+      test  tests/test_sel065_seven_filings.py
+      test  tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py
+      table seldon.yaml
+      table seldon/commands/dispatch.py
+      table seldon/commands/dispatch_stations.py
+      table seldon/commands/dispatch_worktree.py
+      table seldon/core/stations.py
+2026-12-09T18:02:31Z task 44fbc98e 5754 tests 1898 s pass: slice 16, test 2, full 0, table 2
+      test  tests/test_dispatch_launch.py
+      test  tests/test_finish_rule.py
+      table seldon/commands/dispatch_worktree.py
+      table seldon/core/finish_rule.py
+
+16 gate(s) made whole by a stale table; 7 of them changed no path the table plans

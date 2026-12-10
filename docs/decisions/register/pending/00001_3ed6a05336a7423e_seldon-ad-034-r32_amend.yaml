@@ -1,0 +1,36 @@
+event: amend
+id: seldon:AD-034-R32
+date: '2026-12-09'
+decided_by: cc:cd4aacea
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_37_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_it_plans.md#AD-034-R32-SEL-209R2
+- cc_tasks/2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_that_has_a_path_the_table_plans.md
+- docs/evidence/sel209/replay_new_rule.txt
+- docs/evidence/sel209/budget_check.txt
+reason: 'DIAG-008: gate_plan.plan added the table''s staleness to the reasons before looking at any changed path, so on 2026-12-09 7 of the 16 whole-suite merge gates that named coverage_map_stale changed no path the table plans (documents, task records, test files), against ADDENDUM 32 section 5''s stated intent (''every code change full again, as before this addendum''). SEL-209R2''s replay of the nine DIAG-008 gates from their own fork and commit: base rule 9 full; this rule 5 scoped and 4 full, as predicted; the seven later gates 2 scoped, 5 full, agreeing with the independent path classifier. ADDENDUM 32''s known misses each arise only for a path the table plans (ADDENDUM 37 section 2). Budget not applied to such a plan: its costs are the untrusted table''s (stale plans would bind at 1,399 of 1,000 unit seconds).'
+amendment:
+  clause: When a reach table that cannot be trusted makes the gate full, and what a plan reads from it when it does not
+  text: 'SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1): the table''s reasons (missing, unreadable, off history, older than max_age_s, other copies) make the plan full only when a changed path would be planned from the table; a plan none of whose paths reaches it is planned as before ADDENDUM 32 (slices and R31''s changed and last-failed files, no not-held files, no R56 budget) and records the table''s state in reach.untrusted.'
+changes:
+  statement: The gate shall be full, with its reason recorded, when a changed path matches no slice and no reach table is named, when the gate configuration, a lock or project file or a conftest.py changes, when the named table or a path in its forced globs changes, or when a changed path would be planned from the named table (no slice names it, it is no test file, and no cause above made the plan full for it) and that table is missing, unreadable, recorded outside the branch's history, older than max_age_s before the fork, or recorded with other copies; a plan none of whose paths the table would plan is planned as before ADDENDUM 32, reads neither the table's not-held test files nor the budget, and records the table's state in reach.untrusted, not as a reason.
+  consumer:
+  - cc_tasks/2026-11-21_SEL-041_the_gate_runs_what_a_change_touched_and_the_whole_suite_only_at_declared_points.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/gate.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - seldon/core/stations.py
+  - seldon/core/dispatch.py
+  - seldon/commands/verify.py
+  - seldon/commands/go.py
+  - seldon/commands/qc.py
+  - tests/test_sel041_gate_plan.py
+  - tests/test_sel041_gate_call_sites.py
+  - cc_tasks/2026-12-06_SEL-171_the_merge_gate_selects_tests_for_a_code_change_from_the_recorded_reach_table_as_sel169s_note_sets_out.md
+  - seldon/core/gate_reach.py
+  - tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
+  - cc_tasks/2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_that_has_a_path_the_table_plans.md
+  - tests/test_sel209_an_untrusted_table_makes_whole_only_a_change_it_plans.py
+written_by: seldon decision 0.1.0
+provisional_id: 3ed6a05336a7423e32f82bb5f2a02896f5836a069c8b0adecd1b432a086a8078
