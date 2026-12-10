@@ -36,6 +36,7 @@ import os
 import re
 import shlex
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -617,44 +618,129 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
             live.append(r)
             continue
         outcome = "holder_gone" if body.get("holder") is not None else "released_unfinished"
-        killed = _terminate_orphaned_session(body)
-        # SEL-114 (AD-037-R30): a session that finished green is landed here rather than blocked for a redrive.
-        landing = lost_landing(project_dir, cfg, driver, database, r["task_id"], body.get("child_session_id"),
-                               r["stem"], r["source_file"], body.get("model_spec"))
-        if landing["landable"]:
-            _emit_supervisor_lost(project_dir, session_id, cfg, r, body, landing, outcome)
-            if land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
-                         r.get("name") or r["stem"], landing, under_lock=True):
-                continue
-            # The merge round's evidence is not recorded yet (AD-034-R18): blocked as below with `landing` on the
-            # finish, and `land_lost_pending` merges it once the pass's record step has run.
-        log_rel = f"{cfg['log_dir']}/{r['stem']}.log"
-        finish = {"task_id": r["task_id"], "source_file": r["source_file"],
-                  "child_session_id": body.get("child_session_id"),
-                  "exit_code": None, "wall_clock_s": None, "result_present": False,
-                  "result_path": f"cc_tasks/{r['stem']}_RESULT.md",
-                  "graph_state_observed": "in_progress", "ok": False, "outcome": outcome,
-                  "log_path": log_rel, "mode": "worktree", "worktree": body.get("worktree"),
-                  "branch": body.get("branch"),
-                  "lease_path": D.config_rel(project_dir, D.worktree_lease_path(project_dir, cfg, r["stem"])),
-                  "holder": body.get("holder") or body.get("last_holder"),
-                  "orphaned_session_terminated": killed,
-                  **({"landing": {"pending": "gate_record", "worktree": landing["worktree"],
-                                  "branch": landing["branch"]}} if landing["landable"] else
-                     {"landing": {"missing": landing["missing"]}})}
-        S._emit(project_dir, session_id, D.EVENT_FINISHED, finish)
-        S._block(project_dir, driver, database, domain_config, session_id, r["task_id"],
-                 "in_progress", None, log_rel, reason=S.block_reason(outcome, None, log_rel))
-        # SEL-034 Part B: a holder that died leaves a kept tree like any unmerged finish.
-        from seldon.config import load_project_config
-        _reconcile_at_finish(project_dir, load_project_config(project_dir), driver, database, domain_config,
-                             session_id, finish, outcome)
-        click.echo(f"STALE: {r['task_id'][:8]} {r['stem']}: supervisor {finish['holder']} is "
-                   f"gone ({outcome}); blocked; worktree {body.get('worktree')} and lease kept "
-                   f"(`seldon dispatch lease reap --task {r['stem']}`)", err=True)
-        S._notify(project_dir, session_id, cfg, {**finish, "wall_clock_s": 0},
-                  r.get("name") or r["stem"], outcome=outcome)
+        _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, outcome,
+                         lease_rel=D.config_rel(project_dir, path),
+                         release=f"`seldon dispatch lease reap --task {r['stem']}`")
     return live
+
+
+def inplace_holder_gone(claim: dict, lease) -> bool:
+    """SEL-211: is an in-place claim's holder gone? Decided by the pass lease's flock, never by age and never by a PID.
+
+    `worktree_holder_alive`'s rule, applied to the lock an in-place holder holds: an in-place holder (`_launch_inplace`,
+    serial or exclusive) holds the pass lease, an `fcntl.flock`, from its claim to its finish, and the kernel drops a
+    flock when its holder dies. So a pass that holds that flock itself (`lease`, whose body this process wrote) and
+    finds an in-place claim made on this host by another process has the proof in hand: the claimant no longer holds
+    the lock it held for its whole run, so it is gone. A PID alone is no proof after a restart (the number is given to
+    another process), so it is never read for liveness here.
+
+    False, the claim left in flight as before, whenever the flock cannot speak for the claimant: no lease or one this
+    process does not hold, a claim this process made, a claim made on another host (a lock on this file says nothing
+    of it), or a holder that is not a `dispatcher:<host>:<pid>` id."""
+    if lease is None:
+        return False
+    body = D.read_lease(lease.path)
+    if body.get("pid") != os.getpid() or body.get("holder") != D.holder_id():
+        return False
+    parts = str(claim.get("claimed_by") or "").split(":")
+    if len(parts) != 3 or parts[0] != "dispatcher" or not parts[2].isdigit():
+        return False
+    return parts[1] == socket.gethostname() and int(parts[2]) != os.getpid()
+
+
+def _inplace_launch(project_dir, task_id: str) -> dict:
+    """What the dead in-place holder left on the record, in the shape `_end_dead_holder` reads a lease: its last
+    `dispatch_launched` for the task (child session, stem, model) and the `dispatch_worktree_named` of that launch
+    (worktree, branch), when the session's `init` got that far."""
+    from seldon.core.events import read_events
+    launched, named = None, None
+    for e in read_events(project_dir):
+        p = e.get("payload") or {}
+        if p.get("task_id") != task_id:
+            continue
+        if e.get("event_type") == D.EVENT_LAUNCHED:
+            launched, named = p, None
+        elif (e.get("event_type") == EVENT_WORKTREE_NAMED and launched is not None
+              and p.get("child_session_id") == launched.get("child_session_id") and not p.get("error")):
+            named = p
+    return {"child_session_id": (launched or {}).get("child_session_id"), "stem": (launched or {}).get("stem"),
+            "worktree": (named or {}).get("worktree"), "branch": (named or {}).get("branch")}
+
+
+def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease, claims: list) -> list:
+    """SEL-211 (DN-006 decision 7, AD-037-R30 on the serial path): end every in-place claim whose holder is gone, as
+    `_reap_stale` ends a worktree task's, and return the claims still in flight.
+
+    squiddy, 2026-12-09: a serial pass took a dead holder's `in_progress` claim as the claim in flight and never asked
+    whether its holder lived, so no pass reconciled and 55 passes refused every candidate `dirty_tree` until a person
+    blocked the task. Only an in-place claim is judged here (`_classify`: no worktree lease names it); a claim a
+    worktree lease names is a supervisor's, judged by its own flock, and is returned untouched. The proof is
+    `inplace_holder_gone`; the finish is `_end_dead_holder`, the one a worktree or lane task gets (the `holder_gone`
+    block, R30's landing, the kept worktree, the notifier). No lease file is released or deleted."""
+    running, inplace = _classify(Path(project_dir), cfg, claims)
+    live = list(claims)
+    for c in inplace:
+        if not inplace_holder_gone(c, lease):
+            continue
+        src = c.get("source_file")
+        rec = _inplace_launch(project_dir, c["artifact_id"])
+        stem = Path(src).stem if src else rec["stem"]
+        if not stem or not src:
+            continue
+        r = {"task_id": c["artifact_id"], "stem": stem, "source_file": src, "name": c.get("name")}
+        body = {"holder": c.get("claimed_by"), **{k: rec[k] for k in ("child_session_id", "worktree", "branch")}}
+        _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, "holder_gone",
+                         lease_rel=D.config_rel(project_dir, lease.path),
+                         release="no worktree lease: the in-place holder held the pass lease, which this pass holds")
+        live = [x for x in live if x["artifact_id"] != c["artifact_id"]]
+    return live
+
+
+def _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r: dict, body: dict,
+                     outcome: str, *, lease_rel: str, release: str) -> None:
+    """The one finish of a task whose supervisor is gone (decision 7, AD-037-R30), for a worktree task, a lane task
+    and, since SEL-211, a serial pass's in-place claim: a session that finished green is landed (`lost_landing`,
+    `land_lost`); any other is blocked with one `dispatch_finished`, its worktree and branch kept, the operator
+    notified. `r` is `{task_id, stem, source_file, name}`; `body` carries what the holder left (`holder`,
+    `child_session_id`, `worktree`, `branch`, `model_spec`, and the groups `_terminate_orphaned_session` signals);
+    `lease_rel` is the lease the dead holder held and `release` what releases it, for the record and the line."""
+    killed = _terminate_orphaned_session(body)
+    # SEL-114 (AD-037-R30): a session that finished green is landed here rather than blocked for a redrive.
+    landing = lost_landing(project_dir, cfg, driver, database, r["task_id"], body.get("child_session_id"),
+                           r["stem"], r["source_file"], body.get("model_spec"))
+    if landing["landable"]:
+        _emit_supervisor_lost(project_dir, session_id, cfg, r, body, landing, outcome)
+        if land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
+                     r.get("name") or r["stem"], landing, under_lock=True):
+            return
+        # The merge round's evidence is not recorded yet (AD-034-R18): blocked as below with `landing` on the
+        # finish, and `land_lost_pending` merges it once the pass's record step has run.
+    log_rel = f"{cfg['log_dir']}/{r['stem']}.log"
+    finish = {"task_id": r["task_id"], "source_file": r["source_file"],
+              "child_session_id": body.get("child_session_id"),
+              "exit_code": None, "wall_clock_s": None, "result_present": False,
+              "result_path": f"cc_tasks/{r['stem']}_RESULT.md",
+              "graph_state_observed": "in_progress", "ok": False, "outcome": outcome,
+              "log_path": log_rel, "mode": "worktree", "worktree": body.get("worktree"),
+              "branch": body.get("branch"),
+              "lease_path": lease_rel,
+              "holder": body.get("holder") or body.get("last_holder"),
+              "orphaned_session_terminated": killed,
+              **({"landing": {"pending": "gate_record", "worktree": landing["worktree"],
+                              "branch": landing["branch"]}} if landing["landable"] else
+                 {"landing": {"missing": landing["missing"]}})}
+    S._emit(project_dir, session_id, D.EVENT_FINISHED, finish)
+    S._block(project_dir, driver, database, domain_config, session_id, r["task_id"],
+             "in_progress", None, log_rel, reason=S.block_reason(outcome, None, log_rel))
+    # SEL-034 Part B: a holder that died leaves a kept tree like any unmerged finish.
+    from seldon.config import load_project_config
+    _reconcile_at_finish(project_dir, load_project_config(project_dir), driver, database, domain_config,
+                         session_id, finish, outcome)
+    click.echo(f"STALE: {r['task_id'][:8]} {r['stem']}: supervisor {finish['holder']} is "
+               f"gone ({outcome}); blocked; worktree {body.get('worktree')} and lease kept "
+               f"({release})", err=True)
+    S._notify(project_dir, session_id, cfg, {**finish, "wall_clock_s": 0},
+              r.get("name") or r["stem"], outcome=outcome)
 
 
 #: SEL-114 (AD-037-R30): one record per supervisor found gone with its session's work finished and green.

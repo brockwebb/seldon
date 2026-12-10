@@ -2258,9 +2258,24 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         if not dry_run and lane_running:
             from seldon.commands import dispatch_worktree as W
             lane_running = W._reap_stale(project_dir, driver, database, domain_config, session_id, cfg, lane_running)
+        if not dry_run and inplace:
+            # SEL-211: an in-place claim whose holder is gone is ended here too (see the branch below).
+            from seldon.commands import dispatch_worktree as W
+            inplace = W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
+                                          inplace)
         claim = ({k: inplace[0].get(k) for k in ("artifact_id", "claimed_by", "claimed_at")} if inplace else None)
     else:
         claim = _claim_in_flight(driver, database)
+        if claim is not None and not dry_run:
+            # SEL-211 (DN-006 decision 7, AD-037-R30): a claim is in flight only while its holder lives. An in-place
+            # holder holds this pass lease from its claim to its finish, so this pass, holding it, knows by the flock
+            # whether the claimant still does; one that does not is gone, and its task is ended as `_reap_stale` ends
+            # a worktree task's (blocked `holder_gone`, or landed under R30). Before this a dead claim was the claim in
+            # flight for ever: squiddy, 2026-12-09, refused 55 passes `dirty_tree` until a person blocked the task.
+            from seldon.commands import dispatch_worktree as W
+            W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
+                                _claims_in_flight(driver, database))
+            claim = _claim_in_flight(driver, database)
     # AD-038-R1: reconcile FIRST, before anything reads the tree. Every dirty path of machine-written
     # governed state (the event store, the prior-art logs, the decision register, the cadence's
     # write-back, registered task files and their addenda) is committed, one commit per class,

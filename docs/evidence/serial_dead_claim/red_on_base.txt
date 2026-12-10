@@ -1,0 +1,24 @@
+E       AssertionError: {'claim_in_flight': True, 'dirty_paths': ['seldon_events.jsonl'], 'finished': [], 'launched': ['59059476'], ...}
+E       assert [] == ['holder_gone']
+E         
+E         Right contains one more item: 'holder_gone'
+E         Use -v to get more diff
+E       AssertionError: {'claim_in_flight': True, 'dirty_paths': ['seldon_events.jsonl'], 'finished': [], 'launched': ['8abe098b'], ...}
+E       assert [] == ['holder_gone']
+E         
+E         Right contains one more item: 'holder_gone'
+E         Use -v to get more diff
+        """AD-037-R30 on the serial path: the session exited 0, its RESULT committed, its Stop gate passed, and the holder
+E       ValueError: not enough values to unpack (expected 1, got 0)
+E               AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'reap_dead_inplace'
+E               AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'reap_dead_inplace'
+E               AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'reap_dead_inplace'
+E           AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'reap_dead_inplace'
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_one_pass_blocks_the_dead_claim_commits_its_lines_and_moves_the_queue
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_a_second_pass_finds_nothing_left_of_the_dead_claim
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_a_session_that_finished_green_before_its_holder_died_is_landed
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_planted_control_a_claim_the_lease_cannot_prove_dead_is_left_alone[this_process]
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_planted_control_a_claim_the_lease_cannot_prove_dead_is_left_alone[another_host]
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_planted_control_a_claim_the_lease_cannot_prove_dead_is_left_alone[not_a_dispatcher]
+FAILED tests/test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone.py::test_planted_control_a_pass_that_does_not_hold_the_lease_proves_nothing
+7 failed, 1 passed in 55.61s

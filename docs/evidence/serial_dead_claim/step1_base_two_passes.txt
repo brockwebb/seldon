@@ -1,0 +1,20 @@
+
+plant: task ba305803 in_progress, candidates ['9695d104', 'd3c200be']
+pass 1: exit 0; task state in_progress
+pass 1 output:
+  nothing eligible (2 open, 2 candidate(s))
+    9695d104 dirty_tree: c6,c7  cc_tasks/sel211_observe_cand_a.md
+        dirty: seldon_events.jsonl
+    d3c200be dirty_tree: c6,c7  cc_tasks/sel211_observe_cand_b.md
+        dirty: seldon_events.jsonl
+pass 1 reading: {"outcome": "nothing_eligible", "claim_in_flight": true, "refused": [["9695d104", "dirty_tree"], ["d3c200be", "dirty_tree"]], "dirty_paths": ["seldon_events.jsonl"], "finished": [], "launched": ["ba305803"], "stuck": {}, "named_line_committed": false}
+pass 2: exit 0; task state in_progress
+pass 2 output:
+  nothing eligible (2 open, 2 candidate(s))
+    9695d104 dirty_tree: c6,c7  cc_tasks/sel211_observe_cand_a.md
+        dirty: seldon_events.jsonl
+    d3c200be dirty_tree: c6,c7  cc_tasks/sel211_observe_cand_b.md
+        dirty: seldon_events.jsonl
+pass 2 reading: {"outcome": "nothing_eligible", "claim_in_flight": true, "refused": [["9695d104", "dirty_tree"], ["d3c200be", "dirty_tree"]], "dirty_paths": ["seldon_events.jsonl"], "finished": [], "launched": ["ba305803"], "stuck": {}, "named_line_committed": false}
+.
+1 passed in 15.45s

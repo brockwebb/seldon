@@ -1,0 +1,32 @@
+
+plant: task 71d6b383 in_progress, candidates ['e47d6985', '996ac4c9']
+pass 1: exit 0; task state blocked
+pass 1 output:
+  STALE: 71d6b383 sel211_observe: supervisor dispatcher:HexagonMBP.local:999999 is gone (holder_gone); blocked; worktree .claude/worktrees/dead-sel211_observe and lease kept (no worktree lease: the in-place holder held the pass lease, which this pass holds)
+  record: record: dispatch_worktree_named, dispatch_finished, artifact_updated, artifact_state_changed 71d6b383 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 40e5f99
+  record: record: artifact_state_changed, artifact_updated, dispatch_launched e47d6985 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> d924470
+  push: pushed 2 commit(s)
+  launching e47d6985 cc_tasks/sel211_observe_cand_a.md in a worktree the CLI names -> logs/dispatch/sel211_observe_cand_a.log
+  session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+  record: record: dispatch_worktree_named, part_complete, stop_gate, milestone, gate_run e47d6985 — 5 line(s) written by dispatcher, human; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 134321d
+  undeclared writes by e47d6985: out/sel211_observe_cand_a.txt
+  merged e47d6985 worktree-sel211_observe_cand_a at 5c4ec08a (attempt 1, regated=False)
+  sweep: removed .claude/worktrees/sel211_observe_cand_a (branch worktree-sel211_observe_cand_a kept)
+  record: record: artifact_updated, artifact_state_changed, dispatch_finished, worktree_removed e47d6985 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> cc57a6a
+  push: pushed 3 commit(s)
+pass 1 reading: {"outcome": "launched", "claim_in_flight": false, "refused": [], "dirty_paths": [], "finished": [["holder_gone", null]], "launched": ["71d6b383", "e47d6985"], "stuck": {}, "named_line_committed": true}
+pass 2: exit 0; task state blocked
+pass 2 output:
+  record: record: artifact_state_changed, artifact_updated, dispatch_launched 996ac4c9 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> e6caa99
+  push: pushed 1 commit(s)
+  launching 996ac4c9 cc_tasks/sel211_observe_cand_b.md in a worktree the CLI names -> logs/dispatch/sel211_observe_cand_b.log
+  session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+  record: record: dispatch_worktree_named, part_complete, stop_gate, milestone, gate_run 996ac4c9 — 5 line(s) written by dispatcher, human; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 4e61ead
+  undeclared writes by 996ac4c9: out/sel211_observe_cand_b.txt
+  merged 996ac4c9 worktree-sel211_observe_cand_b at e6a80d9f (attempt 1, regated=False)
+  sweep: removed .claude/worktrees/sel211_observe_cand_b (branch worktree-sel211_observe_cand_b kept)
+  record: record: artifact_updated, artifact_state_changed, dispatch_finished, worktree_removed 996ac4c9 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 864693a
+  push: pushed 3 commit(s)
+pass 2 reading: {"outcome": "launched", "claim_in_flight": false, "refused": [], "dirty_paths": [], "finished": [["holder_gone", null]], "launched": ["71d6b383", "e47d6985", "996ac4c9"], "stuck": {}, "named_line_committed": true}
+.
+1 passed in 27.92s

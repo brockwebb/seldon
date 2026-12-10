@@ -1,0 +1,10 @@
+| repository | pass form | task | launch | session log's last line | first pass after | ended by | ended at | step 6: seconds, last line to end | the changed pass at the first pass after |
+|---|---|---|---|---|---|---|---|---|---|
+| seldon | parallel | 0c6c975e 2026-12-09_SEL-204_a_parts_cpi_reading_c | worktree supervisor | 2026-12-09 14:07:55Z | 2026-12-09 14:15:56Z | the pass (holder_gone) | 2026-12-09 14:16:04Z | 489 | unchanged: a worktree supervisor's lease names the task, so `_reap_stale` judges it, as before |
+| seldon | parallel | 44fbc98e 2026-12-09_SEL-205_seam_7_finish_classif | worktree supervisor | 2026-12-09 14:08:02Z | 2026-12-09 14:15:56Z | the pass (holder_gone) | 2026-12-09 14:16:05Z | 483 | unchanged: a worktree supervisor's lease names the task, so `_reap_stale` judges it, as before |
+| squiddy | serial, no lane | 4456f5dc 2026-12-09_SQ-206_assess_reads_an_archiv | in place | 2026-12-09 14:06:19Z | 2026-12-09 14:15:56Z | a hand (cc block) | 2026-12-09 18:54:06Z | 17267 | blocked `holder_gone` (or landed under R30) at the first pass, 2026-12-09 14:15:56Z: an in-place claim, `inplace_holder_gone` = True |
+| factory | serial, lane | f13ebbe7 2026-12-01_OODA-133_the_coordinators_che | worktree supervisor | 2026-12-01 01:42:13Z | 2026-12-01 08:11:37Z | the pass (released_unfinished) | 2026-12-01 08:11:42Z | 23369 | unchanged: a worktree supervisor's lease names the task, so `_reap_stale` judges it, as before |
+| factory | serial, lane | c1e499fc 2026-12-02_OODA-200_the_coordinators_che | worktree supervisor | 2026-12-02 22:08:49Z | 2026-12-02 22:10:58Z | the pass (released_unfinished) | 2026-12-02 22:16:44Z | 475 | unchanged: a worktree supervisor's lease names the task, so `_reap_stale` judges it, as before |
+| factory | serial, lane | 3798dddf 2026-12-02_FAC-189_a_queue_whose_build_w | worktree supervisor | 2026-12-02 22:23:07Z | 2026-12-02 22:29:00Z | the pass (released_unfinished) | 2026-12-02 22:29:08Z | 361 | unchanged: a worktree supervisor's lease names the task, so `_reap_stale` judges it, as before |
+
+rows: 6; in a serial project: 4; poll intervals: [('factory', 300), ('squiddy', 300)]
