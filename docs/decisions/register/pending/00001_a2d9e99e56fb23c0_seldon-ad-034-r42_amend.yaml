@@ -1,0 +1,26 @@
+event: amend
+id: seldon:AD-034-R42
+date: '2026-12-09'
+decided_by: cc:c6a5772e
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_38_a_red_shared_with_main_is_mains_and_the_kept_branch_is_regated_by_code_once_main_is_green.md#AD-034-R42-SEL-163
+- cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md
+- docs/evidence/red_shared_with_main/replay.md
+- docs/evidence/red_shared_with_main/observed.md
+reason: 'Filings a3998de4 (factory DIAG-001 ask 1) and 3d50239c (CTAI-078): R42 was accepted and not built, its input merge.main_red was written only on merged finishes, and main_red needs a scheduled run that is due only where slices are declared, so every main-red block waited for a hand (CTAI-078: 16.9 h on a main green at 03:13Z). Replay over nine stores, 2026-11-18 to 2026-12-06: 43 regate_red blocks, 15 classed main''s (all by another task''s red), 17 unshared (14 merged on their next round), 2 the branch''s, 4 unclassed, 5 unrecorded; the 32 re-gated blocks had a green reading each and 71.4 h from it to the next act (61.4 h outside the operator''s stop).'
+amendment:
+  clause: Which reds at the merge gate are main's, what main is green means without a schedule, and that the rule is built
+  text: 'SEL-163 (AD-034 ADDENDUM 38, Amendment 38.1): a red is classed at the block from the records (branch, main, unshared, unclassed) and recorded; main''s and unshared blocks are re-gated once by the pass when a later passing full gate at any call site, on a commit holding the block''s base and on main, shows main green; the rule no longer needs a scheduled run, so it applies in projects with no slices.'
+changes:
+  statement: A red at the merge gate is classed when it blocks, from the records alone, and recorded on the block (merge.red_class, merge.base, merge.gate.failed_files) as branch (a failed test file is one the branch changed), main (every failed file failed in a recorded run on the base, in the red scheduled run the closure holds, or in another task's gate in the same repository at most dispatch.red_shared_window_s before it, merge.main_red naming the first), unshared (failed files named, none the branch's, not every one named elsewhere) or unclassed (no failed file named); a task whose newest finish is such a block classed main or unshared is re-gated by the pass once main is green (a passing full gate at any call site, or a landed finish on one, after the block, of a commit holding the block's base and on main, with no red scheduled run holding the closure), with one dispatch_main_red_regated record, and merges only on a gate that round runs; a task re-gated once on these grounds is never re-gated on them again, and branch and unclassed blocks wait for a person.
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch.py
+  - seldon/core/dispatch.py
+  - tests/test_a_red_shared_with_main_is_mains_and_regates_by_code.py
+written_by: seldon decision 0.1.0
+provisional_id: a2d9e99e56fb23c010224e6cf1469a73e4573714fa3abc5c44d419e531e8abeb
