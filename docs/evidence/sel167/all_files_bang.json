@@ -1,0 +1,118 @@
+{
+ "seldon": {
+  "base_files": 440,
+  "files_with_bang": 11,
+  "rows": [
+   {
+    "file": "2026-10-17_DESK-003_secret_scan_runs_in_squiddys_venv_and_a_launch_failure_is_not_a_finding.md",
+    "checks": [
+     "! grep -n \"command\\[0\\]).resolve()\" seldon/core/desktop_commit.py"
+    ]
+   },
+   {
+    "file": "2026-10-17_MCP-001_every_mcp_tool_runs_the_checkout_in_a_fresh_process.md",
+    "checks": [
+     "! grep -rn \"server_stale\" seldon/ --include=*.py | grep -v tests/",
+     "! grep -qi \"restart desktop\\|restart claude desktop\" CLAUDE.md"
+    ]
+   },
+   {
+    "file": "2026-10-17_SEC-001R_secrets_out_of_claude_desktop_config.md",
+    "checks": [
+     "! grep -E '\"(GITHUB_[A-Z_]*TOKEN|[A-Z_]*API_KEY|[A-Z_]*SECRET)\"\\s*:\\s*\"[^\"]{8,}\"' \"/Users/brock/Library/Application Support/Claude/claude_desktop_config.json\""
+    ]
+   },
+   {
+    "file": "2026-10-17_SEC-001_secrets_out_of_claude_desktop_config.md",
+    "checks": [
+     "! grep -E '\"(GITHUB_[A-Z_]*TOKEN|[A-Z_]*API_KEY|[A-Z_]*SECRET)\"\\s*:\\s*\"[^\"]{8,}\"' \"$HOME/Library/Application Support/Claude/claude_desktop_config.json\""
+    ]
+   },
+   {
+    "file": "2026-10-19_DISP-001R_worktree_name_and_spend_floor.md",
+    "checks": [
+     "! git worktree list | grep -qE \"RECALL-001|MCP-001|DISP-001_worktree_name_capped\""
+    ]
+   },
+   {
+    "file": "2026-10-19_DISP-001_worktree_name_capped.md",
+    "checks": [
+     "! git worktree list | grep -q RECALL-001"
+    ]
+   },
+   {
+    "file": "2026-10-19_DISP-002_breaker_does_not_veto_a_green_merge.md",
+    "checks": [
+     "! git worktree list | grep -qE \"RECALL-001|MCP-001|DISP-001_worktree_name_capped\""
+    ]
+   },
+   {
+    "file": "2026-10-19_STD-001R_tracked_dirs_everywhere.md",
+    "checks": [
+     "! grep -n \"(gitignored)\" CLAUDE.md | grep -qiE \"handoffs|cc_tasks\"",
+     "! git -C /Users/brock/GitHub/CoolSpot check-ignore -q cc_tasks/probe.md",
+     "! git -C /Users/brock/GitHub/hazbrief-mcp check-ignore -q handoffs/probe.md",
+     "! git -C /Users/brock/GitHub/TickBiteRisk check-ignore -q handoffs/probe.md"
+    ]
+   },
+   {
+    "file": "2026-10-19_STD-001_tracked_dirs_everywhere.md",
+    "checks": [
+     "! grep -n \"(gitignored)\" CLAUDE.md | grep -qiE \"handoffs|cc_tasks\"",
+     "! git -C /Users/brock/GitHub/CoolSpot check-ignore -q cc_tasks/probe.md",
+     "! git -C /Users/brock/GitHub/hazbrief-mcp check-ignore -q handoffs/probe.md",
+     "! git -C /Users/brock/GitHub/TickBiteRisk check-ignore -q handoffs/probe.md"
+    ]
+   },
+   {
+    "file": "2026-10-20_LOOP-001_stop_hook_no_progress_rule.md",
+    "checks": [
+     "! grep -qi \"block_cap\" seldon.yaml"
+    ]
+   },
+   {
+    "file": "2026-10-20_PRUNE-002_claude_md_is_a_bootloader.md",
+    "checks": [
+     "! grep -q \"Documents/GitHub\" CLAUDE.md",
+     "! grep -q \"_AVAILABLE_COMMANDS_SECTION = \" seldon/commands/go.py"
+    ]
+   }
+  ]
+ },
+ "factory": {
+  "base_files": 794,
+  "files_with_bang": 2,
+  "rows": [
+   {
+    "file": "2026-12-03_FAC-228_factorys_test_suite_stops_writing_refused_posts_into_the_live_hive_ledger.md",
+    "checks": [
+     "! grep -q 'str(SCRIPTS / \"hive.yaml\")' tests/test_hive.py"
+    ]
+   },
+   {
+    "file": "2026-12-09_FAC-350_dn_021_step_r6_for_seldon_s_r5_factory_s_held_works_search_calls_graph.md",
+    "checks": [
+     "! grep -q -- \"--library\" scripts/fac75_held_works_search.py",
+     "! grep -q \"library arm\" scripts/hive_answerer.py scripts/hive_answerer.yaml"
+    ]
+   }
+  ]
+ },
+ "critical-thinking-ai": {
+  "base_files": 164,
+  "files_with_bang": 1,
+  "rows": [
+   {
+    "file": "2026-11-30_CTAI-033R3_ctai_033s_subject_rows_leave_the_retired_work_and_its_release_is_cut.md",
+    "checks": [
+     "! grep -q glaser1941experiment docs/evidence/ctai014/subjects_rows.jsonl"
+    ]
+   }
+  ]
+ },
+ "squiddy": {
+  "base_files": 435,
+  "files_with_bang": 0,
+  "rows": []
+ }
+}

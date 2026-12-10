@@ -1,0 +1,226 @@
+[
+ {
+  "project": "TickBiteRisk",
+  "open_tasks": 2,
+  "open_tasks_without_source_file": 1,
+  "open_source_files_missing": [
+   "cc_tasks/2026-06-01_track2-collapse-only-band-fix-capture.md"
+  ],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "aacps-ai-policy",
+  "open_tasks": 0,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "ai-readiness-kg",
+  "open_tasks": 16,
+  "open_tasks_without_source_file": 15,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 1,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "ai-workflow-design",
+  "open_tasks": 1,
+  "open_tasks_without_source_file": 1,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "arnold",
+  "open_tasks": 14,
+  "open_tasks_without_source_file": 3,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 11,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "book_responsible_ai",
+  "open_tasks": 0,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "brock_projects",
+  "open_tasks": 1,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 1,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "census-web-concept-inventory",
+  "open_tasks": 1,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 1,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "critical-thinking-ai",
+  "open_tasks": 9,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 9,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "factory",
+  "open_tasks": 19,
+  "open_tasks_without_source_file": 3,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 16,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "federal-survey-concept-mapper",
+  "open_tasks": 27,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [
+   "cc_tasks/2026-05-05_v2_stage1_classify.md",
+   "cc_tasks/2026-05-06_v2_stage1_load_logic_fix.md",
+   "cc_tasks/2026-05-06_v2_stage1_visibility_stopgap.md",
+   "cc_tasks/2026-05-06_v2_stage1_wire_progress.md",
+   "cc_tasks/2026-05-12_escalating_retry_and_reporting.md",
+   "cc_tasks/2026-05-12_clean_rater_b_run.md",
+   "cc_tasks/2026-05-15_stage1_id_validation_fix.md",
+   "cc_tasks/2026-05-21_fix_stage2_arbitrator_model.md",
+   "cc_tasks/2026-05-21_fix_stage2_max_tokens.md",
+   "cc_tasks/2026-05-21_stage2_use_harness_not_raw_sdk.md",
+   "cc_tasks/2026-05-21_fix_stage2_model_pool_name.md",
+   "cc_tasks/2026-05-22_stage2_add_progress_output.md",
+   "cc_tasks/2026-05-22_stage2_finalize_and_compare.md",
+   "cc_tasks/2026-05-22_handle_null_final_topic.md",
+   "cc_tasks/2026-05-22_fix_kappa_nan.md",
+   "cc_tasks/2026-05-26_v2_stage3_harmonization.md",
+   "cc_tasks/2026-05-26_v2_stage3_addendum.md",
+   "cc_tasks/2026-06-01_fix_stage3_task_id_mismatch.md",
+   "cc_tasks/2026-06-01_pipeline_smoke_test_gate.md",
+   "cc_tasks/2026-06-01_fix_overstrict_verdict.md",
+   "cc_tasks/2026-06-02_v1_v2_stage3_reproducibility.md",
+   "cc_tasks/2026-06-03_tevv_prompt_equivalence_gate.md",
+   "cc_tasks/2026-06-03_ahs_candidate_rollup.md"
+  ],
+  "open_base_task_files_read": 4,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "hazbrief-mcp",
+  "open_tasks": 3,
+  "open_tasks_without_source_file": 2,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 1,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "icsp_notebook",
+  "open_tasks": 28,
+  "open_tasks_without_source_file": 17,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 11,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "regs-comment-pipeline",
+  "open_tasks": 0,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "sas_graph_code_conversion",
+  "open_tasks": 0,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "seldon",
+  "open_tasks": 61,
+  "open_tasks_without_source_file": 14,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 47,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "slosh-pipe",
+  "open_tasks": 2,
+  "open_tasks_without_source_file": 2,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "slosh-pipe-wt-closed",
+  "open_tasks": 2,
+  "open_tasks_without_source_file": 2,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "slosh-pipe-wt-control",
+  "open_tasks": 2,
+  "open_tasks_without_source_file": 2,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "slosh-pipe-wt-metrics",
+  "open_tasks": 2,
+  "open_tasks_without_source_file": 2,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "squiddy",
+  "open_tasks": 37,
+  "open_tasks_without_source_file": 12,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 25,
+  "would_be_refused": 0,
+  "rows": []
+ },
+ {
+  "project": "usai-harness",
+  "open_tasks": 0,
+  "open_tasks_without_source_file": 0,
+  "open_source_files_missing": [],
+  "open_base_task_files_read": 0,
+  "would_be_refused": 0,
+  "rows": []
+ }
+]
