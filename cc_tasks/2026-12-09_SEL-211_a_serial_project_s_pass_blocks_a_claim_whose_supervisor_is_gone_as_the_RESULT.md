@@ -10,7 +10,7 @@ on 2026-12-09: 1 pass instead of 55. The five other dead supervisors on record a
 
 **Date:** 2026-12-09. **Task:** `cc_tasks/2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_whose_supervisor_is_gone_as_the.md` (no addenda).
 **Recall used:** seldon:AD-037-R30, seldon:2026-12-03_SEL-114_a_dispatcher_process_runs_one_promoted_release_of_seldon_from_start_to_finish_and_a_finished_task_whose_supervisor_died_is_landed_by_the_next_pass_RESULT, seldon:AD-038-R40. R30 and SEL-114's `test_sel114_supervisor_lost.py` fixture (a real session that dies at its merge) shaped the landing test. AD-038-R40 is why the lane branch's in-place claims get the same reap.
-**Spend:** recorded at `part_complete` (line below the Checks).
+**Spend:** 197,913 tokens at `part_complete` Part A (est. 0.6M), wall 1,278.5 s.
 
 **Failure class:** kind:refused:dirty_tree | seen before: 5 (seldon:SEL-153, factory:FAC-321, factory:FAC-330, seldon:SEL-206, factory:FAC-339) | cause: in a project whose pass is serial with no coordination lane, a pass takes any dispatcher claim the graph holds `in_progress` as the claim in flight and never asks whether its supervisor is alive, so after a supervisor dies no pass reconciles and every candidate is refused `dirty_tree` (record: seldon docs/evidence/diag004/relaunch/episode_9_squiddy.txt; reproduced in docs/evidence/serial_dead_claim/step1_base_two_passes.txt) | change: removes the cause | sfv: none
 
