@@ -2415,11 +2415,65 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # SEL-137: before the launch, which runs an in-place session for as long as it takes.
     _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
     if chosen.get("lane"):
-        # AD-038-R40: a lane task runs under its own supervisor, so this pass ends and the next may launch a build.
+        # AD-038-R40: a lane task runs under its own supervisor and takes no build's place, so this pass launches it
+        # and then the first eligible build beside it, in place (SEL-217). Before SEL-217 the pass ended here and the
+        # build waited one StartInterval: factory, 2026-12-08T22:56Z to 2026-12-10T03:32Z, 19 such passes, median
+        # 386 s to the next fire (docs/evidence/diag007/checkins_since_lift.md).
         LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg, chosen)
-        return
+        chosen = _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                    chosen, refusals)
+        # The pass launched its lane task whatever became of the build; a gate that refused the build below wrote
+        # `refused`, so the outcome is written again.
+        _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
+        if chosen is None:
+            return
     _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
                     lease, chosen)
+
+
+def _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg, lane_task,
+                       refusals: list) -> dict | None:
+    """SEL-217 (AD-038-R40): after the serial pass launches a lane task, the first eligible build to launch in place
+    beside it, or None. The same stages as the pass's own launch: the queue evaluated again (the lane task is now in
+    flight, its claim and disk allowance counted, its records committed), then the usage limit, the project's launch
+    gates and station (a)'s premise review, `want=1`, over the eligible rows that are not lane tasks. A refusal is
+    printed and recorded where each stage records its own; the lane task stays launched.
+
+    The lease is this pass's, phase `pass`, as the holder's look marks it while it writes (AD-037-R17); the build's
+    `_launch_inplace` marks `session`. Prior art is the dispatcher's own: the parallel pass and the holder's look
+    (`dispatch_lane.launch_beside`) already launch a lane task beside a build in one pass."""
+    from seldon.commands import dispatch_lane as LANE
+    lane_running, inplace = LANE.split_claims(project_dir, cfg, _claims_in_flight(driver, database))
+    if inplace:
+        # This pass holds the lease and had no claim in flight; an in-place claim now is another's, and a build
+        # launched beside it would be a second session in place.
+        click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: an in-place claim is in flight "
+                   f"({str(inplace[0].get('artifact_id'))[:8]})")
+        return None
+    tree = D.tree_state(project_dir)
+    lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
+    _band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, None, lease_body,
+                                 lane_running=lane_running)
+    builds = [r for r in rows if r["eligible"] and not r.get("lane")]
+    if not builds:
+        click.echo(f"lane: no eligible build beside {lane_task['task_id'][:8]}")
+        return None
+    if _usage_limit_holds(project_dir, cfg, dry_run=False):
+        return None
+    if not _launch_gates(project_dir, config, session_id, cfg, dry_run=False):
+        return None
+    reviewed, stopped = review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                        builds, False, want=1, refusals=refusals)
+    if stopped:
+        click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: {QS.REFUSED_ENVIRONMENT_IN_FLIGHT}")
+        return None
+    if not reviewed:
+        click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: every eligible build has a false premise")
+        _record_and_push(project_dir, config, cfg)
+        return None
+    click.echo(f"lane: launching {reviewed[0]['task_id'][:8]} in place beside {lane_task['task_id'][:8]} "
+               f"(AD-038-R40, SEL-217)")
+    return reviewed[0]
 
 
 def _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
