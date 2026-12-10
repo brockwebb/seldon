@@ -110,3 +110,27 @@ ahead of the breaker. The changed fakes in the two named test files are recorded
   breaker branch is now unreachable and harmless. Nothing here depends on which is true.
 - The breaker's record is a dispatcher-level reading. `stations` chart rows (`row["breaker"]`) still read the
   classifier `session_stop`, which is now recorded only for a real, non-interrupted breaker.
+
+## For factory
+
+Filing `dc4c5ad8` is fixed once the dispatcher merges this branch. After the merge:
+
+1. **Re-class the five past instances in factory's class lookup.** Do not count seldon's five `dispatch_finished`
+   records with outcome `classifier_breaker` (`eadf9e03`, `881f8fce`, `729a80ba`, `8315cc7a`, `a11a308e`) as
+   classifier-breaker trips in `kind:finish:classifier_breaker`. All five were false readings
+   (`docs/evidence/sel165/record.md` section 5). The breaker text sat in a `user` or `assistant` record in each.
+   `a11a308e` (SEL-110) was a network cut-off. The records themselves are unchanged; the correction is in the class
+   count.
+2. **Read new finishes by the new rule.** From this merge on:
+   - A `classifier_breaker` finish means the CLI itself recorded the abort, in a `result` record's `errors` list or
+     on its stderr. The finish reads only those two channels.
+   - A session that a breaker would have stopped but that the network cut off is recorded `interrupted` and
+     resumed. No classifier `session_stop` is recorded for it.
+   - A factory report that counts breaker trips should count `classifier_breaker` finishes only. Do not count
+     `classifier_block` totals, because a headless run that reaches 3 or 20 blocks keeps working (code.claude.com
+     `permission-modes.md`).
+3. **Check that the merged code is present before relying on step 2.** Run
+   `grep -q "def breaker_in_cli_record" ../seldon/seldon/core/stations.py`. Use the function name, never a commit
+   sha, because the dispatcher rebases.
+4. **Nothing else for factory to change.** Factory's dispatch logs held the breaker text only in `user` (5 logs) and
+   `assistant` (1) records, and factory records no `classifier_block` events.
