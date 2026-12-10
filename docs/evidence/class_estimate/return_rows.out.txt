@@ -1,0 +1,5 @@
+rows 1747 with a ratio 1613
+class return: 100 by source {'reconstructed': 100} by repository {'ai-readiness-kg': 1, 'squiddy': 3, 'hazbrief-mcp': 17, 'factory': 47, 'critical-thinking-ai': 23, 'seldon': 6, 'aacps-ai-policy': 3}
+  median actual 82158 median estimate 100000
+returns recorded under a prefix (kept as recorded): 16 by class {'FAC': 10, 'SEL': 2, 'CTAI': 4} median actual 81852
+all returns: 116 median actual 82158

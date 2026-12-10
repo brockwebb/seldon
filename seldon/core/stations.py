@@ -1006,16 +1006,29 @@ def spend_ceiling(estimate: int | None, factor: float, floor: dict | None) -> di
 
 #: SEL-158: the class a task without a `**Kind:**` header or a numbered file name is recorded under.
 CLASS_UNNUMBERED = "unnumbered"
+#: SEL-225: the class of a return (`seldon cc return`'s task, found by its `**Returns:**` header). Before, a return was
+#: classed under its repository's file prefix, beside that repository's build tasks (HB's median actual 303k against
+#: a return's ~100k; SEL-216's RESULT). Flyvbjerg 2006 step 1: the class must be "narrow enough to be truly comparable".
+CLASS_RETURN = "return"
 
 
 def task_class(text: str, source_file: str | None) -> str:
-    """The task's class as seldon can read it (SEL-158): its `**Kind:**` header (a filing, a return) when it has one,
-    else the prefix of the number its file name carries (`SEL`, `FAC`, `OODA`), else `unnumbered`.
+    """The task's class as seldon can read it (SEL-158): `return` when its header block carries a `**Returns:**`
+    header (SEL-225), else its `**Kind:**` header (a filing) when it has one, else the prefix of the number its file
+    name carries (`SEL`, `FAC`, `OODA`), else `unnumbered`.
+
+    Only returns changed class in SEL-225 (OODA-372's decision): factory's OODA, REVIEW and DIAG already have their
+    own prefix. A finish records the class this gives at that time, so factory's FAC-324 table reads `return` from
+    the date SEL-225 merged; earlier finishes keep the prefix they were recorded under.
 
     Factory's own classes (`scripts/lessons.py` `task_class`, by its configured rules) are factory's; the record also
     carries `source_file`, from which a consumer applies its own."""
     from seldon.core.dispatch import _header_value
     from seldon.core.numbering import file_token
+    from seldon.core.returns import HEADER_RETURNS
+    returns = _header_value(text or "", HEADER_RETURNS)
+    if returns and returns.strip():
+        return CLASS_RETURN
     kind = _header_value(text or "", "Kind")
     if kind and kind.strip():
         return kind.strip().split()[0].strip(".,;").lower()

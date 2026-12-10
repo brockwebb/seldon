@@ -1395,7 +1395,10 @@ def retry_line(outcome: dict) -> str | None:
 _REGISTRATION_OWNED_PROPERTIES = frozenset({
     "description", "name", "source_file", "file_hash", "hash_scope", "source_commit", "waits_on_external",
     "answers_external", "found_in", "on_behalf_of", "task_kind", "filed_by", "dispatch_mode", "dispatch_launcher",
-    "artifact_id", "state", "authority", "created_by", "created_at", "updated_at"})
+    "artifact_id", "state", "authority", "created_by", "created_at", "updated_at",
+    # SEL-225: the author's Spend, the class median and the departure (`reference_class.registration_spend`).
+    "spend_estimate", "spend_class", "spend_class_median", "spend_class_n", "spend_class_stored", "spend_departure",
+    "spend_class_error"})
 
 
 def register_task_file(
@@ -1707,6 +1710,11 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     # SEL-023: what the file is, who filed it, who launches it; recorded on the created task so the dispatcher reads
     # them from the graph (a retag needs no file edit).
     kind_props = filing_mod.registration_properties(text)
+    # SEL-225: the author's Spend beside its class's stored median and their ratio, recorded on the created task's
+    # `artifact_created`. Nothing is refused on them (SEL-216's stop condition: factory's templates still write
+    # constants). A filing carries no Spend to compare and launches nothing.
+    from seldon.core import reference_class as _RC
+    spend_props = {} if is_filing else _RC.registration_spend(text, rel_path, config)
 
     name = _name_from_filepath(rel_path)
     if description is None:
@@ -1803,6 +1811,7 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             **({"found_in": found_in["found_in"]} if found_in["found_in"] else {}),
             **({"on_behalf_of": on_behalf_of} if on_behalf_of else {}),
             **kind_props,
+            **spend_props,
             **extra_properties,
         },
         actor=actor,
@@ -1816,6 +1825,9 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     say("  state: proposed")
     if source_commit:
         say(f"  source_commit: {source_commit}")
+    spend_line = _RC.registration_line(spend_props)
+    if spend_line:
+        say(f"  {spend_line}")
     after_edges = write_after_edges(
         project_dir=project_dir, driver=driver, database=database,
         domain_config=domain_config, session_id=session_id,

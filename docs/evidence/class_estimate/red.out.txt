@@ -1,0 +1,25 @@
+
+/Users/brock/GitHub/seldon/.claude/worktrees/bubbly-booping-bumblebee/tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py:263: KeyError
+_________ test_registration_spend_properties_are_owned_by_registration _________
+
+    def test_registration_spend_properties_are_owned_by_registration():
+        from seldon.commands import cc
+>       assert set(RC.REGISTRATION_SPEND_PROPERTIES) <= cc._REGISTRATION_OWNED_PROPERTIES
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.reference_class' has no attribute 'REGISTRATION_SPEND_PROPERTIES'
+
+tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py:269: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_task_carrying_a_returns_header_is_classed_return
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_the_points_carry_each_classs_median_actual_by_nearest_rank
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_spend_points_write_stores_the_median_beside_mean_log_and_the_same_records_give_the_same_figure
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_the_class_estimate_reads_the_stored_median_and_names_class_n_and_date
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_returns_default_spend_is_the_return_classs_stored_median
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_returns_default_spend_below_min_class_n_keeps_the_constant_and_says_so
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_spend_investigation_carries_the_diag_classs_stored_median
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_spend_investigation_below_min_class_n_keeps_the_constant_and_says_so
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_a_return_written_by_write_return_carries_the_stored_median
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_registration_records_both_figures_and_the_departure_and_refuses_nothing
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_registration_with_no_stored_median_records_the_estimate_and_class_only
+FAILED tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py::test_registration_spend_properties_are_owned_by_registration
+12 failed, 1 passed in 12.74s

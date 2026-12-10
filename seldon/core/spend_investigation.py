@@ -40,10 +40,24 @@ PROP_FOR = "spend_investigation_for"
 #: DIAG-005, filed by factory's tick from its `templates/diagnosis_task.md`). A consumer allocates under its own count
 #: of the same prefix.
 TOKEN_PREFIX = "DIAG"
-#: The investigation's Spend estimate in tokens. 450,000: the estimate every read-only diagnosis task carries
-#: (DIAG-001 to DIAG-005, factory DN-015 section 6). NO MEASURED BASIS of a spend investigation's own; the record of
-#: its actuals (`seldon qc spend-points --rows`) will give one.
+#: The investigation's constant Spend estimate in tokens, used only while its class (`DIAG`, the token prefix, which
+#: `stations.task_class` reads from the file name) has no stored median actual in `qc.spend_points` (SEL-225:
+#: `spend_line`). 450,000: the estimate every read-only diagnosis task carries (DIAG-001 to DIAG-005, factory DN-015
+#: section 6). NO MEASURED BASIS of a spend investigation's own; the class median, once stored, is the record's.
 SPEND_TOKENS = 450_000
+#: SEL-225: what the investigation's work is, kept in its Spend's Basis when the figure is the class's stored median.
+SPEND_WHAT = "a read-only diagnosis of a session stopped at the spend kill point"
+
+
+def spend_line(points) -> str:
+    """The investigation's `**Spend:**` value (SEL-225): the `DIAG` class's stored median actual in `points`
+    (`qc.spend_points`), with a Basis naming the class, its n and the date stored; under `min_class_n`, or with no
+    stored block, the constant `SPEND_TOKENS` with its pre-SEL-225 Basis and why it stands."""
+    from seldon.core import reference_class as RC
+    spend = f"{SPEND_TOKENS / 1e6:.2f}".rstrip("0").rstrip(".")
+    constant = (f"est. {spend}M tokens. Basis: the read-only diagnoses DIAG-001 to DIAG-005 (factory DN-015 "
+                "section 6).")
+    return RC.machine_spend(points, TOKEN_PREFIX, constant, what=SPEND_WHAT)
 #: The skills the investigation follows (`~/GitHub/CLAUDE.md` section 16).
 SKILLS = ("~/GitHub/claude-skills/skills/diagnosing-bugs/SKILL.md",
           "~/GitHub/claude-skills/skills/fixing-a-fault/SKILL.md")
@@ -97,8 +111,9 @@ def _slug(source_file: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", stem.lower())[:40].strip("_") or "task"
 
 
-def render(finish: dict, killed: dict, *, token: str, project: str, date: str, model: str) -> str:
-    """The investigation task's text. Every figure is the kill record's; nothing is written by a model."""
+def render(finish: dict, killed: dict, *, token: str, project: str, date: str, model: str, points=None) -> str:
+    """The investigation task's text. Every figure is the kill record's, and its Spend is `spend_line(points)`;
+    nothing is written by a model."""
     src = finish.get("source_file") or killed.get("source_file") or "?"
     evidence = f"docs/evidence/{token.lower().replace('-', '')}"
     est, used, mult = killed.get("estimate"), killed.get("tokens"), killed.get("multiple")
@@ -106,7 +121,6 @@ def render(finish: dict, killed: dict, *, token: str, project: str, date: str, m
     fmt = (lambda n: f"{n:,}" if isinstance(n, int) else str(n))         # noqa: E731
     actions = killed.get("last_actions") or []
     shown = "\n".join(f"  - `{a.get('tool')}` {str(a.get('input') or '')[:200]}" for a in actions) or "  - (none read)"
-    spend = f"{SPEND_TOKENS / 1e6:.2f}".rstrip("0").rstrip(".")
     lines = [
         f"# {token}: why `{src.rsplit('/', 1)[-1]}` passed {mult} times its estimate, diagnosed read-only",
         "",
@@ -118,8 +132,7 @@ def render(finish: dict, killed: dict, *, token: str, project: str, date: str, m
         "**Governing:** SEL-170 ADDENDUM 01 (a kill launches an investigation), ~/GitHub/CLAUDE.md section 16.",
         "**Framework layer served (DN-005 §5 rule 1):** none (machine infrastructure).",
         f"**Model:** {model}",
-        f"**Spend:** est. {spend}M tokens. Basis: the read-only diagnoses DIAG-001 to DIAG-005 (factory DN-015 "
-        "section 6).",
+        f"**Spend:** {spend_line(points)}",
         "**Parts:** A 1.",
         "**Network:** none",
         "**Exclusive:** no",
@@ -170,8 +183,11 @@ def render(finish: dict, killed: dict, *, token: str, project: str, date: str, m
 
 
 def file_for_finish(finish: dict, *, events: list, project: str, token: str, date: str, model: str,
-                    file: Callable[[str, str, dict], dict], emit: Callable[[str, dict], None]) -> dict:
+                    file: Callable[[str, str, dict], dict], emit: Callable[[str, dict], None], points=None) -> dict:
     """File one investigation for a finish blocked `hard_stopped: spend_kill`. Returns `{filed, why?, ...}`.
+
+    `points` is the project's stored `qc.spend_points` block, from which the investigation's Spend is its class's
+    median (SEL-225, `spend_line`); None keeps the constant.
 
     `file(content, name, properties)` writes, commits and registers the task and returns registration's outcome
     (`artifact_id`, `rel_path`); a refusal raises `FilingRefused`, recorded once as `spend_investigation_refused`."""
@@ -187,7 +203,7 @@ def file_for_finish(finish: dict, *, events: list, project: str, token: str, dat
                      if s.get("reason") == "spend_kill"), {})
         killed = {**(stop.get("reading") or {}), "last_actions": []}
     name = f"{date}_{token}_why_{_slug(finish.get('source_file'))}_passed_its_spend_kill_point_diagnosed_read_only.md"
-    content = render(finish, killed, token=token, project=project, date=date, model=model)
+    content = render(finish, killed, token=token, project=project, date=date, model=model, points=points)
     base = {"task_id": finish.get("task_id"), "child_session_id": child, "source_file": finish.get("source_file"),
             "branch": finish.get("branch"), "worktree": finish.get("worktree")}
     try:

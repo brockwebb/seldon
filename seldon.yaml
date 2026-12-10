@@ -840,52 +840,57 @@ qc:
   spend_points:
     computed: '2026-12-10'
     command: seldon qc spend-points --write
-    rows: 1692
-    used: 1558
+    rows: 1747
+    used: 1613
     min_class_n: 30
     overall:
-      n: 1558
-      mean_log: -0.9271
-      sd_log: 0.6843
-      sd1: 0.7845
-      sd2: 1.5552
-      sd3: 3.0831
+      n: 1613
+      mean_log: -0.9194
+      sd_log: 0.6826
+      sd1: 0.7891
+      sd2: 1.5616
+      sd3: 3.0905
     classes:
       CTAI:
-        n: 109
-        mean_log: -0.924
-        sd_log: 0.7701
-        sd1: 0.8573
-        sd2: 1.8518
-        sd3: 3.9997
+        n: 92
+        mean_log: -1.1722
+        sd_log: 0.534
+        sd1: 0.5282
+        sd2: 0.9011
+        sd3: 1.537
+        median_actual: 178027
       DIAG:
-        n: 34
-        mean_log: -0.4741
-        sd_log: 0.3473
-        sd1: 0.8809
-        sd2: 1.2467
-        sd3: 1.7644
+        n: 37
+        mean_log: -0.4647
+        sd_log: 0.3351
+        sd1: 0.8784
+        sd2: 1.228
+        sd3: 1.7168
+        median_actual: 285823
       FAC:
-        n: 358
-        mean_log: -1.0232
-        sd_log: 0.6534
-        sd1: 0.6908
-        sd2: 1.3278
-        sd3: 2.5519
+        n: 330
+        mean_log: -1.1354
+        sd_log: 0.517
+        sd1: 0.5388
+        sd2: 0.9035
+        sd3: 1.5152
+        median_actual: 147336
       HB:
-        n: 161
-        mean_log: -1.3649
-        sd_log: 0.8622
-        sd1: 0.6049
-        sd2: 1.4326
-        sd3: 3.393
+        n: 144
+        mean_log: -1.5319
+        sd_log: 0.7369
+        sd1: 0.4516
+        sd2: 0.9436
+        sd3: 1.9715
+        median_actual: 324298
       OODA:
-        n: 372
-        mean_log: -0.5436
-        sd_log: 0.4394
-        sd1: 0.9011
-        sd2: 1.3983
-        sd3: 2.17
+        n: 376
+        mean_log: -0.5427
+        sd_log: 0.4374
+        sd1: 0.9001
+        sd2: 1.3939
+        sd3: 2.1587
+        median_actual: 83553
       REVIEW:
         n: 64
         mean_log: -1.1648
@@ -893,20 +898,31 @@ qc:
         sd1: 0.5598
         sd2: 1.0046
         sd3: 1.8028
+        median_actual: 359649
       SEL:
-        n: 220
-        mean_log: -1.0665
-        sd_log: 0.7083
-        sd1: 0.6989
-        sd2: 1.4192
-        sd3: 2.8817
+        n: 233
+        mean_log: -1.1211
+        sd_log: 0.6271
+        sd1: 0.6102
+        sd2: 1.1424
+        sd3: 2.1387
+        median_actual: 167152
       SQ:
         n: 125
-        mean_log: -0.9283
-        sd_log: 0.5623
-        sd1: 0.6935
-        sd2: 1.2169
-        sd3: 2.1354
+        mean_log: -0.9475
+        sd_log: 0.554
+        sd1: 0.6747
+        sd2: 1.1741
+        sd3: 2.0432
+        median_actual: 215059
+      return:
+        n: 100
+        mean_log: 0.0915
+        sd_log: 0.6298
+        sd1: 2.0571
+        sd2: 3.8616
+        sd3: 7.2491
+        median_actual: 82158
       unnumbered:
         n: 77
         mean_log: -1.2122
@@ -914,6 +930,7 @@ qc:
         sd1: 0.5007
         sd2: 0.8426
         sd3: 1.418
+        median_actual: 209290
 
 # SEL-066 (factory filing 9ba1d312): registration prints a task's reference class beside its own **Spend:**, from
 # factory's own command, so seldon owns no copy of factory's class rules. Printing only: nothing is refused on it, and

@@ -278,7 +278,9 @@ def spend_points_command(write, show_rows, as_json, window_days, min_class_n, ki
     enough rows, with the recent window beside them and where the kill multiple sits.
 
     Prints the values and writes nothing unless `--write`. The points are parameters that act on nothing: passing one
-    writes a `spend_point_passed` record and stops nothing. Zero model calls."""
+    writes a `spend_point_passed` record and stops nothing. Each class with enough rows also carries its median actual
+    (SEL-225), the Spend seldon's machine writers (a return's default, a spend investigation) write for that class
+    once it is stored. Zero model calls."""
     from seldon.config import load_project_config
     from seldon.core import recall_audit as RA
 
@@ -331,7 +333,9 @@ def spend_points_command(write, show_rows, as_json, window_days, min_class_n, ki
             return f"  {name:<14} n {s['n']:>5}  (too few rows for a spread)"
         return (f"  {name:<14} n {s['n']:>5}  median {s['median']:.3f}  mean_log {s['mean_log']:+.3f}  sd_log "
                 f"{s['sd_log']:.3f}  skew_log {s.get('skew_log', 0):+.2f}  sd1 {s['sd1']:.2f}  sd2 {s['sd2']:.2f}  "
-                f"sd3 {s['sd3']:.2f}  max {s['max']:.2f}")
+                f"sd3 {s['sd3']:.2f}  max {s['max']:.2f}"
+                # SEL-225: the class's median actual, the Spend seldon's machine writers write for it.
+                + (f"  median actual {s[qc.STORED_MEDIAN_ACTUAL]:,}" if qc.STORED_MEDIAN_ACTUAL in s else ""))
     click.echo("whole record:")
     click.echo(line("overall", o))
     for c, s in points["classes"].items():

@@ -80,6 +80,22 @@ DEFAULT_HEADERS = {
 #: SEL-126: the header `write_return` fills from the return's token when nothing set it and the return is not exclusive.
 HEADER_TOUCHES = "Touches"
 
+#: SEL-225: what a return's work is, kept in its Spend's Basis when the figure is the class's stored median. The
+#: words are `DEFAULT_HEADERS["Spend"]`'s, which `docs/evidence/sel216/stop_condition.py` reads to find a return.
+SPEND_WHAT = "applying a change another repository landed; no model calls of its own"
+
+
+def default_spend(config: dict | None) -> str:
+    """The Spend a return carries when neither its RESULT section nor `returns.headers` sets one (SEL-225): the
+    `return` class's stored median actual (`qc.spend_points` in the producer's seldon.yaml, which `write_return`
+    reads), with a Basis naming the class, its n and the date stored. A `return` class under `min_class_n`, or no
+    stored block, keeps `DEFAULT_HEADERS["Spend"]`, and the Basis says why."""
+    from seldon.core import qc as QC
+    from seldon.core import reference_class as RC
+    from seldon.core.stations import CLASS_RETURN
+    block = ((config or {}).get("qc") or {}).get(QC.SPEND_POINTS_KEY)
+    return RC.machine_spend(block, CLASS_RETURN, DEFAULT_HEADERS["Spend"], what=SPEND_WHAT)
+
 
 def default_touches(token: str) -> str:
     """The return's own evidence directory, `docs/evidence/<token lower case, no hyphen>/`: the form factory files
@@ -831,8 +847,10 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     if refused:
         raise ReturnError(f"{_rel(project_dir, result_path)} {refused}")
     title = section["headers"].pop("Title", None) or _title_of(text) or f"the return of {answered.label}"
-    headers = {**DEFAULT_HEADERS, **(((config or {}).get("returns") or {}).get("headers") or {}),
-               **section["headers"]}
+    # SEL-225: the default Spend is the `return` class's stored median (`default_spend`); a `returns.headers` Spend or
+    # the section's own still overrides it, as they override every default.
+    headers = {**DEFAULT_HEADERS, "Spend": default_spend(config),
+               **(((config or {}).get("returns") or {}).get("headers") or {}), **section["headers"]}
 
     from seldon.core.numbering import file_token
     task_token = file_token(task_rel)

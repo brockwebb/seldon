@@ -3390,7 +3390,9 @@ def _file_spend_investigation(project_dir: Path, config: dict, cfg: dict, driver
             finish, events=read_events(project_dir), project=QCM.repository_name(Path(project_dir)),
             token=N.allocate(project_dir, driver, database, SI.TOKEN_PREFIX)["token"],
             date=datetime.now(timezone.utc).date().isoformat(), model=scfg["spend_investigation_model"], file=file,
-            emit=lambda t, pl: S._emit(project_dir, session_id, t, pl))
+            emit=lambda t, pl: S._emit(project_dir, session_id, t, pl),
+            # SEL-225: the investigation's Spend is its class's stored median when `qc.spend_points` holds one.
+            points=((config or {}).get("qc") or {}).get(QCM.SPEND_POINTS_KEY))
     except Exception as exc:                                        # noqa: BLE001 - recorded, the finish stands
         error = f"{type(exc).__name__}: {str(exc)[:300]}"
         click.echo(f"spend investigation NOT filed for {str(finish['task_id'])[:8]}: {error}", err=True)

@@ -701,8 +701,9 @@ def spend_points(rows: list, *, min_class_n: int = SPEND_POINTS_MIN_CLASS_N, win
         by_class.setdefault(r.get("class") or "unclassed", []).append(r)
     out = {"rows": len(rows), "used": len(used), "excluded": dict(sorted(excluded.items())),
            "min_class_n": min_class_n, "overall": spend_stats([r["ratio"] for r in used]),
-           "classes": {c: spend_stats([r["ratio"] for r in rs]) for c, rs in sorted(by_class.items())
-                       if len(rs) >= min_class_n},
+           "classes": {c: {**spend_stats([r["ratio"] for r in rs]),
+                           STORED_MEDIAN_ACTUAL: _nearest_rank(sorted(r["actual"] for r in rs), 0.5)}
+                       for c, rs in sorted(by_class.items()) if len(rs) >= min_class_n},
            "below_min": {c: len(rs) for c, rs in sorted(by_class.items()) if len(rs) < min_class_n},
            "first": used[0]["finished_at"] if used else None, "last": used[-1]["finished_at"] if used else None}
     stamps = [t for t in (_at(r) for r in used) if t is not None]
@@ -730,16 +731,24 @@ def spend_points(rows: list, *, min_class_n: int = SPEND_POINTS_MIN_CLASS_N, win
 
 #: The stored parameters of one class or of the whole record: what the inspector needs and the count behind it.
 _STORED = ("n", "mean_log", "sd_log", "sd1", "sd2", "sd3")
+#: SEL-225: a class's stored figure for a machine writer's Spend, beside its `mean_log`/`sd_log`: the median of its
+#: finished sessions' actual tokens, by nearest rank (a value of the data, so the same records give the same figure).
+#: The median, not the 80th percentile: Flyvbjerg 2006 p. 13 ties the 50th to a portfolio "where cost overruns on one
+#: project may be offset by cost savings on another", which is seldon's case since SEL-170 removed every stop but the
+#: 10x kill (SEL-216's RESULT). Per class only; the overall block keeps SEL-170's keys, and a class under
+#: `min_class_n` stores nothing, so its writer keeps its constant (`reference_class.class_estimate`).
+STORED_MEDIAN_ACTUAL = "median_actual"
+_STORED_CLASS = _STORED + (STORED_MEDIAN_ACTUAL,)
 
 
 def points_block(points: dict, computed: str, command: str) -> dict:
     """`qc.spend_points` as stored in seldon.yaml: the date and command that computed it, the count of rows, and the
     parameters overall and per class with enough rows."""
-    def keep(s: dict) -> dict:
-        return {k: s[k] for k in _STORED if k in s}
+    def keep(s: dict, keys=_STORED) -> dict:
+        return {k: s[k] for k in keys if k in s}
     return {"computed": computed, "command": command, "rows": points["rows"], "used": points["used"],
             "min_class_n": points["min_class_n"], "overall": keep(points["overall"]),
-            "classes": {c: keep(s) for c, s in points["classes"].items() if "sd3" in s}}
+            "classes": {c: keep(s, _STORED_CLASS) for c, s in points["classes"].items() if "sd3" in s}}
 
 
 def points_for(block: dict | None, cls: str | None) -> dict | None:

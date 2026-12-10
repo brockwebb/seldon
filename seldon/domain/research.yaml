@@ -328,6 +328,28 @@ artifact_types:
       dispatch_launcher:
         category: system
         description: "Who launches a hand-dispatched task, from the prose after `hand` in its `**Dispatch:**` header; printed on the dispatcher's reason line. See AD-038-R19."
+      spend_estimate:
+        # SEL-225 (`reference_class.registration_spend`): absent on filings and on a Spend that does not read as tokens.
+        category: system
+        description: "The author's `**Spend:**` as tokens, recorded at registration beside the class median. See SEL-225."
+      spend_class:
+        category: system
+        description: "The task's class at registration (`stations.task_class`: `return` for a `**Returns:**` header, else `**Kind:**`, else the file-name prefix), the class its finish records. See SEL-225."
+      spend_class_median:
+        category: system
+        description: "The class's median actual tokens as `qc.spend_points` stored it at registration; absent when the class has no stored median. See SEL-225."
+      spend_class_n:
+        category: system
+        description: "The count of finished sessions behind `spend_class_median`. See SEL-225."
+      spend_class_stored:
+        category: system
+        description: "The date `qc.spend_points` was computed (`computed`), from which `spend_class_median` was read. See SEL-225."
+      spend_departure:
+        category: system
+        description: "`spend_estimate / spend_class_median`, the author's departure from the class median, recorded and never refused on. See SEL-225."
+      spend_class_error:
+        category: system
+        description: "Why the stored `qc.spend_points` block could not be read for this class at registration, in place of a guessed median. See SEL-225."
       dispatch_merge:
         category: system
         description: "What became of a worktree task's branch under the parallel dispatcher: merged (fast-forwarded onto main on green) or merge_blocked (a rebase conflict, a red re-gate or an invalid union file; the task is blocked and an Issue names the files). Absent on tasks run in place. See AD-034."
