@@ -1,0 +1,89 @@
+members of the class: 52; with a gate_run record: 47
+
+seldon DIAG-004 | block store line 22539 | gate_run store line 22538 | 2026-12-09T08:10:47Z | tests 5690 | load 5.32 -> 9.58 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 188901 s before the fork 3aa59eb209; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_sel098_kept_hold.py']
+
+seldon SEL-155 | block store line 22565 | gate_run store line 22563 | 2026-12-09T08:51:26Z | tests 5700 | load 14.09 -> 6.36 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 188901 s before the fork 3aa59eb209; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_sel098_optimistic_launch.py']
+
+seldon SEL-162 | block store line 22611 | gate_run store line 22610 | 2026-12-09T10:59:04Z | tests 5712 | load 14.24 -> 13.69 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 195092 s before the fork 9de590dc0d; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_dispatch_parallel.py']
+
+seldon SEL-166 | block store line 22651 | gate_run store line 22650 | 2026-12-09T11:58:11Z | tests 5695 | load 11.15 -> 6.14 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 199562 s before the fork 03fa52addf; max_age_s is 172800
+   reason: conftest: tests/conftest.py
+   another reason that makes the gate whole by itself: ['conftest: tests/conftest.py']
+   failed files: ['tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py']
+
+seldon DIAG-008 | block store line 22756 | gate_run store line 22755 | 2026-12-09T13:51:25Z | tests 5690 | load 15.8 -> 6.88 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 209653 s before the fork 5029fa30b5; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_sel054_identity_and_controls.py']
+
+seldon SEL-168R | block store line 22809 | gate_run store line 22808 | 2026-12-09T15:20:09Z | tests 5720 | load 34.92 -> 25.45 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py']
+
+seldon SEL-204 | block store line 22934 | gate_run store line 22933 | 2026-12-09T17:45:22Z | tests 5728 | load 133.43 -> 39.08 on 10 cpus
+   reason: requested: --full
+   reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+   another reason that makes the gate whole by itself: none
+   failed files: ['tests/test_sel014r_replay_overnight_chain.py', 'tests/test_sel054_identity_and_controls.py', 'tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py']
+
+members whose gate was whole for a table reason: 7 of 52 (DIAG-004, SEL-155, SEL-162, SEL-166, DIAG-008, SEL-168R, SEL-204)
+
+seldon store since 2026-12-09T14:00:00Z: gate runs with a table reason, and release / reach-table records
+   line 22801 2026-12-09T15:15:17Z gate_run merge_gate task a49cef90 tier=full tests=5705 outcome=pass | coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 211514 s before the fork be759b91f9; max_age_s is 172800
+   line 22808 2026-12-09T15:20:09Z gate_run merge_gate task 6a3b2a0e tier=full tests=5720 outcome=fail | coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800
+   line 22898 2026-12-09T16:11:27Z gate_run merge_gate task cbbc822a tier=full tests=5719 outcome=pass | coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 220062 s before the fork 120b800307; max_age_s is 172800
+   line 22907 2026-12-09T16:27:08Z release_built {}
+   line 22908 2026-12-09T16:29:32Z release_promoted {"to": "eb7cccf25c159783fb46dfcac53eb59cd0287068", "from": "9a3512688bcb1083f59c329b9b8a47fac3c8dc01"}
+   line 22909 2026-12-09T16:29:34Z release_removed {}
+   line 22933 2026-12-09T17:45:22Z gate_run merge_gate task 0c6c975e tier=full tests=5728 outcome=fail | coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+   line 22941 2026-12-09T18:02:31Z gate_run merge_gate task 44fbc98e tier=full tests=5754 outcome=pass | coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+   line 22959 2026-12-09T22:10:56Z gate_reach_recorded {"commit": "899a5d73fa38712242fcd6a500c6d7f09eda6e37", "outcome": "recorded", "rows": 3202, "table_commit": "8194e7a90232d7a0adeab09b9014e42d616ec86a"}
+   line 22972 2026-12-09T22:51:56Z release_built {}
+   line 22973 2026-12-09T22:51:56Z release_pinned {"to": "eb7cccf25c159783fb46dfcac53eb59cd0287068"}
+   line 22974 2026-12-09T22:51:56Z release_pinned {"to": "eb7cccf25c159783fb46dfcac53eb59cd0287068"}
+   line 22975 2026-12-09T22:51:56Z release_pinned {"to": "eb7cccf25c159783fb46dfcac53eb59cd0287068"}
+   line 22976 2026-12-09T22:51:56Z release_pinned {"to": "eb7cccf25c159783fb46dfcac53eb59cd0287068"}
+   line 22977 2026-12-09T22:53:47Z release_promoted {"to": "f319112ca5f43541eebcff05bfcfa44772a390ec", "from": "eb7cccf25c159783fb46dfcac53eb59cd0287068"}
+   line 22978 2026-12-09T22:53:49Z release_removed {}
+   line 23050 2026-12-09T23:42:53Z release_built {}
+   line 23051 2026-12-09T23:44:23Z release_promoted {"to": "f0db82cb28d0778d2b00cd566282606d5650c780", "from": "f319112ca5f43541eebcff05bfcfa44772a390ec"}
+   line 23052 2026-12-09T23:44:25Z release_removed {}
+   line 23089 2026-12-10T00:07:17Z release_built {}
+   line 23091 2026-12-10T00:08:28Z release_promoted {"to": "78614934ab6f0b2ef144cd1df6b778791b083b48", "from": "f0db82cb28d0778d2b00cd566282606d5650c780"}
+   line 23092 2026-12-10T00:08:29Z release_removed {}
+   line 23147 2026-12-10T00:33:47Z release_built {}
+   line 23148 2026-12-10T00:36:07Z release_promoted {"to": "a6a557f6f813925db95984dcb4dbc1941bda0c4d", "from": "78614934ab6f0b2ef144cd1df6b778791b083b48"}
+   line 23149 2026-12-10T00:36:09Z release_removed {}
+   line 23172 2026-12-10T00:42:12Z release_built {}
+   line 23173 2026-12-10T00:43:49Z release_promoted {"to": "dda302ff26eeed970d7f5a5dcebb59b805f9c6bb", "from": "a6a557f6f813925db95984dcb4dbc1941bda0c4d"}
+   line 23199 2026-12-10T01:07:26Z release_built {}
+   line 23200 2026-12-10T01:09:36Z release_promoted {"to": "6ba56b4c93fba5deedac880ffb733e859cbfe467", "from": "dda302ff26eeed970d7f5a5dcebb59b805f9c6bb"}
+   line 23229 2026-12-10T01:23:23Z release_built {}
+   line 23231 2026-12-10T01:24:45Z release_promoted {"to": "67a43dba9ce37af7949aad3eb1b9449e25f9fa9b", "from": "6ba56b4c93fba5deedac880ffb733e859cbfe467"}
+   line 23264 2026-12-10T01:48:12Z release_built {}
+   line 23265 2026-12-10T01:50:01Z release_promoted {"to": "153bcd24300ab74069838071b6ed7a1bcc843164", "from": "67a43dba9ce37af7949aad3eb1b9449e25f9fa9b"}
+   line 23266 2026-12-10T01:50:02Z release_removed {}
+   line 23294 2026-12-10T01:56:39Z release_built {}
+   line 23295 2026-12-10T01:58:17Z release_promoted {"to": "7300941c7eaae06c87cb23ec0d6e83b62a30b233", "from": "153bcd24300ab74069838071b6ed7a1bcc843164"}
+   line 23296 2026-12-10T01:58:20Z release_removed {}
+   line 23385 2026-12-10T02:31:48Z release_built {}
+   line 23386 2026-12-10T02:33:17Z release_promoted {"to": "cad05a33ec31ad38cb406b8ba66ddd8e11c52628", "from": "7300941c7eaae06c87cb23ec0d6e83b62a30b233"}
+   line 23387 2026-12-10T02:33:18Z release_removed {}
+   gate_run records in the span: 23

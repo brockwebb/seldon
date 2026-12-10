@@ -1,0 +1,11 @@
+/Users/brock/GitHub/seldon/.claude/worktrees/curried-sleeping-dongarra/docs/evidence/diag006/tools/blocks.py:189: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  res = {"ran_at": datetime.utcnow().isoformat() + "Z", "repos": {r: replay(r) for r in REPOS}}
+seldon: store=/Users/brock/GitHub/seldon/.git/seldon/events.jsonl unparsed=0 blocks=23
+squiddy: store=/Users/brock/GitHub/squiddy/seldon_events.jsonl unparsed=0 blocks=0
+hazbrief-mcp: store=/Users/brock/GitHub/hazbrief-mcp/seldon_events.jsonl unparsed=0 blocks=6
+ai-readiness-kg: store=/Users/brock/GitHub/ai-readiness-kg/seldon_events.jsonl unparsed=0 blocks=0
+icsp_notebook: store=/Users/brock/GitHub/icsp_notebook/seldon_events.jsonl unparsed=0 blocks=0
+arnold: store=/Users/brock/GitHub/arnold/seldon_events.jsonl unparsed=0 blocks=0
+aacps-ai-policy: store=/Users/brock/GitHub/aacps-ai-policy/seldon_events.jsonl unparsed=0 blocks=0
+critical-thinking-ai: store=/Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl unparsed=0 blocks=7
+factory: store=/Users/brock/GitHub/factory/.git/seldon/events.jsonl unparsed=0 blocks=16

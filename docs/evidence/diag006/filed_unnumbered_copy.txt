@@ -1,0 +1,29 @@
+touches_lint findings: 0
+failure_classes.parse_line: {"cause": "the key names the gate's outcome and not a cause, so it gathers five mechanisms, 23 of 52 a test whose verdict depends on a bound in seconds or a race, 15 a red every branch met, 8 a gate that gave no test verdict, 5 the branch's own change and 1 not read, and the block is classed from other tasks' reds and from which files the branch changed, never from a run (record: seldon docs/evidence/diag006/mechanism.txt; seldon AD-034 ADDENDUM 38 and SEL-163's RESULT, the section named Stop condition)", "cause_record": "seldon docs/evidence/diag006/mechanism.txt; seldon AD-034 ADDENDUM 38 and SEL-163's RESULT, the section named Stop condition", "change": "catches its effects", "ids": ["hazbrief-mcp:HB-217", "seldon:SEL-041", "hazbrief-mcp:HB-221", "hazbrief-mcp:HB-223", "seldon:SEL-045", "seldon:SEL-043", "seldon:SEL-051", "factory:FAC-73"], "key": "kind:merge_blocked:regate_red", "seen": 53, "sfv": "none (a deterministic gate reading a red tree or a test that fails a bound in seconds; no carried state was lost, drifted or superseded)"}
+body lines over 120 characters: []
+RESULT: SEL-045, SEL-041's kept branch lands, with its RESULT, and no task is filed into any consumer
+      why: the task cites SEL-045
+  - result  seldon:2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time_RESULT  2026-11-21  RESULT: SEL-043, a consumer waits on a producer only while what it reads can change, a running gate shows its progres...
+      why: the task cites SEL-043
+  - result  seldon:2026-11-26_SEL-051_one_zero_token_session_start_prints_every_repository_s_state_including_RESULT  2026-11-26  RESULT: SEL-051, factory FAC-21's return is read; nothing for seldon to build
+      why: the task cites SEL-051
+  (note: cited by more than 30% of this repository's tasks, so not a reason: DN-005)
+Graphs: 6 hit(s) for "a red merge gate runs its failed test files alone on the merged tip and on main's base before it blocks, and the block's class is read from those two runs" from library, seldon-biblio (50.3 s):
+  - seldon-biblio doc_omg_kerml_1#b6273:920256-920639: /* Merge. */ step redefines mShip: MyMergeToShip [1]; /* After merge */ step redefines ship : MyShip [1]; succession redefines ms_before_s : MyMerge_Before_Ship
+  - seldon-biblio krakovna2020specgaming#b8:1671-2270: Let's look at an example. In a Lego stacking task, the desired outcome was for a red block to end up on top of a blue block. The agent was rewarded for the heig
+  - seldon-biblio arxiv_2104_03986#b171:64776-65231: This yield high recall at the cost of low precision. Several methods have been proposed to deal with redundant and superfluous comparisons [2, 12, 27, 37, 44, 4
+  - library lesson:2026-02-22_arXiv_2505_02322#p25:565:152-413: I can unstack the red block from on top of the orange block. 13 The current state is: the orange block is on the table and clear, the red 14 block is in my hand
+  - library lesson:2026-02-22_arXiv_2305_14992#p7:157:194-559: RAP (Goal: The red block is on blue block; the orange block is on the red block) I have that, the red block is clear, the blue block is clear, the orange block 
+  - library lesson:2026-03-25_arXiv_1407_3191#p3:19:873-1603: Blocking divides records into mutually exclusive and jointly exhaustive “blocks,” allowing the linkage to be performed within each block. Thus, only records wit
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  a red merge gate runs its failed test files alone on the merged tip and on main's base before it blocks, and the block's class is read from those two runs: class build (rule {"class": "build"}); actuals as of 2026-12-10T00:04:24Z
+    reference class: 581 task(s); actual median 190k, 80th percentile 316k; actual over estimate median 0.315 (spread 0.218 to 0.472)
+    a template's Spend from it: 550k
+    own estimate 600k, 3.16 x the class's median actual
+filed: seldon/cc_tasks/2026-12-10_a_red_merge_gate_runs_its_failed_test_files_alone_on_the_merged_tip_an.md (task f0065072, commit 7080c748ca42)
+
+[stderr] 
+EXIT 0

@@ -1,0 +1,27 @@
+touches_lint findings: 0
+failure_classes.parse_line: {"cause": "23 of the class's 52 blocks, 15 of them in seldon, are a test that starts real processes and fails a ceiling in seconds a person set once, on a machine whose speed under other suites varies several times over, and each such test has been fixed by its own task after its own red while the ceilings of the rest stay as set (record: seldon docs/evidence/diag006/mechanism.txt rows classed T; seldon docs/evidence/diag008/README.md section 5; SEL-154's RESULT, the table of step 2)", "cause_record": "seldon docs/evidence/diag006/mechanism.txt rows classed T; seldon docs/evidence/diag008/README.md section 5; SEL-154's RESULT, the table of step 2", "change": "removes the cause", "ids": ["hazbrief-mcp:HB-217", "seldon:SEL-041", "hazbrief-mcp:HB-221", "hazbrief-mcp:HB-223", "seldon:SEL-045", "seldon:SEL-043", "seldon:SEL-051", "factory:FAC-73"], "key": "kind:merge_blocked:regate_red", "seen": 53, "sfv": "none (a bound in seconds in a test of child processes; no pipeline state was lost, invented or superseded)"}
+body lines over 120 characters: []
+2026-11-21_SEL-041_the_gate_runs_what_a_change_touched_and_the_whole_suite_only_at_declared_points_RESULT  2026-11-21  RESULT: SEL-041, the gate runs what a change touched, the whole suite runs only at declared points, and every gate ru...
+      why: the task cites SEL-041
+  - result  seldon:2026-11-24_SEL-045_sel041s_kept_branch_lands_on_main_with_no_task_filed_into_any_consumer_RESULT  2026-11-24  RESULT: SEL-045, SEL-041's kept branch lands, with its RESULT, and no task is filed into any consumer
+      why: the task cites SEL-045
+  (note: cited by more than 30% of this repository's tasks, so not a reason: DN-005)
+Graphs: 6 hit(s) for "the ceilings in seconds inside seldon's tests that drive real processes are measured against each test's recorded durations, and a rule for them is decided from the held timeout study" from library, seldon-biblio (40.1 s):
+  - seldon-biblio han2017checklists#b54:22206-22695: Fig 2. Distribution of reporting study designs across time. The distributions of the reporting status are presented in stacked bar graphs. The numbers inside th
+  - seldon-biblio doc_who_trs1033_annex4_1#b1571:425052-425218: ■■ Monitor the physical properties of the condoms at intervals during the real-time study. Two methods are described in clause K.2.4 ( 6 ) of the standard. Thes
+  - seldon-biblio fuchss2025lissa#b110:33238-34039: To provide a statistical analysis of the results, we perform significance tests. However, we have chosen not to test all configurations, for two reasons. One, p
+  - library lesson:2026-02-03_arXiv_2311_07509#p7:101:2890-3045: Additionally, a timeout was set so that computations that take more than 60 seconds are considered to be failures. 4.2.1 Question Answering System for SQL
+  - library lesson:2026-06-16_arXiv_2606_15474#p21:419:2060-2290: Table 10: Cheap-judge calibration against the strong judge, held-out (n = 600 test). Bias = µ − y; corr is Pearson; affine slope a is the fitted µ → y gain; RMS
+  - library lesson:2026-02-22_arXiv_2501_04227#p16:131:3496-4103: Runtime statistics for Agent Laboratory are detailed to provide insight into the computational efficiency and monetary costs associated with different phases of
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  SEL-215 the ceilings in seconds inside seldon's tests that drive real processes are measured against each test's recorded durations, and a rule for them is decided from the held timeout study: class build_with_design_note (rule {"class": "build_with_design_note", "text": "docs/design/\\S*DN-|\\bdesign note\\b"}); actuals as of 2026-12-10T00:04:24Z
+    reference class: 168 task(s); actual median 294k, 80th percentile 402k; actual over estimate median 0.348 (spread 0.23 to 0.577)
+    a template's Spend from it: 750k
+    own estimate 600k, 2.04 x the class's median actual
+filed: seldon/cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe.md (task 80cb67e5, commit 13977f46e1cb)
+
+[stderr] 
+EXIT 0

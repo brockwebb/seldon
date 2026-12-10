@@ -1,0 +1,87 @@
+blocks: 52; attempt values: {1: 52}; the round's own evidence gate: 52; a re-gate after a rebase over main's change: 0
+gate tier where a gate_run record names it: {'full': 47}; no gate_run record: 5
+
+| mechanism | blocks | by repository | basis a record / a name only | red_class of the same blocks | next round |
+|---|---|---|---|---|---|
+| M: a red every branch met | 15 | {'hazbrief-mcp': 3, 'critical-thinking-ai': 3, 'factory': 9} | 8 / 7 | {'no_gate_record': 3, 'unshared': 4, 'main': 8} | {'merged': 14, 'none yet': 1} |
+| T: a bound in seconds or a race | 23 | {'seldon': 15, 'factory': 5, 'hazbrief-mcp': 3} | 16 / 7 | {'unshared': 15, 'main': 8} | {'merged': 17, 'merge_blocked': 4, 'none yet': 2} |
+| G: the gate gave no test verdict | 8 | {'seldon': 6, 'factory': 2} | 8 / 0 | {'no_gate_record': 2, 'unclassed': 4, 'unshared': 1, 'branch': 1} | {'none yet': 2, 'merge_blocked': 2, 'merged': 4} |
+| B: the branch's own change | 5 | {'critical-thinking-ai': 3, 'seldon': 2} | 3 / 2 | {'branch': 1, 'unshared': 4} | {'merged': 3, 'none yet': 2} |
+| U: not read | 1 | {'critical-thinking-ai': 1} | 0 / 1 | {'unshared': 1} | {'merged': 1} |
+
+who acted next on a block, and how long after (the first redrive, launch, finish or state change):
+   {'desktop': 11, 'nobody yet': 3, 'cc': 34, 'human': 4}  (cc = a dispatched session, here a check-in; desktop = a Desktop thread; human = the operator or a session recorded as him)
+   M: n 15, median 1.00 h, longest 78.4 h, sum 112.1 h
+   T: n 22, median 5.15 h, longest 20.5 h, sum 143.3 h
+   G: n 7, median 0.69 h, longest 30.3 h, sum 43.4 h
+   B: n 4, median 0.73 h, longest 8.8 h, sum 10.4 h
+   U: n 1, median 0.20 h, longest 0.2 h, sum 0.2 h
+   all: n 49, median 1.34 h, longest 78.4 h, sum 309.3 h
+   blocks the dispatcher re-gated by itself: 0
+
+blocks whose red was the branch's own (B) beside the class the new rule gives them:
+   critical-thinking-ai CTAI-067 line 4027: red_class branch; failed 1 file(s); branch changed 45 path(s)
+   critical-thinking-ai CTAI-091 line 4951: red_class unshared; failed 4 file(s); branch changed 372 path(s)
+   critical-thinking-ai CTAI-092 line 4999: red_class unshared; failed 15 file(s); branch changed 541 path(s)
+   seldon SEL-168R line 22809: red_class unshared; failed 1 file(s); branch changed 9 path(s)
+   seldon SEL-204 line 22934: red_class unshared; failed 3 file(s); branch changed 23 path(s)
+
+still blocked at the end of the store:
+   critical-thinking-ai CTAI-092 line 4999 since 2026-12-09T01:24:44Z; red_class recorded on the block: None; this replay's class: unshared
+   seldon SEL-166 line 22651 since 2026-12-09T11:58:11Z; red_class recorded on the block: None; this replay's class: main
+
+every block:
+| # | repository, task | store line | blocked (UTC) | mechanism | red_class | basis | next act | next round |
+|---|---|---|---|---|---|---|---|---|
+| 1 | hazbrief-mcp HB-217 | 13254 | 11-21T16:58 | M | no_gate_record | name: test_package_manifest red in three tasks' gates over three days (gate logs; no gate_run record) | redrive by desktop after 78.4 h | merged |
+| 2 | seldon SEL-041 | 13904 | 11-21T19:58 | G | no_gate_record | record: gate exit -9, timed_out true (the block's own gate fields) | none | none |
+| 3 | hazbrief-mcp HB-221 | 13391 | 11-23T19:37 | M | no_gate_record | name: test_package_manifest, as HB-217 | state blocked -> in_progress by cc after 1.2 h | none |
+| 4 | hazbrief-mcp HB-223 | 13525 | 11-24T07:48 | M | no_gate_record | name: test_package_manifest, as HB-217 | redrive by desktop after 5.3 h | merged |
+| 5 | seldon SEL-045 | 13940 | 11-24T17:03 | G | no_gate_record | record: gate exit -9, timed_out true | state blocked -> superseded by desktop after 0.4 h | none |
+| 6 | seldon SEL-043 | 14132 | 11-25T01:39 | T | unshared | name: test_friction002_stop_hook_gate and _worktree_only; the redrive merged | redrive by desktop after 0.2 h | merged |
+| 7 | seldon SEL-051 | 14438 | 11-27T04:15 | T | unshared | record: factory DIAG-001 section 2 (test_sel019_project_new, the real squiddy; second gate red on other files) | redrive by cc after 2.5 h | merge_blocked regate_red |
+| 8 | seldon SEL-051 | 14482 | 11-27T07:44 | T | unshared | record: factory DIAG-001 section 2; test_dispatch_parallel union merge is SEL-078's | redrive by cc after 11.1 h | merged |
+| 9 | factory FAC-73 | 4817 | 11-28T12:00 | T | unshared | name: test_fac46 log rotation; factory DIAG-005 'passed on the redrive and was never traced' | redrive by cc after 0.2 h | merged |
+| 10 | hazbrief-mcp HB-246 | 14320 | 11-29T09:12 | T | unshared | name: test_hb154_shell @chrome (a browser test); factory DIAG-001 section 2 | redrive by cc after 2.9 h | merge_blocked regate_red |
+| 11 | hazbrief-mcp HB-246 | 14392 | 11-29T14:39 | T | unshared | name: test_hb232_emitter_classes; factory DIAG-001 'what made HB-246's second red' not known | redrive by cc after 9.3 h | merged |
+| 12 | hazbrief-mcp HB-247 | 14442 | 11-29T18:07 | T | main | name: test_hb154_shell @chrome, red in four tasks' gates | redrive by cc after 0.1 h | merged |
+| 13 | critical-thinking-ai CTAI-032 | 775 | 11-29T19:18 | U | unshared | name: test_ctai015 generated files are current; cause not read | redrive by human after 0.2 h | merged |
+| 14 | seldon REVIEW-003 | 15706 | 11-29T23:48 | T | main | record: SEL-078 (the parallel union-merge test fails under load) | redrive by cc after 0.5 h | merged |
+| 15 | seldon SEL-074 | 16029 | 11-30T09:43 | T | main | record: SEL-078; factory DIAG-001 (redriven 9 min after SEL-078 merged, third gate green) | redrive by desktop after 3.5 h | merge_blocked regate_red |
+| 16 | seldon SEL-074 | 16172 | 11-30T14:38 | T | main | record: SEL-078 | redrive by desktop after 5.2 h | merged |
+| 17 | seldon SEL-076 | 16197 | 11-30T17:25 | T | main | record: SEL-079 (a second parallel dispatch test fails the merge gate under load) | redrive by cc after 2.2 h | merge_blocked regate_red |
+| 18 | seldon SEL-076 | 16443 | 12-01T06:55 | T | unshared | name: test_friction002_auto_mode; factory DIAG-001 section 2 | state blocked -> superseded by human after 20.5 h | none |
+| 19 | critical-thinking-ai CTAI-058 | 3198 | 12-02T04:46 | M | unshared | name: test_review003f1_ctai009 red in two tasks' gates 77 min apart, 11 failing lines each; cause not read | redrive by cc after 0.1 h | merged |
+| 20 | critical-thinking-ai REVIEW-007-F1 | 3232 | 12-02T06:03 | M | main | name: as CTAI-058 | redrive by cc after 0.5 h | merged |
+| 21 | seldon SEL-094 | 17455 | 12-02T08:58 | G | unclassed | record: factory DIAG-001 (main's gate command cannot start pytest; 0.55 s, no test ran) | redrive by cc after 0.1 h | merge_blocked regate_red |
+| 22 | seldon SEL-094 | 17515 | 12-02T11:39 | G | unclassed | record: factory DIAG-001 (0.39 s, no test ran) | redrive by cc after 0.7 h | merged |
+| 23 | seldon SEL-099 | 17686 | 12-02T13:51 | G | unclassed | record: the same gate, 0.43 s, no test ran, `gate_config_changed: seldon.yaml` | redrive by cc after 0.4 h | merge_blocked rebase_conflict |
+| 24 | factory FAC-181 | 13488 | 12-02T19:07 | T | unshared | record: factory DIAG-005 and FAC-194 (fails about once in some hundreds of runs, on any branch) | redrive by cc after 8.3 h | merged |
+| 25 | critical-thinking-ai CTAI-067 | 4027 | 12-03T08:56 | B | branch | record: red_class branch; the failed file is the branch's own test_ctai067.py | redrive by desktop after 8.8 h | merged |
+| 26 | factory OODA-228 | 15470 | 12-03T13:17 | T | unshared | record: factory FAC-224 (the two extract-driver tests reproduced under load, races removed) | redrive by cc after 0.3 h | merged |
+| 27 | factory OODA-235 | 16097 | 12-03T22:15 | G | unshared | record: 79 failed files, 802 ERROR lines; factory FAC-230 (a pytest temp root that vanishes mid-run) | redrive by cc after 1.2 h | merged |
+| 28 | factory OODA-249 | 17099 | 12-04T04:12 | T | unshared | name: test_fac127; the redrive merged with nothing changed | redrive by cc after 1.5 h | merged |
+| 29 | factory OODA-250 | 17197 | 12-04T04:40 | G | unclassed | record: gate exit -15, no failed file named (killed) | redrive by cc after 10.3 h | merged |
+| 30 | factory OODA-255 | 17553 | 12-04T07:05 | T | main | record: factory FAC-255 (the quiet-window SIGKILL test reproduced under load, race removed) | redrive by cc after 1.3 h | merged |
+| 31 | seldon SEL-136 | 19533 | 12-04T19:43 | G | branch | record: SEL-147 (the gate's subprocesses imported main's seldon; 154 failed in 52 files, the same tip passed 5,275) | redrive by cc after 30.3 h | merged |
+| 32 | critical-thinking-ai CTAI-078 | 4367 | 12-05T01:03 | M | unshared | record: SEL-163 observed.md and filing 3d50239c (main red at the base, green again at 03:13Z) | redrive by cc after 17.5 h | merged |
+| 33 | factory OODA-300 | 19711 | 12-05T07:18 | M | unshared | name: test_fac72 'the readme is current', red in two check-ins' gates 28 min apart that changed only their own task file | redrive by human after 0.7 h | merged |
+| 34 | factory OODA-301 | 19764 | 12-05T07:46 | M | main | name: as OODA-300 | redrive by human after 0.2 h | merged |
+| 35 | factory OODA-321 | 20944 | 12-05T18:50 | M | unshared | record: factory FAC-296 ADDENDUM 01 and FAC-303 (a seldon merge, SEL-146, turned factory's main red) | redrive by cc after 1.6 h | merged |
+| 36 | factory FAC-294 | 21010 | 12-05T19:23 | M | main | record: as OODA-321 | redrive by cc after 1.0 h | merged |
+| 37 | factory OODA-322 | 21018 | 12-05T19:26 | M | main | record: as OODA-321 | redrive by cc after 1.0 h | merged |
+| 38 | factory FAC-293 | 21058 | 12-05T19:44 | M | main | record: as OODA-321 | redrive by cc after 0.7 h | merged |
+| 39 | factory OODA-323 | 21102 | 12-05T19:59 | M | main | record: as OODA-321 | redrive by cc after 0.4 h | merged |
+| 40 | factory FAC-295 | 21156 | 12-05T20:18 | M | main | record: as OODA-321 | redrive by cc after 0.1 h | merged |
+| 41 | factory OODA-324 | 21193 | 12-05T20:29 | M | main | record: as OODA-321 | redrive by cc after 3.3 h | merged |
+| 42 | seldon SEL-145 | 20329 | 12-05T22:28 | T | unshared | record: SEL-154 (fails alone on main and on the branch; the rate follows machine load, not the tree) | redrive by cc after 12.2 h | merged |
+| 43 | seldon SEL-148 | 20391 | 12-06T01:47 | T | main | record: SEL-154 | redrive by cc after 11.5 h | merged |
+| 44 | critical-thinking-ai CTAI-091 | 4951 | 12-08T17:54 | B | unshared | name: the branch changed 372 paths and four test files failed; superseded 43 min later | state blocked -> superseded by cc after 0.7 h | none |
+| 45 | critical-thinking-ai CTAI-092 | 4999 | 12-09T01:24 | B | unshared | name: the branch changed 541 paths and 15 test files failed; still blocked | none | none |
+| 46 | seldon DIAG-004 | 22539 | 12-09T08:10 | T | unshared | record: DIAG-008 README section 5 (`not settled after 120 s`; passed 3 of 3 alone) | redrive by desktop after 14.6 h | merged |
+| 47 | seldon SEL-155 | 22565 | 12-09T08:51 | T | unshared | record: DIAG-008 README section 5 (`not settled after 90 s`; passed 3 of 3 alone) | redrive by desktop after 14.0 h | merged |
+| 48 | seldon SEL-162 | 22611 | 12-09T10:59 | T | unshared | record: DIAG-008 README section 5 (the session not yet terminated when the test read the finish) | redrive by desktop after 12.4 h | merged |
+| 49 | seldon SEL-166 | 22651 | 12-09T11:58 | T | main | record: DIAG-008 README section 5 and factory DIAG-021 (a 0.1 s wall ceiling passed before the first unit started) | none | none |
+| 50 | seldon DIAG-008 | 22756 | 12-09T13:51 | T | unshared | record: DIAG-008 README lines 167 to 173 (test_sel054; the redrive's gate passed with the branch's work unchanged) | redrive by desktop after 9.0 h | merged |
+| 51 | seldon SEL-168R | 22809 | 12-09T15:20 | B | unshared | record: SEL-168R RESULT line 113 ('one red, this branch's own'), in a test file the branch did not change | redrive by cc after 0.4 h | merged |
+| 52 | seldon SEL-204 | 22934 | 12-09T17:45 | B | unshared | record: SEL-204 RESULT lines 38 to 45 (test_sel014r this branch's; test_sel054 and test_sel184 not, a gate started at load 133) | redrive by cc after 0.4 h | merged |

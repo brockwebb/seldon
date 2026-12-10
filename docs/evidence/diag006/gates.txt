@@ -1,0 +1,90 @@
+window: 2026-11-21T00:00:00Z to 9999
+
+seldon: regate_red blocks 23; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   cli            full     gates    15  red    6  (40.0%)
+   cli            scoped   gates     4  red    1  (25.0%)
+   merge_gate     full     gates    67  red   21  (31.3%)
+   merge_gate     scoped   gates     6  red    0  (0.0%)
+   regate         scoped   gates     3  red    0  (0.0%)
+   scheduled      full     gates     3  red    0  (0.0%)
+   stop_gate      scoped   gates    88  red   13  (14.8%)
+   whole-suite gates by what made them whole (red of all):
+      unmatched                                                     13 of 46
+      coverage_map_stale                                             6 of 15
+      gate_config_changed+unmatched                                  4 of 11
+      scheduled                                                      0 of 3
+      conftest+unmatched                                             1 of 2
+      cadence_due                                                    2 of 2
+      gate_config_changed                                            0 of 2
+      full_path+unmatched                                            0 of 1
+      requested                                                      0 of 1
+      conftest                                                       0 of 1
+      conftest+coverage_map_stale                                    1 of 1
+   failed files of red whole-suite gates: 64; red in two or more tasks' gates: 9
+      9 tasks: tests/test_dispatch_parallel.py
+      2 tasks: tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py
+      2 tasks: tests/test_sel098_optimistic_launch.py
+      2 tasks: tests/test_sel098_kept_hold.py
+      2 tasks: tests/test_sel054_identity_and_controls.py
+      2 tasks: tests/test_friction002_worktree_only.py
+      2 tasks: tests/test_friction002_stop_hook_gate.py
+      2 tasks: tests/test_friction002_auto_mode.py
+      2 tasks: tests/test_dispatch_serial_transcript.py
+squiddy: no gate_run record in the window; regate_red blocks 0
+
+hazbrief-mcp: regate_red blocks 6; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   cli            full     gates    39  red    9  (23.1%)
+   cli            scoped   gates     4  red    0  (0.0%)
+   merge_gate     full     gates    10  red    3  (30.0%)
+   scheduled      full     gates     3  red    1  (33.3%)
+   stop_gate      scoped   gates     5  red    0  (0.0%)
+   whole-suite gates by what made them whole (red of all):
+      unmatched                                                      6 of 28
+      conftest+unmatched                                             4 of 9
+      no_slices                                                      0 of 4
+      full_path+gate_config_changed                                  1 of 4
+      scheduled                                                      1 of 3
+      full_path+gate_config_changed+unmatched                        1 of 3
+      gate_config_changed+unmatched                                  0 of 1
+   failed files of red whole-suite gates: 14; red in two or more tasks' gates: 2
+      4 tasks: tests/test_hb154_shell.py
+      2 tasks: tests/test_hb160_uncertainty_sources_and_archive.py
+ai-readiness-kg: no gate_run record in the window; regate_red blocks 0
+icsp_notebook: no gate_run record in the window; regate_red blocks 0
+arnold: no gate_run record in the window; regate_red blocks 0
+
+aacps-ai-policy: regate_red blocks 0; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   merge_gate     full     gates     1  red    0  (0.0%)
+   whole-suite gates by what made them whole (red of all):
+      no_slices                                                      0 of 1
+   failed files of red whole-suite gates: 0; red in two or more tasks' gates: 0
+
+critical-thinking-ai: regate_red blocks 7; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   merge_gate     full     gates    57  red    7  (12.3%)
+   whole-suite gates by what made them whole (red of all):
+      no_slices                                                      7 of 57
+   failed files of red whole-suite gates: 21; red in two or more tasks' gates: 3
+      2 tasks: tests/test_review003f1_ctai009.py
+      2 tasks: tests/test_ctai015.py
+      2 tasks: tests/test_ctai009.py
+
+factory: regate_red blocks 16; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   merge_gate     full     gates   268  red   16  (6.0%)
+   regate         full     gates     6  red    0  (0.0%)
+   scheduled      full     gates     1  red    0  (0.0%)
+   stop_gate      scoped   gates    59  red    1  (1.7%)
+   whole-suite gates by what made them whole (red of all):
+      no_slices                                                     16 of 243
+      unmatched                                                      0 of 31
+      scheduled                                                      0 of 1
+   failed files of red whole-suite gates: 83; red in two or more tasks' gates: 6
+      7 tasks: tests/test_fac279_parts_gate.py
+      2 tasks: tests/test_review007.py
+      2 tasks: tests/test_fac89_extract.py
+      2 tasks: tests/test_fac72.py
+      2 tasks: tests/test_fac46_pages_and_jobs.py
+      2 tasks: tests/test_fac198_quiet_window.py
+
+all repositories, by tier:
+   full     gates   470 red   63 (13.4%)
+   scoped   gates   169 red   15 (8.9%)

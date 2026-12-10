@@ -1,0 +1,1097 @@
+read at 2026-12-10T02:47:30.499488Z; blocks: 52
+
+#1 hazbrief-mcp HB-217 | store line 13254 | 2026-11-21T16:58:51Z | attempt 1 | evidence gate | class no_gate_record
+   gate: tier=None reason=None s=None exit=1 timed_out=False | run: tests=None files=None/None load1=None->None cpus=None site=None
+   log: 94 passed, 1937 deselected in 963.27s (0:16:03) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_package_manifest.py::test_the_manifest_equals_a_fresh_render
+      FAILED tests/test_package_manifest.py::test_every_file_row_carries_the_files_own_sha256
+   then 2026-11-21T16:58:51Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-21T16:58:51Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-24T23:22:14Z dispatch_redrive actor=desktop by=desktop
+   then 2026-11-24T23:22:14Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-11-25T01:39:52Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-25T01:40:22Z dispatch_launched actor=dispatcher
+   then 2026-11-25T03:58:50Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-25T03:58:50Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#2 seldon SEL-041 | store line 13904 | 2026-11-21T19:58:00Z | attempt 1 | evidence gate | class no_gate_record
+   gate: tier=None reason=None s=None exit=-9 timed_out=True | run: tests=None files=None/None load1=None->None cpus=None site=None
+   log: None | 0 FAILED/ERROR line(s)
+      tail: ........................................................................ [ 67%]
+      tail: ........................................................................ [ 69%]
+      tail: ........................................................................ [ 71%]
+      tail: ........................................................................ [ 73%]
+      tail: .....................................................................
+      tail: EXIT=-9
+   then 2026-11-21T19:58:00Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: None
+
+#3 hazbrief-mcp HB-221 | store line 13391 | 2026-11-23T19:37:07Z | attempt 1 | evidence gate | class no_gate_record
+   gate: tier=None reason=None s=None exit=1 timed_out=False | run: tests=None files=None/None load1=None->None cpus=None site=None
+   log: 2 failed, 8383 passed, 15 skipped, 104 deselected, 17 xfailed, 2 warnings in 2176.34s (0:36:16) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_package_manifest.py::test_the_manifest_equals_a_fresh_render
+      FAILED tests/test_package_manifest.py::test_every_file_row_carries_the_files_own_sha256
+   then 2026-11-23T19:37:08Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-23T19:37:08Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-23T20:49:18Z state blocked -> in_progress actor=cc authority=accepted
+   then 2026-11-23T20:49:18Z state in_progress -> completed actor=cc authority=accepted
+   last state on record: completed
+
+#4 hazbrief-mcp HB-223 | store line 13525 | 2026-11-24T07:48:54Z | attempt 1 | evidence gate | class no_gate_record
+   gate: tier=None reason=None s=None exit=1 timed_out=False | run: tests=None files=None/None load1=None->None cpus=None site=None
+   log: 94 passed, 1937 deselected in 868.68s (0:14:28) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_package_manifest.py::test_the_manifest_equals_a_fresh_render
+      FAILED tests/test_package_manifest.py::test_every_file_row_carries_the_files_own_sha256
+      FAILED tests/test_hb144_decision_register.py::test_every_design_note_is_cited_by_a_record_or_listed_as_unregistered
+   then 2026-11-24T07:48:54Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-24T07:48:54Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-24T13:04:51Z dispatch_redrive actor=desktop by=desktop
+   then 2026-11-24T13:04:51Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-11-24T13:07:16Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-24T13:07:19Z dispatch_launched actor=dispatcher
+   then 2026-11-24T14:27:29Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-24T14:27:30Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#5 seldon SEL-045 | store line 13940 | 2026-11-24T17:03:21Z | attempt 1 | evidence gate | class no_gate_record
+   gate: tier=None reason=None s=None exit=-9 timed_out=True | run: tests=None files=None/None load1=None->None cpus=None site=None
+   log: None | 0 FAILED/ERROR line(s)
+      tail: ........................................................................ [ 75%]
+      tail: ........................................................................ [ 77%]
+      tail: ........................................................................ [ 79%]
+      tail: ........................................................................ [ 81%]
+      tail: ..................................................
+      tail: EXIT=-9
+   then 2026-11-24T17:03:21Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-24T17:03:21Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-24T17:25:44Z state blocked -> superseded actor=desktop authority=accepted
+   last state on record: superseded
+
+#6 seldon SEL-043 | store line 14132 | 2026-11-25T01:39:03Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=conftest: tests/conftest.py s=5175.648 exit=1 timed_out=False | run: tests=3540 files=203/203 load1=None->None cpus=None site=merge_gate
+   plan reason: conftest: tests/conftest.py
+   plan reason: unmatched: seldon/commands/dispatch.py
+   plan reason: unmatched: seldon/commands/dispatch_stations.py
+   plan reason: unmatched: seldon/commands/dispatch_worktree.py
+   plan reason: unmatched: seldon/core/dispatch.py
+   plan reason: unmatched: seldon/core/gate_plan.py
+   plan reason: unmatched: seldon/core/gate_record.py
+   plan reason: unmatched: seldon/core/prior_art.py
+   plan reason: unmatched: seldon/core/stations.py
+   plan reason: unmatched: tests/dispatch_scaffold.py
+   plan reason: unmatched: tests/fixtures/dispatch_serial_transcript.txt
+   plan reason: unmatched: tests/r9_shim.py
+   failed files (2): ['tests/test_friction002_stop_hook_gate.py', 'tests/test_friction002_worktree_only.py']
+   branch changed 51 path(s): ['cc_tasks/2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time_RESULT.md', 'docs/decisions/register/pending/00001_cc38aa4919d86b54_seldon-ad-037-r17_accept.yaml', 'docs/decisions/register/pending/00002_8077f82b94821941_seldon-ad-037-r18_accept.yaml', 'docs/decisions/register/pending/00003_a0f3df26face1a02_seldon-ad-037-r19_accept.yaml', 'docs/decisions/register/pending/00004_32bad5c84894044c_seldon-ad-037-r20_accept.yaml', 'docs/decisions/register/pending/00005_b192fd7d961b23a2_seldon-ad-037-r21_accept.yaml']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_friction002_stop_hook_gate.py, tests/test_friction002_worktree_only.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 3541 passed, 7 skipped, 1 deselected in 4852.01s (1:20:52) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_friction002_stop_hook_gate.py::test_a_session_let_go_with_its_gate_unpassed_is_never_merged[passing]
+      FAILED tests/test_friction002_worktree_only.py::test_an_unmerged_task_keeps_its_worktree_and_branch_with_a_worktree_kept_record
+   then 2026-11-25T01:39:03Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-25T01:39:03Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-25T01:48:49Z dispatch_redrive actor=desktop by=desktop
+   then 2026-11-25T01:48:49Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-11-25T01:49:24Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-25T01:49:30Z dispatch_launched actor=dispatcher
+   then 2026-11-25T06:10:10Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-25T06:10:10Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#7 seldon SEL-051 | store line 14438 | 2026-11-27T04:15:31Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=cadence_due: the last passing full gate was at 2026-11-25T08:51:20.464567Z s=1900.386 exit=1 timed_out=False | run: tests=3602 files=214/214 load1=None->None cpus=None site=merge_gate
+   plan reason: cadence_due: the last passing full gate was at 2026-11-25T08:51:20.464567Z
+   failed files (1): ['tests/test_sel019_project_new.py']
+   branch changed 1 path(s): ['cc_tasks/2026-11-26_SEL-051_one_zero_token_session_start_prints_every_repository_s_state_including_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel019_project_new.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 103 passed in 72.83s (0:01:12) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_sel019_project_new.py::test_the_real_squiddy_initializes_a_filled_skeleton
+      FAILED tests/test_sel052_held_alarm.py::test_a_merge_blocked_task_rings_notify_with_its_reason_and_age
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+   then 2026-11-27T04:15:31Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-27T04:15:31Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-27T06:48:20Z dispatch_redrive actor=cc by=cc
+   then 2026-11-27T06:48:20Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-27T06:50:27Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-27T06:50:32Z dispatch_launched actor=dispatcher
+   then 2026-11-27T07:44:13Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=regate_red
+   then 2026-11-27T07:44:14Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-27T07:44:14Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: completed
+
+#8 seldon SEL-051 | store line 14482 | 2026-11-27T07:44:13Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=cadence_due: the last passing full gate was at 2026-11-25T08:51:20.464567Z s=3093.927 exit=1 timed_out=False | run: tests=3604 files=214/214 load1=None->None cpus=None site=merge_gate
+   plan reason: cadence_due: the last passing full gate was at 2026-11-25T08:51:20.464567Z
+   failed files (2): ['tests/test_dispatch_parallel.py', 'tests/test_sel052_held_alarm.py']
+   branch changed 1 path(s): ['cc_tasks/2026-11-26_SEL-051_one_zero_token_session_start_prints_every_repository_s_state_including_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_dispatch_parallel.py, tests/test_sel052_held_alarm.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 103 passed in 72.83s (0:01:12) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_sel019_project_new.py::test_the_real_squiddy_initializes_a_filled_skeleton
+      FAILED tests/test_sel052_held_alarm.py::test_a_merge_blocked_task_rings_notify_with_its_reason_and_age
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+   then 2026-11-27T07:44:14Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-27T07:44:14Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-27T18:50:24Z dispatch_redrive actor=cc by=cc
+   then 2026-11-27T18:50:25Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-27T18:55:11Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-27T18:55:16Z dispatch_launched actor=dispatcher
+   then 2026-11-27T18:58:24Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-27T18:58:24Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#9 factory FAC-73 | store line 4817 | 2026-11-28T12:00:41Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=80.443 exit=1 timed_out=False | run: tests=736 files=51/51 load1=None->None cpus=None site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac46_pages_and_jobs.py']
+   branch changed 4 path(s): ['cc_tasks/2026-11-28_FAC-73_the_inbox_routers_provenance_stub_records_where_the_file_came_from_RESULT.md', 'scripts/inbox_route.py', 'scripts/inbox_route.yaml', 'tests/test_inbox_route.py']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac46_pages_and_jobs.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 870 passed in 193.48s (0:03:13) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac46_pages_and_jobs.py::test_r42_a_log_over_its_cap_is_rotated_and_rotations_past_their_days_expire
+   then 2026-11-28T12:00:41Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-28T12:00:41Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-28T12:10:32Z dispatch_redrive actor=cc by=cc
+   then 2026-11-28T12:10:32Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-28T12:11:14Z dispatch_stuck actor=dispatcher reason=dirty_tree
+   then 2026-11-28T14:55:14Z dispatch_stuck actor=dispatcher reason=dirty_tree
+   then 2026-11-28T20:42:41Z dispatch_stuck actor=dispatcher reason=dirty_tree
+   then 2026-11-29T06:44:02Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-29T06:44:11Z dispatch_launched actor=dispatcher
+   last state on record: completed
+
+#10 hazbrief-mcp HB-246 | store line 14320 | 2026-11-29T09:12:02Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=conftest: tests/conftest.py s=4093.647 exit=1 timed_out=False | run: tests=8633 files=205/205 load1=None->None cpus=None site=merge_gate
+   plan reason: conftest: tests/conftest.py
+   plan reason: unmatched: docs/FUTURE_WORK.md
+   plan reason: unmatched: docs/evidence/hb246/dispositions.md
+   plan reason: unmatched: docs/evidence/hb246/dispositions.yaml
+   plan reason: unmatched: docs/submission/PACKAGE.md
+   plan reason: unmatched: scripts/future_work.yaml
+   plan reason: unmatched: scripts/hb246_dispositions.py
+   plan reason: unmatched: seldon.yaml
+   plan reason: unmatched: tests/held_originals.py
+   failed files (1): ['tests/test_hb154_shell.py']
+   branch changed 14 path(s): ['AGENTS.md', 'cc_tasks/2026-11-29_HB-246_hazbrief_mcps_tests_stop_failing_on_held_originals_icloud_evicted_and_its_review_and_his_words_are_placed_RESULT.md', 'docs/FUTURE_WORK.md', 'docs/evidence/hb246/dispositions.md', 'docs/evidence/hb246/dispositions.yaml', 'docs/submission/PACKAGE.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_hb154_shell.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 3560 passed, 10 skipped, 11 deselected, 1 warning in 440.63s (0:07:20) | 4 FAILED/ERROR line(s)
+      FAILED tests/test_hb209_agents_md.py::test_agents_md_equals_a_fresh_render - ...
+      FAILED tests/test_hb209_agents_md.py::test_every_count_equals_its_source - as...
+      FAILED tests/test_hb154_shell.py::test_at_phone_width_the_regions_stack_and_a_plain_wheel_scrolls_the_page@chrome
+      FAILED tests/test_hb232_emitter_classes.py::test_init_check_reports_no_finding
+   then 2026-11-29T09:12:02Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T09:12:02Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-29T12:08:05Z dispatch_redrive actor=cc by=cc
+   then 2026-11-29T12:08:05Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-29T12:13:03Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-29T12:13:17Z dispatch_launched actor=dispatcher
+   then 2026-11-29T14:39:35Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=regate_red
+   then 2026-11-29T14:39:35Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T14:39:35Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: completed
+
+#11 hazbrief-mcp HB-246 | store line 14392 | 2026-11-29T14:39:35Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=conftest: tests/conftest.py s=4038.286 exit=1 timed_out=False | run: tests=8539 files=205/205 load1=None->None cpus=None site=merge_gate
+   plan reason: conftest: tests/conftest.py
+   plan reason: unmatched: docs/FUTURE_WORK.md
+   plan reason: unmatched: docs/evidence/hb246/dispositions.md
+   plan reason: unmatched: docs/evidence/hb246/dispositions.yaml
+   plan reason: unmatched: docs/submission/PACKAGE.md
+   plan reason: unmatched: scripts/future_work.yaml
+   plan reason: unmatched: scripts/hb246_dispositions.py
+   plan reason: unmatched: seldon.yaml
+   plan reason: unmatched: tests/held_originals.py
+   failed files (1): ['tests/test_hb232_emitter_classes.py']
+   branch changed 13 path(s): ['AGENTS.md', 'cc_tasks/2026-11-29_HB-246_hazbrief_mcps_tests_stop_failing_on_held_originals_icloud_evicted_and_its_review_and_his_words_are_placed_RESULT.md', 'docs/FUTURE_WORK.md', 'docs/evidence/hb246/dispositions.md', 'docs/evidence/hb246/dispositions.yaml', 'docs/submission/PACKAGE.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_hb232_emitter_classes.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 3560 passed, 10 skipped, 11 deselected, 1 warning in 440.63s (0:07:20) | 4 FAILED/ERROR line(s)
+      FAILED tests/test_hb209_agents_md.py::test_agents_md_equals_a_fresh_render - ...
+      FAILED tests/test_hb209_agents_md.py::test_every_count_equals_its_source - as...
+      FAILED tests/test_hb154_shell.py::test_at_phone_width_the_regions_stack_and_a_plain_wheel_scrolls_the_page@chrome
+      FAILED tests/test_hb232_emitter_classes.py::test_init_check_reports_no_finding
+   then 2026-11-29T14:39:35Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T14:39:35Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-29T23:58:17Z dispatch_redrive actor=cc by=cc
+   then 2026-11-29T23:58:17Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-30T00:01:04Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-30T00:01:08Z dispatch_launched actor=dispatcher
+   then 2026-11-30T00:10:42Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-30T00:10:43Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#12 hazbrief-mcp HB-247 | store line 14442 | 2026-11-29T18:07:34Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=unmatched: docs/FUTURE_WORK.md s=4172.221 exit=1 timed_out=False | run: tests=8620 files=203/203 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: docs/FUTURE_WORK.md
+   plan reason: unmatched: docs/submission/PACKAGE.md
+   plan reason: unmatched: graphs/hazbrief-corpus/.squiddy_init.json
+   failed files (1): ['tests/test_hb154_shell.py']
+   branch changed 4 path(s): ['cc_tasks/2026-11-29_HB-247_hazbrief_corpus_is_rerendered_against_the_kit_sq159_changed_so_its_full_gate_is_green_RESULT.md', 'docs/FUTURE_WORK.md', 'docs/submission/PACKAGE.md', 'graphs/hazbrief-corpus/.squiddy_init.json']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_hb154_shell.py: other_task 88b76542 (task 771c9bfc-5832-42ba-b082-9fcca553592a)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 94 passed, 1937 deselected in 928.05s (0:15:28) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_hb196_submission.py::test_future_work_equals_the_graph - As...
+      FAILED tests/test_hb154_shell.py::test_each_collapse_button_toggles_and_the_collapsed_checklist_counts_unticked@chrome
+   then 2026-11-29T18:07:34Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T18:07:34Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-29T18:15:19Z dispatch_redrive actor=cc by=cc
+   then 2026-11-29T18:15:19Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-29T18:18:10Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-29T18:18:14Z dispatch_launched actor=dispatcher
+   then 2026-11-29T20:33:51Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-29T20:33:52Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#13 critical-thinking-ai CTAI-032 | store line 775 | 2026-11-29T19:18:55Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=347.229 exit=1 timed_out=False | run: tests=96 files=17/17 load1=None->None cpus=None site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_ctai015.py']
+   branch changed 15 path(s): ['cc_tasks/2026-11-29_CTAI-032_squiddy_sq_157_retire_the_txt_parse_f_01_s_refresh_the_metadata_only_n_RESULT.md', 'docs/evidence/ctai032/f01_pending.txt', 'docs/evidence/ctai032/probes/f01_pending.py', 'docs/evidence/ctai032/probes/size.py', 'docs/evidence/ctai032/pytest_tail.txt', 'docs/evidence/ctai032/size.txt']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai015.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 100 passed, 2 warnings in 420.49s (0:07:00) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_ctai015.py::test_generated_files_are_current[evidence.py]
+   then 2026-11-29T19:18:55Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T19:18:55Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-29T19:31:12Z dispatch_redrive actor=human by=human
+   then 2026-11-29T19:31:12Z state blocked -> accepted actor=human authority=accepted
+   then 2026-11-29T21:17:45Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-29T21:17:50Z dispatch_launched actor=dispatcher
+   then 2026-11-29T22:27:06Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-29T22:27:06Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#14 seldon REVIEW-003 | store line 15706 | 2026-11-29T23:48:59Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=unmatched: seldon/commands/dispatch_worktree.py s=2617.587 exit=1 timed_out=False | run: tests=4042 files=238/238 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: seldon/commands/dispatch_worktree.py
+   failed files (1): ['tests/test_dispatch_parallel.py']
+   branch changed 10 path(s): ['cc_tasks/2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c_RESULT.md', 'cc_tasks/2026-11-29_SEL-072_merge_evidence_is_judged_on_the_argv_the_runner_executes_and_the_stations_smaller_review_003_findings.md', 'cc_tasks/2026-11-29_SEL-073_the_guard_reports_its_unreached_spellings_the_reconcile_block_is_validated_and_the_readme_says_what_ships.md', 'docs/reviews/2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c/findings.yaml', 'docs/reviews/2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c/issues.jsonl', 'docs/reviews/2026-11-29_REVIEW-003_review_879_changed_lines_of_seldon_code_merged_since_fe88fb5c/review.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task fe262063 (task bd13a536-b1aa-4653-ba01-7500319ec7e3)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 4042 passed, 8 skipped in 3378.83s (0:56:18) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+   then 2026-11-29T23:48:59Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-29T23:49:00Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-30T00:21:05Z dispatch_redrive actor=cc by=cc
+   then 2026-11-30T00:21:05Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-11-30T00:26:13Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-30T00:26:18Z dispatch_launched actor=dispatcher
+   then 2026-11-30T01:28:27Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-11-30T01:28:28Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#15 seldon SEL-074 | store line 16029 | 2026-11-30T09:43:00Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=unmatched: scripts/observability_collect.py s=4137.631 exit=1 timed_out=False | run: tests=4185 files=243/243 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: scripts/observability_collect.py
+   plan reason: unmatched: seldon/commands/cc.py
+   plan reason: unmatched: seldon/commands/dispatch.py
+   plan reason: unmatched: seldon/core/dispatch.py
+   plan reason: unmatched: seldon/core/returns.py
+   plan reason: unmatched: seldon/domain/research.yaml
+   failed files (1): ['tests/test_dispatch_parallel.py']
+   branch changed 22 path(s): ['cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26_RESULT.md', 'docs/decisions/register/pending/00001_54dab21817ca9a8d_seldon-ad-036-r36_accept.yaml', 'docs/decisions/register/pending/00002_f0d3e0c153171844_seldon-ad-038-r52_accept.yaml', 'docs/decisions/register/pending/00003_54721f148abef3d7_seldon-ad-032-r1_supersede.yaml', 'docs/decisions/register/pending/00004_4a9a5de9ae6e71c8_seldon-ad-032-fc-26_supersede.yaml', 'docs/decisions/register/pending/00005_c9b24e5d07f89c24_seldon-ad-036-r16_amend.yaml']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 84b7ed67 (task 32e90ff1-9d61-4cb2-816b-8c8874cc8eaf)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 4212 passed, 8 skipped in 3470.34s (0:57:50) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+   then 2026-11-30T09:43:01Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-30T09:43:01Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-30T13:13:05Z dispatch_redrive actor=desktop by=desktop
+   then 2026-11-30T13:13:06Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-11-30T13:41:27Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-30T13:41:34Z dispatch_launched actor=dispatcher
+   then 2026-11-30T14:38:20Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=regate_red
+   then 2026-11-30T14:38:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-30T14:38:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: completed
+
+#16 seldon SEL-074 | store line 16172 | 2026-11-30T14:38:20Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=unmatched: scripts/observability_collect.py s=3006.891 exit=1 timed_out=False | run: tests=4185 files=243/243 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: scripts/observability_collect.py
+   plan reason: unmatched: seldon/commands/cc.py
+   plan reason: unmatched: seldon/commands/dispatch.py
+   plan reason: unmatched: seldon/core/dispatch.py
+   plan reason: unmatched: seldon/core/returns.py
+   plan reason: unmatched: seldon/domain/research.yaml
+   failed files (1): ['tests/test_dispatch_parallel.py']
+   branch changed 21 path(s): ['cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26_RESULT.md', 'docs/decisions/register/pending/00001_54dab21817ca9a8d_seldon-ad-036-r36_accept.yaml', 'docs/decisions/register/pending/00002_f0d3e0c153171844_seldon-ad-038-r52_accept.yaml', 'docs/decisions/register/pending/00003_54721f148abef3d7_seldon-ad-032-r1_supersede.yaml', 'docs/decisions/register/pending/00004_4a9a5de9ae6e71c8_seldon-ad-032-fc-26_supersede.yaml', 'docs/decisions/register/pending/00005_c9b24e5d07f89c24_seldon-ad-036-r16_amend.yaml']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 84b7ed67 (task 32e90ff1-9d61-4cb2-816b-8c8874cc8eaf)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 4212 passed, 8 skipped in 3470.34s (0:57:50) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+      FAILED tests/test_dispatch_parallel.py::test_union_merge_of_two_event_appends_is_valid
+   then 2026-11-30T14:38:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-30T14:38:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-30T19:47:34Z dispatch_redrive actor=desktop by=desktop
+   then 2026-11-30T19:47:34Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-11-30T23:07:12Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-11-30T23:07:18Z dispatch_launched actor=dispatcher
+   then 2026-12-01T00:13:02Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-01T00:13:02Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#17 seldon SEL-076 | store line 16197 | 2026-11-30T17:25:17Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=unmatched: seldon.yaml s=3088.396 exit=1 timed_out=False | run: tests=4332 files=244/244 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: seldon.yaml
+   plan reason: unmatched: seldon/commands/dispatch.py
+   plan reason: unmatched: seldon/commands/dispatch_worktree.py
+   plan reason: unmatched: seldon/commands/result.py
+   plan reason: unmatched: seldon/commands/verify.py
+   plan reason: unmatched: seldon/core/completion_gate.py
+   plan reason: unmatched: seldon/core/dispatch.py
+   plan reason: unmatched: seldon/core/gate_record.py
+   plan reason: unmatched: seldon/domain/research.yaml
+   failed files (1): ['tests/test_dispatch_parallel.py']
+   branch changed 21 path(s): ['cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file_RESULT.md', 'docs/decisions/register/pending/00001_9727d6a902a7d9ff_seldon-ad-034-r26_amend.yaml', 'docs/decisions/register/pending/00002_5819a26baffe784a_seldon-ad-034-r41_amend.yaml', 'docs/design/AD-034_ADDENDUM_19_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md', 'seldon.yaml', 'seldon/commands/dispatch.py']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_dispatch_parallel.py: other_task 7d25f320 (task 247c3b91-80fe-43e4-a2cb-9ef0229eaa75)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2 failed, 4382 passed, 8 skipped in 2139.55s (0:35:39) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge
+      FAILED tests/test_friction002_auto_mode.py::test_a_classifier_breaker_becomes_a_line_stop_with_the_classifiers_reason
+      FAILED tests/test_friction002_auto_mode.py::test_a_session_with_no_blocks_records_zero_and_is_not_stopped
+   then 2026-11-30T17:25:17Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-11-30T17:25:17Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-11-30T19:35:19Z dispatch_redrive actor=cc by=cc
+   then 2026-11-30T19:35:19Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-01T06:12:47Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-01T06:12:56Z dispatch_launched actor=dispatcher
+   then 2026-12-01T06:55:33Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=regate_red
+   then 2026-12-01T06:55:33Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-01T06:55:33Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: superseded
+
+#18 seldon SEL-076 | store line 16443 | 2026-12-01T06:55:33Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=unmatched: seldon.yaml s=2141.006 exit=1 timed_out=False | run: tests=4384 files=250/250 load1=None->None cpus=None site=merge_gate
+   plan reason: unmatched: seldon.yaml
+   plan reason: unmatched: seldon/commands/dispatch.py
+   plan reason: unmatched: seldon/commands/dispatch_worktree.py
+   plan reason: unmatched: seldon/commands/result.py
+   plan reason: unmatched: seldon/commands/verify.py
+   plan reason: unmatched: seldon/core/completion_gate.py
+   plan reason: unmatched: seldon/core/dispatch.py
+   plan reason: unmatched: seldon/core/gate_record.py
+   plan reason: unmatched: seldon/domain/research.yaml
+   failed files (1): ['tests/test_friction002_auto_mode.py']
+   branch changed 20 path(s): ['cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file_RESULT.md', 'docs/decisions/register/pending/00001_9727d6a902a7d9ff_seldon-ad-034-r26_amend.yaml', 'docs/decisions/register/pending/00002_5819a26baffe784a_seldon-ad-034-r41_amend.yaml', 'docs/design/AD-034_ADDENDUM_19_merge_evidence_is_an_allow_list_of_declared_commands_and_a_ledgerless_pass_line_is_recorded_as_its_event.md', 'seldon.yaml', 'seldon/commands/dispatch.py']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_friction002_auto_mode.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2 failed, 4382 passed, 8 skipped in 2139.55s (0:35:39) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge
+      FAILED tests/test_friction002_auto_mode.py::test_a_classifier_breaker_becomes_a_line_stop_with_the_classifiers_reason
+      FAILED tests/test_friction002_auto_mode.py::test_a_session_with_no_blocks_records_zero_and_is_not_stopped
+   then 2026-12-01T06:55:33Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-01T06:55:33Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T03:27:23Z state blocked -> superseded actor=human authority=accepted
+   last state on record: superseded
+
+#19 critical-thinking-ai CTAI-058 | store line 3198 | 2026-12-02T04:46:25Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=837.108 exit=1 timed_out=False | run: tests=673 files=61/61 load1=None->None cpus=None site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_review003f1_ctai009.py']
+   branch changed 16 path(s): ['cc_tasks/2026-12-01_CTAI-058_the_pilots_lesson_kit_for_chapters_2_10_and_12_the_worked_problem_the_in_flow_activity_the_30_minute_class_and_the_trials_measures_RESULT.md', 'course/CURRICULUM.md', 'docs/planning/pilot/README.md', 'docs/planning/pilot/chapter_02.md', 'docs/planning/pilot/chapter_10.md', 'docs/planning/pilot/chapter_12.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_review003f1_ctai009.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 717 passed, 1 skipped, 6 warnings in 503.54s (0:08:23) | 11 FAILED/ERROR line(s)
+      FAILED tests/test_review003f1_ctai009.py::test_f13_titles_are_escaped_in_markdown_tables
+      FAILED tests/test_review003f1_ctai009.py::test_f03_a_work_that_is_itself_a_notice_is_not_flagged_as_updated
+      FAILED tests/test_review003f1_ctai009.py::test_f03_an_update_type_outside_the_named_three_renders_and_does_not_raise
+      FAILED tests/test_review003f1_ctai009.py::test_f03_a_lifted_expression_of_concern_is_reported_lifted_not_standing
+      FAILED tests/test_review003f1_ctai009.py::test_f07_flag_update_types_and_fred_osf_node_are_read_from_the_config
+      FAILED tests/test_review003f1_ctai009.py::test_f05_the_ctai009_page_writer_does_not_write_the_shared_quality_page
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_retraction_sentence_is_computed_from_the_flags_and_the_claims
+      ERROR tests/test_review003f1_ctai009.py::test_f06_the_quality_page_builder_makes_no_request_names_the_retraction_and_has_no_em_dash
+      ERROR tests/test_review003f1_ctai009.py::test_f13_an_empty_weak_topic_set_and_a_failed_csv_read_render_sentences
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_quality_page_states_only_what_its_records_hold
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_defects_report_does_not_say_every_release_passes_when_one_failed
+   then 2026-12-02T04:46:25Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T04:46:25Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T04:53:22Z dispatch_redrive actor=cc by=cc
+   then 2026-12-02T04:53:22Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-02T10:11:02Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-02T10:11:06Z dispatch_launched actor=dispatcher
+   then 2026-12-02T11:49:42Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-02T11:49:42Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#20 critical-thinking-ai REVIEW-007-F1 | store line 3232 | 2026-12-02T06:03:07Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=753.673 exit=1 timed_out=False | run: tests=685 files=62/62 load1=None->None cpus=None site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_review003f1_ctai009.py']
+   branch changed 61 path(s): ['README.md', 'cc_tasks/2026-12-02_REVIEW-007-F1_served_release_by_ancestry_verdicts_bind_to_measured_rows_and_checks_fail_on_failure_RESULT.md', 'docs/evidence/review007f1/f10_erratum.md', 'docs/evidence/review007f1/probes/apply_f05_edits.py', 'docs/evidence/review007f1/probes/apply_f11_edits.py', 'docs/evidence/review007f1/probes/ctai047_verdicts.py']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_review003f1_ctai009.py: other_task 94e5c6fa (task adbb4b40-0fe8-4f20-8bc8-dd3543325eab)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 746 passed, 1 skipped, 6 warnings in 661.39s (0:11:01) | 11 FAILED/ERROR line(s)
+      FAILED tests/test_review003f1_ctai009.py::test_f03_an_update_type_outside_the_named_three_renders_and_does_not_raise
+      FAILED tests/test_review003f1_ctai009.py::test_f03_a_lifted_expression_of_concern_is_reported_lifted_not_standing
+      FAILED tests/test_review003f1_ctai009.py::test_f07_flag_update_types_and_fred_osf_node_are_read_from_the_config
+      FAILED tests/test_review003f1_ctai009.py::test_f03_a_work_that_is_itself_a_notice_is_not_flagged_as_updated
+      FAILED tests/test_review003f1_ctai009.py::test_f05_the_ctai009_page_writer_does_not_write_the_shared_quality_page
+      FAILED tests/test_review003f1_ctai009.py::test_f13_titles_are_escaped_in_markdown_tables
+      ERROR tests/test_review003f1_ctai009.py::test_f13_an_empty_weak_topic_set_and_a_failed_csv_read_render_sentences
+      ERROR tests/test_review003f1_ctai009.py::test_f06_the_quality_page_builder_makes_no_request_names_the_retraction_and_has_no_em_dash
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_defects_report_does_not_say_every_release_passes_when_one_failed
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_retraction_sentence_is_computed_from_the_flags_and_the_claims
+      ERROR tests/test_review003f1_ctai009.py::test_f04_the_quality_page_states_only_what_its_records_hold
+   then 2026-12-02T06:03:07Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T06:03:07Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T06:34:29Z dispatch_redrive actor=cc by=cc
+   then 2026-12-02T06:34:29Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-02T11:55:02Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-02T11:55:05Z dispatch_launched actor=dispatcher
+   then 2026-12-02T12:38:02Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-02T12:38:02Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#21 seldon SEL-094 | store line 17455 | 2026-12-02T08:58:41Z | attempt 1 | evidence gate | class unclassed
+   gate: tier=full reason=gate_config_changed: seldon.yaml s=0.555 exit=1 timed_out=False | run: tests=None files=265/265 load1=5.79->5.79 cpus=10 site=merge_gate
+   plan reason: gate_config_changed: seldon.yaml
+   plan reason: unmatched: seldon.yaml
+   failed files (0): []
+   branch changed 23 path(s): ['cc_tasks/2026-12-01_SEL-094_the_design_notes_and_addenda_whose_prior_art_verdict_is_fail_get_a_pas_RESULT.md', 'docs/design/AD-032_ADDENDUM_02_addendum_01s_prior_art_completed_from_held_work.md', 'docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors_ADDENDUM_01_its_prior_art_from_held_work.md', 'docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md', 'docs/evidence/sel094/ad032_addendum_01_verify.txt', 'docs/evidence/sel094/ad032_addendum_01_verify_before.txt']
+   class why: the gate named no failed test file (a timeout, a gate that ran no test, or a crash)
+   log: 697 passed, 1 skipped in 216.02s (0:03:36) | 0 FAILED/ERROR line(s)
+      tail: .............................................................s.......... [ 82%]
+      tail: ........................................................................ [ 92%]
+      tail: ..................................................                       [100%]
+      tail: 697 passed, 1 skipped in 216.02s (0:03:36)
+      tail: 
+      tail: EXIT=0
+   then 2026-12-02T08:58:41Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T08:58:41Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T09:06:41Z dispatch_redrive actor=cc by=cc
+   then 2026-12-02T09:06:41Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-02T10:11:30Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-02T10:11:35Z dispatch_launched actor=dispatcher
+   then 2026-12-02T11:39:19Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=regate_red
+   then 2026-12-02T11:39:19Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T11:39:19Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: completed
+
+#22 seldon SEL-094 | store line 17515 | 2026-12-02T11:39:19Z | attempt 1 | evidence gate | class unclassed
+   gate: tier=full reason=gate_config_changed: seldon.yaml s=0.387 exit=1 timed_out=False | run: tests=None files=266/266 load1=14.82->14.82 cpus=10 site=merge_gate
+   plan reason: gate_config_changed: seldon.yaml
+   plan reason: unmatched: seldon.yaml
+   failed files (0): []
+   branch changed 23 path(s): ['cc_tasks/2026-12-01_SEL-094_the_design_notes_and_addenda_whose_prior_art_verdict_is_fail_get_a_pas_RESULT.md', 'docs/design/AD-032_ADDENDUM_02_addendum_01s_prior_art_completed_from_held_work.md', 'docs/design/evolution_burst_2026-04/cc5_sleep_function_architecture_erratum_01_misattributed_authors_ADDENDUM_01_its_prior_art_from_held_work.md', 'docs/design/seldon_architectural_decisions_erratum_01_saga_doi_ADDENDUM_01_its_prior_art_from_held_work.md', 'docs/evidence/sel094/ad032_addendum_01_verify.txt', 'docs/evidence/sel094/ad032_addendum_01_verify_before.txt']
+   class why: the gate named no failed test file (a timeout, a gate that ran no test, or a crash)
+   log: 697 passed, 1 skipped in 216.02s (0:03:36) | 0 FAILED/ERROR line(s)
+      tail: .............................................................s.......... [ 82%]
+      tail: ........................................................................ [ 92%]
+      tail: ..................................................                       [100%]
+      tail: 697 passed, 1 skipped in 216.02s (0:03:36)
+      tail: 
+      tail: EXIT=0
+   then 2026-12-02T11:39:19Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T11:39:19Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T12:20:39Z dispatch_redrive actor=cc by=cc
+   then 2026-12-02T12:20:39Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-02T14:33:29Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-02T14:33:35Z dispatch_launched actor=dispatcher
+   then 2026-12-02T14:47:54Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-02T14:47:54Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#23 seldon SEL-099 | store line 17686 | 2026-12-02T13:51:47Z | attempt 1 | evidence gate | class unclassed
+   gate: tier=full reason=gate_config_changed: seldon.yaml s=0.434 exit=1 timed_out=False | run: tests=None files=268/268 load1=13.7->13.7 cpus=10 site=merge_gate
+   plan reason: gate_config_changed: seldon.yaml
+   plan reason: unmatched: seldon.yaml
+   failed files (0): []
+   branch changed 6 path(s): ['cc_tasks/2026-12-02_SEL-099_ad_031_addendum_01_gets_a_passing_prior_art_verdict_RESULT.md', 'docs/evidence/sel099/verify.txt', 'docs/evidence/sel099/verify_before.txt', 'governed/ledger/events.jsonl', 'seldon.yaml', 'state/prior_art_queries.jsonl']
+   class why: the gate named no failed test file (a timeout, a gate that ran no test, or a crash)
+   log: 697 passed, 1 skipped in 237.30s (0:03:57) | 0 FAILED/ERROR line(s)
+      tail: ........................................................................ [ 82%]
+      tail: ........................................................................ [ 92%]
+      tail: ..................................................                       [100%]
+      tail: 697 passed, 1 skipped in 237.30s (0:03:57)
+      tail: 
+      tail: EXIT=0
+   then 2026-12-02T13:51:47Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T13:51:47Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-02T14:18:19Z dispatch_redrive actor=cc by=cc
+   then 2026-12-02T14:18:19Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-02T17:52:47Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-02T17:52:51Z dispatch_launched actor=dispatcher
+   then 2026-12-02T18:03:06Z dispatch_finished actor=dispatcher outcome=merge_blocked merge_reason=rebase_conflict
+   then 2026-12-02T18:03:06Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T18:03:06Z worktree_kept actor=dispatcher outcome=merge_blocked reason=rebase_conflict
+   last state on record: completed
+
+#24 factory FAC-181 | store line 13488 | 2026-12-02T19:07:54Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=260.052 exit=1 timed_out=False | run: tests=1575 files=123/123 load1=29.95->7.28 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac151.py']
+   branch changed 5 path(s): ['cc_tasks/2026-12-02_FAC-181_the_copies_fac170_moved_are_removed_from_kg_archive_by_its_verified_remover_and_the_pages_jobs_write_into_documents_is_measured_RESULT.md', 'docs/evidence/fac170/pages_job_documents_write.md', 'docs/evidence/fac170/remove_log.jsonl', 'docs/evidence/fac170/remover_dry_run.out', 'docs/evidence/fac170/remover_run.out']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac151.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 1662 passed in 307.08s (0:05:07) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac151.py::test_review007_f02_the_token_ceiling_sees_the_live_kits_spend_inside_a_document
+   then 2026-12-02T19:07:54Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-02T19:07:54Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-03T03:25:53Z dispatch_redrive actor=cc by=cc
+   then 2026-12-03T03:25:53Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-03T03:31:20Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-03T03:31:21Z dispatch_launched actor=dispatcher
+   then 2026-12-03T03:41:51Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-03T03:41:51Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#25 critical-thinking-ai CTAI-067 | store line 4027 | 2026-12-03T08:56:35Z | attempt 1 | evidence gate | class branch
+   gate: tier=full reason=no_slices s=878.551 exit=1 timed_out=False | run: tests=879 files=77/77 load1=20.74->7.35 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_ctai067.py']
+   branch changed 45 path(s): ['cc_tasks/2026-12-03_CTAI-067_the_works_ctai066_named_for_chapters_3_and_14_are_catalogued_verified_and_held_where_open_RESULT.md', 'cc_tasks/plans/2026-12-02_the_book.md', 'docs/data_dictionary.md', 'docs/evidence/ctai057/candidates.json', 'docs/evidence/ctai057/candidates_sheet.md', 'docs/evidence/ctai065/candidates.json']
+   class why: the branch changed the failed file(s) tests/test_ctai067.py: the red is the branch's to answer
+   log: 901 passed, 15 skipped, 8 warnings in 983.94s (0:16:23) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_ctai067.py::test_the_generated_files_are_current - Assertio...
+   then 2026-12-03T08:56:35Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-03T08:56:35Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-03T17:46:22Z dispatch_redrive actor=desktop by=desktop
+   then 2026-12-03T17:46:22Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-12-03T17:48:48Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-03T17:48:52Z dispatch_launched actor=dispatcher
+   then 2026-12-03T18:36:23Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-03T18:36:23Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#26 factory OODA-228 | store line 15470 | 2026-12-03T13:17:46Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=649.577 exit=1 timed_out=False | run: tests=1864 files=145/145 load1=14.84->37.58 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (2): ['tests/test_fac89_extract.py', 'tests/test_review007.py']
+   branch changed 2 path(s): ['cc_tasks/2026-12-03_OODA-228_the_coordinators_check_in_found_6_changes_that_need_judgment_RESULT.md', 'seldon_events.jsonl']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac89_extract.py, tests/test_review007.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 1981 passed in 751.23s (0:12:31) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_fac89_extract.py::test_the_token_ceiling_stops_new_documents_and_exits_3
+      FAILED tests/test_review007.py::test_review007_f01_the_kit_is_stopped_when_the_poll_leaves_by_an_exception
+   then 2026-12-03T13:17:46Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-03T13:17:46Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-03T13:35:56Z dispatch_redrive actor=cc by=cc
+   then 2026-12-03T13:35:56Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-03T18:01:23Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-03T18:01:24Z dispatch_launched actor=dispatcher
+   then 2026-12-03T18:17:16Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-03T18:17:17Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#27 factory OODA-235 | store line 16097 | 2026-12-03T22:15:20Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=322.507 exit=1 timed_out=False | run: tests=2013 files=159/159 load1=13.76->11.06 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (79): ['tests/test_after_action_facts.py', 'tests/test_bank_statement.py', 'tests/test_coordinator_tick.py', 'tests/test_cost_manager.py', 'tests/test_fac01_claim_check.py', 'tests/test_fac01_fetch.py', 'tests/test_fac06_claim_check.py', 'tests/test_fac102_recommit.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-03_OODA-235_the_coordinators_check_in_found_4_changes_that_need_judgment_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_after_action_facts.py, tests/test_bank_statement.py, tests/test_coordinator_tick.py, tests/test_cost_manager.py, tests/test_fac01_claim_check.py, tests/test_fac01_fetch.py, tests/test
+   log: 2018 passed in 391.42s (0:06:31) | 802 FAILED/ERROR line(s)
+      ERROR tests/test_install_claude_code_handoff.py::test_targets_missing_need_before_merge
+      ERROR tests/test_install_claude_code_handoff.py::test_no_settings_file_is_created_without_a_backup
+      ERROR tests/test_install_claude_code_handoff.py::test_unreadable_settings_are_refused_and_no_link_made
+      ERROR tests/test_install_claude_code_handoff.py::test_a_different_skill_at_the_link_is_refused_and_nothing_written
+      ERROR tests/test_install_claude_code_handoff.py::test_install_merges_without_disturbing_and_is_idempotent
+      ERROR tests/test_fac01_claim_check.py::test_struck_needs_reason_and_corrected_needs_correction
+      ERROR tests/test_fac01_claim_check.py::test_number_must_be_in_the_anchor - Fi...
+      ERROR tests/test_fac01_claim_check.py::test_fabricated_anchor_is_refused - Fi...
+      ERROR tests/test_fac01_claim_check.py::test_stated_page_must_match_the_computed_page
+      ERROR tests/test_fac01_claim_check.py::test_anchor_across_pdf_hyphen_breaks_is_found_and_paged
+      ERROR tests/test_fac01_claim_check.py::test_markdown_and_typographic_quotes_are_normalised
+      ERROR tests/test_fac01_claim_check.py::test_anchor_over_25_words_is_refused
+   then 2026-12-03T22:15:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-03T22:15:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-03T23:26:02Z dispatch_redrive actor=cc by=cc
+   then 2026-12-03T23:26:02Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-03T23:42:06Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-03T23:42:07Z dispatch_launched actor=dispatcher
+   then 2026-12-03T23:50:04Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-03T23:50:05Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#28 factory OODA-249 | store line 17099 | 2026-12-04T04:12:24Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=478.956 exit=1 timed_out=False | run: tests=2106 files=171/171 load1=23.03->5.48 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac127.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-04_OODA-249_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac127.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2194 passed in 655.63s (0:10:55) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac127.py::test_item2_a_module_sorting_before_fac39_that_imports_fac63_breaks_nothing
+   then 2026-12-04T04:12:24Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-04T04:12:24Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-04T05:41:39Z dispatch_redrive actor=cc by=cc
+   then 2026-12-04T05:41:39Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-04T05:58:07Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-04T05:58:08Z dispatch_launched actor=dispatcher
+   then 2026-12-04T06:11:24Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-04T06:11:25Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#29 factory OODA-250 | store line 17197 | 2026-12-04T04:40:20Z | attempt 1 | evidence gate | class unclassed
+   gate: tier=full reason=no_slices s=489.316 exit=-15 timed_out=False | run: tests=None files=172/172 load1=16.57->40.36 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (0): []
+   branch changed 1 path(s): ['cc_tasks/2026-12-04_OODA-250_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md']
+   class why: the gate named no failed test file (a timeout, a gate that ran no test, or a crash)
+   log: 2257 passed in 571.71s (0:09:31) | 0 FAILED/ERROR line(s)
+      tail: ........................................................................ [ 95%]
+      tail: ........................................................................ [ 98%]
+      tail: .........................                                                [100%]
+      tail: 2257 passed in 571.71s (0:09:31)
+      tail: 
+      tail: EXIT=0
+   then 2026-12-04T04:40:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-04T04:40:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-04T14:56:20Z dispatch_redrive actor=cc by=cc
+   then 2026-12-04T14:56:20Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-04T15:13:32Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-04T15:13:33Z dispatch_launched actor=dispatcher
+   then 2026-12-04T15:27:59Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-04T15:27:59Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#30 factory OODA-255 | store line 17553 | 2026-12-04T07:05:25Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=432.444 exit=1 timed_out=False | run: tests=2203 files=176/176 load1=7.08->4.2 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac198_quiet_window.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-04_OODA-255_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac198_quiet_window.py: other_task 2e6867de (task 7d8a97f9-6ad5-489f-a838-e72cf288989f)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2203 passed in 417.24s (0:06:57) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac198_quiet_window.py::test_f_a_sigkill_between_the_stop_and_its_removal_is_recovered_and_resumes_from_the_checkpoint
+   then 2026-12-04T07:05:25Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-04T07:05:25Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-04T08:25:32Z dispatch_redrive actor=cc by=cc
+   then 2026-12-04T08:25:32Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-04T08:40:40Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-04T08:40:41Z dispatch_launched actor=dispatcher
+   then 2026-12-04T08:49:06Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-04T08:49:07Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#31 seldon SEL-136 | store line 19533 | 2026-12-04T19:43:32Z | attempt 1 | evidence gate | class branch
+   gate: tier=full reason=requested: --full s=1928.153 exit=1 timed_out=False | run: tests=5275 files=304/304 load1=8.63->14.17 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: unmatched: seldon/core/controls.py
+   plan reason: unmatched: tests/fixtures/dispatch_serial_transcript.txt
+   failed files (52): ['tests/test_cadence_pass.py', 'tests/test_desk004r_tool_commits_what_it_writes.py', 'tests/test_disp001_launch.py', 'tests/test_disp002_allow.py', 'tests/test_disp002_breaker.py', 'tests/test_disp003_regate.py', 'tests/test_disp004r_cross_repo_push.py', 'tests/test_dispatch_disk.py']
+   branch changed 8 path(s): ['cc_tasks/2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource_tools_RESULT.md', 'docs/evidence/sel136/transcript_check.py', 'docs/reviews/2026-12-04_REVIEW-012_review_1389_changed_lines_of_seldon_code_merged_since_6eb24625/review.md', 'seldon/core/controls.py', 'tests/fixtures/dispatch_serial_transcript.txt', 'tests/test_dispatch_serial_transcript.py']
+   class why: the branch changed the failed file(s) tests/test_dispatch_serial_transcript.py: the red is the branch's to answer
+   log: 5456 passed, 8 skipped in 1819.19s (0:30:19) | 155 FAILED/ERROR line(s)
+      FAILED tests/test_sel013r_answers_files_its_return.py::test_a_merged_task_whose_return_cannot_be_filed_is_blocked_not_completed
+      FAILED tests/test_sel098_kept_hold.py::test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends
+      FAILED tests/test_sel024_gate_record.py::test_fixture_branch_line_discard_merges_the_recorded_commit_and_no_line
+      FAILED tests/test_sel013r_answers_files_its_return.py::test_the_dispatchers_finish_files_the_return_and_pushes_the_consumer
+      FAILED tests/test_friction002_stop_hook_gate.py::test_a_session_let_go_with_its_gate_unpassed_is_never_merged[passing]
+      FAILED tests/test_sel024_gate_record.py::test_no_declaration_merges_as_today
+      FAILED tests/test_friction002_stop_hook_gate.py::test_a_session_let_go_with_its_gate_unpassed_is_never_merged[failing]
+      FAILED tests/test_sel024_gate_record.py::test_fixture_a_tip_without_a_record_is_refused[none-no_line]
+      FAILED tests/test_sel024_gate_record.py::test_fixture_a_tip_without_a_record_is_refused[fail-recorded_fail]
+      FAILED tests/test_friction001_reconcile.py::test_a_governed_sync_line_is_committed_and_the_task_launches
+      FAILED tests/test_sel054_launch_path.py::test_a_lane_branch_that_writes_outside_its_lane_is_not_merged
+      FAILED tests/test_friction001_reconcile.py::test_a_cc_line_is_committed_and_the_task_launches
+   then 2026-12-04T19:43:32Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-04T19:43:32Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-06T02:01:16Z dispatch_redrive actor=cc by=cc
+   then 2026-12-06T02:01:16Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-06T03:31:27Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-06T03:31:32Z dispatch_launched actor=dispatcher
+   then 2026-12-06T04:47:08Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-06T04:47:09Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#32 critical-thinking-ai CTAI-078 | store line 4367 | 2026-12-05T01:03:51Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=1473.441 exit=1 timed_out=False | run: tests=939 files=83/83 load1=56.38->28.11 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_ctai009.py']
+   branch changed 3 path(s): ['cc_tasks/2026-12-05_CTAI-078_ctai_074_s_wait_on_squiddy_sq_183_is_lifted_because_sq_183_s_work_has_RESULT.md', 'docs/evidence/ctai074_wait_lifted/unwait.md', 'seldon_events.jsonl']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai009.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 989 passed, 15 skipped, 8 warnings in 1457.81s (0:24:17) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_ctai009.py::test_the_data_dictionary_is_what_the_schema_and_the_release_give
+   then 2026-12-05T01:03:51Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T01:03:51Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T18:32:33Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T18:32:33Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T19:08:03Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T19:08:09Z dispatch_launched actor=dispatcher
+   then 2026-12-05T19:34:31Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T19:34:31Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#33 factory OODA-300 | store line 19711 | 2026-12-05T07:18:38Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=449.208 exit=1 timed_out=False | run: tests=2356 files=194/194 load1=13.5->15.32 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac72.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-05_OODA-300_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac72.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2366 passed in 492.19s (0:08:12) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac72.py::test_f19_the_readme_is_current_and_names_every_script_in_its_place
+   then 2026-12-05T07:18:38Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T07:18:39Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T07:58:00Z dispatch_redrive actor=human by=human
+   then 2026-12-05T07:58:00Z state blocked -> accepted actor=human authority=accepted
+   then 2026-12-05T08:09:43Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T08:09:43Z dispatch_launched actor=dispatcher
+   then 2026-12-05T08:19:16Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T08:19:17Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#34 factory OODA-301 | store line 19764 | 2026-12-05T07:46:20Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=866.569 exit=1 timed_out=False | run: tests=2356 files=194/194 load1=24.21->20.07 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac72.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-05_OODA-301_the_coordinators_check_in_found_3_changes_that_need_judgment_RESULT.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac72.py: other_task 667b45f7 (task a65b9577-e5a8-48c4-9275-0624445fac59)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2366 passed in 654.64s (0:10:54) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_fac72.py::test_f19_the_readme_is_current_and_names_every_script_in_its_place
+   then 2026-12-05T07:46:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T07:46:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T07:58:04Z dispatch_redrive actor=human by=human
+   then 2026-12-05T07:58:04Z state blocked -> accepted actor=human authority=accepted
+   then 2026-12-05T08:22:11Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T08:22:12Z dispatch_launched actor=dispatcher
+   then 2026-12-05T08:37:44Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T08:37:45Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#35 factory OODA-321 | store line 20944 | 2026-12-05T18:50:08Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=818.817 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=15.78->26.43 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-05_OODA-321_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_fac279_parts_gate.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 977.17s (0:16:17) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+   then 2026-12-05T18:50:08Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T18:50:08Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:24Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:24Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T20:41:58Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T20:42:00Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:02:06Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:02:07Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#36 factory FAC-294 | store line 21010 | 2026-12-05T19:23:37Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=994.661 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=31.1->18.75 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 15 path(s): ['cc_tasks/2026-12-05_FAC-294_the_cause_of_the_dirty_tree_of_2026_12_04_is_found_now_read_only_without_waiting_for_seldons_queue_RESULT.md', 'docs/evidence/fac294/cause.md', 'docs/evidence/fac294/count_null_source_commit.py', 'docs/evidence/fac294/exposure.py', 'docs/evidence/fac294/exposure_factory.txt', 'docs/evidence/fac294/filing_to_seldon_draft.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task e4858853 (task ddc22e5b-69e9-4d63-8590-0fbc889ade89)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 919.11s (0:15:19) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+   then 2026-12-05T19:23:37Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T19:23:37Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:20Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:20Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T20:51:12Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T20:51:14Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:19:52Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:19:54Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#37 factory OODA-322 | store line 21018 | 2026-12-05T19:26:20Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=809.149 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=28.98->11.55 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-05_OODA-322_the_coordinators_check_in_found_4_changes_that_need_judgment_RESULT.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 24ce5981 (task 416d4139-d488-4884-814f-3936d507c1ef)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 746.94s (0:12:26) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+   then 2026-12-05T19:26:20Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T19:26:20Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:29Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:29Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T21:07:20Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T21:07:22Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:29:13Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:29:13Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#38 factory FAC-293 | store line 21058 | 2026-12-05T19:44:37Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=898.259 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=7.12->24.6 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 29 path(s): ['CLAUDE.md', 'README.md', 'cc_tasks/2026-12-05_FAC-293_the_capability_is_named_library_and_nothing_else_and_every_other_thing_called_library_is_merged_into_it_or_renamed_RESULT.md', 'decisions.md', 'docs/2026-12-05_operator_dictation_library_is_the_one_name_usage_is_not_reaching_him_and_stop_the_line_for_root_cause.md', 'docs/architecture.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 14a9298c (task 20ff4ca6-5095-497b-b0f0-ad5288937cc6)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 809.69s (0:13:29) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+   then 2026-12-05T19:44:37Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T19:44:37Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:13Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:13Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T20:42:49Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T20:42:50Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:27:31Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:27:32Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#39 factory OODA-323 | store line 21102 | 2026-12-05T19:59:40Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=966.102 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=29.14->72.27 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 2 path(s): ['cc_tasks/2026-12-05_OODA-323_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT.md', 'seldon_events.jsonl']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 91b05918 (task 2d23311b-b6dd-4dc0-ba6e-b3ce20b8058d)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 467.89s (0:07:47) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+   then 2026-12-05T19:59:40Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T19:59:40Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:33Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:33Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T21:33:00Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T21:33:01Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:42:31Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:42:31Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#40 factory FAC-295 | store line 21156 | 2026-12-05T20:18:18Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=1183.47 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=31.64->54.46 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 10 path(s): ['bank/readings.yaml', 'cc_tasks/2026-12-05_FAC-295_why_the_weeks_usage_did_not_reach_him_or_the_coordinator_for_fourteen_hours_diagnosed_read_only_RESULT.md', 'docs/evidence/fac295/cause.md', 'docs/evidence/fac295/cost_manager_status.txt', 'docs/evidence/fac295/his_words.md', 'docs/evidence/fac295/statement_extract.json']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task af568bfe (task e4b879b9-a766-4fde-bd51-85e18fa84b6d)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2481 passed in 749.46s (0:12:29) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+   then 2026-12-05T20:18:18Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T20:18:19Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T20:26:37Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T20:26:38Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-05T21:26:48Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-05T21:26:48Z dispatch_launched actor=dispatcher
+   then 2026-12-05T21:59:49Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-05T21:59:50Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#41 factory OODA-324 | store line 21193 | 2026-12-05T20:29:21Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=no_slices s=842.195 exit=1 timed_out=False | run: tests=2481 files=204/204 load1=54.48->15.03 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (1): ['tests/test_fac279_parts_gate.py']
+   branch changed 1 path(s): ['cc_tasks/2026-12-05_OODA-324_the_coordinators_check_in_found_3_changes_that_need_judgment_RESULT.md']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_fac279_parts_gate.py: other_task 4be7da87 (task 6475d276-10bd-457c-b364-556becb2c932)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 2486 passed in 472.16s (0:07:52) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_fac279_parts_gate.py::test_good_header_with_both_sections_passes
+      FAILED tests/test_fac279_parts_gate.py::test_the_same_bad_file_passed_without_the_baseline
+      FAILED tests/test_fac279_parts_gate.py::test_missing_header_is_refused - Type...
+      FAILED tests/test_fac279_parts_gate.py::test_every_baseline_file_passes - Typ...
+      FAILED tests/test_fac279_parts_gate.py::test_header_summing_to_two_is_refused
+   then 2026-12-05T20:29:21Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T20:29:21Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-05T23:48:31Z dispatch_redrive actor=cc by=cc
+   then 2026-12-05T23:48:31Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-06T00:09:30Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-06T00:09:32Z dispatch_launched actor=dispatcher
+   then 2026-12-06T00:30:31Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-06T00:30:32Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#42 seldon SEL-145 | store line 20329 | 2026-12-05T22:28:33Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=2464.479 exit=1 timed_out=False | run: tests=5444 files=316/316 load1=6.9->12.37 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: unmatched: seldon/commands/dispatch.py
+   failed files (1): ['tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py']
+   branch changed 5 path(s): ['cc_tasks/2026-12-04_SEL-145_dispatch_regate_reports_a_merge_that_changed_seldons_own_code_and_every_own_code_merge_route_is_tested_RESULT.md', 'docs/reviews/2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_code_merged_since_246767c8/review.md', 'seldon/commands/dispatch.py', 'tests/test_sel127_release_pass.py', 'tests/test_sel145_own_code_merged_routes.py']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 5473 passed, 8 skipped in 2183.77s (0:36:23) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged
+   then 2026-12-05T22:28:33Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-05T22:28:33Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-06T10:37:47Z dispatch_redrive actor=cc by=cc
+   then 2026-12-06T10:37:47Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-06T10:43:05Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-06T10:43:10Z dispatch_launched actor=dispatcher
+   then 2026-12-06T12:08:33Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-06T12:08:34Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#43 seldon SEL-148 | store line 20391 | 2026-12-06T01:47:13Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=requested: --full s=2319.44 exit=1 timed_out=False | run: tests=5442 files=317/317 load1=12.5->9.77 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: unmatched: seldon/core/filing.py
+   failed files (1): ['tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py']
+   branch changed 4 path(s): ['cc_tasks/2026-12-05_SEL-148_a_filing_that_quotes_a_plan_item_is_not_that_items_holder_RESULT.md', 'docs/reviews/2026-12-05_REVIEW-014_review_1183_changed_lines_of_seldon_code_merged_since_3a927a6b/review.md', 'seldon/core/filing.py', 'tests/test_sel148_filing_is_no_plan_holder.py']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py: other_task 127f5d80 (task a5e1a91c-8d05-4360-be85-9a7c89982b41)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 5477 passed, 8 skipped in 2327.22s (0:38:47) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py::test_a_commit_that_meets_the_lock_past_its_bound_leaves_the_file_untracked_never_staged
+   then 2026-12-06T01:47:13Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-06T01:47:13Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-06T13:19:53Z dispatch_redrive actor=cc by=cc
+   then 2026-12-06T13:19:53Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-06T14:06:03Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-06T14:06:09Z dispatch_launched actor=dispatcher
+   then 2026-12-06T15:27:35Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-06T15:27:35Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#44 critical-thinking-ai CTAI-091 | store line 4951 | 2026-12-08T17:54:00Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=1312.207 exit=1 timed_out=False | run: tests=995 files=91/91 load1=8.25->4.86 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (4): ['tests/test_ctai063.py', 'tests/test_review002f1_scope_search_seeds_and_entries.py', 'tests/test_review006f2_one_off_writers.py', 'tests/test_review006f2_portability.py']
+   branch changed 372 path(s): ['cc_tasks/2026-12-08_CTAI-091_the_open_works_the_book_needs_are_fetched_and_extracted_in_batches_and_the_operator_gets_one_page_of_what_could_not_be_fetched_RESULT.md', 'docs/data_dictionary.md', 'docs/design/DN-003_the_book_is_planned_from_what_a_reader_leaves_able_to_do.md', 'docs/evidence/ctai015/candidates.json', 'docs/evidence/ctai015/candidates_sheet.md', 'docs/evidence/ctai015/evidence.json']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai063.py, tests/test_review002f1_scope_search_seeds_and_entries.py, tests/test_review006f2_one_off_writers.py, tests/test_review006f2_portability.py: whose red it is waits for main'
+   log: 5 failed, 990 passed, 15 skipped, 11 warnings in 1309.18s (0:21:49) | 5 FAILED/ERROR line(s)
+      FAILED tests/test_review006f2_portability.py::test_f60_no_script_or_config_names_a_home_a_worktree_or_the_inbox_outside_the_spent_list
+      FAILED tests/test_review002f1_scope_search_seeds_and_entries.py::test_f01_every_held_text_off_the_allowlist_is_on_the_licence_list
+      FAILED tests/test_review002f1_scope_search_seeds_and_entries.py::test_f01_the_licence_list_is_generated_and_current
+      FAILED tests/test_review006f2_one_off_writers.py::test_f63_every_kludge_is_registered_with_its_removal_and_a_met_teardown_is_spent
+      FAILED tests/test_ctai063.py::test_the_record_kelly_held_all_three_admitted_and_factorys_kahneman_copy_left_uncatalogued
+   then 2026-12-08T17:54:00Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-08T17:54:00Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-08T18:37:54Z state blocked -> superseded actor=cc authority=accepted
+   last state on record: superseded
+
+#45 critical-thinking-ai CTAI-092 | store line 4999 | 2026-12-09T01:24:44Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=no_slices s=890.743 exit=1 timed_out=False | run: tests=995 files=91/91 load1=4.72->24.59 cpus=10 site=merge_gate
+   plan reason: no_slices
+   failed files (15): ['tests/test_ctai009.py', 'tests/test_ctai014.py', 'tests/test_ctai015.py', 'tests/test_ctai030.py', 'tests/test_ctai034.py', 'tests/test_ctai036.py', 'tests/test_ctai041.py', 'tests/test_ctai056.py']
+   branch changed 541 path(s): ['cc_tasks/2026-12-08_CTAI-092_what_the_operator_dropped_today_and_the_next_40_ranked_works_are_held_and_extracted_RESULT.md', 'docs/evidence/ctai007/licence_to_evaluate.md', 'docs/evidence/ctai052/resolved.md', 'docs/evidence/ctai062/resolved.md', 'docs/evidence/ctai092/admit_books_progress.txt', 'docs/evidence/ctai092/admit_books_units.jsonl']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_ctai009.py, tests/test_ctai014.py, tests/test_ctai015.py, tests/test_ctai030.py, tests/test_ctai034.py, tests/test_ctai036.py, tests/test_ctai041.py, tests/test_ctai056.py, tests/test
+   log: 21 failed, 974 passed, 15 skipped, 7 warnings in 888.41s (0:14:48) | 21 FAILED/ERROR line(s)
+      FAILED tests/test_ctai009.py::test_the_data_dictionary_is_what_the_schema_and_the_release_give
+      FAILED tests/test_ctai066.py::test_every_generated_file_is_current_and_the_pages_load_nothing
+      FAILED tests/test_ctai066.py::test_earlier_records_and_pages_are_untouched - ...
+      FAILED tests/test_ctai056.py::test_the_generated_files_are_current - Assertio...
+      FAILED tests/test_ctai015.py::test_generated_files_are_current[evidence.py]
+      FAILED tests/test_ctai065.py::test_every_generated_file_is_current_and_the_pages_load_nothing
+      FAILED tests/test_ctai065.py::test_chapter_1s_record_and_page_and_ctai057s_are_untouched
+      FAILED tests/test_ctai036.py::test_every_claimed_work_resolves_outside_worktrees_and_reproduces_its_digest
+      FAILED tests/test_ctai014.py::test_a_killed_judge_pass_resumes_to_the_same_result_with_no_unit_asked_twice
+      FAILED tests/test_ctai064.py::test_the_held_work_was_already_in_the_graph_and_is_the_only_w4_work_with_a_copy
+      FAILED tests/test_ctai041.py::test_every_served_claim_resolves_against_the_shared_directory
+      FAILED tests/test_ctai034.py::test_a_killed_pilot_pass_resumes_to_the_same_result_with_no_unit_asked_twice
+   then 2026-12-09T01:24:44Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T01:24:44Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: blocked
+
+#46 seldon DIAG-004 | store line 22539 | 2026-12-09T08:10:47Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=3308.079 exit=1 timed_out=False | run: tests=5690 files=337/337 load1=5.32->9.58 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 188901 s before the fork 3aa59eb209; max_age_s is 172800
+   failed files (1): ['tests/test_sel098_kept_hold.py']
+   branch changed 21 path(s): ['cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only_RESULT.md', 'docs/evidence/diag004/README.md', 'docs/evidence/diag004/count_rows_reason_dirty_tree.csv', 'docs/evidence/diag004/episodes.txt', 'docs/evidence/diag004/event_store_tracked.txt', 'docs/evidence/diag004/factory_passes_that_evaluated.txt']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel098_kept_hold.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 670 passed, 1 skipped in 265.07s (0:04:25) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel098_kept_hold.py::test_a_merge_meeting_a_held_path_waits_then_proceeds_and_records_the_lapse
+   then 2026-12-09T08:10:47Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T08:10:47Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T22:49:09Z dispatch_redrive actor=desktop by=desktop
+   then 2026-12-09T22:49:09Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-12-09T22:55:42Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-09T22:55:44Z dispatch_launched actor=dispatcher
+   then 2026-12-09T23:19:01Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-09T23:19:02Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#47 seldon SEL-155 | store line 22565 | 2026-12-09T08:51:26Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=3679.643 exit=1 timed_out=False | run: tests=5700 files=338/338 load1=14.09->6.36 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 188901 s before the fork 3aa59eb209; max_age_s is 172800
+   failed files (1): ['tests/test_sel098_optimistic_launch.py']
+   branch changed 20 path(s): ['cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher_RESULT.md', 'docs/decisions/register/pending/00001_727a43070583f888_seldon-ad-038-r53_accept.yaml', 'docs/decisions/register/pending/00002_f63e72fc7994333d_seldon-ad-038-r54_accept.yaml', 'docs/design/AD-038_ADDENDUM_26_a_launch_the_usage_limit_refused_is_redriven_at_its_reset.md', 'docs/evidence/usage_limit_stop/cut_fixture.py', 'docs/evidence/usage_limit_stop/red_before_fix.txt']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel098_optimistic_launch.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 256 passed in 240.74s (0:04:00) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel098_optimistic_launch.py::test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge
+   then 2026-12-09T08:51:26Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T08:51:27Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T22:49:12Z dispatch_redrive actor=desktop by=desktop
+   then 2026-12-09T22:49:12Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-12-09T22:55:23Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-09T22:55:24Z dispatch_launched actor=dispatcher
+   then 2026-12-10T00:06:40Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-10T00:06:43Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#48 seldon SEL-162 | store line 22611 | 2026-12-09T10:59:04Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=3654.974 exit=1 timed_out=False | run: tests=5712 files=338/338 load1=14.24->13.69 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 195092 s before the fork 9de590dc0d; max_age_s is 172800
+   failed files (1): ['tests/test_dispatch_parallel.py']
+   branch changed 16 path(s): ['cc_tasks/2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_of_other_work_as_a_class_named_once_in_configuration_RESULT.md', 'docs/design/AD-034_ADDENDUM_35_a_fix_for_a_fault_that_has_recurred_launches_after_finished_work_and_before_the_rest.md', 'docs/evidence/sel162/observed.md', 'docs/evidence/sel162/red.txt', 'docs/evidence/sel162/replay.out.txt', 'docs/evidence/sel162/replay.py']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_dispatch_parallel.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 188 passed in 259.23s (0:04:19) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_dispatch_parallel.py::test_a_supervisor_killed_alone_has_its_orphaned_session_terminated
+   then 2026-12-09T10:59:04Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T10:59:04Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T23:21:00Z dispatch_redrive actor=desktop by=desktop
+   then 2026-12-09T23:21:00Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-12-09T23:26:14Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-09T23:26:15Z dispatch_launched actor=dispatcher
+   then 2026-12-09T23:39:26Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-09T23:39:27Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#49 seldon SEL-166 | store line 22651 | 2026-12-09T11:58:11Z | attempt 1 | evidence gate | class main
+   gate: tier=full reason=requested: --full s=2236.387 exit=1 timed_out=False | run: tests=5695 files=338/338 load1=11.15->6.14 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 199562 s before the fork 03fa52addf; max_age_s is 172800
+   plan reason: conftest: tests/conftest.py
+   failed files (1): ['tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py']
+   branch changed 5 path(s): ['cc_tasks/2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test_session_takes_a_private_basetemp_and_removes_only_that_RESULT.md', 'tests/conftest.py', 'tests/pytest_basetemp.py', 'tests/test_pytest_tmp_retention.py', 'tests/test_sel166_private_basetemp.py']
+   class why: main's red, not the branch's: the branch changed no failed file, and each failed elsewhere (tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py: other_task bb235f69 (task c78de8d8-a380-4b7c-a8a4-25372c8825d4)) (AD-034-R42 as amended by ADDENDUM 38)
+   log: 1 failed, 5694 passed, 8 skipped in 2188.53s (0:36:28) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py::test_the_wall_ceiling_starts_no_new_unit_and_keeps_the_rows
+   then 2026-12-09T11:58:11Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T11:58:11Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   last state on record: blocked
+
+#50 seldon DIAG-008 | store line 22756 | 2026-12-09T13:51:25Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=3564.223 exit=1 timed_out=False | run: tests=5690 files=337/337 load1=15.8->6.88 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 209653 s before the fork 5029fa30b5; max_age_s is 172800
+   failed files (1): ['tests/test_sel054_identity_and_controls.py']
+   branch changed 22 path(s): ['cc_tasks/2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_suite_diagnosed_read_only_RESULT.md', 'docs/evidence/diag008/README.md', 'docs/evidence/diag008/alone_progress.txt', 'docs/evidence/diag008/alone_runs.jsonl', 'docs/evidence/diag008/changed_paths.txt', 'docs/evidence/diag008/gate_records.txt']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel054_identity_and_controls.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 692 passed, 1 skipped in 209.76s (0:03:29) | 2 FAILED/ERROR line(s)
+      FAILED tests/test_sel054_identity_and_controls.py::test_a_failed_control_refuses_every_launch_and_is_recorded_once
+      FAILED tests/test_sel054_identity_and_controls.py::test_every_installed_limit_refuses_its_planted_request
+   then 2026-12-09T13:51:25Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T13:51:25Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T22:49:05Z dispatch_redrive actor=desktop by=desktop
+   then 2026-12-09T22:49:05Z state blocked -> accepted actor=desktop authority=accepted
+   then 2026-12-09T23:45:03Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-09T23:45:04Z dispatch_launched actor=dispatcher
+   then 2026-12-10T00:12:58Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-10T00:12:59Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#51 seldon SEL-168R | store line 22809 | 2026-12-09T15:20:09Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=2479.305 exit=1 timed_out=False | run: tests=5720 files=339/339 load1=34.92->25.45 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 215973 s before the fork 7645888971; max_age_s is 172800
+   failed files (1): ['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py']
+   branch changed 9 path(s): ['cc_tasks/2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge_RESULT.md', 'docs/decisions/register/pending/00001_1b1133702d7dc53e_seldon-ad-038-r48_amend.yaml', 'docs/design/AD-038_ADDENDUM_sel168r_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md', 'governed/ledger/events.jsonl', 'seldon/commands/dispatch_worktree.py', 'seldon/commands/go.py']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended by ADDENDUM 38)
+   log: 249 passed, 1 skipped in 393.66s (0:06:33) | 1 FAILED/ERROR line(s)
+      FAILED tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py::test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader
+   then 2026-12-09T15:20:09Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T15:20:10Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T15:45:36Z dispatch_redrive actor=cc by=cc
+   then 2026-12-09T15:45:37Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-10T00:16:50Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-10T00:16:52Z dispatch_launched actor=dispatcher
+   then 2026-12-10T00:31:42Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-10T00:31:44Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed
+
+#52 seldon SEL-204 | store line 22934 | 2026-12-09T17:45:22Z | attempt 1 | evidence gate | class unshared
+   gate: tier=full reason=requested: --full s=2647.709 exit=1 timed_out=False | run: tests=5728 files=340/340 load1=133.43->39.08 cpus=10 site=merge_gate
+   plan reason: requested: --full
+   plan reason: coverage_map_stale: state/reach_table.json.gz was recorded on 38a53fb045, 222918 s before the fork 8203eaa2c8; max_age_s is 172800
+   failed files (3): ['tests/test_sel014r_replay_overnight_chain.py', 'tests/test_sel054_identity_and_controls.py', 'tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py']
+   branch changed 23 path(s): ['cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line_RESULT.md', 'docs/conventions/dispatched_session_protocol.md', 'docs/decisions/register/pending/00001_c400fae80cef5cfa_seldon-ad-037-r36_accept.yaml', 'docs/decisions/register/pending/00002_a6f7b73c6a569762_seldon-ad-037-r6_amend.yaml', 'docs/design/AD-037_ADDENDUM_15_a_parts_reading_counts_every_part_recorded_by_its_token_count_is_taken_for_every_launch_once_its_session_exits_and_opens_no_huddle_on_a_hand_line.md', 'docs/evidence/sel204/hypothesis.md']
+   class why: the branch changed no failed file, and no red on main's base and no other task's red inside 86400 s names tests/test_sel014r_replay_overnight_chain.py, tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py: whose red it is waits for main's next whole-suite pass (AD-034-R42 as amended
+   log: 320 passed in 346.00s (0:05:45) | 3 FAILED/ERROR line(s)
+      FAILED tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py::test_the_stand_in_gives_the_real_probes_result_for_the_scaffolds_launch_line[scaffold_with_a_guarded_directory]
+      FAILED tests/test_sel054_identity_and_controls.py::test_every_installed_limit_refuses_its_planted_request
+      FAILED tests/test_sel014r_replay_overnight_chain.py::test_the_overnight_chain_needs_no_human_reading
+   then 2026-12-09T17:45:22Z state in_progress -> blocked actor=dispatcher authority=accepted
+   then 2026-12-09T17:45:22Z worktree_kept actor=dispatcher outcome=merge_blocked reason=regate_red
+   then 2026-12-09T18:07:46Z dispatch_redrive actor=cc by=cc
+   then 2026-12-09T18:07:46Z state blocked -> accepted actor=cc authority=accepted
+   then 2026-12-10T00:09:56Z state accepted -> in_progress actor=dispatcher authority=accepted
+   then 2026-12-10T00:09:58Z dispatch_launched actor=dispatcher
+   then 2026-12-10T00:39:01Z state in_progress -> completed actor=dispatcher authority=accepted
+   then 2026-12-10T00:39:02Z dispatch_finished actor=dispatcher outcome=merged
+   last state on record: completed

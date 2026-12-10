@@ -1,0 +1,122 @@
+register top-level keys: ['cause_without_record', 'classes', 'criterion_prefixes', 'denominator', 'gate_event_max_files', 'generated', 'kind_prefixes', 'line_counts', 'line_started_without_failures', 'many_file_events', 'mismatches', 'not_linked', 'not_written_back', 'repos_root', 'result_lines_unread', 'sfv_counts', 'sfv_stated', 'sfv_unmatched', 'since', 'store_lines', 'uncoded', 'unjudged', 'unparsed', 'unread', 'waits_by_design', 'wall_seconds']
+  cause_without_record: [{"repo": "seldon", "code": "SEL-153", "file": "cc_tasks/2026-12-05_SEL-153_the_dispatchers_record_commits_wait_for_a_held_index_as_a_filings_commit_does_since_sel149.md", "line": 14, "key": "kind:refused:dirty_tree", "cause": "the dispatcher's record commit (`core/dispatch.py` `commit_paths`) fails
+  criterion_prefixes: ["stuck:", "blocked:", "refused:", "dispatcher_refused:", "not_a_candidate:", "idle_slot:", "not_landed:"]
+  denominator: {"window_days": 14, "fix_tasks": 365, "old_enough": 74, "ended_at_first_fix": 50, "share": 0.6757, "named_by_a_later_fix": ["factory:FAC-01", "factory:FAC-04", "factory:FAC-08R", "hazbrief-mcp:HB-104", "hazbrief-mcp:HB-110", "hazbrief-mcp:HB-113", "hazbrief-mcp:HB-122", "hazbrief-mcp:HB-139", "hazbr
+  gate_event_max_files: 7
+  generated: "2026-12-10T02:43:37Z"
+  kind_prefixes: ["stuck:"]
+  line_counts: {"with_line": 157, "unjudged": 54, "mismatched": 73, "unparsed": 3, "uncoded": 24, "predates_line": 154, "not_linked": 8, "cause_without_record": 8, "line_since": "2026-12-02"}
+  line_started_without_failures: {"count": 47, "of_line_started": 47, "classes": [{"id": "first", "keys": ["first"], "fixes": 22, "why": "its key is not of a kind a failure event is keyed by (kind:, test:, gate:), so no event can join it"}, {"id": "none", "keys": ["none"], "fixes": 6, "why": "its key is not of a kind a failure even
+  many_file_events: [{"repo": "seldon", "line": 19532, "at": "2026-12-04T19:43:31Z", "task_id": "f3515640-6ef3-49a6-9ab1-57274604396b", "code": "SEL-136", "key": "gate:seldon:f3515640", "files": ["tests/test_cadence_pass.py", "tests/test_desk004r_tool_commits_what_it_writes.py", "tests/test_disp001_launch.py", "tests/t
+  mismatches: [{"repo": "seldon", "code": "SEL-124", "file": "cc_tasks/2026-12-03_SEL-124_sel112s_sel113s_and_sel115s_returns_are_filed_and_an_answering_session_cannot_stop_without_its_for_consumer_section.md", "key": "kind:return_unfiled", "stated": 4, "register": 6, "class": "kind:return_unfiled"}, {"repo": "fa
+  not_linked: [{"repo": "factory", "code": "FAC-257", "file": "cc_tasks/2026-12-04_FAC-257_a_slot_left_idle_because_every_candidate_waits_on_another_repositorys_open_task_is_not_raised_as_an_idle_slot_with_nothing_named.md", "line": 8, "key": "idle_slot:waits_on_unsatisfied", "why": "every event of waits_on_unsat
+  not_written_back: [{"repo": "factory", "code": "FAC-230", "file": "cc_tasks/2026-12-03_FAC-230_a_pytest_temp_root_that_vanishes_mid_run_is_traced_and_factorys_suite_gets_a_temp_root_no_other_run_can_remove.md", "key": "7d8a97f9", "class": "gate:factory:7d8a97f9", "merged": "2026-12-03T23:01:50Z"}, {"repo": "factory",
+  repos_root: "/Users/brock/GitHub"
+  result_lines_unread: [{"repo": "seldon", "code": "SEL-204", "file": "cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line_RESULT.md", "line": 53, "key": "test:seldon:tests/test_sel014r_replay_overnight_chain.py", "he
+  sfv_counts: {"classed": 5, "none": 23, "unclassed": 177, "classes": 205}
+  sfv_stated: {"lines": 121, "attached": 47, "unclassed": 60, "invalid": [], "disagreements": [{"class": "kind:stop_gate_unpassed:no_progress", "entries": [{"key": "kind:stop_gate_unpassed:no_progress", "code": "none", "name": "", "secondary": [], "basis": "", "reason": "a check that reads a state the record has 
+  sfv_unmatched: []
+  since: "2026-09-01"
+  store_lines: {"seldon": 23387, "squiddy": 15199, "hazbrief-mcp": 15370, "ai-readiness-kg": 51090, "icsp_notebook": 2785, "arnold": 11719, "aacps-ai-policy": 195, "critical-thinking-ai": 5106, "factory": 24419}
+  uncoded: [{"repo": "seldon", "file": "cc_tasks/2026-12-04_filing_from_factory_a_dispatched_session_can_signal_processes_it_did_not_start.md", "line": 9, "text": "**Failure class:** kind:merge_blocked:regate_red | seen before: 29 instances in 24 tasks (hazbrief-mcp:HB-217, seldon:SEL-041, seldon:SEL-045, fact
+  unjudged: [{"repo": "hazbrief-mcp", "code": "HB-263", "file": "cc_tasks/2026-12-02_HB-263_the_live_recorders_reconciled_rows_and_the_future_work_page_refuse_what_they_cannot_read.md", "date": "2026-12-02T00:21:41Z"}, {"repo": "critical-thinking-ai", "code": "REVIEW-007-F1", "file": "cc_tasks/2026-12-02_REVIEW
+  unparsed: [{"repo": "seldon", "code": "SEL-149", "file": "cc_tasks/2026-12-05_SEL-149_a_filing_whose_commit_did_not_happen_leaves_no_registered_uncommitted_file_and_the_cause_of_factorys_dirty_tree_of_2026_12_05_is_confirmed_first.md", "line": 15, "text": "**Failure class:** kind:refused:dirty_tree | seen bef
+  unread: {"seldon (unparseable lines)": "9 line(s) of .git/seldon/events.jsonl did not parse and are not counted", "authoring": "no repository on disk"}
+  waits_by_design: {"issue:citation_gap": 21, "issue:design_clarification": 1, "issue:factual_error": 41, "issue:incomplete_extraction": 1, "issue:incomplete_projection": 1, "issue:internal_contradiction": 51, "issue:main_red": 1, "issue:missing_content": 234, "issue:process_gap": 1, "issue:review_finding": 2056, "iss
+  wall_seconds: 6.87
+id: "red re-gates redriven"
+name: "red re-gates redriven"
+keys: ["kind:merge_blocked:regate_red"]
+paths: []
+instances: 52
+instance_tasks: 47
+fixes: 6
+members: 58
+instance_list: 52 rows
+    {"at": "2026-11-21T16:58:51Z", "code": "HB-217", "key": "kind:merge_blocked:regate_red", "line": 13254, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-21T19:58:00Z", "code": "SEL-041", "key": "kind:merge_blocked:regate_red", "line": 13904, "repo": "seldon"}
+    {"at": "2026-11-23T19:37:07Z", "code": "HB-221", "key": "kind:merge_blocked:regate_red", "line": 13391, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-24T07:48:54Z", "code": "HB-223", "key": "kind:merge_blocked:regate_red", "line": 13525, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-24T17:03:21Z", "code": "SEL-045", "key": "kind:merge_blocked:regate_red", "line": 13940, "repo": "seldon"}
+    {"at": "2026-11-25T01:39:03Z", "code": "SEL-043", "key": "kind:merge_blocked:regate_red", "line": 14132, "repo": "seldon"}
+    {"at": "2026-11-27T04:15:31Z", "code": "SEL-051", "key": "kind:merge_blocked:regate_red", "line": 14438, "repo": "seldon"}
+    {"at": "2026-11-27T07:44:13Z", "code": "SEL-051", "key": "kind:merge_blocked:regate_red", "line": 14482, "repo": "seldon"}
+    {"at": "2026-11-28T12:00:41Z", "code": "FAC-73", "key": "kind:merge_blocked:regate_red", "line": 4817, "repo": "factory"}
+    {"at": "2026-11-29T09:12:02Z", "code": "HB-246", "key": "kind:merge_blocked:regate_red", "line": 14320, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-29T14:39:35Z", "code": "HB-246", "key": "kind:merge_blocked:regate_red", "line": 14392, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-29T18:07:34Z", "code": "HB-247", "key": "kind:merge_blocked:regate_red", "line": 14442, "repo": "hazbrief-mcp"}
+    {"at": "2026-11-29T19:18:55Z", "code": "CTAI-032", "key": "kind:merge_blocked:regate_red", "line": 775, "repo": "critical-thinking-ai"}
+    {"at": "2026-11-29T23:48:59Z", "code": "REVIEW-003", "key": "kind:merge_blocked:regate_red", "line": 15706, "repo": "seldon"}
+    {"at": "2026-11-30T09:43:00Z", "code": "SEL-074", "key": "kind:merge_blocked:regate_red", "line": 16029, "repo": "seldon"}
+    {"at": "2026-11-30T14:38:20Z", "code": "SEL-074", "key": "kind:merge_blocked:regate_red", "line": 16172, "repo": "seldon"}
+    {"at": "2026-11-30T17:25:17Z", "code": "SEL-076", "key": "kind:merge_blocked:regate_red", "line": 16197, "repo": "seldon"}
+    {"at": "2026-12-01T06:55:33Z", "code": "SEL-076", "key": "kind:merge_blocked:regate_red", "line": 16443, "repo": "seldon"}
+    {"at": "2026-12-02T04:46:25Z", "code": "CTAI-058", "key": "kind:merge_blocked:regate_red", "line": 3198, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-02T06:03:07Z", "code": "REVIEW-007-F1", "key": "kind:merge_blocked:regate_red", "line": 3232, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-02T08:58:41Z", "code": "SEL-094", "key": "kind:merge_blocked:regate_red", "line": 17455, "repo": "seldon"}
+    {"at": "2026-12-02T11:39:19Z", "code": "SEL-094", "key": "kind:merge_blocked:regate_red", "line": 17515, "repo": "seldon"}
+    {"at": "2026-12-02T13:51:47Z", "code": "SEL-099", "key": "kind:merge_blocked:regate_red", "line": 17686, "repo": "seldon"}
+    {"at": "2026-12-02T19:07:54Z", "code": "FAC-181", "key": "kind:merge_blocked:regate_red", "line": 13488, "repo": "factory"}
+    {"at": "2026-12-03T08:56:35Z", "code": "CTAI-067", "key": "kind:merge_blocked:regate_red", "line": 4027, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-03T13:17:46Z", "code": "OODA-228", "key": "kind:merge_blocked:regate_red", "line": 15470, "repo": "factory"}
+    {"at": "2026-12-03T22:15:20Z", "code": "OODA-235", "key": "kind:merge_blocked:regate_red", "line": 16097, "repo": "factory"}
+    {"at": "2026-12-04T04:12:24Z", "code": "OODA-249", "key": "kind:merge_blocked:regate_red", "line": 17099, "repo": "factory"}
+    {"at": "2026-12-04T04:40:20Z", "code": "OODA-250", "key": "kind:merge_blocked:regate_red", "line": 17197, "repo": "factory"}
+    {"at": "2026-12-04T07:05:25Z", "code": "OODA-255", "key": "kind:merge_blocked:regate_red", "line": 17553, "repo": "factory"}
+    {"at": "2026-12-04T19:43:32Z", "code": "SEL-136", "key": "kind:merge_blocked:regate_red", "line": 19533, "repo": "seldon"}
+    {"at": "2026-12-05T01:03:51Z", "code": "CTAI-078", "key": "kind:merge_blocked:regate_red", "line": 4367, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-05T07:18:38Z", "code": "OODA-300", "key": "kind:merge_blocked:regate_red", "line": 19711, "repo": "factory"}
+    {"at": "2026-12-05T07:46:20Z", "code": "OODA-301", "key": "kind:merge_blocked:regate_red", "line": 19764, "repo": "factory"}
+    {"at": "2026-12-05T18:50:08Z", "code": "OODA-321", "key": "kind:merge_blocked:regate_red", "line": 20944, "repo": "factory"}
+    {"at": "2026-12-05T19:23:37Z", "code": "FAC-294", "key": "kind:merge_blocked:regate_red", "line": 21010, "repo": "factory"}
+    {"at": "2026-12-05T19:26:20Z", "code": "OODA-322", "key": "kind:merge_blocked:regate_red", "line": 21018, "repo": "factory"}
+    {"at": "2026-12-05T19:44:37Z", "code": "FAC-293", "key": "kind:merge_blocked:regate_red", "line": 21058, "repo": "factory"}
+    {"at": "2026-12-05T19:59:40Z", "code": "OODA-323", "key": "kind:merge_blocked:regate_red", "line": 21102, "repo": "factory"}
+    {"at": "2026-12-05T20:18:18Z", "code": "FAC-295", "key": "kind:merge_blocked:regate_red", "line": 21156, "repo": "factory"}
+    {"at": "2026-12-05T20:29:21Z", "code": "OODA-324", "key": "kind:merge_blocked:regate_red", "line": 21193, "repo": "factory"}
+    {"at": "2026-12-05T22:28:33Z", "code": "SEL-145", "key": "kind:merge_blocked:regate_red", "line": 20329, "repo": "seldon"}
+    {"at": "2026-12-06T01:47:13Z", "code": "SEL-148", "key": "kind:merge_blocked:regate_red", "line": 20391, "repo": "seldon"}
+    {"at": "2026-12-08T17:54:00Z", "code": "CTAI-091", "key": "kind:merge_blocked:regate_red", "line": 4951, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-09T01:24:44Z", "code": "CTAI-092", "key": "kind:merge_blocked:regate_red", "line": 4999, "repo": "critical-thinking-ai"}
+    {"at": "2026-12-09T08:10:47Z", "code": "DIAG-004", "key": "kind:merge_blocked:regate_red", "line": 22539, "repo": "seldon"}
+    {"at": "2026-12-09T08:51:26Z", "code": "SEL-155", "key": "kind:merge_blocked:regate_red", "line": 22565, "repo": "seldon"}
+    {"at": "2026-12-09T10:59:04Z", "code": "SEL-162", "key": "kind:merge_blocked:regate_red", "line": 22611, "repo": "seldon"}
+    {"at": "2026-12-09T11:58:11Z", "code": "SEL-166", "key": "kind:merge_blocked:regate_red", "line": 22651, "repo": "seldon"}
+    {"at": "2026-12-09T13:51:25Z", "code": "DIAG-008", "key": "kind:merge_blocked:regate_red", "line": 22756, "repo": "seldon"}
+    {"at": "2026-12-09T15:20:09Z", "code": "SEL-168R", "key": "kind:merge_blocked:regate_red", "line": 22809, "repo": "seldon"}
+    {"at": "2026-12-09T17:45:22Z", "code": "SEL-204", "key": "kind:merge_blocked:regate_red", "line": 22934, "repo": "seldon"}
+fix_list: 6 rows
+    {"cause_from": "line", "cause_stated": true, "change": "removes the cause", "code": "SEL-147", "date": "2026-12-04T20:06:24Z", "file": "cc_tasks/2026-12-04_SEL-147_the_merge_gate_imports_the_branchs_own_seldon_in_every_subprocess.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "seldon"}
+    {"cause_from": "line", "cause_stated": true, "change": "catches its effects", "code": "FAC-303", "date": "2026-12-05T20:12:24Z", "file": "cc_tasks/2026-12-05_FAC-303_the_five_factory_tasks_refused_regate_red_behind_sel146s_red_are_redriven_once_fac300_has_made_main_green.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "factory"}
+    {"cause_from": "line", "cause_stated": true, "change": "removes the cause", "code": "FAC-308", "date": "2026-12-05T23:22:40Z", "file": "cc_tasks/2026-12-05_FAC-308_a_change_whose_check_in_ended_without_judging_it_is_offered_to_the_nex.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "factory"}
+    {"cause_from": null, "cause_stated": false, "change": "removes the cause", "code": "SEL-160", "date": "2026-12-06T00:00:00Z", "file": "cc_tasks/2026-12-06_SEL-160_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "seldon"}
+    {"cause_from": null, "cause_stated": false, "change": "removes the cause", "code": "SEL-161", "date": "2026-12-06T16:13:04Z", "file": "cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "seldon"}
+    {"cause_from": "line", "cause_stated": true, "change": "removes the cause", "code": "SEL-163", "date": "2026-12-06T17:30:11Z", "file": "cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md", "line": true, "line_here": true, "line_key": "kind:merge_blocked:regate_red", "repo": "seldon"}
+cause: {"repo": "seldon", "code": "SEL-065", "ref": "seldon:SEL-065", "record": "AD-034-R42 (a re-gate red because main is red is redriven once main is green)", "source": "seed", "filed": "2026-11-29T05:39:42Z", "in_place": "2026-11-29T07:39:06Z"}
+later_causes: 5 rows
+    {"filed": "2026-12-04T20:06:24Z", "record": "seldon logs/dispatch/2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource_tools.gate.log, 28 lines `refused: limit_control_failed ... ReadMcpResourceTool ... went through`; 154 failed, 5121 passed in 1926.87 s; the same tip passed 5275 with an absolute PYTHONPATH in the session, SEL-136 RESULT \"Verification\"", "ref": "seldon:SEL-147"}
+    {"filed": "2026-12-05T20:12:24Z", "record": "cc_tasks/2026-12-05_FAC-296_why_seldon_holds_forty_filings_behind_one_lane_and_two_merge_blocks_sat_seventeen_hours_diagnosed_read_only_with_the_line_stopped_if_the_finding_calls_for_it_ADDENDUM_01_a_seldon_merge_turned_factorys_main_red.md; FAC-300's Failure class line", "ref": "factory:FAC-303"}
+    {"filed": "2026-12-05T23:22:40Z", "record": "factory state/tick_log.jsonl line 842; factory seldon_events.jsonl dispatch_finished of OODA-283 at 2026-12-05T01:16:15Z; docs/evidence/fac296/merge_blocks.md section 2", "ref": "factory:FAC-308"}
+    {"filed": "2026-12-06T17:30:11Z", "record": "seldon/core/gate_plan.py:410-421 as filing 3d50239c read it; factory DIAG-001 RESULT, 9 of 10 second reds attributed to main, the machine or the gate", "ref": "seldon:SEL-163"}
+    {"filed": "2026-12-06T17:30:11Z", "record": "scripts/lessons.yaml:201, its filing disposition since 2026-12-02: seldon cc_tasks/2026-12-02_filing_from_factory_a_red_merge_gate_is_retried_without_being_classed_and_two_ways_a_gate_pass_stopped_covering_what_merged.md", "ref": "seldon:SEL-163"}
+fixes_before_cause: 0
+instances_before_cause: 9
+fixes_since_cause: 6
+instances_since_cause: 43
+not_written_back: []
+tokens: 10939043
+first: "2026-11-21T16:58:51Z"
+last: "2026-12-09T17:45:22Z"
+days: 18
+diagnoses: ["factory:DIAG-001", "factory:DIAG-005", "factory:DIAG-010", "seldon:DIAG-006", "seldon:DIAG-008"]
+seed_basis: "docs/evidence/fac195/classes.md section 2, class 4: 6 of 19 retries before SEL-065"
+_seen: {"hazbrief-mcp:HB-217": "2026-11-21T16:58:51Z", "seldon:SEL-041": "2026-11-21T19:58:00Z", "hazbrief-mcp:HB-221": "2026-11-23T19:37:07Z", "hazbrief-mcp:HB-223": "2026-11-24T07:48:54Z", "seldon:SEL-045": "2026-11-24T17:03:21Z", "seldon:SEL-043": "2026-11-25T01:39:03Z", "seldon:SEL-051": "2026-11-27T04:15:31Z", "factory:FAC-73": "2026-11-28T12:00:41Z", "hazbrief-mcp:HB-246": "2026-11-29T09:12:02Z", "hazbrief-mcp:HB-247": "2026-11-29T18:07:34Z", "critical-thinking-ai:CTAI-032": "2026-11-29T19:18:55Z", "seldon:REVIEW-003": "2026-11-29T23:48:59Z", "seldon:SEL-074": "2026-11-30T09:43:00Z", "seldon:SEL-076": "2026-11-30T17:25:17Z", "critical-thinking-ai:CTAI-058": "2026-12-02T04:46:25Z", "critical-thinking-ai:REVIEW-007-F1": "2026-12-02T06:03:07Z", "seldon:SEL-094": "2026-12-02T08:58:41Z", "seldon:SEL-099": "2026-12-02T13:51:47Z", "factory:FAC-181": "2026-12-02T19:07:54Z", "critical-thinking-ai:
+line_started: []
+candidate: false
+sfv_stated: 3 rows
+    {"basis": "", "code": "none", "file": "cc_tasks/2026-12-05_FAC-303_the_five_factory_tasks_refused_regate_red_behind_sel146s_red_are_redriven_once_fac300_has_made_main_green.md", "key": "kind:merge_blocked:regate_red", "name": "", "reason": "a re-gate red because main itself was red: deterministic", "secondary": [], "source": "factory:FAC-303"}
+    {"basis": "", "code": "none", "file": "cc_tasks/2026-12-04_SEL-147_the_merge_gate_imports_the_branchs_own_seldon_in_every_subprocess.md", "key": "kind:merge_blocked:regate_red", "name": "", "reason": "an import path resolved to main's code in the gate's subprocesses; a test-environment defect, not degraded pipeline state", "secondary": [], "source": "seldon:SEL-147"}
+    {"basis": "", "code": "none", "file": "cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md", "key": "kind:merge_blocked:regate_red", "name": "", "reason": "a re-gate red because main itself was red: deterministic, AD-034-R42", "secondary": [], "source": "seldon:SEL-163"}
+sfv: 1 rows
+    {"basis": "", "code": "none", "key": "kind:merge_blocked:regate_red", "name": "", "reason": "a re-gate red because main itself was red (AD-034-R42, SEL-065): a deterministic gate reading a red tree, the paper's INC-006 boundary", "secondary": [], "source": "yaml"}
+answered: {"since": "2026-12-02", "by": ["filing: seldon cc_tasks/2026-12-02_filing_from_factory_a_red_merge_gate_is_retried_without_being_classed_and_two_ways_a_gate_pass_stopped_covering_what_merged.md (seldo"]}

@@ -1,0 +1,25 @@
+window: 2026-12-09T22:10:56Z to 9999
+
+seldon: regate_red blocks 0; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   regate         scoped   gates     3  red    0  (0.0%)
+   stop_gate      scoped   gates    14  red    0  (0.0%)
+   whole-suite gates by what made them whole (red of all):
+   failed files of red whole-suite gates: 0; red in two or more tasks' gates: 0
+squiddy: no gate_run record in the window; regate_red blocks 0
+hazbrief-mcp: no gate_run record in the window; regate_red blocks 0
+ai-readiness-kg: no gate_run record in the window; regate_red blocks 0
+icsp_notebook: no gate_run record in the window; regate_red blocks 0
+arnold: no gate_run record in the window; regate_red blocks 0
+aacps-ai-policy: no gate_run record in the window; regate_red blocks 0
+critical-thinking-ai: no gate_run record in the window; regate_red blocks 0
+
+factory: regate_red blocks 0; dispatcher re-gates on record (dispatch_main_red_regated): 0 []
+   merge_gate     full     gates     7  red    0  (0.0%)
+   stop_gate      scoped   gates     8  red    0  (0.0%)
+   whole-suite gates by what made them whole (red of all):
+      unmatched                                                      0 of 7
+   failed files of red whole-suite gates: 0; red in two or more tasks' gates: 0
+
+all repositories, by tier:
+   full     gates     7 red    0 (0.0%)
+   scoped   gates    25 red    0 (0.0%)

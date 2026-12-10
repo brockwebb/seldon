@@ -1,0 +1,8 @@
+$ scripts/failure_classes.py lookup kind:merge_blocked:regate_red --repo seldon   (exit 0)
+   class: red re-gates redriven | keys: kind:merge_blocked:regate_red | sfv: none (a re-gate red because main itself was red (AD-034-R42, SEL-065): a deterministic) [yaml]
+   instances: 52 in 47 task(s), 2026-11-21 to 2026-12-09; seen before a fix filed now: 53 (hazbrief-mcp:HB-217, seldon:SEL-041, hazbrief-mcp:HB-221, hazbrief-mcp:HB-223, seldon:SEL-045, seldon:SEL-043, seldon:SEL-051, factory:FAC-73, ...); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+   fixes: 6 (seldon:SEL-147, factory:FAC-303, factory:FAC-308, seldon:SEL-160, seldon:SEL-161, seldon:SEL-163); 10,939,043 tokens over 18 days
+   cause: seldon:SEL-065 (AD-034-R42 (a re-gate red because main is red is redriven once main is green)), stated in its seed; filed 2026-11-29
+   since the cause: 43 instances, 6 fixes (before it: 9 instances, 0 fixes)
+
+factory tree changed by the lookups: False

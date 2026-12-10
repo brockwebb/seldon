@@ -1,0 +1,12 @@
+factory:FAC-303: 55 lines, sha256 of the text after its title line 2f0a285804d3
+   line 15: **Failure class:** kind:merge_blocked:regate_red | seen before: 39 in 34 tasks (hazbrief-mcp:HB-217, seldon:SEL-041, factory:FAC-73, factory:OODA-321, factory:OODA-322, factory:FAC-294, ...) | cause: seldon SEL-146 (`74dae23e`) removed `parts_registration_refusal`'s `registration` parameter and factory's interpreter imports seldon's main as an editable install, so `tests/test_fac279_parts_gate.py` fails on factory's main (record: cc_tasks/2026-12-05_FAC-296_why_seldon_holds_forty_filings_behind_one_lane_and_two_merge_blocks_sat_seventeen_hours_diagnosed_read_only_with_the_line_stopped_if_the_finding_calls_for_it_ADDENDUM_01_a_seldon_merge_turned_factorys_main_red.md; FAC-300's Failure class line) | change: catches its effects | sfv: none (a re-gate red because main itself was red: deterministic)
+seldon:SEL-160: 34 lines, sha256 of the text after its title line 1a51da4d89d1
+   line 16: **Failure class:** kind:merge_blocked:regate_red | seen before: 7 gates of 7 factory tasks on 2026-12-05 after seldon c1203cc0 (SEL-146) | cause: every dispatcher imports the seldon release promoted at the last seldon merge, 38 promotions in 3.75 days, with no run of the consumer's own tests on it first | change: removes the cause
+seldon:SEL-161: 34 lines, sha256 of the text after its title line e97740c0356d
+   line 15: **Failure class:** kind:merge_blocked:regate_red | seen before: 7 gates of 7 factory tasks on 2026-12-05 after seldon c1203cc0 (SEL-146) | cause: every dispatcher imports the seldon release promoted at the last seldon merge, 38 promotions in 3.75 days, with no run of the consumer's own tests on it first | change: removes the cause
+
+SEL-160 and SEL-161 after the title line: identical False; lines equal in place 16 of 33 and 33
+store line 20749 2026-12-06T16:13:04Z artifact_created b7498272 cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_oth
+store line 22712 2026-12-09T13:15:31Z artifact_created 0dcf4cd7 
+store line 22714 2026-12-09T13:15:32Z artifact_created b63013a1 
+store line 22716 2026-12-09T13:15:32Z artifact_created 5c71ffe8 

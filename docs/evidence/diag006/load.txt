@@ -1,0 +1,28 @@
+
+seldon: whole-suite gates since 2026-12-01T00:00:00Z
+   at or under 1.0 per core   gates   10  red on a named test file   2 (20%)  red with none named 1
+   1.0 to 2.0 per core        gates   34  red on a named test file   7 (21%)  red with none named 2
+   over 2.0 per core          gates   16  red on a named test file   2 (12%)  red with none named 0
+   no load on record: 6
+
+hazbrief-mcp: whole-suite gates since 2026-12-01T00:00:00Z
+   at or under 1.0 per core   gates    1  red on a named test file   0 (0%)  red with none named 0
+   1.0 to 2.0 per core        gates    1  red on a named test file   0 (0%)  red with none named 0
+   no load on record: 13
+
+critical-thinking-ai: whole-suite gates since 2026-12-01T00:00:00Z
+   at or under 1.0 per core   gates    9  red on a named test file   1 (11%)  red with none named 0
+   1.0 to 2.0 per core        gates   14  red on a named test file   0 (0%)  red with none named 0
+   over 2.0 per core          gates   27  red on a named test file   3 (11%)  red with none named 0
+   no load on record: 5
+
+factory: whole-suite gates since 2026-12-01T00:00:00Z
+   at or under 1.0 per core   gates   43  red on a named test file   1 (2%)  red with none named 0
+   1.0 to 2.0 per core        gates   62  red on a named test file   2 (3%)  red with none named 0
+   over 2.0 per core          gates  136  red on a named test file  11 (8%)  red with none named 1
+   no load on record: 13
+
+all repositories together:
+   at or under 1.0 per core   gates   63  red on a named test file   4 (6%)  red with none named 1
+   1.0 to 2.0 per core        gates  111  red on a named test file   9 (8%)  red with none named 2
+   over 2.0 per core          gates  179  red on a named test file  16 (9%)  red with none named 1
