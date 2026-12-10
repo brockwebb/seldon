@@ -3204,6 +3204,9 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
     if outcome == "stop_gate_unpassed":
         reason = f"stop_gate_unpassed: {(finish.get('stop_gate') or {}).get('why')}"
     _record_kept(project_dir, session_id, finish, outcome, reason)
+    if outcome == HARD_STOPPED:
+        # SEL-170 ADDENDUM 01 section 2: a session stopped at the spend kill point gets one read-only investigation.
+        _file_spend_investigation(project_dir, config, cfg, driver, database, session_id, record)
     _reconcile_at_finish(project_dir, config, driver, database, domain_config, session_id, finish, outcome)
     after = S._state_of(driver, database, task_id)
     if state == "in_progress" and after != "blocked":
@@ -3232,6 +3235,61 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
     S._notify(project_dir, session_id, cfg, {**record, "wall_clock_s": record["wall_clock_s"]
                                              or 0}, name, outcome=outcome)
     S._record_and_push(project_dir, config, cfg)
+
+
+def _file_spend_investigation(project_dir: Path, config: dict, cfg: dict, driver, database: str, session_id,
+                              finish: dict) -> dict | None:
+    """SEL-170 ADDENDUM 01 section 2: file the investigation of a session stopped at the spend kill point
+    (`seldon.core.spend_investigation`), through `filing.file_task` (written, committed and registered under the
+    filing lock, actor `dispatcher`), numbered under `DIAG`. Once per stopped session: the store's
+    `spend_investigation_filed` and the filed task's own registration property are both read first. A failure is
+    printed and recorded as `spend_investigation_refused`, never raised: the finish is already written, and this files
+    work, it is not a gate. Returns what was done, or None for a finish that is not a spend kill."""
+    from datetime import datetime, timezone
+
+    from seldon.core import filing as F
+    from seldon.core import numbering as N
+    from seldon.core import qc as QCM
+    from seldon.core import spend_investigation as SI
+    from seldon.core import stations as QS
+    from seldon.core.events import read_events
+    if not SI._kill_reasons(finish):
+        return None
+    child = finish.get("child_session_id")
+    try:
+        q = (f"MATCH (t:ResearchTask) WHERE t.{SI.PROP_FOR} = $child RETURN t.artifact_id AS id LIMIT 1")
+        with driver.session(database=database) as s:
+            row = s.run(q, child=child).single()
+        if row is not None:
+            click.echo(f"spend investigation for {str(finish['task_id'])[:8]} already registered ({row['id'][:8]})",
+                       err=True)
+            return {"filed": False, "why": "already registered", "investigation_task_id": row["id"]}
+        scfg = QS.load_stations_config(cfg)
+
+        def file(content: str, name: str, properties: dict) -> dict:
+            try:
+                return F.file_task(project_dir, content, name=name, actor="dispatcher", session_id=session_id,
+                                   properties=properties)
+            except F.FilingError as exc:
+                raise SI.FilingRefused(str(exc)) from exc
+        out = SI.file_for_finish(
+            finish, events=read_events(project_dir), project=QCM.repository_name(Path(project_dir)),
+            token=N.allocate(project_dir, driver, database, SI.TOKEN_PREFIX)["token"],
+            date=datetime.now(timezone.utc).date().isoformat(), model=scfg["spend_investigation_model"], file=file,
+            emit=lambda t, pl: S._emit(project_dir, session_id, t, pl))
+    except Exception as exc:                                        # noqa: BLE001 - recorded, the finish stands
+        error = f"{type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"spend investigation NOT filed for {str(finish['task_id'])[:8]}: {error}", err=True)
+        try:
+            S._emit(project_dir, session_id, SI.EVENT_REFUSED, {"task_id": finish.get("task_id"),
+                                                                "child_session_id": child, "reason": error})
+        except Exception as rec_exc:                                # noqa: BLE001 - the store itself failed
+            click.echo(f"spend_investigation_refused not recorded: {rec_exc}", err=True)
+        return {"filed": False, "why": error}
+    click.echo(f"spend investigation for {str(finish['task_id'])[:8]}: "
+               + (f"filed {out.get('investigation_source_file')}" if out.get("filed") else out.get("why", "")),
+               err=True)
+    return out
 
 
 def _merge_issue(project_dir, driver, database, domain_config, session_id, task_id, name,
@@ -3696,11 +3754,13 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
     nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
     """
+    from seldon.core import spend_investigation as SI
     from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     kept, merged = {}, set()
-    for e in read_events(project_dir):
+    events = read_events(project_dir)
+    for e in events:
         p = e.get("payload") or {}
         if e.get("event_type") == D.EVENT_WORKTREE_KEPT and p.get("worktree"):
             kept[p["worktree"]] = p
@@ -3717,6 +3777,11 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
             continue
         state = S._state_of(driver, database, p["task_id"])
         if state not in STALE_KEPT_STATES:
+            continue
+        if SI.investigation_open(events, p["task_id"]):
+            # SEL-170 ADDENDUM 01 section 2 item 3: a session stopped at the spend kill point keeps its tree until
+            # its investigation's RESULT lands, whatever its task's state.
+            click.echo(f"sweep: kept {rel} stays ({state}; its spend investigation has not landed)", err=True)
             continue
         live = _live_trees(project_dir, cfg) if live is None else live
         if wt.resolve() in live:

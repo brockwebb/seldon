@@ -187,10 +187,13 @@ def test_the_launch_line_writes_no_file_path_rule_so_fac31s_syntax_failure_canno
         D.load_dispatch_config(p)
 
 
-def test_the_band_stops_its_planted_session():
-    """SEL-158: the spend control tries the band (the runaway bound), no longer the estimate's 1.2 ceiling."""
-    row = C.spend_control(Q.load_stations_config({}))
-    assert row["limit"] == "band" and row["refused"] is True, row
+def test_the_spend_controls_admit_the_band_and_try_the_kill_point():
+    """SEL-170 (SEL-158 ADDENDUM 02, SEL-170 ADDENDUM 01): the band is a record and stops nothing (an `admit` row);
+    the one spend stop, the kill multiple, is tried at the operator's placeholder while the key is absent."""
+    rows = {r["limit"]: r for r in C.spend_control(Q.load_stations_config({}))}
+    assert rows["band"]["admit"] is True and rows["band"]["refused"] is False, rows["band"]
+    assert rows["spend_kill"]["refused"] is True and rows["spend_kill_off"]["refused"] is False, rows
+    assert not any(C._went_wrong(r) for r in rows.values()), rows
 
 
 def test_every_installed_limit_refuses_its_planted_request(tmp_path):
@@ -201,7 +204,8 @@ def test_every_installed_limit_refuses_its_planted_request(tmp_path):
     assert out["ok"], out["failed"]
     kinds = {(r["limit"], (r.get("request") or {}).get("tool_name") if isinstance(r.get("request"), dict) else None)
              for r in out["rows"]}
-    assert ("guard", "Read") in kinds and ("guard", "Bash") in kinds and ("band", None) in kinds and ("spend_look", None) in kinds
+    assert ("guard", "Read") in kinds and ("guard", "Bash") in kinds and ("band", None) in kinds and ("spend_look", None) in kinds \
+        and ("spend_kill", None) in kinds
     # SEL-115 (AD-038 ADDENDUM 24): the network is tried by planted calls; it was recorded untried until then.
     assert any(r["limit"] == "network" and r["refused"] is True for r in out["rows"])
     assert not any(r["limit"] == "network" and r.get("tried") is False for r in out["rows"])

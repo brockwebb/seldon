@@ -137,6 +137,15 @@ and each `dispatch_finished` gains `spend` (estimate, actual, ratio, class, pass
 SEL-158 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once those rows and keys are removed and
 HEX tokens are read without their numbers (`docs/evidence/sel158/transcript_check.py`, `True`). Every other line is
 unchanged.
+
+**Erratum, SEL-170 (SEL-158 ADDENDUM 01 and 02, SEL-170 ADDENDUM 01, 2026-12-10).** No session is stopped for spend
+but at the kill multiple, which is off unless set: the `band` row of `limits_tried` becomes an `admit` row (refused
+false), followed by `spend_kill`, `spend_kill_under` and `spend_kill_off` rows, and the controls' fingerprint carries
+`spend_kill_multiple`. The base fixture also lacked keys main added after SEL-158's re-record (SEL-167's
+`checks_unrunnable` and `parts_with_no_check_run` on each finish, SEL-163's `failed_files`), so this test was red on the
+base. Re-recorded on the SEL-170 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once those rows
+and keys are removed and HEX tokens are read without their numbers (`docs/evidence/sel170/transcript_check.py`,
+`True`; a planted rename of one kept row reads `False`). Every other line is unchanged.
 """
 from __future__ import annotations
 

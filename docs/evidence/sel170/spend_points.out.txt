@@ -1,0 +1,29 @@
+spend points (SEL-170): 1692 finished sessions in 9 repositories, 1558 with a ratio; excluded {'no_actual': 12, 'no_estimate': 90, 'zero_estimate': 32}; 2026-10-17T19:43:57.586878Z to 2026-12-10T02:31:07.164188Z
+whole record:
+  overall        n  1558  median 0.395  mean_log -0.927  sd_log 0.684  skew_log -0.20  sd1 0.78  sd2 1.56  sd3 3.08  max 11.82
+  CTAI           n   109  median 0.328  mean_log -0.924  sd_log 0.770  skew_log +0.54  sd1 0.86  sd2 1.85  sd3 4.00  max 3.37
+  DIAG           n    34  median 0.630  mean_log -0.474  sd_log 0.347  skew_log -1.42  sd1 0.88  sd2 1.25  sd3 1.76  max 1.11
+  FAC            n   358  median 0.345  mean_log -1.023  sd_log 0.653  skew_log +0.77  sd1 0.69  sd2 1.33  sd3 2.55  max 11.82
+  HB             n   161  median 0.236  mean_log -1.365  sd_log 0.862  skew_log +0.20  sd1 0.60  sd2 1.43  sd3 3.39  max 3.19
+  OODA           n   372  median 0.618  mean_log -0.544  sd_log 0.439  skew_log -1.26  sd1 0.90  sd2 1.40  sd3 2.17  max 1.96
+  REVIEW         n    64  median 0.322  mean_log -1.165  sd_log 0.585  skew_log -1.75  sd1 0.56  sd2 1.00  sd3 1.80  max 1.13
+  SEL            n   220  median 0.332  mean_log -1.067  sd_log 0.708  skew_log +0.17  sd1 0.70  sd2 1.42  sd3 2.88  max 6.09
+  SQ             n   125  median 0.375  mean_log -0.928  sd_log 0.562  skew_log +0.09  sd1 0.69  sd2 1.22  sd3 2.14  max 1.46
+  unnumbered     n    77  median 0.313  mean_log -1.212  sd_log 0.520  skew_log -0.50  sd1 0.50  sd2 0.84  sd3 1.42  max 0.97
+  classes under 30 rows (use overall): AP 9, AR 2, ATTR 1, DESK 1, DISP 7, HOOK 1, LOOP 1, MCP 2, NUM 1, PA 2, PRUNE 1, RECALL 4, SEC 1, STATION 1, STD 3, SUITE 1
+recent 14 days (from 2026-11-26T02:49:22.076072Z):
+  overall        n  1271  median 0.397  mean_log -0.902  sd_log 0.661  skew_log -0.06  sd1 0.79  sd2 1.52  sd3 2.95  max 11.82
+  AP             n     9  median 0.372  mean_log -0.777  sd_log 0.705  skew_log +0.13  sd1 0.93  sd2 1.88  sd3 3.81  max 1.21
+  AR             n     1  (too few rows for a spread)
+  CTAI           n   109  median 0.328  mean_log -0.924  sd_log 0.770  skew_log +0.54  sd1 0.86  sd2 1.85  sd3 4.00  max 3.37
+  DIAG           n    34  median 0.630  mean_log -0.474  sd_log 0.347  skew_log -1.42  sd1 0.88  sd2 1.25  sd3 1.76  max 1.11
+  FAC            n   340  median 0.342  mean_log -1.026  sd_log 0.652  skew_log +0.86  sd1 0.69  sd2 1.32  sd3 2.53  max 11.82
+  HB             n    28  median 0.353  mean_log -1.060  sd_log 0.980  skew_log -0.18  sd1 0.92  sd2 2.46  sd3 6.55  max 3.19
+  OODA           n   372  median 0.618  mean_log -0.544  sd_log 0.439  skew_log -1.26  sd1 0.90  sd2 1.40  sd3 2.17  max 1.96
+  REVIEW         n    64  median 0.322  mean_log -1.165  sd_log 0.585  skew_log -1.75  sd1 0.56  sd2 1.00  sd3 1.80  max 1.13
+  SEL            n   184  median 0.324  mean_log -1.083  sd_log 0.746  skew_log +0.28  sd1 0.71  sd2 1.50  sd3 3.17  max 6.09
+  SQ             n    65  median 0.267  mean_log -1.228  sd_log 0.486  skew_log +0.84  sd1 0.48  sd2 0.77  sd3 1.26  max 1.46
+  unnumbered     n    65  median 0.294  mean_log -1.339  sd_log 0.448  skew_log -1.16  sd1 0.41  sd2 0.64  sd3 1.00  max 0.62
+kill multiple 10: 4.7197 sd of the log above the mean; 1 row(s) past it (0.0006)
+  factory cc_tasks/2026-11-29_FAC-92_critical_thinking_ai_ctai_028_the_hive_the_grant_premise_and_review_ar.md ratio 11.817 outcome hard_stopped
+written: seldon.yaml qc.spend_points (changed)

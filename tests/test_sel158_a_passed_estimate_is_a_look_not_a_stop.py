@@ -7,6 +7,10 @@ alarm uses), never a stop. The one hard spend bound kept is the band (`dispatch.
 `job_token_cap_default`), and its stop is named `band`, never `spend_ceiling`. Every finish carries estimate, actual
 and ratio. The sweep lane's zero cap (`prune.token_cap: 0`) is a different guard and is unchanged.
 
+SEL-170 (SEL-158's ADDENDUM 01 and 02, which this session never saw) restated the tests that pinned the band stop,
+the ring at the look and the Stop gate's band ceiling: the band is a record and stops nothing, no point rings anyone,
+and the gate has no spend ceiling. Their full statements are in `tests/test_sel170_no_session_is_stopped_for_spend.py`.
+
 Prior art (held by factory FAC-280, `docs/evidence/fac280/prior_art.md`): Shewhart 1931 (a limit triggers a look);
 the phi accrual detector (staged actions); RFC 6298 and the SRE book (one final hard bound). Seldon's own check runner
 already looks before it stops (`look_s`, `stop_s`, SEL-095). Planted sessions, no model call.
@@ -83,16 +87,16 @@ def test_under_the_look_point_nothing_is_written(tmp_path):
 
 # ------------------------------------------------------------------------------- the runaway bound
 
-def test_a_session_past_the_band_is_stopped_and_the_reason_is_band(tmp_path):
+def test_a_session_past_the_band_is_not_stopped_and_gets_a_band_record(tmp_path):
+    """SEL-170 (SEL-158 ADDENDUM 02 item 1): the band, SEL-158's one kept stop, is a record."""
     p = F.make_project(tmp_path)
     F.launch(p, at=F.ago(60))
     F.write_log(p, BAND + 1)
     _inspect(p)
     _inspect(p)
-    (stop,) = _hard(p)
-    assert stop["reason"] == S.STOP_REASON_BAND == "band"
-    assert stop["reading"]["tokens"] == BAND + 1 and stop["reading"]["band"] == BAND
-    assert not any(s["reason"] == "spend_ceiling" for s in _hard(p))
+    assert _hard(p) == []
+    (rec,) = [e["payload"] for e in F.events(p, S.EVENT_SPEND_POINT_PASSED)]
+    assert rec["point"] == "band" and rec["tokens"] == BAND + 1 and rec["at"] == BAND
 
 
 def test_no_band_resolved_means_no_spend_stop_and_the_inspection_says_so(tmp_path):
@@ -111,7 +115,7 @@ def test_no_spend_ceiling_stop_is_written_by_any_reading(tmp_path):
     for tokens in (LOOK + 1, 2 * LOOK, BAND - 1, BAND + 1, 5 * BAND):
         F.write_log(p, tokens)
         _inspect(p)
-    assert [s["reason"] for s in _hard(p)] == ["band"]
+    assert _hard(p) == [], "SEL-170: no reading writes a spend stop, the band included"
 
 
 def test_the_inspector_in_flight_reads_the_band_from_its_reference(tmp_path, monkeypatch):
@@ -126,18 +130,19 @@ def test_the_inspector_in_flight_reads_the_band_from_its_reference(tmp_path, mon
     F.launch(p, at=F.ago(60))
     F.write_log(p, 3_000_001)
     out = ST.inspect_in_flight(p, cfg, F.TASK_ID, holder=True)
-    assert out["band"] == 3_000_000 and [s["reason"] for s in _hard(p)] == ["band"]
+    assert out["band"] == 3_000_000 and _hard(p) == []
+    assert [e["payload"]["at"] for e in F.events(p, S.EVENT_SPEND_POINT_PASSED)] == [3_000_000]
     cfg["standing_band_ref"] = "band.yaml#missing"
     out = ST.inspect_in_flight(p, cfg, F.TASK_ID, holder=True)
     assert out["band"] is None and "band" in (out.get("band_error") or "")
     assert any("standing_band_ref" in e["payload"]["error"] for e in F.events(p, "station_error"))
 
 
-# ------------------------------------------------------------------------------- the look reaches the check-in
+# ------------------------------------------------------------------------------- the look is a record only
 
-def test_the_look_rings_the_notifier_once_per_launch_not_once_per_poll(tmp_path):
-    """The held alarm's route (SEL-052): the record in the store, which the coordinator's tick reads, and the
-    operator's `notify` with its outcome word. Three polls, one ring."""
+def test_the_look_is_one_record_and_rings_nobody(tmp_path):
+    """SEL-158 rang the held alarm's route (SEL-052) once per launch at the look. SEL-170 (SEL-158 ADDENDUM 02 item 2):
+    no check-in question for any point, so the look is the record in the store and nothing rings."""
     from seldon.commands import dispatch as _CD  # noqa: F401  (imports dispatch_stations in its own order)
     from seldon.commands import dispatch_stations as ST
     from seldon.core import dispatch as D
@@ -150,15 +155,15 @@ def test_the_look_rings_the_notifier_once_per_launch_not_once_per_poll(tmp_path)
     F.write_log(p, LOOK + 5)
     for _ in range(3):
         ST.inspect_in_flight(p, cfg, F.TASK_ID, holder=True)
-    assert rang.read_text().splitlines() == [f"{S.EVENT_SPEND_ESTIMATE_PASSED} {F.TASK_ID}"]
+    assert not rang.exists()
     assert len(F.events(p, S.EVENT_SPEND_ESTIMATE_PASSED)) == 1 and _hard(p) == []
 
 
 # ------------------------------------------------------------------------------- the Stop gate
 
-def _gate(p, band):
+def _gate(p):
     evs = F.events(p)
-    return S.stop_gate(p, S.last_launch(evs, F.TASK_ID), evs, S.load_stations_config({}), p, "main", band=band)
+    return S.stop_gate(p, S.last_launch(evs, F.TASK_ID), evs, S.load_stations_config({}), p, "main")
 
 
 def test_the_stop_gate_keeps_a_failing_session_working_past_its_estimate(tmp_path):
@@ -166,21 +171,19 @@ def test_the_stop_gate_keeps_a_failing_session_working_past_its_estimate(tmp_pat
     F.launch(p, at=F.ago(60))
     F.record(p, S.EVENT_PART_COMPLETE, {"part": "A"})
     F.write_log(p, (LOOK + BAND) // 2)         # past the look, under the band
-    out = _gate(p, BAND)
+    out = _gate(p)
     assert out["block"] is True and out["hard_stop"] is None
     assert out["record"]["verdict"] == "block" and out["record"]["look_at"] == LOOK
-    assert out["record"]["ceiling"] == BAND
 
 
-def test_the_stop_gate_lets_a_failing_session_past_the_band_end_with_a_band_stop(tmp_path):
+def test_the_stop_gate_keeps_a_failing_session_working_past_the_band(tmp_path):
+    """SEL-170: the gate has no spend ceiling; SEL-158's band ending is gone."""
     p = F.make_project(tmp_path, check_a=F.FAIL)
     F.launch(p, at=F.ago(60))
     F.record(p, S.EVENT_PART_COMPLETE, {"part": "A"})
     F.write_log(p, BAND)
-    out = _gate(p, BAND)
-    assert out["block"] is False and out["record"]["verdict"] == "ceiling"
-    assert out["hard_stop"]["reason"] == "band" and out["hard_stop"]["kind"] == "hard"
-    assert out["hard_stop"]["reading"]["band"] == BAND
+    out = _gate(p)
+    assert out["block"] is True and out["record"]["verdict"] == "block" and out["hard_stop"] is None
 
 
 # ------------------------------------------------------------------------------- the finish carries the pair
@@ -209,11 +212,11 @@ def test_the_class_is_the_kind_header_when_the_task_has_one(tmp_path):
 
 # ------------------------------------------------------------------------------- the planted controls
 
-def test_the_planted_controls_hold_a_runaway_and_admit_a_passed_estimate():
+def test_the_planted_controls_admit_a_passed_estimate_and_the_band():
     from seldon.core import controls as C
     scfg = S.load_stations_config({})
-    band = C.spend_control(scfg)
-    assert band["limit"] == "band" and band["refused"] is True, band
+    band = {r["limit"]: r for r in C.spend_control(scfg)}["band"]
+    assert band["admit"] is True and band["refused"] is False, band
     look = C.spend_look_control(scfg)
     assert look["limit"] == "spend_look" and look["admit"] is True and look["refused"] is False, look
     assert not C._went_wrong(band) and not C._went_wrong(look)
@@ -292,18 +295,8 @@ def test_a_session_past_its_estimate_runs_on_and_merges_on_a_green_gate(tmp_path
     assert fin["outcome"] == "merged", fin
     assert fin["spend"]["estimate"] == 1000 and fin["spend"]["actual"] >= 5_000
     assert fin["spend"]["ratio"] == round(fin["spend"]["actual"] / 1000, 4) and fin["spend"]["passed_estimate"]
-    assert rang.read_text().splitlines().count(S.EVENT_SPEND_ESTIMATE_PASSED) == 1
+    assert rang.read_text().splitlines().count(S.EVENT_SPEND_ESTIMATE_PASSED) == 0, "SEL-170: the look rings nobody"
 
 
-@pytest.mark.usefixtures("neo4j_available")
-def test_a_session_past_the_band_is_hard_stopped_band_and_kept(tmp_path, neo4j_driver, clean_test_db, monkeypatch):
-    from tests.dispatch_scaffold import NEO4J_DB
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
-    p, tid, events, fin, marks, rang = _e2e(tmp_path, neo4j_driver, usage=60_000,
-                                            await_type=S.EVENT_SESSION_STOP, band=50_000)
-    assert fin["outcome"] == "hard_stopped" and fin["hard_stop"]["reasons"] == ["band"], fin
-    assert fin["spend"]["estimate"] == 1000 and fin["spend"]["actual"] >= 60_000
-    with neo4j_driver.session(database=NEO4J_DB) as s:
-        reason = s.run("MATCH (t:ResearchTask {artifact_id: $id}) RETURN t.block_reason AS r", id=tid).single()["r"]
-    assert "hard_stopped: band" in reason and "spend_ceiling" not in reason
+# SEL-170: `test_a_session_past_the_band_is_hard_stopped_band_and_kept` is restated end to end as
+# `test_sel170_no_session_is_stopped_for_spend.py::test_a_session_past_the_band_runs_on_gets_one_record_and_merges_on_a_green_gate`.

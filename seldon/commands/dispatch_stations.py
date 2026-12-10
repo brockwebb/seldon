@@ -87,21 +87,28 @@ def inspect_in_flight(project_dir: Path, cfg: dict, task_id: str, holder: bool, 
             role = (((launch or {}).get("payload") or {}).get("model") or {}).get("role") or "primary"
             band, band_error = session_band(project_dir, cfg)
             if band_error:
-                # SEL-158: the runaway bound could not be read. Recorded on every inspection that lacks it (as any
-                # inspection error is), and the inspection still runs: the milestones, first articles and reaps do
-                # not depend on it.
+                # SEL-158: the band could not be read. Recorded on every inspection that lacks it (as any inspection
+                # error is), and the inspection still runs: since SEL-170 the band is a record, not a stop, and the
+                # milestones, first articles and reaps do not depend on it.
                 _emit(project_dir, EVENT_STATION_ERROR, {"task_id": task_id, "error": band_error})
+            points, points_error = session_points(project_dir)
+            if points_error:
+                # SEL-170: the deviation points could not be read; no deviation record is written, never a guessed
+                # point, and the inspection still runs.
+                _emit(project_dir, EVENT_STATION_ERROR, {"task_id": task_id, "error": points_error})
             out = S.inspect(
                 project_dir, task_id, events, _scfg(cfg), cfg["poll_interval_s"],
                 emit=lambda kind, payload: _emit(project_dir, kind, payload),
                 run=run, judge=lambda: models.resolve_judge(models.CHECKER_ROLE, role),
                 disk=lambda: D.disk_in_run(D.disk_state(project_dir, cfg, worktree=False),
                                            (((launch or {}).get("payload") or {}).get("criteria") or {}).get("c12")),
-                now=now, band=band, exited=exited)
+                now=now, band=band, points=points, exited=exited)
             if band_error:
                 out["band_error"] = band_error
-            for look in out.get("looks") or []:
-                ring_spend_look(project_dir, cfg, look)
+            if points_error:
+                out["points_error"] = points_error
+            # SEL-170 (SEL-158 ADDENDUM 02 item 2): no record of any spend point rings anyone or raises a check-in
+            # question; SEL-158's ring at the look is removed. The records are read from the store, to be charted.
             out["holder"] = holder
             return out
         finally:
@@ -109,38 +116,29 @@ def inspect_in_flight(project_dir: Path, cfg: dict, task_id: str, holder: bool, 
 
 
 def session_band(project_dir: Path, cfg: dict) -> tuple:
-    """`(band, error)`: the machine's token cap a running session is held to (SEL-158), read through
-    `standing_band_ref` as c4 reads it at launch (`D.resolve_standing_band`). `(None, why)` when it cannot be read."""
+    """`(band, error)`: the machine's token cap (SEL-158), read through `standing_band_ref` as c4 reads it at launch
+    (`D.resolve_standing_band`). Since SEL-170 passing it is a `spend_point_passed` record, never a stop. `(None,
+    why)` when it cannot be read."""
     ref = cfg.get("standing_band_ref")
     if not ref:
-        return None, "standing_band_ref is not set: no runaway bound (band) for a running session"
+        return None, "standing_band_ref is not set: no band record for a running session"
     try:
         return D.resolve_standing_band(project_dir, ref), None
     except D.DispatchConfigError as exc:
         return None, f"band unread: {exc}"
 
 
-def ring_spend_look(project_dir: Path, cfg: dict, look: dict) -> None:
-    """SEL-158 (factory F-079): a `spend_estimate_passed` reaches the check-in by the route a held task's ring takes
-    (`commands.dispatch._held`, SEL-052): the record in the store, which factory's coordinator tick reads, and the
-    operator's `notify` with its outcome word. Called once per record the inspector wrote, so once per launch. The
-    notifier never raises (`_run_notifier`); a failed one is a `dispatch_notify_failed` event."""
-    from seldon.commands import dispatch as CD
-    message = (f"spend past the estimate (a look, not a stop): {look.get('tokens')} tokens against an estimate of "
-               f"{look.get('estimate')} (ratio {look.get('ratio')}, looked at {look.get('look_at')}); the session runs "
-               f"on, and the band ({look.get('band')}) is its only spend stop")
-    click.echo(f"LOOK: {str(look['task_id'])[:8]} {message}", err=True)
-    CD._run_notifier(project_dir, None, cfg, {
-        "SELDON_NOTIFY_TASK_ID": str(look["task_id"]),
-        "SELDON_NOTIFY_TASK_NAME": str(look.get("source_file") or "?"),
-        "SELDON_NOTIFY_OK": "true",
-        "SELDON_NOTIFY_OUTCOME": S.EVENT_SPEND_ESTIMATE_PASSED,
-        "SELDON_NOTIFY_CRITERION": "",
-        "SELDON_NOTIFY_MESSAGE": message,
-        "SELDON_NOTIFY_RESULT_PATH": "",
-        "SELDON_NOTIFY_LOG_PATH": "",
-        "SELDON_NOTIFY_WALL_SECONDS": "0",
-    }, task_id=look["task_id"], label=S.EVENT_SPEND_ESTIMATE_PASSED)
+def session_points(project_dir: Path) -> tuple:
+    """`(points, error)`: `qc.spend_points` from the project's seldon.yaml (SEL-170), the parameters the inspector
+    records the deviation points from, validated by `qc.points_for`. `(None, None)` when none is configured; `(None,
+    why)` when the block is malformed or the configuration cannot be read."""
+    from seldon.core import qc as QC
+    try:
+        block = ((load_project_config(Path(project_dir)).get("qc") or {}).get(QC.SPEND_POINTS_KEY))
+        QC.points_for(block, None)
+        return block, None
+    except (QC.SpendPointsError, OSError, ValueError) as exc:
+        return None, f"qc.{QC.SPEND_POINTS_KEY} unread: {exc}"
 
 
 def holder_inspector(project_dir: Path, cfg: dict, task_id: str):
@@ -612,9 +610,9 @@ def stop_gate_command(project):
     """FRICTION-002 Part C: the Stop hook each dispatched session is launched with. Not for operators.
 
     Runs the `check:` criteria of every Part the session declared complete, in the session's tree, and records
-    `stop_gate`. While a check fails and the session is under its token ceiling (the band since SEL-158) it prints the
-    CLI's block decision (`{"decision": "block", "reason": ...}`), so the session keeps working; at the ceiling it lets
-    the session end and writes a hard stop. A session the dispatcher did not launch ends untouched."""
+    `stop_gate`. While a check fails it prints the CLI's block decision (`{"decision": "block", "reason": ...}`), so
+    the session keeps working; two rounds with the same output let it end (`no_progress`). It has no token ceiling
+    (SEL-170: no session is failed for spend). A session the dispatcher did not launch ends untouched."""
     hook = _hook_input()
     project_dir = Path(project).resolve()
     events = read_events(project_dir)
@@ -636,12 +634,8 @@ def stop_gate_command(project):
     # after each of them (`read_dirt`), so what a check writes is judged here, while the session can still fix it.
     dirt = _session_dirt(project_dir, cfg, tree, lp, events)
     gate = _stop_gate_plan(project_dir, cfg, scfg, tree, lp, events)
-    # SEL-158: the gate's spend ceiling is the band; unread, the gate has none and says so on stderr (the hook's
-    # stderr is the session's log), and the no-progress rule is what lets a failing session end.
-    band, band_error = session_band(project_dir, cfg)
-    if band_error:
-        click.echo(f"stop gate: {band_error}", err=True)
-    out = S.stop_gate(project_dir, launch, events, scfg, tree["cwd"], tree["branch"], band=band,
+    # SEL-170: the gate has no spend ceiling; the no-progress rule is what lets a failing session end.
+    out = S.stop_gate(project_dir, launch, events, scfg, tree["cwd"], tree["branch"],
                       stop_hook_active=bool(hook.get("stop_hook_active")), floor=floor, gate=gate, dirt=dirt,
                       read_dirt=(lambda: _session_dirt(project_dir, cfg, tree, lp, events)) if dirt is not None
                       else None,

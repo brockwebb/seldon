@@ -257,3 +257,97 @@ def _toil(project_dir: Path, config: dict, events: list) -> dict:
     stale = (config.get("mcp") or {}).get("stale_log")
     return T.toil(events, T.dispatch_logs(project_dir, rel), R.governed_paths(project_dir, config),
                   project_dir / stale if stale else None)
+
+
+@qc_group.command("spend-points")
+@click.option("--write", "write", is_flag=True,
+              help="Store the parameters as qc.spend_points in this project's seldon.yaml (comments kept).")
+@click.option("--rows", "show_rows", is_flag=True, help="Print the record itself: one JSON line per finished session.")
+@click.option("--json", "as_json", is_flag=True, help="machine-readable")
+@click.option("--window-days", "window_days", type=int, default=qc.SPEND_WINDOW_DAYS, show_default=True,
+              help="The recent window set beside the whole record, ending at its newest row.")
+@click.option("--min-class-n", "min_class_n", type=int, default=qc.SPEND_POINTS_MIN_CLASS_N, show_default=True,
+              help="A class gets its own points from this many rows; fewer use the overall points.")
+@click.option("--kill-multiple", "kill_multiple", type=float, default=None,
+              help="Where this multiple of the estimate sits in the record (default: dispatch.stations."
+                   "spend_kill_multiple when set, else the operator's placeholder of 10).")
+def spend_points_command(write, show_rows, as_json, window_days, min_class_n, kill_multiple):
+    """SEL-170 (SEL-158 ADDENDUM 01 and 02): the record of estimate against actual, one row per finished dispatched
+    session in every registered repository, and the deviation points computed from it: one, two and three standard
+    deviations of ln(actual / estimate) above its mean, as multiples of the estimate, overall and per class with
+    enough rows, with the recent window beside them and where the kill multiple sits.
+
+    Prints the values and writes nothing unless `--write`. The points are parameters that act on nothing: passing one
+    writes a `spend_point_passed` record and stops nothing. Zero model calls."""
+    from seldon.config import load_project_config
+    from seldon.core import recall_audit as RA
+
+    project_dir = Path.cwd()
+    config = load_project_config()
+    if window_days < 1 or min_class_n < 2:
+        raise click.ClickException("--window-days must be at least 1 and --min-class-n at least 2")
+    if kill_multiple is None:
+        stations = ((config.get("dispatch") or {}).get("stations") or {})
+        kill_multiple = stations.get("spend_kill_multiple") or qc.SPEND_KILL_REFERENCE
+    try:
+        repos = qc.spend_repositories(project_dir, config)
+    except RA.AuditError as exc:
+        raise click.ClickException(str(exc))
+    record = qc.spend_rows(repos)
+    if show_rows:
+        for row in record["rows"]:
+            click.echo(json.dumps(row, sort_keys=True, default=str))
+        for u in record["unread"]:
+            click.echo(f"unread: {u['repository']}: {u['error']}", err=True)
+        return
+    points = qc.spend_points(record["rows"], min_class_n=min_class_n, window_days=window_days,
+                             kill_multiple=kill_multiple)
+    out = {"repositories": sorted(repos), "unread": record["unread"], "points": points}
+    if write:
+        block = qc.points_block(points, computed=datetime.now(timezone.utc).date().isoformat(),
+                                command="seldon qc spend-points --write")
+        stored = ((config.get("qc") or {}).get(qc.SPEND_POINTS_KEY) or {})
+        # The same records give the same parameters; the date moves only when they do, so a rerun on the same record
+        # leaves the file untouched.
+        if {k: v for k, v in stored.items() if k != "computed"} == {k: v for k, v in block.items() if k != "computed"}:
+            block["computed"] = stored.get("computed")
+        try:
+            changed = qc.write_points_block(project_dir / "seldon.yaml", block)
+        except qc.SpendPointsError as exc:
+            raise click.ClickException(str(exc))
+        out["written"] = {"path": "seldon.yaml#qc.spend_points", "changed": changed}
+    if as_json:
+        click.echo(json.dumps(out, indent=1, default=str))
+        return
+    o = points["overall"]
+    click.echo(f"spend points (SEL-170): {points['rows']} finished sessions in {len(repos)} repositories, "
+               f"{points['used']} with a ratio; excluded {points['excluded'] or 'none'}; {points['first']} to "
+               f"{points['last']}")
+    for u in record["unread"]:
+        click.echo(f"  unread: {u['repository']}: {u['error']}")
+
+    def line(name: str, s: dict) -> str:
+        if "sd_log" not in s:
+            return f"  {name:<14} n {s['n']:>5}  (too few rows for a spread)"
+        return (f"  {name:<14} n {s['n']:>5}  median {s['median']:.3f}  mean_log {s['mean_log']:+.3f}  sd_log "
+                f"{s['sd_log']:.3f}  skew_log {s.get('skew_log', 0):+.2f}  sd1 {s['sd1']:.2f}  sd2 {s['sd2']:.2f}  "
+                f"sd3 {s['sd3']:.2f}  max {s['max']:.2f}")
+    click.echo("whole record:")
+    click.echo(line("overall", o))
+    for c, s in points["classes"].items():
+        click.echo(line(c, s))
+    if points["below_min"]:
+        click.echo(f"  classes under {min_class_n} rows (use overall): " +
+                   ", ".join(f"{c} {n}" for c, n in points["below_min"].items()))
+    rec = points["recent"]
+    click.echo(f"recent {rec['window_days']} days (from {rec['from']}):")
+    click.echo(line("overall", rec["overall"]))
+    for c, s in rec["classes"].items():
+        click.echo(line(c, s))
+    k = points.get("kill") or {}
+    click.echo(f"kill multiple {k.get('multiple')}: {k.get('z_log')} sd of the log above the mean; "
+               f"{len(k.get('passed') or [])} row(s) past it ({k.get('share_over')})")
+    for r in k.get("passed") or []:
+        click.echo(f"  {r['repository']} {r['source_file']} ratio {r['ratio']} outcome {r['outcome']}")
+    if write:
+        click.echo(f"written: seldon.yaml qc.spend_points ({'changed' if out['written']['changed'] else 'unchanged'})")

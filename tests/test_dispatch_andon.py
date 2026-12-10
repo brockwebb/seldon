@@ -82,8 +82,9 @@ def test_the_holder_reaps_its_own_session_group_when_the_inspector_says_so(tmp_p
     assert "EXIT=-15" in (tmp_path / "s.log").read_text()
 
 
-def test_the_band_writes_one_hard_stop_and_the_estimate_only_a_look(tmp_path):
-    """SEL-158 (factory F-079): 1.3M against a 1M estimate is a look; 2.1M against a 2M band is the one hard stop."""
+def test_the_band_and_the_estimate_are_records_and_neither_stops(tmp_path):
+    """SEL-158 (factory F-079): 1.3M against a 1M estimate is a look. SEL-170: 2.1M against a 2M band is a record
+    too, and no stop."""
     from seldon.core import stations as S
     p = F.make_project(tmp_path)
     F.launch(p, at=F.ago(60))
@@ -94,8 +95,8 @@ def test_the_band_writes_one_hard_stop_and_the_estimate_only_a_look(tmp_path):
     F.write_log(p, 2_100_000)
     for _ in range(2):
         S.inspect(p, F.TASK_ID, F.events(p), S.load_stations_config({}), 300, F.emitter(p), band=2_000_000)
-    (stop,) = F.events(p, S.EVENT_SESSION_STOP)
-    assert stop["payload"]["kind"] == "hard" and stop["payload"]["reason"] == "band"
+    assert F.events(p, S.EVENT_SESSION_STOP) == []
+    assert [e["payload"]["point"] for e in F.events(p, S.EVENT_SPEND_POINT_PASSED)] == ["band"]
 
 
 def test_plant_go_lists_an_open_huddle_and_none_once_it_is_closed(tmp_path, monkeypatch):

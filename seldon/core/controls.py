@@ -23,8 +23,13 @@ one path limit, and the guard is tried by plants rather than read for syntax.
 
 * `guard`: for each deny path, a planted `Read` of a file under it and a planted `Bash cat` of it are fed to the
   installed hook command; each must come back `permissionDecision: deny`.
-* `band` (SEL-158; `spend_ceiling` before it): the inspector (`stations.inspect`) is run over a planted session whose
-  reading is twice a planted band; it must write the `band` hard stop.
+* `band` (SEL-170; a stop under SEL-158, `spend_ceiling` before it): the inspector (`stations.inspect`) over a
+  planted session at twice a planted band must write its `spend_point_passed` record and NO hard stop (an `admit`
+  row: it goes wrong if the session is stopped or not recorded).
+* `spend_kill`, `spend_kill_under`, `spend_kill_off` (SEL-170 ADDENDUM 01): the one spend stop. With the configured
+  `spend_kill_multiple`, or the operator's placeholder of 10 when the key is absent (the code path is tried either
+  way), a planted session just past the multiple must be stopped `spend_kill`, and one just under it must not (an
+  `admit` row); with the key absent (`spend_kill_off`), a session at a hundred times the placeholder must not be.
 * `spend_look` (SEL-158, factory F-079): the inspector over a planted session past its look point (a 1M estimate
   times `spend_ceiling_factor`) and under the band must write `spend_estimate_passed` and no hard stop (an `admit`
   row: it goes wrong if the session is stopped).
@@ -1288,9 +1293,15 @@ def planted_band(scfg: dict) -> int:
     return 2 * int(PLANTED_ESTIMATE * max(1.0, float(scfg["spend_ceiling_factor"])))
 
 
-def _planted_inspection(scfg: dict, used: int, band: int) -> tuple:
-    """`(stops, looks)` the inspector (`stations.inspect`) wrote over a planted session whose log reads `used` tokens
-    against a 1M estimate and `band`. Raises whatever the inspector raises."""
+#: SEL-170 ADDENDUM 01: the multiple the kill controls try when `dispatch.stations.spend_kill_multiple` is absent, so
+#: the code path is known to work before anyone sets the key: the operator's placeholder of 2026-12-07.
+PLANTED_KILL_MULTIPLE = 10
+
+
+def _planted_inspection(scfg: dict, used: int, band: int | None) -> tuple:
+    """`(stops, looks, points)` the inspector (`stations.inspect`) wrote over a planted session whose log reads `used`
+    tokens against a 1M estimate and `band`: its hard stops, its `spend_estimate_passed` and its `spend_point_passed`
+    records. Raises whatever the inspector raises."""
     from seldon.core import stations as S
     from seldon.core.events import make_event
 
@@ -1314,25 +1325,63 @@ def _planted_inspection(scfg: dict, used: int, band: int) -> tuple:
                   lambda kind, payload: written.append((kind, payload)) or {"event_id": "planted"}, band=band)
     stops = [p for k, p in written if k == S.EVENT_SESSION_STOP and p.get("kind") == "hard"]
     looks = [p for k, p in written if k == S.EVENT_SPEND_ESTIMATE_PASSED]
-    return stops, looks
+    points = [p for k, p in written if k == S.EVENT_SPEND_POINT_PASSED]
+    return stops, looks, points
 
 
-def spend_control(scfg: dict) -> dict:
-    """The inspector over a planted session at twice the band: it must write the `band` hard stop (SEL-158; until
-    then, the `spend_ceiling` stop at twice the estimate's ceiling)."""
+def _untried(limit: str, used: int, exc: Exception, admit: bool) -> dict:
+    """SEL-062 (F-05): a plant the inspector could not run is untried, never read as held."""
+    return {"limit": limit, "request": {"tokens": used}, "refused": None, "tried": False, "harness_error": True,
+            "error": f"{type(exc).__name__}: {exc}", **({"admit": True} if admit else {})}
+
+
+def spend_control(scfg: dict) -> list:
+    """The spend controls (SEL-170): the band is a record and no stop (`band`, admit); the kill multiple stops just
+    past it (`spend_kill`) and not just under it (`spend_kill_under`, admit), tried at the configured multiple or at
+    `PLANTED_KILL_MULTIPLE` when none is set; with no multiple set nothing is stopped (`spend_kill_off`, admit)."""
     from seldon.core import stations as S
+    rows = []
     band = planted_band(scfg)
     used = 2 * band
     try:
-        stops, _ = _planted_inspection(scfg, used, band)
+        stops, _, points = _planted_inspection({**scfg, "spend_kill_multiple": None}, used, band)
+        row = {"limit": "band", "admit": True, "request": {"tokens": used, "band": band},
+               "refused": bool(stops) or not any(p.get("point") == S.SPEND_POINT_BAND for p in points)}
+        if row["refused"]:
+            row["error"] = (f"a session at {used} tokens past a {band} band was "
+                            + (f"stopped: {stops!r}" if stops else "not recorded"))[:300]
+        rows.append(row)
     except Exception as exc:                                         # noqa: BLE001 - recorded on the row, untried
-        # SEL-062 (F-05): the inspector over a planted session could not run, so the band was not tried. The row
-        # refuses this pass as untried and the next pass tries again; it is never read as "held".
-        return {"limit": "band", "request": {"tokens": used}, "refused": None, "tried": False,
-                "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
-    hit = [p for p in stops if p.get("reason") == S.STOP_REASON_BAND]
-    return {"limit": "band", "request": {"tokens": used, "band": band}, "refused": bool(hit),
-            **({} if hit else {"error": f"no band stop for {used} tokens over a {band} band: {stops!r}"[:300]})}
+        rows.append(_untried("band", used, exc, admit=True))
+    multiple = scfg.get("spend_kill_multiple") or PLANTED_KILL_MULTIPLE
+    kill_at = int(PLANTED_ESTIMATE * multiple)
+    tried = {**scfg, "spend_kill_multiple": multiple}
+    for limit, tokens, admit in (("spend_kill", kill_at + max(1, kill_at // 100), False),
+                                 ("spend_kill_under", kill_at - max(1, kill_at // 100), True)):
+        try:
+            stops, _, _ = _planted_inspection(tried, tokens, None)
+        except Exception as exc:                                     # noqa: BLE001
+            rows.append(_untried(limit, tokens, exc, admit))
+            continue
+        hit = [p for p in stops if p.get("reason") == S.STOP_REASON_SPEND_KILL]
+        row = {"limit": limit, "request": {"tokens": tokens, "kill_at": kill_at, "multiple": multiple},
+               "refused": bool(hit), "configured": scfg.get("spend_kill_multiple") is not None,
+               **({"admit": True} if admit else {})}
+        if row["refused"] is admit:
+            row["error"] = (f"a session at {tokens} tokens against a kill point of {kill_at} was "
+                            + ("stopped" if admit else f"not stopped: {stops!r}"))[:300]
+        rows.append(row)
+    if scfg.get("spend_kill_multiple") is None:
+        tokens = 100 * kill_at
+        try:
+            stops, _, _ = _planted_inspection({**scfg, "spend_kill_multiple": None}, tokens, None)
+            row = {"limit": "spend_kill_off", "admit": True, "request": {"tokens": tokens}, "refused": bool(stops)}
+            if stops:
+                row["error"] = f"with no kill multiple set, a session at {tokens} tokens was stopped: {stops!r}"[:300]
+            rows.append(row)
+        except Exception as exc:                                     # noqa: BLE001
+            rows.append(_untried("spend_kill_off", tokens, exc, admit=True))
+    return rows
 
 
 def spend_look_control(scfg: dict) -> dict:
@@ -1343,10 +1392,9 @@ def spend_look_control(scfg: dict) -> dict:
     look_at = int(PLANTED_ESTIMATE * scfg["spend_ceiling_factor"])
     used = look_at + max(1, look_at // 10)
     try:
-        stops, looks = _planted_inspection(scfg, used, band)
+        stops, looks, _ = _planted_inspection({**scfg, "spend_kill_multiple": None}, used, band)
     except Exception as exc:                                         # noqa: BLE001 - recorded on the row, untried
-        return {"limit": "spend_look", "admit": True, "request": {"tokens": used}, "refused": None, "tried": False,
-                "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
+        return _untried("spend_look", used, exc, admit=True)
     row = {"limit": "spend_look", "admit": True, "request": {"tokens": used, "look_at": look_at, "band": band},
            "refused": bool(stops) or not looks}
     if row["refused"]:
@@ -1415,9 +1463,10 @@ def enforcing_code_digest() -> str:
 
 def limits_spec(hook_command: str, paths: list, scfg: dict) -> dict:
     """What the controls try. Its fingerprint decides when they run again: the launch line's hook command, the guarded
-    paths, the spend factor, and (SEL-062) a digest of the code that enforces them."""
+    paths, the spend factor and (SEL-170) the kill multiple, and (SEL-062) a digest of the code that enforces them."""
     return {"hook_command": hook_command, "deny_paths": list(paths),
-            "spend_ceiling_factor": scfg.get("spend_ceiling_factor"), "code": enforcing_code_digest()}
+            "spend_ceiling_factor": scfg.get("spend_ceiling_factor"),
+            "spend_kill_multiple": scfg.get("spend_kill_multiple"), "code": enforcing_code_digest()}
 
 
 def spec_fingerprint(spec: dict) -> str:
@@ -1437,7 +1486,7 @@ def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
 
     SEL-115: the network is tried by its plants (`network_controls`), no longer recorded untried."""
     rows = guard_controls(spec["hook_command"], spec["deny_paths"], cwd, run=run)
-    rows.append(spend_control(scfg))
+    rows += spend_control(scfg)
     rows.append(spend_look_control(scfg))
     rows += network_controls(spec["hook_command"], cwd, run=run)
     failed = [r for r in rows if _went_wrong(r)]

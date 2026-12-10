@@ -1,0 +1,45 @@
+        p, tid, events, fin, marks, rang = _e2e(tmp_path, neo4j_driver, usage=60_000,
+>                                               await_type=S.EVENT_SPEND_POINT_PASSED)
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.stations' has no attribute 'EVENT_SPEND_POINT_PASSED'. Did you mean: 'EVENT_SPEND_ESTIMATE_PASSED'?
+
+tests/test_sel170_no_session_is_stopped_for_spend.py:529: AttributeError
+_ test_a_session_past_its_kill_point_is_stopped_kept_and_gets_one_investigation _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/pytest-of-brock/pytest-23/test_a_session_past_its_kill_p0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x137f64cb0>
+clean_test_db = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x137fdfc20>
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_session_past_its_kill_point_is_stopped_kept_and_gets_one_investigation(tmp_path, neo4j_driver,
+                                                                                     clean_test_db, monkeypatch):
+>       from seldon.core import spend_investigation as SI
+E       ImportError: cannot import name 'spend_investigation' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/valiant-frolicking-biscuit/seldon/core/__init__.py)
+
+tests/test_sel170_no_session_is_stopped_for_spend.py:543: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_session_past_the_band_is_not_halted_and_gets_one_band_record
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_each_point_is_recorded_once_the_first_time_it_is_passed_and_a_relaunch_records_again
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_deviation_record_carries_its_parameter_and_where_it_came_from
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_class_with_enough_rows_uses_its_own_points_and_says_so
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_no_points_configured_writes_no_deviation_record_and_says_so
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_deviation_points_are_read_from_configuration_not_literals_in_code
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_inspector_in_flight_reads_the_points_from_seldon_yaml_and_rings_nothing
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_malformed_points_block_is_a_station_error_and_the_inspection_still_runs
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_no_reading_writes_a_spend_ceiling_or_band_stop
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_search_of_the_code_finds_no_spend_stop_reason_but_the_kill
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_kill_key_is_off_when_absent_and_no_multiple_stops_a_session
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_session_past_ten_times_its_estimate_is_stopped_once_with_its_record
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_session_at_nine_point_nine_times_is_not_stopped
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_kill_is_not_written_after_the_session_exited
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_seldon_yaml_does_not_carry_the_kill_key_and_its_points_say_whose_decision_a_stop_is
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_planted_controls_admit_the_band_and_try_the_kill_whether_or_not_it_is_set
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_record_is_one_row_per_finished_session_recorded_or_reconstructed
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_points_are_the_log_spread_overall_and_per_class_with_enough_rows
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_the_recompute_command_gives_the_same_values_for_the_same_records
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_kill_files_one_read_only_investigation_and_never_twice
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_killed_sessions_tree_is_kept_while_its_investigation_has_not_landed
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_session_past_the_band_runs_on_gets_one_record_and_merges_on_a_green_gate
+FAILED tests/test_sel170_no_session_is_stopped_for_spend.py::test_a_session_past_its_kill_point_is_stopped_kept_and_gets_one_investigation
+23 failed, 7 passed in 4.15s

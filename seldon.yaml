@@ -811,6 +811,91 @@ qc:
   # read from the launchd wrapper's log (scripts/jobs/seldon_dispatch.sh) and its rotations.
   toil:
     dispatch_log: logs/seldon_dispatch.log
+  # SEL-170 (SEL-158 ADDENDUM 01 and 02): the deviation points of spend, as PARAMETERS. They act on nothing: the first
+  # time a running session passes `sd2` or `sd3` times its estimate (two and three standard deviations of
+  # ln(actual / estimate) above its mean, from the record of every registered repository's finished sessions), the
+  # inspector writes one `spend_point_passed` record, to be charted, and nothing else; no session is stopped, held or
+  # asked about. Where a stop might later be placed is future design and is the operator's decision; this block builds
+  # no switch that turns a stop on. A class gets its own points from `min_class_n` finished tasks; any other class
+  # uses `overall`. Recompute with `seldon qc spend-points` (prints, writes nothing) and store with `--write`, which
+  # rewrites only this block; the same records give the same values. Code: seldon/core/qc.py, seldon/core/stations.py.
+  spend_points:
+    computed: '2026-12-10'
+    command: seldon qc spend-points --write
+    rows: 1692
+    used: 1558
+    min_class_n: 30
+    overall:
+      n: 1558
+      mean_log: -0.9271
+      sd_log: 0.6843
+      sd1: 0.7845
+      sd2: 1.5552
+      sd3: 3.0831
+    classes:
+      CTAI:
+        n: 109
+        mean_log: -0.924
+        sd_log: 0.7701
+        sd1: 0.8573
+        sd2: 1.8518
+        sd3: 3.9997
+      DIAG:
+        n: 34
+        mean_log: -0.4741
+        sd_log: 0.3473
+        sd1: 0.8809
+        sd2: 1.2467
+        sd3: 1.7644
+      FAC:
+        n: 358
+        mean_log: -1.0232
+        sd_log: 0.6534
+        sd1: 0.6908
+        sd2: 1.3278
+        sd3: 2.5519
+      HB:
+        n: 161
+        mean_log: -1.3649
+        sd_log: 0.8622
+        sd1: 0.6049
+        sd2: 1.4326
+        sd3: 3.393
+      OODA:
+        n: 372
+        mean_log: -0.5436
+        sd_log: 0.4394
+        sd1: 0.9011
+        sd2: 1.3983
+        sd3: 2.17
+      REVIEW:
+        n: 64
+        mean_log: -1.1648
+        sd_log: 0.5847
+        sd1: 0.5598
+        sd2: 1.0046
+        sd3: 1.8028
+      SEL:
+        n: 220
+        mean_log: -1.0665
+        sd_log: 0.7083
+        sd1: 0.6989
+        sd2: 1.4192
+        sd3: 2.8817
+      SQ:
+        n: 125
+        mean_log: -0.9283
+        sd_log: 0.5623
+        sd1: 0.6935
+        sd2: 1.2169
+        sd3: 2.1354
+      unnumbered:
+        n: 77
+        mean_log: -1.2122
+        sd_log: 0.5205
+        sd1: 0.5007
+        sd2: 0.8426
+        sd3: 1.418
 
 # SEL-066 (factory filing 9ba1d312): registration prints a task's reference class beside its own **Spend:**, from
 # factory's own command, so seldon owns no copy of factory's class rules. Printing only: nothing is refused on it, and

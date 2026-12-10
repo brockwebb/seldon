@@ -530,3 +530,279 @@ def _reading_finding(seldon_yaml: Path, repo: str, r: dict) -> str:
     return (head + f"its statement states no baseline as `seldon dispatch status` prints it (\"last "
             f"{PARALLEL_BASELINE_DAYS} days: N launch(es), wait median ...\"; AD-037 ADDENDUM 10), so it opts nothing "
             f"in")
+
+
+# ------------------------------------------------------------------------------------------- spend: record, points
+#
+# SEL-170 (SEL-158 ADDENDUM 01 and 02; SEL-170 ADDENDUM 01 and 02). The record of estimate against actual is one row
+# per finished dispatched session, read from every registered repository's event store (`spend_rows`). The deviation
+# points are parameters computed from it (`spend_points`) and stored in `seldon.yaml` as `qc.spend_points`; they act
+# on nothing: passing one writes a `spend_point_passed` record (`stations.inspect`), which is there to be charted.
+#
+# Why the logarithm: actual over estimate is right-skewed (SEL-158 ADDENDUM 01 measured median 0.41 and largest 11.82
+# over 1,133 tasks), the shape of a multiplicative error, so its centre and spread are taken on ln(actual / estimate)
+# and a point k standard deviations out is exp(mean + k sd) times the estimate (the log-normal model of estimate
+# error, as SEL-158 ADDENDUM 01 computed it; factory holds the sources in `docs/evidence/fac280/prior_art.md`).
+
+#: SEL-158 ADDENDUM 01 item 2: a class gets its own points when it has at least this many finished tasks; otherwise
+#: the overall points are used, and the record says which.
+SPEND_POINTS_MIN_CLASS_N = 30
+#: SEL-170 ADDENDUM 01 item 1: the recent window set beside the long-run record, to see drift. Two weeks: two weeks
+#: hold a few hundred finishes across the portfolio (fewer per class). NO MEASURED BASIS beyond that count; the command
+#: takes `--window-days`.
+SPEND_WINDOW_DAYS = 14
+#: SEL-170 ADDENDUM 01: the operator's placeholder kill multiple (2026-12-07), printed against the record whether or
+#: not `dispatch.stations.spend_kill_multiple` is set.
+SPEND_KILL_REFERENCE = 10
+#: The standard-deviation points computed and stored. `sd2` and `sd3` are recorded when passed (SEL-158 ADDENDUM 02
+#: item 2); `sd1` is stored for the chart only.
+SPEND_SD_POINTS = (1, 2, 3)
+#: Where the parameters live: `qc.spend_points` in seldon.yaml.
+SPEND_POINTS_KEY = "spend_points"
+#: Decimal places the parameters are rounded to, so the same records give byte-identical values.
+SPEND_DIGITS = 4
+
+
+class SpendPointsError(ValueError):
+    """`qc.spend_points` is malformed; the message names the key."""
+
+
+def spend_repositories(project_dir: Path, config: dict) -> dict:
+    """`{name: path}` of every registered repository on disk, from `recall.audit.repositories_from` (the portfolio's
+    one list, SEL-052), resolved against the primary checkout. Raises `recall_audit.AuditError` when it is unset."""
+    from seldon.core import recall_audit as RA
+    return {n: p for n, p in RA.registered_repositories(Path(project_dir), config).items() if Path(p).is_dir()}
+
+
+def spend_rows(repos: dict, read=None) -> dict:
+    """The record: one row per `dispatch_finished` in each repository's event store, oldest first, as `{rows, unread}`.
+
+    A row is `{repository, task_id, source_file, child_session_id, finished_at, outcome, class, estimate, actual,
+    ratio, source}`. `source` is `recorded` when the finish carries SEL-158's `spend` (every finish since 2026-12-06),
+    else `reconstructed`: `stations.finish_spend` run now over the task file and the launch's log, the same function
+    the finish uses. A reconstructed estimate is the task file's `**Spend:**` as it reads today. A repository whose
+    store cannot be read is listed in `unread` with the error, never dropped silently."""
+    from seldon.core import events as EV
+    from seldon.core import stations as ST
+    read = read or EV.read_events_uncached
+    rows, unread = [], []
+    for name in sorted(repos):
+        root = Path(repos[name])
+        try:
+            events = read(root)
+        except Exception as exc:                                    # noqa: BLE001 - named in the output
+            unread.append({"repository": name, "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+            continue
+        launches = {}
+        for e in events:
+            if e.get("event_type") == "dispatch_launched":
+                launches[(e.get("payload") or {}).get("child_session_id")] = e.get("payload") or {}
+        for e in events:
+            if e.get("event_type") != "dispatch_finished":
+                continue
+            p = e.get("payload") or {}
+            spend = p.get("spend")
+            if isinstance(spend, dict) and "error" not in spend:
+                source = "recorded"
+            else:
+                lp = launches.get(p.get("child_session_id")) or {}
+                log = p.get("log_path") or lp.get("log_path")
+                try:
+                    spend = ST.finish_spend(root, p.get("source_file") or "", root / log if log else None, lp)
+                    source = "reconstructed"
+                except Exception as exc:                            # noqa: BLE001 - a row with its error
+                    spend, source = {"error": f"{type(exc).__name__}: {str(exc)[:200]}"}, "unread"
+            rows.append({"repository": name, "task_id": p.get("task_id"), "source_file": p.get("source_file"),
+                         "child_session_id": p.get("child_session_id"),
+                         "finished_at": str(e.get("timestamp") or ""), "outcome": p.get("outcome"),
+                         "class": spend.get("class"), "estimate": spend.get("estimate"),
+                         "actual": spend.get("actual"), "ratio": spend.get("ratio"), "source": source,
+                         **({"error": spend["error"]} if "error" in spend else {})})
+    rows.sort(key=lambda r: (r["finished_at"], r["repository"], str(r["task_id"])))
+    return {"rows": rows, "unread": unread}
+
+
+def _excluded_why(row: dict) -> str | None:
+    """Why a row gives no ratio, or None when it does."""
+    if row.get("source") == "unread":
+        return "unread"
+    if row.get("estimate") is None:
+        return "no_estimate"
+    if row.get("estimate") == 0:
+        return "zero_estimate"
+    if not row.get("actual"):
+        return "no_actual"
+    return None
+
+
+def _nearest_rank(sorted_vals: list, q: float):
+    """The q-th quantile by nearest rank (Hyndman and Fan type 1): a value of the data, never interpolated."""
+    if not sorted_vals:
+        return None
+    k = max(1, math.ceil(q * len(sorted_vals)))
+    return sorted_vals[k - 1]
+
+
+def spend_stats(ratios: list) -> dict:
+    """Centre, spread and shape of actual over estimate: on the logarithm, `mean_log`, `sd_log` (sample, n - 1) and
+    `skew_log` (the adjusted Fisher-Pearson coefficient; near 0 when the log-normal model fits); the points `sd1` to
+    `sd3` as multiples of the estimate (exp(mean + k sd)); and on the ratio itself the median, the empirical 84.13th,
+    97.72nd and 99.87th percentiles (where one, two and three standard deviations fall under a normal), the largest
+    and the share above 1. Fewer than two rows give no spread and no points."""
+    r = sorted(x for x in ratios if x and x > 0)
+    n = len(r)
+    out: dict = {"n": n}
+    if not n:
+        return out
+    logs = [math.log(x) for x in r]
+    mean = sum(logs) / n
+    out.update({"mean_log": round(mean, SPEND_DIGITS), "median": round(_nearest_rank(r, 0.5), SPEND_DIGITS),
+                "p8413": round(_nearest_rank(r, 0.8413), SPEND_DIGITS),
+                "p9772": round(_nearest_rank(r, 0.9772), SPEND_DIGITS),
+                "p9987": round(_nearest_rank(r, 0.9987), SPEND_DIGITS), "max": round(r[-1], SPEND_DIGITS),
+                "share_over_estimate": round(sum(1 for x in r if x > 1) / n, SPEND_DIGITS)})
+    if n < 2:
+        return out
+    sd = math.sqrt(sum((x - mean) ** 2 for x in logs) / (n - 1))
+    out["sd_log"] = round(sd, SPEND_DIGITS)
+    for k in SPEND_SD_POINTS:
+        out[f"sd{k}"] = round(math.exp(mean + k * sd), SPEND_DIGITS)
+    if n > 2 and sd > 0:
+        m2 = sum((x - mean) ** 2 for x in logs) / n
+        m3 = sum((x - mean) ** 3 for x in logs) / n
+        out["skew_log"] = round((m3 / m2 ** 1.5) * math.sqrt(n * (n - 1)) / (n - 2), SPEND_DIGITS)
+    return out
+
+
+def _at(row: dict):
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(str(row["finished_at"]).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def spend_points(rows: list, *, min_class_n: int = SPEND_POINTS_MIN_CLASS_N, window_days: int = SPEND_WINDOW_DAYS,
+                 kill_multiple: float | None = None) -> dict:
+    """The deviation points from the record, overall and per class with at least `min_class_n` rows, with the most
+    recent `window_days` beside them (the window ends at the newest row, so the same records give the same values
+    whatever day the command runs), and where `kill_multiple` sits: its distance from the mean in standard deviations
+    of the log, and every row past it. Rows with no ratio are counted by why in `excluded`."""
+    from datetime import timedelta
+    used, excluded = [], Counter()
+    for r in rows:
+        why = _excluded_why(r)
+        if why:
+            excluded[why] += 1
+        else:
+            used.append(r)
+    by_class: dict = {}
+    for r in used:
+        by_class.setdefault(r.get("class") or "unclassed", []).append(r)
+    out = {"rows": len(rows), "used": len(used), "excluded": dict(sorted(excluded.items())),
+           "min_class_n": min_class_n, "overall": spend_stats([r["ratio"] for r in used]),
+           "classes": {c: spend_stats([r["ratio"] for r in rs]) for c, rs in sorted(by_class.items())
+                       if len(rs) >= min_class_n},
+           "below_min": {c: len(rs) for c, rs in sorted(by_class.items()) if len(rs) < min_class_n},
+           "first": used[0]["finished_at"] if used else None, "last": used[-1]["finished_at"] if used else None}
+    stamps = [t for t in (_at(r) for r in used) if t is not None]
+    recent = []
+    if stamps:
+        start = max(stamps) - timedelta(days=window_days)
+        recent = [r for r in used if _at(r) is not None and _at(r) >= start]
+    rc: dict = {}
+    for r in recent:
+        rc.setdefault(r.get("class") or "unclassed", []).append(r)
+    out["recent"] = {"window_days": window_days, "from": recent[0]["finished_at"] if recent else None,
+                     "overall": spend_stats([r["ratio"] for r in recent]),
+                     "classes": {c: spend_stats([r["ratio"] for r in rs]) for c, rs in sorted(rc.items())}}
+    if kill_multiple is not None:
+        o = out["overall"]
+        z = ((math.log(kill_multiple) - o["mean_log"]) / o["sd_log"]) if o.get("sd_log") else None
+        passed = [{"repository": r["repository"], "task_id": r["task_id"], "ratio": r["ratio"],
+                   "source_file": r["source_file"], "outcome": r["outcome"], "class": r.get("class")}
+                  for r in used if r["ratio"] > kill_multiple]
+        out["kill"] = {"multiple": kill_multiple, "z_log": None if z is None else round(z, SPEND_DIGITS),
+                       "share_over": round(len(passed) / len(used), SPEND_DIGITS) if used else None,
+                       "passed": passed}
+    return out
+
+
+#: The stored parameters of one class or of the whole record: what the inspector needs and the count behind it.
+_STORED = ("n", "mean_log", "sd_log", "sd1", "sd2", "sd3")
+
+
+def points_block(points: dict, computed: str, command: str) -> dict:
+    """`qc.spend_points` as stored in seldon.yaml: the date and command that computed it, the count of rows, and the
+    parameters overall and per class with enough rows."""
+    def keep(s: dict) -> dict:
+        return {k: s[k] for k in _STORED if k in s}
+    return {"computed": computed, "command": command, "rows": points["rows"], "used": points["used"],
+            "min_class_n": points["min_class_n"], "overall": keep(points["overall"]),
+            "classes": {c: keep(s) for c, s in points["classes"].items() if "sd3" in s}}
+
+
+def points_for(block: dict | None, cls: str | None) -> dict | None:
+    """The deviation points that apply to a task of class `cls`: `{basis, class, n, computed, multiples: {sd2,
+    sd3}}`, the class's own when `qc.spend_points.classes` holds it (only classes with at least `min_class_n` rows are
+    stored), else the overall ones. None when no block is configured. Raises `SpendPointsError` on a malformed block:
+    the inspector records it as a `station_error` and writes no deviation record, never a guessed point."""
+    if block is None:
+        return None
+    if not isinstance(block, dict):
+        raise SpendPointsError(f"qc.{SPEND_POINTS_KEY} must be a mapping, got {type(block).__name__}")
+    classes = block.get("classes") or {}
+    if not isinstance(classes, dict):
+        raise SpendPointsError(f"qc.{SPEND_POINTS_KEY}.classes must be a mapping, got {type(classes).__name__}")
+    if cls in classes:
+        basis, entry, where = "class", classes[cls], f"classes.{cls}"
+    else:
+        basis, entry, where = "overall", block.get("overall"), "overall"
+    if not isinstance(entry, dict):
+        raise SpendPointsError(f"qc.{SPEND_POINTS_KEY}.{where} must be a mapping, got {entry!r}")
+    multiples = {}
+    for k in ("sd2", "sd3"):
+        v = entry.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+            raise SpendPointsError(f"qc.{SPEND_POINTS_KEY}.{where}.{k} must be a positive finite multiple, got {v!r}")
+        multiples[k] = v
+    return {"basis": basis, "class": cls, "n": entry.get("n"), "computed": block.get("computed"),
+            "multiples": multiples}
+
+
+def write_points_block(yaml_path: Path, block: dict) -> bool:
+    """Replace (or add) `qc.spend_points` in `yaml_path`, leaving every other line, comments included, as it was.
+    Returns whether the file changed. The block is written as indented YAML under `qc:`; the result is read back and
+    must give exactly `block`, or nothing is written."""
+    text = Path(yaml_path).read_text(encoding="utf-8")
+    lines = text.splitlines(keepends=True)
+    body = yaml.safe_dump(block, sort_keys=False, default_flow_style=False)
+    rendered = [f"  {SPEND_POINTS_KEY}:\n"] + [f"    {ln}\n" for ln in body.splitlines()]
+    qi = next((i for i, ln in enumerate(lines) if re.match(r"^qc:\s*(#.*)?$", ln)), None)
+    if qi is None:
+        new = text + ("" if text.endswith("\n") or not text else "\n") + "qc:\n" + "".join(rendered)
+    else:
+        end = len(lines)
+        for i in range(qi + 1, len(lines)):
+            if lines[i].strip() and not lines[i].startswith(" "):
+                end = i
+                break
+        key = next((i for i in range(qi + 1, end) if re.match(rf"^  {SPEND_POINTS_KEY}:\s*$", lines[i])), None)
+        if key is not None:
+            stop = key + 1
+            while stop < end and lines[stop].startswith("   "):
+                stop += 1
+            new_lines = lines[:key] + rendered + lines[stop:]
+        else:
+            at = end
+            while at > qi + 1 and (not lines[at - 1].strip() or lines[at - 1].startswith("#")):
+                at -= 1
+            new_lines = lines[:at] + rendered + lines[at:]
+        new = "".join(new_lines)
+    if ((yaml.safe_load(new) or {}).get("qc") or {}).get(SPEND_POINTS_KEY) != block:
+        raise SpendPointsError(f"writing qc.{SPEND_POINTS_KEY} into {yaml_path} would not read back as computed; "
+                               f"nothing was written")
+    if new == text:
+        return False
+    Path(yaml_path).write_text(new, encoding="utf-8")
+    return True
