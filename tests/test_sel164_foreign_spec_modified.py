@@ -250,11 +250,42 @@ def test_a_branch_that_writes_no_other_task_file_never_reads_the_graph(tmp_path)
                                 ["cc_tasks/x.md", "src/a.py", "docs/n.md"]) is None
 
 
-def test_the_check_sits_beside_the_own_file_check_in_the_merge_round():
-    import inspect
-    src = inspect.getsource(W._merge)
-    own = src.index('blocked("spec_modified"')
-    assert own < src.index("foreign_spec_block(") < src.index("gate_evidence(")
+@pytest.mark.usefixtures("neo4j_available")
+def test_a_branch_that_changes_its_own_spec_and_another_tasks_is_refused_for_its_own_first(
+        tmp_path, neo4j_driver, dc):  # noqa: F811
+    """The check sits beside the own-file check and after it (ADDENDUM 01, read as behaviour, not as source text):
+    a branch that edits both its own registered spec and Y's is refused `spec_modified` on its own file."""
+    x, y = "S168R-X-both", "S168R-Y-both"
+    p = make_project(tmp_path, dispatch_extra={"poll_interval_s": 1})
+    add_task(p, y, extra=TOUCHES)
+    add_task(p, x)
+    _registered(p, neo4j_driver, dc, y, state="completed")
+    _registered(p, neo4j_driver, dc, x)
+    fin = _run_x(p, x, {"replace": {f"cc_tasks/{y}.md": list(EDITS["body_step"]),
+                                    f"cc_tasks/{x}.md": list(EDITS["body_step"])}})
+    assert fin["outcome"] == "merge_blocked", _supervisor_log(p, x)
+    assert fin["merge"]["reason"] == "spec_modified", fin["merge"]
+    assert fin["merge"]["files"] == [f"cc_tasks/{x}.md"]
+
+
+@pytest.mark.usefixtures("neo4j_available")
+def test_a_branch_refused_for_another_tasks_spec_never_reaches_the_gate_evidence_step(
+        tmp_path, neo4j_driver, dc):  # noqa: F811
+    """The project's gate is red (`false`), and the stub session leaves no gate evidence, so a round that reached the
+    evidence step would run the gate and be refused `regate_red` with a `gate_run` on record. The round is refused
+    `foreign_spec_modified` and no gate ran."""
+    from seldon.core import gate_plan as GP
+    x, y = "S168R-X-nogate", "S168R-Y-nogate"
+    p = make_project(tmp_path, dispatch_extra={"poll_interval_s": 1, "gate_command": "false"})
+    add_task(p, y, extra=TOUCHES)
+    add_task(p, x)
+    _registered(p, neo4j_driver, dc, y, state="completed")
+    _registered(p, neo4j_driver, dc, x)
+    fin = _run_x(p, x, {"replace": {f"cc_tasks/{y}.md": list(EDITS["body_step"])}})
+    assert fin["outcome"] == "merge_blocked", _supervisor_log(p, x)
+    assert fin["merge"]["reason"] == W.FOREIGN_SPEC_MODIFIED, fin["merge"]
+    assert "evidence_gate" not in fin["merge"] and "gate" not in fin["merge"]
+    assert not _events(p, GP.EVENT_GATE_RUN), "the round ran a gate before refusing"
 
 
 # ======================================================================= the advice and the listing

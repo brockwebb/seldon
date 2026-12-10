@@ -3,7 +3,7 @@
 **Task:** SEL-168R (`6a3b2a0e`), re-filing SEL-168 (`40ce083c`). **Branch:** `worktree-breezy-baking-orbit`.
 **Commits:** `1a0f1e5f` (code and tests), `ea50ed00` (prior-art verify record), `22ee2f19` (the AD-038 addendum),
 `aa34117d` (the pending `seldon:AD-038-R48` amend record), then this RESULT.
-**Addenda:** none (no `*SEL-168R*ADDENDUM*.md` exists).
+**Addenda:** ADDENDUM 01 (the source-reading test replaced; see Resumed below). The first launch had none.
 
 Recall used: seldon:AD-038-R48
 
@@ -107,6 +107,28 @@ Spend: 152,535 tokens at the Part A boundary (`seldon dispatch part-complete --p
 - The own-file `spec_modified` check is unchanged, and it still charges the merging task for an edit to its spec
   that someone else made on main. Under this change, that someone else's branch is refused first, so the case should
   stop arising for edits made through a merge. A direct commit to main by a person is still charged to the victim.
+
+## Resumed (ADDENDUM 01)
+
+The first launch's merge was refused `regate_red` (gate run `10d676a4`, whole suite): one red, this branch's own.
+`tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py::test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader`
+named `tests/test_sel164_foreign_spec_modified.py`, because `test_the_check_sits_beside_the_own_file_check_in_the_merge_round`
+read `_merge` with `inspect.getsource` and asserted the order of three calls in its text.
+
+- Resumed on a fresh worktree (`worktree-jazzy-percolating-lamport`): `main..worktree-breezy-baking-orbit` (head
+  `e9b3136d`) was cherry-picked, so the commit hashes in the header above are the first launch's; on this branch they
+  are `a6a557f6` (code and tests), `a6583811` (verify record), `18d6a148` (addendum), `d9979b87` (amend record),
+  `2906ffa6` (RESULT). Nothing was redone.
+- The source-reading test is replaced by two that run real `dispatch once` passes:
+  - `test_a_branch_that_changes_its_own_spec_and_another_tasks_is_refused_for_its_own_first`: X edits its own spec
+    and Y's; refused `spec_modified` on X's file (the own-file check comes first).
+  - `test_a_branch_refused_for_another_tasks_spec_never_reaches_the_gate_evidence_step`: the project's gate is
+    `false` and the stub session leaves no evidence, so reaching the evidence step would end `regate_red` with a
+    `gate_run` recorded. The round ends `foreign_spec_modified`, no `gate`/`evidence_gate` in the merge record, and
+    no `gate_run` event.
+- `seldon.yaml` is not edited.
+- `pytest tests/test_sel164_foreign_spec_modified.py -q`: 17 passed (85.1 s).
+- `pytest tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py -k source_reader -q`: 3 passed.
 
 ## For factory
 
