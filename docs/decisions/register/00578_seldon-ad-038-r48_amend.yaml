@@ -1,3 +1,4 @@
+seq: 578
 event: amend
 id: seldon:AD-038-R48
 date: '2026-12-09'
@@ -13,3 +14,5 @@ amendment:
   text: 'Amendment sel168r.1 (docs/design/AD-038_ADDENDUM_sel168r_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md): the merge round, beside the own-file spec_modified check, reads every cc_tasks/ .md file the branch wrote other than its own, looks each up by source file among registered tasks once per round, and blocks foreign_spec_modified, naming each file and task, when the file''s spec region at the tip matches none of its registered hashes (legacy: whole-file) and differs from main''s; findings appends, RESULTs, ADDENDUM files and unregistered files merge; an unreadable graph blocks foreign_spec_unread. Amendment sel168r.2: the Prior art advice (registration and seldon go''s backlog listing) says to give the line in an ADDENDUM file or by supersede and re-file, never by editing the registered file; the listing reads the task''s addenda.'
 written_by: seldon decision 0.1.0
 provisional_id: 1b1133702d7dc53e82638d13ce2c2d835be6335eccd0acc3b40ea1c35bd761e7
+prev_hash: 307b77dbd007e6f0c6502caff4607ce4723813e0ff50a6c1368592f1c5549f26
+record_hash: fe63749a0cccb41ac13825157037d8a95d11e3950db7bca5b101e69a67bb97fa
