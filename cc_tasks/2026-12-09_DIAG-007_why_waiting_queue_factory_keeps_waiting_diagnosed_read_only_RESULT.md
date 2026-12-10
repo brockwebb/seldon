@@ -247,3 +247,16 @@ read. FAC-344 is listed below with that gap.
 - None of the three has been built, so no hypothesis has been tested. Each task's replay is its first test.
 - FAC-316, FAC-344 and FAC-345 are merged. FAC-344's gap for ADDENDUM 03 is named above. FAC-256 is listed for
   events 1 to 6, on its title and its merge time (2026-12-04T08:45Z); I did not read its RESULT.
+
+## Checks
+
+Run from this worktree on the commit that holds the evidence and this file, 2026-12-10T04:09Z:
+
+- `sh -c "ls cc_tasks/*DIAG-007_*_RESULT.md"`: exit 0, this file.
+- `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`:
+  exit 0. The branch changes only `docs/evidence/diag007/` (23 files) and this file.
+- `coordinator_tick.py verify-diag … --home seldon --root /Users/brock/GitHub/factory`: exit 0, "3 new task(s): OK"
+  (SEL-217 600k, SEL-218 800k, FAC-373 500k; the four under "Fixes already filed by others" each "filed by another
+  session: not counted"), and "1 cc_tasks/ file(s) changed: OK" (this file).
+
+No test suite was run: the branch holds no code.
