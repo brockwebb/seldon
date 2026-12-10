@@ -1,0 +1,11 @@
+gn_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  SEL-212 `seldon project new` writes a tracked ignore rule for `.DS_Store`, as it does for `.seldon/`, so Finder's file cannot refuse a queue: class build (rule {"class": "build"}); actuals as of 2026-12-10T00:04:24Z
+    reference class: 581 task(s); actual median 190k, 80th percentile 316k; actual over estimate median 0.315 (spread 0.218 to 0.472)
+    a template's Spend from it: 550k
+    own estimate 300k, 1.58 x the class's median actual
+filed: seldon/cc_tasks/2026-12-10_SEL-212_seldon_project_new_writes_a_tracked_ignore_rule_for_ds_store_as_it_doe.md (task 23bdc25e, commit 059d3cc23260)
+
+[stderr] 
+EXIT 0

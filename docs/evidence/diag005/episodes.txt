@@ -1,0 +1,105 @@
+episodes of the class: 10; events: 33; distinct path sets: 9
+
+P1 seldon | events 1 (store lines 10626-10626) | notices 2026-10-12T13:23:17Z to 2026-10-12T13:23:17Z | first_seen 2026-10-12T13:13:12Z
+   tasks (1): MODEL-002
+   refused passes counted [3] | threshold [3] | dirty_count 4
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path models/models.lock.yaml | tracked now: True | ignored now: no
+      last commit before: 2026-10-11T03:53:06Z d34f2e51 `models: lock rechecked 2026-10-11 (CLI 2.1.296; AD-035 R2)`
+      first commit after:  2026-10-13T10:38:06Z 89db8281 `models: lock rechecked 2026-10-13 (CLI 2.1.296; AD-035 R2)` (77094 s after first_seen)
+   path cc_tasks/2026-09-28_designnote_cites_citation.md | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-10-14T01:33:29Z 35352162 `prior-art query log; DesignNote-cites proposal and slosh-pipe addendum (unregistered filings)` (130817 s after first_seen)
+   path cc_tasks/2026-10-12_MODEL-002_pinned_roles_author_opus_4_8_ADDENDUM_01.md | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-10-13T12:05:20Z 13cb6976 `MODEL-003 addenda; prior-art query log; 2026-10-12 lock refresh evidence` (82328 s after first_seen)
+   path docs/evidence/model001/refresh_2026-10-12.json | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-10-13T12:05:20Z 13cb6976 `MODEL-003 addenda; prior-art query log; 2026-10-12 lock refresh evidence` (82328 s after first_seen)
+
+P2 seldon | events 5 (store lines 11526-11530) | notices 2026-10-17T15:55:49Z to 2026-10-17T15:55:49Z | first_seen 2026-10-17T15:55:49Z
+   tasks (5): SEC-001, FRICTION-002, RECALL-001, PRUNE-001, DESK-003
+   refused passes counted [1] | threshold [1] | dirty_count 4
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path governed/corpus/manifest.yaml | tracked now: True | ignored now: no
+      last commit before: 2026-10-15T15:21:06Z 87ec2c51 `record(TRIAGE-001): cc complete 686ce776; final RESULT re-admitted (20261015_triage001_result) and s`
+      first commit after:  2026-10-17T16:00:33Z 02de85f3 `governed: repin to squiddy 627da34 (SQ-018R; 161 unchanged, 0 re-admitted), R-186 exit re-measured: ` (284 s after first_seen)
+   path governed/exports/EXPORT_VERSIONS.md | tracked now: True | ignored now: no
+      last commit before: 2026-10-15T15:21:06Z 87ec2c51 `record(TRIAGE-001): cc complete 686ce776; final RESULT re-admitted (20261015_triage001_result) and s`
+      first commit after:  2026-10-17T16:00:33Z 02de85f3 `governed: repin to squiddy 627da34 (SQ-018R; 161 unchanged, 0 re-admitted), R-186 exit re-measured: ` (284 s after first_seen)
+   path governed/squiddy.pin | tracked now: True | ignored now: no
+      last commit before: 2026-10-15T04:27:05Z 46e8ff73 `governed: repin to squiddy a1e991c (SEL-006 Part B moved squiddy/), sweep 20261015 admits the three `
+      first commit after:  2026-10-17T16:00:33Z 02de85f3 `governed: repin to squiddy 627da34 (SQ-018R; 161 unchanged, 0 re-admitted), R-186 exit re-measured: ` (284 s after first_seen)
+   path governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-10-17T16:00:33Z 02de85f3 `governed: repin to squiddy 627da34 (SQ-018R; 161 unchanged, 0 re-admitted), R-186 exit re-measured: ` (284 s after first_seen)
+
+P3 squiddy | events 1 (store lines 8821-8821) | notices 2026-10-22T11:48:44Z to 2026-10-22T11:48:44Z | first_seen 2026-10-22T11:48:44Z
+   tasks (1): SUITE-001
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path .githooks/commit-msg | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-10-22T11:56:38Z 14663740 `DESK-001: commit-msg hook tracked` (474 s after first_seen)
+
+P4 factory | events 3 (store lines 59-61) | notices 2026-11-14T03:33:20Z to 2026-11-14T03:33:21Z | first_seen 2026-11-14T03:33:20Z
+   tasks (3): FAC-04, FAC-05, FAC-06
+   refused passes counted [1] | threshold [1] | dirty_count 2
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path decisions.md | tracked now: True | ignored now: no
+      last commit before: 2026-11-14T03:33:18Z 26af8aba `desktop: file: decisions.md; docs: plan.md`
+      first commit after:  2026-11-14T03:40:45Z 9707a909 `desktop: file: decisions.md; docs: gaps.md` (445 s after first_seen)
+   path docs/plan.md | tracked now: True | ignored now: no
+      last commit before: 2026-11-14T03:33:18Z 26af8aba `desktop: file: decisions.md; docs: plan.md`
+      first commit after:  2026-11-27T03:39:06Z 74758bd7 `FAC-30 Part C: needs FAC-StRS-026 to 030 disposed, FAC-SyRS-017 to 025 traced, G-31 and Stage 3c upd` (1123546 s after first_seen)
+
+P5 factory | events 1 (store lines 561-561) | notices 2026-11-24T23:41:03Z to 2026-11-24T23:41:03Z | first_seen 2026-11-24T23:41:03Z
+   tasks (1): FAC-09
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path logs/ | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-11-27T14:04:29Z f8e85723 `FAC-41 Part C: six planted tasks across real projects' material, each with and without the Hive; the` (224606 s after first_seen)
+
+P6 factory | events 2 (store lines 4898-4909) | notices 2026-11-28T14:55:14Z to 2026-11-28T15:00:23Z | first_seen 2026-11-28T14:55:14Z
+   tasks (2): FAC-73, FAC-75
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: no reason in the event (written before the reconciler kept one)
+   path logs/fac40_index_build.log | tracked now: True | ignored now: no
+      last commit before: none (the path was not in main's history)
+      first commit after:  2026-11-28T21:47:40Z 3197e27f `factory-kg: index build 20261128_fac40 ended rc 0; its evidence, ledger and log (FCT-9)` (24746 s after first_seen)
+
+P7 factory | events 10 (store lines 11614-11623) | notices 2026-12-02T01:50:17Z to 2026-12-02T01:50:23Z | first_seen 2026-12-02T01:50:17Z
+   tasks (9): FAC-161, FAC-162, FAC-166, FAC-167, fac, REVIEW-009, FAC-168, FAC-169, FAC-171
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: not machine-written governed state
+   path bank/grants/2026-12-05.yaml | tracked now: True | ignored now: no
+      last commit before: 2026-12-02T01:49:35Z c6199fc9 `desktop: bank: 2026-12-05.yaml`
+      first commit after:  2026-12-02T02:34:41Z 3d31e3a5 `desktop: bank: 2026-12-05.yaml` (2664 s after first_seen)
+
+P8 seldon | events 4 (store lines 21058-21061) | notices 2026-12-07T02:59:22Z to 2026-12-07T02:59:23Z | first_seen 2026-12-07T02:59:22Z
+   tasks (4): SEL-164, SEL-172, SEL-174, SEL-175
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: configuration edited beyond the cadence's last_instance
+   path seldon.yaml | tracked now: True | ignored now: no
+      last commit before: 2026-12-07T02:03:30Z b576053e `feat(SEL-171): the merge gate plans a code change from the recorded reach table`
+      first commit after:  2026-12-07T05:33:47Z 6e0ae6cc `feat(SEL-175): the reach recorder moves into the package (gate_reach.record, gate_reach_hook)` (9265 s after first_seen)
+
+P9 seldon | events 4 (store lines 21132-21135) | notices 2026-12-07T06:27:18Z to 2026-12-07T06:27:19Z | first_seen 2026-12-07T06:27:18Z
+   tasks (4): SEL-164, SEL-172, SEL-174R, SEL-176
+   refused passes counted [1] | threshold [1] | dirty_count 1
+   reconciler: configuration edited beyond the cadence's last_instance
+   path seldon.yaml | tracked now: True | ignored now: no
+      last commit before: 2026-12-07T05:33:47Z cb8ea887 `feat(SEL-175): the table is re-recorded on 38a53fb0 by the packaged recorder; failing units are retr`
+      first commit after:  2026-12-08T05:11:09Z 380b8f43 `SEL-186: the merge gate budget is switched on at 1,000 unit-seconds for AD-041's migration` (81831 s after first_seen)
+
+P10 critical-thinking-ai | events 2 (store lines 4958-4959) | notices 2026-12-08T17:59:19Z to 2026-12-08T17:59:20Z | first_seen 2026-12-08T17:59:19Z
+   tasks (2): CTAI-087, CTAI-092
+   refused passes counted [1] | threshold [1] | dirty_count 2
+   reconciler: not machine-written governed state (untracked)
+   path .DS_Store | tracked now: False | ignored now: .git/info/exclude:7:.DS_Store	.DS_Store
+      last commit before: none (the path was not in main's history)
+      first commit after:  none
+   path docs/.DS_Store | tracked now: False | ignored now: .git/info/exclude:7:.DS_Store	docs/.DS_Store
+      last commit before: none (the path was not in main's history)
+      first commit after:  none

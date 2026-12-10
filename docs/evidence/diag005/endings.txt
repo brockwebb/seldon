@@ -1,0 +1,99 @@
+P1 seldon MODEL-002 (019844b9): station events 2026-10-12T13:00Z to 2026-10-13T13:00Z
+   10612 2026-10-12T13:09:09Z artifact_created actor=desktop {}
+   10626 2026-10-12T13:23:17Z dispatch_stuck actor=dispatcher {"criterion": "dirty_tree", "passes": 3, "dirty_paths": ["models/models.lock.yaml", "cc_tasks/2026-09-28_designnote_cites_citation.md", "cc_tasks/2026-10-12_MODEL-002_pinned_roles_author_opus_4_8_ADDENDUM_01.md", "docs/evidence/model001/refresh_2026-10-12.json"]}
+   10633 2026-10-13T12:02:46Z artifact_created actor=desktop {}
+   commits on main 2026-10-12T13:00Z to 2026-10-13T12:10Z:
+     2026-10-12T09:09:08-04:00 346fbcba register: cc_tasks/2026-10-12_MODEL-002_pinned_roles_author_opus_4_8.md — task 019844b9 (MODEL-002 pinned roles author opus 4 8) commit
+     2026-10-12T09:13:10-04:00 a24ab80f register: record of cc_tasks/2026-10-12_MODEL-002_pinned_roles_author_opus_4_8.md (019844b9) — registration line committed by the stand
+     2026-10-12T09:28:17-04:00 f6009fa2 record: dispatch_stuck 019844b9 — 1 line(s) written by the standing dispatcher
+     2026-10-12T09:48:47-04:00 399c5714 desktop: artifact_created 231c255c — 1 line(s) written by the seldon_issue_create MCP tool
+     2026-10-12T09:48:51-04:00 26008300 desktop: artifact_created a05d366d — 1 line(s) written by the seldon_issue_create MCP tool
+     2026-10-12T10:17:19-04:00 e53657f2 SQ-012 Part F: the internal prior-art arm leaves out the note being verified; the dispatcher refuses max_parallel > 1 without an AD-037
+     2026-10-12T10:19:04-04:00 d2c0d636 SQ-012 Part G: AD-033-R8 statements for AD-037-R2 to R5 and R7 to R10, 8 of 8 landed (33.9k weighted against the 50k declared)
+     2026-10-12T13:01:12-04:00 7c1de1ac SQ-012 Part F: the disk-preflight tests of SEL-004's parallel pass stand in an AD-037-R9 opt-in
+     2026-10-12T13:01:13-04:00 f7d680c4 Merge feat/SQ-012-qc001-followups: QC-001 premises 3 and 7 (SQ-012 Part F), AD-037's eight statements (Part G)
+     2026-10-12T13:01:19-04:00 08cb29b2 SQ-012: the prior-art query log of DN-044's receipts and SQ-011's library check
+     2026-10-12T14:08:37-04:00 6e3d51f9 desktop: artifact_updated 231c255c — 1 line(s) written by the seldon_issue_update MCP tool
+     2026-10-12T18:10:56-04:00 e7f01649 desktop: artifact_created 0abd073a — 1 line(s) written by the seldon_task_create MCP tool
+     2026-10-12T22:56:37-04:00 9a37f055 desktop: artifact_created bd904e76 — 1 line(s) written by the seldon_task_create MCP tool
+     2026-10-12T23:09:56-04:00 8e2e2b0a desktop: artifact_created 1fed4254 — 1 line(s) written by the seldon_issue_create MCP tool
+     2026-10-13T02:25:52-04:00 00568ee3 state: SQ-013's prior-art query (squiddy Part B: `seldon prior-art search --library "LinkML"` on library release 20261012_sq013_01)
+     2026-10-13T02:25:59-04:00 87c3557c Merge chore/SQ-013-prior-art-query
+     2026-10-13T06:38:06-04:00 89db8281 models: lock rechecked 2026-10-13 (CLI 2.1.296; AD-035 R2)
+     2026-10-13T08:02:47-04:00 5979ec5b desktop: artifact_created 1c989081 — 1 line(s) written by the seldon_task_create MCP tool
+     2026-10-13T08:05:20-04:00 13cb6976 MODEL-003 addenda; prior-art query log; 2026-10-12 lock refresh evidence
+
+P3 squiddy: commits on main 2026-10-22T11:30Z to 12:10Z
+     2026-10-22T07:43:38-04:00 fbedf9f1 record: artifact_updated, artifact_state_changed a2a37589 — 5 line(s) written by desktop; reconciled by the standing dispatcher (event_
+     2026-10-22T07:47:41-04:00 4a12932e register: cc_tasks/2026-10-22_SUITE-001_kit_pass_recordable_again_declared_interpreter_and_tiering.md — task 9324622d (SUITE-001 kit pa
+     2026-10-22T07:47:46-04:00 44cad265 register: record of cc_tasks/2026-10-22_SUITE-001_kit_pass_recordable_again_declared_interpreter_and_tiering.md (9324622d) — 11 line(s)
+     2026-10-22T07:48:50-04:00 5d33bdb1 desktop: dispatch_stuck, artifact_updated, artifact_state_changed, link_created 9324622d, 0b8c65a6 — 4 line(s) written by the seldon_ta
+     2026-10-22T07:48:55-04:00 63dbe15c desktop: link_created - — 1 line(s) written by the seldon_task_precede MCP tool
+     2026-10-22T07:56:38-04:00 14663740 DESK-001: commit-msg hook tracked
+     2026-10-22T07:58:54-04:00 1f4c2015 record: dispatch_refused 9324622d — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1)
+     2026-10-22T08:08:14-04:00 32bfbc7e register: cc_tasks/2026-10-22_SQ-029R_the_parse_keeps_tables_and_a_changed_parser_is_a_changed_text.md — task c5dd8905 (SQ-029R the par
+     2026-10-22T08:08:19-04:00 e9218a17 register: record of cc_tasks/2026-10-22_SQ-029R_the_parse_keeps_tables_and_a_changed_parser_is_a_changed_text.md (c5dd8905) — 11 line(s
+     2026-10-22T08:08:34-04:00 97f1204a register: cc_tasks/2026-10-22_SQ-028R_one_text_of_record_per_document_claims_and_receipts_share_it.md — task 378a137c (SQ-028R one text
+     2026-10-22T08:08:39-04:00 7cb776a2 register: record of cc_tasks/2026-10-22_SQ-028R_one_text_of_record_per_document_claims_and_receipts_share_it.md (378a137c) — 13 line(s)
+     2026-10-22T08:08:54-04:00 7ce0524e desktop: link_created - — 1 line(s) written by the seldon_task_precede MCP tool
+
+P5 factory: commits on main 2026-11-24T23:30Z to 2026-11-25T00:20Z
+     2026-11-24T18:36:34-05:00 71430a3e register: cc_tasks/2026-11-24_FAC-09_a_consumer_s_dispatcher_waits_on_a_producer_only_for_what_can_hurt_it.md — task 5d78e3b3 (FAC-09 a
+     2026-11-24T18:36:40-05:00 0b6107c6 register: record of cc_tasks/2026-11-24_FAC-09_a_consumer_s_dispatcher_waits_on_a_producer_only_for_what_can_hurt_it.md (5d78e3b3) — 2 
+     2026-11-24T18:46:08-05:00 04d59048 record: dispatch_stuck 5d78e3b3 — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1)
+     2026-11-24T19:12:44-05:00 fa8aefcd desktop: task: 2026-11-24_FAC-08R_the_finished_plan_page_work_reaches_main_and_factory_gains_a_gate.md
+     2026-11-24T19:12:47-05:00 fb7d3222 register: record of cc_tasks/2026-11-24_FAC-08R_the_finished_plan_page_work_reaches_main_and_factory_gains_a_gate.md (0b9e06e6) — 1 lin
+     2026-11-24T19:12:57-05:00 d59369be desktop: task: 2026-11-24_FAC-06R_the_finished_hive_source_check_reaches_main.md
+     2026-11-24T19:13:01-05:00 d005416b register: record of cc_tasks/2026-11-24_FAC-06R_the_finished_hive_source_check_reaches_main.md (92f90769) — 2 line(s) (artifact_created
+     2026-11-24T19:13:09-05:00 2e5dbb49 desktop: task: 2026-11-24_FAC-10_each_borrowed_pattern_is_checked_against_what_seldon_and_squiddy_already_do.md
+     2026-11-24T19:13:18-05:00 559c1ea1 desktop: file: friction-log.md
+     2026-11-24T19:16:38-05:00 81709650 record: dispatch_refused 0b9e06e6 — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1)
+   history of factory .gitignore:
+     2026-10-31T11:58:34Z 3ff980b5 factory: operations layer scaffold (friction log, decisions F-001..F-006, registry, API review harness)
+     2026-10-31T23:30:49Z 6043e9ee factory: squiddy review findings recovered (15), filed as squiddy SQ-105; transcripts ignored
+     2026-11-01T06:58:06-05:00 daa31d7b project: `seldon project new` (SEL-019)
+     2026-11-02T11:34:46-05:00 edb54e88 FAC-01 Part A: factory-kg spec; ignore bytecode and held copies
+     2026-11-02T11:34:47-05:00 8afd5169 FAC-01 Part B: hold 18 of 19 sought sources with receipts; catalog 25 in factory-kg
+     2026-11-24T20:45:24-05:00 49e89977 FAC-08 Part A: the plan page shows how long each hold has lasted (G-39); its launchd job
+     2026-11-25T01:24:27-05:00 bfbd7090 FAC-06: hold the Hive sources and check the Hive note against them
+     2026-11-26T09:24:45-05:00 f285fd9e FAC-16 Part A: the six works cited to the operator, entered in factory-kg and held where open
+     2026-11-26T10:27:09-05:00 e6eb6fee FAC-19: hold the HF swarm report, check its claims, evaluate Msgboard and Legion against the Hive
+     2026-11-26T13:39:16-05:00 c7783cd9 FAC-20: the Google pile cataloged, book candidates written, 25 patterns tied to source and lineage
+     2026-11-26T14:23:34-05:00 60f17728 FAC-21: one zero-token session start, one factory stop, and F-039's three routine-drift checks as WARNING
+     2026-11-26T14:59:13-05:00 23749ec5 FAC-22: /seldon-handoff writes and commits the handoff; after /clear a SessionStart hook loads it once
+     2026-11-26T19:32:11-05:00 9db12c77 FAC-27 Parts B and C: the factory's pages (scripts/factory_pages.py, site/) and one inbox (scripts/inbox_route.py, ~/kg-archive/inbox/)
+     2026-11-26T21:53:45-05:00 c64eb25a FAC-29 Part B: the coordinator tick, its OODA template and limits, and its tests
+     2026-11-26T22:39:04-05:00 8d948ec5 FAC-30 Part B: grants (scripts/bank.py, bank/grants/2026-11-28.yaml), the one cost manager, the tick's coordinator stop and top-ups
+     2026-11-27T00:09:42-05:00 6eee016a FAC-34: untrack corpus/inbox so the dispatcher can link it (SEL-052, AD-038-R38); Desktop restart filed for the operator; RESULT
+     2026-11-27T07:48:08-05:00 c44693d7 FAC-40 Part B: every inventoried document in factory-kg at the coarse tier
+     2026-11-27T11:29:29-05:00 7e0b573d FAC-46 Part A: the pages sanitise and declare a CSP, a failed or stale build is named, ticking is opt-in, logs rotate, the tick's worka
+     2026-11-27T21:54:33-05:00 911bb10f FAC-61: the factory learns from its own record (DN-006, F-047)
+     2026-11-29T02:34:42-05:00 ffcb4e82 FAC-88: factory-kg's 48 unheld works resolved (OpenAlex, Unpaywall); Nii 1986 and Ohm 2020 held and checked by first page
+     2026-11-29T14:31:36-05:00 771a14bc FAC-102 Part B: FAC-89's 37 works re-committed on main's ledger from held rows and released as 20261129_fac89b
+     2026-11-29T14:55:51-05:00 8fbe32a1 FAC-100 Part A: the kit's held rows go to the linked corpus/inbox/kit_rows/ with a symlink left behind (F-053)
+     2026-11-29T15:16:34-05:00 43e428d0 FAC-103 Part B: the pages' job regenerates the unclaimed count into ignored state/unclaimed/
+     2026-11-30T02:28:39-05:00 f4601e23 REVIEW-006: findings record; F-01 fixed: the kit's per-segment checkpoint of a stopped document is a held row (stowed home, linked back
+     2026-12-01T07:24:44-05:00 74b6e8b3 FAC-140R: FAC-140's sixteen admitted and extracted works and their release land from its kept branch
+     2026-12-01T19:08:17-05:00 b59b5b59 FAC-157 Part A: 62 of 63 FAC-149 works admitted with text, release 20261201_fac157 sealed
+     2026-12-01T21:22:48-05:00 6dad8f44 FAC-163 Part C: DN-015 and F-063; the tick reads how long work has waited and files a read-only diagnosis on a repeat or an unknown cau
+     2026-12-02T01:15:05-05:00 4d01dca2 FAC-169: pages state what is held and what Kim et al. 2025 states; 3 works extracted, release 20261202_fac169
+     2026-12-02T11:53:51-05:00 45b1b9b0 FAC-177: REVIEW-009 F-18 to F-26 and F-28 to F-33 confirmed and fixed, each test red first
+     2026-12-02T23:18:30-05:00 4be50276 feat: FAC-198 the quiet-window runner runs a drained-primary job by code; seldon's SEL-103 cut-over is its first job
+     2026-12-03T02:24:38-05:00 740a376f FAC-199: the failure-class register by code (failure_classes.py), its lookup, the D3 line it reads, and its page; AP-19 fix in progress
+     2026-12-05T08:14:47-05:00 119ea5c7 feat: FAC-285 Kosmos extracted (33 grounded claims) and released as 20261205_fac285
+     2026-12-05T12:15:15-05:00 0f2a93e4 FAC-288: held32 settings, step 2 list, checkpoint plan before the first kit call
+     2026-12-05T19:59:10-05:00 797ce9bf feat: FAC-301 the week's use is one small file every pages build writes, read first by the session start, the check-in, the home page a
+   factory .gitignore lines naming logs now: ['logs/dispatch/', 'logs/seldon_dispatch.log', 'logs/plan_page.log', 'logs/fac01/', 'logs/fac06/', 'logs/fac16/', 'logs/fac19/', 'logs/fac20/', 'logs/fac22/', 'state/tick_log.jsonl', "# task names, RESULTs and handoffs of private repositories, and nothing is published (F-041). The job's log likewise.", 'logs/factory_pages.log', "# FAC-46 R-42: the rotations of the jobs' logs (scripts/factory_pages.yaml log_rotation), the tick log's among them.", 'logs/rotated/', '# FAC-40: the session logs of the inventory, catalog, admission and build runs.', 'logs/fac40/', '# FAC-88: the open-copy lookup and fetch logs (logs/fac01/ and the others are ignored the same way).', 'logs/fac88/', 'logs/fac89/', '/logs/fac140/', '/logs/fac157/', '/logs/fac169/', '/logs/kosmos_extract/', '/logs/held32_extract/']
+
+P6 factory: commits on main 2026-11-28T14:00Z to 22:00Z naming the build, its log or desktop_commit
+     2026-11-28T16:47:40-05:00 3197e27f factory-kg: index build 20261128_fac40 ended rc 0; its evidence, ledger and log (FCT-9)
+
+P8/P9 seldon: SEL-176 on main
+     2026-12-06T22:07:52-05:00 3d8bd30f register: cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting
+     2026-12-07T01:27:51-05:00 ff634a6b addendum: cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting
+     2026-12-07T03:00:49-05:00 8af42d2f docs(SEL-176): AD-037 ADDENDUM 13, AD-037-R32: cause, prior art, hypothesis, replays of SEL-171 and SEL-175
+     2026-12-07T03:00:49-05:00 ab64177f fix(SEL-176): a dispatch: value the running release cannot read no longer stops seldon's pass promoting the release that can (AD-037-R3
+     2026-12-07T03:00:50-05:00 59933bed result(SEL-176): Parts A and B built; replays of SEL-171 and SEL-175 promote and end 0 (before: 3/3 rc=1 each)
+   passes that printed `seldon.yaml NOT committed`, whole log: ['2026-12-07T02:57:10Z', '2026-12-07T06:23:49Z']
+   passes fired since 2026-12-07T06:30Z: 327; lines naming an unreadable configuration since: 0
+   dispatch_config_unreadable events in seldon's store: 0

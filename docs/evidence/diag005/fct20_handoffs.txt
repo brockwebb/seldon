@@ -1,0 +1,10 @@
+factory: 24 handoff(s); naming FCT-20 or dated 2026-12-08/09: 3
+  2026-12-08_FCT-19_the_dispatcher_is_being_separated_into_layers_the_gate_is_short_two_lanes_run_and_the_whole_migration_is_sized.md (names FCT-20; 0 line(s) about a dirty tree or an ignore rule)
+  2026-12-09_FCT-20_extraction_runs_on_squiddys_kit_two_workers_factory_and_squiddy_reopened_on_a_staged_plan_the_book_waits_on_two_kit_fixes.md (names FCT-20; 0 line(s) about a dirty tree or an ignore rule)
+  2026-12-10_FCT-21_seldons_gate_is_short_again_after_a_stale_reach_table_the_settled_test_what_you_reach_pattern_is_being_applied_to_squiddy_fss_first_book_parked.md (names FCT-20; 0 line(s) about a dirty tree or an ignore rule)
+critical-thinking-ai: no handoffs/ directory
+seldon: 13 handoff(s); naming FCT-20 or dated 2026-12-08/09: 0
+squiddy: 37 handoff(s); naming FCT-20 or dated 2026-12-08/09: 0
+hazbrief-mcp: 36 handoff(s); naming FCT-20 or dated 2026-12-08/09: 0
+critical-thinking-ai/cc_tasks/2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept...: ['**Author:** factory coordinator, Desktop thread FCT-20, 2026-12-08 13:35 EST, on the operator\'s word of 07:55 EST ("I want to unleash the extraction. It needs to be done as soon as possible") and his one-word "OODA" of 13:24 EST.']
+critical-thinking-ai/cc_tasks/2026-12-08_CTAI-092_what_the_operator_dropped_today_and_the_next_40_ra...: ['**Date:** 2026-12-08. **Authored by:** factory coordinator, Desktop thread FCT-20.']

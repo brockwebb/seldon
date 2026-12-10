@@ -1,0 +1,81 @@
+1. events from 2026-12-08T18:15:00Z to 2026-12-08T18:40:00Z
+ critical-thinking-ai: 13 event(s)
+   4961 2026-12-08T18:26:27Z artifact_created actor=desktop session=920626f0 2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept
+   4966 2026-12-08T18:26:29Z recall_listed actor=desktop session=6f2e2d6c 2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept
+   4967 2026-12-08T18:27:04Z filing_look_listed actor=desktop session=215fe89f 2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept
+   4968 2026-12-08T18:31:56Z artifact_state_changed actor=dispatcher session=57f652b2 
+   4969 2026-12-08T18:31:57Z artifact_updated actor=dispatcher session=57f652b2 
+   4970 2026-12-08T18:31:57Z artifact_state_changed actor=dispatcher session=57f652b2 
+   4971 2026-12-08T18:32:05Z dispatch_launched actor=dispatcher session=57f652b2 2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept
+   4972 2026-12-08T18:32:14Z session_identity actor=dispatcher session=57f652b2 
+   4973 2026-12-08T18:32:24Z dispatch_worktree_named actor=dispatcher session=57f652b2 2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept
+   4974 2026-12-08T18:39:15Z part_complete actor=cc session=715933d1 
+   4975 2026-12-08T18:39:44Z stop_gate actor=cc session=715933d1 063aaccb15ae31263374b17c8633798fc866b03e
+   4978 2026-12-08T18:37:54Z artifact_updated actor=cc session=715933d1 
+   4979 2026-12-08T18:37:54Z artifact_state_changed actor=cc session=715933d1 
+ seldon: 0 event(s)
+
+ factory: 1 event(s)
+   22405 2026-12-08T18:15:23Z artifact_created actor=quiet-window session=f5ea9553 2026-12-08_filing_from_quiet_window_fac321-reading_done.md
+ squiddy: 0 event(s)
+
+ hazbrief-mcp: 0 event(s)
+
+
+2. commits on any branch from 2026-12-08T18:15:00Z to 2026-12-08T18:40:00Z
+ critical-thinking-ai:
+   2026-12-08T13:32:06-05:00 044ebe7d Brock Webb | record: artifact_state_changed, artifact_updated, dispatch_launched 543abab4 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (e
+   2026-12-08T13:27:08-05:00 435d4b14 Brock Webb | addendum: cc_tasks/2026-12-08_CTAI-092_what_the_operator_dropped_today_and_the_next_40_ranked_works_are_held_and_extracted_ADDENDUM_06_leave_the_books_k
+   2026-12-08T13:27:04-05:00 a8221035 Brock Webb | register: record of cc_tasks/2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept_branch.md (543abab4) — 7 line(s) (artifact_created, 
+   2026-12-08T13:26:27-05:00 762200ec Brock Webb | register: cc_tasks/2026-12-08_CTAI-093_ctai091s_five_extracted_works_land_from_their_kept_branch.md — task 543abab4 (CTAI-093 ctai091s five extracted wo
+ seldon:
+ factory:
+   2026-12-08T13:15:22-05:00 d4fab994 Brock Webb | register: cc_tasks/2026-12-08_filing_from_quiet_window_fac321-reading_done.md — task e4d50fbc (filing from quiet window fac321-reading done) committed b
+   2026-12-08T13:15:20-05:00 106e880a Brock Webb | evidence: FAC-321 the reading 48 hours after factory's event-store cut-over
+ squiddy:
+ hazbrief-mcp:
+
+3. files modified since 2026-12-08 that name info/exclude or .DS_Store
+ seldon/cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only_RESULT.md (modified 2026-12-09T23:19:00Z, 5 line(s))
+     `seldon.yaml` in seldon's primary (8), Finder's `.DS_Store` (2), and a dead supervisor's own launch lines in a
+     **Failure class:** kind:refused:dirty_tree | seen before: 3 (seldon:SEL-153, factory:FAC-321, factory:FAC-330) | cause: the dispatcher refuses every task while one path of the primary checkout is uncommitted and not admitted by its reconciler, and since 2026-1
+     | E8 | critical-thinking-ai, 12-08 17:59 | `.DS_Store`, `docs/.DS_Store` (untracked) | 2 | not machine-written governed state (untracked) | **by a hand**: six passes over 26 min (last 18:25:32Z), then `.git/info/exclude` gained a `.DS_Store` line at 18:26:03Z,
+ seldon/cc_tasks/2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_waits_for_a_held_index_as_the_ADDENDUM_01_why_counts_corrected_by_diag004_third_launch.md (modified 2026-12-09T23:24:46Z, 2 line(s))
+     - **Six of nine** cleared with no hand, not seven of eight: E8 (`.DS_Store`, critical-thinking-ai) was ended by
+     `.git/info/exclude` lines a person added. Three needed a person: E5 (this task's cause, the staged file, 653 s),
+ seldon/cc_tasks/2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only_ADDENDUM_01_the_hand_that_ended_ctai087s_dirty_tree.md (modified 2026-12-09T08:27:19Z, 9 line(s))
+     row E8) says the paths are now in `.git/info/exclude` and "who added the line is not on record". OODA-345 read
+     - The dirty paths were `.DS_Store` and `docs/.DS_Store` in critical-thinking-ai's primary
+     - critical-thinking-ai's tracked `.gitignore` has no `.DS_Store` line. hazbrief-mcp, squiddy and seldon's do.
+ seldon/docs/evidence/diag004/episodes.txt (modified 2026-12-09T23:19:00Z, 5 line(s))
+     dirty paths: ['.DS_Store', 'docs/.DS_Store']
+     unreconciled: {"path": ".DS_Store", "why": "not machine-written governed state (untracked)"}
+     unreconciled: {"path": "docs/.DS_Store", "why": "not machine-written governed state (untracked)"}
+ seldon/docs/evidence/diag004/README.md (modified 2026-12-09T23:19:00Z, 1 line(s))
+     | `relaunch/exclude_files.txt` | when four repositories' `.git/info/exclude` gained a `.DS_Store` line (what ended E8) |
+ seldon/docs/evidence/diag004/pass_log_refusals_since_12_06.txt (modified 2026-12-09T23:19:00Z, 6 line(s))
+     2026-12-08T17:59:19Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+     2026-12-08T18:04:22Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+     2026-12-08T18:09:36Z refused 2 | {'.DS_Store, docs/.DS_Store': 2} | seldon_dispatch.log
+ seldon/docs/evidence/diag004/stuck_events.txt (modified 2026-12-09T23:19:00Z, 2 line(s))
+     critical-thinking-ai | 4958 | 2026-12-08T17:59:19 | 8b9bd942 | other | .DS_Store, docs/.DS_Store
+     critical-thinking-ai | 4959 | 2026-12-08T17:59:20 | f21d22e8 | other | .DS_Store, docs/.DS_Store
+ seldon/docs/evidence/diag004/relaunch/exclude_files.txt (modified 2026-12-09T23:19:00Z, 4 line(s))
+     critical-thinking-ai: .git/info/exclude last written 2026-12-08T18:26:03Z; has a .DS_Store line: True
+     seldon: .git/info/exclude last written 2026-12-08T18:26:05Z; has a .DS_Store line: True
+     factory: .git/info/exclude last written 2026-12-08T18:26:06Z; has a .DS_Store line: True
+ seldon/docs/evidence/diag004/relaunch/pass_log_runs_every_repository.txt (modified 2026-12-09T23:19:00Z, 1 line(s))
+     2026-12-08T17:59:12Z to 2026-12-08T18:25:32Z: 6 pass(es), span 1580 s, 2 task(s); paths {'.DS_Store, docs/.DS_Store': 6}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+ factory/cc_tasks/2026-12-09_OODA-345_the_coordinators_check_in_found_8_changes_that_need_judgment.md (modified 2026-12-09T07:43:39Z, 8 line(s))
+     - fault object: a path, .DS_Store and 1 more (read from the dispatcher's last pass record); its writer, in the dispatcher's words: “not machine-written governed state (untracked)”; the register's split: kind:stuck:dirty_tree:other; new for the kind in critical
+     - fault object: a path, .DS_Store and 1 more (read from the dispatcher's last pass record); its writer, in the dispatcher's words: “not machine-written governed state (untracked)”; the register's split: kind:stuck:dirty_tree:other; new for the kind in critical
+     4. **ended** in **critical-thinking-ai**: ended, and who ended it could not be read: why? critical-thinking-ai: “CTAI-087 an export records the sealed segments it replayed so export b carries” had waited as 'refused:dirty_tree' since 2026-12-08T17:59:19Z and w
+ factory/cc_tasks/2026-12-09_OODA-345_the_coordinators_check_in_found_8_changes_that_need_judgment_RESULT.md (modified 2026-12-09T09:39:10Z, 8 line(s))
+     # RESULT: OODA-345. Quiet-window filings could never be answered because of one comma, and the hand that ended critical-thinking-ai's .DS_Store dirty tree is traced to a four-repository sweep
+     Change 2: CTAI-087's dirty tree was Finder's `.DS_Store` and `docs/.DS_Store`, untracked in critical-thinking-ai's primary. The investigation already exists as seldon's DIAG-005, which names CTAI-087. I gave it an addendum saying who ended the episode (change 
+     Changes 4 and 5: the episode was ended by a hand, and the record does not say whose. `.DS_Store` was appended to `.git/info/exclude` in critical-thinking-ai, seldon, factory and squiddy within five seconds (18:26:03–08Z on 12-08). That is one actor sweeping fo
+ factory/state/lessons.json (modified 2026-12-10T00:05:09Z, 1 line(s))
+     "detail": ".DS_Store, docs/.DS_Store",
+ factory/state/tick.json (modified 2026-12-10T01:56:02Z, 2 line(s))
+     "ended_by": "no commit touched .DS_Store after 2026-12-08T17:59:19Z: it was removed or restored outside a commit, or the tree was read before its commit",
+     "ended_by": "no commit touched .DS_Store after 2026-12-08T17:59:19Z: it was removed or restored outside a commit, or the tree was read before its commit",

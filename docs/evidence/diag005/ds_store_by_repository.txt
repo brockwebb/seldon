@@ -1,0 +1,82 @@
+
+seldon
+  tracked .gitignore (tracked) names .DS_Store: ['50:**/.DS_Store']
+  .git/info/exclude: modified 2026-12-08T18:26:05Z; names .DS_Store: ['18:.DS_Store']; non-comment lines: ['**/.claude/scheduled_tasks.lock', '**/.claude/scheduled_tasks.json', '**/.claude/routines/.state/', '**/.claude/worktrees/', '**/.claude/checkpoints/', '**/.claude/mailbox/', '**/.claude/agent-registry.json', '**/.claude/agent-memory-local', '**/.claude/first-run', '**/.claude/assistant-daemon-state.json', '.DS_Store']
+  .DS_Store files on disk now: 3; tracked: none
+    docs/.DS_Store modified 2026-02-21T15:16:16Z | hidden by: .gitignore:50:**/.DS_Store
+    build/.DS_Store modified 2026-06-19T09:48:21Z | hidden by: .gitignore:83:build/
+    .DS_Store modified 2026-06-25T13:18:45Z | hidden by: .gitignore:50:**/.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+squiddy
+  tracked .gitignore (tracked) names .DS_Store: ['132:.DS_Store']
+  .git/info/exclude: modified 2026-12-08T18:26:08Z; names .DS_Store: ['8:.DS_Store']; non-comment lines: ['graphs/library/texts', '.DS_Store']
+  .DS_Store files on disk now: 1; tracked: none
+    .DS_Store modified 2026-10-11T12:46:37Z | hidden by: .gitignore:132:.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+hazbrief-mcp
+  tracked .gitignore (tracked) names .DS_Store: ['87:.DS_Store']
+  .git/info/exclude: modified 2026-12-08T18:26:12Z; names .DS_Store: ['19:.DS_Store']; non-comment lines: ['**/.claude/scheduled_tasks.lock', '**/.claude/scheduled_tasks.json', '**/.claude/routines/.state/', '**/.claude/worktrees/', '**/.claude/checkpoints/', '**/.claude/mailbox/', '**/.claude/agent-registry.json', '**/.claude/agent-memory-local', '**/.claude/first-run', '**/.claude/assistant-daemon-state.json', 'docs/evidence/hb115/serve.pid', '.DS_Store']
+  .DS_Store files on disk now: 6; tracked: none
+    .DS_Store modified 2026-11-15T12:35:51Z | hidden by: .gitignore:87:.DS_Store
+    corpus/.DS_Store modified 2026-11-19T12:20:24Z | hidden by: .gitignore:87:.DS_Store
+    corpus/inbox/.DS_Store modified 2026-11-20T17:35:48Z | hidden by: .gitignore:85:corpus/inbox/
+    dist/.DS_Store modified 2026-11-24T03:34:19Z | hidden by: .gitignore:26:dist/
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+ai-readiness-kg
+  tracked .gitignore (tracked) names .DS_Store: ['109:**/.DS_Store']
+  .git/info/exclude: modified 2026-07-02T13:28:01Z; names .DS_Store: NO; non-comment lines: []
+  .DS_Store files on disk now: 8; tracked: none
+    reports/summary/run/.DS_Store modified 2026-10-15T10:37:09Z | hidden by: .gitignore:109:**/.DS_Store
+    corpus/.DS_Store modified 2026-11-02T17:51:51Z | hidden by: .gitignore:109:**/.DS_Store
+    .DS_Store modified 2026-11-13T16:01:32Z | hidden by: .gitignore:109:**/.DS_Store
+    reports/.DS_Store modified 2026-11-13T18:14:19Z | hidden by: .gitignore:109:**/.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+icsp_notebook
+  tracked .gitignore (tracked) names .DS_Store: ['105:**/.DS_Store']
+  .git/info/exclude: modified 2026-06-23T17:21:02Z; names .DS_Store: NO; non-comment lines: ['.git.broken-bak-*']
+  .DS_Store files on disk now: 12; tracked: none
+    corpus/vocab/.DS_Store modified 2026-06-23T18:37:39Z | hidden by: .gitignore:105:**/.DS_Store
+    docs/.DS_Store modified 2026-06-25T14:05:30Z | hidden by: .gitignore:105:**/.DS_Store
+    caio-program/.DS_Store modified 2026-07-13T15:14:36Z | hidden by: .gitignore:105:**/.DS_Store
+    .DS_Store modified 2026-10-22T00:22:49Z | hidden by: .gitignore:105:**/.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+arnold
+  tracked .gitignore (tracked) names .DS_Store: ['129:#   - tooling artifacts: venvs, caches, egg-info, .DS_Store, logs.', '172:.DS_Store', '180:.DS_Store']
+  .git/info/exclude: modified 2026-07-02T03:21:09Z; names .DS_Store: NO; non-comment lines: ['**/.claude/scheduled_tasks.lock', '**/.claude/scheduled_tasks.json', '**/.claude/routines/.state/', '**/.claude/worktrees/', '**/.claude/checkpoints/', '**/.claude/mailbox/', '**/.claude/agent-registry.json', '**/.claude/agent-memory-local', '**/.claude/first-run', '**/.claude/assistant-daemon-state.json']
+  .DS_Store files on disk now: 23; tracked: none
+    data/exercises/.DS_Store modified 2026-06-19T14:33:21Z | hidden by: .gitignore:83:data/exercises/
+    src/.DS_Store modified 2026-06-19T14:33:21Z | hidden by: .gitignore:180:.DS_Store
+    docs/.DS_Store modified 2026-06-28T10:03:51Z | hidden by: .gitignore:180:.DS_Store
+    .DS_Store modified 2026-09-02T00:33:03Z | hidden by: .gitignore:180:.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+aacps-ai-policy
+  tracked .gitignore (tracked) names .DS_Store: NO
+  .git/info/exclude: modified 2026-11-01T10:35:03Z; names .DS_Store: NO; non-comment lines: ['.seldon/']
+  .DS_Store files on disk now: 0; tracked: none
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+critical-thinking-ai
+  tracked .gitignore (tracked) names .DS_Store: NO
+  .git/info/exclude: modified 2026-12-08T18:26:03Z; names .DS_Store: ['7:.DS_Store']; non-comment lines: ['.DS_Store']
+  .DS_Store files on disk now: 2; tracked: none
+    .DS_Store modified 2026-12-08T14:04:36Z | hidden by: .git/info/exclude:7:.DS_Store
+    docs/.DS_Store modified 2026-12-08T14:04:42Z | hidden by: .git/info/exclude:7:.DS_Store
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+factory
+  tracked .gitignore (tracked) names .DS_Store: NO
+  .git/info/exclude: modified 2026-12-08T18:26:06Z; names .DS_Store: ['8:.DS_Store']; non-comment lines: ['corpus/inbox/', '.DS_Store']
+  .DS_Store files on disk now: 0; tracked: none
+  `git status --porcelain` lines naming .DS_Store now: 0
+
+the machine's layer (gitignore(5): patterns a user wants ignored in every repository go in core.excludesFile)
+  git config --global core.excludesFile: unset (exit 1)
+  /Users/brock/.config/git/ignore: exists, modified 2025-09-15T15:21:28Z; names .DS_Store: NO
+  /Users/brock/.gitignore_global: absent
+  /Users/brock/.gitignore: absent

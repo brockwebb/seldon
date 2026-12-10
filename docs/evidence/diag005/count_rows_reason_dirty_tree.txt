@@ -1,0 +1,22 @@
+exit 0; stdout tail: '}\n  }\n },\n "blocked_split": {\n  "n": 164,\n  "n_with_replay": 57,\n  "replay_open_h": 369.5,\n  "nothing_filed_h": 760.3\n },\n "ender_resolution": {\n  "by_session": 670,\n  "by_actor": 1,\n  "by_actor_enders": {\n   "a session (not dispatched: a Desktop or Claude Code thread)": 1\n  }\n },\n "n_rows": 2022\n}\n'; stderr tail: ''
+factory tree changed by the run: False
+rows: 2022; columns: ['kind', 'repo', 'subject', 'reason', 'start', 'end', 'open', 'hours', 'ended_by', 'holding_up', 'detail', 'replay_registered', 'replay_open_h', 'ended_via', 'first_act_h', 'queued_h', 'rounds', 'first_actor', 'acting', 'launched_past_h']
+kinds: [('queue_not_moving', 1000), ('filing_unanswered', 246), ('task_blocked', 211), ('dispatcher_no_pass', 112), ('kept_branch_no_replay', 109), ('task_refused', 105), ('kept_work_not_landed', 65), ('dispatcher_refused_every_pass', 44), ('idle_slot_with_candidates', 33), ('nothing_eligible_work_refused', 33), ('known_failing_check_launch', 24), ('waits_on_dead_predecessor', 22)]
+rows whose reason is dirty_tree: 64; by kind: {'task_refused': 64}
+  squiddy | 2026-11-26T13h | rows 1 | longest 0.08 h | ended by: {'dispatcher (by itself)': 1}
+  factory | 2026-11-27T18h | rows 2 | longest 0.25 h | ended by: {'dispatcher (by itself)': 2}
+  factory | 2026-11-28T12h | rows 2 | longest 0.45 h | ended by: {'dispatcher (by itself)': 2}
+  factory | 2026-11-28T14h | rows 1 | longest 3.41 h | ended by: {'dispatcher (by itself)': 1}
+  factory | 2026-11-28T15h | rows 1 | longest 2.27 h | ended by: {'dispatcher (by itself)': 1}
+  factory | 2026-11-28T20h | rows 1 | longest 3.00 h | ended by: {'dispatcher (by itself)': 1}
+  factory | 2026-11-28T21h | rows 1 | longest 0.68 h | ended by: {'dispatcher (by itself)': 1}
+  factory | 2026-12-01T10h | rows 5 | longest 0.22 h | ended by: {'dispatcher (by itself)': 5}
+  factory | 2026-12-02T01h | rows 10 | longest 0.09 h | ended by: {'dispatcher (by itself)': 10}
+  factory | 2026-12-02T06h | rows 11 | longest 0.10 h | ended by: {'dispatcher (by itself)': 11}
+  factory | 2026-12-02T07h | rows 12 | longest 0.09 h | ended by: {'dispatcher (by itself)': 12}
+  factory | 2026-12-05T04h | rows 8 | longest 0.45 h | ended by: {'dispatcher (by itself)': 8}
+  seldon | 2026-12-07T02h | rows 4 | longest 5.17 h | ended by: {'a Desktop thread': 3, 'dispatcher (by itself)': 1}
+  seldon | 2026-12-07T06h | rows 3 | longest 16.40 h | ended by: {'dispatcher (by itself)': 1, 'a Desktop thread': 2}
+  critical-thinking-ai | 2026-12-08T17h | rows 2 | longest 7.51 h | ended by: {'dispatcher (by itself)': 1, 'a task session (CTAI-093)': 1}
+
+first row, every column: {'kind': 'task_refused', 'repo': 'critical-thinking-ai', 'subject': 'CTAI-087', 'reason': 'dirty_tree', 'start': '2026-12-08T17:59:19Z', 'end': '2026-12-09T01:29:55Z', 'open': 'False', 'hours': '7.51', 'ended_by': 'dispatcher (by itself)', 'detail': 'notice 2026-12-08T17:59:19Z (0.0 h after first refusal); ', 'replay_open_h': '0.0', 'launched_past_h': '6.964'}

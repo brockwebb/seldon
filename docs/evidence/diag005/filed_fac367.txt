@@ -1,0 +1,11 @@
+ses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  FAC-367 a dirty path no pattern names is keyed by its path, so unrelated writers are not counted as one failure class that recurs: class build (rule {"class": "build"}); actuals as of 2026-12-10T00:04:24Z
+    reference class: 581 task(s); actual median 190k, 80th percentile 316k; actual over estimate median 0.315 (spread 0.218 to 0.472)
+    a template's Spend from it: 550k
+    own estimate 500k, 2.63 x the class's median actual
+filed: factory/cc_tasks/2026-12-10_FAC-367_a_dirty_path_no_pattern_names_is_keyed_by_its_path_so_unrelated_writer.md (task c156d793, commit b38902a60a4d)
+
+[stderr] 
+EXIT 0

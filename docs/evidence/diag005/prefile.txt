@@ -1,0 +1,78 @@
+1. task files (not RESULTs) naming the residual class or a .DS_Store rule
+ seldon: 2026-09-03_seldon_defect_sweep_laneD_SUBRESULT.md | state not registered or not found | 1 line(s)
+      2. Dotfiles are excluded. A `.DS_Store` newer than every handoff would otherwise be readable as one. Covered by two tests.
+ seldon: 2026-12-01_sel_095_the_check_limit_is_computed_per_check_command_from_the_recorde.md | state completed | 1 line(s)
+      catch-all class is a category.
+ seldon: 2026-12-04_SEL-135_a_landed_merges_worktree_is_swept_and_a_failure_after_the_session_does_not_lose_its_finish. | state completed | 1 line(s)
+      - A driver or transition error from `_recorded_answers` or `_close_each` goes to the outer catch-all (`:2785`). That catch-all blocks the merged task `return_unfiled` alt
+ seldon: 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only.md | state in_progress | 15 line(s)
+      # DIAG-005: why the failure class `kind:stuck:dirty_tree:other` recurs with no cause stated, diagnosed read-only
+ seldon: 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only_ADDENDUM_01_t | state in_progress | 4 line(s)
+      - The dirty paths were `.DS_Store` and `docs/.DS_Store` in critical-thinking-ai's primary
+ seldon: 2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_waits_for_a_held_index_as_the_ADDENDUM_01_why_count | state proposed | 1 line(s)
+      - **Six of nine** cleared with no hand, not seven of eight: E8 (`.DS_Store`, critical-thinking-ai) was ended by
+ ai-readiness-kg: 2026-07-02_scaffold_repo.md | state completed | 1 line(s)
+      2. `.gitignore` — seed from `/Users/brock/GitHub/icsp_notebook/.gitignore`, adapted. Must include at minimum: `.env`, `__pycache__/`, `.DS_Store`, `.pytest_cache/`, `corp
+ icsp_notebook: 2026-04-19_s05_reflow_appendix_orphan.md | state completed | 1 line(s)
+      The "Other" category is a catch-all for the remaining 170 single or small-count use cases grouped together. That long tail falls into six identifiable categories:
+ arnold: 2026-05-02_deerflow-pilot_step3_findings.md | state not registered or not found | 1 line(s)
+      - `GeneratedFile` artifact type (catch-all for produced files; the BuildRun's `produces` edge points here when no more-specific type fits)
+ arnold: 2026-05-24_consolidate-workout-labels.md | state completed | 1 line(s)
+      - `src/arnold-journal-mcp/arnold_journal_mcp/neo4j_client.py` — lines 98-103 (link_to_workout), lines 241-243 (find_workout_by_date type dispatch), line 260 (find_workout
+ arnold: 2026-08-13_private-repo-gitignore-and-handoffs.md | state completed | 2 line(s)
+      - environment/tooling artifacts: venvs, caches, egg-info, `.DS_Store`
+ factory: 2026-11-29_FAC-79_the_four_lessons_ooda055_decided_get_their_dispositions_and_the_ooda_template_names_its_lane | state completed | 2 line(s)
+      3. `stuck:dirty_tree:other`: 4 (factory 4: `decisions.md, docs/plan.md` 11-14; `logs/` 11-24;
+ factory: 2026-11-29_OODA-055_the_coordinators_check_in_found_4_changes_that_need_judgment.md | state completed | 1 line(s)
+      3. **lesson** in **factory**: the record shows stuck:dirty_tree:other (factory 4): 4 events in 30 days, the last on 2026-11-28, with no disposition (DN-006 decision 2). C
+ factory: 2026-12-09_OODA-345_the_coordinators_check_in_found_8_changes_that_need_judgment.md | state completed | 17 line(s)
+      - class: keys: kind:stuck:dirty_tree:other | sfv: unclassed
+
+2. seldon: tests naming ignore_step or SESSION_STATE_LINE; project new on a re-run
+   tests/__pycache__/test_sel020_project_new_state_and_commit_paths.cpython-312-pytest-9.0.2.pyc
+   tests/test_sel020_project_new_state_and_commit_paths.py
+   seldon/core/__pycache__/project_new.cpython-312.pyc
+   seldon/core/project_new.py
+   seldon/commands/__pycache__/project.cpython-312.pyc
+   seldon/commands/__pycache__/init.cpython-310.pyc
+   seldon/commands/__pycache__/init.cpython-312.pyc
+   seldon/commands/init.py
+   seldon/commands/project.py
+   module docstring: aacps-ai-policy (AP-02, 2026-11-01, aacps commit 8869c47), each by the same sequence typed again: `seldon init`,
+   module docstring: **Prior art: idempotent convergence.** The step model is configuration management's (CFEngine's convergent
+   module docstring: other artifact generated) is cookiecutter's and the OBO ODK's, already adopted by `squiddy init` (K-001); this
+   module docstring: command does not template anything squiddy or seldon already generate.
+   module docstring: `dispatch:` and `jobs.dispatch` through `adopt` as before. A key the project already has is never rewritten (adopt's
+   module docstring: is already re-run on existing projects (aacps, factory); a second command would be a second place to look. And the
+   project_new.py:246: def ignore_step(project_dir: Path) -> Step:
+
+3. factory: readers of path_class and of the `other` key; the ceiling; the disposition
+   scripts/lessons.py:65:                 "episode_gap_hours", "action_horizon_days", "max_listed", "dirty_path_classes", "check_classes",
+   scripts/lessons.py:206:def path_class(path: str, cfg: dict) -> str:
+   scripts/lessons.py:207:    for c in cfg["dirty_path_classes"]:
+   scripts/lessons.py:325:            key = (("stuck", crit, path_class(paths[0] if paths else "", cfg), p.get("first_seen"))
+   scripts/lessons.py:331:                add(f"stuck:dirty_tree:{path_class(paths[0] if paths else '', cfg)}", ", ".join(paths[:3]))
+   scripts/lessons.yaml:51:dirty_path_classes:
+   scripts/lessons.yaml:264:  - kind: 'stuck:dirty_tree:other'
+   scripts/age_watch.py:2960:def dirty_path_classes(root: Path, rcfg: dict) -> list:
+   scripts/age_watch.py:2961:    """The class register's split of a dirty tree by its first path (`lessons.yaml dirty_path_classes`)."""
+   scripts/age_watch.py:3346:        classes: list | str = dirty_path_classes(root, rcfg)
+   scripts/age_watch.yaml:196:  path_classes: {file: scripts/lessons.yaml, key: dirty_path_classes}
+   scripts/failure_classes.yaml:57:# scripts/lessons.yaml `dirty_path_classes`) links a line to the one path class its cause or record names. A path is
+   scripts/failure_classes.py:393:    `dirty_tree`, ``); `kind:stuck:dirty_tree:other` is (`stuck:`, `dirty_tree`, `other`). A key with `kind:` and no
+   scripts/failure_classes.py:667:    fallback = lessons.path_class("", lcfg)   # the class of no path: the lessons' fallback, read, not copied
+   scripts/failure_classes.py:672:        c = lessons.path_class(p, lcfg)
+   scripts/failure_classes.py:1525:    events and a key that names the code through a prefix (`kind:stuck:dirty_tree:other`, `kind:refused:dirty_tree`)."""
+   tests/test_fac79_dispositions_and_lane.py:23:    "stuck:dirty_tree:other": "rule",
+   tests/test_a_fix_line_counts_in_the_class_it_names.py:59:def test_a_line_naming_a_kind_class_carries_its_facts_there_and_only_names_its_key_in_the_path_class(pf):
+   tests/test_a_fix_line_counts_in_the_class_it_names.py:74:def test_two_weak_lines_naming_the_kind_class_ask_for_its_diagnosis_and_not_the_path_class(pf):
+   tests/test_a_refusals_fix_line_is_counted_where_its_events_are.py:26:GRANTS = "bank/grants/2026-12-05.yaml"          # the lessons' path class `other` (no dirty_path_classes pattern)
+   tests/test_a_refusals_fix_line_is_counted_where_its_events_are.py:60:    other = cls_with(reg, "kind:stuck:dirty_tree:other")
+   tests/test_a_refusals_fix_line_is_counted_where_its_events_are.py:65:        assert "kind:stuck:dirty_tree:other" in text and "kind:stuck:dirty_tree:task_or_design_write" in text, arg
+   tests/test_a_refusals_fix_line_is_counted_where_its_events_are.py:77:    assert "kind:stuck:dirty_tree:other" in "\n".join(lines)
+   tests/test_a_refusals_fix_line_is_counted_where_its_events_are.py:90:    other = cls_with(reg, "kind:stuck:dirty_tree:other")
+   scripts/coordinator_tick.yaml:204: filed_task_max_tokens: 1800000
+
+4. highest task numbers on the primaries
+   seldon: highest SEL-211
+   factory: highest FAC-366

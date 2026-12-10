@@ -1,0 +1,144 @@
+register top-level keys: ['cause_without_record', 'classes', 'criterion_prefixes', 'denominator', 'gate_event_max_files', 'generated', 'kind_prefixes', 'line_counts', 'line_started_without_failures', 'many_file_events', 'mismatches', 'not_linked', 'not_written_back', 'repos_root', 'result_lines_unread', 'sfv_counts', 'sfv_stated', 'sfv_unmatched', 'since', 'store_lines', 'uncoded', 'unjudged', 'unparsed', 'unread', 'waits_by_design', 'wall_seconds']
+class keys: ['kind:stuck:dirty_tree:other']
+  id: "kind:stuck:dirty_tree:other"
+  name: ""
+  keys: ["kind:stuck:dirty_tree:other"]
+  paths: []
+  instances: 11
+  instance_tasks: 10
+  members: 12
+  cause: {"repo": "factory", "code": "FAC-330", "ref": "factory:FAC-330", "record": "seldon `docs/evidence/sel149/cause.md`, \"The earlier dirty-tree refusals\": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`", "source": "line", "filed": "2026-12-09T01:23:08Z", "in_place": "2026-12-09T15:28:34Z"}
+  later_causes: []
+  fixes_before_cause: 0
+  instances_before_cause: 11
+  fixes_since_cause: 0
+  instances_since_cause: 0
+  not_written_back: []
+  tokens: 162025
+  first: "2026-10-12T13:23:17Z"
+  last: "2026-12-09T01:23:08Z"
+  days: 58
+  diagnoses: ["seldon:DIAG-004", "seldon:DIAG-005"]
+  seed_basis: null
+  _seen: {"seldon:MODEL-002": "2026-10-12T13:23:17Z", "seldon:SEC-001": "2026-10-17T15:55:49Z", "squiddy:SUITE-001": "2026-10-22T11:48:44Z", "factory:FAC-04": "2026-11-14T03:33:20Z", "factory:FAC-09": "2026-11-24T23:41:03Z", "factory:FAC-73": "2026-11-28T14:55:14Z", "factory:FAC-75": "2026-11-28T15:00:23Z", "factory:FAC-161": "2026-12-02T01:50:17Z", "seldon:SEL-164": "2026-12-07T02:59:22Z", "critical-thinking-ai:CTAI-087": "2026-12-08T17:59:19Z", "factory:FAC-330": "2026-12-09T01:23:08Z"}
+  line_started: []
+  candidate: false
+  sfv_stated: []
+  sfv: []
+  answered: {"since": "2026-11-29", "by": ["rule: the tracked log a build in the primary writes (logs/fac40_index_build.log; not the whole of logs/, REVIEW-004 F-06) joins seldon.yaml desktop_commit.paths, so i"]}
+  instance: {"at": "2026-10-12T13:23:17Z", "code": "MODEL-002", "key": "kind:stuck:dirty_tree:other", "line": 10626, "repo": "seldon"}
+  instance: {"at": "2026-10-17T15:55:49Z", "code": "SEC-001", "key": "kind:stuck:dirty_tree:other", "line": 11526, "repo": "seldon"}
+  instance: {"at": "2026-10-22T11:48:44Z", "code": "SUITE-001", "key": "kind:stuck:dirty_tree:other", "line": 8821, "repo": "squiddy"}
+  instance: {"at": "2026-11-14T03:33:20Z", "code": "FAC-04", "key": "kind:stuck:dirty_tree:other", "line": 59, "repo": "factory"}
+  instance: {"at": "2026-11-24T23:41:03Z", "code": "FAC-09", "key": "kind:stuck:dirty_tree:other", "line": 561, "repo": "factory"}
+  instance: {"at": "2026-11-28T14:55:14Z", "code": "FAC-73", "key": "kind:stuck:dirty_tree:other", "line": 4898, "repo": "factory"}
+  instance: {"at": "2026-11-28T15:00:23Z", "code": "FAC-75", "key": "kind:stuck:dirty_tree:other", "line": 4909, "repo": "factory"}
+  instance: {"at": "2026-12-02T01:50:17Z", "code": "FAC-161", "key": "kind:stuck:dirty_tree:other", "line": 11614, "repo": "factory"}
+  instance: {"at": "2026-12-07T02:59:22Z", "code": "SEL-164", "key": "kind:stuck:dirty_tree:other", "line": 21058, "repo": "seldon"}
+  instance: {"at": "2026-12-07T06:27:18Z", "code": "SEL-164", "key": "kind:stuck:dirty_tree:other", "line": 21132, "repo": "seldon"}
+  instance: {"at": "2026-12-08T17:59:19Z", "code": "CTAI-087", "key": "kind:stuck:dirty_tree:other", "line": 4958, "repo": "critical-thinking-ai"}
+  fix: {"cause_from": "line", "cause_stated": true, "change": "removes the cause", "code": "FAC-330", "date": "2026-12-09T01:23:08Z", "file": "cc_tasks/2026-12-09_FAC-330_the_tick_writes_and_commits_the_grants_and_its_own_for_operator_items.md", "line": true, "line_here": true, "line_key": "kind:refused:dirty_tree", "repo": "factory"}
+
+dispatch_stuck dirty_tree events in all stores: 140; by path class of the first dirty path: {'other': 33, 'task_or_design_write': 56, 'lock_file': 1, 'event_log': 37, 'graph_files': 6, 'prior_art_ledger': 5, 'held_copies': 2}
+class `other` since 2026-01-01: 33
+payload keys: [('task_id', 33), ('name', 33), ('source_file', 33), ('criterion', 33), ('failed', 33), ('passes', 33), ('threshold', 33), ('first_seen', 33), ('dirty_paths', 33), ('dirty_count', 33), ('branch', 33), ('configured_branch', 33), ('poll_interval_s', 33), ('unreconciled', 20)]
+
+seldon | line 10626 | 2026-10-12T13:23:17 | 019844b9 2026-10-12_MODEL-002_pinned_roles_author_opu
+    paths (4): ['models/models.lock.yaml', 'cc_tasks/2026-09-28_designnote_cites_citation.md', 'cc_tasks/2026-10-12_MODEL-002_pinned_roles_author_opus_4_8_ADDENDUM_01.md', 'docs/evidence/model001/refresh_2026-10-12.json']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c7"], "first_seen": "2026-10-12T13:13:12.101362Z", "name": "MODEL-002 pinned roles author opus 4 8", "passes": 3, "poll_interval_s": 300, "threshold": 3}
+seldon | line 11526 | 2026-10-17T15:55:49 | 1a2bb975 2026-10-17_SEC-001_secrets_out_of_claude_des
+    paths (4): ['governed/corpus/manifest.yaml', 'governed/exports/EXPORT_VERSIONS.md', 'governed/squiddy.pin', 'governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c2", "c7"], "first_seen": "2026-10-17T15:55:49.076269Z", "name": "SEC-001 secrets out of claude desktop config", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+seldon | line 11527 | 2026-10-17T15:55:49 | 52cfa723 2026-10-17_FRICTION-002_vendor_isolation_rep
+    paths (4): ['governed/corpus/manifest.yaml', 'governed/exports/EXPORT_VERSIONS.md', 'governed/squiddy.pin', 'governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c2", "c7"], "first_seen": "2026-10-17T15:55:49.076269Z", "name": "FRICTION-002 vendor isolation replaces hand built plumbing", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+seldon | line 11528 | 2026-10-17T15:55:49 | ca92adf2 2026-10-17_RECALL-001_registration_retrieves
+    paths (4): ['governed/corpus/manifest.yaml', 'governed/exports/EXPORT_VERSIONS.md', 'governed/squiddy.pin', 'governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c2", "c7"], "first_seen": "2026-10-17T15:55:49.076269Z", "name": "RECALL-001 registration retrieves the repos own history", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+seldon | line 11529 | 2026-10-17T15:55:49 | becc7081 2026-10-17_PRUNE-001_weekly_prune_of_open_ar
+    paths (4): ['governed/corpus/manifest.yaml', 'governed/exports/EXPORT_VERSIONS.md', 'governed/squiddy.pin', 'governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c7"], "first_seen": "2026-10-17T15:55:49.076269Z", "name": "PRUNE-001 weekly prune of open artifacts", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+seldon | line 11530 | 2026-10-17T15:55:49 | 04ab6448 2026-10-17_DESK-003_secret_scan_runs_in_squi
+    paths (4): ['governed/corpus/manifest.yaml', 'governed/exports/EXPORT_VERSIONS.md', 'governed/squiddy.pin', 'governed/exports/diff_20261015_triage001_result_20261017_cc_tasks_2026_10_16_desk_002_desktop_rulings_commit_with_their_register_records_1c7a075b.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 4, "failed": ["c7"], "first_seen": "2026-10-17T15:55:49.076269Z", "name": "DESK-003 secret scan runs in squiddys venv and a launch failure is not a finding", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+seldon | line 21058 | 2026-12-07T02:59:22 | 2c1bbd23 2026-12-06_SEL-164_factory_s_event_store_lea
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-07T02:59:22.467264Z", "name": "SEL-164 factory s event store leaves the working tree by the cut over seldon b", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21059 | 2026-12-07T02:59:22 | 547a01c3 2026-12-06_SEL-172_every_child_process_a_tes
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-07T02:59:22.467264Z", "name": "SEL-172 every child process a test starts imports the tree under test so the gate tests the branch and not main", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21060 | 2026-12-07T02:59:22 | e4ed9095 2026-12-06_SEL-174_the_merge_gate_runs_a_bud
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-07T02:59:22.467264Z", "name": "SEL-174 the merge gate runs a budgeted share of the selected tests and the scheduled run on main runs the rest as the field does", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21061 | 2026-12-07T02:59:23 | b2f043dc 2026-12-06_SEL-175_r38s_scheduled_run_on_mai
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-07T02:59:22.467264Z", "name": "SEL-175 r38s scheduled run on main re records the reach table so the merge gates selection stays current", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21132 | 2026-12-07T06:27:18 | 2c1bbd23 2026-12-06_SEL-164_factory_s_event_store_lea
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-07T06:27:18.794809Z", "name": "SEL-164 factory s event store leaves the working tree by the cut over seldon b", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21133 | 2026-12-07T06:27:19 | 547a01c3 2026-12-06_SEL-172_every_child_process_a_tes
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-07T06:27:18.794809Z", "name": "SEL-172 every child process a test starts imports the tree under test so the gate tests the branch and not main", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21134 | 2026-12-07T06:27:19 | 6a2cb38c 2026-12-06_SEL-174R_the_merge_gate_runs_a_bu
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-07T06:27:18.794809Z", "name": "SEL-174R the merge gate runs a budgeted share of the selected tests and the scheduled run on main runs the rest as the field does", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+seldon | line 21135 | 2026-12-07T06:27:19 | 029bd3b7 2026-12-06_SEL-176_a_configuration_value_the
+    paths (1): ['seldon.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-07T06:27:18.794809Z", "name": "SEL-176 a configuration value the running release cannot read does not stop the dispatcher from promoting the release that can", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "seldon.yaml", "why": "configuration edited beyond the cadence's last_instance"}]}
+squiddy | line 8821 | 2026-10-22T11:48:44 | 9324622d 2026-10-22_SUITE-001_kit_pass_recordable_aga
+    paths (1): ['.githooks/commit-msg']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-10-22T11:48:44.796451Z", "name": "SUITE-001 kit pass recordable again declared interpreter and tiering", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+critical-thinking-ai | line 4958 | 2026-12-08T17:59:19 | 8b9bd942 2026-12-06_CTAI-087_an_export_records_the_se
+    paths (2): ['.DS_Store', 'docs/.DS_Store']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 2, "failed": ["c2", "c7"], "first_seen": "2026-12-08T17:59:19.926626Z", "name": "CTAI-087 an export records the sealed segments it replayed so export b carries", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": ".DS_Store", "why": "not machine-written governed state (untracked)"}, {"path": "docs/.DS_Store", "why": "not machine-written governed state (untracked)"}]}
+critical-thinking-ai | line 4959 | 2026-12-08T17:59:20 | f21d22e8 2026-12-08_CTAI-092_what_the_operator_droppe
+    paths (2): ['.DS_Store', 'docs/.DS_Store']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 2, "failed": ["c2", "c7"], "first_seen": "2026-12-08T17:59:19.926626Z", "name": "CTAI-092 what the operator dropped today and the next 40 ranked works are held and extracted", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": ".DS_Store", "why": "not machine-written governed state (untracked)"}, {"path": "docs/.DS_Store", "why": "not machine-written governed state (untracked)"}]}
+factory | line 59 | 2026-11-14T03:33:20 | 0849ae4d 2026-11-13_FAC-04_admit_the_operator_supplie
+    paths (2): ['decisions.md', 'docs/plan.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 2, "failed": ["c7"], "first_seen": "2026-11-14T03:33:20.803911Z", "name": "FAC-04 admit the operator supplied sources and restore the struck claims", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 60 | 2026-11-14T03:33:21 | 944ebed9 2026-11-13_FAC-05_the_factory_document_set_d
+    paths (2): ['decisions.md', 'docs/plan.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 2, "failed": ["c2", "c7"], "first_seen": "2026-11-14T03:33:20.803911Z", "name": "FAC-05 the factory document set drafted from the record as traced items", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 61 | 2026-11-14T03:33:21 | b62cd550 2026-11-13_FAC-06_hold_the_hive_and_display_
+    paths (2): ['decisions.md', 'docs/plan.md']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 2, "failed": ["c2", "c7"], "first_seen": "2026-11-14T03:33:20.803911Z", "name": "FAC-06 hold the hive and display sources and check the hive note against them", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 561 | 2026-11-24T23:41:03 | 5d78e3b3 2026-11-24_FAC-09_a_consumer_s_dispatcher_wa
+    paths (1): ['logs/']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-11-24T23:41:03.767160Z", "name": "FAC-09 a consumer s dispatcher waits on a producer only for what can hurt it", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 4898 | 2026-11-28T14:55:14 | 43645a21 2026-11-28_FAC-73_the_inbox_routers_provenan
+    paths (1): ['logs/fac40_index_build.log']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-11-28T14:55:14.903196Z", "name": "FAC-73 the inbox routers provenance stub records where the file came from", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 4909 | 2026-11-28T15:00:23 | 1122fea0 2026-11-28_FAC-75_the_after_action_of_hazbri
+    paths (1): ['logs/fac40_index_build.log']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-11-28T15:00:23.607719Z", "name": "FAC-75 the after action of hazbrief mcp is read from its record and nothing is designed", "passes": 1, "poll_interval_s": 300, "threshold": 1}
+factory | line 11614 | 2026-12-02T01:50:17 | eaa31b50 2026-12-01_FAC-161_review008_queued_findings
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-161 review008 queued findings in the tick the lessons and the governing text", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11615 | 2026-12-02T01:50:18 | ae583532 2026-12-01_FAC-162_review008_queued_findings
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c2", "c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-162 review008 queued findings in review findings and the disk tool", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11616 | 2026-12-02T01:50:18 | 21825b30 2026-12-01_FAC-166_a_reviews_fixes_are_revie
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-166 a reviews fixes are reviewed again at full weight and the chain does not shrink the cause is measured in every repository and fixed in the tick", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11617 | 2026-12-02T01:50:19 | 0e4a68c9 2026-12-01_FAC-167_fac_strs_077s_disposition
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-167 fac strs 077s disposition points at dn012 and seldon sel093", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11618 | 2026-12-02T01:50:19 | 4b8d16c6 2026-12-01_fac_168_the_design_notes_and_adde
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "fac 168 the design notes and addenda whose recorded prior art verdict", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11619 | 2026-12-02T01:50:20 | 57febc8d 2026-12-02_REVIEW-009_review_4081_changed_li
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "REVIEW-009 review 4081 changed lines of factory code merged since d9357cbf", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11620 | 2026-12-02T01:50:21 | d5c18a60 2026-12-01_FAC-168_where_the_task_graph_come
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-168 where the task graph comes from what is published on declaring a workflow before it runs is held and laid beside how the factory files work", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11621 | 2026-12-02T01:50:22 | a950975a 2026-12-02_FAC-169_fac146s_two_pages_say_wha
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-169 fac146s two pages say what is now held and what kim 2025 states and the three works fac157s ceiling left are extracted", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11622 | 2026-12-02T01:50:22 | 07a9cffe 2026-12-02_fac_170_factory_kg_s_archive_root
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "fac 170 factory kg s archive root moves to documents kg archive factor", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}
+factory | line 11623 | 2026-12-02T01:50:23 | 6d52a1e6 2026-12-01_FAC-171_author_workers_what_seldo
+    paths (1): ['bank/grants/2026-12-05.yaml']
+    {"branch": "main", "configured_branch": "main", "dirty_count": 1, "failed": ["c7"], "first_seen": "2026-12-02T01:50:17.200790Z", "name": "FAC-171 author workers what seldon and the factory already hold what is published and a design note on the graph the worker and how he reads a draft", "passes": 1, "poll_interval_s": 300, "threshold": 1, "unreconciled": [{"path": "bank/grants/2026-12-05.yaml", "why": "not machine-written governed state"}]}

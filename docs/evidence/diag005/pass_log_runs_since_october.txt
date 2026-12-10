@@ -1,0 +1,43 @@
+
+seldon: logs ['seldon_dispatch.20261208T102953Z.log', 'seldon_dispatch.log'] (9 read); passes since 2026-10-01T00:00:00Z: 5477 (first 2026-11-08T05:04:38Z); runs of dirty_tree refusals: 3
+  2026-11-21T13:02:14Z to 2026-11-21T13:02:14Z: 1 pass(es), span 0 s, 1 task(s); paths {'uv.lock': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-12-07T02:57:10Z to 2026-12-07T02:57:10Z: 1 pass(es), span 0 s, 4 task(s); paths {'seldon.yaml': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 4
+  2026-12-07T06:23:49Z to 2026-12-07T06:23:49Z: 1 pass(es), span 0 s, 4 task(s); paths {'seldon.yaml': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 4
+
+squiddy: logs ['squiddy_dispatch.log'] (1 read); passes since 2026-10-01T00:00:00Z: 924 (first 2026-12-04T12:47:56Z); runs of dirty_tree refusals: 1
+  2026-12-09T14:15:56Z to 2026-12-09T18:53:42Z: 55 pass(es), span 16666 s, 3 task(s); paths {'seldon_events.jsonl': 55}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 0
+
+hazbrief-mcp: logs ['seldon_dispatch.20261128T155230Z.log', 'seldon_dispatch.log'] (2 read); passes since 2026-10-01T00:00:00Z: 6675 (first 2026-10-29T12:49:06Z); runs of dirty_tree refusals: 7
+  2026-10-31T03:01:02Z to 2026-10-31T03:01:02Z: 1 pass(es), span 0 s, 2 task(s); paths {'docs/design/2026-10-30_DN-012_ADDENDUM_02_prior_art_before_the_display_design_and_four_conduct_corre': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-11-04T01:33:46Z to 2026-11-04T01:33:46Z: 1 pass(es), span 0 s, 2 task(s); paths {'cc_tasks/2026-11-03_HB-93_every_review_finding_is_an_issue_in_the_graph_with_its_disposition.md, cc_': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-11-08T04:03:32Z to 2026-11-08T14:34:32Z: 125 pass(es), span 37860 s, 6 task(s); paths {'docs/evidence/hb115/serve.log, docs/evidence/hb115/served.json, docs/evidence/hb115/serve.pid': 124, 'docs/evidence/hb115/serve.log, docs/evidence/hb115/served.json, cc_tasks/2026-11-08_HB-135_the_plann': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 6
+  2026-11-09T22:03:59Z to 2026-11-09T22:03:59Z: 1 pass(es), span 0 s, 3 task(s); paths {'state/prior_art_queries.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 3
+  2026-11-10T00:48:54Z to 2026-11-10T01:34:57Z: 10 pass(es), span 2763 s, 1 task(s); paths {'docs/evidence/hb147/, scripts/acquisition_queue.py, scripts/acquisition_queue.yaml': 1, 'scripts/register_inbox.py, tests/conftest.py, tests/test_corpus_intake.py, docs/evidence/acquisition': 1, 'corpus/sources.yaml, scripts/register_inbox.py, tests/conftest.py, tests/test_corpus_intake.py, docs': 2, 'corpus/sources.yaml, scripts/register_inbox.py, tests/conftest.py, tests/test_corpus_intake.py, cc_t': 6}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-11-19T17:17:01Z to 2026-11-19T19:21:43Z: 25 pass(es), span 7482 s, 1 task(s); paths {'docs/evidence/hb132/entry_transcripts/116ff8ee504ff617204ef736b97c26cf32f44bc1fcd19ac61362511221c35d': 25}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-11-25T14:03:26Z to 2026-11-25T14:03:26Z: 1 pass(es), span 0 s, 1 task(s); paths {'docs/decisions/REGISTER.md, docs/design/2026-11-25_DN-030_ADDENDUM_04_what_hz25_decided_on_the_test_': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+
+ai-readiness-kg: logs ['airkg_dispatch.log'] (1 read); passes since 2026-10-01T00:00:00Z: 9184 (first 2026-11-06T05:20:00Z); runs of dirty_tree refusals: 0
+
+icsp_notebook: logs [] (0 read); passes since 2026-10-01T00:00:00Z: 0 (first -); runs of dirty_tree refusals: 0
+
+arnold: logs ['seldon_dispatch.log'] (1 read); passes since 2026-10-01T00:00:00Z: 2497 (first 2026-11-30T21:38:05Z); runs of dirty_tree refusals: 0
+
+aacps-ai-policy: logs ['seldon_dispatch.log'] (1 read); passes since 2026-10-01T00:00:00Z: 10545 (first 2026-11-01T04:36:37Z); runs of dirty_tree refusals: 0
+
+critical-thinking-ai: logs ['seldon_dispatch.log'] (1 read); passes since 2026-10-01T00:00:00Z: 1976 (first 2026-11-25T06:52:34Z); runs of dirty_tree refusals: 1
+  2026-12-08T17:59:12Z to 2026-12-08T18:25:32Z: 6 pass(es), span 1580 s, 2 task(s); paths {'.DS_Store, docs/.DS_Store': 6}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+
+factory: logs ['seldon_dispatch.20261205T215713Z.log', 'seldon_dispatch.log'] (4 read); passes since 2026-10-01T00:00:00Z: 8940 (first 2026-11-01T12:03:09Z); runs of dirty_tree refusals: 13
+  2026-11-02T03:18:09Z to 2026-11-02T03:18:09Z: 1 pass(es), span 0 s, 1 task(s); paths {'corpus/': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-11-02T16:24:57Z to 2026-11-02T16:24:57Z: 1 pass(es), span 0 s, 1 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-11-14T03:33:17Z to 2026-11-14T03:33:17Z: 1 pass(es), span 0 s, 3 task(s); paths {'decisions.md, docs/plan.md': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 3
+  2026-11-24T23:41:00Z to 2026-11-25T00:06:28Z: 6 pass(es), span 1528 s, 1 task(s); paths {'logs/': 6}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 1
+  2026-11-27T18:42:53Z to 2026-11-27T18:42:53Z: 1 pass(es), span 0 s, 2 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-11-28T12:11:06Z to 2026-11-28T12:11:06Z: 1 pass(es), span 0 s, 2 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-11-28T14:55:10Z to 2026-11-28T17:10:33Z: 18 pass(es), span 8123 s, 2 task(s); paths {'logs/fac40_index_build.log': 2, 'graphs/factory-kg/evidence/20261128_fac40/, logs/fac40_index_build.log': 16}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-11-28T20:42:39Z to 2026-11-28T21:43:32Z: 13 pass(es), span 3653 s, 2 task(s); paths {'graphs/factory-kg/factory/incidents/20261127T115826Z_release_index.md, graphs/factory-kg/ledger/inde': 13}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 2
+  2026-12-01T09:59:53Z to 2026-12-01T09:59:53Z: 1 pass(es), span 0 s, 5 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 5
+  2026-12-02T01:49:13Z to 2026-12-02T01:49:13Z: 1 pass(es), span 0 s, 10 task(s); paths {'bank/grants/2026-12-05.yaml': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 10
+  2026-12-02T06:42:56Z to 2026-12-02T06:42:56Z: 1 pass(es), span 0 s, 11 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 11
+  2026-12-02T07:36:18Z to 2026-12-02T07:36:18Z: 1 pass(es), span 0 s, 12 task(s); paths {'seldon_events.jsonl': 1}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 12
+  2026-12-05T04:12:46Z to 2026-12-05T04:18:25Z: 2 pass(es), span 339 s, 8 task(s); paths {'cc_tasks/2026-12-05_REVIEW-016_review_616_changed_lines_of_factory_code_merged_since_cc0b16ae.md': 2}; dispatch_stuck dirty_tree events in the store from the first fire to 600 s after the last: 8

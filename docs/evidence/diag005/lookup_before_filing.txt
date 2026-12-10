@@ -1,0 +1,36 @@
+$ scripts/failure_classes.py lookup kind:stuck:dirty_tree:other   (exit 0)
+   class: keys: kind:stuck:dirty_tree:other | sfv: unclassed
+   instances: 11 in 10 task(s), 2026-10-12 to 2026-12-09; seen before a fix filed now: 11 (seldon:MODEL-002, seldon:SEC-001, squiddy:SUITE-001, factory:FAC-04, factory:FAC-09, factory:FAC-73, factory:FAC-75, factory:FAC-161, ...); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+   fixes: 1 (factory:FAC-330); 162,025 tokens over 58 days
+   cause: factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refused ten tasks naming `bank/grants/2026-12-05.yaml`, committed at 01:49:35Z as `c6199fc9`), stated in its line; filed 2026-12-09
+   since the cause: 0 instances, 0 fixes (before it: 11 instances, 0 fixes)
+
+$ scripts/failure_classes.py lookup dirty_tree --repo seldon   (exit 0)
+   dirty_tree names the reason code dirty_tree: its failure events sit in 6 class(es), 53 instances in all; 8 more in kind(s) the lessons accept as a wait by design (8 in stuck:dirty_tree:event_log), which form no class. A fix's **Failure class:** line takes the key of the one class its cause's path names (FAC-339); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-10T01:55:15Z
+   kind:stuck:dirty_tree:task_or_design_write: instances 30 in 27 task(s), 2026-09-22 to 2026-12-05; fixes 2; cause factory:FAC-276 (docs/evidence/fac274/what_would_carry_his_judgment.md, "Findings", fifth item)
+   kind:stuck:dirty_tree:other: instances 11 in 10 task(s), 2026-10-12 to 2026-12-09; fixes 1; cause factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refuse)
+   kind:stuck:dirty_tree:graph_files: instances 6 in 6 task(s), 2026-10-23 to 2026-11-28; fixes 0; cause not stated
+   kind:stuck:dirty_tree:prior_art_ledger: instances 3 in 3 task(s), 2026-10-11 to 2026-11-26; fixes 0; cause not stated
+   kind:stuck:dirty_tree:held_copies: instances 2 in 2 task(s), 2026-11-02 to 2026-11-02; fixes 0; cause not stated
+   kind:stuck:dirty_tree:lock_file: instances 1 in 1 task(s), 2026-11-21 to 2026-11-21; fixes 0; cause not stated
+
+$ scripts/failure_classes.py lookup dirty_tree --repo factory   (exit 0)
+   dirty_tree names the reason code dirty_tree: its failure events sit in 6 class(es), 53 instances in all; 8 more in kind(s) the lessons accept as a wait by design (8 in stuck:dirty_tree:event_log), which form no class. A fix's **Failure class:** line takes the key of the one class its cause's path names (FAC-339); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-10T01:55:15Z
+   kind:stuck:dirty_tree:task_or_design_write: instances 30 in 27 task(s), 2026-09-22 to 2026-12-05; fixes 2; cause factory:FAC-276 (docs/evidence/fac274/what_would_carry_his_judgment.md, "Findings", fifth item)
+   kind:stuck:dirty_tree:other: instances 11 in 10 task(s), 2026-10-12 to 2026-12-09; fixes 1; cause factory:FAC-330 (seldon `docs/evidence/sel149/cause.md`, "The earlier dirty-tree refusals": factory's pass at 2026-12-02T01:49:13Z refuse)
+   kind:stuck:dirty_tree:graph_files: instances 6 in 6 task(s), 2026-10-23 to 2026-11-28; fixes 0; cause not stated
+   kind:stuck:dirty_tree:prior_art_ledger: instances 3 in 3 task(s), 2026-10-11 to 2026-11-26; fixes 0; cause not stated
+   kind:stuck:dirty_tree:held_copies: instances 2 in 2 task(s), 2026-11-02 to 2026-11-02; fixes 0; cause not stated
+   kind:stuck:dirty_tree:lock_file: instances 1 in 1 task(s), 2026-11-21 to 2026-11-21; fixes 0; cause not stated
+
+$ scripts/failure_classes.py lookup .DS_Store --repo critical-thinking-ai   (exit 0)
+   no class holds .DS_Store in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-10T01:55:15Z
+
+$ scripts/failure_classes.py lookup seldon/core/project_new.py --repo seldon   (exit 0)
+   no class of seldon holds seldon/core/project_new.py in the repositories read: not known to be a first (seen before: 0 among those read); the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon; the register was built 2026-12-10T01:55:15Z
+
+$ scripts/failure_classes.py lookup scripts/lessons.py --repo factory   (exit 0)
+   scripts/lessons.py is in a candidate group, not a failure class (FAC-272; F-071): 73 tasks that cite one another and share files or amend one record in factory (84 paths, the most shared `scripts/age_watch.py`; 0 failure events). It offers no key to copy: a fix's **Failure class:** line takes the failure's own reason code or failing test file (look that up), or `first` with that reason code as its key when no class holds it
+   members: 73 fixes (factory:FAC-60, factory:FAC-84, factory:FAC-163, factory:FAC-165, factory:FAC-166, factory:FAC-172, factory:FAC-173, factory:FAC-185, ...); 12,534,891 tokens over 12 days; the register is partial: not read: authoring (no repository on disk); seldon (unparseable lines) (9 line(s) of .git/seldon/events.jsonl did not parse and are not counted); a count here can miss authoring, seldon
+
+factory tree changed by the lookups: False
