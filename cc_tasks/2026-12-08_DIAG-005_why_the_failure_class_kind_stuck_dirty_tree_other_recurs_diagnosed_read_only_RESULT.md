@@ -241,3 +241,8 @@ Run on 2026-12-10 at 02:10Z from the worktree, with the evidence and this file c
 
 No test suite was run: the branch holds no code. Neither fix has been built, so neither hypothesis has been tested;
 each task's replay is its first test.
+
+## Spend
+
+300,240 tokens at Part A's `part_complete` record (wall 1,162 s) against an estimate of 450k: 67 percent. The
+earlier launch ended `session_failed` after two minutes with no RESULT.
