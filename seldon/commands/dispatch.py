@@ -2474,21 +2474,24 @@ def _worktree_env(project_dir: Path, spec: dict, cfg: dict) -> dict:
 
 def _classifier_reading(project_dir: Path, child_session_id: str, log_path: Path, offset: int) -> dict:
     """FRICTION-002 Part D: how many actions the auto-mode classifier blocked in this launch (its
-    `classifier_block` records), the last block's reason, and whether the CLI's breaker ended the session (its own
-    text in the session's log, from `offset`)."""
+    `classifier_block` records), the last block's reason, and whether the CLI's breaker ended the session.
+
+    SEL-165 (filing dc4c5ad8): the breaker is read line by line from `offset`, and only from the CLI's own records
+    (`stations.breaker_in_cli_record`; `breaker_from` names which). It was the text anywhere in the log, so a session
+    that read `stations.py` and was then cut off by the network (SEL-110) was recorded `classifier_breaker`."""
     from seldon.core.events import read_events
     blocks = [e for e in read_events(project_dir)
               if e.get("event_type") == QS.EVENT_CLASSIFIER_BLOCK
               and (e.get("payload") or {}).get("child_session_id") == child_session_id]
-    text = ""
+    found = None
     if log_path.is_file():
         with log_path.open("r", encoding="utf-8", errors="replace") as fh:
             fh.seek(offset)
-            text = fh.read()
+            found = QS.breaker_in_cli_record(line.rstrip("\n") for line in fh)
     reasons = [(b.get("payload") or {}).get("reason") for b in blocks]
     return {"blocks": len(blocks), "reasons": reasons,
             "last_reason": reasons[-1] if reasons else None,
-            "breaker": QS.CLASSIFIER_BREAKER_TEXT in text}
+            "breaker": found is not None, "breaker_from": found}
 
 
 def _gate_reading(project_dir: Path, task_id: str, child_session_id: str, evidential=None,

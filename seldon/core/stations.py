@@ -86,6 +86,44 @@ CLASSIFIER_INPUT_CHARS = 500
 #: The CLI's own text when its auto-mode breaker trips in a headless session (3 consecutive or 20 total blocks;
 #: CLI 2.1.302: `Agent aborted: too many classifier denials in headless mode`). Read from the session's log.
 CLASSIFIER_BREAKER_TEXT = "too many classifier denials in headless mode"
+
+
+def breaker_in_cli_record(lines) -> str | None:
+    """SEL-165 (filing dc4c5ad8): where the CLI itself recorded its breaker in one session's log lines, or None.
+
+    Read only from the CLI's own channels, never from conversation (`docs/evidence/sel165/record.md`):
+
+    * ``result.errors``: a `result` record's `errors` list. CLI 2.1.337 throws the breaker as an error, and a turn
+      that throws ends in the run's `result` record, subtype `error_during_execution`, carrying the message there.
+      A `result` record's `result` field is not read: it is the final assistant text, which may quote anything.
+    * ``stderr``: a line that is not stream-json, after the CLI's first record. The CLI's stderr is merged into the
+      log (`dispatch_worktree._run`); the plain lines before its first record are `_run`'s header and the launch
+      prompt it quotes, which are the dispatcher's.
+
+    A `user` record (a tool result, which holds whatever file or command output the session read) and an `assistant`
+    record (the model's text) are payload. SEL-110 read `stations.py`, which holds this text, and its finish was
+    recorded `classifier_breaker` from it. Control information is read from the producer's status channel only."""
+    seen_record = False
+    for ln in lines:
+        if not ln.strip() or ln.startswith("=== ") or ln.startswith("EXIT="):
+            continue
+        if not ln.startswith("{"):
+            if seen_record and CLASSIFIER_BREAKER_TEXT in ln:
+                return "stderr"
+            continue
+        try:
+            obj = json.loads(ln)
+        except json.JSONDecodeError:
+            # A line that opens like a record and is not one is neither a record nor stderr the CLI wrote whole.
+            continue
+        if not isinstance(obj, dict):
+            continue
+        seen_record = True
+        if obj.get("type") == "result":
+            errors = obj.get("errors")
+            if isinstance(errors, list) and any(CLASSIFIER_BREAKER_TEXT in str(e) for e in errors):
+                return "result.errors"
+    return None
 #: Station (a)'s refusal reasons, written on `dispatch_refused` (`seldon.core.dispatch.EVENT_REFUSED`).
 REFUSED_PREMISE_FALSE = "premise_false"
 REFUSED_ENVIRONMENT_IN_FLIGHT = "environment_in_flight"

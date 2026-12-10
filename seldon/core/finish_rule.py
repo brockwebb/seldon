@@ -9,7 +9,8 @@ tested here (`tests/test_finish_rule.py`), one test per outcome.
 The cascade, in its order (the first that holds decides):
 
 1. the graph could not be read: `database_unavailable` (AD-038-R2, R6);
-2. the classifier's breaker tripped on work that is not green: `classifier_breaker` (DISP-002);
+2. the classifier's breaker tripped on work that is not green: `classifier_breaker` (DISP-002), unless the session
+   was cut off by its transport, which is read first and gives `interrupted` as in 6 (SEL-165, AD-034-R21);
 3. the task ended under its session (a terminal state): `session_failed`, recording `task_terminal` (SEL-034);
 4. the dispatcher hard-stopped the session: `hard_stopped`, with the stops' reasons (SEL-042, AD-034-R25);
 5. the andon was pulled on the launch: `session_stopped`, with its reasons (SEL-065, AD-037-R25);
@@ -73,6 +74,20 @@ def is_green(exit_code, result_committed, gate: Optional[dict]) -> bool:
     return exit_code == 0 and bool(result_committed) and (gate or {}).get("verdict") == "pass"
 
 
+def _interrupted_outcome(facts: dict, record: dict) -> dict:
+    """`interrupted`, or `interrupted_thrice` once AD-034-R22's redrives came before it."""
+    outcome = INTERRUPTED if record["interruption"]["resumes_before"] < facts["max_resumes"] else INTERRUPTED_THRICE
+    return {"outcome": outcome, "record": {**record, "failure": outcome}}
+
+
+def _interrupted(facts: dict, interruption: Callable[[], Tuple[dict, bool]]) -> Optional[dict]:
+    """The interrupted outcome when the transport cut the session off, else None (SEL-165: read before a breaker)."""
+    reading, _worth = interruption()
+    if not reading["interrupted"]:
+        return None
+    return _interrupted_outcome(facts, {"interruption": reading})
+
+
 def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], andon: Callable[[], Iterable[dict]],
                     interruption: Callable[[], Tuple[dict, bool]],
                     usage_limit: Optional[Callable[[], Optional[dict]]] = None) -> dict:
@@ -94,7 +109,11 @@ def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], an
     if facts["database_failed"]:
         return {"outcome": DATABASE_UNAVAILABLE, "record": {}}
     if facts["breaker"] and not facts["green"]:
-        return {"outcome": CLASSIFIER_BREAKER, "record": {}}
+        # SEL-165 (filing dc4c5ad8; AD-034-R21): the transport is read before the breaker. A session the network cut
+        # off is `interrupted` and resumed whatever else its log holds; only a breaker with no transport evidence is
+        # a `line` stop for a person. Green work never reaches here (AD-034 ADDENDUM 02, unchanged).
+        cut_off = _interrupted(facts, interruption)
+        return cut_off or {"outcome": CLASSIFIER_BREAKER, "record": {}}
     if facts["graph_state"] in facts["terminal_states"]:
         return {"outcome": SESSION_FAILED, "record": {"task_terminal": facts["graph_state"]}}
     stops = list(hard_stops())
@@ -115,8 +134,7 @@ def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], an
         if worth:
             record["interruption"] = reading
         if reading["interrupted"]:
-            outcome = INTERRUPTED if reading["resumes_before"] < facts["max_resumes"] else INTERRUPTED_THRICE
-            return {"outcome": outcome, "record": {**record, "failure": outcome}}
+            return _interrupted_outcome(facts, record)
     if not facts["gate"]["passed"]:
         return {"outcome": STOP_GATE_UNPASSED, "record": record}
     if facts["exit_code"] != 0 or not facts["committed"] or facts["graph_state"] not in RUNNING_OR_DONE:

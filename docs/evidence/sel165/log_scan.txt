@@ -1,0 +1,17 @@
+aacps-ai-policy logs: 11 breaker-holding by record: {}
+ai-readiness-kg logs: 87 breaker-holding by record: {}
+critical-thinking-ai logs: 194 breaker-holding by record: {"('user', None)": 2}
+factory logs: 1553 breaker-holding by record: {"('user', None)": 5, "('assistant', None)": 1}
+hazbrief-mcp logs: 358 breaker-holding by record: {"('user', None)": 1}
+seldon logs: 466 breaker-holding by record: {"('user', None)": 77, "('assistant', None)": 4}
+squiddy logs: 171 breaker-holding by record: {}
+non-conversation records naming denial/Agent aborted: {"('result', 'success')": 1788, "('plain', None)": 5, "('system', 'permission_denied')": 11, "('system', 'task_notification')": 1}
+EXAMPLE aborted/denial ('result', 'success') /Users/brock/GitHub/aacps-ai-policy/logs/dispatch/2026-11-29_AP-11_aacps_ai_policys_four_open_filings_are_answered.log
+    {"duration_api_ms":263226,"stop_reason":"end_turn","session_id":"01392802-7087-4aee-b1e6-dd964abb9df0","total_cost_usd":1.8701652000000006,"usage":{"input_tokens":92,"cache_creation_input_tokens":90517,"cache_read_input_tokens":3575506,"output_tokens":21528,"output_tokens_details":{"thinking_tokens":4431},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":90517,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":1082,"cache_read_input_tokens":101395,"cache
+EXAMPLE aborted/denial ('plain', None) /Users/brock/GitHub/ai-readiness-kg/logs/dispatch/2026-10-02_evidence_map_record.log
+    - **Access denial vs absence (Q2).** The harness ran as one identified client with no login or cookies. Of 1,009 findings:
+
+EXAMPLE aborted/denial ('system', 'permission_denied') /Users/brock/GitHub/seldon/logs/dispatch/2026-10-19_DISP-001R_worktree_name_and_spend_floor.log
+    {"type":"system","subtype":"permission_denied","tool_name":"Bash","tool_use_id":"toolu_014HT9yCE1UsPsMz1zx9q3Gm","decision_reason_type":"classifier","decision_reason":"[Irreversible Local Destruction]","message":"Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Irreversible Local Destruction]. If you have other tasks that don't depend on this action, continue working on those. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* a
+EXAMPLE aborted/denial ('system', 'task_notification') /Users/brock/GitHub/seldon/logs/dispatch/2026-11-29_REVIEW-002_review_2864_changed_lines_of_seldon_code_merged_since_078b80d0.log
+    {"type":"system","subtype":"task_notification","task_id":"a278ff79cdc0983a8","run_id":"0mx1unu58-f3d5aad8","tool_use_id":"toolu_01FNKhKnCHtneYZvg4wUAwFE","status":"completed","output_file":"/private/tmp/claude-502/-Users-brock-GitHub-seldon--claude-worktrees-sparkling-mapping-flurry/caa14b31-5b53-4a19-8873-e9e152664801/tasks/a278ff79cdc0983a8.output","summary":"# Review: seldon worktree `sparkling-mapping-flurry`, delta `/tmp/qz_delta_b/part1.diff`\n\n**Suite and lint:** not run, as instructed (the calling session runs them). Only read-only probes were run, and they are quoted where used.\n\n*

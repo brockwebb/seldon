@@ -12,6 +12,8 @@ CLI's breaker text.
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from seldon.commands import dispatch_worktree as W
@@ -24,7 +26,10 @@ from tests.dispatch_scaffold import (
     NEO4J_DB, RESEARCH_YAML, add_task, git, make_project, register, run_cli, write_stub,
 )
 
-BREAKER = "Error: Agent aborted: too many classifier denials in headless mode"
+#: SEL-165: the CLI's own record of its breaker, the run's `result` with the thrown error in `errors` (CLI 2.1.337;
+#: docs/evidence/sel165/record.md). It was a plain stdout line, a form no recorded log holds.
+BREAKER = json.dumps({"type": "result", "subtype": "error_during_execution", "is_error": True,
+                      "errors": ["Agent aborted: too many classifier denials in headless mode"]})
 PARTS = "**Parts:** A 1.0.\n\n## Part A: the work\n\nAcceptance:\n- `check: test -f out/a.txt`\n"
 STEM = "disp002_breaker"
 DENIALS = ["blocked 0", "blocked 1", "blocked 2"]

@@ -122,9 +122,19 @@ def test_an_unreadable_graph_is_database_unavailable_before_anything_else():
 
 
 def test_a_breaker_trip_on_work_not_green_is_classifier_breaker():
+    """SEL-165: the transport is asked first (and only it); with no transport evidence the breaker decides."""
     r = Readers()
     assert r.classify(facts(breaker=True, gate=GATE_NOT_RUN, green=False))["outcome"] == FR.CLASSIFIER_BREAKER
-    assert r.asked == []
+    assert r.asked == ["interruption"]
+
+
+@pytest.mark.parametrize("resumes_before,outcome", [(0, FR.INTERRUPTED), (2, FR.INTERRUPTED_THRICE)])
+def test_a_breaker_trip_on_a_session_the_transport_cut_off_is_interrupted(resumes_before, outcome):
+    """SEL-165 (filing dc4c5ad8, AD-034-R21): the transport is read before the breaker, and R22's cap still holds."""
+    reading = {"interrupted": True, "evidence": ["retries_exhausted"], "resumes_before": resumes_before}
+    d = Readers(reading=reading, worth=True).classify(facts(breaker=True, gate=GATE_NOT_RUN, green=False,
+                                                            exit_code=1, committed=False))
+    assert d == {"outcome": outcome, "record": {"interruption": reading, "failure": outcome}}
 
 
 def test_a_breaker_trip_on_green_work_merges():

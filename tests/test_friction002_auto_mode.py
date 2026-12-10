@@ -10,6 +10,8 @@ redrive (AD-038-R2).
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 from click.testing import CliRunner
 
@@ -23,7 +25,10 @@ from tests.dispatch_scaffold import (
     RESEARCH_YAML, SELDON_REPO, add_task, make_project, register, run_cli, task_states, write_stub,
 )
 
-BREAKER = "Error: Agent aborted: too many classifier denials in headless mode"
+#: SEL-165: the CLI's own record of its breaker, the run's `result` with the thrown error in `errors` (CLI 2.1.337;
+#: docs/evidence/sel165/record.md). It was a plain stdout line, a form no recorded log holds.
+BREAKER = json.dumps({"type": "result", "subtype": "error_during_execution", "is_error": True,
+                      "errors": ["Agent aborted: too many classifier denials in headless mode"]})
 
 
 @pytest.fixture

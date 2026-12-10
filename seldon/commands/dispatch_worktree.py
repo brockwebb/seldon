@@ -1260,8 +1260,6 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     green = is_green(code, committed, gate)
     if classifier["breaker"] and green:
         finish["breaker"] = breaker_record(classifier["blocks"], classifier["reasons"])
-    elif classifier["breaker"]:
-        S._classifier_stop(project_dir, session_id, task_id, classifier)
     # SEL-205 (AD-041-R1, R8): which outcome this finish records is `finish_rule.classify_finish`, a rule over the
     # facts read above; the stops and the interruption reading are read only when the cascade reaches them, as before.
     # The cascade's order and each outcome's grounds (SEL-034, SEL-040, SEL-042, SEL-065, SEL-155, AD-035-R6) are in
@@ -1278,6 +1276,11 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                                         served=receipt.get("served")),
         interruption=lambda: _interruption_fact(project_dir, cfg, task_id, child, log_path, offset, code,
                                                 committed, gate))
+    if classifier["breaker"] and not green and decision["outcome"] not in (FR.INTERRUPTED, FR.INTERRUPTED_THRICE):
+        # SEL-165: the classifier's `line` stop is recorded once the rule has read the transport first, and not for a
+        # session the network cut off. Recorded before it, the stop excluded the session from `interruption.classify`
+        # (a stopped session is never interrupted), so a cut-off session could not be resumed.
+        S._classifier_stop(project_dir, session_id, task_id, classifier)
     if decision["outcome"] == FR.DATABASE_UNAVAILABLE:
         with lease_cm():
             _finish_unreadable(project_dir, config, driver, database, domain_config, session_id, cfg,

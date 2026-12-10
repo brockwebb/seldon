@@ -1,0 +1,14 @@
+aacps-ai-policy: classifier_block events 0; launches with three or more: 0
+ai-readiness-kg: classifier_block events 0; launches with three or more: 0
+critical-thinking-ai: classifier_block events 0; launches with three or more: 0
+factory: classifier_block events 0; launches with three or more: 0
+hazbrief-mcp: classifier_block events 0; launches with three or more: 0
+seldon: classifier_block events 12; launches with three or more: 2
+  launch 48f395a1 blocks 5 outcome merged exit 0 cli breaker record: None
+  launch 6ab6be91 blocks 3 outcome merged exit 0 cli breaker record: None
+  classifier_breaker 2026-10-19T16:51:24 task eadf9e03 exit 0 blocks 3 result_present True | segment 2026-10-19T14:13:37.120089Z (last header before the finish) | breaker text in {'user': 5} | new reader: None | transport:  retries_exhausted=False | log logs/dispatch/2026-10-19_DISP-001R_worktree_name_and_spend_floor.log
+  classifier_breaker 2026-10-20T00:52:32 task 881f8fce exit 0 blocks 5 result_present True | segment 2026-10-19T23:47:58.434670Z (last header before the finish) | breaker text in {'user': 14, 'assistant': 1} | new reader: None | transport:  retries_exhausted=False | log logs/dispatch/2026-10-19_DISP-002_breaker_does_not_veto_a_green_merge.log
+  classifier_breaker 2026-10-20T03:37:13 task 729a80ba exit 0 blocks 2 result_present True | segment 2026-10-20T02:43:59.904288Z (last header before the finish) | breaker text in {'user': 1} | new reader: None | transport:  retries_exhausted=False | log logs/dispatch/2026-10-19_STD-001R_tracked_dirs_everywhere.log
+  classifier_breaker 2026-11-24T21:16:27 task 8315cc7a exit 0 blocks 0 result_present True | segment 2026-11-24T20:14:32.786658Z (last header before the finish) | breaker text in {'user': 1} | new reader: None | transport:  retries_exhausted=False | log logs/dispatch/2026-11-24_SEL-045R_the_finished_gate_work_reaches_main_on_checks_the_stop_gate_reads.log
+  classifier_breaker 2026-12-03T11:37:39 task a11a308e exit 1 blocks 0 result_present False | segment 2026-12-03T10:11:34.843507Z (last header before the finish) | breaker text in {'user': 7} | new reader: None | transport: API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND) retries_exhausted=True | log logs/dispatch/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell.log
+squiddy: classifier_block events 0; launches with three or more: 0
