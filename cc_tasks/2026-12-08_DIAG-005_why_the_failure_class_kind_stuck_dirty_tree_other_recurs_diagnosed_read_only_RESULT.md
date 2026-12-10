@@ -227,3 +227,17 @@ refute it and the number to read afterwards. Both take this class's key, because
 FAC-367 step 5 carries such lines to the path's own key. Prior art for FAC-367 (failure bucketing, fingerprint
 grouping) is named from memory and marked "requires verification": this task's `Network: none` allowed no search,
 and FAC-367's first step is that read. A third filing was available and not used.
+
+## Checks
+
+Run on 2026-12-10 at 02:10Z from the worktree, with the evidence and this file committed:
+
+- `sh -c "ls cc_tasks/*DIAG-005_*_RESULT.md"`: exit 0.
+- `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`:
+  exit 0. The branch changes only `docs/evidence/diag005/` (24 files) and this file.
+- `coordinator_tick.py verify-diag … --home seldon --root /Users/brock/GitHub/factory`: exit 0, "2 new task(s): OK"
+  (SEL-212 at 300k, FAC-367 at 500k; SEL-176, FAC-330 and FAC-79 "filed by another session: not counted"), and
+  "1 cc_tasks/ file(s) changed: OK" (this file).
+
+No test suite was run: the branch holds no code. Neither fix has been built, so neither hypothesis has been tested;
+each task's replay is its first test.
