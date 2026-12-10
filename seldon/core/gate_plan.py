@@ -771,7 +771,9 @@ def _summary(commit: str, out: dict, event_id: str | None) -> dict:
     res = out["result"]
     return {"commit": commit, "tree": out["plan"]["tree"], "outcome": res["outcome"], "timed_out": res["timed_out"],
             "failed_files": list(res.get("failed_files") or []), "seconds": res["seconds"],
-            "tests_run": res.get("tests_run"), "gate_run": event_id, "run_id": res.get("run_id")}
+            "tests_run": res.get("tests_run"), "gate_run": event_id, "run_id": res.get("run_id"),
+            # SEL-154: a red that fails a bound in seconds follows the machine's load, so each run says what it was.
+            "load1_start": res.get("load1_start"), "load1_end": res.get("load1_end")}
 
 
 def absent_at(primary: Path, commit: str, files) -> list:

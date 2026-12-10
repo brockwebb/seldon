@@ -1,0 +1,10 @@
+START
+replay: 14 block(s) since 2026-12-01T00:00:00Z; 8 in the checkpoint; 6 to run; ceiling 600 s per run, 2 tries, wall 2900 s
+replay: 9/14 cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md -> ['branch', 'branch'] (records unshared); 889 s elapsed, ETA 4447 s
+replay: 10/14 cc_tasks/2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md -> ['branch', 'branch'] (records unshared); 929 s elapsed, ETA 1858 s
+replay: 11/14 cc_tasks/2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_suite_diagnosed_read_only.md -> ['flake', 'flake'] (records unshared); 1657 s elapsed, ETA 1657 s
+replay: 12/14 cc_tasks/2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test_session_takes_a_private_basetemp_and_removes_only_that.md -> ['flake', 'flake'] (records main); 1955 s elapsed, ETA 978 s
+replay: 13/14 cc_tasks/2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_of_other_work_as_a_class_named_once_in_configuration.md -> ['flake', 'flake'] (records unshared); 2273 s elapsed, ETA 455 s
+replay: 14/14 cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md -> ['flake', 'flake'] (records unshared); 2612 s elapsed, ETA 0 s
+
+EXIT=0

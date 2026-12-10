@@ -1,0 +1,29 @@
+event: amend
+id: seldon:AD-034-R42
+date: '2026-12-10'
+decided_by: cc:fa7e3217
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_40_a_red_merge_gate_runs_its_failed_files_alone_on_the_tip_and_on_the_base_and_is_classed_from_the_pair.md#AD-034-R42-SEL-214
+- cc_tasks/2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_files_alone_on_the_merged_tip_an.md
+- docs/evidence/red_run_alone/replay.md
+- docs/evidence/red_run_alone/observed.md
+reason: 'DIAG-006: 52 regate_red blocks classed from records only; a branch''s red in a file it did not change was unshared (SEL-168R, SEL-204), a timing flake looked like main''s red, and main''s red was found only via another task''s red. Replay over seldon''s 14 blocks since 2026-12-01: 11 ran, 11 of 11 gave the same result on two tries; 8 flakes (2 of them classed main by the records), 2 the branch''s (SEL-168R, SEL-204, classed unshared by the records), 1 past the 600 s ceiling; median pair 162 s against a quarter of the median red gate, 662 s.'
+amendment:
+  clause: How a red at the merge gate is classed where the project runs its failed files alone, and that a flake is re-gated
+  text: 'SEL-214 (AD-034 ADDENDUM 40, Amendment 40.1): where dispatch.gate.red_alone is declared, a red''s failed files run alone at the merged tip and at the base in throwaway checkouts before the block, and the class is read from the pair (branch, main, flake); the records'' class stands when the pair gives none; flake joins main and unshared as re-gated once main is green; a branch class from the pair is never re-gated.'
+changes:
+  statement: 'A red at the merge gate is classed when it blocks and recorded on the block (merge.red_class, merge.base, merge.gate.failed_files). From the records: branch (a failed test file is one the branch changed), main (every failed file failed in a recorded run on the base, in the red scheduled run the closure holds, or in another task''s gate in the same repository at most dispatch.red_shared_window_s before it, merge.main_red naming the first), unshared (failed files named, none the branch''s, not every one named elsewhere) or unclassed (no failed file named). Where the project declares dispatch.gate.red_alone, the failed files first run alone, once at the merged tip and once at the base, each in a throwaway checkout the round makes and removes and under red_alone.timeout_s, each a gate_run record at call site red_alone that is never merge evidence; the class is then read from the pair (merge.red_alone): branch when a file fails alone at the tip and passes alone at the base or the base does not hold it, main when it fails alone at both (the base run is the evidence and merge.main_red), flake when it passes alone at the tip (one gate_red_flake record per test file), and the records'' class stands when a run passes its ceiling, names none of its files, or cannot be checked out. A task whose newest finish is such a block classed main, unshared or flake is re-gated by the pass once main is green (a passing full gate at any call site, or a landed finish on one, after the block, of a commit holding the block''s base and on main, with no red scheduled run holding the closure), with one dispatch_main_red_regated record, and merges only on a gate that round runs; a task re-gated once on these grounds is never re-gated on them again, and branch and unclassed blocks wait for a person.'
+  consumer:
+  - cc_tasks/2026-11-29_SEL-065_seven_open_filings_about_the_dispatchers_launches_merges_and_stations_are_answered.md
+  - cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md
+  - cc_tasks/2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_files_alone_on_the_merged_tip_an.md
+  - seldon/core/gate_plan.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/gate.py
+  - seldon/core/dispatch.py
+  - tests/test_a_red_shared_with_main_is_mains_and_regates_by_code.py
+  - tests/test_a_red_merge_gate_runs_its_failed_files_alone_on_the_tip_and_on_the_base.py
+written_by: seldon decision 0.1.0
+provisional_id: a46fae6c3e89a16336b5cee160dadae8e539d39d276b3b3000f1d008e9d63902

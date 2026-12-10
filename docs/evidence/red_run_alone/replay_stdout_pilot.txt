@@ -1,0 +1,8 @@
+START
+replay: 14 block(s) since 2026-12-01T00:00:00Z; 0 in the checkpoint; 14 to run; ceiling 600 s per run, 2 tries, wall 5400 s
+replay: 1/14 cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file.md -> ['flake', 'flake'] (records unshared); 85 s elapsed, ETA 1100 s
+replay: 2/14 cc_tasks/2026-12-01_SEL-094_the_design_notes_and_addenda_whose_prior_art_verdict_is_fail_get_a_pas.md -> the red gate named no failed file: nothing runs (unclassed) (records unclassed); 85 s elapsed, ETA 508 s
+replay: 3/14 cc_tasks/2026-12-01_SEL-094_the_design_notes_and_addenda_whose_prior_art_verdict_is_fail_get_a_pas.md -> the red gate named no failed file: nothing runs (unclassed) (records unclassed); 85 s elapsed, ETA 310 s
+replay: pilot limit 3 reached
+
+EXIT=0

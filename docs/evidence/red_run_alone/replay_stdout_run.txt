@@ -1,0 +1,7 @@
+START
+replay: 14 block(s) since 2026-12-01T00:00:00Z; 3 in the checkpoint; 11 to run; ceiling 600 s per run, 2 tries, wall 5400 s
+replay: 4/14 cc_tasks/2026-12-02_SEL-099_ad_031_addendum_01_gets_a_passing_prior_art_verdict.md -> the red gate named no failed file: nothing runs (unclassed) (records unclassed); 0 s elapsed, ETA 0 s
+replay: 5/14 cc_tasks/2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource_tools.md -> [None, None] (records branch); 1211 s elapsed, ETA 5448 s
+replay: 6/14 cc_tasks/2026-12-04_SEL-145_dispatch_regate_reports_a_merge_that_changed_seldons_own_code_and_every_own_code_merge_route_is_tested.md -> ['flake', 'flake'] (records unshared); 1324 s elapsed, ETA 3532 s
+replay: 7/14 cc_tasks/2026-12-05_SEL-148_a_filing_that_quotes_a_plan_item_is_not_that_items_holder.md -> ['flake', 'flake'] (records main); 1424 s elapsed, ETA 2491 s
+replay: 8/14 cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only.md -> ['flake', 'flake'] (records unshared); 2095 s elapsed, ETA 2514 s
