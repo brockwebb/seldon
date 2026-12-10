@@ -260,3 +260,7 @@ Run from this worktree on the commit that holds the evidence and this file, 2026
   session: not counted"), and "1 cc_tasks/ file(s) changed: OK" (this file).
 
 No test suite was run: the branch holds no code.
+
+## Spend
+
+340,271 tokens at Part A's `part_complete` record (wall 1,605 s) against an estimate of 450k: 76 percent.
