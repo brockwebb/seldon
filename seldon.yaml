@@ -124,6 +124,9 @@ prior_art:
     # at the receipt's commit (`_verify_internal`), and a paragraph that held every term still does.
     default_include: ['docs/design/**', 'docs/research/**', 'docs/decisions/**', 'handoffs/**',
                       CLAUDE.md, DECISIONS_INHERITED.md, 'docs/*.md', 'docs/se/**', 'docs/requirements/**']
+    # AD-036-R48 (SEL-178R): the record tier, searched and printed beside the design tier, ranked on its own.
+    # First value from AD-036 ADDENDUM 26; measured in docs/evidence/sel178/after/after_built.json.
+    record_include: ['cc_tasks/**', 'docs/after_action/**', 'docs/evidence/**']
     suffixes: [.md, .markdown, .txt, .yaml, .yml]
     # How many hits a printed receipt cites per repository, and R5's "top 20".
     top_n: 20

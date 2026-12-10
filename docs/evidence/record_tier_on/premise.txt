@@ -1,0 +1,18 @@
+$ grep -q "record_include" /Users/brock/.seldon/releases/current/seldon/core/prior_art.py; echo "exit=$?"
+exit=0
+$ readlink /Users/brock/.seldon/releases/current
+6b9491d7ac9e942c813c8e5005c49f676628cec9
+$ grep -n "record_include" /Users/brock/.seldon/releases/current/seldon/core/prior_art.py
+204:    #: AD-036-R48 (SEL-178R): `prior_art.internal.record_include`, the record tier's globs (task RESULTs, after-action
+206:    record_include: Optional[tuple] = None
+207:    #: AD-036-R48: the record tier's roots: every design-tier root, by the same name and path, with `record_include`
+208:    #: in place of its own include. Empty when `record_include` is None.
+407:    record_include = _record_include(internal, where)
+408:    record_roots = (tuple(Root(name=r.name, path=r.path, include=record_include) for r in roots)
+409:                    if record_include is not None else ())
+423:                    record_include=record_include, record_roots=record_roots)
+428:RECORD_INCLUDE_KEY = "record_include"
+436:def _record_include(internal: dict, where: str) -> Optional[tuple]:
+437:    """`prior_art.internal.record_include` as a tuple of globs, or None when the key is absent.
+927:        PriorArtError: `tier` is the record tier and the project sets no `record_include`.
+checked 2026-12-10T04:15:44Z
