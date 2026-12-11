@@ -188,6 +188,9 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
 - **9. Eligibility** (about 97 s). Move `evaluate`'s git reads (c1 `is_tracked`, c11, c12) to the pass, so that
   `evaluate` takes them as facts. Tests: `test_dispatch_launch.py` numbers 3, 13, 14 and 17, and the
   `parse_concurrency` test in `test_dispatch_parallel.py`.
+  - **Refuted, not built (SEL-227, measured; docs/evidence/seam9_eligibility/prediction.md).** The reads it would move
+    are 18 git calls and 0.46 s alone across the five tests (30.75 call-seconds), under 2 s at any measured gate load,
+    against a 10 s bound. The 97 s was the tests' whole gate time, not the reads'.
 - **10. Reconcile** (about 61 s). Turn `core/reconcile.py:classify` into a pure function of entries, texts and the
   time. Tests: numbers 28, 30, 31, 32 and 35 of `classification_launch.md`.
 - **11. Standing conditions and pass entry** (about 45 s). Make `_stop_already_observed`,
