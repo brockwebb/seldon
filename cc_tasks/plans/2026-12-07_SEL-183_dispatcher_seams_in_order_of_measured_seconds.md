@@ -181,6 +181,7 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
   records. Tests that are not about opt-in get a stand-in register.
 - **Hypothesis.** **2 s per read avoided**. The seam counts the reads in a whole-suite run before predicting a total.
 - **Refuted if** fewer than 100 reads happen in a suite run (under 200 s).
+- **Refuted, not built (SEL-219, measured; docs/evidence/seam8_register_read/prediction.md).** 99 register reads in one whole-suite run, under the plan's 100; 668.8 s at load 45 to 65, 2.8 to 4.0 s a read alone. The cost is in the read itself (1,172 yaml.safe_load calls for 586 register files), not in reading it again.
 
 ### 9. to 12. The rest, by measured gate seconds (SEL-172)
 
