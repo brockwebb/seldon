@@ -1,0 +1,45 @@
+AR-005 finish at 2026-12-10T18:59:57.273523Z (store line 51109): outcome merge_blocked / ungated
+  recorded stop_gate: verdict pass, checks_run 0, checks_evidential 0
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> None
+  task file on main: no check: line under any Part
+AR-006 finish at 2026-12-10T20:42:18.555077Z (store line 51533): outcome session_failed
+  recorded stop_gate: verdict None, checks_run None, checks_evidential None
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> None
+  task file on main: no check: line under any Part
+AR-006 finish at 2026-12-11T00:11:51.324996Z (store line 51555): outcome merge_blocked / ungated
+  recorded stop_gate: verdict pass, checks_run 0, checks_evidential 0
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> None
+  task file on main: no check: line under any Part
+AR-007 finish at 2026-12-11T15:43:40.219115Z (store line 51983): outcome merge_blocked / ungated
+  recorded stop_gate: verdict pass, checks_run 0, checks_evidential 0
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> None
+  task file on main: no check: line under any Part
+AR-008 finish at 2026-12-11T18:23:28.504303Z (store line 52395): outcome merge_blocked / spec_modified
+  recorded stop_gate: verdict pass, checks_run 5, checks_evidential 1
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> {'source': 'stop_gate', 'checks_run': 5, 'checks_evidential': 1, 'event_id': '8a1fea3f-f277-4980-9428-5f88774f4965'}
+  Part A check `test -f demo/2026-12-11/run_all_output_2026-12-11.txt` -> evidential_check False
+  Part A check `/opt/anaconda3/bin/python -m pytest tests/test_traffic_summary.py tests/test_spot_scan.py -q` -> evidential_check True
+  Part B check `test -f demo/2026-12-11/all_agencies_2026-12-11.md` -> evidential_check False
+  Part B check `test -f demo/2026-12-11/all_agencies_2026-12-11.json` -> evidential_check False
+  Part B check `test -f demo/2026-12-11/run_census.sh` -> evidential_check False
+AR-009 finish at 2026-12-11T19:25:36.408656Z (store line 52840): outcome merge_blocked / ungated
+  recorded stop_gate: verdict pass, checks_run 3, checks_evidential 0
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> None
+  Part A check `grep -q gate_command seldon.yaml` -> evidential_check False
+  Part A check `test -f docs/adopt/writing_a_task_file.md` -> evidential_check False
+  Part B check `test -f docs/evidence/ar009/landed.md` -> evidential_check False
+AR-010 finish at 2026-12-11T18:55:13.997811Z (store line 52826): outcome merged
+  recorded stop_gate: verdict pass, checks_run 6, checks_evidential 1
+  gate_evidence(recorded finish, no regate, no record, no gate run) -> {'source': 'stop_gate', 'checks_run': 6, 'checks_evidential': 1, 'event_id': '57a17034-4c05-43f7-b086-f78094541033'}
+  Part A check `test -f demo/2026-12-11/run_census.sh` -> evidential_check False
+  Part A check `test -f demo/2026-12-11/all_agencies_2026-12-11.md` -> evidential_check False
+  Part A check `test -f scripts/traffic_summary.py` -> evidential_check False
+  Part A check `git diff --quiet main -- cc_tasks/2026-12-11_AR-008_all_sixteen_run_again_today_with_the_corrected_check.md` -> evidential_check False
+  Part A check `/opt/anaconda3/bin/python -m pytest tests/test_traffic_summary.py -q` -> evidential_check True
+  Part B check `test -f docs/evidence/ar010/landed.md` -> evidential_check False
+seldon.yaml on main: no gate_command and no gate_record line
+seldon.yaml on worktree-virtual-zooming-harp: gate_command: bash scripts/seed_worktree_from_primary.sh && make gate-task
+on worktree-virtual-zooming-harp: tests/test_merge_gate_declared.py present
+a check that was not written: `pytest tests/test_merge_gate_declared.py` -> evidential_check True
+a check that was not written: `make gate-task` -> evidential_check False
+a check that was not written: `bash scripts/seed_worktree_from_primary.sh && make gate-task` -> evidential_check False
