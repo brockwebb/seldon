@@ -1,3 +1,4 @@
+seq: 593
 event: accept
 id: seldon:AD-036-R62
 date: '2026-12-12'
@@ -43,3 +44,5 @@ consumer:
 - cc_tasks/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.md
 written_by: seldon decision 0.1.0
 provisional_id: 37138cd772d9e22e9599149fd59be473dbd7ac7e59333b9cbd5e0d1a45841549
+prev_hash: 5eed57b82def7113b3140dd2cfa3835960426a587a3fa080a393aa81742d06a7
+record_hash: 5230c258b0b88ec202fac8ce658b657cdeeef3da23bfaf197c6171bb686b55af
