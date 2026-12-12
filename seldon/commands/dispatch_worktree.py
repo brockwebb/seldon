@@ -3117,9 +3117,13 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
     the primary's task file and store. None when the task declares no `**Parts:**` header, or one that does not parse
     (registration refuses that since SEL-011; the rule does not guess at it), so nothing changes for such a task.
 
-    A branch counts as landed when it still exists and `git merge-base --is-ancestor <branch> <main>` holds; a branch
-    the sweep deleted is read by its launch's finish outcome instead (`stations.LANDED_OUTCOMES`)."""
+    A branch counts as landed when it still exists and `git merge-base --is-ancestor <branch> <main>` holds, or, SEL-233
+    (AD-034 ADDENDUM 42, answering factory filing b155487f), when every commit of it has its patch on main by
+    `completion_gate.branch_on_main` (`git cherry`): a resume that cherry-picked a cut-off launch's commits landed that
+    launch's Part, as R41 already reads it (SEL-135: one "landed on main" definition). A branch the sweep deleted is
+    read by its launch's finish outcome instead (`stations.LANDED_OUTCOMES`)."""
     from seldon.core import stations as QS
+    from seldon.core.completion_gate import branch_on_main
     from seldon.core.events import read_events
     task_path = Path(project_dir) / finish["source_file"]
     if not task_path.is_file():
@@ -3132,7 +3136,11 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
     def contained(branch: str) -> bool:
         if WT.git(project_dir, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode != 0:
             return False
-        return WT.git(project_dir, "merge-base", "--is-ancestor", f"refs/heads/{branch}", main).returncode == 0
+        if WT.git(project_dir, "merge-base", "--is-ancestor", f"refs/heads/{branch}", main).returncode == 0:
+            return True
+        # SEL-233: not an ancestor, so read patch equivalence; any `+` commit (no patch on main) keeps the Part out.
+        on_main, _unmerged, _why = branch_on_main(Path(project_dir), main, branch)
+        return on_main
 
     return QS.parts_in_merge(read_events(project_dir), finish["task_id"], finish.get("child_session_id"),
                              parsed["parts"], contained, branch=finish.get("branch"))
