@@ -1,3 +1,4 @@
+seq: 597
 event: amend
 id: seldon:AD-034-R41
 date: '2026-12-12'
@@ -11,3 +12,5 @@ amendment:
   text: 'An earlier launch''s branch is contained in main when it still resolves and either git merge-base --is-ancestor holds or every commit of main..branch has its patch on main (completion_gate.branch_on_main: git cherry prints no + line); a branch with any commit not on main, a branch that no longer resolves, or a failing git cherry is not contained (AD-034 ADDENDUM 42, amendment 42.1).'
 written_by: seldon decision 0.1.0
 provisional_id: e82bec3bbadc68b945436e129d1cba43f5f2c951a40fcd800fbcb58dbb6aace6
+prev_hash: e0e9881900b276c6ecc6dbc96c6e32ec50a802f90d5ab3c0237e157e914f376b
+record_hash: c895c81180d7bd9a249fc5adfb3cb1edc65b868de0e171d7d648d026784938ba
