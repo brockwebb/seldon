@@ -117,7 +117,23 @@ def questions(project_dir: Path, project_config: dict, kit: dict, kit_dir: Path 
         qs.append(("branch", "branch a pass may dispatch on", current_branch(project_dir) or "main"))
     if "launchd_label" not in have:
         qs.append(("launchd_label", "launchd label", default_label(project_config, project_dir)))
+    if not D.has_merge_gate(have):
+        # SEL-232 (AD-034-R67, factory filing `c9b931e4`, SEL-152's ruled design): the gate is asked like the other
+        # keys, with "none" an explicit answer the block's comment records, so no project arrives at the one state
+        # where a finish with no evidence check cannot merge without having said so.
+        qs.append(("gate_command", "merge gate command (the project's test suite, run when a finish has no evidence "
+                                   f"check), or '{NO_GATE_ANSWER}': with none, such a finish is blocked `ungated`",
+                   NO_GATE_ANSWER))
     return qs
+
+
+#: SEL-232: the answer to the gate question that declares no gate yet. Recorded by a comment in the block
+#: (`NO_GATE_NOTE`), never as a `gate_command` value.
+NO_GATE_ANSWER = "none"
+#: The comment that records the answer, and the pattern that finds it so a second adoption does not write it again.
+NO_GATE_NOTE = ("gate_command: none, the answer at adoption. With neither gate_command nor gate_record, a finish "
+                "whose Stop gate ran no evidence check is blocked `ungated` (AD-034-R26, R67).")
+NO_GATE_NOTE_RE = re.compile(r"^\s*#\s*gate_command: none, the answer at adoption", re.MULTILINE)
 
 
 def plan(project_dir: Path, project_config: dict, answers: dict, kit: dict) -> dict:
@@ -144,12 +160,17 @@ def plan(project_dir: Path, project_config: dict, answers: dict, kit: dict) -> d
         add["candidacy_headers"] = list(D.MINIMUM_HEADERS)
     if "ooda_grace_s" not in have:
         add["ooda_grace_s"] = answers.get("ooda_grace_s", D.OODA_GRACE_S_DEFAULT)
-    if "gate_command" not in have and answers.get("gate_command"):
-        add["gate_command"] = answers["gate_command"]
+    gate_answer = str(answers.get("gate_command") or "").strip()
+    no_gate = False
+    if "gate_command" not in have and gate_answer:
+        if gate_answer.lower() == NO_GATE_ANSWER:
+            no_gate = not D.has_merge_gate(have)
+        else:
+            add["gate_command"] = gate_answer
     have_jobs = ((project_config.get("jobs") or {}).get("dispatch") or {})
     kit_jobs = ((kit.get("jobs") or {}).get("dispatch") or {})
     jobs = {k: kit_jobs[k] for k in JOB_KEYS if k not in have_jobs and k in kit_jobs}
-    return {"dispatch": add, "jobs_dispatch": jobs}
+    return {"dispatch": add, "jobs_dispatch": jobs, "no_gate": no_gate}
 
 
 #: One comment per key the block is written with, so the file an operator reads carries each reason (the rule every
@@ -285,7 +306,11 @@ def adoption(project_dir: Path, answers: dict, kit_dir: Path = KIT_DIR) -> dict:
     config = yaml.safe_load(text) or {}
     kit = kit_config(kit_dir)
     added = plan(project_dir, config, answers, kit)
-    new_text = insert_into_block(text, ("dispatch",), render_lines(added["dispatch"], "  "))
+    lines = render_lines(added["dispatch"], "  ")
+    if added["no_gate"] and not NO_GATE_NOTE_RE.search(text):
+        # SEL-232: "none" is recorded once, in the block, where the next reader of the file meets it.
+        lines.append(f"  # {NO_GATE_NOTE}")
+    new_text = insert_into_block(text, ("dispatch",), lines)
     new_text = insert_into_block(new_text, ("jobs", "dispatch"), render_lines(added["jobs_dispatch"], "    "))
     try:
         new_config = yaml.safe_load(new_text) or {}

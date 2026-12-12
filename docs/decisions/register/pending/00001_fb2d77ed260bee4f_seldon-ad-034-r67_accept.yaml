@@ -1,0 +1,47 @@
+event: accept
+id: seldon:AD-034-R67
+date: '2026-12-12'
+decided_by: cc:d427813d
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_41_a_project_with_no_merge_gate_is_told_before_a_session_is_spent.md
+- docs/evidence/no_merge_gate_notice/replay.md
+reason: 'SEL-232 Part A step 5: SEL-152''s ruled design for factory filing c9b931e4 plus DIAG-009 conditions 2-4; replay 4/4 class notices, 0/4 on the gated branch, hypothesis 2 held; a sensor, FRICTION-002 and AD-034-R26 stand'
+kind: decision
+status: accepted
+statement: A project whose main declares neither dispatch.gate_command nor gate_record is told so in one line at adoption, at --enable, in seldon go and at a registration whose checks hold no merge evidence (recorded as merge_gate_notice), and an ungated refusal and its hold say what the Stop gate ran and what clears it; nothing is refused and evidence is unchanged.
+source:
+  path: docs/design/AD-034_ADDENDUM_41_a_project_with_no_merge_gate_is_told_before_a_session_is_spent.md
+  lines:
+  - 68
+  - 87
+  sha256: 2398047646a0582e7f1d9148f7e79189712d26dfb2aec2804058630a99a425d9
+  text: |
+    - **AD-034-R67. A project with no merge gate is told so before a session is spent, and an `ungated` refusal says
+      what ran and what clears it.** When main's `dispatch` block declares neither `gate_command` nor `gate_record`,
+      seldon says so in one line, beginning `no merge gate:`, in four places. The line names what will be blocked
+      (`ungated`, AD-034-R26) and what clears it.
+      1. `dispatch adopt` and `project new --dispatch [--enable]`. Adoption asks `gate_command`; "none" is an explicit
+         answer, which the block's comment records.
+      2. `seldon go`, as a Gate warning, while `dispatch.enabled` is true.
+      3. A task's registration, when dispatch is enabled and none of the task's checks is merge evidence by
+         `evidential_check` with the project's templates. Filings and hand-launched tasks are excluded. The notice is
+         recorded on the task's `artifact_created` as `merge_gate_notice`.
+      4. An `ungated` refusal. Its words say whether the Stop gate ran no check, ran checks none of which begins with an
+         evidence command (giving the count and naming the evidence commands), or ran evidence checks that the round did
+         not take. The hold for a block whose finish records merge reason `ungated` names a gate on main, or a task that
+         carries the kept branch with an evidence check, and never a redrive alone.
+
+      Nothing is refused for a missing gate. What counts as evidence is unchanged. A branch's own `seldon.yaml` never
+      supplies the gate its merge runs. **The number that shows this worked:** `ungated` finishes in any registered
+      project whose task's registration recorded no notice. It is read from the event stores by
+      `docs/evidence/no_merge_gate_notice/tools/monitor.py`. Expected: zero from the day this lands. The baseline, all
+      before it, is 9 of 9.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_41_a_project_with_no_merge_gate_is_told_before_a_session_is_spent.md
+  anchor: AD-034-R67
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: fb2d77ed260bee4fba60e395d96ae62ff60720291d10cbe32c636ae3838c65c5

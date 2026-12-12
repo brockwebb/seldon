@@ -1754,6 +1754,55 @@ def evidential_check(command: str, templates=None, cwd: Path | None = None, env_
     return _argv_evidential(argv, templates)
 
 
+def ungated_why(stop_gate: dict, templates) -> str:
+    """SEL-232 Part B (AD-034-R67): the `why` of an `ungated` block, from the finish's Stop gate reading
+    (`checks_run`, `checks_evidential`) and the project's evidence command templates.
+
+    The text before this dated from SEL-042, when any check counted, and said "no Stop gate check ran" beside
+    `checks_run: 3` (ai-readiness-kg AR-009, DIAG-009 condition 3); AR-006's RESULT and AR-009's task read the rule from
+    it as "no `check:` line". The words now differ by what ran, so neither can be produced for the other finish: no
+    check ran; checks ran and none begins with an evidence command; or evidence checks ran and the round did not take
+    them (a deferred full gate, main red, an R42 re-merge, an unrecordable reading)."""
+    cmds = D.evidence_commands_words(templates)
+    run = int(stop_gate.get("checks_run") or 0)
+    evidential = int(stop_gate.get("checks_evidential", run) or 0)
+    tail = (f"no re-gate ran and no pass record is declared, and the project declares no `dispatch.gate_command` to "
+            f"run. What clears it: a check that begins with an evidence command ({cmds}; "
+            f"`dispatch.evidence_commands`), or `dispatch.gate_command` declared on main")
+    if run == 0:
+        return f"no Stop gate check ran, {tail}"
+    if evidential == 0:
+        return (f"the Stop gate ran {run} check(s) and none begins with an evidence command ({cmds}; "
+                f"`dispatch.evidence_commands`), so none is merge evidence; {tail}")
+    return (f"the Stop gate ran {run} check(s), {evidential} evidence check(s) among them, and this round did not take "
+            f"them as evidence; {tail}")
+
+
+def merge_gate_notice(text: str, block: dict, cwd: Path | None = None) -> str | None:
+    """SEL-232 Part A (AD-034-R67): the notice a registration prints and records when the task will be blocked
+    `ungated` at its merge, or None. Said when `block` (main's `dispatch` block, loaded) is enabled, declares neither
+    `gate_command` nor `gate_record`, and none of the task's checks (`task_checks`) is merge evidence by
+    `evidential_check` with the project's templates: one definition of evidence, read here and at the finish.
+
+    A sensor, not a gate: it refuses nothing (FRICTION-002; a task may properly have no pytest check). Said before the
+    session is spent rather than after its merge is refused (Shore 2004, "Fail Fast"; requires verification, not
+    held). `cwd` is the tree a `dotenv run` check's file would be read in."""
+    if not (block or {}).get("enabled") or D.has_merge_gate(block):
+        return None
+    templates = block.get(D.EVIDENCE_COMMANDS_KEY)
+    env_names = block.get(D.EVIDENCE_ENV_NAMES_KEY)
+    checks = [cmd for _part, cmd in task_checks(text)]
+    if any(evidential_check(cmd, templates, cwd=cwd, env_names=env_names) for cmd in checks):
+        return None
+    cmds = D.evidence_commands_words(templates)
+    ran = (f"none of its {len(checks)} check(s) begins with an evidence command ({cmds}; "
+           f"`dispatch.evidence_commands`)" if checks else "it has no `check:` line")
+    return (f"{D.NO_MERGE_GATE_PREFIX} this project dispatches with neither `dispatch.gate_command` nor "
+            f"`dispatch.gate_record` on main, and {ran}, so its finish will be blocked `ungated` and will not merge "
+            f"(AD-034-R26). Add a check that begins with {cmds} (`check: {cmds.split('`')[1]} tests/...`), or declare "
+            f"`dispatch.gate_command` on main. Nothing is refused (AD-034-R67).")
+
+
 def _holds_in_order(template: tuple, words: tuple) -> bool:
     """`words` appear in `template` as a contiguous run (`("seldon", "gate", "run")` in `("uv", "run", "seldon", ...)`)."""
     n = len(words)
@@ -2498,10 +2547,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             evidence = None
         if evidence is None:
             if not cfg.get("gate_command"):
+                # SEL-232 Part B (AD-034-R67): the words say what the Stop gate ran, read from the finish.
                 return blocked(UNGATED, [], attempt=attempt,
                                why=(f"{unrecordable}; " if unrecordable else "")
-                               + "no Stop gate check ran, no re-gate ran and no pass record is declared, and the "
-                                 "project declares no `dispatch.gate_command` to run")
+                               + ungated_why(finish.get("stop_gate") or {}, cfg.get(D.EVIDENCE_COMMANDS_KEY)))
             gate = _gate(project_dir, cfg, wt, stem, call_site="merge_gate", base=main_sha,
                          task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked, closure=red,
                          lane=is_lane, full=owes_full)

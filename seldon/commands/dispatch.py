@@ -1564,7 +1564,8 @@ def dispatch_adopt(project, standing_band_ref, branch, launchd_label, gate_comma
         kit = A.kit_config()
     except (OSError, yaml.YAMLError, A.AdoptError) as exc:
         raise click.ClickException(str(exc))
-    given = {"standing_band_ref": standing_band_ref, "branch": branch, "launchd_label": launchd_label}
+    given = {"standing_band_ref": standing_band_ref, "branch": branch, "launchd_label": launchd_label,
+             "gate_command": gate_command}
     answers = {}
     for key, prompt, default in A.questions(project_dir, config, kit):
         if given.get(key):
@@ -1582,6 +1583,10 @@ def dispatch_adopt(project, standing_band_ref, branch, launchd_label, gate_comma
     except A.AdoptError as exc:
         raise click.ClickException(str(exc))
     added = out["added"]
+    # SEL-232 (AD-034-R67): a block with no merge gate is said here, in one line, before any task is written for it.
+    no_gate = D.no_merge_gate_line(out["block"])
+    if no_gate:
+        click.echo(no_gate)
     if not (out["seldon_yaml"] or out["plist"] or out["gitignore_add"]):
         click.echo(f"adopt: {project_dir} already carries the dispatch block, the log caps, the ignores and its plist")
         return
@@ -3082,9 +3087,15 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
     from seldon.core import lane as LN
     lane = cfg.get(LN.LANE_KEY)
     landed = _landed_by(driver, database, [t for t, _ in rings])
+    # SEL-232 Part B (AD-034-R67): the merge's own reason, from the finish that set each block; the stored block reason
+    # carries the outcome and not this, so an `ungated` hold could not be told from a conflict.
+    from seldon.core.events import read_events
+    merge_reasons = D.finish_merge_reasons(read_events(project_dir), [t for t, _ in rings]) if rings else {}
     for task_id, age in rings:
         row, entry = blocked[task_id], state[task_id]
-        remedy = D.held_remedy(task_id, row.get("reason"), row.get("source_file"))
+        remedy = D.held_remedy(task_id, row.get("reason"), row.get("source_file"),
+                               merge_reason=merge_reasons.get(task_id),
+                               evidence_commands=cfg.get(D.EVIDENCE_COMMANDS_KEY))
         # SEL-142 Part B (factory filing 4584424b item 3): a blocked task that a registered open task lands (a `lands`
         # edge) waits on that task, which launches first (AD-034 ADDENDUM 30), not on a person. Its ring names the
         # replay, is the coordinator's, and is not sent to the operator; a redrive is what the replay says would block
@@ -3110,6 +3121,8 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
                    "reason": row.get("reason"), "blocked_at": entry["blocked_at"], "age_s": int(age),
                    "ring": entry["rings"], "remedy": remedy, "owner": owner,
                    "held_alarm_after_s": after_s, "held_repeat_s": repeat_s}
+        if merge_reasons.get(task_id):
+            payload["merge_reason"] = merge_reasons[task_id]
         if owner == D.HELD_OWNER_COORDINATOR:
             payload.update(escalated=escalated, escalate_ring=escalate)
         if landers:

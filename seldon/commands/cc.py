@@ -1398,7 +1398,9 @@ _REGISTRATION_OWNED_PROPERTIES = frozenset({
     "artifact_id", "state", "authority", "created_by", "created_at", "updated_at",
     # SEL-225: the author's Spend, the class median and the departure (`reference_class.registration_spend`).
     "spend_estimate", "spend_class", "spend_class_median", "spend_class_n", "spend_class_stored", "spend_departure",
-    "spend_class_error"})
+    "spend_class_error",
+    # SEL-232: the merge gate notice (AD-034-R67, `_merge_gate_notice`).
+    "merge_gate_notice"})
 
 
 def register_task_file(
@@ -1715,6 +1717,12 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     # constants). A filing carries no Spend to compare and launches nothing.
     from seldon.core import reference_class as _RC
     spend_props = {} if is_filing else _RC.registration_spend(text, rel_path, config)
+    # SEL-232 Part A (AD-034-R67, factory filing `c9b931e4`): a task that will be blocked `ungated` at its merge is told
+    # so now, at zero tokens, and the notice is recorded on its `artifact_created`. Refuses nothing (FRICTION-002).
+    gate_notice = (None if is_filing or kind_props.get("dispatch_mode") == _D.DISPATCH_HAND
+                   else _merge_gate_notice(text, project_dir, config))
+    if gate_notice:
+        spend_props = {**spend_props, _D.MERGE_GATE_NOTICE_PROPERTY: gate_notice}
 
     name = _name_from_filepath(rel_path)
     if description is None:
@@ -1828,6 +1836,8 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     spend_line = _RC.registration_line(spend_props)
     if spend_line:
         say(f"  {spend_line}")
+    if gate_notice:
+        say(f"  {gate_notice}")
     after_edges = write_after_edges(
         project_dir=project_dir, driver=driver, database=database,
         domain_config=domain_config, session_id=session_id,
@@ -1932,6 +1942,33 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
             "verified_at_registration": [{"note": n, "verdict": v["verdict"], "sha256": v["sha256"]}
                                          for n, v in verified_now],
             "refiles": [h.artifact_id for h in refiled], "name_warning": name_warning}
+
+
+def _merge_gate_notice(text: str, project_dir: Path, config: dict) -> str | None:
+    """SEL-232 Part A: `dispatch_worktree.merge_gate_notice` against the `dispatch` block the merge round will read:
+    the primary checkout's (`worktree.anchor`), never a branch's own, so a registration from a worktree whose
+    `seldon.yaml` declares a gate main lacks is still told (AD-034-R26: main's block is the authority). No block, no
+    notice. A block that does not load refuses here with its reason, as the dispatcher's static checks would."""
+    import copy
+
+    import yaml
+
+    from seldon.commands import dispatch_worktree as W
+    from seldon.core import dispatch as D
+    from seldon.core import worktree as WT
+    root = WT.anchor(Path(project_dir).resolve())
+    if root != Path(project_dir).resolve():
+        main_yaml = root / "seldon.yaml"
+        config = (yaml.safe_load(main_yaml.read_text(encoding="utf-8")) or {}) if main_yaml.is_file() else {}
+    if not (config or {}).get("dispatch"):
+        return None
+    try:
+        # A copy: the loader normalises the block in place, and registration reads `config` as written.
+        block = D.load_dispatch_config(root, copy.deepcopy(config))
+    except D.DispatchConfigError as exc:
+        raise ValueError(f"the dispatch block does not load, so the merge gate notice (AD-034-R67) cannot be read: "
+                         f"{exc}") from exc
+    return W.merge_gate_notice(text, block, cwd=Path(project_dir))
 
 
 def stem_room_warning(project_dir: Path, config: dict, stem: str) -> str | None:

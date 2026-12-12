@@ -2471,13 +2471,76 @@ def advance_held(previous: dict, blocked: dict, now: datetime, after_s: float, r
 BLOCK_REASON_MERGED_LEGACY = "merged, "
 
 
-def held_remedy(task_id: str, reason: str | None, source_file: str | None = None) -> str:
+#: SEL-232 (AD-034-R67, factory filing `c9b931e4`): the first words of the line that says a project dispatches with no
+#: merge gate, wherever it is said (adoption, `--enable`, `seldon go`, a registration's notice), so a reader can find
+#: every one of them by the same words.
+NO_MERGE_GATE_PREFIX = "no merge gate:"
+#: SEL-232: the property, on the task's `artifact_created`, that records the notice its registration printed. It is
+#: what AD-034-R67's monitoring number reads: an `ungated` finish whose task's registration recorded none.
+MERGE_GATE_NOTICE_PROPERTY = "merge_gate_notice"
+#: The merge reason the round records when nothing is evidence and main declares no gate
+#: (`dispatch_worktree.UNGATED`, repeated here so this module, which that one imports, need not import it back).
+MERGE_REASON_UNGATED = "ungated"
+
+
+def has_merge_gate(block: dict) -> bool:
+    """SEL-232: whether main's `dispatch` block declares a merge gate, `gate_command` or `gate_record`: the two keys
+    whose absence makes a finish with no evidence check blocked `ungated` (AD-034-R26), read where the merge round
+    reads them."""
+    return bool((block or {}).get("gate_command")) or bool((block or {}).get("gate_record"))
+
+
+def evidence_commands_words(templates) -> str:
+    """The project's evidence command templates as a reader writes them: "`pytest`", "`uv run pytest` or `seldon gate
+    run`". `templates` as `load_evidence_commands` returns them; None is the default."""
+    templates = DEFAULT_EVIDENCE_COMMANDS if templates is None else templates
+    words = [f"`{' '.join(t)}`" for t in templates]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" or {words[-1]}"
+
+
+def no_merge_gate_line(block: dict) -> str | None:
+    """SEL-232 (AD-034-R67): the one line adoption and `--enable` print, and `seldon go` warns with, when `block`
+    declares neither `gate_command` nor `gate_record`; None when it declares either. It names what will be blocked and
+    what clears it, so it is enough to act on (RFC 9457 section 3.1.4, `detail`: "focused on helping the client
+    correct the problem"; requires verification, not held). It refuses nothing (FRICTION-002)."""
+    if has_merge_gate(block):
+        return None
+    cmds = evidence_commands_words((block or {}).get(EVIDENCE_COMMANDS_KEY))
+    return (f"{NO_MERGE_GATE_PREFIX} this project declares neither `dispatch.gate_command` nor `dispatch.gate_record`, "
+            f"so a finish whose Stop gate ran no check beginning with an evidence command ({cmds}) is blocked "
+            f"`ungated` and does not merge (AD-034-R26). What clears it: declare `dispatch.gate_command` (the "
+            f"project's test suite) on main, or give each task a check that begins with {cmds}.")
+
+
+def finish_merge_reasons(events: list, task_ids) -> dict:
+    """SEL-232 Part B: `{task_id: merge reason or None}`, from each task's last `dispatch_finished`. The block reason
+    the graph stores (`commands.dispatch.block_reason`) carries the finish's outcome and not its merge reason, so a
+    hold reads the reason from the finish that set the block. A task with no finish in `events` is absent."""
+    want = set(task_ids)
+    out = {}
+    for e in events:
+        if e.get("event_type") != EVENT_FINISHED:
+            continue
+        p = e.get("payload") or {}
+        tid = p.get("task_id")
+        if tid in want:
+            out[tid] = (p.get("merge") or {}).get("reason")
+    return out
+
+
+def held_remedy(task_id: str, reason: str | None, source_file: str | None = None, *, merge_reason: str | None = None,
+                evidence_commands=None) -> str:
     """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052).
 
     Every block reason the dispatcher stores leads with its outcome after `BLOCK_REASON_PREFIX`
     (`commands.dispatch.block_reason`, and `dispatch_worktree._finish_merged_unreturned` for `return_unfiled` since
     SEL-083), so the outcome is the reason's first word: the same field an RFC 7807 problem's `type` is beside its
-    `detail`, read from the one property the graph stores (`block_reason`, AD-038-R7) rather than a second one."""
+    `detail`, read from the one property the graph stores (`block_reason`, AD-038-R7) rather than a second one.
+
+    SEL-232 Part B (AD-034-R67): `merge_reason` is the merge's own reason, read by the caller from the finish that set
+    the block (`finish_merge_reasons`), which the stored reason does not carry. For `ungated` a redrive alone launches
+    the same checks against the same main and blocks the same way (DIAG-009 section 4), so the remedy names what
+    clears it; every other `merge_blocked` keeps its remedy."""
     from seldon.core.returns import RETURN_UNFILED
     short = str(task_id)[:8]
     r = reason or ""
@@ -2485,6 +2548,13 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
     # (`commands.dispatch.block_reason`), so a match on the bare outcome never fired and every ring showed the generic
     # remedy. The prefix is the writer's, not the outcome's; it is read past.
     r = r.removeprefix(BLOCK_REASON_PREFIX)
+    if r.startswith("merge_blocked") and merge_reason == MERGE_REASON_UNGATED:
+        cmds = evidence_commands_words(evidence_commands)
+        return (f"its merge was refused `ungated`: main declares no merge gate and its Stop gate ran no check that "
+                f"begins with an evidence command ({cmds}), so a redrive alone blocks the same way. Either declare "
+                f"`dispatch.gate_command` in main's seldon.yaml, then `seldon dispatch redrive {short}`; or file a "
+                f"task that carries the kept branch with an evidence check (`check: {cmds.split('`')[1]} ...`) and "
+                f"let it land")
     if r.startswith("merge_blocked"):
         return (f"resolve what its merge_blocked Issue names in the kept worktree, then "
                 f"`seldon dispatch redrive {short}`")

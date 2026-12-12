@@ -220,6 +220,12 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
     click.echo(f"project new: {project_dir}" + ("" if changed else " (nothing changed; already a project)"))
     for s in steps:
         click.echo(f"  {s.name:12} {s.status:8} {s.detail}")
+    # SEL-232 (AD-034-R67): adoption and `--enable` say a block with no merge gate in one line, once per run.
+    if dispatch and block is not None:
+        from seldon.core import dispatch as D
+        no_gate = D.no_merge_gate_line(block)
+        if no_gate:
+            click.echo(f"  {no_gate}")
     click.echo("next:")
     click.echo(f"  register the first task (it commits the file): seldon cc register --project {project_dir} "
                f"cc_tasks/<YYYY-MM-DD_slug>.md")

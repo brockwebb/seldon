@@ -1,0 +1,35 @@
+PASSED tests/test_a_project_with_no_merge_gate_is_told.py::test_a_project_with_a_gate_record_is_not_asked
+PASSED tests/test_a_project_with_no_merge_gate_is_told.py::test_go_describes_without_warning_when_disabled
+PASSED tests/test_a_project_with_no_merge_gate_is_told.py::test_go_describes_without_warning_with_a_gate_command
+ERROR tests/test_a_project_with_no_merge_gate_is_told.py::test_registration_prints_the_notice_and_records_it_on_its_event
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_adoption_asks_the_gate_command_and_none_is_its_default
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_none_is_recorded_by_the_blocks_comment_and_writes_no_key
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_an_answered_gate_command_is_written_and_asked_no_more
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_the_line_names_what_is_blocked_and_what_clears_it
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_either_key_silences_the_line[over0]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_either_key_silences_the_line[over1]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_the_adopt_cli_prints_the_line
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_the_adopt_cli_with_a_gate_prints_no_line
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_project_new_enable_prints_the_line
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_go_warns_while_enabled_and_no_gate
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_reader_checks_only_get_the_notice_naming_the_evidence_commands
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_check_line_gets_the_notice_saying_none
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_declared_evidence_commands_are_the_ones_named
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_notice_with_a_gate_an_evidence_check_or_dispatch_off[# SEL-T: a task with reader checks only\n\n**Spend:** est. 0.1M **Network:** none\n**Parts:** A 1.0\n\n## Part A: do it\n\n- `check: grep -q x README.md` passes.\n- `check: test -f README.md` passes.\n- `check: python -m pytest tests/test_x.py -q` passes.\n-over0]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_notice_with_a_gate_an_evidence_check_or_dispatch_off[# SEL-T: a task with reader checks only\n\n**Spend:** est. 0.1M **Network:** none\n**Parts:** A 1.0\n\n## Part A: do it\n\n- `check: grep -q x README.md` passes.\n- `check: test -f README.md` passes.\n-over1]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_notice_with_a_gate_an_evidence_check_or_dispatch_off[# SEL-T: a task with reader checks only\n\n**Spend:** est. 0.1M **Network:** none\n**Parts:** A 1.0\n\n## Part A: do it\n\n- `check: grep -q x README.md` passes.\n- `check: test -f README.md` passes.\n-over2]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_notice_with_a_gate_an_evidence_check_or_dispatch_off[# SEL-T: a task with reader checks only\n\n**Spend:** est. 0.1M **Network:** none\n**Parts:** A 1.0\n\n## Part A: do it\n\n- `check: grep -q x README.md` passes.\n- `check: test -f README.md` passes.\n-over3]
+FAILED tests/test_a_project_with_no_merge_gate_is_told.py::test_no_notice_with_a_gate_an_evidence_check_or_dispatch_off[# SEL-T: a task with no check\n\n**Spend:** est. 0.1M **Network:** none\n**Parts:** A 1.0\n\n## Part A: do it\n\n- judgment: the operator reads it.\n-over4]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_a_finish_that_ran_no_check_is_told_no_check_ran
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_a_finish_that_ran_checks_none_evidence_is_told_the_count_and_the_commands
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_the_two_texts_cannot_be_produced_for_each_other
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_declared_evidence_commands_are_named
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_evidential_checks_that_were_not_taken_are_not_called_none
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_an_ungated_hold_names_what_clears_it_and_no_redrive_alone
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_every_other_merge_blocked_keeps_its_remedy[None]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_every_other_merge_blocked_keeps_its_remedy[conflict]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_every_other_merge_blocked_keeps_its_remedy[spec_modified]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_every_other_merge_blocked_keeps_its_remedy[regate_red]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_every_other_merge_blocked_keeps_its_remedy[uncommitted_changes]
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_the_merge_reason_is_read_from_the_finish_that_set_the_block
+FAILED tests/test_an_ungated_refusal_says_what_ran_and_what_clears_it.py::test_the_ring_for_an_ungated_block_carries_the_ungated_remedy

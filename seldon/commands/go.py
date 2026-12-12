@@ -1074,6 +1074,11 @@ def _get_dispatch_section(project_dir: str) -> Optional[str]:
         gate_events = read_events(root)
         gate_runs = GP.runs(gate_events)
         last_gate = (gate_runs[-1].get("payload") or {}) if gate_runs else None
+        # SEL-232 (AD-034-R67, factory filing `c9b931e4`): while the dispatcher is on and main declares neither key, the
+        # line is a warning that says what will be blocked and what clears it, not a description.
+        no_gate = D.no_merge_gate_line(cfg) if cfg["enabled"] else None
+        if no_gate:
+            lines.append(f"**Gate: WARNING** {no_gate}")
         lines.append(
             "**Gate:** "
             + (f"{len(gcfg['slices'])} slice(s), full every {gcfg['full_every_s']:g} s" if GP.declared(gcfg)

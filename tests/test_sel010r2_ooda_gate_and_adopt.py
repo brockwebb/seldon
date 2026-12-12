@@ -304,7 +304,9 @@ def _answers(adoptee, kit):
 
 def test_adopt_asks_only_what_is_the_projects_and_defaults_the_band_to_the_kits_rerooted(adoptee, kit):
     ans = _answers(adoptee, kit)
-    assert set(ans) == {"standing_band_ref", "branch", "launchd_label"}
+    # SEL-232 (AD-034-R67): the merge gate is asked too, "none" its default and an explicit answer.
+    assert set(ans) == {"standing_band_ref", "branch", "launchd_label", "gate_command"}
+    assert ans["gate_command"] == A.NO_GATE_ANSWER
     assert ans["standing_band_ref"] == "../kit/controls.yaml#spend.daily_tokens"
     assert ans["branch"] == "main" and ans["launchd_label"].endswith(".hb-dispatch")
 
