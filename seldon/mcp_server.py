@@ -2504,7 +2504,10 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
     query word must occur in one paragraph, so search with a few topic words and run several
     queries. Each receipt line goes, verbatim, under `### Internal` or `### External` of the
     note's `## Prior art` section; a query that found nothing is still a receipt (`hits none`),
-    and it is the only accepted form of "no prior art". Every query is logged.
+    and it is the only accepted form of "no prior art". Every query is logged. The receipts are
+    also saved (AD-036-R62): the printed `- saved receipt: <id>` line may be cited in their place,
+    and for a graph search whose rows were all read and none is on topic, the printed
+    `- read-none receipt:` line (AD-036-R63), with the reader filled in.
 
     Args:
         query: A few topic words. No double quotes.
@@ -2518,7 +2521,7 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
             each one of the project's graphs by name or another project's as `<repository>/<graph>`
             (AD-036-R26). Its receipts name the graph.
     """
-    from seldon.commands.prior_art import run_search
+    from seldon.commands.prior_art import run_search, saved_lines
     from seldon.core.prior_art import GRAPHS_ARM, PriorArtError
     arms = ("internal", GRAPHS_ARM) if arm == "both" else (arm,)
     out = []
@@ -2549,6 +2552,12 @@ def seldon_prior_art_search(query: str, arm: str = "both", project_dir: str = ".
                 lines.append(f"(not searched: {g['graph']}: {g['why']})")
         lines.append("Receipts:")
         lines.extend(r["receipts"])
+        # AD-036-R62, R63 (SEL-231): the one line to cite in their place, and the read-none form for a graph search.
+        lines.extend(saved_lines(r, a))
+        if r.get("record"):
+            lines.append("Record-tier receipts:")
+            lines.extend(r["record"]["receipts"])
+            lines.extend(saved_lines(r["record"], "internal"))
         lines.extend(_prior_art_commit_line(r))
         out.append("\n".join(lines))
     return "\n\n".join(out)

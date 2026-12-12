@@ -1,0 +1,32 @@
+# DN-027: what FCT-21 decided. The dispatcher's seams stop at six
+
+**Status:** draft. **Date:** 2026-12-09. **Author:** factory coordinator, Desktop thread FCT-21 (opened 2026-12-08 22:54 EST; model claude-opus-5-5).
+**Scope:** the decisions of one Desktop thread, recorded so the next thread does not decide them again. Each names whose it is and where its evidence is. It designs no mechanism.
+
+## 1. Decisions
+
+| # | Decision | Whose | Why, and where the evidence is |
+|---|---|---|---|
+| 1 | The dispatcher migration stops after seam 6. Seams 7 and 9 to 12 are not filed. A rule moves to its layer when a fix changes that rule, inside that fix's own task. Seam 8 (a port) is not filed either; it is reconsidered if the scheduled whole-suite run on main passes 30 minutes or holds up a release. AD-041's layering stays the design for new code. | coordinator, on the FCT-20 handoff's instruction to decide from SEL-196's page. It ends the plan the operator approved on 2026-12-07 20:31 EST ("work all 12 in order"), which rested on predicted savings that were not met. | seldon `docs/evidence/sel196/migration_so_far.md`: seams 1 to 5 saved about 1,534 to 3,345 test-seconds against 3,531 to 5,582 predicted. The two rule seams saved 41 s against 249 to 400 predicted (10 to 16 %). Seam 7 is predicted at 80 to 110 s, so about 10 to 20 s at that rate. Each seam cost 0.2 to 0.5M tokens and one to two hours of seldon's one code lane (SEL-184, 187, 192, 195, 196 RESULTs). The merge gate the operator waits on is capped by SEL-186's 1,000 unit-seconds, about 5 minutes; no seam moves that cap. The whole suite (about 27 to 29 minutes now, 17 to 26 at the plan's end) runs on main on a schedule nobody waits on. |
+| 2 | seldon's gate work is through. SEL-155 (a launch the usage limit refused is redriven at the reset) should leave its hold. The permission system refused the coordinator's release twice, because the hold's text reserves the operator's word; it is put to him. The other held seldon fixes stay held while the week is near its limit and the book's extraction has first claim. | coordinator; the release is the operator's | Five diagnosis sessions that asked for Fable failed on the Fable limit on the evening of 2026-12-08 (DIAG-003 to DIAG-007; each log ends `usage_limit_reached`, "resets Dec 11 at 9pm"). That is the class SEL-155 answers (seldon filing `2026-12-05_filing_from_factory_a_launch_the_weekly_usage_limit_refuses_is_blocked_and_nothing_relaunches_it_at_the_reset`). SEL-155 runs on the primary model, estimated 0.6M tokens. |
+| 3 | DIAG-003 to DIAG-007 stay blocked until Fable resets or the operator spends his held reset. No diagnosis of their failure is filed: the cause is in their logs. | coordinator | as row 2 |
+| 4 | The prior-art gate's two frictions go to seldon as one filing: receipts are printed and not saved, and a search whose rows share only words with the query cannot be recorded as read, none relevant. | coordinator, owed from FCT-20 | section 2 of this note shows both. |
+| 5 | Rows 2 and 3 are overtaken. The operator used a Fable reset (Fable to 0, the week to 40 %) and said to release the held work without waiting. Released in seldon: SEL-155, SEL-159, SEL-161, SEL-162, SEL-163, SEL-165 to SEL-168, SEL-170. Redriven: DIAG-003 to DIAG-007. Left held: SEL-177R (the recorder on the book's suite; DN-026 may make it moot) and REVIEW-015 (its hold names SEL-150, 151 and 153, not checked). | operator, 2026-12-08 23:10 EST ("Now all tasks needing Fable can be unblocked ... let's release the stuff") | seldon's event store, 2026-12-09 04:1x UTC |
+
+## 2. Prior art
+
+Searched 2026-12-09 near 23:10 EST, two queries, both arms. The internal arm found nothing. The library arm returned 31 rows per query from factory-kg and more from the shared library; every row shares a word with the query ("diminishing returns" about other things, "legacy" in other senses) and none is about stopping a planned code migration. Those library receipts are logged in `state/prior_art_queries.jsonl` and are not pasted: each runs to several thousand characters of row ids. Named and not held: Feathers, Working Effectively with Legacy Code (DN-025 section 3). Decision 1 rests on seldon's own measurements, not on a source.
+
+### Internal
+
+- internal receipt: query "refactoring stop diminishing returns" | repo seldon@7926ad8b091f61d45c9461ff7eb78e621a29bc41 | hits none
+- internal receipt: query "refactoring stop diminishing returns" | repo squiddy@66354f1252c754f255ac9a9743fbd5d3dbdd1815 | hits none
+- internal receipt: query "refactoring stop diminishing returns" | repo factory@452632538c3c301ad1f0e18b4e68c4efcc41c1de | hits none
+- internal receipt: query "legacy code seams change when touched" | repo seldon@7926ad8b091f61d45c9461ff7eb78e621a29bc41 | hits none
+- internal receipt: query "legacy code seams change when touched" | repo squiddy@66354f1252c754f255ac9a9743fbd5d3dbdd1815 | hits none
+- internal receipt: query "legacy code seams change when touched" | repo factory@452632538c3c301ad1f0e18b4e68c4efcc41c1de | hits none
+
+## 3. Not decided
+
+- The Context Manager's name, and whether it is a component or a layer (the operator's; seldon SEL-185's RESULT is the input).
+- When seldon's other held fixes are released.

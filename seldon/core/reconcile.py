@@ -237,7 +237,7 @@ def governed_paths(project_dir: Path, config: dict) -> dict:
     project_dir = Path(project_dir)
     in_tree = store_in_tree(project_dir, config)
     out = {"event_store": store_relpath(config) if in_tree else None,
-           "query_log": None, "verdict_ledger": None,
+           "query_log": None, "saved_store": None, "verdict_ledger": None,
            "register_dir": ((config or {}).get("decisions") or {}).get("register_dir", DEC.DEFAULT_REGISTER_DIR),
            "rendered": ((config or {}).get("decisions") or {}).get("rendered", DEC.DEFAULT_RENDERED)}
     if isinstance((config or {}).get("prior_art"), dict):
@@ -245,6 +245,7 @@ def governed_paths(project_dir: Path, config: dict) -> dict:
         try:
             s = pa.settings(project_dir, config)
             out["query_log"] = pa._rel_to(project_dir, s.log)
+            out["saved_store"] = pa._rel_to(project_dir, pa.saved_store(s))       # AD-036-R62 (SEL-231)
             out["verdict_ledger"] = pa._rel_to(project_dir, pa.verdict_ledger(project_dir, config))
         except pa.PriorArtError:
             # A misconfigured block is reported where it is used (search, verify); here its files are simply not a
@@ -327,7 +328,7 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
     entries = dirty_entries(project_dir) if entries is None else entries
     gp = governed_paths(project_dir, config)
     jsonl = {gp["event_store"]: "event_store"} if gp["event_store"] else {}
-    for key in ("query_log", "verdict_ledger"):
+    for key in ("query_log", "saved_store", "verdict_ledger"):
         if gp[key]:
             jsonl[gp[key]] = "prior_art"
     reg_dir = gp["register_dir"].rstrip("/") + "/"

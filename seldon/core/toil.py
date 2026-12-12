@@ -43,7 +43,8 @@ def machine_path(path: str, gp: dict) -> bool:
     """Is `path` machine-written governed state? The reconciler's classes, by path alone (a historical log names
     paths, not their diffs): the event store, the prior-art logs, the decision register, seldon.yaml (the
     cadence's write-back) and task files under cc_tasks/."""
-    if path in {gp.get("event_store"), gp.get("query_log"), gp.get("verdict_ledger"), gp.get("rendered"),
+    if path in {gp.get("event_store"), gp.get("query_log"), gp.get("saved_store"), gp.get("verdict_ledger"),
+                gp.get("rendered"),
                 "seldon.yaml"}:
         return True
     reg = (gp.get("register_dir") or "").rstrip("/") + "/"

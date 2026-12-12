@@ -1,0 +1,41 @@
+event: accept
+id: seldon:AD-036-R63
+date: '2026-12-12'
+decided_by: cc:0075548f
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md:83: AD-036-R63'
+- cc_tasks/2026-12-09_filing_from_factory_prior_art_receipts_are_printed_not_saved_and_a_search_with_only_word_overlap_cannot_be_recorded_as_read.md
+reason: 'SEL-231: AD-036 ADDENDUM 30; factory filing 2e6adc3a (receipts printed not saved; no form for rows read and none on topic); PRISMA-S / PRISMA 2020 screening record and content-addressed reference adopted'
+kind: decision
+status: accepted
+statement: 'A graph search whose rows were read and none was on the topic is recorded as `- read-none receipt: saved <id> | [graph <name> | ]reader <who> | rows <row id>, ...` or `... | rows all <n>`; verify passes it only when the saved search holds one graph receipt for the graph it names, its rows are exactly that receipt''s rows (or `all <n>` is that receipt''s row count), and that receipt re-runs; it is a search that found nothing on the topic, so a "no prior art" sentence may stand beside it'
+source:
+  path: docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md
+  lines:
+  - 83
+  - 93
+  sha256: ed5943dbf9dc11a0a6ff9e5ad32f86d6ac128b6f7e6ae6926f7b4cf0bd6a60e7
+  text: |-
+    - **AD-036-R63. A graph search whose rows were read and none was on the topic is recorded as `- read-none receipt: saved <id> | [graph <name> | ]reader <who> | rows <row id>, ...` or `... | rows all <n>`; verify passes it only when the saved search holds one graph receipt for the graph it names, its rows are exactly that receipt's rows (or `all <n>` is that receipt's row count), and that receipt re-runs; it is a search that found nothing on the topic, so a "no prior art" sentence may stand beside it.**
+      Why: the filing's second question. The form is the systematic review's screening record (section 2): which search,
+      which records were screened, by whom, and that none was included. Naming the saved search, not copying its rows,
+      keeps the claim checkable: a row the reader names that the search did not return, or a returned row the reader did
+      not name, fails the line (`id_not_returned`), so "read, none on topic" cannot be said of rows nobody looked at.
+      `rows all <n>` says the same of every row and costs one line where DN-027's rows ran to thousands of characters;
+      the count must be the saved receipt's. The reader is free text and is not checked: the claim is the reader's, and
+      the line records whose it is, as an author's name on a note is not verified either. A saved search with more than
+      one graph receipt (the graph arm searches the project's own graphs and the shared list) needs `graph <name>`; one
+      with no graph receipt, or whose graph receipt returned no rows, is refused as `malformed`, since `rows none` already
+      records a search that found nothing.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md
+  anchor: AD-036-R63
+consumer:
+- seldon/core/prior_art.py
+- seldon/commands/prior_art.py
+- cc_tasks/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.md
+written_by: seldon decision 0.1.0
+provisional_id: 23d339349d5f83d22fbaa6efe5149d76baaf66ba532858261655722336e95f30

@@ -132,7 +132,9 @@ def test_a_search_for_another_repos_note_is_logged_and_committed_there(two):
     assert _porcelain(a) == "" and _porcelain(b) == ""
     assert _git(a, "rev-parse", "HEAD") == head_a
     assert _git(b, "log", "-1", "--format=%s").startswith("record: prior-art internal search")
-    assert _git(b, "show", "--name-only", "--format=", "HEAD") == "state/prior_art_queries.jsonl"
+    # AD-036-R62 (SEL-231): the search's saved receipts are committed with its log line.
+    assert _git(b, "show", "--name-only", "--format=", "HEAD").splitlines() == ["state/prior_art_queries.jsonl",
+                                                                               "state/prior_art_receipts.jsonl"]
 
 
 def test_a_verify_commits_its_log_lines_and_its_verdict_in_the_notes_repo(two):
@@ -157,8 +159,10 @@ def test_lines_already_waiting_are_not_committed_by_a_run_and_the_pass_sweep_com
     log.parent.mkdir()
     log.write_text(json.dumps({"tool": "prior-art/1", "query": "earlier", "ts": "t"}) + "\n")
     out = cmd.run_search("internal", "unit of extraction", cwd=a)
-    assert out["commit"] == {"committed": False, "reason": "dirty_before_this_run",
-                             "skipped": ["state/prior_art_queries.jsonl"]}
+    # The waiting log is skipped; the saved-receipt store (AD-036-R62, SEL-231) was clean before the run, so the run
+    # commits its own line there and nothing else.
+    assert out["commit"]["committed"] and out["commit"]["committed_paths"] == ["state/prior_art_receipts.jsonl"]
+    assert out["commit"]["skipped"] == ["state/prior_art_queries.jsonl"]
     assert len(_lines(log)) == 2
     swept = pa.commit_leftovers(a, yaml.safe_load((a / "seldon.yaml").read_text()))
     assert swept["committed"] and _porcelain(a) == ""

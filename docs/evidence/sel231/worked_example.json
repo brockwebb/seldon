@@ -1,0 +1,123 @@
+{
+ "dn026": "docs/design/2026-12-08_DN-026_a_product_does_not_own_its_inspection_the_line_inspects_it_against_a_recipe.md",
+ "saved": {
+  "internal": {
+   "id": "4836d86497532a2e",
+   "sha256": "4836d86497532a2e1cda2fc32919f6f997bea6bea32b65138818c4fde38307ab",
+   "line": "- saved receipt: 4836d86497532a2e"
+  },
+  "graph": {
+   "id": "e8f2f05732ca22f8",
+   "sha256": "e8f2f05732ca22f8bac02e9e38abff21065d720d60249d3c636f9b3734ff5007",
+   "line": "- saved receipt: e8f2f05732ca22f8"
+  }
+ },
+ "note_lines": [
+  "- saved receipt: 4836d86497532a2e",
+  "- read-none receipt: saved e8f2f05732ca22f8 | graph factory-kg | reader factory coordinator FCT-20 | rows all 27"
+ ],
+ "characters": {
+  "copied_receipts": 3204,
+  "cited_by_reference": 147
+ },
+ "verdict": "pass",
+ "problems": [],
+ "receipts": [
+  {
+   "kind": "graph",
+   "status": "pass",
+   "saved": "e8f2f05732ca22f8",
+   "reader": "factory coordinator FCT-20",
+   "detail": "27 row(s) returned",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  },
+  {
+   "kind": "internal",
+   "status": "pass",
+   "saved": "4836d86497532a2e",
+   "reader": null,
+   "detail": "0 hit(s) returned of 0",
+   "same_as_copied": true
+  }
+ ]
+}

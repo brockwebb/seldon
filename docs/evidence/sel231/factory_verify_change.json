@@ -1,0 +1,131 @@
+{
+ "seldon": "<this branch>",
+ "notes": {
+  "docs/design/2026-12-08_DN-026_a_product_does_not_own_its_inspection_the_line_inspects_it_against_a_recipe.md": {
+   "verdict": "pass",
+   "sha256": "94b8ed5746e5f6c67fdcb336393f3be7794018b098770739374a03c200f13b8b",
+   "problems": [],
+   "receipts": [
+    {
+     "line": 63,
+     "kind": "graph",
+     "status": "pass",
+     "detail": "27 row(s) returned"
+    },
+    {
+     "line": 47,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 48,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 49,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 50,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 51,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 52,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 53,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 54,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 55,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 56,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 57,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    }
+   ],
+   "seconds": 35.5
+  },
+  "docs/design/2026-12-09_DN-027_what_fct21_decided_the_dispatcher_seams_stop_at_six.md": {
+   "verdict": "fail",
+   "sha256": "4587fca269b1fd70977c6b4d8cad64c1c583dc8c284d3693b4c60ebf75ddae9b",
+   "problems": [
+    "missing: no `### External` subsection (AD-036-R1)"
+   ],
+   "receipts": [
+    {
+     "line": 22,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 23,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 24,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 25,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 26,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    },
+    {
+     "line": 27,
+     "kind": "internal",
+     "status": "pass",
+     "detail": "0 hit(s) returned of 0"
+    }
+   ],
+   "seconds": 2.4
+  }
+ }
+}

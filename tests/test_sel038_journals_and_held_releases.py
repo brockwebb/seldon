@@ -43,6 +43,8 @@ from tests.test_dispatch_parallel import (  # noqa: F401  (fixtures and helpers 
 
 QUERY_LOG = "state/prior_art_queries.jsonl"
 VERDICTS = "state/prior_art_verdicts.jsonl"
+#: The saved-receipt store beside the query log (AD-036-R62, SEL-231), append-only like it.
+SAVED = "state/prior_art_receipts.jsonl"
 
 #: git's stderr exactly as hazbrief HB-155's `dispatch_finished` event (`8d7403aa`) carried it.
 HB155_STDERR = ("error: Your local changes to the following files would be overwritten by merge:\n"
@@ -92,7 +94,8 @@ def _hooked_project(tmp_path: Path, governed: bool = False) -> Path:
     (p / VERDICTS).write_text(json.dumps({"event_id": "v0", "type": "prior_art_verdict"}) + "\n")
     (p / "seldon.yaml").write_text(yaml.safe_dump(config))
     # What hazbrief-mcp's `.gitattributes` held on 2026-11-11, as an earlier `seldon hooks install` wrote it.
-    (p / ".gitattributes").write_text(f"seldon_events.jsonl merge=union\n{QUERY_LOG} merge=union\n")
+    (p / ".gitattributes").write_text(f"seldon_events.jsonl merge=union\n{QUERY_LOG} merge=union\n"
+                                      f"{SAVED} merge=union\n")
     H.install(p, python=sys.executable)
     _sh(p, "git", "add", "-A")
     _sh(p, "git", "commit", "-qm", "init")
@@ -126,7 +129,7 @@ def _config(p: Path) -> dict:
 
 def test_the_verdict_ledger_is_one_of_the_append_only_paths(tmp_path):
     p = _hooked_project(tmp_path)
-    assert H.append_only_paths(p, _config(p)) == ["seldon_events.jsonl", QUERY_LOG, VERDICTS]
+    assert H.append_only_paths(p, _config(p)) == ["seldon_events.jsonl", QUERY_LOG, SAVED, VERDICTS]
 
 
 def test_with_a_governed_graph_the_verdict_ledger_is_the_governed_ledger_listed_once(tmp_path):
@@ -135,14 +138,14 @@ def test_with_a_governed_graph_the_verdict_ledger_is_the_governed_ledger_listed_
     p = _hooked_project(tmp_path, governed=True)
     assert pa.verdict_ledger(p, _config(p)) == p.resolve() / "governed/ledger/events.jsonl"
     assert H.append_only_paths(p, _config(p)) == [
-        "seldon_events.jsonl", "governed/ledger/events.jsonl", QUERY_LOG]
+        "seldon_events.jsonl", "governed/ledger/events.jsonl", QUERY_LOG, SAVED]
 
 
 def test_a_block_without_the_fallback_key_declares_no_verdict_ledger(tmp_path):
     p = _hooked_project(tmp_path)
     config = _config(p)
     del config["prior_art"]["gate"]["verdict_ledger_without_governed"]
-    assert H.append_only_paths(p, config) == ["seldon_events.jsonl", QUERY_LOG]
+    assert H.append_only_paths(p, config) == ["seldon_events.jsonl", QUERY_LOG, SAVED]
 
 
 def test_a_rebase_where_both_sides_appended_a_verdict_keeps_every_line_once(tmp_path):
@@ -191,7 +194,8 @@ def _prior_art_dispatch_project(tmp_path: Path, **extra) -> Path:
     (p / "state").mkdir()
     (p / QUERY_LOG).write_text('{"tool": "prior-art/1", "query": "base"}\n')
     (p / VERDICTS).write_text(json.dumps({"event_id": "v0", "type": "prior_art_verdict"}) + "\n")
-    (p / ".gitattributes").write_text(f"seldon_events.jsonl merge=union\n{QUERY_LOG} merge=union\n")
+    (p / ".gitattributes").write_text(f"seldon_events.jsonl merge=union\n{QUERY_LOG} merge=union\n"
+                                      f"{SAVED} merge=union\n")
     git(p, "add", "-A")
     git(p, "commit", "-q", "-m", "prior-art block")
     git(p, "push", "-q")

@@ -530,7 +530,8 @@ def append_only_paths(repo: Path, config: dict) -> list[str]:
 
     The event store (`event_store.path`); the governed ledger where the governed graph directory exists; the
     prior-art query log where a `prior_art:` block is configured (its own or the one its `ref` names, AD-036-R10:
-    the log is the calling project's); and the prior-art verdict ledger (AD-036-R23, SEL-038), which every writer
+    the log is the calling project's), and the saved-receipt store beside it (AD-036-R62); and the prior-art
+    verdict ledger (AD-036-R23, SEL-038), which every writer
     appends to as the query log is written. The verdict ledger is the governed ledger when the project keeps a
     governed graph (`prior_art.verdict_ledger`), already listed; otherwise it is `gate.verdict_ledger_without_governed`,
     resolved against the project as the log is. A block without that key has no verdict ledger to declare:
@@ -558,6 +559,9 @@ def append_only_paths(repo: Path, config: dict) -> list[str]:
         if not block.get("log"):
             raise HookError("the prior_art block names no `log`; its query log cannot be declared merge=union")
         paths.append(Path(os.path.expanduser(str(block["log"]))))
+        # AD-036-R62 (SEL-231): the saved-receipt store beside the log is the same kind of file, appended by every
+        # branch that runs a search; without union, two such branches conflict on rebase as the log once did.
+        paths.append(Path(os.path.expanduser(str(block["log"]))).with_name(prior_art.SAVED_STORE_NAME))
         # AD-036-R23: hazbrief HB-166 conflicted twice in `state/prior_art_verdicts.jsonl` on a rebase where main and
         # the branch had each appended one verdict; the query log beside it merged by union and this did not.
         verdicts = (block.get("gate") or {}).get("verdict_ledger_without_governed")

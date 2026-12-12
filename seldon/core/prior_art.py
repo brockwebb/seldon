@@ -105,6 +105,20 @@ _SUB_RE = re.compile(r"^###\s+(External|Internal)\b", re.IGNORECASE)
 #: rewritten, so the old word is read for all time.
 GRAPH_KIND = "graph"
 LEGACY_GRAPH_KIND = "library"
+#: AD-036-R62, R63 (SEL-231): the kinds of a reference line before it is resolved against the saved store. Neither
+#: survives a verify: each resolves to the saved receipts' own kinds, or fails with its reason.
+SAVED_KIND = "saved"
+READ_NONE_KIND = "read-none"
+#: AD-036-R62: the saved store, beside the query log (`prior_art.log`) in the same directory, so it follows the log to
+#: wherever a project puts it with no key of its own (a new seldon.yaml key would be refused by the release a merging
+#: pass runs; SEL-114). A file-name convention, as the log's own lines are, not a tunable.
+SAVED_STORE_NAME = "prior_art_receipts.jsonl"
+#: The hex digits of a saved search's sha256 a search prints as its id: 64 bits, the length squiddy's export register
+#: cites a release by (`EXPORT_REGISTER`'s sha16), and short enough for one line. A note may cite 16 to 64 digits; a
+#: prefix two saved searches share is refused, never guessed between.
+SAVED_ID_HEX = 16
+#: Where the saved-receipt and read-none forms are ruled, named wherever a search prints them.
+SAVED_IN = "AD-036-R62, R63, AD-036 ADDENDUM 30"
 #: The query log's `arm` for the graph arm (search and verify), and the `seldon prior-art search` flag that runs it.
 GRAPHS_ARM = "graphs"
 GRAPHS_FLAG = "--graphs"
@@ -116,6 +130,17 @@ LIBRARY_FLAG_REFUSED = (f"--library is renamed {GRAPHS_FLAG} ({RENAMED_IN}): \"L
 _RECEIPT_START_RE = re.compile(r"^\s*[-*]\s+(graph|library|internal|web)\s+receipt:\s*(.*)$",
                                re.IGNORECASE)
 _LOOSE_RECEIPT_RE = re.compile(r"^\s*[-*]\s+.*\breceipt\s*:", re.IGNORECASE)
+#: AD-036-R62 (SEL-231): `- saved receipt: <id>` cites, by its content address, the receipts one search saved
+#: (`save_search`); verify re-reads them from the store and re-runs each as if it were written in the note.
+#: AD-036-R63: `- read-none receipt: saved <id> | [graph <name> | ]reader <who> | rows <id>, ... | rows all <n>`
+#: records that the rows of a saved graph receipt were read and none was on topic. Both are matched before
+#: `_LOOSE_RECEIPT_RE`, which would otherwise refuse them as an unknown kind.
+_SAVED_START_RE = re.compile(r"^\s*[-*]\s+saved\s+receipt\s*:\s*(.*)$", re.IGNORECASE)
+_READ_NONE_START_RE = re.compile(r"^\s*[-*]\s+read-none\s+receipt\s*:\s*(.*)$", re.IGNORECASE)
+_SAVED_ID_RE = re.compile(r"^([0-9a-f]{16,64})$")
+_READ_NONE_RE = re.compile(r"^saved ([0-9a-f]{16,64}) \| (?:graph ([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)?) \| )?"
+                           r"reader ([^|]*?\S) \| rows (.+)$")
+_ROWS_ALL_RE = re.compile(r"^all (\d+)$")
 #: AD-036-R21 (SEL-036): `| graph <name> |` names the graph a receipt's rows came from. Optional: a receipt
 #: without it names the FIRST graph `prior_art.graphs.graph` lists, which is the only graph every receipt written
 #: before R21 could name (squiddy's library), so each of them verifies as it did. AD-036-R26 (SEL-039): another
@@ -1652,6 +1677,156 @@ def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+# ------------------------------------------------------------------ saved receipts (AD-036-R62, SEL-231)
+
+def saved_store(s: Settings) -> Path:
+    """The calling project's saved-receipt store: `SAVED_STORE_NAME` beside its query log."""
+    return s.log.with_name(SAVED_STORE_NAME)
+
+
+def saved_digest(receipts: list) -> str:
+    """The content address of a search's receipts: sha256 of the lines, each ended by a newline, in printed order."""
+    return hashlib.sha256("".join(f"{r}\n" for r in receipts).encode("utf-8")).hexdigest()
+
+
+def save_search(s: Settings, arm: str, query: str, receipts: list, **extra) -> dict:
+    """Save one search's receipts in the store and return `{id, sha256, line}`; `line` is what a note cites.
+
+    Content-addressed (git's object model): the id is the leading `SAVED_ID_HEX` hex of `saved_digest(receipts)`, so the
+    same receipts are one record, and a search that returns them again appends nothing. Appended, flushed and fsynced
+    as the query log is (constitution section 15); a line carries the `prior-art/` tool stamp, so the run's commit and
+    the dispatcher's sweep take it as they take the log's lines (`_is_log_line`).
+
+    Raises:
+        PriorArtError: when `receipts` is empty: a search always prints at least one receipt, so none is a caller bug.
+    """
+    if not receipts:
+        raise PriorArtError(f"no receipts to save for {arm} search {query!r}")
+    full = saved_digest(receipts)
+    out = {"id": full[:SAVED_ID_HEX], "sha256": full, "line": f"- {SAVED_KIND} receipt: {full[:SAVED_ID_HEX]}"}
+    found, _problem = saved_search(s, full)
+    if found is not None:
+        return out
+    store = saved_store(s)
+    store.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps({"ts": _now(), "tool": TOOL_VERSION, "project": s.project_dir.name, "purpose": "saved",
+                       "id": out["id"], "sha256": full, "arm": arm, "query": query, "receipts": list(receipts),
+                       **extra}, sort_keys=True, default=str)
+    with store.open("a", encoding="utf-8") as fh:
+        fh.write(line + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    return out
+
+
+def saved_search(s: Settings, ref: str) -> tuple[dict | None, str | None]:
+    """The saved search a reference names: `(record, None)`, or `(None, why)` when the store does not hold it, holds
+    it changed (its receipts no longer hash to the sha256 it names), or holds two searches the prefix names."""
+    store = saved_store(s)
+    good: dict = {}
+    changed = 0
+    if store.is_file():
+        with store.open(encoding="utf-8") as fh:
+            for raw in fh:
+                if ref[:SAVED_ID_HEX] not in raw:
+                    continue                       # cheap pre-filter: every record carries its id in the clear
+                try:
+                    row = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                sha = str(row.get("sha256", ""))
+                if not sha.startswith(ref):
+                    continue
+                if isinstance(row.get("receipts"), list) and saved_digest(row["receipts"]) == sha:
+                    good[sha] = row
+                else:
+                    changed += 1
+    where = _rel_to(s.project_dir, store) or str(store)
+    if len(good) == 1:
+        return next(iter(good.values())), None
+    if len(good) > 1:
+        return None, f"saved receipt {ref} names {len(good)} saved searches in {where}; cite more of its digest"
+    if changed:
+        return None, (f"saved receipt {ref} is changed in {where}: its receipts no longer hash to the sha256 they "
+                      f"were saved under (AD-036-R62)")
+    return None, f"saved receipt {ref} is not in {where} (AD-036-R62)"
+
+
+def resolve_saved(receipts: list, s: Settings) -> list:
+    """Each `saved receipt:` line replaced by the saved search's receipts, and each `read-none receipt:` line by the
+    graph receipt it read (AD-036-R62, R63); every other receipt as it is. A reference that cannot be resolved stays
+    one receipt with its status set (`release_unavailable` for a store that does not hold it unchanged, `malformed`
+    for a line outside the grammar or a read-none the saved search cannot answer, `id_not_returned` for read rows that
+    are not the saved receipt's), so the note fails naming it."""
+    out = []
+    for r in receipts:
+        if r.kind not in (SAVED_KIND, READ_NONE_KIND):
+            out.append(r)
+            continue
+        if r.error:
+            r.status, r.detail = MALFORMED, r.error
+            out.append(r)
+            continue
+        rec, why = saved_search(s, r.saved)
+        if rec is None:
+            r.status, r.detail = RELEASE_UNAVAILABLE, why
+            out.append(r)
+            continue
+        expanded = []
+        for raw in rec["receipts"]:
+            m = _RECEIPT_START_RE.match(raw)
+            if not m:
+                x = Receipt(section=r.section, kind="unknown", line=r.line, source=r.source, raw=raw,
+                            error=f"saved receipt {r.saved} holds a line that is not a receipt")
+            else:
+                x = _parse_receipt(r.section, m.group(1), m.group(2), r.line, r.source, raw)
+            x.saved, x.cited_as = r.saved, r.cited_as
+            expanded.append(x)
+        if r.kind == SAVED_KIND:
+            out.extend(expanded)
+            continue
+        out.append(_read_none(r, expanded))
+    return out
+
+
+def _read_none(r: Receipt, expanded: list) -> Receipt:
+    """A read-none line judged against the saved search's receipts (AD-036-R63): the one graph receipt it names (or
+    the only one), whose rows must be exactly the rows read. The result is that graph receipt, carrying the reader,
+    so verify re-runs it as it would the copied line."""
+    graphs = [x for x in expanded if x.kind == GRAPH_KIND and (r.graph is None or x.graph == r.graph)]
+    if len(graphs) != 1:
+        named = f"graph {r.graph}" if r.graph else "a graph"
+        have = sorted({x.graph or "(unnamed)" for x in expanded if x.kind == GRAPH_KIND})
+        r.status = MALFORMED
+        r.detail = (f"saved search {r.saved} holds {len(graphs)} graph receipt(s) for {named}"
+                    + (f" (its graphs: {', '.join(have)}); name one with `| graph <name> |`" if have
+                       else "; read-none is for a graph search's rows") + " (AD-036-R63)")
+        return r
+    g = graphs[0]
+    g.reader, g.read_rows, g.read_all = r.reader, r.read_rows, r.read_all
+    if g.error:
+        return g
+    if not g.rows:
+        g.status, g.detail = MALFORMED, (f"saved search {r.saved} returned no rows; cite it as `saved receipt:`, "
+                                         f"which records a search that found nothing (AD-036-R63)")
+        return g
+    if r.read_all is not None:
+        if r.read_all != len(g.rows):
+            g.status, g.detail = ID_NOT_RETURNED, (f"rows all {r.read_all}: the saved receipt holds {len(g.rows)} "
+                                                   f"row(s) (AD-036-R63)")
+        return g
+    read, saved = set(r.read_rows), set(g.rows)
+    if read != saved or len(r.read_rows) != len(read):
+        extra, unread = sorted(read - saved), sorted(saved - read)
+        g.status = ID_NOT_RETURNED
+        g.detail = ("rows read are not the saved receipt's rows: "
+                    + "; ".join(x for x in (f"not returned: {', '.join(extra[:5])}" if extra else "",
+                                            f"not read: {', '.join(unread[:5])}" if unread else "",
+                                            "a row is listed twice" if len(r.read_rows) != len(read) else "")
+                                if x) + " (AD-036-R63)")
+    return g
+
+
 # ------------------------------------------------------------------ the calling project (AD-036-R10)
 
 PROJECT_FILE = "seldon.yaml"
@@ -1841,16 +2016,18 @@ def commit_appends(project_dir: Path, config: dict, written: dict, message: str)
 
 
 def prior_art_paths(project_dir: Path, config: dict) -> list[Path]:
-    """The files `search` and `verify` append to in this project: the query log and the verdict ledger."""
+    """The files `search` and `verify` append to in this project: the query log, the saved-receipt store
+    (AD-036-R62) and the verdict ledger."""
     s = settings(project_dir, config)
-    return [s.log, verdict_ledger(project_dir, config)]
+    return [s.log, saved_store(s), verdict_ledger(project_dir, config)]
 
 
 def commit_leftovers(project_dir: Path, config: dict) -> dict:
     """The dispatcher pass's sweep: commit prior-art lines a run left uncommitted (a run deferred by the lease, or one
     whose commit failed). Called by a pass that holds the lease with no claim in flight, before it reads the tree.
 
-    Commits the query log only when every appended line is a query-log line, and the verdict ledger only when every
+    Commits the query log (and the saved-receipt store, AD-036-R62) only when every appended line is a prior-art
+    tool line, and the verdict ledger only when every
     appended line is a verdict; a ledger carrying anyone else's lines is theirs to commit, and stays dirty for c7 to
     name. Returns `{committed, reason, ...}` as `commit_appends` does; `no_prior_art_block` when the project has none.
     """
@@ -1860,7 +2037,8 @@ def commit_leftovers(project_dir: Path, config: dict) -> dict:
     project_dir = Path(project_dir).resolve()
     s = settings(project_dir, config)
     rels = []
-    for p, accept in ((s.log, _is_log_line), (verdict_ledger(project_dir, config), _is_verdict_line)):
+    for p, accept in ((s.log, _is_log_line), (saved_store(s), _is_log_line),
+                      (verdict_ledger(project_dir, config), _is_verdict_line)):
         rel = _rel_to(project_dir, p)
         if rel is None or not p.is_file():
             continue
@@ -1908,10 +2086,22 @@ class Receipt:
     #: AD-036-R41: the `<member path>:<line>` this receipt is judged in place of, when an erratum's receipt
     #: correction carried it; `source` and `line` then name the erratum's correction line.
     corrects: str | None = None
+    #: AD-036-R62 (SEL-231): the saved search's content address this receipt was read from (`saved receipt:` or
+    #: `read-none receipt:`); `source` and `line` name the note's reference line, `raw` the saved receipt's text.
+    saved: str | None = None
+    #: AD-036-R63: who read a saved graph receipt's rows and found none on topic (`read-none receipt:`), and the rows
+    #: the line says were read: a list of row ids, or `read_all`, the count of `rows all <n>`.
+    reader: str | None = None
+    read_rows: list = field(default_factory=list)
+    read_all: int | None = None
+    #: The reference line itself (`saved receipt:` / `read-none receipt:`), kept when `raw` becomes the saved text.
+    cited_as: str | None = None
 
     @property
     def empty(self) -> bool:
-        return self.kind in (GRAPH_KIND, "internal") and not (self.rows or self.hits)
+        # AD-036-R63: rows read and none on topic is a search that found nothing on the topic, so a "no prior art"
+        # sentence may stand beside it, as beside `hits none`.
+        return (self.kind in (GRAPH_KIND, "internal") and not (self.rows or self.hits)) or self.reader is not None
 
     def as_dict(self) -> dict:
         return {k: v for k, v in self.__dict__.items() if v not in (None, [], "")}
@@ -1988,6 +2178,35 @@ def _parse_receipt(section: str, kind: str, body: str, line: int, source: str, r
     return r
 
 
+def _parse_reference(section: str, saved: bool, body: str, line: int, source: str, raw: str) -> Receipt:
+    """A `saved receipt:` (AD-036-R62) or `read-none receipt:` (AD-036-R63) line, unresolved: its kind is
+    `SAVED_KIND` or `READ_NONE_KIND` until `resolve_saved` reads the saved search it names."""
+    r = Receipt(section=section, kind=SAVED_KIND if saved else READ_NONE_KIND, line=line, source=source,
+                raw=raw.strip(), cited_as=raw.strip())
+    body = body.strip()
+    if saved:
+        m = _SAVED_ID_RE.match(body)
+        if not m:
+            r.error = f"expected: saved receipt: <{SAVED_ID_HEX} to 64 hex, the id the search printed>"
+            return r
+        r.saved = m.group(1)
+        return r
+    m = _READ_NONE_RE.match(body)
+    if not m:
+        r.error = ("expected: read-none receipt: saved <id> | [graph <name> | ]reader <who> | "
+                   "rows <row id>, ... or rows all <n>")
+        return r
+    r.saved, r.graph, r.reader, rows = m.groups()
+    am = _ROWS_ALL_RE.match(rows.strip())
+    if am:
+        r.read_all = int(am.group(1))
+    else:
+        r.read_rows = [x.strip() for x in rows.split(",") if x.strip()]
+        if not r.read_rows or any(not _ROW_RE.match(x) for x in r.read_rows):
+            r.error = "rows must be the comma-separated row ids read, or all <n>"
+    return r
+
+
 def _parse_correction(body: str, line: int, source: str, raw: str) -> Correction:
     """One `receipt correction:` line (AD-036-R41). The receipt it carries is parsed by `_parse_receipt`, so a
     corrected receipt outside R1's grammar is `malformed` exactly as any receipt is. Its section is set when the
@@ -2038,9 +2257,13 @@ def parse_note(path: Path, display: str | None = None) -> Parsed:
         if sub is None:
             continue
         rm = _RECEIPT_START_RE.match(line)
+        sm = _SAVED_START_RE.match(line) or _READ_NONE_START_RE.match(line)
         if rm:
             out.subsections[sub].append(_parse_receipt(sub, rm.group(1), rm.group(2), i,
                                                        out.path, line))
+        elif sm:
+            out.subsections[sub].append(_parse_reference(sub, sm.re is _SAVED_START_RE, sm.group(1), i,
+                                                         out.path, line))
         elif _LOOSE_RECEIPT_RE.match(line):
             r = Receipt(section=sub, kind="unknown", line=i, source=out.path, raw=line.strip(),
                         error="a receipt is `graph receipt:` (`library receipt:` before AD-036-R59), "
@@ -2162,6 +2385,11 @@ def verify_note(note: Path, s: Settings, internal: Internal | None = None,
     files = [note] + (addenda_of(note) if include_addenda else [])
     parsed = [parse_note(f, _rel(s, f)) for f in files]
     substitutions, problems = apply_corrections(parsed, files)
+    # AD-036-R62, R63 (SEL-231): a reference to a saved search stands for its receipts, read from this project's
+    # store and judged below exactly as copied lines are; after corrections, so an erratum's carried receipt is too.
+    for p in parsed:
+        for sub, rs in p.subsections.items():
+            p.subsections[sub] = resolve_saved(rs, s)
     if not any(p.has_section for p in parsed):
         problems.append("missing: no `## Prior art` section (AD-036-R1)")
     by_sub = {"External": [], "Internal": []}

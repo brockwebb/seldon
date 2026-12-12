@@ -1,0 +1,45 @@
+event: accept
+id: seldon:AD-036-R62
+date: '2026-12-12'
+decided_by: cc:0075548f
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md:69: AD-036-R62'
+- cc_tasks/2026-12-09_filing_from_factory_prior_art_receipts_are_printed_not_saved_and_a_search_with_only_word_overlap_cannot_be_recorded_as_read.md
+reason: 'SEL-231: AD-036 ADDENDUM 30; factory filing 2e6adc3a (receipts printed not saved; no form for rows read and none on topic); PRISMA-S / PRISMA 2020 screening record and content-addressed reference adopted'
+kind: decision
+status: accepted
+statement: 'A prior-art search saves its receipts, content-addressed, in the calling project''s saved-receipt store beside its query log (`prior_art_receipts.jsonl`), and prints the one line a note may cite in their place, `- saved receipt: <id>`; verify reads the saved receipts back, refuses them when they no longer hash to the id, and re-runs each exactly as the copied line; copying receipts by hand stays valid, for notes written and to be written'
+source:
+  path: docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md
+  lines:
+  - 69
+  - 81
+  sha256: ed5943dbf9dc11a0a6ff9e5ad32f86d6ac128b6f7e6ae6926f7b4cf0bd6a60e7
+  text: |-
+    - **AD-036-R62. A prior-art search saves its receipts, content-addressed, in the calling project's saved-receipt store beside its query log (`prior_art_receipts.jsonl`), and prints the one line a note may cite in their place, `- saved receipt: <id>`; verify reads the saved receipts back, refuses them when they no longer hash to the id, and re-runs each exactly as the copied line; copying receipts by hand stays valid, for notes written and to be written.**
+      Why: the filing's first question, "where does a receipt live so a note can cite it without its text being copied
+      by hand". The id is the first 16 hex of the sha256 of the receipt lines, each ended by a newline, in printed order
+      (`saved_digest`): one search, one id; a search that returns the same receipts again appends nothing. A note may
+      cite 16 to 64 hex; a prefix two saved searches share is refused, not guessed between. A reference the store does
+      not hold, or holds changed, is `release_unavailable` naming it, as a receipt whose release is gone is (AD-036-R2):
+      the reference names evidence that cannot be re-run. Verify does not trust the store (R2, "verified by re-running
+      them, not by trusting a log"): the store supplies only the text, and the text is re-run. The store is one fsynced
+      JSON line per saved search, stamped `prior-art/` as the log's lines are, so the run's commit, the dispatcher's sweep
+      and the reconciler's prior-art journal class commit it as they commit the log (AD-036-R11, AD-034-R19), and it
+      merges by union as the log does (AD-034 ADDENDUM 05; the dispatcher declares the line each pass). The store has no
+      configuration key of its own: it sits beside `prior_art.log`, so a project's block needs no change, and a release
+      that cannot read a new key is never asked to (SEL-114). The record tier's receipts are saved under their own id.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md
+  anchor: AD-036-R62
+consumer:
+- seldon/core/prior_art.py
+- seldon/commands/prior_art.py
+- seldon/mcp_server.py
+- seldon/core/hooks.py
+- cc_tasks/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.md
+written_by: seldon decision 0.1.0
+provisional_id: 37138cd772d9e22e9599149fd59be473dbd7ac7e59333b9cbd5e0d1a45841549

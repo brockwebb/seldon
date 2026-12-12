@@ -79,7 +79,8 @@ def _config(p: Path) -> dict:
 def test_the_append_only_files_are_the_ones_the_project_has(tmp_path):
     p = _project(tmp_path, governed=True, prior_art=True)
     assert H.append_only_paths(p, _config(p)) == [
-        "seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl"]
+        "seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl",
+        "state/prior_art_receipts.jsonl"]                   # the saved-receipt store (AD-036-R62, SEL-231)
 
 
 def test_a_project_without_a_governed_graph_or_prior_art_block_has_only_its_event_store(tmp_path):
@@ -106,9 +107,11 @@ def test_install_writes_and_commits_the_declaration_through_the_hooks(tmp_path):
     p = _project(tmp_path, governed=True, prior_art=True)
     (p / "README.md").write_text("an unrelated edit the declaration must not sweep up\n")
     assert H.union_missing(p, _config(p)) == [
-        "seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl"]
+        "seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl",
+        "state/prior_art_receipts.jsonl"]                   # the saved-receipt store (AD-036-R62, SEL-231)
     out = H.declare_union(p, _config(p))
-    assert out["added"] == ["seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl"]
+    assert out["added"] == ["seldon_events.jsonl", "governed/ledger/events.jsonl", "state/prior_art_queries.jsonl",
+                            "state/prior_art_receipts.jsonl"]
     assert out["committed"] is True
     text = (p / ".gitattributes").read_text()
     assert "SEL-004 decision 4" in text

@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R1
+date: '2026-12-12'
+decided_by: cc:0075548f
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_30_a_receipt_is_saved_and_cited_by_reference_and_rows_read_and_found_off_topic_have_their_own_form.md:97: Amendment 30.1'
+- cc_tasks/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.md
+reason: 'SEL-231: AD-036 ADDENDUM 30; factory filing 2e6adc3a (receipts printed not saved; no form for rows read and none on topic); PRISMA-S / PRISMA 2020 screening record and content-addressed reference adopted'
+amendment:
+  clause: each entry is a receipt
+  text: a `saved receipt:` line stands for the receipts of the saved search it names, and a `read-none receipt:` line for that search's one graph receipt, each judged in the section it stands in as the copied lines would be (AD-036-R62, R63). (AD-036 ADDENDUM 30, amendment 30.1).
+  by: seldon:AD-036-R62
+written_by: seldon decision 0.1.0
+provisional_id: dddb694998afdae055c515a321e9187e3a91cbb47115d323fe6d579abfd99afe

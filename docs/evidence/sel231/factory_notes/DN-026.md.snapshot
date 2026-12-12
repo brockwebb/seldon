@@ -1,0 +1,63 @@
+# DN-026: a product does not own its inspection; the line inspects it against a recipe
+
+**Date:** 2026-12-08. **Status:** draft, no prior-art verdict. **Authored by:** factory coordinator, Desktop thread FCT-20.
+**Source of the principle:** the operator, 2026-12-08 08:22 EST: "This is an anti-pattern. Why does the book have its own suite and gate? How is that a modular factory architecture? Projects do not decide, they are products. They're products of the machinery." At 08:28 EST he accepted the statement below and asked that it be kept as part of the factory's knowledge and documentation.
+**Source:** original to this project. The operator stated the principle; the wafer comparison and the ownership table were made with the coordinator in this thread on 2026-12-08. This note is the source and may be cited as one. It stands as a requirement on that basis.
+**Literature:** a search for who else has stated this (inspection and metrology owned by the line; test ownership, with what seldon AD-041 already holds) is owed as ordinary literature review: to give credit where someone said it first, and to learn from what they found. It does not gate the principle. If nothing is found, the note says so and stands as independent work. Corrected 08:33 EST on the operator's word: the first draft said a published source had to be held before this could become a requirement; he called that theater, and it is removed.
+
+## 1. The principle
+
+A project repository is a product of the factory's machinery. It does not carry machinery of its own, and it does not decide how it is inspected.
+
+The comparison: a wafer does not carry its own metrology. The line's stations inspect every wafer against a recipe. The recipe is data that belongs to the product; the station, its method and its limits belong to the line.
+
+So, for anything found in a product repository:
+
+| What it is | Who owns it |
+|---|---|
+| Code any project would need (fetch, admit, extract, release, export, manifest and review handling), and the tests of that code | The unit operation: squiddy, seldon, the Library, factory |
+| A check of the product's data against a standard not particular to it (conformance, manifest and release integrity) | One shared inspection, run by the machinery against any product |
+| What is true only of this product (its chapters, its plan, its acceptance values) | The product, as a recipe: data or configuration the shared inspection reads |
+| A test left by one task to prove that task's change, guarding nothing afterwards | Nobody. It is residue and is removed |
+
+A product is still inspected. What is wrong is the product owning the inspection.
+
+## 2. What was observed (2026-12-08, by listing only; not yet read)
+
+critical-thinking-ai holds 95 files under `tests/` and 72 under `scripts/`. Most test files are named for the task or code review that wrote them. Every merge there runs all of them: 958 s in the newest gate CTAI-089 read, 23.9 minutes as its 48-hour median. seldon's gate fix of 2026-12-07 (AD-041, SEL-186) was made in seldon only.
+
+## 3. Cause, as a hypothesis to be tested
+
+`~/GitHub/CLAUDE.md` section 5 says every feature has tests and does not tell a machine from a product. Sessions working inside the book wrote scripts there, a test for each, and each code review left its own; the dispatcher then gated every merge on all of it. seldon SEL-189 with its ADDENDUM 01 classes every test and script in the book by the table above, totals each class's share of the gate, and names the decisions and settings that give a product a gate. It designs no fix.
+
+## 4. The coordinator's error, recorded
+
+At 08:05 EST the coordinator filed CTAI-090, which tuned the gate inside the product. That repeated the anti-pattern. It was withdrawn at 08:25 EST before it ran.
+
+## 5. Not decided
+
+The fix. It follows SEL-189's totals: where most of the gate's time is machinery and residue, the work is moving and deleting, and the product's gate becomes the shared inspection reading the product's recipe.
+
+## Prior art
+
+Searched 2026-12-08 08:37 EST. Nothing on this principle was found in the operator's repositories. The library searches returned rows that share words with the query and none that states the principle; they are in the query log (`state/prior_art_queries.jsonl`). This note is original work and stands as such.
+
+### Internal
+
+- internal receipt: query "test ownership project repository suite" | repo seldon@ee6b13175cdfeeb09110e6a745cf0d818479422a | hits none
+- internal receipt: query "test ownership project repository suite" | repo squiddy@6f5d8185bf83e3ebd17f75a3727c7e64b0d5abde | hits none
+- internal receipt: query "test ownership project repository suite" | repo ai-readiness-kg@82a50596a7e8094f73f35999c1aaaa637009b4b6 | hits none
+- internal receipt: query "test ownership project repository suite" | repo arnold@d7c0e9e0e843b24b7fee88980ee175beac247a4a | hits none
+- internal receipt: query "test ownership project repository suite" | repo icsp_notebook@6307e3ec036090279c1c47e5048c82f7ab245830 | hits none
+- internal receipt: query "test ownership project repository suite" | repo wintermute@2a78c392f4d998227d2433338ea45aee82c67f1e | hits none
+- internal receipt: query "test ownership project repository suite" | repo workbench-audit@tree:c03bc86f0e4d7087c6f9cc417ee42ef66f7bc07268d5316448b4344c744b5412 | hits none
+- internal receipt: query "test ownership project repository suite" | repo hazbrief-mcp@b0c6a0b87c229e49a0c697a61b160b6b3336cd2a | hits none
+- internal receipt: query "test ownership project repository suite" | repo aacps-ai-policy@ab6f538e68722e9e3b1e2b6683a923003d66fc6a | hits none
+- internal receipt: query "test ownership project repository suite" | repo critical-thinking-ai@1779f12d9769f53fb1a38a3ac72eb85d13cc5403 | hits none
+- internal receipt: query "test ownership project repository suite" | repo factory@6178c26aaec43e9fdf3f5bf532c77b8a15255139 | hits none
+
+### External
+
+The rows below share words with the query; none states the principle.
+
+- library receipt: query "test ownership project repository suite" | graph factory-kg | release factory_kg_graph_20261205_held32_2026-12-05.json sha256:e5ebdbe132c032b1296a565a155d1fd84b01b1180df9568cfcaff06c36d6e641 | rows rec_claude_ai_export_32f617e6668e#b653:130290-130440, rec_claude_ai_export_7144acaa6f24#b74:2484-3124, rec_claude_ai_export_7144acaa6f24#b65:2216-2255, rec_claude_ai_export_7144acaa6f24#b66:2256-2300, rec_seldon_cd3fb6e09cb8#b25:10760-11064, rec_claude_ai_export_073397a59eb6#b1457:186277-186316, rec_claude_ai_export_073397a59eb6#b1458:186317-186361, rec_claude_ai_export_073397a59eb6#b1459:186362-186396, rec_claude_ai_export_02d13356804f#b365:179086-179311, rec_claude_ai_export_4117c9eaf12b#b107:21768-21993, rec_claude_ai_export_4e5255a4d331#b290:67139-67364, rec_claude_ai_export_502e9db7c953#b784:144625-144850, rec_claude_ai_export_6312b5cddc68#b542:86633-86858, rec_claude_ai_export_675c31f5bb92#b2193:424009-424234, rec_ai_readiness_kg_dae27fc6da25#b55:9720-9883, rec_claude_ai_export_0248e515bcc4#b635:191224-191537, rec_claude_ai_export_6d13715eb144#b112:47168-47393, rec_claude_ai_export_6d13715eb144#b686:127983-128060, rec_claude_ai_export_738b39140169#b780:181647-181872, rec_seldon_e79e3ec6b1c8#b40:11269-11452, rec_claude_ai_export_759790bb0f4f#b1766:581323-581548, rec_claude_ai_export_7ead55d23160#b568:88556-88781, rec_claude_ai_export_070340881bcc#b183:55863-56176, rec_claude_ai_export_4f38ade76744#b1625:322119-322167, rec_claude_ai_export_4f38ade76744#b1755:330212-330276, rec_claude_ai_export_4f38ade76744#b1655:324712-324738, rec_claude_ai_export_9641c46eea89#b942:179788-180013

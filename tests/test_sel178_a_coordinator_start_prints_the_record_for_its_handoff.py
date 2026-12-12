@@ -178,7 +178,9 @@ def test_design_tier_is_byte_identical_and_the_record_tier_prints_under_its_own_
     # by shape.
     def design_part(text: str) -> list:
         body = text.split("\nRecord tier", 1)[0].splitlines()[1:]
-        return [re.sub(r"proj@[0-9a-f]{12,40}", "proj@<head>", ln) for ln in body]
+        # SEL-231: the saved receipts' id is their content address, so it moves with the commit the receipts name.
+        return [re.sub(r"saved receipt: [0-9a-f]{16}", "saved receipt: <id>",
+                       re.sub(r"proj@[0-9a-f]{12,40}", "proj@<head>", ln)) for ln in body]
     assert design_part(with_key.output) == design_part(without_key.output)
     assert "Record tier" not in without_key.output
     head = with_key.output.index("\nRecord tier")

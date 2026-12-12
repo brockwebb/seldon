@@ -57,7 +57,7 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
     project_dir, note = _resolve(project_dir, note, Path(cwd or Path.cwd()))
     config = config if config is not None else load_project_config(project_dir)
     s = pa.settings(project_dir, config)
-    before = pa.append_state(project_dir, [s.log])
+    before = pa.append_state(project_dir, [s.log, pa.saved_store(s)])
     if arm == pa.LEGACY_GRAPHS_KEY:
         raise pa.PriorArtError(pa.LIBRARY_FLAG_REFUSED)
     started = time.monotonic()
@@ -123,6 +123,12 @@ def run_search(arm: str, query: str, roots: tuple = (), top: int | None = None,
                "not_searched": [{"graph": g["name"], "why": g["why"]} for g in tool.not_searched]}
     else:
         raise pa.PriorArtError(f"unknown arm {arm!r}")
+    # AD-036-R62 (SEL-231): the receipts are saved, content-addressed, and a note cites the one line `saved` carries
+    # in their place; the record tier's are a search of their own (they go under `### Internal` beside the design
+    # tier's) and are saved under their own id.
+    out["saved"] = pa.save_search(s, arm, query, out["receipts"])
+    if out.get("record"):
+        out["record"]["saved"] = pa.save_search(s, arm, query, out["record"]["receipts"], tier=pa.TIER_RECORD)
     out["seconds"] = round(time.monotonic() - started, 3)
     out["project"] = str(project_dir)
     # SEL-063 (AD-036-R32 as amended): what this machine narrowed, e.g. a portfolio file not on disk.
@@ -166,6 +172,23 @@ def run_verify(note: str, record: bool = True, project_dir: Path | None = None,
     out["project"] = str(project_dir)
     out["commit"] = _commit(project_dir, config, before, f"verify {v.note} ({v.verdict})")
     return out
+
+
+def saved_lines(out: dict, arm: str | None = None) -> list[str]:
+    """What a search prints after its receipts (AD-036-R62, R63): the one line a note cites in their place, and, for a
+    graph search that returned rows, the read-none form to write when every row was read and none was on topic.
+    Shared by the CLI and the MCP tool."""
+    saved = out.get("saved")
+    if not saved:
+        return []
+    lines = ["", f"Saved (cite this one line in place of the receipts above; {pa.SAVED_IN}):", saved["line"]]
+    if (arm or out.get("arm")) == pa.GRAPHS_ARM:
+        for g in out.get("graphs") or []:
+            if g.get("total_hits"):
+                lines.append(f"If its rows were read and none is on topic, write instead: - {pa.READ_NONE_KIND} "
+                             f"receipt: saved {saved['id']} | graph {g['graph']} | reader <who read them> | "
+                             f"rows all {g['total_hits']}")
+    return lines
 
 
 def _report_commit(out: dict) -> None:
@@ -256,6 +279,8 @@ def search_command(query, arm, old_library, graphs, roots, top, note, project, a
     click.echo("\nReceipts:")
     for r in out["receipts"]:
         click.echo(r)
+    for line in saved_lines(out):
+        click.echo(line)
     rec = out.get("record")
     if rec:
         # AD-036-R48: the record tier under its own heading, beside (after) the design tier's, never merged into it.
@@ -266,6 +291,8 @@ def search_command(query, arm, old_library, graphs, roots, top, note, project, a
         click.echo("\nRecord-tier receipts:")
         for r in rec["receipts"]:
             click.echo(r)
+        for line in saved_lines(rec, arm="internal"):
+            click.echo(line)
 
 
 @prior_art_group.command("verify")

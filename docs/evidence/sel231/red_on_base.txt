@@ -1,0 +1,28 @@
+# SEL-231 tests run on the base commit's seldon package (985dc4bd, git archive to /tmp/sel231_base, first on
+# PYTHONPATH; python -P and --import-mode=append so the branch's package is not imported), 2026-12-12T07:54Z
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_verifies_when_its_rows_are_the_saved_searchs[listed]
+FAILED tests/test_sel231_receipts_saved.py::test_the_store_is_an_append_only_journal_merged_by_union
+FAILED tests/test_sel231_receipts_saved.py::test_a_malformed_saved_reference_is_malformed
+FAILED tests/test_sel231_receipts_saved.py::test_a_missing_saved_receipt_fails_naming_it
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_fails_when_its_rows_are_not_the_saved_searchs[one_swapped]
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_of_a_missing_saved_search_fails
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_verifies_when_its_rows_are_the_saved_searchs[any_order]
+FAILED tests/test_sel231_receipts_saved.py::test_a_saved_receipt_is_re_run_not_trusted
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_of_an_internal_search_is_refused
+FAILED tests/test_sel231_receipts_saved.py::test_a_note_citing_saved_receipts_verifies
+FAILED tests/test_sel231_receipts_saved.py::test_the_store_is_committed_with_the_query_log
+FAILED tests/test_sel231_receipts_saved.py::test_the_mcp_search_prints_the_saved_reference
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_fails_when_its_rows_are_not_the_saved_searchs[wrong_count]
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_fails_when_its_rows_are_not_the_saved_searchs[one_unread]
+FAILED tests/test_sel231_receipts_saved.py::test_factory_notes_as_committed_parse_as_they_did[DN-026.md.snapshot]
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_names_the_graph_and_refuses_one_it_did_not_search
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_verifies_when_its_rows_are_the_saved_searchs[all_n]
+FAILED tests/test_sel231_receipts_saved.py::test_factory_notes_as_committed_parse_as_they_did[DN-027.md.snapshot]
+FAILED tests/test_sel231_receipts_saved.py::test_the_graph_arm_saves_its_receipts_too
+FAILED tests/test_sel231_receipts_saved.py::test_read_none_fails_when_its_rows_are_not_the_saved_searchs[one_extra]
+FAILED tests/test_sel231_receipts_saved.py::test_a_changed_saved_receipt_fails_naming_it
+FAILED tests/test_sel231_receipts_saved.py::test_a_search_saves_its_receipts_and_returns_their_reference
+FAILED tests/test_sel231_receipts_saved.py::test_the_same_search_with_the_same_receipts_saves_nothing_new
+23 failed in 27.37s
+EXIT 1
+# seldon from /tmp/sel231_base/seldon/core/prior_art.py
