@@ -66,6 +66,25 @@ for the RESULT's format only. None of them changed the approach.
   (with `.env` loaded through python-dotenv): **59 passed**.
 - `test -s docs/evidence/declared_hold_lift/before.md`: passes.
 
+## For factory
+
+**Title:** seldon answered filing ad57d4de: a declared hold stays until a hand lifts it, and a block that is a wait opens "waits on"
+**Spend:** est. 0.1M tokens. Basis: read one design addendum and record one fact; nothing is built.
+**Network:** none
+**Parts:** A 1.0.
+
+1. Read seldon's `docs/design/AD-038_ADDENDUM_27_a_declared_block_is_lifted_by_its_waits_only_when_it_is_for_them.md`,
+   sections 3 and 4 (AD-038-R55). It answers factory's filing `ad57d4de` (OODA-347).
+2. Record in factory's coordinator facts, where the coordinator's hold practice is kept (F-026's home), how to write
+   each kind of block. A hold for any reason other than a cross-project wait, such as the operator's word or a fault
+   under diagnosis, gets a reason that does NOT open "waits on". It stays until `seldon task update <id> --state
+   accepted` or `seldon dispatch redrive <id>`. A hold until another graph's task lands gets two things:
+   `seldon task wait-on <id> <project>:<prefix>`, and optionally a block "waits on <that task>", which the
+   dispatcher lifts when it lands. A hold the dispatcher leaves in place with all its waits met is recorded once as
+   `dispatch_hold_kept` in the event store of the repository that holds it.
+3. The OODA-347 wait on `b0a7c133` (FAC-326 waits on seldon SEL-170, `6916f159`) is still right and needs no change.
+4. Write the RESULT: the fact's path and the commit that recorded it.
+
 ## Open
 
 - After the merge, factory's coordinator should know the grammar: a block that is a wait opens "waits on <task>", and
