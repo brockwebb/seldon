@@ -977,6 +977,25 @@ def listed_ids(events: Iterable[dict], task_id: str) -> set:
             for h in (e["payload"].get("hits") or [])}
 
 
+def pushed_ids(events: Iterable[dict], task_id: str) -> set:
+    """SEL-249: every lesson id the context manager pushed to the task's sessions, the union of its two pushes
+    (SEL-246): the sections at launch (`dispatch_launched.context.source_ids`) and the reader at a failed call
+    (`recall_pushed.lessons[].lesson_id`). Empty for a task launched before SEL-246 or with no command set."""
+    from seldon.core.dispatch import EVENT_LAUNCHED
+
+    out: set = set()
+    for e in events:
+        p = e.get("payload") or {}
+        if p.get("task_id") != task_id:
+            continue
+        if e.get("event_type") == EVENT_LAUNCHED:
+            out.update(i for i in ((p.get("context") or {}).get("source_ids") or []) if isinstance(i, str) and i)
+        elif e.get("event_type") == EVENT_PUSHED:
+            out.update(x["lesson_id"] for x in (p.get("lessons") or [])
+                       if isinstance(x, dict) and isinstance(x.get("lesson_id"), str) and x["lesson_id"])
+    return out
+
+
 def task_prompt_block(project_dir: Path, task_id: Optional[str], context: Optional[dict] = None) -> str:
     """The launch prompt's Recall block for a task, read from the event store (empty when none was recorded), then
     the context manager's sections from this launch's `context_launch` record (SEL-246; none when it gave none)."""
@@ -1183,23 +1202,40 @@ def used_value(text: str) -> Optional[str]:
     return found
 
 
-def parse_used(value: str, allowed: set) -> list[str]:
-    """The listed hit ids a `Recall used:` value names; `[]` for `none`.
+def _named_ids(v: str, ids: set) -> list[str]:
+    return sorted(i for i in ids if re.search(r"(?<![\w:.-])" + re.escape(i) + r"(?![\w-])", v))
+
+
+def parse_used(value: str, allowed: set, pushed: set = frozenset()) -> dict:
+    """The fields a `Recall used:` value gives its `recall_used` record: `used`, the listed hit ids it names (`[]`
+    for `none`), and, only for a task the context manager pushed lessons to (SEL-249), `used_pushed`, the pushed
+    lesson ids it names. An id both listed and pushed is in both. `used` keeps RECALL-001's meaning (listed hits
+    only) so its series stays comparable; a task with no pushes gets exactly the record it got before.
 
     Raises:
-        RecallError: The value is empty, or names no listed hit and is not `none`.
+        RecallError: The value is empty, or names neither a listed hit nor a pushed lesson and is not `none`.
     """
     v = (value or "").strip()
     if not v:
         raise RecallError("the `Recall used:` line is empty; write the ids of the hits that changed the approach, "
                           "or `none`")
+    out: dict = {"used": []}
+    if pushed:
+        out["used_pushed"] = []
     if re.match(r"(?i)none\b", v):
-        return []
-    used = sorted(i for i in allowed if re.search(r"(?<![\w:.-])" + re.escape(i) + r"(?![\w-])", v))
-    if not used:
-        raise RecallError(f"`Recall used: {_clip(v, 120)}` names no hit registration listed for this task; "
-                          f"the listed ids are: {', '.join(sorted(allowed)) or '(none: write `Recall used: none`)'}")
-    return used
+        return out
+    out["used"] = _named_ids(v, allowed)
+    if pushed:
+        out["used_pushed"] = _named_ids(v, pushed)
+    if not out["used"] and not out.get("used_pushed"):
+        listed_text = ', '.join(sorted(allowed)) or '(none: write `Recall used: none`)'
+        if not pushed:
+            raise RecallError(f"`Recall used: {_clip(v, 120)}` names no hit registration listed for this task; "
+                              f"the listed ids are: {listed_text}")
+        raise RecallError(f"`Recall used: {_clip(v, 120)}` names no hit registration listed for this task and no "
+                          f"lesson the context manager pushed to it; the listed ids are: {listed_text}; the pushed "
+                          f"ids are: {', '.join(sorted(pushed))}")
+    return out
 
 
 def used_for_completion(project_dir: Path, task_path: Path, task_id: str) -> Optional[dict]:
@@ -1226,12 +1262,13 @@ def used_for_completion(project_dir: Path, task_path: Path, task_id: str) -> Opt
         raise RecallError(f"the RESULT carries no `Recall used:` line (RECALL-001 Part B). This task was registered "
                           f"with a Recall list; add `Recall used: <ids that changed the approach>` or "
                           f"`Recall used: none` to {sibling.name} (or to the task file's findings)")
-    used = parse_used(value, listed_ids(events, task_id))
+    fields = parse_used(value, listed_ids(events, task_id), pushed_ids(events, task_id))
     try:
         rel = where.resolve().relative_to(Path(project_dir).resolve()).as_posix()
     except ValueError:
         rel = str(where)
-    return {"task_id": task_id, "used": used, "result_path": rel, "missing": False}
+    return {"task_id": task_id, "used": fields["used"], "result_path": rel, "missing": False,
+            **({"used_pushed": fields["used_pushed"]} if "used_pushed" in fields else {})}
 
 
 def record_used(project_dir: Path, payload: dict, *, actor: str, session_id: Optional[str]) -> None:
@@ -1254,9 +1291,12 @@ def used_at_merge(project_dir: Path, task_id: str, result_rel: str) -> Optional[
     p = Path(project_dir) / result_rel
     value = used_value(p.read_text(encoding="utf-8", errors="replace")) if p.is_file() else None
     row = {"task_id": task_id, "result_path": result_rel, "used": None, "missing": value is None}
+    pushed = pushed_ids(events, task_id)
+    if pushed:
+        row["used_pushed"] = None
     if value is not None:
         try:
-            row["used"] = parse_used(value, listed_ids(events, task_id))
+            row.update(parse_used(value, listed_ids(events, task_id), pushed))
         except RecallError as exc:
             row["refused"] = str(exc)
     return row

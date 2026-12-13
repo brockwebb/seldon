@@ -1289,6 +1289,8 @@ def cc_complete(filepath, note, allow_untracked, ungated):
             click.echo("  state: completed")
             if used is not None:
                 click.echo(f"  recall used: {', '.join(used['used']) or 'none'} ({used['result_path']})")
+                if "used_pushed" in used:
+                    click.echo(f"  recall used (pushed): {', '.join(used['used_pushed']) or 'none'}")
         finally:
             driver.close()
         return

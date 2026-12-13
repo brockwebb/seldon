@@ -74,9 +74,9 @@ def test_the_line_names_listed_hits_or_none():
     assert R.used_value("- Recall used: none\n") == "none"
     assert R.used_value("no such line\n") is None
     allowed = {"seldon:AD-031-R3", "squiddy:R-110", "squiddy:R-11"}
-    assert R.parse_used("none", allowed) == []
+    assert R.parse_used("none", allowed) == {"used": []}
     assert R.parse_used("squiddy:R-110 changed the ranking; seldon:AD-031-R3 too", allowed) == \
-        ["seldon:AD-031-R3", "squiddy:R-110"]
+        {"used": ["seldon:AD-031-R3", "squiddy:R-110"]}
     with pytest.raises(R.RecallError, match="names no hit registration listed"):
         R.parse_used("squiddy:R-999", allowed)
     with pytest.raises(R.RecallError, match="empty"):

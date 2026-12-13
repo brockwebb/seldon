@@ -287,8 +287,10 @@ def _used_by_task(events: list) -> dict:
     return out
 
 
-def _used_from_result(root: Path, stem: str, handed: set) -> Optional[dict]:
-    """The RESULT on disk's reading, for a task the dispatcher has not read yet. None when there is no RESULT."""
+def _used_from_result(root: Path, stem: str, handed: set, pushed: set) -> Optional[dict]:
+    """The RESULT on disk's reading, for a task the dispatcher has not read yet. None when there is no RESULT.
+    `pushed` is the lesson ids the context manager pushed to the task (SEL-249, `RC.pushed_ids`), which the line may
+    also name."""
     p = root / "cc_tasks" / f"{stem}_RESULT.md"
     if not p.is_file():
         return None
@@ -296,7 +298,7 @@ def _used_from_result(root: Path, stem: str, handed: set) -> Optional[dict]:
     if value is None:
         return {"used": None, "missing": True}
     try:
-        return {"used": RC.parse_used(value, handed), "missing": False}
+        return {**RC.parse_used(value, handed, pushed), "missing": False}
     except RC.RecallError as exc:
         return {"used": None, "missing": False, "refused": str(exc)}
 
@@ -343,7 +345,7 @@ def audit_repository(name: str, root: Path, universe: frozenset = frozenset()) -
         tid = row["task_id"]
         used_payload = used_ev.get(tid) if tid else None
         if used_payload is None:
-            used_payload = _used_from_result(root, s.stem, set(s.handed))
+            used_payload = _used_from_result(root, s.stem, set(s.handed), RC.pushed_ids(events, tid) if tid else set())
         used_ids = set((used_payload or {}).get("used") or [])
         if used_payload is None:
             result = "no_result"
