@@ -31,7 +31,7 @@ no size in this plan, so their `Size` is `-`.
 | W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
 | W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
 | W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s). Refuted, not built: task 13ce27c5 (0.48 s, under 10 s) | W10 | - | SEL-239 | plan |
-| W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - |  | plan |
+| W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - | SEL-240 | plan |
 
 ## How the order was set
 
