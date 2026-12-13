@@ -7,7 +7,20 @@ file comes with them, no launch push is shown). Part A was done as ADDENDUM 01 a
 The hits (SEL-225, SEL-185, SEL-223's kept branch, SEL-114, AD-037-R27, MODEL-002, squiddy R-83, AD-032-FC-31)
 are the task's own citations or unrelated. The task and its addendum already named every input.
 **Spend:** 63,116 tokens at `part_complete` Part A (est. 0.2M), wall 145.8 s.
-**Commit:** `67c36e21` (records, `sources.md`, evidence).
+**Commit:** `67c36e21` (records, `sources.md`, evidence); on the landing branch, cherry-picked as `c88ce71b`.
+
+## Landing (ADDENDUM 02)
+
+The first merge of this work (kept branch `worktree-radiant-booping-hammock`) was refused `register_invalid`
+(event `9458fdce`): the pass that judged it was pinned to release `43d08994`, whose `decision_register.yaml` has no
+`lesson:` kind, so each record drew three findings (hand-edited bytes, unknown kind, unknown field `applies_to`). The
+work was not wrong; the session's premise read `current`, the merge read the pinned release. This landing ran under
+`$SELDON_RELEASE` = `cbb1a0f722f3247544b066b80c9da8395a7611c2`, which validates the kind: the three commits were
+cherry-picked unchanged (`c88ce71b`, `3c0c8eee`, `7cab5f02`), `seldon decision lesson` was not re-run, and
+`seldon decision check` under that release printed `register: clean` (exit 0), recorded in
+`docs/evidence/sel229/runs.md`. Addenda read for the landing: ADDENDUM 01 and ADDENDUM 02. The Part A line below that
+names `43d08994` as the served release is the first session's reading and is wrong per ADDENDUM 02's diagnosis: the
+session read `current`, which already held SEL-223R.
 
 ## Part A
 

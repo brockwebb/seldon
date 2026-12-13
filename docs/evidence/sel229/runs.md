@@ -117,3 +117,20 @@ seldon:LESSON-003  [accepted]  lesson
   events: pending accept
 ```
 
+
+## ADDENDUM 02 landing (2026-12-12/13, task branch `worktree-woolly-baking-plum`)
+
+- Step 0: `$SELDON_RELEASE` = `cbb1a0f722f3247544b066b80c9da8395a7611c2`;
+  `grep -q "lesson:" ~/.seldon/releases/$SELDON_RELEASE/seldon/domain/decision_register.yaml` exits 0.
+- Step 1: the RESULT is on no branch but `worktree-radiant-booping-hammock`; not on main.
+- Step 2: `git cherry-pick 67c36e21 0a7835ff e0adf275` applied cleanly as `c88ce71b`, `3c0c8eee`, `7cab5f02`.
+  `seldon decision lesson` was not re-run.
+- Step 3: `env PYTHONPATH=$HOME/.seldon/releases/$SELDON_RELEASE /opt/anaconda3/bin/python -P -m seldon decision check`
+
+```
+register: clean
+EXIT=0
+```
+
+  Release: `cbb1a0f722f3247544b066b80c9da8395a7611c2`.
+  `shasum -a 256 docs/evidence/sel185_item1/sources.md` still prints `7a957ce844239815b8b5e6eb0c2471313b01677f8ecdc83a39254ff76ce33eaa`.
