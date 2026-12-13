@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R53
+date: '2026-12-12'
+decided_by: cc:b74b357b
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_31_a_lessons_record_stays_in_the_register_and_its_selection_moves_to_factorys_context_manager.md:52: Amendment 31.1'
+- cc_tasks/2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager.md
+reason: 'SEL-223R: AD-036 ADDENDUM 31; factory DN-029 sections 2 and 5 (the context manager is a factory unit operation; seldon keeps the lesson record, the unit selects and pushes)'
+amendment:
+  clause: every choice of what is pushed is a rule in the recall module, tested there
+  text: every choice of what is pushed is a rule in factory's context manager, tested there (DN-029); the per-launch index and the reader are the unit's, and seldon's dispatcher places the reader and calls the unit through one configured command (recall.context_command) (AD-036 ADDENDUM 31, amendment 31.1).
+written_by: seldon decision 0.1.0
+provisional_id: 69aa3be36ed532083d85f50baf3b9af631e2337fd85d25c2522f08974ca48866

@@ -1,0 +1,4 @@
+# SEL-223R green run at cff48f2e + this task's working tree (code cherry-picked from 1b1e76a8, recall.py at main's bytes)
+$ python -m dotenv -f .env run -- python -m pytest tests/test_sel223r_lesson_is_a_register_record.py tests/test_decision_register.py tests/test_recall001_measure.py tests/test_recall001_operator_catch.py tests/test_recall001_registration.py -q -p no:cacheprovider
+............................................................             [100%]
+60 passed in 22.17s

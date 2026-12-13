@@ -1,0 +1,32 @@
+# SEL-223R red run on main cff48f2e (tests written, no code yet)
+$ python -m pytest tests/test_sel223r_lesson_is_a_register_record.py -q -p no:cacheprovider   (no Neo4j needed)
+
+    def _base() -> dict:
+        """A complete lesson record as the register stores it, less `applies_to`."""
+        return {"event": "accept", "id": "test:LESSON-009", "date": "2026-12-12", "decided_by": "cc:x",
+                "operator_stated": False, "kind": "lesson", "status": "accepted", "statement": LESSON,
+                "source": {"path": SRC, "lines": [3, 3], "sha256": "x", "text": "t"}, "scope": ["test"],
+>               "rationale": {"path": SRC}, "consumer": [dr.LESSON_CONSUMER], "seq": 1, "written_by": "w",
+                                                         ^^^^^^^^^^^^^^^^^^
+                "prev_hash": "0" * 64, "record_hash": "x"}
+E       AttributeError: module 'seldon.core.decisions' has no attribute 'LESSON_CONSUMER'
+
+tests/test_sel223r_lesson_is_a_register_record.py:73: AttributeError
+_________________ test_bind_skips_a_lesson_as_it_skips_a_catch _________________
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-wq1ub4oe/basetemp/test_bind_skips_a_lesson_as_it0')
+
+    def test_bind_skips_a_lesson_as_it_skips_a_catch(repo):
+>       assert _lesson(repo, "session").exit_code == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+E        +    where <Result SystemExit(2)> = _lesson(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-wq1ub4oe/basetemp/test_bind_skips_a_lesson_as_it0'), 'session')
+
+tests/test_sel223r_lesson_is_a_register_record.py:133: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel223r_lesson_is_a_register_record.py::test_the_command_refuses_a_bad_span_or_a_missing_source_and_writes_nothing
+FAILED tests/test_sel223r_lesson_is_a_register_record.py::test_a_lesson_without_applies_to_is_refused_by_name
+FAILED tests/test_sel223r_lesson_is_a_register_record.py::test_seldon_decision_lesson_writes_it_through_the_registers_one_write_path
+FAILED tests/test_sel223r_lesson_is_a_register_record.py::test_a_lesson_record_validates
+FAILED tests/test_sel223r_lesson_is_a_register_record.py::test_bind_skips_a_lesson_as_it_skips_a_catch
+5 failed in 2.43s

@@ -8,6 +8,8 @@
     seldon decision supersede --from record.yaml ...       (a new record naming `supersedes`)
     seldon decision supersede <id> --by <id> --reason <why> ...
     seldon decision amend     <id> --reason <why> [--clause C --text T [--by <id>]] [--changes changes.yaml]
+    seldon decision lesson    --statement S --applies-to K ... --source F --lines A-B --reason R --decided-by <who>
+                                                           (a lesson, AD-036-R54; SEL-223R)
     seldon decision show      <id>
     seldon decision list      [--status S] [--repo R]
     seldon decision check
@@ -221,6 +223,57 @@ def operator_catch_cmd(task, catch_class, text, date, receipts):
     project_dir = Path.cwd()
     try:
         written = run_operator_catch(project_dir, task, catch_class, text, date=date, receipts=list(receipts))
+    except dr.RegisterError as exc:
+        _fail(exc)
+    _emit(written, project_dir)
+
+
+def run_lesson(project_dir: Path, statement: str, applies_to: list[str], source: str, lines: tuple[int, int], *,
+               decided_by: str, reason: str, date: Optional[str] = None,
+               receipts: Optional[list[str]] = None, operator_stated: bool = False) -> list[Path]:
+    """SEL-223R (AD-036-R54): record a lesson, `kind: lesson`, accepted, through the register's one write path.
+
+    It binds no task (`bind` skips it). Which lessons reach a session, and when, is factory's context manager's
+    (AD-036 ADDENDUM 31, factory DN-029), not seldon's. It is retired only by `seldon decision supersede` or
+    `seldon decision deprecate`, with a reason, and stays in the record.
+
+    Raises:
+        seldon.core.decisions.RegisterError: A malformed lesson, or the register refuses the record.
+    """
+    if not (reason or "").strip():
+        raise dr.RegisterError("a lesson states its reason (--reason): what was seen, and where")
+    config = load_project_config(project_dir)
+    record = dr.lesson_record(project_dir, config, statement, applies_to, source, lines)
+    return run_write(project_dir, "accept", record=record, decided_by=decided_by, date=date, reason=reason,
+                     receipts=receipts, operator_stated=operator_stated)
+
+
+def _span(text: str) -> tuple[int, int]:
+    a, sep, b = (text or "").partition("-")
+    try:
+        first = int(a)
+        return first, int(b) if sep else first
+    except ValueError as exc:
+        raise click.BadParameter(f"{text!r} is not a line or a span (`12` or `12-14`)") from exc
+
+
+@decision_group.command("lesson")
+@click.option("--statement", required=True, help="What was learned, as a stand-alone fact with its workaround.")
+@click.option("--applies-to", "applies_to", multiple=True,
+              help="A key, repeatable: `session`, `path:<repository path>`, `command:<name>` or `error:<text>`.")
+@click.option("--source", required=True, help="The repository file the lesson rests on.")
+@click.option("--lines", "lines", required=True, help="The source's lines it rests on, `12` or `12-14`; quoted.")
+@_common
+def lesson_cmd(statement, applies_to, source, lines, decided_by, date, reason, receipts, operator_stated):
+    """Record a lesson (AD-036-R54): a fact a later session needs, keyed to what it applies to.
+
+    Factory's context manager selects and pushes the active ones (AD-036 ADDENDUM 31). Retire one with `supersede` or
+    `deprecate`.
+    """
+    project_dir = Path.cwd()
+    try:
+        written = run_lesson(project_dir, statement, list(applies_to), source, _span(lines), decided_by=decided_by,
+                             reason=reason, date=date, receipts=list(receipts), operator_stated=operator_stated)
     except dr.RegisterError as exc:
         _fail(exc)
     _emit(written, project_dir)

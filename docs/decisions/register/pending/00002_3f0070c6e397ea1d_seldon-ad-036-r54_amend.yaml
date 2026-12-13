@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R54
+date: '2026-12-12'
+decided_by: cc:b74b357b
+operator_stated: false
+receipts:
+- 'docs/design/AD-036_ADDENDUM_31_a_lessons_record_stays_in_the_register_and_its_selection_moves_to_factorys_context_manager.md:57: Amendment 31.2'
+- cc_tasks/2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager.md
+reason: 'SEL-223R: AD-036 ADDENDUM 31; factory DN-029 sections 2 and 5 (the context manager is a factory unit operation; seldon keeps the lesson record, the unit selects and pushes)'
+amendment:
+  clause: recall lists and pushes it
+  text: a lesson's record, its applies_to keys and seldon decision lesson are seldon's, in the register; factory's context manager selects and pushes it (DN-029), and is its consumer (AD-036 ADDENDUM 31, amendment 31.2).
+written_by: seldon decision 0.1.0
+provisional_id: 3f0070c6e397ea1dcc73d2120d12afcc7387deabf612143d5ebbde2cfad8e037

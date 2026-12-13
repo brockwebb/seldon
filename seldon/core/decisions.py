@@ -736,6 +736,13 @@ def validate_shape(data: dict) -> list[str]:
                     out.append(f"a catch requires {k} (RECALL-001 Part C)")
         elif not _blank(data.get("catch_class")) or not _blank(data.get("task")):
             out.append("catch_class and task belong to a catch only (RECALL-001 Part C)")
+        if data.get("kind") == "lesson":
+            if _blank(data.get("applies_to")):
+                out.append("a lesson requires applies_to (AD-036-R54)")
+            elif isinstance(data.get("applies_to"), list):
+                out.extend(applies_to_findings(data["applies_to"]))
+        elif not _blank(data.get("applies_to")):
+            out.append("applies_to belongs to a lesson only (AD-036-R54)")
         if data.get("status") == "proposed" and _blank(data.get("waits_on")):
             out.append("a proposed record names the measurement it waits on (R4)")
         if data.get("status") not in (None, "proposed", "accepted"):
@@ -745,6 +752,81 @@ def validate_shape(data: dict) -> list[str]:
     if data.get("operator_stated") is True and _blank(data.get("receipts")):
         out.append("operator_stated is true only with a receipt")
     return out
+
+
+#: AD-036-R54 (SEL-223R): a lesson's `applies_to` keys. `session` applies to every session in the lesson's scope; the
+#: others are exact keys looked up at a moment AD-036-R52 names (a path at launch and before an edit, an error text
+#: after a failure). Which lessons reach a session is factory's context manager's (AD-036 ADDENDUM 31, factory
+#: DN-029); this module holds only the record's shape and its one write path.
+APPLIES_SESSION = "session"
+APPLIES_KINDS = ("path", "command", "error")
+#: Kinds `bind` never matches: an observation reaches a task through recall or the context manager, not as a ruling.
+NON_BINDING_KINDS = ("catch", "lesson")
+#: A lesson's id is `<repository>:LESSON-NNN`, numbered in its home register as a catch is.
+LESSON_PREFIX = "LESSON-"
+#: A lesson's consumer (AD-033-R6): the unit that selects and pushes it, factory's context manager, whose first build
+#: (DN-029 section 6 task 3) is this script. A record fact, not a tunable: amending the record changes it.
+LESSON_CONSUMER = "factory:scripts/context_manager.py"
+
+
+def applies_to_findings(entries: list) -> list[str]:
+    """Findings for a lesson's `applies_to`, one per entry that is not `session` or `<kind>:<value>` (AD-036-R54)."""
+    out: list[str] = []
+    for e in entries:
+        if e == APPLIES_SESSION:
+            continue
+        kind, _, value = str(e).partition(":")
+        value = value.strip()
+        why = None
+        if not isinstance(e, str) or kind not in APPLIES_KINDS:
+            why = f"is not `{APPLIES_SESSION}` or one of {', '.join(k + ':<value>' for k in APPLIES_KINDS)}"
+        elif not value:
+            why = "names no value"
+        elif kind == "path" and (value.startswith("/") or ".." in value.split("/") or any(c.isspace() for c in value)):
+            why = "is not a repository-relative path"
+        if why:
+            out.append(f"applies_to {e!r} {why} (AD-036-R54)")
+    return out
+
+
+def lesson_record(project_dir: Path, config: dict, statement: str, applies_to: list[str], source_path: str,
+                  lines: tuple[int, int]) -> dict:
+    """The decision record for one lesson (AD-036-R54): `kind: lesson`, accepted, binding nothing.
+
+    The source is the lines the lesson rests on, quoted from a file of this repository; the register hashes the whole
+    file (`checked_source`), as it does a decision's source. Written by `seldon decision lesson` through
+    :func:`seldon.commands.decision.run_write`, the register's one write path (AD-033).
+
+    Raises:
+        RegisterError: An empty statement, no `applies_to`, a malformed key, a span the file lacks, or no register.
+    """
+    statement = " ".join((statement or "").split())
+    if not statement:
+        raise RegisterError("a lesson states what was learned (--statement)")
+    keys = [k.strip() for k in applies_to or [] if k and k.strip()]
+    if not keys:
+        raise RegisterError("a lesson requires applies_to (AD-036-R54): give --applies-to session, path:<path>, "
+                            "command:<name> or error:<text>, once per key")
+    bad = applies_to_findings(keys)
+    if bad:
+        raise RegisterError("; ".join(bad))
+    s = settings(project_dir, config)
+    if s is None:
+        raise RegisterError("this project declares no decision register (seldon.yaml `decisions:`)")
+    path = Path(project_dir) / source_path
+    if not path.is_file():
+        raise RegisterError(f"source {source_path} is not a file of this repository")
+    text_lines = path.read_text(encoding="utf-8").splitlines()
+    a, b = lines
+    if not 1 <= a <= b <= len(text_lines):
+        raise RegisterError(f"--lines {a}-{b} is not a span of {source_path} ({len(text_lines)} lines)")
+    reg = Register(s.repository, s.root, s.register_dir)
+    taken = {r.id for r in fold(reg.events()).values()} if reg.exists() else set()
+    seq = 1 + sum(1 for q in taken if q.split(":", 1)[1].startswith(LESSON_PREFIX))
+    return {"id": f"{s.repository}:{LESSON_PREFIX}{seq:03d}", "kind": "lesson", "status": "accepted",
+            "statement": statement, "applies_to": keys,
+            "source": {"path": source_path, "lines": [a, b], "text": "\n".join(text_lines[a - 1:b])},
+            "scope": [s.repository], "rationale": {"path": source_path}, "consumer": [LESSON_CONSUMER]}
 
 
 def event_form(data: dict) -> str:
@@ -1256,6 +1338,8 @@ def render_record(rec: Record) -> str:
         lines.append(f"  statement: {' '.join(str(rec.get('statement')).split())}")
     if rec.get("statement_check"):
         lines.append(f"  statement_check: {rec.get('statement_check')}")
+    if rec.get("applies_to"):
+        lines.append(f"  applies_to: {', '.join(rec.get('applies_to'))}")
     lines.append(f"  source: {src.get('path')}:{'-'.join(map(str, src.get('lines') or []))} "
                  f"(sha256 {str(src.get('sha256'))[:12]})")
     rat = rec.get("rationale") or {}
@@ -1698,9 +1782,9 @@ def bind(u: Universe, task_text: str, threshold: float) -> list[DecisionMatch]:
     from seldon.core.governed import concept_terms, overlap_score
 
     # An operator catch is an observation, not a rule: it reaches a later task through recall (RECALL-001), never
-    # as a binding.
+    # as a binding. A lesson is the same (AD-036-R54): the context manager pushes it, nothing binds it.
     accepted = [r for repo in u.scope_repos() for r in u.records(repo).values()
-                if r.status == BINDING and r.get("kind") != "catch"]
+                if r.status == BINDING and r.get("kind") not in NON_BINDING_KINDS]
     by_id = {r.id: r for r in accepted}
     named = [q for q in resolve_mentions(u, task_text) if q in by_id]
     out = [DecisionMatch(id=q, status=BINDING, statement=_statement_of(by_id[q]),

@@ -55,6 +55,7 @@ enums:
       requirement: {description: "A numbered requirement (EX-REQ)."}
       mirror: {description: "A row that points at the record it mirrors and carries no statement of its own (FC-16)."}
       catch: {description: "What the operator saw that the system did not, bound to the task it was seen in (RECALL-001 Part C). Binds nothing; counted by `seldon qc chart` per class, the measured boundary of L4."}
+      lesson: {description: "What a session learned that applies to later sessions, keyed by `applies_to` (AD-036-R54, SEL-223R). Binds nothing; factory's context manager selects and pushes the active ones (AD-036 ADDENDUM 31, factory DN-029). Retired only by `supersede` or `deprecate`."}
   DecisionStatus:
     description: MADR 4.0's statuses (AD-033-R4). Only `accepted` binds.
     permissible_values:
@@ -114,6 +115,7 @@ slots:
   pattern: {description: "The factory design pattern a control record applies (FC-07)."}
   catch_class: {description: "For a `catch`: the error class the operator caught (for example `numerical_instability`), the series key of the chart (RECALL-001 Part C)."}
   task: {description: "For a `catch`: the ResearchTask artifact id the catch was made in."}
+  applies_to: {multivalued: true, description: "For a `lesson` (AD-036-R54): the keys it applies to, each `session`, `path:<repository-relative path, glob or dir/>`, `command:<name>` or `error:<text>`. Checked in code."}
   amendment: {range: Amendment}
   changes: {range: Changes}
   written_by: {description: "The command and version that wrote the file."}
@@ -166,7 +168,7 @@ classes:
     slots: [seq, event, id, date, decided_by, operator_stated, receipts, reason, kind, status,
             statement, source, scope, scope_note, rationale, consumer, review_only, waits_on,
             supersedes, superseded_by, amends, mirrors, constrains, control_type, pattern,
-            catch_class, task, amendment, changes, written_by, provisional_id, prev_hash, record_hash]
+            catch_class, task, applies_to, amendment, changes, written_by, provisional_id, prev_hash, record_hash]
     slot_usage:
       seq: {required: true}
       event: {required: true}
@@ -182,8 +184,8 @@ classes:
     description: >-
       The create form: a new id with every field AD-033-R3 requires. `statement` is required
       unless `kind` is mirror, and a mirror requires `mirrors`; one of `consumer` (non-empty) or
-      `review_only` is required; a catch requires `catch_class` and `task` (RECALL-001). Those four
-      conditionals are checked in code, named here.
+      `review_only` is required; a catch requires `catch_class` and `task` (RECALL-001); a lesson requires
+      `applies_to` (AD-036-R54). Those five conditionals are checked in code, named here.
     is_a: RegisterFile
     slot_usage:
       kind: {required: true}
