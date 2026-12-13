@@ -1,0 +1,198 @@
+{
+ "passes": {
+  "n": 193,
+  "poll_s": 316.0,
+  "by_kind": {
+   "refused whole for a lease": 4,
+   "launched a build in the foreground": 22,
+   "ran a release trial's gate and launched no build": 2,
+   "held by the machine's usage-limit record": 164,
+   "ran the scheduled gate and launched no build": 1
+  }
+ },
+ "by_day": {
+  "2026-12-11": {
+   "passes": 3,
+   "lease": 1,
+   "lane_only": 0,
+   "stopped": 0,
+   "fg": 2
+  },
+  "2026-12-12": {
+   "passes": 176,
+   "lease": 4,
+   "lane_only": 1,
+   "stopped": 0,
+   "fg": 20
+  },
+  "2026-12-13": {
+   "passes": 14,
+   "lease": 2,
+   "lane_only": 0,
+   "stopped": 0,
+   "fg": 0
+  }
+ },
+ "rows_past": {
+  "n": 5,
+  "lost": {
+   "1": 2,
+   "4": 2,
+   "0": 1
+  },
+  "tags": {
+   "e": 3,
+   "d": 4,
+   "L": 1,
+   "u": 2,
+   "t": 3,
+   "o": 1,
+   "b": 1
+  },
+  "first_fire_median_s": 310.0,
+  "last_pass_median_s": 137.0
+ },
+ "rows_within": {
+  "n": 18,
+  "lost": {
+   "0": 18
+  },
+  "tags": {
+   "none": 18
+  },
+  "first_fire_median_s": 309.5,
+  "last_pass_median_s": 30.5
+ },
+ "rows_past_since_lift": {
+  "n": 5,
+  "lost": {
+   "1": 2,
+   "4": 2,
+   "0": 1
+  },
+  "tags": {
+   "e": 3,
+   "d": 4,
+   "L": 1,
+   "u": 2,
+   "t": 3,
+   "o": 1,
+   "b": 1
+  },
+  "first_fire_median_s": 310.0,
+  "last_pass_median_s": 137.0
+ },
+ "rows_within_since_lift": {
+  "n": 18,
+  "lost": {
+   "0": 18
+  },
+  "tags": {
+   "none": 18
+  },
+  "first_fire_median_s": 309.5,
+  "last_pass_median_s": 30.5
+ },
+ "events": [
+  {
+   "n": 1,
+   "start": "2026-12-12T08:25:28Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "tuL u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u u d",
+   "tags": [
+    "L",
+    "d",
+    "t",
+    "u"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 2,
+   "start": "2026-12-12T23:14:56Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "td",
+   "tags": [
+    "d",
+    "t"
+   ],
+   "ender_pre": ""
+  },
+  {
+   "n": 3,
+   "start": "2026-12-13T00:35:07Z",
+   "made_of": [
+    "raise queue_not_moving"
+   ],
+   "row": true,
+   "lost": "btu u u u u u u u u u u u d d o",
+   "tags": [
+    "b",
+    "d",
+    "e",
+    "o",
+    "t",
+    "u"
+   ],
+   "ender_pre": ""
+  }
+ ],
+ "event_tags events 1 to 14 (the task's count)": {
+  "L": 1,
+  "d": 3,
+  "t": 3,
+  "u": 2,
+  "b": 1,
+  "e": 1,
+  "o": 1
+ },
+ "event_tags events 15 on (after filing)": {},
+ "seldon_scheduled": [
+  [
+   "2026-12-05T00:32:03Z",
+   "2026-12-05T01:12:49Z",
+   "gate_run scheduled full pass 2445.004 s"
+  ],
+  [
+   "2026-12-05T03:18:27Z",
+   "2026-12-05T04:02:22Z",
+   "gate_run scheduled full pass 2634.09 s"
+  ],
+  [
+   "2026-12-09T21:06:11Z",
+   "2026-12-09T22:10:56Z",
+   "gate_run scheduled full pass 1179.879 s"
+  ],
+  [
+   "2026-12-09T22:10:56Z",
+   "2026-12-09T22:10:56Z",
+   "gate_reach_recorded 0 s"
+  ],
+  [
+   "2026-12-11T22:17:30Z",
+   "2026-12-11T23:45:50Z",
+   "gate_run scheduled full pass 1679.089 s"
+  ],
+  [
+   "2026-12-11T23:45:50Z",
+   "2026-12-11T23:45:50Z",
+   "gate_reach_recorded 0 s"
+  ],
+  [
+   "2026-12-12T23:46:22Z",
+   "2026-12-13T01:35:57Z",
+   "gate_run scheduled full pass 1887.107 s"
+  ],
+  [
+   "2026-12-13T01:35:57Z",
+   "2026-12-13T01:35:57Z",
+   "gate_reach_recorded 0 s"
+  ]
+ ]
+}
