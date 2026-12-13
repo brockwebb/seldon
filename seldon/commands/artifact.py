@@ -252,6 +252,53 @@ def artifact_update(artifact_id: str, properties: tuple, actor: str, authority: 
         driver.close()
 
 
+@artifact_group.command("adopt")
+@click.argument("artifact_ids", nargs=-1, required=True)
+@click.option("--reason", required=True, help="Why these nodes are out of the store's path (written on every line).")
+@click.option("--project", "project", default=None, type=click.Path(file_okay=False, exists=True),
+              help="The project whose store and graph to read and append to (default: the working directory).")
+@click.option("--dry-run", is_flag=True, default=False, help="Print the lines it would append; append nothing.")
+@click.option("--actor", default=resolve_cli_actor, show_default="SELDON_ACTOR, cc or human",
+              help="Who acts (seldon.config.resolve_cli_actor, SEL-142)")
+def artifact_adopt(artifact_ids: tuple, reason: str, project: str | None, dry_run: bool, actor: str):
+    """Write the creating event of live nodes the store never created, with their ids (SEL-236, AD-040-R4).
+
+    Appends one `artifact_created` per node (its id, type, live state and properties), then one `link_created` per
+    live edge between it and another artifact, and projects nothing: the graph already holds them. Full ids only.
+    Refused whole, with nothing appended, for an id not in the live graph, a node the store already creates, or an
+    edge whose other end has no creating event (adopt both in one call). A node adopted before is reported and skipped,
+    so a second run appends nothing. See `seldon/core/adopt_node.py`."""
+    from seldon.core.adopt_node import AdoptError, adopt
+    project_dir = Path(project).resolve() if project else Path.cwd()
+    config = load_project_config(project_dir)
+    driver = get_neo4j_driver(config)
+    try:
+        out = adopt(project_dir, driver, config["neo4j"]["database"], list(artifact_ids), actor=actor,
+                    reason=reason, dry_run=dry_run)
+    except AdoptError as e:
+        click.echo(f"Error: {e}; nothing was appended", err=True)
+        raise SystemExit(1)
+    finally:
+        driver.close()
+    for r in out["refusals"]:
+        click.echo(f"refused {r['id']}: {r['why']}", err=True)
+    if out["refusals"]:
+        click.echo(f"Error: {len(out['refusals'])} refusal(s); nothing was appended", err=True)
+        raise SystemExit(1)
+    for aid in out["already"]:
+        click.echo(f"already adopted {aid}: nothing appended for it")
+    for aid, labels in out["extra_labels"].items():
+        click.echo(f"note {aid}: live labels {labels} are not written by replay (it makes :Artifact:<type>)")
+    if dry_run:
+        for e in out["append"]:
+            click.echo(json.dumps(e, sort_keys=True))
+    verb = "appended" if out["written"] else "would append" if dry_run else "appended"
+    creations = sum(1 for e in out["append"] if e["event_type"] == "artifact_created")
+    click.echo(f"{verb} {len(out['append'])} line(s) to {project_dir.name}'s store: {creations} artifact_created, "
+               f"{len(out['append']) - creations} link_created; adopted {len(out['adopted'])}, already "
+               f"{len(out['already'])}")
+
+
 @artifact_group.command("show")
 @click.argument("artifact_id")
 def artifact_show(artifact_id: str):

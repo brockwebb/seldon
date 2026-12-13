@@ -1,0 +1,19 @@
+# red run: tests/test_adopt_writes_the_creating_event_for_a_live_node.py against HEAD's code in a shared clone (/tmp/sel236/old_clone), PYTHONPATH=/tmp/sel236/old_clone
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_adopt_writes_the_creating_event_for_a_live_node.py _
+ImportError while importing test module '/private/tmp/sel236/old_clone/tests/test_adopt_writes_the_creating_event_for_a_live_node.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_adopt_writes_the_creating_event_for_a_live_node.py:16: in <module>
+    from seldon.core import adopt_node as AN
+E   ImportError: cannot import name 'adopt_node' from 'seldon.core' (/private/tmp/sel236/old_clone/seldon/core/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_adopt_writes_the_creating_event_for_a_live_node.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.37s
+
+EXIT=2
