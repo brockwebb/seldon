@@ -188,12 +188,15 @@ The full table is `docs/evidence/diag011/evidence.md` section 6. Its lines that 
   (`docs/evidence/diag011/tools/env_calls.py`), and nothing committed holds any value. The same password is in
   clear in icsp_notebook's `.env` on this disk, so neither log widens who can read it.
 
+## Earlier work on this kind, which fixes no condition named above
+
+- SEL-022 (seldon, 2026-11-01, closed) gave this refusal its alarm and its once-per-outage record.
+- FAC-385 (factory) leaves a wait the watch itself raised out of a point's samples. It bears on condition 5's
+  last question only.
+
 ## Fixes already filed by others
 
 - none
-
-SEL-022 (2026-11-01, closed) gave this refusal its alarm and its once-per-outage record. It fixes no condition
-named above. FAC-385 bears on condition 5's last question only.
 
 ## Filed
 
@@ -230,4 +233,20 @@ named above. FAC-385 bears on condition 5's last question only.
 
 ## Checks
 
-Written below after the commit that holds the evidence and this file.
+Run from this worktree, 2026-12-13T20:11Z to 20:14Z, on the commits that hold the evidence and this file:
+
+- `sh -c "ls cc_tasks/*DIAG-011_*_RESULT.md"`: exit 0, this file.
+- `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`:
+  exit 0. The branch changes only `docs/evidence/diag011/` and this file.
+- `coordinator_tick.py verify-diag ... --home seldon --root /Users/brock/GitHub/factory`: first run exit 1. It
+  refused two lines of prose I had put under `## Fixes already filed by others`, which holds list lines only. The
+  prose is now under its own heading. Second run, exit 0: "2 new task(s): OK" (SEL-248 400k, FAC-435 700k) and
+  "1 cc_tasks/ file(s) changed: OK" (this file).
+- `squiddy.secret_scan` over the 14 files this branch commits: exit 0.
+
+No test suite was run: the branch holds no code of seldon's. `reproduce.py` was run five times in scratch
+directories under `/tmp`, each removed by the script.
+
+## Spend
+
+295,920 tokens at Part A's `part_complete` record (wall 1,271 s) against an estimate of 450k: 66 percent.
