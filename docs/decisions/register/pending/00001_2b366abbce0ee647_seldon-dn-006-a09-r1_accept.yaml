@@ -1,0 +1,34 @@
+event: accept
+id: seldon:DN-006-A09-R1
+date: '2026-12-13'
+decided_by: cc:2a9581dc
+operator_stated: false
+receipts:
+- docs/evidence/c2_refusal_line/before.md
+- docs/design/DN-006_ADDENDUM_09_a_candidate_held_by_its_predecessor_is_named.md
+reason: 'SEL-241 answers factory filing 47ed7cac (DIAG-020 condition 3): 113 passes 2026-12-11T23:52Z..2026-12-12T23:40Z counted a candidate held only by c2 and named none; SEL-011 Part B''s rule (AD-038-R12) extended to it'
+kind: decision
+status: accepted
+statement: A candidate whose first failing criterion, in first_refusal_reason's order, is c2 stays a candidate and is refused as predecessor_unfinished; its line names each predecessor it waits on by short id, task code (from the predecessor's file stem, when it carries one) and state; a writes edge is not waited on (AD-034-R48), so it is never named; the wait is not a stuck streak.
+source:
+  path: docs/design/DN-006_ADDENDUM_09_a_candidate_held_by_its_predecessor_is_named.md
+  lines:
+  - 32
+  - 35
+  sha256: f5245a14047eee565044317afe765e7c03b73f16f10a4d1039d3bf322fbc8a9b
+  text: |-
+    **DN-006-A09-R1. A candidate whose first failing criterion, in `first_refusal_reason`'s order, is c2 stays a candidate
+    and is refused as `predecessor_unfinished`. Its line names each predecessor it waits on, by short id, task code (from
+    the predecessor's file stem, when it carries one) and state: `waits on 5e1630aa SEL-163 (blocked)`. A `writes` edge is
+    not waited on (AD-034-R48), so it is never named. The wait is not a stuck streak.**
+scope:
+- seldon
+rationale:
+  path: docs/design/DN-006_ADDENDUM_09_a_candidate_held_by_its_predecessor_is_named.md
+  anchor: Decision
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- tests/test_a_candidate_held_by_its_predecessor_is_named.py
+written_by: seldon decision 0.1.0
+provisional_id: 2b366abbce0ee647d044746a7b11bab71698bbf1c42d6ccb3f2ac7ee7d0432ca
