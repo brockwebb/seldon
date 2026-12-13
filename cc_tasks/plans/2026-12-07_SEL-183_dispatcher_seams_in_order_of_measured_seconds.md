@@ -32,7 +32,9 @@ no size in this plan, so their `Size` is `-`.
 | W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
 | W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s). Refuted, not built: task 13ce27c5 (0.48 s, under 10 s) | W10 | - | SEL-239 | plan |
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s). Refuted, not built: task cec24359 (5.73 s, under 10 s) | W11 | - | SEL-240 | plan |
-| W13 | The parts SEL-183 did not measure (release and promotion, the check-in, ensure_installed, the launch pass) are measured and ordered, or the plan ends | W12 | - | SEL-242 | added by OODA-393 from SEL-240's RESULT |
+| W13 | The parts SEL-183 did not measure (release and promotion, the check-in, ensure_installed, the launch pass) are measured and ordered, or the plan ends. Measured: task 98a44881, release (8.2 s alone) and the check-in (5 to 6 s alone) refuted; ensure_installed (about 220 gate s) and the discarded status reads (about 147 gate s) added as W14 and W15 | W12 | - | SEL-242 | added by OODA-393 from SEL-240's RESULT |
+| W14 | Seam 13: the commit gate's `ensure_installed` answered by a stand-in in whole-pass tests not about the hooks (port: hooks), about 220 gate s | W13 | - |  | added by SEL-242 from SEL-242's RESULT |
+| W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s | W14 | - |  | added by SEL-242 from SEL-242's RESULT |
 
 ## How the order was set
 
@@ -243,6 +245,43 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
 
 Release and promotion, and the check-in (`core/stations.py`), were not measured by SEL-183. They will be ordered when
 the items above have landed.
+
+**Measured by SEL-242** (task 98a44881; `docs/evidence/unmeasured_seams_release_checkin/prediction.md`), with
+`hooks.ensure_installed` and the launch pass, against the 10 s bound alone:
+- Release and promotion is refuted as a rule seam: 8.2 s alone, even if all 11 of its decision tests retire.
+- The release step inside a pass is refuted: its 25 ms is the pass's first ask of the git common directory, which the
+  next `config_path` would pay, so a stand-in moves it and saves about 0.002 s a pass.
+- The check-in is refuted: its stand-in-able time in passes is 5 to 6 s alone. The rest is `run_check`, the Parts'
+  own declared commands.
+
+Two candidates are above the bound and are ordered below as items 13 and 14.
+
+### 13. and 14. Added by SEL-242 from its measurement
+
+- **13. The commit gate's check in every pass** (about 220 gate s; 163 to 970 at the per-file extremes).
+  `hooks.ensure_installed` costs 0.249 s a pass alone: about eight git calls in `hooks.status`, asked before the
+  lease on every pass. It is 11.45 s alone in `test_dispatch_launch.py` by itself, and a change to it selects 78 files
+  and 6,481 s. Change (port: hooks, in seam 1's form): the pass receives `ensure_installed` through a port. Whole-pass
+  tests that are not about the hooks get a stand-in that returns what the real call returns on the scaffold, whose
+  hooks `install_commit_gate` installs. `test_hooks.py`, `test_sel052_hook_path.py`,
+  `test_desk004r_tool_commits_what_it_writes.py` and every test asserting an install, a missing-hook refusal or a
+  hook commit keep the real call. A contract test runs the scaffold through both and asserts the same result. Measure
+  first whether `hooks.status` can read its five `git config` values in one call: that would make the real call
+  cheaper in production too, and the stand-in might then not be needed.
+  - **Hypothesis.** A saving of **163 to 336 gate test-seconds**: the per-file shares 2.6 % to 5.3 % of the 6,307
+    gate seconds outside the hook files.
+  - **Refuted if** the saving measured in the gate JUnit is under 100 test-seconds, or if any test's outcome differs
+    with the stand-in.
+- **14. The status reads the branch-only sites discard** (about 147 gate s; 88 to 280 at the extremes). Seven call
+  sites read only `tree_state(...)["branch"]`: `_reconcile`, `_record_own_lines`, `_record_journals`, `_push`,
+  `_commit_shared`, `_merge` and `commit_journal_append`. Each one also runs `git --no-optional-locks status
+  --porcelain` and discards it: about 24 ms a call, 136 calls in `test_dispatch_launch.py` (3.21 s alone), and about
+  0.2 s of every launching pass in production. SEL-192 measured this and left it (`docs/evidence/sel192/before_after.md`).
+  Change (port: workspace, second slice): these sites ask the branch alone, which is `tree_state`'s own first git call.
+  No other event, criterion, refusal or read changes.
+  - **Hypothesis.** A saving of **88 to 280 gate test-seconds** (median 147), and about nine fewer `git status` calls
+    in a stub launching pass.
+  - **Refuted if** the saving measured in the gate JUnit is under 50 test-seconds, or if any test's outcome differs.
 
 ## What the plan predicts in total
 
