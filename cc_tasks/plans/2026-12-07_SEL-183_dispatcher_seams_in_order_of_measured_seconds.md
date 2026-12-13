@@ -31,7 +31,7 @@ no size in this plan, so their `Size` is `-`.
 | W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
 | W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
 | W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s). Refuted, not built: task 13ce27c5 (0.48 s, under 10 s) | W10 | - | SEL-239 | plan |
-| W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - | SEL-240 | plan |
+| W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s). Refuted, not built: task cec24359 (5.73 s, under 10 s) | W11 | - | SEL-240 | plan |
 
 ## How the order was set
 
@@ -234,6 +234,11 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
     would not move. The 45 s was the tests' whole gate time, not the reads'.
 - **12. The launch environment** (about 33 s and parts of two more tests). Turn `_run`'s environment (:3209-3214) into
   `session_env(environ, allowlist, child_id, extra)`. Tests: numbers 3 (its second half) and 4.
+  - **Refuted, not built (SEL-240, measured; docs/evidence/seam12_launch_environment/prediction.md).** A rule seam:
+    it would retire row 4 (`test_a_none_task_never_inherits_an_allowlist`, 5.75 s alone) to in-process tests (under
+    0.02 s) and keep row 3 whole as the wiring test, since the half of row 3 that stays still runs the pass. Net
+    5.73 s alone (6.35 s if row 3 were the one retired), about 9.1 s at SEL-172's gate ratio, against a 10 s bound
+    on seconds alone. The 33 s was row 4's gate time before seams 1 to 3 (21.2 s alone then).
 
 Release and promotion, and the check-in (`core/stations.py`), were not measured by SEL-183. They will be ordered when
 the items above have landed.
