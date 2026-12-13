@@ -1137,7 +1137,7 @@ def reader_argv(ctx: Optional[dict]) -> Optional[list]:
     return list((ctx or {}).get("reader_command") or []) or None
 
 
-#: The push-file fields `recall_pushed` keeps of each push (FAC-426's reader writes them).
+#: The push-file fields `recall_pushed` keeps of each push and each re-hit (FAC-426's reader writes them).
 PUSH_FIELDS = ("lesson_id", "at", "hook_event", "key", "session_id", "tool_name", "tool_use_id")
 #: The read-failure fields it keeps, grouped under the failure's `what`.
 FAILURE_FIELDS = ("at", "path", "detail", "hook_event", "session_id", "tool_use_id")
@@ -1146,7 +1146,9 @@ FAILURE_FIELDS = ("at", "path", "detail", "hook_event", "session_id", "tool_use_
 def fold_pushes(ctx: Optional[dict], *, task_id: str, child_session_id: Optional[str]) -> Optional[dict]:
     """The `recall_pushed` payload for a launch that placed the unit's reader, or None for one that placed none.
 
-    One record per session: the lessons pushed with their times and event, and the reader's failure lines by kind
+    One record per session: the lessons pushed with their times and event, the re-hits (SEL-250: a `record: rehit`
+    line, which factory's reader writes at each later match of a key whose lesson it already pushed in the session,
+    DN-029 H1) kept with a push's fields as `rehit` and counted as `rehits`, and the reader's failure lines by kind
     (`what`). A push file that does not exist is zero pushes (the reader writes one only when it pushes or fails); a
     line that is not a JSON object is kept as `push_line_unreadable`, an unreadable file as `push_file_unreadable`.
     """
@@ -1155,7 +1157,7 @@ def fold_pushes(ctx: Optional[dict], *, task_id: str, child_session_id: Optional
     if not reader_argv(ctx) or not (ctx or {}).get("pushes"):
         return None
     path = Path(ctx["pushes"])
-    lessons, failures = [], {}
+    lessons, rehits, failures = [], [], {}
     present = path.is_file()
     if present:
         try:
@@ -1174,13 +1176,16 @@ def fold_pushes(ctx: Optional[dict], *, task_id: str, child_session_id: Optional
                 failures.setdefault("push_line_unreadable", []).append({"line": _clip(ln, CONTEXT_STDERR_CHARS)})
             elif row.get("record") == "push":
                 lessons.append({k: row.get(k) for k in PUSH_FIELDS})
+            elif row.get("record") == "rehit":
+                rehits.append({k: row.get(k) for k in PUSH_FIELDS})
             elif row.get("record") == "read_failure":
                 failures.setdefault(str(row.get("what") or "unnamed"), []).append(
                     {k: row.get(k) for k in FAILURE_FIELDS})
             else:
                 failures.setdefault("unknown_record", []).append({"line": _clip(ln, CONTEXT_STDERR_CHARS)})
     return {"task_id": task_id, "child_session_id": child_session_id, "pushes_file": str(path),
-            "pushes_file_present": present, "pushed": len(lessons), "lessons": lessons, "failures": failures}
+            "pushes_file_present": present, "pushed": len(lessons), "lessons": lessons, "rehits": len(rehits), "rehit": rehits,
+            "failures": failures}
 
 
 def record_listed(project_dir: Path, r: Recall, *, task_id: str, source_file: str, actor: str,
