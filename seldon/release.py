@@ -491,6 +491,18 @@ def holds(checkout, needed: str, sha: str) -> bool:
                        f"{(r.stderr or r.stdout).strip()[-300:]}")
 
 
+def current_holding(checkout, needed: str, running_sha: str) -> str | None:
+    """SEL-236's remedy hint, read here because SEL-114's rule keeps every read of `current` in this module (a process
+    moves to a new release only by ending; `tests/test_sel114_release_pin.py`): the name of the release `current`
+    points at when it is not `running_sha` and contains commit `needed`, else None. A read for a message only: nothing
+    moves. Moved from `commands/dispatch._current_hint` by SEL-237, whose scoped gate found the read outside this
+    module. Raises `ReleaseError` as `holds` does."""
+    cur = current(home())
+    if cur is None or cur.name == running_sha or not holds(checkout, needed, cur.name):
+        return None
+    return cur.name
+
+
 def session_env(env) -> dict:
     """What a dispatched session inherits: never PYTHONPATH or the pin markers; `SELDON_RELEASE` is the pass's own
     release when it runs one, and absent otherwise (an inherited name from elsewhere is not this launch's)."""

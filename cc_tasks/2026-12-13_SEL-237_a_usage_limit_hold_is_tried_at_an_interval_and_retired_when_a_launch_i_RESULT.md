@@ -87,6 +87,15 @@ Run from this worktree:
   `test_dispatch_own_record.py`, `test_models.py`, `test_dispatch_concurrency.py`, `test_disp001r_stations.py` and
   `test_cadence_pass.py`.
 - The full suite was not run; the merge gate selects it.
+- The Stop gate's first round failed on two tests, and both are fixed:
+  - **This task's parallel test raced** the trial's supervisor, which still held the pass lease while it merged. The
+    test now waits for that merge to settle before the next pass. It then passed three runs of three serially.
+  - **`test_sel114_release_pin::test_no_code_path_reads_current_but_repin_and_the_release_commands` was already red
+    on main.** SEL-236 (`5a91bd8f`) added a read of `REL.current` in `commands/dispatch._current_hint`. SEL-114's
+    rule keeps every such read in `seldon/release.py`. The scoped gate found it because this task touches
+    `commands/dispatch.py`. The read-only lookup moved, unchanged in behaviour, to `release.current_holding`;
+    `test_a_task_runs_on_a_release_that_holds_its_change.py` and `test_sel114_release_pin.py` pass, 68 of 68 with
+    this task's files.
 - `seldon prior-art verify` was not run on the addendum: addenda are exempt from the gate.
 
 ## Not done, and why

@@ -384,14 +384,15 @@ def test_the_parallel_pass_lets_one_trial_launch_through_and_launches_the_rest_o
     path = _stale_record(2 * EVERY)
     add_task(p, "a", "**Exclusive:** no\n**Touches:** out/a.txt\n")
     add_task(p, "b", "**Exclusive:** no\n**Touches:** out/b.txt\n")
-    register(p, neo4j_driver, dc, "a", "2026-12-12T00:00:00Z")
-    register(p, neo4j_driver, dc, "b", "2026-12-12T00:00:01Z")
+    ta = register(p, neo4j_driver, dc, "a", "2026-12-12T00:00:00Z")
+    tb = register(p, neo4j_driver, dc, "b", "2026-12-12T00:00:01Z")
     write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}}, "b": {"write": {"out/b.txt": "b\n"}}})
     out = _once(p)
     assert len(_events(p, D.EVENT_LAUNCHED)) == 1, ("a trial is one launch", out)
-    deadline = time.monotonic() + 120
-    while path.exists() and time.monotonic() < deadline:
-        time.sleep(0.5)
+    trial = _events(p, D.EVENT_LAUNCHED)[0]["task_id"]
+    # The trial's supervisor retires the record and then merges under the pass lease; the next pass waits for that
+    # merge to settle, or it is refused for the lease and launches nothing.
+    _wait_settled(p, neo4j_driver, [n for n, i in (("a", ta), ("b", tb)) if i == trial])
     assert not path.exists(), "the supervisor of the served trial retired the record"
     _once(p)
     _wait_settled(p, neo4j_driver, ["a", "b"])

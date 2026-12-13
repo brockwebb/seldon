@@ -418,14 +418,14 @@ def _current_hint(rel: dict, commit: str) -> str:
     Empty when `current` lacks it too (seldon's pass has not promoted it yet) or cannot be read."""
     from seldon import release as REL
     try:
-        cur = REL.current(REL.home())
-        if cur is None or cur.name == rel["sha"] or not REL.holds(rel["source"], commit, cur.name):
-            return ""
+        name = REL.current_holding(rel["source"], commit, rel["sha"])
     except REL.ReleaseError:
         return ""
-    return (f". `current` ({cur.name[:12]}) holds it: a repository with no link of its own starts its next pass on "
+    if name is None:
+        return ""
+    return (f". `current` ({name[:12]}) holds it: a repository with no link of its own starts its next pass on "
             f"it, and a pinned repository's link moves at its next trial (AD-037-R34) or by "
-            f"`python -m seldon release promote {cur.name[:12]} --repository <name>`")
+            f"`python -m seldon release promote {name[:12]} --repository <name>`")
 
 
 def _recurring_hold(project_dir, cfg, rows, *, exempt: set, lane, repo: str | None = None, now=None) -> list:
