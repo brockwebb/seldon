@@ -1,0 +1,41 @@
+# SEL-241 step 3: tests/test_a_candidate_held_by_its_predecessor_is_named.py on main's code (6fd998f0), before the change. Tail of pytest -q.
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-biof3cl8/basetemp/test_a_candidate_held_only_by_0/proj')
+
+    def test_a_candidate_held_only_by_c2_is_named_with_its_predecessors_and_their_states(project):
+        """(a) The only unmet criterion is c2: the new reason, and one line per predecessor waited on."""
+        f = _task_file(project, "successor")
+        _commit(project)
+        row = _evaluate(project, f, preds=[BLOCKED, DONE, RUNNING, NO_CODE])
+        assert row["candidate"] and row["failed"] == ["c2"]
+>       assert D.first_refusal_reason(row) == "predecessor_unfinished"
+E       AssertionError: assert None == 'predecessor_unfinished'
+E        +  where None = <function first_refusal_reason at 0x11bbf8220>({'candidate': True, 'concurrency': {'declared': False, 'error': None, 'exclusive': True, 'paths': [], ...}, 'created_a...2d8bce3bd5', 'state': 'in_progress'}, {'id': 'c0c0c0c0-0000-0000-0000-000000000002', 'state': 'proposed'}]}, ...}, ...})
+E        +    where <function first_refusal_reason at 0x11bbf8220> = D.first_refusal_reason
+
+tests/test_a_candidate_held_by_its_predecessor_is_named.py:35: AssertionError
+___ test_a_cross_project_wait_and_an_ooda_gate_come_after_the_in_graph_wait ____
+
+project = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-biof3cl8/basetemp/test_a_cross_project_wait_and_0/proj')
+
+    def test_a_cross_project_wait_and_an_ooda_gate_come_after_the_in_graph_wait(project):
+        """The order: the in-graph predecessor (c2) finishes first, then its OODA (c18) runs on it; a task's own waits on
+        another graph (c17) are reported after c2, the wait the dispatcher's own graph can name."""
+        f = _task_file(project, "chained")
+        _commit(project)
+        row = _evaluate(project, f, preds=[BLOCKED])
+        row["criteria"]["c17"] = {"waits_on": [{"ref": "factory:92929b65", "state": "proposed"}], "ok": False}
+        row["criteria"]["c18"] = {"predecessors": [], "ok": False}
+>       assert D.first_refusal_reason(row) == "predecessor_unfinished"
+E       AssertionError: assert 'waits_on_unsatisfied' == 'predecessor_unfinished'
+E         
+E         - predecessor_unfinished
+E         + waits_on_unsatisfied
+
+tests/test_a_candidate_held_by_its_predecessor_is_named.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_candidate_held_by_its_predecessor_is_named.py::test_the_wait_is_not_a_stuck_refusal_and_reaches_the_last_pass
+FAILED tests/test_a_candidate_held_by_its_predecessor_is_named.py::test_a_writes_edge_beside_a_waited_one_is_not_named
+FAILED tests/test_a_candidate_held_by_its_predecessor_is_named.py::test_a_candidate_held_only_by_c2_is_named_with_its_predecessors_and_their_states
+FAILED tests/test_a_candidate_held_by_its_predecessor_is_named.py::test_a_cross_project_wait_and_an_ooda_gate_come_after_the_in_graph_wait
+4 failed, 3 passed in 4.85s
