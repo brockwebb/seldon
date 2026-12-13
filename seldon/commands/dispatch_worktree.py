@@ -990,7 +990,7 @@ def _commit_shared(project_dir: Path, cfg: dict) -> None:
     appended lines are committed here, under that same flock so no append lands half-staged,
     and only when the file is append-only against HEAD; an in-place edit is reported and left.
     """
-    if D.tree_state(project_dir)["branch"] != cfg["branch"]:
+    if D.current_branch(project_dir) != cfg["branch"]:
         return
     for rel in cfg["shared_paths"]:
         path = project_dir / rel
@@ -2642,7 +2642,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if reg_bad:
                 return unmerged("register_invalid", sorted({x.split(":", 1)[0] for x in reg_bad}),
                                 findings=reg_bad[:12], attempt=attempt)
-            if D.tree_state(project_dir)["branch"] != cfg["branch"]:
+            if D.current_branch(project_dir) != cfg["branch"]:
                 last = ("primary_wrong_branch", [], {"attempts": attempt})
                 continue
             ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)

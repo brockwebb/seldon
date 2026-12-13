@@ -2023,14 +2023,34 @@ def git(project_dir: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=project_dir, capture_output=True, text=True)
 
 
+def _branch_read(project_dir: Path) -> subprocess.CompletedProcess:
+    """`git rev-parse --abbrev-ref HEAD`: `tree_state`'s first question, and the only one `current_branch` asks."""
+    return git(project_dir, "rev-parse", "--abbrev-ref", "HEAD")
+
+
+def current_branch(project_dir: Path) -> str:
+    """The checked-out branch (`HEAD` when detached), exactly `tree_state(project_dir)["branch"]`, without the status.
+
+    SEL-245 (AD-041 seam 14, the workspace port's second slice; plan item 14): seven sites compare only the branch with
+    the configured one (`_reconcile`, `_record_own_lines`, `_record_journals`, `_push`, `_commit_shared`, `_merge`,
+    `commit_journal_append`). Through `tree_state` each also ran a `git status --porcelain` it discarded: about 26 ms
+    a call, nine in a launching pass (`docs/evidence/seam14_branch_only_reads/`). The answer is the same in every
+    state, a failed read included: `tree_state`'s `branch` is this call's stdout, stripped, whatever its exit code.
+    Pinned by `tests/test_seam14_branch_only_sites_read_the_branch_alone.py`. A caller that needs `dirty` keeps
+    `tree_state`. (`seldon.core.adopt.current_branch` is a different question: it answers `None` off a branch.)
+    """
+    return _branch_read(project_dir).stdout.strip()
+
+
 def tree_state(project_dir: Path, exclude=()) -> dict:
     """`{branch, dirty, dirty_paths}` — c7's raw material, recorded as values.
 
     DN-006 decision 2 asks every criterion to be recorded as a value rather than a boolean
     summary, and this is the criterion where the value matters most: "the tree was dirty" is
-    not actionable and "the tree was dirty on these three paths" is.
+    not actionable and "the tree was dirty on these three paths" is. A caller that needs only
+    the branch asks `current_branch` (SEL-245).
     """
-    rev = git(project_dir, "rev-parse", "--abbrev-ref", "HEAD")
+    rev = _branch_read(project_dir)
     branch = rev.stdout.strip()
     # `--no-optional-locks`: git(1) documents it for exactly this caller, a process that runs
     # `git status` in the background of a checkout someone else is working in. Without it the
@@ -2382,7 +2402,7 @@ def commit_journal_append(project_dir: Path, config: dict, by: str, actor: str =
     store = store_relpath(config)
     if lease_is_held(project_dir, cfg):
         return {"committed": False, "reason": "lease_held"}
-    if tree_state(project_dir)["branch"] != cfg["branch"]:
+    if current_branch(project_dir) != cfg["branch"]:
         return {"committed": False, "reason": "wrong_branch"}
     own = appended_events(Path(project_dir), store)
     if not own["ok"]:

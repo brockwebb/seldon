@@ -706,7 +706,7 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
     and `unreconciled` is what c7 names when it refuses.
     """
     from seldon.core import reconcile as R
-    if D.tree_state(project_dir)["branch"] != cfg["branch"]:
+    if D.current_branch(project_dir) != cfg["branch"]:
         return {"commits": [], "unreconciled": [], "skipped": "wrong_branch"}
     _declare_union(project_dir, config)
     try:
@@ -885,7 +885,7 @@ def _record_own_lines(project_dir, config, cfg) -> dict:
         # `refs/seldon/events` by the seal, at the same points a tracked store was committed.
         return _seal_store(project_dir, config)
     store = _store_rel(config)
-    if D.tree_state(project_dir)["branch"] != cfg["branch"]:
+    if D.current_branch(project_dir) != cfg["branch"]:
         return {"committed": False, "reason": "wrong_branch"}
     try:
         out = R.reconcile(project_dir, config, set(), classes=("event_store",))
@@ -950,7 +950,7 @@ def _record_journals(project_dir, config, cfg) -> list:
     from seldon.core import reconcile as R
     out = [_record_own_lines(project_dir, config, cfg)]
     rest = tuple(c for c in R.JOURNAL_CLASSES if c != "event_store")
-    if not rest or D.tree_state(project_dir)["branch"] != cfg["branch"]:
+    if not rest or D.current_branch(project_dir) != cfg["branch"]:
         return out
     try:
         got = R.reconcile(project_dir, config, set(), classes=rest)
@@ -975,7 +975,7 @@ def _push(project_dir, cfg) -> dict:
     """Decision 2: push whatever the branch is ahead by. A failure is reported on stdout, where
     the wrapper's log carries it, and is NOT a refusal and NOT an event — the next pass under
     the lease retries it because the branch is still ahead, and git records the beginning."""
-    if D.tree_state(project_dir)["branch"] != cfg["branch"]:
+    if D.current_branch(project_dir) != cfg["branch"]:
         return {"pushed": False, "reason": "wrong_branch"}
     _PUSH_TRIED_AT[str(project_dir)] = _head(project_dir)
     out = D.push_if_ahead(project_dir)

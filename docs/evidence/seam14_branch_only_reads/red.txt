@@ -1,0 +1,101 @@
+f4e4c59e plan(SEL-245): W15 Filed as SEL-245
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_the_branch_alone_equals_tree_states_branch_in_every_state ________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5b37vrl5/basetemp/test_the_branch_alone_equals_t0')
+asked = []
+
+    def test_the_branch_alone_equals_tree_states_branch_in_every_state(tmp_path, asked):
+        p = make_project(tmp_path)
+        outside = tmp_path / "not_a_repo"
+        outside.mkdir()
+    
+        def same(where, expect):
+            asked.clear()
+            alone = D.current_branch(where)
+            assert asked == [(BRANCH_READ, None)], "the branch alone is one git call, tree_state's own first"
+            assert alone == D.tree_state(where)["branch"] == expect
+    
+>       same(p, "main")
+
+tests/test_seam14_branch_only_sites_read_the_branch_alone.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+where = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5b37vrl5/basetemp/test_the_branch_alone_equals_t0/proj')
+expect = 'main'
+
+    def same(where, expect):
+        asked.clear()
+>       alone = D.current_branch(where)
+                ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'current_branch'
+
+tests/test_seam14_branch_only_sites_read_the_branch_alone.py:91: AttributeError
+_________ test_a_launching_pass_asks_no_status_for_a_branch_only_site __________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5b37vrl5/basetemp/test_a_launching_pass_asks_no_0')
+asked = [(('rev-parse', '--path-format=absolute', '--git-common-dir'), None), (('-C', '/private/var/folders/s1/yqb3d76d7053f7d...rl5/basetemp/test_a_launching_pass_asks_no_0/proj', 'ls-files', '--error-unmatch', '.githooks/pre-commit'), None), ...]
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x173b15100>
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @pytest.mark.usefixtures("neo4j_available")
+    def test_a_launching_pass_asks_no_status_for_a_branch_only_site(tmp_path, asked, neo4j_driver, dc):
+        p = make_project(tmp_path)
+        add_task(p, "s14")
+        register(p, neo4j_driver, dc, "s14", "2026-12-13T00:00:00Z")
+        write_stub(p, {"s14": {"complete": True, "stop_hook": True, "exit": 0}})
+        asked.clear()
+        res = run_cli(p, dispatch_group, ["once"])
+        assert res.exit_code == 0, res.output
+        events = [e["event_type"] for e in read_events(p)]
+        assert D.EVENT_LAUNCHED in events and D.EVENT_FINISHED in events, res.output
+        statuses = [via for a, via in asked if _is_status(("git", *a))]
+        assert statuses, "the pass reads its tree: tree_state's own callers keep their status"
+        discarded = sorted(v for v in statuses if v in SITES)
+>       assert discarded == [], f"git status run for a branch-only site and discarded: {discarded}"
+E       AssertionError: git status run for a branch-only site and discarded: ['_commit_shared', '_merge', '_push', '_push', '_reconcile', '_record_journals', '_record_own_lines', '_record_own_lines', '_record_own_lines']
+E       assert ['_commit_sha...ournals', ...] == []
+E         
+E         Left contains 9 more items, first extra item: '_commit_shared'
+E         Use -v to get more diff
+
+tests/test_seam14_branch_only_sites_read_the_branch_alone.py:151: AssertionError
+_______ test_six_sites_keep_their_wrong_branch_outcome_and_run_no_status _______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5b37vrl5/basetemp/test_six_sites_keep_their_wron0')
+asked = [(('rev-parse', '--abbrev-ref', 'HEAD'), '_reconcile'), (('--no-optional-locks', 'status', '--porcelain'), '_reconcile')]
+
+    def test_six_sites_keep_their_wrong_branch_outcome_and_run_no_status(tmp_path, asked):
+        p = make_project(tmp_path)
+        config = _config(p)
+        cfg = D.load_dispatch_config(p, config)
+        git(p, "switch", "-q", "-c", "elsewhere")
+        calls = {
+            "_reconcile": (lambda: CD._reconcile(p, config, cfg, None, None),
+                           {"commits": [], "unreconciled": [], "skipped": "wrong_branch"}),
+            "_record_own_lines": (lambda: CD._record_own_lines(p, config, cfg),
+                                  {"committed": False, "reason": "wrong_branch"}),
+            "_record_journals": (lambda: CD._record_journals(p, config, cfg),
+                                 [{"committed": False, "reason": "wrong_branch"}]),
+            "_push": (lambda: CD._push(p, cfg), {"pushed": False, "reason": "wrong_branch"}),
+            "_commit_shared": (lambda: DW._commit_shared(p, cfg), None),
+            "commit_journal_append": (lambda: D.commit_journal_append(p, config, by="test"),
+                                      {"committed": False, "reason": "wrong_branch"}),
+        }
+        for name, (call, expect) in calls.items():
+            asked.clear()
+            assert call() == expect, name
+>           assert [a for a, _ in asked if _is_status(("git", *a))] == [], f"{name} ran a git status it discards"
+E           AssertionError: _reconcile ran a git status it discards
+E           assert [('--no-optio...--porcelain')] == []
+E             
+E             Left contains one more item: ('--no-optional-locks', 'status', '--porcelain')
+E             Use -v to get more diff
+
+tests/test_seam14_branch_only_sites_read_the_branch_alone.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_the_branch_alone_equals_tree_states_branch_in_every_state
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_a_launching_pass_asks_no_status_for_a_branch_only_site
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_six_sites_keep_their_wrong_branch_outcome_and_run_no_status
+3 failed in 16.15s
