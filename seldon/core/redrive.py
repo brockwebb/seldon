@@ -18,8 +18,9 @@ task to `accepted`. The dispatcher redrives on its own in these cases:
   relaunch reopens the kept worktree (`seldon.core.interruption.resume_plan`). The finish caps it at two
   (`interrupted_thrice`, which is not here, waits for a person);
 - a launch the account's usage limit refused (`usage_limit`, SEL-155, AD-038-R53), at or after the reset time the
-  refusal stated (`resetsAt`, recorded on the finish as `usage_limit.resets_at`). No probe: the stream said when.
-  It is not one of SEL-040's resumes, since no work was done;
+  refusal stated (`resetsAt`, recorded on the finish as `usage_limit.resets_at`), or once the machine's usage-limit
+  record is no longer in force (SEL-237, AD-038 ADDENDUM 28: a served trial or a hand retired it), whichever is
+  first. It is not one of SEL-040's resumes, since no work was done;
 - a DECLARED block (one no dispatcher claim set) on a task with cross-project waits, once every wait's target has
   reached terminal success (AD-038-R8, SEL-008), and only when the block's stored reason (AD-038-R7) was written for
   those waits: it opens "waits on" and names only waited tasks (AD-038-R55, SEL-235). Airflow's `ExternalTaskSensor`
@@ -46,7 +47,8 @@ AUTO_REDRIVE_REASONS = ("check_unrunnable_wrong_tree", "database_unavailable", "
 PROBED_REASONS = ("interrupted",)
 
 #: Of those, the reasons redriven only at or after the time the stop itself named (SEL-155, AD-038-R53): the refusal's
-#: `resetsAt`, as RFC 6585 section 4's `Retry-After`. A relaunch before it would be refused again.
+#: `resetsAt`, as RFC 6585 section 4's `Retry-After`. A relaunch before it would be refused again. SEL-237: or once no
+#: usage-limit record is in force (`_time_has_come`), since the account's owner can lift the limit before that time.
 TIMED_REASONS = ("usage_limit",)
 
 #: The stop reason a lifted declared block records (AD-038-R8).
@@ -209,11 +211,27 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
 
 def _time_has_come(events: list, stop: dict) -> bool:
     """SEL-155: has the reset the stop's finish recorded (`usage_limit.resets_at`) come? A finish with no readable
-    reset time is never due, so it waits for a person as `session_failed` did."""
+    reset time is never due, so it waits for a person as `session_failed` did.
+
+    SEL-237 (AD-038-R53 as amended by ADDENDUM 28): or has the hold ended? A task the limit refused is redriven once the
+    machine's record is no longer in force, whenever that is: a served trial retired it, a hand retired it with
+    `seldon dispatch usage-limit --lift`, or its reset came. On 2026-12-12 the record was moved aside at 22:10Z and
+    factory's OODA-382 stayed blocked "until 2026-12-19T02:00:00Z" on its own finish (DIAG-010 condition 2). Not
+    while any record is in force (a newer refusal is the same account's), and not for a finish whose refusal was never
+    written to the record (`usage_limit_record_error`), whose hold no record shows: that keeps the stated reset, so an
+    unwritable record never relaunches into the limit every pass. A record that cannot be read ends nothing."""
     from seldon.core import usage_limit as UL
 
     fin = next((e for e in events if e.get("event_id") == stop["event_id"]), None)
-    return UL.due(((fin or {}).get("payload") or {}).get(UL.USAGE_LIMIT))
+    payload = (fin or {}).get("payload") or {}
+    if UL.due(payload.get(UL.USAGE_LIMIT)):
+        return True
+    if payload.get("usage_limit_record_error"):
+        return False
+    try:
+        return UL.in_force() is None
+    except UL.UsageLimitError:
+        return False
 
 
 def _probe_answers(project_dir: Path, events: list, task_id: str, stop: dict, probe, session_id) -> bool:

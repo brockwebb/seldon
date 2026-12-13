@@ -273,6 +273,14 @@ refresh:
   # R13's other holder: a run that is not dispatched registers itself here for its whole life with
   # `seldon models hold --run <name> -- <command>` (or `seldon.models.hold(...)` in process). One flock per run.
   holds_dir: ~/.local/share/seldon/model-holds
+  # SEL-237 (AD-038 ADDENDUM 28, amending R54): while the machine's usage-limit record (`usage_limit.json`, in the
+  # parent of `holds_dir`) is in force, one launch on the machine is let through as its trial at most this often; a
+  # served trial retires the record, a refused one rewrites it. One value for every dispatcher on the machine, so it
+  # is here and not in a project's `seldon.yaml`. Starting value 3600 s: at most one refused launch an hour (a refused
+  # launch bills 0 tokens: docs/evidence/usage_limit_trial/before.md). The two limits on record lasted 0.9 h
+  # (2026-12-05, ended at its reset) and 13.5 h (2026-12-12, reset by hand before 17:15Z, held to 22:10Z). Re-read
+  # from the `usage_limit_lifted` events' `stale_s` and `trials` (the addendum says how).
+  usage_limit_trial_every_s: 3600
   # Where each refresh writes its evidence, relative to the seldon repository root.
   evidence_dir: docs/evidence/model001
   # Commit the lock, the evidence and the event only when the checkout is on this branch; on any

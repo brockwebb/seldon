@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-038-R54
+date: '2026-12-12'
+decided_by: cc:a07abd37
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+reason: 'SEL-237, DIAG-010 condition 1: the record of 2026-12-12 held every dispatcher 4.9 h or more after the plan was reset before 17:15Z (docs/evidence/usage_limit_trial/before.md, replay.md)'
+amendment:
+  clause: how long the hold lasts
+  text: the hold lasts while the record is in force and its trial is not due; once every refresh.usage_limit_trial_every_s it lets one launch through as its trial, and a served trial retires the record (AD-038 ADDENDUM 28)
+  by: seldon:AD-038-R56
+written_by: seldon decision 0.1.0
+provisional_id: bd71acf702985ffd735a90e632bf4e52f3f4a4e6bb751847464ae9c9d731ad9a

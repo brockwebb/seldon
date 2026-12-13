@@ -1094,6 +1094,7 @@ def dispatch_status(as_json):
     environment = _stations_mod().environment_now(project_dir, config, cfg)
     # AD-034 ADDENDUM 05: a fact about the checkout, reported once at the top as well as per task (c16).
     union = D.union_state(project_dir)
+    machine_stop = D.machine_stop_path()
     payload = {"enabled": cfg["enabled"], "branch": tree["branch"],
                "union_attribute_missing": None if union["ok"] else (union["missing"] or union.get("read_error")),
                "configured_branch": cfg["branch"], "tree_dirty": tree["dirty"],
@@ -1103,6 +1104,9 @@ def dispatch_status(as_json):
                "stuck_due": _stuck_due(project_dir, cfg, rows, tree, claim),
                "stop_file": str(cfg["stop_file"]),
                "stop_file_present": D.config_path(project_dir, cfg["stop_file"]).exists(),
+               # SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file, which stops every dispatcher.
+               "machine_stop_file": str(machine_stop) if machine_stop is not None else None,
+               "machine_stop_file_present": bool(machine_stop is not None and machine_stop.exists()),
                "standing_band": band, "standing_band_ref": cfg["standing_band_ref"],
                "permission_mode": cfg["permission_mode"],
                "lease": lease_body or None, "claim_in_flight": claim,
@@ -1144,6 +1148,8 @@ def dispatch_status(as_json):
                    f"(not merge=union; run `seldon hooks install`, AD-034 ADDENDUM 05)")
     click.echo(f"  stop file   : {cfg['stop_file']} "
                f"{'PRESENT' if payload['stop_file_present'] else 'absent'}")
+    click.echo(f"  machine stop : {payload['machine_stop_file'] or '(the model registry names no holds_dir)'} "
+               f"{'PRESENT' if payload['machine_stop_file_present'] else 'absent'}")
     click.echo(f"  standing band: {band:,} tokens  <- {cfg['standing_band_ref']}")
     held = (lease_body or {}).get("holder")
     click.echo(f"  lease        : {held or 'free'}"
@@ -1251,7 +1257,6 @@ def _dispatch_once(dry_run):
             raise
         if not dry_run:
             _config_readable_again(project_dir, cfg)
-        stop = D.config_path(project_dir, cfg["stop_file"])
         started = _now()
 
         # DD-007, BEFORE any claim and before the lease: an inherited API key means a
@@ -1268,16 +1273,19 @@ def _dispatch_once(dry_run):
         if not dry_run:
             _standing_cleared(project_dir, cfg, "api_key_present", _api_key_state_path(project_dir, cfg))
 
-        if not cfg["enabled"] or stop.exists():
+        # SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file, beside the usage-limit record, stops this pass as
+        # the project's own does, with the same line followed by the file's path.
+        present = D.present_stop(project_dir, cfg)
+        if not cfg["enabled"] or present is not None:
             # The kill switch, read on this pass and never cached. A STOP file gets its own
             # event ONCE per appearance so the log shows when the operator stopped the world,
             # without a line every five minutes for as long as it stays stopped.
-            reason = "stop_file" if stop.exists() else "disabled"
-            if reason == "stop_file" and not _stop_already_observed(project_dir, stop):
+            reason = "stop_file" if present is not None else "disabled"
+            if reason == "stop_file" and not _stop_already_observed(project_dir, present):
                 _emit(project_dir, session_id, D.EVENT_OBSERVED_STOP,
-                      {"stop_file": str(stop), "observed_at": _now(),
-                       "stop_mtime": stop.stat().st_mtime})
-            click.echo(f"dispatch is {reason}; nothing evaluated")
+                      {"stop_file": str(present), "observed_at": _now(),
+                       "stop_mtime": present.stat().st_mtime})
+            click.echo(f"dispatch is {reason}; nothing evaluated" + (f" ({present})" if present is not None else ""))
             _record_outcome(project_dir, cfg, "stopped" if reason == "stop_file" else "disabled",
                             detail=reason, dry_run=dry_run)
             return
@@ -1487,7 +1495,7 @@ def _config_unreadable(project_dir, config, session_id, exc, dry_run: bool) -> b
         return False
     promoted = False
     try:
-        if not view["enabled"] or D.config_path(project_dir, view["stop_file"]).exists():
+        if not view["enabled"] or D.present_stop(project_dir, view) is not None:
             click.echo("release: step not run: dispatch is disabled or its STOP file is present", err=True)
         elif Path(project_dir).resolve() != Path(REL.source_checkout()).resolve():
             # SEL-161 (AD-037-R35): a pinned consumer's main already asks for a newer seldon than its link; it moves
@@ -1628,6 +1636,77 @@ def _promote_release(project_dir, session_id, cfg) -> dict | None:
     elif out["outcome"] == "held_before":
         click.echo(f"release: {out['sha'][:12]} was held; current stays (`seldon release status`)")
     return out
+
+
+@dispatch_group.command("usage-limit")
+@click.option("--lift", is_flag=True, default=False,
+              help="retire the record: rename it beside itself (`.lifted_<UTC>_by_<actor>`) and write "
+                   "`usage_limit_lifted` with --reason to this repository's store")
+@click.option("--reason", default=None, help="why it is lifted (required with --lift), written on the event")
+@click.option("--actor", default=None,
+              help="who lifts: human, cc or desktop; default SELDON_ACTOR, else cc in a Claude Code session, else human")
+def dispatch_usage_limit(lift, reason, actor):
+    """Show the machine's usage-limit record, or retire it with --lift --reason (SEL-237, AD-038 ADDENDUM 28).
+
+    The record (`usage_limit.json` beside the model registry's `refresh.holds_dir`) holds every dispatcher on this
+    machine; a served trial retires it on its own once an interval. This is the supported hand: it retires the record
+    by the same function, says so on the record (the renamed file and the event), and the tasks the record refused are
+    redriven on each repository's next pass. It is not a pause: the machine's stop file beside it is (`seldon dispatch
+    status` names it). Renaming the file by hand leaves no event.
+    """
+    from seldon.config import resolve_cli_actor
+    from seldon.core import usage_limit as UL
+    if lift and not (reason or "").strip():
+        raise click.UsageError("--lift needs --reason <text>: the retire's event says why the record was lifted")
+    try:
+        path = UL.record_path()
+        rec = UL.read_record(path)
+    except UL.UsageLimitError as exc:
+        raise click.ClickException(str(exc))
+    stop = UL.stop_path()
+    if rec is None:
+        click.echo(f"no usage-limit record at {path}: nothing is held")
+        click.echo(f"machine stop file: {stop} {'PRESENT' if stop.exists() else 'absent'}")
+        return
+    src = rec.get("source") or {}
+    try:
+        every = UL.trial_every_s()
+        nxt = UL.next_trial_at(rec, every).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except UL.UsageLimitError as exc:
+        every, nxt = None, f"none ({exc})"
+    live = UL.in_force(path) is not None
+    click.echo(f"usage-limit record: {path}")
+    click.echo(f"  {rec.get('rate_limit_type')} refused until {rec.get('resets_at')} "
+               f"({'in force' if live else 'NOT in force: its reset has come'})")
+    click.echo(f"  read by     : {Path(str(src.get('project') or '?')).name} {str(src.get('task_id') or '')[:8]} "
+               f"at {rec.get('recorded_at')} (first refusal of this hold {rec.get('first_recorded_at') or rec.get('recorded_at')})")
+    click.echo(f"  trials: {int(rec.get('trials') or 0)} (void {int(rec.get('void_trials') or 0)}), last refused "
+               f"{rec.get('last_refused_trial_at') or 'never'}; next trial at {nxt}"
+               + (f" (every {every} s)" if every else ""))
+    if rec.get("trial"):
+        t = rec["trial"]
+        click.echo(f"  open trial  : claimed {t.get('claimed_at')} by {Path(str(t.get('project') or '?')).name}"
+                   + (f", launched as {str(t.get('task_id'))[:8]}" if t.get("task_id") else ", not launched yet"))
+    click.echo(f"machine stop file: {stop} {'PRESENT' if stop.exists() else 'absent'}")
+    if not lift:
+        return
+    actor = actor or resolve_cli_actor()
+    try:
+        out = UL.retire(path, by=actor, reason=reason.strip())
+    except (UL.UsageLimitError, OSError) as exc:
+        raise click.ClickException(f"the record was not retired: {type(exc).__name__}: {exc}")
+    if out is None:
+        click.echo(f"no usage-limit record at {path}: another hand or trial retired it first")
+        return
+    from seldon.config import bind_process_session, get_current_session
+    project_dir = Path.cwd()
+    bind_process_session()
+    append_event(project_dir, make_event(event_type=UL.EVENT_LIFTED, actor=actor, authority="accepted",
+                                         payload={"task_id": None, **out},
+                                         session_id=get_current_session(project_dir)))
+    click.echo(f"retired: {path} -> {out['lifted_to']} by {out['by']} ({out['reason']}); held {out['held_s']} s, "
+               f"{out['trials']} trial(s); `{UL.EVENT_LIFTED}` written to {project_dir.name}'s store. The tasks it "
+               f"refused are redriven on each repository's next pass.")
 
 
 @dispatch_group.command("redrive")
@@ -2719,6 +2798,11 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
         # lane task to launch beside it.
         inspector = LANE.beside(inspector, project_dir, config, driver, database, domain_config, session_id, cfg,
                                 lease, chosen["task_id"])
+    # SEL-237 (AD-038 ADDENDUM 28): when this pass claimed the usage-limit hold's trial, this launch is it; each tick
+    # reads whether a model has served it, and a served trial retires the record within one poll.
+    _bind_usage_limit_trial(project_dir, chosen["task_id"], child_session_id)
+    inspector = _trial_watch(inspector, project_dir, session_id, chosen["task_id"], child_session_id, log_path,
+                             offset)
     # The CLI is started in the PRIMARY checkout: `--worktree <stem>` resolves `.claude/worktrees/<stem>` against
     # the repository it starts in, and enters it.
     code = _run(cmd, project_dir, log_path, child_session_id,
@@ -4483,29 +4567,118 @@ USAGE_LIMIT_DETAIL = "usage_limit"
 
 
 def _usage_limit_holds(project_dir, cfg, dry_run) -> dict | None:
-    """SEL-155 (AD-038-R54): the refused usage limit that holds every launch on this machine until its reset, or None.
+    """SEL-155 (AD-038-R54): the refused usage limit that holds every launch on this machine, or None.
 
     Read from the machine's record (`seldon.core.usage_limit.record_path`), which the finish of any repository's
     refused launch writes, so one refusal holds every dispatcher, not one per repository. When it holds, the pass says
-    so on stdout and records `refused` with detail `usage_limit` and the limit (its type, `resets_at`, who read it) in
-    `.seldon/dispatch_last_pass.json`. A standing condition: no event (DN-006 decision 7). A record that cannot be read
-    holds nothing and is printed every pass it lasts: a launch into the limit is then classed and redriven at its reset
-    as before, which costs one launch, while a hold on an unreadable file could stop dispatch for good."""
+    so on stdout and records `refused` with detail `usage_limit` and the limit (its type, `resets_at`, who read it,
+    its trials and the next trial's time) in `.seldon/dispatch_last_pass.json`. A standing condition: no event (DN-006
+    decision 7). A record that cannot be read holds nothing and is printed every pass it lasts: a launch into the limit
+    is then classed and redriven at its reset as before, which costs one launch, while a hold on an unreadable file
+    could stop dispatch for good.
+
+    SEL-237 (AD-038 ADDENDUM 28): once every `refresh.usage_limit_trial_every_s` the hold lets this pass's first launch
+    through as its trial (:func:`_usage_limit_gate`); then this returns None and the pass launches as it would."""
+    return _usage_limit_gate(project_dir, cfg, dry_run)["held"]
+
+
+def _usage_limit_gate(project_dir, cfg, dry_run) -> dict:
+    """SEL-237: ``{held, trial}``: the record that holds this pass, or None; and whether this pass's first launch is
+    the hold's trial (claimed for this repository under the record's lock, so it is the one trial on the machine this
+    interval; a dry run claims nothing). An interval that cannot be read holds with no trial and says so, as before
+    SEL-237: the trial is a release of R54's hold, never a default."""
     from seldon.core import usage_limit as UL
+    project = _trial_project(project_dir)
     try:
-        held = UL.in_force()
+        every = UL.trial_every_s()
+    except UL.UsageLimitError as exc:
+        every = None
+        click.echo(f"usage limit: no trial ({exc})", err=True)
+    try:
+        got = (UL.hold(project=project, every_s=every, claim=not dry_run) if every
+               else _no_trial(UL.in_force()))
     except UL.UsageLimitError as exc:
         click.echo(f"usage limit: the machine's record could not be read ({exc}); launches are not held", err=True)
-        return None
-    if held is None:
-        return None
+        return {"held": None, "trial": False}
+    if got is None:
+        return {"held": None, "trial": False}
+    held = got["record"]
     src = held.get("source") or {}
-    click.echo(f"usage limit: {held.get('rate_limit_type')} refused until {held.get('resets_at')} (read by "
-               f"{Path(str(src.get('project') or '?')).name} {str(src.get('task_id') or '')[:8]}); nothing is "
-               f"launched until then (AD-038-R54)")
+    head = (f"usage limit: {held.get('rate_limit_type')} refused until {held.get('resets_at')} (read by "
+            f"{Path(str(src.get('project') or '?')).name} {str(src.get('task_id') or '')[:8]})")
+    if got["trial"]:
+        click.echo(f"{head}; this pass's first launch is the hold's trial {int(held.get('trials') or 0) + 1} "
+                   f"(AD-038 ADDENDUM 28): served, it retires the record; refused, the hold stands")
+        return {"held": None, "trial": True}
+    click.echo(f"{head}; nothing is launched until then (AD-038-R54); next trial at "
+               f"{got.get('next_trial_at') or 'none (no interval)'}, {int(held.get('trials') or 0)} so far")
     _record_outcome(project_dir, cfg, "refused", detail=USAGE_LIMIT_DETAIL, dry_run=dry_run,
-                    usage_limit={k: held.get(k) for k in ("rate_limit_type", "resets_at", "recorded_at", "source")})
-    return held
+                    usage_limit={**{k: held.get(k) for k in ("rate_limit_type", "resets_at", "recorded_at", "source",
+                                                             "first_recorded_at", "trials")},
+                                 "next_trial_at": got.get("next_trial_at")})
+    return {"held": held, "trial": False}
+
+
+def _no_trial(rec: dict | None) -> dict | None:
+    return None if rec is None else {"record": rec, "trial": False, "next_trial_at": None}
+
+
+def _trial_project(project_dir) -> str:
+    """The repository a trial is claimed and bound for: one spelling in both places."""
+    return str(Path(project_dir).resolve())
+
+
+def _bind_usage_limit_trial(project_dir, task_id: str, child_session_id: str) -> dict | None:
+    """SEL-237: name this launch as the hold's trial when its repository claimed one and has bound none yet. Said on
+    stdout when it is; a record that cannot be read binds nothing (its hold already printed why)."""
+    from seldon.core import usage_limit as UL
+    try:
+        trial = UL.bind_trial(project=_trial_project(project_dir), task_id=task_id,
+                              child_session_id=child_session_id)
+    except (UL.UsageLimitError, OSError) as exc:
+        click.echo(f"usage limit: the trial could not be bound to {task_id[:8]} ({type(exc).__name__}: {exc})",
+                   err=True)
+        return None
+    if trial is not None:
+        click.echo(f"usage limit: {task_id[:8]}'s launch is the hold's trial (AD-038 ADDENDUM 28)")
+    return trial
+
+
+def _observe_usage_limit_trial(project_dir, session_id, task_id: str, child_session_id: str, log_path,
+                               offset: int) -> dict | None:
+    """SEL-237: when this session is the hold's bound trial and a model has served it, retire the record and write
+    `usage_limit_lifted` to this repository's store. Total: a failure is said on stderr and the session goes on."""
+    from seldon.core import usage_limit as UL
+    from seldon.commands import dispatch_worktree as W
+    try:
+        # The record first: the session's log is read only while this session is the bound trial.
+        if ((UL.read_record() or {}).get("trial") or {}).get("child_session_id") != child_session_id:
+            return None
+        lift = UL.observe_trial(child_session_id=child_session_id, lines=W._segment(Path(log_path), offset),
+                                repository=Path(project_dir).name, task_id=task_id)
+        if lift is None:
+            return None
+        _emit(project_dir, session_id, UL.EVENT_LIFTED, {"task_id": task_id, "child_session_id": child_session_id,
+                                                         **lift})
+    except Exception as exc:                                        # noqa: BLE001 - said; never ends a session
+        click.echo(f"usage limit: the trial of {task_id[:8]} was not read ({type(exc).__name__}: {exc})", err=True)
+        return None
+    click.echo(f"usage limit: the trial {task_id[:8]} was served; the record is retired ({lift['lifted_to']}; held "
+               f"{lift['held_s']} s, {lift['trials']} trial(s), stale {lift['stale_s']} s)")
+    return lift
+
+
+def _trial_watch(inspector, project_dir, session_id, task_id: str, child_session_id: str, log_path, offset: int):
+    """SEL-237: the session's inspector, reading first whether this session is the hold's trial and has been served,
+    so a served trial retires the record within one poll of its first model turn, not at its finish."""
+    state = {"done": False}
+
+    def watch():
+        if not state["done"] and _observe_usage_limit_trial(project_dir, session_id, task_id, child_session_id,
+                                                            log_path, offset) is not None:
+            state["done"] = True
+        return inspector() if inspector is not None else {}
+    return watch
 
 
 def _launch_gates(project_dir, config, session_id, cfg, dry_run) -> bool:

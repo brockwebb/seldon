@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-038-R53
+date: '2026-12-12'
+decided_by: cc:a07abd37
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+reason: 'SEL-237, DIAG-010 condition 2: factory OODA-382 stayed blocked until 2026-12-19T02:00Z after the record was moved aside at 2026-12-12T22:10Z'
+amendment:
+  clause: when a usage_limit stop is redriven
+  text: a usage_limit stop is redriven at its stated reset or on the first pass that finds no usage-limit record in force, whichever is first, unless its finish's refusal was never written to the record (AD-038 ADDENDUM 28)
+  by: seldon:AD-038-R56
+written_by: seldon decision 0.1.0
+provisional_id: b4e0501d51af6c76f9982f9deb0ded454d03473034c6a701b6e61a3e7f70d065

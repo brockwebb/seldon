@@ -1618,14 +1618,35 @@ def dispatch_state(project_dir: Path, config: dict | None = None, loaded=None) -
         return {"on": False, "why": f"the dispatch block does not load: {exc}"}
     if not cfg["enabled"]:
         return {"on": False, "why": "dispatch.enabled is false"}
-    if config_path(project_dir, cfg["stop_file"]).exists():
-        return {"on": False, "why": f"STOP file {cfg['stop_file']} present"}
+    stop = present_stop(project_dir, cfg)
+    if stop is not None:
+        return {"on": False, "why": f"STOP file {stop} present"}
     label = cfg.get("launchd_label")
     loaded = loaded or launchd_loaded
     if label and not loaded(label):
         return {"on": False, "why": f"launchd job {label} is not loaded"}
     return {"on": True, "why": (f"enabled, launchd job {label} loaded" if label
                                  else "enabled (no launchd_label declared to confirm a job)")}
+
+
+def machine_stop_path() -> Path | None:
+    """SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file (`usage_limit.STOP_FILE` beside the usage-limit
+    record), or None when the model registry cannot say where that is: a project's own stop file still stops it."""
+    from seldon.core import usage_limit as UL
+    try:
+        return UL.stop_path()
+    except UL.UsageLimitError:
+        return None
+
+
+def present_stop(project_dir: Path, cfg: dict) -> Path | None:
+    """The stop file that stops this project's dispatch now: its own `dispatch.stop_file`, else the machine's
+    (:func:`machine_stop_path`), when it exists; else None. Read on every pass, never cached."""
+    own = config_path(project_dir, cfg["stop_file"])
+    if own.exists():
+        return own
+    machine = machine_stop_path()
+    return machine if machine is not None and machine.exists() else None
 
 
 def config_path(project_dir: Path, value) -> Path:
@@ -3489,7 +3510,8 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
     headers = cand["headers"]
     sup = superseding_addendum(task_file)
     tokens = cand["tokens"]
-    stop = config_path(project_dir, cfg["stop_file"])
+    # SEL-237 (AD-038 ADDENDUM 28): the project's own stop file, else the machine's.
+    stop = present_stop(project_dir, cfg) or config_path(project_dir, cfg["stop_file"])
 
     c = {}
     c["c1"] = {"state": task["state"], "source_file": source,

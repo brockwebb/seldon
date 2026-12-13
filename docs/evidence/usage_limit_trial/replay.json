@@ -1,0 +1,156 @@
+[
+ {
+  "reset": "2026-12-12T17:15:00+00:00",
+  "every_s": 3600,
+  "passes_held": 204,
+  "trials": [
+   {
+    "trial": 1,
+    "by": "seldon",
+    "claimed": "2026-12-12T09:41:59+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 2,
+    "by": "factory",
+    "claimed": "2026-12-12T10:46:43+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 3,
+    "by": "factory",
+    "claimed": "2026-12-12T11:49:55+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 4,
+    "by": "seldon",
+    "claimed": "2026-12-12T12:51:59+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 5,
+    "by": "factory",
+    "claimed": "2026-12-12T13:56:19+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 6,
+    "by": "seldon",
+    "claimed": "2026-12-12T14:56:59+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 7,
+    "by": "factory",
+    "claimed": "2026-12-12T15:57:27+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 8,
+    "by": "factory",
+    "claimed": "2026-12-12T17:00:39+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 9,
+    "by": "seldon",
+    "claimed": "2026-12-12T18:01:59+00:00",
+    "answer": "served",
+    "lift": {
+     "lifted_to": "/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/tmppfppetnp/usage_limit.json.lifted_20261212T180714Z_by_trial_seldon_00000009",
+     "lifted_at": "2026-12-12T18:07:14Z",
+     "by": "trial_seldon_00000009",
+     "reason": null,
+     "by_trial": true,
+     "held_s": 34007,
+     "trials": 9,
+     "void_trials": 0,
+     "stale_s": 3974,
+     "record": {
+      "rate_limit_type": "seven_day",
+      "resets_at": "2026-12-19T02:00:00Z",
+      "first_recorded_at": "2026-12-12T08:40:27Z",
+      "recorded_at": "2026-12-12T17:01:00Z",
+      "last_refused_trial_at": "2026-12-12T17:01:00Z",
+      "source": {
+       "project": "/x/factory",
+       "task_id": "00000008",
+       "child_session_id": "trial8"
+      }
+     }
+    }
+   }
+  ],
+  "retired_at": "2026-12-12T18:07:14Z",
+  "held_s": 34007,
+  "stale_s": 3974,
+  "stale_after_reset_s": 3134,
+  "found_stale_after_reset_s": 17700
+ },
+ {
+  "reset": "2026-12-12T13:00:00+00:00",
+  "every_s": 3600,
+  "passes_held": 112,
+  "trials": [
+   {
+    "trial": 1,
+    "by": "seldon",
+    "claimed": "2026-12-12T09:41:59+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 2,
+    "by": "factory",
+    "claimed": "2026-12-12T10:46:43+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 3,
+    "by": "factory",
+    "claimed": "2026-12-12T11:49:55+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 4,
+    "by": "seldon",
+    "claimed": "2026-12-12T12:51:59+00:00",
+    "answer": "refused"
+   },
+   {
+    "trial": 5,
+    "by": "factory",
+    "claimed": "2026-12-12T13:56:19+00:00",
+    "answer": "served",
+    "lift": {
+     "lifted_to": "/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/tmph4uan0vw/usage_limit.json.lifted_20261212T140134Z_by_trial_factory_00000005",
+     "lifted_at": "2026-12-12T14:01:34Z",
+     "by": "trial_factory_00000005",
+     "reason": null,
+     "by_trial": true,
+     "held_s": 19267,
+     "trials": 5,
+     "void_trials": 0,
+     "stale_s": 4154,
+     "record": {
+      "rate_limit_type": "seven_day",
+      "resets_at": "2026-12-19T02:00:00Z",
+      "first_recorded_at": "2026-12-12T08:40:27Z",
+      "recorded_at": "2026-12-12T12:52:20Z",
+      "last_refused_trial_at": "2026-12-12T12:52:20Z",
+      "source": {
+       "project": "/x/seldon",
+       "task_id": "00000004",
+       "child_session_id": "trial4"
+      }
+     }
+    }
+   }
+  ],
+  "retired_at": "2026-12-12T14:01:34Z",
+  "held_s": 19267,
+  "stale_s": 4154,
+  "stale_after_reset_s": 3694,
+  "found_stale_after_reset_s": 33000
+ }
+]

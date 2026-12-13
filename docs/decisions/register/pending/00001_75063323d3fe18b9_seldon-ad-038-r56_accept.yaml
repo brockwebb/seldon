@@ -1,0 +1,47 @@
+event: accept
+id: seldon:AD-038-R56
+date: '2026-12-12'
+decided_by: cc:a07abd37
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+- docs/evidence/usage_limit_trial/before.md
+- docs/evidence/diag010/evidence.md
+reason: 'SEL-237 (DIAG-010 conditions 1 and 2): the record of 2026-12-12T08:40Z held every dispatcher to 22:10Z after the plan was reset before 17:15Z, the provider''s resetsAt did not move, and OODA-382 stayed blocked to 2026-12-19; a refused launch bills 0 tokens (before.md); circuit breaker half-open state (Nygard, requires verification) as squiddy R-275'
+kind: decision
+status: accepted
+statement: While the machine's usage-limit record is in force, a pass that finds its trial due (`refresh.usage_limit_trial_every_s` in the model registry, 3600 s, after the newer of the record's last reading and its last trial) claims the trial under a lock beside the record and lets its own first launch through as the hold's one trial on the machine; a refused trial rewrites the record with its reading, `trials` and `last_refused_trial_at`, carrying `first_recorded_at`, and the hold stands; a trial a model served retires the record, renamed beside itself as `usage_limit.json.lifted_<UTC>_by_trial_<repository>_<task id8>`, and writes `usage_limit_lifted` with `held_s`, `trials` and `stale_s`; a trial that ends neither is void, and the next is due one interval after its claim; and a task blocked `usage_limit` is redriven at its stated reset or on the first pass that finds no record in force, unless its finish's refusal was never written to the record
+source:
+  path: docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+  lines:
+  - 74
+  - 85
+  sha256: 54faf0aa042e48da7d8948dfe87e09925eec3fb0006e8b4f047521b4bd1d2512
+  text: |
+    - **AD-038-R56. While the machine's usage-limit record is in force, a pass that finds its trial due (`refresh.usage_limit_trial_every_s` in the model registry, 3600 s, after the newer of the record's last reading and its last trial) claims the trial under a lock beside the record and lets its own first launch through as the hold's one trial on the machine; a refused trial rewrites the record with its reading, `trials` and `last_refused_trial_at`, carrying `first_recorded_at`, and the hold stands; a trial a model served retires the record, renamed beside itself as `usage_limit.json.lifted_<UTC>_by_trial_<repository>_<task id8>`, and writes `usage_limit_lifted` with `held_s`, `trials` and `stale_s`; a trial that ends neither is void, and the next is due one interval after its claim; and a task blocked `usage_limit` is redriven at its stated reset or on the first pass that finds no record in force, unless its finish's refusal was never written to the record.**
+      The pass says on its line that a launch is the trial. The trial is the first launch the pass would make anyway, with
+      no new session kind and no made-up prompt. A refused trial is the `usage_limit` finish SEL-155 already classes, and
+      it bills no tokens (`before.md` section 1). A served trial is retired by its inspector within one poll of the first
+      model turn, or at its finish if the session ended sooner. In the parallel pass the trial is one launch; the rest wait
+      for its answer. A pass that cannot read the interval holds as R54 had it, and says so. There is no default in code.
+      `stale_s` is the time from the last refused trial (or from the first refusal, with none) to the retire. It bounds
+      how long the record was untrue: at most the interval, one pass interval, one inspection and the launch (4,231 s at
+      today's values; `replay.md` found 3,974 s and 4,154 s, past the task's "interval plus one poll"). **The interval is re-read** from the
+      `usage_limit_lifted` events: a `stale_s` near the interval on most served retires says a shorter interval would end
+      stale holds sooner, at the cost of `trials` refused launches (about 21 s of a pass and ten records each). A `trials`
+      count above about 24 a day says a longer one costs nothing. The two holds on record lasted 0.9 h and 13.5 h.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+  anchor: AD-038-R56
+consumer:
+- cc_tasks/2026-12-13_SEL-237_a_usage_limit_hold_is_tried_at_an_interval_and_retired_when_a_launch_i.md
+- seldon/core/usage_limit.py
+- seldon/core/redrive.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- models/registry.yaml
+- tests/test_a_usage_limit_hold_is_tried_and_retired.py
+written_by: seldon decision 0.1.0
+provisional_id: 75063323d3fe18b99de692b255c506856fd9b53724b567fbe9f0a8e8aad4457d

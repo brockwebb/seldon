@@ -1,0 +1,37 @@
+event: accept
+id: seldon:AD-038-R57
+date: '2026-12-12'
+decided_by: cc:a07abd37
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+- docs/evidence/usage_limit_trial/before.md
+- docs/evidence/diag010/evidence.md
+reason: 'SEL-237 (DIAG-010 condition 4): the record was used as the machine''s pause 2026-12-12T23:58Z to 2026-12-13T02:32Z (factory FCT-24 lines 112-113); once R56 retires it on a served trial it cannot be one; factory''s d729bb17 asks for a supported command that clears the record and says so'
+kind: decision
+status: accepted
+statement: The machine has one stop file, `DISPATCH_STOP` beside the usage-limit record, which every pass reads where it reads its project's own `dispatch.stop_file` and obeys the same way (the line `dispatch is stop_file; nothing evaluated` followed by the file's path, a `dispatch_observed_stop` once per appearance, `stopped` in the last pass); `seldon dispatch status` names it; and `seldon dispatch usage-limit` shows the record (its type, reset, who read it, its trials and the next trial) or says there is none, and with `--lift --reason <text>` retires it by R56's function as `..._by_<actor>` and writes `usage_limit_lifted` with the reason
+source:
+  path: docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+  lines:
+  - 86
+  - 89
+  sha256: 54faf0aa042e48da7d8948dfe87e09925eec3fb0006e8b4f047521b4bd1d2512
+  text: |
+    - **AD-038-R57. The machine has one stop file, `DISPATCH_STOP` beside the usage-limit record, which every pass reads where it reads its project's own `dispatch.stop_file` and obeys the same way (the line `dispatch is stop_file; nothing evaluated` followed by the file's path, a `dispatch_observed_stop` once per appearance, `stopped` in the last pass); `seldon dispatch status` names it; and `seldon dispatch usage-limit` shows the record (its type, reset, who read it, its trials and the next trial) or says there is none, and with `--lift --reason <text>` retires it by R56's function as `..._by_<actor>` and writes `usage_limit_lifted` with the reason.**
+      Once a served trial retires the record, the record can no longer pause the machine, and on 2026-12-13 it was used
+      that way. A rename by hand writes no event. The verb is the supported hand that factory's `d729bb17` asked for. It
+      is not a pause: the stop file is.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_28_a_usage_limit_hold_is_tried_at_an_interval_and_one_stop_file_stops_every_dispatcher.md
+  anchor: AD-038-R57
+consumer:
+- cc_tasks/2026-12-13_SEL-237_a_usage_limit_hold_is_tried_at_an_interval_and_retired_when_a_launch_i.md
+- seldon/core/usage_limit.py
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- tests/test_one_stop_file_stops_every_dispatcher.py
+written_by: seldon decision 0.1.0
+provisional_id: eadc79238e22565643132a732004ea138dcc6e98120bc96a072b056c58de36f2

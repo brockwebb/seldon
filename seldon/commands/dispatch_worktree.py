@@ -358,11 +358,14 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     any_ready, evaluated = bool(ready), _as_evaluated(ready)
     plan = _plan(ready, running, cfg, lane)
     chosen = [r for r in ready if r["eligible"]]
-    # SEL-155 (AD-038-R54): nothing is launched into the account's refused usage limit, before a claim.
-    if chosen and S._usage_limit_holds(project_dir, cfg, dry_run):
+    # SEL-155 (AD-038-R54): nothing is launched into the account's refused usage limit, before a claim. SEL-237 (AD-038
+    # ADDENDUM 28): except the hold's trial, which is this pass's first launch and its only one.
+    limit = S._usage_limit_gate(project_dir, cfg, dry_run) if chosen else {"held": None, "trial": False}
+    if limit["held"]:
         if not dry_run and inplace_claim is None:
             S._push(project_dir, cfg)
         return
+    trial = limit["trial"]
     # SEL-054 (AD-038-R42, R45): the project's own conditions on any launch, before a claim.
     if chosen and not S._launch_gates(project_dir, config, session_id, cfg, dry_run):
         S._record_outcome(project_dir, cfg, "refused", detail=S.LAUNCH_GATES_DETAIL, dry_run=dry_run)
@@ -423,6 +426,10 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                                "running": ids, "deferred": plan["deferred"]},
                               indent=1, default=str))
         return
+    if trial and len(chosen) > 1:
+        # SEL-237: the hold's trial is one launch; the rest wait for its answer, on a later pass.
+        click.echo(f"usage limit: the trial is {chosen[0]['task_id'][:8]}; {len(chosen) - 1} more wait for its answer")
+        chosen = chosen[:1]
     # SEL-137: before the launches, since an exclusive task's in-place launch runs its session for as long as it takes.
     S._record_outcome(project_dir, cfg, "launched", waited=S._waited(refusals))
     for n, r in enumerate(chosen):
@@ -1223,6 +1230,9 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
         # SEL-068: an inspected session runs in its own process group (so a reap ends its children), not in this
         # supervisor's; the lease records it so a pass that finds this supervisor dead can still end the session.
         _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid})
+    # SEL-237 (AD-038 ADDENDUM 28): when the pass that launched this claimed the usage-limit hold's trial, the first
+    # launch it made is the trial; its supervisor reads each tick whether a model has served it.
+    S._bind_usage_limit_trial(project_dir, task_id, extra["child_session_id"])
     # Started in the PRIMARY checkout: the CLI cuts its worktree in the repository it starts in.
     code = S._run(cmd, project_dir, log_path, extra["child_session_id"], network_allowlist=allow,
                   extra_env={**S._worktree_env(project_dir, spec, cfg),
@@ -1231,8 +1241,10 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
                                            extra["child_session_id"])},
                   # SEL-068 (AD-037-R9): inspected as the serial pass's worktree launch is.
                   # SEL-072 (REVIEW-003 F-14): its first inspection is recorded, so status can say one ran.
-                  inspector=recorded_inspector(SUPERVISOR_INSPECTOR(project_dir, cfg, task_id), project_dir, task_id,
-                                               extra["child_session_id"]),
+                  inspector=S._trial_watch(
+                      recorded_inspector(SUPERVISOR_INSPECTOR(project_dir, cfg, task_id), project_dir, task_id,
+                                         extra["child_session_id"]),
+                      project_dir, session_id, task_id, extra["child_session_id"], log_path, offset),
                   inspect_every_s=cfg["poll_interval_s"],
                   on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, task_id, reap, pid, sig),
                   on_init=named, on_spawn=spawned,
@@ -1294,6 +1306,8 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         if init is not None:
             name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"])
     if not reached_model(log_path, offset):
+        # SEL-237: a trial that ended before any record answers nothing about the limit: it is void.
+        _void_usage_limit_trial(extra["child_session_id"])
         finish = {"task_id": task_id, "source_file": extra["source_file"],
                   "child_session_id": extra["child_session_id"], "exit_code": code, "wall_clock_s": wall,
                   "result_present": False, "result_path": f"cc_tasks/{extra['stem']}_RESULT.md",
@@ -1362,6 +1376,12 @@ def finish_session(project_dir, config, driver, database, domain_config, session
                                         served=receipt.get("served")),
         interruption=lambda: _interruption_fact(project_dir, cfg, task_id, child, log_path, offset, code,
                                                 committed, gate))
+    if decision["outcome"] != FR.USAGE_LIMIT:
+        # SEL-237 (AD-038 ADDENDUM 28): a trial the session's inspector did not see served (it ended within one poll)
+        # is read once more here; one that ended neither served nor refused is void. A refused trial is answered by
+        # `_remember_usage_limit` below, which rewrites the record with its reading.
+        if S._observe_usage_limit_trial(project_dir, session_id, task_id, child, log_path, offset) is None:
+            _void_usage_limit_trial(child)
     if classifier["breaker"] and not green and decision["outcome"] not in (FR.INTERRUPTED, FR.INTERRUPTED_THRICE):
         # SEL-165: the classifier's `line` stop is recorded once the rule has read the transport first, and not for a
         # session the network cut off. Recorded before it, the stop excluded the session from `interruption.classify`
@@ -1391,6 +1411,17 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         # caller with no finish, which the next pass reads as `released_unfinished`.
         click.echo(f"could not take the pass lease in {cfg['merge_lock_timeout_s']}s (held by "
                    f"{held.body.get('holder')}); left for the next pass", err=True)
+
+
+def _void_usage_limit_trial(child_session_id: str) -> None:
+    """SEL-237: this session, if it was the hold's bound trial, answered nothing (`usage_limit.void_trial`). Said, never
+    raised: the finish must still be written."""
+    try:
+        if UL.void_trial(child_session_id=child_session_id):
+            click.echo(f"usage limit: the trial session {child_session_id[:8]} ended neither served nor refused; void "
+                       f"(the next trial is one interval after its claim)")
+    except (UL.UsageLimitError, OSError) as exc:
+        click.echo(f"usage limit: the trial could not be settled ({type(exc).__name__}: {exc})", err=True)
 
 
 def _remember_usage_limit(project_dir: Path, task_id: str, extra: dict, limit: dict, finish: dict) -> None:
