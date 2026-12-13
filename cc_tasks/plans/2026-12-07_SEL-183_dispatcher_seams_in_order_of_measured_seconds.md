@@ -29,7 +29,7 @@ no size in this plan, so their `Size` is `-`.
 | W7 | Seam 7: finish classification extracted as `classify_finish(facts)`. Landed: task 44fbc98e | W6 | M | SEL-205 | plan |
 | W8 | Seam 8: seldon's register read through the workspace port. Refuted, not built: task 75a3ab67 (99 reads, under 100) | W7 | S | SEL-219 | plan |
 | W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
-| W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s) | W9 | - | SEL-238 | plan |
+| W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
 | W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s) | W10 | - |  | plan |
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - |  | plan |
 
@@ -220,6 +220,10 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
     against a 10 s bound. The 97 s was the tests' whole gate time, not the reads'.
 - **10. Reconcile** (about 61 s). Turn `core/reconcile.py:classify` into a pure function of entries, texts and the
   time. Tests: numbers 28, 30, 31, 32 and 35 of `classification_launch.md`.
+  - **Refuted, not built (SEL-238, measured; docs/evidence/seam10_reconcile/prediction.md).** The reads it would move
+    out of `classify` (6 git status calls, 4 filing reads, 2 mtimes, the configuration reads) are 0.34 s alone across
+    the five tests (17.45 call-seconds), under 3 s at any measured gate load, against a 10 s bound. Tests 31 and 35
+    never call `classify`. The 61 s was the tests' whole gate time, not the reads'.
 - **11. Standing conditions and pass entry** (about 45 s). Make `_stop_already_observed`,
   `_lease_acquisition_already_refused` and `dispatch_once`'s early refusals rules over the last events. Tests: numbers
   9, 10, 19, 20 and 21.
