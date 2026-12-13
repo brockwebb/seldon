@@ -95,3 +95,36 @@ full:
   so they were left unchanged (the addendum's "What this does not change").
 - Factory's second observation was that while an exclusive task runs in place, the last-pass record stays at the pass
   before the launch. It asked nothing, and this task does not address it.
+
+## For factory
+
+**Title:** factory's tick reads seldon's `predecessor_unfinished` refusal as a named holder, not an idle slot
+**Spend:** est. 0.3M tokens
+**Network:** none
+
+This answers filing `47ed7cac` (DIAG-020 condition 3). Seldon now gives a candidate held only by an unfinished
+`precedes` predecessor its own refusal, `predecessor_unfinished`, and keeps it counted among the candidates. It is
+named in three places:
+
+- the pass's log, as `  <id8> predecessor_unfinished: c2  <file>` followed by one `      waits on <pred id8> [<CODE>]
+  (<state>)` line for each predecessor it waits on;
+- `.seldon/dispatch_last_pass.json`, in `refused` (`{"task_id", "criterion": "predecessor_unfinished", "failed",
+  "source_file"}`) and in the same `lines`;
+- `seldon go`'s Dispatcher section, which renders those lines.
+
+A `writes` edge is never named (AD-034-R48). The refusal raises no `dispatch_stuck`. The ruling is DN-006-A09-R1,
+in seldon `docs/design/DN-006_ADDENDUM_09_a_candidate_held_by_its_predecessor_is_named.md`.
+
+Steps:
+
+1. Run `python -m seldon release status` and confirm that factory's link to seldon is at or after the commit that
+   merged SEL-241. Until it is, factory's pass prints nothing new; stop here and wait for the link to catch up.
+2. In the tick's age watch, which raises `idle_slot:unnamed`: treat a pass whose `refused` list has a
+   `predecessor_unfinished` entry for each counted candidate as a pass with a named holder. Name the predecessor from
+   the entry's `waits on` line, and raise no `idle_slot:unnamed` for that pass.
+3. DIAG-020's Part B fix reads the predecessor from the event store, which works around the gap. Once step 2 reads the
+   pass, decide in that task's OODA whether to keep the event-store reading as a second source or retire it. Record
+   the decision with its reason.
+4. Test this against the seldon passes of 2026-12-12 in `docs/evidence/c2_refusal_line/before.md` (SEL-229 behind
+   SEL-223, `blocked`). After the link is updated, a pass in that shape must name SEL-223 and raise no
+   `idle_slot:unnamed`.
