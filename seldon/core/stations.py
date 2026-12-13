@@ -2724,21 +2724,34 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
 WAITING = "waiting"
 REFUSED_PREMISE_WAITING = "premise_waiting"
 #: A date a waiting premise names, in its statement or its command: ISO `2026-12-05` or the compact `20261205` that
-#: `date +%Y%m%d` compares against (SEL-061's form). Shown as the date the wait expects to end; never evaluated.
+#: `date +%Y%m%d` compares against (SEL-061's form). Read by `premise_until`; never evaluated.
 _ISO_DATE_RE = re.compile(r"\b(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})\b")
 _COMPACT_DATE_RE = re.compile(r"\b(?P<y>20\d{2})(?P<m>\d{2})(?P<d>\d{2})\b")
 
 
 def premise_until(premise: dict) -> str | None:
-    """The date a waiting premise names (`YYYY-MM-DD`), or None: the statement first, then the command. Display only:
-    whether the wait is over is the check's to say, run every pass, not this reading's."""
-    for text in (premise.get("statement") or "", premise.get("command") or ""):
+    """The date a waiting premise is expected to end (`YYYY-MM-DD`), or None.
+
+    The command's date comes first, because it is the one the check compares against (SEL-061's `date +%Y%m%d -ge
+    YYYYMMDD` form); a statement is prose and may name a reference date too (factory FAC-349: "opted in on 2026-12-08
+    (2026-12-16 or later)", SEL-247, filing 4eb6980e). When the command names no valid date, the latest valid date in
+    the statement is taken, the due date of a wait being the last one it names. Within one text the latest valid date
+    is taken as well. Prior art: Airflow's `DateTimeSensor`, whose UI and `timeout` read the `target_time` its `poke`
+    compares against.
+
+    Whether the wait is over is the check's to say, run every pass, not this reading's. But this date is not display
+    only: SEL-070's `premise_wait_expired` counts a wait's timeout from it, `dispatch status` shows it under
+    `premise_waits`, and factory reads it to tell a dated wait from live queue work (FAC-189, FAC-422R, FAC-429)."""
+    for text in (premise.get("command") or "", premise.get("statement") or ""):
+        dates = []
         for rx in (_ISO_DATE_RE, _COMPACT_DATE_RE):
             for m in rx.finditer(text):
                 try:
-                    return datetime(int(m["y"]), int(m["m"]), int(m["d"])).date().isoformat()
+                    dates.append(datetime(int(m["y"]), int(m["m"]), int(m["d"])).date())
                 except ValueError:
                     continue
+        if dates:
+            return max(dates).isoformat()
     return None
 
 
