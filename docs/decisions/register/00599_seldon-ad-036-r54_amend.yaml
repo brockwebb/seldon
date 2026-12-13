@@ -1,3 +1,4 @@
+seq: 599
 event: amend
 id: seldon:AD-036-R54
 date: '2026-12-12'
@@ -12,3 +13,5 @@ amendment:
   text: a lesson's record, its applies_to keys and seldon decision lesson are seldon's, in the register; factory's context manager selects and pushes it (DN-029), and is its consumer (AD-036 ADDENDUM 31, amendment 31.2).
 written_by: seldon decision 0.1.0
 provisional_id: 3f0070c6e397ea1dcc73d2120d12afcc7387deabf612143d5ebbde2cfad8e037
+prev_hash: 997746fb6da9131014515e31c472a5fa50011525722e2e636addcd1bfe71b03f
+record_hash: 1c55383305484fba106f188162139a6ea39f18336ddb8ed6dce47906919db075

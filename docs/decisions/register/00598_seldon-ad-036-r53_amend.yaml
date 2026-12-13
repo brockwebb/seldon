@@ -1,3 +1,4 @@
+seq: 598
 event: amend
 id: seldon:AD-036-R53
 date: '2026-12-12'
@@ -12,3 +13,5 @@ amendment:
   text: every choice of what is pushed is a rule in factory's context manager, tested there (DN-029); the per-launch index and the reader are the unit's, and seldon's dispatcher places the reader and calls the unit through one configured command (recall.context_command) (AD-036 ADDENDUM 31, amendment 31.1).
 written_by: seldon decision 0.1.0
 provisional_id: 69aa3be36ed532083d85f50baf3b9af631e2337fd85d25c2522f08974ca48866
+prev_hash: c895c81180d7bd9a249fc5adfb3cb1edc65b868de0e171d7d648d026784938ba
+record_hash: 997746fb6da9131014515e31c472a5fa50011525722e2e636addcd1bfe71b03f
