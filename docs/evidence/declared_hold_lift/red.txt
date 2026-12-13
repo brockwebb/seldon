@@ -1,0 +1,25 @@
+# SEL-235 red: tests/test_a_declared_hold_is_not_lifted_by_its_waits.py on main's code (seldon/core/redrive.py at c7a4c5a6), 2026-12-13T02:59:11Z
+# command: python -m dotenv -f .env run -- /opt/anaconda3/bin/python -m pytest tests/test_a_declared_hold_is_not_lifted_by_its_waits.py -q
+
+    def test_a_waits_on_block_naming_a_task_that_is_not_a_wait_stays_blocked(
+        assert _invoke("wait-on", tid[:8], f"other:{target[:8]}").exit_code == 0
+        assert _invoke("update", tid[:8], "--state", "blocked", "--reason", "waits on SEL-170").exit_code == 0
+>       assert RD.auto_redrive(waiting, neo4j_driver, TEST_DATABASE, domain_config) == []
+E       AssertionError: assert [{'answers': ...EL-170', ...}] == []
+E         
+E         Left contains one more item: {'answers': '7a421e8e-36a7-47fe-be08-5ea60e3e0133', 'automatic': True, 'by': 'dispatcher', 'cleared_block_reason': 'waits on SEL-170', ...}
+E         Use -v to get more diff
+    def test_an_operators_hold_on_a_task_whose_wait_is_satisfied_stays_blocked(
+        assert _invoke("wait-on", tid[:8], f"other:{target[:8]}").exit_code == 0
+        assert _invoke("update", tid[:8], "--state", "blocked", "--reason", OPERATOR_HOLD).exit_code == 0
+>       assert RD.auto_redrive(waiting, neo4j_driver, TEST_DATABASE, domain_config) == []
+E       assert [{'answers': ... stops', ...}] == []
+E         
+E         Left contains one more item: {'answers': '3a6c536b-4ca9-4084-9fc8-cb103841f554', 'automatic': True, 'by': 'dispatcher', 'cleared_block_reason': "held by the factory coordinator on the operator's word: everything stops", ...}
+E         Use -v to get more diff
+FAILED tests/test_a_declared_hold_is_not_lifted_by_its_waits.py::test_a_waits_on_block_naming_a_task_that_is_not_a_wait_stays_blocked
+FAILED tests/test_a_declared_hold_is_not_lifted_by_its_waits.py::test_an_operators_hold_on_a_task_whose_wait_is_satisfied_stays_blocked
+2 failed, 19 deselected in 6.43s
+
+21 failed in 10.13s
+# The other 19 fail at the names the change adds (block_for_waits, EVENT_HOLD_KEPT: AttributeError); (b) and (c)'s state assertions held on main's code, as SEL-008 asserts.

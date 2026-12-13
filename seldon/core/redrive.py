@@ -21,13 +21,16 @@ task to `accepted`. The dispatcher redrives on its own in these cases:
   refusal stated (`resetsAt`, recorded on the finish as `usage_limit.resets_at`). No probe: the stream said when.
   It is not one of SEL-040's resumes, since no work was done;
 - a DECLARED block (one no dispatcher claim set) on a task with cross-project waits, once every wait's target has
-  reached terminal success (AD-038-R8, SEL-008). The block's stored reason (AD-038-R7) and the waits are what make
-  this a rule rather than a memory: Airflow's `ExternalTaskSensor` releases a waiting task on the same condition.
+  reached terminal success (AD-038-R8, SEL-008), and only when the block's stored reason (AD-038-R7) was written for
+  those waits: it opens "waits on" and names only waited tasks (AD-038-R55, SEL-235). Airflow's `ExternalTaskSensor`
+  releases a waiting task on the same condition. A block for any other reason is a hold, which only a hand lifts
+  (Kubernetes' `spec.suspend`); the pass records it once as `dispatch_hold_kept`.
 
 Any other cause waits for a redrive from a Desktop or CC session.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 EVENT_REDRIVE = "dispatch_redrive"
@@ -48,6 +51,24 @@ TIMED_REASONS = ("usage_limit",)
 
 #: The stop reason a lifted declared block records (AD-038-R8).
 WAITS_SATISFIED = "waits_on_satisfied"
+
+#: SEL-235 (AD-038-R55, factory filing ad57d4de): the opening words of a block written for the task's waits. R9 lifts a
+#: declared block only when its stored reason opens with these words and every task it names is one of the waits;
+#: any other reason is a hold, lifted only by a hand. Not a tunable: the words are the grammar a writer uses to say
+#: "this block is the waits", as the dispatcher's own `dispatcher: ` prefix says "this block is mine"
+#: (`seldon.core.dispatch.BLOCK_REASON_PREFIX`). Matched case-insensitively, `wait on` included.
+WAIT_BLOCK_OPENING = re.compile(r"^\s*waits?\s+on\b", re.IGNORECASE)
+
+#: A task's number as the task files spell it (`SEL-158`, `SQ-048R`, `FAC-326`, `OODA-386`). A decision label such as
+#: `AD-038-R9` reads as one too (`AD-038`), on purpose: a reason that names anything but the waited tasks is a hold.
+TASK_NUMBER = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]*-\d+[A-Za-z]?(?![0-9])")
+
+#: An artifact id or its prefix (eight or more lower-case hex digits), bare or after `<project>:`.
+TASK_ID = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{8,}(?:-[0-9a-f-]+)?(?![0-9A-Za-z])")
+
+#: SEL-235 (AD-038-R55): the record the lift pass writes, once per block, for a declared hold whose waits are all met and
+#: that it leaves in place, so the hold is seen and not silently stuck.
+EVENT_HOLD_KEPT = "dispatch_hold_kept"
 
 
 class RedriveRefused(ValueError):
@@ -225,14 +246,85 @@ def _last_block_event(events: list, task_id: str) -> dict | None:
     return None
 
 
+def _waited_names(targets: dict) -> tuple[set, list]:
+    """The task numbers and the full ids a block may name for these waits.
+
+    A target's number is the FIRST task number in its name (the task-file stem) and the first in its description:
+    only the leading one, because a description may mention other tasks (SEL-158's could name SEL-170, which replaces
+    it), and those are not waits.
+    """
+    numbers, ids = set(), []
+    for qualified, st in targets.items():
+        ids.append(qualified.split(":", 1)[-1])
+        for text in ((st and st.name) or "", (st and st.description) or ""):
+            m = TASK_NUMBER.search(text)
+            if m:
+                numbers.add(m.group(0).upper())
+    return numbers, ids
+
+
+def block_for_waits(reason: str | None, targets: dict) -> bool:
+    """Is this declared block written for its waits (AD-038-R55), so that their being met lifts it?
+
+    True only when ``reason`` opens with "waits on" (:data:`WAIT_BLOCK_OPENING`), names at least one task, and every
+    task it names (a task number, an artifact id or prefix, bare or as ``<project>:<prefix>``) is one of ``targets``.
+    Anything else is a hold: a reason in other words (an operator's word, a fault under diagnosis, a plan), a
+    "waits on" naming a task that is not a recorded wait, one naming no task, and a block with no reason at all.
+    A reason is prose, so the reading fails closed: what it cannot tell is a wait is a hold, which a hand lifts and the
+    held ring (AD-038-R36) keeps in view; it never lifts what was not meant.
+
+    Args:
+        reason: The block's stored ``block_reason`` (AD-038-R7).
+        targets: ``{<project>:<artifact_id>: TargetState}`` for the task's waits, as ``cross_project.read_targets``
+            returns them (the name and description are what a task number is read from).
+    """
+    if not reason or not WAIT_BLOCK_OPENING.match(reason):
+        return False
+    numbers, ids = _waited_names(targets)
+    named_numbers = [m.group(0).upper() for m in TASK_NUMBER.finditer(reason)]
+    named_ids = [m.group(0) for m in TASK_ID.finditer(reason)]
+    if not named_numbers and not named_ids:
+        return False
+    return (all(n in numbers for n in named_numbers)
+            and all(any(i.startswith(ref) for i in ids) for ref in named_ids))
+
+
+def _record_hold_kept(project_dir: Path, events: list, task_id: str, block: dict | None, reason: str | None,
+                      waits: list, session_id: str | None) -> dict | None:
+    """Write one :data:`EVENT_HOLD_KEPT` for this block, unless one was already written for it. Returns its payload."""
+    from seldon.core.events import append_event, make_event
+
+    answers = block and block.get("event_id")
+    for e in events:
+        p = e.get("payload") or {}
+        if (e.get("event_type") == EVENT_HOLD_KEPT and p.get("task_id") == task_id
+                and p.get("answers") == answers and p.get("block_reason") == reason):
+            return None
+    payload = {"task_id": task_id, "answers": answers, "block_reason": reason, "waits": list(waits),
+               "why": ("its waits are all satisfied, and its reason is not one written for them (AD-038-R55): "
+                       "a hold is lifted by a hand"),
+               "clears": (f"seldon task update {task_id[:8]} --state accepted (or seldon dispatch redrive "
+                          f"{task_id[:8]}) when the hold's own reason is answered")}
+    event = make_event(EVENT_HOLD_KEPT, "dispatcher", "accepted", payload, session_id=session_id)
+    append_event(Path(project_dir), event)
+    events.append(event)
+    return payload
+
+
 def lift_satisfied_waits(project_dir: Path, driver, database: str, domain_config,
                          session_id: str | None = None) -> list:
-    """Redrive every declared block whose cross-project waits are all satisfied (AD-038-R8).
+    """Redrive every declared block whose cross-project waits are all satisfied and that is for them (AD-038-R8, R55).
 
     A declared block is one no dispatcher claim set (`claimed_by` absent or not `dispatcher:`): a Desktop, CC or
     operator session recorded that the task waits. A session the dispatcher halted keeps AD-038-R2's rule, because a
     satisfied wait says nothing about why that session stopped. A wait whose other graph could not be read is not
     satisfied, so an outage never lifts a block.
+
+    SEL-235 (AD-038-R55, factory filing ad57d4de): a declared block is lifted only when its stored reason was written for
+    its waits (:func:`block_for_waits`). A hold placed for any other reason (four such were lifted from 2026-12-06 to
+    2026-12-08, two of them placed on the operator's word) stays, and the pass records it once
+    (:data:`EVENT_HOLD_KEPT`), as Kubernetes' `spec.suspend` stays set until its setter clears it whatever the job
+    waits on.
 
     Returns the `dispatch_redrive` payloads written, each answering the block's own state-change event with reason
     :data:`WAITS_SATISFIED`.
@@ -245,18 +337,29 @@ def lift_satisfied_waits(project_dir: Path, driver, database: str, domain_config
             "MATCH (t:ResearchTask {state: 'blocked'}) "
             "WHERE size(coalesce(t.waits_on_external, [])) > 0 "
             "  AND NOT coalesce(t.claimed_by, '') STARTS WITH 'dispatcher:' "
-            "RETURN t.artifact_id AS artifact_id, t.waits_on_external AS waits_on_external "
+            "RETURN t.artifact_id AS artifact_id, t.waits_on_external AS waits_on_external, "
+            "       t.block_reason AS block_reason "
             "ORDER BY t.created_at")]
     if not rows:
         return []
     unmet = X.unsatisfied_waits(Path(project_dir), rows)
-    ready = [r["artifact_id"] for r in rows if r["artifact_id"] not in unmet]
+    ready = [r for r in rows if r["artifact_id"] not in unmet]
     if not ready:
         return []
+    # A second read of the met targets only, for their names: a block may name a waited task by its number. The waits
+    # were satisfied a moment ago; a target the second read cannot see names nothing, so its block reads as a hold.
+    from seldon.config import load_project_config
+    states = X.read_targets(sorted({q for r in ready for q in r[X.PROPERTY]}), Path(project_dir),
+                            load_project_config(Path(project_dir)))
     events = read_events(Path(project_dir))
     done = []
-    for tid in ready:
+    for r in ready:
+        tid = r["artifact_id"]
         block = _last_block_event(events, tid)
+        waits = list(r[X.PROPERTY])
+        if not block_for_waits(r.get("block_reason"), {q: states.get(q) for q in waits}):
+            _record_hold_kept(project_dir, events, tid, block, r.get("block_reason"), waits, session_id)
+            continue
         stop = {"event_id": block and block.get("event_id"), "event_type": "artifact_state_changed",
                 "reason": WAITS_SATISFIED}
         done.append(redrive(project_dir, driver, database, domain_config, tid, "dispatcher", session_id,

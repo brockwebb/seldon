@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-038-R55
+date: '2026-12-12'
+decided_by: cc:ee4dcbb7
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_27_a_declared_block_is_lifted_by_its_waits_only_when_it_is_for_them.md
+- docs/evidence/declared_hold_lift/before.md
+reason: 'SEL-235 (factory filing ad57d4de, OODA-347/OODA-386): R9 lifted four declared holds (factory 1a782d07, b0a7c133; seldon 2c1bbd23 twice, 2026-12-06..08), two on the operator''s word, because lift_satisfied_waits read no block reason; Kubernetes spec.suspend, Argo suspend, Jira On Hold: a finished dependency never clears a hold'
+kind: decision
+status: accepted
+statement: 'A declared block on a task with cross-project waits is lifted by AD-038-R9 only when its stored reason was written for those waits: it opens with "waits on" (or "wait on", in any case) and names at least one task, and every task it names, by task number or by artifact id or prefix, is one of the task''s recorded waits; any other declared block, a reasonless one included, is a hold that only `seldon task update` or `seldon dispatch redrive` lifts, and the lift pass records each such hold whose waits are all satisfied once, as `dispatch_hold_kept`'
+source:
+  path: docs/design/AD-038_ADDENDUM_27_a_declared_block_is_lifted_by_its_waits_only_when_it_is_for_them.md
+  lines:
+  - 100
+  - 104
+  sha256: 29f81496a618f8643e1cb1273be396c74431ae3ff9cf9bebfda5f95fff5045d9
+  text: |
+    - **AD-038-R55. A declared block on a task with cross-project waits is lifted by AD-038-R9 only when its stored reason was written for those waits: it opens with "waits on" (or "wait on", in any case) and names at least one task, and every task it names, by task number or by artifact id or prefix, is one of the task's recorded waits; any other declared block, a reasonless one included, is a hold that only `seldon task update` or `seldon dispatch redrive` lifts, and the lift pass records each such hold whose waits are all satisfied once, as `dispatch_hold_kept`.**
+      This amends R9's lift case and changes nothing else in R9. c17's hold on unsatisfied or unreadable waits stays as it
+      was. A dispatcher-claimed block keeps AD-038-R2's rule and gets no `dispatch_hold_kept`. A waited task's number is
+      read from the first task number in its name and the first in its description. A reason the reading cannot place
+      counts as a hold.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_27_a_declared_block_is_lifted_by_its_waits_only_when_it_is_for_them.md
+  anchor: AD-038-R55
+consumer:
+- cc_tasks/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.md
+- seldon/core/redrive.py
+- seldon/commands/task.py
+- tests/test_a_declared_hold_is_not_lifted_by_its_waits.py
+written_by: seldon decision 0.1.0
+provisional_id: f249dc50de1abe6fa7d0a253b32097edd7db4105b03123e3a65a34b754436775

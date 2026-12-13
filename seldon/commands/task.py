@@ -672,8 +672,10 @@ def task_wait_on(task_id, target):
     One event is written, in THIS project's ledger; the other graph is read and
     never written. A target that resolves to no ResearchTask is refused before
     any write. The wait is satisfied when the target is completed or verified;
-    until then the dispatcher holds TASK_ID (c17), and a declared block on it is
-    lifted by the dispatcher once every wait is satisfied.
+    until then the dispatcher holds TASK_ID (c17). A declared block on it is
+    lifted by the dispatcher once every wait is satisfied only when the block's
+    reason opens "waits on" and names only waited tasks (AD-038-R55); a block
+    with any other reason is a hold, lifted only by `seldon task update`.
     """
     project_dir, driver, database, domain_config, session_id = _open_project()
     try:
