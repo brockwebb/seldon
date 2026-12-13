@@ -6,6 +6,33 @@
 When a seam lands, its RESULT records its before and after, and the next item's numbers are re-read before it is
 filed: a landed seam changes the costs of the ones after it.
 
+**Goal:** the dispatcher's whole-suite test-seconds fall, one seam at a time, in the order of each seam's measured saving, with no event, criterion, refusal, exit code or merge outcome changed.
+**Serves:** seldon AD-041 (R7 and R8: the dispatcher is migrated one seam at a time in the plan's order), decided by SEL-183.
+
+## The items, in factory's plan reader's form (SEL-234)
+
+Added by SEL-234 (filing `016af7fe`), in factory DN-017's form, so factory's tick (`scripts/plans.py`) raises the next
+ready seam. One row per section below, in this plan's order; nothing about the order, sizes or readings changed.
+`Filed as` is the task code; its id and what the record says it found are in the line. Each unfiled seam waits on the
+seam before it, because the next item's numbers are re-read after the last lands: the reader settles that wait by the
+last seam's task being done, and the check-in that files the next seam re-reads its numbers first. Items 9 to 12 carry
+no size in this plan, so their `Size` is `-`.
+
+| Item | Line | Waits on | Size | Filed as | Origin |
+|---|---|---|---|---|---|
+| W1 | Seam 1: the controls' planted probe answered by a stand-in in whole-pass tests (port: sessions). Landed: task 7e14f1ca, hypothesis stands | SEL-183 | S | SEL-184 | plan |
+| W2 | Seam 2: one scaffold project per test, copied from a template. Landed: task 114bca88, per-project part holds, suite saving does not | W1 | S | SEL-187 | plan |
+| W3 | Seam 3: the tree read once per pass state (port: workspace, first slice), measured first. Landed: task b7573157, step 1 holds, the 7 % does not | W2 | M | SEL-192 | plan |
+| W4 | Seam 4: launch planning's rule claims move to in-process tests (the first rule seam), with the first sensor. Landed: task ddf292f2 | W3 | S | SEL-193 | plan |
+| W5 | Seam 5: the merge decision extracted as `merge_decision(facts)`, with the second sensor. Landed: task a596a8b8 | W4 | M | SEL-195 | plan |
+| W6 | Seam 6: the gate record extracted (`_ensure_record`, `gate_record.coverage`). Landed: task eaf02d89 | W5 | M | SEL-196 | plan |
+| W7 | Seam 7: finish classification extracted as `classify_finish(facts)`. Landed: task 44fbc98e | W6 | M | SEL-205 | plan |
+| W8 | Seam 8: seldon's register read through the workspace port. Refuted, not built: task 75a3ab67 (99 reads, under 100) | W7 | S | SEL-219 | plan |
+| W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
+| W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s) | W9 | - |  | plan |
+| W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s) | W10 | - |  | plan |
+| W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - |  | plan |
+
 ## How the order was set
 
 The order follows each seam's predicted saving over the whole suite. Every prediction rests on a measurement taken by

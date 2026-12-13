@@ -7,6 +7,40 @@
 nothing. After each item lands, re-read its readings before filing the next: a landed item changes the baselines of
 the ones after it.
 
+**Goal:** what a session learns reaches the next session at the point of use (a lesson pushed at launch, on a failed call and on an edit), every push recorded, and a lesson that stops being true is retired.
+**Serves:** seldon AD-036-R52 to R57 (AD-036 ADDENDUM 27), decided by SEL-185; homes placed by factory DN-029 section 5.
+
+## The items, in factory's plan reader's form (SEL-234)
+
+Added by SEL-234 (filing `016af7fe`), in factory DN-017's form, so factory's tick (`scripts/plans.py`) reads this
+plan. `W1` to `W7` are items 1 to 7; `W8` and `W9` are prerequisites P1 and P2. Nothing about the order, sizes or
+readings below changed; the table marks what the record shows.
+
+- **Homes (factory DN-029 section 5, 2026-12-10).** DN-029 placed every item: items 2, 4 and 7 are built in factory,
+  item 6 is superseded by factory's readings page, item 1's selection and item 3's index and reader move to factory's
+  context manager, and seldon keeps item 1's register half, item 3's callers and item 5. DN-029 section 6 orders the
+  work and moves item 4 last, after item 5. The reader's `Origin` column takes only `plan` or an amendment, so an
+  item's home is in its line, and an item seldon does not file next waits on a quoted condition naming DN-029: code
+  never raises it, and the check-in reads it. A factory task filed for an item marks it filed by carrying
+  `**Plan:** seldon:cc_tasks/plans/2026-12-08_SEL-185_the_record_reaches_a_session_at_the_point_of_use.md#W<n>`.
+- **The re-read rule.** "Re-read its readings before filing the next" is not a separate wait: an item waits on the item
+  before it, and the check-in that files it re-reads first, as SEL-183's plan does.
+- **W1 is SEL-223R.** SEL-223 (task `285562a4`) filed item 1 and is superseded by SEL-223R (task `b74b357b`), which lands
+  its register half (DN-029 section 6, task 1). The cell holds one task, so it holds the live one.
+- **W5 waits on W3, not W4,** because DN-029 section 6 orders item 5 (its task 9) before item 4 (its task 10).
+
+| Item | Line | Waits on | Size | Filed as | Origin |
+|---|---|---|---|---|---|
+| W1 | Item 1: a lesson in the register, pushed at launch. Home: seldon keeps the record and `seldon decision lesson` (SEL-223R); the selection moves to factory's context manager (DN-029) | W9 | M | SEL-223R | plan |
+| W2 | Item 2: which event a refusal fires, measured. Home: factory evidence, no code (DN-029 task 2) | W1, "homed to factory by DN-029 section 5 (its task 2); factory files it" | S |  | plan |
+| W3 | Item 3: the per-launch index, the failure push and the push record. Home: index and reader in factory's unit (DN-029 task 3); seldon's callers (`_session_settings`, the `recall_pushed` fold) are DN-029 task 4 | W2, "DN-029 task 3, the unit's first build in factory, has landed" | L |  | plan |
+| W4 | Item 4: the edit push, with staleness. Home: factory's unit, moved last (DN-029 task 10) | W3, "homed to factory by DN-029 section 5 (its task 10, after task 2's timing finding and H1's first reading)" | M |  | plan |
+| W5 | Item 5: capture from the RESULT. Home: seldon, against the unit's `## Lessons` grammar (DN-029 task 9) | W3, "DN-029 task 8, the move of the existing selection into factory's unit, has landed" | M |  | plan |
+| W6 | Item 6: the readings, shown. Superseded by DN-029 section 5: factory's readings page (DN-029 task 5); `seldon go` prints one line from the unit | W5, "superseded by DN-029 section 5; not filed" | S |  | plan |
+| W7 | Item 7: the coordinator in Claude Code. Home: factory's `SessionStart` hook calling the unit (DN-029 task 11) | W5, W8, "homed to factory by DN-029 section 5 (its task 11)" | S |  | plan |
+| W8 | P1: SEL-178R's follow-ups, `seldon_go` with a handoff and a `seldon_recall` MCP tool in `seldon/mcp_server.py`; item 7 needs them, item 1 does not (OODA-371) | "DN-029 task 8 places R49 and R50 in factory's unit; seldon's go and recall forms become its callers then (DN-029 section 2)" | - |  | plan |
+| W9 | P2: `prior_art.internal.record_include` in `seldon.yaml` (SEL-178R's "For factory" item 1). Set: task b0f4f53c | none | - | SEL-203 | plan |
+
 **Every item:**
 
 - writes its failing test first;
