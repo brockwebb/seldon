@@ -30,7 +30,7 @@ no size in this plan, so their `Size` is `-`.
 | W8 | Seam 8: seldon's register read through the workspace port. Refuted, not built: task 75a3ab67 (99 reads, under 100) | W7 | S | SEL-219 | plan |
 | W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
 | W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
-| W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s) | W10 | - |  | plan |
+| W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s) | W10 | - | SEL-239 | plan |
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - |  | plan |
 
 ## How the order was set
