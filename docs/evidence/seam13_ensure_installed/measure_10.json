@@ -1,0 +1,70 @@
+{
+ "seconds": {
+  "real": [
+   0.2064,
+   0.2046,
+   0.2155,
+   0.1907,
+   0.1977,
+   0.1899,
+   0.191,
+   0.1914,
+   0.1906,
+   0.1929
+  ],
+  "one_call": [
+   0.0925,
+   0.099,
+   0.0985,
+   0.0905,
+   0.086,
+   0.0955,
+   0.0954,
+   0.0915,
+   0.0887,
+   0.0867
+  ]
+ },
+ "median": {
+  "real": 0.19215,
+  "one_call": 0.092
+ },
+ "git_calls": {
+  "real": 11,
+  "one_call": 5
+ },
+ "git_call_list": {
+  "real": [
+   "rev-parse --show-toplevel",
+   "config --get core.hooksPath",
+   "config --show-scope --get",
+   "config --get seldon.python",
+   "rev-parse --git-path hooks",
+   "config --get extensions.worktreeConfig",
+   "config --worktree --get",
+   "config --local --get",
+   "worktree list --porcelain",
+   "ls-files --error-unmatch .githooks/pre-commit",
+   "config --get core.hooksPath"
+  ],
+  "one_call": [
+   "rev-parse --show-toplevel",
+   "config --show-scope --list",
+   "rev-parse --git-path hooks",
+   "worktree list --porcelain",
+   "ls-files --error-unmatch .githooks/pre-commit"
+  ]
+ },
+ "differences_real_vs_one_call": {
+  "advisory_count": [
+   0,
+   0
+  ]
+ },
+ "load": [
+  8.44873046875,
+  7.08544921875,
+  6.73974609375
+ ],
+ "python": "3.12.4"
+}
