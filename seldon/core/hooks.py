@@ -249,16 +249,20 @@ def _write_hook(path: Path, script: str) -> bool:
     return wrote
 
 
-def drafts_enabled(repo: Path) -> bool:
+def drafts_enabled(repo: Path, hooks_path: str | None = None) -> bool:
     """True when git will run seldon's tracked commit-msg hook here, so the prior-art check runs
     there (where `draft:` is readable) instead of in pre-commit. Anything less keeps the check in
-    pre-commit, which refuses an unverified note outright: the gate fails closed (DESK-001)."""
+    pre-commit, which refuses an unverified note outright: the gate fails closed (DESK-001).
+
+    `hooks_path` is `git config --get core.hooksPath` when the caller has already read it (`status`, SEL-243);
+    None reads it here."""
     f = commit_msg_file(repo)
     if not f.is_file() or not os.access(f, os.X_OK):
         return False
     if f.read_text(encoding="utf-8") != COMMIT_MSG_SCRIPT:
         return False
-    hp = _git(Path(repo), "config", "--get", "core.hooksPath", check=False).stdout.strip()
+    hp = (_git(Path(repo), "config", "--get", "core.hooksPath", check=False).stdout.strip()
+          if hooks_path is None else hooks_path)
     return hp == HOOKS_DIR
 
 
@@ -382,6 +386,72 @@ def _point_both(repo: Path) -> bool:
     return changed
 
 
+#: Every config entry git reads in a checkout, in the order it reads them, with each entry's scope and file (SEL-243).
+CONFIG_LISTING = ("config", "--show-scope", "--show-origin", "--list", "-z")
+
+
+def _canonical_key(key: str) -> str:
+    """A key as `git config --list` prints it: section and variable lower-cased, a subsection as written."""
+    section, _, rest = key.partition(".")
+    middle, _, name = rest.rpartition(".")
+    return ".".join(x for x in (section.lower(), middle, name.lower()) if x)
+
+
+@dataclass(frozen=True)
+class ConfigListing:
+    """The `git config` values `status` reads, answered from one `git config --show-scope --show-origin --list -z`
+    call instead of one call each (SEL-243, plan item 13: seven reads were 7 of the commit gate check's 11 git calls on
+    every dispatcher pass; `docs/evidence/seam13_ensure_installed/prediction.md`). Each answer is the one the per-key
+    read gave, pinned by `tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py`:
+
+    * `get(key)` is `git config --get key`: the last value in every scope, includes followed.
+    * `get(key, "local")` and `get(key, "worktree")` are `git config --local --get key` and `--worktree --get key`:
+      the last value written in that scope's own file. git-config(1) turns `--includes` off when a specific file is
+      given, while the listing reports an included file's entries under the including file's scope. So entries are
+      told apart by origin. git lists an `include.path` entry before the included file's entries, so a scope's first
+      entry always comes from the scope's own file. `"worktree"` is what `--worktree` reads with
+      `extensions.worktreeConfig` on, the only case in which `status` asks it.
+    * `scope_of(key)` is the scope `git config --show-scope --get key` prints.
+
+    Values are stripped, as the callers stripped `--get`'s output. A listing git fails to give (a malformed config)
+    reads as no values, as each failed `--get` did: the same `check=False`, so `status` reports the same problems."""
+    #: (scope, origin, key, value), in git's reading order, keys as `--list` prints them.
+    entries: tuple
+
+    @classmethod
+    def parse(cls, out: str) -> "ConfigListing":
+        """`-z` output: scope NUL origin NUL key, then LF value when the key has one, NUL; repeated."""
+        fields = out.split("\0")
+        entries = []
+        for i in range(0, len(fields) - 2, 3):
+            key, _, value = fields[i + 2].partition("\n")
+            entries.append((fields[i], fields[i + 1], key, value))
+        return cls(tuple(entries))
+
+    def _values(self, key: str, scope: str | None) -> list:
+        key = _canonical_key(key)
+        if scope is None:
+            return [e for e in self.entries if e[2] == key]
+        if scope not in ("local", "worktree"):
+            raise ValueError(f"scope {scope!r}: only 'local' and 'worktree' are read from one file")
+        in_scope = [e for e in self.entries if e[0] == scope]
+        own = in_scope[0][1] if in_scope else None
+        return [e for e in in_scope if e[1] == own and e[2] == key]
+
+    def get(self, key: str, scope: str | None = None) -> str:
+        found = self._values(key, scope)
+        return found[-1][3].strip() if found else ""
+
+    def scope_of(self, key: str) -> str:
+        found = self._values(key, None)
+        return found[-1][0].strip() if found else ""
+
+
+def config_listing(repo: Path) -> ConfigListing:
+    """This checkout's config, read in one git call (SEL-243)."""
+    return ConfigListing.parse(_git(Path(repo), *CONFIG_LISTING, check=False).stdout)
+
+
 def status(repo: Path) -> dict:
     """{installed, problems, advisories, hooks_path, scope, shared_hooks_path, effective, python, ...}. `installed` is
     True only when git will run the tracked seldon hook in this checkout, with an interpreter that exists.
@@ -392,15 +462,19 @@ def status(repo: Path) -> dict:
     than the `shared_hooks_path` install writes (the Claude Code CLI's fixed point, SEL-052) is an advisory, so whatever
     another tool writes there cannot make a pointed checkout read not installed."""
     repo = toplevel(Path(repo))
-    hp = _git(repo, "config", "--get", "core.hooksPath", check=False).stdout.strip()
-    scope = _git(repo, "config", "--show-scope", "--get", "core.hooksPath",
-                 check=False).stdout.split("\t")[0].strip()
-    py = _git(repo, "config", "--get", PYTHON_KEY, check=False).stdout.strip()
+    return status_from(repo, config_listing(repo))
+
+
+def status_from(repo: Path, config) -> dict:
+    """`status` of the checkout whose top level is `repo`, its `git config` values answered by `config` (a
+    `ConfigListing`, or anything with its `get` and `scope_of`; the contract test passes the per-key reads)."""
+    hp = config.get("core.hooksPath")
+    scope = config.scope_of("core.hooksPath")
+    py = config.get(PYTHON_KEY)
     effective = _git(repo, "rev-parse", "--git-path", "hooks").stdout.strip()
-    extension = _git(repo, "config", "--get", "extensions.worktreeConfig", check=False).stdout.strip() == "true"
-    own = (_git(repo, "config", "--worktree", "--get", "core.hooksPath", check=False).stdout.strip()
-           if extension else "")
-    shared = _git(repo, "config", "--local", "--get", "core.hooksPath", check=False).stdout.strip()
+    extension = config.get("extensions.worktreeConfig") == "true"
+    own = config.get("core.hooksPath", "worktree") if extension else ""
+    shared = config.get("core.hooksPath", "local")
     problems, advisories = [], []
     if own == HOOKS_DIR:
         try:
@@ -441,7 +515,7 @@ def status(repo: Path) -> dict:
     # pre-commit, as before), but reported, so `install` is the visible fix.
     return {"installed": not problems, "problems": problems, "advisories": advisories, "hooks_path": hp or None,
             "scope": scope or None, "shared_hooks_path": shared or None, "effective": effective, "python": py or None,
-            "drafts": drafts_enabled(repo),
+            "drafts": drafts_enabled(repo, hooks_path=hp),
             # squiddy SQ-096: like commit-msg, not a problem when absent (pre-commit still judges every
             # `git commit`), but reported, so `install` is the visible fix for rebases.
             "sequenced": prepare_commit_msg_file(repo).is_file()}

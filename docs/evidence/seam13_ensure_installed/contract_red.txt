@@ -1,0 +1,52 @@
+# SEL-243 Part B step 1: the contract test, red on the base code (before hooks.config_listing / status_from existed). Run: python -m pytest tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py -q --tb=line
+FFFFFFFFFFFFFFFFFFFFFF                                                   [100%]
+=================================== FAILURES ===================================
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:163: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AssertionError: [['rev-parse'], ['rev-parse'], ['config'], ['config'], ['config'], ['rev-parse'], ...]
+    assert 7 == 1
+     +  where 7 = <built-in method count of list object at 0x174732700>(['config'])
+     +    where <built-in method count of list object at 0x174732700> = [['rev-parse'], ['rev-parse'], ['config'], ['config'], ['config'], ['rev-parse'], ...].count
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:183: AssertionError: [['rev-parse'], ['rev-parse'], ['config'], ['config'], ['config'], ['rev-parse'], ...]
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:155: AttributeError: module 'seldon.core.hooks' has no attribute 'status_from'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+E   AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-leaping-spark/tests/test_seam13_ensure_installed_stand_in_matches_the_real_call.py:145: AttributeError: module 'seldon.core.hooks' has no attribute 'config_listing'
+=========================== short test summary info ============================
+22 failed in 16.67s

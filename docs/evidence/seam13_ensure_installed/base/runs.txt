@@ -1,0 +1,10 @@
+test_hooks run1 2026-12-13T08:29:29Z load_before=5.01 load_after=5.59 | 23 passed in 60.22s (0:01:00)
+test_sel052_hook_path run1 2026-12-13T08:30:31Z load_before=5.59 load_after=5.63 | 5 passed in 7.59s
+test_desk004r_tool_commits_what_it_writes run1 2026-12-13T08:30:39Z load_before=5.63 load_after=5.97 | 10 passed in 21.91s
+test_sel017_links_hook_parts run1 2026-12-13T08:31:03Z load_before=5.97 load_after=5.94 | 14 passed in 20.02s
+test_sel063_part_b run1 2026-12-13T08:31:24Z load_before=5.94 load_after=5.78 | 17 passed in 4.28s
+test_sq096_pass_ledger run1 2026-12-13T08:31:29Z load_before=5.78 load_after=5.71 | 7 passed in 15.80s
+test_desk001_desktop_commit run1 2026-12-13T08:31:46Z load_before=5.71 load_after=5.08 | 16 passed in 34.44s
+test_dispatch_launch run1 2026-12-13T08:32:22Z load_before=5.08 load_after=7.22 | 33 passed in 137.84s (0:02:17)
+test_dispatch_launch run2 2026-12-13T08:34:41Z load_before=7.22 load_after=7.21 | 33 passed in 137.60s (0:02:17)
+test_dispatch_launch run3 2026-12-13T08:37:00Z load_before=7.21 load_after=5.73 | 33 passed in 133.66s (0:02:13)

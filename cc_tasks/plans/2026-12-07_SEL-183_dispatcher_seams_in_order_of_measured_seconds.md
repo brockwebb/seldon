@@ -33,7 +33,7 @@ no size in this plan, so their `Size` is `-`.
 | W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s). Refuted, not built: task 13ce27c5 (0.48 s, under 10 s) | W10 | - | SEL-239 | plan |
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s). Refuted, not built: task cec24359 (5.73 s, under 10 s) | W11 | - | SEL-240 | plan |
 | W13 | The parts SEL-183 did not measure (release and promotion, the check-in, ensure_installed, the launch pass) are measured and ordered, or the plan ends. Measured: task 98a44881, release (8.2 s alone) and the check-in (5 to 6 s alone) refuted; ensure_installed (about 220 gate s) and the discarded status reads (about 147 gate s) added as W14 and W15 | W12 | - | SEL-242 | added by OODA-393 from SEL-240's RESULT |
-| W14 | Seam 13: the commit gate's `ensure_installed` answered by a stand-in in whole-pass tests not about the hooks (port: hooks), about 220 gate s | W13 | - | SEL-243 | added by SEL-242 from SEL-242's RESULT |
+| W14 | Seam 13: the commit gate's `ensure_installed` answered by a stand-in in whole-pass tests not about the hooks (port: hooks), about 220 gate s. Landed as the one-call `git config` read, no stand-in: task 9b9efa73 (11 git calls a pass to 5, 0.19 s to 0.09 s; about 108 gate s net, estimated) | W13 | - | SEL-243 | added by SEL-242 from SEL-242's RESULT |
 | W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s | W14 | - |  | added by SEL-242 from SEL-242's RESULT |
 
 ## How the order was set
@@ -272,6 +272,17 @@ Two candidates are above the bound and are ordered below as items 13 and 14.
     gate seconds outside the hook files.
   - **Refuted if** the saving measured in the gate JUnit is under 100 test-seconds, or if any test's outcome differs
     with the stand-in.
+  - **Landed (SEL-243, measured; `docs/evidence/seam13_ensure_installed/prediction.md`, `before_after.md`).** Built
+    as the one-call read, not the stand-in. Part A measured `ensure_installed` on the scaffold: 11 git calls (0.19 to
+    0.24 s), seven of them `git config` reads. One `git config --show-scope --show-origin --list -z` read
+    (`hooks.ConfigListing`) makes it 5 calls and 0.09 to 0.10 s. A stand-in on top would then have added 96 to 105
+    gate s, at the bound, so the task's step 2 chose the one-call read. It is cheaper in production too (about 0.10 s
+    every pass), and every whole-pass test keeps the real hook check. Found: 54 % of the call removed (0.192 s to
+    0.088 s); `test_dispatch_launch.py` alone 136.26 s to 130.04 s (6.22 s; predicted 6.0 to 6.5). No test's outcome
+    differs (0 of 191 across the eight files run alone). Suite, **estimated**: **119 gate test-seconds (88 to 181)**,
+    about **108 net** of the contract test's ~11 gate s. The merge gate's JUnit is the measurement. The include trap
+    (`--local --get` does not follow an `include.path`; the listing reports included entries under the including
+    scope) is handled by origin and pinned by the contract test.
 - **14. The status reads the branch-only sites discard** (about 147 gate s; 88 to 280 at the extremes). Seven call
   sites read only `tree_state(...)["branch"]`: `_reconcile`, `_record_own_lines`, `_record_journals`, `_push`,
   `_commit_shared`, `_merge` and `commit_journal_append`. Each one also runs `git --no-optional-locks status
@@ -292,4 +303,5 @@ total is a sum of untested hypotheses. Each seam's measured result replaces its 
 its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured per-file probe share of 0 %. Item 2
 has landed (SEL-187): its 1,700 to 1,900 is replaced by an estimated 240 to 750, because `make_project` builds 522
 projects, not about 1,360. Item 3 has landed (SEL-192). It was not in the total; it adds an estimated 3.8 % of the
-five files, about 44 test-seconds there.
+five files, about 44 test-seconds there. Item 13 has landed (SEL-243) as the one-call read: an estimated 119 gate test-seconds,
+about 108 net of its contract test.

@@ -1,0 +1,7 @@
+# SEL-243 hand-made breaks against the final contract test (one repository stepped through the states). Each break applied alone to seldon/core/hooks.py, the test file run, the file restored.
+## break origin: ConfigListing._values without the own-file origin filter (an included value read as --local)
+E   AssertionError: ('include after the own values', 'core.hooksPath', 'local')
+1 failed, 2 passed in 6.00s
+## break drafts: status hands drafts_enabled the shared value, not the effective core.hooksPath
+E   AssertionError: scaffold installed
+1 failed, 2 passed in 4.04s

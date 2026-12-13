@@ -1,0 +1,64 @@
+{
+ "seconds": {
+  "real": [
+   0.0876,
+   0.0853,
+   0.0897,
+   0.0883,
+   0.0878,
+   0.2348,
+   0.0942,
+   0.0993,
+   0.0875,
+   0.0865
+  ],
+  "one_call": [
+   0.0866,
+   0.0938,
+   0.0875,
+   0.0894,
+   0.0909,
+   0.102,
+   0.0949,
+   0.0939,
+   0.088,
+   0.0874
+  ]
+ },
+ "median": {
+  "real": 0.08805,
+  "one_call": 0.09015
+ },
+ "git_calls": {
+  "real": 5,
+  "one_call": 5
+ },
+ "git_call_list": {
+  "real": [
+   "rev-parse --show-toplevel",
+   "config --show-scope --show-origin",
+   "rev-parse --git-path hooks",
+   "worktree list --porcelain",
+   "ls-files --error-unmatch .githooks/pre-commit"
+  ],
+  "one_call": [
+   "rev-parse --show-toplevel",
+   "config --show-scope --list",
+   "rev-parse --git-path hooks",
+   "worktree list --porcelain",
+   "ls-files --error-unmatch .githooks/pre-commit"
+  ]
+ },
+ "differences_real_vs_one_call": {
+  "advisory_count": [
+   0,
+   0
+  ]
+ },
+ "load": [
+  7.5400390625,
+  6.46435546875,
+  6.375
+ ],
+ "python": "3.12.4"
+}
