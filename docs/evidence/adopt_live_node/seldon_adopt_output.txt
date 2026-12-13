@@ -1,0 +1,6 @@
+appended 7 line(s) to seldon's store: 2 artifact_created, 5 link_created; adopted 2, already 0
+EXIT=0
+already adopted a3defc3f-aceb-4d8b-a968-f0235c169a07: nothing appended for it
+already adopted c28689c9-153f-4a0d-9f3f-25221b940d7c: nothing appended for it
+appended 0 line(s) to seldon's store: 0 artifact_created, 0 link_created; adopted 0, already 2
+EXIT=0

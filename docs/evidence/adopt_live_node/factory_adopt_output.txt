@@ -1,0 +1,6 @@
+appended 20 line(s) to factory's store: 2 artifact_created, 18 link_created; adopted 2, already 0
+EXIT=0
+already adopted afaa1f95-0a87-490c-8796-3263f1706cf5: nothing appended for it
+already adopted d6289696-4f0a-4517-8845-f98d5d4708bf: nothing appended for it
+appended 0 line(s) to factory's store: 0 artifact_created, 0 link_created; adopted 0, already 2
+EXIT=0
