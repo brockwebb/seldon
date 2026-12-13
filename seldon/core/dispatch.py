@@ -979,7 +979,10 @@ REFUSAL_REASONS = ("lease_held", "stop_file", "disabled", "dirty_tree", "above_b
                    "recurring_class_hold",
                    # SEL-236 (AD-037-R37, c20): the task's `**Needs seldon:**` names a seldon change the release this
                    # pass hands its session lacks (or a header or ref that resolves to nothing); never launched on it.
-                   "release_lacks_change")
+                   "release_lacks_change",
+                   # SEL-241 (DN-006 ADDENDUM 09, c2): a `precedes` predecessor the task waits on has not finished. The
+                   # candidate stays counted and its line names each such predecessor; a wait, never a stuck streak.
+                   "predecessor_unfinished")
 
 #: The outage file, beside the lease: `{first_seen, passes, error}` while the database is unreachable,
 #: removed by the first pass that reaches it. Runtime state, gitignored with the lease.
@@ -3456,6 +3459,22 @@ def c2_criterion(preds: list) -> dict:
     return out
 
 
+def predecessors_unfinished(preds: list, c2: dict) -> list:
+    """SEL-241 (DN-006 ADDENDUM 09): the predecessors c2 waits on, each `{id, code, state}`, for the refusal line.
+
+    Exactly c2's `unsatisfied` list, so a `writes` predecessor (AD-034-R48) is never named. `code` is the task code in
+    the predecessor's file stem (`SEL-163`), None when the stem carries none. Carried on the row, outside the criteria,
+    so c2's recorded value is the one every launch and the serial transcript already hold.
+    """
+    from seldon.core.recall import task_code
+    by_id = {p.get("artifact_id"): p for p in preds}
+    out = []
+    for u in c2.get("unsatisfied") or []:
+        source = (by_id.get(u["id"]) or {}).get("source_file")
+        out.append({"id": u["id"], "code": task_code(Path(source).stem) if source else None, "state": u["state"]})
+    return out
+
+
 def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
              claim_in_flight: dict | None, lease_body: dict, running=None,
              premise_holds: dict | None = None, launch_holds: dict | None = None,
@@ -3520,6 +3539,9 @@ def evaluate(project_dir: Path, task: dict, cfg: dict, band: int, tree: dict,
                "ok": (task["state"] in DISPATCHABLE_STATES and task_file.is_file()
                       and is_tracked(project_dir, task_file))}
     c["c2"] = c2_criterion(task.get("predecessors") or [])
+    if not c["c2"]["ok"]:
+        # SEL-241 (DN-006 ADDENDUM 09): who the task waits on, named in its refusal line. Absent when c2 holds.
+        out["predecessors_unfinished"] = predecessors_unfinished(task.get("predecessors") or [], c["c2"])
     c["c3"] = {"addenda": [p.name for p in addenda_for(task_file)],
                "superseding": sup.name if sup else None, "ok": sup is None}
     c["c4"] = {"spend_header": headers[HEADER_SPEND], "declared_tokens": tokens,
@@ -3667,6 +3689,11 @@ def first_refusal_reason(row: dict) -> str | None:
     # configuration because records written before it name it.
     if not c.get("c15", {}).get("ok", True):
         return "launch_failed"
+    # SEL-241 (DN-006 ADDENDUM 09): a `precedes` predecessor that has not finished. After the task's own defects, so
+    # one of them is fixed while the task waits; ahead of c17 (the same wait on another graph) and c18 (the OODA that
+    # runs on the predecessor once it has finished).
+    if not c.get("c2", {}).get("ok", True):
+        return "predecessor_unfinished"
     if not c.get("c17", {}).get("ok", True):
         return ("waits_on_unreachable" if any(w.get("error") and w.get("state") is None
                                               and w.get("error") != "no longer resolves"

@@ -3009,6 +3009,11 @@ def _refusal_lines(rows: list, tree: dict) -> list:
                 out.append(f"      {r['criteria']['c4'].get('message', '')}")
             if reason == "network_undeclared":
                 out.append(f"      {r['criteria']['c5'].get('message', '')}")
+            if reason == "predecessor_unfinished":
+                # SEL-241 (DN-006 ADDENDUM 09): each predecessor waited on, by short id, code and state.
+                for p in r.get("predecessors_unfinished") or []:
+                    code = f" {p['code']}" if p.get("code") else ""
+                    out.append(f"      waits on {(p.get('id') or '?')[:8]}{code} ({p.get('state')})")
             if reason == "concurrency_undeclared":
                 out.append(f"      {r['criteria']['c10'].get('message', '')}")
             if reason == "worktree_unavailable":
@@ -3460,7 +3465,9 @@ def _stuck_refusals(rows: list) -> dict:
         reason = D.first_refusal_reason(row)
         # SEL-213 (AD-034 ADDENDUM 36): a task the recurring-class hold alone holds is not stuck. The hold writes its
         # own record once per change; a streak per held task would be the per-pass line again.
-        if reason and reason != "recurring_class_hold":
+        # SEL-241 (DN-006 ADDENDUM 09): nor is a task waiting on its predecessor; the predecessor's own state is the
+        # signal, and the refusal line names it.
+        if reason and reason not in ("recurring_class_hold", "predecessor_unfinished"):
             refusals[row["task_id"]] = {"criterion": reason, "row": row}
     return refusals
 
