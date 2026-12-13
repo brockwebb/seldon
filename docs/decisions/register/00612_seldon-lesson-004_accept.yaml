@@ -1,3 +1,4 @@
+seq: 612
 event: accept
 id: seldon:LESSON-004
 date: '2026-12-13'
@@ -31,3 +32,5 @@ applies_to:
 - error:git commands must stay in its own worktree
 written_by: seldon decision 0.1.0
 provisional_id: cb4cc7f96e3ec227ba1dffc914f69ff508d280e5bfc6704e2be70da56d3ec084
+prev_hash: 908d45210107becc08c22a49ba6807c87e68232b9ffa60fa69caaa0bb333c1a5
+record_hash: 0b2a9e3671b631fd0843d150207a0808c473411560fce52a53e6d02c811ead51

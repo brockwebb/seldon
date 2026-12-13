@@ -1,3 +1,4 @@
+seq: 613
 event: supersede
 id: seldon:LESSON-001
 date: '2026-12-13'
@@ -9,3 +10,5 @@ reason: 'SEL-246 step 8: its key, error:too complex to verify, no longer occurs 
 superseded_by: seldon:LESSON-004
 written_by: seldon decision 0.1.0
 provisional_id: 675110fba48adf64c95b5f96dbd38b5108cbdec038144e0fbdb6ed8fc4bab803
+prev_hash: 0b2a9e3671b631fd0843d150207a0808c473411560fce52a53e6d02c811ead51
+record_hash: 3af3abf041fa59f020726fc4bf0812f3403481d466a30a4c98104e76fd6ee4a2

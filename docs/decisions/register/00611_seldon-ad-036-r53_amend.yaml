@@ -1,3 +1,4 @@
+seq: 611
 event: amend
 id: seldon:AD-036-R53
 date: '2026-12-13'
@@ -13,3 +14,5 @@ amendment:
   text: 'seldon''s dispatcher calls the unit once per launch through recall.context_command, a key read from the launching repository''s own recall: block and never inherited through a ref:, with recall.context_timeout_s beside it, JSON in (task file, moment launch, repository, the launch''s own directory <dispatch.log_dir>/context/<child session id>/) and JSON out (sections, reader_command, index, pushes); the launch prompt prints the unit''s sections after the Recall block, each heading then its lines in the unit''s order; dispatch_launched records context: the command, its exit and the source ids printed, or context_command: unset when the key is unset, or the exit (none for a command that could not start or timed out) and the first line of stderr when it failed or printed what is not that shape, in which case no section and no hook are placed and the launch goes on with nothing in their place; the unit''s reader_command is placed verbatim as a PostToolUseFailure command hook only when the launch returned one; after the session the dispatcher folds the launch''s push file into one recall_pushed record (task id, child session id, the lessons pushed with their times and event, the reader''s failure lines by kind), a missing push file being zero pushes (SEL-246; factory DN-029 section 2 and task 4; AD-036 ADDENDUM 31 as amended).'
 written_by: seldon decision 0.1.0
 provisional_id: 6fe3a0bb27da3ef80fcbae59f318c7488754fc84b8d35e5925ec4caea6d359db
+prev_hash: d84e18fc5f2c41c125b0998ca29791ca377f64e03d3eaa6b504ca42db1e3d5f9
+record_hash: 908d45210107becc08c22a49ba6807c87e68232b9ffa60fa69caaa0bb333c1a5
