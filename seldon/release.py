@@ -455,6 +455,42 @@ def hook_argv(python: str) -> list:
     return [*prefix, python, "-P", "-m", "seldon"]
 
 
+def launch_release(cwd=None, env=None) -> dict:
+    """SEL-236 (AD-037-R37): the seldon a session launched now by this process would run, `{sha, root, source, live}`.
+
+    The session inherits this process's release by name (`session_env`); a process that runs none (unpinned) hands
+    none, and the session's own `seldon` resolves as any starting process does: the nearest consumer's link at or above
+    `cwd`, else `current` (R26, R33). With no release at all it runs the live checkout, whose commit is its HEAD
+    (`live` True). `source` is the seldon checkout the commit is read in."""
+    r = running()
+    if r:
+        return {"sha": r["sha"], "root": r["root"], "source": r["source"], "live": False}
+    env = dict(os.environ if env is None else env)
+    env.pop(RELEASE_ENV, None)
+    try:
+        picked = resolve(env, home(env), cwd)
+    except ReleaseError:
+        # The same fall-back repin() takes for a broken `current`: the session would run the live checkout.
+        picked = {"root": None}
+    if picked["root"] is not None:
+        m = manifest(picked["root"])
+        return {"sha": picked["sha"], "root": str(picked["root"]), "source": m["source"], "live": False}
+    root = package_root()
+    sha = _must(_git(root, "rev-parse", "HEAD"), f"the live checkout {root} has no readable HEAD")
+    return {"sha": sha, "root": str(root), "source": str(root), "live": True}
+
+
+def holds(checkout, needed: str, sha: str) -> bool:
+    """SEL-236 (AD-037-R37): True when commit `sha` contains commit `needed` (it is `needed` or a descendant of it), read
+    in `checkout`. Raises `ReleaseError` when `needed` names no commit there: a hold says so, never a guess."""
+    full = resolve_commit(checkout, needed)
+    r = _git(Path(checkout), "merge-base", "--is-ancestor", full, sha)
+    if r.returncode in (0, 1):
+        return r.returncode == 0
+    raise ReleaseError(f"git merge-base --is-ancestor {full[:12]} {sha[:12]} in {checkout}: "
+                       f"{(r.stderr or r.stdout).strip()[-300:]}")
+
+
 def session_env(env) -> dict:
     """What a dispatched session inherits: never PYTHONPATH or the pin markers; `SELDON_RELEASE` is the pass's own
     release when it runs one, and absent otherwise (an inherited name from elsewhere is not this launch's)."""

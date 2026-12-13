@@ -1,0 +1,38 @@
+event: accept
+id: seldon:AD-037-R37
+date: '2026-12-12'
+decided_by: cc:365c8f57
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_17_a_task_names_the_seldon_change_it_needs_and_its_pass_runs_a_release_that_holds_it.md
+- docs/evidence/release_holds_its_change/red_run_before_fix.txt
+reason: 'SEL-236 (factory filing a12f8f81, aacps AP-13): a session ran seldon project new on launch release f0db82cb, built before SEL-212, got ignore ok, exit 0, nothing written; Kubernetes nodeSelector, GitHub runs-on, Requires-Python: a job states its requirement and is placed only where it is met'
+kind: decision
+status: accepted
+statement: A task may name the seldon changes it depends on in its header block as `**Needs seldon:**`, each a seldon commit or a seldon task id resolved to the merge commit seldon's dispatcher recorded for it; at every evaluation such a task is held on criterion c20 (`release_lacks_change`, with the ref, the release and why) unless the release its pass would hand its session contains every one, and a header or ref that does not resolve holds it too; no pass changes its own or its session's release for a task, and a task without the header is evaluated as before
+source:
+  path: docs/design/AD-037_ADDENDUM_17_a_task_names_the_seldon_change_it_needs_and_its_pass_runs_a_release_that_holds_it.md
+  lines:
+  - 105
+  - 110
+  sha256: a6e7f2a2f43b2d1a1974783336fef5440326ed5456d0cff4b3c5dba23e1520c2
+  text: |-
+    - **AD-037-R37. A task may name the seldon changes it depends on in its header block as `**Needs seldon:**`, each a seldon commit or a seldon task id resolved to the merge commit seldon's dispatcher recorded for it; at every evaluation such a task is held on criterion c20 (`release_lacks_change`, with the ref, the release and why) unless the release its pass would hand its session contains every one, and a header or ref that does not resolve holds it too; no pass changes its own or its session's release for a task, and a task without the header is evaluated as before.**
+      "The release its pass would hand its session" is the pass's own release, or, for a pass that runs none, what the
+      session's `seldon` resolves to (R33), or the live checkout at its HEAD. Containment is commit ancestry in seldon's
+      checkout. When `current` holds the change and the session's release does not, the message says how this repository
+      reaches it: its next pass when it has no link, or its trial (R34) or `release promote --repository` when it has one.
+      The criterion adds a hold and removes none, and the hold counts toward `dispatch_stuck` like any refusal.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_17_a_task_names_the_seldon_change_it_needs_and_its_pass_runs_a_release_that_holds_it.md
+  anchor: AD-037-R37
+consumer:
+- cc_tasks/2026-12-13_SEL-236_a_task_that_depends_on_a_seldon_change_is_launched_on_a_release_that_h.md
+- seldon/release.py
+- seldon/commands/dispatch.py
+- seldon/core/dispatch.py
+- tests/test_a_task_runs_on_a_release_that_holds_its_change.py
+written_by: seldon decision 0.1.0
+provisional_id: 37a24921517ff1f13966b744cdbcd261303874fbaeffaa5b5d04e8f9f9bad66a

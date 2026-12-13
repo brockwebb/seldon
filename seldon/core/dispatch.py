@@ -976,7 +976,10 @@ REFUSAL_REASONS = ("lease_held", "stop_file", "disabled", "dirty_tree", "above_b
                    "limit_control_untried",
                    # SEL-213 (AD-034 ADDENDUM 36, c19): a failure class recurred past its count in its window, so the
                    # repository's ordinary build launches wait while its fixes, finished work and the lane go.
-                   "recurring_class_hold")
+                   "recurring_class_hold",
+                   # SEL-236 (AD-037-R37, c20): the task's `**Needs seldon:**` names a seldon change the release this
+                   # pass hands its session lacks (or a header or ref that resolves to nothing); never launched on it.
+                   "release_lacks_change")
 
 #: The outage file, beside the lease: `{first_seen, passes, error}` while the database is unreachable,
 #: removed by the first pass that reaches it. Runtime state, gitignored with the lease.
@@ -3650,6 +3653,9 @@ def first_refusal_reason(row: dict) -> str | None:
     if not c.get("c18", {}).get("ok", True):
         return ("ooda_blocked" if any(w.get("held") == "blocked" for w in c["c18"]["predecessors"])
                 else "ooda_pending")
+    # SEL-236 (AD-037-R37): the task's own declared dependency on seldon, ahead of the repository-wide c19.
+    if not c.get("c20", {}).get("ok", True):
+        return "release_lacks_change"
     # SEL-213 (AD-034 ADDENDUM 36): last, so a task another criterion holds is reported by that one.
     if not c.get("c19", {}).get("ok", True):
         return "recurring_class_hold"

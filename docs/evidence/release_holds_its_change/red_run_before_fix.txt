@@ -1,0 +1,80 @@
+# red run: tests/test_a_task_runs_on_a_release_that_holds_its_change.py against HEAD's code in a shared clone (/tmp/sel236/old_clone), PYTHONPATH=/tmp/sel236/old_clone
+test.mark.parametrize("value", ["", "latest", "SEL-212 and SEL-213", "abc12"])
+    def test_the_header_grammar_refuses(value):
+>       assert CMD.parse_needs_seldon(value)["error"]
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'parse_needs_seldon'
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:207: AttributeError
+______________________ test_the_header_grammar_refuses[] _______________________
+
+value = ''
+
+    @pytest.mark.parametrize("value", ["", "latest", "SEL-212 and SEL-213", "abc12"])
+    def test_the_header_grammar_refuses(value):
+>       assert CMD.parse_needs_seldon(value)["error"]
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'parse_needs_seldon'
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:207: AttributeError
+_____________ test_an_unknown_commit_and_an_unreadable_header_hold _____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-2qr1hr7g/basetemp/test_an_unknown_commit_and_an_0')
+seldon_checkout = {'base': '49fb1d2282ee7fb3733cbac0ece5b0a78589cd76', 'change': 'ada3d37e5396b07c31f1628224b80ebab92f2101', 'repo': Pos...r/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-2qr1hr7g/basetemp/test_an_unknown_commit_and_an_0/seldon')}
+
+    def test_an_unknown_commit_and_an_unreadable_header_hold(tmp_path, seldon_checkout):
+        unknown = _task(tmp_path, "AP-16", "abcdef1234567")
+        garbled = _task(tmp_path, "AP-17", "the latest seldon please")
+>       held = CMD.release_holds_change(tmp_path, [unknown, garbled], release=_release(seldon_checkout, "change"),
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+                                        seldon_events=[])
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'release_holds_change'
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:159: AttributeError
+_________ test_the_session_release_is_current_when_the_pass_runs_none __________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-2qr1hr7g/basetemp/test_the_session_release_is_cu0')
+seldon_checkout = {'base': '49fb1d2282ee7fb3733cbac0ece5b0a78589cd76', 'change': 'ada3d37e5396b07c31f1628224b80ebab92f2101', 'repo': Pos...r/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-2qr1hr7g/basetemp/test_the_session_release_is_cu0/seldon')}
+home_at_base = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-2qr1hr7g/basetemp/test_the_session_release_is_cu0/releases')
+
+    def test_the_session_release_is_current_when_the_pass_runs_none(tmp_path, seldon_checkout, home_at_base):
+>       got = REL.launch_release(cwd=tmp_path)
+              ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.release' has no attribute 'launch_release'
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:75: AttributeError
+___________________ test_the_header_grammar_refuses[latest] ____________________
+
+value = 'latest'
+
+    @pytest.mark.parametrize("value", ["", "latest", "SEL-212 and SEL-213", "abc12"])
+    def test_the_header_grammar_refuses(value):
+>       assert CMD.parse_needs_seldon(value)["error"]
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'parse_needs_seldon'
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:207: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_an_unmerged_task_id_holds_and_says_why
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar_refuses[abc12]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_task_with_no_header_launches_as_today_and_nothing_is_read
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar[SEL-212-refs0]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_every_pass_and_view_applies_it_in_the_one_evaluation_stage
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_session_release_is_the_passs_own_when_it_runs_one
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_non_candidate_row_is_not_read
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_holds_reads_ancestry_and_refuses_an_unknown_commit
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_live_checkout_session_is_read_at_its_head
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_task_id_resolves_through_seldons_recorded_merge
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar[abcdef1.-refs2]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar[`f0db82cb`, SEL-174R (the budget)-refs1]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_task_naming_a_commit_its_release_lacks_is_never_launched_on_it
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_task_naming_a_commit_its_release_holds_launches_as_today
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_another_criterions_hold_is_kept
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar_refuses[SEL-212 and SEL-213]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar_refuses[]
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_an_unknown_commit_and_an_unreadable_header_hold
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_session_release_is_current_when_the_pass_runs_none
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_header_grammar_refuses[latest]
+20 failed in 6.37s
+
+EXIT=1

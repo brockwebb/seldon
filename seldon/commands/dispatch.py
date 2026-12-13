@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -297,8 +298,134 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     # SEL-213 (AD-034 ADDENDUM 36): a class recurring past its count holds the ordinary builds. A filter on `fifo`'s
     # output, after the order is set, not a `fifo` argument (SEL-213 ADDENDUM 01 section 01.3: stubs pin the signature).
     _recurring_hold(project_dir, cfg, rows, exempt=set(first) | set(fixes), lane=lane)
+    # SEL-236 (AD-037-R37): a task naming a seldon change the session's release lacks is never launched on it.
+    release_holds_change(project_dir, rows)
     LANE.mark_lane_rows(rows, list(lane_running), lane)
     return band, rows
+
+
+# ------------------------------------------------- SEL-236 (AD-037-R37): a task runs on a release that holds its change
+
+#: The header a task names the seldon change it depends on with: commits and seldon task ids, comma-separated.
+HEADER_NEEDS_SELDON = "Needs seldon"
+NEEDS_SELDON_GRAMMAR = ("`**Needs seldon:** <ref>[, <ref>...]`, each ref a seldon commit (7 to 40 hex digits) or a "
+                        "seldon task id whose merge the dispatcher recorded (`SEL-212`); a parenthesis after a ref is "
+                        "prose and is not read")
+#: The criterion, numbered after SEL-213's c19, and its refusal reason (`D.first_refusal_reason`).
+CRITERION_RELEASE = "c20"
+_COMMIT_REF_RE = re.compile(r"^[0-9a-f]{7,40}$")
+_TASK_REF_RE = re.compile(r"^[A-Z][A-Z0-9]*-\d+[A-Z0-9]*$")
+#: The outcomes of a `dispatch_finished` that put the task's branch on the configured branch.
+_MERGED_OUTCOMES = ("merged", "breaker_tripped_merged")
+
+
+def parse_needs_seldon(value: str | None) -> dict:
+    """The `**Needs seldon:**` header: `{refs, error}`. None or absent is `{refs: [], error: None}`."""
+    if value is None:
+        return {"refs": [], "error": None}
+    bare = re.sub(r"\([^)]*\)", " ", value).replace("`", " ")
+    items = [i.strip().rstrip(".").strip() for i in bare.split(",")]
+    items = [i for i in items if i]
+    bad = [i for i in items if not (_COMMIT_REF_RE.match(i) or _TASK_REF_RE.match(i))]
+    if not items or bad:
+        what = f"{', '.join(repr(b) for b in bad)} is not a ref" if bad else "it names no ref"
+        return {"refs": [], "error": f"`**{HEADER_NEEDS_SELDON}:**` {value!r} does not parse ({what}); expected "
+                                     f"{NEEDS_SELDON_GRAMMAR}"}
+    return {"refs": list(dict.fromkeys(items)), "error": None}
+
+
+def merged_commit_of(events: list, task_ref: str) -> str | None:
+    """The merge commit seldon's dispatcher recorded for the task `task_ref` (`SEL-212`): the newest `dispatch_finished`
+    whose outcome landed it on the branch and whose task file is `<date>_<ref>_...`. None when none is recorded (a task
+    not merged yet, or one merged by hand, whose commit the header then names instead)."""
+    pat = re.compile(rf"(^|/)\d{{4}}-\d{{2}}-\d{{2}}_{re.escape(task_ref)}_")
+    found = None
+    for e in events:
+        if e.get("event_type") != D.EVENT_FINISHED:
+            continue
+        p = e.get("payload") or {}
+        commit = (p.get("merge") or {}).get("commit")
+        if p.get("outcome") in _MERGED_OUTCOMES and commit and pat.search(str(p.get("source_file") or "")):
+            found = commit
+    return found
+
+
+def release_holds_change(project_dir, rows: list, *, release: dict | None = None, seldon_events=None) -> list:
+    """Set c20 (not ok) on every candidate row whose `**Needs seldon:**` names a change the session's release lacks, or
+    a header that does not parse or a ref that resolves to no commit; return the held task ids (AD-037-R37).
+
+    Adds a criterion and never removes one (SEL-213's `apply` shape). A row without the header is untouched, and
+    nothing is read for a pass none of whose rows has one. `release` is `REL.launch_release`'s reading and
+    `seldon_events` seldon's own store, both read once and only when needed; tests pass them."""
+    from seldon import release as REL
+    held, rel, events = [], release, seldon_events
+    for row in rows:
+        if not row.get("candidate") or not row.get("source_file"):
+            continue
+        path = Path(project_dir) / row["source_file"]
+        try:
+            value = D._header_value(path.read_text(encoding="utf-8", errors="surrogateescape"), HEADER_NEEDS_SELDON)
+        except OSError:
+            continue   # c1 already holds a task whose file is not there
+        if value is None:
+            continue
+        parsed = parse_needs_seldon(value)
+        if rel is None:
+            rel = REL.launch_release(cwd=Path(project_dir))
+        c20 = {"needs": parsed["refs"], "release": rel["sha"], "live": rel["live"], "missing": [], "ok": True}
+        if parsed["error"]:
+            c20["message"] = parsed["error"]
+            c20["ok"] = False
+        for ref in parsed["refs"]:
+            commit = ref
+            if _TASK_REF_RE.match(ref):
+                if events is None:
+                    from seldon.core.events import read_events
+                    events = read_events(Path(rel["source"]))
+                commit = merged_commit_of(events, ref)
+                if commit is None:
+                    c20["missing"].append({"ref": ref, "commit": None,
+                                           "why": f"seldon's record holds no merge of {ref}; it is not merged yet, or "
+                                                  f"was merged by hand, and the header then names its commit"})
+                    continue
+            try:
+                if REL.holds(rel["source"], commit, rel["sha"]):
+                    continue
+                why = (f"the release this pass hands its session ({rel['sha'][:12]}"
+                       f"{', the live checkout' if rel['live'] else ''}) does not contain {commit[:12]}; a pass "
+                       f"started on a release that holds it launches it (AD-037-R26: a pass never changes release)"
+                       f"{_current_hint(rel, commit)}")
+            except REL.ReleaseError as exc:
+                why = f"{ref} resolves to no commit in seldon's checkout {rel['source']}: {exc}"
+            c20["missing"].append({"ref": ref, "commit": commit, "why": why})
+        if c20["missing"]:
+            c20["ok"] = False
+        if c20["ok"]:
+            row.setdefault("criteria", {})[CRITERION_RELEASE] = c20
+            continue
+        if "message" not in c20:
+            c20["message"] = "; ".join(f"{m['ref']}: {m['why']}" for m in c20["missing"])
+        row.setdefault("criteria", {})[CRITERION_RELEASE] = c20
+        row["eligible"] = False
+        row["failed"] = [*(f for f in row.get("failed") or [] if f != CRITERION_RELEASE), CRITERION_RELEASE]
+        held.append(row["task_id"])
+    return held
+
+
+def _current_hint(rel: dict, commit: str) -> str:
+    """Where the held task's remedy is, when `current` already holds the change: seldon's own next pass starts on
+    `current`, and a pinned repository's link (AD-037-R33) moves at its next trial (R34) or by the operator's hand.
+    Empty when `current` lacks it too (seldon's pass has not promoted it yet) or cannot be read."""
+    from seldon import release as REL
+    try:
+        cur = REL.current(REL.home())
+        if cur is None or cur.name == rel["sha"] or not REL.holds(rel["source"], commit, cur.name):
+            return ""
+    except REL.ReleaseError:
+        return ""
+    return (f". `current` ({cur.name[:12]}) holds it: a repository with no link of its own starts its next pass on "
+            f"it, and a pinned repository's link moves at its next trial (AD-037-R34) or by "
+            f"`python -m seldon release promote {cur.name[:12]} --repository <name>`")
 
 
 def _recurring_hold(project_dir, cfg, rows, *, exempt: set, lane, repo: str | None = None, now=None) -> list:
