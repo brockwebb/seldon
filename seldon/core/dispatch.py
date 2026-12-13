@@ -1628,8 +1628,97 @@ def dispatch_state(project_dir: Path, config: dict | None = None, loaded=None) -
     loaded = loaded or launchd_loaded
     if label and not loaded(label):
         return {"on": False, "why": f"launchd job {label} is not loaded"}
-    return {"on": True, "why": (f"enabled, launchd job {label} loaded" if label
-                                 else "enabled (no launchd_label declared to confirm a job)")}
+    why = (f"enabled, launchd job {label} loaded" if label
+           else "enabled (no launchd_label declared to confirm a job)")
+    # SEL-248 (DIAG-011 conditions 1 and 2): the four reads pass, and a pass can still refuse before any launch. A key
+    # line in the project's `.env` refused every icsp_notebook pass for 30 minutes on 2026-12-13 while this said `on`.
+    standing = standing_refusal(project_dir, cfg)
+    notes = "; ".join(standing["notes"])
+    if standing["line"]:
+        return {"on": False, "why": standing["line"] + (f"; {notes}" if notes else "")}
+    return {"on": True, "why": why + (f"; {notes}" if notes else "")}
+
+
+#: SEL-248: the first words of the line `every_pass_refuses_line` builds, so a reader can find it in any output.
+EVERY_PASS_REFUSES_PREFIX = "every pass refuses:"
+
+
+def api_key_remedy(variable: str) -> str:
+    """What clears DD-007's refusal: the one wording, printed by the pass (`_api_key_present`) and by the reader."""
+    return f"remove {variable} from the dispatcher's environment and the project's .env (DD-007)"
+
+
+def env_file_api_keys(project_dir: Path) -> list:
+    """SEL-248: the NAMES in `API_KEY_VARS` the project's `.env` sets to a non-empty value, in `API_KEY_VARS` order.
+
+    Read with python-dotenv's `dotenv_values`, the parser `seldon.config.load_project_config` loads the same file with,
+    so a commented line, an empty value and `export NAME=...` read here as they do for a pass. Never loaded into the
+    process and never read from the caller's environment: the wrapper unsets an inherited key before a pass
+    (`scripts/jobs/seldon_dispatch.sh`), and it is the file's line that comes back. No value leaves this function.
+    Raises OSError or UnicodeDecodeError when the file is there and cannot be read; a missing file is `[]`."""
+    from dotenv import dotenv_values
+    path = Path(project_dir) / ".env"
+    if not path.is_file():
+        return []
+    values = dotenv_values(path)
+    return [name for name in API_KEY_VARS if values.get(name)]
+
+
+def standing_refusal(project_dir: Path, cfg: dict) -> dict:
+    """SEL-248: `{"line": str | None, "notes": [str]}`, whether every pass of this project's dispatcher refuses before
+    any launch for a reason seldon already holds, whatever `enabled`, the stop file or launchd say.
+
+    Two reads, names and counts only:
+    - the streak record (`stuck_state_path`, the file `_standing_streak` writes): a `dispatcher:<criterion>` entry
+      whose alarm has rung (`notified`) is the dispatcher's own judgment that the condition is stuck (SEL-022). One
+      whose alarm has not rung (a wait that may clear by itself, factory's `environment_in_flight`) goes in `notes`;
+    - the project's `.env` (`env_file_api_keys`): a key name there refuses every pass and never clears by itself.
+    A file that is there and cannot be read goes in `notes` and decides nothing. `line` is built here and only here.
+    """
+    project_dir = Path(project_dir)
+    parts, remedies, notes = [], [], []
+    path = stuck_state_path(project_dir, cfg)
+    try:
+        body = json.loads(path.read_text(encoding="utf-8") or "{}") if path.is_file() else {}
+        if not isinstance(body, dict):
+            raise ValueError("not a mapping")
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        notes.append(f"the dispatcher's streak record {path} could not be read ({type(exc).__name__})")
+        body = {}
+    for key in sorted(k for k in body if str(k).startswith(STANDING_KEY_PREFIX)):
+        entry = body[key] if isinstance(body[key], dict) else {}
+        said = f"`{key}`, {entry.get('passes')} refused pass(es) since {entry.get('first_seen')}"
+        if not entry.get("notified"):
+            notes.append(f"the dispatcher's streak record {path} holds {said}, its alarm not rung")
+            continue
+        criterion = entry.get("criterion") or key[len(STANDING_KEY_PREFIX):]
+        remedy = entry.get("remedy") or (
+            api_key_remedy(entry["identity"]) if criterion == "api_key_present" and entry.get("identity")
+            in API_KEY_VARS else "the pass log's STUCK line and its `dispatch_stuck` event name what clears it")
+        parts.append(f"the dispatcher's streak record {path} holds {said}")
+        remedies.append(remedy)
+    env = project_dir / ".env"
+    try:
+        names = env_file_api_keys(project_dir)
+    except (OSError, UnicodeDecodeError) as exc:
+        notes.append(f"the project's {env} could not be read ({type(exc).__name__}); whether it sets "
+                     f"{' or '.join(API_KEY_VARS)} is not known")
+        names = []
+    for name in names:
+        parts.append(f"{env} sets {name}, which seldon's own load of that file brings back after the wrapper unsets "
+                     f"it, so the pass refuses before any launch")
+        remedies.append(api_key_remedy(name))
+    # Each remedy once: a streak of `api_key_present` and the `.env` line that keeps it have one remedy.
+    line = (f"{EVERY_PASS_REFUSES_PREFIX} " + "; and ".join(parts) + "; " + "; ".join(dict.fromkeys(remedies))
+            if parts else None)
+    return {"line": line, "notes": notes}
+
+
+def every_pass_refuses_line(project_dir: Path, cfg: dict) -> str | None:
+    """SEL-248: the one line adoption and `project new --dispatch` print, and `seldon go`'s `dispatch: off` carries,
+    while every pass refuses (`standing_refusal`); None otherwise. A sensor, as `no_merge_gate_line` is: nothing
+    refuses on it, and the pass already refuses."""
+    return standing_refusal(project_dir, cfg)["line"]
 
 
 def machine_stop_path() -> Path | None:

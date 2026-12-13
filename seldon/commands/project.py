@@ -226,6 +226,10 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
         no_gate = D.no_merge_gate_line(block)
         if no_gate:
             click.echo(f"  {no_gate}")
+        # SEL-248: every pass will refuse is said beside it, with this command's own steps. A line, never a refusal.
+        refuses = D.every_pass_refuses_line(project_dir, block)
+        if refuses:
+            click.echo(f"  {refuses}")
     click.echo("next:")
     click.echo(f"  register the first task (it commits the file): seldon cc register --project {project_dir} "
                f"cc_tasks/<YYYY-MM-DD_slug>.md")

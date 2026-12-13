@@ -1793,6 +1793,11 @@ def dispatch_adopt(project, standing_band_ref, branch, launchd_label, gate_comma
     no_gate = D.no_merge_gate_line(out["block"])
     if no_gate:
         click.echo(no_gate)
+    # SEL-248 (DIAG-011 condition 2): every pass will refuse (a key name in `.env`, a stuck standing streak) is said
+    # here too, before the steps that would enable a dispatcher able to launch nothing. A line, never a refusal.
+    refuses = D.every_pass_refuses_line(project_dir, out["block"])
+    if refuses:
+        click.echo(refuses)
     if not (out["seldon_yaml"] or out["plist"] or out["gitignore_add"]):
         click.echo(f"adopt: {project_dir} already carries the dispatch block, the log caps, the ignores and its plist")
         return
@@ -2130,7 +2135,7 @@ def _api_key_present(project_dir, config, session_id, cfg, variable: str, dry_ru
               {"task_id": None, "reason": "api_key_present", "variable": variable,
                "first_seen": state["first_seen"]})
         wrote = True
-    remedy = f"remove {variable} from the dispatcher's environment and the project's .env (DD-007)"
+    remedy = D.api_key_remedy(variable)   # SEL-248: the same words `seldon go` and adoption say
     wrote = _standing_streak(project_dir, session_id, cfg, "api_key_present", identity=variable,
                              detail={"variable": variable}, remedy=remedy, now=now) or wrote
     if not wrote:
