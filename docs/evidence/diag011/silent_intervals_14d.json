@@ -1,0 +1,472 @@
+{
+ "now": "2026-12-13T19:56:10Z",
+ "since": "2026-11-29T19:56:10Z",
+ "coverage": {
+  "aacps-ai-policy": {
+   "event_store": "read",
+   "tasks": 21,
+   "pass_log": "3870 passes from 2026-11-29T13:58:04Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 1,
+   "passes_read": 3799,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-11-01T04:31:34Z (8869c47, committed 2026-11-01T04:31:34Z)"
+  },
+  "ai-readiness-kg": {
+   "event_store": "read",
+   "tasks": 358,
+   "pass_log": "3788 passes from 2026-11-29T14:01:04Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 1,
+   "passes_read": 3717,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-10-12T04:13:34Z (06f3fdd8, committed 2026-10-12T04:13:34Z)"
+  },
+  "arnold": {
+   "event_store": "read",
+   "tasks": 209,
+   "pass_log": "3543 passes from 2026-11-30T21:38:05Z",
+   "pass_log_starts_after_window": true,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 1,
+   "passes_read": 3543,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "today's dispatch.max_parallel (1) for the whole window: no commit of its seldon.yaml wrote max_parallel"
+  },
+  "critical-thinking-ai": {
+   "event_store": "read",
+   "tasks": 174,
+   "pass_log": "2196 passes from 2026-11-29T15:45:18Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 2,
+   "passes_read": 2191,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-11-25T06:47:29Z (c60fb020, committed 2026-11-25T06:47:29Z)"
+  },
+  "factory": {
+   "event_store": "read",
+   "tasks": 935,
+   "pass_log": "2473 passes from 2026-11-29T14:25:00Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 4,
+   "passes_read": 2451,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-11-01T11:58:06Z (daa31d7b, committed 2026-11-01T11:58:06Z); 2 from 2026-12-01T09:35:17Z (6a3a7b27, committed 2026-12-01T09:30:05Z); 1 from 2026-12-05T22:51:40Z (3a01d479, committed 2026-12-05T22:46:15Z)"
+  },
+  "hazbrief-mcp": {
+   "event_store": "read",
+   "tasks": 305,
+   "pass_log": "3264 passes from 2026-11-29T14:44:45Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 2,
+   "passes_read": 3258,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-10-29T12:43:01Z (f98e44bb, committed 2026-10-29T12:43:01Z)"
+  },
+  "icsp_notebook": {
+   "event_store": "read",
+   "tasks": 335,
+   "pass_log": "none (pass kinds not counted)",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": false,
+   "pass_log_files": 0,
+   "passes_read": 0,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-12-13T19:08:59Z (c1d20a7, committed 2026-12-13T19:08:59Z)"
+  },
+  "seldon": {
+   "event_store": "read",
+   "tasks": 589,
+   "pass_log": "1481 passes from 2026-11-29T16:42:12Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 2,
+   "pass_log_configured": true,
+   "pass_log_files": 11,
+   "passes_read": 1478,
+   "passes_unknown": 6,
+   "unknown_example": "2026-12-09T08:48:54Z: filing lock: filing_lock_timeout: /Users/brock/GitHub/seldon/.seldon/filing.lock is held by dispatcher:HexagonMBP.local:79009 (seldon cc file cc_tasks/2026-12-09_SEL-207_the_two_worktree_ledger_lock_t",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-10-09T20:38:00Z (eacdb825, committed 2026-10-09T20:38:00Z); 2 from 2026-12-08T06:54:56Z (dd9173cf, committed 2026-12-08T06:05:41Z)"
+  },
+  "squiddy": {
+   "event_store": "read",
+   "tasks": 427,
+   "pass_log": "1807 passes from 2026-11-29T14:28:56Z",
+   "pass_log_starts_after_window": false,
+   "max_parallel": 1,
+   "pass_log_configured": true,
+   "pass_log_files": 10,
+   "passes_read": 1801,
+   "passes_unknown": 0,
+   "unknown_example": "",
+   "pass_logs_unopened": [],
+   "slots_from": "git history of seldon.yaml: 1 from 2026-10-09T20:38:01Z (e06f9ea1, committed 2026-10-09T20:38:01Z)"
+  }
+ },
+ "declarations": {
+  "aacps-ai-policy": {
+   "closed_files": 20,
+   "closed_neither": 7,
+   "closed_neither_by_return": 4,
+   "open_files": 1
+  },
+  "ai-readiness-kg": {
+   "closed_files": 234,
+   "closed_neither": 224,
+   "open_files": 6,
+   "open_neither": 1
+  },
+  "arnold": {
+   "closed_files": 185,
+   "closed_neither": 181,
+   "open_files": 11,
+   "open_neither": 7
+  },
+  "critical-thinking-ai": {
+   "closed_files": 168,
+   "closed_neither": 15,
+   "closed_neither_by_return": 14,
+   "open_files": 6
+  },
+  "factory": {
+   "closed_files": 907,
+   "closed_neither": 44,
+   "closed_neither_by_return": 41,
+   "open_files": 8
+  },
+  "hazbrief-mcp": {
+   "closed_files": 282,
+   "closed_neither": 102,
+   "closed_neither_by_return": 16,
+   "open_files": 1
+  },
+  "icsp_notebook": {
+   "closed_files": 248,
+   "closed_neither": 243,
+   "open_files": 11,
+   "open_neither": 6
+  },
+  "seldon": {
+   "closed_files": 450,
+   "closed_neither": 34,
+   "closed_neither_by_return": 4,
+   "open_files": 26
+  },
+  "squiddy": {
+   "closed_files": 374,
+   "closed_neither": 98,
+   "closed_neither_by_return": 3,
+   "open_files": 19
+  }
+ },
+ "parallel_share": {
+  "build_running_0": {
+   "hours": 164.95,
+   "share": 0.557
+  },
+  "build_running_0_with_build_waiting": {
+   "hours": 68.71,
+   "share": 0.232
+  },
+  "build_running_1": {
+   "hours": 10.14,
+   "share": 0.034
+  },
+  "build_running_1_with_build_waiting": {
+   "hours": 30.52,
+   "share": 0.103
+  },
+  "build_running_2": {
+   "hours": 4.18,
+   "share": 0.014
+  },
+  "build_running_2_with_build_waiting": {
+   "hours": 17.57,
+   "share": 0.059
+  },
+  "since": "2026-12-01T11:51:13Z",
+  "hours_total": 296.08
+ },
+ "totals": {
+  "by_kind": {
+   "dispatcher_no_pass": {
+    "n": 153,
+    "hours": 101.0,
+    "median_h": 0.49,
+    "p80_h": 0.86,
+    "max_h": 10.34,
+    "open": 0
+   },
+   "dispatcher_refused_every_pass": {
+    "n": 67,
+    "hours": 45.2,
+    "median_h": 0.12,
+    "p80_h": 0.29,
+    "max_h": 13.56,
+    "open": 0
+   },
+   "duplicate_replay": {
+    "n": 14,
+    "hours": 29.5,
+    "median_h": 0.67,
+    "p80_h": 2.81,
+    "max_h": 10.77,
+    "open": 0
+   },
+   "filing_unanswered": {
+    "n": 164,
+    "hours": 7185.2,
+    "median_h": 45.39,
+    "p80_h": 74.25,
+    "max_h": 333.16,
+    "open": 9
+   },
+   "idle_slot_with_candidates": {
+    "n": 43,
+    "hours": 46.4,
+    "median_h": 0.31,
+    "p80_h": 0.95,
+    "max_h": 14.6,
+    "open": 1
+   },
+   "kept_branch_no_replay": {
+    "n": 90,
+    "hours": 309.7,
+    "median_h": 0.67,
+    "p80_h": 4.06,
+    "max_h": 41.04,
+    "open": 0
+   },
+   "kept_work_not_landed": {
+    "n": 51,
+    "hours": 397.2,
+    "median_h": 4.3,
+    "p80_h": 10.79,
+    "max_h": 31.39,
+    "open": 0
+   },
+   "known_failing_check_launch": {
+    "n": 23,
+    "hours": 18.2,
+    "median_h": 0.35,
+    "p80_h": 1.19,
+    "max_h": 5.94,
+    "open": 0
+   },
+   "merged_landed_nothing": {
+    "n": 3,
+    "hours": 300.5,
+    "median_h": 3.24,
+    "p80_h": 294.18,
+    "max_h": 294.18,
+    "open": 1
+   },
+   "nothing_eligible_work_refused": {
+    "n": 18,
+    "hours": 61.2,
+    "median_h": 0.64,
+    "p80_h": 7.5,
+    "max_h": 16.84,
+    "open": 1
+   },
+   "queue_not_moving": {
+    "n": 972,
+    "hours": 476.3,
+    "median_h": 0.1,
+    "p80_h": 0.13,
+    "max_h": 247.58,
+    "open": 1
+   },
+   "task_blocked": {
+    "n": 201,
+    "hours": 3780.6,
+    "median_h": 3.32,
+    "p80_h": 17.41,
+    "max_h": 336.0,
+    "open": 11
+   },
+   "task_refused": {
+    "n": 94,
+    "hours": 550.7,
+    "median_h": 0.28,
+    "p80_h": 13.89,
+    "max_h": 43.36,
+    "open": 0
+   },
+   "waits_on_dead_predecessor": {
+    "n": 27,
+    "hours": 47.8,
+    "median_h": 1.04,
+    "p80_h": 3.22,
+    "max_h": 8.19,
+    "open": 0
+   }
+  },
+  "by_ender": {
+   "a task naming it filed by a check-in (OODA)": {
+    "n": 126,
+    "hours": 6093.7
+   },
+   "still open": {
+    "n": 24,
+    "hours": 3187.7
+   },
+   "a Desktop thread": {
+    "n": 134,
+    "hours": 1205.2
+   },
+   "dispatcher (by itself)": {
+    "n": 1105,
+    "hours": 718.7
+   },
+   "a check-in (OODA)": {
+    "n": 122,
+    "hours": 575.1
+   },
+   "a task session": {
+    "n": 42,
+    "hours": 382.2
+   },
+   "a session (not dispatched: a Desktop or Claude Code thread)": {
+    "n": 22,
+    "hours": 372.5
+   },
+   "closed": {
+    "n": 2,
+    "hours": 148.1
+   },
+   "the dispatcher's next fire (launchd)": {
+    "n": 153,
+    "hours": 101.0
+   },
+   "a replay registered by a check-in (OODA)": {
+    "n": 30,
+    "hours": 83.0
+   },
+   "a task naming it filed by a Desktop thread": {
+    "n": 9,
+    "hours": 81.1
+   },
+   "a task naming it filed by a task session": {
+    "n": 17,
+    "hours": 65.8
+   },
+   "redriven by a check-in (OODA)": {
+    "n": 22,
+    "hours": 58.8
+   },
+   "the tick": {
+    "n": 32,
+    "hours": 53.1
+   },
+   "redriven by a Desktop thread": {
+    "n": 6,
+    "hours": 50.7
+   },
+   "not recorded": {
+    "n": 37,
+    "hours": 47.7
+   },
+   "a replay registered by a Desktop thread": {
+    "n": 11,
+    "hours": 33.1
+   },
+   "a replay registered by a task session": {
+    "n": 2,
+    "hours": 27.3
+   },
+   "closed (superseded) by a check-in (OODA)": {
+    "n": 3,
+    "hours": 22.4
+   },
+   "closed (superseded) by a Desktop thread": {
+    "n": 5,
+    "hours": 18.1
+   },
+   "redriven by dispatcher (by itself)": {
+    "n": 1,
+    "hours": 10.3
+   },
+   "redriven by a task session": {
+    "n": 7,
+    "hours": 8.3
+   },
+   "closed (completed) by dispatcher (by itself)": {
+    "n": 5,
+    "hours": 4.2
+   },
+   "a task naming it filed by dispatcher (by itself)": {
+    "n": 1,
+    "hours": 0.9
+   },
+   "the decision register": {
+    "n": 2,
+    "hours": 0.7
+   }
+  }
+ },
+ "headline": {
+  "n": 582,
+  "hours_summed": 3235.2,
+  "hours_union": 2735.9,
+  "by_finder": {
+   "ended with no person (the dispatcher, the tick or a check-in)": {
+    "n": 417,
+    "hours": 1753.5
+   },
+   "a person or a Desktop thread": {
+    "n": 119,
+    "hours": 566.9
+   },
+   "not recorded": {
+    "n": 39,
+    "hours": 48.4
+   },
+   "still open": {
+    "n": 7,
+    "hours": 867.9
+   }
+  }
+ },
+ "blocked_split": {
+  "n": 152,
+  "n_with_replay": 52,
+  "replay_open_h": 400.9,
+  "nothing_filed_h": 1027.9
+ },
+ "ender_resolution": {
+  "by_session": 576,
+  "by_actor": 24,
+  "by_actor_enders": {
+   "a session (not dispatched: a Desktop or Claude Code thread)": 22,
+   "the decision register": 2
+  }
+ },
+ "n_rows": 1920
+}
