@@ -1,0 +1,18 @@
+# SEL-246 green run, 2026-12-13, worktree-fluttering-humming-micali
+
+Command: /tmp/sel246_run_tests.sh, that is:
+
+python -m dotenv -f .env run -- python -m pytest \
+  tests/test_recall001_measure.py tests/test_recall001_operator_catch.py tests/test_recall001_registration.py \
+  tests/test_sel223r_lesson_is_a_register_record.py tests/test_friction002_stop_hook_gate.py \
+  tests/test_review003_session_pgid.py tests/test_sel054_identity_and_controls.py tests/test_friction002_auto_mode.py \
+  tests/test_sel114_release_pin.py tests/test_sel062_part_a.py tests/test_sel115_network_gate.py \
+  tests/test_disp001r_stations.py tests/test_sel095_check_limit.py tests/test_disp002_allow.py \
+  tests/test_friction002_worktree_only.py tests/test_the_context_managers_thin_callers_in_seldon.py \
+  -q -p no:cacheprovider > /tmp/sel246_green.log 2>&1
+
+.......................s................................................ [ 35%]
+........................................................................ [ 71%]
+.........................................................                [100%]
+200 passed, 1 skipped in 504.24s (0:08:24)
+EXIT=0
