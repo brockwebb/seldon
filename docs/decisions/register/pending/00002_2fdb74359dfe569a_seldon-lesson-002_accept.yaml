@@ -1,0 +1,33 @@
+event: accept
+id: seldon:LESSON-002
+date: '2026-12-12'
+decided_by: cc:a77e1280
+operator_stated: false
+receipts:
+- factory:scripts/lessons.yaml:356-358@9b4c1c85
+- docs/evidence/sel185_item1/sources.md:11-13
+reason: 'SEL-110 answered factory''s filing 8f17ed37: a check runs without a shell; factory scripts/lessons.yaml disposition check_unrunnable:missing_file (quoted in docs/evidence/sel185_item1/sources.md lines 11-13). SEL-223 seed 2 of SEL-185''s plan item 1.'
+kind: lesson
+status: accepted
+statement: 'A check: line in a task file runs by exec with no shell (seldon.core.stations.check_argv): a $NAME, an operator (&&, |, >, ;) or an unquoted glob is passed through unexpanded, so registration refuses such a check as check_needs_shell (SEL-110), and a check registered before that refusal fails at the stop gate as check_unrunnable (for example missing_file for an unexpanded glob). The forms that run: one plain command per check, or sh -c with the whole command quoted.'
+source:
+  path: cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell_RESULT.md
+  lines:
+  - 29
+  - 31
+  sha256: 8ef291953120e22796f495912b25c897537de54181b9c9a274f685e5a23c54ef
+  text: |-
+    - **`check_shell_refusal(commands)`** writes the `check_needs_shell` refusal. It names each offending check and its
+      words with their kind, says checks run by exec with no shell (`stations.check_argv`), and names the two forms that
+      run: one check per command, or `sh -c "..."` with the whole command quoted.
+scope:
+- seldon
+rationale:
+  path: cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell_RESULT.md
+consumer:
+- factory:scripts/context_manager.py
+applies_to:
+- session
+- error:check_needs_shell
+written_by: seldon decision 0.1.0
+provisional_id: 2fdb74359dfe569a42e7655bc9ba12aefefe7b124a256de4d51047d88a9ea539

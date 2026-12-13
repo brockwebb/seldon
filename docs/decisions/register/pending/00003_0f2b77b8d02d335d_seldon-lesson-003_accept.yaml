@@ -1,0 +1,31 @@
+event: accept
+id: seldon:LESSON-003
+date: '2026-12-12'
+decided_by: cc:a77e1280
+operator_stated: false
+receipts:
+- factory:scripts/lessons.yaml:360-362@9b4c1c85
+reason: 'factory scripts/lessons.yaml disposition session_failed:no_result: FAC-01 and FAC-02 wrote their RESULT under a short name (quoted in docs/evidence/sel185_item1/sources.md lines 17-19). SEL-223 seed 3 of SEL-185''s plan item 1.'
+kind: lesson
+status: accepted
+statement: A dispatched session's RESULT is cc_tasks/<the task file's full stem>_RESULT.md, the stem as the file is named, not its short code; a RESULT written under a short name is not found, and the session is recorded session_failed:no_result (factory FAC-01 and FAC-02).
+source:
+  path: docs/evidence/sel185_item1/sources.md
+  lines:
+  - 17
+  - 19
+  sha256: 7a957ce844239815b8b5e6eb0c2471313b01677f8ecdc83a39254ff76ce33eaa
+  text: |2-
+      - kind: 'session_failed:no_result'
+        type: accepted
+        ref: "FAC-01 and FAC-02 wrote their RESULT under a short name, answered by CLAUDE.md 'RESULT files: the full task stem' and seldon's FAC-03 filing (no factory recurrence since); hazbrief-mcp HB-165 and HB-253 exited 1 before writing a RESULT and were each redriven and completed. A third exit-1 in 30 days is filed to seldon asking that an exit-1 session_failed be redriven by code once, as interrupted already is. Count 4 (factory 2, hazbrief-mcp 2). Written by FAC-141"
+scope:
+- seldon
+rationale:
+  path: docs/evidence/sel185_item1/sources.md
+consumer:
+- factory:scripts/context_manager.py
+applies_to:
+- session
+written_by: seldon decision 0.1.0
+provisional_id: 0f2b77b8d02d335d93ea2785b41101ac3e9442c61da97b3b01fdc89f637b182c

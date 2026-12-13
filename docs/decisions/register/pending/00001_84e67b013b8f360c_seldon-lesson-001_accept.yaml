@@ -1,0 +1,33 @@
+event: accept
+id: seldon:LESSON-001
+date: '2026-12-12'
+decided_by: cc:a77e1280
+operator_stated: false
+receipts:
+- docs/evidence/sel185/demand.md:64-87
+- docs/evidence/sel185/guard_by_repo.txt
+reason: 'SEL-185 demand.md: the most frequent known failure (73% of failed calls) re-occurs although its title is pushed at start; what no push carries is the workaround for the shape refused. SEL-223 seed 1 of SEL-185''s plan item 1; the auto-memory note ''Worktree git guard shapes'' says the same.'
+kind: lesson
+status: accepted
+statement: 'In a session launched in a git worktree, the Claude Code CLI''s worktree isolation refuses a Bash command it cannot verify stays inside the worktree, with the text ''too complex to verify'': a compound command naming git, a heredoc (even one whose body only mentions git), a ''cd ... &&'' chain, and a path outside the worktree in a chain. It refused 3,998 calls in 1,086 of 1,177 dispatched sessions from 2026-11-24 to 2026-12-07, and 77% of the sessions refused once were refused again. The forms that run: edit and create files with the Edit or Write tool; one plain git command per call; compound shell written to a /tmp script with the Write tool and run as one plain command.'
+source:
+  path: docs/evidence/sel185/demand.md
+  lines:
+  - 85
+  - 87
+  sha256: 7522ecddaafd00d808046be20278ce7f92e6d001aadc0157d6d42c2b34b76d17
+  text: |2-
+      - What the record holds and neither push carries is the **specific workaround for the shape just refused**: write the
+        edit with the Edit tool; put compound or git-naming shell into a `/tmp` script run as one plain command; no
+        heredoc, no `cd … &&`, no `/Users/…/GitHub` path in a chain.
+scope:
+- seldon
+rationale:
+  path: docs/evidence/sel185/demand.md
+consumer:
+- factory:scripts/context_manager.py
+applies_to:
+- session
+- error:too complex to verify
+written_by: seldon decision 0.1.0
+provisional_id: 84e67b013b8f360cda340ce532c67686683fe862f9c3c1d2bd9a38c4d0c6eed9
