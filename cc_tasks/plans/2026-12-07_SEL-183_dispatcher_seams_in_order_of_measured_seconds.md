@@ -30,7 +30,7 @@ no size in this plan, so their `Size` is `-`.
 | W8 | Seam 8: seldon's register read through the workspace port. Refuted, not built: task 75a3ab67 (99 reads, under 100) | W7 | S | SEL-219 | plan |
 | W9 | Seam 9: eligibility takes its git reads as facts from the pass. Refuted, not built: task 0c1eb71b (0.46 s, under 10 s) | W8 | - | SEL-227 | plan |
 | W10 | Seam 10: reconcile, `core/reconcile.py:classify` a pure function of entries, texts and the time (about 61 s). Refuted, not built: task 2b8d9a55 (0.34 s, under 10 s) | W9 | - | SEL-238 | plan |
-| W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s) | W10 | - | SEL-239 | plan |
+| W11 | Seam 11: standing conditions and pass entry as rules over the last events (about 45 s). Refuted, not built: task 13ce27c5 (0.48 s, under 10 s) | W10 | - | SEL-239 | plan |
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s) | W11 | - |  | plan |
 
 ## How the order was set
@@ -227,6 +227,11 @@ planning. It is item 4 here, and its hypotheses are `docs/evidence/sel183/predic
 - **11. Standing conditions and pass entry** (about 45 s). Make `_stop_already_observed`,
   `_lease_acquisition_already_refused` and `dispatch_once`'s early refusals rules over the last events. Tests: numbers
   9, 10, 19, 20 and 21.
+  - **Refuted, not built (SEL-239, measured; docs/evidence/seam11_standing_conditions/prediction.md).** The reads it
+    would move (the event-store reads behind the two suppressions, 0.005 s, and the pass-entry reads before the lease,
+    0.47 s) are 0.48 s alone across the five tests (6.00 call-seconds), about 1.5 s at SEL-172's gate load, against a
+    10 s bound. The commit gate's `ensure_installed` (2.83 s, about 0.25 s a pass) is not a rule over the events and
+    would not move. The 45 s was the tests' whole gate time, not the reads'.
 - **12. The launch environment** (about 33 s and parts of two more tests). Turn `_run`'s environment (:3209-3214) into
   `session_env(environ, allowlist, child_id, extra)`. Tests: numbers 3 (its second half) and 4.
 
