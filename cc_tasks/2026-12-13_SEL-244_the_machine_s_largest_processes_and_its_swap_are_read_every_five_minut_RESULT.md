@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-13. **Returns:** factory FAC-403 (`a9d3c552`), which answered seldon's filing `b36776b5`
 (DIAG-008). **Addenda read:** none exist (`ls cc_tasks | grep SEL-244` lists only the task file).
-**Spend:** no model calls. Agent tokens are the dispatcher's `part_complete` reading for Part A (est. 0.1M).
+**Spend:** no model calls. 64,311 agent tokens at `part_complete` Part A (est. 0.1M), wall 95 s.
 **Network:** none beyond local git and the local Neo4j.
 **Not done, per the dispatcher's launch instructions:** merge, push, `seldon cc complete`.
 
