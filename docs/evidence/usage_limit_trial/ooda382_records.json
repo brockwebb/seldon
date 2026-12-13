@@ -1,0 +1,162 @@
+[
+ {
+  "ts": "2026-12-12T08:29:41.059105Z",
+  "type": "artifact_created",
+  "id": "79d0959b",
+  "outcome": null,
+  "to_state": "proposed",
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:29:44.527674Z",
+  "type": "recall_listed",
+  "id": "fe02c5da",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:30:15.380597Z",
+  "type": "filing_look_listed",
+  "id": "2ac64f61",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:14.868165Z",
+  "type": "artifact_state_changed",
+  "id": "9183d405",
+  "outcome": null,
+  "to_state": "accepted",
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:14.933345Z",
+  "type": "artifact_updated",
+  "id": "bd503b1e",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:14.933373Z",
+  "type": "artifact_state_changed",
+  "id": "daddda24",
+  "outcome": null,
+  "to_state": "in_progress",
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:16.101422Z",
+  "type": "dispatch_launched",
+  "id": "994964e6",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:21.395129Z",
+  "type": "session_identity",
+  "id": "14ef5dc7",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:26.073343Z",
+  "type": "dispatch_worktree_named",
+  "id": "4f0a6094",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:35.925137Z",
+  "type": "dispatch_finished",
+  "id": "302d9c0a",
+  "outcome": "usage_limit",
+  "to_state": null,
+  "wall_clock_s": 4.801,
+  "actual_tokens": null,
+  "spend": {
+   "estimate": 150000,
+   "actual": 0,
+   "ratio": 0.0,
+   "class": "OODA",
+   "passed_estimate": false
+  },
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:35.946168Z",
+  "type": "artifact_updated",
+  "id": "72036325",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:35.946192Z",
+  "type": "artifact_state_changed",
+  "id": "e401069a",
+  "outcome": null,
+  "to_state": "blocked",
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:40:35.991854Z",
+  "type": "worktree_kept",
+  "id": "8438c0a6",
+  "outcome": "usage_limit",
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ },
+ {
+  "ts": "2026-12-12T08:56:30.460618Z",
+  "type": "dispatch_held",
+  "id": "2ddbb75a",
+  "outcome": null,
+  "to_state": null,
+  "wall_clock_s": null,
+  "actual_tokens": null,
+  "spend": null,
+  "served": null
+ }
+]

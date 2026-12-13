@@ -1,0 +1,3449 @@
+{
+ "window": [
+  "2026-12-12T06:00:00Z",
+  "2026-12-13T04:00:00Z"
+ ],
+ "logs_scanned": 5178,
+ "events": [
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:03:17.664Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.27,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:07:55.064Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.28,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:12:52.980Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.29,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:18:59.980Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.3,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:25:54.448Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.31,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:27:06.106Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.32,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:33:20.922Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.33,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:38:03.806Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.34,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:42:56.403Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.35,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:47:50.034Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.36,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:52:48.038Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.37,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T06:57:57.257Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.38,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T07:00:30.399Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.39,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T07:04:36.848Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.4,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-386_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.log",
+   "written_at": "2026-12-12T07:08:56.744Z",
+   "session_id": "e43837a5-b76a-444f-85a8-14e098e0e44f",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.41,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:20:08.193Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.47,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:20:17.824Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.48,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:20:56.886Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.48,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:21:34.445Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.49,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:21:37.832Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.49,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:22:32.478Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.5,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:22:32.674Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.5,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:23:20.431Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.51,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:23:29.006Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.51,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:24:18.099Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.52,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:24:21.499Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.52,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:25:09.189Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.53,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:25:25.957Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.53,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:26:44.021Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.54,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:27:36.101Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.54,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:27:39.839Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.55,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:27:44.437Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.55,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:28:26.875Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.56,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:28:50.687Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.57,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-380_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T07:29:13.121Z",
+   "session_id": "856bbbbf-b798-4390-be4f-9d62082199d7",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.57,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:30:42.421Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.59,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:30:53.442Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.59,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:32:02.583Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.6,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:32:18.985Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.6,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:32:26.832Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.6,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:32:33.967Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.61,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:32:38.238Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.61,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:32:44.758Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.61,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:33:29.377Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.62,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:33:37.423Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.62,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:34:54.348Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.63,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:35:00.154Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.63,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:35:13.362Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.63,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:36:27.753Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.64,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:36:52.837Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.64,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:37:02.525Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.65,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:37:06.083Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.65,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:37:42.935Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.65,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:38:14.618Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.66,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:38:25.559Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.66,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:38:45.429Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.67,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:39:14.884Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.67,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:39:49.711Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.67,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-387_the_context_manager_s_design_note_settles_fac371_s_three_questions.log",
+   "written_at": "2026-12-12T07:39:54.294Z",
+   "session_id": "cc2e18e5-54ad-42c7-b965-4caae01df952",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.68,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:39:55.911Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.68,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:40:02.895Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.68,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:43:03.330Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.7,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:43:16.557Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.7,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:43:23.377Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.71,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:43:29.014Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.71,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:44:19.609Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.72,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:44:32.108Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.72,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:45:41.024Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.73,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:46:44.832Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.74,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:46:52.012Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.74,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:48:00.912Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.75,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:48:20.912Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.75,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.75,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:48:54.804Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.76,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.76,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:48:57.428Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.75,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.75,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:49:03.063Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.76,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.76,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:49:53.077Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.77,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.77,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:50:01.507Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.77,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.77,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:50:32.383Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.78,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.78,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:50:50.306Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.78,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.78,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:51:57.080Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.79,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.79,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:52:14.842Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.79,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.79,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:53:05.489Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.79,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.79,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:53:18.038Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.8,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.8,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:53:20.139Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.8,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.8,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:53:57.557Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.8,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.8,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:54:11.950Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.81,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.81,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:54:12.543Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.81,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.81,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:54:13.320Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.81,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.81,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:55:00.159Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.82,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.82,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:55:42.322Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.82,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.82,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:55:51.542Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.82,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.82,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:56:30.612Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.83,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.83,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:56:34.951Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.83,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.83,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T07:56:35.304Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.83,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.83,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T07:57:50.383Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.84,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.84,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:58:03.161Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.84,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.84,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:59:08.086Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.85,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.85,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T07:59:47.237Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.86,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.86,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:00:30.361Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.86,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.86,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:00:35.340Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.87,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.87,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T08:01:57.779Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.87,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.87,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:03:27.561Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.89,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.89,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:04:00.504Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.89,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.89,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:04:30.885Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.9,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.9,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:05:19.108Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.91,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.91,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:05:46.681Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.91,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.91,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:06:29.099Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.92,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.92,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:06:29.444Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.92,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.92,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T08:07:12.373Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.92,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.92,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:07:27.292Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.92,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.92,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T08:08:04.325Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.93,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.93,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:08:06.168Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.93,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.93,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:08:15.277Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.93,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.93,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:08:55.808Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.94,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.94,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-10_FAC-388_the_tick_s_templates_take_their_spend_at_the_class_median.log",
+   "written_at": "2026-12-12T08:09:04.949Z",
+   "session_id": "33577cef-a066-416b-9ee5-4e21c5242491",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.94,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.94,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:09:52.939Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.95,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.95,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:10:02.809Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.95,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.95,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:11:01.585Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.96,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.96,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:11:47.487Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.96,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.96,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:12:38.204Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.97,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.97,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:13:31.000Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.98,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.98,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T08:13:57.318Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.98,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.98,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:14:16.178Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.98,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.98,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:14:22.009Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.99,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.99,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:14:22.952Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.99,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.99,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.log",
+   "written_at": "2026-12-12T08:14:45.673Z",
+   "session_id": "5b78034a-f047-44a1-ba17-a1ae02e956c2",
+   "status": "allowed_warning",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": 0.99,
+   "windows": {
+    "seven_day": {
+     "status": "allowed_warning",
+     "utilization": 0.99,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-381_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:15:52.378Z",
+   "session_id": "790457c2-f584-461a-95f5-eb148b068e74",
+   "status": "rejected",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "rejected",
+     "utilization": 1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T08:18:26.460Z",
+   "session_id": "5ce4c668-ef13-480a-977e-8d05e86687a3",
+   "status": "rejected",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "rejected",
+     "utilization": 1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-382_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T08:40:24.712Z",
+   "session_id": "bb1bc40c-8208-4950-90a8-01b7c3a152e6",
+   "status": "rejected",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "rejected",
+     "utilization": 1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-12T22:15:06.766Z",
+   "session_id": "02845791-32b9-496d-9f36-1530b4d3e247",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.04,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-12T22:15:27.325Z",
+   "session_id": "02845791-32b9-496d-9f36-1530b4d3e247",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-383_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T22:20:14.821Z",
+   "session_id": "34879c95-9005-4816-85cf-513fa8828fc6",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-11_FAC-389_factory_s_graph_reproduces_from_its_event_store_the_41_items_replay_ch.log",
+   "written_at": "2026-12-12T22:21:34.422Z",
+   "session_id": "ffed0fbd-0ba8-4f18-ab5f-aa28fce7dcf4",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-12T22:21:55.878Z",
+   "session_id": "02845791-32b9-496d-9f36-1530b4d3e247",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.05,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-12T22:30:06.419Z",
+   "session_id": "02845791-32b9-496d-9f36-1530b4d3e247",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-11_FAC-389_factory_s_graph_reproduces_from_its_event_store_the_41_items_replay_ch.log",
+   "written_at": "2026-12-12T22:31:45.812Z",
+   "session_id": "ffed0fbd-0ba8-4f18-ab5f-aa28fce7dcf4",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-12T22:33:07.802Z",
+   "session_id": "02845791-32b9-496d-9f36-1530b4d3e247",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.ooda.log",
+   "written_at": "2026-12-12T22:41:56.772Z",
+   "session_id": "22fbb2ce-d76a-4f15-8662-646d4f1ccf29",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-232_filing_c9b931e4_is_answered_a_project_that_dispatches_with_no_merge_ga.log",
+   "written_at": "2026-12-12T22:43:05.612Z",
+   "session_id": "6736b397-50f4-4b8b-ae8c-fd9cfbf0801a",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-384_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T22:43:36.256Z",
+   "session_id": "72c66c28-d697-4f14-9102-cd37aedfa004",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-390_a_fix_line_whose_key_says_no_class_names_no_class_so_the_words_none_an.log",
+   "written_at": "2026-12-12T22:44:38.085Z",
+   "session_id": "20ed55e0-0fe8-481f-9222-bb5d63ded0fd",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.06,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-384_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T22:52:17.947Z",
+   "session_id": "72c66c28-d697-4f14-9102-cd37aedfa004",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-390_a_fix_line_whose_key_says_no_class_names_no_class_so_the_words_none_an.log",
+   "written_at": "2026-12-12T22:52:31.395Z",
+   "session_id": "20ed55e0-0fe8-481f-9222-bb5d63ded0fd",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-232_filing_c9b931e4_is_answered_a_project_that_dispatches_with_no_merge_ga.log",
+   "written_at": "2026-12-12T22:55:00.195Z",
+   "session_id": "6736b397-50f4-4b8b-ae8c-fd9cfbf0801a",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-385R_fac_385_s_kept_branch_lands_with_its_third_prediction_corrected_as_an.log",
+   "written_at": "2026-12-12T23:07:26.278Z",
+   "session_id": "b1f4d573-dfd9-4676-b9b0-5f67ed05d4ad",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-233_filing_b155487f_is_answered_an_earlier_launch_s_part_counts_as_landed.log",
+   "written_at": "2026-12-12T23:13:39.434Z",
+   "session_id": "855cdbdf-263e-4e0b-b47a-66134c08337e",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-385_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T23:37:22.408Z",
+   "session_id": "4ff5ecf4-ab24-4ad8-9ebb-8efb862d9db2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.07,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-385_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-12T23:37:27.711Z",
+   "session_id": "4ff5ecf4-ab24-4ad8-9ebb-8efb862d9db2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.08,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-399_the_lesson_huddle_check_unrunnable_gets_its_disposition_a_filing_to_se.log",
+   "written_at": "2026-12-12T23:38:18.459Z",
+   "session_id": "daa24e2e-d485-4fbb-94bf-ced2842de342",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.08,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-12T23:49:18.198Z",
+   "session_id": "529cd302-992b-4798-abd0-37afcdf9f264",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.08,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_OODA-386_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-13T00:00:14.725Z",
+   "session_id": "620b16f7-14d9-4e79-8840-0b9bb908e155",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.08,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-391_a_queue_s_wait_leaves_out_the_time_its_dispatcher_s_own_order_held_it.log",
+   "written_at": "2026-12-13T00:02:30.362Z",
+   "session_id": "28ab7213-63eb-4514-b8df-acef27127e70",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.08,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_FAC-391_a_queue_s_wait_leaves_out_the_time_its_dispatcher_s_own_order_held_it.log",
+   "written_at": "2026-12-13T00:17:17.514Z",
+   "session_id": "28ab7213-63eb-4514-b8df-acef27127e70",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.09,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-13T00:22:46.969Z",
+   "session_id": "529cd302-992b-4798-abd0-37afcdf9f264",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.09,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-12_SQ-214_a_short_titled_copy_is_checked_by_its_authors_and_a_retracted_work_has_its_own_disposition.log",
+   "written_at": "2026-12-13T01:22:47.288Z",
+   "session_id": "529cd302-992b-4798-abd0-37afcdf9f264",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager.log",
+   "written_at": "2026-12-13T02:35:32.309Z",
+   "session_id": "c4499f04-93ea-40e1-a1bc-ad5382b6a3e5",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-234_filing_016af7fe_is_answered_seldons_two_plans_are_written_in_the_form_factorys_plan_reader_takes.log",
+   "written_at": "2026-12-13T02:35:44.401Z",
+   "session_id": "c368d921-e6eb-42b6-b777-31ffbb9d4eca",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-13_OODA-387_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-13T02:46:54.568Z",
+   "session_id": "41ff7767-e629-4aca-a13d-dcae9733e53e",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T02:47:58.433Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T02:48:06.122Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.1,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-13_OODA-387_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-13T02:48:08.493Z",
+   "session_id": "41ff7767-e629-4aca-a13d-dcae9733e53e",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T02:50:20.142Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager.ooda.log",
+   "written_at": "2026-12-13T02:52:40.189Z",
+   "session_id": "98232b11-2cfa-4e89-83ed-27aa332b6a3c",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register_once_the_served_release_validates_kind_lesson.log",
+   "written_at": "2026-12-13T02:54:44.437Z",
+   "session_id": "7aaff9ff-bf3e-46f7-8c3f-baf5dcc1cc2a",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.log",
+   "written_at": "2026-12-13T02:54:55.867Z",
+   "session_id": "bf9409cd-5ba6-481d-8b4f-303f080fe1e2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T02:56:18.381Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-13_SQ-215_an_admission_takes_the_graph_s_write_lock_a_commit_counts_only_its_own.log",
+   "written_at": "2026-12-13T02:57:30.596Z",
+   "session_id": "1bb51e34-fa52-4c12-b26f-4036200d4701",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.11,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-13_SQ-215_an_admission_takes_the_graph_s_write_lock_a_commit_counts_only_its_own.log",
+   "written_at": "2026-12-13T02:58:14.606Z",
+   "session_id": "1bb51e34-fa52-4c12-b26f-4036200d4701",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T02:58:41.774Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.log",
+   "written_at": "2026-12-13T02:59:10.395Z",
+   "session_id": "bf9409cd-5ba6-481d-8b4f-303f080fe1e2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:01:28.026Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:02:53.034Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:03:30.127Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.12,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:07:17.750Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-13_SQ-215_an_admission_takes_the_graph_s_write_lock_a_commit_counts_only_its_own.log",
+   "written_at": "2026-12-13T03:07:23.117Z",
+   "session_id": "1bb51e34-fa52-4c12-b26f-4036200d4701",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:07:29.827Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:08:45.847Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-025_why_not_landed_regate_red_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:09:05.371Z",
+   "session_id": "7e5d74e8-d694-4b17-ab5f-3240b10934ed",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.log",
+   "written_at": "2026-12-13T03:09:58.760Z",
+   "session_id": "bf9409cd-5ba6-481d-8b4f-303f080fe1e2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:15:20.233Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.13,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "squiddy",
+   "file": "logs/dispatch/2026-12-13_SQ-215_an_admission_takes_the_graph_s_write_lock_a_commit_counts_only_its_own.log",
+   "written_at": "2026-12-13T03:19:16.292Z",
+   "session_id": "1bb51e34-fa52-4c12-b26f-4036200d4701",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:20:02.664Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.log",
+   "written_at": "2026-12-13T03:20:15.920Z",
+   "session_id": "bf9409cd-5ba6-481d-8b4f-303f080fe1e2",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:21:51.407Z",
+   "session_id": "ccb6de2a-e2f1-4315-9055-7b66b2309b48",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.16,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-13_OODA-388_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-13T03:29:09.212Z",
+   "session_id": "0b365ad1-6ae2-4ee0-8491-601719c04441",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-236_a_task_that_depends_on_a_seldon_change_is_launched_on_a_release_that_h.log",
+   "written_at": "2026-12-13T03:30:08.153Z",
+   "session_id": "5073c78b-7ec1-432e-b049-89c079925721",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-026_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:36:07.410Z",
+   "session_id": "ae568bb6-dd27-49c9-8e0d-9d2441cf3b60",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.14,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.16,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-13_SEL-236_a_task_that_depends_on_a_seldon_change_is_launched_on_a_release_that_h.log",
+   "written_at": "2026-12-13T03:39:31.749Z",
+   "session_id": "5073c78b-7ec1-432e-b049-89c079925721",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-026_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:39:33.125Z",
+   "session_id": "ae568bb6-dd27-49c9-8e0d-9d2441cf3b60",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.16,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-13_OODA-388_the_coordinators_check_in_found_8_changes_that_need_judgment.log",
+   "written_at": "2026-12-13T03:39:57.235Z",
+   "session_id": "0b365ad1-6ae2-4ee0-8491-601719c04441",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "seldon",
+   "file": "logs/dispatch/2026-12-10_SEL-227_seam_9_eligibility_takes_its_git_reads_as_facts_from_the_pass_its_seco.ooda.log",
+   "written_at": "2026-12-13T03:40:48.216Z",
+   "session_id": "c812c07c-2f4b-492b-a7f7-eea059f200b8",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-026_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:43:53.159Z",
+   "session_id": "ae568bb6-dd27-49c9-8e0d-9d2441cf3b60",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.17,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-026_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:54:52.332Z",
+   "session_id": "ae568bb6-dd27-49c9-8e0d-9d2441cf3b60",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.15,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.18,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "factory",
+   "file": "logs/dispatch/2026-12-12_DIAG-026_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.log",
+   "written_at": "2026-12-13T03:58:10.778Z",
+   "session_id": "ae568bb6-dd27-49c9-8e0d-9d2441cf3b60",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.16,
+     "resetsAt": 1797645600
+    },
+    "seven_day_overage_included": {
+     "status": "allowed",
+     "utilization": 0.18,
+     "resetsAt": 1797645600
+    }
+   }
+  },
+  {
+   "repo": "critical-thinking-ai",
+   "file": "logs/dispatch/2026-12-13_CTAI-106_the_pages_order_renders_the_licence_list_and_a_test_holds_the_order_ag.log",
+   "written_at": "2026-12-13T03:58:53.829Z",
+   "session_id": "cefe49bd-fa19-4325-88d8-9d4e05a5283d",
+   "status": "allowed",
+   "type": "seven_day",
+   "resetsAt": 1797645600,
+   "utilization": null,
+   "windows": {
+    "seven_day": {
+     "status": "allowed",
+     "utilization": 0.16,
+     "resetsAt": 1797645600
+    }
+   }
+  }
+ ]
+}
