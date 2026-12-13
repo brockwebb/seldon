@@ -52,6 +52,16 @@ what it is about); the task's own files are excluded.
 **Records.** `recall_listed` (registration: the hits, the arms, the notes) and `recall_used` (the
 RESULT's line, at `cc complete` or at the dispatcher's merge). Both are audit-only events: the
 chart reads them, nothing projects them.
+
+**The context manager's thin caller (SEL-246; factory DN-029 section 2 and task 4; AD-036 ADDENDUM 31 as amended).**
+New selection is factory's context manager's, a unit seldon calls and never imports: `recall.context_command` names
+it, run once per launch with JSON in (`task_file`, `moment`, `repository`, `session_log_dir`) and JSON out
+(`sections`, each `heading`, `lines` and `source_ids`; `reader_command`; the `index` and `pushes` paths), on the
+pattern of `dispatch.gate_command`. `context_launch` runs it, `context_block` prints its sections after the Recall
+block, the dispatcher places its `reader_command` as a `PostToolUseFailure` hook and, after the session, folds its
+push file into one `recall_pushed` record (`fold_pushes`). A key that is unset, or a command that fails or prints what
+is not that shape, gives no section and no hook and is recorded in `dispatch_launched`'s `context` field: a recorded
+absence, never a fallback.
 """
 from __future__ import annotations
 
@@ -70,6 +80,21 @@ from seldon.core.events import store_path as _store_path
 #: Event types this module writes. Audit-only (`seldon.core.sync`): no graph node is projected.
 EVENT_LISTED = "recall_listed"
 EVENT_USED = "recall_used"
+#: SEL-246: after a session whose launch placed the context manager's reader, what the reader pushed and failed to read.
+EVENT_PUSHED = "recall_pushed"
+
+#: SEL-246 (DN-029 section 2): the `recall:` keys naming the context manager's command and how long a launch waits on it.
+CONTEXT_COMMAND_KEY = "context_command"
+CONTEXT_TIMEOUT_KEY = "context_timeout_s"
+#: What `dispatch_launched.context.context_command` says when the repository's own block sets no command.
+CONTEXT_UNSET = "unset"
+#: The one moment this caller asks for (DN-029 section 4; the failed call is the reader's, the edit is not built).
+CONTEXT_MOMENT = "launch"
+#: The per-launch directory, `<dispatch.log_dir>/context/<child session id>/`, that the unit writes its index and its
+#: reader writes its push file into: one per launch, so two sessions never share a push file and a fold reads one launch.
+CONTEXT_LOG_SUBDIR = "context"
+#: How much of the command's first stderr line, and of an unreadable push-file line, is recorded.
+CONTEXT_STDERR_CHARS = 500
 
 #: The RESULT line Part B requires. A task registered with a `recall_listed` record owes it.
 USED_LINE_RE = re.compile(r"^[ \t>*-]*\**Recall used\**\s*:\**\s*(?P<value>.*)$", re.IGNORECASE | re.MULTILINE)
