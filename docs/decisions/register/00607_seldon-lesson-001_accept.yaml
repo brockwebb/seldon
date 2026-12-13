@@ -1,3 +1,4 @@
+seq: 607
 event: accept
 id: seldon:LESSON-001
 date: '2026-12-12'
@@ -31,3 +32,5 @@ applies_to:
 - error:too complex to verify
 written_by: seldon decision 0.1.0
 provisional_id: 84e67b013b8f360cda340ce532c67686683fe862f9c3c1d2bd9a38c4d0c6eed9
+prev_hash: 2db2458dabd8a36348bfb8e5a4b89c4909d93f239d12fb072d60bfe17e28e030
+record_hash: 2b1e6d0bb87b1b5287c6b3f7758cce5fe193e9854f4c3c5fed3f7002276a1533

@@ -1,3 +1,4 @@
+seq: 608
 event: accept
 id: seldon:LESSON-002
 date: '2026-12-12'
@@ -31,3 +32,5 @@ applies_to:
 - error:check_needs_shell
 written_by: seldon decision 0.1.0
 provisional_id: 2fdb74359dfe569a42e7655bc9ba12aefefe7b124a256de4d51047d88a9ea539
+prev_hash: 2b1e6d0bb87b1b5287c6b3f7758cce5fe193e9854f4c3c5fed3f7002276a1533
+record_hash: 44418f0002104a42aa9caf8c6baa961f052ba23481c7d35c1ba67f9e997c2212
