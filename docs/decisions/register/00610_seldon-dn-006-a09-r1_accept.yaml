@@ -1,3 +1,4 @@
+seq: 610
 event: accept
 id: seldon:DN-006-A09-R1
 date: '2026-12-13'
@@ -32,3 +33,5 @@ consumer:
 - tests/test_a_candidate_held_by_its_predecessor_is_named.py
 written_by: seldon decision 0.1.0
 provisional_id: 2b366abbce0ee647d044746a7b11bab71698bbf1c42d6ccb3f2ac7ee7d0432ca
+prev_hash: b2695744c6425af6d46f2f7968a7c90715b17b16e1411aa847ba548fe45d19bf
+record_hash: d84e18fc5f2c41c125b0998ca29791ca377f64e03d3eaa6b504ca42db1e3d5f9
