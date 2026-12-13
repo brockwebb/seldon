@@ -233,3 +233,20 @@ The full table is `docs/evidence/diag010/evidence.md` section 6. Its lines that 
   test that a redrive by hand goes ahead of the recorded reset. In any shell:
 
   `cd /Users/brock/GitHub/factory && seldon dispatch redrive d0733a11`
+
+## Checks
+
+Run from this worktree on commit `b339c76d`, which holds the evidence and this file, 2026-12-13T03:20Z:
+
+- `sh -c "ls cc_tasks/*DIAG-010_*_RESULT.md"`: exit 0, this file.
+- `sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."`:
+  exit 0. The branch changes only `docs/evidence/diag010/` and this file.
+- `coordinator_tick.py verify-diag ... --home seldon --root /Users/brock/GitHub/factory`: "2 new task(s): OK"
+  (SEL-237 900k, FAC-407 500k; FAC-391 and FAC-397 each "filed by another session: not counted"), and
+  "1 cc_tasks/ file(s) changed: OK" (this file).
+
+No test suite was run: the branch holds no code.
+
+## Spend
+
+261,609 tokens at Part A's `part_complete` record (wall 1,227 s) against an estimate of 450k: 58 percent.
