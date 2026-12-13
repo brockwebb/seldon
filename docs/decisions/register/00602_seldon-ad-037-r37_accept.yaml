@@ -1,3 +1,4 @@
+seq: 602
 event: accept
 id: seldon:AD-037-R37
 date: '2026-12-12'
@@ -36,3 +37,5 @@ consumer:
 - tests/test_a_task_runs_on_a_release_that_holds_its_change.py
 written_by: seldon decision 0.1.0
 provisional_id: 37a24921517ff1f13966b744cdbcd261303874fbaeffaa5b5d04e8f9f9bad66a
+prev_hash: 537899f14e2641e4007636a381e158a849176b310d9d091386ffd500196468d1
+record_hash: 3e9b5c95a84d0d6b8a37c7aec6d8443608c6ff20a38ed8ebdbb358b3bd2d2f7a
