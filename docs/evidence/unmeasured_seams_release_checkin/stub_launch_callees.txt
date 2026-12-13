@@ -1,0 +1,77 @@
+   Random listing order was used
+   List reduced from 14665 to 1 due to restriction <'_config_readable_again'>
+
+Function                                                                                                                       called...
+                                                                                                                                   ncalls  tottime  cumtime
+seldon/commands/dispatch.py:1541(_config_readable_again)  ->       1    0.000    0.025  seldon/core/dispatch.py:1652(config_path)
+                                                                                                                                        1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:719(__truediv__)
+                                                                                                                                        1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:731(parent)
+                                                                                                                                        1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:886(is_file)
+
+
+   Random listing order was used
+   List reduced from 14665 to 1 due to restriction <'_release_step'>
+
+Function                                                                                                              called...
+                                                                                                                          ncalls  tottime  cumtime
+seldon/commands/dispatch.py:1425(_release_step)  ->       1    0.000    0.000  seldon/core/dispatch.py:1652(config_path)
+                                                                                                                               1    0.000    0.000  seldon/release.py:134(running)
+                                                                                                                               1    0.000    0.000  seldon/release.py:145(source_checkout)
+                                                                                                                               1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:519(__eq__)
+                                                                                                                               1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:719(__truediv__)
+                                                                                                                               1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:731(parent)
+                                                                                                                               2    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:1157(__init__)
+                                                                                                                               2    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:1164(__new__)
+                                                                                                                               2    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:1228(resolve)
+                                                                                                                               1    0.000    0.000  <frozen _collections_abc>:804(get)
+                                                                                                                               1    0.000    0.000  <frozen importlib._bootstrap>:1390(_handle_fromlist)
+
+
+   Random listing order was used
+   List reduced from 14665 to 1 due to restriction <'_release_trial'>
+
+Function                                                                                                               called...
+                                                                                                                           ncalls  tottime  cumtime
+seldon/commands/dispatch.py:1556(_release_trial)  ->       1    0.000    0.000  seldon/commands/release.py:311(trial_if_due)
+                                                                                                                                1    0.000    0.000  seldon/release.py:102(home)
+                                                                                                                                1    0.000    0.000  seldon/release.py:145(source_checkout)
+                                                                                                                                3    0.000    0.002  <frozen importlib._bootstrap>:1390(_handle_fromlist)
+                                                                                                                                1    0.000    0.000  {built-in method now}
+
+
+   Random listing order was used
+   List reduced from 14665 to 1 due to restriction <'ensure_installed'>
+
+Function                                                                                                         called...
+                                                                                                                     ncalls  tottime  cumtime
+seldon/core/hooks.py:489(ensure_installed)  ->       1    0.000    0.022  seldon/core/hooks.py:203(toplevel)
+                                                                                                                          1    0.000    0.000  seldon/core/hooks.py:224(hook_file)
+                                                                                                                          1    0.000    0.219  seldon/core/hooks.py:385(status)
+                                                                                                                          1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:886(is_file)
+                                                                                                                          1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:1157(__init__)
+                                                                                                                          1    0.000    0.000  /opt/anaconda3/lib/python3.12/pathlib.py:1164(__new__)
+
+
+
+tree_state callers (cProfile of test_a_clean_task_is_claimed_launched_and_finished alone):
+  <- dispatch.py:859 _record_own_lines n=3 cum=0.200
+  <- dispatch.py:974 _push n=2 cum=0.141
+  <- dispatch_worktree.py:985 _commit_shared n=1 cum=0.050
+  <- dispatch_worktree.py:2328 _merge n=1 cum=0.050
+  <- dispatch.py:941 _record_journals n=1 cum=0.048
+  <- dispatch.py:696 _reconcile n=1 cum=0.046
+  <- dispatch.py:2445 _pass n=1 cum=0.046
+
+Neo4j session.run callers:
+  <- testdb.py:234 drop_database n=2 cum=0.622
+  <- testdb.py:214 create_database n=1 cum=0.610
+  <- docs.py:24 run_docs_check n=27 cum=0.146
+  <- session.py:36 get_briefing_data n=6 cum=0.068
+  <- graph.py:14 create_artifact n=1 cum=0.066
+  <- testdb.py:270 existing_databases n=1 cum=0.062
+  <- dispatch.py:133 _tasks n=1 cum=0.035
+  <- graph.py:37 update_artifact n=3 cum=0.030
+
+lark.Lark.__init__ callers (one-time import of rfc3987_syntax, in the call phase of a one-test process):
+  make_syntax_validator n=38 cum=1.51 from rfc3987_syntax/syntax_helpers.py
+

@@ -1,0 +1,36 @@
+profile total (max cumulative) 11.43 s
+waiting on children (subprocess.py, tottime of _wait/_communicate etc.):
+     2.45 s cum  calls=112  communicate
+     2.45 s cum  calls=112  _communicate
+     1.41 s cum  calls=338  wait
+     1.41 s cum  calls=338  _wait
+tottime: select/poll 2.41  waitpid 0.00  posix.read 0.51  fork_exec 0.47  time.sleep 1.65  socket (Neo4j bolt) 1.90
+entry points (inclusive):
+  project:    0.95 s  calls=    1  project (test_dispatch_launch.py:64)
+  install:    0.30 s  calls=    1  install (hooks.py:299)
+  install_commit_gate:    0.30 s  calls=    1  install_commit_gate (dispatch_scaffold.py:48)
+  clean_test_db:    0.01 s  calls=    2  clean_test_db (conftest.py:223)
+  create_artifact:    0.07 s  calls=    1  create_artifact (artifacts.py:194)
+  _register:    0.07 s  calls=    1  _register (test_dispatch_launch.py:152)
+  dispatch_once:    8.07 s  calls=    1  dispatch_once (dispatch.py:1229)
+  _pass:    7.58 s  calls=    1  _pass (dispatch.py:2445)
+  _controls_gate:    0.02 s  calls=    1  _controls_gate (dispatch.py:4461)
+  try_limits:    0.02 s  calls=    1  try_limits (controls.py:1476)
+  _launch_inplace:    6.85 s  calls=    1  _launch_inplace (dispatch.py:2696)
+  _run:    8.07 s  calls=    1  _run (test_dispatch_launch.py:161)
+  _reconcile:    0.18 s  calls=    1  _reconcile (dispatch.py:696)
+  evaluate_queue:    0.33 s  calls=    1  evaluate_queue (dispatch.py:256)
+  evaluate:    0.20 s  calls=    1  evaluate (dispatch.py:3459)
+  static_checks:    0.01 s  calls=    1  static_checks (dispatch.py:1841)
+  parse_network:    0.00 s  calls=    1  parse_network (dispatch.py:1748)
+  load_dispatch_config:    0.02 s  calls=    7  load_dispatch_config (dispatch.py:1207)
+  append_events:    0.01 s  calls=    9  append_events (events.py:275)
+  read_events:    0.01 s  calls=   36  read_events (events.py:664)
+  tree_state:    0.58 s  calls=   10  tree_state (dispatch.py:2023)
+  is_tracked:    0.09 s  calls=    2  is_tracked (dispatch.py:2681)
+  worktree_state:    0.04 s  calls=    1  worktree_state (dispatch.py:3036)
+  disk_state:    0.04 s  calls=    1  disk_state (dispatch.py:3193)
+  finish_session:    1.63 s  calls=    1  finish_session (dispatch_worktree.py:1283)
+  _merge:    1.54 s  calls=    1  _merge (dispatch_worktree.py:2328)
+  advance_stuck:    0.00 s  calls=    1  advance_stuck (dispatch.py:2642)
+  _stuck:    0.00 s  calls=    1  _stuck (dispatch.py:3167)

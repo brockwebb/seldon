@@ -1,0 +1,18 @@
+test_sel043_environment_window run1 2026-12-13T07:13:51Z load_before=16.38 load_after=13.67 | 21 passed in 41.29s
+test_sel161_a_release_is_promoted_after_the_consumers_gate run1 2026-12-13T07:14:34Z load_before=13.67 load_after=14.58 | 14 passed in 22.97s
+test_sel054_identity_and_controls run1 2026-12-13T07:14:58Z load_before=14.58 load_after=13.49 | 21 passed in 250.41s (0:04:10)
+test_hooks run1 2026-12-13T07:19:11Z load_before=13.49 load_after=13.21 | 23 passed in 63.68s (0:01:03)
+test_sel043_environment_window run2 2026-12-13T07:20:16Z load_before=13.21 load_after=12.36 | 21 passed in 40.95s
+test_sel161_a_release_is_promoted_after_the_consumers_gate run2 2026-12-13T07:20:58Z load_before=12.36 load_after=11.70 | 14 passed in 23.88s
+test_sel054_identity_and_controls run2 2026-12-13T07:21:24Z load_before=11.70 load_after=14.70 | 21 passed in 240.25s (0:04:00)
+test_hooks run2 2026-12-13T07:25:26Z load_before=14.70 load_after=10.12 | 23 passed in 58.77s
+test_sel043_environment_window run3 2026-12-13T07:26:26Z load_before=10.12 load_after=9.82 | 21 passed in 40.74s
+test_sel161_a_release_is_promoted_after_the_consumers_gate run3 2026-12-13T07:27:08Z load_before=9.82 load_after=9.45 | 14 passed in 23.91s
+test_sel054_identity_and_controls run3 2026-12-13T07:27:34Z load_before=9.45 load_after=11.58 | 21 passed in 243.61s (0:04:03)
+test_hooks run3 2026-12-13T07:31:39Z load_before=11.58 load_after=9.75 | 23 passed in 60.21s (0:01:00)
+test_sel176_an_unreadable_config_value_does_not_stop_promotion run1 2026-12-13T07:51:25Z load_before=7.21 load_after=6.62 | 9 passed in 15.68s
+test_sel127_release_pass run1 2026-12-13T07:51:42Z load_before=6.62 load_after=5.87 | 14 passed in 25.61s
+test_sel176_an_unreadable_config_value_does_not_stop_promotion run2 2026-12-13T07:52:09Z load_before=5.87 load_after=5.68 | 9 passed in 15.53s
+test_sel127_release_pass run2 2026-12-13T07:52:25Z load_before=5.68 load_after=6.94 | 14 passed in 26.02s
+test_sel176_an_unreadable_config_value_does_not_stop_promotion run3 2026-12-13T07:52:53Z load_before=6.94 load_after=6.06 | 9 passed in 15.59s
+test_sel127_release_pass run3 2026-12-13T07:53:10Z load_before=6.06 load_after=5.09 | 14 passed in 26.13s
