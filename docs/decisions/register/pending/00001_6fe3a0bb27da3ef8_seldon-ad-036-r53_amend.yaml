@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R53
+date: '2026-12-13'
+decided_by: cc:34ab2540
+operator_stated: false
+receipts:
+- '/Users/brock/GitHub/factory/docs/design/2026-12-10_DN-029_the_context_manager_is_a_factory_unit_operation.md: section 2, The thin caller'
+- '/Users/brock/GitHub/factory/cc_tasks/2026-12-13_FAC-426_the_context_manager_s_first_build_the_unit_s_script_and_configuration_RESULT.md: For the check-in, W4 needs'
+- cc_tasks/2026-12-13_SEL-246_the_context_managers_thin_callers_in_seldon.md
+reason: 'SEL-246 builds DN-029 task 4, the thin callers ADDENDUM 31''s amendment 31.1 named; this states what was built: the key, the unset and failed records, the hook placement and recall_pushed. No new design document (the task''s step 7).'
+amendment:
+  clause: seldon's dispatcher places the reader and calls the unit through one configured command (recall.context_command)
+  text: 'seldon''s dispatcher calls the unit once per launch through recall.context_command, a key read from the launching repository''s own recall: block and never inherited through a ref:, with recall.context_timeout_s beside it, JSON in (task file, moment launch, repository, the launch''s own directory <dispatch.log_dir>/context/<child session id>/) and JSON out (sections, reader_command, index, pushes); the launch prompt prints the unit''s sections after the Recall block, each heading then its lines in the unit''s order; dispatch_launched records context: the command, its exit and the source ids printed, or context_command: unset when the key is unset, or the exit (none for a command that could not start or timed out) and the first line of stderr when it failed or printed what is not that shape, in which case no section and no hook are placed and the launch goes on with nothing in their place; the unit''s reader_command is placed verbatim as a PostToolUseFailure command hook only when the launch returned one; after the session the dispatcher folds the launch''s push file into one recall_pushed record (task id, child session id, the lessons pushed with their times and event, the reader''s failure lines by kind), a missing push file being zero pushes (SEL-246; factory DN-029 section 2 and task 4; AD-036 ADDENDUM 31 as amended).'
+written_by: seldon decision 0.1.0
+provisional_id: 6fe3a0bb27da3ef80fcbae59f318c7488754fc84b8d35e5925ec4caea6d359db

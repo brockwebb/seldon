@@ -1,0 +1,33 @@
+event: accept
+id: seldon:LESSON-004
+date: '2026-12-13'
+decided_by: cc:34ab2540
+operator_stated: false
+receipts:
+- '/Users/brock/GitHub/factory/docs/evidence/dn029_hook_events/table.md:26 (FAC-420, CLI 2.1.346: the guard''s PostToolUseFailure error reads ''... Refusing to run it - a worktree-isolated session''s git commands must stay in its own worktree. Run the equivalent there, without that path.'')'
+- seldon:LESSON-001
+reason: 'SEL-246 step 8: seldon:LESSON-001 is keyed error:too complex to verify, which FAC-420 found no longer occurs on CLI 2.1.346, so the context manager''s PostToolUseFailure reader would never push it. This successor keeps LESSON-001''s statement and source and is keyed on a 42-character span of the guard''s current error text (above the unit''s min_error_chars 16), from FAC-420''s table, guard_cd_and row, and runs/guard_cd_and/hook_log.jsonl.'
+kind: lesson
+status: accepted
+statement: 'In a session launched in a git worktree, the Claude Code CLI''s worktree isolation refuses a Bash command it cannot verify stays inside the worktree, with the text ''too complex to verify'': a compound command naming git, a heredoc (even one whose body only mentions git), a ''cd ... &&'' chain, and a path outside the worktree in a chain. It refused 3,998 calls in 1,086 of 1,177 dispatched sessions from 2026-11-24 to 2026-12-07, and 77% of the sessions refused once were refused again. The forms that run: edit and create files with the Edit or Write tool; one plain git command per call; compound shell written to a /tmp script with the Write tool and run as one plain command.'
+source:
+  path: docs/evidence/sel185/demand.md
+  lines:
+  - 85
+  - 87
+  sha256: 7522ecddaafd00d808046be20278ce7f92e6d001aadc0157d6d42c2b34b76d17
+  text: |2-
+      - What the record holds and neither push carries is the **specific workaround for the shape just refused**: write the
+        edit with the Edit tool; put compound or git-naming shell into a `/tmp` script run as one plain command; no
+        heredoc, no `cd … &&`, no `/Users/…/GitHub` path in a chain.
+scope:
+- seldon
+rationale:
+  path: docs/evidence/sel185/demand.md
+consumer:
+- factory:scripts/context_manager.py
+applies_to:
+- session
+- error:git commands must stay in its own worktree
+written_by: seldon decision 0.1.0
+provisional_id: cb4cc7f96e3ec227ba1dffc914f69ff508d280e5bfc6704e2be70da56d3ec084

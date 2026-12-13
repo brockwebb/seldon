@@ -1,0 +1,11 @@
+event: supersede
+id: seldon:LESSON-001
+date: '2026-12-13'
+decided_by: cc:34ab2540
+operator_stated: false
+receipts:
+- /Users/brock/GitHub/factory/docs/evidence/dn029_hook_events/table.md:26
+reason: 'SEL-246 step 8: its key, error:too complex to verify, no longer occurs on CLI 2.1.346 (factory FAC-420, docs/evidence/dn029_hook_events/table.md), so it would never be pushed at a failure; seldon:LESSON-004 carries the same statement and source keyed on the guard''s current text.'
+superseded_by: seldon:LESSON-004
+written_by: seldon decision 0.1.0
+provisional_id: 675110fba48adf64c95b5f96dbd38b5108cbdec038144e0fbdb6ed8fc4bab803
