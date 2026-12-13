@@ -1,0 +1,1 @@
+{"pid": 96366, "worker": "main", "stats": {"discarded": {"n": 2, "s": 0.0635}, "status": {"n": 19, "s": 0.6032}, "tree_state:_reconcile": {"n": 1, "s": 0.063}, "tree_state:_record_own_lines": {"n": 1, "s": 0.0577}}}

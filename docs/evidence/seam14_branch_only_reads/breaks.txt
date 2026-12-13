@@ -1,0 +1,35 @@
+# SEL-245 Part B: hand-made breaks, each applied alone to the branch at 2001114d and reverted
+# (sel163/seeds.md holds no seed in the changed functions; S04 is in core/dispatch.py but in read_stuck_state, which this seam does not touch)
+
+## B1: current_branch drops the strip (a wrong answer in every state)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+E       AssertionError: assert 'main\n' == 'main'
+E       AssertionError: STUCK: 501b3ee0 refused as dirty_tree for 1 consecutive passes since 2026-12-13T09:57:11.816587Z; dirty: seldon_events.jsonl
+E       assert ('dispatch_launched' in ['artifact_created', 'dispatch_stuck'])
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_the_branch_alone_equals_tree_states_branch_in_every_state
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_a_launching_pass_asks_no_status_for_a_branch_only_site
+2 failed, 1 passed in 6.22s
+
+## B2: _push asks tree_state again for its branch (one site back on the status read)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+E           AssertionError: _push ran a git status it discards
+E           assert [('--no-optio...--porcelain')] == []
+E       AssertionError: git status run for a branch-only site and discarded: ['_push', '_push']
+E       assert ['_push', '_push'] == []
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_six_sites_keep_their_wrong_branch_outcome_and_run_no_status
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_a_launching_pass_asks_no_status_for_a_branch_only_site
+2 failed, 1 passed in 15.58s
+
+## B3: _merge asks tree_state again for its branch
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+E       AssertionError: git status run for a branch-only site and discarded: ['_merge']
+E       assert ['_merge'] == []
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_a_launching_pass_asks_no_status_for_a_branch_only_site
+1 failed, 2 passed in 15.68s
+
+## B4: commit_journal_append asks tree_state again for its branch
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+E           AssertionError: commit_journal_append ran a git status it discards
+E           assert [('--no-optio...--porcelain')] == []
+FAILED tests/test_seam14_branch_only_sites_read_the_branch_alone.py::test_six_sites_keep_their_wrong_branch_outcome_and_run_no_status
+1 failed, 2 passed in 15.69s

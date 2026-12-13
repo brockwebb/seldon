@@ -34,7 +34,7 @@ no size in this plan, so their `Size` is `-`.
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s). Refuted, not built: task cec24359 (5.73 s, under 10 s) | W11 | - | SEL-240 | plan |
 | W13 | The parts SEL-183 did not measure (release and promotion, the check-in, ensure_installed, the launch pass) are measured and ordered, or the plan ends. Measured: task 98a44881, release (8.2 s alone) and the check-in (5 to 6 s alone) refuted; ensure_installed (about 220 gate s) and the discarded status reads (about 147 gate s) added as W14 and W15 | W12 | - | SEL-242 | added by OODA-393 from SEL-240's RESULT |
 | W14 | Seam 13: the commit gate's `ensure_installed` answered by a stand-in in whole-pass tests not about the hooks (port: hooks), about 220 gate s. Landed as the one-call `git config` read, no stand-in: task 9b9efa73 (11 git calls a pass to 5, 0.19 s to 0.09 s; about 108 gate s net, estimated) | W13 | - | SEL-243 | added by SEL-242 from SEL-242's RESULT |
-| W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s | W14 | - | SEL-245 | added by SEL-242 from SEL-242's RESULT |
+| W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s. Landed as `D.current_branch`: task f37eb715 (9 status calls a launching pass removed, 22.8 ms a site; about 107 gate s net, estimated) | W14 | - | SEL-245 | added by SEL-242 from SEL-242's RESULT |
 
 ## How the order was set
 
@@ -293,6 +293,16 @@ Two candidates are above the bound and are ordered below as items 13 and 14.
   - **Hypothesis.** A saving of **88 to 280 gate test-seconds** (median 147), and about nine fewer `git status` calls
     in a stub launching pass.
   - **Refuted if** the saving measured in the gate JUnit is under 50 test-seconds, or if any test's outcome differs.
+  - **Landed (SEL-245, measured; `docs/evidence/seam14_branch_only_reads/prediction.md`, `before_after.md`).** Built
+    as written. `D.current_branch` is `tree_state`'s own first git call (`_branch_read`, which `tree_state` now calls),
+    and the seven sites ask it; `tree_state` and its `dirty` readers are unchanged. Part A re-measured the base: 136
+    discarded status calls in `test_dispatch_launch.py` alone (3.56 to 3.83 s; SEL-242 had 3.21 s), 567 calls and
+    28.89 s (2.15 % of 1,341 test-s) in the eleven-file share sample, and 9 in one stub launching pass. Predicted 137
+    gate s (81 to 259). Found: every discarded call removed (357 to 221 status calls in the launch file, 1,443 to 876
+    in the share sample); 22.8 ms saved a site, interleaved (43.6 to 20.9 ms). The files' wall seconds did not resolve
+    the saving under load (the launch file's base spread is 11 s). No test's outcome differs (0 of 377 across ten
+    files and the share sample). Suite, **estimated**: **137 gate test-seconds (81 to 259)**, about **107 net** of the
+    seam's own test (~30 gate s). The merge gate's JUnit is the measurement.
 
 ## What the plan predicts in total
 
@@ -304,4 +314,5 @@ its 1,500 to 3,200 is replaced by an estimated 1,214 to 2,496, from a measured p
 has landed (SEL-187): its 1,700 to 1,900 is replaced by an estimated 240 to 750, because `make_project` builds 522
 projects, not about 1,360. Item 3 has landed (SEL-192). It was not in the total; it adds an estimated 3.8 % of the
 five files, about 44 test-seconds there. Item 13 has landed (SEL-243) as the one-call read: an estimated 119 gate test-seconds,
-about 108 net of its contract test.
+about 108 net of its contract test. Item 14 has landed (SEL-245): an estimated 137 gate test-seconds, about 107 net of
+its test. With it, every item the plan holds has landed or been refuted; no item is left ready.

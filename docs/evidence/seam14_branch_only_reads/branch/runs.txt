@@ -1,0 +1,12 @@
+test_sel073_part_b run1 2026-12-13T10:02:56Z load_before=12.16 load_after=11.23 | 21 passed in 11.07s
+test_sel096_event_ref run1 2026-12-13T10:03:09Z load_before=11.23 load_after=10.57 | 21 passed in 17.57s
+test_sel023_filing_kind_hand_dispatch_file_and_push run1 2026-12-13T10:03:28Z load_before=10.57 load_after=12.11 | 40 passed in 38.64s
+test_sel042_stopped_session_never_merges run1 2026-12-13T10:04:08Z load_before=12.11 load_after=12.60 | 11 passed in 53.09s
+test_registration_no_c7_warning_for_sealed_store run1 2026-12-13T10:05:04Z load_before=12.60 load_after=12.85 | 3 passed in 10.42s
+test_sel022_standing_pre_lease_refusals run1 2026-12-13T10:05:16Z load_before=12.85 load_after=13.04 | 6 passed in 20.98s
+test_dispatch_own_record run1 2026-12-13T10:05:39Z load_before=13.04 load_after=9.90 | 14 passed in 119.17s (0:01:59)
+test_dispatch_c7_reasons run1 2026-12-13T10:07:40Z load_before=9.90 load_after=9.75 | 8 passed in 2.77s
+test_dispatch_launch run1 2026-12-13T10:07:44Z load_before=9.75 load_after=8.15 | 33 passed in 149.18s (0:02:29)
+test_dispatch_launch run2 2026-12-13T10:10:15Z load_before=8.15 load_after=9.03 | 33 passed in 151.52s (0:02:31)
+test_dispatch_launch run3 2026-12-13T10:12:48Z load_before=9.03 load_after=8.38 | 33 passed in 147.18s (0:02:27)
+test_seam14_branch_only_sites_read_the_branch_alone run1 2026-12-13T10:19:07Z load_before=15.79 load_after=13.29 | 3 passed in 16.14s

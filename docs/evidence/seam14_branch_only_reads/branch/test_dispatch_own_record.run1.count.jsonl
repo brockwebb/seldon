@@ -1,0 +1,1 @@
+{"pid": 12196, "worker": "main", "stats": {"status": {"n": 88, "s": 2.5339}, "tree_state:_pass": {"n": 32, "s": 1.7487}, "tree_state:test_a_finished_dispatch_leaves_the_event_store_clean": {"n": 1, "s": 0.0521}}}

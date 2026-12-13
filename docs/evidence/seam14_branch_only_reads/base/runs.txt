@@ -1,3 +1,11 @@
 test_dispatch_launch run1 2026-12-13T09:42:20Z load_before=8.12 load_after=10.07 | 33 passed in 148.09s (0:02:28)
 test_dispatch_launch run2 2026-12-13T09:44:50Z load_before=10.07 load_after=7.24 | 33 passed in 139.73s (0:02:19)
 test_dispatch_launch run3 2026-12-13T09:47:12Z load_before=7.24 load_after=8.52 | 33 passed in 136.71s (0:02:16)
+test_sel073_part_b run1 2026-12-13T09:58:24Z load_before=8.51 load_after=8.89 | 21 passed in 12.23s
+test_sel096_event_ref run1 2026-12-13T09:58:38Z load_before=8.89 load_after=9.31 | 21 passed in 20.16s
+test_sel023_filing_kind_hand_dispatch_file_and_push run1 2026-12-13T09:59:00Z load_before=9.31 load_after=10.17 | 40 passed in 38.07s
+test_sel042_stopped_session_never_merges run1 2026-12-13T09:59:39Z load_before=10.17 load_after=8.90 | 11 passed in 42.46s
+test_registration_no_c7_warning_for_sealed_store run1 2026-12-13T10:00:23Z load_before=8.90 load_after=8.71 | 3 passed in 8.49s
+test_sel022_standing_pre_lease_refusals run1 2026-12-13T10:00:34Z load_before=8.71 load_after=7.71 | 6 passed in 16.49s
+test_dispatch_own_record run1 2026-12-13T10:00:51Z load_before=7.71 load_after=12.61 | 14 passed in 119.03s (0:01:59)
+test_dispatch_c7_reasons run1 2026-12-13T10:02:52Z load_before=12.61 load_after=12.16 | 8 passed in 2.83s

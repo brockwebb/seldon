@@ -1,0 +1,1 @@
+{"pid": 61005, "worker": "main", "stats": {"status": {"n": 24, "s": 0.6883}, "tree_state:_pass": {"n": 1, "s": 0.053}, "tree_state:same": {"n": 5, "s": 0.2619}, "tree_state:test_the_branch_alone_equals_tree_states_branch_in_every_state": {"n": 2, "s": 0.1041}}}
