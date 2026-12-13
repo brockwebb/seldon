@@ -1,0 +1,30 @@
+0.24s call     tests/test_dispatch_launch.py::test_disabled_writes_no_event_and_launches_nothing
+1 passed in 4.39s
+0.36s call     tests/test_dispatch_launch.py::test_a_stop_file_is_observed_once_per_appearance
+1 passed in 3.94s
+2.96s call     tests/test_dispatch_launch.py::test_a_held_lease_is_refused_once_per_acquisition_and_not_once_per_pass
+1 passed in 7.06s
+0.62s call     tests/test_dispatch_launch.py::test_the_refusal_names_the_acquisition_it_is_about
+1 passed in 4.31s
+2.10s call     tests/test_dispatch_launch.py::test_a_second_acquisition_is_refused_again_because_the_condition_changed
+1 passed in 5.69s
+0.18s call     tests/test_dispatch_launch.py::test_disabled_writes_no_event_and_launches_nothing
+1 passed in 4.06s
+0.27s call     tests/test_dispatch_launch.py::test_a_stop_file_is_observed_once_per_appearance
+1 passed in 3.72s
+2.78s call     tests/test_dispatch_launch.py::test_a_held_lease_is_refused_once_per_acquisition_and_not_once_per_pass
+1 passed in 6.27s
+0.67s call     tests/test_dispatch_launch.py::test_the_refusal_names_the_acquisition_it_is_about
+1 passed in 4.44s
+2.05s call     tests/test_dispatch_launch.py::test_a_second_acquisition_is_refused_again_because_the_condition_changed
+1 passed in 5.70s
+0.19s call     tests/test_dispatch_launch.py::test_disabled_writes_no_event_and_launches_nothing
+1 passed in 3.75s
+0.26s call     tests/test_dispatch_launch.py::test_a_stop_file_is_observed_once_per_appearance
+1 passed in 3.77s
+2.80s call     tests/test_dispatch_launch.py::test_a_held_lease_is_refused_once_per_acquisition_and_not_once_per_pass
+1 passed in 6.36s
+0.57s call     tests/test_dispatch_launch.py::test_the_refusal_names_the_acquisition_it_is_about
+1 passed in 3.97s
+1.95s call     tests/test_dispatch_launch.py::test_a_second_acquisition_is_refused_again_because_the_condition_changed
+1 passed in 5.38s
