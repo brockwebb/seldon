@@ -1,3 +1,4 @@
+seq: 604
 event: accept
 id: seldon:AD-038-R57
 date: '2026-12-12'
@@ -35,3 +36,5 @@ consumer:
 - tests/test_one_stop_file_stops_every_dispatcher.py
 written_by: seldon decision 0.1.0
 provisional_id: eadc79238e22565643132a732004ea138dcc6e98120bc96a072b056c58de36f2
+prev_hash: dbe4525df23408c4d7cd84b890c77d7ed0f32bfedcc66bf1082019167bc077a3
+record_hash: 3b985710109c0c25ed01192b90da0f69ebf9e51c485439b9d9e9a04bfc252663

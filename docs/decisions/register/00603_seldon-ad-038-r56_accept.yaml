@@ -1,3 +1,4 @@
+seq: 603
 event: accept
 id: seldon:AD-038-R56
 date: '2026-12-12'
@@ -45,3 +46,5 @@ consumer:
 - tests/test_a_usage_limit_hold_is_tried_and_retired.py
 written_by: seldon decision 0.1.0
 provisional_id: 75063323d3fe18b99de692b255c506856fd9b53724b567fbe9f0a8e8aad4457d
+prev_hash: 3e9b5c95a84d0d6b8a37c7aec6d8443608c6ff20a38ed8ebdbb358b3bd2d2f7a
+record_hash: dbe4525df23408c4d7cd84b890c77d7ed0f32bfedcc66bf1082019167bc077a3
