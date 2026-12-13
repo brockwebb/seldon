@@ -1,0 +1,30 @@
+6.70s call     tests/test_dispatch_launch.py::test_an_untracked_addendum_beside_a_registered_task_is_committed_with_it
+1 passed in 10.44s
+2.26s call     tests/test_dispatch_launch.py::test_the_dispatcher_commits_nothing_else_that_is_lying_in_the_checkout
+1 passed in 6.75s
+0.84s call     tests/test_dispatch_launch.py::test_a_registered_file_that_is_already_tracked_is_not_committed_again
+1 passed in 5.32s
+1.54s call     tests/test_dispatch_launch.py::test_the_dispatcher_does_not_commit_into_a_checkout_a_claim_is_in_flight_in
+1 passed in 6.02s
+5.41s call     tests/test_dispatch_launch.py::test_a_record_is_not_committed_while_a_claim_is_in_flight
+1 passed in 9.73s
+7.22s call     tests/test_dispatch_launch.py::test_an_untracked_addendum_beside_a_registered_task_is_committed_with_it
+1 passed in 11.55s
+2.67s call     tests/test_dispatch_launch.py::test_the_dispatcher_commits_nothing_else_that_is_lying_in_the_checkout
+1 passed in 7.77s
+1.36s call     tests/test_dispatch_launch.py::test_a_registered_file_that_is_already_tracked_is_not_committed_again
+1 passed in 6.35s
+1.74s call     tests/test_dispatch_launch.py::test_the_dispatcher_does_not_commit_into_a_checkout_a_claim_is_in_flight_in
+1 passed in 6.33s
+5.42s call     tests/test_dispatch_launch.py::test_a_record_is_not_committed_while_a_claim_is_in_flight
+1 passed in 10.16s
+7.60s call     tests/test_dispatch_launch.py::test_an_untracked_addendum_beside_a_registered_task_is_committed_with_it
+1 passed in 12.35s
+2.61s call     tests/test_dispatch_launch.py::test_the_dispatcher_commits_nothing_else_that_is_lying_in_the_checkout
+1 passed in 7.57s
+1.20s call     tests/test_dispatch_launch.py::test_a_registered_file_that_is_already_tracked_is_not_committed_again
+1 passed in 6.24s
+1.47s call     tests/test_dispatch_launch.py::test_the_dispatcher_does_not_commit_into_a_checkout_a_claim_is_in_flight_in
+1 passed in 6.42s
+4.32s call     tests/test_dispatch_launch.py::test_a_record_is_not_committed_while_a_claim_is_in_flight
+1 passed in 8.86s
