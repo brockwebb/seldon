@@ -293,18 +293,41 @@ def test_the_finish_writes_the_recall_pushed_record(tmp_path, monkeypatch):
 
 # ============================================================================ end to end, one real dispatch pass
 
+#: The parallel mode's project block and task header (`tests/test_sel097_writes_edge_dispatch.py`'s), so the launch runs
+#: through `_start_claimed` and a supervisor process that reads the context from the worktree lease.
+PARALLEL = {"max_parallel": 3, "gate_command": "true", "resources": {"neo4j": {"paths": []}},
+            "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
+NONEXCL = "**Exclusive:** no\n**Touches:** out/ctx/\n"
+#: How long the parallel case waits for its supervisor to finish the task and release its lease.
+SETTLE_S = 90
+
+
+def _settled(p, driver, name):
+    from tests.dispatch_scaffold import task_states
+    leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
+    return task_states(driver).get(name) not in ("in_progress", None) and not any(x["held"] for x in leases)
+
+
 @pytest.mark.usefixtures("neo4j_available")
-def test_one_launch_prints_the_sections_places_the_reader_records_and_folds(tmp_path, neo4j_driver, monkeypatch):
+@pytest.mark.parametrize("mode", ["serial", "parallel"])
+def test_one_launch_prints_the_sections_places_the_reader_records_and_folds(tmp_path, neo4j_driver, monkeypatch,
+                                                                          mode):
+    import time
     from seldon.commands.dispatch import dispatch_group
+    from seldon.core import qc
     from seldon.core.events import read_events
     from seldon.domain.loader import load_domain_config
     from tests.dispatch_scaffold import (RESEARCH_YAML, SELDON_REPO, add_task, git, make_project, register,
-                                         run_cli, write_stub)
+                                         run_cli, task_states, write_stub)
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join(
         [str(SELDON_REPO)] + [x for x in os.environ.get("PYTHONPATH", "").split(os.pathsep) if x]))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    # Stands in for an accepted parallel opt-in naming the scaffold project, as the parallel dispatch tests do.
+    monkeypatch.setattr(qc, "parallel_opted_in", lambda project_dir, config: True)
     dc = load_domain_config(RESEARCH_YAML)
-    p = make_project(tmp_path)
-    add_task(p, "T-ctx")
+    p = make_project(tmp_path, dispatch_extra=PARALLEL if mode == "parallel" else None)
+    add_task(p, "T-ctx", NONEXCL if mode == "parallel" else "")
     tid = register(p, neo4j_driver, dc, "T-ctx", "2026-12-13T01:00:00Z")
     stand_in = _stand_in(tmp_path, pushes=json.dumps(PUSH) + "\n")
     conf = yaml.safe_load((p / "seldon.yaml").read_text())
@@ -315,12 +338,22 @@ def test_one_launch_prints_the_sections_places_the_reader_records_and_folds(tmp_
     write_stub(p, {"T-ctx": {}})
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
+    if mode == "parallel":
+        deadline = time.monotonic() + SETTLE_S
+        while not _settled(p, neo4j_driver, "T-ctx") and time.monotonic() < deadline:
+            time.sleep(0.25)
+        sup = p / "logs" / "dispatch" / "T-ctx.supervisor.log"
+        assert _settled(p, neo4j_driver, "T-ctx"), (task_states(neo4j_driver),
+                                                    sup.read_text() if sup.exists() else "(no supervisor log)")
     events = read_events(p)
     launched = [e["payload"] for e in events if e["event_type"] == D.EVENT_LAUNCHED]
     assert len(launched) == 1, res.output
     rec = launched[0]["context"]
     assert rec["context_command"] == stand_in and rec["exit"] == 0
     assert rec["source_ids"] == ["seldon:LESSON-004", "seldon:LESSON-002", "factory:LESSON-009"]
+    # One call per launch: the stand-in writes its request into the per-launch directory once.
+    ctx_dirs = list((p / "logs" / "dispatch" / RC.CONTEXT_LOG_SUBDIR).iterdir())
+    assert [d.name for d in ctx_dirs] == [launched[0]["child_session_id"]]
     log = (p / "logs" / "dispatch" / "T-ctx.log").read_text()
     assert HEADING_A in log and LINES_B[0] in log
     assert "PostToolUseFailure" in log and "context_manager_reader.py" in log

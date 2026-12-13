@@ -2746,12 +2746,17 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     plan = W.resume_for(project_dir, chosen["task_id"])
     hook_limit = _stop_hook_limit(project_dir, cfg, rel)
     _emit_hook_limit(project_dir, session_id, chosen["task_id"], hook_limit)
-    cmd = _launch_cmd(cfg, W.resume_prompt(W.worktree_prompt(rel, project_dir, chosen["task_id"]), plan), spec,
-                      worktree=plan["name"] if plan else True,
-                      settings=_session_settings(project_dir, cfg, hook_limit))
     # The child's root session id, minted here and handed down through the environment, so a
-    # reader can join the session's `cc` events to this launch (decision 2).
+    # reader can join the session's `cc` events to this launch (decision 2). SEL-246: minted before the
+    # prompt, because the context manager's per-launch directory is named by it.
     child_session_id = str(uuid.uuid4())
+    from seldon.core import recall as RC
+    context = _context_for_launch(project_dir, config, cfg, rel, child_session_id)
+    cmd = _launch_cmd(cfg, W.resume_prompt(W.worktree_prompt(rel, project_dir, chosen["task_id"], context=context),
+                                           plan), spec,
+                      worktree=plan["name"] if plan else True,
+                      settings=_session_settings(project_dir, cfg, hook_limit,
+                                                 reader_command=RC.reader_argv(context)))
     # DISP-004R (AD-034-R12): the other repositories the Repo line says to push, with their HEADs before the session.
     push_repos = D.cross_repo_launch(project_dir, cfg, (project_dir / rel).read_text(encoding="utf-8",
                                                                                      errors="surrogateescape"))
@@ -2765,6 +2770,8 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            "command": " ".join(shlex.quote(p) for p in cmd),
            "permission_mode": cfg["permission_mode"], "launched_at": _now(),
            "mode": "worktree", "worktree": None, "branch": None, "worktree_named_by": "cli", "stem": stem,
+           # SEL-246: the context manager's call: its command (or `unset`), exit and the source ids it printed.
+           "context": RC.context_event_fields(context),
            **({"push_repos": push_repos} if push_repos else {}),
            **({"resume": plan} if plan else {}),
            **_station_fields(project_dir, cfg, chosen),
@@ -2779,7 +2786,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     # `worktree`, `branch` and `linked` are filled by `name_worktree` at the session's `init` record.
     extra = {"worktree_task": chosen["task_id"], "stem": stem, "source_file": rel, "worktree": None,
              "branch": None, "base": plan["base"] if plan else base, "child_session_id": child_session_id,
-             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan}
+             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context}
     click.echo(f"launching {chosen['task_id'][:8]} {rel} in a worktree the CLI names -> {log_rel}")
 
     # SEL-043 (AD-037-R17): while the session runs, this pass writes nothing to its primary checkout, so the lease says
@@ -3616,7 +3623,8 @@ def _emit_hook_limit(project_dir: Path, session_id, task_id: str, hook_limit: di
 EVENT_STOP_HOOK_LIMIT_RAISED = "stop_hook_limit_raised"
 
 
-def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = None) -> dict:
+def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = None,
+                      reader_command: list | None = None) -> dict:
     """The per-launch `--settings` every dispatched session gets (FRICTION-002), merged under the model lock's.
 
     * `worktree.baseRef: head`: the CLI enters the worktree the dispatcher cut from main's HEAD (which carries the
@@ -3628,6 +3636,10 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
     gate is the dispatcher's installed code and never the branch the session is editing. SEL-114 (AD-037-R26): a pass
     that runs a release names it on each line (`env PYTHONPATH=<release root> ...`), so a hook runs the release its
     session was launched with, not whatever the live checkout holds when the session stops.
+
+    SEL-246 (factory DN-029 task 4): when this launch's call to `recall.context_command` returned a `reader_command`
+    (`seldon.core.recall.reader_argv`), it is placed as a `PostToolUseFailure` command hook, the event factory's
+    FAC-420 found a failed call fires; the line is the unit's, verbatim. None places nothing.
     """
     from seldon import release as REL
     scfg = QS.load_stations_config(cfg)
@@ -3656,7 +3668,38 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
         # SEL-054 (AD-038-R43): the board's notices hook on every project's sessions, from the one launch line,
         # rather than in each repository's own settings. The command is the board's; seldon only places it.
         hooks["PostToolUse"] = [{"matcher": "*", "hooks": [{"type": "command", "command": notices}]}]
+    if reader_command:
+        hooks["PostToolUseFailure"] = [{"matcher": "*", "hooks": [{"type": "command",
+                                                                   "command": shlex.join(reader_command)}]}]
     return {"worktree": {"baseRef": "head"}, "hooks": hooks}
+
+
+def _context_for_launch(project_dir: Path, config: dict, cfg: dict, rel: str, child_session_id: str) -> dict:
+    """SEL-246 (factory DN-029 section 2, task 4): this launch's one call to `recall.context_command`.
+
+    The unit writes its index, and the session's reader its push file, in a directory of this launch's own under the
+    dispatch log directory (`<log_dir>/context/<child session id>/`). It never raises: an unset key, or a command that
+    fails, is the record `dispatch_launched.context` carries, and the session launches without the section. A failure
+    is said on stderr too, so the pass's own log shows it.
+    """
+    from seldon.core import qc as QC
+    from seldon.core import recall as RC
+    log_dir = D.config_path(project_dir, cfg["log_dir"]) / RC.CONTEXT_LOG_SUBDIR / child_session_id
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        block = (config or {}).get("recall")
+        ctx = {"context_command": (block.get(RC.CONTEXT_COMMAND_KEY) if isinstance(block, dict) else None)
+               or RC.CONTEXT_UNSET,
+               "exit": None, "error": f"the per-launch directory {log_dir} cannot be made: {exc}"}
+    else:
+        ctx = RC.context_launch(config, task_file=Path(project_dir) / rel,
+                                repository=QC.repository_name(Path(project_dir)), session_log_dir=log_dir,
+                                cwd=Path(project_dir))
+    if ctx.get("error"):
+        click.echo(f"context manager gave no section for {rel}: {ctx['error']}"
+                   + (f" ({ctx['stderr']})" if ctx.get("stderr") else ""), err=True)
+    return ctx
 
 
 def _release_fields() -> dict:

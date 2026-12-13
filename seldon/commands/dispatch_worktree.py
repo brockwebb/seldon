@@ -87,6 +87,9 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
                     # SEL-054 (AD-038-R40): a coordination-lane task, whose finish waits longer for the pass lease and
                     # whose merge refuses what its lane does not declare (R41).
                     "lane",
+                    # SEL-246: the launch's one call to the context manager (`S._context_for_launch`): the supervisor
+                    # prints its sections and places its reader from it, and the finish folds its push file.
+                    "context",
                     # SEL-114 (AD-037-R26): the release the launching pass ran, which the supervisor also runs.
                     "release")
 
@@ -156,12 +159,13 @@ CROSS_REPO_PUSH_REFUSED = "cross_repo_push_refused"
 MERGE_PROPERTY = "dispatch_merge"
 
 
-def worktree_prompt(rel: str, primary: Path, task_id: str | None = None) -> str:
+def worktree_prompt(rel: str, primary: Path, task_id: str | None = None, context: dict | None = None) -> str:
     """The launch prompt: the task's Recall block (RECALL-001, read from its `recall_listed` record, so the session
-    reads its history before CLAUDE.md), the protocol's dispatch line verbatim, then the worktree clause."""
+    reads its history before CLAUDE.md) and the context manager's sections from this launch's call (SEL-246,
+    `context`), the protocol's dispatch line verbatim, then the worktree clause."""
     from seldon.core import recall as RC
 
-    return (RC.task_prompt_block(primary, task_id)
+    return (RC.task_prompt_block(primary, task_id, context=context)
             + S.DISPATCH_LINE.format(rel=rel, stem=Path(rel).stem) + " "
             + WORKTREE_CLAUSE.format(primary=primary))
 
@@ -1070,9 +1074,13 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     plan = resume_for(project_dir, tid)
     hook_limit = S._stop_hook_limit(project_dir, cfg, rel)
     S._emit_hook_limit(project_dir, session_id, tid, hook_limit)
-    cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, tid), plan), spec,
+    # SEL-246: the context manager is called once per launch, here; the supervisor reads its answer from the lease.
+    from seldon.core import recall as RC
+    context = S._context_for_launch(project_dir, config, cfg, rel, child_session_id)
+    cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, tid, context=context), plan), spec,
                         worktree=plan["name"] if plan else True,
-                        settings=S._session_settings(project_dir, cfg, hook_limit))
+                        settings=S._session_settings(project_dir, cfg, hook_limit,
+                                                     reader_command=RC.reader_argv(context)))
     conc = chosen["concurrency"]
     # DISP-004R (AD-034-R12): the other repositories the Repo line says to push, with their HEADs before the session.
     push_repos = D.cross_repo_launch(project_dir, cfg, (project_dir / rel).read_text(encoding="utf-8",
@@ -1085,6 +1093,8 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              "log_path": log_rel, "command": " ".join(shlex.quote(p) for p in cmd),
              "permission_mode": cfg["permission_mode"], "launched_at": S._now(),
              "mode": "worktree", "worktree": None, "branch": None, "worktree_named_by": "cli", "stem": stem,
+             # SEL-246: the context manager's call: its command (or `unset`), exit and the source ids it printed.
+             "context": RC.context_event_fields(context),
              "touches": {"resources": conc["resources"], "paths": conc["paths"]}, **({"push_repos": push_repos} if push_repos else {}),
              **({"lane": True} if chosen.get("lane") else {}),
              **({"resume": plan} if plan else {}),
@@ -1096,7 +1106,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     # `worktree`, `branch` and `linked` are filled by the supervisor at the session's `init` (`name_worktree`).
     extra = {"worktree_task": tid, "stem": stem, "source_file": rel, "worktree": None,
              "branch": None, "base": plan["base"] if plan else base, "child_session_id": child_session_id,
-             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan,
+             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context,
              **({"lane": True} if chosen.get("lane") else {})}
     lease_path = D.worktree_lease_path(project_dir, cfg, stem)
     lease_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1214,9 +1224,13 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     spec = extra["model_spec"]
     plan = extra.get("resume")
     # SEL-095: the same Stop-hook limit `_start_claimed` recorded (recomputed; a raise was recorded there).
-    cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, task_id), plan), spec,
+    # SEL-246: the context manager's answer `_start_claimed` recorded, from the lease (never a second call).
+    from seldon.core import recall as RC
+    context = extra.get("context")
+    cmd = S._launch_cmd(cfg, resume_prompt(worktree_prompt(rel, project_dir, task_id, context=context), plan), spec,
                         worktree=plan["name"] if plan else True,
-                        settings=S._session_settings(project_dir, cfg, S._stop_hook_limit(project_dir, cfg, rel)))
+                        settings=S._session_settings(project_dir, cfg, S._stop_hook_limit(project_dir, cfg, rel),
+                                                     reader_command=RC.reader_argv(context)))
     started = time.monotonic()
     offset = S._log_offset(log_path)
     lease_path = D.worktree_lease_path(project_dir, cfg, stem)
@@ -1280,6 +1294,16 @@ def _merge_phased(project_dir: Path, cfg: dict, task_id: str, lease_cm):
     return phased
 
 
+def _fold_context(project_dir, session_id, task_id: str, extra: dict) -> None:
+    """SEL-246 (factory DN-029 task 4): the session has exited, so its push file is complete; fold it into one
+    `recall_pushed` record, ahead of whatever the finish decides. A launch that placed no reader records nothing here
+    (its `dispatch_launched.context` already says why)."""
+    from seldon.core import recall as RC
+    payload = RC.fold_pushes(extra.get("context"), task_id=task_id, child_session_id=extra.get("child_session_id"))
+    if payload is not None:
+        S._emit(project_dir, session_id, RC.EVENT_PUSHED, payload)
+
+
 def finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
                    code, wall, log_path, offset, spec, name=None, lease_cm=None) -> None:
     """A worktree session has exited: merge on green, or block and keep its worktree (AD-034-R5, R6).
@@ -1299,6 +1323,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     pending = extra.pop(NAMED_PENDING, None)
     if pending is not None:
         S._emit(project_dir, session_id, EVENT_WORKTREE_NAMED, pending)
+    _fold_context(project_dir, session_id, task_id, extra)
     if not extra.get("worktree"):
         # DISP-001R Part A: `_run` stopped watching before the CLI's `init`, or never watched (a supervisor started
         # by an older pass); the log still says which worktree the CLI made.

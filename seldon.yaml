@@ -1021,6 +1021,17 @@ recall:
   # them (factory's `portfolio.repositories`, the `prior_art.internal_roots_from` reference).
   audit:
     repositories_from: ../factory/seldon.yaml#portfolio.repositories
+  # SEL-246 (factory DN-029 section 2 and task 4; AD-036 ADDENDUM 31 as amended): factory's context manager, the unit
+  # that owns new selection, called once per launch with JSON in (task file, moment, repository, the launch's log
+  # directory) and JSON out (sections, the reader's hook line, the push file); seldon never imports it. Read from THIS
+  # block only: a repository whose `recall:` is a `ref:` to this one does not inherit it, its own key is filed by
+  # factory's check-in. Unset: no section, and `dispatch_launched.context` says `unset`. A failure: no section, the
+  # launch goes on, and the record says the exit and stderr's first line.
+  context_command: /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/context_manager.py launch
+  # Seconds a launch waits on it. Basis: FAC-426 measured 8.5 s reading all eight registers (factory
+  # docs/evidence/context_manager_first_build/runs.md), and SEL-246's hand run 8.6 s wall; 30 s is about 3.5 times
+  # that, for registers that grow and a loaded machine. Past it the launch goes on without the section, recorded.
+  context_timeout_s: 30
 
 # SEL-127 (AD-037-R27 as amended by its RESULT; REVIEW-011 F-06): after a promotion, seldon's pass removes every
 # release under $SELDON_RELEASES_HOME but `current`, `previous`, each release a live lease names in a registered

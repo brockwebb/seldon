@@ -977,13 +977,191 @@ def listed_ids(events: Iterable[dict], task_id: str) -> set:
             for h in (e["payload"].get("hits") or [])}
 
 
-def task_prompt_block(project_dir: Path, task_id: Optional[str]) -> str:
-    """The launch prompt's Recall block for a task, read from the event store (empty when none was recorded)."""
+def task_prompt_block(project_dir: Path, task_id: Optional[str], context: Optional[dict] = None) -> str:
+    """The launch prompt's Recall block for a task, read from the event store (empty when none was recorded), then
+    the context manager's sections from this launch's `context_launch` record (SEL-246; none when it gave none)."""
     from seldon.core.events import read_events
 
-    if not task_id:
-        return ""
-    return prompt_block(listed(read_events(Path(project_dir)), task_id))
+    recall_block = prompt_block(listed(read_events(Path(project_dir)), task_id)) if task_id else ""
+    return recall_block + context_block(context)
+
+
+# ================================================================ SEL-246: the context manager's thin caller
+
+def context_settings(config: dict) -> Optional[dict]:
+    """`{command, timeout_s}` from THIS repository's own `recall:` block, or None when it sets no command.
+
+    Read from the block as written, never through a `ref:` (`resolve_block`): DN-029 section 2 sets the command in each
+    repository's own seldon.yaml, and the request names the launching repository, so a block that references seldon's
+    does not start calling the unit until its own key is filed.
+
+    Raises:
+        RecallError: The command is not a string, or its timeout is missing or not a positive number.
+    """
+    block = (config or {}).get("recall")
+    if not isinstance(block, dict) or block.get(CONTEXT_COMMAND_KEY) in (None, ""):
+        return None
+    command = block[CONTEXT_COMMAND_KEY]
+    if not isinstance(command, str) or not command.strip():
+        raise RecallError(f"seldon.yaml recall.{CONTEXT_COMMAND_KEY} must be a command line (a string), "
+                          f"got {command!r}")
+    raw = block.get(CONTEXT_TIMEOUT_KEY)
+    try:
+        timeout_s = float(raw)
+    except (TypeError, ValueError):
+        timeout_s = 0.0
+    if isinstance(raw, bool) or timeout_s <= 0:
+        raise RecallError(f"seldon.yaml recall.{CONTEXT_TIMEOUT_KEY} must be a positive number of seconds beside "
+                          f"recall.{CONTEXT_COMMAND_KEY}, got {raw!r}")
+    return {"command": command, "timeout_s": timeout_s}
+
+
+def _first_line(text) -> Optional[str]:
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", errors="replace")
+    for ln in (text or "").splitlines():
+        if ln.strip():
+            return _clip(ln.strip(), CONTEXT_STDERR_CHARS)
+    return None
+
+
+def _str_list(v) -> bool:
+    return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+def _shape_error(out) -> Optional[str]:
+    """What is wrong with the unit's printed JSON against FAC-426's shape, or None when it is that shape."""
+    if not isinstance(out, dict):
+        return "the output is not a JSON object"
+    sections = out.get("sections")
+    if not isinstance(sections, list):
+        return "`sections` is not a list"
+    for i, s in enumerate(sections):
+        if not isinstance(s, dict) or not isinstance(s.get("heading"), str) or not s["heading"].strip():
+            return f"section {i} has no `heading`"
+        if not _str_list(s.get("lines")) or not _str_list(s.get("source_ids")):
+            return f"section {i}'s `lines` and `source_ids` must be lists of strings"
+    reader = out.get("reader_command")
+    if reader is not None:
+        if not _str_list(reader) or not reader or not all(reader):
+            return "`reader_command` is not a non-empty list of arguments"
+        if not isinstance(out.get("pushes"), str) or not out["pushes"]:
+            return "`reader_command` is given with no `pushes` path to fold after the session"
+    return None
+
+
+def context_launch(config: dict, *, task_file: Path, repository: str, session_log_dir: Path, cwd: Path) -> dict:
+    """Run `recall.context_command` once for a launch and return what the launch prints, places and records.
+
+    Unset: `{context_command: unset}`. Run: the command, its `exit`, `wall_s` and either the unit's `sections`,
+    `source_ids`, `reader_command`, `index` and `pushes`, or an `error` with the first line of its `stderr`. A command
+    that cannot start, times out, exits non-zero or prints what is not the unit's shape gives no section and no reader;
+    it never raises and never stops the launch (DN-029 section 1: a sensor, never a stop), and nothing falls back.
+    """
+    import json
+    import shlex
+    import subprocess
+    import time
+
+    try:
+        cs = context_settings(config)
+    except RecallError as exc:
+        return {"context_command": config["recall"].get(CONTEXT_COMMAND_KEY), "exit": None, "error": str(exc)}
+    if cs is None:
+        return {"context_command": CONTEXT_UNSET}
+    rec = {"context_command": cs["command"], "session_log_dir": str(session_log_dir)}
+    request = {"task_file": str(Path(task_file).resolve()), "moment": CONTEXT_MOMENT, "repository": repository,
+               "session_log_dir": str(session_log_dir)}
+    started = time.monotonic()
+    try:
+        r = subprocess.run(shlex.split(cs["command"]), input=json.dumps(request), capture_output=True, text=True,
+                           timeout=cs["timeout_s"], cwd=str(cwd))
+    except subprocess.TimeoutExpired as exc:
+        return {**rec, "exit": None, "wall_s": round(time.monotonic() - started, 3),
+                "error": f"timed out after {cs['timeout_s']:g} s (recall.{CONTEXT_TIMEOUT_KEY})",
+                "stderr": _first_line(exc.stderr)}
+    except (OSError, ValueError) as exc:
+        return {**rec, "exit": None, "error": f"could not start: {type(exc).__name__}: {exc}"}
+    rec.update(exit=r.returncode, wall_s=round(time.monotonic() - started, 3))
+    if r.returncode != 0:
+        return {**rec, "error": f"exited {r.returncode}", "stderr": _first_line(r.stderr)}
+    try:
+        out = json.loads(r.stdout)
+    except json.JSONDecodeError as exc:
+        return {**rec, "error": f"printed what is not the unit's JSON shape: not JSON ({exc})",
+                "stderr": _first_line(r.stderr)}
+    wrong = _shape_error(out)
+    if wrong:
+        return {**rec, "error": f"printed what is not the unit's JSON shape: {wrong}", "stderr": _first_line(r.stderr)}
+    sections = [{"heading": s["heading"], "lines": s["lines"], "source_ids": s["source_ids"]}
+                for s in out["sections"]]
+    return {**rec, "sections": sections, "source_ids": [i for s in sections for i in s["source_ids"]],
+            "reader_command": out.get("reader_command"), "index": out.get("index"), "pushes": out.get("pushes")}
+
+
+def context_event_fields(ctx: Optional[dict]) -> dict:
+    """What `dispatch_launched.context` records of a launch's call: everything but the sections' lines, which are the
+    prompt's (their ids are `source_ids`)."""
+    return {k: v for k, v in (ctx or {"context_command": CONTEXT_UNSET}).items() if k != "sections"}
+
+
+def context_block(ctx: Optional[dict]) -> str:
+    """The unit's sections as the launch prompt prints them, each heading then its lines, in the unit's order."""
+    out = []
+    for s in (ctx or {}).get("sections") or []:
+        out.append(s["heading"] + "\n" + "".join(f"  {ln}\n" for ln in s["lines"]) + "\n")
+    return "".join(out)
+
+
+def reader_argv(ctx: Optional[dict]) -> Optional[list]:
+    """The unit's `reader_command` when the launch returned one (a hook to place), else None."""
+    return list((ctx or {}).get("reader_command") or []) or None
+
+
+#: The push-file fields `recall_pushed` keeps of each push (FAC-426's reader writes them).
+PUSH_FIELDS = ("lesson_id", "at", "hook_event", "key", "session_id", "tool_name", "tool_use_id")
+#: The read-failure fields it keeps, grouped under the failure's `what`.
+FAILURE_FIELDS = ("at", "path", "detail", "hook_event", "session_id", "tool_use_id")
+
+
+def fold_pushes(ctx: Optional[dict], *, task_id: str, child_session_id: Optional[str]) -> Optional[dict]:
+    """The `recall_pushed` payload for a launch that placed the unit's reader, or None for one that placed none.
+
+    One record per session: the lessons pushed with their times and event, and the reader's failure lines by kind
+    (`what`). A push file that does not exist is zero pushes (the reader writes one only when it pushes or fails); a
+    line that is not a JSON object is kept as `push_line_unreadable`, an unreadable file as `push_file_unreadable`.
+    """
+    import json
+
+    if not reader_argv(ctx) or not (ctx or {}).get("pushes"):
+        return None
+    path = Path(ctx["pushes"])
+    lessons, failures = [], {}
+    present = path.is_file()
+    if present:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            failures.setdefault("push_file_unreadable", []).append({"path": str(path), "detail": str(exc)})
+            text = ""
+        for ln in text.splitlines():
+            if not ln.strip():
+                continue
+            try:
+                row = json.loads(ln)
+            except json.JSONDecodeError:
+                row = None
+            if not isinstance(row, dict):
+                failures.setdefault("push_line_unreadable", []).append({"line": _clip(ln, CONTEXT_STDERR_CHARS)})
+            elif row.get("record") == "push":
+                lessons.append({k: row.get(k) for k in PUSH_FIELDS})
+            elif row.get("record") == "read_failure":
+                failures.setdefault(str(row.get("what") or "unnamed"), []).append(
+                    {k: row.get(k) for k in FAILURE_FIELDS})
+            else:
+                failures.setdefault("unknown_record", []).append({"line": _clip(ln, CONTEXT_STDERR_CHARS)})
+    return {"task_id": task_id, "child_session_id": child_session_id, "pushes_file": str(path),
+            "pushes_file_present": present, "pushed": len(lessons), "lessons": lessons, "failures": failures}
 
 
 def record_listed(project_dir: Path, r: Recall, *, task_id: str, source_file: str, actor: str,
