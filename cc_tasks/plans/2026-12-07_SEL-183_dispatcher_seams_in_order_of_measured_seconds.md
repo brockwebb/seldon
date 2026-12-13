@@ -34,7 +34,7 @@ no size in this plan, so their `Size` is `-`.
 | W12 | Seam 12: the launch environment as `session_env(environ, allowlist, child_id, extra)` (about 33 s). Refuted, not built: task cec24359 (5.73 s, under 10 s) | W11 | - | SEL-240 | plan |
 | W13 | The parts SEL-183 did not measure (release and promotion, the check-in, ensure_installed, the launch pass) are measured and ordered, or the plan ends. Measured: task 98a44881, release (8.2 s alone) and the check-in (5 to 6 s alone) refuted; ensure_installed (about 220 gate s) and the discarded status reads (about 147 gate s) added as W14 and W15 | W12 | - | SEL-242 | added by OODA-393 from SEL-240's RESULT |
 | W14 | Seam 13: the commit gate's `ensure_installed` answered by a stand-in in whole-pass tests not about the hooks (port: hooks), about 220 gate s. Landed as the one-call `git config` read, no stand-in: task 9b9efa73 (11 git calls a pass to 5, 0.19 s to 0.09 s; about 108 gate s net, estimated) | W13 | - | SEL-243 | added by SEL-242 from SEL-242's RESULT |
-| W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s | W14 | - |  | added by SEL-242 from SEL-242's RESULT |
+| W15 | Seam 14: the seven branch-only `tree_state` sites ask the branch alone, not a `git status` they discard (port: workspace, second slice), about 147 gate s | W14 | - | SEL-245 | added by SEL-242 from SEL-242's RESULT |
 
 ## How the order was set
 
