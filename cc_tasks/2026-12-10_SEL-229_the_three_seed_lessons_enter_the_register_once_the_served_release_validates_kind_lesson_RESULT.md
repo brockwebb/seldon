@@ -6,6 +6,7 @@ file comes with them, no launch push is shown). Part A was done as ADDENDUM 01 a
 **Recall used:** none
 The hits (SEL-225, SEL-185, SEL-223's kept branch, SEL-114, AD-037-R27, MODEL-002, squiddy R-83, AD-032-FC-31)
 are the task's own citations or unrelated. The task and its addendum already named every input.
+**Spend:** 63,116 tokens at `part_complete` Part A (est. 0.2M), wall 145.8 s.
 **Commit:** `67c36e21` (records, `sources.md`, evidence).
 
 ## Part A
