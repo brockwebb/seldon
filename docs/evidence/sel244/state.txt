@@ -1,0 +1,17 @@
+# read 2026-12-13T09:08:04Z
+$ git -C factory merge-base --is-ancestor 71ba5461 main
+exit 0 (on main)
+$ launchctl list | grep factory-pages
+-	0	com.brock.factory-pages
+$ grep machine_reading factory/logs/factory_pages.log | tail -6
+machine_reading: read at 2026-12-13T08:29:19Z
+machine_reading: read at 2026-12-13T08:35:49Z
+machine_reading: read at 2026-12-13T08:42:16Z
+machine_reading: read at 2026-12-13T08:48:43Z
+machine_reading: read at 2026-12-13T08:55:10Z
+machine_reading: read at 2026-12-13T09:01:49Z
+$ git -C factory check-ignore -v state/machine_reading.jsonl
+.gitignore:91:state/machine_reading.jsonl	state/machine_reading.jsonl
+$ filing_state.py seldon-factory b36776b5 a9d3c552
+seldon-factory {'artifact_id': 'b36776b5-ba51-4858-b3db-c690a7ed39d7', 'state': 'completed', 'name': 'filing from seldon the file events process has grown to 22 and 24 gb o', 'closed_by_return': 'seldon:cc_tasks/2026-12-13_SEL-244_the_machine_s_largest_processes_and_its_swap_are_read_every_five_minut.md', 'closed_by_task': 'factory:a9d3c552-9403-4b8f-92cf-3f498cfa7644', 'answers_external': None}
+seldon-factory {'artifact_id': 'a9d3c552-9403-4b8f-92cf-3f498cfa7644', 'state': 'completed', 'name': 'FAC-403 the machine s largest processes and its swap are read every five minut', 'closed_by_return': None, 'closed_by_task': None, 'answers_external': 'factory:b36776b5-ba51-4858-b3db-c690a7ed39d7'}
