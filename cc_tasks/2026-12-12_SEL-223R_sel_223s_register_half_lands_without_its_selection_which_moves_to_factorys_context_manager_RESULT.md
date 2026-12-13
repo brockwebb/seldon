@@ -5,6 +5,7 @@
 **Recall used:** none
 The hits (SEL-222, SEL-223 and its kept branch, DN-003, RECALL-001, SEL-185, DESK-002, issue `14b31152`, AD-021)
 are the task's own citations or unrelated. The task file already named everything the work needed.
+**Spend:** 136,152 tokens at `part_complete` Part A (est. 0.5M), wall 504.3 s.
 **Commit:** `90c62baf` (code, tests, evidence, addendum, two amendment records).
 
 ## What landed (Part A)
