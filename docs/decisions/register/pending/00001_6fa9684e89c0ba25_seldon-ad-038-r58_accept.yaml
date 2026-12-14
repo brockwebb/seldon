@@ -1,0 +1,42 @@
+event: accept
+id: seldon:AD-038-R58
+date: '2026-12-13'
+decided_by: cc:00a9a9e9
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_29_a_session_the_usage_limit_cuts_off_after_work_is_interrupted.md
+- docs/evidence/usage_limit_after_work/before.md
+reason: 'SEL-252 answers factory filing bfd97bf0: squiddy SQ-214 (b7888994) was cut off by the weekly limit after 249 turns and finished session_failed, not redriven for 15 h, relaunched fresh away from 342 uncommitted lines; usage_limit.classify excluded a session that had worked'
+kind: decision
+status: accepted
+statement: A worktree session whose stream carries a `rejected` `rate_limit_event` with a reset time and no model turn after it, that exited non-zero, did not commit its RESULT, and had worked (a model turn in its stream, or a model served it), is finished `interrupted`, or `interrupted_thrice` as AD-034-R22 counts, unless the interruption reading excludes it (a station stopped it, or its Stop gate let it go); its interruption reading names the evidence `usage_limit` and its finish carries the refused limit as `usage_limit`; the refusal is recorded for every dispatcher on the machine as R54 records a refused launch; its automatic redrive waits for the limit as R56 times a `usage_limit` stop (its stated reset, or no record in force), not for SEL-040's probe; and its relaunch resumes the kept worktree, its tokens carried toward the cap, with the RESUMED clause naming the usage limit as the cause
+source:
+  path: docs/design/AD-038_ADDENDUM_29_a_session_the_usage_limit_cuts_off_after_work_is_interrupted.md
+  lines:
+  - 62
+  - 69
+  sha256: 08ac44d850d1c4f0445be2026828cd8a8257f364ff177ede40c545bb697bd6e0
+  text: |
+    - **AD-038-R58. A worktree session whose stream carries a `rejected` `rate_limit_event` with a reset time and no model turn after it, that exited non-zero, did not commit its RESULT, and had worked (a model turn in its stream, or a model served it), is finished `interrupted`, or `interrupted_thrice` as AD-034-R22 counts, unless the interruption reading excludes it (a station stopped it, or its Stop gate let it go); its interruption reading names the evidence `usage_limit` and its finish carries the refused limit as `usage_limit`; the refusal is recorded for every dispatcher on the machine as R54 records a refused launch; its automatic redrive waits for the limit as R56 times a `usage_limit` stop (its stated reset, or no record in force), not for SEL-040's probe; and its relaunch resumes the kept worktree, its tokens carried toward the cap, with the RESUMED clause naming the usage limit as the cause.**
+      The account refused the session's next turn. The session did not stop for its own reasons, so its stop is
+      classed with the network's, not counted as its own failure. The probe is not the signal here: the API's host
+      answers a TCP connect while the account refuses every turn, so a probed redrive would relaunch into the limit. "No
+      model turn after it" keeps out a session the limit refused once and then served again, which ended for some other
+      reason. A session that met the limit and then committed its RESULT, or exited 0, keeps its own finish (the regate
+      or the merge answers it). A launch that did no work stays R53's `usage_limit`: `classify` and
+      `classify_after_work` never both answer.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_29_a_session_the_usage_limit_cuts_off_after_work_is_interrupted.md
+  anchor: AD-038-R58
+consumer:
+- cc_tasks/2026-12-14_SEL-252_filing_bfd97bf0_is_answered_a_session_the_usage_limit_cuts_off_after_work_resumes.md
+- seldon/core/usage_limit.py
+- seldon/core/finish_rule.py
+- seldon/core/redrive.py
+- seldon/core/interruption.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_a_session_the_limit_cuts_off_after_work_resumes.py
+written_by: seldon decision 0.1.0
+provisional_id: 6fa9684e89c0ba25709595baa5d24fb7c55d4bceaa95ee4a4882fc16c79fd031

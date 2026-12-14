@@ -18,9 +18,22 @@ stream states the reset time, so no probe is needed.
 **What is read.** Only the stream's own records: the newest `rate_limit_event` whose `rate_limit_info.status` is
 `rejected` (never `overageStatus`, which reads `rejected` on every event of an account with overage disabled, an
 `allowed_warning` included) and whether any assistant record came from a model (one not marked `<synthetic>`). A
-session is a usage-limit stop only when the limit was refused, it exited non-zero, no model served it, it did no model
-turn and it committed no RESULT: a session that did work and then met the limit stopped for its own reasons too, and
-keeps the finish it had.
+session is a usage-limit stop (:func:`classify`) only when the limit was refused, it exited non-zero, no model served
+it, it did no model turn and it committed no RESULT.
+
+**SEL-252 (AD-038 ADDENDUM 29): a session the limit cuts off after it has worked is interrupted.** Such a session did
+not stop for its own reasons: the account refused its next turn. squiddy SQ-214's first session (2026-12-12, 249
+turns) ended on the same refused `rate_limit_event`, the CLI's 429 `usage_limit_reached` turn and `terminal_reason:
+api_error` as a refused launch, and, recorded `session_failed`, sat blocked 15 hours with 342 uncommitted lines in its
+kept tree (factory filing bfd97bf0). It is the 429 with `Retry-After` again, met mid-job: a job preempted mid-run is
+requeued and resumed, not failed (Slurm `--requeue`; Kubernetes' disruption condition, which SEL-040 follows). So
+:func:`classify_after_work` reads it: the limit was refused AFTER the session's last model turn (no model turn
+follows the refusal), it exited non-zero, it committed no RESULT, and it worked (a model turn, or a model served it).
+The finish records it `interrupted` with the refused limit beside the interruption reading
+(`finish_rule.classify_finish` 5b), the machine holds on it as on a refused launch, its redrive waits for the hold to
+end, not for the probe (`redrive.waits_for_usage_limit`), and the relaunch resumes the kept worktree
+(`interruption.resume_plan`), its tokens carried toward the cap (AD-034-R22). A session that met the limit and then
+committed its RESULT, or exited 0, keeps the finish it had.
 
 **Where the refusal is kept.** Every repository's dispatcher launches under the same account, so one refusal is a
 fact about all of them. It is recorded once per machine in :data:`RECORD_FILE`, in the parent of the model registry's
@@ -122,14 +135,16 @@ def _records(lines: list):
 def read_stream(lines: list) -> dict:
     """What a session's stream says about the account's limit.
 
-    Returns ``{rejected, worked}``: ``rejected`` is the newest refused `rate_limit_event` as
+    Returns ``{rejected, worked, refused_last}``: ``rejected`` is the newest refused `rate_limit_event` as
     ``{status, rate_limit_type, resets_at, resets_at_epoch, overage_status, written_at}`` (``resets_at`` ISO UTC,
-    None when the event names no `resetsAt`), or None; ``worked`` is True when any assistant record came from a model.
+    None when the event names no `resetsAt`), or None; ``worked`` is True when any assistant record came from a model;
+    ``refused_last`` (SEL-252) is True when that refusal comes after the stream's last model turn, so no turn was
+    served after it.
     """
-    rejected, worked = None, False
+    rejected, worked, refused_last = None, False, False
     for obj in _records(lines):
         if obj.get("type") == "assistant" and (obj.get("message") or {}).get("model") not in (None, "<synthetic>"):
-            worked = True
+            worked, refused_last = True, False
         if obj.get("type") != EVENT_RATE_LIMIT:
             continue
         info = obj.get("rate_limit_info") or {}
@@ -140,7 +155,8 @@ def read_stream(lines: list) -> dict:
         rejected = {"status": info.get("status"), "rate_limit_type": info.get("rateLimitType"),
                     "resets_at": _iso(epoch) if epoch is not None else None, "resets_at_epoch": epoch,
                     "overage_status": info.get("overageStatus"), "written_at": obj.get("written_at")}
-    return {"rejected": rejected, "worked": worked}
+        refused_last = True
+    return {"rejected": rejected, "worked": worked, "refused_last": refused_last}
 
 
 def classify(lines: list, *, exit_code, result_committed: bool, served) -> dict | None:
@@ -154,6 +170,25 @@ def classify(lines: list, *, exit_code, result_committed: bool, served) -> dict 
     reading = read_stream(lines)
     limit = reading["rejected"]
     if limit is None or reading["worked"] or not limit["resets_at"]:
+        return None
+    return limit
+
+
+def classify_after_work(lines: list, *, exit_code, result_committed: bool, served) -> dict | None:
+    """SEL-252 (AD-038 ADDENDUM 29): the refused limit that cut off a session which had worked, or None.
+
+    Returns the refused limit (`read_stream`'s ``rejected``) when the stream carries one with a reset time and no model
+    turn after it, the CLI exited non-zero, the RESULT is not committed, and the session worked: a model turn in the
+    stream, or a model served it (the receipt). A session that did no work is :func:`classify`'s, never this one's,
+    so the two never both answer. The finish records it `interrupted` (module docstring).
+    """
+    if exit_code == 0 or result_committed:
+        return None
+    reading = read_stream(lines)
+    limit = reading["rejected"]
+    if limit is None or not limit["resets_at"] or not reading["refused_last"]:
+        return None
+    if not (reading["worked"] or served):
         return None
     return limit
 

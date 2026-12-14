@@ -33,6 +33,11 @@ no dispatcher stop) is ambiguous: the operating system, an out-of-memory kill an
 ``host_slept`` beside it, it is classed ``interrupted``; without, the dispatcher cannot tell, and the finish is
 recorded as it always was (blocked for a person) with the ambiguity named in ``interruption.undecided``.
 
+SEL-252 (AD-038 ADDENDUM 29) adds a fourth cut-off this module does not read itself: the account's usage limit
+refusing the next turn of a session that had worked (`usage_limit.classify_after_work`). The finish rule marks this
+reading `interrupted` with the evidence ``usage_limit`` (`finish_rule.classify_finish` 5b), so it is resumed here like
+a transport cut-off, under the same exclusions below and the same count (AD-034-R22).
+
 Never interrupted: a session whose RESULT is committed (its work is done; the regate answers it, AD-034-R10), a task
 the graph shows terminal, a session the dispatcher or a station stopped, and a session its Stop gate let go
 (``no_progress`` or ``ceiling``): it ran to its gate and failed it.
@@ -339,7 +344,7 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
 
 #: Appended to the launch prompt of a resumed session. Protocol text, as `WORKTREE_CLAUSE` is.
 RESUME_CLAUSE = (
-    "RESUMED (AD-034-R21): this task's previous session was interrupted at {interrupted_at}: its transport failed "
+    "RESUMED (AD-034-R21): this task's previous session was interrupted at {interrupted_at}: {cause} "
     "({evidence}), not its work. This is resume {resumes} of at most " + str(MAX_RESUMES) + ". Its work is kept on "
     "branch `{branch}` in {worktree}; the last commit there is {last_commit} \"{last_subject}\". Continue from that "
     "commit: read `git log` and `git status` first, and do not redo committed work. Anything it left uncommitted is "
@@ -348,8 +353,15 @@ RESUME_CLAUSE = (
 )
 
 
+#: SEL-252: the clause's cause, by the evidence the finish recorded. The usage limit's evidence name is
+#: `usage_limit.USAGE_LIMIT` (pinned in the tests; this module does not import it at load).
+CAUSE_USAGE_LIMIT = "the account's usage limit refused its next turn"
+CAUSE_TRANSPORT = "its transport failed"
+
+
 def resume_clause(plan: dict) -> str:
-    return RESUME_CLAUSE.format(**{**plan, "evidence": ", ".join(plan["evidence"]) or "unrecorded",
+    cause = CAUSE_USAGE_LIMIT if "usage_limit" in (plan.get("evidence") or []) else CAUSE_TRANSPORT
+    return RESUME_CLAUSE.format(**{**plan, "cause": cause, "evidence": ", ".join(plan["evidence"]) or "unrecorded",
                                    "last_commit": (plan["last_commit"] or "none")[:12],
                                    "last_subject": plan["last_subject"] or ""})
 

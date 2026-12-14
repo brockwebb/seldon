@@ -1399,9 +1399,13 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         andon=lambda: launch_andon_stops(project_dir, task_id, child),
         usage_limit=lambda: UL.classify(_segment(log_path, offset), exit_code=code, result_committed=committed,
                                         served=receipt.get("served")),
+        limit_after_work=lambda: UL.classify_after_work(_segment(log_path, offset), exit_code=code,
+                                                        result_committed=committed, served=receipt.get("served")),
         interruption=lambda: _interruption_fact(project_dir, cfg, task_id, child, log_path, offset, code,
                                                 committed, gate))
-    if decision["outcome"] != FR.USAGE_LIMIT:
+    # SEL-252 (AD-038 ADDENDUM 29): an `interrupted` finish the limit cut off after work carries the refused limit too.
+    refused = decision["record"].get("usage_limit")
+    if refused is None:
         # SEL-237 (AD-038 ADDENDUM 28): a trial the session's inspector did not see served (it ended within one poll)
         # is read once more here; one that ended neither served nor refused is void. A refused trial is answered by
         # `_remember_usage_limit` below, which rewrites the record with its reading.
@@ -1424,10 +1428,11 @@ def finish_session(project_dir, config, driver, database, domain_config, session
             _merge(project_dir, config, driver, database, domain_config, session_id, cfg,
                    finish, name, extra, lease_cm=lease_cm)
             return
-        if decision["outcome"] == FR.USAGE_LIMIT:
+        if refused is not None:
             # SEL-155 (AD-038-R54): the refusal is recorded for every dispatcher on this machine, which holds its
-            # launches until the reset; the task itself is redriven at that reset (R53).
-            _remember_usage_limit(project_dir, task_id, extra, decision["record"]["usage_limit"], finish)
+            # launches until the reset; the task itself is redriven at that reset (R53). SEL-252: so is the refusal
+            # that cut off a session after work, whose finish is `interrupted`.
+            _remember_usage_limit(project_dir, task_id, extra, refused, finish)
         with lease_cm():
             _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
                              {**finish, **decision["record"]}, name, decision["outcome"])

@@ -16,7 +16,10 @@ task to `accepted`. The dispatcher redrives on its own in these cases:
   that ran its check in the wrong tree (AD-038-R4) or a database outage (R6's 59b2db84);
 - a session its transport cut off (`interrupted`, SEL-040, AD-034-R21), once the API's host answers a probe: the
   relaunch reopens the kept worktree (`seldon.core.interruption.resume_plan`). The finish caps it at two
-  (`interrupted_thrice`, which is not here, waits for a person);
+  (`interrupted_thrice`, which is not here, waits for a person). An `interrupted` finish that carries the refused
+  usage limit (SEL-252, AD-038 ADDENDUM 29: the account refused the next turn of a session that had worked) is timed
+  as a `usage_limit` stop below, not probed (:func:`waits_for_usage_limit`): the API's host answers a probe while the
+  account still refuses every turn;
 - a launch the account's usage limit refused (`usage_limit`, SEL-155, AD-038-R53), at or after the reset time the
   refusal stated (`resetsAt`, recorded on the finish as `usage_limit.resets_at`), or once the machine's usage-limit
   record is no longer in force (SEL-237, AD-038 ADDENDUM 28: a served trial or a hand retired it), whichever is
@@ -199,14 +202,26 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
             stop = answered_stop(events, b["id"])
             if stop is None or stop["reason"] not in AUTO_REDRIVE_REASONS or already_redriven(events, stop):
                 continue
-            if stop["reason"] in TIMED_REASONS and not _time_has_come(events, stop):
+            timed = stop["reason"] in TIMED_REASONS or waits_for_usage_limit(events, stop)
+            if timed and not _time_has_come(events, stop):
                 continue
-            if stop["reason"] in PROBED_REASONS and not _probe_answers(project_dir, events, b["id"], stop, probe,
-                                                                         session_id):
+            if not timed and stop["reason"] in PROBED_REASONS and not _probe_answers(
+                    project_dir, events, b["id"], stop, probe, session_id):
                 continue
             done.append(redrive(project_dir, driver, database, domain_config, b["id"], "dispatcher", session_id,
                                 events=events))
     return done + lift_satisfied_waits(project_dir, driver, database, domain_config, session_id)
+
+
+def waits_for_usage_limit(events: list, stop: dict) -> bool:
+    """SEL-252 (AD-038 ADDENDUM 29): is this stop a finish that carries a refused usage limit (`usage_limit` in its
+    payload), so its redrive is timed by the limit's hold (:func:`_time_has_come`) and not probed? True for an
+    `interrupted` finish the limit cut off after work; the `usage_limit` outcome is timed already (`TIMED_REASONS`)."""
+    from seldon.core import usage_limit as UL
+    if stop.get("event_type") != "dispatch_finished":
+        return False
+    fin = next((e for e in events if e.get("event_id") == stop["event_id"]), None)
+    return bool(((fin or {}).get("payload") or {}).get(UL.USAGE_LIMIT))
 
 
 def _time_has_come(events: list, stop: dict) -> bool:

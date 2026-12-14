@@ -16,6 +16,11 @@ The cascade, in its order (the first that holds decides):
 5. the andon was pulled on the launch: `session_stopped`, with its reasons (SEL-065, AD-037-R25);
 5a. the exit was not 0 and the account's usage limit refused the launch before any model turn: `usage_limit`, with
    the refused limit and its reset time, which the automatic redrive answers at that time (SEL-155, AD-038-R53);
+5b. the exit was not 0 and the account's usage limit refused the session's next turn after it had worked:
+   `interrupted` (or `interrupted_thrice`, as 6), its interruption reading naming `usage_limit` and the refused limit
+   beside it, so the redrive waits for the limit's hold and the relaunch resumes the kept worktree (SEL-252, AD-038
+   ADDENDUM 29). Not when the interruption reading excludes the session (a station stopped it, or its Stop gate let it
+   go): then the cascade goes on as before;
 6. the Stop gate did not pass or the exit was not 0, and the session was cut off by its transport: `interrupted`,
    or `interrupted_thrice` once two redrives came before it (SEL-040, AD-034-R21, R22);
 7. the Stop gate did not pass: `stop_gate_unpassed` (FRICTION-002 Part C);
@@ -28,11 +33,12 @@ The finish's step before the cascade, a CLI that exited before its first model t
 read from the log before any of these facts exist, and stays in `finish_session`.
 
 Rules only (AD-041-R1): nothing here touches git, a file, the graph, a child process or the clock, and the module
-imports only the standard library. **One departure, as SEL-196 made for `coverage_decision`:** four facts are
-readers, `hard_stops()`, `andon()`, `usage_limit()` and `interruption()`, asked only when the cascade reaches them,
-as the inline cascade read them. The first two each read the whole event store, `usage_limit()` reads the session's
-log, and `interruption()` stamps the finish's `ended_at` from the clock and reads the session's log; reading them
-first would add two store reads to every finish. The rule tests
+imports only the standard library. **One departure, as SEL-196 made for `coverage_decision`:** five facts are
+readers, `hard_stops()`, `andon()`, `usage_limit()`, `limit_after_work()` and `interruption()`, asked only when the
+cascade reaches them, as the inline cascade read them. The first two each read the whole event store, the two limit
+readers read the session's log, and `interruption()` stamps the finish's `ended_at` from the clock and reads the
+session's log; reading them first would add two store reads to every finish. `interruption()` is read at most once
+per finish (5b and 6 share its reading). The rule tests
 pass constants. The outcome names the rest of seldon also defines (`interruption.INTERRUPTED`,
 `usage_limit.USAGE_LIMIT`, `models.SUBSTITUTED`) are pinned equal in the tests, since this module may not import them.
 
@@ -90,7 +96,8 @@ def _interrupted(facts: dict, interruption: Callable[[], Tuple[dict, bool]]) -> 
 
 def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], andon: Callable[[], Iterable[dict]],
                     interruption: Callable[[], Tuple[dict, bool]],
-                    usage_limit: Optional[Callable[[], Optional[dict]]] = None) -> dict:
+                    usage_limit: Optional[Callable[[], Optional[dict]]] = None,
+                    limit_after_work: Optional[Callable[[], Optional[dict]]] = None) -> dict:
     """The outcome of a worktree session's finish: `{outcome, record}`, where `record` is what the finish record
     carries for that outcome beyond the facts (empty for most).
 
@@ -104,8 +111,18 @@ def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], an
     stops, oldest first; `interruption()` returns `(reading, worth_recording)`, the interruption reading and whether
     it says more than an ordinary failure (only then is it recorded); `usage_limit()` returns the refused limit
     (`usage_limit.classify`: its type and `resets_at`) of a launch the account refused before any model turn, or
-    None. It is asked only for a non-zero exit; a caller with no log to read passes none.
+    None. It is asked only for a non-zero exit; a caller with no log to read passes none. `limit_after_work()`
+    (SEL-252) returns the refused limit that cut off a session which had worked (`usage_limit.classify_after_work`),
+    or None; asked only for a non-zero exit, after `usage_limit()`, and likewise optional.
     """
+    read = interruption
+    seen: list = []
+
+    def interruption() -> Tuple[dict, bool]:
+        if not seen:
+            seen.append(read())
+        return seen[0]
+
     if facts["database_failed"]:
         return {"outcome": DATABASE_UNAVAILABLE, "record": {}}
     if facts["breaker"] and not facts["green"]:
@@ -128,6 +145,16 @@ def classify_finish(facts: dict, *, hard_stops: Callable[[], Iterable[dict]], an
         limit = usage_limit()
         if limit is not None:
             return {"outcome": USAGE_LIMIT, "record": {"failure": USAGE_LIMIT, "usage_limit": limit}}
+    if facts["exit_code"] != 0 and limit_after_work is not None:
+        # SEL-252 (AD-038 ADDENDUM 29): the account refused the next turn of a session that had worked. Its stop is
+        # the account's, as a transport cut-off is the network's (AD-034-R21), so it is resumed, not failed.
+        limit = limit_after_work()
+        if limit is not None:
+            reading, _worth = interruption()
+            if not reading.get("excluded"):
+                reading = {**reading, "interrupted": True,
+                           "evidence": [*reading.get("evidence", []), USAGE_LIMIT]}
+                return _interrupted_outcome(facts, {"interruption": reading, "usage_limit": limit})
     record: dict = {}
     if not facts["gate"]["passed"] or facts["exit_code"] != 0:
         reading, worth = interruption()
