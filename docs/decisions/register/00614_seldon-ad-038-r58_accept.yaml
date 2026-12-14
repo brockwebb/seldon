@@ -1,3 +1,4 @@
+seq: 614
 event: accept
 id: seldon:AD-038-R58
 date: '2026-12-13'
@@ -40,3 +41,5 @@ consumer:
 - tests/test_a_session_the_limit_cuts_off_after_work_resumes.py
 written_by: seldon decision 0.1.0
 provisional_id: 6fa9684e89c0ba25709595baa5d24fb7c55d4bceaa95ee4a4882fc16c79fd031
+prev_hash: 3af3abf041fa59f020726fc4bf0812f3403481d466a30a4c98104e76fd6ee4a2
+record_hash: 83e423299c7b9060ae136d026f5491dcc2b87a1428246d0909e7cc885710a536
