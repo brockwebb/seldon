@@ -1,3 +1,4 @@
+seq: 615
 event: accept
 id: seldon:AD-021-R1
 date: '2026-12-14'
@@ -41,3 +42,5 @@ consumer:
 - seldon.yaml
 written_by: seldon decision 0.1.0
 provisional_id: 0116f5cef23f4fd3ba042542b1220e7512d873c0259d9173f800bbfc560e4c28
+prev_hash: 83e423299c7b9060ae136d026f5491dcc2b87a1428246d0909e7cc885710a536
+record_hash: cb9cd8d62169a6a680da628b9018b891511fcf156f7b0bd5323572e6eaa23c0e
