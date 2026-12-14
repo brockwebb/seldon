@@ -82,7 +82,7 @@ DEFAULT_LISTING_BOUNDS: dict[str, int] = {
     "next_ready": 15,
     "chains": 10,
     # A chain is a whole connected component: hazbrief-mcp's ten largest printed 434 lines (27,119 characters,
-    # docs/evidence/go_brief_bound/after.md, first run), so each chain's own lines (edges, members) are bounded too.
+    # docs/evidence/go_brief_bound/after_listings_only.md), so each chain's own lines (edges, members) are bounded.
     "chain_lines": 12,
     "waits_on_other_projects": 10,
     "stale_artifacts": 15,
@@ -106,10 +106,10 @@ DEFAULT_CEILING_CHARS = 100_000
 
 #: SEL-253 step 7: the most characters of the handoff `seldon go` prints; past it the handoff is cut at a line and one
 #: line names the file and `seldon go --listing handoff`, which prints it whole. Overridden by `go.handoff_chars`.
-#: Basis (docs/evidence/go_brief_bound/after.md): with every listing bounded, factory's brief was 127,538 characters,
-#: 59,518 of them its latest handoff; the ceiling (100,000) less factory's CLAUDE.md (32,455), the role contract
-#: (4,336) and its bounded listings and state (about 31,000) leaves about 32,000, and 30,000 keeps a margin. A handoff
-#: opens with its summary (the convention's "one line" and "what is next"), so the head is the part kept.
+#: Basis (docs/evidence/go_brief_bound/after_listings_only.md): with every listing bounded, factory's brief was
+#: 127,221 characters, 59,525 of them its latest handoff; the ceiling (100,000) less factory's CLAUDE.md (32,455), the
+#: role contract (4,336) and its bounded listings and state (about 31,000) leaves about 32,000, and 30,000 keeps a
+#: margin. A handoff opens with its summary (the convention's "one line" and "what is next"), so the head is kept.
 DEFAULT_HANDOFF_CHARS = 30_000
 
 #: The listing key `seldon go --listing` takes for the command and MCP tool reference, which a brief does not print.

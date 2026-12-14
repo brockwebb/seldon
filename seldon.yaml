@@ -1085,7 +1085,7 @@ go:
   # four characters a token, 100,000.
   ceiling_chars: 100000
   # The most characters of the handoff printed; past it the handoff is cut at a line and one line names the file and
-  # `seldon go --listing handoff`. Basis (docs/evidence/go_brief_bound/after.md): with the listings bounded, factory's
-  # brief was 127,538 characters, 59,518 of them its handoff; the ceiling less factory's CLAUDE.md (32,455), the role
-  # contract (4,336) and its bounded state (about 31,000) leaves about 32,000; 30,000 keeps a margin.
+  # `seldon go --listing handoff`. Basis (docs/evidence/go_brief_bound/after_listings_only.md): with the listings
+  # bounded, factory's brief was 127,221 characters, 59,525 of them its handoff; the ceiling less factory's CLAUDE.md
+  # (32,455), the role contract (4,336) and its bounded state (about 31,000) leaves about 32,000; 30,000 keeps a margin.
   handoff_chars: 30000

@@ -1,0 +1,43 @@
+event: accept
+id: seldon:AD-021-R1
+date: '2026-12-14'
+decided_by: cc:182402f1
+operator_stated: false
+receipts:
+- docs/design/AD-021_ADDENDUM_01_every_listing_in_the_brief_has_a_bound_and_names_the_rest.md
+- docs/evidence/go_brief_bound/before.md
+- docs/evidence/go_brief_bound/after.md
+reason: 'SEL-253 answers factory filing 8e66065e: seldon go --brief measured 371,285 (factory), 251,439 (squiddy), 177,248 (seldon) characters with no listing bounded; a Desktop thread''s result was refused and it worked from about 5% of it'
+kind: decision
+status: accepted
+statement: 'Every listing `seldon go` prints is cut at a bound read from the project''s seldon.yaml `go.listing_bounds` (each key a positive integer; a project with no `go:` block gets `seldon.commands.go.DEFAULT_LISTING_BOUNDS`), keeps the most urgent rows first (blocked or failed before completed, then newest), and when cut ends with one line `N more: seldon go --listing <key>` naming the command, and the MCP call, that returns every row, pageable by `--offset` and `--limit`; a brief prints one line naming `seldon go --listing commands` in place of the command reference; the handoff is cut at a line past `go.handoff_chars` with a line naming its file and `seldon go --listing handoff`; and a brief over `go.ceiling_chars` says so on its second line, naming its largest sections'
+source:
+  path: docs/design/AD-021_ADDENDUM_01_every_listing_in_the_brief_has_a_bound_and_names_the_rest.md
+  lines:
+  - 37
+  - 47
+  sha256: a3bb7edda0c6eb2fe99bc8d2f115e1f935c0c6132253d7b21013e1f7d23abc69
+  text: |-
+    - **AD-021-R1. Every listing `seldon go` prints is cut at a bound read from the project's seldon.yaml `go.listing_bounds` (each key a positive integer; a project with no `go:` block gets `seldon.commands.go.DEFAULT_LISTING_BOUNDS`), keeps the most urgent rows first (blocked or failed before completed, then newest), and when cut ends with one line `N more: seldon go --listing <key>` naming the command, and the MCP call, that returns every row, pageable by `--offset` and `--limit`; a brief prints one line naming `seldon go --listing commands` in place of the command reference; the handoff is cut at a line past `go.handoff_chars` with a line naming its file and `seldon go --listing handoff`; and a brief over `go.ceiling_chars` says so on its second line, naming its largest sections.**
+      The listings and their keys are: `handoff_reconciliation`, `open_tasks`, `next_ready`, `chains` (with
+      `chain_lines` bounding the lines of one chain, because a chain is a whole component), `waits_on_other_projects`,
+      `stale_artifacts`, `incomplete_provenance`, `open_issues`, `prior_art_notes`, `prior_art_unanswered`,
+      `last_pass_refusals`, `last_dispatch`, `blocked_by_dispatcher` and `open_huddles`. A value that is not a positive
+      integer, or a key that names no listing, is said on the brief's second line and the default is used. `seldon go`
+      never fails to render. The bound applies with or without `brief`, in the text and the JSON forms. `--listing`
+      prints unbounded, and reads without naming a handoff, so it commits nothing.
+      Code: `seldon/commands/go.py` `ListingBounds`, `listing_bounds`, `listing_text`, `DEFAULT_LISTING_BOUNDS`,
+      `DEFAULT_CEILING_CHARS`, `DEFAULT_HANDOFF_CHARS`; `seldon/mcp_server.py` `seldon_go(listing, listing_offset,
+      listing_limit)`; tests `tests/test_go_brief_listings_are_bounded.py`.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-021_ADDENDUM_01_every_listing_in_the_brief_has_a_bound_and_names_the_rest.md
+  anchor: AD-021-R1
+consumer:
+- cc_tasks/2026-12-14_SEL-253_filing_8e66065e_is_answered_every_listing_in_seldon_go_has_a_bound_and_names_the_rest.md
+- seldon/commands/go.py
+- seldon/mcp_server.py
+- seldon.yaml
+written_by: seldon decision 0.1.0
+provisional_id: 0116f5cef23f4fd3ba042542b1220e7512d873c0259d9173f800bbfc560e4c28
