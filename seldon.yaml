@@ -442,6 +442,8 @@ dispatch:
         tests/test_sel088_held_fail_gets_verdict_work.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_worktree.py]
         tests/test_sel100_verdict_work_per_family.py: [seldon/commands/cc.py]
         tests/test_sel101_part_a.py: [seldon/core/graph.py]
+        # SEL-252: SEL-236's test reads `dispatch.evaluate_queue` as text (its line 205) and was not declared.
+        tests/test_a_task_runs_on_a_release_that_holds_its_change.py: [seldon/commands/dispatch.py]
       # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
       # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
       max_age_s: 172800

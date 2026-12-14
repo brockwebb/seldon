@@ -81,6 +81,24 @@ failed. Now all 13 pass. They cover:
 I also ran the eight existing files that name `usage_limit`, `resume_plan`, `auto_redrive` or the resume clause,
 together with the new file: 167 passed (`green.md`). I did not run the whole suite.
 
+## Stop gate round 1: two reds inherited from main, fixed here
+
+The first stop gate's scoped run (`seldon gate run`) failed 3 of 536 tests. None of them came from this change. I
+extracted main's tree at this branch's base, `0d990141`, with `git archive` into /tmp and ran the same three tests
+there: all three fail on main too. Main's merge gate would refuse every branch for them, and no open task owns them, so
+I fixed both here:
+
+- `test_sel171_...::test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader`. SEL-236's
+  `tests/test_a_task_runs_on_a_release_that_holds_its_change.py` reads `dispatch.evaluate_queue` with
+  `inspect.getsource` (its line 205), and it is not declared. It is now in `seldon.yaml`
+  `coverage_map.source_readers` against `seldon/commands/dispatch.py`.
+- `test_dispatch_serial_transcript.py` (both parameters). SEL-246 added `context: {context_command: unset}` to every
+  `dispatch_launched` payload, and the recorded transcript predates it. I re-recorded it with
+  `SELDON_RECORD_SERIAL_TRANSCRIPT=1`, as SEL-116 did. After the field is removed with `sed`, the new fixture is
+  byte-identical to the old one (`cmp`), so nothing else in the transcript moved.
+
+After both fixes, the two files pass: 31 passed.
+
 ## Departures
 
 - **Touches.** The task's Touches lists `usage_limit.py`, `interruption.py` and `finish_rule.py`. The change also
