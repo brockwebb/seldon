@@ -130,7 +130,10 @@ def run_one(project_dir: Path, config: dict, cfg: dict, session_id, item: dict, 
     code = (runner or S._run)(cmd, project_dir, log_path, child_session_id,
                               extra_env=S._worktree_env(project_dir, spec, cfg), inspector=inspector,
                               inspect_every_s=float(ocfg["inspect_every_s"]), on_reap=on_reap,
-                              on_init=lambda init: init_box.update(init=init))
+                              on_init=lambda init: init_box.update(init=init),
+                              # SEL-254: an OODA session withholds what a task session withholds.
+                              env_keep=cfg.get(D.SESSION_ENV_KEEP_KEY, ()),
+                              env_withhold=cfg.get(D.SESSION_ENV_WITHHOLD_KEY))
     wall = round(time.monotonic() - started, 3)
     init = init_box.get("init") or W.cli_init(log_path, offset)
     wt = Path(init["cwd"]).resolve() if init and init.get("cwd") else None

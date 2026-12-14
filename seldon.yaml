@@ -553,6 +553,14 @@ dispatch:
   # installed by symlink). `seldon go` reports `dispatch: on` only while it is loaded.
   launchd_label: com.brock.seldon-dispatch
   cadence: []
+  # SEL-254 (filing 531b869c; docs/evidence/key_under_another_name/decision.md; sudoers(5) env_reset + env_keep): a
+  # dispatched session inherits no name this project's .env sets, and no name matching `session_env_withhold`, unless
+  # listed here. Seldon's sessions run the Neo4j test tier in their check lines and stop gate, which read these two
+  # from the environment (tests/conftest.py, seldon.config.resolve_neo4j_credentials). No API key may be listed:
+  # ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN are refused at load (DD-007).
+  session_env_keep: [NEO4J_USERNAME, NEO4J_PASSWORD]
+  # The default, written out: an Anthropic credential under any name that says so (re.search, case-insensitive).
+  session_env_withhold: ['anthropic.*(key|token|secret)']
   # `worktree_links` is left at its default (`.env`) ON PURPOSE (SEL-037 Part A). graphs/seldon-biblio's release cannot
   # be carried out of a worktree build by links: exports/ holds tracked reports, so a checkout creates it and
   # `worktree.link` skips it; the served FILE can be linked (hazbrief HB-73's form), but the versioned export a

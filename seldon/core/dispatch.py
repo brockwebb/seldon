@@ -1012,6 +1012,71 @@ STUCK_STATE_ENV = "SELDON_DISPATCH_STUCK_STATE"
 #: credential nobody declared. Checked BEFORE any claim, so a refusal leaves no state change.
 API_KEY_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 
+#: SEL-254 (filing 531b869c; `docs/evidence/key_under_another_name/decision.md`). sudoers(5) `env_reset` + `env_keep`,
+#: applied to the layer a project writes: every name the project's `.env` sets is withheld from a dispatched session
+#: unless `dispatch.session_env_keep` names it. A key under a name seldon does not list (icsp_notebook's
+#: `FSSKG_ANTHROPIC_API_KEY`, slosh-pipe's misspelled `ANTRHOPIC_KEY`) is therefore withheld without anyone predicting
+#: its name. Empty by default: a project passes a `.env` name to its sessions only by declaring it.
+SESSION_ENV_KEEP_KEY = "session_env_keep"
+#: sudoers(5) `env_delete`, the complement for the layer the project does not write (the dispatcher's own environment:
+#: launchd's, or a shell's on a hand-run pass): a name matching one of these (re.search, case-insensitive) is withheld
+#: too, unless kept. A denylist misses the next name, which is why it is only the second layer.
+SESSION_ENV_WITHHOLD_KEY = "session_env_withhold"
+#: An Anthropic credential under any spelling that says so. Not `CLAUDE_*`: `CLAUDE_CODE_OAUTH_TOKEN` is the Max OAuth
+#: DD-007 runs on. The model lock's `ANTHROPIC_DEFAULT_*_MODEL` ids and `ANTHROPIC_BASE_URL` do not match.
+SESSION_ENV_WITHHOLD_DEFAULT = (r"anthropic.*(key|token|secret)",)
+_ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def compile_withhold(patterns) -> list:
+    """The `session_env_withhold` patterns compiled case-insensitively. Raises re.error on one that does not compile."""
+    return [re.compile(p, re.IGNORECASE) for p in patterns]
+
+
+def _load_session_env_config(block: dict) -> None:
+    """SEL-254: validate `session_env_keep` and `session_env_withhold` at load, so a list that cannot be honoured
+    refuses here and not at the first launch. A keep list may not name `API_KEY_VARS`: DD-007 has no opt-out."""
+    keep = block.get(SESSION_ENV_KEEP_KEY, [])
+    if not isinstance(keep, list) or not all(isinstance(n, str) and _ENV_NAME_RE.match(n) for n in keep):
+        raise DispatchConfigError(f"dispatch.{SESSION_ENV_KEEP_KEY} must be a list of environment variable names, "
+                                  f"got {keep!r}")
+    refused = [n for n in keep if n in API_KEY_VARS]
+    if refused:
+        raise DispatchConfigError(f"dispatch.{SESSION_ENV_KEEP_KEY} names {', '.join(refused)}: dispatch is Max OAuth "
+                                  f"only (DD-007), and no project may pass that key to a session")
+    block[SESSION_ENV_KEEP_KEY] = list(keep)
+    patterns = block.get(SESSION_ENV_WITHHOLD_KEY, list(SESSION_ENV_WITHHOLD_DEFAULT))
+    if not isinstance(patterns, list) or not all(isinstance(p, str) and p for p in patterns):
+        raise DispatchConfigError(f"dispatch.{SESSION_ENV_WITHHOLD_KEY} must be a list of non-empty regular "
+                                  f"expressions, got {patterns!r}")
+    try:
+        compile_withhold(patterns)
+    except re.error as exc:
+        raise DispatchConfigError(f"dispatch.{SESSION_ENV_WITHHOLD_KEY} holds a pattern that does not compile: "
+                                  f"{exc}") from exc
+    block[SESSION_ENV_WITHHOLD_KEY] = list(patterns)
+
+
+def session_env_withheld(environ, project_dir: Path, keep, withhold) -> dict:
+    """SEL-254: `{"withheld": [names], "kept": [names]}`, sorted, of the names in `environ` a dispatched session does
+    not inherit, and of those it inherits only because `keep` (`dispatch.session_env_keep`) names them.
+
+    Withheld: a name the project's `.env` sets (python-dotenv's `dotenv_values`, the parser `load_project_config`
+    loads it with, so its names are the ones that reached `environ`), and a name matching a compiled `withhold`
+    pattern. Names only: no value is read into the result. A `.env` that is there and cannot be read raises (OSError,
+    UnicodeDecodeError): a launch whose withholding is unknown does not start. `API_KEY_VARS` are not reported here;
+    the caller strips them unconditionally."""
+    from dotenv import dotenv_values
+    path = Path(project_dir) / ".env"
+    declared = set(dotenv_values(path)) if path.is_file() else set()
+    keep = set(keep)
+    withheld, kept = [], []
+    for name in environ:
+        if name in API_KEY_VARS or not (name in declared or any(p.search(name) for p in withhold)):
+            continue
+        (kept if name in keep else withheld).append(name)
+    return {"withheld": sorted(withheld), "kept": sorted(kept)}
+
 
 class DispatchConfigError(ValueError):
     """The `dispatch:` block is missing, malformed, or names a reference that does not resolve."""
@@ -1397,6 +1462,8 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     block[EVIDENCE_COMMANDS_KEY] = load_evidence_commands(block.get(EVIDENCE_COMMANDS_KEY))
     block[EVIDENCE_ENV_NAMES_KEY] = load_evidence_env_names(block.get(EVIDENCE_ENV_NAMES_KEY))
     _load_parallel_config(block)
+    # SEL-254: what a dispatched session does not inherit. Optional with defaults (keep nothing, seldon's patterns).
+    _load_session_env_config(block)
     # SEL-098 (AD-034-R45, R46): `concurrency` and the kept branch's hold. Optional with defaults (`declared`), so
     # installing this build changes no config file; `optimistic` is refused here unless an accepted record anchored
     # at AD-034-R45 names the project, so the refusal comes at load and not at a launch.

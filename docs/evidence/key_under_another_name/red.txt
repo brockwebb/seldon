@@ -1,0 +1,308 @@
+FFFFFFFFFFFFFF.FFFFF                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_a_project_with_no_env_file_withholds_only_key_shaped_names ________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_project_with_no_env_fil0')
+
+    def test_a_project_with_no_env_file_withholds_only_key_shaped_names(tmp_path):
+        p = tmp_path / "bare"
+        p.mkdir()
+>       got = D.session_env_withheld({SHELL_NAME: PLANTED, "PATH": "/usr/bin"}, p, keep=[],
+              ^^^^^^^^^^^^^^^^^^^^^^
+                                     withhold=D.compile_withhold(D.SESSION_ENV_WITHHOLD_DEFAULT))
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'session_env_withheld'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:106: AttributeError
+___ test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns0] ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_withhold_pattern_that_d0')
+patterns = ['(']
+
+    @pytest.mark.parametrize("patterns", [["("], "ANTHROPIC", [""], [7]])
+    def test_a_withhold_pattern_that_does_not_compile_refuses_at_load(tmp_path, patterns):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_withhold"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:78: Failed
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep5] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_0')
+keep = [3]
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep3] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_1')
+keep = ['']
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+_ test_the_default_patterns_leave_the_model_lock_ids_and_the_oauth_token_alone _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_the_default_patterns_leav0')
+
+    def test_the_default_patterns_leave_the_model_lock_ids_and_the_oauth_token_alone(tmp_path):
+        p = tmp_path / "bare"
+        p.mkdir()
+        names = ["ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL", "CLAUDE_CODE_OAUTH_TOKEN",
+                 "ANTHROPIC_BASE_URL"]
+>       got = D.session_env_withheld({n: "x" for n in names}, p, keep=[],
+              ^^^^^^^^^^^^^^^^^^^^^^
+                                     withhold=D.compile_withhold(D.SESSION_ENV_WITHHOLD_DEFAULT))
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'session_env_withheld'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:116: AttributeError
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep2] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_2')
+keep = ['not a name']
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+___ test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns2] ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_withhold_pattern_that_d1')
+patterns = ['']
+
+    @pytest.mark.parametrize("patterns", [["("], "ANTHROPIC", [""], [7]])
+    def test_a_withhold_pattern_that_does_not_compile_refuses_at_load(tmp_path, patterns):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_withhold"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:78: Failed
+_ test_a_session_launched_in_a_project_whose_env_sets_a_key_under_another_name_lacks_it _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_session_launched_in_a_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x153412e10>
+
+    def test_a_session_launched_in_a_project_whose_env_sets_a_key_under_another_name_lacks_it(tmp_path, monkeypatch):
+>       names, log = _launch(tmp_path, monkeypatch, [],
+                             {ICSP_NAME: PLANTED, "NEO4J_PASSWORD": PLANTED, SHELL_NAME: PLANTED})
+
+tests/test_a_key_under_another_name_is_not_inherited.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_session_launched_in_a_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x153412e10>
+env_keep = []
+environ = {'FSSKG_ANTHROPIC_API_KEY': 'PLANTED-sel254-value-not-a-key', 'NEO4J_PASSWORD': 'PLANTED-sel254-value-not-a-key', 'OTHER_ANTHROPIC_SECRET_TOKEN': 'PLANTED-sel254-value-not-a-key'}
+
+    def _launch(tmp_path: Path, monkeypatch, env_keep, environ: dict) -> tuple[list, str]:
+        p = _project(tmp_path, f"{ICSP_NAME}={PLANTED}\nNEO4J_PASSWORD={PLANTED}\n")
+        for k, v in environ.items():
+            monkeypatch.setenv(k, v)
+        monkeypatch.setattr(S, "_read_egress", lambda *a, **k: [])
+        out = tmp_path / "names.json"
+        log = tmp_path / "session.log"
+>       code = S._run([sys.executable, "-c", _PRINT_NAMES, str(out)], p, log, "child-sel254",
+                      extra_env={"ANTHROPIC_DEFAULT_OPUS_MODEL": "m"}, env_keep=env_keep)
+E       TypeError: _run() got an unexpected keyword argument 'env_keep'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:141: TypeError
+___ test_an_api_key_var_is_stripped_even_if_a_keep_list_got_past_the_loader ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_an_api_key_var_is_strippe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x152f0a9c0>
+
+    def test_an_api_key_var_is_stripped_even_if_a_keep_list_got_past_the_loader(tmp_path, monkeypatch):
+>       names, log = _launch(tmp_path, monkeypatch, ["ANTHROPIC_API_KEY"], {"ANTHROPIC_API_KEY": PLANTED})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_a_key_under_another_name_is_not_inherited.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_an_api_key_var_is_strippe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x152f0a9c0>
+env_keep = ['ANTHROPIC_API_KEY']
+environ = {'ANTHROPIC_API_KEY': 'PLANTED-sel254-value-not-a-key'}
+
+    def _launch(tmp_path: Path, monkeypatch, env_keep, environ: dict) -> tuple[list, str]:
+        p = _project(tmp_path, f"{ICSP_NAME}={PLANTED}\nNEO4J_PASSWORD={PLANTED}\n")
+        for k, v in environ.items():
+            monkeypatch.setenv(k, v)
+        monkeypatch.setattr(S, "_read_egress", lambda *a, **k: [])
+        out = tmp_path / "names.json"
+        log = tmp_path / "session.log"
+>       code = S._run([sys.executable, "-c", _PRINT_NAMES, str(out)], p, log, "child-sel254",
+                      extra_env={"ANTHROPIC_DEFAULT_OPUS_MODEL": "m"}, env_keep=env_keep)
+E       TypeError: _run() got an unexpected keyword argument 'env_keep'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:141: TypeError
+___ test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns3] ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_withhold_pattern_that_d2')
+patterns = [7]
+
+    @pytest.mark.parametrize("patterns", [["("], "ANTHROPIC", [""], [7]])
+    def test_a_withhold_pattern_that_does_not_compile_refuses_at_load(tmp_path, patterns):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_withhold"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:78: Failed
+___ test_a_withhold_pattern_that_does_not_compile_refuses_at_load[ANTHROPIC] ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_withhold_pattern_that_d3')
+patterns = 'ANTHROPIC'
+
+    @pytest.mark.parametrize("patterns", [["("], "ANTHROPIC", [""], [7]])
+    def test_a_withhold_pattern_that_does_not_compile_refuses_at_load(tmp_path, patterns):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_withhold"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:78: Failed
+_ test_the_keep_list_is_empty_and_the_withhold_patterns_are_seldons_unless_the_project_declares_them _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_the_keep_list_is_empty_an0')
+
+    def test_the_keep_list_is_empty_and_the_withhold_patterns_are_seldons_unless_the_project_declares_them(tmp_path):
+        cfg = D.load_dispatch_config(tmp_path, {"dispatch": _block()})
+>       assert cfg[D.SESSION_ENV_KEEP_KEY] == []
+                   ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'SESSION_ENV_KEEP_KEY'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:63: AttributeError
+____________ test_a_name_the_project_declares_is_passed_on_purpose _____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_name_the_project_declar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x153429d60>
+
+    def test_a_name_the_project_declares_is_passed_on_purpose(tmp_path, monkeypatch):
+>       names, log = _launch(tmp_path, monkeypatch, ["NEO4J_PASSWORD", ICSP_NAME],
+                             {ICSP_NAME: PLANTED, "NEO4J_PASSWORD": PLANTED})
+
+tests/test_a_key_under_another_name_is_not_inherited.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_name_the_project_declar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x153429d60>
+env_keep = ['NEO4J_PASSWORD', 'FSSKG_ANTHROPIC_API_KEY']
+environ = {'FSSKG_ANTHROPIC_API_KEY': 'PLANTED-sel254-value-not-a-key', 'NEO4J_PASSWORD': 'PLANTED-sel254-value-not-a-key'}
+
+    def _launch(tmp_path: Path, monkeypatch, env_keep, environ: dict) -> tuple[list, str]:
+        p = _project(tmp_path, f"{ICSP_NAME}={PLANTED}\nNEO4J_PASSWORD={PLANTED}\n")
+        for k, v in environ.items():
+            monkeypatch.setenv(k, v)
+        monkeypatch.setattr(S, "_read_egress", lambda *a, **k: [])
+        out = tmp_path / "names.json"
+        log = tmp_path / "session.log"
+>       code = S._run([sys.executable, "-c", _PRINT_NAMES, str(out)], p, log, "child-sel254",
+                      extra_env={"ANTHROPIC_DEFAULT_OPUS_MODEL": "m"}, env_keep=env_keep)
+E       TypeError: _run() got an unexpected keyword argument 'env_keep'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:141: TypeError
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep1] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_3')
+keep = ['ANTHROPIC_AUTH_TOKEN']
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+______________ test_every_launcher_passes_the_projects_keep_list _______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_every_launcher_passes_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1534362a0>
+
+    def test_every_launcher_passes_the_projects_keep_list(tmp_path, monkeypatch):
+        """The supervisor's launch is driven (its collaborators replaced, the REVIEW-003 F-05 harness); the serial pass's
+        and the OODA's launches are read for the keyword, since driving either needs a claimed task and a database."""
+        project = tmp_path
+        (project / "cc_tasks").mkdir()
+        rel = "cc_tasks/2026-12-14_x.md"
+        (project / rel).write_text("# x\n**Network:** none\n", encoding="utf-8")
+        cfg = {"log_dir": "logs/dispatch", "lease_dir": ".seldon/leases", "poll_interval_s": 5, "worktree_links": [],
+>              D.SESSION_ENV_KEEP_KEY: ["NEO4J_PASSWORD"]}
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'SESSION_ENV_KEEP_KEY'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:178: AttributeError
+_____ test_seldons_own_config_loads_and_keeps_only_what_its_sessions_need ______
+
+    def test_seldons_own_config_loads_and_keeps_only_what_its_sessions_need():
+        root = Path(__file__).resolve().parents[1]
+        cfg = D.load_dispatch_config(root, yaml.safe_load((root / "seldon.yaml").read_text(encoding="utf-8")))
+>       assert not set(cfg[D.SESSION_ENV_KEEP_KEY]) & set(D.API_KEY_VARS)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'SESSION_ENV_KEEP_KEY'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:85: AttributeError
+__ test_every_env_file_name_and_every_key_shaped_name_is_withheld_unless_kept __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_every_env_file_name_and_e0')
+
+    def test_every_env_file_name_and_every_key_shaped_name_is_withheld_unless_kept(tmp_path):
+        p = _project(tmp_path, f"{ICSP_NAME}={PLANTED}\n{MISSPELLED}={PLANTED}\nNEO4J_PASSWORD={PLANTED}\n"
+                               f"EMPTY_ONE=\n")
+        environ = {ICSP_NAME: PLANTED, MISSPELLED: PLANTED, "NEO4J_PASSWORD": PLANTED, "EMPTY_ONE": "",
+                   SHELL_NAME: PLANTED, "PATH": "/usr/bin", "HOME": "/h"}
+>       got = D.session_env_withheld(environ, p, keep=["NEO4J_PASSWORD"],
+              ^^^^^^^^^^^^^^^^^^^^^^
+                                     withhold=D.compile_withhold(D.SESSION_ENV_WITHHOLD_DEFAULT))
+E       AttributeError: module 'seldon.core.dispatch' has no attribute 'session_env_withheld'
+
+tests/test_a_key_under_another_name_is_not_inherited.py:96: AttributeError
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep0] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_4')
+keep = ['ANTHROPIC_API_KEY']
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+_ test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[NEO4J] __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-5aztgig0/basetemp/test_a_keep_list_that_names_a_5')
+keep = 'NEO4J'
+
+    @pytest.mark.parametrize("keep", [["ANTHROPIC_API_KEY"], ["ANTHROPIC_AUTH_TOKEN"], ["not a name"], [""], "NEO4J",
+                                      [3]])
+    def test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load(tmp_path, keep):
+>       with pytest.raises(D.DispatchConfigError, match="session_env_keep"):
+E       Failed: DID NOT RAISE <class 'seldon.core.dispatch.DispatchConfigError'>
+
+tests/test_a_key_under_another_name_is_not_inherited.py:72: Failed
+=========================== short test summary info ============================
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_project_with_no_env_file_withholds_only_key_shaped_names
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns0]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep5]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep3]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_the_default_patterns_leave_the_model_lock_ids_and_the_oauth_token_alone
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep2]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns2]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_session_launched_in_a_project_whose_env_sets_a_key_under_another_name_lacks_it
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_an_api_key_var_is_stripped_even_if_a_keep_list_got_past_the_loader
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_withhold_pattern_that_does_not_compile_refuses_at_load[patterns3]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_withhold_pattern_that_does_not_compile_refuses_at_load[ANTHROPIC]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_the_keep_list_is_empty_and_the_withhold_patterns_are_seldons_unless_the_project_declares_them
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_name_the_project_declares_is_passed_on_purpose
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep1]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_every_launcher_passes_the_projects_keep_list
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_seldons_own_config_loads_and_keeps_only_what_its_sessions_need
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_every_env_file_name_and_every_key_shaped_name_is_withheld_unless_kept
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[keep0]
+FAILED tests/test_a_key_under_another_name_is_not_inherited.py::test_a_keep_list_that_names_a_refused_key_or_no_name_refuses_at_load[NEO4J]
+19 failed, 1 passed in 2.04s

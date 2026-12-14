@@ -2825,7 +2825,9 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
                 on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, chosen["task_id"], reap, pid, sig),
                 on_init=lambda init: W.name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"]),
                 # SEL-204 (AD-037-R36): the launch's reading, after its session exits and before the merge round.
-                on_exit=lambda: W.SUPERVISOR_EXIT_INSPECTOR(project_dir, cfg, chosen["task_id"]))
+                on_exit=lambda: W.SUPERVISOR_EXIT_INSPECTOR(project_dir, cfg, chosen["task_id"]),
+                # SEL-254: the `.env` names this project passes to its sessions on purpose; the rest are withheld.
+                env_keep=cfg.get(D.SESSION_ENV_KEEP_KEY, ()), env_withhold=cfg.get(D.SESSION_ENV_WITHHOLD_KEY))
     wall = round(time.monotonic() - started, 3)
     W.finish_session(project_dir, config, driver, database, domain_config, session_id, cfg,
                      chosen["task_id"], extra, code, wall, log_path, offset, spec,
@@ -3809,7 +3811,7 @@ INIT_POLL_S = 0.2
 def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
          network_allowlist: list | None = None, extra_env: dict | None = None,
          inspector=None, inspect_every_s: float | None = None, on_reap=None, on_init=None,
-         on_spawn=None, on_exit=None) -> int:
+         on_spawn=None, on_exit=None, env_keep=(), env_withhold=None) -> int:
     """Detached, logged, `EXIT=$?` appended.
 
     Working directory is the PROJECT ROOT, so `CLAUDE.md` loads — the exact inverse of
@@ -3835,8 +3837,15 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     # SEL-054 (AD-038-R43): a board token in the dispatcher's own environment is no session's identity; a session gets
     # only the one minted for it (`extra_env`).
     from seldon.core import hive as HV
+    # SEL-254 (filing 531b869c): every name the project's `.env` set and every key-shaped name is withheld unless the
+    # project's `dispatch.session_env_keep` names it; `env_keep` defaults to nothing, so a caller that forgets it
+    # withholds rather than passes. Names only, written to the session log below; never a value.
+    reading = D.session_env_withheld(os.environ, project_dir, env_keep,
+                                     D.compile_withhold(D.SESSION_ENV_WITHHOLD_DEFAULT if env_withhold is None
+                                                        else env_withhold))
     env = {k: v for k, v in _session_env(os.environ).items()
-           if k not in D.API_KEY_VARS and k != D.NETWORK_ALLOWLIST_ENV and k not in HV.INHERITED_STRIP}
+           if k not in D.API_KEY_VARS and k != D.NETWORK_ALLOWLIST_ENV and k not in HV.INHERITED_STRIP
+           and k not in reading["withheld"]}
     env.update(HEADLESS_ENV)
     env["SELDON_SESSION_ID"] = child_session_id
     if network_allowlist:
@@ -3847,6 +3856,13 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     env.update(extra_env or {})
     with log_path.open("a", encoding="utf-8") as fh:
         fh.write(f"=== {_now()} | dispatch | {' '.join(shlex.quote(p) for p in cmd)}\n")
+        # SEL-254: not a `=== ... |` header (the session-segment readers split on those) and not JSON (the stream
+        # readers skip it). Names only. Written only when there is a name to say, so a project with no `.env` keeps its
+        # session log as before (tests/test_dispatch_serial_transcript.py holds one byte for byte).
+        if reading["withheld"] or reading["kept"]:
+            fh.write(f"seldon session_env: withheld {', '.join(reading['withheld']) or 'nothing'} (the project's .env or "
+                     f"a key-shaped name); passed on purpose by dispatch.{D.SESSION_ENV_KEEP_KEY}: "
+                     f"{', '.join(reading['kept']) or 'nothing'}\n")
         fh.flush()
         # QC-002 (AD-037-R6): the holder waits in slices of `inspect_every_s` and inspects the session between them.
         # An inspected session gets its own process group, so a reap (a hard stop the session did not answer within
