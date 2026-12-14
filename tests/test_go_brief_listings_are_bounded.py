@@ -86,6 +86,23 @@ def test_the_command_the_more_line_names_exists_and_prints_every_row(tmp_path, m
     assert MORE not in result.output
 
 
+def test_a_listing_larger_than_one_result_is_paged_and_each_page_names_the_next(tmp_path, monkeypatch):
+    """factory's whole `last_dispatch` was 148,042 characters, more than one tool result carries."""
+    root = _project(tmp_path, {"last_dispatch": 3})
+    ids = _finish(root, 7)
+    page = G.listing_text(str(root), "last_dispatch", offset=0, limit=4)
+    assert sum(1 for ln in page.splitlines() if ln.startswith("- `")) == 4
+    assert "lines 1-4 of 7" in page and "`seldon go --listing last_dispatch --offset 4 --limit 4`" in page
+    monkeypatch.chdir(root)
+    result = CliRunner().invoke(main, ["go", "--listing", "last_dispatch", "--offset", "4", "--limit", "4"])
+    assert result.exit_code == 0, result.output
+    assert "lines 5-7 of 7" in result.output and "next:" not in result.output
+    assert f"`{ids[0][:8]}`" in result.output   # the oldest is on the last page
+    from seldon.mcp_server import RAW_TOOLS
+    out = RAW_TOOLS["seldon_go"](project_dir=str(root), listing="last_dispatch", listing_offset=0, listing_limit=2)
+    assert "lines 1-2 of 7" in out
+
+
 def test_a_listing_under_its_bound_prints_every_row_and_no_more_line(tmp_path):
     root = _project(tmp_path, {"last_dispatch": 10})
     _finish(root, 4)
@@ -165,6 +182,35 @@ def test_every_project_state_listing_under_its_bound_prints_every_row(tmp_path):
     assert sum(1 for ln in out.splitlines() if ln.startswith("- ") and "prov0" in ln) == 3
 
 
+def _branching_chain_briefing(members: int) -> dict:
+    data = _briefing(0)
+    nodes = [f"{i:08d}-0000-0000-0000-000000000000" for i in range(members)]
+
+    class _Chain:
+        def __init__(self):
+            self.nodes, self.pairs, self.is_simple_path = nodes, [(nodes[0], n) for n in nodes[1:]], False
+    data["precedence"] = {"states": {n: "proposed" for n in nodes},
+                          "descriptions": {n: f"member {i}" for i, n in enumerate(nodes)},
+                          "ready": [], "chains": [_Chain()], "external": {}, "external_states": {}}
+    return data
+
+
+def test_the_lines_of_one_chain_past_their_bound_end_with_one_more_line(tmp_path):
+    """A chain is a whole component: one of hundreds of tasks is one row of `chains` and was printed whole."""
+    root = _project(tmp_path, {"chain_lines": 5})
+    out = G._format_project_state(_branching_chain_briefing(20), G.listing_bounds(str(root)))
+    chain_rows = [ln for ln in out.splitlines() if ln.startswith("    - ")]
+    assert len(chain_rows) == 6                     # 5 kept, one `more` line
+    assert chain_rows[-1].startswith("    - 34 more line(s) of this row: `seldon go --listing chains`")
+
+
+def test_the_chains_listing_prints_every_line_of_every_chain():
+    unbounded = G.ListingBounds()
+    G._format_project_state(_branching_chain_briefing(20), unbounded)
+    assert len(unbounded.full["chains"]) == 1 + 19 + 20  # shape, edges, members
+    assert "chain_lines" not in G.listing_names()
+
+
 def test_the_prior_art_backlog_listings_are_bounded(tmp_path, monkeypatch):
     from seldon.core import filing_look as FL
     from seldon.core import prior_art as pa
@@ -237,3 +283,44 @@ def test_the_mcp_tool_says_what_brief_leaves_out_and_that_a_bound_applies():
 def test_seldon_declares_every_bound_in_its_own_config(key):
     cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "seldon.yaml").read_text())
     assert isinstance(cfg["go"]["listing_bounds"][key], int)
+
+
+def test_seldon_declares_its_size_bounds():
+    cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "seldon.yaml").read_text())
+    assert isinstance(cfg["go"]["ceiling_chars"], int) and isinstance(cfg["go"]["handoff_chars"], int)
+
+
+# --- the handoff (step 7: factory's brief was still over the ceiling, and its handoff held the rest) --------------
+
+def _handoff(root: Path, lines: int) -> Path:
+    (root / "handoffs").mkdir(exist_ok=True)
+    path = root / "handoffs" / "2026-12-14_h.md"
+    path.write_text("".join(f"line {i:04d} of the handoff\n" for i in range(lines)), encoding="utf-8")
+    return path
+
+
+def test_a_handoff_past_its_bound_is_cut_at_a_line_and_names_the_whole(tmp_path):
+    root = _project(tmp_path, handoff_chars=500)
+    path = _handoff(root, 100)
+    text = G.assemble_go_context(project_dir=str(root), brief=True, in_claude_code=True)
+    assert "line 0000 of the handoff" in text and "line 0099 of the handoff" not in text
+    cut = next(ln for ln in text.splitlines() if ln.startswith("**Handoff cut at"))
+    assert "go.handoff_chars" in cut and str(path.resolve()) in cut and "`seldon go --listing handoff`" in cut
+    head = text.split("## Latest Handoff\n\n", 1)[1].split("\n\n**Handoff cut", 1)[0]
+    assert len(head) <= 500 and head.endswith("of the handoff")
+
+
+def test_a_handoff_under_its_bound_is_printed_whole(tmp_path):
+    root = _project(tmp_path, handoff_chars=100_000)
+    _handoff(root, 100)
+    text = G.assemble_go_context(project_dir=str(root), brief=True, in_claude_code=True)
+    assert "line 0099 of the handoff" in text and "**Handoff cut at" not in text
+
+
+def test_the_handoff_listing_prints_it_whole(tmp_path, monkeypatch):
+    root = _project(tmp_path, handoff_chars=500)
+    _handoff(root, 100)
+    monkeypatch.chdir(root)
+    result = CliRunner().invoke(main, ["go", "--listing", "handoff"])
+    assert result.exit_code == 0, result.output
+    assert "line 0099 of the handoff" in result.output and "Handoff cut" not in result.output

@@ -1067,6 +1067,9 @@ go:
     open_tasks: 25
     next_ready: 15
     chains: 10
+    # Lines of one chain (its edges and members): a chain is a whole component, and hazbrief-mcp's ten printed
+    # 27,119 characters with only `chains` bounded.
+    chain_lines: 12
     waits_on_other_projects: 10
     stale_artifacts: 15
     incomplete_provenance: 10
@@ -1081,3 +1084,8 @@ go:
   # effective tools for agents" (2025-09-11): Claude Code restricts a tool response to 25,000 tokens by default; at
   # four characters a token, 100,000.
   ceiling_chars: 100000
+  # The most characters of the handoff printed; past it the handoff is cut at a line and one line names the file and
+  # `seldon go --listing handoff`. Basis (docs/evidence/go_brief_bound/after.md): with the listings bounded, factory's
+  # brief was 127,538 characters, 59,518 of them its handoff; the ceiling less factory's CLAUDE.md (32,455), the role
+  # contract (4,336) and its bounded state (about 31,000) leaves about 32,000; 30,000 keeps a margin.
+  handoff_chars: 30000

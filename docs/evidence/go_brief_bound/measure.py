@@ -29,12 +29,25 @@ _LABEL = re.compile(r"^\*\*([^*]+?):?\*\*")
 _ROW = re.compile(r"^(\s*- |\s{2,}\S)")
 
 
+#: How each section `assemble_go_context` emits begins. A `---`-separated part that begins otherwise is a `---` line
+#: inside the section before it (a handoff, a CLAUDE.md) and is counted with it.
+_SECTION_STARTS = ("Moving:", "## Recall for this handoff", "**⚠ go.listing_bounds", "**Brief size:**",
+                   "## Role & Behavioral Contract", "## Engineering Standards", "## Project Context",
+                   "## Latest Handoff", "## Project State", "## Decision register", "## Prior-art own graphs",
+                   "## Prior-art backlog", "## Event store lock", "## Audit Pipeline", "**dispatch:",
+                   "## Agent Roles", "## Available Seldon Commands", "**Commands:**")
+
+
 def sections(text: str) -> list[tuple[str, str]]:
-    """(heading, body) per `---`-separated section; the heading is the first line."""
-    out = []
+    """(heading, body) per section; the heading is the first line."""
+    out: list[tuple[str, str]] = []
     for part in text.split("\n\n---\n\n"):
         first = part.strip().splitlines()[0] if part.strip() else "(empty)"
-        out.append((first[:70], part))
+        if out and not first.startswith(_SECTION_STARTS):
+            head, body = out[-1]
+            out[-1] = (head, body + "\n\n---\n\n" + part)
+        else:
+            out.append((first[:70], part))
     return out
 
 

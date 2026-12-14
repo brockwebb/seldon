@@ -370,7 +370,8 @@ def _mcp_terminal_transition(
 # ---------------------------------------------------------------------------
 
 @_tool()
-def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = False, listing: str = "") -> str:
+def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = False, listing: str = "",
+              listing_offset: int = 0, listing_limit: int = 0) -> str:
     """Orient to a Seldon-managed project. Returns engineering standards,
     project context, latest handoff, current state, and available commands.
 
@@ -393,15 +394,23 @@ def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = Fal
             `portfolio.repositories` lists (AD-038-R32): one row each, then detail
             for those with something wrong. With `brief`, the portfolio brief alone.
             Writes nothing to any repository.
-        listing: If given, return every row of that one listing, unbounded, and
-            nothing else (the key an `N more:` line names, or `commands`).
+        listing: If given, return every line of that one listing, unbounded, and
+            nothing else (the key an `N more:` line names, `commands`, or
+            `handoff` for the whole handoff).
+        listing_offset: With `listing`, the first line to return (0-based).
+        listing_limit: With `listing`, the most lines to return (0: all). A
+            listing can be larger than one tool result (factory's whole
+            `last_dispatch` was 148,042 characters); a page that stops short
+            names the next one.
     """
     if listing:
         from seldon.commands.go import listing_names, listing_text
         try:
-            return listing_text(project_dir, listing)
+            return listing_text(project_dir, listing, offset=listing_offset, limit=listing_limit or None)
         except KeyError:
             return f"Error: no listing {listing!r}; the listings: {', '.join(listing_names())}"
+        except ValueError as exc:
+            return f"Error: {exc}"
     if portfolio:
         from seldon.commands.go import assemble_portfolio_context
         from seldon.core.portfolio import PortfolioConfigError

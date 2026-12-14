@@ -1,18 +1,18 @@
-# SEL-253: `seldon go --brief` size, before
+# SEL-253: `seldon go --brief` size, before (go.py at 5ab14e93)
 
-Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over `/Users/brock/GitHub/factory/seldon.yaml`'s `portfolio.repositories`, `assemble_go_context(brief=True, in_claude_code=False)` (the MCP tool's path), the code at this checkout.
+Measured 2026-12-14T07:49:08Z by `docs/evidence/go_brief_bound/measure.py` over `/Users/brock/GitHub/factory/seldon.yaml`'s `portfolio.repositories`, `assemble_go_context(brief=True, in_claude_code=False)` (the MCP tool's path), the code at this checkout.
 
 | Repository | Characters | Lines | Est. tokens (chars/4) | Seconds |
 |---|---|---|---|---|
-| seldon | 177,042 | 1,689 | 44,260 | 8.0 |
-| squiddy | 251,851 | 1,662 | 62,962 | 2.8 |
-| hazbrief-mcp | 137,573 | 1,402 | 34,393 | 3.8 |
-| ai-readiness-kg | 103,434 | 980 | 25,858 | 6.5 |
-| icsp_notebook | 58,006 | 620 | 14,501 | 1.3 |
-| arnold | 74,734 | 964 | 18,683 | 2.1 |
-| aacps-ai-policy | 34,592 | 420 | 8,648 | 1.7 |
-| critical-thinking-ai | 88,012 | 952 | 22,003 | 1.8 |
-| factory | 371,663 | 3,015 | 92,915 | 19.2 |
+| seldon | 177,248 | 1,691 | 44,312 | 7.1 |
+| squiddy | 251,439 | 1,658 | 62,859 | 2.9 |
+| hazbrief-mcp | 137,582 | 1,402 | 34,395 | 3.4 |
+| ai-readiness-kg | 103,443 | 980 | 25,860 | 6.1 |
+| icsp_notebook | 58,015 | 620 | 14,503 | 1.1 |
+| arnold | 74,743 | 964 | 18,685 | 1.7 |
+| aacps-ai-policy | 34,601 | 420 | 8,650 | 1.2 |
+| critical-thinking-ai | 88,021 | 952 | 22,005 | 1.7 |
+| factory | 371,285 | 3,011 | 92,821 | 16.6 |
 
 ## Per repository
 
@@ -20,26 +20,24 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 
 | Section | Characters |
 |---|---|
-| Moving: 1 in progress, 28 proposed with a source file; 7 future ideas; | 180 |
+| Moving: 1 in progress, 29 proposed with a source file; 7 future ideas; | 180 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 2,547 |
-| ## Latest Handoff | 633 |
-| ## One line | 14,898 |
-| ## Project State | 43,021 |
+| ## Latest Handoff | 15,538 |
+| ## Project State | 43,218 |
 | ## Prior-art backlog | 18,204 |
 | ## Audit Pipeline | 91 |
 | **dispatch: on** (enabled, launchd job com.brock.seldon-dispatch loade | 54,051 |
-| ## Agent Roles | 15,291 |
-| ## Workflows | 2,634 |
-| ## Available Seldon Commands | 21,079 |
+| ## Agent Roles | 17,932 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
 | Last dispatch per task | 298 | 50,985 |
 | Chains | 376 | 23,901 |
 | Incomplete Provenance | 38 | 5,419 |
-| Next ready | 42 | 4,345 |
-| Open Tasks | 42 | 3,967 |
+| Next ready | 43 | 4,448 |
+| Open Tasks | 43 | 4,061 |
 | Open Issues | 36 | 3,544 |
 | Open huddles (8) | 8 | 1,929 |
 | Waits on other projects | 11 | 1,630 |
@@ -48,27 +46,26 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 
 | Section | Characters |
 |---|---|
-| Moving: 1 in progress, 15 proposed with a source file; 0 future ideas; | 179 |
+| Moving: 0 in progress, 15 proposed with a source file; 0 future ideas; | 179 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 2,879 |
-| ## Latest Handoff | 715 |
-| ## One line | 11,228 |
-| ## Project State | 163,422 |
+| ## Latest Handoff | 11,950 |
+| ## Project State | 163,024 |
 | ## Prior-art backlog | 11,763 |
 | ## Audit Pipeline | 91 |
-| **dispatch: on** (enabled, launchd job com.brock.squiddy-dispatch load | 36,096 |
-| ## Available Seldon Commands | 21,079 |
+| **dispatch: on** (enabled, launchd job com.brock.squiddy-dispatch load | 36,073 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
 | Incomplete Provenance | 560 | 134,227 |
-| Last dispatch per task | 174 | 29,486 |
+| Last dispatch per task | 175 | 29,660 |
 | Chains | 310 | 19,607 |
-| Next ready | 30 | 3,108 |
-| Open Tasks | 31 | 2,932 |
+| Next ready | 28 | 2,900 |
+| Open Tasks | 29 | 2,742 |
 | Open Issues | 38 | 2,180 |
 | Waits on other projects | 7 | 1,153 |
-| Blocked by the dispatcher — read the log before re-queueing | 3 | 513 |
+| Blocked by the dispatcher — read the log before re-queueing | 2 | 359 |
 
 ### hazbrief-mcp (`/Users/brock/GitHub/hazbrief-mcp`)
 
@@ -77,13 +74,12 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | Moving: 0 in progress, 1 proposed with a source file; 0 future ideas;  | 177 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 17,718 |
-| ## Latest Handoff | 639 |
-| ## One line | 10,624 |
+| ## Latest Handoff | 11,270 |
 | ## Project State | 40,119 |
 | ## Prior-art backlog | 6,269 |
 | ## Audit Pipeline | 91 |
 | **dispatch: off** (STOP file /Users/brock/GitHub/hazbrief-mcp/.seldon/ | 36,458 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -102,14 +98,13 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | Moving: 0 in progress, 4 proposed with a source file; 12 future ideas; | 178 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 24,748 |
-| ## Latest Handoff | 564 |
-| ## One line | 8,445 |
+| ## Latest Handoff | 9,016 |
 | ## Project State | 28,816 |
 | ## Prior-art own graphs | 571 |
 | ## Prior-art backlog | 2,564 |
 | ## Audit Pipeline | 91 |
 | **dispatch: off** (STOP file /Users/brock/GitHub/ai-readiness-kg/.seld | 11,972 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -133,7 +128,7 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | ## Project State | 17,844 |
 | ## Audit Pipeline | 315 |
 | **dispatch: on** (enabled, launchd job com.brock.icsp-notebook-dispatc | 3,211 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -157,7 +152,7 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | ## Prior-art backlog | 5,143 |
 | ## Audit Pipeline | 91 |
 | **dispatch: off** (dispatch.enabled is false) | 802 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -177,13 +172,12 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | Moving: 0 in progress, 1 proposed with a source file; 0 future ideas;  | 177 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 2,111 |
-| ## Latest Handoff | 450 |
-| ## One line | 2,100 |
+| ## Latest Handoff | 2,557 |
 | ## Project State | 821 |
 | ## Prior-art own graphs | 566 |
 | ## Audit Pipeline | 91 |
 | **dispatch: off** (STOP file /Users/brock/GitHub/aacps-ai-policy/.seld | 2,798 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -205,7 +199,7 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 | ## Prior-art backlog | 1,862 |
 | ## Audit Pipeline | 91 |
 | **dispatch: on** (enabled, launchd job com.brock.critical-thinking-ai- | 31,192 |
-| ## Available Seldon Commands | 21,079 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
@@ -221,24 +215,23 @@ Measured 2026-12-14T07:26:58Z by `docs/evidence/go_brief_bound/measure.py` over 
 
 | Section | Characters |
 |---|---|
-| Moving: 1 in progress, 9 proposed with a source file; 0 future ideas;  | 179 |
+| Moving: 0 in progress, 8 proposed with a source file; 0 future ideas;  | 179 |
 | ## Role & Behavioral Contract | 4,336 |
 | ## Project Context | 32,455 |
-| ## Latest Handoff | 820 |
-| ## One line | 66,812 |
-| ## Project State | 87,959 |
-| ## Prior-art backlog | 8,729 |
+| ## Latest Handoff | 67,639 |
+| ## Project State | 87,563 |
+| ## Prior-art backlog | 8,484 |
 | ## Audit Pipeline | 91 |
-| **dispatch: on** (enabled, launchd job com.brock.factory-dispatch load | 149,140 |
-| ## Available Seldon Commands | 21,079 |
+| **dispatch: on** (enabled, launchd job com.brock.factory-dispatch load | 149,394 |
+| ## Available Seldon Commands | 21,088 |
 
 | Listing | Rows | Characters |
 |---|---|---|
-| Last dispatch per task | 904 | 147,544 |
-| Chains | 596 | 37,858 |
+| Last dispatch per task | 907 | 148,028 |
+| Chains | 596 | 37,859 |
 | Incomplete Provenance | 45 | 26,827 |
-| Waits on other projects | 72 | 10,806 |
+| Waits on other projects | 72 | 10,807 |
 | Open Issues | 123 | 6,307 |
-| Next ready | 30 | 3,108 |
-| Open Tasks | 30 | 2,838 |
+| Next ready | 28 | 2,900 |
+| Open Tasks | 28 | 2,648 |
 | Blocked by the dispatcher — read the log before re-queueing | 1 | 202 |

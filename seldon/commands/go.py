@@ -81,6 +81,9 @@ DEFAULT_LISTING_BOUNDS: dict[str, int] = {
     "open_tasks": 25,
     "next_ready": 15,
     "chains": 10,
+    # A chain is a whole connected component: hazbrief-mcp's ten largest printed 434 lines (27,119 characters,
+    # docs/evidence/go_brief_bound/after.md, first run), so each chain's own lines (edges, members) are bounded too.
+    "chain_lines": 12,
     "waits_on_other_projects": 10,
     "stale_artifacts": 15,
     "incomplete_provenance": 10,
@@ -93,13 +96,27 @@ DEFAULT_LISTING_BOUNDS: dict[str, int] = {
     "open_huddles": 10,
 }
 
+#: Keys of DEFAULT_LISTING_BOUNDS that bound the lines inside one row of a listing, not a listing: no `--listing`.
+ROW_BOUNDS = ("chain_lines",)
+
 #: SEL-253: the brief's size, in characters, above which the brief says so on its second line and names its largest
 #: sections. Overridden by `go.ceiling_chars`. Basis: Anthropic, "Writing effective tools for agents" (2025-09-11):
 #: Claude Code restricts a tool response to 25,000 tokens by default; at four characters a token, 100,000.
 DEFAULT_CEILING_CHARS = 100_000
 
+#: SEL-253 step 7: the most characters of the handoff `seldon go` prints; past it the handoff is cut at a line and one
+#: line names the file and `seldon go --listing handoff`, which prints it whole. Overridden by `go.handoff_chars`.
+#: Basis (docs/evidence/go_brief_bound/after.md): with every listing bounded, factory's brief was 127,538 characters,
+#: 59,518 of them its latest handoff; the ceiling (100,000) less factory's CLAUDE.md (32,455), the role contract
+#: (4,336) and its bounded listings and state (about 31,000) leaves about 32,000, and 30,000 keeps a margin. A handoff
+#: opens with its summary (the convention's "one line" and "what is next"), so the head is the part kept.
+DEFAULT_HANDOFF_CHARS = 30_000
+
 #: The listing key `seldon go --listing` takes for the command and MCP tool reference, which a brief does not print.
 COMMANDS_LISTING = "commands"
+
+#: The listing key for the whole handoff, which the brief cuts at `handoff_chars`.
+HANDOFF_LISTING = "handoff"
 
 #: How many of the largest sections the over-ceiling line names.
 _CEILING_LARGEST_NAMED = 3
@@ -113,25 +130,53 @@ class ListingBounds:
     `seldon go` must render)."""
 
     def __init__(self, caps: Optional[dict] = None, ceiling_chars: Optional[int] = None,
-                 problems: Optional[list] = None):
+                 problems: Optional[list] = None, handoff_chars: Optional[int] = None):
         self.caps = caps
         self.ceiling_chars = ceiling_chars
+        self.handoff_chars = handoff_chars
         self.problems = problems or []
         self.full: dict[str, list[str]] = {}
 
-    def bound(self, key: str, items: list) -> list[str]:
+    def bound(self, key: str, items: list, shown: Optional[list] = None) -> list[str]:
         """The printed lines of a listing whose `items` (a line, or a list of lines for a multi-line row) are
-        already ordered most urgent first: at most the cap's items, then one `N more:` line when any is left."""
+        already ordered most urgent first: at most the cap's items, then one `N more:` line when any is left.
+        `shown`, parallel to `items`, is what to print for each kept row when that differs from the whole row
+        (a chain cut by `cut_within`); `full` always keeps the whole rows."""
         if key not in DEFAULT_LISTING_BOUNDS:
             raise KeyError(f"listing {key!r} has no bound in DEFAULT_LISTING_BOUNDS")
         rows = [[i] if isinstance(i, str) else list(i) for i in items]
         self.full[key] = [ln for row in rows for ln in row]
+        if shown is not None and self.caps is not None:
+            rows = [[i] if isinstance(i, str) else list(i) for i in shown]
         cap = None if self.caps is None else self.caps[key]
         kept = rows if cap is None else rows[:cap]
         out = [ln for row in kept for ln in row]
         if len(rows) > len(kept):
             out.append(more_line(key, len(rows) - len(kept)))
         return out
+
+    def cut_within(self, key: str, lines: list[str], listing: str, indent: str) -> list[str]:
+        """The lines of one row of `listing` (a chain's edges and members), at most `key`'s cap of them, then one
+        indented line saying how many were left and the command that prints the listing whole. Records nothing in
+        `full`: the row is recorded whole by `bound` on its listing."""
+        cap = None if self.caps is None else self.caps[key]
+        if cap is None or len(lines) <= cap:
+            return lines
+        return [*lines[:cap], f"{indent}- {len(lines) - cap} more line(s) of this row: `seldon go --listing "
+                                f"{listing}` (MCP: `seldon_go(listing=\"{listing}\")`)"]
+
+    def cut_handoff(self, text: str, source: Optional[Path]) -> str:
+        """The handoff as printed: whole under `handoff_chars`, else its head to the last line end within the bound
+        and one line saying how much was left and where the whole is."""
+        if self.handoff_chars is None or len(text) <= self.handoff_chars:
+            return text
+        head = text[:self.handoff_chars]
+        if "\n" in head:
+            head = head[:head.rindex("\n")]
+        where = f"read `{source}` or " if source is not None else ""
+        return (f"{head}\n\n**Handoff cut at {len(head):,} of {len(text):,} characters (go.handoff_chars "
+                f"{self.handoff_chars:,}).** The rest: {where}`seldon go --listing {HANDOFF_LISTING}` (MCP: "
+                f"`seldon_go(listing=\"{HANDOFF_LISTING}\")`).")
 
 
 def more_line(key: str, n: int) -> str:
@@ -142,16 +187,22 @@ def more_line(key: str, n: int) -> str:
 def listing_bounds(project_dir: str) -> ListingBounds:
     """The project's bounds: `go.listing_bounds` and `go.ceiling_chars` in its seldon.yaml over the defaults. A value
     that is not a positive integer, or a key no listing has, is a problem said in the brief and the default used."""
-    caps, ceiling, problems = dict(DEFAULT_LISTING_BOUNDS), DEFAULT_CEILING_CHARS, []
+    caps, problems = dict(DEFAULT_LISTING_BOUNDS), []
+    sizes = {"ceiling_chars": DEFAULT_CEILING_CHARS, "handoff_chars": DEFAULT_HANDOFF_CHARS}
+
+    def made() -> ListingBounds:
+        return ListingBounds(caps, sizes["ceiling_chars"], problems, sizes["handoff_chars"])
     try:
         config = load_project_config(project_dir)
     except FileNotFoundError:
-        return ListingBounds(caps, ceiling)
+        return made()
     except Exception as exc:                                        # noqa: BLE001 -- said in the brief
-        return ListingBounds(caps, ceiling, [f"seldon.yaml unreadable ({type(exc).__name__}: {exc})"])
+        problems.append(f"seldon.yaml unreadable ({type(exc).__name__}: {exc})")
+        return made()
     block = config.get("go") or {}
     if not isinstance(block, dict):
-        return ListingBounds(caps, ceiling, [f"go: is {type(block).__name__}, not a mapping"])
+        problems.append(f"go: is {type(block).__name__}, not a mapping")
+        return made()
     given = block.get("listing_bounds") or {}
     if not isinstance(given, dict):
         problems.append(f"go.listing_bounds is {type(given).__name__}, not a mapping")
@@ -164,13 +215,15 @@ def listing_bounds(project_dir: str) -> ListingBounds:
                             f"{DEFAULT_LISTING_BOUNDS[key]} used")
         else:
             caps[key] = value
-    if "ceiling_chars" in block:
-        value = block["ceiling_chars"]
+    for name, default in list(sizes.items()):
+        if name not in block:
+            continue
+        value = block[name]
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            problems.append(f"go.ceiling_chars: {value!r} is not a positive integer; {DEFAULT_CEILING_CHARS} used")
+            problems.append(f"go.{name}: {value!r} is not a positive integer; {default} used")
         else:
-            ceiling = value
-    return ListingBounds(caps, ceiling, problems)
+            sizes[name] = value
+    return made()
 
 
 def registered_commands() -> list[tuple[str, str]]:
@@ -335,6 +388,15 @@ def _read_latest_handoff(project_dir: str) -> Optional[str]:
     if latest is None:
         return None
     return latest.read_text()
+
+
+def _handoff_source(project_dir: str, handoff_path: Optional[str]) -> Optional[Path]:
+    """The absolute path of the handoff `_read_handoff` reads, for the line a cut handoff ends with."""
+    if handoff_path is None:
+        latest = _find_latest_handoff(project_dir)
+        return latest.resolve() if latest is not None else None
+    named = Path(handoff_path)
+    return (named if named.is_absolute() else Path(project_dir) / named).resolve()
 
 
 def _read_handoff(project_dir: str, handoff_path: Optional[str]) -> Optional[str]:
@@ -526,11 +588,13 @@ def _format_precedence(precedence_data: dict, bounds: Optional[ListingBounds] = 
 
     lines.append("")
     lines.append(f"**Chains:** {len(chains)}")
-    rows = []
+    rows, shown = [], []
     for chain in sorted(chains, key=lambda c: _chain_urgency(c, states)):    # stable: the view's order within a rank
         rendered = chain_lines(chain, states, descriptions)
-        rows.append([f"- {rendered[0]}", *(f"    - {line}" for line in rendered[1:])])
-    lines.extend(bounds.bound("chains", rows))
+        inner = [f"    - {line}" for line in rendered[1:]]
+        rows.append([f"- {rendered[0]}", *inner])
+        shown.append([f"- {rendered[0]}", *bounds.cut_within("chain_lines", inner, "chains", "    ")])
+    lines.extend(bounds.bound("chains", rows, shown))
 
     # AD-038-R8: waits on tasks in other projects' graphs, with each target's state as of this call.
     external = precedence_data.get("external") or {}
@@ -1436,13 +1500,14 @@ def assemble_go_context(
         else:
             sections.append(f"## Project Context\n\n{project_claude_md}")
 
-    # Section 4 — Latest Handoff
+    # Section 4 — Latest Handoff, cut at `go.handoff_chars` (SEL-253); the reconciliation reads the whole of it
     handoff = _read_handoff(project_dir, handoff_path)
     r9_notice = _get_r9_notice(project_dir)
     if handoff is None:
         handoff_section = "## Latest Handoff\n\n*No handoffs found.*"
     else:
-        handoff_section = f"## Latest Handoff\n\n{handoff}"
+        handoff_section = (f"## Latest Handoff\n\n"
+                           f"{bounds.cut_handoff(handoff, _handoff_source(project_dir, handoff_path))}")
         reconciliation = _get_handoff_reconciliation(project_dir, handoff, bounds)
         if reconciliation:
             handoff_section += f"\n\n{reconciliation}"
@@ -1519,27 +1584,52 @@ def _section_title(section: str) -> str:
 
 def listing_names() -> list[str]:
     """Every key `seldon go --listing` takes."""
-    return sorted([*DEFAULT_LISTING_BOUNDS, COMMANDS_LISTING])
+    return sorted([*(set(DEFAULT_LISTING_BOUNDS) - set(ROW_BOUNDS)), COMMANDS_LISTING, HANDOFF_LISTING])
 
 
-def listing_text(project_dir: str, key: str) -> str:
-    """`seldon go --listing <key>`: every row of one listing, unbounded (SEL-253), the command each `N more:` line
-    names. A listing the project has no rows in prints a line saying so.
+def listing_text(project_dir: str, key: str, handoff_path: Optional[str] = None, offset: int = 0,
+                 limit: Optional[int] = None) -> str:
+    """`seldon go --listing <key>`: every line of one listing, unbounded (SEL-253), the command each `N more:` line
+    names; `handoff` is the whole handoff the brief cut (the named one, else the newest). A listing the project has
+    no lines in prints a line saying so.
+
+    `offset` and `limit` page it by line, for a listing larger than one tool result (factory's `last_dispatch` was
+    148,042 characters whole): a page that stops short of the end says the command for the next page.
 
     Raises:
         KeyError: `key` names no listing.
+        ValueError: `offset` is negative or `limit` is not positive.
     """
+    if offset < 0 or (limit is not None and limit < 1):
+        raise ValueError(f"offset must be 0 or more and limit 1 or more (got offset={offset}, limit={limit})")
     if key == COMMANDS_LISTING:
-        return _available_commands_section()
-    if key not in DEFAULT_LISTING_BOUNDS:
-        raise KeyError(key)
-    project_dir = _resolve_project_dir(project_dir)
-    unbounded = ListingBounds()
-    assemble_go_context(project_dir=project_dir, brief=True, in_claude_code=True, bounds=unbounded)
-    rows = unbounded.full.get(key)
-    if not rows:
-        return f"*(listing `{key}`: no rows in this project now)*"
-    return f"**{key}:** {len(rows)} line(s), unbounded\n\n" + "\n".join(rows)
+        rows = _available_commands_section().splitlines()
+    else:
+        project_dir = _resolve_project_dir(project_dir)
+        if key == HANDOFF_LISTING:
+            text = _read_handoff(project_dir, handoff_path)
+            if text is None:
+                return "*No handoffs found.*"
+            rows = text.splitlines()
+        elif key not in DEFAULT_LISTING_BOUNDS or key in ROW_BOUNDS:
+            raise KeyError(key)
+        else:
+            unbounded = ListingBounds()
+            # No handoff is named here: naming one runs the handoff recall, which commits a log line (AD-036-R49),
+            # and a listing is a read. `handoff_reconciliation` is therefore the newest handoff's.
+            assemble_go_context(project_dir=project_dir, brief=True, in_claude_code=True, bounds=unbounded)
+            rows = unbounded.full.get(key) or []
+            if not rows:
+                return f"*(listing `{key}`: no rows in this project now)*"
+    if offset == 0 and limit is None:
+        return "\n".join(rows) if key in (COMMANDS_LISTING, HANDOFF_LISTING) else (
+            f"**{key}:** {len(rows)} line(s), unbounded\n\n" + "\n".join(rows))
+    end = len(rows) if limit is None else min(len(rows), offset + limit)
+    page = rows[offset:end]
+    head = f"**{key}:** lines {offset + 1 if page else offset}-{offset + len(page)} of {len(rows)}"
+    tail = ([f"\n- next: `seldon go --listing {key} --offset {end} --limit {limit}` (MCP: `seldon_go(listing="
+             f"\"{key}\", listing_offset={end}, listing_limit={limit})`)"] if end < len(rows) else [])
+    return "\n".join([head, "", *page, *tail])
 
 
 def assemble_go_context_as_dict(
@@ -1589,7 +1679,7 @@ def assemble_go_context_as_dict(
     if handoff is None:
         latest_handoff = "*No handoffs found.*"
     else:
-        latest_handoff = handoff
+        latest_handoff = bounds.cut_handoff(handoff, _handoff_source(project_dir, handoff_path))
 
     # Project State
     project_state = _get_project_state_section(project_dir, bounds)
@@ -1661,7 +1751,11 @@ def assemble_portfolio_context(project_dir: str = ".", brief: bool = False, hand
 @click.option("--listing", "listing", default=None, metavar="KEY",
               help="Print every row of one listing, unbounded, and nothing else (SEL-253): the command each "
                    "`N more:` line names. `commands` prints the command and MCP tool reference.")
-def go_command(handoff_path, output_json, brief, portfolio, listing):
+@click.option("--offset", "offset", type=int, default=0, show_default=True,
+              help="With --listing: the first line to print (0-based), to page a large listing.")
+@click.option("--limit", "limit", type=int, default=None,
+              help="With --listing: the most lines to print; a page that stops short names the next one.")
+def go_command(handoff_path, output_json, brief, portfolio, listing, offset, limit):
     """Orient an AI agent: engineering standards, project context, open tasks, commands.
 
     HANDOFF_PATH optionally names the handoff to open on, instead of the newest
@@ -1677,12 +1771,21 @@ def go_command(handoff_path, output_json, brief, portfolio, listing):
     project_dir = str(Path.cwd())
 
     if listing is not None:
+        if handoff_path is not None and not Path(handoff_path).is_file():
+            click.echo(f"Error: handoff not found: {handoff_path}", err=True)
+            raise SystemExit(1)
         try:
-            click.echo(listing_text(project_dir, listing))
+            click.echo(listing_text(project_dir, listing, handoff_path, offset=offset, limit=limit))
         except KeyError:
             click.echo(f"Error: no listing {listing!r}; the listings: {', '.join(listing_names())}", err=True)
             raise SystemExit(2)
+        except ValueError as exc:
+            click.echo(f"Error: {exc}", err=True)
+            raise SystemExit(2)
         return
+    if offset or limit is not None:
+        click.echo("Error: --offset and --limit page a --listing; give --listing <key>.", err=True)
+        raise SystemExit(2)
 
     if handoff_path is not None and not Path(handoff_path).is_file():
         click.echo(f"Error: handoff not found: {handoff_path}", err=True)
