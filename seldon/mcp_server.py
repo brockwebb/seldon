@@ -370,20 +370,38 @@ def _mcp_terminal_transition(
 # ---------------------------------------------------------------------------
 
 @_tool()
-def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = False) -> str:
+def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = False, listing: str = "") -> str:
     """Orient to a Seldon-managed project. Returns engineering standards,
     project context, latest handoff, current state, and available commands.
+
+    Every listing (open tasks, chains, incomplete provenance, last dispatch per
+    task, ...) is cut at a bound, the project's seldon.yaml `go.listing_bounds`
+    (SEL-253, AD-021 ADDENDUM 01); a cut listing ends with a line `N more:`
+    naming the `listing` value that returns it whole. A brief over
+    `go.ceiling_chars` says so on its second line and names its largest sections.
 
     Args:
         project_dir: Path to the project root (default: current directory).
             When left as ".", the SELDON_DEFAULT_PROJECT environment variable
             is used if set and contains a valid seldon.yaml.
-        brief: If True, skip system CLAUDE.md for a shorter response
+        brief: If True, leave out the system CLAUDE.md (engineering standards)
+            and print one line in place of the Available Seldon Commands
+            reference (`listing="commands"` returns it). The project CLAUDE.md
+            and the latest handoff are printed whole either way, and the
+            listings are bounded either way.
         portfolio: If True, read every repository the project's
             `portfolio.repositories` lists (AD-038-R32): one row each, then detail
             for those with something wrong. With `brief`, the portfolio brief alone.
             Writes nothing to any repository.
+        listing: If given, return every row of that one listing, unbounded, and
+            nothing else (the key an `N more:` line names, or `commands`).
     """
+    if listing:
+        from seldon.commands.go import listing_names, listing_text
+        try:
+            return listing_text(project_dir, listing)
+        except KeyError:
+            return f"Error: no listing {listing!r}; the listings: {', '.join(listing_names())}"
     if portfolio:
         from seldon.commands.go import assemble_portfolio_context
         from seldon.core.portfolio import PortfolioConfigError

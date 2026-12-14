@@ -1054,3 +1054,30 @@ release:
   # 6 hours (the after-action's main finding was how long fixes waited), or at once by hand:
   # `seldon release promote <sha> --repository <name>`. Missing or malformed: no consumer moves, and each pass says so.
   rollout_at_utc: ["00:00", "06:00", "12:00", "18:00"]
+
+go:
+  # SEL-253 (filing 8e66065e, AD-021 ADDENDUM 01): the most rows each `seldon go` listing prints before one line
+  # `N more: seldon go --listing <key>`, kept most urgent first (failed or blocked, then newest). A project with no
+  # `go:` block gets the same values from `seldon.commands.go.DEFAULT_LISTING_BOUNDS`; any key here overrides one.
+  # Basis: a row is 60 to 170 characters (docs/evidence/go_brief_bound/before.md); together these keep the listings
+  # near 25,000 characters, a quarter of ceiling_chars. A value that is not a positive integer, or a key no listing
+  # has, is said on the brief's second line and the default used.
+  listing_bounds:
+    handoff_reconciliation: 15
+    open_tasks: 25
+    next_ready: 15
+    chains: 10
+    waits_on_other_projects: 10
+    stale_artifacts: 15
+    incomplete_provenance: 10
+    open_issues: 15
+    prior_art_notes: 10
+    prior_art_unanswered: 10
+    last_pass_refusals: 30
+    last_dispatch: 15
+    blocked_by_dispatcher: 15
+    open_huddles: 10
+  # Characters above which the brief says so on its second line and names its largest sections. Anthropic, "Writing
+  # effective tools for agents" (2025-09-11): Claude Code restricts a tool response to 25,000 tokens by default; at
+  # four characters a token, 100,000.
+  ceiling_chars: 100000

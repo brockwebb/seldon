@@ -68,6 +68,110 @@ You are orienting to a Seldon-managed project.
 #: list (click's own `get_short_help_str` default is 45, which truncates most of seldon's help lines mid-clause).
 COMMAND_HELP_LIMIT = 100
 
+#: SEL-253 (filing 8e66065e, AD-021 ADDENDUM 01): the most rows each listing in `seldon go` prints before one line
+#: `N more: <the command that prints them all>`. A project overrides any of them in its seldon.yaml
+#: `go.listing_bounds`; seldon's own seldon.yaml declares every one. These are the values a project with no `go:`
+#: block gets, as `event_store.lock_wait_s` has its default, so that factory's brief, the one the filing measured, is
+#: bounded without factory editing its config. Basis: a row is 60 to 170 characters (docs/evidence/go_brief_bound/
+#: before.md); at these caps the listings together stay near 25,000 characters, a quarter of `ceiling_chars`, and
+#: each keeps the rows a thread acts on (the failed and the newest first). Units: rows (for `chains`, chains; for
+#: `last_pass_refusals`, lines of the refusal block).
+DEFAULT_LISTING_BOUNDS: dict[str, int] = {
+    "handoff_reconciliation": 15,
+    "open_tasks": 25,
+    "next_ready": 15,
+    "chains": 10,
+    "waits_on_other_projects": 10,
+    "stale_artifacts": 15,
+    "incomplete_provenance": 10,
+    "open_issues": 15,
+    "prior_art_notes": 10,
+    "prior_art_unanswered": 10,
+    "last_pass_refusals": 30,
+    "last_dispatch": 15,
+    "blocked_by_dispatcher": 15,
+    "open_huddles": 10,
+}
+
+#: SEL-253: the brief's size, in characters, above which the brief says so on its second line and names its largest
+#: sections. Overridden by `go.ceiling_chars`. Basis: Anthropic, "Writing effective tools for agents" (2025-09-11):
+#: Claude Code restricts a tool response to 25,000 tokens by default; at four characters a token, 100,000.
+DEFAULT_CEILING_CHARS = 100_000
+
+#: The listing key `seldon go --listing` takes for the command and MCP tool reference, which a brief does not print.
+COMMANDS_LISTING = "commands"
+
+#: How many of the largest sections the over-ceiling line names.
+_CEILING_LARGEST_NAMED = 3
+
+
+class ListingBounds:
+    """The bound each listing gets in one `seldon go` call, and every row each listing had (SEL-253).
+
+    `caps` None is the unbounded form `seldon go --listing` uses: every row is printed and kept in `full`, from
+    which the one listing asked for is printed. `problems` are config errors, said in the brief (never raised:
+    `seldon go` must render)."""
+
+    def __init__(self, caps: Optional[dict] = None, ceiling_chars: Optional[int] = None,
+                 problems: Optional[list] = None):
+        self.caps = caps
+        self.ceiling_chars = ceiling_chars
+        self.problems = problems or []
+        self.full: dict[str, list[str]] = {}
+
+    def bound(self, key: str, items: list) -> list[str]:
+        """The printed lines of a listing whose `items` (a line, or a list of lines for a multi-line row) are
+        already ordered most urgent first: at most the cap's items, then one `N more:` line when any is left."""
+        if key not in DEFAULT_LISTING_BOUNDS:
+            raise KeyError(f"listing {key!r} has no bound in DEFAULT_LISTING_BOUNDS")
+        rows = [[i] if isinstance(i, str) else list(i) for i in items]
+        self.full[key] = [ln for row in rows for ln in row]
+        cap = None if self.caps is None else self.caps[key]
+        kept = rows if cap is None else rows[:cap]
+        out = [ln for row in kept for ln in row]
+        if len(rows) > len(kept):
+            out.append(more_line(key, len(rows) - len(kept)))
+        return out
+
+
+def more_line(key: str, n: int) -> str:
+    """The line a bounded listing ends with: how many rows it left out and the command that prints them all."""
+    return f"- {n} more: `seldon go --listing {key}` (MCP: `seldon_go(listing=\"{key}\")`)"
+
+
+def listing_bounds(project_dir: str) -> ListingBounds:
+    """The project's bounds: `go.listing_bounds` and `go.ceiling_chars` in its seldon.yaml over the defaults. A value
+    that is not a positive integer, or a key no listing has, is a problem said in the brief and the default used."""
+    caps, ceiling, problems = dict(DEFAULT_LISTING_BOUNDS), DEFAULT_CEILING_CHARS, []
+    try:
+        config = load_project_config(project_dir)
+    except FileNotFoundError:
+        return ListingBounds(caps, ceiling)
+    except Exception as exc:                                        # noqa: BLE001 -- said in the brief
+        return ListingBounds(caps, ceiling, [f"seldon.yaml unreadable ({type(exc).__name__}: {exc})"])
+    block = config.get("go") or {}
+    if not isinstance(block, dict):
+        return ListingBounds(caps, ceiling, [f"go: is {type(block).__name__}, not a mapping"])
+    given = block.get("listing_bounds") or {}
+    if not isinstance(given, dict):
+        problems.append(f"go.listing_bounds is {type(given).__name__}, not a mapping")
+        given = {}
+    for key, value in given.items():
+        if key not in caps:
+            problems.append(f"go.listing_bounds.{key}: no listing has this key (known: {', '.join(sorted(caps))})")
+        elif isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            problems.append(f"go.listing_bounds.{key}: {value!r} is not a positive integer; "
+                            f"{DEFAULT_LISTING_BOUNDS[key]} used")
+        else:
+            caps[key] = value
+    if "ceiling_chars" in block:
+        value = block["ceiling_chars"]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            problems.append(f"go.ceiling_chars: {value!r} is not a positive integer; {DEFAULT_CEILING_CHARS} used")
+        else:
+            ceiling = value
+    return ListingBounds(caps, ceiling, problems)
+
 
 def registered_commands() -> list[tuple[str, str]]:
     """Every leaf command of the `seldon` click group, as `(path, one-line help)`, sorted by path.
@@ -116,6 +220,13 @@ def _available_commands_section() -> str:
               "Generated from the tools `seldon-mcp` registers.", ""]
     lines += [f"- `{sig}` — {doc}" if doc else f"- `{sig}`" for sig, doc in registered_mcp_tools()]
     return "\n".join(lines)
+
+
+def _commands_pointer() -> str:
+    """SEL-253: what a brief prints in place of the command reference: one line naming the command that prints it."""
+    return (f"**Commands:** the {len(registered_commands())} `seldon` commands and {len(registered_mcp_tools())} MCP "
+            f"tools are printed by `seldon go --listing {COMMANDS_LISTING}` (MCP: "
+            f"`seldon_go(listing=\"{COMMANDS_LISTING}\")`); `seldon <command> --help` for one.")
 
 
 def _read_system_standards() -> Optional[str]:
@@ -329,7 +440,8 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
     )
 
 
-def _get_handoff_reconciliation(project_dir: str, handoff_text: str) -> Optional[str]:
+def _get_handoff_reconciliation(project_dir: str, handoff_text: str,
+                                bounds: Optional[ListingBounds] = None) -> Optional[str]:
     """Query completed CC tasks and annotate any mentioned in the handoff.
 
     Returns a markdown reconciliation section, or None if nothing to annotate.
@@ -362,14 +474,27 @@ def _get_handoff_reconciliation(project_dir: str, handoff_text: str) -> Optional
             return None
 
         lines = ["### Handoff Reconciliation (from graph)", ""]
-        lines.extend(matches)
+        lines.extend((bounds or ListingBounds()).bound("handoff_reconciliation", matches))
         return "\n".join(lines)
 
     except Exception:
         return None
 
 
-def _format_precedence(precedence_data: dict) -> list[str]:
+#: SEL-253: a chain holding a task in one of these states is listed before one that does not, so a bound keeps the
+#: chains work is moving or stuck on.
+_URGENT_CHAIN_STATES = ("blocked", "in_progress")
+
+
+def _chain_urgency(chain, states: dict) -> int:
+    """0 for a chain with a blocked or running member, 1 for one with any other open member, 2 for the rest."""
+    member_states = {states.get(n) for n in getattr(chain, "nodes", [])}
+    if member_states & set(_URGENT_CHAIN_STATES):
+        return 0
+    return 1 if member_states & {"proposed", "accepted"} else 2
+
+
+def _format_precedence(precedence_data: dict, bounds: Optional[ListingBounds] = None) -> list[str]:
     """Format the AD-029 `precedes` view: what is ready, and what waits on what.
 
     Placed directly after open tasks because it answers the question an
@@ -385,6 +510,7 @@ def _format_precedence(precedence_data: dict) -> list[str]:
     """
     if not precedence_data:
         return []
+    bounds = bounds or ListingBounds()
 
     states = precedence_data.get("states", {})
     descriptions = precedence_data.get("descriptions", {})
@@ -393,18 +519,18 @@ def _format_precedence(precedence_data: dict) -> list[str]:
 
     lines = ["", f"**Next ready:** {len(ready)}"]
     if ready:
-        for task_id in ready:
-            desc = (descriptions.get(task_id) or "")[:80]
-            lines.append(f"- {render_node(task_id, states)} {desc}")
+        lines.extend(bounds.bound("next_ready", [
+            f"- {render_node(task_id, states)} {(descriptions.get(task_id) or '')[:80]}" for task_id in ready]))
     else:
         lines.append("- (none — every open task waits on a predecessor)")
 
     lines.append("")
     lines.append(f"**Chains:** {len(chains)}")
-    for chain in chains:
+    rows = []
+    for chain in sorted(chains, key=lambda c: _chain_urgency(c, states)):    # stable: the view's order within a rank
         rendered = chain_lines(chain, states, descriptions)
-        lines.append(f"- {rendered[0]}")
-        lines.extend(f"    - {line}" for line in rendered[1:])
+        rows.append([f"- {rendered[0]}", *(f"    - {line}" for line in rendered[1:])])
+    lines.extend(bounds.bound("chains", rows))
 
     # AD-038-R8: waits on tasks in other projects' graphs, with each target's state as of this call.
     external = precedence_data.get("external") or {}
@@ -413,16 +539,25 @@ def _format_precedence(precedence_data: dict) -> list[str]:
         ext_states = precedence_data.get("external_states") or {}
         lines.append("")
         lines.append(f"**Waits on other projects:** {sum(len(v) for v in external.values())}")
+        rows = []
         for task_id, targets in external.items():
             for q in targets:
                 st = ext_states.get(q)
                 label = (st.name or (st.description or "")[:60]) if st and not st.error and not st.missing else ""
-                lines.append(f"- {render_node(task_id, states)} ⇢ {render(q, st)} {label}".rstrip())
+                # A target that could not be read, or is missing, is the one to look at: it sorts first.
+                unread = 0 if st is None or getattr(st, "error", None) or getattr(st, "missing", False) else 1
+                rows.append((unread, f"- {render_node(task_id, states)} ⇢ {render(q, st)} {label}".rstrip()))
+        lines.extend(bounds.bound("waits_on_other_projects", [r for _, r in sorted(rows, key=lambda r: r[0])]))
     return lines
 
 
-def _format_project_state(briefing_data: dict) -> str:
-    """Format briefing data dict into a markdown project state section."""
+#: SEL-253: open tasks are listed in this order of state, so a bound keeps the stuck and the running first.
+_OPEN_TASK_ORDER = {"blocked": 0, "in_progress": 1, "accepted": 2, "proposed": 3}
+
+
+def _format_project_state(briefing_data: dict, bounds: Optional[ListingBounds] = None) -> str:
+    """Format briefing data dict into a markdown project state section. `bounds` None prints every row."""
+    bounds = bounds or ListingBounds()
     open_tasks = briefing_data["open_tasks"]
     stale = briefing_data["stale_artifacts"]
     incomplete = briefing_data["incomplete_provenance"]
@@ -431,25 +566,20 @@ def _format_project_state(briefing_data: dict) -> str:
 
     lines = ["## Project State", ""]
     lines.append(f"**Open Tasks:** {len(open_tasks)}")
-    for t in open_tasks:
-        desc = (t.get("description") or "")[:80]
-        state = t.get("state", "?")
-        lines.append(f"- [{state}] {desc}")
+    ordered = sorted(open_tasks, key=lambda t: _OPEN_TASK_ORDER.get(t.get("state"), len(_OPEN_TASK_ORDER)))
+    lines.extend(bounds.bound("open_tasks", [
+        f"- [{t.get('state', '?')}] {(t.get('description') or '')[:80]}" for t in ordered]))
 
-    lines.extend(_format_precedence(briefing_data.get("precedence") or {}))
+    lines.extend(_format_precedence(briefing_data.get("precedence") or {}, bounds))
 
     lines.append("")
     # The UNDECIDED set, the same one `seldon verify` warns on and `seldon status` prints —
     # one predicate, in `seldon.core.staleness`. A withdrawal and a supersession that resolves
     # are decisions, counted on their own line so a reader can tell a record from a drift.
     lines.append(f"**Stale Artifacts:** {len(stale)}")
-    for r in stale:
-        rid = r.get("artifact_id", "?")[:8]
-        val = r.get("value", "?")
-        units = r.get("units", "")
-        desc = r.get("description", "")
-        why = r.get("_undecided_reason", "")
-        lines.append(f"- {rid}...  {val} {units}  {desc}  [{why}]")
+    lines.extend(bounds.bound("stale_artifacts", [
+        f"- {r.get('artifact_id', '?')[:8]}...  {r.get('value', '?')} {r.get('units', '')}  "
+        f"{r.get('description', '')}  [{r.get('_undecided_reason', '')}]" for r in stale]))
     decided = briefing_data.get("stale_decided") or {"withdrawn": [], "superseded": []}
     if decided["withdrawn"] or decided["superseded"]:
         lines.append(f"**Decided, not drifted:** {len(decided['withdrawn'])} withdrawn, "
@@ -457,11 +587,9 @@ def _format_project_state(briefing_data: dict) -> str:
 
     lines.append("")
     lines.append(f"**Incomplete Provenance:** {len(incomplete)}")
-    for r in incomplete:
-        rid = r.get("artifact_id", "?")[:8]
-        val = r.get("value", "?")
-        desc = r.get("description", "")
-        lines.append(f"- {rid}...  value={val}  {desc}")
+    lines.extend(bounds.bound("incomplete_provenance", [
+        f"- {r.get('artifact_id', '?')[:8]}...  value={r.get('value', '?')}  {r.get('description', '')}"
+        for r in incomplete]))
 
     total_a = docs.get("total_artifacts", 0)
     fully_a = docs.get("fully_documented", 0)
@@ -480,10 +608,8 @@ def _format_project_state(briefing_data: dict) -> str:
     do_now_count = len(do_now)
     lines.append("")
     lines.append(f"**Open Issues:** {issue_count} ({do_now_count} in DO NOW quadrant)")
-    for issue in do_now:
-        name = issue.get("name", "?")
-        state = issue.get("state", "?")
-        lines.append(f"- ⚡ [{state}] {name}")
+    lines.extend(bounds.bound("open_issues", [
+        f"- ⚡ [{issue.get('state', '?')}] {issue.get('name', '?')}" for issue in do_now]))
 
     lines.append("")
     lines.append(
@@ -588,7 +714,7 @@ def _get_agent_roles_section(project_dir: str) -> Optional[str]:
         return None
 
 
-def _get_project_state_section(project_dir: str) -> str:
+def _get_project_state_section(project_dir: str, bounds: Optional[ListingBounds] = None) -> str:
     """Return formatted project state section, degrading gracefully on any error."""
     try:
         from seldon.commands.session import get_briefing_data
@@ -607,7 +733,7 @@ def _get_project_state_section(project_dir: str) -> str:
         finally:
             driver.close()
 
-        return _format_project_state(briefing_data)
+        return _format_project_state(briefing_data, bounds)
 
     except FileNotFoundError:
         return "## Project State\n\n*No seldon.yaml found — project state unavailable.*"
@@ -745,13 +871,14 @@ def _open_task_ids(project_dir: str, ids: list) -> Optional[set]:
         driver.close()
 
 
-def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
+def _get_prior_art_backlog_section(project_dir: str, bounds: Optional[ListingBounds] = None) -> Optional[str]:
     """SEL-130 (AD-036-R45, R47): the `## Prior-art backlog` section: the notes without a passing verdict (listed,
     holding nothing; each corrected when next amended or by backlog work) and the open tasks filed against graph hits
     with no `**Prior art:**` line. None when there are neither. Never raises: a read that fails is said in the
     section."""
     from seldon.core import filing_look as FL
     from seldon.core import prior_art as pa
+    bounds = bounds or ListingBounds()
     try:
         config = load_project_config(project_dir)
     except FileNotFoundError:
@@ -766,11 +893,13 @@ def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
         lines.append(f"{len(notes)} note famil{'y' if len(notes) == 1 else 'ies'} without a passing prior-art verdict "
                      f"for current bytes. Nothing is held on them (AD-036-R44); each is corrected when next amended, "
                      f"or by backlog work (AD-036-R45):")
-        for n in notes:
+        rows = []
+        for n in sorted(notes, key=lambda n: 0 if n["recorded"] else 1):    # a recorded FAIL before no verdict
             via = [m for m in n["members"] if m != n["family"]]       # a member with no base is judged as itself
             members = f" (via {', '.join(Path(m).name for m in via)})" if via else ""
             state = "FAIL" if n["recorded"] else "no verdict"
-            lines.append(f"- `{n['family']}`{members}: {state}: {' '.join(n['why'].split())[:240]}")
+            rows.append(f"- `{n['family']}`{members}: {state}: {' '.join(n['why'].split())[:240]}")
+        lines.extend(bounds.bound("prior_art_notes", rows))
     try:
         unanswered = FL.unanswered(Path(project_dir))
     except Exception as exc:                                        # noqa: BLE001 -- reported in the briefing
@@ -784,8 +913,8 @@ def _get_prior_art_backlog_section(project_dir: str) -> Optional[str]:
             lines.append(f"{len(shown)} task(s) filed against graph hits with no `**Prior art:**` line saying why "
                          f"they go ahead (AD-036-R47; nothing is refused for it)"
                          + (" (task states not read: the graph is unavailable)" if open_ids is None else "") + ":")
-            for u in shown:
-                lines.append(f"- `{u['source_file']}` ({u['task_id'][:8]}): {u['hits']} hit(s)")
+            lines.extend(bounds.bound("prior_art_unanswered", [
+                f"- `{u['source_file']}` ({u['task_id'][:8]}): {u['hits']} hit(s)" for u in shown]))
             # SEL-168R (filing 7e62621f): REVIEW-011-F1 gained its line on this listing's advice, by an edit of the
             # registered file, and its merge was refused `spec_modified` at 7,091 s. The listing says the safe route.
             lines.append(f"  {FL.ADD_LATER}")
@@ -986,16 +1115,18 @@ def _open_huddles(project_dir: str) -> list:
         return [{"huddle_id": "?", "task_id": None, "reading": f"huddles unreadable: {type(exc).__name__}: {exc}"}]
 
 
-def _get_stations_section(project_dir: str) -> Optional[str]:
+def _get_stations_section(project_dir: str, bounds: Optional[ListingBounds] = None) -> Optional[str]:
     """Open huddles, and in a Claude Code session the protocol's three lines. None when there is neither."""
+    bounds = bounds or ListingBounds()
     lines = []
     huddles = _open_huddles(project_dir)
     if huddles:
         lines.append(f"**Open huddles ({len(huddles)})** (close: `seldon dispatch huddle <task> --id <id> "
                      f"--cause <c> --gate <g>`):")
-        for h in huddles:
-            lines.append(f"- {str(h.get('huddle_id'))[:8]} task {str(h.get('task_id'))[:8]} "
-                         f"({h.get('opened_by')}, {h.get('opened_at', '')}): {h.get('reading')}")
+        # Newest first: the log's order is oldest first.
+        lines.extend(bounds.bound("open_huddles", [
+            f"- {str(h.get('huddle_id'))[:8]} task {str(h.get('task_id'))[:8]} "
+            f"({h.get('opened_by')}, {h.get('opened_at', '')}): {h.get('reading')}" for h in reversed(huddles)]))
     if _in_claude_code_session():
         if lines:
             lines.append("")
@@ -1004,7 +1135,20 @@ def _get_stations_section(project_dir: str) -> Optional[str]:
     return "\n".join(lines) if lines else None
 
 
-def _get_dispatch_section(project_dir: str) -> Optional[str]:
+#: A task in one of these states has been closed since its finish, so a failed finish of it is history, not urgent.
+_CLOSED_TASK_STATES = ("completed", "superseded", "cancelled", "withdrawn", "discarded")
+
+
+def _dispatch_row_urgency(p: dict, state: str) -> int:
+    """0 for a task now blocked or failed, or whose last finish failed and which nobody has closed since; 1 for the
+    rest (SEL-253: a bound keeps these first)."""
+    if state in ("blocked", "failed"):
+        return 0
+    failed_finish = not p.get("ok") or not p.get("result_present")
+    return 0 if failed_finish and state not in _CLOSED_TASK_STATES else 1
+
+
+def _get_dispatch_section(project_dir: str, bounds: Optional[ListingBounds] = None) -> Optional[str]:
     """Return the Dispatcher section for `seldon go`, or None when a project has no dispatcher.
 
     DN-006 decision 8's implementing task, decision 5. This is **operator touchpoint 4** for the
@@ -1025,6 +1169,7 @@ def _get_dispatch_section(project_dir: str) -> Optional[str]:
         from seldon.core import dispatch as D
         from seldon.core.events import read_events
 
+        bounds = bounds or ListingBounds()
         seldon_yaml = Path(project_dir) / "seldon.yaml"
         if not seldon_yaml.exists():
             return None
@@ -1115,7 +1260,8 @@ def _get_dispatch_section(project_dir: str) -> Optional[str]:
                 lines.append(f"**Last pass:** {last.get('at')}: {len(last['refused'])} of "
                              f"{last.get('candidates', 0)} candidate(s) refused:")
                 lines.append("```")
-                lines.extend(line.rstrip() for line in last.get("lines") or [])
+                lines.extend(bounds.bound("last_pass_refusals",
+                                          [line.rstrip() for line in last.get("lines") or []]))
                 lines.append("```")
 
         # One row per task the dispatcher has finished, newest last, with the three facts the
@@ -1144,25 +1290,26 @@ def _get_dispatch_section(project_dir: str) -> Optional[str]:
                    if current.get(tid) in (None, "blocked")}
         if finished:
             lines.append("")
-            lines.append("**Last dispatch per task:**")
-            for tid, p in finished.items():
+            lines.append(f"**Last dispatch per task:** {len(finished)} (failed first, then newest first)")
+            rows = []
+            # `finished` is in log order, oldest first; reversed, a stable sort on urgency gives failed-then-newest.
+            for tid, p in reversed(list(finished.items())):
                 state = current.get(tid) or "unknown"
                 observed = p.get("graph_state_observed")
                 at_finish = f" (at finish: {observed})" if observed != state else ""
-                lines.append(
-                    f"- `{(tid or '?')[:8]}` exit={p.get('exit_code')} "
-                    f"result={'yes' if p.get('result_present') else 'NO'} "
-                    f"state={state}{at_finish} — `{p.get('log_path')}`"
-                )
+                rows.append((_dispatch_row_urgency(p, state),
+                             f"- `{(tid or '?')[:8]}` exit={p.get('exit_code')} "
+                             f"result={'yes' if p.get('result_present') else 'NO'} "
+                             f"state={state}{at_finish} — `{p.get('log_path')}`"))
+            lines.extend(bounds.bound("last_dispatch", [r for _, r in sorted(rows, key=lambda r: r[0])]))
         else:
             lines.append("**Last dispatch per task:** *(the dispatcher has launched nothing)*")
         if blocked:
             lines.append("")
             lines.append("**Blocked by the dispatcher — read the log before re-queueing:**")
-            for tid, p in blocked.items():
-                lines.append(f"- `{(tid or '?')[:8]}` exit={p.get('exit_code')} "
-                             f"state={current.get(tid) or 'unknown'} "
-                             f"— `{p.get('log_path')}`")
+            lines.extend(bounds.bound("blocked_by_dispatcher", [
+                f"- `{(tid or '?')[:8]}` exit={p.get('exit_code')} state={current.get(tid) or 'unknown'} "
+                f"— `{p.get('log_path')}`" for tid, p in reversed(list(blocked.items()))]))
 
         for entry in cfg.get("cadence") or []:
             row = C.evaluate_entry(root, entry, datetime.now(timezone.utc))
@@ -1232,12 +1379,16 @@ def assemble_go_context(
     brief: bool = False,
     handoff_path: Optional[str] = None,
     in_claude_code: Optional[bool] = None,
+    bounds: Optional[ListingBounds] = None,
 ) -> str:
     """Assemble full orientation context for an AI consumer.
 
     Args:
         project_dir: Project root.
-        brief: Skip the system-wide engineering standards.
+        brief: Skip the system-wide engineering standards, and print one line naming the command reference's
+            command in place of the reference (SEL-253).
+        bounds: The listings' bounds; None reads the project's (`listing_bounds`). `ListingBounds()` (no caps) is
+            the unbounded form `seldon go --listing` uses.
         handoff_path: Read this handoff instead of auto-discovering the newest
             one. This is what makes the resume block that `seldon handoff`
             emits — ``seldon go --brief <absolute handoff path>`` — a runnable
@@ -1251,6 +1402,8 @@ def assemble_go_context(
     """
     project_dir = _resolve_project_dir(project_dir)
     path = _context_path(in_claude_code)
+    if bounds is None:
+        bounds = listing_bounds(project_dir)
     sections = []
 
     # Section -1: the records that bear on the named handoff (AD-036-R49), before anything else the brief prints:
@@ -1290,7 +1443,7 @@ def assemble_go_context(
         handoff_section = "## Latest Handoff\n\n*No handoffs found.*"
     else:
         handoff_section = f"## Latest Handoff\n\n{handoff}"
-        reconciliation = _get_handoff_reconciliation(project_dir, handoff)
+        reconciliation = _get_handoff_reconciliation(project_dir, handoff, bounds)
         if reconciliation:
             handoff_section += f"\n\n{reconciliation}"
     if r9_notice:
@@ -1298,7 +1451,7 @@ def assemble_go_context(
     sections.append(handoff_section)
 
     # Section 5 — Project State
-    sections.append(_get_project_state_section(project_dir))
+    sections.append(_get_project_state_section(project_dir, bounds))
 
     # Section 5.1 — a missing decision register (AD-033-R13), only when there is none
     register = _get_register_notice(project_dir)
@@ -1311,7 +1464,7 @@ def assemble_go_context(
         sections.append(own_graphs)
 
     # Section 5.25 — notes without a passing verdict and tasks filed against graph hits (SEL-130, AD-036-R45, R47)
-    backlog = _get_prior_art_backlog_section(project_dir)
+    backlog = _get_prior_art_backlog_section(project_dir, bounds)
     if backlog is not None:
         sections.append(backlog)
 
@@ -1327,8 +1480,8 @@ def assemble_go_context(
 
     # Section 5.6 — Dispatcher. The `dispatch: on|off` line is always present (SEL-005); the
     # detail below it only for a project with a `dispatch:` block.
-    dispatcher = _get_dispatch_section(project_dir)
-    stations = _get_stations_section(project_dir)
+    dispatcher = _get_dispatch_section(project_dir, bounds)
+    stations = _get_stations_section(project_dir, bounds)
     sections.append(_get_dispatch_line(project_dir)
                     + (f"\n\n{dispatcher}" if dispatcher is not None else "")
                     + (f"\n\n{stations}" if stations is not None else ""))
@@ -1338,10 +1491,55 @@ def assemble_go_context(
     if agent_roles is not None:
         sections.append(agent_roles)
 
-    # Section 7 — Available Commands (always)
-    sections.append(_available_commands_section())
+    # Section 7 — Available Commands: the reference in a full orientation, one line naming its command in a brief
+    # (SEL-253: 21,079 characters, the same in every repository's brief, every time).
+    sections.append(_commands_pointer() if brief else _available_commands_section())
+
+    # The bounds' own config errors, and the brief's size against its ceiling, on the second line (after `Moving:`),
+    # where they are read. The size line names the largest sections, so a brief over its ceiling says what holds it.
+    notes = [f"**⚠ go.listing_bounds:** {p}" for p in bounds.problems]
+    if bounds.caps is not None and bounds.ceiling_chars is not None:
+        size = sum(len(s) for s in sections) + len("\n\n---\n\n") * (len(sections) - 1)
+        if size > bounds.ceiling_chars:
+            largest = sorted(((len(s), _section_title(s)) for s in sections), reverse=True)[:_CEILING_LARGEST_NAMED]
+            notes.append(f"**Brief size:** {size:,} characters, above go.ceiling_chars ({bounds.ceiling_chars:,}); "
+                         f"the largest sections: " + "; ".join(f"{t} {n:,}" for n, t in largest) + ".")
+    if notes:
+        at = 2 if handoff_recall is not None else 1
+        sections.insert(at, "\n".join(notes))
 
     return "\n\n---\n\n".join(sections)
+
+
+def _section_title(section: str) -> str:
+    """A section's name for the size line: its heading, or its first bold label, or its first words."""
+    first = section.strip().splitlines()[0] if section.strip() else ""
+    return first.lstrip("# ").split("**")[1 if first.startswith("**") else 0].strip(" :")[:60] or "(untitled)"
+
+
+def listing_names() -> list[str]:
+    """Every key `seldon go --listing` takes."""
+    return sorted([*DEFAULT_LISTING_BOUNDS, COMMANDS_LISTING])
+
+
+def listing_text(project_dir: str, key: str) -> str:
+    """`seldon go --listing <key>`: every row of one listing, unbounded (SEL-253), the command each `N more:` line
+    names. A listing the project has no rows in prints a line saying so.
+
+    Raises:
+        KeyError: `key` names no listing.
+    """
+    if key == COMMANDS_LISTING:
+        return _available_commands_section()
+    if key not in DEFAULT_LISTING_BOUNDS:
+        raise KeyError(key)
+    project_dir = _resolve_project_dir(project_dir)
+    unbounded = ListingBounds()
+    assemble_go_context(project_dir=project_dir, brief=True, in_claude_code=True, bounds=unbounded)
+    rows = unbounded.full.get(key)
+    if not rows:
+        return f"*(listing `{key}`: no rows in this project now)*"
+    return f"**{key}:** {len(rows)} line(s), unbounded\n\n" + "\n".join(rows)
 
 
 def assemble_go_context_as_dict(
@@ -1363,6 +1561,7 @@ def assemble_go_context_as_dict(
     """
     project_dir = _resolve_project_dir(project_dir)
     path = _context_path(in_claude_code)
+    bounds = listing_bounds(project_dir)
     # Role
     role = _ROLE_SECTION
 
@@ -1393,13 +1592,13 @@ def assemble_go_context_as_dict(
         latest_handoff = handoff
 
     # Project State
-    project_state = _get_project_state_section(project_dir)
+    project_state = _get_project_state_section(project_dir, bounds)
 
     # Agent Roles
     agent_roles = _get_agent_roles_section(project_dir)
 
-    # Available Commands
-    available_commands = _available_commands_section()
+    # Available Commands: in a brief, the line naming the command that prints them (SEL-253)
+    available_commands = _commands_pointer() if brief else _available_commands_section()
 
     # AD-036-R49: the key is present only when the section is (a named handoff, a `recall:` block), so a call without
     # one returns exactly the keys it did before.
@@ -1417,7 +1616,7 @@ def assemble_go_context_as_dict(
         "decision_register": _get_register_notice(project_dir),
         "store_lock": _get_store_lock_notice(project_dir),
         "audit_pipeline": _get_pipeline_section(project_dir),
-        "dispatch": _get_dispatch_section(project_dir),
+        "dispatch": _get_dispatch_section(project_dir, bounds),
         "dispatch_state": _dispatch_state(project_dir),
         "open_huddles": _open_huddles(project_dir),
         "agent_roles": agent_roles,
@@ -1453,22 +1652,37 @@ def assemble_portfolio_context(project_dir: str = ".", brief: bool = False, hand
 
 @click.command("go")
 @click.argument("handoff_path", required=False, type=click.Path())
-@click.option("--brief", is_flag=True, default=False, help="Skip system CLAUDE.md.")
+@click.option("--brief", is_flag=True, default=False,
+              help="Skip system CLAUDE.md, and name the command reference's command instead of printing it.")
 @click.option("--json", "output_json", is_flag=True, default=False, help="JSON output.")
 @click.option("--portfolio", is_flag=True, default=False,
               help="Read every repository this project's portfolio.repositories lists (AD-038-R32); with --brief, "
                    "the portfolio brief alone.")
-def go_command(handoff_path, output_json, brief, portfolio):
+@click.option("--listing", "listing", default=None, metavar="KEY",
+              help="Print every row of one listing, unbounded, and nothing else (SEL-253): the command each "
+                   "`N more:` line names. `commands` prints the command and MCP tool reference.")
+def go_command(handoff_path, output_json, brief, portfolio, listing):
     """Orient an AI agent: engineering standards, project context, open tasks, commands.
 
     HANDOFF_PATH optionally names the handoff to open on, instead of the newest
     one on disk. `seldon handoff` emits exactly this form in its resume block.
+
+    Every listing is bounded by the project's `go.listing_bounds` (SEL-253, AD-021 ADDENDUM 01); a listing past its
+    bound ends with `N more: seldon go --listing <key>`.
 
     With --portfolio, the project's `portfolio.repositories` are each read (open tasks by state, the running task and
     its phase, the last pass, alarms, completions since the last portfolio handoff, open filings, the median gate wall
     time) and nothing is written to any of them.
     """
     project_dir = str(Path.cwd())
+
+    if listing is not None:
+        try:
+            click.echo(listing_text(project_dir, listing))
+        except KeyError:
+            click.echo(f"Error: no listing {listing!r}; the listings: {', '.join(listing_names())}", err=True)
+            raise SystemExit(2)
+        return
 
     if handoff_path is not None and not Path(handoff_path).is_file():
         click.echo(f"Error: handoff not found: {handoff_path}", err=True)
