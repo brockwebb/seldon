@@ -3,6 +3,9 @@
 Answers filing `bfd97bf0`
 (`cc_tasks/2026-12-12_filing_from_factory_a_session_the_usage_limit_cuts_off_after_it_has_worked_is_recorded_session_failed_and_not_resumed.md`).
 Ruled in AD-038 ADDENDUM 29 (AD-038-R58, registered pending by `seldon decision accept`).
+Returned to factory as FAC-447 (`e6771139`,
+`factory/cc_tasks/2026-12-14_FAC-447_filing_bfd97bf0_is_answered_a_session_the_usage_limit_cuts_off_after_i.md`), filed
+by `seldon cc return`. The filing closes at this task's merge.
 
 Recall used: seldon:2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher_RESULT, seldon:2026-11-16_SEL-040_a_session_lost_to_the_network_is_resumed_not_blocked_an_addendum_files_in_one_call_and_a_premise_can_wait_for_launch_RESULT, seldon:2026-12-13_SEL-237_a_usage_limit_hold_is_tried_at_an_interval_and_retired_when_a_launch_i_RESULT, seldon:AD-038-R53, seldon:AD-034-R21, seldon:AD-034-R22, seldon:LESSON-004
 
