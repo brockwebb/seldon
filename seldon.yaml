@@ -444,6 +444,8 @@ dispatch:
         tests/test_sel101_part_a.py: [seldon/core/graph.py]
         # SEL-252: SEL-236's test reads `dispatch.evaluate_queue` as text (its line 205) and was not declared.
         tests/test_a_task_runs_on_a_release_that_holds_its_change.py: [seldon/commands/dispatch.py]
+        # SEL-254: reads the serial launcher (`_launch_inplace`) and the OODA module for the `env_keep=` keyword.
+        tests/test_a_key_under_another_name_is_not_inherited.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_ooda.py]
       # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
       # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
       max_age_s: 172800

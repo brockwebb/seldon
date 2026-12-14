@@ -83,6 +83,12 @@ Also run, all green:
   twice while the log line was written unconditionally, which is why the line is now written only when it has a
   name to say.
 
+The Part gate's first round failed one test:
+`test_sel171_a_code_change_plans_the_tests_that_reach_it.py::test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader`.
+The new test reads source with `inspect.getsource`, so it must be declared. `seldon.yaml`
+`coverage_map.source_readers` now names it against `seldon/commands/dispatch.py` and
+`seldon/commands/dispatch_ooda.py`. That test and the new file then passed: 49 passed.
+
 ## Departures
 
 - **Touches.** The header lists `seldon/core/dispatch.py` and `seldon/commands/dispatch.py`. Two of the three
