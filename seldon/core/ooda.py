@@ -517,19 +517,49 @@ def _own_stem_re(stem: str) -> "re.Pattern":
     return re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(stem)}(?=_(?:{own})(?![A-Za-z0-9])|[^A-Za-z0-9_-]|$)")
 
 
-def rereferenced(text: str, old_stem: str, new_stem: str, old_token: str, new_token: str) -> tuple:
+#: A word holding a path (`docs/evidence/ctai100/spot_check.md`), delimited as `_GLOB_WORD_RE` delimits a glob word.
+_PATH_WORD_RE = re.compile(r"[^\s`'\"]*/[^\s`'\"]*")
+
+
+def _lower_code(token: str) -> str:
+    """A task code as a session writes it in its own paths: lowercase, no hyphen (`CTAI-100` -> `ctai100`)."""
+    return token.replace("-", "").lower()
+
+
+def _carried_path_word(word: str, old_code: str, new_code: str, project_dir: Path) -> str:
+    """`word` with each path segment that is exactly `old_code` carried to `new_code`, where the path up to and
+    including that segment does not exist in `project_dir` (SEL-251). A segment is the whole text between `/`s, or
+    from the word's start to a `/`, or from a `/` to the word's end; `ctai1000`, `xctai100` and `ctai100.md` are not
+    the code standing as a segment."""
+    seg_re = re.compile(rf"(?:(?<=/)|^){re.escape(old_code)}(?=/|$|[^A-Za-z0-9_.-])")
+
+    def one(m: "re.Match") -> str:
+        prefix = word[:m.end()]
+        return m.group(0) if (Path(project_dir) / prefix).exists() else new_code
+    return seg_re.sub(one, word)
+
+
+def rereferenced(text: str, old_stem: str, new_stem: str, old_token: str, new_token: str, *,
+                 project_dir: Path | None = None) -> tuple:
     """The file's references to its OWN old name, carried to the new one: `(text, changes)` (SEL-066, factory
     8a575457; AD-038-R18 as amended).
 
-    Two forms can only mean this file, and only they change: its old stem where it ends there or carries an own
+    Three forms can only mean this file, and only they change: its old stem where it ends there or carries an own
     companion's suffix (the RESULT path in a check, `<stem>_ADDENDUM_*`; `_own_stem_re`, so a sibling whose stem starts
-    with this one is left alone, SEL-071 F-12), and the old number inside a glob word (`*SEL-059*ADDENDUM*.md`, the sibling glob a task tells
-    its session to read). A bare `SEL-059` is left alone: after `number_taken` that number belongs to another task, and
-    a body that names it (an `**After:**`, a citation) means that one. Prior art: an IDE's Rename refactoring updates the
-    references that resolve to the renamed symbol and no other occurrence of the same text (Fowler, *Refactoring*,
-    "Rename"); the title line is `retitled`'s."""
+    with this one is left alone, SEL-071 F-12); the old number inside a glob word (`*SEL-059*ADDENDUM*.md`, the sibling
+    glob a task tells its session to read); and, given `project_dir`, the old code in lowercase without its hyphen
+    standing as a path segment (`docs/evidence/ctai100/`, the directory a drafting session names after its own code)
+    where that path does not exist in the project (SEL-251, factory adddcdba). A new task's own directory is created by
+    its session, so at filing it is absent; a path that exists is another task's material, read on purpose, and is
+    left. Without `project_dir` own cannot be told from other, so no such segment changes. A bare `SEL-059` is left
+    alone: after `number_taken` that number belongs to another task, and a body that names it (an `**After:**`, a
+    citation) means that one. Prior art: an IDE's Rename refactoring updates the references that resolve to the
+    renamed symbol and no other occurrence of the same text (Fowler, *Refactoring*, "Rename"); the title line is
+    `retitled`'s."""
     token_re = re.compile(rf"(?<![A-Za-z0-9]){re.escape(old_token)}(?![0-9A-Za-z])")
     stem_re = _own_stem_re(old_stem)
+    old_code, new_code = _lower_code(old_token), _lower_code(new_token)
+    carry_paths = project_dir is not None and old_code != new_code
     lines = text.splitlines(keepends=True)
     changes = []
     for i, ln in enumerate(lines):
@@ -537,6 +567,8 @@ def rereferenced(text: str, old_stem: str, new_stem: str, old_token: str, new_to
             continue
         new = stem_re.sub(lambda _m: new_stem, ln) if old_stem != new_stem else ln
         new = _GLOB_WORD_RE.sub(lambda m: token_re.sub(new_token, m.group(0)), new)
+        if carry_paths:
+            new = _PATH_WORD_RE.sub(lambda m: _carried_path_word(m.group(0), old_code, new_code, project_dir), new)
         if new != ln:
             lines[i] = new
             changes.append({"rule": RULE_NEXT_NUMBER, "line": i + 1, "before": ln.rstrip("\n"),
@@ -594,7 +626,8 @@ def repair(project_dir: Path, task_path: Path, *, holders: Callable[[], list], a
             changes.append({"rule": RULE_NEXT_NUMBER, "line": None, "before": rel, "after": new_rel})
             if title:
                 changes.append(title)
-            text, refs = rereferenced(text, Path(rel).stem, Path(new_rel).stem, str(tok), new_token)
+            text, refs = rereferenced(text, Path(rel).stem, Path(new_rel).stem, str(tok), new_token,
+                                      project_dir=project_dir)
             changes.extend(refs)
     if not changes:
         return None
