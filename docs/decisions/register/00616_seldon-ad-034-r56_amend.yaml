@@ -1,3 +1,4 @@
+seq: 616
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-15'
@@ -13,3 +14,5 @@ amendment:
   text: 'The always-run set also holds every selected file that dispatch.gate.budget.must_run keeps: an optional mapping {test file: {record, when_changed?}} naming test files that compare the code with a record a change must update by hand; a selected one always runs when it has no when_changed or a changed path matches one of its when_changed globs, it never adds a file the selection did not hold, and its reason in the budget block is must_run (SEL-260, filing 17c131ea item 1).'
 written_by: seldon decision 0.1.0
 provisional_id: b022e533016fe5cc3d378479830b5e8d135089876d587d6a70febac6dfa53d5e
+prev_hash: cb9cd8d62169a6a680da628b9018b891511fcf156f7b0bd5323572e6eaa23c0e
+record_hash: dcf832e3c417370eaf1745ef01c3366e0567ac4947396a8d1c9553422efba143

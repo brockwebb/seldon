@@ -1,3 +1,4 @@
+seq: 619
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-15'
@@ -13,3 +14,5 @@ amendment:
   text: 'The red run''s notification message and its main_red Issue description end with R58''s candidates for each failed file a budgeted gate left out: ''<file>: attributed to <task>'' or ''<file>: N candidates (<tasks>)''. Who repairs main is unchanged: seldon launches and files no repair, and the closure-or-rollback choice stays the operator''s (ADDENDUM 34 section 6) (SEL-260, filing 17c131ea item 3).'
 written_by: seldon decision 0.1.0
 provisional_id: 14c963ae13a1b2ca2ec3016a1f0d110748ec694dc5fbdecbf80ddd4b473ff6c9
+prev_hash: 96db071dae5346c71aca778eae28db34652ac3aafed71e63724d8efe928cacb9
+record_hash: d976935935f4127d528dcc70a43815b7317ef5e25da4e43f99c5573edfbef50b

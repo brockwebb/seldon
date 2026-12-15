@@ -1,3 +1,4 @@
+seq: 618
 event: amend
 id: seldon:AD-034-R59
 date: '2026-12-15'
@@ -13,3 +14,5 @@ amendment:
   text: 'The reading also carries escapes: {red_runs, files, records, attributed} over the gate_budget_escape records, the escapes it writes in the same run included; R58''s escape series counts one escape per red scheduled run and failed file, not per record (SEL-260, filing 17c131ea item 2).'
 written_by: seldon decision 0.1.0
 provisional_id: 3f02da138fdd3510f69582cdcdf2a337ab08ff5298d7a1411a5867e449da321a
+prev_hash: aba8625b1511d42b7a4ec6bc8b256850700bae695a7005f97e218711f0d8b5e3
+record_hash: 96db071dae5346c71aca778eae28db34652ac3aafed71e63724d8efe928cacb9

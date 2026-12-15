@@ -1,3 +1,4 @@
+seq: 617
 event: amend
 id: seldon:AD-034-R58
 date: '2026-12-15'
@@ -13,3 +14,5 @@ amendment:
   text: Each escape record also carries candidates, the number of changes the same red run charged for the same file, and attributed, true exactly when candidates is 1; every candidate is still recorded (SEL-260, filing 17c131ea item 2).
 written_by: seldon decision 0.1.0
 provisional_id: e4fb7b129afe0e6fbbd775fb598ca9137e184e089954fed3e490f47af8394833
+prev_hash: dcf832e3c417370eaf1745ef01c3366e0567ac4947396a8d1c9553422efba143
+record_hash: aba8625b1511d42b7a4ec6bc8b256850700bae695a7005f97e218711f0d8b5e3
