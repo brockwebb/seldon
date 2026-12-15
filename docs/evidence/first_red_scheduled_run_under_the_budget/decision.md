@@ -84,6 +84,27 @@ clock.
   - change set `9298f2d02d743685` (SEL-246) plans `tests/test_dispatch_serial_transcript.py`.
   - Both have reason `must_run`, and both change sets are recomputed identical. `MEASURE HOLDS`.
 
+**The same escape, a day after the filing: main red on both files on 2026-12-15, found by this session.** This
+session's own run of the neighbouring tests found main (`9ec6b72b`) red on both files. Its source is the event store
+from line 25566 (the green scheduled run of 12-15T03:31Z) onward.
+
+- **The transcript.**
+  - SEL-255 (`fbc2afbf`) added "Write this task's RESULT at ..." to the launch prompt and did not re-record the
+    fixture.
+  - Its budgeted stop gate (line 25625, change set `86fc940f34a27e3a`) selected the transcript and left it out. So did
+    the stop gates of SEL-256, SEL-257 and SEL-258.
+  - SEL-259's full merge gate then met it at 13:03Z, `red_alone` classed it main's, and SEL-259 is blocked
+    `regate_red`.
+  - `replay.txt`'s third block: with `must_run`, SEL-255's change set plans the transcript.
+- **The source-reader check.**
+  - SEL-258's new test reads both passes with `inspect.getsource` and was not declared.
+  - SEL-258's gate did **not** select the check at all, so `must_run` would not have kept it. A reader of test files
+    selected when a test file changes is filing `7d2348b1` (SEL-259), not this one.
+
+This session mends both on its branch, as the cause of its own gate's red:
+- the fixture is re-recorded; the only difference is SEL-255's sentence, in six lines;
+- the SEL-258 test is declared in `coverage_map.source_readers`.
+
 ## 2. What R58 charges, and what R59's escape series counts: changed in part
 
 **Decision.** R58 still writes one record per (failed file, change whose landed budgeted gate left it out) since the

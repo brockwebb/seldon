@@ -27,9 +27,12 @@ import yaml
 
 from seldon.core import gate_plan as GP
 
-#: (event-store line, the file the filing's measure says the plan must hold)
+#: (event-store line, the file the plan must hold). The first two are the filing's measure (SEL-236, SEL-246); the third
+#: is SEL-255's stop gate of 2026-12-15, which left the transcript out while its change added a sentence to the launch
+#: prompt the fixture records: the same escape, a day after the filing (found by this session, which met main red).
 GATES = ((24774, "tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py"),
-         (25151, "tests/test_dispatch_serial_transcript.py"))
+         (25151, "tests/test_dispatch_serial_transcript.py"),
+         (25625, "tests/test_dispatch_serial_transcript.py"))
 
 
 def git(cwd: Path, *args: str) -> str:

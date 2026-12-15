@@ -10,4 +10,10 @@
                       tests/test_dispatch_serial_transcript.py planned: False  why: None
    with must_run    : change_set 9298f2d02d743685 (same: True)  tier scoped  planned 22 of 177  always_s 204.7  planned_s 996.9
                       tests/test_dispatch_serial_transcript.py planned: True  why: ['must_run']
+== line 25625  2026-12-15T05:10:45.748984Z  task d043df34-9736-4543-92d3-4196f2a5486c  branch worktree-cozy-mapping-panda
+   recorded: change_set 86fc940f34a27e3a  planned 21 of 100  tests/test_dispatch_serial_transcript.py left out: True
+   without must_run : change_set 86fc940f34a27e3a (same: True)  tier scoped  planned 21 of 100  always_s 0.0  planned_s 996.1
+                      tests/test_dispatch_serial_transcript.py planned: False  why: None
+   with must_run    : change_set 86fc940f34a27e3a (same: True)  tier scoped  planned 16 of 100  always_s 137.7  planned_s 999.7
+                      tests/test_dispatch_serial_transcript.py planned: True  why: ['must_run']
 MEASURE HOLDS

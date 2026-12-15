@@ -458,6 +458,9 @@ dispatch:
         tests/test_a_task_runs_on_a_release_that_holds_its_change.py: [seldon/commands/dispatch.py]
         # SEL-254: reads the serial launcher (`_launch_inplace`) and the OODA module for the `env_keep=` keyword.
         tests/test_a_key_under_another_name_is_not_inherited.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_ooda.py]
+        # SEL-260: SEL-258's test reads both passes as text (`inspect.getsource`, its lines 144 and 147) and was not
+        # declared; main's source-reader check was red from SEL-258's merge, the escape this task's must_run closes.
+        tests/test_a_return_is_not_sequenced_after_a_dated_wait.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_worktree.py]
       # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
       # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
       max_age_s: 172800
