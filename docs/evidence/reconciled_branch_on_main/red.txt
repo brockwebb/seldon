@@ -1,0 +1,64 @@
+F.F....F                                                                 [100%]
+=================================== FAILURES ===================================
+____________ test_the_kept_launchs_part_counts_at_the_replays_merge ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-4yv_0rs7/basetemp/test_the_kept_launchs_part_cou0')
+
+    def test_the_kept_launchs_part_counts_at_the_replays_merge(tmp_path):
+        """End to end through the merge finish's reader: Part A, recorded by the kept launch, counts as landed."""
+        stem = "sel256_parts"
+        p = _project(tmp_path, stem)
+        _icsp013_shape(p)
+        out = W.parts_reading(p, D.load_dispatch_config(p), _plant(p, "t-kept", stem))
+>       assert out["in_launch"] == ["B"] and out["earlier"] == ["A"] and out["missing"] == [], out
+E       AssertionError: {'declared': ['A', 'B'], 'earlier': [], 'in_launch': ['B'], 'launch_child_session_id': 'c2', ...}
+E       assert (['B'] == ['B']
+E         
+E         Use -v to get more diff and [] == ['A']
+E         
+E         Right contains one more item: 'A'
+E         Use -v to get more diff)
+
+tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py:149: AssertionError
+___________ test_a_commit_of_only_reconciled_lines_reads_as_on_main ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-4yv_0rs7/basetemp/test_a_commit_of_only_reconcil0')
+
+    def test_a_commit_of_only_reconciled_lines_reads_as_on_main(tmp_path):
+        """A commit that carried nothing but the session's store lines, all reconciled: all of it is on main."""
+        p = _project(tmp_path)
+        lines = _session_lines("kept")
+        git(p, "checkout", "-q", "-b", OLD, "main")
+        _append_store(p, lines)
+        _commit(p, "the session's events only", STORE)
+        git(p, "checkout", "-q", "main")
+        _reconcile_on_main(p, lines, _ids(lines))
+        assert git(p, "cherry", "main", OLD).stdout.startswith("+ ")
+>       assert branch_on_main(p, "main", OLD) == (True, [], None)
+E       AssertionError: assert (False, ['a53...57f9c'], None) == (True, [], None)
+E         
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py:209: AssertionError
+_ test_a_commit_that_differs_from_its_copy_only_by_reconciled_lines_reads_as_on_main _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-4yv_0rs7/basetemp/test_a_commit_that_differs_fro0')
+
+    def test_a_commit_that_differs_from_its_copy_only_by_reconciled_lines_reads_as_on_main(tmp_path):
+        """The filing's case: the only difference is lines a `kept_events_reconciled` record names, already on main."""
+        p = _project(tmp_path)
+        _icsp013_shape(p)
+        on_main, unmerged, why = branch_on_main(p, "main", OLD)
+>       assert (on_main, unmerged, why) == (True, [], None)
+E       AssertionError: assert (False, ['464...cb0cc'], None) == (True, [], None)
+E         
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py::test_the_kept_launchs_part_counts_at_the_replays_merge
+FAILED tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py::test_a_commit_of_only_reconciled_lines_reads_as_on_main
+FAILED tests/test_a_reconciled_kept_branch_reads_as_on_main_after_a_cherry_pick.py::test_a_commit_that_differs_from_its_copy_only_by_reconciled_lines_reads_as_on_main
+3 failed, 5 passed in 17.23s

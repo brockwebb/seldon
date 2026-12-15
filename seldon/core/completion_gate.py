@@ -33,6 +33,7 @@ early, friendly refusal (`seldon.commands.cc` re-exports it), and the guard repe
 """
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -109,7 +110,157 @@ def branch_on_main(primary: Path, main: str, branch: str) -> tuple:
     if out.returncode != 0:
         return False, [], f"`git cherry {main} {branch}` failed: {(out.stderr or '').strip()[-200:]}"
     unmerged = [ln[2:].strip() for ln in out.stdout.split("\n") if ln.startswith("+ ")]
+    if unmerged:
+        # SEL-256 (filing 22d92b9b): a `+` commit whose only difference from a copy on main is store lines
+        # `kept_events_reconciled` already put on main is on main.
+        unmerged, why = reconciled_patch_on_main(primary, main, branch, unmerged)
+        if why:
+            return False, unmerged, why
     return not unmerged, unmerged, None
+
+
+#: SEL-256: how a commit's patch is printed for `git patch-id`. Fixed prefixes, no colour, no external diff, textconv
+#: or rename detection, so neither side's text depends on a user's git config, and both sides are printed alike.
+PATCH_LOG_ARGS = ("log", "-p", "--no-merges", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
+                  "--src-prefix=a/", "--dst-prefix=b/", "--format=commit %H")
+_HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$")
+
+
+def _commits(text: str) -> dict:
+    """`{sha: patch}` from `PATCH_LOG_ARGS` output: each `commit <sha>` header line starts one commit's patch."""
+    out: dict = {}
+    for part in re.split(r"(?m)^(?=commit [0-9a-f]{7,}$)", text):
+        if part.startswith("commit "):
+            head, _, body = part.partition("\n")
+            out[head[len("commit "):].strip()] = body
+    return out
+
+
+def without_lines(patch: str, store_rel: str, drop: set) -> tuple[str, int]:
+    """SEL-256: `(patch, removed)`: `patch` with every added line of the store file whose text is in `drop` removed.
+
+    A hunk's counts are rewritten for what is left; a hunk with no change left is dropped, and a file section with no
+    hunk left is dropped whole. Only `+` lines of `store_rel` are touched: any other line, a removed store line, or an
+    added store line not in `drop` stays and still differs."""
+    marker = f"diff --git a/{store_rel} b/{store_rel}"
+    sections = re.split(r"(?m)^(?=diff --git )", patch)
+    out, removed = [], 0
+    for sec in sections:
+        if sec.split("\n", 1)[0] != marker:
+            out.append(sec)
+            continue
+        lines = sec.split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        head, hunks = [], []
+        for ln in lines:
+            if ln.startswith("@@"):
+                hunks.append([ln, []])
+            elif hunks:
+                hunks[-1][1].append(ln)
+            else:
+                head.append(ln)
+        kept = []
+        for header, body in hunks:
+            left = [ln for ln in body if not (ln.startswith("+") and ln[1:] in drop)]
+            gone = len(body) - len(left)
+            removed += gone
+            if not any(ln[:1] in ("+", "-") for ln in left):
+                continue
+            if gone:
+                m = _HUNK.match(header)
+                if m is None:
+                    # Not a header git writes; keep the section unfiltered rather than guess at it (fail closed).
+                    return patch, 0
+                old_n = sum(1 for ln in left if ln[:1] in (" ", "-"))
+                new_n = sum(1 for ln in left if ln[:1] in (" ", "+"))
+                header = f"@@ -{m.group(1)},{old_n} +{m.group(2)},{new_n} @@{m.group(3)}"
+            kept.append("\n".join([header, *left]))
+        if kept:
+            out.append("\n".join([*head, *kept]) + "\n")
+    return "".join(out), removed
+
+
+def _patch_ids(primary: Path, patches: dict) -> tuple[dict, str | None]:
+    """`({sha: patch id}, why)`: `git patch-id --stable` over `{sha: patch}`; a patch with no diff gets no id."""
+    text = "".join(f"commit {sha}\n{body}" for sha, body in patches.items())
+    out = subprocess.run(["git", "-C", str(primary), "patch-id", "--stable"], input=text, capture_output=True,
+                         text=True)
+    if out.returncode != 0:
+        return {}, f"`git patch-id` failed: {(out.stderr or '').strip()[-200:]}"
+    ids = {}
+    for ln in out.stdout.split("\n"):
+        pid, _, sha = ln.partition(" ")
+        if sha:
+            ids[sha.strip()] = pid
+    return ids, None
+
+
+def reconciled_patch_on_main(primary: Path, main: str, branch: str, unmerged: list) -> tuple[list, str | None]:
+    """SEL-256 (answering factory filing 22d92b9b; AD-038-R25): `(still unmerged, why)` for `git cherry`'s `+` commits.
+
+    `kept_events_reconciled` appends a kept branch's store lines to main byte for byte. A later cherry-pick of a commit
+    that carried them finds that hunk already on main, so main's copy has a different patch id (git-patch-id(1): the
+    id is a hash of the diff) and `git cherry` prints `+` although the whole change is on main. Here each `+` commit's
+    patch has the lines main's store holds under an id a reconcile record names (`kept_events.reconciled_lines`)
+    removed, and its patch id is compared with the ids of main's commits since the fork, filtered alike (what
+    `git cherry` compares, git-cherry(1)). A commit whose patch matches, or that held nothing but such lines, is on
+    main. Every other difference still counts: another line, a store line no record names, or a named id whose line
+    is not main's byte for byte. A store outside the tree (`common_dir`) is never in a diff, so nothing changes there.
+    `why` is set when a git read fails; the commits are then left as `git cherry` read them (fail closed)."""
+    from seldon.core import events as EV
+    from seldon.core import kept_events as KE
+
+    try:
+        if not EV.store_in_tree(primary):
+            return unmerged, None
+        store_rel = EV.store_relpath({EV.CONFIG_BLOCK: EV.store_block(primary)})
+    except EV.EventStoreConfigError as exc:
+        return unmerged, f"the event store block does not load, so reconciled lines cannot be read: {exc}"
+    marker = f"diff --git a/{store_rel} b/{store_rel}\n"
+
+    shown = subprocess.run(["git", "-C", str(primary), *PATCH_LOG_ARGS, "--no-walk", *unmerged],
+                           capture_output=True, text=True)
+    if shown.returncode != 0:
+        return unmerged, f"`git log -p` of {branch}'s commits failed: {(shown.stderr or '').strip()[-200:]}"
+    if marker not in shown.stdout:
+        return unmerged, None   # no `+` commit touches the store: git cherry's answer stands, no store read
+    drop = KE.reconciled_lines(Path(primary) / store_rel)
+    if not drop:
+        return unmerged, None
+    filtered = {}
+    for sha, patch in _commits(shown.stdout).items():
+        body, removed = without_lines(patch, store_rel, drop)
+        if removed:
+            filtered[sha] = body
+    if not filtered:
+        return unmerged, None
+    resolved = {sha for sha, body in filtered.items() if "diff --git " not in body}   # nothing but reconciled lines
+    rest = {sha: body for sha, body in filtered.items() if sha not in resolved}
+    if rest:
+        mine, why = _patch_ids(primary, rest)
+        if why:
+            return unmerged, why
+        # Only main's commits that touch a path one of these commits touches can share its patch.
+        paths = sorted({ln[len("diff --git a/"):].split(" b/", 1)[0]
+                        for body in rest.values() for ln in body.split("\n") if ln.startswith("diff --git a/")})
+        cand = subprocess.run(["git", "-C", str(primary), "log", "--no-merges", "--format=%H", f"{branch}..{main}",
+                               "--", *paths], capture_output=True, text=True)
+        if cand.returncode != 0:
+            return unmerged, f"`git log {branch}..{main}` failed: {(cand.stderr or '').strip()[-200:]}"
+        shas = cand.stdout.split()
+        if shas:
+            theirs = subprocess.run(["git", "-C", str(primary), *PATCH_LOG_ARGS, "--no-walk", "--stdin"],
+                                    input="\n".join(shas) + "\n", capture_output=True, text=True)
+            if theirs.returncode != 0:
+                return unmerged, f"`git log -p` of {main}'s commits failed: {(theirs.stderr or '').strip()[-200:]}"
+            main_ids, why = _patch_ids(primary, {sha: without_lines(body, store_rel, drop)[0]
+                                                 for sha, body in _commits(theirs.stdout).items()})
+            if why:
+                return unmerged, why
+            on_main = set(main_ids.values())
+            resolved |= {sha for sha, pid in mine.items() if pid in on_main}
+    return [sha for sha in unmerged if sha not in resolved], None
 
 
 def newest_finish(events: list, artifact_id: str) -> dict | None:

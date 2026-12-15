@@ -296,6 +296,33 @@ def reconciled_ids(project_dir: Path, store_rel: str, task_id: str | None = None
     return out
 
 
+def reconciled_lines(store_file: Path) -> set:
+    """SEL-256: the raw lines of the store at `store_file` that are already on main because a `kept_events_reconciled`
+    record in that store names their event id, for every task (an id property, as `reconciled_ids` reads it).
+
+    A line counts only when it is in the store byte for byte under a named id: the reconcile appended the kept lines
+    as they were, so a branch line with a named id but other bytes is a different record and is not returned.
+    `completion_gate.branch_on_main` removes these lines from a kept commit's diff before comparing patch ids."""
+    path = Path(store_file)
+    if not path.is_file():
+        return set()
+    named: set = set()
+    by_id: dict = {}
+    with path.open("r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            raw = line.rstrip("\n")
+            if not raw.strip():
+                continue
+            ev = _parse(raw)
+            if ev is None:
+                continue
+            if ev.get("event_type") == EVENT_RECONCILED:
+                named.update((ev.get("payload") or {}).get("event_ids") or [])
+            if ev.get("event_id"):
+                by_id.setdefault(ev["event_id"], set()).add(raw)
+    return {raw for eid in named for raw in by_id.get(eid, ())}
+
+
 def drop_reconciled(wt: Path, store_rel: str, ids: set, task_label: str) -> dict:
     """Before a branch that carries lines already reconciled into main merges (its own, kept earlier, or another
     task's, when this branch merged that task's kept branch: SEL-046): after its rebase the store holds main's copy
