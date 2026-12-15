@@ -20,11 +20,14 @@ Returned to factory as FAC-463 (`ea80de86`,
 Filing 7d2348b1 closes when this task merges.
 
 **The same miss in seldon itself.** SEL-171's declaration check reads every `tests/test_*.py` as text and had no entry.
-SEL-258's `getsource` test was undeclared, so main is red on that check
-(`docs/evidence/source_reader_of_test_files/declaration_check_on_main.txt`). This branch:
-- declares SEL-258's reader;
-- declares the check over `tests/test_*.py`;
+SEL-258's `getsource` test was undeclared, so main was red on that check
+(`docs/evidence/source_reader_of_test_files/declaration_check_on_main.txt`, read at `9e630b23`). SEL-260
+(`6f88f815`) declared SEL-258's reader on main after this branch forked (ADDENDUM 01). On main, this branch now:
+- declares the check's own reader over `tests/test_*.py`, after main's SEL-258 entry;
 - widens the check's dead-glob test to `tests/`.
+
+SEL-260's `must_run` entry for the check (`when_changed: ["tests/**/test_*.py"]`) adds only files the selection
+already holds; this change is what puts the check in the selection when a test file changes.
 
 This is the third such miss after SEL-252 and SEL-254. From now on the check runs at the gate of the branch that adds
 the reader. This branch changes `seldon.yaml`'s gate block, so its own gate is full.
@@ -46,7 +49,9 @@ Recall used: seldon:AD-034-R30, seldon:AD-034-R31, seldon:2026-12-15_SEL-258_fil
   - A reader whose globs do not match is not selected.
   - A code change selects its readers as before.
   - Three changes that touch no test-file glob (a slice, code, code with a reader) plan exactly as without the entry.
-- **`seldon.yaml`**: two `source_readers` entries, SEL-258's reader and SEL-171's check over `tests/test_*.py`.
+- **`seldon.yaml`**: one `source_readers` entry, SEL-171's check over `tests/test_*.py` (SEL-258's reader is
+  main's, from SEL-260; the cherry-pick's `seldon.yaml` conflict was resolved by ADDENDUM 01's rule: main's side
+  whole, plus this line).
 - **`tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py`**:
   - The dead-glob assertion now accepts globs over `tests/` as well as `seldon/`.
   - It pins the check's own entry.
@@ -72,6 +77,18 @@ and this branch's gate selects it.
   - this branch: 3 files (the added test, `tests/test_factory_code_selection_coverage_map.py` and
     `tests/test_fac127.py`), `scoped: reach`.
 - Acceptance: `test -f docs/evidence/source_reader_of_test_files/decision.md` passes.
+
+## ADDENDUM 01 (second session, 2026-12-15)
+
+- The first session's branch `worktree-dynamic-munching-tiger` stopped at `rebase_conflict` in `seldon.yaml`. This
+  session cherry-picked `dd124a54` (now `08a0e2d7`) and `8fe89b1e` (now `07e0c360`) onto main `b28b1d76`. The work
+  was not redone, and the return was not re-filed: FAC-463 `ea80de86` stands.
+- The only conflict was `seldon.yaml`. It was resolved by the addendum's rule: main's side kept whole, plus this
+  task's `tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py: [tests/test_*.py]` line and its comment,
+  after main's SEL-258 entry. The SEL-258 key appears once. No other file conflicted.
+- On the rebased tree, the new test, the SEL-171 reach tests and SEL-260's `must_run` tests
+  (`test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py`, `test_gate_record_rule.py`):
+  78 passed (`docs/evidence/source_reader_of_test_files/green.txt`). Acceptance's pytest line: 8 passed.
 
 ## Not done
 

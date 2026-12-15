@@ -3,3 +3,10 @@
 ........                                                                 [100%]
 8 passed in 7.21s
 EXIT 0
+
+# ADDENDUM 01, 2026-12-15: after cherry-picking dd124a54 and 8fe89b1e onto main b28b1d76 (HEAD 07e0c360), seldon.yaml resolved by the addendum's rule
+# /opt/anaconda3/bin/python -m dotenv -f $SELDON_PRIMARY_CHECKOUT/.env run -- /opt/anaconda3/bin/python -m pytest tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py tests/test_gate_record_rule.py -q -p no:randomly
+78 passed in 19.49s
+EXIT 0
+# /opt/anaconda3/bin/python -m pytest tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py -q
+8 passed in 6.47s
