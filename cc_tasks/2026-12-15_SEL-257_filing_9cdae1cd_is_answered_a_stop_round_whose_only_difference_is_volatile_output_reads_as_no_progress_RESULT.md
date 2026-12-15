@@ -16,6 +16,9 @@ window after the scrub. It departs from Reproducible Builds by scrubbing at comp
 seldon cannot change what a project's check prints. Decision: `docs/evidence/no_progress_volatile_rounds/decision.md`.
 Code commit `5445d5b4`.
 
+Returned to icsp_notebook as ICSP-037 (`079a8812`, `icsp_notebook/cc_tasks/2026-12-15_ICSP-037_filing_9cdae1cd_is_answered_a_stop_round_whose_only_difference_is_vola.md`).
+Filing 9cdae1cd closes when this task merges.
+
 **Failure class:** stop_gate_no_progress | seen before: first | cause: `round_fingerprint` hashed a row without `output_sha256` (the scoped gate's) as its raw last 300 characters, so pytest's `in 92.45s (0:01:32)` and the window it shifted made every red-gate round differ, and the default `no_progress_volatile` list masked neither pip's `pip-build-env-<8 chars>` in a passing check's output nor pytest's clock form (reproduced red: `docs/evidence/no_progress_volatile_rounds/red.txt`; was `seldon/core/stations.py:1957`) (record: cc_tasks/2026-12-14_filing_from_icsp_notebook_the_stop_gate_s_no_progress_rule_never_fires.md:8) | change: removes the cause
 
 Recall used: seldon:AD-034-R11, seldon:2026-10-20_LOOP-001_stop_hook_no_progress_rule_RESULT, seldon:LESSON-004
