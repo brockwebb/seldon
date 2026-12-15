@@ -43,6 +43,9 @@
 - **On this branch:** the fixture is re-recorded (six lines, only that sentence), and SEL-258's test is declared in
   `coverage_map.source_readers`.
 
+Returned to factory as FAC-464 (`17f0b07c`, `factory/cc_tasks/2026-12-15_FAC-464_filing_17c131ea_is_answered_whether_a_selected_test_that_checks_a_reco.md`),
+filed with this branch's code. Filing 17c131ea closes when this task merges.
+
 **Failure class:** test:seldon:tests/test_dispatch_serial_transcript.py | seen before: 3 (seldon:SEL-065, seldon:SEL-259) | cause: R57 keeps a selected file only by its history (failed within 12 h, unrun within 48 h), and the transcript and the source-reader check fail with a kind of change (an event field the fixture records, a test reading source as text) and pass in the daily scheduled run between such changes, so at SEL-236's and SEL-246's budgeted gates their newest failures were 84.6 h and 200.2 h old and their newest runs 2.3 h and 15.7 h old, and the shuffle left both out (record: seldon event store lines 24774 and 25151; docs/evidence/first_red_scheduled_run_under_the_budget/cause_out.txt) | change: removes the cause
 
 Recall used: seldon:LESSON-004
