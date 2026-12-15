@@ -2651,6 +2651,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     chosen = reviewed[0] if reviewed else None
     if chosen is None:
         click.echo("nothing launched: every eligible task has a false premise")
+        _echo_held_behind_predecessor(rows, tree)
         _record_outcome(project_dir, cfg, _premise_outcome(refusals), waited=_waited(refusals), dry_run=dry_run)
         if not dry_run:
             _record_and_push(project_dir, config, cfg)
@@ -3104,6 +3105,22 @@ def _refusal_lines(rows: list, tree: dict) -> list:
                         out.append(f"      OODA on {who} due: the knowledge source runs it at a pass "
                                    f"(dispatch.ooda.max_per_pass per pass, oldest completion first)")
     return out
+
+
+def _held_behind_predecessor_lines(rows: list, tree: dict) -> list:
+    """`_refusal_lines` for the candidates refused `predecessor_unfinished` only, each with what it waits on.
+
+    SEL-258 (factory filing 6321c318, DIAG-028): a pass that launched nothing because every eligible task's premise
+    waited printed only the `premise_waiting` lines, so factory FAC-433 and FAC-434, held behind a dated wait, went
+    unnamed in the log for seven hours while the pass record listed them."""
+    held = [r for r in rows if r.get("candidate") and D.first_refusal_reason(r) == "predecessor_unfinished"]
+    return _refusal_lines(held, tree)
+
+
+def _echo_held_behind_predecessor(rows: list, tree: dict) -> None:
+    """Print `_held_behind_predecessor_lines`: the serial and the parallel pass's early `nothing launched` returns."""
+    for line in _held_behind_predecessor_lines(rows, tree):
+        click.echo(line)
 
 
 def _echo_refusals(rows: list, tree: dict) -> None:

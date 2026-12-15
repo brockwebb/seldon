@@ -1,0 +1,119 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_both_nothing_launched_branches_print_the_held_tasks ___________
+
+    def test_both_nothing_launched_branches_print_the_held_tasks():
+        # The serial pass's and the parallel pass's early "nothing launched" returns each print the held lines; before
+        # SEL-258 neither printed any refusal line. A wiring check, not a behaviour one: a real pass needs Neo4j, which the
+        # acceptance check does not carry; the lines themselves are tested above.
+        import inspect
+    
+        from seldon.commands import dispatch_worktree as W
+        serial = inspect.getsource(S)
+        i = serial.index('"nothing launched: every eligible task has a false premise"')
+>       assert "_echo_held_behind_predecessor(" in serial[i:i + 400]
+E       assert '_echo_held_behind_predecessor(' in '"nothing launched: every eligible task has a false premise")\n        _record_outcome(project_dir, cfg, _premise_outc...n        click.echo(json.dumps({"would_launch": chosen["task_id"],\n                               "source_file": chos'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:146: AssertionError
+______________ test_none_when_the_only_open_task_is_a_dated_wait _______________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_none_when_the_only_open_t0')
+
+    def test_none_when_the_only_open_task_is_a_dated_wait(tmp_path):
+        only = _task(tmp_path, "2026-12-13_FAC-415_dated_wait", [_dated("2026-12-20")])
+>       assert RT.latest_open(_Driver([only]), "db", tmp_path, today=TODAY) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:81: TypeError
+_ test_sel052_future_task_is_still_passed_over_and_a_missing_file_is_still_chosen _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_sel052_future_task_is_sti0')
+
+    def test_sel052_future_task_is_still_passed_over_and_a_missing_file_is_still_chosen(tmp_path):
+        future = {"f": "cc_tasks/2026-12-14_FAC-2_parked.md", "d": "FUTURE: a parked idea"}
+        missing = {"f": "cc_tasks/2026-12-12_FAC-3_not_on_disk.md", "d": "an open task"}
+>       assert RT.latest_open(_Driver([future, missing]), "db", tmp_path, today=TODAY) == "2026-12-12_FAC-3_not_on_disk"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:110: TypeError
+_____ test_a_later_date_in_a_premise_checked_at_registration_is_not_a_wait _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_a_later_date_in_a_premise0')
+
+    def test_a_later_date_in_a_premise_checked_at_registration_is_not_a_wait(tmp_path):
+        # Only an `at: launch` premise waits (AD-038-R27, R47); a registration premise that names a date held when the
+        # task was registered, so the task is live work.
+        newest = _task(tmp_path, "2026-12-13_FAC-8_names_a_date",
+                       ["- premise: the plan of 2026-12-20 is filed | check: test -f plan.md"])
+        older = _task(tmp_path, "2026-12-10_FAC-1_older")
+>       assert RT.latest_open(_Driver([newest, older]), "db", tmp_path, today=TODAY) == newest["d"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:104: TypeError
+_____ test_a_launch_premise_naming_no_date_is_a_live_wait_and_still_chosen _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_a_launch_premise_naming_n0')
+
+    def test_a_launch_premise_naming_no_date_is_a_live_wait_and_still_chosen(tmp_path):
+        newest = _task(tmp_path, "2026-12-13_FAC-7_waits_on_a_file",
+                       ["- premise: the report exists | check: test -f out/report.md | at: launch"])
+        older = _task(tmp_path, "2026-12-10_FAC-1_older")
+>       assert RT.latest_open(_Driver([newest, older]), "db", tmp_path, today=TODAY) == newest["d"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:95: TypeError
+_ test_a_pass_that_launches_nothing_names_each_task_held_behind_a_predecessor __
+
+    def test_a_pass_that_launches_nothing_names_each_task_held_behind_a_predecessor():
+        rows = [
+            {"task_id": "aaaaaaaa1111", "source_file": "cc_tasks/FAC-415.md", "candidate": True, "failed": [],
+             "criteria": {}},
+            _held_row("d8964dc7ffff", "cc_tasks/FAC-433.md", "0dd2723a0000", "FAC-415"),
+            _held_row("fd70f06effff", "cc_tasks/FAC-434.md", "d8964dc70000", "FAC-433"),
+            {"task_id": "bbbbbbbb2222", "candidate": False, "not_a_candidate_reason": "completed",
+             "source_file": "cc_tasks/old.md"},
+        ]
+>       lines = S._held_behind_predecessor_lines(rows, {})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute '_held_behind_predecessor_lines'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:128: AttributeError
+_ test_a_return_passes_over_a_task_whose_launch_premise_waits_for_a_later_date _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_a_return_passes_over_a_ta0')
+
+    def test_a_return_passes_over_a_task_whose_launch_premise_waits_for_a_later_date(tmp_path):
+        older = _task(tmp_path, "2026-12-10_FAC-414_live_work")
+        newest = _task(tmp_path, "2026-12-13_FAC-415_dated_wait", [_dated("2026-12-20")])
+>       assert RT.latest_open(_Driver([newest, older]), "db", tmp_path, today=TODAY) == "2026-12-10_FAC-414_live_work"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:76: TypeError
+____________ test_a_wait_due_today_or_past_is_live_and_still_chosen ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-gh49cv0h/basetemp/test_a_wait_due_today_or_past_0')
+
+    def test_a_wait_due_today_or_past_is_live_and_still_chosen(tmp_path):
+        for day in ("2026-12-15", "2026-12-01"):
+            newest = _task(tmp_path, f"2026-12-13_FAC-9_{day}", [_dated(day)])
+            older = _task(tmp_path, "2026-12-10_FAC-1_older")
+>           assert RT.latest_open(_Driver([newest, older]), "db", tmp_path, today=TODAY) == newest["d"], day
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: latest_open() got an unexpected keyword argument 'today'
+
+tests/test_a_return_is_not_sequenced_after_a_dated_wait.py:88: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_both_nothing_launched_branches_print_the_held_tasks
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_none_when_the_only_open_task_is_a_dated_wait
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_sel052_future_task_is_still_passed_over_and_a_missing_file_is_still_chosen
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_a_later_date_in_a_premise_checked_at_registration_is_not_a_wait
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_a_launch_premise_naming_no_date_is_a_live_wait_and_still_chosen
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_a_pass_that_launches_nothing_names_each_task_held_behind_a_predecessor
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_a_return_passes_over_a_task_whose_launch_premise_waits_for_a_later_date
+FAILED tests/test_a_return_is_not_sequenced_after_a_dated_wait.py::test_a_wait_due_today_or_past_is_live_and_still_chosen
+8 failed in 2.24s

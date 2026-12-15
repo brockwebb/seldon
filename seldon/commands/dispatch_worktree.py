@@ -401,6 +401,7 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
             # own premises. With only waits refused and a task still deferred on the plan, the pass falls through to
             # `nothing launched (...)` below, which names what that task waits on.
             click.echo("nothing launched: every task this pass would launch has a false premise")
+            S._echo_held_behind_predecessor(rows, tree)
             S._record_outcome(project_dir, cfg, outcome, waited=S._waited(refusals), dry_run=dry_run)
             if not dry_run and inplace_claim is None:
                 S._record_and_push(project_dir, config, cfg)
