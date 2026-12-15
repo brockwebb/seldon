@@ -1,0 +1,34 @@
+# SEL-257 red run, 2026-12-15, before the change, at 7c73f6cc (worktree-rosy-knitting-tulip):
+# /opt/anaconda3/bin/python -m pytest tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py -q -p no:cacheprovider 2>&1 | tail -30
+# 11 failed: every "is not progress" case and the config key. 7 passed: every "is still progress" negative.
+...
+tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py:103: AssertionError
+_____ test_every_pip_temporary_directory_kind_is_masked[ephem-wheel-cache] _____
+
+kind = 'ephem-wheel-cache'
+
+    @pytest.mark.parametrize("kind", ["build-env", "req-build", "ephem-wheel-cache", "install", "unpack", "wheel"])
+    def test_every_pip_temporary_directory_kind_is_masked(kind):
+        """pip names each temporary directory `tempfile.mkdtemp(prefix=f"pip-{kind}-")`: 8 characters from
+        `[a-z0-9_]` after the kind (`pip/_internal/utils/temp_dir.py`)."""
+        a, b = f"/T/pip-{kind}-0zgjw4kr/x.py", f"/T/pip-{kind}-xupw_f45/x.py"
+>       assert Q.output_fingerprint(0, a, "", VOLATILE) == Q.output_fingerprint(0, b, "", VOLATILE)
+E       AssertionError: assert '326407a599e4...8c940311bba96' == 'da2c79577ecf...eda444ff637ec'
+E         
+E         - da2c79577ecf0b4ba3eb54be7773a7f45d4367adac734c13035eda444ff637ec
+E         + 326407a599e4e574481c50db4755397b529436bc3bd6f798edc8c940311bba96
+
+tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[req-build]
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_a_passing_checks_pip_build_directory_alone_is_not_progress
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_the_stop_gate_lets_a_session_go_when_only_the_gate_rows_time_moved
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[wheel]
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[unpack]
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[build-env]
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_the_tail_window_is_configurable_and_validated
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_pytests_clock_form_is_masked
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[install]
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_the_gate_rows_pytest_time_alone_is_not_progress_though_the_window_shifts
+FAILED tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py::test_every_pip_temporary_directory_kind_is_masked[ephem-wheel-cache]
+11 failed, 7 passed in 1.22s

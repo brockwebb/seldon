@@ -221,7 +221,25 @@ STATIONS_DEFAULTS = {
         r"\b0x[0-9a-fA-F]+\b",
         r"pytest-\d+",
         r"\btmp[A-Za-z0-9_]{6,}\b",
+        # SEL-257 (filing 9cdae1cd, icsp_notebook ICSP-019): pip's temporary directories, `tempfile.mkdtemp(prefix=
+        # f"pip-{kind}-")` (pip/_internal/utils/temp_dir.py), the kinds pip names, then mkdtemp's 8 characters from
+        # `[a-z0-9_]`. A passing `make ci-local` printed a new `pip-build-env-<8>` each round and no round repeated.
+        r"\bpip-(?:build-env-install|build-env|build-tracker|ephem-wheel-cache|req-build|req-tracker|modern-metadata"
+        r"|metadata|uninstall|install|unpack|download|wheel|target)-[a-z0-9_]{8}\b",
+        # SEL-257 (ADDENDUM 01, factory DIAG-028): pytest's summary prints the duration twice, `in 92.45s (0:01:32)`
+        # (`_pytest.terminal.format_session_duration`, a `timedelta`, with `N day(s), ` past a day); the seconds
+        # form is masked above, this is the clock form.
+        r"\((?:\d+ days?, )?\d+:\d{2}:\d{2}(?:\.\d+)?\)",
     ],
+    # SEL-257 (filing 9cdae1cd ADDENDUM 01): a Stop round's row with no `output_sha256` (the scoped gate's, kept as
+    # the gate output's last 300 characters by `dispatch_stations._stop_gate_plan`; the gate's tree, merge, section
+    # and answers rows) is fingerprinted as its `tail` masked with `no_progress_volatile`, then cut to its last this
+    # many characters. The cut is after the mask, so a longer duration that moved the 300-character window by a
+    # character moves nothing inside this one. ASSUMPTION: two thirds of the gate row's 300 characters; the
+    # remaining 100 is the room the masked spans may shrink by (DIAG-028's summary spans are under 20 characters).
+    # A smaller window sees less of a red gate's output (fewer failing test names); a larger one, at or over 300,
+    # brings the shift back. No measured basis of seldon's own.
+    "no_progress_tail_chars": 200,
     # SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): how long a launch premise may wait before it is
     # a false premise with its Issue, counted from the later of the wait's first record and the date the premise
     # names. Airflow's `BaseSensorOperator.timeout` default, 60 * 60 * 24 * 7 seconds: the prior art R27's wait cites
@@ -293,7 +311,7 @@ def load_stations_config(cfg: dict, project_dir: Path | None = None) -> dict:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
             raise StationsConfigError(f"dispatch.stations.{key} must be a positive finite number, got {v!r}")
     for key in ("first_article_polls", "reap_after_intervals", "stop_gate_timeout_s", "floor_launches",
-                "premise_timeouts_before_unrunnable"):
+                "premise_timeouts_before_unrunnable", "no_progress_tail_chars"):
         v = out[key]
         if isinstance(v, bool) or not isinstance(v, int) or v < 1:
             raise StationsConfigError(f"dispatch.stations.{key} must be a whole number of at least 1, got {v!r}")
@@ -1949,12 +1967,31 @@ def look_rows(emit: Emit | None, **context) -> Callable[[str, dict], None] | Non
     return on_look
 
 
-def round_fingerprint(parts: list) -> str:
+def tail_fingerprint(tail: str, volatile: list | tuple, tail_chars: int) -> str:
+    """sha256 of a row's `tail` with the `volatile` patterns replaced by `<v>`, then cut to its last `tail_chars`
+    characters (SEL-257). The tail is already a window of the output (the scoped gate's last 300 characters); a
+    volatile span of a different length moves where that window starts, so the window is cut again after the mask,
+    narrower than the first, and the shift falls outside it. A tail shorter than `tail_chars` is hashed whole."""
+    text = str(tail or "")
+    for pat in volatile:
+        text = re.sub(pat, "<v>", text)
+    return hashlib.sha256(text[-tail_chars:].encode("utf-8")).hexdigest()
+
+
+def round_fingerprint(parts: list, volatile: list | tuple | None = None, tail_chars: int | None = None) -> str:
     """sha256 over every check a Stop round ran: part, command, outcome, exit and output (`output_sha256`; for a row
-    without one, a check that never produced output or a stubbed runner, its exit and `tail`). Equal fingerprints
-    in consecutive refused rounds are LOOP-001's no progress."""
+    without one, the scoped gate's row, the gate's own tree, merge and answers rows, a check that never produced
+    output or a stubbed runner, its exit and `tail_fingerprint` of its `tail`). Equal fingerprints in consecutive
+    refused rounds are LOOP-001's no progress. `volatile` and `tail_chars` are `no_progress_volatile` and
+    `no_progress_tail_chars`, the configured defaults when None.
+
+    SEL-257 (filing 9cdae1cd): a passing check's output still counts, masked: what a passing check prints is
+    information too (a passing check that starts printing a warning is a change), and a fingerprint over the failing
+    checks alone would not answer the filing's second instance, where the failing row was the volatile one."""
+    volatile = STATIONS_DEFAULTS["no_progress_volatile"] if volatile is None else volatile
+    tail_chars = STATIONS_DEFAULTS["no_progress_tail_chars"] if tail_chars is None else tail_chars
     rows = sorted([part["part"] or "", r.get("command") or "", r.get("outcome"), r.get("exit"),
-                   r.get("output_sha256") or hashlib.sha256(str(r.get("tail") or "").encode("utf-8")).hexdigest()]
+                   r.get("output_sha256") or tail_fingerprint(r.get("tail"), volatile, tail_chars)]
                   for part in parts for r in part["checks"])
     return hashlib.sha256(json.dumps(rows).encode("utf-8")).hexdigest()
 
@@ -2207,7 +2244,7 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     prior = [(e.get("payload") or {}) for e in records if e.get("event_type") == EVENT_STOP_GATE
              and (e.get("payload") or {}).get("child_session_id") == lp.get("child_session_id")]
     refused = [g for g in prior if g.get("verdict") == "block"]
-    fingerprint = round_fingerprint(rounds)
+    fingerprint = round_fingerprint(rounds, scfg["no_progress_volatile"], scfg["no_progress_tail_chars"])
     rnd, no_progress = len(refused) + 1, None
     if verdict == "block" and prior and prior[-1].get("verdict") == "block" \
             and prior[-1].get("fingerprint") == fingerprint:
