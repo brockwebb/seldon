@@ -1,0 +1,34 @@
+# SEL-260 red run: the new tests on 9ec6b72b, before any code change (last 30 lines of
+# /opt/anaconda3/bin/python -m pytest tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py -q -p no:randomly).
+# The 9 that pass are the control (without must_run the file is left out) and the 8 load checks, which the old loader
+# already refuses as an unknown key whose message names must_run.
+
+tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py:160: AttributeError
+__________ test_budget_records_returns_the_escape_rows_for_the_issue ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-61tveq2h/basetemp/test_budget_records_returns_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x103a28e00>
+
+    def test_budget_records_returns_the_escape_rows_for_the_issue(tmp_path, monkeypatch):
+        from seldon.commands import dispatch_gate as DG
+        monkeypatch.setattr(DG, "_append", lambda project_dir, ev: None)
+        x = _budgeted(10, "x", ["tests/test_c.py"])
+        red = run_event(hours_before=1, call_site="scheduled", failed=["tests/test_c.py"])
+        out = DG.budget_records(tmp_path, {"budget": None}, [x, _landed(9, "x"), red], red, session_id=None)
+>       assert out["escapes"] == 1 and out["rows"][0]["attributed"] is True
+                                       ^^^^^^^^^^^
+E       KeyError: 'rows'
+
+tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py:172: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_a_selected_must_run_file_runs_under_a_binding_budget_outside_wf_and_recently_run
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_must_run_does_not_widen_the_selection
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_when_changed_keeps_the_file_only_when_a_changed_path_matches
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_must_run_is_optional
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_seldons_own_configuration_declares_the_two_record_checks
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_two_changes_charged_for_the_same_file_are_candidates_and_neither_is_attributed
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_a_file_one_change_left_out_is_attributed_to_it
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_the_reading_counts_escapes_by_red_run_and_file_not_by_record
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_the_red_runs_message_names_each_failed_files_candidates
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_budget_records_returns_the_escape_rows_for_the_issue
+10 failed, 9 passed in 1.58s

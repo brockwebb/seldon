@@ -400,6 +400,18 @@ dispatch:
         gate_s_centre: 213
         gate_s_lnpl: 0
         gate_s_unpl: 441
+      # SEL-260 (filing 17c131ea, AD-034-R56 as amended): test files that compare the code with a record a change must
+      # update by hand. A selected one always runs under the budget. Their failures come with a kind of change, not
+      # from a history Wf can see: on 2026-12-13 both had last failed 84.6 h and 200 h before, and both escaped
+      # (docs/evidence/first_red_scheduled_run_under_the_budget/cause.md). 172.6 + 32.1 unit-seconds in the table.
+      must_run:
+        tests/test_dispatch_serial_transcript.py:
+          # Whenever selected: the reach table selects it for a change to what the serial pass runs and writes.
+          record: tests/fixtures/dispatch_serial_transcript.txt, the serial pass's recorded events (SEL-065, SEL-246)
+        tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py:
+          record: coverage_map.source_readers below, every test that reads source as text (SEL-168R, SEL-236)
+          # Only a changed test file can be a new undeclared reader.
+          when_changed: ["tests/**/test_*.py"]
     # SEL-171(AD-034 ADDENDUM 32, R30 to R32 as amended): a code change, and any path no slice above names, is planned
     # from the reach table, SEL-169's record of what each test file executed and read (docs/design/2026-12-06_SEL-169_
     # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on

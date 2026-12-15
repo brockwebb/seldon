@@ -1,0 +1,13 @@
+== line 24774  2026-12-13T03:56:51.877876Z  task 365c8f57-11a7-43bb-9b34-4e6a4a87c8a7  branch worktree-giggly-sniffing-seahorse
+   recorded: change_set d4fd54dc97c92bc3  planned 28 of 264  tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py left out: True
+   without must_run : change_set d4fd54dc97c92bc3 (same: True)  tier scoped  planned 28 of 264  always_s 0.0  planned_s 998.9
+                      tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py planned: False  why: None
+   with must_run    : change_set d4fd54dc97c92bc3 (same: True)  tier scoped  planned 22 of 264  always_s 204.7  planned_s 999.5
+                      tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py planned: True  why: ['must_run']
+== line 25151  2026-12-13T17:15:01.792324Z  task 34ab2540-2f2f-417d-b27e-e8eaab3109fa  branch worktree-fluttering-humming-micali
+   recorded: change_set 9298f2d02d743685  planned 22 of 177  tests/test_dispatch_serial_transcript.py left out: True
+   without must_run : change_set 9298f2d02d743685 (same: True)  tier scoped  planned 22 of 177  always_s 0.0  planned_s 996.3
+                      tests/test_dispatch_serial_transcript.py planned: False  why: None
+   with must_run    : change_set 9298f2d02d743685 (same: True)  tier scoped  planned 22 of 177  always_s 204.7  planned_s 996.9
+                      tests/test_dispatch_serial_transcript.py planned: True  why: ['must_run']
+MEASURE HOLDS

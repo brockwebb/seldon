@@ -85,14 +85,34 @@ def budget_records(project_dir: Path, gcfg: dict, events: list, scheduled: dict,
     from seldon.core import gate_budget as GB
     from seldon.core.events import make_event
     got = GB.escapes(events, scheduled)
+    written = []
     for row in got:
-        _append(project_dir, make_event(GB.EVENT_ESCAPE, actor, "accepted", row, session_id=session_id))
+        ev = make_event(GB.EVENT_ESCAPE, actor, "accepted", row, session_id=session_id)
+        _append(project_dir, ev)
+        written.append(ev)
     reading = None
     if gcfg.get("budget"):
-        reading = GB.reading(events, gcfg["budget"])
+        # SEL-260: the reading's escape counts include the escapes this run just wrote.
+        reading = GB.reading(events + written, gcfg["budget"])
         reading["scheduled_run"] = scheduled.get("event_id")
         _append(project_dir, make_event(GB.EVENT_READING, actor, "accepted", reading, session_id=session_id))
-    return {"escapes": len(got), "reading": reading}
+    # SEL-260 (AD-034-R39 as amended): the rows go back to the run, whose red notification and Issue name them.
+    return {"escapes": len(got), "rows": got, "reading": reading}
+
+
+def candidates_text(rows: list) -> str:
+    """SEL-260 (AD-034-R39 as amended): R58's candidates for a red run, one clause per failed file, for the
+    notification and the `main_red` Issue: `<file>: attributed to <task>` when one change is charged, else `<file>: N
+    candidates (<tasks>)`. Empty when no budgeted gate left out a failed file (the red is not an escape)."""
+    by: dict = {}
+    for r in rows:
+        by.setdefault(r.get("test"), []).append(str(r.get("task_id") or r.get("branch")))
+    parts = []
+    for f in sorted(by):
+        tasks = by[f]
+        parts.append(f"{f}: attributed to {tasks[0]}" if len(tasks) == 1
+                     else f"{f}: {len(tasks)} candidates ({', '.join(tasks)})")
+    return "; ".join(parts)
 
 
 def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phase=None) -> dict | None:
@@ -354,6 +374,10 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
         message = (f"main_red: the scheduled full gate on {cfg['branch']} {main_sha[:12]} is {result['outcome']}"
                    + (f" ({named})" if files else " and named no failed file")
                    + "; merges that can change a test are closed until a fix passes (AD-034-R39)")
+        # SEL-260 (AD-034-R39 as amended): the changes R58 charged, so the repair filed for this names its change.
+        named_changes = candidates_text((budget or {}).get("rows") or [])
+        if named_changes:
+            message += f"; left out by a budgeted gate (AD-034-R58): {named_changes}"
         S._run_notifier(project_dir, session_id, cfg, {
             "SELDON_NOTIFY_TASK_ID": "", "SELDON_NOTIFY_TASK_NAME": "scheduled gate", "SELDON_NOTIFY_OK": "false",
             "SELDON_NOTIFY_OUTCOME": NOTIFY_MAIN_RED, "SELDON_NOTIFY_MESSAGE": message,

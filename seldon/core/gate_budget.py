@@ -24,7 +24,13 @@ The sensors (ADDENDUM 34 section 5; the operator's words of 2026-12-06: "sensors
 shouldn't. And it doesn't have to be a stop"):
 
 - `escapes`: every scheduled run on main writes one `gate_budget_escape` per test file that failed there and was left
-  out of a landed change's budgeted gate since the last green scheduled run.
+  out of a landed change's budgeted gate since the last green scheduled run. SEL-260: each carries how many changes
+  the run charged for that file (`candidates`) and is `attributed` only when it is the one (Memon et al. 2017 p. 6);
+  `escape_counts` counts the series by red run and file, for the reading.
+
+SEL-260 (filing 17c131ea) adds `must_run` to the always-run set: test files that compare the code with a record kept
+by hand (the serial transcript; the declared source readers), whose failures come from a kind of change, not from a
+history the windows can see (`docs/evidence/first_red_scheduled_run_under_the_budget/`).
 - `monitor_rows`: one row per budgeted gate run: predicted gate seconds, actual, the difference, the files left out;
   the difference's limits from its own history (an individuals chart, `stations.xmr_limits`).
 - `reading`: the selected test-seconds per merge, long run beside a recent window, with the long run's natural process
@@ -58,9 +64,14 @@ EVENT_READING = "gate_budget_reading"
 #: own reading, so no value is buried here (CLAUDE.md section 2).
 KEYS = ("seconds", "failure_window_s", "execution_window_s", "recent_window_s", "min_points")
 #: Optional: the hypothesis ADDENDUM 34 states, which the scheduled run compares the record against once `after_merges`
-#: budgeted merges are recorded.
-OPTIONAL_KEYS = ("hypothesis",)
+#: budgeted merges are recorded; and SEL-260's `must_run`, the record checks.
+OPTIONAL_KEYS = ("hypothesis", "must_run")
 HYPOTHESIS_KEYS = ("after_merges", "gate_s_centre", "gate_s_lnpl", "gate_s_unpl")
+#: SEL-260 (AD-034-R56 as amended): the keys of one `must_run` entry. `record` (required) names the record kept by hand
+#: that the test compares the code with; `when_changed` (optional) the path globs whose change makes that record stale.
+MUST_RUN_KEYS = ("record", "when_changed")
+#: The reason an always-run file carries when `must_run` kept it.
+MUST_RUN = "must_run"
 #: The merge-path call sites whose records count as a change's gate (the scheduled run is main's, not a change's).
 CHANGE_CALL_SITES = ("stop_gate", "regate", "merge_gate", "cli")
 _EVENT_GATE_RUN = "gate_run"
@@ -91,7 +102,10 @@ def load_config(value) -> dict | None:
     - `recent_window_s`: the recent window the scheduled run's reading sets beside the long run, for drift;
     - `min_points`: how many points a chart needs before its limits are drawn (fewer: reported, not drawn);
     - `hypothesis` (optional): `{after_merges, gate_s_centre, gate_s_lnpl, gate_s_unpl}`, ADDENDUM 34's prediction,
-      which the reading compares the record against once that many budgeted merges are recorded."""
+      which the reading compares the record against once that many budgeted merges are recorded;
+    - `must_run` (optional, SEL-260): `{test file: {record, when_changed?}}`, the test files that compare the code with
+      a record a change must update by hand. A selected one always runs, when any changed path matches one of its
+      `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
     if value is None or value == "none":
         return None
     if not isinstance(value, dict):
@@ -123,6 +137,39 @@ def load_config(value) -> dict | None:
                                     f"got {n!r}")
         out["hypothesis"] = {"after_merges": n, **{k: _positive(hyp[k], f"dispatch.gate.budget.hypothesis.{k}",
                                                                  allow_zero=True) for k in HYPOTHESIS_KEYS[1:]}}
+    out["must_run"] = _load_must_run(value.get("must_run"))
+    return out
+
+
+def _load_must_run(value) -> dict:
+    """`dispatch.gate.budget.must_run`, validated: `{}` when absent."""
+    where = "dispatch.gate.budget.must_run"
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise BudgetConfigError(f"{where} must be a mapping of test file to {{record, when_changed}}, got {value!r}")
+    out = {}
+    for f, entry in value.items():
+        if not isinstance(f, str) or not f.strip():
+            raise BudgetConfigError(f"{where}: a key must be a test file's path, got {f!r}")
+        if not isinstance(entry, dict):
+            raise BudgetConfigError(f"{where}.{f} must be a mapping with `record` (and optional `when_changed`), "
+                                    f"got {entry!r}")
+        unknown = sorted(set(entry) - set(MUST_RUN_KEYS))
+        if unknown:
+            raise BudgetConfigError(f"{where}.{f}: unknown key(s) {unknown}; the keys are {list(MUST_RUN_KEYS)}")
+        record = entry.get("record")
+        if not isinstance(record, str) or not record.strip():
+            raise BudgetConfigError(f"{where}.{f}.record must name the record the test checks, got {record!r}")
+        got = {"record": record}
+        if "when_changed" in entry:
+            globs = entry["when_changed"]
+            if (not isinstance(globs, list) or not globs
+                    or not all(isinstance(g, str) and g.strip() for g in globs)):
+                raise BudgetConfigError(f"{where}.{f}.when_changed must be a non-empty list of path globs (absent: "
+                                        f"whenever selected), got {globs!r}")
+            got["when_changed"] = list(globs)
+        out[f] = got
     return out
 
 
@@ -199,10 +246,30 @@ def _wall_per_test_second(events: list, seconds: dict) -> float | None:
     return round(statistics.median(ratios), 6) if ratios else None
 
 
+def _must_run(tests: list, changed: list, must: dict) -> list:
+    """SEL-260 (AD-034-R56 as amended): the selected files `must_run` keeps. A file the selection did not hold is never
+    added (`must_run` is a priority among what the change reaches, not a slice); one with `when_changed` is kept only
+    when a changed path matches one of its globs, in the planner's own glob grammar."""
+    if not must:
+        return []
+    # Imported at call time: gate_plan imports this module at load.
+    from seldon.core.gate_plan import glob_match
+    out = []
+    for f in tests:
+        entry = must.get(f)
+        if entry is None:
+            continue
+        globs = entry.get("when_changed")
+        if globs is None or any(glob_match(c, g) for c in changed for g in globs):
+            out.append(f)
+    return out
+
+
 def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = None) -> dict:
     """Trim a scoped plan `p` to the budget, in place, and return its `budget` block (also set as `p["budget"]`).
 
-    The always-run set: R31's and R39's files the plan already holds (`p["always"]`), every selected file the table does
+    The always-run set: R31's and R39's files the plan already holds (`p["always"]`), the selected files `must_run`
+    keeps (SEL-260: a test that checks a record the change must update), every selected file the table does
     not hold (new: no cost on record either), and Elbaum's priority 1 among the selected files (failed within
     `failure_window_s`, not run within `execution_window_s`). A plan whose selection costs no more than `seconds` is
     unchanged. Otherwise it runs the always-run set whatever it costs and then the rest in `_order`, each file taken
@@ -223,6 +290,8 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
         for f in always.get(key) or []:
             if f in tests:
                 mark(f, key)
+    for f in _must_run(tests, p.get("changed") or [], bcfg.get("must_run") or {}):
+        mark(f, MUST_RUN)
     for f in tests:
         if f not in table.units:
             mark(f, "new")
@@ -320,7 +389,26 @@ def escapes(events: list, scheduled: dict) -> list:
                             "change_set": p.get("change_set"), "budgeted_gate": e.get("event_id"),
                             "budget_seconds": b.get("seconds"), "scheduled_run": scheduled.get("event_id"),
                             "scheduled_commit": q.get("commit")})
+    # SEL-260 (AD-034-R58 as amended): how many changes this run charged for the same file. Memon et al. 2017 (p. 6):
+    # "Any of the N changelists between the P and F may have caused the breakage", and the culprit is known "for sure"
+    # only when no other lies between; so a record is attributed exactly when it is its file's only candidate.
+    per_file: dict = {}
+    for row in out:
+        per_file[row["test"]] = per_file.get(row["test"], 0) + 1
+    for row in out:
+        row["candidates"] = per_file[row["test"]]
+        row["attributed"] = per_file[row["test"]] == 1
     return out
+
+
+def escape_counts(events: list) -> dict:
+    """SEL-260 (AD-034-R59 as amended): R58's escape series counted as one escape per red scheduled run and file it
+    failed (12-14 wrote 14 records for two such escapes); `records` beside it, and `attributed`, the records that were
+    their file's only candidate."""
+    rows = [e.get("payload") or {} for e in events if e.get("event_type") == EVENT_ESCAPE]
+    return {"red_runs": len({r.get("scheduled_run") for r in rows}),
+            "files": len({(r.get("scheduled_run"), r.get("test")) for r in rows}),
+            "records": len(rows), "attributed": sum(1 for r in rows if r.get("attributed") is True)}
 
 
 def _xmr(values: list) -> dict:
@@ -398,6 +486,7 @@ def reading(events: list, bcfg: dict, *, now: datetime | None = None) -> dict:
             out["drift"] = {"recent_mean": recent_c["mean"],
                             "inside_long_run_limits": long_c["lnpl"] <= recent_c["mean"] <= long_c["unpl"]}
     out["monitor"] = monitor_rows(events, mp)["difference_chart"]
+    out["escapes"] = escape_counts(events)
     hyp = bcfg.get("hypothesis")
     if hyp:
         gate_s = [x[2] for x in pts]

@@ -1,0 +1,22 @@
+== gate line 24774 2026-12-13T03:56:51.877876Z task 365c8f57-11a7-43bb-9b34-4e6a4a87c8a7 change_set d4fd54dc97c92bc3 Wf 43200 We 172800
+  tests/test_dispatch_serial_transcript.py
+    failures on record before the gate: 2; newest (19532, '2026-12-04T19:43:31.181712Z', 'merge_gate', 'full', 'f3515640-6ef3-49a6-9ab1-57274604396b') age 200.2 h (Wf = 12.0 h)
+    failures since 2026-12-06: []
+    newest run (24589, '2026-12-13T01:35:57.926413Z', 'scheduled', 'full') age 2.3 h (We = 48.0 h)
+    in left_out: True; in always: False
+  tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
+    failures on record before the gate: 1; newest (22808, '2026-12-09T15:20:09.612732Z', 'merge_gate', 'full', '6a3b2a0e-54d9-45c9-8ba4-228b816e541d') age 84.6 h (Wf = 12.0 h)
+    failures since 2026-12-06: [(22808, '2026-12-09T15:20:09.612732Z')]
+    newest run (24589, '2026-12-13T01:35:57.926413Z', 'scheduled', 'full') age 2.3 h (We = 48.0 h)
+    in left_out: True; in always: False
+== gate line 25151 2026-12-13T17:15:01.792324Z task 34ab2540-2f2f-417d-b27e-e8eaab3109fa change_set 9298f2d02d743685 Wf 43200 We 172800
+  tests/test_dispatch_serial_transcript.py
+    failures on record before the gate: 2; newest (19532, '2026-12-04T19:43:31.181712Z', 'merge_gate', 'full', 'f3515640-6ef3-49a6-9ab1-57274604396b') age 213.5 h (Wf = 12.0 h)
+    failures since 2026-12-06: []
+    newest run (24589, '2026-12-13T01:35:57.926413Z', 'scheduled', 'full') age 15.7 h (We = 48.0 h)
+    in left_out: True; in always: False
+  tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
+    failures on record before the gate: 1; newest (22808, '2026-12-09T15:20:09.612732Z', 'merge_gate', 'full', '6a3b2a0e-54d9-45c9-8ba4-228b816e541d') age 97.9 h (Wf = 12.0 h)
+    failures since 2026-12-06: [(22808, '2026-12-09T15:20:09.612732Z')]
+    newest run (24589, '2026-12-13T01:35:57.926413Z', 'scheduled', 'full') age 15.7 h (We = 48.0 h)
+    in left_out: True; in always: False
