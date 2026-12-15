@@ -1,0 +1,55 @@
+# SEL-255 red run: tests/test_the_launch_prompt_names_the_result_path.py against HEAD ad8af56d (git archive into /tmp/sel255_base, PYTHONPATH=/tmp/sel255_base), before the change
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_the_prompt_takes_the_path_from_the_finishs_function ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-r3qxffvh/basetemp/test_the_prompt_takes_the_path0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70058513a0>
+
+    def test_the_prompt_takes_the_path_from_the_finishs_function(tmp_path, monkeypatch):
+        """Change the function and the prompt follows it: the prompt has no copy of its own to drift."""
+>       monkeypatch.setattr(S, "finish_result_rel", lambda stem: f"elsewhere/{stem}_DONE.md")
+E       AttributeError: <module 'seldon.commands.dispatch' from '/private/tmp/sel255_base/seldon/commands/dispatch.py'> has no attribute 'finish_result_rel'
+
+tests/test_the_launch_prompt_names_the_result_path.py:36: AttributeError
+____ test_the_rendered_launch_prompt_names_the_exact_path_the_finish_reads _____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-r3qxffvh/basetemp/test_the_rendered_launch_promp0')
+
+    def test_the_rendered_launch_prompt_names_the_exact_path_the_finish_reads(tmp_path):
+        prompt = W.worktree_prompt(REL, tmp_path, None)
+>       assert S.finish_result_rel(STEM) == f"cc_tasks/{STEM}_RESULT.md"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'finish_result_rel'
+
+tests/test_the_launch_prompt_names_the_result_path.py:25: AttributeError
+__________________ test_no_finish_site_builds_the_path_itself __________________
+
+    def test_no_finish_site_builds_the_path_itself():
+        """The prompt and every finish site read one function; a second spelling anywhere in the dispatcher is the drift."""
+>       template_line = S.RESULT_REL_TEMPLATE
+                        ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.dispatch' has no attribute 'RESULT_REL_TEMPLATE'
+
+tests/test_the_launch_prompt_names_the_result_path.py:88: AttributeError
+___________ test_the_finish_reads_the_path_through_the_same_function ___________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-r3qxffvh/basetemp/test_the_finish_reads_the_path0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7005c2db50>
+
+    def test_the_finish_reads_the_path_through_the_same_function(tmp_path, monkeypatch):
+        """Change the function and the finish's `result_present` reading follows it (the lost-supervisor finish, whose
+        reading is reachable without a live session; the ordinary finish shares the function by the source check below)."""
+        import seldon.core.events as EV
+    
+>       monkeypatch.setattr(S, "finish_result_rel", lambda stem: f"elsewhere/{stem}_DONE.md")
+E       AttributeError: <module 'seldon.commands.dispatch' from '/private/tmp/sel255_base/seldon/commands/dispatch.py'> has no attribute 'finish_result_rel'
+
+tests/test_the_launch_prompt_names_the_result_path.py:47: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_the_launch_prompt_names_the_result_path.py::test_the_prompt_takes_the_path_from_the_finishs_function
+FAILED tests/test_the_launch_prompt_names_the_result_path.py::test_the_rendered_launch_prompt_names_the_exact_path_the_finish_reads
+FAILED tests/test_the_launch_prompt_names_the_result_path.py::test_no_finish_site_builds_the_path_itself
+FAILED tests/test_the_launch_prompt_names_the_result_path.py::test_the_finish_reads_the_path_through_the_same_function
+4 failed in 1.81s
+EXIT=1

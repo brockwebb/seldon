@@ -162,11 +162,13 @@ MERGE_PROPERTY = "dispatch_merge"
 def worktree_prompt(rel: str, primary: Path, task_id: str | None = None, context: dict | None = None) -> str:
     """The launch prompt: the task's Recall block (RECALL-001, read from its `recall_listed` record, so the session
     reads its history before CLAUDE.md) and the context manager's sections from this launch's call (SEL-246,
-    `context`), the protocol's dispatch line verbatim, then the worktree clause."""
+    `context`), the protocol's dispatch line verbatim, the RESULT path the finish reads (SEL-255, from the finish's own
+    `S.finish_result_rel`), then the worktree clause."""
     from seldon.core import recall as RC
 
     return (RC.task_prompt_block(primary, task_id, context=context)
             + S.DISPATCH_LINE.format(rel=rel, stem=Path(rel).stem) + " "
+            + S.result_clause(rel) + " "
             + WORKTREE_CLAUSE.format(primary=primary))
 
 
@@ -730,7 +732,7 @@ def _end_dead_holder(project_dir, driver, database, domain_config, session_id, c
     finish = {"task_id": r["task_id"], "source_file": r["source_file"],
               "child_session_id": body.get("child_session_id"),
               "exit_code": None, "wall_clock_s": None, "result_present": False,
-              "result_path": f"cc_tasks/{r['stem']}_RESULT.md",
+              "result_path": S.finish_result_rel(r['stem']),
               "graph_state_observed": "in_progress", "ok": False, "outcome": outcome,
               "log_path": log_rel, "mode": "worktree", "worktree": body.get("worktree"),
               "branch": body.get("branch"),
@@ -840,7 +842,7 @@ def lost_landing(project_dir, cfg, driver, database, task_id: str, child_session
     code = session_exit(log_path, offset)
     if code != 0:
         missing.append(f"the session's log records exit {code}")
-    result_rel = f"cc_tasks/{stem}_RESULT.md"
+    result_rel = S.finish_result_rel(stem)
     committed = WT.show(project_dir, named["branch"], result_rel) is not None
     if not committed:
         missing.append(f"{result_rel} is not committed on {named['branch']}")
@@ -911,7 +913,7 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
     finish = {"task_id": task_id, "source_file": landing["source_file"],
               "child_session_id": landing["child_session_id"], "exit_code": landing["exit_code"],
               "wall_clock_s": None, "result_present": landing["result_present"],
-              "result_path": f"cc_tasks/{landing['stem']}_RESULT.md", "graph_state_observed": "in_progress",
+              "result_path": S.finish_result_rel(landing['stem']), "graph_state_observed": "in_progress",
               "log_path": landing["log_path"], "mode": "worktree", "worktree": landing["worktree"],
               "branch": landing["branch"], "base": landing["base"], "linked": landing["linked"],
               "stop_gate": landing["stop_gate"], "model_receipt": landing["model_receipt"],
@@ -1054,7 +1056,7 @@ def _launch_worktree(project_dir, config, driver, database, domain_config, sessi
                          cfg, {"task_id": tid, "source_file": rel,
                                "child_session_id": child_session_id, "exit_code": None,
                                "wall_clock_s": 0, "result_present": False,
-                               "result_path": f"cc_tasks/{stem}_RESULT.md",
+                               "result_path": S.finish_result_rel(stem),
                                "graph_state_observed": "in_progress", "log_path": log_rel,
                                "mode": "worktree", "worktree": None, "branch": None,
                                "error": error},
@@ -1337,7 +1339,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         _void_usage_limit_trial(extra["child_session_id"])
         finish = {"task_id": task_id, "source_file": extra["source_file"],
                   "child_session_id": extra["child_session_id"], "exit_code": code, "wall_clock_s": wall,
-                  "result_present": False, "result_path": f"cc_tasks/{extra['stem']}_RESULT.md",
+                  "result_present": False, "result_path": S.finish_result_rel(extra['stem']),
                   "graph_state_observed": "in_progress", "log_path": D.config_rel(project_dir, log_path),
                   "mode": "worktree", "worktree": extra.get("worktree"), "branch": extra.get("branch"),
                   "base": extra.get("base"), "linked": extra.get("linked") or [],
@@ -1352,7 +1354,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
         return
     stem, rel, branch = extra["stem"], extra["source_file"], extra["branch"]
     receipt = S._model_receipt(log_path, offset, spec)
-    result_rel = f"cc_tasks/{stem}_RESULT.md"
+    result_rel = S.finish_result_rel(stem)
     committed = WT.show(project_dir, branch, result_rel) is not None
     classifier = S._classifier_reading(project_dir, extra["child_session_id"], log_path, offset)
     gate = S._gate_reading(project_dir, task_id, extra["child_session_id"], cfg.get(D.EVIDENCE_COMMANDS_KEY),
@@ -2559,7 +2561,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             # anything else it changed is refused here, by name. Its RESULT, the append-only files and the gate
             # record's ledger are exempt, as `_undeclared`'s audit exempts them.
             from seldon.core import lane as LN
-            exempt = set(union) | set(WT.union_files(wt, writes)) | {f"cc_tasks/{stem}_RESULT.md"}
+            exempt = set(union) | set(WT.union_files(wt, writes)) | {S.finish_result_rel(stem)}
             gr_cfg = cfg.get(GR.CONFIG_KEY)
             if gr_cfg:
                 exempt.add(gr_cfg["ledger"])
@@ -3092,7 +3094,7 @@ def _undeclared(project_dir: Path, cfg: dict, rel: str, writes: list) -> list:
     conc = _declared(project_dir, cfg, rel)
     globs = D._all_paths(conc, cfg.get("resources") or {})
     exempt = set(WT.union_files(project_dir, writes)) | {
-        f"cc_tasks/{Path(rel).stem}_RESULT.md"}
+        S.finish_result_rel(Path(rel).stem)}
     return [w for w in writes if w not in exempt
             and not any(D.globs_may_overlap(g, w) for g in globs)]
 

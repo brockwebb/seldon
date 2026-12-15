@@ -78,10 +78,37 @@ HEADLESS_CLAUSE = (
     "Poll every detached command to its EXIT line inside this turn; never use "
     "background-task mode or wait to be notified."
 )
+#: The one path the finish check reads for a task's RESULT (`result_present`), relative to the
+#: checkout. SEL-255 (filing 99290a06, factory FAC-03 ask (a)): the launch prompt and every finish
+#: site take it from `finish_result_rel`, so the instruction a session is given and the path its
+#: finish checks are one value. Not a tunable: it is the protocol's RESULT convention (LESSON-003).
+RESULT_REL_TEMPLATE = "cc_tasks/{stem}_RESULT.md"
+
+
+def finish_result_rel(stem: str) -> str:
+    """`cc_tasks/<stem>_RESULT.md`: the path the finish reads, and the path the launch prompt names."""
+    return RESULT_REL_TEMPLATE.format(stem=stem)
+
+
 DISPATCH_LINE = (
     "Read CLAUDE.md, then execute {rel}. Glob and read all sibling {stem}_ADDENDUM*.md files "
     "before starting; an addendum can amend or SUPERSEDE the base task. " + HEADLESS_CLAUSE
 )
+
+#: SEL-255: a session whose task file named no RESULT path finished every Part, passed its Stop
+#: gate, exited 0 and was recorded `session_failed` because the prompt never named the one path
+#: the finish reads (icsp_notebook ICSP-013, `dispatch_finished` 27c30ef1, 2026-12-13T20:53:09Z;
+#: factory FAC-01, FAC-02). A clause of its own after the dispatch line, as `HEADLESS_CLAUSE` is,
+#: so the operator's line stays verbatim; `result_clause` fills it from `finish_result_rel`.
+RESULT_CLAUSE = (
+    "Write this task's RESULT at {result} and commit it: the finish reads that path and no other, "
+    "whatever name the task file gives it."
+)
+
+
+def result_clause(rel: str) -> str:
+    """`RESULT_CLAUSE` for the task file `rel`, naming the path its finish reads."""
+    return RESULT_CLAUSE.format(result=finish_result_rel(Path(rel).stem))
 
 #: The mechanical guard under the clause. Claude Code documents
 #: `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` as disabling "all background task functionality,
