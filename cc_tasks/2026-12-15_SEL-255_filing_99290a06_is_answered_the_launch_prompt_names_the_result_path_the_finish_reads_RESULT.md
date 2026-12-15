@@ -12,6 +12,8 @@ finish cannot drift.
 
 Answers filing `99290a06` (`cc_tasks/2026-12-13_filing_from_factory_the_launch_prompt_does_not_name_the_result_path.md`)
 and, with it, ask (a) of factory's `cc_tasks/2026-11-02_FAC-03_filing_result_filename_convention_mismatch.md`.
+Return filed by `seldon cc return`: factory FAC-461 (task a3c349f6); the filing closes when this task merges.
+Part A was declared with `seldon dispatch part-complete --part A`.
 
 **Failure class:** kind:session_failed:no_result | seen before: 48 | cause: confirmed: `worktree_prompt` sent the Recall block, `DISPATCH_LINE` (only `{rel}` and `{stem}`) and `WORKTREE_CLAUSE` ("commit everything on this branch, including the RESULT", with no path). The one path the finish's `result_present` reads, `cc_tasks/<stem>_RESULT.md`, was hand-spelled at eight places in `dispatch_worktree.py` and never given to the session, so a session whose task file named no path wrote its RESULT elsewhere, as ICSP-013 did (record: seldon/commands/dispatch.py:81) | change: removes the cause
 
