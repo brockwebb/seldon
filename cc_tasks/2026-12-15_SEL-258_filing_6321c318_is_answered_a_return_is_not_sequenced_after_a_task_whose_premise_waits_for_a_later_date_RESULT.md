@@ -19,6 +19,12 @@ This implements Airflow's `DateTimeSensor` (reschedule mode gates only its own d
 order-only-on-declared-inputs. The departure: an existing return is not resequenced. Decision:
 `docs/evidence/return_after_dated_wait/decision.md`. Code commit `3088faac`.
 
+Returned to factory as FAC-462 (`e0186d4d`, `factory/cc_tasks/2026-12-15_FAC-462_filing_6321c318_is_answered_a_return_is_not_sequenced_after_a_task_who.md`).
+It was filed with this branch's code (`PYTHONPATH=<worktree> python -m seldon cc return ... --to factory`). The
+installed seldon's dry run would have written it `After:` FAC-415 (the 2026-12-20 dated wait), which is the defect
+itself. This branch wrote `After:` OODA-381, a live open task: the fix, seen on factory's live graph. Filing 6321c318
+closes when this task merges.
+
 **Failure class:** predecessor_unfinished | seen before: first | cause: `latest_open` returned the consumer's newest open, non-filing, non-FUTURE task, and `write_return` wrote it as the return's `After`. A task whose `at: launch` premise waits for a later date is such a task, so factory FAC-433 was held behind FAC-415's 2026-12-20 wait, and FAC-434 behind FAC-433. The serial pass's `nothing launched: every eligible task has a false premise` return printed no refusal lines, so neither was named (reproduced red: `docs/evidence/return_after_dated_wait/red.txt`) (record: seldon/core/returns.py:544 before this change, cc_tasks/2026-12-14_filing_from_factory_a_return_is_sequenced_after_a_task_whose_premise_w.md:8) | change: removes the cause
 
 Recall used: seldon:2026-12-04_SEL-137_filings_0cb59fb7_and_de4c18d2_are_answered_a_task_whose_premise_waits_gives_its_slot_to_the_next_task_in_the_same_parallel_pass_RESULT, seldon:AD-038-R27, seldon:LESSON-004
