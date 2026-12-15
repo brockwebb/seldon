@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R59
+date: '2026-12-15'
+decided_by: cc:c9e2d511
+operator_stated: false
+receipts:
+- docs/evidence/first_red_scheduled_run_under_the_budget/decision.md
+- cc_tasks/2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.md
+- cc_tasks/2026-12-14_filing_from_factory_the_first_red_scheduled_run_under_the_gate_budget.md
+reason: 'The filing asked which series R59 counts: 14 records on 2026-12-14 were two escapes.'
+amendment:
+  clause: every scheduled run writes one gate_budget_reading record
+  text: 'The reading also carries escapes: {red_runs, files, records, attributed} over the gate_budget_escape records, the escapes it writes in the same run included; R58''s escape series counts one escape per red scheduled run and failed file, not per record (SEL-260, filing 17c131ea item 2).'
+written_by: seldon decision 0.1.0
+provisional_id: 3f02da138fdd3510f69582cdcdf2a337ab08ff5298d7a1411a5867e449da321a

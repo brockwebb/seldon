@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R58
+date: '2026-12-15'
+decided_by: cc:c9e2d511
+operator_stated: false
+receipts:
+- docs/evidence/first_red_scheduled_run_under_the_budget/decision.md
+- cc_tasks/2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.md
+- cc_tasks/2026-12-14_filing_from_factory_the_first_red_scheduled_run_under_the_gate_budget.md
+reason: 'Memon 2017 p. 6: any of the N changes between the pass and the fail may be responsible, and the culprit is known for sure only when none lies between. A left-out file was not run at the change''s tree, so the record holds no transition; on 2026-12-14 the transcript''s 11 records each named one of 11 candidates with nothing saying so.'
+amendment:
+  clause: writes one gate_budget_escape record per test file it failed that a budgeted gate of a change left out
+  text: Each escape record also carries candidates, the number of changes the same red run charged for the same file, and attributed, true exactly when candidates is 1; every candidate is still recorded (SEL-260, filing 17c131ea item 2).
+written_by: seldon decision 0.1.0
+provisional_id: e4fb7b129afe0e6fbbd775fb598ca9137e184e089954fed3e490f47af8394833

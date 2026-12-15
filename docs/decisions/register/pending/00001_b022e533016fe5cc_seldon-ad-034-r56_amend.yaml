@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R56
+date: '2026-12-15'
+decided_by: cc:c9e2d511
+operator_stated: false
+receipts:
+- docs/evidence/first_red_scheduled_run_under_the_budget/decision.md
+- cc_tasks/2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.md
+- cc_tasks/2026-12-14_filing_from_factory_the_first_red_scheduled_run_under_the_gate_budget.md
+reason: 'SEL-260 cause.md: the transcript and the source-reader check were selected for SEL-236 and SEL-246 and left to the shuffle because their newest failures were 84.6 h to 213.5 h old and they had run green 2.3 h and 15.7 h before; they fail with a kind of change, not a history R57 can read. Memon 2017 p. 7 and Machalica 2019 p. 5 predict breakage from the change''s kind; declared, not learned, because seldon''s record holds 2 to 6 failures per file. replay.txt: with must_run both change sets plan the file.'
+amendment:
+  clause: the always-run set is R31's and R39's files the plan holds, every selected file the table does not hold, and AD-034-R57's
+  text: 'The always-run set also holds every selected file that dispatch.gate.budget.must_run keeps: an optional mapping {test file: {record, when_changed?}} naming test files that compare the code with a record a change must update by hand; a selected one always runs when it has no when_changed or a changed path matches one of its when_changed globs, it never adds a file the selection did not hold, and its reason in the budget block is must_run (SEL-260, filing 17c131ea item 1).'
+written_by: seldon decision 0.1.0
+provisional_id: b022e533016fe5cc3d378479830b5e8d135089876d587d6a70febac6dfa53d5e

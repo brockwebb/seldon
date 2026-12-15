@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-15'
+decided_by: cc:c9e2d511
+operator_stated: false
+receipts:
+- docs/evidence/first_red_scheduled_run_under_the_budget/decision.md
+- cc_tasks/2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.md
+- cc_tasks/2026-12-14_filing_from_factory_the_first_red_scheduled_run_under_the_gate_budget.md
+reason: Memon 2017 p. 1 notifies the change's developer and Ananthanarayanan 2019 p. 2 identifies the patch; in seldon the developer's session has ended and factory's tick offers a red main with no fix filed to its check-in (the filing, section 1), so seldon names the change and the filer repairs it.
+amendment:
+  clause: the red run rings dispatch.notify once and opens one Issue (main_red)
+  text: 'The red run''s notification message and its main_red Issue description end with R58''s candidates for each failed file a budgeted gate left out: ''<file>: attributed to <task>'' or ''<file>: N candidates (<tasks>)''. Who repairs main is unchanged: seldon launches and files no repair, and the closure-or-rollback choice stays the operator''s (ADDENDUM 34 section 6) (SEL-260, filing 17c131ea item 3).'
+written_by: seldon decision 0.1.0
+provisional_id: 14c963ae13a1b2ca2ec3016a1f0d110748ec694dc5fbdecbf80ddd4b473ff6c9
