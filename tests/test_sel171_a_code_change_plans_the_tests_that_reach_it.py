@@ -399,10 +399,15 @@ def test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader()
     assert found, "the scan found no reader: the pattern no longer matches how the suite reads source"
     missing = [f for f in found if f not in readers]
     assert not missing, f"read source as text but are not in coverage_map.source_readers: {missing}"
+    # SEL-259: a reader may read test files as text (this test does), so a glob names code or test files.
+    named = [str(p.relative_to(ROOT)) for p in [*(ROOT / "seldon").rglob("*.py"), *(ROOT / "tests").rglob("*.py")]]
     for t, globs in readers.items():
         assert (ROOT / t).is_file(), t
         for g in globs:
-            assert any(GP.glob_match(str(p.relative_to(ROOT)), g) for p in (ROOT / "seldon").rglob("*.py")), (t, g)
+            assert any(GP.glob_match(p, g) for p in named), (t, g)
+    # This test reads every test file as text: declared over them, it runs whenever one is added or changed (SEL-259),
+    # so a new reader is refused at its own gate and not at the next scheduled run on main.
+    assert readers.get(str(Path(__file__).relative_to(ROOT))) == ["tests/test_*.py"]
 
 
 def test_the_converter_names_the_recorders_roots():

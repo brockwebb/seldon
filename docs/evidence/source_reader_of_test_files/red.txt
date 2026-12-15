@@ -1,0 +1,35 @@
+# 2026-12-15T12:28:03Z HEAD 9e630b23; worktree diff to HEAD: 
+# /opt/anaconda3/bin/python -m pytest tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py -q -p no:cacheprovider
+F..F....                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_an_added_test_file_plans_itself_and_the_reader_of_test_files _______
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-nu32z9z8/basetemp/test_an_added_test_file_plans_0/repo')
+    def test_an_added_test_file_plans_itself_and_the_reader_of_test_files(repo):
+        write(repo, {"tests/test_added.py": "def test_added():\n    assert True\n"})
+        commit(repo, "a new test", T0 + 120)
+        p = plan(repo)
+        assert p["tier"] == GP.TIER_SCOPED, p["reasons"]
+>       assert p["tests"] == ["tests/test_added.py", TEXT_READER]
+E       AssertionError: assert ['tests/test_added.py'] == ['tests/test_...xt_reader.py']
+E         
+E         Right contains one more item: 'tests/test_text_reader.py'
+E         Use -v to get more diff
+tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py:113: AssertionError
+______ test_a_changed_test_file_plans_itself_and_the_reader_of_test_files ______
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-nu32z9z8/basetemp/test_a_changed_test_file_plans0/repo')
+    def test_a_changed_test_file_plans_itself_and_the_reader_of_test_files(repo):
+        write(repo, {"tests/test_alpha.py": "import inspect\n\n\ndef test_alpha():\n    assert inspect\n"})
+        commit(repo, "a changed test", T0 + 120)
+        p = plan(repo)
+        assert p["tier"] == GP.TIER_SCOPED, p["reasons"]
+>       assert p["tests"] == ["tests/test_alpha.py", TEXT_READER]
+E       AssertionError: assert ['tests/test_alpha.py'] == ['tests/test_...xt_reader.py']
+E         
+E         Right contains one more item: 'tests/test_text_reader.py'
+E         Use -v to get more diff
+tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py::test_an_added_test_file_plans_itself_and_the_reader_of_test_files
+FAILED tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py::test_a_changed_test_file_plans_itself_and_the_reader_of_test_files
+2 failed, 6 passed in 7.19s
+EXIT 1

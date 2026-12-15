@@ -571,11 +571,18 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
         if importers:
             # The import smoke (note section 7 (a)): the cheapest test file that runs the module's import block.
             tests.add(min(importers, key=lambda u: (table.seconds.get(u, float("inf")), u)))
-    for t, globs in cmap["source_readers"].items():
-        if any(_match(path, g) for g in globs):
-            tests.add(t)
-            by.append("source_reader")
+    readers = source_readers_of(path, cmap)
+    if readers:
+        tests |= readers
+        by.append("source_reader")
     return {"tests": tests, "by": sorted(set(by)), "widened": widened, "skipped": det["skipped"]}
+
+
+def source_readers_of(path: str, cmap: dict) -> set:
+    """The declared `source_readers` test files whose globs match `path`, whatever kind of file `path` is: a code path
+    (`select_code`) or a test file the branch added or changed (the planner, SEL-259). A declared read set, as Bazel's
+    `data` and Ekstazi's file dependencies are: its reader runs when any file it names changes."""
+    return {t for t, globs in cmap["source_readers"].items() if any(_match(path, g) for g in globs)}
 
 
 def _match(path: str, glob: str) -> bool:

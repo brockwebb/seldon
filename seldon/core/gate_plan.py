@@ -1122,6 +1122,14 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             if (tree / p).is_file():
                 selected.add(p)
                 out["always"]["changed_tests"].append(p)
+                if cmap is not None:
+                    # SEL-259 (filing 7d2348b1): a test file is also an input a declared reader reads as text. Its
+                    # readers are asked here, from the declaration alone: the path is never sent to the table, and
+                    # only readers whose globs name it are added (decision: docs/evidence/source_reader_of_test_files/).
+                    readers = GR.source_readers_of(p, cmap)
+                    if readers:
+                        out["reach"]["paths"][p] = {"by": ["source_reader"], "tests": len(readers)}
+                        reach_sel |= readers
         if not hit and cmap is not None:
             # R30 as amended sends this path to the table: no slice names it, it is no test file, and nothing above
             # made the plan full for it.

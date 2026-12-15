@@ -1,0 +1,6 @@
+# 2026-12-15T12:33:02Z main 9e630b23, archived to a scratch tree
+# python -m pytest tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py -k every_test_file_that_reads_source -q
+E       AssertionError: read source as text but are not in coverage_map.source_readers: ['tests/test_a_return_is_not_sequenced_after_a_dated_wait.py']
+tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py:401: AssertionError
+1 failed, 28 deselected in 1.57s
+EXIT 1

@@ -1,0 +1,5 @@
+# 2026-12-15T12:33:10Z HEAD 9e630b23; worktree diff to HEAD:  2 files changed, 19 insertions(+), 4 deletions(-)
+# /opt/anaconda3/bin/python -m pytest tests/test_a_source_reader_of_test_files_runs_when_a_test_file_changes.py -q -p no:cacheprovider
+........                                                                 [100%]
+8 passed in 7.21s
+EXIT 0

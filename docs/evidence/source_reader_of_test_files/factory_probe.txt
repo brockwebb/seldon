@@ -1,0 +1,13 @@
+# 2026-12-15T12:32:22Z factory HEAD 1716c9e5; tool: factory /Users/brock/GitHub/factory/docs/evidence/main_red_rehit_test/tools/plan_added_test.py
+## main seldon (/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/tmp.IVwafLLGVw): exit 0
+seldon: /var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/tmp.IVwafLLGVw/seldon/core/gate_plan.py
+head: 1716c9e5; seldon.yaml: /Users/brock/GitHub/factory/seldon.yaml; added: tests/test_fac445_scratch_added_file.py
+tier: scoped | reason: scoped: changed tests | files: 1
+coverage-map test planned: False
+reach.paths for the added file: None
+## branch seldon (/Users/brock/GitHub/seldon/.claude/worktrees/dynamic-munching-tiger): exit 0
+seldon: /Users/brock/GitHub/seldon/.claude/worktrees/dynamic-munching-tiger/seldon/core/gate_plan.py
+head: 1716c9e5; seldon.yaml: /Users/brock/GitHub/factory/seldon.yaml; added: tests/test_fac445_scratch_added_file.py
+tier: scoped | reason: scoped: reach | files: 3
+coverage-map test planned: True
+reach.paths for the added file: {'by': ['source_reader'], 'tests': 2}
