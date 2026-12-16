@@ -1,0 +1,12 @@
+queue_not_moving 2026-12-15T11:57:04Z 2026-12-15T13:00:17Z 0.868 h | dispatcher (by itself) | FAC-462
+queue_not_moving 2026-12-15T16:48:58Z 2026-12-15T16:55:25Z 0.107 h | dispatcher (by itself) | FAC-463
+queue_not_moving 2026-12-15T17:00:21Z 2026-12-15T17:06:43Z 0.106 h | dispatcher (by itself) | FAC-464
+queue_not_moving 2026-12-16T00:29:08Z 2026-12-16T00:34:38Z 0.091 h | dispatcher (by itself) | FAC-465
+queue_not_moving 2026-12-16T01:05:13Z 2026-12-16T01:10:12Z 0.083 h | dispatcher (by itself) | FAC-466
+queue_not_moving 2026-12-16T02:03:02Z 2026-12-16T02:08:07Z 0.085 h | dispatcher (by itself) | FAC-467
+queue_not_moving 2026-12-16T05:00:00Z 2026-12-16T05:01:04Z 0.018 h | dispatcher (by itself) | FAC-349, FAC-414
+queue_not_moving 2026-12-16T05:04:25Z 2026-12-16T05:10:13Z 0.097 h | dispatcher (by itself) | FAC-414
+queue_not_moving 2026-12-16T05:33:40Z 2026-12-16T05:37:22Z 0.062 h | dispatcher (by itself) | FAC-468, FAC-469, FAC-470
+queue_not_moving 2026-12-16T05:58:33Z 2026-12-16T06:04:54Z 0.106 h | dispatcher (by itself) | FAC-468, FAC-470
+queue_not_moving 2026-12-16T06:19:54Z 2026-12-16T06:27:33Z 0.127 h |  | FAC-468, FAC-471
+11 row(s)

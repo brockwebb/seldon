@@ -1,0 +1,10 @@
+seldon from /Users/brock/GitHub/seldon/seldon/core/stations.py
+dated_wait_until(FAC-468) on 2026-12-15: None
+dated_wait_until(FAC-468) on 2026-12-16: None
+factory premise_until_time 2026-12-16T18:03:00Z -> 2026-12-16 18:03:00+00:00
+factory premise_until_time 2026-12-16T18:03:00+00:00 -> 2026-12-16 18:03:00+00:00
+factory premise_until_time 2026-12-20 -> 2026-12-20 00:00:00-05:00
+factory premise_until_time 2026-12-20T00:00:00-05:00 -> 2026-12-20 00:00:00-05:00
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until None -> True
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until 2026-12-20 -> False
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until 2026-12-20T18:00:00Z -> False

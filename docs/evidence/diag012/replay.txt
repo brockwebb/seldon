@@ -1,0 +1,34 @@
+factory's queue at 2026-12-15T12:19:34Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+seldon's premise_until as it is:
+   waiting: [('FAC-462', '2026-12-15T11:57:04Z')]
+   held:    [('FAC-349', 'its premise waits until 2026-12-16'), ('FAC-414', 'its premise waits until 2026-12-16'), ('FAC-415', 'its premise waits until 2026-12-20')]
+   start 2026-12-15T11:57:04Z, age 0.375 h (1350 s)
+a reader that takes the time:
+   waiting: [('FAC-462', '2026-12-15T11:57:04Z')]
+   held:    [('FAC-349', 'its premise waits until 2026-12-16'), ('FAC-414', 'its premise waits until 2026-12-16'), ('FAC-415', 'its premise waits until 2026-12-20')]
+   start 2026-12-15T11:57:04Z, age 0.375 h (1350 s)
+
+factory's queue at 2026-12-16T00:03:12Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+seldon's premise_until as it is:
+   queue: no waiting work read (nothing waits with a slot free)
+a reader that takes the time:
+   queue: no waiting work read (nothing waits with a slot free)
+
+factory's queue at 2026-12-16T06:27:33Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+seldon's premise_until as it is:
+   waiting: [('FAC-468', '2026-12-16T05:33:40Z'), ('FAC-471', '2026-12-16T06:27:17Z')]
+   held:    [('FAC-415', 'its premise waits until 2026-12-20')]
+   start 2026-12-16T06:19:55Z, age 0.127 h (457 s)
+a reader that takes the time:
+   waiting: [('FAC-471', '2026-12-16T06:27:17Z')]
+   held:    [('FAC-415', 'its premise waits until 2026-12-20'), ('FAC-468', 'its premise waits until 2026-12-16T18:03:00Z')]
+   start 2026-12-16T06:27:17Z, age 0.004 h (15 s)
+
+factory's queue at 2026-12-16T06:48:47Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+seldon's premise_until as it is:
+   waiting: [('FAC-468', '2026-12-16T05:33:40Z')]
+   held:    [('FAC-415', 'its premise waits until 2026-12-20')]
+   start 2026-12-16T06:36:22Z, age 0.207 h (745 s)
+a reader that takes the time:
+   queue: no waiting work read (nothing waits with a slot free)
+

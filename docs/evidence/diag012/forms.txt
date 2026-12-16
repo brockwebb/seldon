@@ -1,0 +1,9 @@
+2026-12-16  factory: 2026-12-02_FAC-173_fourteen_days_after_the_age_watch_landed_the_silent | sh -c "test $(date +%Y%m%d) -ge 20261216"
+None        factory: 2026-12-09_FAC-341_the_event_store_cut_over_is_judged_on_48_hours_of_p | sh -c "test $(date -u +%Y%m%d%H) -ge 2026121023"
+2026-12-16  factory: 2026-12-09_FAC-349_seven_days_after_seldon_opened_its_second_lane_fact | sh -c "test $(date +%Y%m%d) -ge 20261216"
+2026-12-13  factory: 2026-12-12_FAC-397_sel_218_s_prediction_is_read_on_factory_s_first_who | sh -c "test $(date -u +%Y%m%d) -ge 20261213"
+2026-12-16  factory: 2026-12-13_FAC-414_the_age_watch_s_recount_due_2026_12_16_re_filed_now | sh -c "test $(date +%Y%m%d) -ge 20261216"
+2026-12-20  factory: 2026-12-13_FAC-415_seven_days_after_fac_385r_merged_the_filing_point_a | sh -c "test $(date +%Y%m%d) -ge 20261220"
+None        factory: 2026-12-16_FAC-468_f_069_records_that_the_recount_met_item_6_s_second_ | sh -c "test $(date -u +%Y%m%d%H%M) -ge 202612161803"
+2026-12-05  seldon: 2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selecti | sh -c "test $(date +%Y%m%d) -ge 20261205"
+8 dated launch premise(s); 2 read as no date
