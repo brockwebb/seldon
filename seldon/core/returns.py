@@ -33,7 +33,7 @@ import subprocess
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Union
 
 # The answering task's header is parsed by the dispatcher's static checks; one grammar, read by both.
 from seldon.core.dispatch import (
@@ -541,28 +541,40 @@ def slug(title: str) -> str:
     return s[:SLUG_MAX].rstrip("_") or "return"
 
 
-def dated_wait_until(root: Path, source_file: str, today: date) -> Optional[str]:
-    """The date (`YYYY-MM-DD`) a task's `at: launch` premise waits for, when that date is after `today`; else None.
+def dated_wait_until(root: Path, source_file: str, now: Union[datetime, date]) -> Optional[str]:
+    """The date or moment (`premise_until`'s answer) a task's `at: launch` premise waits for, when it is after `now`;
+    else None.
 
     SEL-258 (factory filing 6321c318, DIAG-028): a task filed early whose launch premise tests a later date cannot
     launch before then (SEL-137, AD-038-R27), so a return sequenced after it waits until that date. The premises are
     read from the task file with station (a)'s parser (`parse_premises`) and the date with `premise_until`, the same
     reading `dispatch status` shows and SEL-070's timeout counts from. Only a `check:` premise marked `at: launch`
-    waits (AD-038-R47); a date today or past, or none, is a live wait and returns None, so a return still queues
-    behind it. A file that cannot be read returns None: the task is kept as a predecessor, as before SEL-258."""
-    from seldon.core.stations import parse_premises, premise_until
+    waits (AD-038-R47); a value at or before `now`, or none, is a live wait and returns None, so a return still queues
+    behind it. A file that cannot be read returns None: the task is kept as a predecessor, as before SEL-258.
+
+    SEL-261 (DIAG-012): `premise_until` answers a moment for a check that compares a time (factory FAC-468,
+    `2026-12-16T18:03:00Z`), so `now` is the moment of the return and each answer is compared as a moment
+    (`stations.until_moment`: a bare date is the machine's midnight), and a wait later the same day still counts. A
+    `date` for `now` (SEL-258's form, `latest_open(today=)`) is read as the end of that local day, so a bare date
+    waits exactly when it is after that day. With several, the latest moment is returned."""
+    from seldon.core.stations import parse_premises, premise_until, until_moment
+    if not isinstance(now, datetime):
+        now = datetime.combine(now, datetime.max.time()).astimezone()
+    elif now.tzinfo is None:
+        raise ValueError(f"dated_wait_until needs an aware moment for now, got {now.isoformat()}")
     path = Path(root) / source_file
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except FileNotFoundError:
         return None
-    later = [u for p in parse_premises(text)["premises"]
+    later = [(m, u) for p in parse_premises(text)["premises"]
              if p.get("at") == "launch" and p["kind"] == "check"
-             for u in [premise_until(p)] if u and date.fromisoformat(u) > today]
-    return max(later) if later else None
+             for u in [premise_until(p)] for m in [until_moment(u)] if m is not None and m > now]
+    return max(later, key=lambda x: x[0])[1] if later else None
 
 
-def latest_open(driver, database: str, root: Path, *, today: Optional[date] = None) -> Optional[str]:
+def latest_open(driver, database: str, root: Path, *, today: Optional[date] = None,
+                now: Optional[datetime] = None) -> Optional[str]:
     """The stem of the consumer's most recently registered open task with a file that the dispatcher can run, or None.
 
     SEL-052 (factory's 2026-11-26 filing, item 1): a filing (`task_kind` filing) and a parked FUTURE task are open but
@@ -572,16 +584,22 @@ def latest_open(driver, database: str, root: Path, *, today: Optional[date] = No
 
     SEL-258 (factory filing 6321c318): nor is a task whose `at: launch` premise waits for a date after `today`
     (`dated_wait_until`, read from the task file under the consumer's `root`): factory FAC-433 and FAC-434 were held
-    behind FAC-415's 2026-12-20 wait. `today` is the return's own date (UTC), given by `write_return`."""
+    behind FAC-415's 2026-12-20 wait.
+
+    SEL-261: `now` is the return's own moment, given by `write_return`, so a wait for a time later the same day
+    (factory FAC-468) is passed over too. `today` (SEL-258's form, a whole day) is still read when `now` is not
+    given; with neither, the moment is the present."""
     from seldon.core.moving import is_future
-    today = today or datetime.now(timezone.utc).date()
+    if now is not None and today is not None:
+        raise ValueError("latest_open takes now or today, not both")
+    when = now if now is not None else (today or datetime.now(timezone.utc))
     with driver.session(database=database) as s:
         rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.state IN $open AND t.source_file IS NOT NULL "
                      "AND t.source_file STARTS WITH 'cc_tasks/' AND coalesce(t.task_kind, 'task') <> 'filing' "
                      "RETURN t.source_file AS f, t.description AS d ORDER BY t.created_at DESC",
                      open=list(OPEN_STATES)).data()
     for row in rows:
-        if is_future(row.get("d")) or dated_wait_until(root, row["f"], today):
+        if is_future(row.get("d")) or dated_wait_until(root, row["f"], when):
             continue
         return Path(row["f"]).stem
     return None
@@ -896,8 +914,10 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         token = alloc["token"]
         # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
         headers = _with_default_touches(headers, token)
-        today = datetime.now(timezone.utc).date()
-        after = latest_open(driver, database, answered.root, today=today)
+        now = datetime.now(timezone.utc)
+        today = now.date()
+        # SEL-261: the return's moment, so a wait for a time later today is passed over as a later date is.
+        after = latest_open(driver, database, answered.root, now=now)
         date = today.isoformat()
         rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
         nothing = str(headers.get(HEADER_NOTHING) or "").strip() or None

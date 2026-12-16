@@ -1,0 +1,32 @@
+# before the change, 1713432e, 2026-12-16T07:01:30Z; seldon from /Users/brock/GitHub/seldon/.claude/worktrees/quizzical-foraging-swing
+## forms.py forms
+2026-12-16  factory: 2026-12-02_FAC-173_fourteen_days_after_the_age_watch_landed_the_silent | sh -c "test $(date +%Y%m%d) -ge 20261216"
+None        factory: 2026-12-09_FAC-341_the_event_store_cut_over_is_judged_on_48_hours_of_p | sh -c "test $(date -u +%Y%m%d%H) -ge 2026121023"
+2026-12-16  factory: 2026-12-09_FAC-349_seven_days_after_seldon_opened_its_second_lane_fact | sh -c "test $(date +%Y%m%d) -ge 20261216"
+2026-12-13  factory: 2026-12-12_FAC-397_sel_218_s_prediction_is_read_on_factory_s_first_who | sh -c "test $(date -u +%Y%m%d) -ge 20261213"
+2026-12-16  factory: 2026-12-13_FAC-414_the_age_watch_s_recount_due_2026_12_16_re_filed_now | sh -c "test $(date +%Y%m%d) -ge 20261216"
+2026-12-20  factory: 2026-12-13_FAC-415_seven_days_after_fac_385r_merged_the_filing_point_a | sh -c "test $(date +%Y%m%d) -ge 20261220"
+None        factory: 2026-12-16_FAC-468_f_069_records_that_the_recount_met_item_6_s_second_ | sh -c "test $(date -u +%Y%m%d%H%M) -ge 202612161803"
+2026-12-05  seldon: 2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selecti | sh -c "test $(date +%Y%m%d) -ge 20261205"
+8 dated launch premise(s); 2 read as no date
+## replay.py --at 2026-12-16T06:27:33Z
+factory's queue at 2026-12-16T06:27:33Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+seldon's premise_until as it is:
+   waiting: [('FAC-468', '2026-12-16T05:33:40Z'), ('FAC-471', '2026-12-16T06:27:17Z')]
+   held:    [('FAC-415', 'its premise waits until 2026-12-20')]
+   start 2026-12-16T06:19:55Z, age 0.127 h (457 s)
+a reader that takes the time:
+   waiting: [('FAC-471', '2026-12-16T06:27:17Z')]
+   held:    [('FAC-415', 'its premise waits until 2026-12-20'), ('FAC-468', 'its premise waits until 2026-12-16T18:03:00Z')]
+   start 2026-12-16T06:27:17Z, age 0.004 h (15 s)
+## consumers.py
+seldon from /Users/brock/GitHub/seldon/.claude/worktrees/quizzical-foraging-swing/seldon/core/stations.py
+dated_wait_until(FAC-468) on 2026-12-15: None
+dated_wait_until(FAC-468) on 2026-12-16: None
+factory premise_until_time 2026-12-16T18:03:00Z -> 2026-12-16 18:03:00+00:00
+factory premise_until_time 2026-12-16T18:03:00+00:00 -> 2026-12-16 18:03:00+00:00
+factory premise_until_time 2026-12-20 -> 2026-12-20 00:00:00-05:00
+factory premise_until_time 2026-12-20T00:00:00-05:00 -> 2026-12-20 00:00:00-05:00
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until None -> True
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until 2026-12-20 -> False
+premise_wait_expired since 12-16, 24 h, now 12-20T00Z, until 2026-12-20T18:00:00Z -> False

@@ -39,7 +39,7 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -2760,36 +2760,134 @@ def review_premises(project_dir: Path, text: str, scfg: dict, run: Callable[...,
 #: a task whose only unmet premises are such waits. No Issue is filed; the premise is run again on every pass.
 WAITING = "waiting"
 REFUSED_PREMISE_WAITING = "premise_waiting"
-#: A date a waiting premise names, in its statement or its command: ISO `2026-12-05` or the compact `20261205` that
-#: `date +%Y%m%d` compares against (SEL-061's form). Read by `premise_until`; never evaluated.
-_ISO_DATE_RE = re.compile(r"\b(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})\b")
-_COMPACT_DATE_RE = re.compile(r"\b(?P<y>20\d{2})(?P<m>\d{2})(?P<d>\d{2})\b")
+#: A date or moment a waiting premise names, in its statement or its command. ISO: `2026-12-05`, or an RFC 3339 moment
+#: `2026-12-16T18:03Z` / `2026-12-16T18:03:00-05:00` (a space for the `T`, seconds and the offset optional). Compact:
+#: the `20261205` that `date +%Y%m%d` compares against (SEL-061's form), and the `2026121023` / `202612161803` /
+#: `20261216180300` of `date +%Y%m%d%H`, `%H%M` and `%H%M%S` (factory FAC-341, FAC-468; SEL-261). Read by
+#: `premise_until`; never evaluated. A word character after the value ends no match, so `2026-12-16T18` (an hour with
+#: no minute) and a longer digit run are not read.
+_ISO_DATE_RE = re.compile(r"\b(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})"
+                          r"(?:[T ](?P<H>\d{2}):(?P<M>\d{2})(?::(?P<S>\d{2})(?:\.\d+)?)?(?P<z>Z|[+-]\d{2}:\d{2})?)?"
+                          r"(?!\w)")
+_COMPACT_DATE_RE = re.compile(r"\b(?P<y>20\d{2})(?P<m>\d{2})(?P<d>\d{2})(?:(?P<H>\d{2})(?:(?P<M>\d{2})(?P<S>\d{2})?)?)?\b")
+#: A command that runs `date` with a format (`date +%Y...`, `date -u +%Y...`): only such a command compares a compact
+#: value that carries an hour, so a long number in any other command is not read as a time (SEL-261).
+_DATE_FORMAT_RE = re.compile(r"\bdate\b(?:\s+-{1,2}[\w=-]+)*\s+['\"]?\+")
+#: The same command run in UTC: `date -u`, `--utc`, `--universal`, or under `TZ=UTC`/`TZ=GMT`. Any other `date` runs in
+#: the machine's zone, the one its check compares in (FAC-465).
+_DATE_UTC_RE = re.compile(r"\bdate\b(?:\s+-{1,2}[\w=-]+)*?\s+(?:-\w*u\w*|--utc|--universal)\b"
+                          r"|\bTZ=['\"]?(?:UTC|GMT|Z)\w*['\"]?\s+(?:\S+\s+)*?date\b")
+
+
+def _until_values(text: str, *, is_command: bool) -> list:
+    """The valid dates and moments in one text, each `(moment, answer)`: a whole local day's moment is the machine's
+    midnight and its answer the bare `YYYY-MM-DD`; any other answer is an RFC 3339 moment with its offset."""
+    utc = is_command and bool(_DATE_UTC_RE.search(text))
+    runs_date = is_command and bool(_DATE_FORMAT_RE.search(text))
+    out = []
+    for rx in (_ISO_DATE_RE, _COMPACT_DATE_RE):
+        for m in rx.finditer(text):
+            g = m.groupdict()
+            timed = g.get("H") is not None
+            if rx is _COMPACT_DATE_RE and timed and not runs_date:
+                continue
+            try:
+                naive = datetime(int(g["y"]), int(g["m"]), int(g["d"]), int(g.get("H") or 0), int(g.get("M") or 0),
+                                 int(g.get("S") or 0))
+                if g.get("z"):
+                    moment = naive.replace(tzinfo=_offset(g["z"]))
+                elif utc:
+                    moment = naive.replace(tzinfo=timezone.utc)
+                else:
+                    # A bare date, a compact value under a local `date`, or an ISO moment with no offset (RFC 3339
+                    # section 4.4, an unknown local offset): read in the machine's zone, the one its check runs in.
+                    moment = naive.astimezone()
+            except ValueError:
+                continue
+            if not timed and not utc:
+                out.append((moment, naive.date().isoformat()))
+            else:
+                out.append((moment, _rfc3339(moment)))
+    return out
+
+
+def _offset(z: str) -> timezone:
+    """An RFC 3339 `time-offset` (`Z` or `+HH:MM`/`-HH:MM`) as a zone; written out because Python 3.10's
+    `fromisoformat` reads no `Z` (requires-python is 3.10). An hour past 23 or a minute past 59 raises `ValueError`."""
+    if z == "Z":
+        return timezone.utc
+    hours, minutes = int(z[1:3]), int(z[4:6])
+    if hours > 23 or minutes > 59:
+        raise ValueError(f"offset out of range: {z}")
+    sign = -1 if z[0] == "-" else 1
+    return timezone(sign * timedelta(hours=hours, minutes=minutes))
+
+
+def _rfc3339(moment: datetime) -> str:
+    """`moment` as RFC 3339 (section 5.6) to the second, UTC written `Z`."""
+    s = moment.isoformat(timespec="seconds")
+    return s[:-6] + "Z" if s.endswith("+00:00") else s
 
 
 def premise_until(premise: dict) -> str | None:
-    """The date a waiting premise is expected to end (`YYYY-MM-DD`), or None.
+    """When a waiting premise is expected to end, or None: the bare `YYYY-MM-DD` when its check compares a whole day in
+    the machine's zone, else an RFC 3339 moment with its offset (a check that compares an hour or minute, or a whole
+    day under `date -u`, which is UTC midnight; SEL-261, DIAG-012). A compact value with an hour is read only from a
+    command that runs `date +`, and in UTC only when that `date` runs in UTC; a moment written with its offset keeps it.
 
-    The command's date comes first, because it is the one the check compares against (SEL-061's `date +%Y%m%d -ge
+    The command's value comes first, because it is the one the check compares against (SEL-061's `date +%Y%m%d -ge
     YYYYMMDD` form); a statement is prose and may name a reference date too (factory FAC-349: "opted in on 2026-12-08
-    (2026-12-16 or later)", SEL-247, filing 4eb6980e). When the command names no valid date, the latest valid date in
-    the statement is taken, the due date of a wait being the last one it names. Within one text the latest valid date
-    is taken as well. Prior art: Airflow's `DateTimeSensor`, whose UI and `timeout` read the `target_time` its `poke`
-    compares against.
+    (2026-12-16 or later)", SEL-247, filing 4eb6980e). When the command names no valid value, the latest valid one in
+    the statement is taken, the due date of a wait being the last one it names. Within one text the latest valid value
+    is taken as well, days and moments compared as moments. Prior art: Airflow's `DateTimeSensor`, whose UI and
+    `timeout` read the `target_time` its `poke` compares against; RFC 3339 sections 4.4 and 5.6.
 
-    Whether the wait is over is the check's to say, run every pass, not this reading's. But this date is not display
+    Whether the wait is over is the check's to say, run every pass, not this reading's. But this value is not display
     only: SEL-070's `premise_wait_expired` counts a wait's timeout from it, `dispatch status` shows it under
-    `premise_waits`, and factory reads it to tell a dated wait from live queue work (FAC-189, FAC-422R, FAC-429)."""
-    for text in (premise.get("command") or "", premise.get("statement") or ""):
-        dates = []
-        for rx in (_ISO_DATE_RE, _COMPACT_DATE_RE):
-            for m in rx.finditer(text):
-                try:
-                    dates.append(datetime(int(m["y"]), int(m["m"]), int(m["d"])).date())
-                except ValueError:
-                    continue
-        if dates:
-            return max(dates).isoformat()
+    `premise_waits`, `seldon cc return` passes over a dated wait (`returns.dated_wait_until`, SEL-258), and factory
+    reads it to tell a dated wait from live queue work (FAC-189, FAC-422R, FAC-429, FAC-465's `premise_until_time`,
+    which takes both forms). `until_moment` reads either answer back."""
+    for text, is_command in ((premise.get("command") or "", True), (premise.get("statement") or "", False)):
+        values = _until_values(text, is_command=is_command)
+        if values:
+            return max(values, key=lambda v: v[0])[1]
     return None
+
+
+def until_moment(until: str | None) -> datetime | None:
+    """`premise_until`'s answer as an aware moment, or None: a bare date is the machine's midnight (the zone its check
+    compares in, FAC-465), a moment keeps its offset (`Z` read as UTC on Python 3.10)."""
+    if not until:
+        return None
+    try:
+        if len(until) == 10:
+            return datetime.fromisoformat(until).astimezone()
+        moment = datetime.fromisoformat(until[:-1] + "+00:00" if until.endswith("Z") else until)
+    except ValueError:
+        return None
+    return moment if moment.tzinfo is not None else moment.astimezone()
+
+
+#: SEL-261: the line registration prints for an `at: launch` check that runs `date +` and whose moment
+#: `premise_until` cannot read. A line, not a refusal: the task registers as before.
+UNDATED_WAIT_NOTICE = "undated_wait"
+
+
+def undated_wait_lines(text: str) -> list:
+    """One line per `at: launch` check premise whose command runs `date +` but whose date or time `premise_until`
+    cannot read (SEL-261, DIAG-012): its wait will be read as undated, so SEL-070's timeout counts from its first wait,
+    `seldon cc return` sequences a return after it, and factory's age watch counts it as work that could launch. Read
+    at registration, never evaluated; empty for a task with no such premise."""
+    out = []
+    for p in parse_premises(text)["premises"]:
+        cmd = p.get("command") or ""
+        if p.get("kind") == "check" and p.get("at") == "launch" and _DATE_FORMAT_RE.search(cmd) \
+                and premise_until(p) is None:
+            out.append(f"  {UNDATED_WAIT_NOTICE}: line {p['line']}: `{cmd}` runs `date +` but names no date or time "
+                       f"`premise_until` can read, so its wait will be read as undated (SEL-261): its timeout counts "
+                       f"from its first wait, a return may be sequenced after it, and an age watch reads it as work "
+                       f"that could launch. Compare against `YYYYMMDD`, `YYYYMMDDHH` or `YYYYMMDDHHMM`")
+    return out
 
 
 #: SEL-070 (REVIEW-002 F-02, AD-038-R27 as amended by ADDENDUM 20): the outcome a waiting launch premise is recorded
@@ -2808,10 +2906,14 @@ def premise_wait_expired(since: str | None, until: str | None, timeout_s: float,
     if start.tzinfo is None:
         start = start.replace(tzinfo=timezone.utc)
     if until:
-        try:
-            named = datetime.fromisoformat(until).replace(tzinfo=timezone.utc)
-        except ValueError:
-            named = None
+        # A bare date counts from UTC midnight, as since SEL-070; a moment keeps the offset it was given (SEL-261).
+        if len(until) == 10:
+            try:
+                named = datetime.fromisoformat(until).replace(tzinfo=timezone.utc)
+            except ValueError:
+                named = None
+        else:
+            named = until_moment(until)
         if named is not None and named > start:
             start = named
     return (now - start).total_seconds() > timeout_s

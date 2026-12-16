@@ -1874,6 +1874,10 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
     name_warning = None if is_filing else stem_room_warning(project_dir, config, Path(rel_path).stem)
     if name_warning:
         say(name_warning)
+    # SEL-261 (DIAG-012): a dated launch check whose moment `premise_until` cannot read is named now, not found later by
+    # an age watch. A line, not a refusal: the task registers as before.
+    for line in ([] if is_filing else stations.undated_wait_lines(text)):
+        say(line)
     for h in refiled:
         say(f"  re-files {h.token} ({h.artifact_id[:8]}, {h.state}): supersede it now with "
             f"`seldon task supersede {h.artifact_id[:8]} --superseded-by {artifact_id} --reason \"re-filed as "
