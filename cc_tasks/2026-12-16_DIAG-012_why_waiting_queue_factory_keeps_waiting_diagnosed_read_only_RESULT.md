@@ -139,8 +139,9 @@ Recall used: seldon:2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_
 
 ## Checks
 
-- `sh -c "ls cc_tasks/*DIAG-012_*_RESULT.md"`, the changed-paths check and `coordinator_tick.py verify-diag`: run on
-  the commit that holds this file; the output is in `docs/evidence/diag012/checks.txt`.
+- `sh -c "ls cc_tasks/*DIAG-012_*_RESULT.md"`, the changed-paths check and `coordinator_tick.py verify-diag`: each
+  exit 0 at 2026-12-16T06:53:24Z, on the commit that first held this file (`docs/evidence/diag012/checks.txt`). This
+  sentence and that file were added after the run.
 - No test suite was run: the branch holds no code seldon runs.
 - FAC-146's page was read in section 7 only. The held copy of `systematic-debugging` in factory-kg was not opened
   (`Network: none`); the installed skill's phases 1 to 3 were followed.

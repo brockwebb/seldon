@@ -1,0 +1,18 @@
+2026-12-16T06:53:24Z
+$ sh -c "ls cc_tasks/*DIAG-012_*_RESULT.md"
+cc_tasks/2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md
+exit 0
+
+$ sh -c "! git diff --name-only main... | grep -v -E '^(cc_tasks|docs|handoffs)/|^seldon_events[.]jsonl$' | grep -q ."
+exit 0
+
+$ /opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/coordinator_tick.py verify-diag cc_tasks/2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md --home seldon --root /Users/brock/GitHub/factory
+verify-diag /Users/brock/GitHub/seldon/.claude/worktrees/logical-sleeping-yeti/cc_tasks/2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md: 1 new task(s): OK
+  seldon: cc_tasks/2026-12-16_SEL-261_a_waiting_premise_whose_check_compares_a_time_is_read_to_that_time_in.md (300k tokens)
+  factory: cc_tasks/2026-12-16_FAC-465_a_dated_premise_is_read_in_the_zone_its_check_runs_in.md (filed by another session: not counted)
+  factory: cc_tasks/2026-12-16_FAC-469_the_queue_s_point_to_look_is_read_past_the_poll_interval_it_is_quantiz.md (filed by another session: not counted)
+  factory: cc_tasks/2026-12-16_FAC-470_the_count_reads_a_dated_wait_from_the_task_s_own_file_with_the_watch_s.md (filed by another session: not counted)
+  seldon: cc_tasks/2026-12-15_filing_from_factory_a_return_is_sequenced_after_a_blocked_task.md (filed by another session: not counted)
+spec-edits /Users/brock/GitHub/seldon/.claude/worktrees/logical-sleeping-yeti against main: 1 cc_tasks/ file(s) changed: OK
+exit 0
+
