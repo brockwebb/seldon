@@ -63,6 +63,11 @@ Recall used: seldon:2026-12-13_SEL-247_filing_4eb6980e_is_answered_a_waiting_pre
     `write_return`.
 
   The whole suite was not run.
+- The stop gate's scoped run first failed 1 of 419: the new test reads `write_return` and `_register_task_file` as
+  text (`inspect.getsource`) but was not in `coverage_map.source_readers`
+  (`test_sel171_..._is_a_declared_source_reader`). It is now declared in `seldon.yaml` over `seldon/core/returns.py`
+  and `seldon/commands/cc.py`. After that, `tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py`
+  passed 29 of 29. Outside the Touches list: `seldon.yaml`, one entry.
 - Acceptance checks, run as written: the new test file, **25 passed**; `test -f .../after.md`, exit 0.
 
 ## Decided here, with grounds
