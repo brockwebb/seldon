@@ -69,4 +69,9 @@ before it launches. Run this in a shell in `/Users/brock/GitHub/seldon`:
 
 ## Spend
 
-Not read in-session; the dispatcher records it at `part_complete`. Estimate 0.4M.
+143,987 tokens at Part A's `part_complete` (wall 556.5 s), against an estimate of 0.4M.
+
+## Return
+
+`seldon cc return fc9aa1fa --to factory --answers seldon:b612fe82` filed factory FAC-477 (`2700fc9e`), answering both
+filings. They close at merge (`filings_close_at_merge`).
