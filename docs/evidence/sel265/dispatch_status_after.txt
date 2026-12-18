@@ -1,0 +1,153 @@
+dispatch: enabled=True  branch=worktree-mossy-sparking-diffie (configured main)  dirty=True (3 path(s))
+  stop file   : .seldon/DISPATCH_STOP absent
+  machine stop : /Users/brock/.local/share/seldon/DISPATCH_STOP absent
+  standing band: 2,000,000 tokens  <- ../squiddy/squiddy/spend.yaml#job_token_cap_default
+  lease        : dispatcher:HexagonMBP.local:42814, phase session since 2026-12-18T07:23:27.836321Z
+  environment  : not holding: squiddy: dispatcher:HexagonMBP.local:11435 holds it, task ada2728b, phase session since 2026-12-18T03:35:27.148639Z; the holder is in its session phase, which changes nothing this project reads (AD-037-R17)
+  claim        : 2463a808 by dispatcher:HexagonMBP.local:42814
+  max_parallel : 1  (every task in a worktree under .claude/worktrees/, gate: python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH="$(pwd -P)${PYTHONPATH:+:$PYTHONPATH}" python -m pytest tests/ -q -p no:cacheprovider -n 6)
+  parallel     : opted in (AD-037-R9); max_parallel above 1 takes effect; compare with the record's baseline (AD-037 ADDENDUM 10): last 7 days: 44 launch(es), wait median 0.2 h, p80 1.5 h, 3 over 24 h; 43 merged, 4 merge-blocked (9% of finishes); last supervisor inspection 2026-12-18T06:31:33.911120Z (faa22b0d)
+  concurrency  : declared (AD-034-R1: `Exclusive` absent means yes; optimistic needs an accepted record anchored at AD-034-R45)
+  worktree     : 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher  None on None  lease released 2026-12-10T00:07:01.014477Z
+  worktree     : 2026-12-06_SEL-159_the_two_worktree_ledger_lock_test_starts_both_reservers_only_when_both  None on None  lease released 2026-12-09T10:03:31.857320Z
+  worktree     : 2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it  None on None  lease released 2026-12-09T13:16:03.014953Z
+  worktree     : 2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_of_other_work_as_a_class_named_once_in_configuration  None on None  lease released 2026-12-09T23:39:36.360132Z
+  worktree     : 2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in  None on None  lease released 2026-12-10T01:52:51.326709Z
+  worktree     : 2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the_cut_over_seldon_b  None on None  lease released 2026-12-10T02:11:23.578343Z
+  worktree     : 2026-12-06_SEL-165_filing_dc4c5ad8_is_answered_the_breaker_is_read_only_from_the_clis_own_record_and_a_cut_off_session_is_interrupted  None on None  lease released 2026-12-10T01:20:35.791041Z
+  worktree     : 2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test_session_takes_a_private_basetemp_and_removes_only_that  None on None  lease released 2026-12-09T11:58:22.712973Z
+  worktree     : 2026-12-06_SEL-167_filing_61723744_is_answered_an_unrunnable_check_is_announced_at_the_finish_and_a_leading_bang_is_refused  None on None  lease released 2026-12-10T01:44:00.593605Z
+  worktree     : 2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said  None on None  lease released 2026-12-10T03:40:16.320223Z
+  worktree     : 2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports  None on None  lease released 2026-12-08T11:03:55.722243Z
+  worktree     : 2026-12-07_SEL-189_where_each_other_repositorys_test_time_goes_read_from_its_own_gate_records_so_the_same_bottleneck_is_not_built_there  None on None  lease released 2026-12-08T16:56:53.324453Z
+  worktree     : 2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_recurs_diagnosed_read_only  None on None  lease released 2026-12-09T06:46:51.898181Z
+  worktree     : 2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only  None on None  lease released 2026-12-09T23:19:15.652054Z
+  worktree     : 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only  None on None  lease released 2026-12-10T02:16:03.064225Z
+  worktree     : 2026-12-08_DIAG-006_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only  None on None  lease released 2026-12-10T03:11:06.120861Z
+  worktree     : 2026-12-08_SEL-188R_every_scaffold_test_is_classed_as_rule_or_wiring_and_the_whole_migration_is_sized_writing_only_its_own_evidence  None on None  lease released 2026-12-08T10:07:13.489649Z
+  worktree     : 2026-12-08_SEL-190_sel188rs_classification_and_sizing_land_from_their_kept_branch  None on None  lease released 2026-12-08T13:23:51.036567Z
+  worktree     : 2026-12-08_SEL-191_the_global_claude_md_is_thinned_to_what_every_session_needs_and_the_rest_is_proposed_as_skills  None on None  lease released 2026-12-08T16:42:34.829976Z
+  worktree     : 2026-12-08_SEL-194_the_open_fix_work_in_factory_and_squiddy_is_read_and_staged_so_their_lines_can_reopen_without_collisions  None on None  lease released 2026-12-08T22:48:52.302359Z
+  worktree     : 2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only  None on None  lease released 2026-12-10T04:16:40.092633Z
+  worktree     : 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_suite_diagnosed_read_only  None on None  lease released 2026-12-10T00:13:12.555027Z
+  worktree     : 2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge  None on None  lease released 2026-12-10T00:32:01.105128Z
+  worktree     : 2026-12-09_SEL-197_a_return_never_takes_a_prefix_the_consumer_s_coordination_lane_matches  None on None  lease released 2026-12-09T02:44:17.329573Z
+  worktree     : 2026-12-09_SEL-198_registration_does_not_warn_of_a_c7_refusal_when_the_event_store_is_sea  None on None  lease released 2026-12-09T02:42:17.051666Z
+  worktree     : 2026-12-09_SEL-199_seldon_rules_on_the_six_filings_from_factory_that_have_waited_past_the  None on None  lease released 2026-12-09T03:45:15.733339Z
+  worktree     : 2026-12-09_SEL-200_filing_4f82a76a_is_answered_the_finished_work_first_decision_quotes_sugimori_1977_in_its_own_words  None on None  lease released 2026-12-09T05:03:51.611582Z
+  worktree     : 2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm  None on None  lease released 2026-12-09T06:25:14.653228Z
+  worktree     : 2026-12-09_SEL-202R_seldon_yaml_names_the_graph_arms_block_prior_art_graphs_once_the_release_reads_it  None on None  lease released 2026-12-10T04:09:32.473666Z
+  worktree     : 2026-12-09_SEL-203_the_record_tier_is_turned_on_in_seldon_yaml_as_sel178rs_result_gives_it  None on None  lease released 2026-12-10T04:22:38.777225Z
+  worktree     : 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line  None on None  lease released 2026-12-10T00:39:17.234143Z
+  worktree     : 2026-12-09_SEL-205_seam_7_finish_classification_is_extracted_as_a_rule_and_tested_in_process  None on None  lease released 2026-12-10T03:46:36.808589Z
+  worktree     : 2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_waits_for_a_held_index_as_the  None on None  lease released 2026-12-10T03:56:19.243141Z
+  worktree     : 2026-12-09_SEL-207_the_two_worktree_ledger_lock_test_asserts_the_contention_it_needs_not_a_fairness_flock_does_not_give  None on None  lease released 2026-12-09T15:15:39.562975Z
+  worktree     : 2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_that_has_a_path_the_table_plans  None on None  lease released 2026-12-10T01:03:44.074313Z
+  worktree     : 2026-12-09_SEL-210_the_tick_writes_and_commits_the_grants_and_its_own_for_operator_items  None on None  lease released 2026-12-10T04:29:42.151757Z
+  worktree     : 2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_whose_supervisor_is_gone_as_the  None on None  lease released 2026-12-10T05:06:30.354436Z
+  worktree     : 2026-12-10_SEL-212_seldon_project_new_writes_a_tracked_ignore_rule_for_ds_store_as_it_doe  None on None  lease released 2026-12-10T02:31:17.782346Z
+  worktree     : 2026-12-10_SEL-213_the_dispatcher_holds_new_build_launches_in_a_repository_when_one_failu  None on None  lease released 2026-12-10T04:58:04.024439Z
+  worktree     : 2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_files_alone_on_the_merged_tip_an  None on None  lease released 2026-12-10T08:21:45.310146Z
+  worktree     : 2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe  None on None  lease released 2026-12-10T03:40:38.117307Z
+  worktree     : 2026-12-10_SEL-216_a_tasks_spend_estimate_is_computed_from_its_class_record_and_an_authors_departure_is_stated_with_its_reason  None on None  lease released 2026-12-10T05:15:36.990439Z
+  worktree     : 2026-12-10_SEL-217_a_serial_pass_that_launches_a_check_in_in_the_coordination_lane_launch  None on None  lease released 2026-12-10T08:09:26.286628Z
+  worktree     : 2026-12-10_SEL-219_seam_8_seldon_s_register_is_read_once_per_pass_through_the_workspace_p  None on None  lease released 2026-12-10T10:20:08.965189Z
+  worktree     : 2026-12-10_SEL-220_the_test_ceilings_draft_is_registered_as_ad_034_addendum_39_a_test_s_c  None on None  lease released 2026-12-10T09:28:26.639775Z
+  worktree     : 2026-12-10_SEL-221_sel_166_s_work_lands_from_its_kept_branch_and_sel_175_s_two_recorder_t  None on None  lease released 2026-12-10T07:29:37.553920Z
+  worktree     : 2026-12-10_SEL-222_sel_103_part_c_is_judged_seldon_s_store_reading_a_week_after_its_cut_o  None on None  lease released 2026-12-10T10:06:44.375593Z
+  worktree     : 2026-12-10_SEL-223_a_lesson_is_a_record_in_the_register_and_the_active_lessons_for_a_sess  None on None  lease released 2026-12-10T10:33:23.033323Z
+  worktree     : 2026-12-10_SEL-224_a_part_s_checks_written_as_a_plain_list_item_are_read_and_a_part_that  None on None  lease released 2026-12-10T06:21:35.515017Z
+  worktree     : 2026-12-10_SEL-225_a_return_is_its_own_class_seldon_s_machine_writers_write_their_class_s  None on None  lease released 2026-12-10T10:45:18.245085Z
+  worktree     : 2026-12-10_SEL-227_seam_9_eligibility_takes_its_git_reads_as_facts_from_the_pass_its_seco  None on None  lease released 2026-12-11T23:55:26.929965Z
+  worktree     : 2026-12-10_SEL-228_seldon_s_graph_reproduces_from_its_event_store_the_106_items_replay_ch  None on None  lease released 2026-12-12T00:04:01.378815Z
+  worktree     : 2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register_once_the_served_release_validates_kind_lesson  None on None  lease released 2026-12-13T04:55:46.933464Z
+  worktree     : 2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only  None on None  lease released 2026-12-12T22:40:07.809608Z
+  worktree     : 2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager  None on None  lease released 2026-12-13T02:46:13.201444Z
+  worktree     : 2026-12-12_SEL-230_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed  None on None  lease released 2026-12-13T05:03:20.282584Z
+  worktree     : 2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form  None on None  lease released 2026-12-12T08:26:22.576979Z
+  worktree     : 2026-12-12_SEL-233_filing_b155487f_is_answered_an_earlier_launch_s_part_counts_as_landed  None on None  lease released 2026-12-12T23:24:17.136185Z
+  worktree     : 2026-12-12_SEL-234_filing_016af7fe_is_answered_seldons_two_plans_are_written_in_the_form_factorys_plan_reader_takes  None on None  lease released 2026-12-13T02:42:55.596686Z
+  worktree     : 2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only  None on None  lease released 2026-12-13T03:25:21.158409Z
+  worktree     : 2026-12-13_DIAG-011_why_dispatcher_refused_api_key_present_keeps_waiting_diagnosed_read_only  None on None  lease released 2026-12-13T20:15:20.961327Z
+  worktree     : 2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie  None on None  lease released 2026-12-13T03:24:33.839275Z
+  worktree     : 2026-12-13_SEL-236_a_task_that_depends_on_a_seldon_change_is_launched_on_a_release_that_h  None on None  lease released 2026-12-13T03:58:29.009375Z
+  worktree     : 2026-12-13_SEL-238_seam_10_reconcile_s_classify_becomes_a_pure_function_of_entri  None on None  lease released 2026-12-13T05:00:13.290244Z
+  worktree     : 2026-12-13_SEL-239_seam_11_standing_conditions_and_pass_entry_become_rules_over_the_last_events  None on None  lease released 2026-12-13T05:58:50.350025Z
+  worktree     : 2026-12-13_SEL-240_seam_12_the_launch_environment_becomes_session_env_environ_allowlist_c  None on None  lease released 2026-12-13T06:29:59.059469Z
+  worktree     : 2026-12-13_SEL-241_filing_47ed7cac_is_answered_a_candidate_held_only_by_an_unfinished_pre  None on None  lease released 2026-12-13T07:03:27.806974Z
+  worktree     : 2026-12-13_SEL-242_the_parts_sel_183_did_not_measure_are_measured_and_the_plan_gains_their_items_or_ends  None on None  lease released 2026-12-13T08:02:40.277635Z
+  worktree     : 2026-12-13_SEL-243_seam_13_the_commit_gate_s_ensure_installed_is_answered_by_a_stand_in_i  None on None  lease released 2026-12-13T09:03:43.230504Z
+  worktree     : 2026-12-13_SEL-244_the_machine_s_largest_processes_and_its_swap_are_read_every_five_minut  None on None  lease released 2026-12-13T09:11:39.601576Z
+  worktree     : 2026-12-13_SEL-245_seam_14_the_seven_branch_only_tree_state_sites_ask_the_branch_alone  None on None  lease released 2026-12-13T10:24:51.523770Z
+  worktree     : 2026-12-13_SEL-246_the_context_managers_thin_callers_in_seldon  None on None  lease released 2026-12-13T17:16:02.421292Z
+  worktree     : 2026-12-13_SEL-247_filing_4eb6980e_is_answered_a_waiting_premise_s_date_is_its_check_s_date  None on None  lease released 2026-12-13T19:52:44.838155Z
+  worktree     : 2026-12-13_SEL-248_seldon_go_and_adoption_say_when_every_pass_will_refuse_the_on_off_read  None on None  lease released 2026-12-13T20:34:28.486772Z
+  worktree     : 2026-12-13_SEL-249_recall_used_may_name_a_lesson_the_context_manager_pushed  None on None  lease released 2026-12-13T20:39:54.129956Z
+  worktree     : 2026-12-13_SEL-250_the_push_fold_keeps_a_rehit_line  None on None  lease released 2026-12-13T20:51:40.101607Z
+  worktree     : 2026-12-14_SEL-251_filing_adddcdba_is_answered_a_renumbered_task_carries_its_own_lowercase_paths  None on None  lease released 2026-12-14T03:43:12.037370Z
+  worktree     : 2026-12-14_SEL-252_filing_bfd97bf0_is_answered_a_session_the_usage_limit_cuts_off_after_work_resumes  None on None  lease released 2026-12-14T04:29:02.350299Z
+  worktree     : 2026-12-14_SEL-253_filing_8e66065e_is_answered_every_listing_in_seldon_go_has_a_bound_and_names_the_rest  None on None  lease released 2026-12-14T08:03:52.476988Z
+  worktree     : 2026-12-14_SEL-254_filing_531b869c_is_answered_a_key_under_a_name_seldon_does_not_list_is_not_inherited_by_a_dispatched_session  None on None  lease released 2026-12-14T09:06:48.759003Z
+  worktree     : 2026-12-15_SEL-255_filing_99290a06_is_answered_the_launch_prompt_names_the_result_path_the_finish_reads  None on None  lease released 2026-12-15T05:11:09.294518Z
+  worktree     : 2026-12-15_SEL-256_filing_22d92b9b_is_answered_a_kept_branch_whose_only_difference_is_reconciled_event_lines_reads_as_on_main  None on None  lease released 2026-12-15T05:09:32.139943Z
+  worktree     : 2026-12-15_SEL-257_filing_9cdae1cd_is_answered_a_stop_round_whose_only_difference_is_volatile_output_reads_as_no_progress  None on None  lease released 2026-12-15T08:32:30.795892Z
+  worktree     : 2026-12-15_SEL-258_filing_6321c318_is_answered_a_return_is_not_sequenced_after_a_task_whose_premise_waits_for_a_later_date  None on None  lease released 2026-12-15T11:57:16.182140Z
+  worktree     : 2026-12-15_SEL-259_filing_7d2348b1_is_answered_a_source_reader_of_test_files_is_selected_when_a_test_file_changes  None on None  lease released 2026-12-15T16:49:09.511937Z
+  worktree     : 2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update  None on None  lease released 2026-12-15T15:55:28.384192Z
+  worktree     : 2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only  None on None  lease released 2026-12-16T06:56:27.399000Z
+  worktree     : 2026-12-16_SEL-261_a_waiting_premise_whose_check_compares_a_time_is_read_to_that_time_in  None on None  lease released 2026-12-16T07:39:28.022846Z
+  worktree     : 2026-12-18_SEL-262_a_return_is_not_sequenced_after_a_task_the_dispatcher_blocked_and_nothing_will_move  None on None  lease released 2026-12-18T06:14:56.592375Z
+  worktree     : 2026-12-18_SEL-263_seldon_rules_on_factory_filings_6dc2072b_and_b612fe82  None on None  lease released 2026-12-18T06:19:42.216020Z
+  worktree     : 2026-12-18_SEL-264_filing_6dc2072b_is_answered_a_branch_that_deletes_a_test_file_runs_its_readers_and_importers  None on None  lease released 2026-12-18T07:18:14.886025Z
+  full gate    : 2026-12-18T07:16:55.457406Z (pass), 10m ago, ok (due after 1d0h, overdue after 2d0h)
+  reach table  : state/reach_table.json.gz recorded on b44dbc6a50, 2d0h before main's head 089b9c3c74 (the scheduled run is due after 1d0h; past max_age_s 2d0h every plan is full and launches are held for the run)
+  alarms       : stuck after 3 pass(es); above_band 1, api_key_present 1, dirty_tree 1, environment_in_flight 25
+  open tasks   : 25  candidates: 0  eligible: 0
+
+  83134297  proposed   NOT A CANDIDATE (no_source_file)  
+  767f0d03  proposed   NOT A CANDIDATE (no_source_file)  
+  15792854  proposed   NOT A CANDIDATE (no_source_file)  
+  2aa30e8a  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-11-30_filing_from_squiddy_a_relative_shared_ontology_source_is_resolved_agai.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  8d5a7a97  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-02_filing_from_factory_a_pass_that_cannot_read_its_opt_in_refuses_the_check_in_and_deferrals_are_written_only_to_a_rotating_log.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  d53f7a66  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-02_filing_from_factory_a_change_to_the_gate_command_cannot_pass_a_merge_gate_that_runs_mains_command.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  4a5a4b5f  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_registration_recall_prints_a_failure_class_arm_above_its_hits.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cdeb2ec7  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-03_filing_from_factory_the_session_fixture_that_deletes_its_own_pytest_basetemp_unlocks_another_sessions.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  c5d8f1b8  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_superseding_an_answering_task_by_its_replay_drops_the_filings_return.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  ec971277  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_dispatched_session_can_signal_processes_it_did_not_start.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  daedf226  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_task_deferred_for_concurrency_is_recorded_nowhere_factorys_tick_reads.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  99f90f8b  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_factory_a_redrive_of_a_merge_blocked_task_launches_a_fresh.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  e05db53f  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-04_filing_from_squiddy_a_gate_record_project_has_no_route_to_complete_a_held_task_under_r41.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  3b939985  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_written_for_an_answering_task_that_has_al.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  454661b4  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_task_merged_and_then_held_return_unfiled_has_no_act_that_ends_the_hold.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  36081464  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_dispatched_session_s_copies_in_the_temporary_fol.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cb542863  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_kept_run_s_registered_follow_ups_reach_main_s_re.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cca0dbbd  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_after_sel_112_two_kinds_of_finished_tree_stay_on_disk.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  cf8ad351  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_return_whose_steps_run_a_build_a_release_or_an_e.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  39b75131  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_stop_gate_that_recorded_no_plan_stands_in_for_the_gate_command_and_main_went_red.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  d5747148  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_sel_146_removed_a_parameter_factory_s_merge_gate_t.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  3131b993  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-05_filing_from_factory_a_lane_task_waiting_on_a_running_lane_task_gets_no_line_in_the_pass.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  b25650cd  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-12_filing_from_factory_the_event_store_cut_over_in_a_project_with_no_dispatch_block_dies_with_a_traceback.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  e4bb351d  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-17_filing_from_squiddy_a_gate_record_project_cannot_be_scoped.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`
+  12f7057b  proposed   NOT A CANDIDATE (filing)  cc_tasks/2026-12-18_filing_from_squiddy_a_new_top_level_path_selects_nothing.md
+      a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`

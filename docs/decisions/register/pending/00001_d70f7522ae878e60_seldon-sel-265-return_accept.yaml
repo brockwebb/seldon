@@ -1,0 +1,30 @@
+event: accept
+id: seldon:SEL-265-RETURN
+date: '2026-12-18'
+decided_by: cc:2463a808
+operator_stated: false
+receipts:
+- docs/evidence/filing_rulings_2026_12_18/rulings.md#L93
+- cc_tasks/2026-12-16_filing_from_factory_seldon_s_two_lane_seven_day_reading_is_above_the_return_rule_on_merge_blocked_finishes.md#L15
+reason: 'seldon:SEL-181-OPT-IN return rule met: 12 merge-blocked of 92 (0.130) above 8 of 107 (0.0748); SEL-263 ruling on filing b612fe82 (rule applies as written); pre-registered stopping rule applied as written (Nosek et al., PNAS 2018).'
+kind: decision
+status: accepted
+statement: 'Seldon returns to dispatch.max_parallel: 1 on 2026-12-18 by seldon:SEL-181-OPT-IN''s return rule. Its reading after 7 days at two, from seldon dispatch status at 2026-12-16T05:01:38Z (factory FAC-349, filing b612fe82): last 7 days: 74 launch(es), wait median 2.1 h, p80 20.7 h, 12 over 24 h; 80 merged, 12 merge-blocked (13% of finishes). 12 merge-blocked of 92 finishes (0.130) is above the rule''s 8 of 107 (0.0748), and SEL-263 ruled that the rule applies as written (docs/evidence/filing_rulings_2026_12_18/rulings.md, Filing 2). AD-037-R9 is not withdrawn and SEL-181-OPT-IN is not edited; a new opt-in for seldon is a new record anchored at AD-037-R9 with a new baseline.'
+source:
+  path: docs/evidence/filing_rulings_2026_12_18/rulings.md
+  lines:
+  - 93
+  - 94
+  sha256: ce177b0970fe78e57b5782add078fd05d5b0e4353d35423348f42a6bda5239aa
+  text: |-
+    **Ruling: the rule applies as written.** Seldon returns to `max_parallel: 1` by SEL-265 (`2463a808`, `**Exclusive:**
+    yes`, `seldon.yaml`). The rule is not amended or declined, for three reasons:
+scope:
+- seldon
+rationale:
+  path: docs/evidence/sel265/return.md
+  anchor: AD-037-R9
+consumer:
+- seldon.yaml
+written_by: seldon decision 0.1.0
+provisional_id: d70f7522ae878e6019cb32f807035b83f618cd06a5f2a6e0c30a3fbc9dad792f

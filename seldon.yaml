@@ -544,10 +544,12 @@ dispatch:
   # project until AD-037-R6's four stations and the dispatcher's disk preflight are live; after that a project opts
   # in only on measured demand, by an accepted register record anchored at AD-037-R9 that names it in its scope
   # (seldon tests/test_dispatch_parallel_held.py fails otherwise).
-  # SEL-181: 2 under seldon:SEL-181-OPT-IN (anchored at AD-037-R9; docs/evidence/sel181/opt_in.md): the second slot is
-  # for tasks that change no code; back to 1 by that record's return rule or SEL-179's refutation conditions
-  # (docs/evidence/sel179/prediction.md).
-  max_parallel: 2
+  # SEL-181 opted seldon into 2 under seldon:SEL-181-OPT-IN (register 00554, anchored at AD-037-R9;
+  # docs/evidence/sel181/opt_in.md). SEL-265: seldon returned to one lane on 2026-12-18 by that record's return rule
+  # (above 8 merge-blocked of 107 finishes, 0.0748): its seven-day reading at two had 12 merge-blocked of 92 (0.130),
+  # ruled to apply as written in docs/evidence/filing_rulings_2026_12_18/rulings.md "Filing 2" (SEL-263). Recorded as
+  # seldon:SEL-265-RETURN; a new opt-in is a new record with a new baseline.
+  max_parallel: 1
   # SEL-162 (AD-034 ADDENDUM 35): a fix for a fault that has recurred launches after finished work waiting to land and
   # before everything else, a class named here once, not a priority an author sets. A member's `**Failure class:**` line
   # (factory DN-019 D3) says seen before >= min_seen and "change: removes the cause", and the register below holds its
