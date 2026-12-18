@@ -240,7 +240,10 @@ class Table:
         return any(path == r or path.startswith(r.rstrip("/") + "/") for r in self.test_roots)
 
     def readers(self, path: str) -> set:
-        """Test files whose process trees opened `path` (or named it to a child), or listed a directory above it."""
+        """Test files whose process trees opened `path` (or named it to a child), or listed a directory above it.
+
+        The root's listing is never asked for here: a change to it (a new or removed top-level entry) makes the plan
+        full in `gate_plan.plan` instead (SEL-266 Part A, `gate_plan.new_top_level_entries`)."""
         out = set(self.reads.get(path, set()))
         parts = path.split("/")
         for i in range(1, len(parts)):

@@ -1,0 +1,16 @@
+# SEL-266 Part A red run, before the change (seldon at f48dab00)
+E       AssertionError: {'always': {'changed_tests': [], 'last_failed': [], 'not_in_table': []}, 'base': 'main', 'change_set': '14980f666d62836d', 'changed': ['newdir/README.md'], ...}
+E       AssertionError: {'always': {'changed_tests': [], 'last_failed': [], 'not_in_table': []}, 'base': 'main', 'change_set': 'c82b155d510f7ed2', 'changed': ['NEWS.txt'], ...}
+E       AssertionError: {'always': {'changed_tests': [], 'last_failed': []}, 'base': 'main', 'change_set': '14980f666d62836d', 'changed': ['newdir/README.md'], ...}
+E       AssertionError: {'always': {'changed_tests': [], 'last_failed': [], 'not_in_table': []}, 'base': 'main', 'change_set': '1f14faea82fa86a0', 'changed': ['old/notes.txt'], ...}
+E       AssertionError: {'always': {'changed_tests': [], 'last_failed': [], 'not_in_table': []}, 'base': 'main', 'change_set': '612950682a96e211', 'changed': ['TOP.txt'], ...}
+PASSED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_an_edit_under_an_existing_top_level_directory_plans_as_before
+PASSED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_removing_one_file_of_an_entry_that_stays_plans_as_before
+PASSED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_an_entry_main_gained_after_the_fork_is_not_new
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_a_branch_that_adds_a_new_top_level_directory_plans_full_with_the_reason
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_a_new_top_level_file_plans_full
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_a_new_top_level_entry_plans_full_without_a_reach_table_too
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_a_branch_that_removes_a_whole_top_level_entry_plans_full
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_a_removed_top_level_file_plans_full
+FAILED tests/test_sel266_a_new_top_level_entry_plans_full.py::test_the_rule_names_each_new_entry_once
+6 failed, 3 passed in 5.38s

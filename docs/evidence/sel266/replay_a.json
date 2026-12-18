@@ -1,0 +1,1542 @@
+[
+ {
+  "task": "cc_tasks/2026-12-03_SEL-118_the_secondary_sweep_fallback_prompt_carries_ad020r1s_prediction_lens.md",
+  "at": "2026-12-04T00:08:11.960293Z",
+  "tip": "6cdac6816ab8",
+  "base": "246767c8e42f",
+  "changed": 5,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-122_sel110s_finished_work_lands_from_its_kept_branch_after_the_network_cut_its_session_off_before_the_result_was_committed.md",
+  "at": "2026-12-04T00:17:37.530787Z",
+  "tip": "b134b6106bc5",
+  "base": "77cef92da328",
+  "changed": 10,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-123_an_erratum_can_correct_one_receipt_line_of_a_committed_note_and_the_verifier_judges_the_correction_in_its_place.md",
+  "at": "2026-12-04T01:39:13.266680Z",
+  "tip": "c21da3057e1c",
+  "base": "a75b056c5e6b",
+  "changed": 20,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-124_sel112s_sel113s_and_sel115s_returns_are_filed_and_an_answering_session_cannot_stop_without_its_for_consumer_section.md",
+  "at": "2026-12-04T02:48:48.039966Z",
+  "tip": "4ab7a4972dec",
+  "base": "9556d5ee0d80",
+  "changed": 12,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-125_r41_reads_a_merged_finish_as_the_dispatchers_merge_and_the_five_return_unfiled_tasks_are_completed.md",
+  "at": "2026-12-04T04:08:18.995731Z",
+  "tip": "bdef49092a9a",
+  "base": "f05dc1c08c34",
+  "changed": 10,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-126_a_return_written_by_seldon_cc_return_declares_itself_not_exclusive_and_filing_99960d24s_questions_are_answered.md",
+  "at": "2026-12-04T05:24:20.605688Z",
+  "tip": "e29f3ec98189",
+  "base": "1e52522c3ebc",
+  "changed": 7,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-127_seldons_own_supervisors_run_the_release_a_release_step_failure_never_kills_the_pass_and_releases_are_retained_by_count.md",
+  "at": "2026-12-04T06:51:27.387226Z",
+  "tip": "83a0bea0194a",
+  "base": "e29f3ec98189",
+  "changed": 11,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-03_SEL-128_merge_evidence_refuses_bash_env_home_and_a_gate_run_for_another_task.md",
+  "at": "2026-12-04T08:25:02.091932Z",
+  "tip": "d14d5c7fe23f",
+  "base": "83a0bea0194a",
+  "changed": 11,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-04_REVIEW-012_review_1389_changed_lines_of_seldon_code_merged_since_6eb24625.md",
+  "at": "2026-12-04T09:39:50.690952Z",
+  "tip": "3a927a6b16e1",
+  "base": "d14d5c7fe23f",
+  "changed": 7,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-129_the_factory_filing_sel110_answered_is_closed_by_its_return_since_sel110_was_superseded_by_its_replay.md",
+  "at": "2026-12-04T09:53:51.837188Z",
+  "tip": "78be89035dc8",
+  "base": "21d8734a1895",
+  "changed": 3,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict.md",
+  "at": "2026-12-04T11:42:06.364902Z",
+  "tip": "60765c9aeaac",
+  "base": "78be89035dc8",
+  "changed": 31,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-131_a_task_filed_without_name_keeps_its_titles_number_as_written.md",
+  "at": "2026-12-04T12:33:36.191580Z",
+  "tip": "7f0de17c09d4",
+  "base": "033042dbe979",
+  "changed": 5,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-132_a_stop_gate_that_deferred_its_full_tier_is_not_merge_evidence_and_four_held_tasks_complete_on_a_full_gate.md",
+  "at": "2026-12-04T13:28:34.231667Z",
+  "tip": "53df9af448de",
+  "base": "7f0de17c09d4",
+  "changed": 7,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-133_filing_35f96767_is_answered_a_second_task_for_a_filed_plan_item_is_refused_and_plan_items_as_graph_content_is_decided.md",
+  "at": "2026-12-04T14:34:12.520655Z",
+  "tip": "9e9a57fff6ad",
+  "base": "5b35b7c7479b",
+  "changed": 10,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-134_filing_bc29d19c_is_answered_the_stop_gate_judges_the_trees_dirt_after_its_checks_have_run.md",
+  "at": "2026-12-04T16:07:59.637812Z",
+  "tip": "522f680b665e",
+  "base": "769af530e51e",
+  "changed": 5,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-135_a_landed_merges_worktree_is_swept_and_a_failure_after_the_session_does_not_lose_its_finish.md",
+  "at": "2026-12-04T18:16:17.879843Z",
+  "tip": "a363e43f6722",
+  "base": "522f680b665e",
+  "changed": 10,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_REVIEW-013_review_1039_changed_lines_of_seldon_code_merged_since_246767c8.md",
+  "at": "2026-12-04T21:07:10.345685Z",
+  "tip": "910f2e6ac7fc",
+  "base": "e5939b2896e3",
+  "changed": 8,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-137_filings_0cb59fb7_and_de4c18d2_are_answered_a_task_whose_premise_waits_gives_its_slot_to_the_next_task_in_the_same_parallel_pass.md",
+  "at": "2026-12-04T22:41:59.209775Z",
+  "tip": "5ee02ffc54f0",
+  "base": "910f2e6ac7fc",
+  "changed": 5,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-138_filing_2af9ceb5_is_answered_a_second_open_task_naming_the_same_kept_br.md",
+  "at": "2026-12-05T00:20:12.698739Z",
+  "tip": "db91817c442c",
+  "base": "5ee02ffc54f0",
+  "changed": 7,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_REVIEW-014_review_1183_changed_lines_of_seldon_code_merged_since_3a927a6b.md",
+  "at": "2026-12-05T03:11:29.583872Z",
+  "tip": "a40aaeac1a05",
+  "base": "998e13e906ee",
+  "changed": 9,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-139_a_full_gate_of_main_completes_sel_112_113_115_116_and_closes_their_filings.md",
+  "at": "2026-12-05T04:10:59.038739Z",
+  "tip": "f95965e77a45",
+  "base": "a40aaeac1a05",
+  "changed": 5,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-140_filing_b33fcbdd_is_answered_a_task_above_the_band_is_refused_at_registration_and_alarmed_on_its_first_pass.md",
+  "at": "2026-12-05T05:59:17.911059Z",
+  "tip": "269c8ce62c7b",
+  "base": "4a1252fc976e",
+  "changed": 23,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selection_reached_main.md",
+  "at": "2026-12-05T07:59:05.112157Z",
+  "tip": "988116c2fa9a",
+  "base": "252a2363fb1d",
+  "changed": 21,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-141_r39_counts_every_landing_on_main.md",
+  "at": "2026-12-05T09:49:18.452827Z",
+  "tip": "a230439ec446",
+  "base": "f83ead56eedb",
+  "changed": 6,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-142_filing_4584424b_is_answered_finished_work_lands_first_a_replay_says_what_it_lands_and_no_write_defaults_to_human.md",
+  "at": "2026-12-05T12:13:27.476317Z",
+  "tip": "872174614e71",
+  "base": "13446fd88bf3",
+  "changed": 22,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_branch_carrying_a_merge_commit_is_refused_at_its_own_finish.md",
+  "at": "2026-12-05T14:09:10.581382Z",
+  "tip": "d8b6184d6c32",
+  "base": "91a2de03045a",
+  "changed": 13,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-144_filing_16479e62_is_answered_the_merge_rounds_gate_record_pass_takes_the_computed_limit_and_stops_on_a_stall.md",
+  "at": "2026-12-05T16:26:43.931741Z",
+  "tip": "2f8d8c2cfd36",
+  "base": "5f2cc34a4b06",
+  "changed": 12,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-146_a_check_that_needs_a_shell_is_refused_in_every_project_and_the_reader_names_tilde_comment_and_assignment.md",
+  "at": "2026-12-05T18:15:42.686520Z",
+  "tip": "c1203cc06bea",
+  "base": "fd61eb7f87d8",
+  "changed": 9,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-149_a_filing_whose_commit_did_not_happen_leaves_no_registered_uncommitted_file_and_the_cause_of_factorys_dirty_tree_of_2026_12_05_is_confirmed_first.md",
+  "at": "2026-12-05T20:21:02.576085Z",
+  "tip": "515b63b7066d",
+  "base": "03421b49791d",
+  "changed": 14,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-147_the_merge_gate_imports_the_branchs_own_seldon_in_every_subprocess.md",
+  "at": "2026-12-06T00:12:27.630635Z",
+  "tip": "a6bdff66bb7f",
+  "base": "9667c8e72502",
+  "changed": 9,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-154_sel_149_s_bounded_lock_test_is_reproduced_alone_on_main_and_on_sel_145.md",
+  "at": "2026-12-06T03:26:02.777786Z",
+  "tip": "fe627be156c3",
+  "base": "10ab735dcb6d",
+  "changed": 13,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-136_the_network_header_holds_the_mcp_resource_tools.md",
+  "at": "2026-12-06T04:47:09.169292Z",
+  "tip": "48f69f643b51",
+  "base": "18037df09847",
+  "changed": 8,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-150_the_event_store_cut_over_accepts_a_tree_whose_only_dirt_is_the_store_it_seals.md",
+  "at": "2026-12-06T06:06:00.917288Z",
+  "tip": "189c2da1ca9f",
+  "base": "48f69f643b51",
+  "changed": 3,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-151_the_outage_test_creates_the_per_process_test_database_it_reads_and_lifts_the_outage_by_restoring_one_attribute.md",
+  "at": "2026-12-06T06:46:46.360764Z",
+  "tip": "895e8dc4305b",
+  "base": "189c2da1ca9f",
+  "changed": 2,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-153_the_dispatchers_record_commits_wait_for_a_held_index_as_a_filings_commit_does_since_sel149.md",
+  "at": "2026-12-06T08:06:54.025069Z",
+  "tip": "d6329bf1d7cd",
+  "base": "895e8dc4305b",
+  "changed": 3,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-04_SEL-145_dispatch_regate_reports_a_merge_that_changed_seldons_own_code_and_every_own_code_merge_route_is_tested.md",
+  "at": "2026-12-06T12:08:34.390166Z",
+  "tip": "fc61916d0e51",
+  "base": "294bf041c850",
+  "changed": 7,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-156_the_replay_check_s_no_leftover_test_counts_only_its_own_process_s_scra.md",
+  "at": "2026-12-06T12:58:30.469611Z",
+  "tip": "ed64e8b85e73",
+  "base": "fc61916d0e51",
+  "changed": 3,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-148_a_filing_that_quotes_a_plan_item_is_not_that_items_holder.md",
+  "at": "2026-12-06T15:27:35.634301Z",
+  "tip": "672938c5d7d5",
+  "base": "ed64e8b85e73",
+  "changed": 6,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-157R_sel157s_after_action_report_lands_from_its_kept_branch.md",
+  "at": "2026-12-06T15:42:23.114329Z",
+  "tip": "741e358957f7",
+  "base": "672938c5d7d5",
+  "changed": 35,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-158_a_session_that_passes_its_spend_estimate_is_recorded_and_looked_at_and_is_not_stopped_only_a_runaway_is.md",
+  "at": "2026-12-06T17:40:14.539273Z",
+  "tip": "1b2dd8fb1172",
+  "base": "741e358957f7",
+  "changed": 29,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-05_SEL-152_seldon_rules_on_ten_filings_that_have_waited_each_gets_its_fix_task_or_a_recorded_decline.md",
+  "at": "2026-12-06T18:05:44.112873Z",
+  "tip": "9cf555c08173",
+  "base": "6703611f7811",
+  "changed": 10,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-169_a_code_change_runs_the_tests_that_reach_the_code_it_changed_and_not_the_whole_suite.md",
+  "at": "2026-12-06T22:11:50.207080Z",
+  "tip": "97748ce92a6a",
+  "base": "5c8607768c61",
+  "changed": 35,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-171_the_merge_gate_selects_tests_for_a_code_change_from_the_recorded_reach_table_as_sel169s_note_sets_out.md",
+  "at": "2026-12-07T02:36:51.832224Z",
+  "tip": "7b0f0a72d0c6",
+  "base": "5b862d8edeef",
+  "changed": 28,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-175_r38s_scheduled_run_on_main_re_records_the_reach_table_so_the_merge_gates_selection_stays_current.md",
+  "at": "2026-12-07T06:08:30.701054Z",
+  "tip": "62746fbb1416",
+  "base": "38a53fb04596",
+  "changed": 27,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting_the_release_that_can.md",
+  "at": "2026-12-07T08:01:03.383240Z",
+  "tip": "59933bede000",
+  "base": "ff634a6b4992",
+  "changed": 29,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-172_every_child_process_a_test_starts_imports_the_tree_under_test_so_the_gate_tests_the_branch_and_not_main.md",
+  "at": "2026-12-07T15:46:37.493177Z",
+  "tip": "ed40dfb65c36",
+  "base": "b2928f0a363a",
+  "changed": 27,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-179_seldon_opts_into_two_tasks_at_once_one_fix_lane_and_one_read_only_lane_by_the_opt_in_record_ad037_r9_requires.md",
+  "at": "2026-12-07T16:13:05.630725Z",
+  "tip": "80dc63964605",
+  "base": "4498dfe723dc",
+  "changed": 11,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does.md",
+  "at": "2026-12-07T18:47:47.914373Z",
+  "tip": "cf556c035234",
+  "base": "80dc63964605",
+  "changed": 24,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written.md",
+  "at": "2026-12-07T21:09:08.903702Z",
+  "tip": "dd0b5d8d4b82",
+  "base": "80476b4aa33d",
+  "changed": 27,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured.md",
+  "at": "2026-12-07T22:45:46.580572Z",
+  "tip": "cbf8ce8d5829",
+  "base": "cc735777be1c",
+  "changed": 59,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-184_seam_1_the_controls_planted_probe_is_called_through_the_sessions_port_and_whole_pass_tests_use_its_stand_in.md",
+  "at": "2026-12-08T04:52:38.439418Z",
+  "tip": "8f0af78a4792",
+  "base": "1f17cf054855",
+  "changed": 40,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-186_the_merge_gate_is_switched_to_a_short_run_of_1000_unit_seconds_for_the_migration_from_the_replays_own_numbers.md",
+  "at": "2026-12-08T05:42:35.462910Z",
+  "tip": "9c274154aa38",
+  "base": "259b9b556407",
+  "changed": 7,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-181_the_parallel_opt_in_reader_names_seldon_from_a_worktree_then_seldon_opts_into_two_lanes_as_sel179_prepared.md",
+  "at": "2026-12-08T06:49:44.612128Z",
+  "tip": "48afd21e5de6",
+  "base": "279454be8562",
+  "changed": 13,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports.md",
+  "at": "2026-12-08T11:03:39.455769Z",
+  "tip": "a5339586cb42",
+  "base": "b3ff87ac69ed",
+  "changed": 21,
+  "fired": [],
+  "evidence": "stop_gate",
+  "evidence_tier": null
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record.md",
+  "at": "2026-12-08T13:06:05.394982Z",
+  "tip": "bb1e90a77c8f",
+  "base": "f2411c88208b",
+  "changed": 25,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-190_sel188rs_classification_and_sizing_land_from_their_kept_branch.md",
+  "at": "2026-12-08T13:23:31.290091Z",
+  "tip": "ee6b13175cdf",
+  "base": "d5fa0452a75d",
+  "changed": 80,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-187_seam_2_a_whole_pass_tests_scaffold_project_is_copied_from_a_template_built_once_and_not_built_per_test.md",
+  "at": "2026-12-08T15:44:54.147109Z",
+  "tip": "da12235ccb69",
+  "base": "ee6b13175cdf",
+  "changed": 61,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-191_the_global_claude_md_is_thinned_to_what_every_session_needs_and_the_rest_is_proposed_as_skills.md",
+  "at": "2026-12-08T16:42:16.984459Z",
+  "tip": "1840d374151c",
+  "base": "da12235ccb69",
+  "changed": 20,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-07_SEL-189_where_each_other_repositorys_test_time_goes_read_from_its_own_gate_records_so_the_same_bottleneck_is_not_built_there.md",
+  "at": "2026-12-08T16:56:39.169910Z",
+  "tip": "289f25dec87c",
+  "base": "da12235ccb69",
+  "changed": 128,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-192_seam_3_the_tree_is_read_once_per_pass_state_measured_first.md",
+  "at": "2026-12-08T19:28:54.457635Z",
+  "tip": "cd37dbc60cd0",
+  "base": "e2de03225a48",
+  "changed": 29,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-193_seam_4_launch_plannings_rule_claims_move_to_in_process_tests.md",
+  "at": "2026-12-08T22:02:55.015048Z",
+  "tip": "9042f7dbe483",
+  "base": "bb947ad5fcfd",
+  "changed": 37,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-194_the_open_fix_work_in_factory_and_squiddy_is_read_and_staged_so_their_lines_can_reopen_without_collisions.md",
+  "at": "2026-12-08T22:48:37.428595Z",
+  "tip": "d245704c9b77",
+  "base": "9042f7dbe483",
+  "changed": 8,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-195_seam_5_the_merge_decision_is_extracted_as_a_rule_and_tested_in_process.md",
+  "at": "2026-12-09T00:24:44.515244Z",
+  "tip": "cf069e9f50c4",
+  "base": "4691e75278ec",
+  "changed": 54,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_SEL-196_seam_6_the_gate_record_is_extracted_as_a_rule_and_tested_in_process.md",
+  "at": "2026-12-09T02:05:50.939258Z",
+  "tip": "17c7c675af42",
+  "base": "d8ebc92af96d",
+  "changed": 66,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-198_registration_does_not_warn_of_a_c7_refusal_when_the_event_store_is_sea.md",
+  "at": "2026-12-09T02:42:01.729736Z",
+  "tip": "8549b71bc72e",
+  "base": "3fcf1b2fe3cf",
+  "changed": 7,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-197_a_return_never_takes_a_prefix_the_consumer_s_coordination_lane_matches.md",
+  "at": "2026-12-09T02:44:07.451928Z",
+  "tip": "7b04458ecf65",
+  "base": "3fcf1b2fe3cf",
+  "changed": 14,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-199_seldon_rules_on_the_six_filings_from_factory_that_have_waited_past_the.md",
+  "at": "2026-12-09T03:44:08.810497Z",
+  "tip": "7926ad8b091f",
+  "base": "cebf56a31027",
+  "changed": 4,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-200_filing_4f82a76a_is_answered_the_finished_work_first_decision_quotes_sugimori_1977_in_its_own_words.md",
+  "at": "2026-12-09T05:03:34.949854Z",
+  "tip": "67db14ea0ec3",
+  "base": "7926ad8b091f",
+  "changed": 4,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-201_filing_f8637fd8_is_answered_seldons_prior_art_library_arm_is_renamed_the_graph_arm.md",
+  "at": "2026-12-09T06:24:51.643508Z",
+  "tip": "eb041425049c",
+  "base": "7926ad8b091f",
+  "changed": 43,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_recurs_diagnosed_read_only.md",
+  "at": "2026-12-09T06:45:34.646875Z",
+  "tip": "20df2be4a6b7",
+  "base": "67db14ea0ec3",
+  "changed": 57,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-159_the_two_worktree_ledger_lock_test_starts_both_reservers_only_when_both.md",
+  "at": "2026-12-09T10:03:03.496478Z",
+  "tip": "03fa52addfad",
+  "base": "3aa59eb209be",
+  "changed": 12,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-161_a_seldon_release_reaches_the_other_repositories_at_stated_times_after_each_ones_own_gate_has_passed_on_it.md",
+  "at": "2026-12-09T13:15:43.200288Z",
+  "tip": "d0d1033dddd1",
+  "base": "03fa52addfad",
+  "changed": 32,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-207_the_two_worktree_ledger_lock_test_asserts_the_contention_it_needs_not_a_fairness_flock_does_not_give.md",
+  "at": "2026-12-09T15:15:25.507484Z",
+  "tip": "a0586e88c011",
+  "base": "be759b91f9dd",
+  "changed": 9,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight.md",
+  "at": "2026-12-09T16:11:47.947360Z",
+  "tip": "fccd1fee218d",
+  "base": "a0586e88c011",
+  "changed": 22,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-205_seam_7_finish_classification_is_extracted_as_a_rule_and_tested_in_process.md",
+  "at": "2026-12-09T18:02:38.020162Z",
+  "tip": "3f60ac0eaf52",
+  "base": "8203eaa2c88d",
+  "changed": 20,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recurs_diagnosed_read_only.md",
+  "at": "2026-12-09T23:19:02.712827Z",
+  "tip": "286baebca9be",
+  "base": "8194e7a90232",
+  "changed": 45,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_of_other_work_as_a_class_named_once_in_configuration.md",
+  "at": "2026-12-09T23:39:27.235514Z",
+  "tip": "c94b3ebdb8d0",
+  "base": "76ba76009e36",
+  "changed": 16,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_by_the_dispatcher.md",
+  "at": "2026-12-10T00:06:43.868709Z",
+  "tip": "0ce8fca03141",
+  "base": "8194e7a90232",
+  "changed": 87,
+  "fired": [],
+  "evidence": "regate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_suite_diagnosed_read_only.md",
+  "at": "2026-12-10T00:12:59.294997Z",
+  "tip": "ccdbb1abf7e6",
+  "base": "c94b3ebdb8d0",
+  "changed": 62,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a_registered_tasks_spec_is_refused_at_its_own_merge.md",
+  "at": "2026-12-10T00:31:44.854710Z",
+  "tip": "3faf37207188",
+  "base": "ccdbb1abf7e6",
+  "changed": 9,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line.md",
+  "at": "2026-12-10T00:39:02.056682Z",
+  "tip": "f8e1b3c9eddd",
+  "base": "10815dab937f",
+  "changed": 67,
+  "fired": [],
+  "evidence": "regate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_that_has_a_path_the_table_plans.md",
+  "at": "2026-12-10T01:03:34.090866Z",
+  "tip": "a4154f90f522",
+  "base": "e602abf617ae",
+  "changed": 43,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-165_filing_dc4c5ad8_is_answered_the_breaker_is_read_only_from_the_clis_own_record_and_a_cut_off_session_is_interrupted.md",
+  "at": "2026-12-10T01:20:27.350850Z",
+  "tip": "98fdfcb279d2",
+  "base": "43fa95964db3",
+  "changed": 35,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-167_filing_61723744_is_answered_an_unrunnable_check_is_announced_at_the_finish_and_a_leading_bang_is_refused.md",
+  "at": "2026-12-10T01:43:54.724943Z",
+  "tip": "596811f7dfc4",
+  "base": "98fdfcb279d2",
+  "changed": 7,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_file_is_red_on_main_s_base_or_in.md",
+  "at": "2026-12-10T01:52:39.762592Z",
+  "tip": "ec65851c7cc0",
+  "base": "9f748bb4231f",
+  "changed": 37,
+  "fired": [],
+  "evidence": "regate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_tree_by_the_cut_over_seldon_b.md",
+  "at": "2026-12-10T02:11:11.503277Z",
+  "tip": "7ed3c4606cce",
+  "base": "b250de9c0d5a",
+  "changed": 5,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_tree_other_recurs_diagnosed_read_only.md",
+  "at": "2026-12-10T02:15:52.330285Z",
+  "tip": "097402ba3894",
+  "base": "596811f7dfc4",
+  "changed": 48,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-212_seldon_project_new_writes_a_tracked_ignore_rule_for_ds_store_as_it_doe.md",
+  "at": "2026-12-10T02:31:07.164188Z",
+  "tip": "641696470935",
+  "base": "097402ba3894",
+  "changed": 10,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-08_DIAG-006_why_the_failure_class_red_re_gates_redriven_recurs_diagnosed_read_only.md",
+  "at": "2026-12-10T03:10:49.426208Z",
+  "tip": "a606fdddb91a",
+  "base": "641696470935",
+  "changed": 32,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said.md",
+  "at": "2026-12-10T03:40:05.896550Z",
+  "tip": "5f171372fff4",
+  "base": "7ed3c4606cce",
+  "changed": 92,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_tests_that_drive_real_processe.md",
+  "at": "2026-12-10T03:40:26.407171Z",
+  "tip": "f37d09c6c046",
+  "base": "a606fdddb91a",
+  "changed": 40,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-205_seam_7_finish_classification_is_extracted_as_a_rule_and_tested_in_process.md",
+  "at": "2026-12-10T03:46:24.590419Z",
+  "tip": "e902e6a93751",
+  "base": "f37d09c6c046",
+  "changed": 1,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_waits_for_a_held_index_as_the.md",
+  "at": "2026-12-10T03:56:09.858862Z",
+  "tip": "627a997c1768",
+  "base": "fdc0176c2556",
+  "changed": 3,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-202R_seldon_yaml_names_the_graph_arms_block_prior_art_graphs_once_the_release_reads_it.md",
+  "at": "2026-12-10T04:09:23.212279Z",
+  "tip": "8da05a84242a",
+  "base": "627a997c1768",
+  "changed": 8,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.md",
+  "at": "2026-12-10T04:16:29.810275Z",
+  "tip": "2f792c2b1cd7",
+  "base": "f37d09c6c046",
+  "changed": 37,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-203_the_record_tier_is_turned_on_in_seldon_yaml_as_sel178rs_result_gives_it.md",
+  "at": "2026-12-10T04:22:28.628632Z",
+  "tip": "81840894f976",
+  "base": "8da05a84242a",
+  "changed": 30,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-210_the_tick_writes_and_commits_the_grants_and_its_own_for_operator_items.md",
+  "at": "2026-12-10T04:29:30.976801Z",
+  "tip": "0f8a04b3d18a",
+  "base": "2f792c2b1cd7",
+  "changed": 13,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-213_the_dispatcher_holds_new_build_launches_in_a_repository_when_one_failu.md",
+  "at": "2026-12-10T04:57:54.792553Z",
+  "tip": "6654e43f1977",
+  "base": "39e8117e9aaa",
+  "changed": 14,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_whose_supervisor_is_gone_as_the.md",
+  "at": "2026-12-10T05:06:21.852987Z",
+  "tip": "0b012953c5bd",
+  "base": "81840894f976",
+  "changed": 35,
+  "fired": [],
+  "evidence": "regate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-216_a_tasks_spend_estimate_is_computed_from_its_class_record_and_an_authors_departure_is_stated_with_its_reason.md",
+  "at": "2026-12-10T05:15:25.077852Z",
+  "tip": "0422bb369666",
+  "base": "3dcdc5086937",
+  "changed": 18,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-224_a_part_s_checks_written_as_a_plain_list_item_are_read_and_a_part_that.md",
+  "at": "2026-12-10T06:21:25.720623Z",
+  "tip": "5004e09da083",
+  "base": "651060d34e9e",
+  "changed": 11,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-221_sel_166_s_work_lands_from_its_kept_branch_and_sel_175_s_two_recorder_t.md",
+  "at": "2026-12-10T07:29:26.499736Z",
+  "tip": "13e48aac68e5",
+  "base": "84c7fc210794",
+  "changed": 24,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-217_a_serial_pass_that_launches_a_check_in_in_the_coordination_lane_launch.md",
+  "at": "2026-12-10T08:09:16.686763Z",
+  "tip": "7612171cd549",
+  "base": "13e48aac68e5",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_files_alone_on_the_merged_tip_an.md",
+  "at": "2026-12-10T08:21:35.583499Z",
+  "tip": "3cb16d2ded33",
+  "base": "5004e09da083",
+  "changed": 34,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md",
+  "at": "2026-12-10T09:00:39.277125Z",
+  "tip": "4aa44ff8743a",
+  "base": "55f7573de403",
+  "changed": 19,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-220_the_test_ceilings_draft_is_registered_as_ad_034_addendum_39_a_test_s_c.md",
+  "at": "2026-12-10T09:28:09.882314Z",
+  "tip": "af7fd5fa0f7d",
+  "base": "e9bd1afe1294",
+  "changed": 10,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-222_sel_103_part_c_is_judged_seldon_s_store_reading_a_week_after_its_cut_o.md",
+  "at": "2026-12-10T10:06:27.837659Z",
+  "tip": "9537adc504d4",
+  "base": "f84c10e2ab1d",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-219_seam_8_seldon_s_register_is_read_once_per_pass_through_the_workspace_p.md",
+  "at": "2026-12-10T10:19:53.537832Z",
+  "tip": "c1be35c1ec5d",
+  "base": "e9bd1afe1294",
+  "changed": 22,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-225_a_return_is_its_own_class_seldon_s_machine_writers_write_their_class_s.md",
+  "at": "2026-12-10T10:45:09.507800Z",
+  "tip": "b8fe075cee8b",
+  "base": "c1be35c1ec5d",
+  "changed": 21,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-226_seldons_merge_gate_runs_a_reds_failed_files_alone_red_alone_is_switched_on_at_300_s.md",
+  "at": "2026-12-10T11:47:28.484486Z",
+  "tip": "7e8ad46e8877",
+  "base": "b8fe075cee8b",
+  "changed": 6,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-227_seam_9_eligibility_takes_its_git_reads_as_facts_from_the_pass_its_seco.md",
+  "at": "2026-12-11T23:55:14.913314Z",
+  "tip": "aa725a3aca08",
+  "base": "74b8347492b4",
+  "changed": 7,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-228_seldon_s_graph_reproduces_from_its_event_store_the_106_items_replay_ch.md",
+  "at": "2026-12-12T00:03:50.333599Z",
+  "tip": "126716d6e22e",
+  "base": "74b8347492b4",
+  "changed": 16,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-231_a_prior_art_search_saves_its_receipts_and_rows_read_and_found_off_topic_have_their_own_form.md",
+  "at": "2026-12-12T08:26:06.544469Z",
+  "tip": "4640f735c06f",
+  "base": "985dc4bdaa2a",
+  "changed": 30,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_DIAG-009_why_not_landed_ungated_keeps_waiting_diagnosed_read_only.md",
+  "at": "2026-12-12T22:39:55.942343Z",
+  "tip": "6dd084f9062f",
+  "base": "05707faae453",
+  "changed": 7,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-232_filing_c9b931e4_is_answered_a_project_that_dispatches_with_no_merge_ga.md",
+  "at": "2026-12-12T23:06:28.769596Z",
+  "tip": "32afe99ad11a",
+  "base": "6dd084f9062f",
+  "changed": 20,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-233_filing_b155487f_is_answered_an_earlier_launch_s_part_counts_as_landed.md",
+  "at": "2026-12-12T23:24:10.974265Z",
+  "tip": "0d7843f95eef",
+  "base": "492d4842e501",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-234_filing_016af7fe_is_answered_seldons_two_plans_are_written_in_the_form_factorys_plan_reader_takes.md",
+  "at": "2026-12-13T02:42:44.573508Z",
+  "tip": "9ab4955fd237",
+  "base": "cff48f2ed7d8",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its_selection_which_moves_to_factorys_context_manager.md",
+  "at": "2026-12-13T02:46:01.722120Z",
+  "tip": "0b44646ba3d8",
+  "base": "cff48f2ed7d8",
+  "changed": 18,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_block_is_lifted_by_its_satisfie.md",
+  "at": "2026-12-13T03:24:17.706523Z",
+  "tip": "3babc3960040",
+  "base": "85b89cf589b1",
+  "changed": 14,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.md",
+  "at": "2026-12-13T03:25:08.529371Z",
+  "tip": "365651c48c3d",
+  "base": "85b89cf589b1",
+  "changed": 29,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-236_a_task_that_depends_on_a_seldon_change_is_launched_on_a_release_that_h.md",
+  "at": "2026-12-13T03:58:20.602302Z",
+  "tip": "a83796365ac3",
+  "base": "365651c48c3d",
+  "changed": 22,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-237_a_usage_limit_hold_is_tried_at_an_interval_and_retired_when_a_launch_i.md",
+  "at": "2026-12-13T04:42:55.589084Z",
+  "tip": "4eb3de787288",
+  "base": "ab779dc12e53",
+  "changed": 28,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register_once_the_served_release_validates_kind_lesson.md",
+  "at": "2026-12-13T04:55:35.297311Z",
+  "tip": "7ee665ee4e45",
+  "base": "7ddd10726e3b",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-238_seam_10_reconcile_s_classify_becomes_a_pure_function_of_entri.md",
+  "at": "2026-12-13T04:59:58.432592Z",
+  "tip": "7729d20cbe49",
+  "base": "7ddd10726e3b",
+  "changed": 15,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-12_SEL-230_the_event_store_cut_over_reaches_every_other_repository_one_rehearsed.md",
+  "at": "2026-12-13T05:03:09.826341Z",
+  "tip": "cefd46a8a512",
+  "base": "f26a03dce8e8",
+  "changed": 10,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-239_seam_11_standing_conditions_and_pass_entry_become_rules_over_the_last_events.md",
+  "at": "2026-12-13T05:58:39.427129Z",
+  "tip": "7f75bc99e6ac",
+  "base": "684a8835cad5",
+  "changed": 8,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-240_seam_12_the_launch_environment_becomes_session_env_environ_allowlist_c.md",
+  "at": "2026-12-13T06:29:47.513764Z",
+  "tip": "d17ee668be7b",
+  "base": "d7fb1fe57230",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-241_filing_47ed7cac_is_answered_a_candidate_held_only_by_an_unfinished_pre.md",
+  "at": "2026-12-13T07:03:18.571399Z",
+  "tip": "4c23180cee10",
+  "base": "6fd998f02bfa",
+  "changed": 10,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-242_the_parts_sel_183_did_not_measure_are_measured_and_the_plan_gains_their_items_or_ends.md",
+  "at": "2026-12-13T08:02:29.067414Z",
+  "tip": "41bb0d27bd05",
+  "base": "521ae2096796",
+  "changed": 55,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-243_seam_13_the_commit_gate_s_ensure_installed_is_answered_by_a_stand_in_i.md",
+  "at": "2026-12-13T09:03:33.942576Z",
+  "tip": "d0ab0eed2805",
+  "base": "439e0423607d",
+  "changed": 40,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-244_the_machine_s_largest_processes_and_its_swap_are_read_every_five_minut.md",
+  "at": "2026-12-13T09:11:28.055720Z",
+  "tip": "032ec05a6903",
+  "base": "d0ab0eed2805",
+  "changed": 4,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-245_seam_14_the_seven_branch_only_tree_state_sites_ask_the_branch_alone.md",
+  "at": "2026-12-13T10:24:42.426993Z",
+  "tip": "7976869627af",
+  "base": "b0257ec27bef",
+  "changed": 72,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-246_the_context_managers_thin_callers_in_seldon.md",
+  "at": "2026-12-13T17:15:54.137384Z",
+  "tip": "e15ad88f46aa",
+  "base": "1ac1fff4cecf",
+  "changed": 14,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-247_filing_4eb6980e_is_answered_a_waiting_premise_s_date_is_its_check_s_date.md",
+  "at": "2026-12-13T19:52:35.823928Z",
+  "tip": "026be1d14a55",
+  "base": "8b71f2dc6b4b",
+  "changed": 5,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_DIAG-011_why_dispatcher_refused_api_key_present_keeps_waiting_diagnosed_read_only.md",
+  "at": "2026-12-13T20:15:09.605405Z",
+  "tip": "a31b71e38d13",
+  "base": "8b71f2dc6b4b",
+  "changed": 20,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-248_seldon_go_and_adoption_say_when_every_pass_will_refuse_the_on_off_read.md",
+  "at": "2026-12-13T20:34:19.301194Z",
+  "tip": "be929cba29d4",
+  "base": "a31b71e38d13",
+  "changed": 12,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-249_recall_used_may_name_a_lesson_the_context_manager_pushed.md",
+  "at": "2026-12-13T20:39:45.181258Z",
+  "tip": "9402a954e68b",
+  "base": "f5c59de4823a",
+  "changed": 17,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-13_SEL-250_the_push_fold_keeps_a_rehit_line.md",
+  "at": "2026-12-13T20:51:31.393945Z",
+  "tip": "2b21387580a6",
+  "base": "9402a954e68b",
+  "changed": 4,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-14_SEL-252_filing_bfd97bf0_is_answered_a_session_the_usage_limit_cuts_off_after_work_resumes.md",
+  "at": "2026-12-14T04:28:51.607321Z",
+  "tip": "2003ca8ee9ec",
+  "base": "0d990141b0eb",
+  "changed": 18,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-14_SEL-251_filing_adddcdba_is_answered_a_renumbered_task_carries_its_own_lowercase_paths.md",
+  "at": "2026-12-14T04:36:59.672375Z",
+  "tip": "6033ba631c1f",
+  "base": "0d990141b0eb",
+  "changed": 26,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-14_SEL-253_filing_8e66065e_is_answered_every_listing_in_seldon_go_has_a_bound_and_names_the_rest.md",
+  "at": "2026-12-14T08:03:44.324033Z",
+  "tip": "1fce07728fbf",
+  "base": "5ab14e93bfc1",
+  "changed": 15,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-14_SEL-254_filing_531b869c_is_answered_a_key_under_a_name_seldon_does_not_list_is_not_inherited_by_a_dispatched_session.md",
+  "at": "2026-12-14T09:06:38.722841Z",
+  "tip": "e93d2e3a9866",
+  "base": "da0213630edb",
+  "changed": 10,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-256_filing_22d92b9b_is_answered_a_kept_branch_whose_only_difference_is_reconciled_event_lines_reads_as_on_main.md",
+  "at": "2026-12-15T05:09:21.628861Z",
+  "tip": "3045a5e9be05",
+  "base": "ad8af56dea4e",
+  "changed": 6,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-255_filing_99290a06_is_answered_the_launch_prompt_names_the_result_path_the_finish_reads.md",
+  "at": "2026-12-15T05:11:00.008959Z",
+  "tip": "25c8e7876039",
+  "base": "ad8af56dea4e",
+  "changed": 12,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-257_filing_9cdae1cd_is_answered_a_stop_round_whose_only_difference_is_volatile_output_reads_as_no_progress.md",
+  "at": "2026-12-15T08:32:19.722128Z",
+  "tip": "4bf3cf0702c0",
+  "base": "7c73f6cc7164",
+  "changed": 5,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-258_filing_6321c318_is_answered_a_return_is_not_sequenced_after_a_task_whose_premise_waits_for_a_later_date.md",
+  "at": "2026-12-15T11:57:06.765783Z",
+  "tip": "ddc208ebc602",
+  "base": "c622c4f13190",
+  "changed": 8,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-260_filing_17c131ea_is_answered_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.md",
+  "at": "2026-12-15T15:55:18.346464Z",
+  "tip": "695728f36438",
+  "base": "9ec6b72b8829",
+  "changed": 17,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-15_SEL-259_filing_7d2348b1_is_answered_a_source_reader_of_test_files_is_selected_when_a_test_file_changes.md",
+  "at": "2026-12-15T16:48:59.876316Z",
+  "tip": "6fb1f0c18b11",
+  "base": "b28b1d7601cc",
+  "changed": 11,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.md",
+  "at": "2026-12-16T06:56:14.335921Z",
+  "tip": "1713432e30e8",
+  "base": "9e6c592d85e1",
+  "changed": 13,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-16_SEL-261_a_waiting_premise_whose_check_compares_a_time_is_read_to_that_time_in.md",
+  "at": "2026-12-16T07:39:18.308482Z",
+  "tip": "b44dbc6a5097",
+  "base": "1713432e30e8",
+  "changed": 12,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-18_SEL-262_a_return_is_not_sequenced_after_a_task_the_dispatcher_blocked_and_nothing_will_move.md",
+  "at": "2026-12-18T06:14:46.962374Z",
+  "tip": "2b91dcaa0bd7",
+  "base": "0c3805b90ca6",
+  "changed": 5,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-18_SEL-263_seldon_rules_on_factory_filings_6dc2072b_and_b612fe82.md",
+  "at": "2026-12-18T06:19:30.385766Z",
+  "tip": "3cb7cbd145bf",
+  "base": "0c3805b90ca6",
+  "changed": 13,
+  "fired": [],
+  "evidence": "gate_run",
+  "evidence_tier": "scoped"
+ },
+ {
+  "task": "cc_tasks/2026-12-18_SEL-264_filing_6dc2072b_is_answered_a_branch_that_deletes_a_test_file_runs_its_readers_and_importers.md",
+  "at": "2026-12-18T07:18:05.394537Z",
+  "tip": "cb15222eee29",
+  "base": "3cb7cbd145bf",
+  "changed": 17,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ },
+ {
+  "task": "cc_tasks/2026-12-18_SEL-265_seldon_returns_to_one_lane_by_sel_181_opt_in_s_return_rule.md",
+  "at": "2026-12-18T08:07:45.381072Z",
+  "tip": "77a8c07fe7f9",
+  "base": "089b9c3c74c4",
+  "changed": 5,
+  "fired": [],
+  "evidence": "merge_gate",
+  "evidence_tier": "full"
+ }
+]

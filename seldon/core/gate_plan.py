@@ -1089,6 +1089,36 @@ def _deleted_tests(tree: Path, deleted: list, files: list, test_files: list, cma
     return got_all
 
 
+#: SEL-266 Part A (filing 12f7057b; R32 as amended): the reason a change to the root's listing makes the plan full.
+NEW_TOP_LEVEL = "coverage_forced: new top-level entry"
+
+
+def new_top_level_entries(changed, main_top, branch_top) -> list:
+    """SEL-266 Part A (filing 12f7057b, squiddy SQ-230 seed S12): the top-level entries a change adds to or removes
+    from the repository root's listing, each once, in path order.
+
+    A changed path whose first segment `main_top` (main's root listing) lacks adds an entry; a changed path whose first
+    segment `branch_top` (the branch's root listing, tracked and untracked-not-ignored) lacks removed one. Either
+    changes the input of every test that lists the root or the tracked tree, which the reach table cannot see (its
+    recorder does not see a `git ls-files` child, and `gate_reach.Table.readers` never asks for the root's listing)
+    and no glob can name. Yoo and Harman 2010: a safe selection holds only while everything but the code is constant;
+    what it cannot cover is forced. An edit under an entry both sides have changes no listing of the root."""
+    out = []
+    for p in changed:
+        first = p.split("/", 1)[0]
+        if first and (first not in main_top or first not in branch_top) and first not in out:
+            out.append(first)
+    return out
+
+
+def _top_level(tree: Path, rev: str) -> set:
+    """The names in `rev`'s root tree. Raises GateConfigError when git cannot list it (the caller plans full)."""
+    r = WT.git(tree, "ls-tree", "--name-only", rev)
+    if r.returncode != 0:
+        raise GateConfigError(f"git ls-tree {rev} failed in {tree}: {r.stderr.strip()}")
+    return {x for x in r.stdout.splitlines() if x}
+
+
 def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events: list, full: bool = False,
          task_text: str | None = None, branch: str | None = None, exclude=(), now: datetime | None = None,
          closure: dict | None = None) -> dict:
@@ -1138,6 +1168,10 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         after = after_path.read_text(encoding="utf-8") if after_path.is_file() else None
         if _gate_conf(before.decode("utf-8", "replace") if before else None) != _gate_conf(after):
             reasons.append(f"gate_config_changed: {CONFIG_FILE}")
+    # SEL-266 Part A (R32 as amended): a change to the root's listing is forced, whatever a slice or the table says of
+    # the path itself. Compared with `base` (main), not the fork: an entry main gained since the fork is not new.
+    new_top = new_top_level_entries(changed, _top_level(tree, base), {f.split("/", 1)[0] for f in files})
+    reasons.extend(f"{NEW_TOP_LEVEL} {name}" for name in new_top)
     selected, markers, commands = set(), [], []
     # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): where the project names a reach table, a path no slice
     # names is planned from the table (code by the functions and names its lines touch, anything else by the test

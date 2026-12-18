@@ -309,7 +309,10 @@ SLICES = {
 
 def _sliced(tmp_path, **extra):
     p = make_project(tmp_path, dispatch_extra={"gate_command": "false", "gate": SLICES, **extra})
-    _write(p, {"tests/test_s.py": "ok\n", "tests/test_broken.py": "RED\n", "src/s.txt": "s\n"})
+    # SEL-266 Part A: `docs/` and `notes/` are on main, so a branch writing `docs/a.md` or a lane's `notes/ooda4.md`
+    # edits under an existing top-level entry and is planned by its slice (a new top-level entry would plan full).
+    _write(p, {"tests/test_s.py": "ok\n", "tests/test_broken.py": "RED\n", "src/s.txt": "s\n",
+               "docs/guide.md": "# guide\n", "notes/README.md": "# notes\n"})
     git(p, "add", "-A")
     git(p, "commit", "-q", "-m", "sources and tests")
     return p

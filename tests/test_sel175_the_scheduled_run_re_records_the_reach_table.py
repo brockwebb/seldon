@@ -388,7 +388,10 @@ def test_the_planner_trusts_the_table_the_scheduled_run_committed(tmp_path):
     (repo / "pkg" / "core.py").write_text(FILES["pkg/core.py"].replace("return 2", "return 2  # changed"))
     git(repo, "commit", "-qam", "change child_only")
     gcfg = _cfg(repo, "true")["gate"]
-    p = GP.plan(repo, gcfg, base="main", gate_command="true", events=[], branch="task")
+    # SEL-266 Part A: the scheduled run's store, uncommitted in this fixture's primary, would be an untracked new
+    # top-level entry (planned full); a project's store is tracked on main or kept in the common dir.
+    p = GP.plan(repo, gcfg, base="main", gate_command="true", events=[], branch="task",
+                exclude=("seldon_events.jsonl",))
     assert p["tier"] == GP.TIER_SCOPED and p["tests"] == ["tests/test_b.py"], p["reasons"]
 
 
