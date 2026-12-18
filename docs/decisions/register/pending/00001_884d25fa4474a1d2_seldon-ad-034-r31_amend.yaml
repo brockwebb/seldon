@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R31
+date: '2026-12-18'
+decided_by: cc:faa22b0d
+operator_stated: false
+receipts:
+- docs/evidence/deleted_test_file_readers/decision.md
+reason: 'Filing 6dc2072b: factory''s probe deleted a test file a declared reader names and another test imports, and the plan selected nothing (declared_none), so the scheduled run on main would go red (R39). Prior art: Bazel data/deps removal, Ekstazi (ISSTA 2015), Legunsen et al. static class-level RTS (FSE 2016).'
+amendment:
+  clause: the test files the branch added or changed
+  text: 'SEL-264 (filing 6dc2072b): and, for a test file the branch deleted, the coverage_map.source_readers entries whose globs name it and the test files that import its module directly or through other modules under the test roots (a static ast read of import statements), where they are on disk; a file that cannot be parsed is taken as an importer and run, a conftest.py that reaches the deleted module makes the gate full (R32), and a deletion nothing reads or imports still selects nothing. These files are always run (always.deleted_tests), under the budget too (R56).'
+written_by: seldon decision 0.1.0
+provisional_id: 884d25fa4474a1d233bf55cbac3db3f06e89c07c0b8ae7b0fe233598a6a685df
