@@ -1,3 +1,4 @@
+seq: 621
 event: accept
 id: seldon:SEL-265-RETURN
 date: '2026-12-18'
@@ -28,3 +29,5 @@ consumer:
 - seldon.yaml
 written_by: seldon decision 0.1.0
 provisional_id: d70f7522ae878e6019cb32f807035b83f618cd06a5f2a6e0c30a3fbc9dad792f
+prev_hash: b09be39f74a112008c59337a66a38a2c3acb1208e418cdef2f2bfcb5cc6e8245
+record_hash: f38a8affdf0cea886e51cb1011226f17eb1359be2d4570447290f10308b4086f
