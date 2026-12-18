@@ -1,0 +1,66 @@
+# SEL-264 step 5: factory FAC-463's deleted-test probe shape in seldon terms
+# tool: docs/evidence/deleted_test_file_readers/tools/probe.py
+
+## before: seldon at 3cb7cbd145bfa96249a57a37925c39a8571e5a1e (main's plan(), unchanged)
+seldon: /private/tmp/sel264_base/seldon/core/gate_plan.py
+{
+  "always": {
+    "changed_tests": [],
+    "last_failed": [],
+    "not_in_table": []
+  },
+  "changed": [
+    "tests/test_fac96_protected_and_governed_paths.py"
+  ],
+  "deleted_tests": null,
+  "files_selected": 0,
+  "reach_paths": {},
+  "reason": "declared_none: every changed path matched a slice declared `tests: none`",
+  "tests": [],
+  "tier": "scoped"
+}
+
+## after: seldon from this branch's working tree
+seldon: /Users/brock/GitHub/seldon/.claude/worktrees/prancy-painting-yao/seldon/core/gate_plan.py
+{
+  "always": {
+    "changed_tests": [],
+    "deleted_tests": [
+      "tests/test_coverage_map.py",
+      "tests/test_fac119.py"
+    ],
+    "last_failed": [],
+    "not_in_table": []
+  },
+  "changed": [
+    "tests/test_fac96_protected_and_governed_paths.py"
+  ],
+  "deleted_tests": {
+    "tests/test_fac96_protected_and_governed_paths.py": {
+      "importers": [
+        "tests/test_fac119.py"
+      ],
+      "readers": [
+        "tests/test_coverage_map.py",
+        "tests/test_fac119.py"
+      ],
+      "unparsed": []
+    }
+  },
+  "files_selected": 2,
+  "reach_paths": {
+    "tests/test_fac96_protected_and_governed_paths.py": {
+      "by": [
+        "source_reader",
+        "imports"
+      ],
+      "tests": 2
+    }
+  },
+  "reason": "scoped: reach, deleted_tests",
+  "tests": [
+    "tests/test_coverage_map.py",
+    "tests/test_fac119.py"
+  ],
+  "tier": "scoped"
+}

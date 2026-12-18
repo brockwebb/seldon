@@ -1,0 +1,52 @@
+python files under tests/: 403; test files: 390; unparsed: 0 []
+parse every file once: 0.75 s; closure for every test file: 1.78 s (4.6 ms per deleted file)
+test files that another test file imports: 49
+  tests/test_dispatch.py: 24 importer(s): tests/test_a_candidate_held_by_its_predecessor_is_named.py, tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py, tests/test_a_declared_hold_is_not_lifted_by_its_waits.py, tests/test_a_project_with_no_merge_gate_is_told.py, tests/test_above_band_at_registration.py, tests/test_attr001_union_attribute.py ...
+  tests/test_sel008_cross_project_waits_and_block_reason.py: 15 importer(s): tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py, tests/test_a_declared_hold_is_not_lifted_by_its_waits.py, tests/test_a_project_with_no_merge_gate_is_told.py, tests/test_sel010r2_ooda_gate_and_adopt.py, tests/test_sel013r_answers_files_its_return.py, tests/test_sel021_review_findings.py ...
+  tests/test_prior_art.py: 10 importer(s): tests/test_disp003_governing_header.py, tests/test_disp003_self_citation.py, tests/test_pa002_release_resolve.py, tests/test_sel029_superseded_release.py, tests/test_sel036_library_graphs.py, tests/test_sel064_release_sealed.py ...
+  tests/test_dispatch_parallel.py: 9 importer(s): tests/test_a_usage_limit_hold_is_tried_and_retired.py, tests/test_dispatch_disk.py, tests/test_one_stop_file_stops_every_dispatcher.py, tests/test_premise_wait_releases_parallel_slot.py, tests/test_sel017_links_hook_parts.py, tests/test_sel038_journals_and_held_releases.py ...
+  tests/test_num001r_task_numbers_allocated.py: 9 importer(s): tests/test_default_name_keeps_the_task_token.py, tests/test_finished_work_lands_first.py, tests/test_no_write_defaults_to_human.py, tests/test_one_piece_of_work_filed_once.py, tests/test_plan_item_filed_once.py, tests/test_replay_says_what_it_lands.py ...
+  tests/test_sel013r_answers_files_its_return.py: 9 importer(s): tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py, tests/test_sel021_review_findings.py, tests/test_sel023_filing_kind_hand_dispatch_file_and_push.py, tests/test_sel052_returns.py, tests/test_sel074_four_filings.py, tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py ...
+  tests/test_cc_register_commits_note.py: 6 importer(s): tests/test_desk002_ruling_commits_with_record.py, tests/test_sel029_ledger_and_addendum_commit.py, tests/test_sel084_registration_records_a_missing_verdict.py, tests/test_sel088_held_fail_gets_verdict_work.py, tests/test_sel100_verdict_work_per_family.py, tests/test_sel130_a_citing_task_is_not_held_for_a_notes_verdict.py
+  tests/test_hooks.py: 6 importer(s): tests/test_desk001_desktop_commit.py, tests/test_desk002_ruling_commits_with_record.py, tests/test_sel020_project_new_state_and_commit_paths.py, tests/test_sel029_ledger_and_addendum_commit.py, tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py, tests/test_sel070_part_b.py
+  tests/test_sel019_project_new.py: 6 importer(s): tests/test_a_project_with_no_merge_gate_is_told.py, tests/test_sel020_project_new_state_and_commit_paths.py, tests/test_sel057_project_new_worktree_prior_art_projections.py, tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py, tests/test_sel070_part_b.py, tests/test_the_dispatch_line_says_when_every_pass_will_refuse.py
+  tests/test_dispatch_stuck_and_journal.py: 5 importer(s): tests/test_sel052_held_alarm.py, tests/test_sel062_part_b.py, tests/test_sel074_four_filings.py, tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py, tests/test_sel111_return_closes_at_merge.py
+  tests/test_sel054_launch_path.py: 5 importer(s): tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py, tests/test_sel074_four_filings.py, tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py, tests/test_sel111_return_closes_at_merge.py, tests/test_sel164_foreign_spec_modified.py
+  tests/test_friction002_stop_hook_gate.py: 4 importer(s): tests/test_merge_commit_refused_at_finish.py, tests/test_sel052_stop_gate_dirt.py, tests/test_sel124_answering_session_stops_with_its_consumer_section.py, tests/test_stop_gate_dirt_after_checks.py
+  tests/test_friction001_redrive.py: 3 importer(s): tests/test_sel007_atomic_multi_event.py, tests/test_sel021_review_findings.py, tests/test_sel085_trace_links_idempotent.py
+  tests/test_prune001.py: 3 importer(s): tests/test_sel007_atomic_multi_event.py, tests/test_sel021_review_findings.py, tests/test_sel085_trace_links_idempotent.py
+  tests/test_sel023_filing_kind_hand_dispatch_file_and_push.py: 3 importer(s): tests/test_sel074_four_filings.py, tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py, tests/test_sel111_return_closes_at_merge.py
+  tests/test_sel052_held_alarm.py: 3 importer(s): tests/test_sel074_four_filings.py, tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py, tests/test_sel111_return_closes_at_merge.py
+  tests/test_sel114_supervisor_lost.py: 3 importer(s): tests/test_sel111_completion_reads_the_merged_launch.py, tests/test_sel111_return_closes_at_merge.py, tests/test_sel127_release_pass.py
+  tests/test_dispatch_launch.py: 2 importer(s): tests/test_dispatch_disk.py, tests/test_dispatch_notify.py
+  tests/test_governed.py: 2 importer(s): tests/test_desk002_registration_event_lines.py, tests/test_registration_no_c7_warning_for_sealed_store.py
+  tests/test_models.py: 2 importer(s): tests/test_models_catalog.py, tests/test_sel009_refresh_defers_and_pilot_declaration.py
+  tests/test_ontology.py: 2 importer(s): tests/test_ontology_ingest_lifecycle.py, tests/test_ontology_sync_all.py
+  tests/test_recall001_registration.py: 2 importer(s): tests/test_recall001_measure.py, tests/test_recall001_operator_catch.py
+  tests/test_sel007_atomic_multi_event.py: 2 importer(s): tests/test_sel021_review_findings.py, tests/test_sel085_trace_links_idempotent.py
+  tests/test_sel010r2_ooda_gate_and_adopt.py: 2 importer(s): tests/test_a_project_with_no_merge_gate_is_told.py, tests/test_the_dispatch_line_says_when_every_pass_will_refuse.py
+  tests/test_sel020_project_new_state_and_commit_paths.py: 2 importer(s): tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py, tests/test_sel070_part_b.py
+  tests/test_sel052_returns.py: 2 importer(s): tests/test_a_class_median_is_written_by_machine_writers_and_a_departure_is_recorded.py, tests/test_sel126_return_declares_its_concurrency.py
+  tests/test_sel074_four_filings.py: 2 importer(s): tests/test_sel082_return_closure_provenance_and_lazy_group_reads.py, tests/test_sel111_return_closes_at_merge.py
+  tests/test_sel076_part_a.py: 2 importer(s): tests/test_sel107_part_a.py, tests/test_sel128_evidence_env_and_task.py
+  tests/test_sel084_registration_records_a_missing_verdict.py: 2 importer(s): tests/test_sel088_held_fail_gets_verdict_work.py, tests/test_sel100_verdict_work_per_family.py
+  tests/test_sel114_promotion.py: 2 importer(s): tests/test_sel127_release_pass.py, tests/test_sel161_a_release_is_promoted_after_the_consumers_gate.py
+  tests/test_sel149_a_filing_leaves_no_registered_uncommitted_file.py: 2 importer(s): tests/test_sel153_the_dispatchers_record_commits_wait_for_a_held_index.py, tests/test_the_gate_evidence_commit_waits_for_a_held_index.py
+  tests/test_a_usage_limit_hold_is_tried_and_retired.py: 1 importer(s): tests/test_one_stop_file_stops_every_dispatcher.py
+  tests/test_decision_register.py: 1 importer(s): tests/test_desk002_register_source_hash.py
+  tests/test_loop001_register_seq.py: 1 importer(s): tests/test_sel033_register_warning.py
+  tests/test_plan_item_filed_once.py: 1 importer(s): tests/test_sel148_filing_is_no_plan_holder.py
+  tests/test_prior_art_ref.py: 1 importer(s): tests/test_hook002_ref_anchor.py
+  tests/test_sel011_registration_refuses_what_dispatch_would_refuse.py: 1 importer(s): tests/test_num001r_headers_read_from_the_header_block.py
+  tests/test_sel014r_registration_retry.py: 1 importer(s): tests/test_sel066_part_a_filing_governed_commits_and_protected_paths.py
+  tests/test_sel018_relative_dispatch_paths.py: 1 importer(s): tests/test_sel052_status_json_stdout.py
+  tests/test_sel021_review_findings.py: 1 importer(s): tests/test_sel085_trace_links_idempotent.py
+  tests/test_sel034_kept_worktree_events.py: 1 importer(s): tests/test_sel046_merged_kept_branch_dedupes.py
+  tests/test_sel035_authored_once.py: 1 importer(s): tests/test_sel052_filing_answers.py
+  tests/test_sel042_verify_pending_and_name_limit.py: 1 importer(s): tests/test_sel052_filing_answers.py
+  tests/test_sel055_scheduled_gate.py: 1 importer(s): tests/test_review001_fixes.py
+  tests/test_sel058_hazbrief_filings.py: 1 importer(s): tests/test_review001_fixes.py
+  tests/test_sel060_recall_selection.py: 1 importer(s): tests/test_sel061_previous_task_stage.py
+  tests/test_sel103_cut_over.py: 1 importer(s): tests/test_cut_over_accepts_its_own_dirty_store.py
+  tests/test_sel174_the_merge_gate_runs_a_budgeted_share.py: 1 importer(s): tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py
+  tests/test_the_context_managers_thin_callers_in_seldon.py: 1 importer(s): tests/test_the_push_fold_keeps_a_rehit_line.py

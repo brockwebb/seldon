@@ -1033,6 +1033,62 @@ def task_requests_full(task_text: str | None) -> bool:
     return bool(v) and v.strip().strip("`").split()[0].lower() == "full"
 
 
+#: SEL-264: the plan's key for what a deleted test file selects (`out["deleted_tests"]`, per deleted path) and R31's
+#: always-run list of those files (`out["always"]["deleted_tests"]`), which the budget keeps as it keeps a changed test.
+DELETED_TESTS = "deleted_tests"
+
+
+def _deleted_tests(tree: Path, deleted: list, files: list, test_files: list, cmap: dict | None, table, out: dict,
+                   reasons: list) -> set:
+    """SEL-264 (filing 6dc2072b; R31 as amended): what a branch that deletes the test files `deleted` must run. For each
+    deleted path: the declared `source_readers` entries whose globs name it (SEL-259's matcher, from the declaration
+    alone, never the table), and the test files that import its module, directly or through other modules
+    (`gate_reach.importers_of`, a static read of import statements, closed transitively as static regression test
+    selection closes its dependency graph: the table holds no row for a test importing a test, the recorder omitting
+    test files). The import graph's nodes are the Python files on disk under the table's test roots, or the test files
+    where there is no table; only test files are selected. A reader or importer the branch also deleted has nothing to
+    run. A file that cannot be parsed is selected (where it is a test file) and recorded, since running it is the one
+    way to learn whether it imported the deleted module. A `conftest.py` that reaches the deleted module fails every
+    test under it, so the plan is full (R32's conftest rule, `reasons`). Records `out["deleted_tests"]`,
+    `out["always"]["deleted_tests"]` and, with a coverage map, `reach.paths[<deleted>]`.
+    Decision: `docs/evidence/deleted_test_file_readers/decision.md`."""
+    tests = {f for f in test_files if (tree / f).is_file()}
+    pool = files if table is not None else test_files
+    nodes = [f for f in pool if f.endswith(".py") and (tree / f).is_file()
+             and (table is None or table.in_test_roots(f))]
+    cache: dict = {}
+    got_all: set = set()
+    out[DELETED_TESTS] = {}
+    for p in deleted:
+        readers = sorted(f for f in (GR.source_readers_of(p, cmap) if cmap is not None else set())
+                         if (tree / f).is_file())
+        reached, unparsed, frontier = set(), set(), [p]
+        while frontier:
+            q = frontier.pop()
+            imp, bad = GR.importers_of(tree, q, nodes, cache)
+            unparsed |= set(bad)
+            # A file that cannot be parsed may import `q`: it is taken as reached, so what imports it is reached too.
+            for f in imp + bad:
+                if f not in reached and f != p:
+                    reached.add(f)
+                    frontier.append(f)
+        for f in sorted(reached):
+            if Path(f).name == "conftest.py":
+                reasons.append(f"conftest_imports_deleted: {f} imports {p}")
+        importers = sorted((reached - unparsed) & tests)
+        unparsed = sorted(unparsed)
+        out[DELETED_TESTS][p] = {"readers": readers, "importers": importers, "unparsed": unparsed}
+        got = set(readers) | set(importers) | (set(unparsed) & tests)
+        if got and cmap is not None:
+            by = ((["source_reader"] if readers else []) + (["imports"] if importers else [])
+                  + (["unparsed"] if unparsed else []))
+            out["reach"]["paths"][p] = {"by": by, "tests": len(got)}
+        got_all |= got
+    if got_all:
+        out["always"][DELETED_TESTS] = sorted(got_all)
+    return got_all
+
+
 def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events: list, full: bool = False,
          task_text: str | None = None, branch: str | None = None, exclude=(), now: datetime | None = None,
          closure: dict | None = None) -> dict:
@@ -1099,6 +1155,7 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         if untrusted:
             # The table's state is recorded whatever the tier: a field, not a reason (Amendment 37.1).
             out["reach"]["untrusted"] = list(untrusted)
+    deleted = []
     for p in changed:
         if Path(p).name == "conftest.py":
             reasons.append(f"conftest: {p}")
@@ -1117,9 +1174,12 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
                 hit = True
                 out["slices"].setdefault(s["name"], []).append(p)
         if _any(p, gcfg["test_globs"]):
-            # A test file the branch added or changed always runs (R31); one it deleted needs nothing run.
+            # A test file the branch added or changed always runs (R31); one it deleted runs its readers and importers
+            # (R31 as amended by SEL-264), below.
             hit = True
-            if (tree / p).is_file():
+            if not (tree / p).is_file():
+                deleted.append(p)
+            else:
                 selected.add(p)
                 out["always"]["changed_tests"].append(p)
                 if cmap is not None:
@@ -1151,6 +1211,8 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             out["unmatched"].append(p)
     for p in out["unmatched"]:
         reasons.append(f"unmatched: {p}")
+    if deleted:
+        selected |= _deleted_tests(tree, deleted, files, test_files, cmap, table, out, reasons)
     if untrusted and to_table:
         # R32 as amended: a path the table plans, under a table that cannot be trusted, makes the plan full.
         reasons[untrusted_at:untrusted_at] = untrusted
@@ -1222,7 +1284,8 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             # SEL-174R (AD-034-R56): the merge gate runs the always-run set and the rest up to the budget; what it
             # leaves out is named in the plan and runs in R38's scheduled whole suite on main.
             GB.apply(out, table, events, gcfg["budget"], now=now)
-        by = sorted(out["slices"]) + ([GR.KIND] if out.get("reach", {}).get("paths") else [])
+        by = (sorted(out["slices"]) + ([GR.KIND] if out.get("reach", {}).get("paths") else [])
+              + ([DELETED_TESTS] if out["always"].get(DELETED_TESTS) else []))
         if out["tests"] or out["markers"] or out["commands"]:
             out["reason"] = "scoped: " + ", ".join(by) if by else "scoped: changed tests"
         elif out.get("reach", {}).get("paths"):

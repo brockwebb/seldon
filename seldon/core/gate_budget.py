@@ -286,7 +286,8 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
     def mark(f: str, reason: str) -> None:
         why.setdefault(f, []).append(reason)
 
-    for key in ("changed_tests", "last_failed", "not_in_table", "main_red"):
+    # SEL-264: `deleted_tests`, the readers and importers of a test file the branch deleted, run as a changed test does.
+    for key in ("changed_tests", "deleted_tests", "last_failed", "not_in_table", "main_red"):
         for f in always.get(key) or []:
             if f in tests:
                 mark(f, key)

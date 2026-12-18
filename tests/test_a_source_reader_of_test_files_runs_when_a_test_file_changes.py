@@ -125,12 +125,14 @@ def test_a_changed_test_file_plans_itself_and_the_reader_of_test_files(repo):
     assert p["reach"]["paths"]["tests/test_alpha.py"]["by"] == ["source_reader"]
 
 
-def test_a_deleted_test_file_selects_nothing_new(repo):
+def test_a_deleted_test_file_selects_the_reader_whose_globs_named_it(repo):
+    # SEL-264 (filing 6dc2072b) amended R31: a deletion is a change to what a declared reader reads, so the reader of
+    # `tests/*.py` runs; the deleted file itself has nothing to run. Was SEL-259's `..._selects_nothing_new`.
     git(repo, "rm", "-q", "tests/test_alpha.py")
     commit(repo, "a deleted test", T0 + 120)
     p = plan(repo)
-    assert p["tests"] == []
-    assert "tests/test_alpha.py" not in p["reach"]["paths"]
+    assert p["tests"] == [TEXT_READER]
+    assert p["reach"]["paths"]["tests/test_alpha.py"]["by"] == ["source_reader"]
 
 
 def test_a_reader_whose_globs_do_not_match_the_changed_test_is_not_selected(repo):

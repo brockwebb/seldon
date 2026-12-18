@@ -585,6 +585,68 @@ def source_readers_of(path: str, cmap: dict) -> set:
     return {t for t, globs in cmap["source_readers"].items() if any(_match(path, g) for g in globs)}
 
 
+def import_names(path: str) -> set:
+    """The dotted names a test file `path` can be imported by: every suffix of its dotted path (`tests/test_b.py` is
+    `tests.test_b` from the root and `test_b` from its own directory, which pytest's rootdir insertion puts on
+    `sys.path`). Over-inclusive by design: a name that might reach the file counts as reaching it."""
+    if not path.endswith(".py"):
+        return set()
+    parts = path[:-3].split("/")
+    return {".".join(parts[i:]) for i in range(len(parts))}
+
+
+def imported_modules(text: str, path: str) -> set:
+    """Every module name an `import` or `from ... import` statement in `text` (the source of `path`) names, read with
+    `ast` so a name in a comment or a string is no import. `from M import a` yields `M` and `M.a` (`a` may be a
+    module); a relative import is resolved against `path`'s directory. Statements anywhere count, in a function body
+    too: the module is imported when it runs. Raises `SyntaxError` for a file Python cannot parse."""
+    pkg = path.split("/")[:-1]
+    out = set()
+    for node in ast.walk(ast.parse(text, filename=path)):
+        if isinstance(node, ast.Import):
+            out |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                up = node.level - 1
+                if up > len(pkg):
+                    continue
+                mod = ".".join(pkg[:len(pkg) - up] + ([node.module] if node.module else []))
+            else:
+                mod = node.module or ""
+            if mod:
+                out.add(mod)
+            out |= {f"{mod}.{a.name}" if mod else a.name for a in node.names if a.name != "*"}
+    return out
+
+
+def importers_of(tree: Path, path: str, candidates, cache: dict) -> tuple:
+    """SEL-264: `(importers, unparsed)` among `candidates` (test files on disk, repository-relative) for the test file
+    `path`: the files whose import statements name one of `import_names(path)` or a name inside it, and the files that
+    could not be read or parsed, which the caller selects as its fail-safe (decision:
+    `docs/evidence/deleted_test_file_readers/decision.md`). The static class-level dependency of Legunsen et al.
+    (FSE 2016): what the reach table cannot see, because the recorder omits test files from measurement. `cache` maps
+    a candidate to its imported names, or to None where it could not be parsed, so each file is read once per plan."""
+    names = import_names(path)
+    importers, unparsed = [], []
+    if not names:
+        return importers, unparsed
+    for f in sorted(candidates):
+        if f == path:
+            continue
+        if f not in cache:
+            try:
+                cache[f] = imported_modules((Path(tree) / f).read_text(encoding="utf-8"), f)
+            except (OSError, UnicodeDecodeError, SyntaxError, ValueError):
+                # ValueError: source with a null byte. The file is selected, not skipped (the caller's fail-safe).
+                cache[f] = None
+        mods = cache[f]
+        if mods is None:
+            unparsed.append(f)
+        elif any(m in names or any(m.startswith(n + ".") for n in names) for m in mods):
+            importers.append(f)
+    return importers, unparsed
+
+
 def _match(path: str, glob: str) -> bool:
     from seldon.core.gate_plan import glob_match
     return glob_match(path, glob)
