@@ -1475,8 +1475,17 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     # SEL-041 (AD-034-R29 to R37): the gate's two tiers. Validated at load, after `gate_command` (the full tier), so a
     # malformed slice refuses here and not at the first gate. Absent is no slices: every gate is full, as before.
     from seldon.core import gate_plan as GP
+    from seldon.core import gate_record_rule as RR
+    # SEL-266 Part B (filing e4bb351d): under `gate_record.at: scheduled` the declared pass record is the full tier, so
+    # a `gate_command` beside it would be a second one, and which runs a full plan would be a guess.
+    if RR.full_tier(None, block[GR.CONFIG_KEY]) == RR.FULL_BY_RECORD and block["gate_command"]:
+        raise DispatchConfigError(
+            f"dispatch.gate_command and dispatch.{GR.CONFIG_KEY}.at: {RR.AT_SCHEDULED} declare two full tiers; under "
+            f"`at: {RR.AT_SCHEDULED}` the record command is the full tier (SEL-266). Remove one of them")
     try:
-        block[GP.CONFIG_KEY] = GP.load_gate_config(block.get(GP.CONFIG_KEY), block["gate_command"])
+        block[GP.CONFIG_KEY] = GP.load_gate_config(
+            block.get(GP.CONFIG_KEY), block["gate_command"],
+            record_full=RR.full_tier(block["gate_command"], block[GR.CONFIG_KEY]) == RR.FULL_BY_RECORD)
     except GP.GateConfigError as exc:
         raise DispatchConfigError(str(exc)) from exc
     # QC-002: the stations' block, validated at load like every other key, so a misspelt ceiling refuses here.

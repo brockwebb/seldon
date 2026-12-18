@@ -74,7 +74,12 @@ def _sliced_project(tmp_path, gate_command="false"):
                                                           "tree": "seed", "change_set": "seed"})
     with (p / "seldon_events.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(ev) + "\n")
-    git(p, "add", "seldon_events.jsonl")
+    # SEL-266 Part A: the top-level entries the tests' branches write under are on main, so each branch is planned by
+    # its paths (a new top-level entry would plan full).
+    for top in ("docs", "lintme", "out"):
+        (p / top).mkdir(exist_ok=True)
+        (p / top / "README.md").write_text(f"# {top}\n", encoding="utf-8")
+    git(p, "add", "seldon_events.jsonl", "docs", "lintme", "out")
     git(p, "commit", "-q", "-m", "seed a passing full gate")
     return p
 

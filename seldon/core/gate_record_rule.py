@@ -12,6 +12,10 @@ round reads. They live here, and they are tested here (`tests/test_gate_record_r
    - `after_running`: what it decides after a run, from the run's outcome, the dirt it left and the coverage of the
      new tip.
 
+3. SEL-266 Part B (filing e4bb351d), where the record is made (`dispatch.gate_record.at`): `records_at_merge` (every
+   merge's gate, the default), `full_tier` and `gate_step` (what runs a full plan: the gate command, or the record
+   under `at: scheduled`), and `scheduled_reading` (the scheduled run's outcome, read from the line's pass field).
+
 The stage's plan half (which tier a gate runs, `core/gate_plan.py`) is not moved here. It is the rest of SEL-188R's R7
 and waits for its own filing.
 
@@ -44,6 +48,63 @@ FROM_EVENT = "gate_recorded"
 #: `without_running`'s `deferred`: a caller holding the filing lock may not run the command (AD-034-R18), and no run
 #: has been recorded for this tree, so the record is deferred to the pass's record step.
 FILING_LOCK = "filing_lock"
+
+#: SEL-266 Part B (filing e4bb351d): `dispatch.gate_record.at`, where the declared pass record is made. `merge` (the
+#: default, the behaviour before SEL-266): the merge round asks for a record of every tip it merges. `scheduled`: the
+#: record is the project's full tier, run by the merge round only when the plan is full and by R38's scheduled run on
+#: main; a scoped plan runs the selected tests (Memon et al. 2017: selection before merge, everything in batches after).
+AT_MERGE, AT_SCHEDULED = "merge", "scheduled"
+AT = (AT_MERGE, AT_SCHEDULED)
+#: What runs a full plan: the project's `dispatch.gate_command`, or its declared pass record (`at: scheduled`).
+FULL_BY_COMMAND, FULL_BY_RECORD = "gate_command", "gate_record"
+#: `gate_step`'s answer for a scoped plan: the selected tests, markers and commands (`gate_plan._steps`).
+STEP_SCOPED = "scoped"
+#: `scheduled_reading`'s outcomes, `gate_plan`'s own (R33), so a scheduled run made by the record is read by R39 as any.
+OUTCOME_PASS, OUTCOME_FAIL, OUTCOME_TIMEOUT = "pass", "fail", "timeout"
+
+
+def records_at_merge(decl: Optional[dict]) -> bool:
+    """SEL-266: whether the merge round asks for a record of every tip (`at: merge`), as it did before SEL-266. False
+    with no declaration and with `at: scheduled`."""
+    return bool(decl) and decl.get("at", AT_MERGE) == AT_MERGE
+
+
+def full_tier(gate_command: Optional[str], decl: Optional[dict]) -> Optional[str]:
+    """SEL-266: what runs a full plan in this project: `gate_record` under `at: scheduled`, else `gate_command` when
+    one is declared, else None (no full tier: a change no evidence covers is `ungated`, AD-034-R26). The two are never
+    declared together under `scheduled`: `dispatch.load_dispatch_config` refuses that as an ambiguous full tier."""
+    if decl and decl.get("at") == AT_SCHEDULED:
+        return FULL_BY_RECORD
+    return FULL_BY_COMMAND if gate_command else None
+
+
+def gate_step(tier: str, gate_command: Optional[str], decl: Optional[dict]) -> Optional[str]:
+    """SEL-266: what a merge-round gate runs for a plan of `tier` (`gate_plan.TIER_SCOPED` or `TIER_FULL`): `scoped`
+    (the selected tests; never the record command), or the full tier `full_tier` names (None when there is none)."""
+    if tier == STEP_SCOPED:
+        return STEP_SCOPED
+    return full_tier(gate_command, decl)
+
+
+def scheduled_reading(row_outcome: str, appended: Iterable, commit: str) -> dict:
+    """SEL-266 (AD-034-R38, R39 as amended): the scheduled run's outcome when the record command is the full tier, read
+    from the line the command appended for main's head `commit`, never from its exit status alone.
+
+    `row_outcome` is the command's run (`gate_record.run`: pass, fail, unrunnable or stalled), `appended` the
+    `(commit, passed)` lines it appended. In order: a run that could not judge (`unrunnable`) is `fail` with reason
+    `gate_unrunnable`, and its lines are not a reading; a stalled one is `timeout`; the newest appended line naming
+    `commit` decides, `pass` when its pass field is true, else `fail` (`recorded_fail`); no such line is `fail`
+    (`no_line`). Returns `{outcome, line, reason}`, `line` the deciding `(commit, passed)` or None."""
+    if row_outcome == "unrunnable":
+        return {"outcome": OUTCOME_FAIL, "line": None, "reason": GATE_UNRUNNABLE}
+    if row_outcome == "stalled":
+        return {"outcome": OUTCOME_TIMEOUT, "line": None, "reason": "stalled"}
+    mine = [tuple(x)[:2] for x in appended if tuple(x)[0] == commit]
+    if not mine:
+        return {"outcome": OUTCOME_FAIL, "line": None, "reason": NO_LINE}
+    line = mine[-1]
+    return {"outcome": OUTCOME_PASS if line[1] is True else OUTCOME_FAIL, "line": line,
+            "reason": None if line[1] is True else RECORDED_FAIL}
 
 
 def coverage_decision(tip: str, ledger_lines: Iterable, read: Iterable, ledger: str,

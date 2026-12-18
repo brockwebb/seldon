@@ -146,8 +146,11 @@ def _relative(globs: list, where: str) -> list:
     return globs
 
 
-def load_gate_config(block, gate_command: str | None) -> dict:
+def load_gate_config(block, gate_command: str | None, record_full: bool = False) -> dict:
     """`dispatch.gate`, validated, with every default filled in. Absent is the defaults: no slices.
+
+    SEL-266 Part B (filing e4bb351d): `record_full` is True when the project's full tier is its declared pass record
+    (`dispatch.gate_record.at: scheduled`, `gate_record_rule.full_tier`), which stands for `gate_command` below.
 
     Refuses (GateConfigError) a slice without a name, paths or a `tests` value; a duplicate name; slices with no
     `test_command` (a branch's changed test files always run, R31, and need a command); slices with no
@@ -236,9 +239,10 @@ def load_gate_config(block, gate_command: str | None) -> dict:
         raise GateConfigError("dispatch.gate.coverage_map needs dispatch.gate.slices: without slices every gate is "
                               "full (AD-034-R37), so a table would never be read")
     if parsed:
-        if not gate_command:
-            raise GateConfigError("dispatch.gate.slices needs dispatch.gate_command: it is the full tier, which every "
-                                  "change selection cannot vouch for runs (AD-034-R29, R32)")
+        if not gate_command and not record_full:
+            raise GateConfigError("dispatch.gate.slices needs dispatch.gate_command, or dispatch.gate_record with `at: "
+                                  "scheduled`: it is the full tier, which every change selection cannot vouch for "
+                                  "runs (AD-034-R29, R32; SEL-266)")
         if tc is None:
             raise GateConfigError("dispatch.gate.slices needs dispatch.gate.test_command (with `{tests}`): a "
                                   "branch's added or changed test files always run (AD-034-R31)")

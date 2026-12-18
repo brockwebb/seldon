@@ -22,9 +22,20 @@ said, so the rule held only when a session chose to honour it.
         tree_paths: [squiddy/]                       # what a pass covers; absent, the whole tree
         branch_line: discard                         # commit (default): the line merges with the branch;
                                                      # discard: read it, keep it in `gate_recorded`, merge none
+        at: merge                                    # merge (default): every merge's gate, as above;
+                                                     # scheduled: the full tier and the scheduled run (SEL-266)
 
 or `gate_record: none` where the project keeps no ledger. Absent, the merge round is today's. The example values are
 illustrative; a project's own are in its seldon.yaml.
+
+**`at: scheduled` (SEL-266 Part B, filing e4bb351d).** The record stops being every merge's gate. The merge round plans
+its gate from `dispatch.gate` (slices, a reach table, a budget) as it does for a `gate_command` project; a plan the
+selection cannot vouch for (full) runs this command in the task's worktree, its line committed on the branch; and
+R38's scheduled run on main runs it and commits its line on main as its own record commit, R39's red or green read
+from that line's pass field (`dispatch_gate.run_record`). Under `scheduled` the record is the full tier, so a
+`dispatch.gate_command` beside it is refused at load. The rules are `gate_record_rule.full_tier`, `gate_step` and
+`scheduled_reading`. Prior art: Memon et al. 2017 (Google TAP: selection before merge, the whole suite in batches
+after), as AD-034 ADDENDUM 32 and squiddy DN-071 read it.
 
 **Where the line goes.** By default the round commits the line the command appended on the branch, so it reaches main
 with the fast-forward. squiddy's DN-052 R-237 item 1 says a branch's line "certifies the branch's tree for the
@@ -85,7 +96,7 @@ EVENT_PENDING = "gate_record_pending"
 EVENT_RECORDED = "gate_recorded"
 
 _KEYS = {"command", "ledger", "commit_field", "pass_field", "timeout_s", "requires", "unrunnable_exits", "tree_paths",
-         "branch_line", "stall_s", "progress_paths"}
+         "branch_line", "stall_s", "progress_paths", "at"}
 #: SEL-144 (AD-034-R55): the optional keys' defaults, each with its basis.
 GATE_RECORD_DEFAULTS = {
     # The stall interval: a pass with no progress for this long is stopped as `stalled`. Basis (decision.md section
@@ -162,10 +173,14 @@ def parse(value) -> Optional[dict]:
     if branch_line not in BRANCH_LINE:
         raise GateRecordError(f"dispatch.{CONFIG_KEY}.branch_line must be one of {list(BRANCH_LINE)}, got "
                               f"{branch_line!r}")
+    # SEL-266 Part B (filing e4bb351d): where the record is made. `merge` (default) is every merge's gate, as before.
+    at = value.get("at", RR.AT_MERGE)
+    if at not in RR.AT:
+        raise GateRecordError(f"dispatch.{CONFIG_KEY}.at must be one of {list(RR.AT)}, got {at!r}")
     return {"command": value["command"], "ledger": ledger, "commit_field": value["commit_field"],
             "pass_field": value["pass_field"], "timeout_s": t, "requires": list(requires),
             "unrunnable_exits": list(exits), "tree_paths": list(paths), "branch_line": branch_line,
-            "stall_s": stall, "progress_paths": list(progress)}
+            "stall_s": stall, "progress_paths": list(progress), "at": at}
 
 
 # ------------------------------------------------------------------------------------------------- the ledger read

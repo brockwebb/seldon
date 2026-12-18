@@ -2215,7 +2215,8 @@ def _mark(project_dir: Path, cfg: dict, phase: str, **fields) -> str | None:
 
 def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, base: str,
           task_id: str | None = None, branch: str | None = None, task_rel: str | None = None,
-          linked=(), closure: dict | None = None, lane: bool = False, full: bool = False) -> dict:
+          linked=(), closure: dict | None = None, lane: bool = False, full: bool = False, run_record: bool = True,
+          session_id=None) -> dict:
     """Run the project's gate in the worktree and record it. `{ok, exit_code, log_path, timed_out, tier, reason,
     seconds, gate_run}`.
 
@@ -2228,7 +2229,12 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
     (R40) marks the record of a coordination-lane branch.
 
     SEL-132: `full` asks the planner for the full tier (`gate_plan.plan(full=True)`): the merge round's gate for a
-    session whose Stop gate deferred its full tier to the round."""
+    session whose Stop gate deferred its full tier to the round.
+
+    SEL-266 Part B (filing e4bb351d): under `dispatch.gate_record.at: scheduled` a full plan runs the declared record
+    (`_gate_by_record`), and the result carries `record` (the record step's `{ok, tip, record}`, the tip now the
+    branch's ledger commit) or `record_block` (its refusal, which the caller blocks on). `run_record` and `session_id`
+    are the record step's (AD-034-R18)."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
 
@@ -2243,6 +2249,9 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
                        branch=branch, exclude=linked, closure=closure, full=full)
     except GP.GateConfigError as exc:
         plan = GP.unplanned(wt, base, str(exc), branch)
+    if RR.gate_step(plan["tier"], cfg.get("gate_command"), cfg.get(GR.CONFIG_KEY)) == RR.FULL_BY_RECORD:
+        return _gate_by_record(project_dir, cfg, wt, stem, plan, events, log, call_site=call_site, task_id=task_id,
+                               branch=branch, linked=linked, lane=lane, run_record=run_record, session_id=session_id)
     with _gate_phase(project_dir, cfg, call_site, log, task_id):
         result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=cfg["gate_timeout_s"],
                         log_path=log, primary=project_dir)
@@ -2256,6 +2265,50 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
            "failed_files": list(result.get("failed_files") or [])}
     if plan.get("main_red"):
         out["main_red"] = plan["main_red"]
+    return out
+
+
+def _gate_by_record(project_dir: Path, cfg: dict, wt: Path, stem: str, plan: dict, events: list, log: Path, *,
+                    call_site: str, task_id: str | None, branch: str | None, linked, lane: bool, run_record: bool,
+                    session_id) -> dict:
+    """SEL-266 Part B (filing e4bb351d): a full plan in a project whose full tier is its declared pass record
+    (`gate_record.at: scheduled`). The record step runs as the merge round's own (`_ensure_record`: the ledger read
+    first, the command run in the worktree only when no line covers the tip, its line committed on the branch), and
+    the run is one `gate_run` record of tier full (R33), so a pass is the full gate R39 and R41 read
+    (`gate_plan.full_pass_evidence`). A caller holding the filing lock (AD-034-R18) cannot run it: the record is left
+    `gate_record_pending` for the pass's record step, as `record_ready_under_lock` leaves one under `at: merge`.
+
+    `_gate`'s result plus `record` (the step's `{ok, tip, record}`) on a pass, or `record_block` (its refusal)."""
+    from seldon.core import gate_plan as GP
+    gr = cfg[GR.CONFIG_KEY]
+    tip = WT.rev(wt, "HEAD")
+    got = _ensure_record(project_dir, cfg, wt, tip, gr, task_id, session_id, linked, run_record, stem=stem)
+    detail = got.get("detail") or {}
+    if not got["ok"] and detail.get("deferred") == RR.FILING_LOCK:
+        S._emit(project_dir, session_id, GR.EVENT_PENDING, {"task_id": task_id,
+                                                            "worktree": D.config_rel(project_dir, wt), "tip": tip,
+                                                            "tree": _tree_of(wt, tip), "by": call_site})
+    row = ((got.get("record") or {}).get("gate") if got["ok"] else detail.get("gate")) or {}
+    outcome = (GP.OUTCOME_PASS if got["ok"] else
+               GP.OUTCOME_TIMEOUT if row.get("outcome") == GR.OUTCOME_STALLED or row.get("timed_out") else
+               GP.OUTCOME_FAIL)
+    result = {"ok": got["ok"], "outcome": outcome, "exit_code": row.get("exit"),
+              "timed_out": outcome == GP.OUTCOME_TIMEOUT, "seconds": float(row.get("seconds") or 0.0),
+              "started_at": row.get("started_at"), "ended_at": row.get("ended_at"),
+              "wall_seconds": row.get("wall_seconds"), "asleep_s": row.get("asleep_s"),
+              "steps": [{"kind": RR.FULL_BY_RECORD, "command": gr["command"],
+                         "ran": bool((got.get("record") or {}).get("ran")) if got["ok"] else bool(row),
+                         "reason": None if got["ok"] else got.get("reason")}],
+              "failed_files": [], "log_path": str(log), "tail": row.get("tail") or ""}
+    rel = D.config_rel(project_dir, log)
+    ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site=call_site, events=events, task_id=task_id,
+                                                branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
+    out = {"ok": got["ok"], "exit_code": result["exit_code"], "timed_out": result["timed_out"], "log_path": rel,
+           "tier": plan["tier"], "reason": plan["reason"], "seconds": result["seconds"], "gate_run": ev["event_id"],
+           "failed_files": []}
+    if plan.get("main_red"):
+        out["main_red"] = plan["main_red"]
+    out["record" if got["ok"] else "record_block"] = got
     return out
 
 
@@ -2387,6 +2440,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     wt = project_dir / extra["worktree"]
     linked = extra.get("linked") or []
     regated, gate, last, evidence = False, None, ("main_kept_moving", [], {}), None
+    # SEL-266 Part B: the declared record a full plan ran under `gate_record.at: scheduled` (`_gate_by_record`), kept
+    # with the evidence it made, for the merge record.
+    full_record = None
     # SEL-055 (AD-034-R39, R40): the closure a red scheduled run on main holds, read once for the round (only a pass
     # writes scheduled runs, and no pass runs one while a session is in flight), and whether this is a lane branch.
     from seldon.core import gate_plan as GP
@@ -2542,17 +2598,29 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                                stderr=rb["stderr"][-500:], attempt=attempt)
             # SEL-195: whether to re-gate, and on which files, is `merge_rule.regate_decision` (the union files are
             # left out of the overlap; with no gate declared an overlap is `regate_unavailable`).
-            decision = MR.regate_decision(moved, writes, union, bool(cfg.get("gate_command")))
+            # SEL-266: a gate is declared when the project has a full tier, its `gate_command` or, under
+            # `gate_record.at: scheduled`, its record (`gate_record_rule.full_tier`).
+            decision = MR.regate_decision(moved, writes, union,
+                                          RR.full_tier(cfg.get("gate_command"), cfg.get(GR.CONFIG_KEY)) is not None)
             overlap = decision["overlap"]
             if decision["action"] == MR.REGATE_UNAVAILABLE:
                 return blocked(MR.REGATE_UNAVAILABLE, overlap, attempt=attempt)
             if decision["action"] == MR.REGATE:
                 regated, gate = True, _gate(project_dir, cfg, wt, stem, call_site="regate", base=main_sha,
                                             task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked,
-                                            closure=red, lane=is_lane, full=owes_full)
+                                            closure=red, lane=is_lane, full=owes_full, run_record=run_record,
+                                            session_id=session_id)
+                if gate.get("record_block"):
+                    rb_ = gate["record_block"]
+                    return blocked(rb_["reason"], rb_["files"], attempt=attempt, gate=gate, **rb_["detail"])
                 if not gate["ok"]:
                     return blocked("regate_red", overlap, gate=gate, attempt=attempt,
                                    **red_shared(gate, main_sha, writes))
+                if gate.get("record"):
+                    # SEL-266: the full tier was the declared record; its line is committed on the branch.
+                    full_record = gate["record"]["record"]
+                    if full_record.get("ledger_commit"):
+                        writes = sorted(set(writes) | {cfg[GR.CONFIG_KEY]["ledger"]})
         tip = dedupe() or WT.rev(wt, "HEAD")
         bad = union_bad(tip, main_sha, writes)
         if bad:
@@ -2579,7 +2647,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             return blocked(foreign["reason"], foreign["files"], **foreign["detail"])
         gr = cfg.get(GR.CONFIG_KEY)
         record = None
-        if gr:
+        if RR.records_at_merge(gr):
+            # SEL-266: only under `at: merge` (the default) is the record every merge's gate; under `at: scheduled` the
+            # round plans its gate below as a `gate_command` project does, and a full plan runs the record there.
             got = _ensure_record(project_dir, cfg, wt, tip, gr, finish["task_id"], session_id, linked, run_record,
                                  stem=stem)
             if not got["ok"]:
@@ -2612,17 +2682,27 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         if unrecordable:
             evidence = None
         if evidence is None:
-            if not cfg.get("gate_command"):
+            if RR.full_tier(cfg.get("gate_command"), gr) is None:
                 # SEL-232 Part B (AD-034-R67): the words say what the Stop gate ran, read from the finish.
                 return blocked(UNGATED, [], attempt=attempt,
                                why=(f"{unrecordable}; " if unrecordable else "")
                                + ungated_why(finish.get("stop_gate") or {}, cfg.get(D.EVIDENCE_COMMANDS_KEY)))
             gate = _gate(project_dir, cfg, wt, stem, call_site="merge_gate", base=main_sha,
                          task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked, closure=red,
-                         lane=is_lane, full=owes_full)
+                         lane=is_lane, full=owes_full, run_record=run_record, session_id=session_id)
+            if gate.get("record_block"):
+                # SEL-266: the full tier is the declared record, and its step refused the tip (no pass, a gate that
+                # could not run, uncommitted changes, or deferred under the filing lock): blocked on its own reason.
+                rb_ = gate["record_block"]
+                return blocked(rb_["reason"], rb_["files"], attempt=attempt, gate=gate, **rb_["detail"])
             if not gate["ok"]:
                 return blocked("regate_red", [], gate=gate, attempt=attempt, evidence_gate=True,
                                **red_shared(gate, main_sha, writes))
+            if gate.get("record"):
+                # SEL-266: the record's line is committed on the branch; the tip that merges is that commit.
+                tip, full_record = gate["record"]["tip"], gate["record"]["record"]
+                if full_record.get("ledger_commit"):
+                    writes = sorted(set(writes) | {gr["ledger"]})
             evidence = {"source": "merge_gate", "gate": gate}
             if owes_full and not GP.full_pass_evidence(evidence):
                 # SEL-132: the round asked for the full gate; a green gate of a narrower tier is not the gate the Stop
@@ -2665,7 +2745,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 bad = union_bad(tip, main_sha, writes)
                 if bad:
                     return unmerged("union_invalid", sorted(bad), union=bad)
-                if gr:
+                if record is not None:
                     # A file read under the lease: housekeeping is outside the tree identity, so a record made before
                     # this rebase still covers the tip; anything else is a tree nobody recorded.
                     cov = _coverage(project_dir, cfg, wt, tip, gr, finish["task_id"])
@@ -2692,8 +2772,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                      # SEL-017 Part A (AD-034-R13): the links the session made itself, which the dirt check counted
                      # clean as it counts the configured `linked`.
                      "linked_by_session": WT.session_links(wt, exclude=linked)}
-            if record is not None:
-                merge["gate_record"] = record
+            if record is not None or full_record is not None:
+                merge["gate_record"] = record if record is not None else full_record
             merge["gate_evidence"] = evidence
             if red is not None:
                 merge["main_red"] = red.get("event_id")
@@ -2891,7 +2971,9 @@ def record_ready_under_lock(project_dir: Path, cfg: dict, wt: Path, task_id: str
     pass's record step, which runs the command after the lock is released, and returns False: the task is left as
     it is, and the next pass merges it on the record."""
     gr = cfg.get(GR.CONFIG_KEY)
-    if not gr:
+    if not RR.records_at_merge(gr):
+        # No record, or SEL-266's `at: scheduled`: the round's plan decides whether the record runs, and a full plan
+        # under the filing lock leaves its pending record there (`_gate_by_record`).
         return True
     main_sha = WT.rev(project_dir, cfg["branch"])
     if WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip() != main_sha \
