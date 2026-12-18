@@ -1,0 +1,123 @@
+# SEL-264: factory's probe /Users/brock/GitHub/factory/docs/evidence/fac463/tools/plan_deleted_test.py (docs/evidence/fac463/tools/plan_deleted_test.py) on factory 06fcd11e
+## before: seldon at 3cb7cbd1 (archive in /tmp/sel264_base)
+seldon: /tmp/sel264_base/seldon/core/gate_plan.py
+head: 06fcd11e; seldon.yaml: /Users/brock/GitHub/factory/seldon.yaml; deleted: tests/test_fac96_protected_and_governed_paths.py
+{
+ "base": "main",
+ "fork": "06fcd11e157f0a56aecdee9d4cb843e30cf18176",
+ "commit": "89e508965529c49e24da2fd3d7038cfb3c42880e",
+ "tree": "37c88267b352b8878bee4ee9c7746a30a4a56d8f",
+ "dirty": false,
+ "changed": [
+  "tests/test_fac96_protected_and_governed_paths.py"
+ ],
+ "change_set": "6b1d520acd026344",
+ "slices": {},
+ "unmatched": [],
+ "tests": [
+  "tests/test_a_dirty_trees_repeats_are_counted_by_its_path.py",
+  "tests/test_a_draft_is_linted_against_the_repository_it_will_be_filed_in.py"
+ ],
+ "markers": [],
+ "commands": [],
+ "always": {
+  "changed_tests": [],
+  "last_failed": [],
+  "not_in_table": [
+   "tests/test_a_dirty_trees_repeats_are_counted_by_its_path.py",
+   "tests/test_a_draft_is_linted_against_the_repository_it_will_be_filed_in.py"
+  ]
+ },
+ "files_total": 304,
+ "files_selected": 2,
+ "reasons": [],
+ "selection": "reach",
+ "reach": {
+  "table": "state/reach_table.json.gz",
+  "table_commit": "7b7dcb3f9350a9ef5112a2579246c3959b2a3238",
+  "paths": {},
+  "widened": []
+ },
+ "tier": "scoped",
+ "reason": "scoped: changed tests"
+}
+exit 0
+
+## after: seldon from this branch (c1175fe9)
+seldon: /Users/brock/GitHub/seldon/.claude/worktrees/prancy-painting-yao/seldon/core/gate_plan.py
+head: 06fcd11e; seldon.yaml: /Users/brock/GitHub/factory/seldon.yaml; deleted: tests/test_fac96_protected_and_governed_paths.py
+{
+ "base": "main",
+ "fork": "06fcd11e157f0a56aecdee9d4cb843e30cf18176",
+ "commit": "8bce324af95c9451f77d58e24cdc615e0a6f28dc",
+ "tree": "37c88267b352b8878bee4ee9c7746a30a4a56d8f",
+ "dirty": false,
+ "changed": [
+  "tests/test_fac96_protected_and_governed_paths.py"
+ ],
+ "change_set": "6b1d520acd026344",
+ "slices": {},
+ "unmatched": [],
+ "tests": [
+  "tests/test_a_dirty_trees_repeats_are_counted_by_its_path.py",
+  "tests/test_a_draft_is_linted_against_the_repository_it_will_be_filed_in.py",
+  "tests/test_fac119.py",
+  "tests/test_fac127.py",
+  "tests/test_fac152.py",
+  "tests/test_fac177.py",
+  "tests/test_factory_code_selection_coverage_map.py"
+ ],
+ "markers": [],
+ "commands": [],
+ "always": {
+  "changed_tests": [],
+  "last_failed": [],
+  "deleted_tests": [
+   "tests/test_fac119.py",
+   "tests/test_fac127.py",
+   "tests/test_fac152.py",
+   "tests/test_fac177.py",
+   "tests/test_factory_code_selection_coverage_map.py"
+  ],
+  "not_in_table": [
+   "tests/test_a_dirty_trees_repeats_are_counted_by_its_path.py",
+   "tests/test_a_draft_is_linted_against_the_repository_it_will_be_filed_in.py"
+  ]
+ },
+ "files_total": 304,
+ "files_selected": 7,
+ "reasons": [],
+ "selection": "reach",
+ "reach": {
+  "table": "state/reach_table.json.gz",
+  "table_commit": "7b7dcb3f9350a9ef5112a2579246c3959b2a3238",
+  "paths": {
+   "tests/test_fac96_protected_and_governed_paths.py": {
+    "by": [
+     "source_reader",
+     "imports"
+    ],
+    "tests": 5
+   }
+  },
+  "widened": []
+ },
+ "deleted_tests": {
+  "tests/test_fac96_protected_and_governed_paths.py": {
+   "readers": [
+    "tests/test_fac119.py",
+    "tests/test_fac127.py",
+    "tests/test_factory_code_selection_coverage_map.py"
+   ],
+   "importers": [
+    "tests/test_fac119.py",
+    "tests/test_fac152.py",
+    "tests/test_fac177.py"
+   ],
+   "unparsed": []
+  }
+ },
+ "tier": "scoped",
+ "reason": "scoped: reach, deleted_tests"
+}
+exit 0

@@ -103,3 +103,19 @@ this changes. Amended with `seldon decision amend seldon:AD-034-R31`, with this 
 - *Should a test that imports the deleted module be reached some other way?* Yes, by the static import read.
   `tests/test_fac119.py` (line 32, `test_fac96_protected_and_governed_paths`) is selected as an importer whether or
   not a reader entry names it. `probe_before_after.txt` "after": 2 files, `scoped: reach, deleted_tests`.
+
+### Factory's own probe (`factory_probe.txt`)
+
+Factory's `docs/evidence/fac463/tools/plan_deleted_test.py` was run on factory `06fcd11e`. It works in a temporary
+shared clone and changes nothing in factory.
+
+- **seldon `3cb7cbd1` (before):** 2 files, `scoped: changed tests`. Both are test files the table does not hold yet
+  (`not_in_table`), and factory's tree has moved since the filing's `declared_none`. No reader and no importer of the
+  deleted file is planned.
+- **this branch (after):** 7 files, `scoped: reach, deleted_tests`.
+  - Readers: `test_fac119.py`, `test_fac127.py` and `test_factory_code_selection_coverage_map.py`.
+  - Importers: `test_fac119.py`, plus `test_fac152.py` and `test_fac177.py`. Those two import `test_fac119` (their
+    line 35 and line 32), so they import the deleted file only through it.
+
+The filing named only the direct importer. The two transitive importers would also fail to collect, so the transitive
+closure taken from Legunsen et al. is what makes the answer complete.
