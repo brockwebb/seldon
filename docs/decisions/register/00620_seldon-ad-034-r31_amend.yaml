@@ -1,3 +1,4 @@
+seq: 620
 event: amend
 id: seldon:AD-034-R31
 date: '2026-12-18'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-264 (filing 6dc2072b): and, for a test file the branch deleted, the coverage_map.source_readers entries whose globs name it and the test files that import its module directly or through other modules under the test roots (a static ast read of import statements), where they are on disk; a file that cannot be parsed is taken as an importer and run, a conftest.py that reaches the deleted module makes the gate full (R32), and a deletion nothing reads or imports still selects nothing. These files are always run (always.deleted_tests), under the budget too (R56).'
 written_by: seldon decision 0.1.0
 provisional_id: 884d25fa4474a1d233bf55cbac3db3f06e89c07c0b8ae7b0fe233598a6a685df
+prev_hash: d976935935f4127d528dcc70a43815b7317ef5e25da4e43f99c5573edfbef50b
+record_hash: b09be39f74a112008c59337a66a38a2c3acb1208e418cdef2f2bfcb5cc6e8245
