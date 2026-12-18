@@ -1,0 +1,49 @@
+2026-12-09T08:10:47.011545Z  task 398f9a95  src=2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recur
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 06:52:23.377982+00:00  other tasks running in that interval: ['6da00a59']
+2026-12-09T08:51:26.920072Z  task 6da00a59  src=2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven_
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 06:41:56.433104+00:00  other tasks running in that interval: ['23db13f7', '398f9a95', 'bdbef075']
+2026-12-09T10:59:04.166667Z  task 9b2e3ae0  src=2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_o
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 09:02:55.313048+00:00  other tasks running in that interval: ['21c38a01', '23db13f7']
+2026-12-09T11:58:11.480821Z  task 21c38a01  src=2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test_session_ta
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 10:12:03.427818+00:00  other tasks running in that interval: ['9b2e3ae0', 'b7498272']
+2026-12-09T13:51:25.773810Z  task e51134eb  src=2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_su
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 11:59:14.075790+00:00  other tasks running in that interval: ['0c6c975e', 'b7498272']
+2026-12-09T15:20:09.942613Z  task 6a3b2a0e  src=2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_a
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 14:16:25.435424+00:00  other tasks running in that interval: ['a49cef90']
+2026-12-09T17:45:22.729593Z  task 0c6c975e  src=2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_th
+    reason=regate_red  red_class=None  files=[]  failed=
+    merge keys=['attempt', 'evidence_gate', 'files', 'gate', 'reason']
+    session started 2026-12-09 16:32:26.740497+00:00  other tasks running in that interval: ['44fbc98e']
+2026-12-10T10:33:15.467941Z  task 285562a4  src=2026-12-10_SEL-223_a_lesson_is_a_record_in_the_register_and_the_active_
+    reason=register_invalid  red_class=None  files=['docs/decisions/register/pending/00001_8ecc7fbb721e51cf_seldon-lesson-001_accept.yaml', 'docs/decisions/register/pending/00002_54dec32a0ed2fac5_seldon-lesson-002_accept.yaml', 'docs/decisions/register/pending/00003_d6f7c07a709ede48_seldon-lesson-003_accept.yaml']  failed=
+    merge keys=['attempt', 'files', 'findings', 'reason']
+    session started 2026-12-10 10:10:51.644229+00:00  other tasks running in that interval: ['54195621', '75a3ab67']
+2026-12-13T02:59:35.749257Z  task a77e1280  src=2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register_once_the_s
+    reason=register_invalid  red_class=None  files=['docs/decisions/register/pending/00001_84e67b013b8f360c_seldon-lesson-001_accept.yaml', 'docs/decisions/register/pending/00002_2fdb74359dfe569a_seldon-lesson-002_accept.yaml', 'docs/decisions/register/pending/00003_0f2b77b8d02d335d_seldon-lesson-003_accept.yaml']  failed=
+    merge keys=['attempt', 'files', 'findings', 'reason']
+    session started 2026-12-13 02:54:28.695605+00:00  other tasks running in that interval: ['ee4dcbb7']
+2026-12-14T03:43:05.492153Z  task bf91b948  src=2026-12-14_SEL-251_filing_adddcdba_is_answered_a_renumbered_task_carrie
+    reason=regate_red  red_class={'class': 'main', 'files': ['tests/test_dispatch_serial_transcript.py', 'tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py'], 'by': 'alone_runs', 'records_class': 'main', 'per_file': {'tests/test_dispatch_serial_transcript.py': 'main', 'tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py': 'main'}, 'flakes': [], 'evidence': {'tests/test_dispatch_serial_transcript.py': {'by': 'base_run', 'event_id': '9a13b115-5c34-4ffb-907d-b06793a8e4c5', 'task_id': 'bf91b948-c250-4f2d-ad28-30e1b4418ae2', 'at': '2026-12-14T03:43:04.594716Z'}, 'tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py': {'by': 'base_run', 'event_id': '9a13b115-5c34-4ffb-907d-b06793a8e4c5', 'task_id': 'bf91b948-c250-4f2d-ad28-30e1b4418ae2', 'at': '2026-12-14T03:43:04.594716Z'}}, 'main_red': '9a13b115-5c34-4ffb-907d-b06793a8e4c5', 'why': "main's red: tests/test_dispatch_serial_transcript.py, tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py failed alone on the merged tip and alone on main's base 0d990141b0eb (base run 9a13b115) (AD-034-R42 as amended by ADDENDUM 40)"}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'main_red', 'reason', 'red_alone', 'red_class']
+    session started 2026-12-14 03:31:23.340084+00:00  other tasks running in that interval: ['00a9a9e9']
+2026-12-15T13:04:57.486179Z  task f50700e2  src=2026-12-15_SEL-259_filing_7d2348b1_is_answered_a_source_reader_of_test_
+    reason=regate_red  red_class={'class': 'main', 'files': ['tests/test_dispatch_serial_transcript.py'], 'by': 'alone_runs', 'records_class': 'unshared', 'per_file': {'tests/test_dispatch_serial_transcript.py': 'main'}, 'flakes': [], 'evidence': {'tests/test_dispatch_serial_transcript.py': {'by': 'base_run', 'event_id': '8fc4c984-cfb9-4e8a-a665-a3c33870b933', 'task_id': 'f50700e2-7402-4d70-83db-fa77c872a5b7', 'at': '2026-12-15T13:04:56.638644Z'}}, 'main_red': '8fc4c984-cfb9-4e8a-a665-a3c33870b933', 'why': "main's red: tests/test_dispatch_serial_transcript.py failed alone on the merged tip and alone on main's base 9e630b231ee2 (base run 8fc4c984) (AD-034-R42 as amended by ADDENDUM 40)"}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'main_red', 'reason', 'red_alone', 'red_class']
+    session started 2026-12-15 12:26:23.099614+00:00  other tasks running in that interval: none
+2026-12-15T16:03:28.251343Z  task f50700e2  src=2026-12-15_SEL-259_filing_7d2348b1_is_answered_a_source_reader_of_test_
+    reason=rebase_conflict  red_class=None  files=['seldon.yaml']  failed=
+    merge keys=['attempt', 'files', 'reason', 'stderr']
+    session started None  other tasks running in that interval: none
+merged 80, merge_blocked 12

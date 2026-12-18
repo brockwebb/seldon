@@ -1,0 +1,90 @@
+# SEL-179 sensors, 2026-12-09T05:01:38Z to 2026-12-16T05:01:38Z
+
+Events read in the window: 3490. Launch intervals: 91.
+
+## (a) Overlapping launch intervals of two tasks
+
+- pairs: 52; both code-changing: 26; read-only tasks launched: 19
+  - 2026-12-08_DIAG-003_why_the_failure_class_kind_huddle_cpi_re | 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | both code-changing: False
+  - 2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty | 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | both code-changing: False
+  - 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | 2026-12-06_SEL-159_the_two_worktree_ledger_lock_test_starts_ | both code-changing: True
+  - 2026-12-06_SEL-159_the_two_worktree_ledger_lock_test_starts_ | 2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launc | both code-changing: True
+  - 2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launc | 2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test | both code-changing: True
+  - 2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test | 2026-12-06_SEL-161_a_seldon_release_reaches_the_other_reposi | both code-changing: True
+  - 2026-12-06_SEL-161_a_seldon_release_reaches_the_other_reposi | 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_t | both code-changing: False
+  - 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_t | 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | both code-changing: False
+  - 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | 2026-12-09_SEL-205_seam_7_finish_classification_is_extracted | both code-changing: True
+  - 2026-12-09_SEL-207_the_two_worktree_ledger_lock_test_asserts | 2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_tha | both code-changing: True
+  - 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | 2026-12-09_SEL-205_seam_7_finish_classification_is_extracted | both code-changing: True
+  - 2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty | 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | both code-changing: False
+  - 2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launc | 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | both code-changing: True
+  - 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_i | 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_t | both code-changing: False
+  - 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_t | 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | both code-changing: False
+  - 2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_tha | 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | both code-changing: True
+  - 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_rec | 2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_ma | both code-changing: True
+  - 2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_ma | 2026-12-06_SEL-165_filing_dc4c5ad8_is_answered_the_breaker_i | both code-changing: True
+  - 2026-12-06_SEL-165_filing_dc4c5ad8_is_answered_the_breaker_i | 2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_fil | both code-changing: True
+  - 2026-12-06_SEL-167_filing_61723744_is_answered_an_unrunnable | 2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_fil | both code-changing: True
+  - 2026-12-06_SEL-163_a_red_at_the_merge_gate_whose_failing_fil | 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_t | both code-changing: False
+  - 2026-12-06_SEL-164_factory_s_event_store_leaves_the_working_ | 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_t | both code-changing: False
+  - 2026-12-08_DIAG-005_why_the_failure_class_kind_stuck_dirty_t | 2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_re | both code-changing: False
+  - 2026-12-10_SEL-212_seldon_project_new_writes_a_tracked_ignor | 2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_re | both code-changing: True
+  - 2026-12-08_DIAG-006_why_the_failure_class_red_re_gates_redri | 2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_re | both code-changing: False
+  - 2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_re | 2026-12-10_SEL-215_the_ceilings_in_seconds_inside_seldon_s_t | both code-changing: False
+  - 2026-12-09_SEL-205_seam_7_finish_classification_is_extracted | 2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_ | both code-changing: False
+  - 2026-12-09_SEL-206_the_gate_evidence_commit_on_the_primary_w | 2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_ | both code-changing: False
+  - 2026-12-09_SEL-202R_seldon_yaml_names_the_graph_arms_block_p | 2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_ | both code-changing: False
+  - 2026-12-09_DIAG-007_why_waiting_queue_factory_keeps_waiting_ | 2026-12-09_SEL-203_the_record_tier_is_turned_on_in_seldon_ya | both code-changing: False
+  - 2026-12-09_SEL-203_the_record_tier_is_turned_on_in_seldon_ya | 2026-12-09_SEL-210_the_tick_writes_and_commits_the_grants_an | both code-changing: False
+  - 2026-12-09_SEL-210_the_tick_writes_and_commits_the_grants_an | 2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_wh | both code-changing: False
+  - 2026-12-10_SEL-213_the_dispatcher_holds_new_build_launches_i | 2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_wh | both code-changing: True
+  - 2026-12-09_SEL-211_a_serial_project_s_pass_blocks_a_claim_wh | 2026-12-10_SEL-216_a_tasks_spend_estimate_is_computed_from_i | both code-changing: True
+  - 2026-12-10_SEL-224_a_part_s_checks_written_as_a_plain_list_i | 2026-12-10_SEL-221_sel_166_s_work_lands_from_its_kept_branch | both code-changing: True
+  - 2026-12-10_SEL-221_sel_166_s_work_lands_from_its_kept_branch | 2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_fil | both code-changing: True
+  - 2026-12-10_SEL-217_a_serial_pass_that_launches_a_check_in_in | 2026-12-10_SEL-214_a_red_merge_gate_runs_its_failed_test_fil | both code-changing: True
+  - 2026-12-10_SEL-220_the_test_ceilings_draft_is_registered_as_ | 2026-12-10_SEL-219_seam_8_seldon_s_register_is_read_once_per | both code-changing: False
+  - 2026-12-10_SEL-222_sel_103_part_c_is_judged_seldon_s_store_r | 2026-12-10_SEL-219_seam_8_seldon_s_register_is_read_once_per | both code-changing: False
+  - 2026-12-10_SEL-219_seam_8_seldon_s_register_is_read_once_per | 2026-12-10_SEL-223_a_lesson_is_a_record_in_the_register_and_ | both code-changing: True
+  - 2026-12-10_SEL-223_a_lesson_is_a_record_in_the_register_and_ | 2026-12-10_SEL-225_a_return_is_its_own_class_seldon_s_machin | both code-changing: True
+  - 2026-12-10_SEL-227_seam_9_eligibility_takes_its_git_reads_as | 2026-12-10_SEL-228_seldon_s_graph_reproduces_from_its_event_ | both code-changing: False
+  - 2026-12-12_SEL-234_filing_016af7fe_is_answered_seldons_two_p | 2026-12-12_SEL-223R_sel_223s_register_half_lands_without_its | both code-changing: False
+  - 2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register | 2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_bl | both code-changing: True
+  - 2026-12-13_SEL-235_filing_ad57d4de_is_answered_a_declared_bl | 2026-12-13_DIAG-010_why_waiting_queue_factory_keeps_waiting_ | both code-changing: False
+  - 2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register | 2026-12-13_SEL-238_seam_10_reconcile_s_classify_becomes_a_pu | both code-changing: True
+  - 2026-12-13_SEL-238_seam_10_reconcile_s_classify_becomes_a_pu | 2026-12-12_SEL-230_the_event_store_cut_over_reaches_every_ot | both code-changing: False
+  - 2026-12-13_SEL-241_filing_47ed7cac_is_answered_a_candidate_h | 2026-12-13_SEL-242_the_parts_sel_183_did_not_measure_are_mea | both code-changing: False
+  - 2026-12-13_SEL-247_filing_4eb6980e_is_answered_a_waiting_pre | 2026-12-13_DIAG-011_why_dispatcher_refused_api_key_present_k | both code-changing: False
+  - 2026-12-13_SEL-248_seldon_go_and_adoption_say_when_every_pas | 2026-12-13_SEL-249_recall_used_may_name_a_lesson_the_context | both code-changing: True
+  - 2026-12-14_SEL-251_filing_adddcdba_is_answered_a_renumbered_ | 2026-12-14_SEL-252_filing_bfd97bf0_is_answered_a_session_the | both code-changing: True
+  - 2026-12-15_SEL-256_filing_22d92b9b_is_answered_a_kept_branch | 2026-12-15_SEL-255_filing_99290a06_is_answered_the_launch_pr | both code-changing: True
+
+## (b) Red gates
+
+- gates at merge_gate, regate: 28
+- red, all: 9/28 = 32.1%
+- red, leaving out reds confined to the load-sensitive list: 8/28 = 28.6%
+- red, confined to the load-sensitive list: 1
+  - 2026-12-09T08:10 merge_gate worktree-binary-baking-wozniak outcome=fail load1 5.32->9.58 failed=['tests/test_sel098_kept_hold.py'] other lane running: True; attributable to load: False
+  - 2026-12-09T08:49 merge_gate worktree-robust-sprouting-sphinx outcome=fail load1 14.09->6.36 failed=['tests/test_sel098_optimistic_launch.py'] other lane running: True; attributable to load: False
+  - 2026-12-09T10:59 merge_gate worktree-partitioned-greeting-pie outcome=fail load1 14.24->13.69 failed=['tests/test_dispatch_parallel.py'] other lane running: True; attributable to load: False
+  - 2026-12-09T11:58 merge_gate worktree-wondrous-imagining-spindle outcome=fail load1 11.15->6.14 failed=['tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py'] other lane running: True; attributable to load: False
+  - 2026-12-09T13:51 merge_gate worktree-twinkly-herding-teacup outcome=fail load1 15.8->6.88 failed=['tests/test_sel054_identity_and_controls.py'] other lane running: True; attributable to load: True
+  - 2026-12-09T15:20 merge_gate worktree-breezy-baking-orbit outcome=fail load1 34.92->25.45 failed=['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py'] other lane running: True; attributable to load: False
+  - 2026-12-09T17:45 merge_gate worktree-synthetic-sparking-abelson outcome=fail load1 133.43->39.08 failed=['tests/test_sel014r_replay_overnight_chain.py', 'tests/test_sel054_identity_and_controls.py', 'tests/test_sel184_the_probes_stand_in_gives_the_real_probes_result.py'] other lane running: True; attributable to load: False
+  - 2026-12-14T03:41 merge_gate worktree-deep-drifting-crane outcome=fail load1 14.47->15.5 failed=['tests/test_dispatch_serial_transcript.py', 'tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py'] other lane running: True; attributable to load: False
+  - 2026-12-15T13:03 merge_gate worktree-dynamic-munching-tiger outcome=fail load1 9.54->12.93 failed=['tests/test_dispatch_serial_transcript.py'] other lane running: False; attributable to load: False
+
+## (c) Merges refused for the other lane's change
+
+- merge_blocked finishes: 11; with another task merged during its interval: 5
+  - 2026-12-09T08:10 2026-12-08_DIAG-004_why_the_failure_class_kind_refused_dirty_tree_recu reason=regate_red other lane merged under it: False
+  - 2026-12-09T08:51 2026-12-06_SEL-155_a_launch_the_weekly_usage_limit_refused_is_redriven reason=regate_red other lane merged under it: True
+  - 2026-12-09T10:59 2026-12-06_SEL-162_a_fix_for_a_fault_that_has_recurred_launches_ahead_ reason=regate_red other lane merged under it: True
+  - 2026-12-09T11:58 2026-12-06_SEL-166_filing_cdeb2ec7_is_answered_a_seldon_test_session_t reason=regate_red other lane merged under it: False
+  - 2026-12-09T13:51 2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_s reason=regate_red other lane merged under it: True
+  - 2026-12-09T15:20 2026-12-09_SEL-168R_filing_7e62621f_is_answered_a_branch_that_changes_ reason=regate_red other lane merged under it: True
+  - 2026-12-09T17:45 2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_t reason=regate_red other lane merged under it: False
+  - 2026-12-10T10:33 2026-12-10_SEL-223_a_lesson_is_a_record_in_the_register_and_the_active reason=register_invalid other lane merged under it: True
+  - 2026-12-13T02:59 2026-12-10_SEL-229_the_three_seed_lessons_enter_the_register_once_the_ reason=register_invalid other lane merged under it: False
+  - 2026-12-14T03:43 2026-12-14_SEL-251_filing_adddcdba_is_answered_a_renumbered_task_carri reason=regate_red other lane merged under it: False
+  - 2026-12-15T13:04 2026-12-15_SEL-259_filing_7d2348b1_is_answered_a_source_reader_of_test reason=regate_red other lane merged under it: False
