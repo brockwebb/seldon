@@ -1,0 +1,140 @@
+.FF..FFFF.FF                                                             [100%]
+=================================== FAILURES ===================================
+___________________ test_a_merge_blocked_task_is_passed_over ___________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_merge_blocked_task_is_p0')
+
+    def test_a_merge_blocked_task_is_passed_over(tmp_path):
+        # The decision's answer to the filing's question: a merge block waits on a person resolving its Issue, then a
+        # redrive (`held_remedy`); nothing in the machine moves it, finished work on its branch or not.
+        for label in ("merge_blocked", "stop_gate_unpassed", "hard_stopped: disk_ceiling",
+                      "session_stopped: andon", "interrupted_thrice", "return_unfiled (merged): x"):
+            blocked = _task(tmp_path, "2026-12-14_FAC-460_blocked", state="blocked",
+                            reason=f"dispatcher: {label}" if label.startswith("return_unfiled") else _dispatcher(label),
+                            claimed_by="dispatcher:abc")
+            older = _older(tmp_path)
+>           assert RT.latest_open(_Driver([blocked, older]), "db", tmp_path, today=TODAY) == older["d"], label
+E           AssertionError: merge_blocked
+E           assert '2026-12-14_FAC-460_blocked' == '2026-12-10_FAC-414_live_work'
+E             
+E             - 2026-12-10_FAC-414_live_work
+E             + 2026-12-14_FAC-460_blocked
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:116: AssertionError
+_ test_a_blocked_row_from_a_graph_without_the_new_fields_reads_as_a_block_nothing_moves _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_blocked_row_from_a_grap0')
+
+    def test_a_blocked_row_from_a_graph_without_the_new_fields_reads_as_a_block_nothing_moves(tmp_path):
+        # A row the query returns with state blocked and no reason property at all (AD-038-R7 requires one; an old graph
+        # may lack it) is passed over, as a block with no reason is.
+        row = {"f": "cc_tasks/2026-12-14_FAC-490_old.md", "d": "old", "s": "blocked"}
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([row, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-14_FAC-490_old' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-14_FAC-490_old
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:174: AssertionError
+__ test_a_hold_with_waits_whose_reason_is_not_written_for_them_is_passed_over __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_hold_with_waits_whose_r0')
+
+    def test_a_hold_with_waits_whose_reason_is_not_written_for_them_is_passed_over(tmp_path):
+        # AD-038-R55: R9 lifts a declared block only when its reason opens "waits on"; this one never lifts on its own.
+        hold = _task(tmp_path, "2026-12-13_FAC-451_held_with_waits", state="blocked",
+                     reason="a fault under diagnosis", waits=["seldon:0123456789abcdef"])
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([hold, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-13_F...ld_with_waits' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-13_FAC-451_held_with_waits
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:104: AssertionError
+__________________ test_a_block_with_no_reason_is_passed_over __________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_block_with_no_reason_is0')
+
+    def test_a_block_with_no_reason_is_passed_over(tmp_path):
+        blocked = _task(tmp_path, "2026-12-14_FAC-461_no_reason", state="blocked")
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([blocked, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-14_FAC-461_no_reason' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-14_FAC-461_no_reason
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:122: AssertionError
+________________ test_a_hold_in_a_persons_words_is_passed_over _________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_hold_in_a_persons_words0')
+
+    def test_a_hold_in_a_persons_words_is_passed_over(tmp_path):
+        hold = _task(tmp_path, "2026-12-13_FAC-450_held", state="blocked",
+                     reason="held on the operator's word until the plan is read")
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([hold, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-13_FAC-450_held' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-13_FAC-450_held
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:96: AssertionError
+__ test_a_wait_block_the_dispatcher_set_is_read_by_its_outcome_not_its_waits ___
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_wait_block_the_dispatch0')
+
+    def test_a_wait_block_the_dispatcher_set_is_read_by_its_outcome_not_its_waits(tmp_path):
+        # R9 lifts only declared blocks (no `dispatcher:` claim); a session the dispatcher halted keeps AD-038-R2's rule.
+        blocked = _task(tmp_path, "2026-12-14_FAC-472_halted", state="blocked", reason=_dispatcher("session_failed"),
+                        claimed_by="dispatcher:abc", waits=["seldon:0123456789abcdef"])
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([blocked, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-14_FAC-472_halted' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-14_FAC-472_halted
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:147: AssertionError
+_____ test_none_when_the_only_open_task_is_blocked_where_nothing_moves_it ______
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_none_when_the_only_open_t0')
+
+    def test_none_when_the_only_open_task_is_blocked_where_nothing_moves_it(tmp_path):
+        blocked = _task(tmp_path, "2026-12-12_OODA-381_check_in", state="blocked",
+                        reason=_dispatcher("session_failed"), claimed_by="dispatcher:abc")
+>       assert RT.latest_open(_Driver([blocked]), "db", tmp_path, today=TODAY) is None
+E       AssertionError: assert '2026-12-12_OODA-381_check_in' is None
+E        +  where '2026-12-12_OODA-381_check_in' = <function latest_open at 0x1162a0180>(<tests.test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves._Driver object at 0x142c05250>, 'db', PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_none_when_the_only_open_t0'), today=datetime.date(2026, 12, 18))
+E        +    where <function latest_open at 0x1162a0180> = RT.latest_open
+E        +    and   <tests.test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves._Driver object at 0x142c05250> = _Driver([{'c': 'dispatcher:abc', 'd': '2026-12-12_OODA-381_check_in', 'f': 'cc_tasks/2026-12-12_OODA-381_check_in.md', 'r': 'dispatcher: session_failed (exit 1; log logs/dispatch/x.log)', ...}])
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:89: AssertionError
+___ test_a_task_blocked_session_failed_is_passed_over_to_the_next_open_task ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-f9me82f9/basetemp/test_a_task_blocked_session_fa0')
+
+    def test_a_task_blocked_session_failed_is_passed_over_to_the_next_open_task(tmp_path):
+        # The filing's case: OODA-381, blocked `dispatcher: session_failed (exit 1; ...)` and held once a day since.
+        blocked = _task(tmp_path, "2026-12-12_OODA-381_check_in", state="blocked",
+                        reason=_dispatcher("session_failed"), claimed_by="dispatcher:abc")
+        older = _older(tmp_path)
+>       assert RT.latest_open(_Driver([blocked, older]), "db", tmp_path, today=TODAY) == older["d"]
+E       AssertionError: assert '2026-12-12_OODA-381_check_in' == '2026-12-10_FAC-414_live_work'
+E         
+E         - 2026-12-10_FAC-414_live_work
+E         + 2026-12-12_OODA-381_check_in
+
+tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_merge_blocked_task_is_passed_over
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_blocked_row_from_a_graph_without_the_new_fields_reads_as_a_block_nothing_moves
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_hold_with_waits_whose_reason_is_not_written_for_them_is_passed_over
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_block_with_no_reason_is_passed_over
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_hold_in_a_persons_words_is_passed_over
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_wait_block_the_dispatcher_set_is_read_by_its_outcome_not_its_waits
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_none_when_the_only_open_task_is_blocked_where_nothing_moves_it
+FAILED tests/test_a_return_is_not_sequenced_after_a_blocked_task_nothing_moves.py::test_a_task_blocked_session_failed_is_passed_over_to_the_next_open_task
+8 failed, 4 passed in 1.49s

@@ -58,7 +58,8 @@ CLOSED_BY_TASK = "closed_by_task"
 RETURN_UNFILED = "return_unfiled"
 
 #: The consumer's open states, of which the latest registered task becomes the return's `After:` (AD-029). `blocked`
-#: is open: a return queued behind a held task waits with it rather than jumping the consumer's own order.
+#: is open, but SEL-262 (`latest_open`, `block_moves_itself`) chooses a blocked task only when the machine lifts its
+#: block itself: a return queued behind a block only a hand lifts waited with nothing saying it would (FAC-462).
 OPEN_STATES = ("proposed", "accepted", "in_progress", "blocked")
 
 #: Candidacy headers a return carries when neither the RESULT's section nor `returns.headers` in the producer's
@@ -573,6 +574,42 @@ def dated_wait_until(root: Path, source_file: str, now: Union[datetime, date]) -
     return max(later, key=lambda x: x[0])[1] if later else None
 
 
+def block_outcome(reason: Optional[str]) -> Optional[str]:
+    """The dispatcher's outcome a stored `block_reason` (AD-038-R7) leads with, or None for a block it did not write.
+
+    Every reason the dispatcher stores is `BLOCK_REASON_PREFIX` then the outcome (`commands.dispatch.block_reason`,
+    `dispatch_worktree.unfiled_block_reason`), the outcome ending at its first character outside `[a-z_]` (`usage_limit:
+    seven_day ...`, `session_failed (exit 1; ...)`). This is the reading `dispatch.held_remedy` makes, kept to the
+    writer's grammar, not a reading of a block's prose."""
+    from seldon.core.dispatch import BLOCK_REASON_PREFIX
+    if not reason or not reason.startswith(BLOCK_REASON_PREFIX):
+        return None
+    m = re.match(r"[a-z_]+", reason[len(BLOCK_REASON_PREFIX):])
+    return m.group(0) if m else None
+
+
+def block_moves_itself(reason: Optional[str], claimed_by: Optional[str], waits: Optional[list]) -> bool:
+    """Will the machine lift this block with no hand on it? SEL-262 (factory filing 79ef7fd2,
+    `docs/evidence/return_after_blocked/decision.md`).
+
+    True for two blocks only, each the rule that lifts it:
+
+    - a dispatcher block whose outcome the dispatcher redrives on its own (`redrive.AUTO_REDRIVE_REASONS`, AD-038-R2,
+      R53; SEL-040's `interrupted`), read by :func:`block_outcome`;
+    - a declared block (no `dispatcher:` claim) with cross-project waits whose stored reason opens "waits on"
+      (`redrive.WAIT_BLOCK_OPENING`): AD-038-R9 lifts it when the waits are met, as R55 reads it.
+
+    Everything else, `session_failed`, `merge_blocked`, `stop_gate_unpassed`, a hold in a person's words, a block with
+    no reason, waits for a hand (`dispatch.held_remedy` names it), so a return written `After:` it waits with nothing
+    saying it would."""
+    from seldon.core.redrive import AUTO_REDRIVE_REASONS, WAIT_BLOCK_OPENING
+    outcome = block_outcome(reason)
+    if outcome is not None:
+        return outcome in AUTO_REDRIVE_REASONS
+    declared = not str(claimed_by or "").startswith("dispatcher:")
+    return bool(declared and waits and reason and WAIT_BLOCK_OPENING.match(reason))
+
+
 def latest_open(driver, database: str, root: Path, *, today: Optional[date] = None,
                 now: Optional[datetime] = None) -> Optional[str]:
     """The stem of the consumer's most recently registered open task with a file that the dispatcher can run, or None.
@@ -588,7 +625,12 @@ def latest_open(driver, database: str, root: Path, *, today: Optional[date] = No
 
     SEL-261: `now` is the return's own moment, given by `write_return`, so a wait for a time later the same day
     (factory FAC-468) is passed over too. `today` (SEL-258's form, a whole day) is still read when `now` is not
-    given; with neither, the moment is the present."""
+    given; with neither, the moment is the present.
+
+    SEL-262 (factory filing 79ef7fd2): nor is a `blocked` task whose block nothing but a hand lifts
+    (:func:`block_moves_itself`): factory FAC-462 waited behind OODA-381, blocked `session_failed` three days before.
+    The block is read from what the graph stores (`block_reason`, `claimed_by`, `waits_on_external`). `OPEN_STATES`
+    is unchanged; only the choice of predecessor reads the block."""
     from seldon.core.moving import is_future
     if now is not None and today is not None:
         raise ValueError("latest_open takes now or today, not both")
@@ -596,9 +638,12 @@ def latest_open(driver, database: str, root: Path, *, today: Optional[date] = No
     with driver.session(database=database) as s:
         rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.state IN $open AND t.source_file IS NOT NULL "
                      "AND t.source_file STARTS WITH 'cc_tasks/' AND coalesce(t.task_kind, 'task') <> 'filing' "
-                     "RETURN t.source_file AS f, t.description AS d ORDER BY t.created_at DESC",
+                     "RETURN t.source_file AS f, t.description AS d, t.state AS s, t.block_reason AS r, "
+                     "t.claimed_by AS c, t.waits_on_external AS w ORDER BY t.created_at DESC",
                      open=list(OPEN_STATES)).data()
     for row in rows:
+        if row.get("s") == "blocked" and not block_moves_itself(row.get("r"), row.get("c"), row.get("w")):
+            continue
         if is_future(row.get("d")) or dated_wait_until(root, row["f"], when):
             continue
         return Path(row["f"]).stem
