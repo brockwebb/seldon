@@ -1,0 +1,30 @@
+SEL-267 red run: tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py against the recorder at
+d0cb5524 (before the change), 2026-12-18 ~11:20 EST, `python -m pytest <file> -q -p no:randomly | tail -25`.
+5 failed, 1 passed: the one that passes is the undeclared case (recorded as before). The last failure shows the
+fault: a unit run without coverage.py counted as no failure (`assert 0 == 4`).
+
+scheduled gate: pass in 0 s on 3460856ffdf7 (record 15e29fd2)
+_ test_a_unit_whose_own_command_runs_without_coverage_is_a_row_that_says_so_and_makes_no_table _
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-epbhcet3/basetemp/test_a_unit_whose_own_command_0')
+
+    def test_a_unit_whose_own_command_runs_without_coverage_is_a_row_that_says_so_and_makes_no_table(tmp_path):
+        # The unit command names its interpreter itself (squiddy's "$SELDON_PRIMARY_CHECKOUT/.venv/bin/python" form), so
+        # the probe of `{python}` passes and the unit runs where coverage.py cannot start.
+        repo = with_which(tmp_path)
+        py = wrapper(tmp_path, "bare", block_coverage=True)
+        cfg = rcfg(unit_command=RECORD["unit_command"].replace("{python}", str(py)), retries=0)
+        out = tmp_path / "out"
+        got = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda m: None)
+>       assert got["failures"] == len(got["units"])
+E       AssertionError: assert 0 == 4
+E        +  where 4 = len(['tests/test_a.py', 'tests/test_b.py', 'tests/test_c.py', 'tests/test_d.py'])
+
+tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py::test_a_declared_interpreter_runs_every_unit
+FAILED tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py::test_the_scheduled_run_records_under_the_projects_declared_interpreter
+FAILED tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py::test_an_interpreter_without_coverage_fails_the_recording_before_any_unit_runs
+FAILED tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py::test_the_scheduled_run_under_an_interpreter_without_coverage_writes_and_commits_no_table
+FAILED tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py::test_a_unit_whose_own_command_runs_without_coverage_is_a_row_that_says_so_and_makes_no_table
+5 failed, 1 passed in 32.30s

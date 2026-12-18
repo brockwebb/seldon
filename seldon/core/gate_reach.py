@@ -52,7 +52,9 @@ MAP_OPTIONAL_KEYS = ("record",)
 #: - `copy_roots`: package directories whose COPIES elsewhere (a test's tmp_path) are measured and mapped back by their
 #:   tail from that directory (row format 2);
 #: - `test_roots`, `unit_glob`: the units, `<test root>/<unit_glob>`, non-recursive (SEL-169's `tests/test_*.py`);
-#: - `unit_command`: the shell command one unit runs, with `{python}` (this interpreter), `{unit}` and `{junit}`;
+#: - `unit_command`: the shell command one unit runs, with `{python}`, `{unit}` and `{junit}`. `{python}` is the
+#:   project's declared `dispatch.stations.interpreter` when it declares one (SEL-267, as SEL-266 runs the gate and the
+#:   record command), and the interpreter running seldon when it declares none;
 #: - `workers`, `pilot`, `progress_s`, `unit_timeout_s`, `wall_ceiling_s`, `retries`: CLAUDE.md section 15's settings;
 #: - `exclude`: first path segments whose reads are not recorded;
 #: - `scratch`: repository-relative directory (ignored) for the checkpoint, the unit logs and the progress log.
@@ -695,6 +697,10 @@ HOOK_DIR = Path(__file__).resolve().parent / "gate_reach_hook"
 #: hook's bytes it is the recorder's version in every unit key, so a changed instrument never reuses old rows. Format 2
 #: is SEL-169's after its seeds: code executed from a COPY of the package is measured too (S01, S25).
 ROW_FORMAT = "2"
+#: SEL-267 (filing 38940c97): the reason a recording fails, or a row makes no table, when a unit's interpreter cannot
+#: import coverage.py. Such a unit's row would hold no executed functions, and a table holding it under-selects. Not a
+#: new row format: a unit run with coverage.py measures what it did, and its row's `no_coverage` is empty.
+NO_COVERAGE = "coverage_unavailable"
 #: The hook's environment names (it reads them; the driver sets them per unit).
 ENV_LOG, ENV_ROOT, ENV_PRIMARY, ENV_EXCLUDE = ("SELDON_REACH_READS_LOG", "SELDON_REACH_ROOT", "SELDON_REACH_PRIMARY",
                                                "SELDON_REACH_EXCLUDE")
@@ -816,11 +822,12 @@ def _collect(covdir: Path, roots: list, fmap: FunctionMap, tree: Path, rcfg: dic
 def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
     """The unit's raw hook log by kind (reads_rebuild.py's rule): `reads` = opened for reading (`r`) or named to a
     child (`a`); `lists` = listed directories that are not package directories and not the root, a test root or
-    `scripts`; `.py`/`.pyc` and `.claude/` paths dropped; `primary:` taken off. Counts `hook_error` and `inject` lines."""
-    reads, lists = set(), set()
+    `scripts`; `.py`/`.pyc` and `.claude/` paths dropped; `primary:` taken off. Counts `hook_error` and `inject` lines; `no_coverage` lists the
+    interpreters a process of the unit ran under without coverage.py (SEL-267)."""
+    reads, lists, bare = set(), set(), set()
     errors = injects = 0
     if not log.exists():
-        return {"reads": [], "lists": [], "hook_errors": 0, "injects": 0, "reads_log": False}
+        return {"reads": [], "lists": [], "hook_errors": 0, "injects": 0, "no_coverage": [], "reads_log": False}
     skip = _LIST_SKIP | set(rcfg["test_roots"])
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
@@ -835,6 +842,9 @@ def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
         if k == "inject":
             injects += 1
             continue
+        if k == "no_coverage":
+            bare.add(p)   # SEL-267: a process of this unit ran under `p`, which has no coverage.py
+            continue
         p = p.removeprefix("primary:")
         if p.startswith(".claude/") or p.endswith((".py", ".pyc")):
             continue
@@ -843,7 +853,7 @@ def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
         elif k == "l" and p not in skip and "__path_hook__" not in p and not (tree / p / "__init__.py").exists():
             lists.add(p)
     return {"reads": sorted(reads), "lists": sorted(lists), "hook_errors": errors, "injects": injects,
-            "reads_log": True}
+            "no_coverage": sorted(bare), "reads_log": True}
 
 
 def _junit_counts(path: Path) -> dict:
@@ -874,8 +884,37 @@ def units_of(tree: Path, rcfg: dict) -> list:
     return sorted(out)
 
 
+def _unit_env(tree: Path, python: str) -> dict:
+    """The environment a unit (and the coverage probe) starts with: this process's, the hook's directory and the tree
+    first on `PYTHONPATH`, and, when `python` is not this interpreter, what SEL-266's stations give a declared
+    interpreter (its `bin` first on `PATH` and `VIRTUAL_ENV`), so the unit's children resolve the same python."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join([str(HOOK_DIR), str(tree)])
+    if python != sys.executable:
+        from seldon.core import stations as Q
+        env.update(Q.interpreter_env(python, env))
+    return env
+
+
+def coverage_probe(tree: Path, python: str, timeout_s: float) -> None:
+    """SEL-267 (filing 38940c97): raise RecordError naming NO_COVERAGE when `python`, started as a unit starts it,
+    cannot import coverage.py. Run once before any unit, so a recording that could only make short rows stops before
+    it spends its wall time; the hook's `no_coverage` line is the check for a process the probe does not start."""
+    try:
+        r = subprocess.run([python, "-c", "import coverage"], cwd=tree, env=_unit_env(tree, python),
+                           capture_output=True, text=True, timeout=timeout_s)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} could not be started to import coverage.py "
+                          f"({type(exc).__name__}: {exc})") from exc
+    if r.returncode != 0:
+        tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:]
+        raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} cannot import coverage.py, so no unit would "
+                          f"record what it executes; add coverage.py to that environment "
+                          f"({tail[0][:200] if tail else f'exit {r.returncode}'})")
+
+
 def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: FunctionMap, rc_text: str,
-              env_primary: Path, copies: dict) -> dict:
+              env_primary: Path, copies: dict, python: str = sys.executable) -> dict:
     covdir = out / "cov" / unit.replace("/", "__")
     stale = covdir / "pgid"
     if stale.exists():
@@ -890,9 +929,8 @@ def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: F
     covdir.mkdir(parents=True)
     rc = covdir / "coveragerc"
     rc.write_text(rc_text.replace("{data_file}", str(covdir / ".coverage")), encoding="utf-8")
-    env = dict(os.environ)
+    env = _unit_env(tree, python)
     env.update({
-        "PYTHONPATH": os.pathsep.join([str(HOOK_DIR), str(tree)]),
         "COVERAGE_PROCESS_START": str(rc),
         ENV_LOG: str(covdir / "reads.jsonl"),
         ENV_ROOT: str(tree),
@@ -901,7 +939,7 @@ def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: F
         WT.PRIMARY_CHECKOUT_ENV: str(env_primary),
     })
     junit = covdir / "junit.xml"
-    cmd = rcfg["unit_command"].format(python=shlex.quote(sys.executable), unit=shlex.quote(unit),
+    cmd = rcfg["unit_command"].format(python=shlex.quote(python), unit=shlex.quote(unit),
                                       junit=shlex.quote(str(junit)))
     t0 = time.monotonic()
     log = covdir / "pytest.out"
@@ -956,7 +994,7 @@ def needs_retry(row: dict) -> bool:
 
 
 def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | None, env_primary: Path,
-           only: list | None = None, say=None) -> dict:
+           only: list | None = None, say=None, interpreter: str | None = None) -> dict:
     """Record every unit of `tree` (or `only`) into `<out>/checkpoint.jsonl`, resuming what is there. `primary` is a
     second root whose code and reads count (`primary:`), the checkout the tests' children may import; `env_primary` is
     the `SELDON_PRIMARY_CHECKOUT` each unit is given. Returns `{commit, recorder, units, done_before, ran, failures,
@@ -965,13 +1003,20 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
     A unit that timed out or crashed (`error`) or whose pytest exited non-zero (a failing test ends that test early, so
     its row holds less than the file reaches; SEL-175's recording of 38a53fb0 lost 18 functions of test_dispatch_disk
     that way) is run again in the same call, and on a later call, until it has had `1 + retries` attempts. A unit whose
-    tests still fail keeps its newest row and is named in `failing_tests`; one still in error blocks the table."""
+    tests still fail keeps its newest row and is named in `failing_tests`; one still in error blocks the table.
+
+    SEL-267 (filing 38940c97): `interpreter` is the project's declared `dispatch.stations.interpreter`, which `{python}`
+    names and whose `bin` leads each unit's `PATH`; None is the interpreter running seldon, as before. Before any unit
+    runs, that interpreter must import coverage.py, or RecordError names NO_COVERAGE. The result carries
+    `interpreter`."""
     tree, out = Path(tree).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     version, commit = recorder_version(), _head(tree)
     units = list(only) if only else units_of(tree, rcfg)
     if not units:
         raise RecordError(f"{tree}: no unit matches {rcfg['test_roots']}/{rcfg['unit_glob']}")
+    python = interpreter or sys.executable
+    coverage_probe(tree, python, rcfg["unit_timeout_s"])
     ckpt = out / CHECKPOINT
     done = read_checkpoint(ckpt)
     attempts_max = 1 + rcfg["retries"]
@@ -1014,7 +1059,7 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
                 os.fsync(fh.fileno())
             done[key(unit)] = row
             state["done"] += 1
-            if row.get("error") or row.get("hook_errors"):
+            if row.get("error") or row.get("hook_errors") or row.get("no_coverage"):
                 state["fail"] += 1
 
     stop = threading.Event()
@@ -1038,7 +1083,7 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
         if over.is_set() or time.monotonic() - state["t0"] > rcfg["wall_ceiling_s"]:
             over.set()
             return None
-        return _run_unit(u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary), copies)
+        return _run_unit(u, tree, out, rcfg, roots, fmap, rc_text, Path(env_primary), copies, python)
 
     def run_batch(batch: list) -> None:
         with _cf.ThreadPoolExecutor(max_workers=rcfg["workers"]) as ex:
@@ -1085,14 +1130,15 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
                      and needs_retry(done[key(u)]))
     return {"commit": commit, "recorder": version, "units": units, "done_before": len(units) - len(todo),
             "ran": state["done"], "failures": state["fail"], "failing_tests": failing, "ceiling": over.is_set(),
-            "wall_s": wall, "pilot": pilot_line}
+            "wall_s": wall, "pilot": pilot_line, "interpreter": python}
 
 
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
                           source: str) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
-    attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error or hook
-    errors: a table with a hole would say a test reaches nothing."""
+    attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error, hook
+    errors or a process run without coverage.py (NO_COVERAGE, SEL-267): a table with a hole would say a test reaches
+    nothing."""
     version = recorder_version()
     latest: dict = {}
     for row in read_checkpoint(Path(ckpt)).values():
@@ -1102,8 +1148,10 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     if missing:
         raise RecordError(f"{len(missing)} unit(s) have no row on {commit[:10]} with recorder {version}, not written: "
                           f"{missing[:10]}")
-    bad = {u: (latest[u].get("error") or f"{latest[u].get('hook_errors')} hook error(s)") for u in units
-           if latest[u].get("error") or latest[u].get("hook_errors")}
+    bad = {u: (latest[u].get("error") or (f"{latest[u].get('hook_errors')} hook error(s)"
+                                           if latest[u].get("hook_errors") else
+                                           f"{NO_COVERAGE}: ran under {latest[u]['no_coverage']} without coverage.py"))
+           for u in units if latest[u].get("error") or latest[u].get("hook_errors") or latest[u].get("no_coverage")}
     if bad:
         raise RecordError(f"{len(bad)} row(s) with errors, not written: {dict(sorted(bad.items())[:10])}")
     rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},
@@ -1116,12 +1164,12 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
 
 def _main(argv: list | None = None) -> int:
     """`python -m seldon.core.gate_reach record <tree> <out> [--table <path>] [--primary <dir>] [--env-primary <dir>]
-    [--config <seldon.yaml>] [--only <unit> ...]`.
+    [--config <seldon.yaml>] [--interpreter <python>] [--only <unit> ...]`.
 
     By hand, the scheduled run's recorder over a checkout, settings from that checkout's `seldon.yaml`
     (`dispatch.gate.coverage_map.record`) or `--config`. Re-running the same line resumes. Exit 0 recorded (and the
-    table written when `--table` is given), 3 the wall ceiling was hit (the partial checkpoint is kept), 2 the table
-    could not be written (the reason is printed)."""
+    table written when `--table` is given), 3 the wall ceiling was hit (the partial checkpoint is kept), 2 the recording
+    could not start or the table could not be written (the reason is printed)."""
     import argparse
 
     import yaml
@@ -1135,6 +1183,8 @@ def _main(argv: list | None = None) -> int:
     rp.add_argument("--primary", type=Path, default=None)
     rp.add_argument("--env-primary", type=Path, default=None)
     rp.add_argument("--config", type=Path, default=None)
+    rp.add_argument("--interpreter", default=None,
+                    help="the units' interpreter; default the config's dispatch.stations.interpreter, else this one")
     rp.add_argument("--only", nargs="*")
     a = ap.parse_args(argv)
     tree = a.tree.resolve()
@@ -1142,8 +1192,15 @@ def _main(argv: list | None = None) -> int:
     cmap = load_map_config(((conf.get("dispatch") or {}).get("gate") or {}).get("coverage_map"))
     if cmap is None or "record" not in cmap:
         raise SystemExit("dispatch.gate.coverage_map.record is not declared: nothing says how to record")
-    got = record(tree, a.out, cmap["record"], cmap["copies"], primary=a.primary, env_primary=(a.env_primary or tree),
-                 only=a.only)
+    from seldon.core import stations as Q
+    interpreter = Q.resolve_interpreter(
+        a.interpreter or ((conf.get("dispatch") or {}).get("stations") or {}).get("interpreter"), tree)
+    try:
+        got = record(tree, a.out, cmap["record"], cmap["copies"], primary=a.primary,
+                     env_primary=(a.env_primary or tree), only=a.only, interpreter=interpreter)
+    except RecordError as exc:
+        print(f"reach record: NOT recorded: {exc}", file=sys.stderr)
+        return 2
     if got["ceiling"]:
         return 3
     if a.table:

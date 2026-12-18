@@ -248,7 +248,14 @@ def _start_coverage():
     try:
         import coverage
     except ImportError:
-        return   # an interpreter without coverage.py: the unit's table row has no data from this process (counted)
+        # SEL-267 (filing 38940c97): an interpreter without coverage.py measures nothing here, and a row without this
+        # process's functions under-selects. It is written to the unit's log as a `no_coverage` line naming the
+        # interpreter; the driver puts it in the row, and no table is made from such a row.
+        if _LOG:
+            import json
+            with open(_LOG, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"k": "no_coverage", "p": sys.executable}, sort_keys=True) + "\n")
+        return
     if getattr(coverage.process_startup, "coverage", None) is None and coverage.Coverage.current() is None:
         coverage.process_startup()
 

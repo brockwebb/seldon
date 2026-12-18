@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import fcntl
 import shutil
+import sys
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
@@ -123,7 +124,8 @@ def candidates_text(rows: list) -> str:
     return "; ".join(parts)
 
 
-def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phase=None) -> dict | None:
+def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phase=None,
+                 interpreter: str | None = None) -> dict | None:
     """SEL-175 (AD-034 ADDENDUM 33): after a passing scheduled gate, re-record the reach table in the same checkout of
     main's head and commit it on the primary as its own record commit. None when the project's coverage map declares
     no `record`. Otherwise `{outcome, commit, table, ...}`: `current` when the table on the checkout already records
@@ -133,7 +135,11 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
 
     SEL-218 (AD-037 ADDENDUM 16): `phase(log)` is a context manager the recording and the table's build run inside
     (`run_scheduled` passes the gate phase's mark, with the recorder's progress log); the copy into the primary and the
-    commit run after it, in the phase the caller holds. None runs everything as the caller holds it."""
+    commit run after it, in the phase the caller holds. None runs everything as the caller holds it.
+
+    SEL-267 (filing 38940c97): `interpreter` is the project's declared `dispatch.stations.interpreter`; the recorder runs
+    each unit under it, as `run_record` runs the record command, and a recording whose interpreter cannot import
+    coverage.py is `not_recorded` with a reason naming `gate_reach.NO_COVERAGE`, so no short table is committed."""
     from seldon.core import gate_reach as GR
     phase = phase or (lambda log: nullcontext())
 
@@ -141,7 +147,8 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     if not cmap or "record" not in cmap:
         return None
     rcfg = cmap["record"]
-    out = {"commit": main_sha, "table": cmap["table"], "outcome": REACH_NOT_RECORDED}
+    out = {"commit": main_sha, "table": cmap["table"], "outcome": REACH_NOT_RECORDED,
+           "interpreter": interpreter or sys.executable}
     current = wt / cmap["table"]
     if current.is_file():
         try:
@@ -167,7 +174,7 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     with phase(run_dir / REACH_PROGRESS_LOG):
         try:
             got = GR.record(wt, run_dir, rcfg, cmap["copies"], primary=project_dir, env_primary=project_dir,
-                            say=click.echo)
+                            say=click.echo, interpreter=interpreter)
         except GR.RecordError as exc:
             out["reason"] = f"recorder: {exc}"[:500]
             return out
@@ -394,6 +401,7 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     `GP.GateConfigError` when the project has no gate command or main cannot be checked out."""
     from seldon.commands import dispatch as S
     from seldon.commands import dispatch_worktree as W
+    from seldon.core import stations as Q
 
     project_dir = Path(project_dir)
     gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
@@ -426,7 +434,8 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                     # SEL-218 (AD-037 ADDENDUM 16): the recording is marked as the gate is; before, the lease read
                     # `pass` for all of it (2,702.6 s on 2026-12-09) and refused every consumer's pass meanwhile.
                     reach = record_reach(project_dir, wt, gcfg, main_sha, phase=lambda progress: W._gate_phase(
-                        project_dir, cfg, CALL_SITE_REACH_RECORD, progress, None))
+                        project_dir, cfg, CALL_SITE_REACH_RECORD, progress, None),
+                        interpreter=Q.load_stations_config(cfg, project_dir).get("interpreter"))
                 except Exception as exc:  # noqa: BLE001 -- recorded below and printed: the gate's record must still land
                     reach = {"commit": main_sha, "outcome": REACH_NOT_RECORDED,
                              "reason": f"{type(exc).__name__}: {exc}"[:500]}
