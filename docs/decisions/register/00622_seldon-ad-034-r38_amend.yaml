@@ -1,3 +1,4 @@
+seq: 622
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-20'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-268 (AD-034 ADDENDUM 43, Amendment 43.1): a re-record keeps in each test file''s row a (file, function) pair of its previous row that the new row lacks when the previous table on the checkout was made by the same recorder version and the test file and the pair''s file have the same git blob at both commits (an untracked file is never unchanged); a kept pair is in reach and named in the row''s carried, the table''s carry block and the gate_reach_recorded record''s carried_pairs count them, carry_reason says why nothing could be compared; a pair is dropped at the first re-record after its file or the test file changes, and all are dropped on a recorder change.'
 written_by: seldon decision 0.1.0
 provisional_id: 55e161294dd74e09b1aa19f8bfa1b728d83b5bd4cfcf0a18bb4e6dd3d122369b
+prev_hash: f38a8affdf0cea886e51cb1011226f17eb1359be2d4570447290f10308b4086f
+record_hash: d8c5a1224c35060c7289c4397307e6763acc7edefa392de45354ab817e61e2b1
