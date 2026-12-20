@@ -1,0 +1,30 @@
+SEL-268 red run, before the change (seldon worktree on 6297d7b5, 2026-12-20).
+
+Command: python -m dotenv -f .env run -- python -m pytest tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py -q -p no:randomly --tb=short
+
+1. The behavioural case, through R38's scheduled run (two real recordings of the SEL-175 scaffold; the second on a
+   commit that changed only data/more.txt, with SEL268_BEAT=0 so the "timer" never fires):
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_scheduled_run_keeps_a_pair_a_faster_run_dropped_from_unchanged_code_and_says_so _
+tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py:89: in test_the_scheduled_run_keeps_a_pair_a_faster_run_dropped_from_unchanged_code_and_says_so
+    assert table.by_func[PAIR] == {"tests/test_d.py"}, "the faster run's drop narrowed the table"
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: ('pkg/clock.py', 'beat')
+=========================== short test summary info ============================
+FAILED tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py::test_the_scheduled_run_keeps_a_pair_a_faster_run_dropped_from_unchanged_code_and_says_so
+1 failed in 20.43s
+
+   The committed table after the second run holds no row for pkg/clock.py::beat: a change to `beat` would select no
+   test file. That is squiddy's 4 units' loss of kitpass.py::_group_rss and ::count_outcomes, reproduced.
+
+2. The whole file (the other four cases need `table_from_checkpoint(previous=, tree=)`, which did not exist):
+
+FAILED ...::test_the_scheduled_run_keeps_a_pair_a_faster_run_dropped_from_unchanged_code_and_says_so
+FAILED ...::test_a_pair_whose_file_changed_since_the_previous_recording_is_dropped
+FAILED ...::test_a_pair_is_dropped_when_the_units_own_test_file_changed
+FAILED ...::test_a_previous_table_of_another_recorder_version_carries_nothing
+FAILED ...::test_when_nothing_was_dropped_the_rows_equal_a_table_built_without_the_previous_one
+  (cases 2-5: TypeError: table_from_checkpoint() got an unexpected keyword argument 'previous')
+5 failed in 58.45s

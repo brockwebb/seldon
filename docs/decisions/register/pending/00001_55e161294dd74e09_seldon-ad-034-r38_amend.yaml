@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-20'
+decided_by: cc:cdf93031
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_43_a_re_record_keeps_a_units_reach_that_a_faster_run_dropped_from_unchanged_code.md:60
+reason: 'squiddy filing 499060fd (SQ-235): 4 units lost kitpass.py::_group_rss and ::count_outcomes on a faster host though kitpass.py did not change; Gligoric 2015 thesis p.61 (single-run dependencies miss another run''s); replay carries exactly those 8 pairs (docs/evidence/sel268/README.md)'
+amendment:
+  clause: What the scheduled run's re-record writes for a test file that reached less than the table it replaces said
+  text: 'SEL-268 (AD-034 ADDENDUM 43, Amendment 43.1): a re-record keeps in each test file''s row a (file, function) pair of its previous row that the new row lacks when the previous table on the checkout was made by the same recorder version and the test file and the pair''s file have the same git blob at both commits (an untracked file is never unchanged); a kept pair is in reach and named in the row''s carried, the table''s carry block and the gate_reach_recorded record''s carried_pairs count them, carry_reason says why nothing could be compared; a pair is dropped at the first re-record after its file or the test file changes, and all are dropped on a recorder change.'
+written_by: seldon decision 0.1.0
+provisional_id: 55e161294dd74e09b1aa19f8bfa1b728d83b5bd4cfcf0a18bb4e6dd3d122369b

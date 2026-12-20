@@ -191,18 +191,33 @@ def load_record_config(value) -> dict:
 
 # ================================================================================================ the table
 
+def _row_doc(r: dict) -> dict:
+    out = {"reach": {f: sorted(q) for f, q in sorted((r.get("reach") or {}).items())},
+           "reads": sorted(r.get("reads") or []), "lists": sorted(r.get("lists") or []),
+           "seconds": float(r.get("seconds") or 0.0)}
+    if r.get("carried"):
+        # SEL-268 (AD-034 ADDENDUM 43): written only when non-empty, so a row nothing was carried into has the bytes
+        # it had before the rule.
+        out["carried"] = {f: sorted(q) for f, q in sorted(r["carried"].items())}
+    return out
+
+
 def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_roots: list, test_roots: list,
-                units: dict, source: str) -> None:
+                units: dict, source: str, carry: dict | None = None) -> None:
     """Write a reach table. `units` is `{test file: {"reach": {file: [qualname]}, "reads": [path], "lists": [dir],
     "seconds": float}}`; `commit` is the commit the tests ran on; `code_roots` the top directories coverage measured;
     `test_roots` the directories whose test files the table recorded (a test file under them that the table does not
-    hold is new, and always runs); `source` says where the rows came from."""
+    hold is new, and always runs); `source` says where the rows came from.
+
+    SEL-268 (AD-034 ADDENDUM 43): a row may also hold `carried`, `{file: [qualname]}`, the pairs of its `reach` kept
+    from the previous table because this recording did not reach them while their file and the unit's test file were
+    unchanged; `carry` (`{from, pairs, units, reason}`) is the re-record's count, present when a previous table was
+    considered."""
     doc = {"format": TABLE_FORMAT, "commit": commit, "recorder": recorder, "copies": dict(sorted(copies.items())),
            "code_roots": sorted(code_roots), "test_roots": sorted(test_roots), "source": source,
-           "units": {u: {"reach": {f: sorted(q) for f, q in sorted((r.get("reach") or {}).items())},
-                         "reads": sorted(r.get("reads") or []), "lists": sorted(r.get("lists") or []),
-                         "seconds": float(r.get("seconds") or 0.0)}
-                     for u, r in sorted(units.items())}}
+           "units": {u: _row_doc(r) for u, r in sorted(units.items())}}
+    if carry is not None:
+        doc["carry"] = dict(carry)
     path.parent.mkdir(parents=True, exist_ok=True)
     # mtime=0: the same rows give the same bytes, so a re-written unchanged table is no change to commit.
     with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as fh:
@@ -221,6 +236,9 @@ class Table:
         self.test_roots = list(doc.get("test_roots") or [])
         self.units = doc["units"]
         self.seconds = {u: float(r.get("seconds") or 0.0) for u, r in self.units.items()}
+        # SEL-268: the pairs the last re-record carried (already in each row's `reach`), counted for the record.
+        self.carry = doc.get("carry")
+        self.carried_pairs = sum(len(q) for r in self.units.values() for q in (r.get("carried") or {}).values())
         self.by_func: dict = {}
         self.reads: dict = {}
         self.lists: dict = {}
@@ -1133,12 +1151,78 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
             "wall_s": wall, "pilot": pilot_line, "interpreter": python}
 
 
+#: SEL-268: the reasons a re-record carried nothing from the previous table although one was given.
+CARRY_RECORDER_CHANGED = "recorder_changed"
+CARRY_COMMIT_UNREADABLE = "previous_commit_unreadable"
+
+
+def _blobs(tree: Path, rev: str) -> dict | None:
+    """`{path: blob id}` of every tracked file at `rev`, None when `rev` cannot be read in `tree`."""
+    r = WT.git(tree, "ls-tree", "-r", "-z", rev)
+    if r.returncode != 0:
+        return None
+    out = {}
+    for entry in r.stdout.split("\0"):
+        if "\t" in entry:
+            meta, path = entry.split("\t", 1)
+            out[path] = meta.split()[-1]
+    return out
+
+
+def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, version: str) -> tuple:
+    """SEL-268 (AD-034 ADDENDUM 43, filing 499060fd): `(carried, carry)`. `carried` is `{unit: {file: [qualname]}}`,
+    the (file, function) pairs of a unit's previous row that its new row in `rows` lacks and that are kept: the
+    previous table was made by this recorder `version`, the unit's own test file has the same bytes at `commit` as at
+    the previous table's commit, and so does the pair's file. A file git does not track at either commit is never
+    taken as unchanged. `carry` is `{from, pairs, units, reason}` for the table, `reason` None unless nothing could be
+    compared (`CARRY_RECORDER_CHANGED`, `CARRY_COMMIT_UNREADABLE`).
+
+    Why: a unit whose reach depends on its timing (squiddy's units reach `kitpass.py`'s heartbeat functions only when
+    their nested run outlives the first 60 s beat) loses those rows on a faster host though no code changed, and the
+    table then under-selects. Every pair kept was executed by this unit on a recording of the same bytes of that file
+    and of the test, so keeping it widens selection and never narrows it (AD-034 ADDENDUM 32 Amendment 32.3); a
+    change to the file or the test drops it, and the next recording observes afresh (Ekstazi's rule, Gligoric 2015)."""
+    carry = {"from": previous.commit, "pairs": 0, "units": 0, "reason": None}
+    if previous.recorder != version:
+        carry["reason"] = (f"{CARRY_RECORDER_CHANGED}: the previous table was made by recorder {previous.recorder}, "
+                           f"this one is {version}; a changed instrument reuses no old row")
+        return {}, carry
+    old, new = _blobs(tree, previous.commit), _blobs(tree, commit)
+    if old is None or new is None:
+        carry["reason"] = (f"{CARRY_COMMIT_UNREADABLE}: the blobs of {previous.commit[:10]} or {commit[:10]} cannot "
+                           f"be read in {tree}")
+        return {}, carry
+
+    def same(path: str) -> bool:
+        return path in old and old[path] == new.get(path)
+
+    carried: dict = {}
+    for unit, row in rows.items():
+        prev_row = previous.units.get(unit)
+        if not prev_row or not same(unit):
+            continue
+        now = row.get("reach") or {}
+        for f, quals in (prev_row.get("reach") or {}).items():
+            lost = sorted(set(quals) - set(now.get(f) or []))
+            if lost and same(f):
+                carried.setdefault(unit, {})[f] = lost
+    carry["units"] = len(carried)
+    carry["pairs"] = sum(len(q) for c in carried.values() for q in c.values())
+    return carried, carry
+
+
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
-                          source: str) -> Table:
+                          source: str, previous: Table | None = None, tree: Path | None = None) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
     attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error, hook
     errors or a process run without coverage.py (NO_COVERAGE, SEL-267): a table with a hole would say a test reaches
-    nothing."""
+    nothing.
+
+    SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
+    commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the
+    table's `carry`."""
+    if previous is not None and tree is None:
+        raise RecordError("table_from_checkpoint: a previous table was given without the tree to compare its files in")
     version = recorder_version()
     latest: dict = {}
     for row in read_checkpoint(Path(ckpt)).values():
@@ -1157,8 +1241,16 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},
                 "reads": latest[u].get("reads") or [], "lists": latest[u].get("lists") or [],
                 "seconds": latest[u].get("seconds") or 0.0} for u in units}
+    carry = None
+    if previous is not None:
+        carried, carry = carry_forward(previous, rows, tree=Path(tree), commit=commit, version=version)
+        for u, pairs in carried.items():
+            reach = rows[u]["reach"]
+            for f, quals in pairs.items():
+                reach[f] = sorted(set(reach.get(f) or []) | set(quals))
+            rows[u]["carried"] = pairs
     write_table(Path(out_path), commit=commit, recorder=version, copies=copies, code_roots=rcfg["code_roots"],
-                test_roots=rcfg["test_roots"], units=rows, source=source)
+                test_roots=rcfg["test_roots"], units=rows, source=source, carry=carry)
     return read_table(Path(out_path))
 
 
@@ -1186,6 +1278,10 @@ def _main(argv: list | None = None) -> int:
     rp.add_argument("--interpreter", default=None,
                     help="the units' interpreter; default the config's dispatch.stations.interpreter, else this one")
     rp.add_argument("--only", nargs="*")
+    rp.add_argument("--previous", type=Path, default=None,
+                    help="SEL-268: the table this one replaces, whose pairs a faster run dropped from unchanged code "
+                         "are carried; default the checkout's committed table, as the scheduled run does")
+    rp.add_argument("--no-carry", action="store_true", help="SEL-268: carry nothing from a previous table")
     a = ap.parse_args(argv)
     tree = a.tree.resolve()
     conf = yaml.safe_load((a.config or tree / "seldon.yaml").read_text(encoding="utf-8")) or {}
@@ -1204,15 +1300,23 @@ def _main(argv: list | None = None) -> int:
     if got["ceiling"]:
         return 3
     if a.table:
+        previous = None
+        prev_path = None if a.no_carry else (a.previous or tree / cmap["table"])
+        if prev_path is not None and prev_path.is_file():
+            try:
+                previous = read_table(prev_path)
+            except ReachTableError as exc:
+                print(f"reach record: the previous table is not read, nothing is carried: {exc}", file=sys.stderr)
         try:
             t = table_from_checkpoint(a.out / CHECKPOINT, a.table, units=got["units"], commit=got["commit"],
                                       rcfg=cmap["record"], copies=cmap["copies"],
-                                      source=f"seldon.core.gate_reach.record (row format {ROW_FORMAT}), by hand")
+                                      source=f"seldon.core.gate_reach.record (row format {ROW_FORMAT}), by hand",
+                                      previous=previous, tree=tree)
         except RecordError as exc:
             print(f"reach record: table NOT written: {exc}", file=sys.stderr)
             return 2
         print(f"reach record: {len(t.units)} units, {len(t.by_func)} (file, function) rows, commit {t.commit[:10]}; "
-              f"written {a.table}")
+              f"{t.carried_pairs} pair(s) carried; written {a.table}")
     return 0
 
 

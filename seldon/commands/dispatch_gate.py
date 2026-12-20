@@ -150,11 +150,13 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     out = {"commit": main_sha, "table": cmap["table"], "outcome": REACH_NOT_RECORDED,
            "interpreter": interpreter or sys.executable}
     current = wt / cmap["table"]
+    previous = None
     if current.is_file():
         try:
-            recorded_on = GR.read_table(current).commit
+            previous = GR.read_table(current)
+            recorded_on = previous.commit
         except GR.ReachTableError:
-            recorded_on = None   # unreadable: re-recorded, as a missing one is
+            recorded_on = None   # unreadable: re-recorded, as a missing one is, and nothing is carried from it
         # Current when main's tree is the recorded tree but for the table itself: the run after a record commit (whose
         # head is that commit) has nothing new to record.
         if recorded_on and (recorded_on == main_sha or WT.git(
@@ -191,15 +193,24 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
             table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=got["units"], commit=got["commit"],
                                              rcfg=rcfg, copies=cmap["copies"],
                                              source=f"R38's scheduled run (seldon.core.gate_reach.record, row format "
-                                                    f"{GR.ROW_FORMAT}) on {main_sha[:12]}")
+                                                    f"{GR.ROW_FORMAT}) on {main_sha[:12]}",
+                                             # SEL-268 (AD-034 ADDENDUM 43): the table this one replaces, so a pair
+                                             # a faster run dropped from unchanged code is kept, and counted.
+                                             previous=previous, tree=wt)
         except GR.RecordError as exc:
             out["reason"] = f"table: {exc}"[:500]
             return out
+    out["carried_pairs"] = table.carried_pairs
+    if table.carry and table.carry.get("reason"):
+        out["carry_reason"] = table.carry["reason"]   # a previous table was there but nothing could be compared
     dest = Path(project_dir) / cmap["table"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(built, dest)
     message = (f"record: reach table re-recorded on {main_sha[:12]} by the scheduled run, {len(table.units)} test "
                f"files (AD-034-R38, AD-034 ADDENDUM 33)")
+    if table.carried_pairs:
+        message += (f"; {table.carried_pairs} (file, function) pair(s) carried from unchanged code (AD-034 "
+                    f"ADDENDUM 43)")
     done = D.commit_paths(project_dir, [cmap["table"]], message)
     out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "committed": bool(done.get("committed")),
                 "table_commit": WT.rev(project_dir, "HEAD") if done.get("committed") else None})
