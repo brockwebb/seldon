@@ -76,6 +76,8 @@ def _cfg(repo: Path) -> dict:
 class _Table:
     units = ["tests/test_a.py"]
     by_func = {("pkg/core.py", "<module>"): {"tests/test_a.py"}}
+    carry = None          # the real Table's carry block (SEL-268): None, a re-record with nothing to compare
+    carried_pairs = 0     # SEL-268: no (file, function) pair carried from unchanged code
 
 
 @pytest.fixture

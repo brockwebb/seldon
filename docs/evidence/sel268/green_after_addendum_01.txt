@@ -1,0 +1,11 @@
+SEL-268 ADDENDUM 01, step 4: the consumer test's table stub carries the two fields the real Table has.
+Run 2026-12-20 on branch worktree-serialized-wibbling-peach (ef36ac64 cherry-picked as 2b467e53, plus the stub fix):
+
+$ /opt/anaconda3/bin/python -m pytest tests/test_a_reach_re_record_does_not_hold_a_consumer.py tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py -q
+.......                                                                  [100%]
+7 passed in 118.89s (0:01:58)
+
+Step 3 (grep -rln "table_from_checkpoint" tests/): four files name it. Only
+tests/test_a_reach_re_record_does_not_hold_a_consumer.py stubs it (monkeypatch.setattr at line 114); the
+others (test_sel175..., test_sel267..., test_sel268...) call the real GR.table_from_checkpoint, so no other
+stub needed the fields.

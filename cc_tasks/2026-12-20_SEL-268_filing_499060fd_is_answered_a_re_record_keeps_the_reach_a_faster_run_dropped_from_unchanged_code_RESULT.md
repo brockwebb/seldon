@@ -113,6 +113,21 @@ or README line describes the re-record's row construction.
 - **Touches** named `seldon/core/gate_reach.py` and `seldon/commands/dispatch_gate.py`. The register's pending record
   under `docs/decisions/register/pending/` is outside Touches. The commit gate requires it in the same commit as the
   addendum's ruling.
+- **ADDENDUM 01: a test outside Touches was changed.** `tests/test_a_reach_re_record_does_not_hold_a_consumer.py`
+  (SEL-218) stubs `table_from_checkpoint` with a `_Table` that `record_reach` now reads `carried_pairs` and `carry`
+  from. Its stub gained `carry = None` and `carried_pairs = 0`. A stub of an interface this task changed is part of
+  the change (ADDENDUM 01 step 3; Touches cannot change after registration, AD-038-R48). No other test stubs it.
+
+## ADDENDUM 01
+
+The first session's merge stopped `regate_red` (classed `branch`): the SEL-218 consumer test's `_Table` stub lacked
+the two fields `record_reach` now reads, so the recording failed with `AttributeError: '_Table' object has no
+attribute 'carried_pairs'`. This session cherry-picked the kept commit `ef36ac64` (as `2b467e53`), gave the stub the
+real Table's interface (`carry = None`, `carried_pairs = 0`) rather than making `record_reach` read with `getattr`
+defaults, and checked with `grep -rln "table_from_checkpoint" tests/` that it is the only stub (the other three files
+call the real function). The two addendum test files pass, 7 passed in 118.89 s
+(`docs/evidence/sel268/green_after_addendum_01.txt`). The work was not redone and the return was not re-filed: the
+RESULT's `## For squiddy` is still filed by the dispatcher at the merge.
 
 ## Monitoring
 
