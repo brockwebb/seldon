@@ -1,3 +1,4 @@
+seq: 623
 event: accept
 id: seldon:AD-021-R2
 date: '2026-12-20'
@@ -32,3 +33,5 @@ consumer:
 - seldon/mcp_server.py
 written_by: seldon decision 0.1.0
 provisional_id: 1481d957e13b2ac659eb2033035d86c239eccda719aca137841a0312d87c2f1d
+prev_hash: d8c5a1224c35060c7289c4397307e6763acc7edefa392de45354ab817e61e2b1
+record_hash: 78a559f421cfa49f9293a22e089548cc72e0974b903a7a04a4a7c8d152c94690
