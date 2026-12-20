@@ -112,11 +112,22 @@ DEFAULT_CEILING_CHARS = 100_000
 #: margin. A handoff opens with its summary (the convention's "one line" and "what is next"), so the head is kept.
 DEFAULT_HANDOFF_CHARS = 30_000
 
+#: SEL-269 (AD-021 ADDENDUM 02): the most characters of the project's own CLAUDE.md the brief embeds on the Desktop
+#: path; past it the file is cut at a line and one line names its absolute path and `seldon go --listing claude_md`,
+#: which prints it whole. Overridden by `go.claude_md_chars`. Basis: the same arithmetic as DEFAULT_HANDOFF_CHARS
+#: (docs/evidence/go_brief_bound/after_listings_only.md) gave the CLAUDE.md about 32,000 of the 100,000 ceiling, and
+#: 30,000 keeps the same margin; the largest measured (factory 22,055, hazbrief-mcp 17,698;
+#: docs/evidence/sel269/sizes.md) print whole, so only a file that grows past it is cut.
+DEFAULT_CLAUDE_MD_CHARS = 30_000
+
 #: The listing key `seldon go --listing` takes for the command and MCP tool reference, which a brief does not print.
 COMMANDS_LISTING = "commands"
 
 #: The listing key for the whole handoff, which the brief cuts at `handoff_chars`.
 HANDOFF_LISTING = "handoff"
+
+#: The listing key for the whole project CLAUDE.md, which the brief cuts at `claude_md_chars` (SEL-269).
+CLAUDE_MD_LISTING = "claude_md"
 
 #: How many of the largest sections the over-ceiling line names.
 _CEILING_LARGEST_NAMED = 3
@@ -130,10 +141,12 @@ class ListingBounds:
     `seldon go` must render)."""
 
     def __init__(self, caps: Optional[dict] = None, ceiling_chars: Optional[int] = None,
-                 problems: Optional[list] = None, handoff_chars: Optional[int] = None):
+                 problems: Optional[list] = None, handoff_chars: Optional[int] = None,
+                 claude_md_chars: Optional[int] = None):
         self.caps = caps
         self.ceiling_chars = ceiling_chars
         self.handoff_chars = handoff_chars
+        self.claude_md_chars = claude_md_chars
         self.problems = problems or []
         self.full: dict[str, list[str]] = {}
 
@@ -168,15 +181,27 @@ class ListingBounds:
     def cut_handoff(self, text: str, source: Optional[Path]) -> str:
         """The handoff as printed: whole under `handoff_chars`, else its head to the last line end within the bound
         and one line saying how much was left and where the whole is."""
-        if self.handoff_chars is None or len(text) <= self.handoff_chars:
-            return text
-        head = text[:self.handoff_chars]
-        if "\n" in head:
-            head = head[:head.rindex("\n")]
-        where = f"read `{source}` or " if source is not None else ""
-        return (f"{head}\n\n**Handoff cut at {len(head):,} of {len(text):,} characters (go.handoff_chars "
-                f"{self.handoff_chars:,}).** The rest: {where}`seldon go --listing {HANDOFF_LISTING}` (MCP: "
-                f"`seldon_go(listing=\"{HANDOFF_LISTING}\")`).")
+        return _cut_head(text, self.handoff_chars, "Handoff", "handoff_chars", HANDOFF_LISTING, source)
+
+    def cut_claude_md(self, text: str, source: Optional[Path]) -> str:
+        """The project CLAUDE.md as embedded (SEL-269): whole under `claude_md_chars`, else its head to the last line
+        end within the bound and one line naming the file and the command that prints it whole."""
+        return _cut_head(text, self.claude_md_chars, "Project CLAUDE.md", "claude_md_chars", CLAUDE_MD_LISTING,
+                         source)
+
+
+def _cut_head(text: str, limit: Optional[int], what: str, key: str, listing: str, source: Optional[Path]) -> str:
+    """`text` whole when `limit` is None or not exceeded; else its head to the last line end within `limit`, then one
+    line saying how much was kept, the `go.<key>` that bounds it, and where the whole is (SEL-253, SEL-269). The head
+    is kept verbatim: what is first in a document is what is read ("Lost in the Middle", AD-036-R49)."""
+    if limit is None or len(text) <= limit:
+        return text
+    head = text[:limit]
+    if "\n" in head:
+        head = head[:head.rindex("\n")]
+    where = f"read `{source}` or " if source is not None else ""
+    return (f"{head}\n\n**{what} cut at {len(head):,} of {len(text):,} characters (go.{key} {limit:,}).** The rest: "
+            f"{where}`seldon go --listing {listing}` (MCP: `seldon_go(listing=\"{listing}\")`).")
 
 
 def more_line(key: str, n: int) -> str:
@@ -185,13 +210,16 @@ def more_line(key: str, n: int) -> str:
 
 
 def listing_bounds(project_dir: str) -> ListingBounds:
-    """The project's bounds: `go.listing_bounds` and `go.ceiling_chars` in its seldon.yaml over the defaults. A value
+    """The project's bounds: `go.listing_bounds`, `go.ceiling_chars`, `go.handoff_chars` and `go.claude_md_chars`
+    (SEL-269) in its seldon.yaml over the defaults. A value
     that is not a positive integer, or a key no listing has, is a problem said in the brief and the default used."""
     caps, problems = dict(DEFAULT_LISTING_BOUNDS), []
-    sizes = {"ceiling_chars": DEFAULT_CEILING_CHARS, "handoff_chars": DEFAULT_HANDOFF_CHARS}
+    sizes = {"ceiling_chars": DEFAULT_CEILING_CHARS, "handoff_chars": DEFAULT_HANDOFF_CHARS,
+             "claude_md_chars": DEFAULT_CLAUDE_MD_CHARS}
 
     def made() -> ListingBounds:
-        return ListingBounds(caps, sizes["ceiling_chars"], problems, sizes["handoff_chars"])
+        return ListingBounds(caps, sizes["ceiling_chars"], problems, sizes["handoff_chars"],
+                             sizes["claude_md_chars"])
     try:
         config = load_project_config(project_dir)
     except FileNotFoundError:
@@ -301,10 +329,24 @@ def _read_system_standards() -> Optional[str]:
 
 def _read_project_claude_md(project_dir: str) -> Optional[str]:
     """Read CLAUDE.md from project_dir. Returns None if not found."""
-    p = Path(project_dir) / "CLAUDE.md"
+    p = _project_claude_md_path(project_dir)
     if p.exists():
         return p.read_text()
     return None
+
+
+def _project_claude_md_path(project_dir: str) -> Path:
+    """The project CLAUDE.md's absolute path, which the cut line names so a Desktop thread can read the whole."""
+    return (Path(project_dir) / "CLAUDE.md").resolve()
+
+
+def _project_context(project_dir: str, bounds: ListingBounds) -> str:
+    """The Project Context section's body on the embedded path: the CLAUDE.md cut at `go.claude_md_chars` (SEL-269),
+    or the line saying there is none. One reader for the text and the JSON forms, so they cannot drift."""
+    text = _read_project_claude_md(project_dir)
+    if text is None:
+        return "*No CLAUDE.md found in project directory.*"
+    return bounds.cut_claude_md(text, _project_claude_md_path(project_dir))
 
 
 # Handoff filenames carry the session date as a `YYYY-MM-DD` prefix, followed by
@@ -1493,12 +1535,8 @@ def assemble_go_context(
             else:
                 sections.append(f"## Engineering Standards\n\n{contents}")
 
-        # Section 3 — Project Context
-        project_claude_md = _read_project_claude_md(project_dir)
-        if project_claude_md is None:
-            sections.append("## Project Context\n\n*No CLAUDE.md found in project directory.*")
-        else:
-            sections.append(f"## Project Context\n\n{project_claude_md}")
+        # Section 3 — Project Context, cut at `go.claude_md_chars` (SEL-269)
+        sections.append(f"## Project Context\n\n{_project_context(project_dir, bounds)}")
 
     # Section 4 — Latest Handoff, cut at `go.handoff_chars` (SEL-253); the reconciliation reads the whole of it
     handoff = _read_handoff(project_dir, handoff_path)
@@ -1584,13 +1622,15 @@ def _section_title(section: str) -> str:
 
 def listing_names() -> list[str]:
     """Every key `seldon go --listing` takes."""
-    return sorted([*(set(DEFAULT_LISTING_BOUNDS) - set(ROW_BOUNDS)), COMMANDS_LISTING, HANDOFF_LISTING])
+    return sorted([*(set(DEFAULT_LISTING_BOUNDS) - set(ROW_BOUNDS)), COMMANDS_LISTING, HANDOFF_LISTING,
+                   CLAUDE_MD_LISTING])
 
 
 def listing_text(project_dir: str, key: str, handoff_path: Optional[str] = None, offset: int = 0,
                  limit: Optional[int] = None) -> str:
     """`seldon go --listing <key>`: every line of one listing, unbounded (SEL-253), the command each `N more:` line
-    names; `handoff` is the whole handoff the brief cut (the named one, else the newest). A listing the project has
+    names; `handoff` is the whole handoff the brief cut (the named one, else the newest), and `claude_md` the whole
+    project CLAUDE.md (SEL-269). A listing the project has
     no lines in prints a line saying so.
 
     `offset` and `limit` page it by line, for a listing larger than one tool result (factory's `last_dispatch` was
@@ -1611,6 +1651,11 @@ def listing_text(project_dir: str, key: str, handoff_path: Optional[str] = None,
             if text is None:
                 return "*No handoffs found.*"
             rows = text.splitlines()
+        elif key == CLAUDE_MD_LISTING:
+            text = _read_project_claude_md(project_dir)
+            if text is None:
+                return "*No CLAUDE.md found in project directory.*"
+            rows = text.splitlines()
         elif key not in DEFAULT_LISTING_BOUNDS or key in ROW_BOUNDS:
             raise KeyError(key)
         else:
@@ -1622,7 +1667,7 @@ def listing_text(project_dir: str, key: str, handoff_path: Optional[str] = None,
             if not rows:
                 return f"*(listing `{key}`: no rows in this project now)*"
     if offset == 0 and limit is None:
-        return "\n".join(rows) if key in (COMMANDS_LISTING, HANDOFF_LISTING) else (
+        return "\n".join(rows) if key in (COMMANDS_LISTING, HANDOFF_LISTING, CLAUDE_MD_LISTING) else (
             f"**{key}:** {len(rows)} line(s), unbounded\n\n" + "\n".join(rows))
     end = len(rows) if limit is None else min(len(rows), offset + limit)
     page = rows[offset:end]
@@ -1665,14 +1710,8 @@ def assemble_go_context_as_dict(
         else:
             system_standards = contents
 
-    # Project Context
-    project_claude_md = None if path == CONTEXT_PATH_CLAUDE_CODE else _read_project_claude_md(project_dir)
-    if path == CONTEXT_PATH_CLAUDE_CODE:
-        project_context = None
-    elif project_claude_md is None:
-        project_context = "*No CLAUDE.md found in project directory.*"
-    else:
-        project_context = project_claude_md
+    # Project Context, cut at `go.claude_md_chars` as in the text form (SEL-269)
+    project_context = None if path == CONTEXT_PATH_CLAUDE_CODE else _project_context(project_dir, bounds)
 
     # Latest Handoff
     handoff = _read_handoff(project_dir, handoff_path)

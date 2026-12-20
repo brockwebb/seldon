@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-021-R2
+date: '2026-12-20'
+decided_by: cc:815551b1
+operator_stated: false
+receipts:
+- docs/design/AD-021_ADDENDUM_02_the_project_claude_md_in_the_brief_has_a_bound_and_names_the_rest.md
+- docs/evidence/sel269/sizes.md
+reason: 'SEL-269 answers factory filing 097aa1f9: on the Desktop path the brief embedded the project CLAUDE.md whole with no go key bounding it; factory''s was 22,074 of 56,898 characters, its largest section (FAC-484)'
+kind: decision
+status: accepted
+statement: 'On the embedded (Desktop) path, `seldon go` embeds the project CLAUDE.md whole when it is at most `go.claude_md_chars` characters (default `seldon.commands.go.DEFAULT_CLAUDE_MD_CHARS`, 30,000), and otherwise its head to the last line end within the bound, followed by one line naming how much was kept, the key, the file''s absolute path and `seldon go --listing claude_md` (MCP: `seldon_go(listing="claude_md")`), which prints it whole; the text and JSON forms cut alike; a bad value is said on the brief''s second line and the default used; the Claude Code path still embeds nothing'
+source:
+  path: docs/design/AD-021_ADDENDUM_02_the_project_claude_md_in_the_brief_has_a_bound_and_names_the_rest.md
+  lines:
+  - 40
+  - 43
+  sha256: 9b17ca28e1d2b019dad606b825bbd8acf4bceadc9fdbf2a0a52d8eaba84b6c86
+  text: |-
+    - **AD-021-R2. On the embedded (Desktop) path, `seldon go` embeds the project CLAUDE.md whole when it is at most `go.claude_md_chars` characters (default `seldon.commands.go.DEFAULT_CLAUDE_MD_CHARS`, 30,000), and otherwise its head to the last line end within the bound, followed by one line naming how much was kept, the key, the file's absolute path and `seldon go --listing claude_md` (MCP: `seldon_go(listing="claude_md")`), which prints it whole. The text and the JSON forms read one function (`_project_context`), so they cut alike. A value that is not a positive integer is said on the brief's second line and the default used; `seldon go` never fails to render. The Claude Code path still embeds nothing.**
+      Code: `seldon/commands/go.py` `DEFAULT_CLAUDE_MD_CHARS`, `CLAUDE_MD_LISTING`, `ListingBounds.cut_claude_md`,
+      `_cut_head`, `_project_context`, `listing_bounds`, `listing_text`; tests
+      `tests/test_sel269_the_brief_bounds_the_project_claude_md.py`.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-021_ADDENDUM_02_the_project_claude_md_in_the_brief_has_a_bound_and_names_the_rest.md
+  anchor: AD-021-R2
+consumer:
+- cc_tasks/2026-12-20_SEL-269_filing_097aa1f9_is_answered_the_briefs_project_context_is_bounded_by_go_claude_md_chars.md
+- seldon/commands/go.py
+- seldon/mcp_server.py
+written_by: seldon decision 0.1.0
+provisional_id: 1481d957e13b2ac659eb2033035d86c239eccda719aca137841a0312d87c2f1d

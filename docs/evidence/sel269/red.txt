@@ -1,0 +1,137 @@
+FFFF.FFF.                                                                [100%]
+=================================== FAILURES ===================================
+____________ test_a_bad_bound_is_said_in_the_brief_and_never_raised ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_a_bad_bound_is_said_in_th0')
+
+    def test_a_bad_bound_is_said_in_the_brief_and_never_raised(tmp_path):
+        root = _project(tmp_path, claude_md_chars="lots")
+        _claude_md(root, 100)
+        b = G.listing_bounds(str(root))
+>       assert b.claude_md_chars == G.DEFAULT_CLAUDE_MD_CHARS
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ListingBounds' object has no attribute 'claude_md_chars'
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:105: AttributeError
+_______ test_the_mcp_tool_no_longer_says_the_claude_md_is_printed_whole ________
+
+    def test_the_mcp_tool_no_longer_says_the_claude_md_is_printed_whole():
+        import inspect
+        from seldon.mcp_server import RAW_TOOLS
+        doc = inspect.getdoc(RAW_TOOLS["seldon_go"])
+>       assert "go.claude_md_chars" in doc and "printed whole either way" not in doc
+E       assert ('go.claude_md_chars' in "Orient to a Seldon-managed project. Returns engineering standards,\nproject context, latest handoff, current state, a...factory's whole\n        `last_dispatch` was 148,042 characters); a page that stops short\n        names the next one.")
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:116: AssertionError
+________________ test_the_mcp_dict_path_is_bounded_the_same_way ________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_the_mcp_dict_path_is_boun0')
+
+    def test_the_mcp_dict_path_is_bounded_the_same_way(tmp_path):
+        root = _project(tmp_path, claude_md_chars=500)
+        _claude_md(root, 100)
+        data = G.assemble_go_context_as_dict(project_dir=str(root), brief=True, in_claude_code=False)
+        text = G.assemble_go_context(project_dir=str(root), brief=True, in_claude_code=False)
+        assert data["project_context"] == _context(text)
+>       assert CUT in data["project_context"]
+E       AssertionError: assert '**Project CLAUDE.md cut at' in 'rule 0000 of the project\nrule 0001 of the project\nrule 0002 of the project\nrule 0003 of the project\nrule 0004 of ... the project\nrule 0096 of the project\nrule 0097 of the project\nrule 0098 of the project\nrule 0099 of the project\n'
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:89: AssertionError
+___ test_the_default_bound_is_named_and_a_project_that_sets_nothing_gets_it ____
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_the_default_bound_is_name0')
+
+    def test_the_default_bound_is_named_and_a_project_that_sets_nothing_gets_it(tmp_path):
+        root = _project(tmp_path)
+>       assert G.DEFAULT_CLAUDE_MD_CHARS == 30_000
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.commands.go' has no attribute 'DEFAULT_CLAUDE_MD_CHARS'. Did you mean: 'DEFAULT_HANDOFF_CHARS'?
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:42: AttributeError
+__ test_a_claude_md_over_the_bound_is_cut_at_a_line_end_with_the_pointer_line __
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_a_claude_md_over_the_boun0')
+
+    def test_a_claude_md_over_the_bound_is_cut_at_a_line_end_with_the_pointer_line(tmp_path):
+        root = _project(tmp_path, claude_md_chars=500)
+        path = _claude_md(root, 100)
+        text = G.assemble_go_context(project_dir=str(root), brief=True, in_claude_code=False)
+        context = _context(text)
+>       assert "rule 0000 of the project" in context and "rule 0099 of the project" not in context
+E       AssertionError: assert ('rule 0000 of the project' in 'rule 0000 of the project\nrule 0001 of the project\nrule 0002 of the project\nrule 0003 of the project\nrule 0004 of ... the project\nrule 0096 of the project\nrule 0097 of the project\nrule 0098 of the project\nrule 0099 of the project\n' and 'rule 0099 of the project' not in 'rule 0000 o...he project\n'
+E         
+E         'rule 0099 of the project' is contained here:
+E           e project
+E           rule 0099 of the project)
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:59: AssertionError
+__________________ test_the_claude_md_listing_prints_it_whole __________________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_the_claude_md_listing_pri0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x14c6647a0>
+
+    def test_the_claude_md_listing_prints_it_whole(tmp_path, monkeypatch):
+        root = _project(tmp_path, claude_md_chars=500)
+        path = _claude_md(root, 100)
+        monkeypatch.chdir(root)
+        result = CliRunner().invoke(main, ["go", "--listing", "claude_md"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Error: no listing 'claude_md'; the listings: blocked_by_dispatcher, chains, commands, handoff, handoff_reconciliation, incomplete_provenance, last_dispatch, last_pass_refusals, next_ready, open_huddles, open_issues, open_tasks, prior_art_notes, prior_art_unanswered, stale_artifacts, waits_on_other_projects
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/Users/brock/GitHub/seldon/.claude/worktrees/eager-foraging-island/tests/test_sel269_the_brief_bounds_the_project_claude_md.py:73: AssertionError
+____________ test_the_claude_md_listing_without_a_claude_md_says_so ____________
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_the_claude_md_listing_wit0')
+
+    def test_the_claude_md_listing_without_a_claude_md_says_so(tmp_path):
+        root = _project(tmp_path)
+>       assert G.listing_text(str(root), "claude_md") == "*No CLAUDE.md found in project directory.*"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sel269_the_brief_bounds_the_project_claude_md.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project_dir = '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-8k9y10y8/basetemp/test_the_claude_md_listing_wit0'
+key = 'claude_md', handoff_path = None, offset = 0, limit = None
+
+    def listing_text(project_dir: str, key: str, handoff_path: Optional[str] = None, offset: int = 0,
+                     limit: Optional[int] = None) -> str:
+        """`seldon go --listing <key>`: every line of one listing, unbounded (SEL-253), the command each `N more:` line
+        names; `handoff` is the whole handoff the brief cut (the named one, else the newest). A listing the project has
+        no lines in prints a line saying so.
+    
+        `offset` and `limit` page it by line, for a listing larger than one tool result (factory's `last_dispatch` was
+        148,042 characters whole): a page that stops short of the end says the command for the next page.
+    
+        Raises:
+            KeyError: `key` names no listing.
+            ValueError: `offset` is negative or `limit` is not positive.
+        """
+        if offset < 0 or (limit is not None and limit < 1):
+            raise ValueError(f"offset must be 0 or more and limit 1 or more (got offset={offset}, limit={limit})")
+        if key == COMMANDS_LISTING:
+            rows = _available_commands_section().splitlines()
+        else:
+            project_dir = _resolve_project_dir(project_dir)
+            if key == HANDOFF_LISTING:
+                text = _read_handoff(project_dir, handoff_path)
+                if text is None:
+                    return "*No handoffs found.*"
+                rows = text.splitlines()
+            elif key not in DEFAULT_LISTING_BOUNDS or key in ROW_BOUNDS:
+>               raise KeyError(key)
+E               KeyError: 'claude_md'
+
+seldon/commands/go.py:1615: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_a_bad_bound_is_said_in_the_brief_and_never_raised
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_the_mcp_tool_no_longer_says_the_claude_md_is_printed_whole
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_the_mcp_dict_path_is_bounded_the_same_way
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_the_default_bound_is_named_and_a_project_that_sets_nothing_gets_it
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_a_claude_md_over_the_bound_is_cut_at_a_line_end_with_the_pointer_line
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_the_claude_md_listing_prints_it_whole
+FAILED tests/test_sel269_the_brief_bounds_the_project_claude_md.py::test_the_claude_md_listing_without_a_claude_md_says_so
+7 failed, 2 passed in 3.44s

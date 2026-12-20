@@ -387,9 +387,10 @@ def seldon_go(project_dir: str = ".", brief: bool = False, portfolio: bool = Fal
             is used if set and contains a valid seldon.yaml.
         brief: If True, leave out the system CLAUDE.md (engineering standards)
             and print one line in place of the Available Seldon Commands
-            reference (`listing="commands"` returns it). The project CLAUDE.md
-            and the latest handoff are printed whole either way, and the
-            listings are bounded either way.
+            reference (`listing="commands"` returns it). Either way the project
+            CLAUDE.md is cut at `go.claude_md_chars` (`listing="claude_md"`
+            returns it whole; SEL-269), the latest handoff at `go.handoff_chars`
+            (`listing="handoff"`), and the listings at their bounds.
         portfolio: If True, read every repository the project's
             `portfolio.repositories` lists (AD-038-R32): one row each, then detail
             for those with something wrong. With `brief`, the portfolio brief alone.
