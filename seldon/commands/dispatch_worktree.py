@@ -2413,6 +2413,34 @@ def foreign_spec_block(driver, database, wt: Path, tip: str, base: str, own_rel:
     return {"reason": FOREIGN_SPEC_MODIFIED, "files": found["files"], "detail": {"tasks": found["tasks"]}}
 
 
+#: SEL-271: the merge record's reason when the round's read of its own task, under the pass lease just before the
+#: fast-forward, finds the task terminal (or cannot read it), so the branch does not land.
+TASK_TERMINAL_BEFORE_FAST_FORWARD = "task_terminal_before_fast_forward"
+
+
+def _terminal_before_fast_forward(driver, database, task_id: str, attempt: int) -> dict | None:
+    """SEL-271 (filing 62d97b3a): the task's state, read at the moment of the fast-forward, and None when it may merge.
+
+    A state in `TERMINAL_TASK_STATES` is routed as the finish rule routes one read at the finish (`finish_rule`
+    cascade step 3: `session_failed`, `task_terminal: <state>`), so a task ended on his word after the finish's read
+    never lands. A graph that cannot be read is `database_unavailable`, as the finish's own unreadable read is: the
+    round does not land work whose state it cannot see. Every other state (`in_progress`, `blocked`, `completed`)
+    merges as before."""
+    try:
+        state = S._state_of(driver, database, task_id)
+    except S.DATABASE_UNAVAILABLE as exc:
+        said = str(exc).splitlines()[0][:200] if str(exc) else ""
+        return {"outcome": FR.DATABASE_UNAVAILABLE, "state": None,
+                "database_error": f"{type(exc).__name__}: {said}",
+                "merge": {"reason": TASK_TERMINAL_BEFORE_FAST_FORWARD, "files": [], "task_state": None,
+                          "attempt": attempt}}
+    if state not in S.QS.TERMINAL_TASK_STATES:
+        return None
+    return {"outcome": FR.SESSION_FAILED, "state": state, "record": {"task_terminal": state},
+            "merge": {"reason": TASK_TERMINAL_BEFORE_FAST_FORWARD, "files": [], "task_state": state,
+                      "attempt": attempt}}
+
+
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
            name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False) -> None:
     """Decision 3: rebase onto main, re-gate if main changed the write set, check the union
@@ -2760,6 +2788,22 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if D.current_branch(project_dir) != cfg["branch"]:
                 last = ("primary_wrong_branch", [], {"attempts": attempt})
                 continue
+            # SEL-271 (filing 62d97b3a; AD-037-R16): the task's own state, read under the pass lease immediately before
+            # the fast-forward. The finish read it once, before this round's gate, which can run for many minutes;
+            # SEL-041 was superseded on his word inside that window and stayed off main only because its gate timed
+            # out. Check and use as one step under the lock (CWE-367's remedy for a time-of-check to time-of-use race).
+            refused = _terminal_before_fast_forward(driver, database, finish["task_id"], attempt)
+            if refused is not None:
+                release_store()
+                flush_deduped()
+                if refused["outcome"] == FR.DATABASE_UNAVAILABLE:
+                    return _finish_unreadable(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                              {**finish, "failure": "database_unavailable",
+                                               "database_error": refused["database_error"],
+                                               "merge": refused["merge"]}, name)
+                return _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                        {**finish, "graph_state_observed": refused["state"],
+                                         **refused["record"]}, name, refused["outcome"], merge=refused["merge"])
             ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)
             release_store()
             if ff.returncode != 0:

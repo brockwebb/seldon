@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.4, pytest-9.0.2, pluggy-1.6.0 -- /opt/anaconda3/bin/python
+Using --randomly-seed=2184632601
+SEL-172 child-tree sensor: on (installed seldon /Users/brock/GitHub/seldon, tree /Users/brock/GitHub/seldon/.claude/worktrees/woolly-brewing-stroustrup)
+rootdir: /Users/brock/GitHub/seldon/.claude/worktrees/woolly-brewing-stroustrup
+configfile: pyproject.toml
+plugins: randomly-3.16.0, httpx-0.36.0, anyio-4.9.0, xdist-3.8.0, Faker-40.4.0, asyncio-1.3.0, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 24 items
+
+tests/test_sel042_stopped_session_never_merges.py::test_a_hard_stopped_session_is_blocked_with_the_stops_reason_and_never_merged PASSED [  4%]
+tests/test_sel042_stopped_session_never_merges.py::test_the_hazbrief_stop_gates_passed_with_no_check_run_and_are_not_evidence[HB-197] PASSED [  8%]
+tests/test_sel042_stopped_session_never_merges.py::test_a_branch_whose_rebase_restores_reconciled_lines_merges_in_one_attempt PASSED [ 12%]
+tests/test_sel042_stopped_session_never_merges.py::test_a_branch_with_no_gate_evidence_in_a_project_with_no_gate_is_ungated PASSED [ 16%]
+tests/test_sel042_stopped_session_never_merges.py::test_both_hazbrief_runs_used_more_than_their_allowance_so_the_disk_stop_stands[HB-198] PASSED [ 20%]
+tests/test_sel042_stopped_session_never_merges.py::test_a_run_inside_its_allowance_is_not_stopped_for_its_own_disk PASSED [ 25%]
+tests/test_sel042_stopped_session_never_merges.py::test_both_hazbrief_runs_used_more_than_their_allowance_so_the_disk_stop_stands[HB-197] PASSED [ 29%]
+tests/test_sel042_stopped_session_never_merges.py::test_a_normal_green_finish_merges_on_the_rounds_own_gate PASSED [ 33%]
+tests/test_sel042_stopped_session_never_merges.py::test_each_evidence_counts_in_its_order PASSED [ 37%]
+tests/test_sel042_stopped_session_never_merges.py::test_the_hazbrief_stop_gates_passed_with_no_check_run_and_are_not_evidence[HB-198] PASSED [ 41%]
+tests/test_sel042_stopped_session_never_merges.py::test_the_rounds_own_gate_red_keeps_the_branch_off_main PASSED [ 45%]
+tests/test_sel034_terminal_task_stops_session.py::test_the_stop_gate_lets_a_terminal_tasks_session_end_without_running_checks PASSED [ 50%]
+tests/test_sel034_terminal_task_stops_session.py::test_superseded_rejected_and_verified_by_another_hand_also_halt PASSED [ 54%]
+tests/test_sel034_terminal_task_stops_session.py::test_a_withdrawn_tasks_session_is_refused_at_its_next_call_and_ended PASSED [ 58%]
+tests/test_sel034_terminal_task_stops_session.py::test_the_signal_is_written_once_and_never_after_the_finish PASSED [ 62%]
+tests/test_sel034_terminal_task_stops_session.py::test_the_withdrawal_answers_the_task_terminal_stop_when_one_is_written PASSED [ 66%]
+tests/test_sel034_terminal_task_stops_session.py::test_the_holders_inspection_writes_the_stop_and_reaps_a_live_session PASSED [ 70%]
+tests/test_sel034_terminal_task_stops_session.py::test_seldon_task_withdraw_on_an_in_progress_task_signals_the_dispatcher PASSED [ 75%]
+tests/test_sel034_terminal_task_stops_session.py::test_the_session_withdrawing_its_own_task_is_not_halted_by_its_own_act PASSED [ 79%]
+tests/test_sel034_terminal_task_stops_session.py::test_a_non_terminal_move_does_not_halt PASSED [ 83%]
+tests/test_a_task_made_terminal_before_its_fast_forward_does_not_merge.py::test_a_task_ended_while_its_merge_gate_runs_is_not_merged[withdrawn] PASSED [ 87%]
+tests/test_a_task_made_terminal_before_its_fast_forward_does_not_merge.py::test_a_state_that_cannot_be_read_at_the_fast_forward_does_not_merge PASSED [ 91%]
+tests/test_a_task_made_terminal_before_its_fast_forward_does_not_merge.py::test_a_task_still_in_progress_at_the_fast_forward_merges_as_before PASSED [ 95%]
+tests/test_a_task_made_terminal_before_its_fast_forward_does_not_merge.py::test_a_task_ended_while_its_merge_gate_runs_is_not_merged[superseded] PASSED [100%]
+
+======================== 24 passed in 86.79s (0:01:26) =========================
