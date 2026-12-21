@@ -23,7 +23,9 @@ Three things happen here, in this order:
 """
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -225,11 +227,125 @@ def handoff_boundary(path: Path) -> datetime:
     return declared
 
 
-def handoff_files(project_dir: Path) -> list[Path]:
-    """Return handoff files newest-first by declared session date, then mtime.
+@dataclass(frozen=True)
+class HandoffCommitTimes:
+    """When each handoff in one directory was added to the record (SEL-270).
 
-    Dotfiles are excluded so filesystem debris (`.DS_Store`) can never be read
-    as a session boundary.
+    Attributes:
+        times: `{file name: epoch seconds of the commit that added it}`, or None when git could not be read (the
+            directory is outside any repository, or `git` failed or is absent). A name missing from a dict that is
+            present is a handoff not yet committed.
+        problem: Why `times` is None, in words, or None when git was read.
+    """
+
+    times: Optional[dict[str, int]]
+    problem: Optional[str] = None
+
+
+def handoff_commit_times(directory: Path) -> HandoffCommitTimes:
+    """Read the time of the commit that added each file in a handoffs directory, in ONE `git log` call (SEL-270).
+
+    Git keeps no modification time (Git FAQ, "Why isn't Git preserving modification time on files?"): a checkout
+    stamps every file when it writes it, so mtime orders two handoffs of one date by which checkout reads them. The
+    record's own time for a committed file is the commit that added it. `--no-renames` makes a renamed file count as
+    added under its new name; `--relative` gives names relative to the directory; the log is newest first, so a name
+    added, removed and added again keeps its latest addition. Never raises: `seldon go` must render.
+
+    Args:
+        directory: The `handoffs/` directory.
+
+    Returns:
+        The times, or None times with the reason git could not be read.
+    """
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(directory), "log", "--no-renames", "--diff-filter=A", "--format=%x00%ct",
+             "--name-only", "--relative", "--", "."],
+            capture_output=True, text=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+    except OSError as exc:
+        return HandoffCommitTimes(None, f"git could not run ({type(exc).__name__}: {exc})")
+    if r.returncode != 0:
+        detail = r.stderr.strip().splitlines()[0][:200] if r.stderr.strip() else f"exit {r.returncode}"
+        return HandoffCommitTimes(None, f"git log failed in {directory}: {detail}")
+    times: dict[str, int] = {}
+    when: Optional[int] = None
+    for line in r.stdout.split("\n"):
+        if line.startswith("\x00"):
+            when = int(line[1:])
+        elif line and when is not None and "/" not in line:
+            times.setdefault(line, when)
+    return HandoffCommitTimes(times)
+
+
+def handoff_sort_key(path: Path, times: Optional[dict[str, int]]) -> tuple[str, int, float, str]:
+    """The recency key of one handoff: `(date, committed-or-not, time, name)`; larger is newer (AD-028, SEL-270).
+
+    The date in the file name is first (AD-028): a handoff is about a session. Within a date, a handoff not yet
+    committed (being written now, in this checkout) ranks above every committed one, and committed ones order by the
+    commit that added each. Without a record (`times` None), mtime breaks the tie, as before SEL-270. The name is
+    last so the order is total. A file with no date prefix takes the date of its time.
+
+    Args:
+        path: Handoff file.
+        times: From :func:`handoff_commit_times`, or None when git could not be read.
+
+    Raises:
+        OSError: If the file's metadata cannot be read.
+    """
+    committed = times.get(path.name) if times is not None else None
+    if committed is not None:
+        tier, when = 0, float(committed)
+    else:
+        tier, when = (1 if times is not None else 0), path.stat().st_mtime
+    match = _HANDOFF_DATE_PREFIX_RE.match(path.name)
+    date_str = match.group(1) if match else datetime.fromtimestamp(when, tz=timezone.utc).strftime("%Y-%m-%d")
+    return (date_str, tier, when, path.name)
+
+
+@dataclass(frozen=True)
+class HandoffOrder:
+    """The handoffs of a project, newest first, and why mtime decided a tie when it did (SEL-270).
+
+    Attributes:
+        files: Handoff paths, most recent first.
+        problem: Set only when git could not be read AND two handoffs share a date, so mtime decided between them.
+    """
+
+    files: list[Path]
+    problem: Optional[str] = None
+
+
+def handoff_order(project_dir: Path) -> HandoffOrder:
+    """Order a project's handoffs newest first: the one reader `handoff_files` and `seldon go` share (SEL-270).
+
+    Dotfiles are excluded so filesystem debris (`.DS_Store`) can never be read as a session boundary.
+
+    Args:
+        project_dir: Project root.
+
+    Returns:
+        The order, empty when the directory is absent.
+    """
+    directory = Path(project_dir) / HANDOFFS_DIR
+    if not directory.is_dir():
+        return HandoffOrder([])
+    candidates = [f for f in directory.iterdir() if f.is_file() and not f.name.startswith(".")]
+    if not candidates:
+        return HandoffOrder([])
+    record = handoff_commit_times(directory)
+    files = sorted(candidates, key=lambda p: handoff_sort_key(p, record.times), reverse=True)
+    problem = None
+    if record.times is None:
+        dates = [handoff_sort_key(p, None)[0] for p in files]
+        if len(dates) != len(set(dates)):
+            problem = (f"handoffs of one date ordered by file mtime, which a checkout sets, because "
+                       f"{record.problem}")
+    return HandoffOrder(files, problem)
+
+
+def handoff_files(project_dir: Path) -> list[Path]:
+    """Return handoff files newest-first: date in the name, then the commit that added each (SEL-270).
 
     Args:
         project_dir: Project root.
@@ -237,24 +353,7 @@ def handoff_files(project_dir: Path) -> list[Path]:
     Returns:
         Handoff paths, most recent first. Empty when the directory is absent.
     """
-    directory = Path(project_dir) / HANDOFFS_DIR
-    if not directory.is_dir():
-        return []
-    candidates = [
-        f for f in directory.iterdir() if f.is_file() and not f.name.startswith(".")
-    ]
-
-    def key(path: Path) -> tuple[str, float]:
-        mtime = path.stat().st_mtime
-        match = _HANDOFF_DATE_PREFIX_RE.match(path.name)
-        date_str = (
-            match.group(1)
-            if match
-            else datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d")
-        )
-        return (date_str, mtime)
-
-    return sorted(candidates, key=key, reverse=True)
+    return handoff_order(project_dir).files
 
 
 def latest_labnotebook_time(driver, database: str) -> Optional[datetime]:
@@ -1151,7 +1250,10 @@ def build_handoff(
     paths, reason = registered_cc_tasks(events, driver, database)
     dispatch = dispatch_block(paths, reason)
 
-    existing = handoff_files(project_dir)
+    order = handoff_order(project_dir)
+    if order.problem:
+        warnings.append(f"WARNING: {order.problem} (SEL-270).")
+    existing = order.files
     prior = f"{HANDOFFS_DIR}/{existing[0].name}" if existing else None
 
     date = end.strftime("%Y-%m-%d")

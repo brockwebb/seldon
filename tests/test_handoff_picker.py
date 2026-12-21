@@ -8,8 +8,10 @@ winner. Observed live in ai-readiness-kg/handoffs/ on 2026-09-02, where
 `2026-09-02_post_burn_reconciliation_and_g1_prior_art.md` (17:46) because
 "sensor" > "post_burn" alphabetically.
 
-`handoffs/` is gitignored in every Seldon project, so every fixture here is
-built in a tmp_path.
+Every fixture here is built in a tmp_path with no commit adding its handoffs,
+so file mtime is the tie-break these cases pin: the fallback when git cannot be
+read. Where the record exists, the commit that added each handoff decides a
+tie instead (SEL-270): tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py.
 """
 from __future__ import annotations
 

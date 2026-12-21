@@ -1,0 +1,20 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py _
+ImportError while importing test module '/Users/brock/GitHub/seldon/.claude/worktrees/glittery-mapping-cake/tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py:19: in <module>
+    from seldon.core.handoff import handoff_commit_times, handoff_files, handoff_order
+E   ImportError: cannot import name 'handoff_commit_times' from 'seldon.core.handoff' (/Users/brock/GitHub/seldon/.claude/worktrees/glittery-mapping-cake/seldon/core/handoff.py)
+=========================== short test summary info ============================
+ERROR tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.05s
+committed first: 2026-12-17_FCT-28_with_additions_waits_on_three_edits.md
+committed second (should open): 2026-12-17_FCT-28_draft_v2_waits_on_his_review.md
+handoff_files[0]: 2026-12-17_FCT-28_with_additions_waits_on_three_edits.md  -> FAIL
+_find_latest_handoff: 2026-12-17_FCT-28_with_additions_waits_on_three_edits.md  -> FAIL

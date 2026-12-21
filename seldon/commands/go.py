@@ -349,72 +349,52 @@ def _project_context(project_dir: str, bounds: ListingBounds) -> str:
     return bounds.cut_claude_md(text, _project_claude_md_path(project_dir))
 
 
-# Handoff filenames carry the session date as a `YYYY-MM-DD` prefix, followed by
-# a separator and a free-form slug (project convention: `YYYY-MM-DD_<slug>.md`).
-# Only the date is ordering-bearing; the slug is not. The negative lookahead
-# accepts any separator (`_`, `-`, `.`, end of name) while refusing to read a
-# date out of a longer digit run such as `20260902_x.md`.
-_HANDOFF_DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?!\d)")
+def _handoff_sort_key(path: Path, times: Optional[dict] = None) -> tuple:
+    """The recency key of one handoff: :func:`seldon.core.handoff.handoff_sort_key`, one key for both readers (SEL-270).
 
-
-def _handoff_sort_key(path: Path) -> tuple[str, float]:
-    """Return the recency sort key for one handoff file: ``(date, mtime)``.
-
-    The session date in the filename prefix is authoritative, because a handoff
-    is *about* a session and may be written, corrected, or copied at any later
-    wall-clock time. Modification time only breaks ties within a date.
-
-    A plain descending sort on the whole filename — the previous behaviour — is
-    wrong because the slug after the date participates in the comparison. Two
-    handoffs written on the same day are then ordered alphabetically by subject,
-    which is unrelated to recency.
-
-    A file with no `YYYY-MM-DD` prefix has no declared session date, so its
-    modification date stands in for one and it competes on mtime alone.
+    The date in the file name first (AD-028), then the commit that added each handoff, a handoff not yet committed
+    above every committed one of its date, and file mtime only when git cannot be read. A plain descending sort on the
+    whole file name (before 2026-09-03) let the slug decide between two handoffs of one day; mtime (until SEL-270)
+    let the checkout decide, because git keeps no modification time.
 
     Args:
         path: Handoff file to key.
-
-    Returns:
-        ``(date_str, mtime_epoch_seconds)``. Larger sorts later, so the most
-        recent handoff is the maximum.
+        times: `{name: commit time}` from :func:`seldon.core.handoff.handoff_commit_times`, or None for mtime.
 
     Raises:
         OSError: If the file's metadata cannot be read.
     """
-    mtime = path.stat().st_mtime
-    match = _HANDOFF_DATE_PREFIX_RE.match(path.name)
-    if match:
-        date_str = match.group(1)
-    else:
-        date_str = datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d")
-    return (date_str, mtime)
+    from seldon.core.handoff import handoff_sort_key
+
+    return handoff_sort_key(path, times)
 
 
 def _find_latest_handoff(project_dir: str) -> Optional[Path]:
     """Return the path of the most recent handoff file, or None if there is none.
 
-    Recency is decided by :func:`_handoff_sort_key`. Dotfiles are ignored so
-    filesystem debris (`.DS_Store`) can never be served as a handoff.
+    The order is :func:`seldon.core.handoff.handoff_order`, the one `seldon handoff` reads, so the two cannot
+    disagree (SEL-270). Dotfiles are ignored so filesystem debris (`.DS_Store`) can never be served as a handoff.
 
     Args:
         project_dir: Project root containing a `handoffs/` directory.
 
     Returns:
-        Path of the most recent handoff, or None if the directory is absent or
-        holds no candidate files.
+        Path of the most recent handoff, or None if the directory is absent or holds no candidate files.
     """
-    handoffs_dir = Path(project_dir) / "handoffs"
-    if not handoffs_dir.is_dir():
-        return None
-    candidates = [
-        f
-        for f in handoffs_dir.iterdir()
-        if f.is_file() and not f.name.startswith(".")
-    ]
-    if not candidates:
-        return None
-    return max(candidates, key=_handoff_sort_key)
+    from seldon.core.handoff import handoff_order
+
+    files = handoff_order(Path(project_dir)).files
+    return files[0] if files else None
+
+
+def _handoff_order_note(project_dir: str, handoff_path: Optional[str]) -> str:
+    """The line said under the Latest Handoff when mtime, not the record, chose it (SEL-270), else ''."""
+    if handoff_path is not None:
+        return ""
+    from seldon.core.handoff import handoff_order
+
+    problem = handoff_order(Path(project_dir)).problem
+    return f"\n\n**⚠ handoff order:** {problem}." if problem else ""
 
 
 def _read_latest_handoff(project_dir: str) -> Optional[str]:
@@ -1546,6 +1526,7 @@ def assemble_go_context(
     else:
         handoff_section = (f"## Latest Handoff\n\n"
                            f"{bounds.cut_handoff(handoff, _handoff_source(project_dir, handoff_path))}")
+        handoff_section += _handoff_order_note(project_dir, handoff_path)
         reconciliation = _get_handoff_reconciliation(project_dir, handoff, bounds)
         if reconciliation:
             handoff_section += f"\n\n{reconciliation}"
@@ -1719,6 +1700,7 @@ def assemble_go_context_as_dict(
         latest_handoff = "*No handoffs found.*"
     else:
         latest_handoff = bounds.cut_handoff(handoff, _handoff_source(project_dir, handoff_path))
+        latest_handoff += _handoff_order_note(project_dir, handoff_path)
 
     # Project State
     project_state = _get_project_state_section(project_dir, bounds)
