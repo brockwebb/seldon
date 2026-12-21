@@ -73,6 +73,11 @@ mtime; in a git checkout it is expected to be zero.
   are unchanged.
 - No `git` timeout: no other seldon git helper sets one (`seldon/core/worktree.py`, `recall.py`), and
   `GIT_TERMINAL_PROMPT=0` stops the one way a local `git log` waits.
+- ADDENDUM 01 (`..._ADDENDUM_01_remove_the_unused_re_import_from_go_py.md`): the merge gate was red on
+  `test_sel081_no_pyflakes_message_in_the_package` because moving `_HANDOFF_DATE_PREFIX_RE` left `import re` unused in
+  `seldon/commands/go.py`. This session cherry-picked `ebdbf174` onto `worktree-wild-frolicking-jellyfish` and deleted
+  that import (no `re.` use remained); pyflakes is clean and the sel081, picker and SEL-270 tests pass, 48 of 48
+  (`docs/evidence/handoff_commit_order/green_after_addendum_01.txt`).
 
 ## For factory
 

@@ -1,0 +1,11 @@
+SEL-270 ADDENDUM 01, step 0.3: run 2026-12-21 on branch worktree-wild-frolicking-jellyfish after
+cherry-picking ebdbf174 and deleting `import re` from seldon/commands/go.py.
+
+$ grep -nE "\bre\.|^import re" seldon/commands/go.py   (before the delete)
+5:import re
+
+$ /opt/anaconda3/bin/python -m pyflakes seldon/commands/go.py seldon/core/handoff.py
+(no output; exit 0)
+
+$ /opt/anaconda3/bin/python -m pytest tests/test_sel081_store_lock_and_reconcile.py tests/test_handoff_picker.py tests/test_handoffs_of_one_date_are_ordered_by_the_commit_that_added_each.py -q
+48 passed in 16.60s
