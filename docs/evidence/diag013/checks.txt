@@ -1,0 +1,12 @@
+run at 2026-12-22T04:26:48Z on commit 21851452
+--- check 1
+cc_tasks/2026-12-22_DIAG-013_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md
+EXIT 0
+--- check 2
+EXIT 0
+--- check 3
+verify-diag /Users/brock/GitHub/seldon/.claude/worktrees/dynamic-skipping-nautilus/cc_tasks/2026-12-22_DIAG-013_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md: 2 new task(s): OK
+  factory: cc_tasks/2026-12-22_FAC-530_a_task_held_by_its_open_premise_false_issue_is_not_queue_work_that_cou.md (400k tokens)
+  factory: cc_tasks/2026-12-22_FAC-531_a_queue_at_rest_on_dated_waits_is_not_an_idle_slot_in_the_count_so_new.md (400k tokens)
+spec-edits /Users/brock/GitHub/seldon/.claude/worktrees/dynamic-skipping-nautilus against main: 1 cc_tasks/ file(s) changed: OK
+EXIT 0
