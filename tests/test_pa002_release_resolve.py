@@ -272,7 +272,10 @@ def _served_fixture_release(tmp: Path):
     The steps are the ones the library's release takes, at fixture size:
 
     1. the graph's config and empty manifest rendered by `squiddy init`'s renderers (`render_config`,
-       `render_manifest`; `write_graph` itself also generates LinkML artifacts, which the index never reads);
+       `render_manifest`), and the generated JSON Schema, written by hand. The index reads that file to learn
+       whether the graph declares a `Supersedes` edge (squiddy SQ-247, SQ-253) and refuses a graph without it. The
+       kit's own generator (`write_graph`) needs LinkML, which the interpreter seldon's gate runs in does not hold,
+       so the fixture writes one `$defs` entry for each class the spec declares, and no `Supersedes` (SEL-272);
     2. three manifest entries in the graph's in-graph stage, two with texts, and an `index:` block;
     3. a git repository, and the release: an export file and its register row, committed (what the release's
        export stages leave for `release_commit` to find);
@@ -300,6 +303,10 @@ def _served_fixture_release(tmp: Path):
     man_path.parent.mkdir(parents=True, exist_ok=True)
     man_path.write_text(ini.render_manifest(spec, rendered), encoding="utf-8")
     graph = load_graph(root)
+    nodes, edges = ini.declared_classes(spec)
+    graph.generated_json_schema.parent.mkdir(parents=True, exist_ok=True)
+    graph.generated_json_schema.write_text(
+        json.dumps({"$defs": {c: {"type": "object"} for c in [*nodes, *edges]}}, indent=1), encoding="utf-8")
     stage = ix.in_graph_stage(graph)
 
     man = yaml.safe_load(man_path.read_text(encoding="utf-8"))

@@ -1,0 +1,11 @@
+date: 2026-12-22T13:29:29Z
+seldon: 03ac00c68c4e3ab57f9c184cac79a28a44c46129
+squiddy: 9caae4df28934a33e7a844a18f9251cd8982e6e3
+python: /opt/anaconda3/bin/python
+command: gate_command with tests/test_pa002_release_resolve.py for tests/
+bringing up nodes...
+bringing up nodes...
+
+.s.........                                                              [100%]
+10 passed, 1 skipped in 8.74s
+EXIT 0

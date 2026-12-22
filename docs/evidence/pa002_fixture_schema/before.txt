@@ -1,0 +1,104 @@
+date: 2026-12-22T13:29:01Z
+seldon: 03ac00c68c4e3ab57f9c184cac79a28a44c46129
+squiddy: 9caae4df28934a33e7a844a18f9251cd8982e6e3
+python: /opt/anaconda3/bin/python
+command: gate_command with tests/test_pa002_release_resolve.py for tests/
+bringing up nodes...
+bringing up nodes...
+
+sF.........                                                              [100%]
+=================================== FAILURES ===================================
+________ test_rebuilding_the_served_release_reproduces_the_served_index ________
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+graph = Graph(root=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-g...'identity': {'prefix': 'pa002fixture', 'registers_slice': True, 'consumes_bridges': True, 'currency_sweep': 'weekly'}})
+cls = 'Supersedes'
+
+    def generated_class_description(graph, cls: str) -> str | None:
+        """One class's description from the graph's committed JSON Schema (`generated_json_schema`), None when the schema
+        has no such class. For a READ path, which must not need the schema toolchain (SQ-253, filing f5390bd2): seldon runs
+        `search` in an interpreter that holds squiddy with `--no-deps` and has no `linkml_runtime`. The generator writes
+        each class's description as `schema_edge_descriptions` reads it (compared over nine graphs,
+        `docs/evidence/sq253/declared_edge_agreement.txt`). A missing or unreadable file is refused, never "not declared"."""
+        p = graph.generated_json_schema
+        try:
+>           defs = json.loads(p.read_text(encoding="utf-8"))["$defs"]
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../squiddy/squiddy/conformance.py:1432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/anaconda3/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0/library/schema/generated/pa002fixture.schema.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0/library/schema/generated/pa002fixture.schema.json'
+
+/opt/anaconda3/lib/python3.12/pathlib.py:1013: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0')
+
+    def test_rebuilding_the_served_release_reproduces_the_served_index(tmp_path):
+        """The rebuild path, run on the release the index serves, yields the served index's rows and dense shard set
+        byte for byte: the rebuild rule (manifest as committed with the release; the library's append-only corpus rows
+        and keyed shards) reproduces the instrument, so a rebuilt OLDER release is the index its receipts ran on. The
+        library is a fixture the kit builds in `tmp_path` (SEL-050), so the outcome is this tree's code and the
+        installed kit's, not the state of squiddy's live library."""
+        # SEL-063 (REVIEW-001 F-33): squiddy is the gate's premise; without it this fails rather than skips.
+        from tests.squiddy_premise import require
+        require("squiddy.index")
+>       graph, served = _served_fixture_release(tmp_path)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pa002_release_resolve.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pa002_release_resolve.py:337: in _served_fixture_release
+    served = ix.build(graph, encoder=_stub_encoder, read_pages=_read_pages, release=export, repo=root,
+../../../../squiddy/squiddy/index.py:2016: in build
+    currency = currency_record(graph, manifest, stage, mode, release)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../squiddy/squiddy/index.py:522: in currency_record
+    "blocks": currency_blocks(manifest, stage, supersedes=supersedes_pairs(graph, release),
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../squiddy/squiddy/index.py:503: in supersedes_pairs
+    desc = cf.generated_class_description(graph, SUPERSEDES_EDGE)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+graph = Graph(root=PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-g...'identity': {'prefix': 'pa002fixture', 'registers_slice': True, 'consumes_bridges': True, 'currency_sweep': 'weekly'}})
+cls = 'Supersedes'
+
+    def generated_class_description(graph, cls: str) -> str | None:
+        """One class's description from the graph's committed JSON Schema (`generated_json_schema`), None when the schema
+        has no such class. For a READ path, which must not need the schema toolchain (SQ-253, filing f5390bd2): seldon runs
+        `search` in an interpreter that holds squiddy with `--no-deps` and has no `linkml_runtime`. The generator writes
+        each class's description as `schema_edge_descriptions` reads it (compared over nine graphs,
+        `docs/evidence/sq253/declared_edge_agreement.txt`). A missing or unreadable file is refused, never "not declared"."""
+        p = graph.generated_json_schema
+        try:
+            defs = json.loads(p.read_text(encoding="utf-8"))["$defs"]
+        except (OSError, ValueError, KeyError) as exc:
+>           raise SystemExit(f"FATAL: the graph's generated JSON Schema {p} cannot be read ({type(exc).__name__}: {exc}); "
+                             f"run `squiddy schema --graph {graph.root}`")
+E           SystemExit: FATAL: the graph's generated JSON Schema /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0/library/schema/generated/pa002fixture.schema.json cannot be read (FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0/library/schema/generated/pa002fixture.schema.json'); run `squiddy schema --graph /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-rx5lum1o/basetemp/popen-gw5/test_rebuilding_the_served_rel0/library`
+
+../../../../squiddy/squiddy/conformance.py:1434: SystemExit
+=========================== short test summary info ============================
+FAILED tests/test_pa002_release_resolve.py::test_rebuilding_the_served_release_reproduces_the_served_index
+1 failed, 9 passed, 1 skipped in 8.38s
+EXIT 1
