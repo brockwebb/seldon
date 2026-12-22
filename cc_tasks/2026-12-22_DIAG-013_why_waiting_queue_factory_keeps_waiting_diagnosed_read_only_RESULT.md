@@ -35,7 +35,8 @@ seldon's record, and each fix teaches that code one more reason. FAC-530 is the 
   other two.
 - Whether all 25 dated idle rows since 2026-12-18 had no build ready at every pass. The count's own queue rows show
   none longer than 0.168 h in that time, which fits. FAC-531's replay checks each row.
-- Whether a check-in has acted on FAC-529 yet. None had by 04:23Z; the tick's group wait was due at 04:24:40Z.
+- What the check-in did with FAC-529. The tick filed OODA-519 at 04:25:47Z, after its group wait; I did not wait to
+  read it.
 - The SFV code below is my reading of the taxonomy, not a measured one.
 
 **The one observation that would settle the rest.** After FAC-530 and FAC-531 merge, the next task in any repository
@@ -139,6 +140,9 @@ Recall used: seldon:2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_
 - Each waits for this branch to reach seldon's main, because it reads this evidence. That wait names no date, so
   factory's queue may be raised for them until this task merges. This kind is held while they are open, so no second
   diagnosis follows from it.
+- Factory's pass of 04:25Z refused both `premise_waiting` on that premise, as intended. It also recorded
+  `dispatch_fix_first_ordinary` for each: the register counts 0 failure instances in either class, below
+  `min_seen` 2, so neither launches ahead of other work. They take their place in the ordinary order.
 - Nothing was filed in seldon. seldon's hold is its stated rule and its pass record already names it (`c13`).
 
 ## For the next check-in
@@ -151,9 +155,9 @@ Recall used: seldon:2026-12-16_DIAG-012_why_waiting_queue_factory_keeps_waiting_
 
 ## Checks
 
-- `sh -c "ls cc_tasks/*DIAG-013_*_RESULT.md"`, the changed-paths check and `coordinator_tick.py verify-diag`: run
-  after the commit that first held this file; their output is in `docs/evidence/diag013/checks.txt`, added after
-  that run with this sentence unchanged.
+- `sh -c "ls cc_tasks/*DIAG-013_*_RESULT.md"`, the changed-paths check and `coordinator_tick.py verify-diag`: each
+  exit 0 at 04:26:07Z on the commit that first held this file (2a18a25c). They were run again on the commit that
+  last changed this file; that output is `docs/evidence/diag013/checks.txt`, committed alone after the run.
 - No test suite was run: the branch holds no code seldon runs, only this file and `docs/evidence/diag013/`.
 - FAC-146's page was read in sections 2 to 7, after the evidence was gathered and before this file was committed,
   not first as the task asks. Its section 5 rule (three fixes, then question the design) is why the pattern behind
