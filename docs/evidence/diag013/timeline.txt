@@ -1,0 +1,89 @@
+2026-12-22T02:25:07Z filing_look_listed     desktop     eefa5fde   
+2026-12-22T02:29:34Z artifact_state_changed dispatcher  eefa5fde   from_state=proposed | to_state=accepted
+2026-12-22T02:29:34Z artifact_updated       dispatcher  eefa5fde   
+2026-12-22T02:29:34Z artifact_state_changed dispatcher  eefa5fde   from_state=accepted | to_state=in_progress
+2026-12-22T02:29:55Z dispatch_launched      dispatcher  eefa5fde   
+2026-12-22T02:30:02Z session_identity       dispatcher  eefa5fde   
+2026-12-22T02:30:06Z dispatch_worktree_named dispatcher  eefa5fde   
+2026-12-22T02:34:11Z part_complete          cc          eefa5fde   
+2026-12-22T02:40:14Z part_complete          cc          eefa5fde   
+2026-12-22T02:40:33Z stop_gate              cc          eefa5fde   
+2026-12-22T02:40:35Z milestone              dispatcher  eefa5fde   
+2026-12-22T02:40:35Z milestone              dispatcher  eefa5fde   
+2026-12-22T02:40:35Z recall_pushed          dispatcher  eefa5fde   
+2026-12-22T02:55:43Z gate_run               dispatcher  eefa5fde   reason=requested: --full | outcome=fail | commit=b332429277c5bfc1c1bacda5b8c03222c5467a50
+2026-12-22T02:55:45Z dispatch_finished      dispatcher  eefa5fde   outcome=merge_blocked
+2026-12-22T02:55:45Z artifact_updated       dispatcher  eefa5fde   
+2026-12-22T02:55:45Z artifact_state_changed dispatcher  eefa5fde   from_state=in_progress | to_state=blocked
+2026-12-22T02:55:45Z worktree_kept          dispatcher  eefa5fde   reason=regate_red | outcome=merge_blocked
+2026-12-22T02:55:45Z artifact_updated       dispatcher  eefa5fde   
+2026-12-22T02:55:45Z artifact_created       dispatcher  FAC-527    to_state=open
+2026-12-22T03:11:53Z dispatch_held          dispatcher  FAC-527    reason=dispatcher: merge_blocked (exit 0; log logs/dispatch/2026-12-21_FAC-527_a_tasks_copies_outside_its_worktree_are_named_and_removed_failed_tests_keep_names_not_trees_and_the_scratch_diag_035_found_safe_is_removed.log) | blocked_at=2026-12-22T02:55:45.165484Z
+2026-12-22T03:26:53Z artifact_created       desktop     FAC-528    to_state=proposed
+2026-12-22T03:26:57Z recall_listed          desktop     6cbcef64   
+2026-12-22T03:27:19Z filing_look_listed     desktop     6cbcef64   
+2026-12-22T03:28:13Z dispatch_held          dispatcher  08289796   reason=held by the factory coordinator (Desktop thread FCT-16, 2026-12-06 05:30 EST) on the operator's word to fix root causes in order: a code review queues fix tasks, and none is wanted until FAC-312 (the scoped gate), FAC-313 and FAC-314 have landed. Unblock by ha | blocked_at=2026-12-06T10:27:43.374047Z
+2026-12-22T03:28:24Z artifact_state_changed dispatcher  6cbcef64   from_state=proposed | to_state=accepted
+2026-12-22T03:28:24Z artifact_updated       dispatcher  6cbcef64   
+2026-12-22T03:28:24Z artifact_state_changed dispatcher  6cbcef64   from_state=accepted | to_state=in_progress
+2026-12-22T03:28:43Z dispatch_launched      dispatcher  6cbcef64   
+2026-12-22T03:28:50Z session_identity       dispatcher  6cbcef64   
+2026-12-22T03:28:54Z dispatch_worktree_named dispatcher  6cbcef64   
+2026-12-22T03:29:23Z network_refused        cc          6cbcef64   
+2026-12-22T03:31:14Z artifact_created       coordinator-tick OODA-518   to_state=proposed
+2026-12-22T03:31:18Z recall_listed          coordinator-tick 432bc8f3   
+2026-12-22T03:31:41Z filing_look_listed     coordinator-tick 432bc8f3   
+2026-12-22T03:34:09Z artifact_state_changed dispatcher  432bc8f3   from_state=proposed | to_state=accepted
+2026-12-22T03:34:09Z artifact_updated       dispatcher  432bc8f3   
+2026-12-22T03:34:09Z artifact_state_changed dispatcher  432bc8f3   from_state=accepted | to_state=in_progress
+2026-12-22T03:34:21Z dispatch_launched      dispatcher  432bc8f3   
+2026-12-22T03:34:29Z session_identity       dispatcher  432bc8f3   
+2026-12-22T03:35:26Z part_complete          cc          432bc8f3   
+2026-12-22T03:36:33Z gate_run               cc          432bc8f3   reason=scoped: lane | outcome=fail | commit=74c903d8fc273d573516b5c01d59ce3edae8c936
+2026-12-22T03:36:37Z stop_gate              cc          432bc8f3   failed=['seldon gate run (scoped; scoped: lane)']
+2026-12-22T03:37:55Z artifact_created       cc          FAC-529    to_state=proposed
+2026-12-22T03:37:59Z recall_listed          cc          49a1d7fc   
+2026-12-22T03:38:24Z filing_look_listed     cc          49a1d7fc   
+2026-12-22T03:38:43Z part_complete          cc          432bc8f3   
+2026-12-22T03:39:33Z milestone              dispatcher  432bc8f3   
+2026-12-22T03:39:33Z supervisor_inspected   dispatcher  432bc8f3   
+2026-12-22T03:39:52Z gate_run               cc          432bc8f3   reason=scoped: lane | outcome=fail | commit=3ae39ef0f5c0baf2024b8723da1ec07d78d1eb0a
+2026-12-22T03:39:55Z stop_gate              cc          432bc8f3   failed=['seldon gate run (scoped; scoped: lane)']
+2026-12-22T03:40:55Z gate_run               cc          432bc8f3   reason=scoped: lane | outcome=fail | commit=3ae39ef0f5c0baf2024b8723da1ec07d78d1eb0a
+2026-12-22T03:40:59Z stop_gate              cc          432bc8f3   failed=['seldon gate run (scoped; scoped: lane)']
+2026-12-22T03:42:00Z gate_run               cc          432bc8f3   reason=scoped: lane | outcome=fail | commit=3ae39ef0f5c0baf2024b8723da1ec07d78d1eb0a
+2026-12-22T03:42:04Z stop_gate              cc          432bc8f3   failed=['seldon gate run (scoped; scoped: lane)']
+2026-12-22T03:42:05Z milestone              dispatcher  432bc8f3   
+2026-12-22T03:42:05Z dispatch_worktree_named dispatcher  432bc8f3   
+2026-12-22T03:42:05Z recall_pushed          dispatcher  432bc8f3   
+2026-12-22T03:47:07Z part_complete          cc          6cbcef64   
+2026-12-22T03:48:43Z gate_run               cc          6cbcef64   reason=scoped: lane, reach | outcome=fail | commit=6b89f6028ab7cd9fa906134d0a4811c23d7fca8a
+2026-12-22T03:48:43Z stop_gate              cc          6cbcef64   failed=['seldon gate run (scoped; scoped: lane, reach)']
+2026-12-22T03:49:37Z milestone              dispatcher  6cbcef64   
+2026-12-22T03:51:57Z gate_run               cc          6cbcef64   reason=scoped: lane, reach | outcome=pass | commit=9a79704d5b4124d9b1ea54dd40e1b532292dd5b3
+2026-12-22T03:52:03Z stop_gate              cc          6cbcef64   
+2026-12-22T03:52:04Z network_outside_header dispatcher  6cbcef64   
+2026-12-22T03:52:05Z recall_pushed          dispatcher  6cbcef64   
+2026-12-22T03:52:13Z artifact_updated       dispatcher  6cbcef64   
+2026-12-22T03:52:13Z artifact_updated       dispatcher  6cbcef64   
+2026-12-22T03:52:13Z artifact_state_changed dispatcher  6cbcef64   from_state=in_progress | to_state=completed
+2026-12-22T03:52:14Z recall_used            dispatcher  6cbcef64   
+2026-12-22T03:52:15Z dispatch_finished      dispatcher  6cbcef64   outcome=merged
+2026-12-22T03:52:18Z worktree_removed       dispatcher  6cbcef64   
+2026-12-22T03:52:26Z dispatch_finished      dispatcher  432bc8f3   outcome=stop_gate_unpassed
+2026-12-22T03:52:26Z artifact_updated       dispatcher  432bc8f3   
+2026-12-22T03:52:26Z artifact_state_changed dispatcher  432bc8f3   from_state=in_progress | to_state=blocked
+2026-12-22T03:52:26Z worktree_kept          dispatcher  432bc8f3   reason=stop_gate_unpassed: no_progress: seldon gate run (scoped; scoped: lane) | outcome=stop_gate_unpassed
+2026-12-22T03:57:34Z dispatch_regated       dispatcher  432bc8f3   outcome=pass
+2026-12-22T03:57:34Z artifact_updated       dispatcher  432bc8f3   
+2026-12-22T03:57:34Z artifact_state_changed dispatcher  432bc8f3   from_state=blocked | to_state=in_progress
+2026-12-22T03:57:39Z artifact_updated       dispatcher  432bc8f3   
+2026-12-22T03:57:39Z artifact_updated       dispatcher  432bc8f3   
+2026-12-22T03:57:39Z artifact_state_changed dispatcher  432bc8f3   from_state=in_progress | to_state=completed
+2026-12-22T03:57:40Z recall_used            dispatcher  432bc8f3   
+2026-12-22T03:57:41Z dispatch_finished      dispatcher  432bc8f3   outcome=merged
+2026-12-22T03:57:43Z worktree_removed       dispatcher  432bc8f3   
+2026-12-22T03:58:11Z artifact_created       dispatcher  f0c0d6ed   to_state=open
+2026-12-22T03:58:11Z dispatch_refused       dispatcher  49a1d7fc   reason=premise_false | issue_id=f0c0d6ed-7c95-4982-bae2-e54268a9d325
+2026-12-22T04:09:09Z dispatch_refused       dispatcher  d513dfe5   reason=environment_in_flight
+2026-12-22T04:14:26Z dispatch_stuck         dispatcher  FAC-529    criterion=premise_false | failed=['c13']

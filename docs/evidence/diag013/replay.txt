@@ -1,0 +1,13 @@
+factory at 2026-12-22T04:04:40Z; event store cut at that moment; code from /Users/brock/GitHub/factory
+
+Reading 1, the queue, as it is:
+   waiting: [('FAC-529', 'premise_false')]
+   held:    [('FAC-489', 'its premise waits until 2026-12-30'), ('FAC-497', 'its premise waits until 2026-12-27')]
+   start 2026-12-22T03:52:15Z, age 0.207 h (745 s)
+Reading 1 with a task held by its open premise_false Issue held off (FAC-529 by Issue f0c0d6ed):
+   queue: no waiting work read (nothing waits with a slot free): no episode, no raise
+
+Reading 2, the repeat count for the wait from 2026-12-22T03:52:15Z, counted from 2026-12-18T06:14:43Z (history computed 2026-12-21T14:28:13Z), as it is:
+   earlier events 10; this is the 11th; repeat_count 3; a diagnosis is filed
+Reading 2 with the history's 10 span(s) of `idle_slot:premise_waiting` in factory left out:
+   earlier events 0; this is the 1st; repeat_count 3; no diagnosis: the check-in alone reads it

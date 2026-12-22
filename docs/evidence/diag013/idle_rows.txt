@@ -1,0 +1,32 @@
+idle_slot_with_candidates  2026-12-18T06:56:09Z -> 2026-12-18T07:27:24Z   0.521 h | reason=premise_waiting 3 | ended_by=dispatcher (by itself) | holding_up=0 candidate(s) | detail=3 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-18T08:19:16Z -> 2026-12-18T10:47:14Z   2.466 h | reason=premise_waiting 24 | ended_by=a task session (SQ-231) | holding_up=0 candidate(s) | detail=24 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-18T10:55:32Z -> 2026-12-18T20:07:41Z   9.203 h | reason=premise_waiting 91 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=91 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-18T20:53:02Z -> 2026-12-19T12:41:45Z  15.240 h | reason=premise_waiting 162 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=162 passes; slots 1; first holder 0dd2723a (FAC-415); 0.572 h with no pass not counted
+idle_slot_with_candidates  2026-12-19T13:43:36Z -> 2026-12-19T17:53:01Z   4.157 h | reason=premise_waiting 46 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=46 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-19T18:29:42Z -> 2026-12-19T18:47:10Z   0.291 h | reason=premise_waiting 1 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=1 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-19T19:13:43Z -> 2026-12-20T04:26:51Z   9.219 h | reason=premise_waiting 101 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=101 passes; slots 1; first holder 0dd2723a (FAC-415)
+idle_slot_with_candidates  2026-12-20T06:58:18Z -> 2026-12-20T07:15:03Z   0.279 h | reason=premise_waiting 1 | ended_by=the tick | holding_up=0 candidate(s) | detail=1 passes; slots 1; first holder d513dfe5 (FAC-489)
+idle_slot_with_candidates  2026-12-20T09:07:47Z -> 2026-12-20T09:35:20Z   0.459 h | reason=premise_waiting 4 | ended_by=the tick | holding_up=0 candidate(s) | detail=4 passes; slots 1; first holder d513dfe5 (FAC-489)
+idle_slot_with_candidates  2026-12-20T09:47:12Z -> 2026-12-20T12:56:41Z   3.158 h | reason=premise_waiting 64 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=32 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T13:12:57Z -> 2026-12-20T13:18:18Z   0.089 h | reason=premise_waiting 2 | ended_by=dispatcher (by itself) | holding_up=0 candidate(s) | detail=1 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T13:31:04Z -> 2026-12-20T13:36:30Z   0.091 h | reason=premise_waiting 2 | ended_by=the tick | holding_up=0 candidate(s) | detail=1 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T14:44:27Z -> 2026-12-20T14:55:09Z   0.178 h | reason=premise_waiting 4 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=2 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T15:22:08Z -> 2026-12-20T18:35:14Z   2.873 h | reason=premise_waiting 56 | ended_by=dispatcher (by itself) | holding_up=0 candidate(s) | detail=28 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497); 0.345 h with no pass not counted
+idle_slot_with_candidates  2026-12-20T18:59:44Z -> 2026-12-20T19:10:25Z   0.178 h | reason=premise_waiting 4 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=2 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T21:42:51Z -> 2026-12-20T22:20:32Z   0.628 h | reason=premise_waiting 10 | ended_by=the tick | holding_up=0 candidate(s) | detail=5 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-20T22:29:49Z -> 2026-12-21T00:51:24Z   2.360 h | reason=premise_waiting 44 | ended_by=the tick | holding_up=0 candidate(s) | detail=22 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-21T01:00:13Z -> 2026-12-21T01:38:09Z   0.632 h | reason=premise_waiting 10 | ended_by=the tick | holding_up=0 candidate(s) | detail=5 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-21T02:03:03Z -> 2026-12-21T02:35:40Z   0.544 h | reason=premise_waiting 10 | ended_by=the tick | holding_up=0 candidate(s) | detail=5 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-21T02:54:23Z -> 2026-12-21T07:16:54Z   4.038 h | reason=premise_waiting 80 | ended_by=dispatcher (by itself) | holding_up=0 candidate(s) | detail=40 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497); 0.337 h with no pass not counted
+idle_slot_with_candidates  2026-12-21T08:08:47Z -> 2026-12-21T12:27:29Z   3.838 h | reason=premise_waiting 76 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=38 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497); 0.474 h with no pass not counted
+idle_slot_with_candidates  2026-12-21T12:57:23Z -> 2026-12-21T13:57:05Z   0.995 h | reason=premise_waiting 14 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=7 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-21T19:32:10Z -> 2026-12-22T02:29:09Z   6.431 h | reason=premise_waiting 122 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=61 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497); 0.519 h with no pass not counted
+idle_slot_with_candidates  2026-12-22T03:00:52Z -> 2026-12-22T03:28:00Z   0.452 h | reason=premise_waiting 10 | ended_by=a Desktop thread | holding_up=0 candidate(s) | detail=5 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+idle_slot_with_candidates  2026-12-22T03:57:25Z -> 2026-12-22T04:12:02Z   0.244 h | reason=premise_waiting 4 | ended_by=(open) | holding_up=0 candidate(s) | detail=2 passes; slots 1; first holder d513dfe5 (FAC-489), a98dffbc (FAC-497)
+
+25 row(s); by who ended it:
+  a Desktop thread                    12 row(s)     53.3 h
+  the tick                             7 row(s)      5.0 h
+  dispatcher (by itself)               4 row(s)      7.5 h
+  a task session (SQ-231)              1 row(s)      2.5 h
+  (open)                               1 row(s)      0.2 h
