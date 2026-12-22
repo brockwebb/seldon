@@ -1,3 +1,4 @@
+seq: 624
 event: amend
 id: seldon:AD-038-R57
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'REVIEW-016 F-01: a pass that cannot tell where the machine''s stop file is (the model registry does not read) evaluates nothing: it prints `refused: the machine''s stop file cannot be looked for (<why>)`, records the pass `refused` with detail `machine_stop_unread` and counts it in the stuck streak, which rings once at its threshold; `seldon go`, `seldon dispatch status` and the release step say the same line.'
 written_by: seldon decision 0.1.0
 provisional_id: b79fcc83966837e22c04d06ea27fb9c21013a8448a51948dbda9f62dd5a98eb8
+prev_hash: 78a559f421cfa49f9293a22e089548cc72e0974b903a7a04a4a7c8d152c94690
+record_hash: 8ab8671abb003712de1dd70ef4c013e26a8c00fc5e0c727fae8a48894eceefe0

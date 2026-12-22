@@ -1,3 +1,4 @@
+seq: 626
 event: amend
 id: seldon:AD-037-R34
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'REVIEW-016 F-03: a pinned repository a person rolled back from a release (`seldon release rollback --repository`) runs no trial of that release: the pass says so and leaves its link, until `current` is another release or a person promotes that one there by hand; read from seldon''s store.'
 written_by: seldon decision 0.1.0
 provisional_id: c21acfbcea430517d07c432d01a2e89b706ccc69fca782d1097e153098cafa31
+prev_hash: d055ee39b8651ad486f94bbbf5f0794c40dfd77ccd4d21eeab2e9112ba9c58ec
+record_hash: aaa7d50d040e0574815a27b54871ac03a2f9060afbea42204c6b7b20a456cf7b

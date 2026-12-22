@@ -1,3 +1,4 @@
+seq: 627
 event: amend
 id: seldon:AD-037-R27
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'REVIEW-016 F-03: a release a person rolled `current` back from (`seldon release rollback`) is not promoted again by a pass, until a newer package commit or `seldon release promote <sha>` by hand; read from seldon''s store.'
 written_by: seldon decision 0.1.0
 provisional_id: bf215b62c92b5e5ca5e1ca8959be79b0ace4279d7204aeaae9a8ea71be293b63
+prev_hash: aaa7d50d040e0574815a27b54871ac03a2f9060afbea42204c6b7b20a456cf7b
+record_hash: 705280e784f490b7239234029f47c784bd315e8744b965443344afa1bb718226
