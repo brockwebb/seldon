@@ -1,0 +1,986 @@
+review:
+  repo: seldon
+  task: 2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c
+  review_file: docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:1800
+  summary: >-
+    The machine-wide stop file failed open. When the model registry did not load, machine_stop_path returned None
+    and said nothing, so a pass went past the operator's DISPATCH_STOP and claimed a task. A pass now refuses with
+    machine_stop_unread, and status says it.
+  sources:
+  - part3:L3-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c
+  test: tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_pass_that_cannot_look_for_the_machine_stop_evaluates_nothing
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/redrive.py:299
+  summary: >-
+    A declared block that named a met wait and also a human condition (waits on SEL-170; HOLD, do not lift until he
+    rules) was lifted and launched, because only task references were read. Any word beyond the waits now makes it a
+    hold.
+  sources:
+  - part4:L2-1
+  - part4:L4-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c
+  test: tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_block_that_adds_anything_to_its_wait_is_a_hold
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/release.py:311
+  summary: >-
+    A consumer, or seldon's current release, that a person rolled back was moved to the same release again at the
+    next slot, because the rollback record was read nowhere. The trial and the promotion now pass over a release
+    rolled back by hand until a newer commit.
+  sources:
+  - part4:L2-2
+  - part4:L4-2
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c
+  test: tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_consumer_rolled_back_by_hand_is_not_moved_again_by_its_trial
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:684
+  summary: >-
+    When an in-place holder died alone its CLI session kept running and spending with nothing recording it, and the
+    next pass blocked the task and could launch another beside it. The launch now records the session's process and
+    the reaper ends it first.
+  sources:
+  - part1:L1-2
+  - part1:L4-2
+  class: unbounded_spend
+  disposition: fixed
+  task: 2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c
+  test: tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_the_session_a_dead_in_place_holder_left_is_ended_before_its_task_is_blocked
+- id: F-05
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:4490
+  summary: >-
+    Four hand-built extra dictionaries (:922, :4262, :4429, :4490) omit lane, so a coordination-lane branch
+    re-merged on any of those paths skips the AD-038-R41 outside-writes check in _merge (:2656). AD-034 ADDENDUM 38
+    section 4 says the re-merge applies it. No re-merge test uses a lane task.
+  sources:
+  - part1:L1-1
+  - part1:L4-1
+  - part1:L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-06
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:2541
+  summary: >-
+    _breaker_and_stale runs regate_main_red while the pass holds the filing lock, and an R42 re-merge always runs
+    the gate command, which may take 7,200 s; a filer waits 120 s, so filings time out for the length of a gate.
+  sources:
+  - part1:L2-1
+  - part1:L7-2
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-07
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/usage_limit.py:371
+  summary: >-
+    hold(claim=True) writes last_trial_at before the launch gates and the premise review run (dispatch.py:2633 then
+    :2638, dispatch_worktree.py:369 then :376, dispatch_lane.py:107 then :111). A repository whose gates refuse uses
+    the machine's one trial each interval and launches nothing, so a stale limit holds every repository past the
+    bound AD-038-R56 states. The general point, one contract for every launch hold, is recorded here and not asked
+    of the follow-up.
+  sources:
+  - part1:L2-2
+  - part3:L2-3
+  - part3:L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-08
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_gate.py:559
+  summary: >-
+    When the scheduled run on main raises an ordinary exception, maybe_run writes one gate_scheduled_error per pass
+    and never calls _refused_streak, while the stale table holds every new launch. Nothing rings and the hold cannot
+    end. The one test makes a single call.
+  sources:
+  - part3:L2-2
+  - part3:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-09
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/completion_gate.py:223
+  summary: >-
+    branch_on_main reads patches as strict UTF-8 (:188, :223, :254). A kept branch with one Latin-1 text file raises
+    UnicodeDecodeError where the docstring promises to fail closed with a reason (probed).
+  sources:
+  - part3:L2-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-10
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/fix_first.py:121
+  summary: >-
+    read_register builds its entries outside its try, so factory's register with a wrong shape (classes null, a word
+    for a count) raises TypeError or ValueError out of queue evaluation (probed) and stops the pass, where line 104
+    says an unreadable register is not raised.
+  sources:
+  - part4:L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-11
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/release.py:430
+  summary: >-
+    One consumer link to a deleted release makes resolve, pin, rollback and pinned_releases raise (:309, :430, :560,
+    :564; probed). The consumer then runs the live unpromoted checkout, neither command can repair the link, and
+    every later promotion is held.
+  sources:
+  - part5:L2-1
+  - part5:L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-12
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/stations.py:196
+  summary: >-
+    AD-037-R6 (d) and R11 still rule an enforced spend ceiling and README.md:127 still promises one, but since
+    SEL-170 the one spend stop, spend_kill_multiple, is absent and off. Whether the stop is on is the operator's
+    recorded decision and is not questioned here; the rulings, the README and stop_gate's docstring were never
+    amended to it.
+  sources:
+  - part1:L1-4
+  - part1:L6-2
+  - part3:L1-1
+  - part3:L6-1
+  - part3:L6-2
+  - part4:L1-1
+  - part4:L6-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-273_a_re_merge_a_launch_hold_and_a_release_link_keep_the_bounds_their_rules_state
+- id: F-13
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:443
+  summary: >-
+    changed_lines skips any line that begins with #, or is blank, by its text, so a changed line inside a multi-line
+    string counts as a comment. A changed heading in the role text seldon go prints selects no test, and the scoped
+    gate passes as reach_none.
+  sources:
+  - part2:L2-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-14
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:297
+  summary: >-
+    load never compares the table's recorder with recorder_version(), so a table made by another recorder is trusted
+    once its age passes, although AD-034 ADDENDUM 32 says a changed instrument makes the table stale. The tracked
+    table is edc2b555 and the recorder 43dbc503.
+  sources:
+  - part2:L1-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-15
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:1235
+  summary: >-
+    table_from_checkpoint accepts a unit whose reads log is missing, whose process count is 0 or whose coverage data
+    was unreadable, and writes that it reaches nothing. The docstring names that as the hole it refuses.
+  sources:
+  - part2:L5-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-16
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_budget.py:206
+  summary: >-
+    history counts every full gate as having run every test file, including one that timed out or crashed at
+    start-up with tests_run null (probed), so the budget's not-run-lately rule is off when the evidence is weakest.
+    Scoped gates have the same reading at :209.
+  sources:
+  - part2:L2-3
+  - part2:L4-3
+  - part2:L7-2
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-17
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_budget.py:386
+  summary: >-
+    escapes charges any budgeted gate of a landed branch that left the failing file out, even when a later gate of
+    the same branch ran the file and passed. The change is then named the sole culprit in the main_red notice and
+    counted.
+  sources:
+  - part2:L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-18
+  severity: major
+  verdict: CONFIRMED
+  location: seldon.yaml:446
+  summary: >-
+    Tests that read package source through read_text or rglob, the pyflakes gate test_sel081 among them, are not
+    declared as source readers, and the completeness test
+    (tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py:398) looks only for inspect.getsource. The
+    recorder drops .py reads (gate_reach.py:867), so most code changes do not select them.
+  sources:
+  - part2:L4-1
+  - part2:L7-1
+  - part4:L7-3
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-19
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:908
+  summary: >-
+    ReadMcpResourceDirTool is admitted under a Network header of none (probed) while its two sibling tools are
+    refused, because MCP_RESOURCE_TOOLS names only two and the last branch (:943) admits every tool the function
+    does not name. RemoteTrigger, SendMessage and PushNotification are admitted too.
+  sources:
+  - part4:L3-1
+  - part4:L7-2
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-20
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/filing.py:610
+  summary: >-
+    lands_targets writes a lands edge for any kept branch a task's text names, with no Lands header. A read-only
+    diagnosis that quotes the branch is ordered as finished work, and the held notice tells the coordinator to
+    supersede the task it diagnoses. tests/test_replay_says_what_it_lands.py:107 pins the behaviour, so the
+    follow-up settles what the form is for before changing it.
+  sources:
+  - part4:L2-4
+  - part4:L4-3
+  - part4:L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-21
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/prior_art.py:189
+  summary: >-
+    The search prints a complete read-none receipt line, reader <who read them> and the row count filled in. Pasted
+    unedited it verifies as an empty search (probed), so a no-prior-art sentence can stand beside rows nobody read
+    and the ledger names the placeholder as the reader.
+  sources:
+  - part5:L5-1
+  - part5:L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-22
+  severity: major
+  verdict: CONFIRMED
+  location: pyproject.toml:23
+  summary: >-
+    The dev extras do not list coverage, which the reach recorder and its tests need, and coverage_probe
+    (gate_reach.py:917) checks only that it imports, though the patch setting needs 7.10 or later. A clean install
+    fails the recorder tests.
+  sources:
+  - part2:L6-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-23
+  severity: major
+  verdict: PLAUSIBLE
+  location: seldon/core/sessions_port.py:74
+  summary: >-
+    CliRunner(mix_stderr=False) is used here and in two test files with click>=8.0 declared. Click 8.2 is reported
+    to have removed the argument, so a fresh install may raise TypeError. This environment has 8.1.7 and nothing
+    newer was run.
+  sources:
+  - part1:L6-1
+  class: other
+  disposition: queued
+  task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+- id: F-24
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:2355
+  summary: >-
+    _spec_changed_from returns False when the tip lacks the file, so a branch that deletes or renames another task's
+    registered file passes foreign_spec_modified, which refuses an edit of it.
+  sources:
+  - part1:L1-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the probe shows the return value
+    only, and a deleted file stays in git history.
+- id: F-25
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1516
+  summary: >-
+    When release_view fails there is no state path, so the once-per-condition dispatch_config_unreadable record is
+    written by every pass.
+  sources:
+  - part1:L2-3
+  - part1:L4-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it adds event lines and changes no
+    decision.
+- id: F-26
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:401
+  summary: >-
+    launch_release and read_events are called outside the try that catches ReleaseError, so a Needs seldon header
+    with an unreadable release or store raises out of queue evaluation instead of holding that row.
+  sources:
+  - part1:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it needs the header and an
+    unreadable release or store together.
+- id: F-27
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:3032
+  summary: >-
+    The huddle opens on parts_declared_no_check_run but its text lists every Part with no check run, those that
+    declared none included.
+  sources:
+  - part1:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note about one sentence's wording.
+- id: F-28
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:1743
+  summary: >-
+    usage-limit lift retires the machine record before it knows the working directory is a seldon project, so a
+    failed append leaves the lift without its event.
+  sources:
+  - part1:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the retired file keeps who, when
+    and why beside it.
+- id: F-29
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:320
+  summary: >-
+    Two files each carry the numbers AD-034 ADDENDUM 35, AD-036 ADDENDUM 24 and AD-036 ADDENDUM 25, so a citation by
+    number resolves to two decisions.
+  sources:
+  - part1:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; rulings are cited by their R
+    number, which is unique in the register.
+- id: F-30
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/sync.py:83
+  summary: >-
+    Six emitted event types (gate_run, gate_red_flake, gate_budget_escape, gate_budget_reading, gate_reach_recorded,
+    dispatch_main_red_regated) are not in the audit-only set, so a replay warns once for each such event.
+  sources:
+  - part2:L1-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the warning is noise and the
+    replayed state is right.
+- id: F-31
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:407
+  summary: >-
+    module_names reports no import-time side effect for a subscript or attribute assignment, or for a bare call
+    inside a module-level if (probed), so such a change selects only the cheapest importer.
+  sources:
+  - part2:L2-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the reviewer found no such
+    module-level assignment in seldon today.
+- id: F-32
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_budget.py:238
+  summary: >-
+    history and _wall_per_test_second read raw gate_run events, so red_alone runs, which gate_plan.runs hides, enter
+    the wall-time prediction and the ran set.
+  sources:
+  - part2:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; red_alone is off until it is
+    promoted.
+- id: F-33
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_budget.py:496
+  summary: >-
+    The budget experiment compares the last 20 gates, not the first 20 budgeted merges ADDENDUM 34 section 7 states,
+    and never tests the predicted centre it carries.
+  sources:
+  - part2:L2-6
+  - part2:L8-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it is a reading a person looks at,
+    and no code acts on it.
+- id: F-34
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:425
+  summary: >-
+    changed_lines ignores git diff's exit code, so a git failure reads as nothing changed and selects nothing.
+  sources:
+  - part2:L2-7
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the planner resolves the fork
+    before this call, so an unresolvable one was not shown to reach it.
+- id: F-35
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/gate_plan.py:715
+  summary: >-
+    alone_class calls a failed file a flake when the alone run does not name it, even if a collection error stopped
+    pytest before it ran.
+  sources:
+  - part2:L2-8
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; seldon's command runs under xdist,
+    which ran both files in the reviewer's sample, and red_alone is off.
+- id: F-36
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/config.py:147
+  summary: >-
+    resolve_cli_actor accepts any SELDON_ACTOR string, reserved names included, and the dispatcher does not strip it
+    from a session's environment.
+  sources:
+  - part2:L3-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; a misattribution needs a pass
+    started by hand from a shell that sets the variable.
+- id: F-37
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_lane.py:107
+  summary: >-
+    No test was found for the usage-limit hold on a lane launch.
+  sources:
+  - part2:L4-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; a missing test, found by a name
+    search; the hold itself reads right.
+- id: F-38
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:830
+  summary: >-
+    The recorder notes primary-checkout files that differ from the recorded tree, but nothing outside the module
+    reads the list, and their lines are mapped with the recorded tree's spans.
+  sources:
+  - part2:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; no wrong mapping was shown.
+- id: F-39
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach.py:1147
+  summary: >-
+    A unit whose tests still fail keeps a short row with no mark in the table the planner reads.
+  sources:
+  - part2:L5-3
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; the unit is named in the gate_reach_recorded event.
+- id: F-40
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:123
+  summary: >-
+    README does not say the merge gate may run a scoped, budgeted share of the suite.
+  sources:
+  - part2:L6-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a documentation note.
+- id: F-41
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:410
+  summary: >-
+    must_run's record field is required and checked to be text, and nothing reads it afterwards.
+  sources:
+  - part2:L8-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; the field is the entry's written reason.
+- id: F-42
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_gate.py:419
+  summary: >-
+    No design record names gate_record.at scheduled (SEL-266), which changes what counts as main's full gate.
+  sources:
+  - part3:L1-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it is a missing record, and the
+    behaviour has its own tests.
+- id: F-43
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_record_rule.py:98
+  summary: >-
+    scheduled_reading maps an unrunnable gate to fail, a run stopped at its limit to an ordinary failure, and a
+    failing exit with a passing line to pass (first and last probed).
+  sources:
+  - part3:L2-4
+  - part3:L2-5
+  - part3:L4-2
+  - part3:L5-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the probes show the function's
+    values, not a scheduled run that met them, and which outcome each should give is a decision nobody has written.
+- id: F-44
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2321
+  summary: >-
+    commit_paths raises on a malformed filings block where its docstring promises a value, after its callers have
+    copied their file onto the primary.
+  sources:
+  - part3:L2-6
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; a malformed block stops the pass
+    earlier with its own message.
+- id: F-45
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:2729
+  summary: >-
+    has_merge_gate reads an unloaded gate_record of none as a gate, so adoption does not ask such a project for a
+    gate command (probed).
+  sources:
+  - part3:L2-7
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it needs a project that declares
+    the word none at adoption, and registration's own notice reads the loaded block.
+- id: F-46
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/completion_gate.py:199
+  summary: >-
+    The patch rewriting works round store lines that travel inside code commits, and does nothing under placement
+    common_dir.
+  sources:
+  - part3:L7-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note on when code can be retired.
+- id: F-47
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/interruption.py:243
+  summary: >-
+    The ceiling verdict is still matched though stop_gate no longer writes it; nothing says it is for old records.
+  sources:
+  - part3:L8-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a missing comment.
+- id: F-48
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/filing.py:410
+  summary: >-
+    lands_refs reads no reference from SEL-076 followed by a period (probed), so such a Lands or Supersedes header
+    is ignored without a word.
+  sources:
+  - part4:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the probe shows the reader's value
+    only.
+- id: F-49
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/returns.py:610
+  summary: >-
+    block_moves_itself does not ask block_for_waits, so it says a block will move that R55 leaves for a hand.
+  sources:
+  - part4:L2-6
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it affects only where a return is
+    queued. F-02's stricter reading makes such blocks more common, so a later reader should start here.
+- id: F-50
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/ooda.py:530
+  summary: >-
+    The carried-path rule rewrites a URL or a ~ path that belongs to another task, because neither can exist under
+    the project (probed).
+  sources:
+  - part4:L2-7
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the change is listed in the
+    filing's output.
+- id: F-51
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/spend_investigation.py:101
+  summary: >-
+    investigation_open never reads ENDED_STATES, so a withdrawn investigation keeps the stopped task's worktree for
+    good.
+  sources:
+  - part4:L2-8
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; dormant while the spend stop is
+    off.
+- id: F-52
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/handoff.py:262
+  summary: >-
+    git log quotes a non-ASCII handoff name, so that file reads as uncommitted and stays newest for its date.
+  sources:
+  - part4:L2-9
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; no tracked handoff has such a
+    name.
+- id: F-53
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/cc.py:1785
+  summary: >-
+    require_commit is tested only for an untracked file, so an ignored one registers with no commit.
+  sources:
+  - part4:L2-10
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; read, not run by the reviewer or
+    here; verify already refuses a gitignore that covers cc_tasks (AD-039).
+- id: F-54
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/filing.py:852
+  summary: >-
+    The refusal always says the file was removed, though _remove_unborn leaves a file HEAD already holds.
+  sources:
+  - part4:L2-11
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note about one message's wording.
+- id: F-55
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/stations.py:1079
+  summary: >-
+    last_actions copies the start of each recent tool input, unredacted, into a tracked record and a task file.
+  sources:
+  - part4:L3-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; dormant while the spend stop is
+    off; it should be scanned for secrets before the stop is turned on.
+- id: F-56
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/release.py:622
+  summary: >-
+    The by-hand release events write the actor human whoever ran the verb.
+  sources:
+  - part4:L5-1
+  class: other
+  disposition: duplicate
+  evidence: >-
+    the same claim at the same place as REVIEW-011 F-14 (wont_fix there); this range routes two more records through
+    the function.
+- id: F-57
+  severity: note
+  verdict: PLAUSIBLE
+  location: models/models.lock.yaml:36
+  summary: >-
+    The effort table is documented for the earlier model versions and the reader ignores its current flag.
+  sources:
+  - part4:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; no launch was shown to take a wrong effort.
+- id: F-58
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md:1
+  summary: >-
+    README's Install goes from pip install to the full suite, with no first project or expected output.
+  sources:
+  - part4:L6-2
+  - part5:L6-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; documentation.
+- id: F-59
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:1063
+  summary: >-
+    context_command is one machine's absolute interpreter and script path.
+  sources:
+  - part4:L6-3
+  - part5:L6-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; elsewhere the launch records the failure and goes on.
+- id: F-60
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/prior_art.py:2417
+  summary: >-
+    External is refused only when every receipt is a web one, so an internal receipt there satisfies a rule whose
+    message asks for a graph receipt.
+  sources:
+  - part5:L1-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the condition predates this range.
+- id: F-61
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/go.py:183
+  summary: >-
+    When a named handoff is cut, the command printed for the rest shows the newest handoff instead.
+  sources:
+  - part5:L2-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the notice also prints the right
+    file's path.
+- id: F-62
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/go.py:475
+  summary: >-
+    seldon go ends in a traceback on malformed YAML though listing_bounds says it never raises; each section loads
+    the file again and catches its own errors.
+  sources:
+  - part5:L2-3
+  - part5:L7-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the traceback names the parse
+    error and nothing is written.
+- id: F-63
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/go.py:1679
+  summary: >-
+    The JSON brief applies the listing bounds but leaves out the configuration problems and the size notice the text
+    form prints.
+  sources:
+  - part5:L2-4
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the reviewer's probe was not
+    repeated here.
+- id: F-64
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/adopt.py:165
+  summary: >-
+    With an empty gate_command key, adoption asks for the command and then drops the answer.
+  sources:
+  - part5:L2-5
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it needs a present, empty key.
+- id: F-65
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/qc.py:790
+  summary: >-
+    write_points_block writes a second qc key beside an inline qc mapping (probed), and the read-back passes because
+    the last key wins.
+  sources:
+  - part5:L2-6
+  - part5:L7-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; seldon.yaml's qc block is in block
+    form.
+- id: F-66
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/qc.py:291
+  summary: >-
+    A zero or negative --kill-multiple ends in a math domain error, not a refusal.
+  sources:
+  - part5:L2-7
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it is a read-only report command.
+- id: F-67
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/adopt_node.py:149
+  summary: >-
+    Of two parallel edges with different properties, adoption keeps the first and says nothing of the second.
+  sources:
+  - part5:L2-8
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; no such pair was shown in the graph.
+- id: F-68
+  severity: note
+  verdict: PLAUSIBLE
+  location: seldon/core/adopt_node.py:190
+  summary: >-
+    Two adoptions of one node at the same moment can both append a creating event.
+  sources:
+  - part5:L2-9
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; the command is run by hand, one at a time.
+- id: F-69
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:816
+  summary: >-
+    A lesson's source path is not confined to the repository, though the refusal says it is, so a lesson can quote
+    an outside or ignored file into a tracked record.
+  sources:
+  - part5:L3-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; it needs a person or session to
+    name the file and its lines.
+- id: F-70
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/prior_art.py:2389
+  summary: >-
+    A comment says an erratum may carry a saved receipt, but the correction form does not admit one.
+  sources:
+  - part5:L5-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a wrong comment; the gate refuses such a line.
+- id: F-71
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/go.py:245
+  summary: >-
+    An unknown key directly under go is ignored without a word, while one under listing_bounds is reported.
+  sources:
+  - part5:L8-1
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): minor, and no failing test was written; the default is used.
+- id: F-72
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:1122
+  summary: >-
+    claude_md_chars is read but not declared beside its siblings.
+  sources:
+  - part5:L8-2
+  class: other
+  disposition: wont_fix
+  evidence: >-
+    recorded below the work bar (DN-016): a note; the default applies.
