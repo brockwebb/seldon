@@ -1700,6 +1700,9 @@ def dispatch_state(project_dir: Path, config: dict | None = None, loaded=None) -
     stop = present_stop(project_dir, cfg)
     if stop is not None:
         return {"on": False, "why": f"STOP file {stop} present"}
+    unread = machine_stop_unread()
+    if unread:
+        return {"on": False, "why": machine_stop_unread_line(unread)}
     label = cfg.get("launchd_label")
     loaded = loaded or launchd_loaded
     if label and not loaded(label):
@@ -1797,14 +1800,38 @@ def every_pass_refuses_line(project_dir: Path, cfg: dict) -> str | None:
     return standing_refusal(project_dir, cfg)["line"]
 
 
-def machine_stop_path() -> Path | None:
-    """SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file (`usage_limit.STOP_FILE` beside the usage-limit
-    record), or None when the model registry cannot say where that is: a project's own stop file still stops it."""
+#: REVIEW-016 F-01: the refusal of a pass that cannot look for the machine's stop file.
+MACHINE_STOP_UNREAD = "machine_stop_unread"
+
+
+def _machine_stop() -> tuple:
+    """`(path, None)`, or `(None, why)` when the model registry cannot say where the machine's stop file is."""
     from seldon.core import usage_limit as UL
     try:
-        return UL.stop_path()
-    except UL.UsageLimitError:
-        return None
+        return UL.stop_path(), None
+    except (UL.UsageLimitError, OSError, yaml.YAMLError) as exc:
+        return None, f"{type(exc).__name__}: {' '.join(str(exc).split())[:400]}"
+
+
+def machine_stop_path() -> Path | None:
+    """SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file (`usage_limit.STOP_FILE` beside the usage-limit
+    record), or None when the model registry cannot say where that is (:func:`machine_stop_unread` says why)."""
+    return _machine_stop()[0]
+
+
+def machine_stop_unread() -> str | None:
+    """REVIEW-016 F-01: why the machine's stop file cannot be looked for, or None when it can.
+
+    AD-038-R57 has every pass obey that file. One that cannot tell whether he placed it does not go on as if he had
+    not (fail-safe defaults, Saltzer and Schroeder 1975): before, a registry that did not validate read as no stop,
+    with nothing said, while merges, scheduled gates and release steps went on."""
+    return _machine_stop()[1]
+
+
+def machine_stop_unread_line(why: str) -> str:
+    """The one wording of that refusal: the pass, `seldon go` and the release step say it."""
+    return (f"the machine's stop file cannot be looked for ({why}); nothing runs until the model registry "
+            f"(models/registry.yaml) reads")
 
 
 def present_stop(project_dir: Path, cfg: dict) -> Path | None:

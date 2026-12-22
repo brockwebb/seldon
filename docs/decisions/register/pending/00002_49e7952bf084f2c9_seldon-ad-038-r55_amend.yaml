@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R55
+date: '2026-12-22'
+decided_by: cc:eaf7843f
+operator_stated: false
+receipts:
+- docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/reviewer_part4.md
+reason: 'REVIEW-016 F-02 (reviewer_part4.md L2-1): ADDENDUM 27 section 3 (2) already says a hold is a reason in any words other than `waits on <the waited tasks>`; the code read only the task names and lifted a block that also held for the operator.'
+amendment:
+  clause: What else a block written for its waits may say
+  text: 'REVIEW-016 F-02: a declared block is written for its waits only when, after `waits on`, it says nothing but the waited tasks: each by number, id, file stem or `<project> <ref>`, joined by `and`, `task` or punctuation, with a parenthesis that only repeats words of their names; a reason that adds anything else (`waits on SEL-158, and on the operator''s word`) is a hold.'
+written_by: seldon decision 0.1.0
+provisional_id: 49e7952bf084f2c99c83f3cd576b448b8b21e8aaca9b90e1dbd56aabf2b6d130

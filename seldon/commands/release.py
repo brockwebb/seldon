@@ -138,13 +138,34 @@ def smoke(root: Path, sha: str, repos: dict, python: str = sys.executable) -> di
 
 # ===================================================================================================== promotion
 
+def rolled_back(checkout, sha: str, repository: str | None = None) -> bool:
+    """REVIEW-016 F-03: did a person last take release `sha` off `repository`'s link, or off `current` (None)?
+
+    Read from seldon's own store, where the by-hand verbs write (`_record_by_hand`): a `release_rolled_back` from `sha`
+    says yes, a later `release promote` of it by hand says no. A pass that finds the rolled-back release newest would
+    otherwise put it back at once: the gate or smoke that passed it the first time passes it again, and what he saw is
+    what they did not. A fix is a newer commit, which this does not hold."""
+    from seldon.core.events import read_events
+    off = False
+    for e in read_events(Path(checkout)):
+        p = e.get("payload") or {}
+        if p.get("by") != "command" or p.get("repository") != repository:
+            continue
+        if e.get("event_type") == REL.EVENT_RELEASE_ROLLED_BACK and p.get("from") == sha:
+            off = True
+        elif e.get("event_type") in (REL.EVENT_RELEASE_PROMOTED, REL.EVENT_RELEASE_PINNED) and p.get("to") == sha:
+            off = False
+    return off
+
+
 def promote_if_due(checkout, branch: str, home_dir, record, notify, held_before, smoke_fn=smoke) -> dict:
     """The pass's step: build, smoke and promote the newest package commit on `branch` when `current` is not it.
 
     `record(event_type, payload)` writes an event; `notify(payload)` rings the operator once per held candidate;
     `held_before(sha)` says whether this candidate was already held (it is not smoked again: a fix is a new commit,
-    or `seldon release promote <sha>` by hand). Returns `{outcome, sha, ...}`; outcome is `current`, `promoted`,
-    `held` or `held_before`."""
+    or `seldon release promote <sha>` by hand); one he rolled `current` back from is left off likewise
+    (:func:`rolled_back`). Returns `{outcome, sha, ...}`; outcome is `current`, `promoted`, `held`, `held_before` or
+    `rolled_back`."""
     checkout, home_dir = Path(checkout), Path(home_dir)
     sha = REL.newest_package_commit(checkout, branch)
     if sha is None:
@@ -154,6 +175,8 @@ def promote_if_due(checkout, branch: str, home_dir, record, notify, held_before,
         return {"outcome": "current", "sha": sha}
     if held_before(sha):
         return {"outcome": "held_before", "sha": sha}
+    if rolled_back(checkout, sha):
+        return {"outcome": "rolled_back", "sha": sha}
     return _build_smoke_promote(checkout, sha, home_dir, record, notify, smoke_fn, was)
 
 
@@ -331,6 +354,11 @@ def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: date
     if tried(at):
         return None
     name = _registered_name(seldon_checkout, project_dir)
+    if rolled_back(seldon_checkout, cand.name, name):
+        click.echo(f"release trial: not run: {name} was rolled back from {cand.name[:12]} by hand; it stays on "
+                   f"{pinned.name[:12]} until a newer release or `seldon release promote {cand.name[:12]} --repository "
+                   f"{name}`", err=True)
+        return None
     out = {"slot": at, "repository": name, "candidate": cand.name, "from": pinned.name,
            "commits": seldon_commits(seldon_checkout, pinned.name, cand.name)}
     started = time.monotonic()

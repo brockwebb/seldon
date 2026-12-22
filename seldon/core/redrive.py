@@ -306,6 +306,9 @@ def block_for_waits(reason: str | None, targets: dict) -> bool:
     A reason is prose, so the reading fails closed: what it cannot tell is a wait is a hold, which a hand lifts and the
     held ring (AD-038-R36) keeps in view; it never lifts what was not meant.
 
+    REVIEW-016 F-02: so is a reason that says anything beside its waits (:func:`_says_only`). "waits on SEL-158, and on
+    the operator's word" named only the wait, and was lifted without him.
+
     Args:
         reason: The block's stored ``block_reason`` (AD-038-R7).
         targets: ``{<project>:<artifact_id>: TargetState}`` for the task's waits, as ``cross_project.read_targets``
@@ -319,7 +322,31 @@ def block_for_waits(reason: str | None, targets: dict) -> bool:
     if not named_numbers and not named_ids:
         return False
     return (all(n in numbers for n in named_numbers)
-            and all(any(i.startswith(ref) for i in ids) for ref in named_ids))
+            and all(any(i.startswith(ref) for i in ids) for ref in named_ids)
+            and _says_only(reason, targets))
+
+
+#: REVIEW-016 F-02: the words that may join the waited tasks in a block written for its waits. The grammar's, as
+#: `WAIT_BLOCK_OPENING` is; every other word is something else the block waits for.
+WAIT_JOINING_WORDS = frozenset({"and", "task", "tasks"})
+_WORD = re.compile(r"[A-Za-z0-9]+(?:['\u2019][A-Za-z]+)?")
+
+
+def _says_only(reason: str, targets: dict) -> bool:
+    """Does ``reason``, after "waits on", hold nothing but the waited tasks? Each may be written by its number, its id,
+    its file's stem or as ``<project> <ref>``; a parenthesis may repeat words of their names ("(the spend look)")."""
+    names = [st.name for st in targets.values() if st and st.name]
+    projects = {q.split(":", 1)[0].lower() for q in targets if ":" in q}
+    title = {w.lower() for n in names for w in re.split(r"[^A-Za-z0-9]+", n) if w}
+    rest = reason[WAIT_BLOCK_OPENING.match(reason).end():]
+    for n in names:
+        rest = rest.replace(n, " ")
+    rest = TASK_ID.sub(" ", TASK_NUMBER.sub(" ", rest))
+    for note in re.findall(r"\(([^()]*)\)", rest):
+        if any(w.group(0).lower() not in title for w in _WORD.finditer(note)):
+            return False
+    rest = re.sub(r"\([^()]*\)", " ", rest)
+    return all(w.group(0).lower() in WAIT_JOINING_WORDS | projects for w in _WORD.finditer(rest))
 
 
 def _record_hold_kept(project_dir: Path, events: list, task_id: str, block: dict | None, reason: str | None,

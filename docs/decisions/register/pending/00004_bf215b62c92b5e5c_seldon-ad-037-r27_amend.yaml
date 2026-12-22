@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-037-R27
+date: '2026-12-22'
+decided_by: cc:eaf7843f
+operator_stated: false
+receipts:
+- docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/reviewer_part4.md
+reason: 'REVIEW-016 F-03 (reviewer_part4.md L2-2): the next pass found the rolled-back release newest and not held, and promoted it again.'
+amendment:
+  clause: Which candidate a pass does not promote
+  text: 'REVIEW-016 F-03: a release a person rolled `current` back from (`seldon release rollback`) is not promoted again by a pass, until a newer package commit or `seldon release promote <sha>` by hand; read from seldon''s store.'
+written_by: seldon decision 0.1.0
+provisional_id: bf215b62c92b5e5ca5e1ca8959be79b0ace4279d7204aeaae9a8ea71be293b63

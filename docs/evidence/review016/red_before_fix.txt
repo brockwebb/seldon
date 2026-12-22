@@ -1,0 +1,41 @@
+12:E       AttributeError: module 'seldon.core.dispatch' has no attribute 'machine_stop_unread'. Did you mean: 'machine_stop_path'?
+81:E           seldon.models.ModelsError: /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-9jz7k_i0/basetemp/test_a_pass_that_cannot_look_f0/models_home/models/registry.yaml: refresh.cache_boundary_utc must be HH:MM in UTC (00:00 to 23:59
+92:E       AttributeError: module 'seldon.core.dispatch' has no attribute 'machine_stop_unread'. Did you mean: 'machine_stop_path'?
+107:E       assert True is False
+108:E        +  where True = <function block_for_waits at 0x16fee0b80>("waits on SEL-158, and on the operator's word before it runs", {'seldon:e4087f82-ac9c-4230-9df4-f3088dcb3cd6': TargetState(state='completed', name='2026-12-05_SEL-158_the_spend_look', descr
+109:E        +    where <function block_for_waits at 0x16fee0b80> = RD.block_for_waits
+124:E       AssertionError: assert True is False
+125:E        +  where True = <function block_for_waits at 0x16fee0b80>('waits on SEL-158; HOLD, do not lift until Brock rules', {'seldon:e4087f82-ac9c-4230-9df4-f3088dcb3cd6': TargetState(state='completed', name='2026-12-05_SEL-158_the_spend_look', description
+126:E        +    where <function block_for_waits at 0x16fee0b80> = RD.block_for_waits
+141:E       assert True is False
+142:E        +  where True = <function block_for_waits at 0x16fee0b80>("waits on SEL-158 (and the operator's word)", {'seldon:e4087f82-ac9c-4230-9df4-f3088dcb3cd6': TargetState(state='completed', name='2026-12-05_SEL-158_the_spend_look', description='SEL-158: 
+143:E        +    where <function block_for_waits at 0x16fee0b80> = RD.block_for_waits
+158:E       AssertionError: assert True is False
+159:E        +  where True = <function block_for_waits at 0x16fee0b80>('waits on SEL-158 to land, then the coordinator releases it', {'seldon:e4087f82-ac9c-4230-9df4-f3088dcb3cd6': TargetState(state='completed', name='2026-12-05_SEL-158_the_spend_look', descri
+160:E        +    where <function block_for_waits at 0x16fee0b80> = RD.block_for_waits
+176:E       AssertionError: assert {'candidate': 'f4e7ca8a1325fc51f99a5b3efab85cac41f4441d', 'commits': ['f4e7ca8a1325fc51f99a5b3efab85cac41f4441d'], 'exit_code': 0, 'failed_files': [], ...} is None
+177:E        +  where {'candidate': 'f4e7ca8a1325fc51f99a5b3efab85cac41f4441d', 'commits': ['f4e7ca8a1325fc51f99a5b3efab85cac41f4441d'], 'exit_code': 0, 'failed_files': [], ...} = _trial(PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldo
+178:E        +    where datetime.datetime(2026, 12, 9, 6, 0, tzinfo=datetime.timezone.utc) = _at('2026-12-09T06:00:00')
+195:E       AssertionError: assert 'promoted' == 'rolled_back'
+196:E         
+197:E         - rolled_back
+198:E         + promoted
+217:E           AssertionError: the session still runs, with nothing inspecting it
+218:E           assert False
+219:E            +  where False = _ended(<Popen: returncode: None args: ['sleep', '300']>)
+236:E           AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'inplace_session_path'
+252:E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'inplace_session_path'
+=========================== short test summary info ============================
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_machine_stop_that_cannot_be_looked_for_is_said_and_dispatch_is_off
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_pass_that_cannot_look_for_the_machine_stop_evaluates_nothing
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_planted_control_a_readable_registry_with_no_stop_file_stops_nothing
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_block_that_adds_anything_to_its_wait_is_a_hold[waits on SEL-158, and on the operator's word before it runs]
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_block_that_adds_anything_to_its_wait_is_a_hold[waits on SEL-158; HOLD, do not lift until Brock rules]
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_block_that_adds_anything_to_its_wait_is_a_hold[waits on SEL-158 (and the operator's word)]
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_block_that_adds_anything_to_its_wait_is_a_hold[waits on SEL-158 to land, then the coordinator releases it]
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_consumer_rolled_back_by_hand_is_not_moved_again_by_its_trial
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_current_rolled_back_by_hand_is_not_promoted_again_until_a_newer_commit
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_the_session_a_dead_in_place_holder_left_is_ended_before_its_task_is_blocked
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_planted_control_a_process_that_reused_the_sessions_pid_is_never_signalled
+FAILED tests/test_review016_the_operators_word_and_a_lost_holders_session.py::test_a_session_that_ended_under_its_holder_leaves_no_record_to_signal
+12 failed, 4 passed in 82.06s (0:01:22)

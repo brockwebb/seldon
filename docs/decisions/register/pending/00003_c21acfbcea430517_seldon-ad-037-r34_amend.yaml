@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-037-R34
+date: '2026-12-22'
+decided_by: cc:eaf7843f
+operator_stated: false
+receipts:
+- docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/reviewer_part4.md
+reason: 'REVIEW-016 F-03 (reviewer_part4.md L2-2): the gate that passed the release before the rollback passes it again at the next stated time and undid the operator''s hand (R33: a person moves the link).'
+amendment:
+  clause: Which candidate a trial does not run
+  text: 'REVIEW-016 F-03: a pinned repository a person rolled back from a release (`seldon release rollback --repository`) runs no trial of that release: the pass says so and leaves its link, until `current` is another release or a person promotes that one there by hand; read from seldon''s store.'
+written_by: seldon decision 0.1.0
+provisional_id: c21acfbcea430517d07c432d01a2e89b706ccc69fca782d1097e153098cafa31

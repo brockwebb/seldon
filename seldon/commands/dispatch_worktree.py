@@ -681,6 +681,61 @@ def _inplace_launch(project_dir, task_id: str) -> dict:
             "worktree": (named or {}).get("worktree"), "branch": (named or {}).get("branch")}
 
 
+#: REVIEW-016 F-04: beside the pass lease, the one session an in-place holder runs: `{child_session_id, session_pgid,
+#: started}`. Not in the lease's own body, which the next pass rewrites as it takes the lock, before it asks who died.
+INPLACE_SESSION_FILE = "inplace_session.json"
+
+
+def inplace_session_path(project_dir, cfg) -> Path:
+    return D.config_path(Path(project_dir), cfg["lease_file"]).parent / INPLACE_SESSION_FILE
+
+
+def _process_started(pid: int) -> str | None:
+    """When process `pid` started, as `ps` prints it, or None when there is no such process or it cannot be read. With
+    the pid it names one process: a pid alone is reused, and after a restart any process may hold it."""
+    try:
+        r = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=10,
+                           env={**os.environ, "LC_ALL": "C", "TZ": "UTC"})
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return " ".join(r.stdout.split()) or None
+
+
+def record_inplace_session(project_dir, cfg, child_session_id: str, pid: int) -> None:
+    """The in-place holder's session, written at its spawn (the worktree supervisor writes the same to its lease)."""
+    path = inplace_session_path(project_dir, cfg)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"child_session_id": child_session_id, SESSION_PGID_FIELD: pid,
+                                "started": _process_started(pid)}) + "\n", encoding="utf-8")
+
+
+def drop_inplace_session(project_dir, cfg) -> None:
+    inplace_session_path(project_dir, cfg).unlink(missing_ok=True)
+
+
+def left_inplace_session(project_dir, cfg, child_session_id: str | None) -> dict:
+    """The fields `_terminate_orphaned_session` reads, when the session a dead in-place holder launched still runs:
+    the record names that session, and the process with its pid started when the session did. Otherwise `{}`, and a
+    live process that cannot be told to be the session is named and left alone."""
+    path = inplace_session_path(project_dir, cfg)
+    try:
+        body = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        click.echo(f"STALE: {path} cannot be read ({type(exc).__name__}: {exc}); a session its holder left may still "
+                   f"run", err=True)
+        return {}
+    pid = body.get(SESSION_PGID_FIELD)
+    if not child_session_id or body.get("child_session_id") != child_session_id or not _group_alive(pid):
+        return {}
+    if not body.get("started") or _process_started(pid) != body["started"]:
+        click.echo(f"STALE: process group {pid} is alive but is not shown to be session {child_session_id}; not "
+                   f"signalled", err=True)
+        return {}
+    return {"supervising": True, SESSION_PGID_FIELD: pid}
+
+
 def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease, claims: list) -> list:
     """SEL-211 (DN-006 decision 7, AD-037-R30 on the serial path): end every in-place claim whose holder is gone, as
     `_reap_stale` ends a worktree task's, and return the claims still in flight.
@@ -702,10 +757,14 @@ def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, 
         if not stem or not src:
             continue
         r = {"task_id": c["artifact_id"], "stem": stem, "source_file": src, "name": c.get("name")}
-        body = {"holder": c.get("claimed_by"), **{k: rec[k] for k in ("child_session_id", "worktree", "branch")}}
+        body = {"holder": c.get("claimed_by"), **{k: rec[k] for k in ("child_session_id", "worktree", "branch")},
+                # REVIEW-016 F-04: a holder killed alone leaves its session spending with nothing inspecting it, and
+                # this pass is about to free the queue for another beside it.
+                **left_inplace_session(project_dir, cfg, rec["child_session_id"])}
         _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, "holder_gone",
                          lease_rel=D.config_rel(project_dir, lease.path),
                          release="no worktree lease: the in-place holder held the pass lease, which this pass holds")
+        drop_inplace_session(project_dir, cfg)
         live = [x for x in live if x["artifact_id"] != c["artifact_id"]]
     return live
 

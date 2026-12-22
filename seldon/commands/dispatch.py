@@ -1134,6 +1134,7 @@ def dispatch_status(as_json):
                # SEL-237 (AD-038 ADDENDUM 28): the machine's one stop file, which stops every dispatcher.
                "machine_stop_file": str(machine_stop) if machine_stop is not None else None,
                "machine_stop_file_present": bool(machine_stop is not None and machine_stop.exists()),
+               "machine_stop_unread": D.machine_stop_unread(),
                "standing_band": band, "standing_band_ref": cfg["standing_band_ref"],
                "permission_mode": cfg["permission_mode"],
                "lease": lease_body or None, "claim_in_flight": claim,
@@ -1175,8 +1176,11 @@ def dispatch_status(as_json):
                    f"(not merge=union; run `seldon hooks install`, AD-034 ADDENDUM 05)")
     click.echo(f"  stop file   : {cfg['stop_file']} "
                f"{'PRESENT' if payload['stop_file_present'] else 'absent'}")
-    click.echo(f"  machine stop : {payload['machine_stop_file'] or '(the model registry names no holds_dir)'} "
-               f"{'PRESENT' if payload['machine_stop_file_present'] else 'absent'}")
+    if payload["machine_stop_unread"]:
+        click.echo(f"  machine stop : NOT READ: {D.machine_stop_unread_line(payload['machine_stop_unread'])}")
+    else:
+        click.echo(f"  machine stop : {payload['machine_stop_file']} "
+                   f"{'PRESENT' if payload['machine_stop_file_present'] else 'absent'}")
     click.echo(f"  standing band: {band:,} tokens  <- {cfg['standing_band_ref']}")
     held = (lease_body or {}).get("holder")
     click.echo(f"  lease        : {held or 'free'}"
@@ -1316,6 +1320,18 @@ def _dispatch_once(dry_run):
             _record_outcome(project_dir, cfg, "stopped" if reason == "stop_file" else "disabled",
                             detail=reason, dry_run=dry_run)
             return
+        # REVIEW-016 F-01: whether he stopped the machine cannot be told, so nothing runs, and the streak rings.
+        unread = D.machine_stop_unread()
+        if unread:
+            click.echo(f"refused: {D.machine_stop_unread_line(unread)}", err=True)
+            if not dry_run:
+                _standing_streak(project_dir, session_id, cfg, D.MACHINE_STOP_UNREAD, identity=unread,
+                                 detail={"error": unread}, remedy="repair models/registry.yaml (`seldon models` names "
+                                                                  "the bad key), then the next pass runs")
+            _record_outcome(project_dir, cfg, "refused", detail=D.MACHINE_STOP_UNREAD, dry_run=dry_run)
+            return
+        if not dry_run:
+            _standing_cleared(project_dir, cfg, D.MACHINE_STOP_UNREAD)
 
         # HOOK-001: a dispatched session commits through the same gate as everyone else. The
         # hook is tracked, so every checkout and worktree carries it; this points git at it when
@@ -1524,6 +1540,8 @@ def _config_unreadable(project_dir, config, session_id, exc, dry_run: bool) -> b
     try:
         if not view["enabled"] or D.present_stop(project_dir, view) is not None:
             click.echo("release: step not run: dispatch is disabled or its STOP file is present", err=True)
+        elif D.machine_stop_unread():
+            click.echo(f"release: step not run: {D.machine_stop_unread_line(D.machine_stop_unread())}", err=True)
         elif Path(project_dir).resolve() != Path(REL.source_checkout()).resolve():
             # SEL-161 (AD-037-R35): a pinned consumer's main already asks for a newer seldon than its link; it moves
             # to `current`, and its next fire starts there. Nothing else of the pass runs (R32).
@@ -1662,6 +1680,9 @@ def _promote_release(project_dir, session_id, cfg) -> dict | None:
         click.echo(RC.retention_line(out["retention"]), err=bool(out["retention"].get("skipped")))
     elif out["outcome"] == "held_before":
         click.echo(f"release: {out['sha'][:12]} was held; current stays (`seldon release status`)")
+    elif out["outcome"] == "rolled_back":
+        click.echo(f"release: {out['sha'][:12]} was rolled back by hand; current stays until a newer package commit or "
+                   f"`seldon release promote {out['sha'][:12]}`")
     return out
 
 
@@ -2852,10 +2873,13 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
                 inspect_every_s=cfg["poll_interval_s"],
                 on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, chosen["task_id"], reap, pid, sig),
                 on_init=lambda init: W.name_worktree(project_dir, session_id, extra, init, cfg["worktree_links"]),
+                # REVIEW-016 F-04: which process the session is, for the pass that finds this holder gone.
+                on_spawn=lambda proc: W.record_inplace_session(project_dir, cfg, child_session_id, proc.pid),
                 # SEL-204 (AD-037-R36): the launch's reading, after its session exits and before the merge round.
                 on_exit=lambda: W.SUPERVISOR_EXIT_INSPECTOR(project_dir, cfg, chosen["task_id"]),
                 # SEL-254: the `.env` names this project passes to its sessions on purpose; the rest are withheld.
                 env_keep=cfg.get(D.SESSION_ENV_KEEP_KEY, ()), env_withhold=cfg.get(D.SESSION_ENV_WITHHOLD_KEY))
+    W.drop_inplace_session(project_dir, cfg)   # `_run` waited for it: its pid is the kernel's to reuse
     wall = round(time.monotonic() - started, 3)
     W.finish_session(project_dir, config, driver, database, domain_config, session_id, cfg,
                      chosen["task_id"], extra, code, wall, log_path, offset, spec,
