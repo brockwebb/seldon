@@ -1,3 +1,4 @@
+seq: 636
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-275 (AD-034 ADDENDUM 45, Amendment 45.1): Where the scheduled run is the declared pass record, a record command that passed and appended no line at all is read from the ledger on main''s head, by the rule a merge reads a tip by (AD-034-R16). When the newest line for that tree is a pass, the run passes: its record''s `gate_record.reading` is `covered` and `gate_record.coverage.recorded` names the commit that was judged. It then does what any passing scheduled run does, the reach table''s re-record included, and it moves the schedule''s clock. It is not a run of any test file (AD-034-R57), so its step''s kind is `gate_record_covered`. The command''s exit status and its printed words never make a pass.'
 written_by: seldon decision 0.1.0
 provisional_id: b04928975ca256c524009a885b4b78b306d6bcaf89b62590f29fe0a08efcbe05
+prev_hash: 2fa0b709bd85c3a2caaabc5ea6d4e66779bea6d3e14400f2bf52e63a4008d981
+record_hash: 4324b22479adb0cfa0f66da3d555026e299e7e04095cf3b86aa78fe9a7719d42

@@ -1,3 +1,4 @@
+seq: 637
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-275 (AD-034 ADDENDUM 45, Amendment 45.2): A covered scheduled run lifts a closure as any passing scheduled run does. When the newest line for main''s tree is a fail the run is red (`recorded_fail`), and when no line covers the tree it is red (`no_line`), whatever the command''s exit status.'
 written_by: seldon decision 0.1.0
 provisional_id: 39f1c5a41d658fa73a5de7cf232219e26350fae8769a34cad12c008aa9937d94
+prev_hash: 4324b22479adb0cfa0f66da3d555026e299e7e04095cf3b86aa78fe9a7719d42
+record_hash: e13667c8b4225fb2abaf90a4bb527814fc5ab0bdc9e9b6b00fdb714e87aa3749
