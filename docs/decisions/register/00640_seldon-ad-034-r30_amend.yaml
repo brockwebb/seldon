@@ -1,3 +1,4 @@
+seq: 640
 event: amend
 id: seldon:AD-034-R30
 date: '2026-12-23'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-280 (AD-034 ADDENDUM 47, Amendment 47.1): A unit makes no table when one of its processes ran the project''s code without coverage.py. The project''s code is what the row would name had coverage.py measured that process: a file under the recorded roots'' `code_roots` (the unit''s own test files too), a copy named in `copies`, or a copy of a `copy_roots` package. When the recorder cannot tell what such a process ran, or it started another process the recorder does not watch, the unit makes no table either. A process without coverage.py that ran none of the project''s code does not spoil the row, which names its interpreter in `helpers`.'
 written_by: seldon decision 0.1.0
 provisional_id: 8682571b62d1e96856026719365e9778681645d551dc5bbefa7efb5961349a69
+prev_hash: f17c394bd3690d3b2b7a976a4df0e9f48428ae58a26ea1ed777ba517d8d9c307
+record_hash: ce5b44efcd38468f6ff20e77fade52665773014632f6d015db5d8d969b84d3a7
