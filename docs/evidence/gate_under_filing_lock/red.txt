@@ -1,0 +1,176 @@
+bringing up nodes...
+bringing up nodes...
+
+.FFFFFFFFFFFFFFF.FFFF..                                                  [100%]
+=================================== FAILURES ===================================
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-serial-red] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-serial-green] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-serial-red] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['check:held', 'gate:held']
+E   assert not ['check:held', 'gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial_lane-green] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-parallel-red] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-parallel-green] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['check:held', 'gate:held']
+E   assert not ['check:held', 'gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-parallel-red] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-serial-red] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-parallel-green] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial-green] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-parallel-red] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['check:held', 'gate:held']
+E   assert not ['check:held', 'gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-serial-green] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial_lane-red] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-parallel-red] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_________ test_a_landing_that_fails_is_said_and_the_next_pass_lands_it _________
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:270: in test_a_landing_that_fails_is_said_and_the_next_pass_lands_it
+    out = _once(c.p)
+          ^^^^^^^^^^
+tests/test_no_gate_runs_under_the_filing_lock.py:81: in _once
+    res = run_cli(p, S.dispatch_group, ["once"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dispatch_scaffold.py:540: in run_cli
+    return CliRunner().invoke(group, argv, catch_exceptions=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/testing.py:408: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1078: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1688: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:1434: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/click/core.py:783: in invoke
+    return __callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1293: in dispatch_once
+    return _dispatch_once(dry_run)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:1438: in _dispatch_once
+    _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
+seldon/commands/dispatch.py:2565: in _pass
+    W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
+seldon/commands/dispatch_worktree.py:771: in reap_dead_inplace
+    _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, "holder_gone",
+seldon/commands/dispatch_worktree.py:793: in _end_dead_holder
+    if land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
+seldon/commands/dispatch_worktree.py:1012: in land_lost
+    _merge(project_dir, load_project_config(project_dir), driver, database, domain_config, session_id, cfg, finish,
+tests/test_no_gate_runs_under_the_filing_lock.py:267: in broken
+    raise RuntimeError("the merge round broke")
+E   RuntimeError: the merge round broke
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-serial-green] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['check:held', 'gate:held']
+E   assert not ['check:held', 'gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-parallel-green] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial-red] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+_ test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-parallel-green] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+tests/test_no_gate_runs_under_the_filing_lock.py:219: in test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free
+    assert not [r for r in readings if r.endswith(":held")], readings
+E   AssertionError: ['gate:held']
+E   assert not ['gate:held']
+=========================== short test summary info ============================
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-serial-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-serial-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-serial-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial_lane-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-parallel-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-parallel-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-parallel-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-serial-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-parallel-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-parallel-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-serial-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial_lane-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-parallel-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_landing_that_fails_is_said_and_the_next_pass_lands_it
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[regate-serial-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[remerge-parallel-green]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost-serial-red]
+FAILED tests/test_no_gate_runs_under_the_filing_lock.py::test_a_merge_the_pass_makes_runs_its_gate_and_checks_with_the_filing_lock_free[supervisor_lost_pending-parallel-green]
+19 failed, 4 passed in 123.25s (0:02:03)

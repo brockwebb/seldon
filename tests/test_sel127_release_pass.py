@@ -264,10 +264,15 @@ def test_a_pass_whose_merge_lands_seldon_yaml_in_seldons_checkout_makes_no_later
                                                                     "resources": {"neo4j": {"paths": []}}})
     calls = []
 
+    def merged() -> bool:
+        return any(f["task_id"] == w["tid"] and f["outcome"] == "merged" for f in _payloads(p, D.EVENT_FINISHED))
+
+    # SEL-276: the pass makes this merge once the filing lock is released, after its sweep, reconcile and cadence have
+    # run on the old code. What R29 forbids is any of them after the merge.
     def spy(name, real):
-        return lambda *a, **k: calls.append(name) or real(*a, **k)
+        return lambda *a, **k: (calls.append(name) if merged() else None) or real(*a, **k)
     for mod, name in ((W, "sweep"), (S, "_reconcile"), (S, "_cadence"), (W, "_launch_worktree"),
-                      (S, "_launch_inplace"), (S, "_breaker_and_stale")):
+                      (S, "_launch_inplace"), (S, "_main_red_regate"), (S, "_verdict_work")):
         monkeypatch.setattr(mod, name, spy(name, getattr(mod, name)))
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output

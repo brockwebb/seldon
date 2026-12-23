@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R18
+date: '2026-12-22'
+decided_by: cc:9c4d2f33
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_46_no_merge_a_pass_makes_runs_a_gate_under_the_filing_lock.md#AD-034-R18-SEL-276
+reason: 'factory filing cee8e866: a pass held the filing lock about 25 minutes on 2026-12-22 and two filings timed out; the rule and the code covered only the declared record command.'
+amendment:
+  clause: which gates the rule covers, and when the pass's own merges run
+  text: 'SEL-276 (AD-034 ADDENDUM 46, Amendment 46.1): No gate runs while the pass holds the project''s filing lock, whatever starts it: the declared record command, `dispatch.gate_command`, a scoped plan''s tests, or a kept task''s own checks. Every merge the pass makes itself (the breaker''s re-merge, the regate, R42''s re-gate, and the landing of a dead supervisor''s work) runs after `_release_filing` and before any launch, and its round runs a declared record command itself, so the pass that finds the work merges it. `gate_record_pending` is left only by a caller that still holds the lock; the pass has none, and its record step stays for records an earlier release left.'
+written_by: seldon decision 0.1.0
+provisional_id: e295316454769b5f81d923e24e8253030c968f4ce09b93b540beaa753a21fbf4

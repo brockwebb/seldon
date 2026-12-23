@@ -6,7 +6,7 @@ should.
   printed "merged ..." and fell through to `(rec,) = out` with `out` never assigned: `UnboundLocalError`, exit 1, after
   a merge that succeeded, and the command's own `_record_and_push` skipped. It now commits the store's lines and
   returns, exit 0.
-* `seldon dispatch once`: the breaker's re-merge and the regate step of `_breaker_and_stale` end the pass, with the push
+* `seldon dispatch once`: the breaker's re-merge and the regate step of `_land_kept_work` end the pass, with the push
   run and the lease released; no later step of the pass runs. (R30's `land_lost` route through `_reap_stale` is
   `tests/test_sel127_release_pass.py`.)
 * `OwnCodeMerged` derives from `BaseException`, as `SystemExit` and `KeyboardInterrupt` do (Python docs, "Built-in
@@ -77,11 +77,11 @@ def test_dispatch_regate_whose_merge_changed_seldons_own_code_exits_0_and_commit
     assert not _lease_held(p)
 
 
-# ======================================================================== `dispatch once`, `_breaker_and_stale`
+# ======================================================================== `dispatch once`, `_land_kept_work`
 
 @pytest.mark.usefixtures("neo4j_available")
 @pytest.mark.parametrize("step", ["remerge_breaker_green", "regate"])
-def test_dispatch_once_ends_the_pass_when_a_breaker_and_stale_step_merges_seldons_own_code(
+def test_dispatch_once_ends_the_pass_when_a_kept_work_step_merges_seldons_own_code(
         tmp_path, neo4j_driver, clean_test_db, monkeypatch, step):
     p = make_project(tmp_path)
     tid = "f" * 36
@@ -90,8 +90,10 @@ def test_dispatch_once_ends_the_pass_when_a_breaker_and_stale_step_merges_seldon
         raise S.OwnCodeMerged(tid, MOVED)
     monkeypatch.setattr(W, step, own_code_merge)
     later: list = []
-    for mod, name in ((W, "land_lost_pending"), (W, "sweep_stale_kept"), (S, "_auto_redrive"), (S, "_reconcile"),
-                      (S, "_ooda_fire"), (S, "_cadence")):
+    # SEL-276: these merges run once the filing lock is released, so what must not follow them is the rest of the pass
+    # from there; the sweep, the redrive, the reconcile and the cadence have run already.
+    for mod, name in ((W, "land_lost_pending"), (S, "_main_red_regate"), (S, "_record_pending"),
+                      (S, "_verdict_work"), (S, "_launch_gates"), (S, "_launch_inplace")):
         _spy(monkeypatch, mod, name, later)
     if step == "remerge_breaker_green":
         _spy(monkeypatch, W, "regate", later)

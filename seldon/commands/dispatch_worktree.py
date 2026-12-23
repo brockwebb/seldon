@@ -42,6 +42,7 @@ import sys
 import time
 import uuid
 from contextlib import contextmanager, nullcontext
+from functools import partial
 from pathlib import Path
 
 import click
@@ -301,14 +302,15 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     """
     from seldon.core import stations as QS
     running, inplace = _classify(project_dir, cfg, S._claims_in_flight(driver, database))
+    landings: list = []         # SEL-276: a dead supervisor's green work, landed once the filing lock is released
     if not dry_run:
         running = _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
-                              running)
+                              running, later=landings)
     inplace_claim = inplace[0] if inplace else None
     done = None
     if inplace_claim is None and not dry_run:
         sweep(project_dir, session_id)
-        S._breaker_and_stale(project_dir, config, driver, database, domain_config, session_id, cfg)
+        S._sweep_stale_kept(project_dir, driver, database, session_id)
         # AD-038-R2: the serial pass's automatic redrive, at the same point. SEL-155 found the parallel pass ran none
         # (since FRICTION-001 only `_pass` called it), so in a project above one lane, seldon since SEL-181, no stop
         # the dispatcher answers itself (an interruption, an outage, a usage limit's reset, a satisfied wait) was
@@ -342,10 +344,14 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     S.pass_alarms(project_dir, session_id, cfg, rows, tree, inplace_claim, driver, database, dry_run)
     # AD-038-R20: the queue is evaluated; a filer may write now, before any launch.
     S._release_filing(filing)
+    if not dry_run:
+        # SEL-276 (AD-034-R18): every other merge the pass makes itself, at the serial pass's point.
+        S._land_kept_work(project_dir, config, driver, database, domain_config, session_id, cfg, landings=landings,
+                          kept=inplace_claim is None)
     if inplace_claim is None and not dry_run:
         # SEL-273 (AD-034-R18, R42): the serial pass's re-gate of work main's red blocked, at the same point.
         S._main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg)
-        # AD-034-R18: a declared gate command runs only here, outside the filing lock.
+        # AD-034-R18: the records an earlier release left `gate_record_pending`, outside the filing lock.
         S._record_pending(project_dir, config, driver, database, session_id, cfg)
     if inplace_claim is None:
         # SEL-088 (AD-036-R38): the serial pass's verdict work, at the same point.
@@ -612,7 +618,7 @@ def _classify(project_dir: Path, cfg: dict, claims: list) -> tuple:
 
 
 def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
-                running) -> list:
+                running, later: list | None = None) -> list:
     """Decision 7: a worktree task whose supervisor is gone is blocked; worktree and lease stay.
 
     Qualified by PID liveness and never by age (DD-022, DN-006 §5). A supervisor killed with
@@ -629,6 +635,8 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
     session: FAC-189 and OODA-200 (2026-12-02) died at their own merge after a passed gate, and each block cost a
     redrive into a second session.
 
+    `later` (SEL-276): the list a caller holding the filing lock passes; see `_end_dead_holder`.
+
     Returns the running tasks whose supervisors are alive.
     """
     live = []
@@ -641,7 +649,7 @@ def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
         outcome = "holder_gone" if body.get("holder") is not None else "released_unfinished"
         _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, outcome,
                          lease_rel=D.config_rel(project_dir, path),
-                         release=f"`seldon dispatch lease reap --task {r['stem']}`")
+                         release=f"`seldon dispatch lease reap --task {r['stem']}`", later=later)
     return live
 
 
@@ -743,7 +751,8 @@ def left_inplace_session(project_dir, cfg, child_session_id: str | None) -> dict
     return {"supervising": True, SESSION_PGID_FIELD: pid}
 
 
-def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease, claims: list) -> list:
+def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease, claims: list,
+                      later: list | None = None) -> list:
     """SEL-211 (DN-006 decision 7, AD-037-R30 on the serial path): end every in-place claim whose holder is gone, as
     `_reap_stale` ends a worktree task's, and return the claims still in flight.
 
@@ -752,7 +761,8 @@ def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, 
     blocked the task. Only an in-place claim is judged here (`_classify`: no worktree lease names it); a claim a
     worktree lease names is a supervisor's, judged by its own flock, and is returned untouched. The proof is
     `inplace_holder_gone`; the finish is `_end_dead_holder`, the one a worktree or lane task gets (the `holder_gone`
-    block, R30's landing, the kept worktree, the notifier). No lease file is released or deleted."""
+    block, R30's landing, the kept worktree, the notifier). No lease file is released or deleted. `later` is
+    `_end_dead_holder`'s."""
     running, inplace = _classify(Path(project_dir), cfg, claims)
     live = list(claims)
     for c in inplace:
@@ -770,31 +780,39 @@ def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, 
                 **left_inplace_session(project_dir, cfg, rec["child_session_id"])}
         _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r, body, "holder_gone",
                          lease_rel=D.config_rel(project_dir, lease.path),
-                         release="no worktree lease: the in-place holder held the pass lease, which this pass holds")
+                         release="no worktree lease: the in-place holder held the pass lease, which this pass holds",
+                         later=later)
         drop_inplace_session(project_dir, cfg)
         live = [x for x in live if x["artifact_id"] != c["artifact_id"]]
     return live
 
 
 def _end_dead_holder(project_dir, driver, database, domain_config, session_id, cfg, r: dict, body: dict,
-                     outcome: str, *, lease_rel: str, release: str) -> None:
+                     outcome: str, *, lease_rel: str, release: str, later: list | None = None) -> None:
     """The one finish of a task whose supervisor is gone (decision 7, AD-037-R30), for a worktree task, a lane task
     and, since SEL-211, a serial pass's in-place claim: a session that finished green is landed (`lost_landing`,
     `land_lost`); any other is blocked with one `dispatch_finished`, its worktree and branch kept, the operator
     notified. `r` is `{task_id, stem, source_file, name}`; `body` carries what the holder left (`holder`,
     `child_session_id`, `worktree`, `branch`, `model_spec`, and the groups `_terminate_orphaned_session` signals);
-    `lease_rel` is the lease the dead holder held and `release` what releases it, for the record and the line."""
+    `lease_rel` is the lease the dead holder held and `release` what releases it, for the record and the line.
+
+    SEL-276 (AD-034-R18): a landing may run the project's gate, so a caller holding the filing lock passes `later`, a
+    list. Work that can be landed is then only added to it, as a call of this function to make once the lock is
+    released. Nothing is recorded and the task stays `in_progress` until that call, which reads the landing again; a
+    pass that dies before it leaves the state the next pass finds and answers the same way."""
     killed = _terminate_orphaned_session(body)
     # SEL-114 (AD-037-R30): a session that finished green is landed here rather than blocked for a redrive.
     landing = lost_landing(project_dir, cfg, driver, database, r["task_id"], body.get("child_session_id"),
                            r["stem"], r["source_file"], body.get("model_spec"))
+    if landing["landable"] and later is not None:
+        later.append(partial(_end_dead_holder, project_dir, driver, database, domain_config, session_id, cfg, r, body,
+                             outcome, lease_rel=lease_rel, release=release))
+        return
     if landing["landable"]:
         _emit_supervisor_lost(project_dir, session_id, cfg, r, body, landing, outcome)
-        if land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
-                     r.get("name") or r["stem"], landing, under_lock=True):
-            return
-        # The merge round's evidence is not recorded yet (AD-034-R18): blocked as below with `landing` on the
-        # finish, and `land_lost_pending` merges it once the pass's record step has run.
+        land_lost(project_dir, driver, database, domain_config, session_id, cfg, r["task_id"],
+                  r.get("name") or r["stem"], landing, under_lock=False)
+        return
     log_rel = f"{cfg['log_dir']}/{r['stem']}.log"
     finish = {"task_id": r["task_id"], "source_file": r["source_file"],
               "child_session_id": body.get("child_session_id"),
@@ -806,9 +824,7 @@ def _end_dead_holder(project_dir, driver, database, domain_config, session_id, c
               "lease_path": lease_rel,
               "holder": body.get("holder") or body.get("last_holder"),
               "orphaned_session_terminated": killed,
-              **({"landing": {"pending": "gate_record", "worktree": landing["worktree"],
-                              "branch": landing["branch"]}} if landing["landable"] else
-                 {"landing": {"missing": landing["missing"]}})}
+              "landing": {"missing": landing["missing"]}}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, finish)
     S._block(project_dir, driver, database, domain_config, session_id, r["task_id"],
              "in_progress", None, log_rel, reason=S.block_reason(outcome, None, log_rel))
@@ -986,9 +1002,9 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
     """Hand a dead supervisor's green branch to the merge round, under the caller's pass lease (AD-037-R30).
 
     The round's rule for evidence is its own and unchanged: a full-tier `gate_run` pass for the exact tree is used,
-    otherwise the gate runs. A caller holding the filing lock (`under_lock`, the pass) never runs the declared gate
-    command (AD-034-R18): when the record is not there yet, `record_ready_under_lock` writes `gate_record_pending`,
-    this returns False and the caller blocks the task; `land_lost_pending` merges it once recorded. A `blocked` task
+    otherwise the gate runs. So no caller may hold the filing lock (AD-034-R18): since SEL-276 the pass lands after it
+    releases it. `under_lock` is the refusal for one that does: with no record for the tip yet,
+    `record_ready_under_lock` writes `gate_record_pending` and this returns False. A `blocked` task
     is walked back to `in_progress` first, as the breaker's re-merge and the regate do. Returns whether it was handed
     to the merge round (merged, or blocked again by it with its own reason)."""
     from seldon.config import load_project_config
@@ -1040,15 +1056,16 @@ def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> l
 
 
 def land_lost_pending(project_dir, config, driver, database, domain_config, session_id, cfg) -> list:
-    """The pass's re-try of R30 for a task its stale path left waiting on the gate record (run beside the breaker's
-    re-merge, under the pass lease and the filing lock). Returns the task ids handed to the merge round."""
+    """R30 for a task a release before SEL-276 blocked with its landing left waiting on the gate record (run beside the
+    breaker's re-merge, under the pass lease with the filing lock released). Returns the task ids handed to the merge
+    round."""
     done = []
     for c in lost_candidates(project_dir, driver, database, cfg, pending_only=True):
         if not c["landing"]["landable"]:
             continue
         if land_lost(project_dir, driver, database, domain_config, session_id, cfg, c["task_id"],
                      _task_name(driver, database, c["task_id"]) or c["landing"]["stem"], c["landing"],
-                     under_lock=True):
+                     under_lock=False):
             done.append(c["task_id"])
     return done
 
@@ -3097,7 +3114,7 @@ def _ensure_record(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, t
 
 
 def record_ready_under_lock(project_dir: Path, cfg: dict, wt: Path, task_id: str, session_id, by: str) -> bool:
-    """AD-034-R18: may a caller holding the filing lock (the pass's re-merge and regate) hand this worktree to the
+    """AD-034-R18: may a caller holding the filing lock (none in the pass since SEL-276) hand this worktree to the
     merge round now? True with no `gate_record`, when the ledger covers the tip rebased onto main, or when this
     tree's record already ran (the round then blocks on it, naming it). Otherwise writes `gate_record_pending` for the
     pass's record step, which runs the command after the lock is released, and returns False: the task is left as
@@ -4311,7 +4328,8 @@ def breaker_record(blocks, reasons) -> dict:
     return {"outcome": BREAKER_MERGED, "blocks": blocks, "denials": list(reasons or [])}
 
 
-def remerge_breaker_green(project_dir, config, driver, database, domain_config, session_id, cfg) -> list:
+def remerge_breaker_green(project_dir, config, driver, database, domain_config, session_id, cfg,
+                          run_record: bool = False) -> list:
     """Apply the ruling to a finish recorded before it: merge a task blocked as `classifier_breaker` with green work.
 
     A task qualifies when it is `blocked`, its last `dispatch_finished` is a worktree finish with outcome
@@ -4319,7 +4337,9 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
     and handed to `_merge`, which rebases, re-gates when main changed a file it changed, fast-forwards, completes and
     sweeps, or blocks it again with a `merge_blocked` Issue. Either way a new `dispatch_finished` is written, so a
     task is reconsidered once. A task redriven in the meantime (`accepted`) is left to its relaunch. Called by a pass
-    with the pass lease held and no session in flight. Returns the task ids attempted.
+    with the pass lease held and no session in flight and, since SEL-276, the filing lock released
+    (`dispatch._land_kept_work`, `run_record` True): the round may run a gate. `run_record` False is a caller under the
+    lock, as `regate`'s. Returns the task ids attempted.
     """
     from seldon.core.events import read_events
     events = read_events(project_dir)
@@ -4340,8 +4360,7 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
         reasons = [(e.get("payload") or {}).get("reason") for e in events
                    if e.get("event_type") == S.QS.EVENT_CLASSIFIER_BLOCK
                    and (e.get("payload") or {}).get("child_session_id") == fin.get("child_session_id")]
-        # AD-034-R18: this runs under the pass's filing lock, so the declared gate command is never run here.
-        if not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="remerge"):
+        if not run_record and not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="remerge"):
             continue
         S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                           artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
@@ -4352,7 +4371,7 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
         click.echo(f"remerge: {task_id[:8]} blocked by the classifier breaker with green work; merging "
                    f"{fin['branch']} (AD-034 ADDENDUM 02)")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
-               lease_cm=nullcontext, run_record=False, pass_made=True)
+               lease_cm=nullcontext, run_record=run_record, pass_made=True)
         tried.append(task_id)
     return tried
 
@@ -4443,6 +4462,28 @@ def _regate_unchanged(project_dir: Path, cfg: dict, wt: Path, last: dict | None,
     return MR.housekeeping_only(arrived, WT.union_files(wt, arrived), cfg["shared_paths"])
 
 
+def _last_regates(project_dir: Path) -> dict:
+    """task id -> the payload of its newest `dispatch_regated`."""
+    from seldon.core.events import read_events
+    return {(e.get("payload") or {}).get("task_id"): e["payload"] for e in read_events(project_dir)
+            if e.get("event_type") == EVENT_REGATED}
+
+
+def regates_awaited(project_dir, cfg, driver, database) -> set:
+    """SEL-276: the tasks whose kept branch this pass's `regate` will read anew: a candidate with a clean tree whose
+    last failed reading does not still stand. The automatic redrive leaves them to it."""
+    project_dir = Path(project_dir)
+    cands = regate_candidates(project_dir, driver, database)
+    last = _last_regates(project_dir) if cands else {}
+    out = set()
+    for fin in cands:
+        wt = project_dir / fin["worktree"]
+        if not WT.dirty_paths(wt, exclude=fin.get("linked") or []) and not _regate_unchanged(
+                project_dir, cfg, wt, last.get(fin["task_id"]), _branch_diff_key(wt, cfg["branch"])):
+            out.add(fin["task_id"])
+    return out
+
+
 def regate(project_dir, config, driver, database, domain_config, session_id, cfg, task_id: str | None = None,
            run=None, run_record: bool = False) -> list:
     """Re-gate kept work in place: DISP-003R Part C, AD-034 ADDENDUM 03 (AD-034-R10).
@@ -4455,10 +4496,10 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     the same reading again (`_regate_unchanged`); an explicit `task_id` always runs. Called with the pass lease held
     and no session in flight. Returns the `dispatch_regated` payloads.
 
-    `run_record` (AD-034-R18): the pass calls this under its filing lock and passes False, so a project's declared
-    gate command is left to the pass's record step; `seldon dispatch regate`, which holds no filing lock, passes True.
+    `run_record` (AD-034-R18): True from a caller that holds no filing lock, `seldon dispatch regate` and, since SEL-276,
+    the pass (`dispatch._land_kept_work`): the checks here and the round's gate can each run for many minutes. False
+    leaves a project's declared gate command to the pass's record step.
     """
-    from seldon.core.events import read_events
     project_dir = Path(project_dir)
     cands = regate_candidates(project_dir, driver, database)
     if task_id is not None:
@@ -4466,10 +4507,7 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         if not cands:
             raise RegateRefused(f"{task_id[:8]} is not a regate candidate: it must be blocked, its last finish "
                                 f"stop_gate_unpassed, its worktree kept and its RESULT committed on its branch")
-    last_regate = {}
-    for e in read_events(project_dir):
-        if e.get("event_type") == EVENT_REGATED:
-            last_regate[(e.get("payload") or {}).get("task_id")] = e["payload"]
+    last_regate = _last_regates(project_dir)
     out = []
     for fin in cands:
         tid, wt, branch = fin["task_id"], project_dir / fin["worktree"], fin["branch"]

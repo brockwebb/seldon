@@ -178,7 +178,7 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
 
 
 def auto_redrive(project_dir: Path, driver, database: str, domain_config, session_id: str | None = None,
-                 probe=None) -> list:
+                 probe=None, leave=frozenset()) -> list:
     """Redrive every dispatcher-claimed blocked task whose stop is one of `AUTO_REDRIVE_REASONS`, once per stop, and
     every declared block whose cross-project waits are all satisfied (:func:`lift_satisfied_waits`).
 
@@ -186,6 +186,8 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     A stop in `PROBED_REASONS` is redriven only when `probe()` returns ``{"ok": True, ...}``; with no probe it waits.
     Each probe's answer is recorded (`interruption_probe`) when it differs from the last one recorded for that stop,
     so a long outage writes one line, not one per pass.
+
+    `leave` (SEL-276) holds the ids of tasks whose kept branch the same pass regates after this; none is redriven.
 
     Returns the `dispatch_redrive` payloads written. The caller holds the lease with no claim in flight.
     """
@@ -199,6 +201,8 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     if blocked:
         events = read_events(Path(project_dir))
         for b in blocked:
+            if b["id"] in leave:
+                continue
             stop = answered_stop(events, b["id"])
             if stop is None or stop["reason"] not in AUTO_REDRIVE_REASONS or already_redriven(events, stop):
                 continue

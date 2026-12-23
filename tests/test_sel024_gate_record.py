@@ -410,7 +410,7 @@ def test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concur
     mark = tmp_path / "gate.mark"
     filed_mark = tmp_path / "filed.mark"                # the filer writes it once F.file_task has returned
     # The pass covers the work's paths (squiddy's `tree_paths` shape): the task file the filer lands on main mid-gate
-    # is outside them, so the record the gate makes still covers the tip the next pass merges.
+    # is outside them, so the record the gate makes still covers the tip the round merges.
     p = make_project(tmp_path, dispatch_extra={"gate_record": _decl(
         _recorder(tmp_path, "--outcome", "pass", "--mark", str(mark), "--wait-for", str(filed_mark),
                   "--wait-ceiling", str(FILER_CEILING_S)),
@@ -453,21 +453,20 @@ def test_fixture_a_regate_whose_gate_outlasts_lock_wait_does_not_refuse_a_concur
 
     t = threading.Thread(target=filer)
     t.start()
-    out = _once(p)                                      # the regate defers; the record step runs the gate unlocked
+    out = _once(p)                                      # the regate and its round run with the filing lock released
     t.join(timeout=180)
     assert "refused" not in seen, seen
     assert seen["gate_running_at_start"] and seen["gate_running_at_end"], (seen, "the filing landed mid-gate")
     assert seen["filed"]["artifact_id"]
-    (pending,) = _payloads(p, GR.EVENT_PENDING)
-    assert pending["task_id"] == tid and pending["by"] == "regate", out
+    # SEL-276: the round runs the record itself, so the pass that regates is the pass that merges; before, it left a
+    # `gate_record_pending` and the next pass merged.
+    assert _payloads(p, GR.EVENT_PENDING) == [], out
     (got,) = _payloads(p, GR.EVENT_RECORDED)
     assert got["outcome"] == "pass" and got["ledger_commit"], got
-    assert _state(neo4j_driver, tid) == "blocked", "left as it was until the next pass"
-
-    out = _once(p)                                      # the next pass merges on the record, running nothing
     fin = _payloads(p, D.EVENT_FINISHED)[-1]
     assert fin["outcome"] == "merged", (fin, out)
-    assert fin["merge"]["gate_record"]["ran"] is False and fin["merge"]["gate_record"]["coverage"]["covered"]
+    # The filing moved main while the gate ran, so the round rebased and merged on the record it had just made.
+    assert fin["merge"]["attempts"] == 2 and fin["merge"]["gate_record"]["coverage"]["covered"], fin["merge"]
     assert len(_payloads(p, GR.EVENT_RECORDED)) == 1, "the gate ran once"
     assert _state(neo4j_driver, tid) == "completed"
     assert git(p, "show", "main:out/work.txt").stdout == "work\n"

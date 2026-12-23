@@ -1,0 +1,45 @@
+
+## seldon: finishes 2026-10-14T02:34:24.580464Z to 2026-12-23T04:14:23.591853Z
+regate checks run by a pass: 11 attempts, 181 s, longest 130 s
+regate: 4 finishes, 0 with a gate
+regate_main_red: 2 finishes, 1 with a gate
+  2026-12-14T04:36:59.672375Z bf91b948 merged: merge_gate scoped 204 s
+remerge_breaker_green: 3 finishes, 0 with a gate
+
+## squiddy: finishes 2026-10-13T11:38:07.682478Z to 2026-12-23T01:29:40.398678Z
+regate checks run by a pass: 10 attempts, 7211 s, longest 1804 s
+
+## hazbrief-mcp: finishes 2026-10-29T13:24:31.577006Z to 2026-12-02T05:05:52.576482Z
+
+## ai-readiness-kg: finishes 2026-09-16T05:04:44.881643Z to 2026-12-18T04:11:27.755064Z
+
+## icsp_notebook: finishes 2026-12-13T20:01:05.101943Z to 2026-12-22T23:38:59.036248Z
+
+## arnold: finishes None to None
+
+## aacps-ai-policy: finishes 2026-11-27T10:49:39.878131Z to 2026-12-18T03:23:16.657160Z
+
+## critical-thinking-ai: finishes 2026-11-26T03:33:01.435565Z to 2026-12-23T03:52:32.620983Z
+regate checks run by a pass: 24 attempts, 7 s, longest 2 s
+regate: 2 finishes, 0 with a gate
+regate_main_red: 3 finishes, 3 with a gate
+  2026-12-12T05:22:16.726701Z 5a5145c8 merged: regate full 1009 s
+  2026-12-18T23:27:15.355310Z b26e0c98 merged: regate full 1007 s
+  2026-12-22T18:44:01.574810Z 3675cac4 merged: merge_gate full 1158 s
+
+## factory: finishes 2026-11-01T22:21:26.500581Z to 2026-12-23T03:43:45.829633Z
+regate checks run by a pass: 27 attempts, 320 s, longest 77 s
+land_lost: 1 finishes, 1 with a gate
+  2026-12-14T04:52:51.138982Z ead0292f merged: merge_gate full 543 s
+regate: 6 finishes, 1 with a gate
+  2026-12-14T04:16:15.510177Z 3603175b merge_blocked: merge_gate scoped 183 s
+regate_main_red: 9 finishes, 9 with a gate
+  2026-12-14T04:53:51.304920Z f8b6a600 merged: merge_gate scoped 44 s
+  2026-12-14T04:55:03.421843Z 3603175b merged: merge_gate scoped 58 s
+  2026-12-14T04:56:06.552201Z f26ca9c7 merged: merge_gate scoped 49 s
+  2026-12-16T02:41:18.060493Z cfac7b37 merged: merge_gate scoped 26 s
+  2026-12-22T05:36:22.007287Z eefa5fde merged: merge_gate full 711 s
+  2026-12-22T15:52:14.811612Z fcff401a merged: merge_gate full 920 s
+  2026-12-22T16:05:12.966150Z badc2993 merged: merge_gate full 755 s
+  2026-12-22T19:41:17.389440Z 4ac4eea8 merged: merge_gate full 735 s
+  2026-12-22T19:54:11.117154Z f030305c merged: merge_gate full 753 s

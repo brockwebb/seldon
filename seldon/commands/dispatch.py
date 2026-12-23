@@ -823,31 +823,51 @@ def _written_after(project_dir, config, driver, database, done: dict) -> list:
             for cls, entry in now["classes"].items() for p in entry["paths"] if p not in seen]
 
 
-def _breaker_and_stale(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
-    """DISP-002 (AD-034 ADDENDUM 02), run by a pass with no session in flight: merge each task blocked by the
-    classifier breaker whose work was green (`remerge_breaker_green`), then remove each kept worktree that holds
-    nothing (`sweep_stale_kept`). A failure of either is reported, not raised, as `_auto_redrive`'s is: the pass that
-    launches the queue must not die on a housekeeping step, and the next pass tries again.
-
-    It runs under the filing lock. R42's re-gate, which always runs the project's gate, is not here but in
-    `_main_red_regate`, after the lock is released (SEL-273)."""
+def _sweep_stale_kept(project_dir, driver, database, session_id) -> None:
+    """DISP-002 Part B (AD-034 ADDENDUM 02), run by a pass with no session in flight, under the filing lock: remove each
+    kept worktree that holds nothing (`dispatch_worktree.sweep_stale_kept`). It runs no gate and no check. Reported, not
+    raised: the pass that launches the queue must not die on a housekeeping step, and the next pass tries again."""
     from seldon.commands import dispatch_worktree as W
-    for step, call in (("remerge", lambda: W.remerge_breaker_green(project_dir, config, driver, database,
-                                                                    domain_config, session_id, cfg)),
-                       # DISP-003R (AD-034 ADDENDUM 03): kept work blocked `stop_gate_unpassed` is re-gated in place.
-                       ("regate", lambda: W.regate(project_dir, config, driver, database, domain_config,
-                                                   session_id, cfg)),
-                       # SEL-114 (AD-037-R30): a dead supervisor's green work its stale path left on the gate record.
-                       ("supervisor_lost", lambda: W.land_lost_pending(project_dir, config, driver, database,
-                                                                       domain_config, session_id, cfg)),
-                       ("stale kept sweep", lambda: W.sweep_stale_kept(project_dir, driver, database, session_id))):
+    try:
+        W.sweep_stale_kept(project_dir, driver, database, session_id)
+    except Exception as exc:                                            # noqa: BLE001
+        click.echo(f"stale kept sweep: NOT done: {type(exc).__name__}: {exc}", err=True)
+
+
+def _land_kept_work(project_dir, config, driver, database, domain_config, session_id, cfg, *, landings=(),
+                    kept: bool = True) -> None:
+    """Every merge a pass makes itself, except R42's (`_main_red_regate`, which follows it), run after `_release_filing`.
+
+    SEL-276 (filing cee8e866, AD-034-R18 as amended by ADDENDUM 46): each of these can run the project's gate, for
+    minutes or hours, and a filer waits two minutes. They ran under the filing lock until then. In order: `landings`, a
+    dead supervisor's green work this pass found (`dispatch_worktree._end_dead_holder`, AD-037-R30); then, with `kept`
+    (no session in place), the breaker's re-merge (AD-034 ADDENDUM 02), the regate and its checks (ADDENDUM 03) and the
+    landings an earlier release left pending on a gate record. With the lock released a round runs a declared gate
+    record itself (`run_record`), so nothing is left for a later pass.
+
+    What the lock gave them is kept: the queue was evaluated before any of it, so a successor is launched by the next
+    pass; the merge round commits the journals and holds the store's lock at its fast-forward, as a supervisor's, which
+    never held the filing lock, does; and the lines written here are committed now, so the launch below starts clean.
+    Reported, not raised, one step at a time, except `OwnCodeMerged`, which ends the pass (AD-037-R29)."""
+    from seldon.commands import dispatch_worktree as W
+    args = (project_dir, config, driver, database, domain_config, session_id, cfg)
+    steps = [("supervisor_lost", land) for land in landings]
+    if kept:
+        steps += [("remerge", lambda: W.remerge_breaker_green(*args, run_record=True)),
+                  ("regate", lambda: W.regate(*args, run_record=True)),
+                  ("supervisor_lost", lambda: W.land_lost_pending(*args))]
+    wrote = bool(landings)
+    for step, call in steps:
         try:
-            call()
+            wrote = bool(call()) or wrote
         except OwnCodeMerged:
             # AD-037-R29 (SEL-127): not a failure of the step; the pass ends.
             raise
         except Exception as exc:                                        # noqa: BLE001
+            wrote = True
             click.echo(f"{step}: NOT done: {type(exc).__name__}: {exc}", err=True)
+    if wrote:
+        _record_own_lines(project_dir, config, cfg)
 
 
 def _main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
@@ -856,9 +876,9 @@ def _main_red_regate(project_dir, config, driver, database, domain_config, sessi
 
     SEL-273 (REVIEW-016 F-06, AD-034-R18): both passes call it after `_release_filing`, before `_record_pending`. An R42
     re-merge always runs a gate (old evidence is never used for it), a gate may take two hours, and a filer waits two
-    minutes; run in `_breaker_and_stale`, under the lock, it timed every filing out for the length of the gate. With
+    minutes; run under the lock, it timed every filing out for the length of the gate. With
     the lock released the round may also run a declared gate record itself (`run_record`). Its lines are committed now,
-    as `_record_pending`'s are, so the launch below starts clean. Reported, not raised, as `_breaker_and_stale` is,
+    as `_record_pending`'s are, so the launch below starts clean. Reported, not raised, as `_land_kept_work` is,
     except `OwnCodeMerged`, which ends the pass (AD-037-R29)."""
     from seldon.commands import dispatch_worktree as W
     try:
@@ -872,8 +892,9 @@ def _main_red_regate(project_dir, config, driver, database, domain_config, sessi
 
 def _record_pending(project_dir, config, driver, database, session_id, cfg) -> None:
     """AD-034-R18 (SEL-024): after the filing lock is released and before any launch, run the declared gate command
-    for each kept worktree the locked re-merge or regate left `gate_record_pending`; the next pass merges on the
-    record. Reported, not raised, as `_breaker_and_stale` is."""
+    for each kept worktree a caller holding the lock left `gate_record_pending`; the next pass merges on the record.
+    Since SEL-276 the pass has no such caller, so this answers records an earlier release left. Reported, not raised, as
+    `_land_kept_work` is."""
     from seldon.commands import dispatch_worktree as W
     try:
         if W.record_pending(project_dir, config, driver, database, session_id, cfg):
@@ -887,12 +908,18 @@ def _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg:
     """Redrive the blocked tasks whose stop was the dispatcher's own defect (AD-038-R2;
     `seldon.core.redrive.AUTO_REDRIVE_REASONS`). Each is printed; a failure is reported, not raised, since
     the pass's other work does not depend on it and the next pass tries again. An `interrupted` task is redriven
-    only once its API host answers the probe (SEL-040, AD-034-R21), read from `cfg`'s `interruption` block."""
+    only once its API host answers the probe (SEL-040, AD-034-R21), read from `cfg`'s `interruption` block.
+
+    SEL-276: this runs before the regate, which moved behind the filing lock's release, so a task whose kept branch this
+    pass is about to regate is left to it. If its checks fail, the next pass redrives it."""
+    from seldon.commands import dispatch_worktree as W
     from seldon.core import interruption as INT
     from seldon.core import redrive as RD
     probe = (lambda: INT.probe(cfg[INT.CONFIG_KEY])) if cfg and cfg.get(INT.CONFIG_KEY) else None
     try:
-        done = RD.auto_redrive(project_dir, driver, database, domain_config, session_id, probe=probe)
+        awaited = W.regates_awaited(project_dir, cfg, driver, database) if cfg else set()
+        done = RD.auto_redrive(project_dir, driver, database, domain_config, session_id, probe=probe,
+                               leave=awaited)
     except (RD.RedriveRefused, ValueError) as exc:
         click.echo(f"redrive: automatic redrive NOT done: {exc}", err=True)
         return []
@@ -1466,14 +1493,15 @@ class OwnCodeMerged(BaseException):
     branch, the breaker's re-merge, the regate) changed `seldon/`, `pyproject.toml` or `seldon.yaml` in seldon's own
     checkout. Raised by the merge round (`dispatch_worktree._merge` with `pass_made=True`) after the finish has
     recorded and pushed the merge, and caught by `dispatch once`, whose `finally` pushes and releases the lease: the
-    sweep, the reconcile, the cadence and every launch are the next pass's, which starts on the merged code; and by
+    sweep after the merge and every launch are the next pass's, which starts on the merged code (SEL-276: the pass's own
+    sweep, reconcile and cadence ran before the merge, on the code it started with); and by
     `dispatch regate`, which commits its lines and returns. One signal, so no step of the pass checks for it.
 
     SEL-145 (REVIEW-013 F-01): a `BaseException`, as `SystemExit` and `KeyboardInterrupt` are (Python docs,
     "Built-in Exceptions"): it is a control signal, not a failure, so no bulkhead (`except Exception`, Nygard,
     *Release It!*) on its path can contain it. As an `Exception` it reached `dispatch once` only because
-    `_breaker_and_stale` re-raised it before its broad catch; any `except Exception` added in between would have
-    swallowed it. Every `except BaseException` in `seldon/commands/` and `seldon/core/` re-raises (SEL-145 RESULT)."""
+    `_breaker_and_stale` (`_land_kept_work` since SEL-276) re-raised it before its broad catch; any `except Exception`
+    added in between would have swallowed it. Every `except BaseException` in `seldon/commands/` and `seldon/core/` re-raises (SEL-145 RESULT)."""
 
     def __init__(self, task_id: str, moved: list):
         self.task_id, self.moved = task_id, list(moved)
@@ -2542,16 +2570,18 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     from seldon.commands import dispatch_lane as LANE
     lane = LANE.lane_of(cfg)
     lane_running = []
+    landings: list = []         # SEL-276: a dead supervisor's green work, landed once the filing lock is released
     if lane:
         lane_running, inplace = LANE.split_claims(project_dir, cfg, _claims_in_flight(driver, database))
         if not dry_run and lane_running:
             from seldon.commands import dispatch_worktree as W
-            lane_running = W._reap_stale(project_dir, driver, database, domain_config, session_id, cfg, lane_running)
+            lane_running = W._reap_stale(project_dir, driver, database, domain_config, session_id, cfg, lane_running,
+                                         later=landings)
         if not dry_run and inplace:
             # SEL-211: an in-place claim whose holder is gone is ended here too (see the branch below).
             from seldon.commands import dispatch_worktree as W
             inplace = W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
-                                          inplace)
+                                          inplace, later=landings)
         claim = ({k: inplace[0].get(k) for k in ("artifact_id", "claimed_by", "claimed_at")} if inplace else None)
     else:
         claim = _claim_in_flight(driver, database)
@@ -2562,9 +2592,11 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
             # a worktree task's (blocked `holder_gone`, or landed under R30). Before this a dead claim was the claim in
             # flight for ever: squiddy, 2026-12-09, refused 55 passes `dirty_tree` until a person blocked the task.
             from seldon.commands import dispatch_worktree as W
-            W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
-                                _claims_in_flight(driver, database))
-            claim = _claim_in_flight(driver, database)
+            live = W.reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
+                                       _claims_in_flight(driver, database), later=landings)
+            # The claims the reap left, not a second read of the graph: a dead claim whose landing waits for the filing
+            # lock is still `in_progress` there, and it holds nothing (SEL-276).
+            claim = ({k: live[0].get(k) for k in ("artifact_id", "claimed_by", "claimed_at")} if live else None)
     # AD-038-R1: reconcile FIRST, before anything reads the tree. Every dirty path of machine-written
     # governed state (the event store, the prior-art logs, the decision register, the cadence's
     # write-back, registered task files and their addenda) is committed, one commit per class,
@@ -2576,9 +2608,9 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # the `worktree_removed` lines are committed in this pass.
         from seldon.commands import dispatch_worktree as W
         W.sweep(project_dir, session_id)
-        # DISP-002 (AD-034 ADDENDUM 02): green work a breaker trip blocked is merged, and a kept tree that holds
-        # nothing is removed with its branch, before the reconcile so their lines are committed in this pass.
-        _breaker_and_stale(project_dir, config, driver, database, domain_config, session_id, cfg)
+        # DISP-002 (AD-034 ADDENDUM 02): a kept tree that holds nothing is removed with its branch, before the
+        # reconcile so its lines are committed in this pass.
+        _sweep_stale_kept(project_dir, driver, database, session_id)
         # AD-038-R2: a task blocked by one of the dispatcher's own recorded defects goes back on the
         # queue by itself, before the reconcile so its lines are committed in this pass.
         _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
@@ -2608,10 +2640,14 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run)
     # AD-038-R20: the queue is evaluated; a filer may write now. Nothing below reads the tree for candidacy.
     _release_filing(filing)
+    if not dry_run:
+        # SEL-276 (AD-034-R18): every other merge the pass makes itself, outside the filing lock.
+        _land_kept_work(project_dir, config, driver, database, domain_config, session_id, cfg, landings=landings,
+                        kept=claim is None)
     if claim is None and not dry_run:
         # SEL-273 (AD-034-R18, R42): the re-gate of work main's red blocked, outside the filing lock.
         _main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg)
-        # AD-034-R18: a declared gate command runs only here, outside the filing lock.
+        # AD-034-R18: the records an earlier release left `gate_record_pending`, outside the filing lock.
         _record_pending(project_dir, config, driver, database, session_id, cfg)
     if claim is None:
         # SEL-088 (AD-036-R38): a task c14 holds gets the work that produces its note's verdict filed, outside the
