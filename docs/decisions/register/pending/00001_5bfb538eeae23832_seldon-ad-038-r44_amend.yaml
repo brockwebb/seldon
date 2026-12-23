@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R44
+date: '2026-12-23'
+decided_by: cc:568b53a7
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_31_the_network_gate_reads_what_a_local_tool_call_reaches.md#AD-038-R44-SEL-279
+reason: 'REVIEW-017 F-08: Monitor''s WebSocket and a remote Agent were admitted under `Network: none`, and Monitor''s commands were not in the egress record.'
+amendment:
+  clause: what a call of a tool that stays on the machine may reach under a held Network header
+  text: 'SEL-279 (AD-038 ADDENDUM 31, Amendment 31.1): Under a held Network header a call of a tool that stays on the machine is judged by its input as well as its name. A `Monitor` call with `ws` is admitted only when its URL''s host is on the list, as a WebFetch is. An `Agent` or `Task` call that gives an `isolation` other than `worktree` is refused under any header. A `Workflow` call is refused under any header when its script gives `isolation` any value but the literal `worktree`, or when the gate cannot read the script (a saved workflow''s name, an unreadable `scriptPath`). The session''s log is read for the hosts of `Monitor` commands as it is for Bash commands, and `network_outside_header` names the tool.'
+written_by: seldon decision 0.1.0
+provisional_id: 5bfb538eeae2383261d90df3b74dc1626843df49aaa1c292746f466f75786c4d

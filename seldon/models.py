@@ -221,6 +221,28 @@ def load_registry(home: Path | None = None) -> dict:
     return data
 
 
+def registry_holds_dir(home: Path | None = None) -> Path:
+    """`refresh.holds_dir` read alone: the rest of the registry is not checked (SEL-279, REVIEW-017 F-06).
+
+    A tolerant reader (Fowler 2011): it takes the one field it needs. A release reads the registry from the live
+    checkout (:func:`models_home`), so a value only newer code accepts fails :func:`load_registry` in the release that
+    is running; what needs only this key (the machine's stop file, the usage-limit record) must not fail with it.
+
+    Raises:
+        ModelsError: the file cannot be read as YAML, or the key is missing or not a non-empty string.
+    """
+    path = _home(home) / REGISTRY_FILE
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+        raise ModelsError(f"{path}: refresh.holds_dir cannot be read: {type(exc).__name__}: {exc}") from exc
+    block = data.get("refresh") if isinstance(data, dict) else None
+    value = block.get("holds_dir") if isinstance(block, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        raise ModelsError(f"{path}: refresh.holds_dir must be a directory path, got {value!r}")
+    return Path(value).expanduser()
+
+
 def _check_hold_config(path: Path, cfg: dict) -> None:
     """AD-035-R13 and R14: the boundary is `HH:MM` UTC, `holders` is a list of paths, `holds_dir` is a path."""
     boundary = cfg["cache_boundary_utc"]

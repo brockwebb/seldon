@@ -39,10 +39,11 @@ def _no_api_key(monkeypatch):
 # ======================================================================== F-01: a stop file that cannot be looked for
 
 def _break_registry():
-    """One bad value anywhere in the registry this project's processes read, and nothing in it is read."""
+    """The registry this project's processes read loses the one key the stop file's path comes from (SEL-279: a bad
+    value anywhere else no longer hides that path)."""
     path = Path(os.environ["SELDON_MODELS_HOME"]) / "registry.yaml"
     reg = yaml.safe_load(path.read_text(encoding="utf-8"))
-    reg["refresh"]["cache_boundary_utc"] = "noon"
+    del reg["refresh"]["holds_dir"]
     path.write_text(yaml.safe_dump(reg), encoding="utf-8")
 
 
@@ -50,9 +51,9 @@ def test_a_machine_stop_that_cannot_be_looked_for_is_said_and_dispatch_is_off(tm
     p = make_project(tmp_path)
     _break_registry()
     why = D.machine_stop_unread()
-    assert why and "cache_boundary_utc" in why
+    assert why and "holds_dir" in why
     on = D.dispatch_state(p, loaded=lambda label: True)
-    assert on["on"] is False and "stop file" in on["why"] and "cache_boundary_utc" in on["why"], on
+    assert on["on"] is False and "stop file" in on["why"] and "holds_dir" in on["why"], on
 
 
 @pytest.mark.usefixtures("neo4j_available")

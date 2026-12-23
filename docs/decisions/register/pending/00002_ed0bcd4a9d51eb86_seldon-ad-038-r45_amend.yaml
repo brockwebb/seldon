@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R45
+date: '2026-12-23'
+decided_by: cc:568b53a7
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_31_the_network_gate_reads_what_a_local_tool_call_reaches.md#AD-038-R45-SEL-279
+reason: 'REVIEW-017 F-08: Monitor''s WebSocket and a remote Agent were admitted under `Network: none`, and Monitor''s commands were not in the egress record.'
+amendment:
+  clause: the network's planted controls for local tools whose input reaches past the machine
+  text: 'SEL-279 (AD-038 ADDENDUM 31, Amendment 31.2): The network''s planted controls include each of these forms and its harmless twin. Refused: a `Monitor` WebSocket under `none` and to an unlisted host, a remote `Agent` under `none` and under an allowlist, a remote `Task`, and a `Workflow` script that asks for a remote agent. Admitted: a `Monitor` WebSocket to the listed host, a plain `Monitor` command, a worktree `Agent`, and a `Workflow` script that asks for a worktree.'
+written_by: seldon decision 0.1.0
+provisional_id: ed0bcd4a9d51eb8611693ab4a5279d0e0e7122c157e4353564ff66eb67312960

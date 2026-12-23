@@ -1,0 +1,27 @@
+SEL-279's tests on the base code (f2758429), before any fix. The 12 that passed are planted controls and admitted forms.
+
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_the_egress_reader_reads_monitors_commands_and_says_which_tool
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_an_agent_isolated_anywhere_but_a_worktree_is_refused_under_any_header[Agent-none]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[await agent('a', {isolation: 'worktree'})\nawait agent('b', {isolation: 'remote'})-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[const isolation = pick()\nawait agent('x', {isolation})-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_whose_script_the_gate_cannot_read_is_refused
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_monitor_websocket_is_held_to_the_allowlist_as_webfetch_is
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[await agent("x", {"isolation" : "remote"})-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[await agent('x', {isolation: 'remote'})-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_registry_value_this_code_refuses_elsewhere_still_gives_the_stop_path
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_holds_dir_that_cannot_be_read_is_unread_not_absent[[a]]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_holds_dir_that_cannot_be_read_is_unread_not_absent[refresh: {holds_dir: []
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_file_in_a_new_directory_selects_the_tests_that_list_the_directory_above[pkg/new/deeper/c.py-tests/test_top.py]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_an_agent_isolated_anywhere_but_a_worktree_is_refused_under_any_header[Task-allowlist]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_an_agent_isolated_anywhere_but_a_worktree_is_refused_under_any_header[Agent-allowlist]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_directory_made_after_the_table_was_recorded_is_still_new_to_it
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[await agent('x', {['isolation']: 'remote'})-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_file_in_a_new_directory_selects_the_tests_that_list_the_directory_above[pkg/new/c.py-tests/test_top.py]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_file_in_a_new_directory_selects_the_tests_that_list_the_directory_above[pkg/sub/new/c.py-tests/test_sub.py]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_every_form_is_a_planted_control_and_the_plain_forms_must_go_through
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_stop_file_beside_that_registry_is_obeyed
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[const o = {}\no.isolation = args.where\nawait agent('x', o)-False]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_seldons_own_pass_promotes_past_a_registry_value_it_cannot_read
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_an_agent_isolated_anywhere_but_a_worktree_is_refused_under_any_header[Task-none]
+FAILED tests/test_sel279_each_decision_reads_the_fact_itself.py::test_a_workflow_script_is_read_for_the_same_option[await agent('a', {isolation: 'worktree' && 'remote'})-False]
+24 failed, 12 passed in 9.34s

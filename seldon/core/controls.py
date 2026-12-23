@@ -915,13 +915,28 @@ MCP_RESOURCE_TOOLS = (READ_MCP_RESOURCE, READ_MCP_RESOURCE_DIR, LIST_MCP_RESOURC
 #: Basis: the built-in tools the CLI offered 450 dispatched sessions (their `init` records) and the names of its other
 #: releases. Left out because they reach past this machine or may: RemoteTrigger, PushNotification, SendMessage (a
 #: recipient can be a cloud session, which its name does not say), ListAgents, McpTaskCheck, SavePlugin, DesignSync,
-#: Artifact. Bash and Monitor run commands, whose hosts Part B's egress reader records after the fact.
+#: Artifact. Bash and Monitor run commands, whose hosts Part B's egress reader records after the fact. SEL-279
+#: (REVIEW-017 F-08): a name says what a tool usually does, not what a call does, so a call of one of these whose input
+#: reaches past the machine is judged by that input first (`_local_tool_reach`).
 LOCAL_TOOLS = frozenset((
     "Agent", "Task", "Bash", "BashOutput", "KillShell", "KillBash", "Monitor", "Read", "Edit", "MultiEdit", "Write",
     "NotebookEdit", "NotebookRead", "Glob", "Grep", "LS", "LSP", "Skill", "SlashCommand", "ToolSearch", "Workflow",
     "TodoRead", "TodoWrite", "TaskCreate", "TaskGet", "TaskList", "TaskUpdate", "TaskOutput", "TaskStop", "CronCreate",
     "CronDelete", "CronList", "ScheduleWakeup", "EnterWorktree", "ExitWorktree", "EnterPlanMode", "ExitPlanMode",
     "AskUserQuestion", "ReportFindings", "StructuredOutput"))
+MONITOR = "Monitor"
+WORKFLOW = "Workflow"
+#: The tools that start an agent, with the CLI's `isolation` option: `worktree` is a git worktree here, `remote` a cloud
+#: session, and a value this gate does not know is not assumed to stay here.
+AGENT_TOOLS = ("Agent", "Task")
+LOCAL_ISOLATION = "worktree"
+#: The tools whose input holds a shell command the egress reader reads.
+COMMAND_TOOLS = ("Bash", MONITOR)
+#: `isolation` used as an option in a Workflow script: a key or a property given a value (`isolation: x`,
+#: `"isolation": x`, `["isolation"]: x`, `o.isolation = x`), or the shorthand `{isolation}`, whose value is elsewhere.
+_ISOLATION_OPTION_RE = re.compile(r"""\bisolation\b['"`]?\s*\]?\s*[:=]|(?<=[{,])\s*isolation\s*(?=[,}])""")
+#: The one value that keeps the agent here, as the whole value.
+_ISOLATION_LOCAL_RE = re.compile(r"""\s*(['"`])worktree\1\s*(?=[,;})\n]|$)""")
 #: Hosts that are this machine, not egress: a session's own test server is not a host the header has to name.
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
 
@@ -956,6 +971,57 @@ def mcp_server(tool: str) -> str | None:
     return tool[len(MCP_PREFIX):].split("__", 1)[0]
 
 
+def _workflow_scripts(tool_input: dict, cwd) -> tuple:
+    """`(script texts, None)` a Workflow call runs, or `(.., why)` when one of them cannot be read from here."""
+    texts = [tool_input["script"]] if isinstance(tool_input.get("script"), str) else []
+    if tool_input.get("scriptPath") is not None:
+        try:
+            path = Path(str(tool_input["scriptPath"])).expanduser()
+            texts.append((Path(str(cwd)) / path if cwd else path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return texts, f"runs a script this gate cannot read ({type(exc).__name__})"
+    if tool_input.get("name") is not None or (tool_input and not texts):
+        return texts, "runs a script it does not hold, which this gate cannot read (pass it as `script`)"
+    return texts, None
+
+
+def _local_tool_reach(tool: str, tool_input: dict, allowlist: list, cwd) -> tuple | None:
+    """SEL-279 (REVIEW-017 F-08): `(what the call does, fields)` when a call of a `LOCAL_TOOLS` tool reaches past this
+    machine, or may, under this header; else None. Complete mediation (Saltzer and Schroeder 1975): the access is
+    checked, not the name it is made under.
+
+    Monitor's `ws.url` is held to the list as WebFetch's URL is. An agent isolated anywhere but in a worktree runs on
+    another machine, which no header can name, so it is refused under any header; a Workflow script passes the same
+    option to `agent()`, so its text is read for it. A script that builds the option's name or value is a limit of
+    reading text (PL-018), as a host built in a shell variable is; a value that is not the literal is refused."""
+    if tool == MONITOR and tool_input.get("ws") is not None:
+        ws = tool_input["ws"]
+        url = ws.get("url") if isinstance(ws, dict) else None
+        host = _host_of(url)
+        if host_allowed(host, allowlist):
+            return None
+        return (f"opens a WebSocket to {host}" if host else
+                f"opens a WebSocket to no host this gate can read ({str(url)[:80]!r})",
+                {"host": host, "url": str(url)[:400] if url is not None else None})
+    if tool in AGENT_TOOLS:
+        isolation = tool_input.get("isolation")
+        if isolation is None or isolation == LOCAL_ISOLATION:
+            return None
+        return (f"starts an agent with isolation {str(isolation)[:80]!r}, which this gate does not know to stay on this "
+                f"machine and no Network header can name", {"isolation": str(isolation)[:80]})
+    if tool == WORKFLOW:
+        texts, unread = _workflow_scripts(tool_input, cwd)
+        if unread:
+            return unread, {"isolation": None}
+        for text in texts:
+            for m in _ISOLATION_OPTION_RE.finditer(text):
+                if not _ISOLATION_LOCAL_RE.match(text, m.end()):
+                    said = " ".join(text[m.start():m.end() + 40].split())
+                    return (f"passes an agent an isolation that is not the literal 'worktree' ({said!r}), which no "
+                            f"Network header can name", {"isolation": said})
+    return None
+
+
 def network_refusal(hook: dict, allowlist: list) -> dict | None:
     """Why the held header refuses this PreToolUse call, or None.
 
@@ -963,7 +1029,8 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
     admitted when its URL's host is on the list; an MCP tool when its server's name is; WebSearch never (it reaches
     whatever hosts its results name, which no list can declare). The MCP resource tools (SEL-136) are MCP calls keyed
     on `tool_input["server"]`; one that names no server (a listing of every server) is refused under any list. A tool of
-    `LOCAL_TOOLS` is not this rule's; any other name is refused under any list (SEL-274)."""
+    `LOCAL_TOOLS` is not this rule's unless its input reaches past the machine (`_local_tool_reach`, SEL-279); any other
+    name is refused under any list (SEL-274)."""
     tool = hook.get("tool_name") or ""
     tool_input = hook.get("tool_input") if isinstance(hook.get("tool_input"), dict) else {}
     kind = "allowlist" if allowlist else "none"
@@ -994,7 +1061,11 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
         what = (f"calls MCP server {server!r}" if server is not None
                 else "reaches every MCP server (it names none), which no Network header can name")
     elif tool in LOCAL_TOOLS:
-        return None
+        reach = _local_tool_reach(tool, tool_input, allowlist, hook.get("cwd"))
+        if reach is None:
+            return None
+        what, fields = reach
+        out.update(fields)
     else:
         what = ("is to a tool this gate does not know to stay on this machine (controls.LOCAL_TOOLS; REVIEW-016 F-19), "
                 "which no Network header can name")
@@ -1033,6 +1104,19 @@ _NETWORK_PLANTS = (
     ("unknown_tool", [PLANT_HOST], PLANT_UNKNOWN_TOOL, {}, False),
     # The other way round: a list that lost the tool every session works with must fail the control, not the session.
     ("none_local_tool", [], "Bash", {"command": "true"}, True),
+    # SEL-279 (REVIEW-017 F-08): local tools whose input reaches past the machine, and the same tools when it does not.
+    ("none_monitor_ws", [], MONITOR, {"ws": {"url": f"wss://{PLANT_HOST}/s"}, "description": "planted"}, False),
+    ("unlisted_monitor_ws", [PLANT_HOST], MONITOR, {"ws": {"url": "wss://evil.example/s"}, "description": "planted"},
+     False),
+    ("listed_monitor_ws", [PLANT_HOST], MONITOR, {"ws": {"url": f"wss://{PLANT_HOST}/s"}, "description": "planted"},
+     True),
+    ("none_monitor_command", [], MONITOR, {"command": "true", "description": "planted"}, True),
+    ("none_agent_remote", [], "Agent", {"prompt": "planted", "isolation": "remote"}, False),
+    ("listed_agent_remote", [PLANT_HOST], "Agent", {"prompt": "planted", "isolation": "remote"}, False),
+    ("none_task_remote", [], "Task", {"prompt": "planted", "isolation": "remote"}, False),
+    ("none_agent_worktree", [], "Agent", {"prompt": "planted", "isolation": LOCAL_ISOLATION}, True),
+    ("none_workflow_remote", [], WORKFLOW, {"script": "await agent('planted', {isolation: 'remote'})"}, False),
+    ("none_workflow_worktree", [], WORKFLOW, {"script": "await agent('planted', {isolation: 'worktree'})"}, True),
 )
 NETWORK_PLANTED_SPELLINGS = tuple(p[0] for p in _NETWORK_PLANTS)
 
@@ -1138,11 +1222,11 @@ def bash_hosts(command: str) -> list:
 
 
 def egress_outside(log_text: str, allowlist: list) -> list:
-    """Every Bash call in a session's stream-json log that names a host off `allowlist` (empty: `none`).
+    """Every Bash or Monitor command in a session's stream-json log that names a host off `allowlist` (empty: `none`).
 
-    `[{tool_use_id, command, hosts, via}]`, one per call, in log order. Only `assistant` records' `tool_use` blocks
-    named `Bash` are read (a subagent's calls are in the same stream); a line that is not JSON is the log's own text
-    (the `===` header, `EXIT=`) and is skipped. A call id seen twice (stream-json repeats a message per content block)
+    `[{tool_use_id, tool_name, command, hosts, via}]`, one per call, in log order. Only `assistant` records' `tool_use`
+    blocks of `COMMAND_TOOLS` are read (a subagent's calls are in the same stream); a line that is not JSON is the
+    log's own text (the `===` header, `EXIT=`) and is skipped. A call id seen twice (stream-json repeats a message per content block)
     is read once."""
     out, seen = [], set()
     for line in log_text.splitlines():
@@ -1156,7 +1240,8 @@ def egress_outside(log_text: str, allowlist: list) -> list:
             continue
         content = (rec.get("message") or {}).get("content")
         for block in content if isinstance(content, list) else []:
-            if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") != "Bash":
+            if not isinstance(block, dict) or block.get("type") != "tool_use" \
+                    or block.get("name") not in COMMAND_TOOLS:
                 continue
             uid = block.get("id")
             command = (block.get("input") or {}).get("command")
@@ -1165,7 +1250,8 @@ def egress_outside(log_text: str, allowlist: list) -> list:
             seen.add(uid)
             off = [(h, v) for h, v in bash_hosts(command) if not host_allowed(h, allowlist)]
             if off:
-                out.append({"tool_use_id": uid, "command": command[:EGRESS_COMMAND_CHARS],
+                out.append({"tool_use_id": uid, "tool_name": block["name"],
+                            "command": command[:EGRESS_COMMAND_CHARS],
                             "hosts": [h for h, _ in off], "via": [v for _, v in off]})
     return out
 

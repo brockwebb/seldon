@@ -611,6 +611,29 @@ def _defined_at(tree: Path, rev: str, path: str, cache: dict) -> set:
     return cache[key]
 
 
+def _listed_dirs(tree: Path, table: Table, path: str, state: dict) -> list:
+    """SEL-279 (REVIEW-017 F-07): the directory whose listing an added or deleted `path` changes, as the table can know
+    it: the nearest one above it that existed at the table's commit. Empty when none below the root did (`gate_plan`
+    plans full for a new top-level entry, SEL-266); every directory above it when git cannot say.
+
+    The table holds no listing of a directory that did not exist when it was recorded. What an added file in one changes
+    is the listing of the directory its new branch hangs from, so that is the one asked: a test that lists only a
+    directory above that sees the entries it saw. (`Table.readers` asks every ancestor; on the last 20 merges that added
+    a code file the two selected the same: `docs/evidence/new_directory_listing/count.md`.)"""
+    known = state.setdefault("recorded_dirs", {})
+    parts = path.split("/")
+    above = ["/".join(parts[:i]) for i in range(len(parts) - 1, 0, -1)]
+    for d in above:
+        if d not in known:
+            r = WT.git(tree, "ls-tree", "-d", "--name-only", table.commit, "--", d)
+            if r.returncode != 0:
+                return above
+            known[d] = bool(r.stdout.strip())
+        if known[d]:
+            return [d]
+    return []
+
+
 def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, state: dict) -> dict:
     """The test files a change to the code file `path` reaches, and how: `{"tests", "by", "widened", "skipped"}`.
     `state` carries the name index and the definitions cache across the paths of one plan."""
@@ -644,12 +667,14 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
             # The import smoke (note section 7 (a)): the cheapest test file that runs the module's import block.
             tests.add(min(importers, key=lambda u: (table.seconds.get(u, float("inf")), u)))
     # SEL-274 (REVIEW-016 F-18): the test files that read this file's source themselves, whatever line changed (a
-    # comment too: they read text), and, for a file added or deleted, those that list its directory.
+    # comment too: they read text), and, for a file added or deleted, those that list its directory (SEL-279: the
+    # nearest one above it that the table could have recorded).
     read = table.reads.get(path)
     if read:
         tests |= read
         by.append("source_read")
-    listed = table.lists.get(path.rpartition("/")[0]) if det["whole"] else None
+    listed = set().union(*(table.lists.get(d, set()) for d in _listed_dirs(tree, table, path, state))) \
+        if det["whole"] else None
     if listed:
         tests |= listed
         by.append("source_listing")

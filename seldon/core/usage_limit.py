@@ -204,16 +204,19 @@ def due(limit: dict | None, at: datetime | None = None) -> bool:
 def record_path(models_home: Path | None = None) -> Path:
     """`<parent of refresh.holds_dir>/usage_limit.json`, from the model registry every dispatcher reads.
 
+    SEL-279 (REVIEW-017 F-06): that one key is read, not the whole registry validated. A value only newer code accepts
+    made the running release refuse every pass, before the step that would promote that newer code (AD-037-R32).
+
     Raises:
-        UsageLimitError: the registry cannot be read.
+        UsageLimitError: that key cannot be read.
     """
     from seldon import models as M
     try:
-        holds = M.load_registry(models_home)["refresh"]["holds_dir"]
+        holds = M.registry_holds_dir(models_home)
     except M.ModelsError as exc:
         raise UsageLimitError(f"the model registry names no holds_dir to keep the usage-limit record beside: {exc}") \
             from exc
-    return Path(holds).expanduser().parent / RECORD_FILE
+    return holds.parent / RECORD_FILE
 
 
 def read_record(path: Path | None = None) -> dict | None:
