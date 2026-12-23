@@ -821,11 +821,13 @@ def _written_after(project_dir, config, driver, database, done: dict) -> list:
 
 def _sweep_stale_kept(project_dir, driver, database, session_id) -> None:
     """DISP-002 Part B (AD-034 ADDENDUM 02), run by a pass with no session in flight, under the filing lock: remove each
-    kept worktree that holds nothing, and each ended task's scratch folder (`dispatch_worktree.sweep_stale_kept`). It runs no gate and no check. Reported, not
-    raised: the pass that launches the queue must not die on a housekeeping step, and the next pass tries again."""
+    kept worktree that holds nothing (`dispatch_worktree.sweep_stale_kept`), then the scratch folder of each launch that
+    is over (SEL-283, `dispatch_worktree.sweep_scratch`). It runs no gate and no check. Reported, not raised: the pass
+    that launches the queue must not die on a housekeeping step, and the next pass tries again."""
     from seldon.commands import dispatch_worktree as W
     try:
         W.sweep_stale_kept(project_dir, driver, database, session_id)
+        W.sweep_scratch(project_dir, session_id, state_of=lambda task_id: _state_of(driver, database, task_id))
     except Exception as exc:                                            # noqa: BLE001
         click.echo(f"stale kept sweep: NOT done: {type(exc).__name__}: {exc}", err=True)
 

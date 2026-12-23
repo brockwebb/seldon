@@ -89,7 +89,14 @@ def _records(p: Path, kind: str) -> list:
 
 
 def _sweeps(p: Path, **kw) -> list:
-    return W.sweep(p, **kw) + W.sweep_stale_kept(p, None, "db", **kw)
+    """What a pass runs, in its order: the two tree sweeps, then the folders'."""
+    trees = W.sweep(p, **kw) + W.sweep_stale_kept(p, None, "db", **kw)
+    return trees + W.sweep_scratch(p, state_of=lambda task_id: S._state_of(None, "db", task_id), going=trees, **kw)
+
+
+def _after_merge(p: Path) -> list:
+    """What a merge runs: no task state is read, only which launch landed."""
+    return W.sweep_after_merge(p, None, {"writes": []})
 
 
 # ------------------------------------------------------------------------------------------ the folder and its name
@@ -126,11 +133,11 @@ def test_a_landed_tasks_folder_goes_with_its_worktree(tmp_path):
     p = make_project(tmp_path)
     x = _launch(p, "t-landed", "c-landed", tree="landed", commit=True)
     _finish(p, x, "merged")
-    W.sweep(p)
+    _after_merge(p)
     assert not (p / x["rel"]).exists() and not x["scratch"].exists()
     [rec] = _records(p, D.EVENT_SCRATCH_REMOVED)
     assert rec["scratch"] == str(x["scratch"]) and rec["task_id"] == "t-landed" and rec["child_session_id"] == "c-landed"
-    W.sweep(p)
+    _after_merge(p)
     assert len(_records(p, D.EVENT_SCRATCH_REMOVED)) == 1
 
 
@@ -177,7 +184,7 @@ def test_a_folder_holding_a_read_only_directory_goes(tmp_path):
     (x["scratch"] / "copy").chmod(0o500)
     _finish(p, x, "merged")
     try:
-        W.sweep(p)
+        _after_merge(p)
         assert not x["scratch"].exists()
     finally:
         if x["scratch"].exists():                       # or the test session could not remove its own basetemp
@@ -250,7 +257,7 @@ def test_a_link_inside_the_folder_is_removed_and_not_followed(tmp_path):
     x = _launch(p, "t-in", "c-in", tree="in")
     (x["scratch"] / "link").symlink_to(victim)
     _finish(p, x, "merged")
-    W.sweep(p)
+    _after_merge(p)
     assert not x["scratch"].exists() and (victim / "keep.txt").is_file()
 
 

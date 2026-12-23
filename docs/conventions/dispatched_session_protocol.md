@@ -71,6 +71,15 @@ huddle (QC-002 Part A, the first one recorded).
   commit on the branch, the RESULT included. Do not merge, push or run `seldon cc complete`: the dispatcher merges
   on green and completes the task (AD-034-R5, R6). An unmerged task keeps its worktree and branch
   (`worktree_kept`); a merged one's worktree is removed by the sweep and its branch kept.
+- **Scratch goes in `$TMPDIR`** (AD-034-R68). Each launch has a folder of its own there,
+  `~/.seldon/tmp/<task code>-<session>`, and the dispatcher removes it with the worktree once the task ends. Put every
+  copy, clone, log and script that is not the task's record under it. A path written as `/tmp/...`, `/private/tmp/...`
+  or `/var/folders/...` is outside it, and nothing removes what is there; remove such a copy before the RESULT. On
+  macOS `mktemp` ignores `$TMPDIR` unless the template names it: write `mktemp -d "$TMPDIR/x.XXXXXX"`. Python's
+  `tempfile` and pytest follow it. What a later task needs goes in the repository, never in scratch.
+- **A worktree whose launch left no finish** is read once its task has ended (AD-034-R68). It is removed only when it
+  holds nothing: a modified or untracked file, a commit not on main, or a process working in it keeps it, and each pass
+  says which.
 - **The Stop hook.** `seldon dispatch stop-gate`, installed per launch, runs the declared Parts' checks in the
   session's tree when it tries to end. While one fails, the end is refused and the failing commands come back as the next
   instruction. A round whose checks fail exactly as the round before did may end (`no_progress`), and its branch is not

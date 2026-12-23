@@ -3510,7 +3510,9 @@ def sweep_after_merge(project_dir, session_id, merge: dict) -> list:
         click.echo(f"sweep: not run: this merge changed what this pass runs ({', '.join(moved[:5])}"
                    f"{' ...' if len(moved) > 5 else ''}); the sweep is the next pass's (AD-037-R29)")
         return []
-    return sweep(project_dir, session_id)
+    swept = sweep(project_dir, session_id)
+    sweep_scratch(project_dir, session_id)          # SEL-283: the merged launch's folder goes with its tree
+    return swept
 
 
 def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
@@ -4132,21 +4134,29 @@ def _worked_in(wt: Path) -> str | None:
     return None
 
 
-def _sweep_scratch(project_dir: Path, cfg: dict, events: list, removed: list, session_id, dry_run: bool,
-                   state_of=None) -> list:
+def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, state_of=None, going=()) -> list:
     """Remove the scratch folder of each launch whose worktree is gone and whose work is over. Returns the records.
 
     SEL-283 (AD-034-R68). The folder is the launch's (`dispatch_launched.scratch`), and it goes on its worktree's tests:
-    those decided whether the tree went, so the folder goes only when the tree is off the disk (or, in a dry run, in
-    `removed`). Over means the launch landed on main or, with `state_of`, its task ended (`TERMINAL_KEPT_STATES`); a
-    task that will run again keeps its earlier launches' folders. A launch that may still run keeps its own
-    (`_live_launches`), and so does one with no finish and no tree on record, of which nothing says it ended.
+    those decided whether the tree went, so the folder goes only when the tree is off the disk. A dry run is told the
+    trees that would go in `going`, the tree sweeps' own records.
+
+    Over means the launch landed on main or, with `state_of`, its task ended (`TERMINAL_KEPT_STATES`); the sweep after a
+    merge gives no `state_of`. A task that will run again keeps its earlier launches' folders. A launch that may still
+    run keeps its own (`_live_launches`), and so does one with no finish and no tree on record, of which nothing says it
+    ended.
 
     Only a path a launch recorded is read, never a name or an age, and `D.scratch_refusal` asks of that path whether it
-    is still a plain folder of the scratch home."""
+    is still a plain folder of the scratch home. Run after the tree sweeps, by every pass (`S._sweep_stale_kept`) and
+    after each merge (`sweep_after_merge`)."""
     from seldon.core import stations as QS
+    from seldon.core.events import read_events
+    project_dir = Path(project_dir)
+    if not D.scratch_home().is_dir():
+        return []
+    cfg = D.load_dispatch_config(project_dir)
     launches: dict = {}
-    for e in events:
+    for e in read_events(project_dir):
         p, kind = e.get("payload") or {}, e.get("event_type")
         child = p.get("child_session_id")
         if kind == D.EVENT_LAUNCHED and p.get("scratch"):
@@ -4156,7 +4166,7 @@ def _sweep_scratch(project_dir: Path, cfg: dict, events: list, removed: list, se
             x["worktree"] = p.get("worktree") or x.get("worktree")
             if kind == D.EVENT_FINISHED:
                 x.update(finished=True, landed=x.get("landed") or QS.finish_landed(p))
-    going = {r["worktree"] for r in removed}
+    going = {r["worktree"] for r in going}
     live, out = None, []
     for child, x in launches.items():
         path, rel = x["scratch"], x.get("worktree")
@@ -4242,8 +4252,7 @@ def _why_it_stays(reading: dict, branch: str | None) -> str | None:
 
 
 def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
-    """Remove the worktree of every MERGED task that is still on disk, and its launch's scratch folder; keep its branch.
-    Returns what was removed.
+    """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
 
     A worktree is removed when the dispatcher recorded its finish as landed on main (`dispatch_finished.outcome` in
     `stations.LANDED_OUTCOMES`: `merged`, or a merge whose completion waits, `return_unfiled` or `parts_not_in_merge`,
@@ -4261,8 +4270,7 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     merged = {}
-    events = read_events(project_dir)
-    for e in events:
+    for e in read_events(project_dir):
         p = e.get("payload") or {}
         # SEL-135 (REVIEW-012 F-01): every landed finish, not only `merged`. A merge whose completion waits
         # (`return_unfiled`, `parts_not_in_merge`) writes no `worktree_kept`, so no other sweep reaches its tree.
@@ -4301,7 +4309,7 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
         S._emit(project_dir, session_id, D.EVENT_WORKTREE_REMOVED, record)
         click.echo(f"sweep: removed {rel} (branch {branch} kept)")
         removed.append(record)
-    return removed + _sweep_scratch(project_dir, cfg, events, removed, session_id, dry_run)
+    return removed
 
 
 #: Task states in which a kept worktree no longer evidences an open stop (AD-034 ADDENDUM 02, DISP-002 Part B): the
@@ -4337,8 +4345,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     SEL-283 (AD-034-R68): a tree a launch named (`dispatch_worktree_named`) that has neither a landed finish nor a
     `worktree_kept` record is read here too, once its task has ended (`TERMINAL_KEPT_STATES`). Nobody decided to keep
     it and nobody recorded what its session left, so it goes only when it holds nothing: a modified tracked file, an
-    untracked file, a commit not on main, or a process working in it keeps it, and says so. Last, the scratch folder of
-    every launch whose task has ended and whose tree is gone is removed (`_sweep_scratch`).
+    untracked file, a commit not on main, or a process working in it keeps it, and says so.
 
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
     nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
@@ -4421,8 +4428,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         click.echo(f"sweep: removed kept {rel} ({state}; branch {branch} "
                    f"{'kept: ' + record['branch_delete_error'] if record['branch_kept'] else 'deleted'})")
         removed.append(record)
-    return removed + _sweep_scratch(project_dir, cfg, events, removed, session_id, dry_run,
-                                    state_of=lambda task_id: S._state_of(driver, database, task_id))
+    return removed
 
 
 # ====================================================== the breaker does not veto green (DISP-002, AD-034 ADDENDUM 02)

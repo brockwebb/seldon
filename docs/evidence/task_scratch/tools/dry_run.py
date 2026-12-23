@@ -33,7 +33,9 @@ for root in sorted(p.parent for p in Path(sys.argv[1]).glob("*/seldon.yaml")):
         config = load_project_config()
         driver = get_neo4j_driver(config)
         try:
-            got = W.sweep(root, dry_run=True) + W.sweep_stale_kept(root, driver, config["neo4j"]["database"], dry_run=True)
+            db = config["neo4j"]["database"]
+            got = W.sweep(root, dry_run=True) + W.sweep_stale_kept(root, driver, db, dry_run=True)
+            got += W.sweep_scratch(root, dry_run=True, state_of=lambda t: S._state_of(driver, db, t), going=got)
         finally:
             driver.close()
     except Exception as exc:                                                    # noqa: BLE001  (said, and the next read)

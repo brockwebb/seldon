@@ -1,0 +1,42 @@
+event: accept
+id: seldon:AD-034-R68
+date: '2026-12-23'
+decided_by: cc:04d62af2
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_48_a_tasks_scratch_is_bound_to_its_task.md
+- docs/evidence/task_scratch/dry_run.md
+reason: 'SEL-283 Part A step 2, answering factory filings 22a2f64a and 36081464: nothing owned a dispatched session''s copies, and four worktrees with no finish were read by no sweep'
+kind: decision
+status: accepted
+statement: A launch has its own scratch folder, set as its session's TMPDIR and recorded on dispatch_launched, and a sweep removes it once the launch's worktree is gone and the launch landed or its task ended; a worktree whose launch left no finish is read once its task has ended and goes only when it holds nothing.
+source:
+  path: docs/design/AD-034_ADDENDUM_48_a_tasks_scratch_is_bound_to_its_task.md
+  lines:
+  - 49
+  - 63
+  sha256: 33f1a0b27176c633cfde61ed91cef6c5103ec4b9454d6cd73b1a06c08d5158d5
+  text: |-
+    - <a id="AD-034-R68"></a>**AD-034-R68. A launch has its own scratch folder, and it goes with the launch's worktree.**
+      1. The dispatcher makes `~/.seldon/tmp/<task code>-<first 8 characters of the session id>` before a task's session
+         starts, sets it as the session's `TMPDIR`, and records its path on `dispatch_launched` as `scratch`. A folder that
+         cannot be made is recorded as `scratch_error`, and the session uses the shared one as before.
+      2. A sweep removes the folder when the launch's worktree is gone, and either the launch landed on main or its task
+         has ended (`completed`, `superseded` or `withdrawn`). A task that will run again keeps its folders. Each removal
+         is a `scratch_removed` record.
+      3. Only a path a launch recorded is removed, and only while it is a real directory of this user's, directly in the
+         scratch home. A link, or a path that resolves elsewhere, is refused and named.
+      4. A worktree that a launch named, with neither a landed finish nor a `worktree_kept` record, is read once its task
+         has ended. It stays, with its reason, when it holds a modified tracked file, an untracked file or a commit not on
+         main, when a live lease names it, or when a process works in it. So does one whose processes cannot be read.
+
+      **The number that shows this worked:** the folders the scratch sweep would still remove after a pass has run, read by
+      `docs/evidence/task_scratch/tools/dry_run.py`. Expected: zero in every repository whose dispatcher is on.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_48_a_tasks_scratch_is_bound_to_its_task.md
+  anchor: AD-034-R68
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: 74fc5a2c7c6372ece727596f4f2b1e1a17be6df756ece4894e19b0f61701a42d

@@ -1,0 +1,44 @@
+
+## aacps-ai-policy
+0 would be removed
+
+## ai-readiness-kg
+sweep: kept .claude/worktrees/gleaming-munching-kahan stays (completed; modified: events/batch-033_framework.jsonl, framework/ai_readiness_framework.json, kg/schema.yaml, mcp/airkg_tools.py, scripts/load_framework_graph.py)
+sweep: would remove kept .claude/worktrees/virtual-zooming-harp (superseded; branch worktree-virtual-zooming-harp kept)
+WOULD REMOVE .claude/worktrees/virtual-zooming-harp | stale_kept | superseded | commits beyond main 4 | ignored 111 | task 75f34da7
+1 would be removed
+
+## arnold
+0 would be removed
+
+## critical-thinking-ai
+sweep: kept .claude/worktrees/federated-enchanting-volcano stays (superseded; modified: docs/evidence/ctai033/logs/reparse_absent.log, docs/evidence/ctai033/logs/reparse_absent.log.detail)
+sweep: kept .claude/worktrees/enumerated-kindling-flask stays (completed; modified: docs/data_dictionary.md, docs/evidence/ctai011/candidates.md, docs/evidence/ctai015/candidates.json, docs/evidence/ctai015/candidates_sheet.md, docs/evidence/ctai015/evidence.json)
+0 would be removed
+
+## factory
+sweep: kept .claude/worktrees/jiggly-knitting-thacker stays (superseded; branch worktree-jiggly-knitting-thacker 1 commit(s) beyond main)
+0 would be removed
+
+## hazbrief-mcp
+0 would be removed
+
+## icsp_notebook
+0 would be removed
+
+## seldon
+sweep: kept .claude/worktrees/2026-10-19_DISP-001_worktree_name_capped stays (superseded; modified: seldon/commands/dispatch.py, seldon/commands/dispatch_worktree.py, seldon/core/dispatch.py, tests/dispatch_scaffold.py)
+sweep: kept .claude/worktrees/streamed-whistling-seal stays (completed; modified: seldon/core/redrive.py)
+0 would be removed
+
+## squiddy
+sweep: kept .claude/worktrees/rosy-dancing-platypus stays (superseded; modified: kit/ledger/passes.jsonl)
+sweep: kept .claude/worktrees/jazzy-juggling-tome stays (superseded; modified: kit/ledger/passes.jsonl)
+sweep: kept .claude/worktrees/spicy-sparking-hinton stays (superseded; modified: kit/ledger/passes.jsonl)
+sweep: kept .claude/worktrees/vivid-bouncing-allen stays (completed; modified: kit/ledger/passes.jsonl)
+sweep: kept .claude/worktrees/robust-purring-pelican stays (completed; modified: docs/EXTRACTION_DESIGN_SPEC.md, docs/MANIFEST_SPEC.md, squiddy/acquire.py, squiddy/assess.py, squiddy/cli.py)
+sweep: kept .claude/worktrees/jaunty-sparking-blanket stays (superseded; modified: kit/ledger/passes.jsonl)
+sweep: kept .claude/worktrees/delegated-weaving-bee stays (completed; branch worktree-delegated-weaving-bee 3 commit(s) beyond main)
+0 would be removed
+
+EXIT=0
