@@ -1,3 +1,4 @@
+seq: 628
 event: amend
 id: seldon:AD-037-R6
 date: '2026-12-22'
@@ -13,3 +14,5 @@ amendment:
   text: 'SEL-273 (AD-037 ADDENDUM 18, Amendment 18.1): the dispatcher enforces a hard stop for FC-32''s toxic class and for the disk ceiling. Spend is recorded and stops no session, except past dispatch.stations.spend_kill_multiple times the larger of the task''s estimate and the measured floor; that one spend stop is off until it is set, and only the operator sets it.'
 written_by: seldon decision 0.1.0
 provisional_id: 087fb464e13c763d6f28fb8e21d1d54568df3f0f87b0cfb2a99f4b4af049f4d3
+prev_hash: 705280e784f490b7239234029f47c784bd315e8744b965443344afa1bb718226
+record_hash: 9d7cc719319de25d000da31f213f54b45dd2b4cb40249dbc91349841723bae60

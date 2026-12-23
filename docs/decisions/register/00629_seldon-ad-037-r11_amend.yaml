@@ -1,3 +1,4 @@
+seq: 629
 event: amend
 id: seldon:AD-037-R11
 date: '2026-12-22'
@@ -15,3 +16,5 @@ changes:
   statement: The point at which a dispatched session's spend is looked at shall be the larger of the task's estimate and the measured floor, multiplied by spend_ceiling_factor, where the floor is the median token reading at the first inspection over the repository's last floor_launches finished launches; passing it shall write one record naming the binding term and the floor and shall stop nothing.
 written_by: seldon decision 0.1.0
 provisional_id: a2fa94706c8edab46abf6880e8834b1582496fcbefc85a88b97cba464cfab3f6
+prev_hash: 9d7cc719319de25d000da31f213f54b45dd2b4cb40249dbc91349841723bae60
+record_hash: 50645155a7acd38b08694a0f65982ae5a230c0576adaf8e8854aa33b8f3f06bb
