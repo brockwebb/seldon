@@ -91,6 +91,8 @@ LEASE_EXTRA_KEYS = ("worktree_task", "stem", "source_file", "worktree", "branch"
                     # SEL-246: the launch's one call to the context manager (`S._context_for_launch`): the supervisor
                     # prints its sections and places its reader from it, and the finish folds its push file.
                     "context",
+                    # SEL-283 (AD-034-R68): the launch's own temporary folder, the session's `TMPDIR`.
+                    "scratch",
                     # SEL-114 (AD-037-R26): the release the launching pass ran, which the supervisor also runs.
                     "release")
 
@@ -1198,6 +1200,8 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     # DISP-004R (AD-034-R12): the other repositories the Repo line says to push, with their HEADs before the session.
     push_repos = D.cross_repo_launch(project_dir, cfg, (project_dir / rel).read_text(encoding="utf-8",
                                                                                      errors="surrogateescape"))
+    # SEL-283 (AD-034-R68): this launch's own temporary folder; the sweep removes it with the launch's worktree.
+    scratch = D.make_scratch(stem, child_session_id)
     S._emit(project_dir, session_id, D.EVENT_LAUNCHED,
             {"task_id": tid, "source_file": rel, "child_session_id": child_session_id,
              "claimed_by": claimed["claimed_by"], "transitions": claimed["transitions"],
@@ -1210,7 +1214,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              "context": RC.context_event_fields(context),
              "touches": {"resources": conc["resources"], "paths": conc["paths"]}, **({"push_repos": push_repos} if push_repos else {}),
              **({"lane": True} if chosen.get("lane") else {}),
-             **({"resume": plan} if plan else {}),
+             **({"resume": plan} if plan else {}), **scratch,
              **S._model_fields(spec, refresh_note), **S._release_fields()})
     # Committed and pushed BEFORE the CLI cuts the worktree, so the task's branch starts from a
     # main that already carries its own claim.
@@ -1220,7 +1224,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     extra = {"worktree_task": tid, "stem": stem, "source_file": rel, "worktree": None,
              "branch": None, "base": plan["base"] if plan else base, "child_session_id": child_session_id,
              "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context,
-             **({"lane": True} if chosen.get("lane") else {})}
+             "scratch": scratch["scratch"], **({"lane": True} if chosen.get("lane") else {})}
     lease_path = D.worktree_lease_path(project_dir, cfg, stem)
     lease_path.parent.mkdir(parents=True, exist_ok=True)
     # SEL-114 (AD-037-R26): the release this pass runs, named in the lease and on the supervisor's environment.
@@ -1365,7 +1369,8 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
                   extra_env={**S._worktree_env(project_dir, spec, cfg),
                              # SEL-054 (AD-038-R43): minted here, by the supervisor, never by the session.
                              **S._hive_env(project_dir, config, cfg, session_id, task_id, None,
-                                           extra["child_session_id"])},
+                                           extra["child_session_id"]),
+                             **S._scratch_env(extra)},
                   # SEL-068 (AD-037-R9): inspected as the serial pass's worktree launch is.
                   # SEL-072 (REVIEW-003 F-14): its first inspection is recorded, so status can say one ran.
                   inspector=S._trial_watch(
@@ -4102,6 +4107,92 @@ def _live_trees(project_dir: Path, cfg: dict) -> set:
     return live
 
 
+def _live_launches(project_dir: Path, cfg: dict) -> set:
+    """The launches (child session ids) that may still be running: `_live_trees`' test, for what a launch owns besides
+    its tree (SEL-283), and the session an in-place holder recorded (`record_inplace_session`)."""
+    live = {lease["body"].get("child_session_id") for lease in D.worktree_leases(project_dir, cfg)
+            if lease["body"].get("pid") != os.getpid()
+            and (lease["alive"] or any(_group_alive(lease["body"].get(k)) for k in ("pgid", SESSION_PGID_FIELD)))}
+    inplace = D.read_lease(inplace_session_path(project_dir, cfg))
+    if _group_alive(inplace.get(SESSION_PGID_FIELD)):
+        live.add(inplace.get("child_session_id"))
+    return live - {None}
+
+
+def _worked_in(wt: Path) -> str | None:
+    """Why a tree whose launch left no finish may still have its session, or None: a process works in it, or the machine
+    cannot say. The CLI's own working directory is its worktree, and with the supervisor and the lease gone nothing
+    else on the record tells a dead session from a live one."""
+    found = D.working_directories()
+    if found is None:
+        return "the processes' working directories cannot be read, so its session may still run"
+    root = str(wt.resolve())
+    if any(d == root or d.startswith(root + os.sep) for d in found):
+        return "a process works in it"
+    return None
+
+
+def _sweep_scratch(project_dir: Path, cfg: dict, events: list, removed: list, session_id, dry_run: bool,
+                   state_of=None) -> list:
+    """Remove the scratch folder of each launch whose worktree is gone and whose work is over. Returns the records.
+
+    SEL-283 (AD-034-R68). The folder is the launch's (`dispatch_launched.scratch`), and it goes on its worktree's tests:
+    those decided whether the tree went, so the folder goes only when the tree is off the disk (or, in a dry run, in
+    `removed`). Over means the launch landed on main or, with `state_of`, its task ended (`TERMINAL_KEPT_STATES`); a
+    task that will run again keeps its earlier launches' folders. A launch that may still run keeps its own
+    (`_live_launches`), and so does one with no finish and no tree on record, of which nothing says it ended.
+
+    Only a path a launch recorded is read, never a name or an age, and `D.scratch_refusal` asks of that path whether it
+    is still a plain folder of the scratch home."""
+    from seldon.core import stations as QS
+    launches: dict = {}
+    for e in events:
+        p, kind = e.get("payload") or {}, e.get("event_type")
+        child = p.get("child_session_id")
+        if kind == D.EVENT_LAUNCHED and p.get("scratch"):
+            launches[child] = {"task_id": p.get("task_id"), "scratch": p["scratch"]}
+        elif child in launches and kind in (EVENT_WORKTREE_NAMED, D.EVENT_FINISHED):
+            x = launches[child]
+            x["worktree"] = p.get("worktree") or x.get("worktree")
+            if kind == D.EVENT_FINISHED:
+                x.update(finished=True, landed=x.get("landed") or QS.finish_landed(p))
+    going = {r["worktree"] for r in removed}
+    live, out = None, []
+    for child, x in launches.items():
+        path, rel = x["scratch"], x.get("worktree")
+        if not os.path.lexists(path):
+            continue
+        state = None
+        if not x.get("landed"):
+            state = state_of(x["task_id"]) if state_of else None
+            if state not in TERMINAL_KEPT_STATES:
+                continue
+        if rel and rel not in going and (project_dir / rel).exists():
+            continue                                    # the tree's sweep said why it stays; its folder stays with it
+        live = _live_launches(project_dir, cfg) if live is None else live
+        why = ("a live lease or process names its launch" if child in live else
+               "its launch has no finish and no worktree on record, so its session is not known to have ended"
+               if not x.get("finished") and not rel else None)
+        refused = None if why else D.scratch_refusal(path)
+        if why or refused:
+            click.echo(f"sweep: scratch {path} " + (f"stays ({why})" if why else f"refused ({refused})"), err=True)
+            continue
+        record = {"task_id": x["task_id"], "child_session_id": child, "worktree": rel, "scratch": path,
+                  "reason": "landed" if x.get("landed") else "task_ended", "task_state": state}
+        if dry_run:
+            click.echo(f"sweep: would remove scratch {path}")
+            out.append({**record, "dry_run": True})
+            continue
+        error = D.remove_scratch(path)
+        if error:
+            click.echo(f"sweep: scratch {path} NOT removed: {error}", err=True)
+            continue
+        S._emit(project_dir, session_id, D.EVENT_SCRATCH_REMOVED, record)
+        click.echo(f"sweep: removed scratch {path}")
+        out.append(record)
+    return out
+
+
 def _group_alive(pgid) -> bool:
     if not isinstance(pgid, int) or pgid <= 0:
         return False
@@ -4151,7 +4242,8 @@ def _why_it_stays(reading: dict, branch: str | None) -> str | None:
 
 
 def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
-    """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
+    """Remove the worktree of every MERGED task that is still on disk, and its launch's scratch folder; keep its branch.
+    Returns what was removed.
 
     A worktree is removed when the dispatcher recorded its finish as landed on main (`dispatch_finished.outcome` in
     `stations.LANDED_OUTCOMES`: `merged`, or a merge whose completion waits, `return_unfiled` or `parts_not_in_merge`,
@@ -4169,7 +4261,8 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     merged = {}
-    for e in read_events(project_dir):
+    events = read_events(project_dir)
+    for e in events:
         p = e.get("payload") or {}
         # SEL-135 (REVIEW-012 F-01): every landed finish, not only `merged`. A merge whose completion waits
         # (`return_unfiled`, `parts_not_in_merge`) writes no `worktree_kept`, so no other sweep reaches its tree.
@@ -4208,7 +4301,7 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
         S._emit(project_dir, session_id, D.EVENT_WORKTREE_REMOVED, record)
         click.echo(f"sweep: removed {rel} (branch {branch} kept)")
         removed.append(record)
-    return removed
+    return removed + _sweep_scratch(project_dir, cfg, events, removed, session_id, dry_run)
 
 
 #: Task states in which a kept worktree no longer evidences an open stop (AD-034 ADDENDUM 02, DISP-002 Part B): the
@@ -4241,6 +4334,12 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     (FAC-122R, about 37 GB). Before DISP-002, three empty trees (RECALL-001, MCP-001, DISP-001) waited on an operator
     because a dispatched session's classifier refuses `git worktree remove`.
 
+    SEL-283 (AD-034-R68): a tree a launch named (`dispatch_worktree_named`) that has neither a landed finish nor a
+    `worktree_kept` record is read here too, once its task has ended (`TERMINAL_KEPT_STATES`). Nobody decided to keep
+    it and nobody recorded what its session left, so it goes only when it holds nothing: a modified tracked file, an
+    untracked file, a commit not on main, or a process working in it keeps it, and says so. Last, the scratch folder of
+    every launch whose task has ended and whose tree is gone is removed (`_sweep_scratch`).
+
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
     nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
     """
@@ -4248,7 +4347,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
-    kept, merged = {}, set()
+    kept, merged, named = {}, set(), {}
     events = read_events(project_dir)
     for e in events:
         p = e.get("payload") or {}
@@ -4257,6 +4356,10 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         # SEL-135: a tree whose finish landed is the merged sweep's, which never deletes a branch.
         elif e.get("event_type") == D.EVENT_FINISHED and QS.finish_landed(p) and p.get("worktree"):
             merged.add(p["worktree"])
+        elif e.get("event_type") == EVENT_WORKTREE_NAMED and p.get("worktree") and not p.get("error"):
+            named[p["worktree"]] = p
+    unfinished = {rel for rel in named if rel not in kept}
+    kept.update({rel: named[rel] for rel in unfinished})
     cfg = D.load_dispatch_config(project_dir)
     main = cfg["branch"]
     live = None
@@ -4266,7 +4369,8 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         if rel in merged or not wt.exists() or not branch or not p.get("task_id"):
             continue
         state = S._state_of(driver, database, p["task_id"])
-        if state not in STALE_KEPT_STATES:
+        orphan = rel in unfinished
+        if state not in (TERMINAL_KEPT_STATES if orphan else STALE_KEPT_STATES):
             continue
         if SI.investigation_open(events, p["task_id"]):
             # SEL-170 ADDENDUM 01 section 2 item 3: a session stopped at the spend kill point keeps its tree until
@@ -4277,7 +4381,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         if wt.resolve() in live:
             click.echo(f"sweep: kept {rel} stays ({state}; a live lease or process names it)", err=True)
             continue
-        ended = state in TERMINAL_KEPT_STATES
+        ended = state in TERMINAL_KEPT_STATES and not orphan
         ahead = WT.git(project_dir, "rev-list", "--count", f"{main}..{branch}")
         if ahead.returncode != 0 or (not ended and ahead.stdout.strip() != "0"):
             click.echo(f"sweep: kept {rel} stays ({state}; branch {branch} "
@@ -4288,11 +4392,14 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         why = _why_it_stays(reading, branch)
         if not why and reading["untracked"] and not ended:
             why = "untracked: " + ", ".join(reading["untracked"][:5])
+        if not why and orphan:
+            why = _worked_in(wt)
         if why:
             click.echo(f"sweep: kept {rel} stays ({state}; {why})", err=True)
             continue
         untracked, ignored = reading["untracked"], WT.ignored_paths(wt)
-        record = {"task_id": p["task_id"], "worktree": rel, "branch": branch, "reason": "stale_kept",
+        record = {"task_id": p["task_id"], "worktree": rel, "branch": branch,
+                  "reason": "no_finish" if orphan else "stale_kept",
                   "task_state": state, "commits_beyond_main": int(ahead.stdout.strip()),
                   "discarded_untracked": untracked, "discarded_ignored": ignored}
         if dry_run:
@@ -4314,7 +4421,8 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         click.echo(f"sweep: removed kept {rel} ({state}; branch {branch} "
                    f"{'kept: ' + record['branch_delete_error'] if record['branch_kept'] else 'deleted'})")
         removed.append(record)
-    return removed
+    return removed + _sweep_scratch(project_dir, cfg, events, removed, session_id, dry_run,
+                                    state_of=lambda task_id: S._state_of(driver, database, task_id))
 
 
 # ====================================================== the breaker does not veto green (DISP-002, AD-034 ADDENDUM 02)

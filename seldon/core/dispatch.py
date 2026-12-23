@@ -930,6 +930,99 @@ EVENT_NOTIFY_FAILED = "dispatch_notify_failed"
 EVENT_WORKTREE_KEPT = "worktree_kept"
 EVENT_WORKTREE_REMOVED = "worktree_removed"
 
+# ------------------------------------------------------------------- a launch's scratch folder (SEL-283, AD-034-R68)
+
+#: The sweep's record of one launch's scratch folder, removed.
+EVENT_SCRATCH_REMOVED = "scratch_removed"
+#: Where the launches' folders are made; tests point it at their own.
+SCRATCH_HOME_ENV = "SELDON_SCRATCH_HOME"
+#: Beside the releases (`~/.seldon/releases`). Not under `/tmp`: every user can write there and the system removes what
+#: is old there, while a kept task's folder has to last as long as its worktree. And short: `<home>/SEL-283-1c61502e`
+#: is 41 bytes on this machine, against 49 for the `/var/folders/.../T/` it replaces, and a Unix socket path holds
+#: about 104 (`sun_path`, macOS `sys/un.h`).
+SCRATCH_HOME_DEFAULT = "~/.seldon/tmp"
+#: How much of a task's name goes in the folder's: enough for the longest task code in use (`REVIEW-006-F2`).
+SCRATCH_NAME_CHARS = 16
+#: How much of the launch's session id follows it, so a redriven task's launches do not share a folder.
+SCRATCH_ID_CHARS = 8
+_SCRATCH_CODE = re.compile(r"[A-Z][A-Z0-9]*-\d+[A-Z0-9]*(?:-F\d+)?")
+#: How long the machine may take to say which directories its processes work in (`lsof`, 0.6 s here for 1,700 of them).
+WORKING_DIRECTORIES_TIMEOUT_S = 30
+
+
+def scratch_home() -> Path:
+    return Path(os.environ.get(SCRATCH_HOME_ENV) or SCRATCH_HOME_DEFAULT).expanduser().resolve()
+
+
+def make_scratch(stem: str, child_session_id: str) -> dict:
+    """Make the folder one launch's session gets as `TMPDIR`; returns what `dispatch_launched` records of it.
+
+    `{"scratch": <absolute path>}`, named for the task and the launch and private to this user. When it cannot be made,
+    `{"scratch": None, "scratch_error": <why>}`, said on stderr: the session then inherits the dispatcher's own
+    `TMPDIR`, as every session did before, since a cleanup aid is no reason to stop the queue."""
+    code = _SCRATCH_CODE.search(stem)
+    name = (code.group(0) if code else re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-"))[:SCRATCH_NAME_CHARS]
+    path = scratch_home() / f"{name}-{child_session_id[:SCRATCH_ID_CHARS]}"
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path.mkdir(mode=0o700)
+    except OSError as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        print(f"scratch: no folder for this launch ({error}); its session uses the shared one", file=sys.stderr)
+        return {"scratch": None, "scratch_error": error}
+    return {"scratch": str(path)}
+
+
+def scratch_refusal(path: str) -> str | None:
+    """Why a recorded path may not be removed, or None. Only a plain directory of this user's, directly in the scratch
+    home and recorded by its real path, may: a link, a `..` or another place could make the removal somebody else's."""
+    p = Path(path)
+    if p.is_symlink():
+        return "it is a symbolic link"
+    if str(p) != str(p.resolve()) or p.parent != scratch_home():
+        return f"it is not a folder directly in {scratch_home()}"
+    st = p.lstat()
+    if not p.is_dir() or st.st_uid != os.getuid():
+        return "it is not a directory this user owns"
+    return None
+
+
+def remove_scratch(path: str) -> str | None:
+    """Remove one launch's folder; returns why it could not be, or None. The caller asked `scratch_refusal` first.
+
+    `shutil.rmtree` does not follow a link it meets. A directory a session left without write permission (a test's
+    fixture, a package cache) stops it, so those are opened and it is tried once more."""
+    try:
+        shutil.rmtree(path)
+        return None
+    except OSError:
+        pass
+    try:
+        for root, dirs, _ in os.walk(path):
+            for d in dirs:
+                full = os.path.join(root, d)
+                if not os.path.islink(full):
+                    os.chmod(full, 0o700)
+        shutil.rmtree(path)
+    except OSError as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
+def working_directories() -> set | None:
+    """The working directory of every process of this user, or None when the machine cannot say. This process is
+    always among them, so a reading without it is no reading."""
+    lsof = shutil.which("lsof") or "/usr/sbin/lsof"
+    try:
+        r = subprocess.run([lsof, "-w", "-a", "-d", "cwd", "-u", str(os.getuid()), "-Fn"], capture_output=True,
+                           text=True, errors="surrogateescape", timeout=WORKING_DIRECTORIES_TIMEOUT_S)
+        own = os.path.realpath(os.getcwd())
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    found = {line[1:] for line in r.stdout.splitlines() if line.startswith("n")}
+    return found if own in found else None
+
+
 #: How long the finish notifier may run before it is killed. Decision 1 of the task above: a
 #: desktop or push notifier returns in well under a second, and a notifier that is still running
 #: after thirty has hung — it must not hold the lease, and with it every later pass, hostage.

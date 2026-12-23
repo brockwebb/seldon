@@ -821,7 +821,7 @@ def _written_after(project_dir, config, driver, database, done: dict) -> list:
 
 def _sweep_stale_kept(project_dir, driver, database, session_id) -> None:
     """DISP-002 Part B (AD-034 ADDENDUM 02), run by a pass with no session in flight, under the filing lock: remove each
-    kept worktree that holds nothing (`dispatch_worktree.sweep_stale_kept`). It runs no gate and no check. Reported, not
+    kept worktree that holds nothing, and each ended task's scratch folder (`dispatch_worktree.sweep_stale_kept`). It runs no gate and no check. Reported, not
     raised: the pass that launches the queue must not die on a housekeeping step, and the next pass tries again."""
     from seldon.commands import dispatch_worktree as W
     try:
@@ -2868,6 +2868,8 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     # DISP-004R (AD-034-R12): the other repositories the Repo line says to push, with their HEADs before the session.
     push_repos = D.cross_repo_launch(project_dir, cfg, (project_dir / rel).read_text(encoding="utf-8",
                                                                                      errors="surrogateescape"))
+    # SEL-283 (AD-034-R68): this launch's own temporary folder; the sweep removes it with the launch's worktree.
+    scratch = D.make_scratch(stem, child_session_id)
     _emit(project_dir, session_id, D.EVENT_LAUNCHED,
           {"task_id": chosen["task_id"], "source_file": rel,
            "child_session_id": child_session_id,
@@ -2881,7 +2883,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            # SEL-246: the context manager's call: its command (or `unset`), exit and the source ids it printed.
            "context": RC.context_event_fields(context),
            **({"push_repos": push_repos} if push_repos else {}),
-           **({"resume": plan} if plan else {}),
+           **({"resume": plan} if plan else {}), **scratch,
            **_station_fields(project_dir, cfg, chosen),
            **_model_fields(spec, refresh_note),
            **_release_fields(),
@@ -2894,7 +2896,8 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     # `worktree`, `branch` and `linked` are filled by `name_worktree` at the session's `init` record.
     extra = {"worktree_task": chosen["task_id"], "stem": stem, "source_file": rel, "worktree": None,
              "branch": None, "base": plan["base"] if plan else base, "child_session_id": child_session_id,
-             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context}
+             "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context,
+             "scratch": scratch["scratch"]}
     click.echo(f"launching {chosen['task_id'][:8]} {rel} in a worktree the CLI names -> {log_rel}")
 
     # SEL-043 (AD-037-R17): while the session runs, this pass writes nothing to its primary checkout, so the lease says
@@ -2922,7 +2925,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     # the repository it starts in, and enters it.
     code = _run(cmd, project_dir, log_path, child_session_id,
                 network_allowlist=chosen["criteria"]["c5"]["network_allowlist"],
-                extra_env={**_worktree_env(project_dir, spec, cfg), **hive_env},
+                extra_env={**_worktree_env(project_dir, spec, cfg), **hive_env, **_scratch_env(extra)},
                 inspector=inspector,
                 inspect_every_s=cfg["poll_interval_s"],
                 on_reap=lambda reap, pid, sig: ST.record_reap(project_dir, chosen["task_id"], reap, pid, sig),
@@ -2951,6 +2954,12 @@ def _worktree_env(project_dir: Path, spec: dict, cfg: dict) -> dict:
     if interpreter:
         env.update(QS.interpreter_env(interpreter, dict(os.environ)))
     return env
+
+
+def _scratch_env(extra: dict) -> dict:
+    """SEL-283 (AD-034-R68): `TMPDIR` for a launch that has a folder of its own; nothing for one that has none (it could
+    not be made, or an older pass launched it), whose session inherits the dispatcher's."""
+    return {"TMPDIR": extra["scratch"]} if extra.get("scratch") else {}
 
 
 def _classifier_reading(project_dir: Path, child_session_id: str, log_path: Path, offset: int) -> dict:

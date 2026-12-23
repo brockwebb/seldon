@@ -1,0 +1,168 @@
+....FFFF.FF..FFFFFFFFFFFFFFFF.FF                                         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert (not False and not True)
+     +  where False = exists()
+     +    where exists = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_landed_tasks_folder_goe0/proj') / '.claude/worktrees/landed').exists
+     +  and   True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_landed_tasks_folder_goe0/scratch_home/SEL-283-c-landed').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed .claude/worktrees/landed (branch worktree-landed kept)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:130: AssertionError: assert (not False and not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_kept_tasks_folder_stays0/scratch_home/SEL-283-c-kept').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed kept .claude/worktrees/kept (completed; branch worktree-kept kept: error: the branch 'worktree-kept' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D worktree-kept'
+hint: Disable this message with "git config set advice.forceDeleteBranch false")
+----------------------------- Captured stderr call -----------------------------
+sweep: kept .claude/worktrees/kept stays (accepted; branch worktree-kept 1 commit(s) beyond main)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:148: AssertionError: assert (not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_kept_tasks_folder_stays1/scratch_home/SEL-283-c-kept').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed kept .claude/worktrees/kept (superseded; branch worktree-kept kept: error: the branch 'worktree-kept' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D worktree-kept'
+hint: Disable this message with "git config set advice.forceDeleteBranch false")
+----------------------------- Captured stderr call -----------------------------
+sweep: kept .claude/worktrees/kept stays (accepted; branch worktree-kept 1 commit(s) beyond main)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:148: AssertionError: assert (not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_kept_tasks_folder_stays2/scratch_home/SEL-283-c-kept').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed kept .claude/worktrees/kept (withdrawn; branch worktree-kept kept: error: the branch 'worktree-kept' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D worktree-kept'
+hint: Disable this message with "git config set advice.forceDeleteBranch false")
+----------------------------- Captured stderr call -----------------------------
+sweep: kept .claude/worktrees/kept stays (accepted; branch worktree-kept 1 commit(s) beyond main)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:148: AssertionError: assert (not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_every_launch_of_an_ended_0/scratch_home/SEL-283-c-one').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed .claude/worktrees/two (branch worktree-two kept)
+sweep: removed kept .claude/worktrees/one (completed; branch worktree-one deleted)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:171: AssertionError: assert (not True)
+E   AssertionError: assert not True
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_folder_holding_a_read_o0/scratch_home/SEL-283-c-ro').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed .claude/worktrees/ro (branch worktree-ro kept)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:181: AssertionError: assert not True
+E   AssertionError: assert (True and not True)
+     +  where True = is_dir()
+     +    where is_dir = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_folder_no_launch_record0/scratch_home/SEL-283-deadbeef').is_dir
+     +  and   True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_folder_no_launch_record0/scratch_home/SEL-283-c-l').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed .claude/worktrees/l (branch worktree-l kept)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:221: AssertionError: assert (True and not True)
+E   AssertionError: assert 'refused' in ''
+     +  where '' = CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='').err
+     +    where CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f67110>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:242: AssertionError: assert 'refused' in ''
+E   AssertionError: assert 'refused' in ''
+     +  where '' = CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='').err
+     +    where CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f648f0>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:242: AssertionError: assert 'refused' in ''
+E   AssertionError: assert 'refused' in ''
+     +  where '' = CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='').err
+     +    where CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f64860>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:242: AssertionError: assert 'refused' in ''
+E   AssertionError: assert 'refused' in ''
+     +  where '' = CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='').err
+     +    where CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f82360>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:242: AssertionError: assert 'refused' in ''
+E   AssertionError: assert 'refused' in ''
+     +  where '' = CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='').err
+     +    where CaptureResult(out='sweep: removed .claude/worktrees/bad (branch worktree-bad kept)\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x1122a38f0>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:242: AssertionError: assert 'refused' in ''
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_link_inside_the_folder_0/scratch_home/SEL-283-c-in').exists
+----------------------------- Captured stdout call -----------------------------
+sweep: removed .claude/worktrees/in (branch worktree-in kept)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:254: AssertionError: assert (not True)
+E   AssertionError: assert set() == {'/private/va...283-c-orphan'}
+      
+      Extra items in the right set:
+      '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_the_dry_run_names_what_wo0/scratch_home/SEL-283-c-dry'
+      '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_the_dry_run_names_what_wo0/scratch_home/SEL-283-c-orphan'
+      Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+sweep: would remove .claude/worktrees/dry (branch worktree-dry kept)
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:265: AssertionError: assert set() == {'/private/va...283-c-orphan'}
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_clean_tree_with_no_fini0/proj') / '.claude/worktrees/orphan').exists
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:282: AssertionError: assert (not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_clean_tree_with_no_fini1/proj') / '.claude/worktrees/orphan').exists
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:282: AssertionError: assert (not True)
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = (PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-dnldigey/basetemp/test_a_clean_tree_with_no_fini2/proj') / '.claude/worktrees/orphan').exists
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:282: AssertionError: assert (not True)
+E   AssertionError: assert 'modified: README' in ''
+     +  where '' = CaptureResult(out='', err='').err
+     +    where CaptureResult(out='', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f64560>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:300: AssertionError: assert 'modified: README' in ''
+E   AssertionError: assert 'untracked: RESULT.md' in ''
+     +  where '' = CaptureResult(out='', err='').err
+     +    where CaptureResult(out='', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f83290>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:300: AssertionError: assert 'untracked: RESULT.md' in ''
+E   AssertionError: assert '1 commit(s) beyond main' in ''
+     +  where '' = CaptureResult(out='', err='').err
+     +    where CaptureResult(out='', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x112ae2b70>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:300: AssertionError: assert '1 commit(s) beyond main' in ''
+E   AssertionError: assert 'a process works in it' in ''
+     +  where '' = CaptureResult(out='', err='').err
+     +    where CaptureResult(out='', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x112a657c0>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:317: AssertionError: assert 'a process works in it' in ''
+E   AssertionError: assert 'cannot be read' in ''
+     +  where '' = CaptureResult(out='', err='').err
+     +    where CaptureResult(out='', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x153f66c30>.readouterr
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:330: AssertionError: assert 'cannot be read' in ''
+E   KeyError: 'scratch'
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:356: KeyError: 'scratch'
+E   KeyError: 'scratch'
+/Users/brock/GitHub/seldon/.claude/worktrees/twinkling-leaping-adleman/tests/test_a_tasks_scratch_goes_when_its_task_ends.py:356: KeyError: 'scratch'
+=========================== short test summary info ============================
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_landed_tasks_folder_goes_with_its_worktree
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_kept_tasks_folder_stays_until_its_task_ends[completed]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_kept_tasks_folder_stays_until_its_task_ends[superseded]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_kept_tasks_folder_stays_until_its_task_ends[withdrawn]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_every_launch_of_an_ended_task_loses_its_folder
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_folder_holding_a_read_only_directory_goes
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_folder_no_launch_recorded_is_never_touched
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_recorded_path_that_is_not_a_plain_folder_of_the_home_is_refused[symlink]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_recorded_path_that_is_not_a_plain_folder_of_the_home_is_refused[outside]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_recorded_path_that_is_not_a_plain_folder_of_the_home_is_refused[through_dots]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_recorded_path_that_is_not_a_plain_folder_of_the_home_is_refused[the_home]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_recorded_path_that_is_not_a_plain_folder_of_the_home_is_refused[nested]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_link_inside_the_folder_is_removed_and_not_followed
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_the_dry_run_names_what_would_go_and_removes_nothing
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_clean_tree_with_no_finish_goes_once_its_task_has_ended[completed]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_clean_tree_with_no_finish_goes_once_its_task_has_ended[superseded]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_clean_tree_with_no_finish_goes_once_its_task_has_ended[withdrawn]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_tree_with_no_finish_that_holds_something_stays_and_says_so[modified-modified: README]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_tree_with_no_finish_that_holds_something_stays_and_says_so[untracked-untracked: RESULT.md]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_tree_with_no_finish_that_holds_something_stays_and_says_so[commit-1 commit(s) beyond main]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_tree_with_no_finish_that_a_process_works_in_stays
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_tree_with_no_finish_stays_when_the_machine_cannot_be_asked
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_launch_gives_its_session_the_folder_it_recorded[serial]
+FAILED tests/test_a_tasks_scratch_goes_when_its_task_ends.py::test_a_launch_gives_its_session_the_folder_it_recorded[parallel]
+24 failed, 8 passed in 114.83s (0:01:54)

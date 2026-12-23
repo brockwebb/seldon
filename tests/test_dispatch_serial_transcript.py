@@ -151,6 +151,14 @@ and keys are removed and HEX tokens are read without their numbers (`docs/eviden
 input reaches past the machine, and the same tools when it does not), so `limits_tried` gains ten rows. Re-recorded on
 the SEL-279 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly those rows are removed
 (`docs/evidence/network_gate_local_tools/transcript_check.py`, `True`; its planted control reads unequal).
+
+**Erratum, SEL-283 (AD-034 ADDENDUM 48, 2026-12-23).** Each launch has a scratch folder: both `dispatch_launched`
+records gain `scratch` (masked as `<SCRATCH>`, a path of the test session's), and the merged launch's folder goes with
+its tree, so one `sweep: removed scratch` line and one `scratch_removed` record follow the tree's, and the commit that
+carries the record names it. Re-recorded on the
+SEL-283 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly those are removed and HEX and
+UUID tokens are read without their numbers (`docs/evidence/task_scratch/tools/transcript_check.py`, `True`; its
+planted control reads unequal).
 """
 from __future__ import annotations
 
@@ -230,6 +238,8 @@ def _scenario(tmp_path, driver, dispatch_extra) -> str:
     text = re.sub(r'"(load1|load1_start|load1_end)": (?:[0-9.]+|null)', r'"\1": <LOAD>', text)
     text = re.sub(r'"cpu_count": (?:\d+|null)', '"cpu_count": <CPUS>', text)
     text = re.sub(r'\d{8}T\d{6}Z-[0-9a-f]{8}', '<RUN>', text)
+    # SEL-283: a launch's scratch folder is under the test session's own temporary folder (`tests/conftest.py`).
+    text = re.sub(r'[^\s"]*/scratch_home/[^\s"]+', "<SCRATCH>", text)
     return normalize(text, p) + "\n"
 
 

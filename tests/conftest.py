@@ -120,6 +120,15 @@ def _isolated_models_home(monkeypatch, _fixture_models_home):
     monkeypatch.setenv("SELDON_MODELS_HOME", str(_fixture_models_home))
 
 
+# ── Scratch isolation (SEL-283) ───────────────────────────────────────────────
+
+@pytest.fixture(autouse=True)
+def _isolated_scratch_home(monkeypatch, tmp_path_factory):
+    """A launch a test drives makes its session's `TMPDIR` under the test session's own folder, never in the machine's
+    `~/.seldon/tmp`. Set through the environment, so a supervisor or a pass a test starts makes its folders there too."""
+    monkeypatch.setenv("SELDON_SCRATCH_HOME", str(tmp_path_factory.getbasetemp() / "scratch_home"))
+
+
 # ── Event store fixtures ──────────────────────────────────────────────────────
 
 @pytest.fixture
