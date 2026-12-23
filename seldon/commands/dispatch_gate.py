@@ -242,8 +242,13 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
     primary's ledger is no longer main's at `main_sha` (a merge moved it during the run), nothing is overwritten:
     `committed: False`, `reason: ledger_moved`, and the reading still decides the outcome.
 
+    SEL-275 (filing a857a9dd, AD-034 ADDENDUM 45): a command that passed and appended nothing is read from main's ledger
+    as the merge round reads a tip (`gate_record.coverage`, the same `tree_paths` and housekeeping). The answer is on
+    the record as `coverage`, whose `recorded` is the commit of the line that decided. A covered run's step is
+    `gate_record_covered`, so it is not counted as a run of the test files (AD-034-R57).
+
     Returns `(result, record)`: `result` is what `gate_plan.record_payload` reads, `record` is
-    `{command, line, reading, gate, committed, ledger_commit, reason}`."""
+    `{command, line, reading, gate, committed, ledger_commit, reason}`, and `coverage` when the ledger was asked."""
     import os
     from seldon.commands import dispatch_worktree as W
     from seldon.core import stations as Q
@@ -256,22 +261,31 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
         row = GRec.run(wt, gr, interpreter=scfg.get("interpreter"), env=env, log_path=log, limit=limit,
                        volatile=scfg["no_progress_volatile"])
     appended = GRec.appended_lines(wt, gr)
-    reading = RR.scheduled_reading(row["outcome"], appended, main_sha)
+    reading = RR.scheduled_reading(row["outcome"], appended, main_sha,
+                                   lambda: GRec.coverage(wt, main_sha, gr, W._housekeeping(wt, cfg)))
+    cov = reading.get("coverage")
     rec = {"command": gr["command"], "line": list(reading["line"]) if reading["line"] else None,
            "reading": reading["reason"], "gate": GRec.summary(row), "committed": False, "ledger_commit": None,
            "reason": None}
     if row["outcome"] == "unrunnable":
         rec["reason"] = f"{RR.GATE_UNRUNNABLE}: nothing recorded"
+    elif cov is not None and cov["recorded"]:
+        said = "a pass" if cov["covered"] else "a fail"
+        rec["reason"] = (f"{reading['reason']}: the command appended no line; the newest line in {gr['ledger']} for "
+                         f"this tree is {said}, recorded for {cov['recorded'][:12]}")
     elif not appended:
         rec["reason"] = f"{RR.NO_LINE}: the command appended no line to {gr['ledger']}"
     else:
         rec.update(_commit_ledger_on_main(project_dir, wt, gr, main_sha, reading["outcome"]))
+    if cov is not None:
+        rec["coverage"] = cov
     ok = reading["outcome"] == RR.OUTCOME_PASS
+    kind = RR.COVERED_BY_RECORD if reading["reason"] == RR.COVERED else RR.FULL_BY_RECORD
     result = {"ok": ok, "outcome": reading["outcome"], "exit_code": row.get("exit"),
               "timed_out": reading["outcome"] == RR.OUTCOME_TIMEOUT, "seconds": float(row.get("seconds") or 0.0),
               "started_at": row.get("started_at"), "ended_at": row.get("ended_at"),
               "wall_seconds": row.get("wall_seconds"), "asleep_s": row.get("asleep_s"),
-              "steps": [{"kind": RR.FULL_BY_RECORD, "command": gr["command"], "ran": True}],
+              "steps": [{"kind": kind, "command": gr["command"], "ran": True}],
               "failed_files": [], "log_path": str(log), "tail": row.get("tail") or ""}
     return result, rec
 
@@ -481,7 +495,8 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")
     click.echo(f"scheduled gate: {result['outcome']} in {result['seconds']:.0f} s on {main_sha[:12]} (record "
-               f"{ev['event_id'][:8]}){': failed ' + named if files else ''}")
+               f"{ev['event_id'][:8]}){': failed ' + named if files else ''}"
+               + (f"; {rec['reason']}" if rec and rec.get("coverage") else ""))
     if not result["ok"] and was_red is None:
         # R39: the closure opens. Once per red episode: a second red run while it holds rings nothing new.
         out["opened"] = True

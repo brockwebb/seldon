@@ -14,14 +14,16 @@ round reads. They live here, and they are tested here (`tests/test_gate_record_r
 
 3. SEL-266 Part B (filing e4bb351d), where the record is made (`dispatch.gate_record.at`): `records_at_merge` (every
    merge's gate, the default), `full_tier` and `gate_step` (what runs a full plan: the gate command, or the record
-   under `at: scheduled`), and `scheduled_reading` (the scheduled run's outcome, read from the line's pass field).
+   under `at: scheduled`), and `scheduled_reading` (the scheduled run's outcome, read from the line's pass field, or
+   since SEL-275 from the ledger's line for the same tree when the command passed and appended nothing).
 
 The stage's plan half (which tier a gate runs, `core/gate_plan.py`) is not moved here. It is the rest of SEL-188R's R7
 and waits for its own filing.
 
 Rules only (AD-041-R1): no function here touches git, a file, the graph, a child process or the clock, and the module
 imports only the standard library. **One departure, recorded in SEL-196's RESULT:** `coverage_decision` takes its two
-readers as arguments, `difference(commit)` and `housekeeping(paths)`, instead of facts read beforehand. It asks
+readers as arguments, `difference(commit)` and `housekeeping(paths)`, instead of facts read beforehand
+(`scheduled_reading` takes `coverage()` the same way, asked only when it decides). It asks
 them newest line first, and only until a line decides. A squiddy ledger holds hundreds of lines, so reading every
 line's tree difference first would add two git calls per line to every merge round. The rule tests pass dictionaries.
 No event, refusal or merge outcome changed when the rules moved here (AD-041-R8).
@@ -57,6 +59,12 @@ AT_MERGE, AT_SCHEDULED = "merge", "scheduled"
 AT = (AT_MERGE, AT_SCHEDULED)
 #: What runs a full plan: the project's `dispatch.gate_command`, or its declared pass record (`at: scheduled`).
 FULL_BY_COMMAND, FULL_BY_RECORD = "gate_command", "gate_record"
+#: SEL-275 (AD-034 ADDENDUM 45): the kind of a scheduled run's step when the command ran no test because the ledger
+#: already covers the tree. Not `FULL_BY_RECORD`: `gate_budget.ran_tests` reads that kind's pass as every test file
+#: having run then (AD-034-R57), and here none did.
+COVERED_BY_RECORD = "gate_record_covered"
+#: `scheduled_reading`'s reason for that pass.
+COVERED = "covered"
 #: `gate_step`'s answer for a scoped plan: the selected tests, markers and commands (`gate_plan._steps`).
 STEP_SCOPED = "scoped"
 #: `scheduled_reading`'s outcomes, `gate_plan`'s own (R33), so a scheduled run made by the record is read by R39 as any.
@@ -86,7 +94,8 @@ def gate_step(tier: str, gate_command: Optional[str], decl: Optional[dict]) -> O
     return full_tier(gate_command, decl)
 
 
-def scheduled_reading(row_outcome: str, appended: Iterable, commit: str) -> dict:
+def scheduled_reading(row_outcome: str, appended: Iterable, commit: str,
+                      coverage: Optional[Callable[[], dict]] = None) -> dict:
     """SEL-266 (AD-034-R38, R39 as amended): the scheduled run's outcome when the record command is the full tier, read
     from the line the command appended for main's head `commit`, never from its exit status alone.
 
@@ -94,11 +103,23 @@ def scheduled_reading(row_outcome: str, appended: Iterable, commit: str) -> dict
     `(commit, passed)` lines it appended. In order: a run that could not judge (`unrunnable`) is `fail` with reason
     `gate_unrunnable`, and its lines are not a reading; a stalled one is `timeout`; the newest appended line naming
     `commit` decides, `pass` when its pass field is true, else `fail` (`recorded_fail`); no such line is `fail`
-    (`no_line`). Returns `{outcome, line, reason}`, `line` the deciding `(commit, passed)` or None."""
+    (`no_line`). Returns `{outcome, line, reason}`, `line` the deciding `(commit, passed)` or None.
+
+    SEL-275 (filing a857a9dd, AD-034 ADDENDUM 45): a command that passed and appended no line at all may have found
+    `commit`'s tree already recorded (squiddy R-352). `coverage()` then answers from the ledger, as it does for a merge
+    (`coverage_decision`): covered is `pass` with reason `covered`; otherwise `fail` with its own reason
+    (`recorded_fail`, `no_line`); either way the answer is returned as `coverage`. It is asked in no other case: exit 0
+    alone is not a pass, and a command that did not pass, or that wrote a line for some other commit, is not excused
+    by an older line."""
     if row_outcome == "unrunnable":
         return {"outcome": OUTCOME_FAIL, "line": None, "reason": GATE_UNRUNNABLE}
     if row_outcome == "stalled":
         return {"outcome": OUTCOME_TIMEOUT, "line": None, "reason": "stalled"}
+    appended = list(appended)
+    if row_outcome == "pass" and not appended and coverage is not None:
+        cov = coverage()
+        return {"outcome": OUTCOME_PASS if cov["covered"] else OUTCOME_FAIL, "line": None,
+                "reason": COVERED if cov["covered"] else cov["reason"], "coverage": cov}
     mine = [tuple(x)[:2] for x in appended if tuple(x)[0] == commit]
     if not mine:
         return {"outcome": OUTCOME_FAIL, "line": None, "reason": NO_LINE}

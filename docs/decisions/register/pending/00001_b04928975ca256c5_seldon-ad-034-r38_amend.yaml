@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-22'
+decided_by: cc:ad6fef6e
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_45_a_covered_main_is_a_passing_scheduled_run.md#AD-034-R38-SEL-275
+reason: 'factory filing a857a9dd: gate_runs 6f4adc6c and 4ce479a0 read a covered, green main as red (no_line).'
+amendment:
+  clause: how a scheduled run made by the declared pass record is read when the command appended no line
+  text: 'SEL-275 (AD-034 ADDENDUM 45, Amendment 45.1): Where the scheduled run is the declared pass record, a record command that passed and appended no line at all is read from the ledger on main''s head, by the rule a merge reads a tip by (AD-034-R16). When the newest line for that tree is a pass, the run passes: its record''s `gate_record.reading` is `covered` and `gate_record.coverage.recorded` names the commit that was judged. It then does what any passing scheduled run does, the reach table''s re-record included, and it moves the schedule''s clock. It is not a run of any test file (AD-034-R57), so its step''s kind is `gate_record_covered`. The command''s exit status and its printed words never make a pass.'
+written_by: seldon decision 0.1.0
+provisional_id: b04928975ca256c524009a885b4b78b306d6bcaf89b62590f29fe0a08efcbe05

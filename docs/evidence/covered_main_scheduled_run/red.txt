@@ -1,0 +1,257 @@
+F..FFFFFF.FF...FFFF.                                                     [100%]
+=================================== FAILURES ===================================
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended4-reading4] _
+
+outcome = 'pass'
+appended = [('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', False)]
+reading = ('fail', 'recorded_fail')
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[fail-appended0-reading0] _
+
+outcome = 'fail', appended = [], reading = ('fail', 'no_line')
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+__ test_a_covered_main_passes_and_the_record_names_the_commit_that_covered_it __
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_main_passes_and0/proj')
+
+    def test_a_covered_main_passes_and_the_record_names_the_commit_that_covered_it(repo):
+        judged = covered_repo(repo)
+        main_sha = git(repo, "rev-parse", "main")
+        out = GATE.run_scheduled(repo, cfg(repo), "due: test")
+>       assert out["ok"] and out["outcome"] == "pass" and not out["opened"] and out["issue"] is None, out
+E       AssertionError: {'budget': {'escapes': 0, 'reading': None, 'rows': []}, 'closed': False, 'commit': 'b56418472b2f33f97c3b3e6afda353d79f8e609a', 'failed_files': [], ...}
+E       assert (False)
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:153: AssertionError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main b56418472b2f (due: test); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on b56418472b2f (record 9613b114)
+notify: sent (- main_red)
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[stalled-appended2-reading2] _
+
+outcome = 'stalled', appended = [], reading = ('timeout', 'stalled')
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+_ test_a_covered_run_resets_the_schedules_clock_but_is_not_a_run_of_the_test_files _
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_run_resets_the_0/proj')
+
+    def test_a_covered_run_resets_the_schedules_clock_but_is_not_a_run_of_the_test_files(repo):
+        """AD-034 ADDENDUM 45 section 4: the schedule asked its question and was answered, so it is not asked again on every
+        idle pass; but no test file ran, so the budget's execution window (R57) still counts from the pass that ran."""
+        covered_repo(repo)
+        c = cfg(repo)
+        GATE.run_scheduled(repo, c, "due: test")
+        events = read_events(repo)
+        now = datetime.now(timezone.utc)
+        every, overdue = c["gate"]["full_every_s"], c["gate"]["full_overdue_s"]
+        assert GP.scheduled_due(events, c["gate"], idle=True, now=now) is None
+        assert GP.scheduled_due(events, c["gate"], idle=True, now=now + timedelta(seconds=every + 60)).startswith("due")
+        assert GP.scheduled_due(events, c["gate"], idle=False, now=now + timedelta(seconds=overdue + 60))
+        (run,) = gate_runs(repo)
+>       assert run["payload"]["steps"][0]["kind"] == RR.COVERED_BY_RECORD
+                                                     ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_record_rule' has no attribute 'COVERED_BY_RECORD'
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:244: AttributeError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main 3aff26f7e4ec (due: test); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on 3aff26f7e4ec (record af4bca0f)
+notify: sent (- main_red)
+____ test_a_passing_command_that_appended_nothing_takes_the_ledgers_answer _____
+
+    def test_a_passing_command_that_appended_nothing_takes_the_ledgers_answer():
+>       got = RR.scheduled_reading("pass", [], HEAD, lambda: COVERED)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:125: TypeError
+___________________ test_a_covered_run_lifts_an_open_closure ___________________
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_run_lifts_an_op0/proj')
+
+    def test_a_covered_run_lifts_an_open_closure(repo):
+        covered_repo(repo)
+        append_event(repo, make_event(GP.EVENT_GATE_RUN, "dispatcher", "accepted", {
+            "call_site": GP.CALL_SITE_SCHEDULED, "tier": GP.TIER_FULL, "outcome": "fail", "failed_files": [],
+            "commit": "c" * 40}))
+        assert GP.main_red(read_events(repo)) is not None
+        out = GATE.run_scheduled(repo, cfg(repo), "due: test")
+>       assert out["ok"] and out["closed"] and GP.main_red(read_events(repo)) is None
+E       assert (False)
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:179: AssertionError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main 367480ec33be (due: test); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on 367480ec33be (record bbb8d05d)
+_______ test_a_covered_run_with_its_table_due_re_records_the_reach_table _______
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_run_with_its_ta0/proj')
+
+    def test_a_covered_run_with_its_table_due_re_records_the_reach_table(repo):
+        covered_repo(repo)
+        main_sha = git(repo, "rev-parse", "main")
+        out = GATE.run_scheduled(repo, cfg(repo, record=True), "table_age: test")
+>       assert out["ok"] and out["reach"]["outcome"] == GATE.REACH_RECORDED and out["reach"]["committed"], out["reach"]
+E       AssertionError: None
+E       assert (False)
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:168: AssertionError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main 381256ba6d03 (table_age: test); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on 381256ba6d03 (record c37bf6c2)
+notify: sent (- main_red)
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended3-reading3] _
+
+outcome = 'pass'
+appended = [('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', True)]
+reading = ('pass', None)
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+_________________ test_the_newest_line_for_the_tree_is_a_fail __________________
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_the_newest_line_for_the_t0/proj')
+
+    def test_the_newest_line_for_the_tree_is_a_fail(repo):
+        judged = covered_repo(repo)
+        add_line(repo, judged, False)
+        out = GATE.run_scheduled(repo, cfg(repo), "due: test")
+        rec = out["gate_record"]
+        assert not out["ok"] and out["outcome"] == "fail" and out["opened"]
+>       assert rec["reading"] == RR.RECORDED_FAIL and rec["coverage"]["recorded"] == judged
+E       AssertionError: assert ('no_line' == 'recorded_fail'
+E         
+E         - recorded_fail
+E         + no_line)
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:189: AssertionError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main ab324c276838 (due: test); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on ab324c276838 (record 6f53e6c6)
+notify: sent (- main_red)
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended5-reading5] _
+
+outcome = 'pass'
+appended = [('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', True)]
+reading = ('fail', 'no_line')
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+_ test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[unrunnable-appended1-reading1] _
+
+outcome = 'unrunnable', appended = [], reading = ('fail', 'gate_unrunnable')
+
+    @pytest.mark.parametrize("outcome, appended, reading", [
+        ("fail", [], ("fail", RR.NO_LINE)),
+        ("unrunnable", [], ("fail", RR.GATE_UNRUNNABLE)),
+        ("stalled", [], ("timeout", "stalled")),
+        ("pass", [(HEAD, True)], ("pass", None)),
+        ("pass", [(HEAD, False)], ("fail", RR.RECORDED_FAIL)),
+        ("pass", [(OTHER, True)], ("fail", RR.NO_LINE)),
+    ])
+    def test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked(outcome, appended, reading):
+>       got = RR.scheduled_reading(outcome, appended, HEAD, never)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: scheduled_reading() takes 3 positional arguments but 4 were given
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:143: TypeError
+_____________ test_a_covered_run_clears_the_pass_through_maybe_run _____________
+
+repo = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_run_clears_the_0/proj')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11016eae0>
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1kvt03mq/basetemp/test_a_covered_run_clears_the_0')
+
+    def test_a_covered_run_clears_the_pass_through_maybe_run(repo, monkeypatch, tmp_path):
+        monkeypatch.setenv(D.STUCK_STATE_ENV, str(tmp_path / "stuck.json"))
+        covered_repo(repo)
+        out = GATE.maybe_run(repo, cfg(repo), idle=True)
+>       assert out is not None and out["ok"], out
+E       AssertionError: {'budget': {'escapes': 0, 'reading': None, 'rows': []}, 'closed': False, 'commit': '0c601a059a15af83321e7e3b886a04c62b36b3d1', 'failed_files': [], ...}
+E       assert ({'budget': {'escapes': 0, 'reading': None, 'rows': []}, 'closed': False, 'commit': '0c601a059a15af83321e7e3b886a04c62b36b3d1', 'failed_files': [], ...} is not None and False)
+
+tests/test_a_covered_main_is_a_passing_scheduled_run.py:252: AssertionError
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main 0c601a059a15 (never: no full gate is recorded); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: fail in 0 s on 0c601a059a15 (record 92c18dbf)
+notify: sent (- main_red)
+=========================== short test summary info ============================
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended4-reading4]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[fail-appended0-reading0]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_covered_main_passes_and_the_record_names_the_commit_that_covered_it
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[stalled-appended2-reading2]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_covered_run_resets_the_schedules_clock_but_is_not_a_run_of_the_test_files
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_passing_command_that_appended_nothing_takes_the_ledgers_answer
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_covered_run_lifts_an_open_closure
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_covered_run_with_its_table_due_re_records_the_reach_table
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended3-reading3]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_the_newest_line_for_the_tree_is_a_fail
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[pass-appended5-reading5]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_every_other_run_is_read_as_before_and_the_ledger_is_not_asked[unrunnable-appended1-reading1]
+FAILED tests/test_a_covered_main_is_a_passing_scheduled_run.py::test_a_covered_run_clears_the_pass_through_maybe_run
+13 failed, 7 passed in 22.30s

@@ -1,0 +1,8 @@
+$ python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest tests/test_a_covered_main_is_a_passing_scheduled_run.py tests/test_sel266_a_gate_record_project_runs_the_scoped_gate_at_merge.py tests/test_gate_record_rule.py -q -p no:cacheprovider
+.........................................................                [100%]
+57 passed in 40.66s
+EXIT 0
+
+Earlier the same evening, the same code with four more files (test_sel024_gate_record, test_sel175, test_sel274, test_sel055):
+204 passed in 712.10s (0:11:52)
+EXIT 0

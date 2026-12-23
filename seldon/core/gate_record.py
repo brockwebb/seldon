@@ -34,8 +34,9 @@ selection cannot vouch for (full) runs this command in the task's worktree, its 
 R38's scheduled run on main runs it and commits its line on main as its own record commit, R39's red or green read
 from that line's pass field (`dispatch_gate.run_record`). Under `scheduled` the record is the full tier, so a
 `dispatch.gate_command` beside it is refused at load. The rules are `gate_record_rule.full_tier`, `gate_step` and
-`scheduled_reading`. Prior art: Memon et al. 2017 (Google TAP: selection before merge, the whole suite in batches
-after), as AD-034 ADDENDUM 32 and squiddy DN-071 read it.
+`scheduled_reading`. A command that finds main's tree already recorded, and so passes and appends nothing, is read
+from the ledger by `coverage` below, as a tip is at a merge (SEL-275, AD-034 ADDENDUM 45). Prior art: Memon et al. 2017
+(Google TAP: selection before merge, the whole suite in batches after), as AD-034 ADDENDUM 32 and squiddy DN-071 read it.
 
 **Where the line goes.** By default the round commits the line the command appended on the branch, so it reaches main
 with the fast-forward. squiddy's DN-052 R-237 item 1 says a branch's line "certifies the branch's tree for the

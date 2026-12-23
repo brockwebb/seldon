@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-22'
+decided_by: cc:ad6fef6e
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_45_a_covered_main_is_a_passing_scheduled_run.md#AD-034-R39-SEL-275
+reason: 'factory filing a857a9dd: gate_runs 6f4adc6c and 4ce479a0 read a covered, green main as red (no_line).'
+amendment:
+  clause: what a covered scheduled run does to a closure
+  text: 'SEL-275 (AD-034 ADDENDUM 45, Amendment 45.2): A covered scheduled run lifts a closure as any passing scheduled run does. When the newest line for main''s tree is a fail the run is red (`recorded_fail`), and when no line covers the tree it is red (`no_line`), whatever the command''s exit status.'
+written_by: seldon decision 0.1.0
+provisional_id: 39f1c5a41d658fa73a5de7cf232219e26350fae8769a34cad12c008aa9937d94
