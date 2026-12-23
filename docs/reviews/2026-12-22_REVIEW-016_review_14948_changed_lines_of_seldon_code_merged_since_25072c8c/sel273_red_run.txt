@@ -1,0 +1,39 @@
+SEL-273: its test file against the code before any fix (branch base 97992c16), 2026-12-22.
+Two of these reds were the test harness, corrected before the green run: the OODA-004 control raced its supervisor's
+commit, and the F-12 test named the wrong constant (it was then red on the README, as intended).
+
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": ["c1"], "keys": ["k"], "instance_tasks":]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": ["k"], "instance_tasks": 2_1]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_pin_and_rollback_replace_a_consumer_link_to_a_deleted_release
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_consumer_whose_release_was_deleted_runs_current_and_the_note_names_its_link
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_lane_look_whose_launch_gates_refuse_leaves_the_trial
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_release_status_names_the_broken_link_and_still_shows_the_others
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_every_merge_the_pass_makes_itself_says_whether_the_branch_is_a_lanes[remerge_breaker_green-True]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_every_merge_the_pass_makes_itself_says_whether_the_branch_is_a_lanes[land_lost-True]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_scheduled_run_that_keeps_failing_is_one_record_per_episode_and_rings
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": ["k"], "instance_tasks": "]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": {"c1": {"id": "c1", "keys": ["k"], "instance_tas]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_every_merge_the_pass_makes_itself_says_whether_the_branch_is_a_lanes[regate-True]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_pass_of_a_consumer_with_a_broken_link_has_no_trial_to_run
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_kept_branch_holding_a_latin_1_file_reads_as_on_main_once_its_work_is
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": "abc", "instance_tasks": 2]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": ["k"], "instance_tasks": t]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_kept_branch_holding_a_latin_1_file_reads_as_unmerged_until_then
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": ["c1"]}]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": ["k"], "instance_tasks": 2_2]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": ["k"], "instance_tasks": 2_0]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": [{"id": "c1", "keys": 7, "instance_tasks": 2, "c]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_every_merge_the_pass_makes_itself_says_whether_the_branch_is_a_lanes[regate_main_red-True]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_register_of_the_wrong_shape_is_its_error_and_offers_no_key[{"classes": null}]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_project_whose_launch_gates_refuse_leaves_the_trial_to_the_next_project[parallel]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_pass_that_loses_the_trial_after_its_gate_launches_nothing[serial]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_pass_that_loses_the_trial_after_its_gate_launches_nothing[parallel]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_one_broken_consumer_link_holds_no_promotion_and_is_recorded
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_project_whose_launch_gates_refuse_leaves_the_trial_to_the_next_project[serial]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_a_lane_branch_that_wrote_outside_its_paths_is_refused_when_main_is_green_again
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_the_r42_re_gate_runs_its_gate_command_with_the_filing_lock_released[serial]
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_the_spend_stop_is_off_by_default_and_the_readme_and_the_ruling_say_so
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_planted_control_a_lane_branch_inside_its_paths_is_merged_when_main_is_green_again
+FAILED tests/test_sel273_re_merges_holds_and_release_links_keep_their_bounds.py::test_the_r42_re_gate_runs_its_gate_command_with_the_filing_lock_released[parallel]
+33 failed, 8 passed in 48.26s
+EXIT 1
