@@ -1,4 +1,4 @@
-"""argv: out.json. Every seldon-biblio graph receipt in AD-034/037/038, served search, with the squiddy on PYTHONPATH."""
+"""Run as: PYTHONPATH=<a squiddy checkout> python probe_kits.py out.json. Every seldon-biblio graph receipt in AD-* and DN-* notes, by the served search of that squiddy."""
 import sys, json, os, time
 from pathlib import Path
 sys.path.insert(0, os.getcwd())
