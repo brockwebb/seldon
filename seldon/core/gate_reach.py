@@ -980,11 +980,25 @@ def units_of(tree: Path, rcfg: dict) -> list:
     return sorted(out)
 
 
+#: SEL-277: what one recorded unit's processes are measured by. A recorder that itself runs inside a recorded unit
+#: (seldon's own tests run it) inherits the outer unit's, so a nested recorder drops them and its units get their own.
+#: `COVERAGE_PROCESS_CONFIG` is exported by coverage.py's `patch = subprocess` and preferred by its `process_startup` to
+#: `COVERAGE_PROCESS_START`, so left in place it would measure the nested units by the outer unit's settings.
+MEASURE_ENV = (ENV_LOG, ENV_ROOT, ENV_PRIMARY, ENV_EXCLUDE, "COVERAGE_PROCESS_START", "COVERAGE_PROCESS_CONFIG")
+
+#: The probe's command line runs through this: an outer unit's hook gives its variables back to a child started without
+#: them, so the probe's process takes them off itself. `$0` is the interpreter.
+_UNMEASURED_SH = f'unset {" ".join(MEASURE_ENV)}; exec "$0" "$@"'
+#: What a shell exits with when the program it is to exec cannot be run (126) or found (127).
+_SH_NOT_STARTED = (126, 127)
+
+
 def _unit_env(tree: Path, python: str) -> dict:
     """The environment a unit (and the coverage probe) starts with: this process's, the hook's directory and the tree
     first on `PYTHONPATH`, and, when `python` is not this interpreter, what SEL-266's stations give a declared
-    interpreter (its `bin` first on `PATH` and `VIRTUAL_ENV`), so the unit's children resolve the same python."""
-    env = dict(os.environ)
+    interpreter (its `bin` first on `PATH` and `VIRTUAL_ENV`), so the unit's children resolve the same python. None of an outer recording's MEASURE_ENV is
+    in it (SEL-277)."""
+    env = {k: v for k, v in os.environ.items() if k not in MEASURE_ENV}
     env["PYTHONPATH"] = os.pathsep.join([str(HOOK_DIR), str(tree)])
     if python != sys.executable:
         from seldon.core import stations as Q
@@ -996,14 +1010,21 @@ def coverage_probe(tree: Path, python: str, timeout_s: float) -> None:
     """SEL-267 (filing 38940c97): raise RecordError naming NO_COVERAGE when `python`, started as a unit starts it,
     cannot import coverage.py, or (SEL-274) imports one older than COVERAGE_MIN or whose version cannot be read. Run
     once before any unit, so a recording that could only make short rows stops before it spends its wall time; the
-    hook's `no_coverage` line is the check for a process the probe does not start."""
+    hook's `no_coverage` line is the check for a process the probe does not start.
+
+    SEL-277: the probe is not part of what an outer recording measures. An interpreter it finds without coverage.py is
+    its own finding, so its process runs with no MEASURE_ENV and writes nothing to an outer unit's log."""
     try:
-        r = subprocess.run([python, "-c", "import coverage; print(coverage.__version__)"], cwd=tree,
+        r = subprocess.run(["/bin/sh", "-c", _UNMEASURED_SH, python, "-c",
+                            "import coverage; print(coverage.__version__)"], cwd=tree,
                            env=_unit_env(tree, python),
                            capture_output=True, text=True, timeout=timeout_s)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} could not be started to import coverage.py "
                           f"({type(exc).__name__}: {exc})") from exc
+    if r.returncode in _SH_NOT_STARTED:
+        raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} could not be started to import coverage.py "
+                          f"({(r.stderr or '').strip()[-200:] or f'exit {r.returncode}'})")
     if r.returncode != 0:
         tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:]
         raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} cannot import coverage.py, so no unit would "

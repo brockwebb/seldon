@@ -1,0 +1,95 @@
+bringing up nodes...
+bringing up nodes...
+
+..FFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_unit_that_probes_a_stand_in_coverage_package_gives_a_row_with_no_hook_error _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-nc3nveyn/basetemp/popen-gw1/test_a_unit_that_probes_a_stan0')
+
+    def test_a_unit_that_probes_a_stand_in_coverage_package_gives_a_row_with_no_hook_error(tmp_path):
+        # SEL-274's version test: a `coverage` package that imports and has no `process_startup`.
+        fake = tmp_path / "fake"
+        (fake / "coverage").mkdir(parents=True)
+        (fake / "coverage" / "__init__.py").write_text("__version__ = '6.5'\n", encoding="utf-8")
+        outer = _outer(tmp_path, (
+            "def test_nested():\n"
+            "    try:\n        GR.coverage_probe(Path({fake!r}), sys.executable, 60)\n"
+            "    except GR.RecordError as exc:\n        assert '6.5' in str(exc)\n"
+            "    else:\n        raise AssertionError('the probe passed coverage 6.5')\n"), fake=str(fake))
+        _, row, _ = _record(outer, tmp_path)
+        assert row["exit"] == 0, row["summary"]
+>       assert (row["no_coverage"], row["hook_errors"]) == ([], 0)
+E       assert ([], 1) == ([], 0)
+E         
+E         At index 1 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_a_nested_recording_does_not_spoil_the_outer_one.py:89: AssertionError
+_ test_a_unit_that_records_with_a_blocked_interpreter_gives_a_row_with_no_no_coverage _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-nc3nveyn/basetemp/popen-gw2/test_a_unit_that_records_with_0')
+
+    def test_a_unit_that_records_with_a_blocked_interpreter_gives_a_row_with_no_no_coverage(tmp_path):
+        py = wrapper(tmp_path, "bare", block_coverage=True)
+        outer = _outer(tmp_path, (
+            "def test_nested():\n"
+            "    try:\n"
+            "        GR.record(INNER, OUT, GR.load_record_config({record!r}), {{}}, primary=None, env_primary=INNER,\n"
+            "                  interpreter={py!r}, say=lambda m: None)\n"
+            "    except GR.RecordError as exc:\n        assert GR.NO_COVERAGE in str(exc)\n"
+            "    else:\n        raise AssertionError('the probe passed an interpreter without coverage.py')\n"), py=str(py))
+        got, row, cfg = _record(outer, tmp_path)
+        assert row["exit"] == 0, row["summary"]
+>       assert (row["no_coverage"], row["hook_errors"]) == ([], 0)
+E       AssertionError: assert (['/opt/anaco...n/python'], 0) == ([], 0)
+E         
+E         At index 0 diff: ['/opt/anaconda3/bin/python'] != []
+E         Use -v to get more diff
+
+tests/test_a_nested_recording_does_not_spoil_the_outer_one.py:72: AssertionError
+______ test_a_nested_recordings_units_are_measured_by_the_nested_recorder ______
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+tmp_path = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-nc3nveyn/basetemp/popen-gw0/test_a_nested_recordings_units0')
+
+    def test_a_nested_recordings_units_are_measured_by_the_nested_recorder(tmp_path):
+        outer = _outer(tmp_path, (
+            "def test_nested():\n"
+            "    GR.record(INNER, OUT, GR.load_record_config({record!r}), {{}}, primary=None, env_primary=INNER,\n"
+            "              only=['tests/test_a.py'], say=lambda m: None)\n"
+            "    rows = [json.loads(x) for x in (OUT / GR.CHECKPOINT).read_text().splitlines()]\n"
+            "    assert [r['reach'].get('pkg/core.py') for r in rows] == [['<module>', 'used']], rows\n"))
+        got, row, cfg = _record(outer, tmp_path)
+>       assert row["exit"] == 0, (tmp_path / "outer_out" / "cov" / NESTED.replace("/", "__") / "pytest.out").read_text()
+E       AssertionError: F                                                                        [100%]
+E         =================================== FAILURES ===================================
+E         _________________________________ test_nested __________________________________
+E         
+E             def test_nested():
+E                 GR.record(INNER, OUT, GR.load_record_config({'code_roots': ['pkg', 'tests'], 'copy_roots': [], 'test_roots': ['tests'], 'unit_glob': 'test_*.py', 'unit_command': '{python} -m pytest {unit} -q -p no:cacheprovider -p no:randomly --junitxml={junit}', 'workers': 1, 'pilot': 1, 'progress_s': 1, 'unit_timeout_s': 60, 'wall_ceiling_s': 600, 'retries': 1, 'exclude': ['.git', '.seldon'], 'scratch': '.seldon/reach_record'}), {}, primary=None, env_primary=INNER,
+E                           only=['tests/test_a.py'], say=lambda m: None)
+E                 rows = [json.loads(x) for x in (OUT / GR.CHECKPOINT).read_text().splitlines()]
+E         >       assert [r['reach'].get('pkg/core.py') for r in rows] == [['<module>', 'used']], rows
+E         E       AssertionError: [{'attempt': 1, 'commit': 'e6c4d6b3251f48242da6bef5467935f1c9adc152', 'drift_files': [], 'error': None, ...}, {'attempt': 2, 'commit': 'e6c4d6b3251f48242da6bef5467935f1c9adc152', 'drift_files': [], 'error': None, ...}]
+E         E       assert [None, None] == [['<module>', 'used']]
+E         E         
+E         E         At index 0 diff: None != ['<module>', 'used']
+E         E         Left contains one more item: None
+E         E         Use -v to get more diff
+E         
+E         tests/test_nested.py:13: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED tests/test_nested.py::test_nested - AssertionError: [{'attempt': 1, 'c...
+E         1 failed in 5.16s
+E         
+E       assert 1 == 0
+
+tests/test_a_nested_recording_does_not_spoil_the_outer_one.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_nested_recording_does_not_spoil_the_outer_one.py::test_a_unit_that_probes_a_stand_in_coverage_package_gives_a_row_with_no_hook_error
+FAILED tests/test_a_nested_recording_does_not_spoil_the_outer_one.py::test_a_unit_that_records_with_a_blocked_interpreter_gives_a_row_with_no_no_coverage
+FAILED tests/test_a_nested_recording_does_not_spoil_the_outer_one.py::test_a_nested_recordings_units_are_measured_by_the_nested_recorder
+3 failed, 2 passed in 11.17s
