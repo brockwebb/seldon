@@ -664,7 +664,14 @@ def shell_syntax(command: str) -> list:
     not used: in POSIX mode it drops the quotes it reads, so a quoted `*` and an unquoted one are the same token, and
     its non-POSIX mode splits a word mixing quoted and unquoted parts (`a"b c"d`) in two. An unterminated quote is not
     this reader's to report: it is read to the end."""
+    return _scan_shell(command)[0]
+
+
+def _scan_shell(command: str) -> tuple:
+    """`shell_syntax`'s scan: `(found, pieces)`. `pieces` is every token in order, `("word", text)` with its quotes
+    removed or `("op", text)`, which `_script_commands` groups into simple commands (SEL-278)."""
     found, word, flags, words = [], [], [], []
+    pieces = []
     quoted = []              # per character of `word`: whether it was quoted or escaped (§2.2)
     i, n = 0, len(command)
     bracket_open = None      # index in `word` of an unquoted `[` not yet closed
@@ -692,6 +699,7 @@ def shell_syntax(command: str) -> list:
         if started:
             assigning = assigning and is_assignment(text)
             words.append(text)
+            pieces.append(("word", text))
         word.clear()
         quoted.clear()
         flags.clear()
@@ -749,6 +757,7 @@ def shell_syntax(command: str) -> list:
             while j < n and command[j] in _SHELL_OPERATOR_CHARS:
                 j += 1
             found.append({"word": command[i:j], "kind": "operator"})
+            pieces.append(("op", command[i:j]))
             words.clear()          # the next word begins a new command (§2.9.1)
             assigning = True
             after = command[i:j]
@@ -767,7 +776,7 @@ def shell_syntax(command: str) -> list:
         take(c, False)
         i += 1
     end_word()
-    return found
+    return found, pieces
 
 
 def file_checks(text: str) -> list:
@@ -1635,23 +1644,147 @@ _EXISTENCE_TESTS = ("test", "[")
 _PATH_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".json", ".jsonl", ".txt", ".toml", ".sh", ".csv")
 
 
-def named_paths(command: str) -> list:
-    """The file paths a check command names, in order: argv tokens that look like paths, with a pytest node id's
-    `::...` removed. Options (`-k`, `--x=y`) and their values are not paths. Empty for an existence test."""
-    try:
-        argv = shlex.split(command)
-    except ValueError:
-        return []
-    if not argv or Path(argv[0]).name in _EXISTENCE_TESTS:
-        return []
-    out = []
-    for tok in argv[1:]:
-        if tok.startswith("-") or "://" in tok or "{" in tok:
+#: `test`'s primaries that read whether a file is there or what it is like (POSIX `test`, OPERANDS).
+_FILE_PRIMARIES = frozenset("-" + c for c in "bcdefghLprSsuwx")
+#: Commands whose first operand is a pattern unless `-e` or `-f` gives one (POSIX `grep`, SYNOPSIS).
+_PATTERN_COMMANDS = ("grep", "egrep", "fgrep")
+#: SEL-278: what `_scan_shell` may find in a script that is still read as simple commands. Any other kind (an
+#: expansion, a glob, a tilde, a comment) means the script's words are not yet the words its commands get.
+_SCRIPT_KINDS_READ = frozenset({"operator", "assignment", "bang"})
+#: First words that end the reading: the reserved words of POSIX 2.4 but `!` (a compound command), and commands that
+#: move the directory names are read from or run another command in their own way.
+_SCRIPT_WORDS_NOT_READ = frozenset({
+    "{", "}", "case", "do", "done", "elif", "else", "esac", "fi", "for", "if", "in", "then", "until", "while",
+    "[[", "function", "select", "time", "cd", "pushd", "popd", "command", "eval", "exec"})
+#: Redirections whose word is a file the script writes, and the one whose word is a file it reads (POSIX 2.7).
+_REDIRECT_OUT = (">", ">>", ">|", ">&", "&>", "&>>")
+_REDIRECT_IN = "<"
+_ASSIGNMENT_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def _program(word: str) -> str:
+    return word.rsplit("/", 1)[-1]
+
+
+def _shell_script_index(argv: list) -> int | None:
+    """Where the script of a shell's `-c` is in `argv`, else None. The shell may follow other words (`env X=1 sh -c`).
+    POSIX `sh`: `-c` takes no argument of its own; the script is the first operand after every option."""
+    for i, word in enumerate(argv):
+        if _program(word) not in _SHELL_PROGRAMS:
             continue
-        path = tok.split("::", 1)[0]
+        j, is_script = i + 1, False
+        while j < len(argv) and argv[j][:1] in ("-", "+") and len(argv[j]) > 1:
+            option = argv[j]
+            j += 1
+            if option == "--":
+                break
+            if option.startswith("--"):
+                continue
+            is_script = is_script or (option[0] == "-" and "c" in option)
+            if option.endswith("o"):
+                j += 1              # `-o pipefail`: the option's name
+        if is_script and j < len(argv):
+            return j
+    return None
+
+
+def _script_commands(script: str) -> dict | None:
+    """A shell script as `{commands: [argv], reads: [path], writes: [path]}`, or None when it cannot be split with
+    confidence (SEL-278): an expansion, a glob, a comment, a here-document, a compound command, a change of directory
+    or more than one line. `reads` and `writes` are the files its redirections name."""
+    if "\n" in script:
+        return None
+    try:
+        shlex.split(script)
+    except ValueError:
+        return None                 # an unterminated quote
+    found, pieces = _scan_shell(script)
+    if any(f["kind"] not in _SCRIPT_KINDS_READ for f in found):
+        return None
+    out: dict = {"commands": [], "reads": [], "writes": []}
+    words: list = []
+    target = None                   # the list the next word goes to: a redirection's file
+    for kind, text in [*pieces, ("op", ";")]:
+        if kind == "word":
+            (words if target is None else target).append(text)
+            target = None
+        elif text in _REDIRECT_OUT:
+            target = out["writes"]
+        elif text == _REDIRECT_IN:
+            target = out["reads"]
+        elif "<" in text or ">" in text:
+            return None             # a here-document, a process substitution, a form not read here
+        else:
+            target = None
+            while words and (words[0] == "!" or _ASSIGNMENT_WORD_RE.match(words[0])):
+                words.pop(0)
+            if words:
+                if words[0] in _SCRIPT_WORDS_NOT_READ:
+                    return None
+                out["commands"].append(words)
+            words = []
+    return out
+
+
+def _file_words(argv: list) -> list:
+    """The words of one simple command that read as file paths, in order, a pytest node id's `::...` removed. Not a
+    path: an option, a URL, a `NAME=value`, a word with whitespace (a program or a pattern, as SEL-108 reads it), or
+    `grep`'s pattern."""
+    operands = list(argv[1:])
+    if argv and _program(argv[0]) in _PATTERN_COMMANDS:
+        given = False
+        for i, word in enumerate(operands[:-1]):
+            if re.fullmatch(r"-[A-Za-z]*[ef]", word):
+                given = True
+                if word.endswith("e"):
+                    operands[i + 1] = "-"
+        if not given:
+            # A bare number is an option's (`-A 3`), not the pattern.
+            first = next((i for i, w in enumerate(operands) if not w.startswith("-") and not w.isdigit()), None)
+            if first is not None:
+                operands[first] = "-"
+    out = []
+    for word in operands:
+        if (word.startswith("-") or "://" in word or "{" in word or re.search(r"\s", word)
+                or _ASSIGNMENT_WORD_RE.match(word)):
+            continue
+        path = word.split("::", 1)[0]
         if "/" in path or path.endswith(_PATH_SUFFIXES):
             out.append(path)
     return out
+
+
+def _files_of(argv: list) -> tuple:
+    """`(named, tested)` for a command: the files it names, and the files an existence test in it asks about. A
+    shell's `-c` script is read as a script (SEL-278): the plain rule on each of its simple commands. One that cannot
+    be split with confidence names nothing, so the check's own exit decides: a wrong `fail` is seen at once by the
+    session that can correct it, and a wrong `unrunnable` merges."""
+    if not argv:
+        return [], []
+    if _program(argv[0]) in _EXISTENCE_TESTS:
+        return [], [w for op, w in zip(argv[1:], argv[2:]) if op in _FILE_PRIMARIES]
+    at = _shell_script_index(argv)
+    if at is None:
+        return _file_words(argv), []
+    script = _script_commands(argv[at])
+    if script is None:
+        return [], []
+    named, tested = _file_words(argv[:at]), []
+    for words in script["commands"]:
+        n, t = _files_of(words)
+        named += n
+        tested += t
+    named += [p for p in script["reads"] if "/" in p or p.endswith(_PATH_SUFFIXES)]
+    return [p for p in dict.fromkeys(named) if p not in script["writes"]], tested
+
+
+def named_paths(command: str) -> list:
+    """The file paths a check command names, in order (`_files_of`). Empty for an existence test, and for a `sh -c`
+    script that cannot be split with confidence."""
+    try:
+        return _files_of(shlex.split(command))[0]
+    except ValueError:
+        return []
 
 
 def missing_file_reading(command: str, cwd: Path, branch: str | None) -> dict | None:
@@ -1659,10 +1792,15 @@ def missing_file_reading(command: str, cwd: Path, branch: str | None) -> dict | 
 
     Returns None when every named file is present; otherwise `{missing, reason, branch}`, with `reason`
     `REASON_WRONG_TREE` when the session's `branch` holds every missing file (`git cat-file -e <branch>:<path>`),
-    else `REASON_MISSING_FILE`.
+    else `REASON_MISSING_FILE`. None too when an existence test in a `sh -c` script asks about an absent file: the
+    absence is that test's reading, and it may be what decided the exit (SEL-278).
     """
-    missing = [p for p in named_paths(command) if not (Path(cwd) / p).exists()]
-    if not missing:
+    try:
+        named, tested = _files_of(shlex.split(command))
+    except ValueError:
+        return None
+    missing = [p for p in named if not (Path(cwd) / p).exists()]
+    if not missing or any(not (Path(cwd) / p).exists() for p in tested):
         return None
     on_branch = bool(branch) and all(
         subprocess.run(["git", "-C", str(cwd), "cat-file", "-e", f"{branch}:{p}"], capture_output=True).returncode == 0
@@ -1670,18 +1808,23 @@ def missing_file_reading(command: str, cwd: Path, branch: str | None) -> dict | 
     return {"missing": missing, "reason": REASON_WRONG_TREE if on_branch else REASON_MISSING_FILE, "branch": branch}
 
 
-def run_station_check(command: str, cwd: Path, timeout_s: float, branch: str | None = None,
-                      run: Callable[..., dict] = run_check, **run_kw) -> dict:
-    """`run_check`, then AD-038-R4: a check that did not pass and names a file its tree lacks is `unrunnable`
-    (a huddle), never `fail` (a stop). A genuinely failing check, whose files are all present, still fails.
-    `run_kw` (the Stop gate's `volatile`) is passed to `run` only when given."""
-    r = run(command, cwd, timeout_s, **run_kw)
-    if r.get("outcome") == "pass":
-        return r
+def read_missing_files(row: dict, command: str, cwd: Path, branch: str | None) -> dict:
+    """AD-038-R4 on a check's row: one that did not pass and names a file its tree lacks is `unrunnable` (a huddle),
+    never `fail` (a stop). A check its limit stopped keeps the limit's failure, whatever files it names (SEL-278):
+    it ran, and was stopped."""
+    if row.get("outcome") == "pass" or row.get("timed_out"):
+        return row
     miss = missing_file_reading(command, Path(cwd), branch)
     if miss is None:
-        return r
-    return {**r, "outcome": "unrunnable", "reason": miss["reason"], "missing": miss["missing"], "cwd": str(cwd)}
+        return row
+    return {**row, "outcome": "unrunnable", "reason": miss["reason"], "missing": miss["missing"], "cwd": str(cwd)}
+
+
+def run_station_check(command: str, cwd: Path, timeout_s: float, branch: str | None = None,
+                      run: Callable[..., dict] = run_check, **run_kw) -> dict:
+    """`run_check`, then AD-038-R4 (`read_missing_files`). A genuinely failing check, whose files are all present,
+    still fails. `run_kw` (the Stop gate's `volatile`) is passed to `run` only when given."""
+    return read_missing_files(run(command, cwd, timeout_s, **run_kw), command, cwd, branch)
 
 
 # ------------------------------------------------------------------------------------------- the event store
@@ -2422,11 +2565,7 @@ def inspect(project_dir: Path, task_id: str, events: list, scfg: dict, poll_inte
             continue
         where = Path(p["cwd"]) if p.get("cwd") and Path(p["cwd"]).is_dir() else Path(project_dir)
         r = run(command, where, scfg["check_timeout_s"], output=p.get("output"), **interpreter_kw(scfg))
-        if r.get("outcome") != "pass":
-            miss = missing_file_reading(command.replace("{output}", p.get("output") or ""), where, p.get("branch"))
-            if miss is not None:
-                r = {**r, "outcome": "unrunnable", "reason": miss["reason"], "missing": miss["missing"],
-                     "cwd": str(where)}
+        r = read_missing_files(r, command.replace("{output}", p.get("output") or ""), where, p.get("branch"))
         row = {"task_id": task_id, "answers": e["event_id"], "loop": p.get("loop"), "output": p.get("output"),
                "check": r}
         out["first_articles"].append(row)

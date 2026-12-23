@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R4
+date: '2026-12-23'
+decided_by: cc:063dda1e
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_30_a_shell_checks_script_is_not_a_file_name.md#AD-038-R4-SEL-278
+reason: 'factory filing b28030e8: no `sh -c` check had ever been recorded as failing at a Stop gate, and critical-thinking-ai CTAI-137 merged with a false one.'
+amendment:
+  clause: which files a check names, when its command is a shell script or its limit stopped it
+  text: 'SEL-278 (AD-038 ADDENDUM 30, Amendment 30.1): A shell''s `-c` operand is a script, not a file name. The files such a check names are the files its script''s simple commands name, each read as a check without a shell is; a word with whitespace, a `NAME=value` word and `grep`''s pattern are not files, in either form, and a file the script writes by redirection is not one it is missing. When the script cannot be split with confidence (an expansion, a glob, a comment, a here-document, a compound command, a change of directory), or an existence test in it asks about an absent file, no file is known to be missing and the check''s own exit decides. A check its limit stopped keeps the limit''s failure, whatever files it names. The Stop gate, a first article and a regate read this through one function. A check that names a file truly absent stays `unrunnable`, a huddle and never a stop.'
+written_by: seldon decision 0.1.0
+provisional_id: 54dedaae23359832f9c2826d5a3d3c1741152ec9f66346ccc02b82996cc5c768

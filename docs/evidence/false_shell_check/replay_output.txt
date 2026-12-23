@@ -1,0 +1,31 @@
+109 dispatch_regated plain fail same
+110 dispatch_regated plain pass same
+33 dispatch_regated plain unrunnable same
+27 dispatch_regated shell pass same
+134 stop_gate plain fail same
+3892 stop_gate plain pass same
+1 stop_gate plain unrunnable CHANGED
+50 stop_gate plain unrunnable same
+464 stop_gate shell pass same
+6 stop_gate shell unrunnable look
+unparsed lines naming one of these events: none
+
+plain rows that read differently: 1
+  | factory:15965 stop_gate task fcc02d04 exit 127 | unrunnable | unrunnable | ['str(SCRIPTS / "hive.yaml")'] | [] | ! grep -q 'str(SCRIPTS / "hive.yaml")' tests/test_hive.py
+
+shell rows that did not pass: 6
+  | critical-thinking-ai:5242 stop_gate task 5a5145c8 exit 2 | unrunnable | None | ['docs/evidence/ctai100/spot_check.md'] | grep: docs/evidence/ctai100/spot_check.md: No such file or directory
+ | sh -c "grep -q cand_bastani2025 docs/evidence/ctai100/spot_check.md"
+  | critical-thinking-ai:6305 stop_gate task ff26954a exit 1 | unrunnable | None | ['docs/evidence/ctai134/entries.csv'] |  | sh -c "! grep -q 'waits for the network' docs/evidence/ctai134/entries.csv"
+  | factory:3617 stop_gate task f1c12b39 exit 1 | unrunnable | None | ['scripts/needs_check.py'] |  | sh -c "! /opt/anaconda3/bin/python scripts/needs_check.py 2>&1 | grep -q 'planned need(s) whose task'"
+  | seldon:14034 stop_gate task 8315cc7a exit 4 | unrunnable | None | ['tests/test_sel041_gate_plan.py', 'tests/test_sel041_gate_call_sites.py', 'tests/test_sel042_stopped_session_never_merges.py'] | 
+no tests ran in 0.00s
+ERROR: file or directory not found: tests/test_sel041_gate_plan.py
+
+ | sh -c "python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest tests/test_sel041_gate_plan.py tests/test_sel041_gate_call_sites.py tests/test_sel042_stopped_session_never_merges.py -q -p no:cacheprovider"
+  | seldon:14035 stop_gate task 8315cc7a exit 4 | unrunnable | None | ['tests/test_sel041_gate_plan.py', 'tests/test_sel041_gate_call_sites.py', 'tests/test_sel042_stopped_session_never_merges.py'] | 
+no tests ran in 0.00s
+ERROR: file or directory not found: tests/test_sel041_gate_plan.py
+
+ | sh -c "python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest tests/test_sel041_gate_plan.py tests/test_sel041_gate_call_sites.py tests/test_sel042_stopped_session_never_merges.py -q -p no:cacheprovider"
+  | squiddy:13075 stop_gate task 1de03ae7 exit None | unrunnable | limit_hang | [] | rogress at 1.1s (look 1.0s, stop 1.006s, gap stop 1.006s, n=35, basis computed, category 'squiddy|check|sh -c <path>'):  | sh -c "seldon prior-art verify --no-record docs/design/*DN-056_ADDENDUM_03*.md"

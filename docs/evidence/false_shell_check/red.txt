@@ -1,0 +1,250 @@
+F.FFFFFFFFFFFFFFFFFFFFF.FF.FFFFFFFFFFFFF                                 [100%]
+=================================== FAILURES ===================================
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_the_filings_four_false_ch0', ...}
+    assert ('unrunnable', 1) == ('fail', 1)
+      
+      At index 0 diff: 'unrunnable' != 'fail'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:41: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_the_filings_four_false_ch0', ...}
+E   AssertionError: assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:70: AssertionError: assert 'unrunnable' == 'fail'
+E   AssertionError: assert ['if grep -q ...e exit 1; fi'] == []
+      
+      Left contains one more item: 'if grep -q nothing docs/gone.md; then exit 0; else exit 1; fi'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['if grep -q ...e exit 1; fi'] == []
+E   AssertionError: assert ['diff docs/a.csv - << E'] == []
+      
+      Left contains one more item: 'diff docs/a.csv - << E'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['diff docs/a.csv - << E'] == []
+E   AssertionError: assert ['test $(grep...ne.md) -ge 3'] == []
+      
+      Left contains one more item: 'test $(grep -c . docs/gone.md) -ge 3'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['test $(grep...ne.md) -ge 3'] == []
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -ec "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell0', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'sh -ec "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell0', ...}
+E   AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/seldon/commands/dispatch_worktree.py:103: AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "false > docs/out.txt; grep nothing docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a0', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "false > docs/out.txt; grep nothing docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a0', ...}
+E   AssertionError: assert ['F=docs/gone...F docs/no.md'] == []
+      
+      Left contains one more item: 'F=docs/gone.md; grep -q x $F docs/no.md'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['F=docs/gone...F docs/no.md'] == []
+E   AssertionError: {'asleep_s': 0.0, 'command': 'bash -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pri.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell1', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'bash -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pri.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell1', ...}
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep nothing docs/a.csv > docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a1', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep nothing docs/a.csv > docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a1', ...}
+E   AssertionError: assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:70: AssertionError: assert 'unrunnable' == 'fail'
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['env PYTHONP...test_gone.py'] == ['tests/test_gone.py']
+      
+      At index 0 diff: 'env PYTHONPATH=. python -m pytest docs/a.csv tests/test_gone.py' != 'tests/test_gone.py'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "sleep 30; grep -q x docs/gone.md"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_check_its_limit_stopped0', ...}
+    assert ('unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:134: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "sleep 30; grep -q x docs/gone.md"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_check_its_limit_stopped0', ...}
+E   AssertionError: assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:70: AssertionError: assert 'unrunnable' == 'fail'
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['PYTHONPATH=...docs/gone.md'] == ['docs/gone.md']
+      
+      At index 0 diff: 'PYTHONPATH=x/y grep -q cand docs/gone.md' != 'docs/gone.md'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "false && true > docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a2', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "false && true > docs/out.txt"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a2', ...}
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['cat docs/a....ocs/gone.txt'] == ['docs/gone.txt']
+      
+      At index 0 diff: 'cat docs/a.csv | grep -q -f docs/gone.txt' != 'docs/gone.txt'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: {'asleep_s': 0.0, 'command': '/bin/sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell2', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': '/bin/sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell2', ...}
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q x docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_script_naming_a_file_on0', ...}
+    assert ('unrunnable'... docs/a.csv']) == ('unrunnable'...'docs/a.csv'])
+      
+      At index 1 diff: 'check_unrunnable_missing_file' != 'check_unrunnable_wrong_tree'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:123: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q x docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_script_naming_a_file_on0', ...}
+E   AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/seldon/commands/dispatch_worktree.py:103: AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+E   AssertionError: {'asleep_s': 0.0, 'command': 'tail -f docs/a.csv docs/gone.md', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_check_its_limit_stopped1', ...}
+    assert ('unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:134: AssertionError: {'asleep_s': 0.0, 'command': 'tail -f docs/a.csv docs/gone.md', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_check_its_limit_stopped1', ...}
+E   AssertionError: assert ['grep -q x docs/*_gone.md'] == []
+      
+      Left contains one more item: 'grep -q x docs/*_gone.md'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['grep -q x docs/*_gone.md'] == []
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['test -f doc...docs/gone.md'] == ['docs/gone.md']
+      
+      At index 0 diff: 'test -f docs/a.csv && grep -q cand docs/gone.md' != 'docs/gone.md'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q -A 3 -e \'x.md\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a3', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q -A 3 -e \'x.md\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a3', ...}
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c -e "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pr.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell3', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c -e "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pr.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell3', ...}
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['grep -q cand docs/gone.md'] == ['docs/gone.md']
+      
+      At index 0 diff: 'grep -q cand docs/gone.md' != 'docs/gone.md'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: assert ['cd docs && ...g docs/a.csv'] == []
+      
+      Left contains one more item: 'cd docs && grep -q nothing docs/a.csv'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:93: AssertionError: assert ['cd docs && ...g docs/a.csv'] == []
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q \'cc/return\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a4', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "grep -q \'cc/return\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a4', ...}
+E   AssertionError: assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:70: AssertionError: assert 'unrunnable' == 'fail'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'env PYTHONPATH=x/y sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count':.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell4', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'env PYTHONPATH=x/y sh -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count':.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell4', ...}
+E   AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+      
+        check_unrunnable_missing_file and ['grep -q can...docs/gone.md'] == ['docs/gone.md']
+      
+      At index 0 diff: 'grep -q cand < docs/gone.md' != 'docs/gone.md'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:58: AssertionError: assert ('check_unrunn..._missing_file' == 'check_unrunn..._missing_file'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'bash -o pipefail -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, .../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell5', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'bash -o pipefail -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, .../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell5', ...}
+E   AssertionError: assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:70: AssertionError: assert 'unrunnable' == 'fail'
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "! cat docs/a.csv 2>&1 | grep -q \'waits for the network\'"', 'cpu_count': 10, 'cw.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_the_filings_four_false_ch3', ...}
+    assert ('unrunnable', 1) == ('fail', 1)
+      
+      At index 0 diff: 'unrunnable' != 'fail'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:41: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "! cat docs/a.csv 2>&1 | grep -q \'waits for the network\'"', 'cpu_count': 10, 'cw.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_the_filings_four_false_ch3', ...}
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "python -c \'import sys; sys.exit(3/1 > 1)\' docs/a.csv"', 'cpu_count': 10, 'cwd':.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a5', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:108: AssertionError: {'asleep_s': 0.0, 'command': 'sh -c "python -c \'import sys; sys.exit(3/1 > 1)\' docs/a.csv"', 'cpu_count': 10, 'cwd':.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_a_pattern_a_program_and_a5', ...}
+E   AssertionError: {'asleep_s': 0.0, 'command': 'sh -e -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pr.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell6', ...}
+    assert 'unrunnable' == 'fail'
+      
+      - fail
+      + unrunnable
+/Users/brock/GitHub/seldon/.claude/worktrees/jiggly-dreaming-lynx/tests/test_a_false_shell_check_is_a_failure.py:77: AssertionError: {'asleep_s': 0.0, 'command': 'sh -e -c "! grep -q \'waits for the network\' docs/a.csv"', 'cpu_count': 10, 'cwd': '/pr.../var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-xa91n2yq/basetemp/test_every_spelling_of_a_shell6', ...}
+=========================== short test summary info ============================
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_the_filings_four_false_checks_fail[sh -c "! grep -q 'waits for the network' docs/a.csv"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_tests_for_a_file_and_does_not_pass_is_a_failure[sh -c "! test -f docs/a.csv"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[if grep -q nothing docs/gone.md; then exit 0; else exit 1; fi]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[diff docs/a.csv - << E]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[test $(grep -c . docs/gone.md) -ge 3]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[sh -ec]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_first_article_check_naming_an_absent_file_is_a_huddle
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "false > docs/out.txt; grep nothing docs/out.txt"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[F=docs/gone.md; grep -q x $F docs/no.md]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[bash -c]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "grep nothing docs/a.csv > docs/out.txt"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_tests_for_a_file_and_does_not_pass_is_a_failure[sh -c "test -f docs/gone.md"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "env PYTHONPATH=. python -m pytest docs/a.csv tests/test_gone.py::test_x -q"-missing1]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_check_its_limit_stopped_stays_the_limits_failure[sh -c "sleep 30; grep -q x docs/gone.md"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_tests_for_a_file_and_does_not_pass_is_a_failure[sh -c "test -f docs/gone.md && grep -q x docs/gone.md"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "PYTHONPATH=x/y grep -q cand docs/gone.md"-missing2]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "false && true > docs/out.txt"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "cat docs/a.csv | grep -q -f docs/gone.txt"-missing3]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[/bin/sh -c]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_a_file_only_the_branch_holds_is_the_wrong_tree
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_false_first_article_check_under_a_shell_stops_the_line
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_check_its_limit_stopped_stays_the_limits_failure[tail -f docs/a.csv docs/gone.md]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[grep -q x docs/*_gone.md]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "test -f docs/a.csv && grep -q cand docs/gone.md"-missing5]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "grep -q -A 3 -e 'x.md' docs/a.csv"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[sh -c -e]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "grep -q cand docs/gone.md"-missing0]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_cannot_be_split_with_confidence_is_decided_by_its_exit[cd docs && grep -q nothing docs/a.csv]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "grep -q 'cc/return' docs/a.csv"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_tests_for_a_file_and_does_not_pass_is_a_failure[sh -c "[ -f docs/gone.md ]"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[env PYTHONPATH=x/y sh -c]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_naming_an_absent_file_stays_unrunnable_and_names_the_file[sh -c "grep -q cand < docs/gone.md"-missing4]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[bash -o pipefail -c]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_script_that_tests_for_a_file_and_does_not_pass_is_a_failure[sh -c "[ -s docs/a.csv ] && test -f docs/gone.md"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_the_filings_four_false_checks_fail[sh -c "! cat docs/a.csv 2>&1 | grep -q 'waits for the network'"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_pattern_a_program_and_a_written_file_are_not_missing_files[sh -c "python -c 'import sys; sys.exit(3/1 > 1)' docs/a.csv"]
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_every_spelling_of_a_shells_script_reads_the_same[sh -e -c]
+37 failed, 3 passed in 4.21s
