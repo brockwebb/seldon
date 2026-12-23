@@ -80,13 +80,14 @@ shell only when it is unset, which I read and did not run.
 ## For factory
 
 **Title:** the disk report reads the dispatched tasks' new scratch folder
-**Spend:** est. 0.3M tokens. Basis: two lines of one configuration file and their test.
+**Spend:** est. 0.3M tokens. Basis: one configuration file, a small change to the script that reads it, and their test.
 **Network:** none
+**Touches:** scripts/disk_where.yaml, scripts/disk_where.py, tests/test_disk_where_reads_the_holders_outside_the_repositories.py
 **Parts:** A 1.0.
 
 Both filings, `22a2f64a` and `36081464`, are taken up by seldon SEL-283. A worktree with no finish record is now
-something seldon's sweep reads. Your two that remain are OODA-133's, which stays because its branch has 1 commit that
-main lacks, and squiddy's SQ-206.
+something seldon's sweep reads. Two of the four remain, and both stay for now: your OODA-133's, whose branch has 1
+commit that main lacks, and squiddy's SQ-206's, with 3.
 
 From the first seldon release with this change, a dispatched session's `TMPDIR` is its own folder,
 `~/.seldon/tmp/<task code>-<session>`, and the dispatcher removes it with the worktree. Your disk report needs a change
@@ -97,6 +98,6 @@ it would read only that session's folder, and it never reads `~/.seldon/tmp`.
    task code (`SEL-283-1c61502e`), as the report's matching expects. A missing folder should read as empty until the
    first launch makes it.
 2. Read the user temporary folder from `getconf DARWIN_USER_TEMP_DIR` instead of `$TMPDIR`, so that the report is the
-   same inside and outside a session.
+   same inside and outside a session. The script knows only `path` and `env` roots, so it needs a third kind.
 3. Keep FAC-527's rule for copies outside the worktree, and name `$TMPDIR` as the place for them. A copy written to
    `/private/tmp` by name still has no owner.
