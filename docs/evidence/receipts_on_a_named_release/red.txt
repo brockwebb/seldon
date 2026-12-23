@@ -1,0 +1,45 @@
+     +  where 'not returned in the top 20: standard_a#b3:213-652' = Receipt(section='External', kind='graph', line=7, source='docs/design/AD-099_x.md', raw='- graph receipt: query "audit...b3:213-652', verified_against=None, corrects=None, saved=None, reader=None, read_rows=[], read_all=None, cited_as=None).detail
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:181: AssertionError: the detail says the earlier rule was tried
+E   AttributeError: module 'seldon.core.prior_art' has no attribute 'EARLIER_RULE'
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:226: AttributeError: module 'seldon.core.prior_art' has no attribute 'EARLIER_RULE'
+E   assert ('caption' in 'not returned in the top 20: standard_a#b1:13-24')
+     +  where 'not returned in the top 20: standard_a#b1:13-24' = Receipt(section='External', kind='graph', line=7, source='docs/design/AD-099_x.md', raw='- graph receipt: query "audit...a#b1:13-24', verified_against=None, corrects=None, saved=None, reader=None, read_rows=[], read_all=None, cited_as=None).detail
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:205: assert ('caption' in 'not returned in the top 20: standard_a#b1:13-24')
+E   AssertionError: ['docs/design/AD-099_x.md:7 graph receipt id_not_returned: not returned in the top 20: standard_a#b3:213-652']
+    assert 'fail' == 'pass'
+      
+      - pass
+      + fail
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:161: AssertionError: ['docs/design/AD-099_x.md:7 graph receipt id_not_returned: not returned in the top 20: standard_a#b3:213-652']
+E   AssertionError: assert ['standard_a#...d_a#b1:13-24'] == ['standard_a#..._a#b2:26-211']
+      
+      At index 1 diff: 'standard_a#b1:13-24' != 'standard_a#b2:26-211'
+      Use -v to get more diff
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:214: AssertionError: assert ['standard_a#...d_a#b1:13-24'] == ['standard_a#..._a#b2:26-211']
+E   AttributeError: module 'seldon.core.prior_art' has no attribute 'EARLIER_RULE'
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:226: AttributeError: module 'seldon.core.prior_art' has no attribute 'EARLIER_RULE'
+E   AssertionError: the detail says the earlier rule was tried
+    assert 'SQ-240' in 'not returned in the top 20: standard_a#b9:1-2'
+     +  where 'not returned in the top 20: standard_a#b9:1-2' = Receipt(section='External', kind='graph', line=7, source='docs/design/AD-099_x.md', raw='- graph receipt: query "audit...d_a#b9:1-2', verified_against=None, corrects=None, saved=None, reader=None, read_rows=[], read_all=None, cited_as=None).detail
+---------------------------- Captured stdout setup -----------------------------
+/Users/brock/GitHub/seldon/.claude/worktrees/mossy-splashing-hippo/tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py:181: AssertionError: the detail says the earlier rule was tried
+=========================== short test summary info ============================
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_the_search_under_the_earlier_rule_is_logged_with_its_rule
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_graph_that_names_its_own_kinds_was_never_searched_another_way
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_receipt_is_judged_the_same_way_on_the_rebuilt_release[rows2-id_not_returned]
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_rebuilt_release_whose_parse_has_moved_is_unavailable_by_name
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_row_no_search_returned_still_fails[rows0-a row in the release that no rule's search returned]
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_row_no_search_returned_still_fails[rows2-rows of two searches, which no one search returned together]
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_receipt_is_judged_the_same_way_on_the_rebuilt_release[rows0-pass]
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_kit_default_nobody_recorded_is_named_in_the_failure
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_receipt_taken_under_the_earlier_rule_passes_and_says_so
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_rebuilt_release_answers_as_it_did_when_served
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_receipt_is_judged_the_same_way_on_the_rebuilt_release[rows1-earlier]
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_row_no_search_returned_still_fails[rows1-a row the release does not hold]
+12 failed, 3 passed in 13.09s

@@ -57,6 +57,7 @@ the standard library, PyYAML and git.
 """
 from __future__ import annotations
 
+import copy
 import datetime as _dt
 import hashlib
 import json
@@ -67,7 +68,7 @@ import subprocess
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Iterable, Iterator, Optional
 
 import yaml
 
@@ -88,8 +89,21 @@ SELF_CITATION = "self_citation"
 #: rows a release the library still carries contains (the served one first). The receipt is not rewritten in the note;
 #: its verdict line names the release it was verified against (`Receipt.verified_against`), and the ledger carries it.
 SUPERSEDED = "pass (superseded)"
+#: A graph receipt whose rows today's search of its release leaves out, and the search under an earlier default segment
+#: rule of squiddy's returned (AD-036-R2 as amended by ADDENDUM 33, SEL-282). Its detail names the rule.
+EARLIER_RULE = "pass (earlier segment rule)"
 #: Statuses that do not fail a note.
-NOT_FAILING = (PASS, SELF_CITATION, SUPERSEDED)
+NOT_FAILING = (PASS, SELF_CITATION, SUPERSEDED, EARLIER_RULE)
+
+#: Every default `block_kinds` squiddy has searched under (`squiddy.extract.DEFAULT_BLOCK_KINDS`), oldest first; the
+#: last is the one in force (AD-036 ADDENDUM 33). squiddy fills a `parsed` index's places with rows whose block the
+#: segment rule admits (its DN-050 R-229), and reads the rule when it searches, not from the release, so a change of
+#: the default changes what an unchanged release returns. A fact about squiddy's history, not a setting: when squiddy changes its
+#: default again, add a line. Until then a receipt that fails says the default is one this list does not hold.
+KIT_BLOCK_KINDS = (
+    ("squiddy's default before SQ-240 (b60a3829, 2026-12-20)", ("text", "table", "list")),
+    ("squiddy's default since SQ-240 (b60a3829, 2026-12-20)", ("text", "table", "list", "page", "paragraph")),
+)
 #: How many register releases besides the served one a superseded receipt is resolved against, newest first, when
 #: `prior_art.library.superseded_releases` is not set. Each costs one pass over the library's corpus checkpoint
 #: (0.6 GB on 2026-11-08), so the default is bounded; 0 means the served release only.
@@ -1034,6 +1048,8 @@ class Library:
         self._rebuilt = None
         #: Row-id sets of carried releases, read for `resolve_superseded`: "served" and each register `sha16`.
         self._carried: dict = {}
+        #: `{earlier rule's name: (index, the same index under that rule)}`, for `earlier_searches`.
+        self._under: dict = {}
 
     @staticmethod
     def _offline() -> None:
@@ -1084,8 +1100,11 @@ class Library:
         """The served release's top-k: the receipt `search --library` prints, and verification's current-release
         path."""
         terms_of(query)
+        return self._search_verbs(self.verbs(), query, k)
+
+    def _search_verbs(self, verbs, query: str, k: int | None) -> dict:
         try:
-            res = self.verbs().search(query, k=k or self.s.library_k)
+            res = verbs.search(query, k=k or self.s.library_k)
         except SystemExit as exc:
             # squiddy's verbs stop with SystemExit on a graph with no served export (a fresh graph, or a checkout the
             # release was not cut in); that is this graph being unavailable, not the process ending.
@@ -1173,11 +1192,67 @@ class Library:
             raise PriorArtError(f"{RELEASE_UNAVAILABLE}: {path} hashes to sha256:{got[:12]}..., not the "
                                 f"sha256:{sha256[:12]}... the receipt names")
         idx, info = self._release_index(release, sha256, path)
-        res = idx.search(query, k or self.s.library_k)
+        return self._search_rebuilt(idx, info, query, release, sha256, path, k)
+
+    def _search_rebuilt(self, idx, info: dict, query: str, release: str, sha256: str, path: Path,
+                        k: int | None) -> dict:
+        try:
+            res = idx.search(query, k or self.s.library_k)
+        except _arm_error() as exc:
+            # SEL-282: the segment rule reads each document's parse at its first use, and squiddy refuses one that is
+            # no longer the text the release was cut from.
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: release {release} cannot be searched as it was: {exc}") from exc
         return {"query": query, "graph": self.name, "release": release, "sha256": sha256,
                 "rows": self._rows(res["hits"]),
                 "hits": res["hits"], "index": "rebuilt", "export_path": str(path),
                 "commit": info.get("commit"), "index_rows": info.get("rows")}
+
+    def earlier_searches(self, query: str, res: dict, k: int | None = None) -> Iterator[dict]:
+        """The search that gave `res`, run again on the same index under each earlier default segment rule of
+        squiddy's (AD-036 ADDENDUM 33), newest first: each a result as `search` gives it, with `segment_rule` naming
+        its rule.
+
+        Nothing is yielded when the installed squiddy's default had no part in `res`: an index not cut from the parse
+        (it has no segment rule), or a graph that names its own `block_kinds`.
+
+        Raises:
+            PriorArtError: when the index cannot be searched, as the search that gave `res` raises it.
+        """
+        served = res.get("index", "served") == "served"
+        idx = self._served_index() if served else (self._rebuilt[1] if self._rebuilt else None)
+        now = _default_kinds_searched(idx)
+        if now is None:
+            return
+        for name, kinds in reversed(KIT_BLOCK_KINDS):
+            if set(kinds) == now:
+                continue
+            # Kept with the index it copies: a copy reads each document's parse once, whatever the number of receipts.
+            if self._under.get(name, (None,))[0] is not idx:
+                self._under[name] = (idx, _under_block_kinds(idx, kinds))
+            under = self._under[name][1]
+            if served:
+                verbs = copy.copy(self.verbs())       # the verb's own steps after the ranking run on this index too
+                verbs._idx = under
+                out = self._search_verbs(verbs, query, k)
+            else:
+                out = self._search_rebuilt(under, self._rebuilt[2], query, res["release"], res["sha256"],
+                                           Path(res["export_path"]), k)
+            yield {**out, "segment_rule": name}
+
+    def unrecorded_default(self, res: dict) -> str | None:
+        """Why an earlier rule may be missing from `earlier_searches`: the installed squiddy's default segment rule is
+        one `KIT_BLOCK_KINDS` does not hold. None when it holds it, or when the default had no part in `res`."""
+        served = res.get("index", "served") == "served"
+        now = _default_kinds_searched(self._served_index() if served else (self._rebuilt[1] if self._rebuilt else None))
+        if now is None or any(set(kinds) == now for _name, kinds in KIT_BLOCK_KINDS):
+            return None
+        return (f"the installed squiddy's default segment rule admits {', '.join(sorted(now))}, which "
+                f"seldon.core.prior_art.KIT_BLOCK_KINDS does not record, so this release may be searched another way "
+                f"than when the receipt was taken")
+
+    def _served_index(self):
+        """The served index this object has already searched, or None when it has not opened one."""
+        return getattr(self._verbs, "_idx", None)
 
     def _release_index(self, release: str, sha256: str, path: Path):
         """`(index, info)` for an older release, rebuilt once and held until another release is asked for."""
@@ -1204,6 +1279,7 @@ class Library:
         if self._rebuilt:
             self._rebuilt[3].cleanup()
             self._rebuilt = None
+            self._under = {}
 
     def served_rows(self) -> dict:
         """The served release and every row id its index holds: `{release, sha256, rows}` (AD-036-R19).
@@ -1300,6 +1376,32 @@ class Library:
         graph = f'graph {result["graph"]} | ' if result.get("graph") else ""
         return (f'- {GRAPH_KIND} receipt: query "{result["query"]}" | {graph}release {result["release"]} '
                 f'sha256:{result["sha256"]} | rows {rows}')
+
+
+def _arm_error() -> type:
+    """squiddy's `ArmExecutionError`: an index that cannot be searched as it was built."""
+    from squiddy import index as ix
+    return ix.ArmExecutionError
+
+
+def _default_kinds_searched(idx) -> set | None:
+    """The block kinds squiddy's DEFAULT admitted when `idx` was searched, or None when its default had no part: no
+    index, an index with no segment rule (not cut from the parse), or a graph that names its own `block_kinds`."""
+    segments = getattr(idx, "segments", None)
+    if segments is None or segments.rule.get("block_kinds"):
+        return None
+    from squiddy import extract
+    return set(extract.DEFAULT_BLOCK_KINDS)
+
+
+def _under_block_kinds(idx, kinds: tuple):
+    """`idx` with its segment rule's `block_kinds` set to `kinds`: the same database, vectors and encoder. A copy, so
+    the index it came from is searched as before."""
+    under, segments = copy.copy(idx), copy.copy(idx.segments)
+    segments.rule = {**idx.segments.rule, "block_kinds": list(kinds)}
+    segments._blocks = {}                 # squiddy keeps each document's admitted blocks here, computed under the rule
+    under.segments = segments
+    return under
 
 
 class Libraries:
@@ -1456,8 +1558,8 @@ def rebuild_release(graph, sha256: str, work: Path) -> dict:
     otherwise the rebuilt index would rank under parameters the receipt never ran with.
 
     Returns:
-        `{commit, db, dense_dir, shards, rows, row_fingerprint, shard_set_sha256, cfg, release_sha256}`, which
-        `open_rebuilt` opens for query.
+        `{commit, db, dense_dir, shards, rows, row_fingerprint, shard_set_sha256, cfg, release_sha256, segments}`,
+        which `open_rebuilt` opens for query.
 
     Raises:
         PriorArtError: `release_unavailable`, naming what is missing.
@@ -1491,7 +1593,17 @@ def rebuild_release(graph, sha256: str, work: Path) -> dict:
         shards.append({**rec, "row_ids": want})
     return {"commit": commit, "db": str(db), "dense_dir": str(ddir), "shards": shards, "rows": built["rows"],
             "row_fingerprint": ix.row_fingerprint(db), "shard_set_sha256": ix.shard_set_sha256(shards),
-            "cfg": cfg, "release_sha256": sha256}
+            "cfg": cfg, "release_sha256": sha256, "segments": release_segments(ix, graph, cfg, manifest)}
+
+
+def release_segments(ix, graph, cfg: dict, manifest: list):
+    """The segment rule a `parsed` release is searched under (squiddy DN-050 R-229), over the manifest entries of that
+    release, or None for an index not cut from the parse: what `squiddy.index.Index.open` gives the served index.
+    Until SEL-282 a rebuilt release was opened without it and returned other rows than it did when served."""
+    from squiddy import text_of_record as tor
+    if cfg.get("_text_of_record") != tor.PARSED:
+        return None
+    return ix.SegmentRows(graph, {e["id"]: e for e in manifest})
 
 
 def release_row_ids(graph, sha256: str) -> frozenset:
@@ -1619,7 +1731,9 @@ def open_rebuilt(info: dict, query_encoder) -> object:
     # answers by name (AD-036-R19), not a crash. Looked up by name so a kit from before SQ-139 still imports.
     schema_error = getattr(ix, "IndexSchemaError", None)
     try:
-        return ix.Index(Path(info["db"]), (ids, matrix), info["cfg"], query_encoder, man)
+        # only when the release has one, so a kit from before SQ-043R, whose `Index` takes no rule, still opens the rest
+        fill = {"segments": info["segments"]} if info.get("segments") is not None else {}
+        return ix.Index(Path(info["db"]), (ids, matrix), info["cfg"], query_encoder, man, **fill)
     except Exception as exc:
         if schema_error is not None and isinstance(exc, schema_error):
             # The kit's message first: squiddy's release-receipt stage reads `refusal.startswith(INDEX_SCHEMA_REFUSAL)`;
@@ -2535,21 +2649,51 @@ def _verify_library_one(receipts: list, s: Settings, library: Library) -> None:
     A receipt naming the served release is judged on the served search, as before. Any other receipt is re-run with
     `library.search_release`, which rebuilds the named release when its export is on disk with the named digest and
     raises `release_unavailable` (naming the path) when it is not. That work runs grouped by release, so each older
-    release is rebuilt once per verification. Every run is logged with the release it ran against."""
+    release is rebuilt once per verification. Every run is logged with the release it ran against.
+
+    A receipt with a row the search leaves out is judged on the same release under each earlier default segment rule
+    of squiddy's before it fails (AD-036 ADDENDUM 33): one of those searches must have returned EVERY row it cites."""
+    earlier: dict = {}
+
     def judge(r: Receipt, res: dict) -> None:
         got = set(res["rows"])
         missing = [x for x in r.rows if x not in got]
-        if missing:
-            r.status = ID_NOT_RETURNED
-            r.detail = f"not returned in the top {s.library_k}: {', '.join(missing[:5])}"
-        else:
+        if not missing:
             r.status, r.detail = PASS, f"{len(r.rows)} row(s) returned"
+            return
+        shown = ", ".join(missing[:5])
+        key = (res["sha256"], r.query)
+        if key not in earlier:
+            earlier[key] = _earlier(res)
+        tried, note = earlier[key]
+        for e in tried:
+            if set(r.rows) <= set(e["rows"]):
+                r.status = EARLIER_RULE
+                r.detail = (f"{len(r.rows)} row(s) returned under {e['segment_rule']}; the same release searched under "
+                            f"today's rule leaves out: {shown}")
+                return
+        r.status = ID_NOT_RETURNED
+        r.detail = (f"not returned in the top {s.library_k}: {shown}"
+                    + "".join(f"; nor all returned under {e['segment_rule']}" for e in tried)
+                    + (f"; {note}" if note else ""))
+
+    def _earlier(res: dict) -> tuple[list, str | None]:
+        if not hasattr(library, "earlier_searches"):
+            return [], None
+        tried = []
+        try:
+            for e in library.earlier_searches(res["query"], res):
+                logged(e)
+                tried.append(e)
+        except PriorArtError as exc:
+            return tried, f"an earlier segment rule could not be tried: {exc}"
+        return tried, library.unrecorded_default(res)
 
     def logged(res: dict) -> None:
         log_query(s, {"arm": GRAPHS_ARM, "purpose": "verify", "query": res["query"],
                       **({"graph": res["graph"]} if res.get("graph") else {}), "release": res["release"],
                       "sha256": res["sha256"], "rows": len(res["rows"]), "index": res.get("index", "served"),
-                      **{k: res[k] for k in ("export_path", "commit") if res.get(k)}})
+                      **{k: res[k] for k in ("export_path", "commit", "segment_rule") if res.get(k)}})
 
     groups: dict = {}
     for r in receipts:
