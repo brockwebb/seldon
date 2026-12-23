@@ -2841,7 +2841,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     held = nullcontext
 
     # THE CLAIM, and it is the compare-and-set: a transition that fails launches nothing.
-    claimed = _claim(project_dir, driver, database, domain_config, session_id, chosen)
+    claimed = _claim(project_dir, driver, database, domain_config, session_id, chosen, cfg)
     if not claimed["ok"]:
         _emit(project_dir, session_id, D.EVENT_REFUSED,
               {"task_id": chosen["task_id"], "reason": "claim_failed",
@@ -4003,31 +4003,35 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
         start = fh.tell()
         proc = subprocess.Popen(cmd, cwd=project_dir, stdout=fh, stderr=subprocess.STDOUT, env=env,
                                 start_new_session=inspector is not None)
-        if on_spawn is not None:
-            on_spawn(proc)
-        if on_init is not None:
-            # DISP-001R Part A: the CLI names the worktree, so the dispatcher learns it from the session's `init`
-            # record and hands it to `on_init` (link, record) while the session runs.
-            from seldon.commands import dispatch_worktree as W
-            deadline = time.monotonic() + INIT_WAIT_S
+        try:
+            if on_spawn is not None:
+                on_spawn(proc)
+            if on_init is not None:
+                # DISP-001R Part A: the CLI names the worktree, so the dispatcher learns it from the session's `init`
+                # record and hands it to `on_init` (link, record) while the session runs.
+                from seldon.commands import dispatch_worktree as W
+                deadline = time.monotonic() + INIT_WAIT_S
+                while True:
+                    init = W.cli_init(log_path, start)
+                    if init is not None:
+                        on_init(init)
+                        break
+                    if proc.poll() is not None or time.monotonic() >= deadline:
+                        break
+                    time.sleep(INIT_POLL_S)
             while True:
-                init = W.cli_init(log_path, start)
-                if init is not None:
-                    on_init(init)
+                try:
+                    returncode = proc.wait(timeout=inspect_every_s if inspector else None)
                     break
-                if proc.poll() is not None or time.monotonic() >= deadline:
-                    break
-                time.sleep(INIT_POLL_S)
-        while True:
-            try:
-                returncode = proc.wait(timeout=inspect_every_s if inspector else None)
-                break
-            except subprocess.TimeoutExpired:
-                reap = (inspector() or {}).get("reap")
-                if reap:
-                    sig = _reap_group(proc)
-                    if on_reap:
-                        on_reap(reap, proc.pid, sig)
+                except subprocess.TimeoutExpired:
+                    reap = (inspector() or {}).get("reap")
+                    if reap:
+                        sig = _reap_group(proc)
+                        if on_reap:
+                            on_reap(reap, proc.pid, sig)
+        except BaseException:
+            _end_unwaited(proc, own_group=inspector is not None)
+            raise
         fh.write(f"\nEXIT={returncode}\n")
     # SEL-115 Part B: the Bash egress the tool gate cannot read, read from this session's log against its header.
     _read_egress(project_dir, log_path, start, child_session_id, network_allowlist)
@@ -4084,6 +4088,25 @@ def _read_egress_of(project_dir: Path, log_path: Path, offset: int, child_sessio
     return found
 
 
+def _end_unwaited(proc, own_group: bool) -> None:
+    """REVIEW-017 F-04: end a session whose holder is failing out of its wait, before the failure is raised on. With no
+    holder nothing inspects it, bounds it or records its end, and the next pass may launch another beside it."""
+    if proc.poll() is not None:
+        return
+    if own_group:
+        sig = _reap_group(proc)
+    else:                                       # it shares this process's group, which must not be signalled
+        proc.terminate()
+        try:
+            proc.wait(timeout=REAP_GRACE_S)
+            sig = "SIGTERM"
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            sig = "SIGKILL"
+    click.echo(f"the session (pid {proc.pid}) was ended with {sig}: the process that waited on it failed", err=True)
+
+
 def _reap_group(proc) -> str:
     """SIGTERM the session's process group, SIGKILL after `REAP_GRACE_S`. Returns the signal that ended it."""
     import signal
@@ -4105,8 +4128,30 @@ def _log_offset(log_path: Path) -> int:
     return log_path.stat().st_size if log_path.exists() else 0
 
 
-def _claim(project_dir, driver, database, domain_config, session_id, row) -> dict:
-    """Walk the chosen task to `in_progress`, recording `claimed_by = dispatcher:<host>:<pid>`.
+def _claim_refusal(project_dir, driver, database, row, cfg) -> str | None:
+    """REVIEW-017 F-01, F-03: why the row a pass evaluated may not be claimed now, or None.
+
+    The queue is evaluated under the filing lock, and the pass's gates run after it is released (AD-034-R18), for up to
+    hours. What a person did in between is read here, at the claim: the stop files (AD-038-R57), and the task's state.
+    `transition_task` checks the edge from the state it is given, not that the graph still holds it, so a task withdrawn
+    or blocked meanwhile was written back to `in_progress`. Prior art: the validation step of optimistic concurrency
+    control (Kung and Robinson 1981). The read and the write are two statements, so a change in the instant between
+    them is still lost."""
+    present = D.present_stop(project_dir, cfg)
+    if present is not None:
+        return f"the stop file {present} appeared after the queue was evaluated"
+    unread = D.machine_stop_unread()
+    if unread:
+        return D.machine_stop_unread_line(unread)
+    now = _state_of(driver, database, row["task_id"])
+    if now != row["state"]:
+        return f"the task is {now}; it was {row['state']} when the queue was evaluated"
+    return None
+
+
+def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -> dict:
+    """Walk the chosen task to `in_progress`, recording `claimed_by = dispatcher:<host>:<pid>`, unless what the pass
+    evaluated no longer holds (`_claim_refusal`).
 
     `proposed -> in_progress` is not an edge on the ResearchTask state machine, so from
     `proposed` the claim is `proposed -> accepted -> in_progress`; the claim marker lands on
@@ -4115,6 +4160,9 @@ def _claim(project_dir, driver, database, domain_config, session_id, row) -> dic
     who = D.holder_id()
     state = row["state"]
     done = []
+    stale = _claim_refusal(project_dir, driver, database, row, cfg)
+    if stale:
+        return {"ok": False, "error": stale, "transitions": done, "claimed_by": who}
     try:
         for target in CLAIM_PATH[state]:
             transition_task(project_dir=project_dir, driver=driver, database=database,

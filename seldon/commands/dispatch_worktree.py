@@ -306,6 +306,11 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     if not dry_run:
         running = _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
                               running, later=landings)
+        if inplace:
+            # REVIEW-017 F-05: an exclusive task runs in place above one lane too, so its dead holder is ended here as
+            # the serial pass ends one (SEL-211): its session is stopped and its claim leaves the queue.
+            inplace = reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease,
+                                        inplace, later=landings)
     inplace_claim = inplace[0] if inplace else None
     done = None
     if inplace_claim is None and not dry_run:
@@ -1140,7 +1145,7 @@ def _launch_worktree(project_dir, config, driver, database, domain_config, sessi
     log_dir.mkdir(parents=True, exist_ok=True)
     log_rel = D.config_rel(project_dir, log_dir / f"{stem}.log")
 
-    claimed = S._claim(project_dir, driver, database, domain_config, session_id, chosen)
+    claimed = S._claim(project_dir, driver, database, domain_config, session_id, chosen, cfg)
     if not claimed["ok"]:
         S._emit(project_dir, session_id, D.EVENT_REFUSED,
                 {"task_id": tid, "reason": "claim_failed", "error": claimed["error"],
@@ -4545,6 +4550,11 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
                           or ", ".join(record.get("files") or []) or "-"), err=True)
             continue
         if not run_record and not record_ready_under_lock(project_dir, cfg, wt, tid, session_id, by="regate"):
+            continue
+        # REVIEW-017 F-02: the candidates were read before every check above ran, with the filing lock open.
+        state = S._state_of(driver, database, tid)
+        if state != "blocked":
+            click.echo(f"regate: {tid[:8]} is {state}, not blocked, since its checks started; not merged", err=True)
             continue
         S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                           artifact_id=tid, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
