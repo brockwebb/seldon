@@ -146,6 +146,11 @@ false), followed by `spend_kill`, `spend_kill_under` and `spend_kill_off` rows, 
 base. Re-recorded on the SEL-170 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once those rows
 and keys are removed and HEX tokens are read without their numbers (`docs/evidence/sel170/transcript_check.py`,
 `True`; a planted rename of one kept row reads `False`). Every other line is unchanged.
+
+**Erratum, SEL-279 (AD-038 ADDENDUM 31, 2026-12-23).** The network is tried with ten more plants (local tools whose
+input reaches past the machine, and the same tools when it does not), so `limits_tried` gains ten rows. Re-recorded on
+the SEL-279 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly those rows are removed
+(`docs/evidence/network_gate_local_tools/transcript_check.py`, `True`; its planted control reads unequal).
 """
 from __future__ import annotations
 
