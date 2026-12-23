@@ -439,10 +439,11 @@ dispatch:
         - .githooks/**
         - scripts/**/*.sh
         - governed/**/*.sh
-      # Note 7 (d): test files that read code as text (`inspect.getsource`); the recorder does not count `.py` reads,
-      # so each runs whenever the module it reads changes. Chosen over counting `.py` reads because the read hook sees
-      # every import as an `open` of a `.py` file, and telling a getsource read from an import would need a recorder
-      # change and a whole re-record; this list is ten lines and a test (test_sel171...) keeps it complete.
+      # Note 7 (d): test files that read code as text (`inspect.getsource`), each run whenever the module it reads
+      # changes. Since SEL-274 (AD-034 ADDENDUM 44, row format 3) the recorder itself records the `.py` files a test
+      # opens other than by importing them, however it opens them (getsource, read_text, rglob), so this list is no
+      # longer the only cover. It still covers a reader from its merge until the next re-record holds it, and what the
+      # recorder cannot see (source named to a child that is not Python). test_sel171... keeps it complete for getsource.
       source_readers:
         tests/test_after_header.py: [seldon/commands/cc.py]
         tests/test_precedence.py: [seldon/commands/verify.py]

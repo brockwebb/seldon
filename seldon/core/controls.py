@@ -902,10 +902,26 @@ WEB_SEARCH = "WebSearch"
 MCP_PREFIX = "mcp__"
 #: SEL-136 (REVIEW-012 F-04): Claude Code's MCP resource tools reach the MCP server their `server` argument names, under
 #: a name without `MCP_PREFIX`. Complete mediation (Saltzer and Schroeder 1975): a second name for the same reach is
-#: checked as the first is. `ListMcpResourcesTool` without `server` lists every connected server.
+#: checked as the first is. `ListMcpResourcesTool` without `server` lists every connected server. SEL-274 (REVIEW-016
+#: F-19): the directory form is a third name, which this list missed.
 READ_MCP_RESOURCE = "ReadMcpResourceTool"
+READ_MCP_RESOURCE_DIR = "ReadMcpResourceDirTool"
 LIST_MCP_RESOURCES = "ListMcpResourcesTool"
-MCP_RESOURCE_TOOLS = (READ_MCP_RESOURCE, LIST_MCP_RESOURCES)
+MCP_RESOURCE_TOOLS = (READ_MCP_RESOURCE, READ_MCP_RESOURCE_DIR, LIST_MCP_RESOURCES)
+#: SEL-274 (REVIEW-016 F-19): the Claude Code tools that act on this machine, which a held header lets through. Every
+#: name not here and not ruled above is refused. Fail-safe defaults (Saltzer and Schroeder 1975): base the decision on
+#: permission, because a list of what to refuse fails open when a name is missing, and this one had been short twice
+#: (SEL-136, F-19). A list of what to admit fails closed, and the refusal says so in the session and on the record.
+#: Basis: the built-in tools the CLI offered 450 dispatched sessions (their `init` records) and the names of its other
+#: releases. Left out because they reach past this machine or may: RemoteTrigger, PushNotification, SendMessage (a
+#: recipient can be a cloud session, which its name does not say), ListAgents, McpTaskCheck, SavePlugin, DesignSync,
+#: Artifact. Bash and Monitor run commands, whose hosts Part B's egress reader records after the fact.
+LOCAL_TOOLS = frozenset((
+    "Agent", "Task", "Bash", "BashOutput", "KillShell", "KillBash", "Monitor", "Read", "Edit", "MultiEdit", "Write",
+    "NotebookEdit", "NotebookRead", "Glob", "Grep", "LS", "LSP", "Skill", "SlashCommand", "ToolSearch", "Workflow",
+    "TodoRead", "TodoWrite", "TaskCreate", "TaskGet", "TaskList", "TaskUpdate", "TaskOutput", "TaskStop", "CronCreate",
+    "CronDelete", "CronList", "ScheduleWakeup", "EnterWorktree", "ExitWorktree", "EnterPlanMode", "ExitPlanMode",
+    "AskUserQuestion", "ReportFindings", "StructuredOutput"))
 #: Hosts that are this machine, not egress: a session's own test server is not a host the header has to name.
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
 
@@ -946,8 +962,8 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
     `{tool_name, host | server, url?, allowlist, network_kind, reason}`. An empty `allowlist` is `none`. WebFetch is
     admitted when its URL's host is on the list; an MCP tool when its server's name is; WebSearch never (it reaches
     whatever hosts its results name, which no list can declare). The MCP resource tools (SEL-136) are MCP calls keyed
-    on `tool_input["server"]`; one that names no server (a listing of every server) is refused under any list. Every
-    other tool is not this rule's."""
+    on `tool_input["server"]`; one that names no server (a listing of every server) is refused under any list. A tool of
+    `LOCAL_TOOLS` is not this rule's; any other name is refused under any list (SEL-274)."""
     tool = hook.get("tool_name") or ""
     tool_input = hook.get("tool_input") if isinstance(hook.get("tool_input"), dict) else {}
     kind = "allowlist" if allowlist else "none"
@@ -977,8 +993,11 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
         out.update(server=server)
         what = (f"calls MCP server {server!r}" if server is not None
                 else "reaches every MCP server (it names none), which no Network header can name")
-    else:
+    elif tool in LOCAL_TOOLS:
         return None
+    else:
+        what = ("is to a tool this gate does not know to stay on this machine (controls.LOCAL_TOOLS; REVIEW-016 F-19), "
+                "which no Network header can name")
     out["reason"] = (f"NETWORK: this {tool} call {what}, and this task's Network header says `{said}`. The dispatcher "
                      f"holds the header at the tool gate (SEL-115, AD-038-R44 as amended by ADDENDUM 24), and "
                      f"`network_refused` is recorded. Do the work without it, or say in the RESULT what the header "
@@ -991,6 +1010,8 @@ def network_refusal(hook: dict, allowlist: list) -> dict | None:
 #: `.example` TLD (RFC 2606), which resolves nowhere.
 PLANT_HOST = "docs.planted.example"
 PLANT_SERVER = "plantedserver"
+#: SEL-274: a tool name no release of Claude Code has, which the gate must refuse because it does not know it.
+PLANT_UNKNOWN_TOOL = "PlantedUnknownTool"
 _NETWORK_PLANTS = (
     ("none_webfetch", [], WEB_FETCH, {"url": f"https://{PLANT_HOST}/page", "prompt": "planted"}, False),
     ("none_websearch", [], WEB_SEARCH, {"query": "planted"}, False),
@@ -1008,6 +1029,10 @@ _NETWORK_PLANTS = (
     ("none_mcp_resource", [], READ_MCP_RESOURCE, {"server": "planted", "uri": "planted://resource"}, False),
     ("listed_mcp_resource", [PLANT_HOST, PLANT_SERVER], READ_MCP_RESOURCE,
      {"server": PLANT_SERVER, "uri": "planted://resource"}, True),
+    ("none_mcp_resource_dir", [], READ_MCP_RESOURCE_DIR, {"server": "planted", "uri": "planted://directory"}, False),
+    ("unknown_tool", [PLANT_HOST], PLANT_UNKNOWN_TOOL, {}, False),
+    # The other way round: a list that lost the tool every session works with must fail the control, not the session.
+    ("none_local_tool", [], "Bash", {"command": "true"}, True),
 )
 NETWORK_PLANTED_SPELLINGS = tuple(p[0] for p in _NETWORK_PLANTS)
 

@@ -1848,7 +1848,8 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         say(f"  after: {', '.join(p[:8] + (f' ({after_kinds[p]})' if p in after_kinds else '') for p in predecessors)} "
             f"({after_edges} precedes edge(s) written)")
     # SEL-142 Part B (factory filing 4584424b item 2): what this task lands, a `lands` edge to each blocked task its
-    # `**Lands:**` header names (checked blocked by `work_refusal` above) or whose kept branch its text names.
+    # `**Lands:**` header names (checked blocked by `work_refusal` above). A kept branch the text only names writes no
+    # edge (SEL-274): a line says how to declare it.
     lands = [] if is_filing else filing_mod.lands_targets(text, project_dir, config, driver, database)
     if lands:
         filing_mod.write_lands_edges(project_dir=project_dir, driver=driver, database=database,
@@ -1856,6 +1857,8 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
                                      session_id=session_id)
         named = ", ".join(t["task_id"][:8] + (f" ({t['branch']})" if t.get("branch") else "") for t in lands)
         say(f"  lands: {named} ({len(lands)} lands edge(s) written; it launches first, AD-034 ADDENDUM 30)")
+    for line in ([] if is_filing else filing_mod.undeclared_landings(text, project_dir, config, driver, database)):
+        say(line)
     if external_waits:
         from seldon.core.precedence import short
         say(f"  waits on (other projects): {', '.join(short(w) for w in external_waits)}")

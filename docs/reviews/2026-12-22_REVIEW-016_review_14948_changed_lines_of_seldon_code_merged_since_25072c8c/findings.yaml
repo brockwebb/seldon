@@ -199,8 +199,9 @@ findings:
   sources:
   - part2:L2-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_changed_line_inside_a_string_is_code
 - id: F-14
   severity: major
   verdict: CONFIRMED
@@ -212,8 +213,9 @@ findings:
   sources:
   - part2:L1-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_table_another_recorder_made_plans_everything
 - id: F-15
   severity: major
   verdict: CONFIRMED
@@ -224,8 +226,9 @@ findings:
   sources:
   - part2:L5-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_unit_the_recorder_did_not_see_makes_no_table_and_is_named
 - id: F-16
   severity: major
   verdict: CONFIRMED
@@ -239,8 +242,9 @@ findings:
   - part2:L4-3
   - part2:L7-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_gate_that_timed_out_or_ran_no_test_ran_no_file
 - id: F-17
   severity: major
   verdict: CONFIRMED
@@ -252,8 +256,9 @@ findings:
   sources:
   - part2:L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_change_whose_later_gate_ran_the_file_is_not_charged
 - id: F-18
   severity: major
   verdict: CONFIRMED
@@ -268,8 +273,9 @@ findings:
   - part2:L7-1
   - part4:L7-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_an_unused_import_in_an_arbitrary_module_selects_the_pyflakes_test
 - id: F-19
   severity: major
   verdict: CONFIRMED
@@ -282,8 +288,9 @@ findings:
   - part4:L3-1
   - part4:L7-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_a_tool_the_gate_does_not_know_is_refused_under_a_held_header
 - id: F-20
   severity: major
   verdict: CONFIRMED
@@ -298,8 +305,9 @@ findings:
   - part4:L4-3
   - part4:L7-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_naming_a_kept_branch_without_a_lands_header_writes_no_edge_and_says_how_to_declare_one
 - id: F-21
   severity: major
   verdict: CONFIRMED
@@ -312,8 +320,9 @@ findings:
   - part5:L5-1
   - part5:L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_the_printed_read_none_line_pasted_unedited_fails
 - id: F-22
   severity: major
   verdict: CONFIRMED
@@ -325,8 +334,9 @@ findings:
   sources:
   - part2:L6-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_the_probe_reads_the_version_of_the_units_coverage
 - id: F-23
   severity: major
   verdict: PLAUSIBLE
@@ -338,8 +348,9 @@ findings:
   sources:
   - part1:L6-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-22_SEL-274_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read
+  test: tests/test_sel274_a_gate_counts_only_what_ran.py::test_the_runner_is_built_for_a_click_with_and_without_mix_stderr
 - id: F-24
   severity: minor
   verdict: CONFIRMED

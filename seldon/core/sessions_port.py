@@ -55,6 +55,18 @@ def own_tool_gate_args(argv: list) -> list | None:
     return list(argv[len(head):]) if list(argv[:len(head)]) == head else None
 
 
+def split_runner(runner_class=None):
+    """A Click test runner whose result keeps stderr off stdout, on any Click `pyproject.toml` admits (SEL-274,
+    REVIEW-016 F-23). Click 8.0 and 8.1 need `mix_stderr=False` for that; 8.2 removed the argument and always splits (its
+    `click/testing.py`: "versionchanged 8.2 ... `mix_stderr` has been removed"). Asked of the signature, so no version
+    number is compared. `runner_class` is for the test of both."""
+    import inspect
+    if runner_class is None:
+        from click.testing import CliRunner as runner_class
+    splits = "mix_stderr" in inspect.signature(runner_class).parameters
+    return runner_class(**({"mix_stderr": False} if splits else {}))
+
+
 def in_process_run(argv, *, input=None, env=None, **kwargs) -> subprocess.CompletedProcess:
     """`subprocess.run` as `controls` calls it, with this interpreter's tool gate answered in process.
 
@@ -65,14 +77,12 @@ def in_process_run(argv, *, input=None, env=None, **kwargs) -> subprocess.Comple
     if args is None:
         return subprocess.run(argv, input=input, env=env, **kwargs)
     import os
-    from click.testing import CliRunner
     from seldon.commands.dispatch_stations import tool_gate_command
     overrides = None
     if env is not None:
         overrides = {k: None for k in os.environ if k not in env}
         overrides.update({k: v for k, v in env.items() if os.environ.get(k) != v})
-    result = CliRunner(mix_stderr=False).invoke(tool_gate_command, args, input=input, env=overrides,
-                                                catch_exceptions=True)
+    result = split_runner().invoke(tool_gate_command, args, input=input, env=overrides, catch_exceptions=True)
     return subprocess.CompletedProcess(list(argv), result.exit_code, result.stdout, result.stderr)
 
 

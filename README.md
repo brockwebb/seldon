@@ -22,8 +22,8 @@ pip install -e ".[dev]"
 
 The `dev` extras carry what the test suite and the dispatcher's gate command (`dispatch.gate_command` in
 `seldon.yaml`) need: pytest, pytest-asyncio, pytest-xdist (the gate runs `-n 6`), pytest-randomly (every run is in a
-fresh random order) and pyflakes (`tests/test_sel081_store_lock_and_reconcile.py` fails on any pyflakes message in
-`seldon/`).
+fresh random order), pyflakes (`tests/test_sel081_store_lock_and_reconcile.py` fails on any pyflakes message in
+`seldon/`) and coverage (7.10 or later: the reach recorder measures each test file with it).
 
 Put the Neo4j credentials in a `.env` at the repository root (gitignored; `NEO4J_USERNAME` and `NEO4J_PASSWORD`, or `NEO4J_USER` and `NEO4J_PASS`, with
 `NEO4J_URI` when it is not `bolt://localhost:7687`), then run the suite through python-dotenv:

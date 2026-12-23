@@ -892,8 +892,8 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
     commit time of the commit the table was recorded on. On a day main does not move the age does not grow, and no
     fork can meet an older table than that head does. `{table, recorded_on, head, age_s, full_every_s, max_age_s,
     untrusted}`: `untrusted` is None, or why the table has no age (missing, unreadable, a commit date that cannot be
-    read); the planner makes every plan full on each of those, as on a stale table, so the rule treats them as past
-    `max_age_s`."""
+    read) or was made by another recorder (SEL-274); the planner makes every plan full on each of those, as on a stale
+    table, so the rule treats them as past `max_age_s`."""
     if not declared(gcfg):
         return None
     cmap = (gcfg or {}).get("coverage_map")
@@ -919,6 +919,8 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
                             f"{str(out['head'])[:10]} cannot be read")
         return out
     out["age_s"] = t_head - t_table
+    # SEL-274 (REVIEW-016 F-14): another recorder's table is stale to the planner, so the schedule is due for it too.
+    out["untrusted"] = GR.recorder_mismatch(table, cmap["table"])
     return out
 
 

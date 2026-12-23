@@ -32,6 +32,10 @@ dev = [
     # used) over `seldon/`; SEL-081 (REVIEW-005 F-09) gates every pyflakes message there. The floor is the version
     # installed where that test was written.
     "pyflakes>=3.2",
+    # SEL-274 (REVIEW-016 F-22): the reach recorder (`seldon.core.gate_reach.record`) runs every unit under coverage.py,
+    # and its tests run it. The floor is `gate_reach.COVERAGE_MIN`: the `patch` setting arrived in 7.10, and an older
+    # one leaves a unit's children unmeasured.
+    "coverage>=7.10",
 ]
 
 [tool.setuptools.packages.find]

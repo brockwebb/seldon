@@ -10,6 +10,7 @@ from click.testing import CliRunner
 
 from seldon.commands.cc import _file_hash, cc_group
 from seldon.commands.paper import paper_fix
+from seldon.core.sessions_port import split_runner
 
 
 # ---------------------------------------------------------------------------
@@ -75,7 +76,7 @@ def test_paper_fix_multiple_matches(tmp_path, monkeypatch):
     section = tmp_path / "section.md"
     section.write_text("the word appears and the word appears again.\n")
 
-    runner = CliRunner(mix_stderr=False)
+    runner = split_runner()
     result = runner.invoke(paper_fix, [
         str(section), "--find", "the word appears",
         "--replace", "it works", "--confirm", "--no-build",

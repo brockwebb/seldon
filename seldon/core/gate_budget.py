@@ -77,7 +77,7 @@ CHANGE_CALL_SITES = ("stop_gate", "regate", "merge_gate", "cli")
 _EVENT_GATE_RUN = "gate_run"
 _EVENT_FINISHED = "dispatch_finished"
 _SCHEDULED = "scheduled"
-_PASS = "pass"
+_PASS, _TIMEOUT = "pass", "timeout"
 
 
 class BudgetConfigError(ValueError):
@@ -184,12 +184,30 @@ def _ts(e: dict) -> datetime | None:
     return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
 
 
+def ran_tests(q: dict) -> bool:
+    """SEL-274 (REVIEW-016 F-16): whether the `gate_run` payload `q` is evidence that its files ran: it did not time out,
+    and pytest reported a positive number of tests. A gate stopped at its deadline or at start-up ran an unknown part
+    of them, and Elbaum's "not executed within We" must then hold.
+
+    One full tier counts no tests: `gate_record` (`gate_record_rule.FULL_BY_RECORD`, squiddy's), whose reading is the
+    line its command wrote, a pass only when every run passed. Its pass is the evidence; its other outcomes are not."""
+    if q.get("outcome") == _TIMEOUT:
+        return False
+    n = q.get("tests_run")
+    if isinstance(n, int) and n > 0:
+        return True
+    from seldon.core.gate_record_rule import FULL_BY_RECORD
+    return (n is None and q.get("outcome") == _PASS
+            and any(s.get("kind") == FULL_BY_RECORD for s in q.get("steps") or []))
+
+
 def history(events: list) -> dict:
     """What the record says of each test file, from every `gate_run`, every call site (Elbaum p. 5: "relative to both
     prior pre-submit and prior post-submit testing results"): `{failed: {file: newest time it failed}, ran: {file:
     newest time a scoped gate ran it}, full: newest time a full gate ran every file}`.
 
-    A full gate ran every test file; a scoped gate ran the files it lists (`tests`, after any budget). A load flake is
+    A full gate ran every test file; a scoped gate ran the files it lists (`tests`, after any budget); a gate `ran_tests`
+    does not hold for ran none (SEL-274). A failed file is counted from any gate that names it. A load flake is
     counted as a failure (ADDENDUM 34 section 2.4): its cost is that the flaky file runs on the next selections that
     reach it, never that a fault is missed."""
     failed, ran, full = {}, {}, None
@@ -203,6 +221,8 @@ def history(events: list) -> dict:
         for f in q.get("failed_files") or []:
             if f not in failed or failed[f] < at:
                 failed[f] = at
+        if not ran_tests(q):
+            continue
         if q.get("tier") == "full":
             full = at if full is None or full < at else full
         else:
@@ -354,7 +374,10 @@ def _landed(payload: dict | None) -> bool:
 def escapes(events: list, scheduled: dict) -> list:
     """Part B step 3: the `gate_budget_escape` payloads for `scheduled` (a scheduled run's `gate_run` event, already in
     `events`): one per test file it failed that a budgeted gate of a change left out, where that change landed on main
-    after its gate and the gate ran after the newest green scheduled run before `scheduled`. Empty for a green run."""
+    after its gate and the gate ran after the newest green scheduled run before `scheduled`. Empty for a green run.
+
+    SEL-274 (REVIEW-016 F-17): a file is not charged to a change whose later gate, before the landing, ran it (a full
+    gate, or a scoped one that lists it, with `ran_tests`): what that gate saw is what the change merged on."""
     q = scheduled.get("payload") or {}
     failed = list(q.get("failed_files") or [])
     if not failed or q.get("outcome") == _PASS:
@@ -381,9 +404,15 @@ def escapes(events: list, scheduled: dict) -> list:
         b = p.get("budget")
         if not isinstance(b, dict) or not b.get("left_out"):
             continue
-        if not any(j > i for j in landed_after.get(p.get("branch"), [])):
+        landing = next((j for j in landed_after.get(p.get("branch"), []) if j > i), None)
+        if landing is None:
             continue
+        later = [r.get("payload") or {} for r in window[i + 1:landing] if r.get("event_type") == _EVENT_GATE_RUN]
+        later = [r for r in later if r.get("branch") == p.get("branch") and r.get("call_site") in CHANGE_CALL_SITES
+                 and ran_tests(r)]
         for f in failed:
+            if any(r.get("tier") == "full" or f in (r.get("tests") or []) for r in later):
+                continue
             if f in b["left_out"] and (f, p.get("branch")) not in seen:
                 seen.add((f, p.get("branch")))
                 out.append({"test": f, "task_id": p.get("task_id"), "branch": p.get("branch"),

@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-036-R63
+date: '2026-12-22'
+decided_by: cc:9029db54
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_44_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read.md#AD-036-R63-SEL-274
+reason: 'REVIEW-016 F-21: the printed form, pasted unedited, verified as an empty search somebody had read.'
+amendment:
+  clause: what a read-none line's reader may hold
+  text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.6): A read-none line whose reader holds `<` or `>` is `malformed`. The search prints the form with its reader and its row count left for the reader to write.'
+written_by: seldon decision 0.1.0
+provisional_id: 1d5ed3fe7787e31cf2ac73119a822c0d4d427aa44ce86c78ddf1aeda0cb2d45f

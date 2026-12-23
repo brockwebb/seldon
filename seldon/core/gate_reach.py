@@ -21,7 +21,9 @@ Selection (note section 7 (a); the addendum's R30 as amended):
   module-level code loads one (NameRTS's global nodes). A statement with an import-time side effect (a bare call, a
   `__future__` import) selects every test file that ran the module's import-time block. Any module-level change also
   runs the cheapest test file that ran that block, so a broken import is seen;
-- blank and comment lines select nothing;
+- blank and comment lines select nothing (a line inside a string is code, SEL-274);
+- a test file that read the changed file's source itself, or listed the directory a file was added to or deleted
+  from, is selected (SEL-274; row format 3);
 - a declared `source_readers` test file is selected when a module it reads as text changes (note section 7 (d));
 - a non-code path no slice names selects the test files whose process trees read it, or listed a directory above it.
 
@@ -32,8 +34,10 @@ from __future__ import annotations
 
 import ast
 import gzip
+import io
 import json
 import re
+import tokenize
 from pathlib import Path
 
 from seldon.core import worktree as WT
@@ -294,11 +298,23 @@ def _commit_time(tree: Path, rev: str) -> int | None:
         return None
 
 
+def recorder_mismatch(table: Table, rel: str) -> str | None:
+    """SEL-274 (REVIEW-016 F-14): why `table` cannot be trusted for the recorder that made it, or None when that is this
+    one. AD-034 ADDENDUM 32's "a changed instrument makes the table stale", read in one place by the planner (`load`),
+    the schedule (`gate_plan.reach_age`) and the re-record (`dispatch_gate.record_reach`). A table that names no
+    recorder is another's."""
+    here = recorder_version()
+    if table.recorder == here:
+        return None
+    return f"coverage_map_stale: {rel} was recorded by recorder {table.recorder}, this recorder is {here}"
+
+
 def load(tree: Path, cmap: dict, fork: str) -> tuple:
     """`(table, stale)`: the table `cmap` names in `tree`, and the reasons it cannot be trusted for a branch forked at
     `fork` (empty when it can). Any reason makes the plan full (AD-034-R32 as amended): a missing or unreadable table;
     a table recorded on a commit that is not in the branch's history (it describes code the branch does not hold); a
-    table older than the fork by more than `max_age_s`; a table recorded with another `copies` list."""
+    table older than the fork by more than `max_age_s`; a table recorded with another `copies` list; a table another
+    recorder made (SEL-274)."""
     tree = Path(tree)
     rel = cmap["table"]
     path = tree / rel
@@ -309,6 +325,9 @@ def load(tree: Path, cmap: dict, fork: str) -> tuple:
     except ReachTableError as exc:
         return None, [f"coverage_map_unreadable: {exc}"]
     stale = []
+    other = recorder_mismatch(table, rel)
+    if other:
+        stale.append(other)
     anc = WT.git(tree, "merge-base", "--is-ancestor", table.commit, fork)
     if anc.returncode != 0:
         stale.append(f"coverage_map_stale: {rel} was recorded on {table.commit[:10]}, which is not in the branch's "
@@ -416,11 +435,39 @@ def _show(tree: Path, rev: str, path: str) -> str | None:
     return b.decode("utf-8", "replace") if b is not None else None
 
 
+#: Tokens that hold no code: a line carrying only these is a comment or a blank line. FSTRING_START and FSTRING_END
+#: exist from Python 3.12 (PEP 701), where an f-string is several tokens instead of one STRING.
+_NO_CODE = frozenset({tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT,
+                      tokenize.ENCODING, tokenize.ENDMARKER})
+_FSTRING_START, _FSTRING_END = getattr(tokenize, "FSTRING_START", None), getattr(tokenize, "FSTRING_END", None)
+
+
+def code_lines(source: str | None) -> set | None:
+    """SEL-274 (REVIEW-016 F-13): the line numbers of `source` a token other than a comment or a line end covers, every
+    line of a multi-line string (or f-string) among them; None when it does not tokenize, so nothing in it can be
+    called a comment."""
+    out: set = set()
+    opened: list = []
+    try:
+        for t in tokenize.generate_tokens(io.StringIO(source or "").readline):
+            if t.type in _NO_CODE:
+                continue
+            out.update(range(t.start[0], t.end[0] + 1))
+            if t.type == _FSTRING_START:
+                opened.append(t.start[0])
+            elif t.type == _FSTRING_END and opened:
+                out.update(range(opened.pop(), t.end[0] + 1))
+    except (tokenize.TokenError, SyntaxError):   # IndentationError is a SyntaxError
+        return None
+    return out
+
+
 def changed_lines(tree: Path, fork: str, path: str) -> dict:
     """What a `.py` change touches, from `git diff -U0 <fork> -- <path>` (the working tree against the fork, so a
     session's uncommitted lines count): `quals` (the functions whose span holds a changed line; `<module>` for a line
-    outside every function), `names` and `side_effect` for the module-level lines, `skipped` (blank and comment lines),
-    and the old and new source."""
+    outside every function), `names` and `side_effect` for the module-level lines, `skipped` (the count of blank and
+    comment lines, by `code_lines`: a line inside a string is code whatever it looks like), and `whole` (the path was
+    added or deleted, so a directory's listing changed)."""
     tree = Path(tree)
     diff = WT.git(tree, "diff", "-U0", "--no-renames", "--no-ext-diff", fork, "--", path).stdout
     old_src = _show(tree, fork, path)
@@ -428,19 +475,20 @@ def changed_lines(tree: Path, fork: str, path: str) -> dict:
     new_src = f.read_text(encoding="utf-8", errors="replace") if f.is_file() else None
     sides = []
     for src in (old_src, new_src):
-        sides.append((src, spans(src), (src or "").splitlines()))
+        # Split as git, `ast` and `tokenize` count lines: `splitlines` also breaks at a form feed.
+        sides.append((src, spans(src), (src or "").split("\n"), code_lines(src)))
     quals, names, side, skipped = set(), set(), False, 0
     for line in diff.splitlines():
         m = _HUNK.match(line)
         if not m:
             continue
         o, ol, n, nl = int(m.group(1)), int(m.group(2) or 1), int(m.group(3)), int(m.group(4) or 1)
-        for (src, sp, lines), rng in ((sides[0], range(o, o + ol)), (sides[1], range(n, n + nl))):
+        for (src, sp, lines, code), rng in ((sides[0], range(o, o + ol)), (sides[1], range(n, n + nl))):
             for i in rng:
                 if not (0 < i <= len(lines)):
                     continue
                 text = lines[i - 1].strip()
-                if not text or text.startswith("#"):
+                if code is not None and i not in code and (not text or text.startswith("#")):
                     skipped += 1
                     continue
                 q = qual_at(sp, i)
@@ -449,7 +497,8 @@ def changed_lines(tree: Path, fork: str, path: str) -> dict:
                     nm, se = module_names(src, i)
                     names |= nm
                     side = side or se
-    return {"quals": quals, "names": names, "side_effect": side, "skipped": skipped}
+    return {"quals": quals, "names": names, "side_effect": side, "skipped": skipped,
+            "whole": old_src is None or new_src is None}
 
 
 # ================================================================================================ names (NameRTS)
@@ -594,6 +643,16 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
         if importers:
             # The import smoke (note section 7 (a)): the cheapest test file that runs the module's import block.
             tests.add(min(importers, key=lambda u: (table.seconds.get(u, float("inf")), u)))
+    # SEL-274 (REVIEW-016 F-18): the test files that read this file's source themselves, whatever line changed (a
+    # comment too: they read text), and, for a file added or deleted, those that list its directory.
+    read = table.reads.get(path)
+    if read:
+        tests |= read
+        by.append("source_read")
+    listed = table.lists.get(path.rpartition("/")[0]) if det["whole"] else None
+    if listed:
+        tests |= listed
+        by.append("source_listing")
     readers = source_readers_of(path, cmap)
     if readers:
         tests |= readers
@@ -689,7 +748,9 @@ def _match(path: str, glob: str) -> bool:
 #   a line outside every function body is `<module>` (it runs at import);
 # - the hook notes the files the process tree opens (`r`), names to a child (`a`) and lists (`l`); `reads` are `r` and
 #   `a`, `lists` are the listed directories that are not package directories, the root, a test root or `scripts`
-#   (reads_rebuild.py's rule: stats are probes, not reads, and the import system lists every package it searches).
+#   (reads_rebuild.py's rule: stats are probes, not reads, and the import system lists every package it searches);
+# - SEL-274: a `.py` file or a package directory is in them when the process's own code opened or listed it (`src`,
+#   `ls`), which the hook tells from an import by the frames that made the call.
 #
 # Checkpointed per unit as CLAUDE.md section 15 requires: each finished unit is one JSON line in
 # `<out>/checkpoint.jsonl`, flushed and fsynced; its key is the test file, the tree's HEAD and the recorder's version;
@@ -713,12 +774,18 @@ import xml.etree.ElementTree as _ET  # noqa: E402
 HOOK_DIR = Path(__file__).resolve().parent / "gate_reach_hook"
 #: Bumped when what a row measures changes (the rc file, the line-to-function mapping, the row's fields); with the
 #: hook's bytes it is the recorder's version in every unit key, so a changed instrument never reuses old rows. Format 2
-#: is SEL-169's after its seeds: code executed from a COPY of the package is measured too (S01, S25).
-ROW_FORMAT = "2"
+#: is SEL-169's after its seeds: code executed from a COPY of the package is measured too (S01, S25). Format 3 (SEL-274,
+#: REVIEW-016 F-18): `reads` holds the `.py` files a process of the unit opened itself (Ekstazi's file dependency,
+#: Gligoric 2015), and `lists` the package directories it listed itself; an import's opens and listings are neither.
+ROW_FORMAT = "3"
 #: SEL-267 (filing 38940c97): the reason a recording fails, or a row makes no table, when a unit's interpreter cannot
 #: import coverage.py. Such a unit's row would hold no executed functions, and a table holding it under-selects. Not a
 #: new row format: a unit run with coverage.py measures what it did, and its row's `no_coverage` is empty.
 NO_COVERAGE = "coverage_unavailable"
+#: SEL-274 (REVIEW-016 F-22): the first coverage.py whose `patch` setting the rc file uses (`subprocess`, `_exit`, `execv`,
+#: coverage.py 7.10's change notes): an older one does not measure the children those cover, and says nothing.
+#: `pyproject.toml`'s `dev` extras declare the same floor.
+COVERAGE_MIN = (7, 10)
 #: The hook's environment names (it reads them; the driver sets them per unit).
 ENV_LOG, ENV_ROOT, ENV_PRIMARY, ENV_EXCLUDE = ("SELDON_REACH_READS_LOG", "SELDON_REACH_ROOT", "SELDON_REACH_PRIMARY",
                                                "SELDON_REACH_EXCLUDE")
@@ -839,9 +906,11 @@ def _collect(covdir: Path, roots: list, fmap: FunctionMap, tree: Path, rcfg: dic
 
 def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
     """The unit's raw hook log by kind (reads_rebuild.py's rule): `reads` = opened for reading (`r`) or named to a
-    child (`a`); `lists` = listed directories that are not package directories and not the root, a test root or
-    `scripts`; `.py`/`.pyc` and `.claude/` paths dropped; `primary:` taken off. Counts `hook_error` and `inject` lines; `no_coverage` lists the
-    interpreters a process of the unit ran under without coverage.py (SEL-267)."""
+    child (`a`), `.py`/`.pyc` dropped, and the `.py` files a process read as text (`src`, SEL-274); `lists` = listed
+    directories that are not package directories (`l`), and the package directories a process listed itself (`ls`,
+    SEL-274), neither the root, a test root nor `scripts`; `.claude/` paths dropped; `primary:` taken off. Counts
+    `hook_error` and `inject` lines; `no_coverage` lists the interpreters a process of the unit ran under without
+    coverage.py (SEL-267)."""
     reads, lists, bare = set(), set(), set()
     errors = injects = 0
     if not log.exists():
@@ -864,7 +933,16 @@ def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
             bare.add(p)   # SEL-267: a process of this unit ran under `p`, which has no coverage.py
             continue
         p = p.removeprefix("primary:")
-        if p.startswith(".claude/") or p.endswith((".py", ".pyc")):
+        if p.startswith(".claude/"):
+            continue
+        if k == "src":
+            reads.add(p)   # the hook decides who opened it (SEL-274)
+            continue
+        if k == "ls":
+            if p not in skip:
+                lists.add(p)
+            continue
+        if p.endswith((".py", ".pyc")):
             continue
         if k in ("r", "a"):
             reads.add(p)
@@ -916,10 +994,12 @@ def _unit_env(tree: Path, python: str) -> dict:
 
 def coverage_probe(tree: Path, python: str, timeout_s: float) -> None:
     """SEL-267 (filing 38940c97): raise RecordError naming NO_COVERAGE when `python`, started as a unit starts it,
-    cannot import coverage.py. Run once before any unit, so a recording that could only make short rows stops before
-    it spends its wall time; the hook's `no_coverage` line is the check for a process the probe does not start."""
+    cannot import coverage.py, or (SEL-274) imports one older than COVERAGE_MIN or whose version cannot be read. Run
+    once before any unit, so a recording that could only make short rows stops before it spends its wall time; the
+    hook's `no_coverage` line is the check for a process the probe does not start."""
     try:
-        r = subprocess.run([python, "-c", "import coverage"], cwd=tree, env=_unit_env(tree, python),
+        r = subprocess.run([python, "-c", "import coverage; print(coverage.__version__)"], cwd=tree,
+                           env=_unit_env(tree, python),
                            capture_output=True, text=True, timeout=timeout_s)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} could not be started to import coverage.py "
@@ -929,6 +1009,11 @@ def coverage_probe(tree: Path, python: str, timeout_s: float) -> None:
         raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} cannot import coverage.py, so no unit would "
                           f"record what it executes; add coverage.py to that environment "
                           f"({tail[0][:200] if tail else f'exit {r.returncode}'})")
+    said = (r.stdout.strip().splitlines() or [""])[-1]
+    m = re.match(r"(\d+)\.(\d+)", said)
+    if m is None or (int(m.group(1)), int(m.group(2))) < COVERAGE_MIN:
+        raise RecordError(f"{NO_COVERAGE}: the unit interpreter {python} has coverage.py {said or '(no version)'}, and "
+                          f"the recorder needs {'.'.join(map(str, COVERAGE_MIN))} or later to measure a unit's children")
 
 
 def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: FunctionMap, rc_text: str,
@@ -1005,10 +1090,23 @@ def unit_key(unit: str, commit: str, version: str) -> str:
 _EXIT_WHOLE = (0, 5)
 
 
+def unmeasured(row: dict) -> str | None:
+    """SEL-274 (REVIEW-016 F-15): why a row that ran without error still measured nothing it can be believed on, or None:
+    no reads log (the process hook never loaded), no process whose coverage data was read, or a data file that could
+    not be read (a killed child can leave a torn one, so the unit is run again first)."""
+    if not row.get("reads_log"):
+        return "no reads log: the recorder's hook never ran in it"
+    if not row.get("n_proc"):
+        return "no process of it left coverage data"
+    if "<unreadable>" in (row.get("reach") or {}):
+        return f"unreadable coverage data ({', '.join(row['reach']['<unreadable>'])})"
+    return None
+
+
 def needs_retry(row: dict) -> bool:
-    """A row is run again (while attempts remain) when the unit errored (timeout, crash) or its tests did not all pass:
-    a failing test stops early, so its row records less than the file reaches."""
-    return bool(row.get("error")) or row.get("exit") not in _EXIT_WHOLE
+    """A row is run again (while attempts remain) when the unit errored (timeout, crash), its tests did not all pass (a
+    failing test stops early, so its row records less than the file reaches) or it was not measured (SEL-274)."""
+    return bool(row.get("error")) or row.get("exit") not in _EXIT_WHOLE or unmeasured(row) is not None
 
 
 def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | None, env_primary: Path,
@@ -1077,7 +1175,7 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
                 os.fsync(fh.fileno())
             done[key(unit)] = row
             state["done"] += 1
-            if row.get("error") or row.get("hook_errors") or row.get("no_coverage"):
+            if row.get("error") or row.get("hook_errors") or row.get("no_coverage") or unmeasured(row):
                 state["fail"] += 1
 
     stop = threading.Event()
@@ -1145,7 +1243,7 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
              + (f"HIT (wall_ceiling_s {rcfg['wall_ceiling_s']})" if over.is_set() else "no"))
         plog.close()
     failing = sorted(u for u in units if key(u) in done and not done[key(u)].get("error")
-                     and needs_retry(done[key(u)]))
+                     and done[key(u)].get("exit") not in _EXIT_WHOLE)
     return {"commit": commit, "recorder": version, "units": units, "done_before": len(units) - len(todo),
             "ran": state["done"], "failures": state["fail"], "failing_tests": failing, "ceiling": over.is_set(),
             "wall_s": wall, "pilot": pilot_line, "interpreter": python}
@@ -1215,8 +1313,8 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
                           source: str, previous: Table | None = None, tree: Path | None = None) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
     attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error, hook
-    errors or a process run without coverage.py (NO_COVERAGE, SEL-267): a table with a hole would say a test reaches
-    nothing.
+    errors, a process run without coverage.py (NO_COVERAGE, SEL-267) or nothing measured (`unmeasured`, SEL-274): a
+    table with a hole would say a test reaches nothing.
 
     SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
     commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the
@@ -1232,10 +1330,16 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     if missing:
         raise RecordError(f"{len(missing)} unit(s) have no row on {commit[:10]} with recorder {version}, not written: "
                           f"{missing[:10]}")
-    bad = {u: (latest[u].get("error") or (f"{latest[u].get('hook_errors')} hook error(s)"
-                                           if latest[u].get("hook_errors") else
-                                           f"{NO_COVERAGE}: ran under {latest[u]['no_coverage']} without coverage.py"))
-           for u in units if latest[u].get("error") or latest[u].get("hook_errors") or latest[u].get("no_coverage")}
+    def hole(row: dict) -> str | None:
+        if row.get("error"):
+            return row["error"]
+        if row.get("hook_errors"):
+            return f"{row['hook_errors']} hook error(s)"
+        if row.get("no_coverage"):
+            return f"{NO_COVERAGE}: ran under {row['no_coverage']} without coverage.py"
+        return unmeasured(row)
+
+    bad = {u: why for u in units if (why := hole(latest[u]))}
     if bad:
         raise RecordError(f"{len(bad)} row(s) with errors, not written: {dict(sorted(bad.items())[:10])}")
     rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},

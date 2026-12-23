@@ -2197,6 +2197,11 @@ def _parse_reference(section: str, saved: bool, body: str, line: int, source: st
                    "rows <row id>, ... or rows all <n>")
         return r
     r.saved, r.graph, r.reader, rows = m.groups()
+    if re.search(r"[<>]", r.reader):
+        # SEL-274 (REVIEW-016 F-21): the search prints the form with its reader left as `<...>`. A line nobody filled
+        # in is not a record that anyone read the rows.
+        r.error = (f"reader {r.reader!r} is the printed template's placeholder: name who read the rows (AD-036-R63)")
+        return r
     am = _ROWS_ALL_RE.match(rows.strip())
     if am:
         r.read_all = int(am.group(1))

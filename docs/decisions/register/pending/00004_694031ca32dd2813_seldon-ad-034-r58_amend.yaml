@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R58
+date: '2026-12-22'
+decided_by: cc:9029db54
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_44_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read.md#AD-034-R58-SEL-274
+reason: 'REVIEW-016 F-17: a change whose later gate ran the file and passed was named the culprit.'
+amendment:
+  clause: which change a failed file is charged to
+  text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.4): A failed file is not charged to a change when a later gate of the same branch, before its landing, ran that file, by 44.3''s reading.'
+written_by: seldon decision 0.1.0
+provisional_id: 694031ca32dd2813795183eb63ddc3983c290e9d844596d477207ded4f3d4746

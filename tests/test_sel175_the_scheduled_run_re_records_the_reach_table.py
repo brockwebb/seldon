@@ -198,7 +198,10 @@ def test_the_same_call_resumes_and_runs_nothing_that_landed(tmp_path):
     (repo / "pkg" / "core.py").write_text(FILES["pkg/core.py"] + "\n\ndef more():\n    return 4\n")
     git(repo, "commit", "-qam", "more")
     third = GR.record(repo, out, rcfg(), {}, primary=None, env_primary=repo, say=lambda s: None)
-    assert (third["done_before"], third["ran"]) == (0, 3)
+    # A fourth run is a retry; say what the recorder retried and why (seen once under load, SEL-274).
+    retried = [(r["unit"], r.get("exit"), r.get("error"), GR.unmeasured(r), r.get("seconds")) for r in rows(out)
+               if GR.needs_retry(r)]
+    assert (third["done_before"], third["ran"]) == (0, 3), f"retried: {retried}"
 
 
 def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table(

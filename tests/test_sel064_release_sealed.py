@@ -12,10 +12,10 @@ it when it cannot, and squiddy R-306/R-307 keep a gate-killed release's export o
 from __future__ import annotations
 
 import pytest
-from click.testing import CliRunner
 
 from seldon.commands import prior_art as cmd
 from seldon.core import prior_art as pa
+from seldon.core.sessions_port import split_runner
 from tests.test_prior_art import LIB_SHA, proj  # noqa: F401  (proj is a fixture)
 
 
@@ -60,7 +60,7 @@ def _run_cli(monkeypatch, sealed):
                        "release_sealed": sealed, "total_hits": 1, "receipt": "- library receipt: RECEIPT-LINE",
                        "top": []}]}
     monkeypatch.setattr(cmd, "run_search", lambda *a, **k: out)
-    return CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--graphs"])
+    return split_runner().invoke(cmd.search_command, ["q", "--graphs"])
 
 
 def test_cli_flags_an_unsealed_release_and_still_prints_the_receipt(monkeypatch):

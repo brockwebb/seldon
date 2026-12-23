@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from click.testing import CliRunner
 
 from seldon.core import cross_project as X
+from seldon.core.sessions_port import split_runner
 from tests.test_sel018_relative_dispatch_paths import CAP, _sibling, _status_project
 
 
@@ -28,7 +28,7 @@ def test_status_json_keeps_its_warnings_off_stdout(tmp_path, neo4j_driver, monke
 
     monkeypatch.setattr(X, "unsatisfied_waits", unreadable)
     monkeypatch.chdir(wt)
-    res = CliRunner(mix_stderr=False).invoke(dispatch_group, ["status", "--json"], catch_exceptions=False)
+    res = split_runner().invoke(dispatch_group, ["status", "--json"], catch_exceptions=False)
     assert res.exit_code == 0, res.stdout + res.stderr
     assert json.loads(res.stdout)["standing_band"] == CAP
     assert "could not be read (plant)" in res.stderr

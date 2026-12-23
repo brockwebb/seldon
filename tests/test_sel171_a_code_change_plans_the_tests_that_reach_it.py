@@ -130,7 +130,7 @@ def repo(tmp_path) -> Path:
     git(r, "config", "user.name", "t")
     write(r, FILES)
     recorded = commit(r, "code", T0)
-    GR.write_table(r / TABLE, commit=recorded, recorder="fixture", copies=COPIES, code_roots=["pkg", "tests"],
+    GR.write_table(r / TABLE, commit=recorded, recorder=GR.recorder_version(), copies=COPIES, code_roots=["pkg", "tests"],
                    test_roots=["tests"], units=UNITS, source="the test fixture")
     commit(r, "table", T0 + 60)
     git(r, "checkout", "-q", "-b", "feat")
@@ -243,7 +243,7 @@ def test_a_table_recorded_on_a_commit_outside_the_branchs_history_plans_everythi
     write(repo, {"docs/x.md": "# x\n"})
     other = commit(repo, "elsewhere", T0 + 30)
     git(repo, "checkout", "-q", "feat")
-    GR.write_table(repo / TABLE, commit=other, recorder="fixture", copies=COPIES, code_roots=["pkg", "tests"],
+    GR.write_table(repo / TABLE, commit=other, recorder=GR.recorder_version(), copies=COPIES, code_roots=["pkg", "tests"],
                    test_roots=["tests"], units=UNITS, source="recorded on another branch")
     # The table change itself is forced. SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1 of R32): no other path reaches
     # the table, so its staleness is recorded as the plan's `reach.untrusted` field, not as a reason for the tier.
@@ -391,8 +391,9 @@ def test_seldon_names_a_readable_table_recorded_with_its_declared_copies():
 
 
 def test_every_test_file_that_reads_source_as_text_is_a_declared_source_reader():
-    # Note section 7 (d): the recorder does not count `.py` reads, so a test that reads code as text must be named,
-    # or a change to that code would not select it. A new one joins the list, as a new copy joins `copies`.
+    # Note section 7 (d): a test that reads code as text is named, so that a change to that code selects it from the
+    # reader's merge on. Since SEL-274 the recorder sees every such read, by getsource or not, once the table is
+    # re-recorded (tests/test_sel274_a_gate_counts_only_what_ran.py); this list covers the time before that.
     readers = _seldon_map()["source_readers"]
     found = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests").glob("test_*.py")
                    if re.search(r"\binspect\.getsource\(", p.read_text(encoding="utf-8")))

@@ -76,7 +76,7 @@ def repo(tmp_path) -> Path:
     git(r, "config", "user.name", "t")
     write(r, FILES)
     recorded = commit(r, "code", T0)
-    GR.write_table(r / TABLE, commit=recorded, recorder="fixture", copies={}, code_roots=["pkg", "tests"],
+    GR.write_table(r / TABLE, commit=recorded, recorder=GR.recorder_version(), copies={}, code_roots=["pkg", "tests"],
                    test_roots=["tests"], units=UNITS, source="the test fixture")
     commit(r, "table", T0 + 60)
     git(r, "checkout", "-q", "-b", "feat")

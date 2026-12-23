@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R44
+date: '2026-12-22'
+decided_by: cc:9029db54
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_44_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read.md#AD-038-R44-SEL-274
+reason: 'REVIEW-016 F-19: ReadMcpResourceDirTool and every other tool the gate had no name for was admitted.'
+amendment:
+  clause: which tools the tool gate admits under a held Network header
+  text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.5): Under a held Network header the tool gate admits the tools it knows to stay on the machine (`controls.LOCAL_TOOLS`) and judges WebFetch, WebSearch and the MCP calls, `ReadMcpResourceDirTool` among them, by the header. It refuses every other tool under any header.'
+written_by: seldon decision 0.1.0
+provisional_id: 6e43810b1dbd5f4e146054299e46010be27ae41d4a48d99cac19c73fb326bb75

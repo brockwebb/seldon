@@ -1,7 +1,7 @@
 """SEL-142 Part B (factory filing 4584424b items 2 and 3; ADDENDUM 01): a replay says what it lands, and its held notice
 names it.
 
-A `**Lands:** <task number, 8-hex id or stem>` header (or text naming a blocked task's kept branch, SEL-138's rule)
+A `**Lands:** <task number, 8-hex id or stem>` header (and nothing else since SEL-274, REVIEW-016 F-20)
 becomes a `lands` edge to the blocked task, carrying its kept branch, at registration; a lands header naming no blocked
 task is refused by name before anything is created (`lands_not_blocked`). `Lands` is one of SEL-138's work keys, so a
 second open task landing the same blocked task is refused `work_taken` as a second replay is. A `dispatch_held` ring for
@@ -104,12 +104,13 @@ def test_a_lands_header_writes_an_edge_to_the_blocked_task_and_its_kept_branch(r
 
 
 @neo4j
-def test_naming_the_blocked_tasks_kept_branch_writes_the_edge_without_a_header(repo, neo4j_driver):
-    root = _blocked_with_kept_branch(repo, neo4j_driver)
-    replay = _register(repo, neo4j_driver, "2026-12-02_SEL-090_replay.md",
-                       _text("SEL-090", body=f"Land the kept branch `{BRANCH}`."))
-    assert _edges(neo4j_driver) == [{"src": replay["artifact_id"], "dst": root["artifact_id"], "branch": BRANCH,
-                                     "via": "branch"}]
+def test_naming_the_blocked_tasks_kept_branch_writes_no_edge_without_a_header(repo, neo4j_driver):
+    # SEL-274 (REVIEW-016 F-20) changed this pin: SEL-142 wrote an edge here, so a diagnosis quoting the branch was
+    # ordered as finished work. No reading of prose tells "land X" from "do not land X"; the header does.
+    _blocked_with_kept_branch(repo, neo4j_driver)
+    _register(repo, neo4j_driver, "2026-12-02_SEL-090_replay.md",
+              _text("SEL-090", body=f"Land the kept branch `{BRANCH}`."))
+    assert _edges(neo4j_driver) == []
 
 
 @neo4j

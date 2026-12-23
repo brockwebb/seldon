@@ -88,7 +88,7 @@ def make_repo(tmp_path: Path, *, age_s: int | None, record: bool = True, cmap: b
     _git(r, "commit", "-q", "-m", "recorded on", at=t0)
     recorded_on = _git(r, "rev-parse", "HEAD")
     if age_s is not None:
-        GR.write_table(r / TABLE, commit=recorded_on, recorder="test", copies={}, code_roots=["pkg", "tests"],
+        GR.write_table(r / TABLE, commit=recorded_on, recorder=GR.recorder_version(), copies={}, code_roots=["pkg", "tests"],
                        test_roots=["tests"], units={}, source="SEL-208 test")
         _git(r, "add", "-A")
         _git(r, "commit", "-q", "-m", "record: the table", at=t0 + 60)

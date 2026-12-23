@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R32
+date: '2026-12-22'
+decided_by: cc:9029db54
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_44_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read.md#AD-034-R32-SEL-274
+reason: 'REVIEW-016 F-14: load never compared the table''s recorder with its own.'
+amendment:
+  clause: when a reach table cannot be trusted
+  text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.2): A reach table made by another version of the recorder than the one reading it cannot be trusted, as a table past `max_age_s` cannot. The scheduled run comes due for it (AD-034-R38) and re-records it even when main has not changed since it was recorded.'
+written_by: seldon decision 0.1.0
+provisional_id: ed3a75d19c0c4769ae90926b6038cb7aab23c90dcb1194d9ea7cf3cc150b908e

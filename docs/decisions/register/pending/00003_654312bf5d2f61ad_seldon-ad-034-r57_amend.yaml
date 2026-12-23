@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R57
+date: '2026-12-22'
+decided_by: cc:9029db54
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_44_a_gate_counts_only_what_ran_and_a_record_accepts_only_what_was_read.md#AD-034-R57-SEL-274
+reason: 'REVIEW-016 F-16: a gate that timed out or ran no test counted as having run every file.'
+amendment:
+  clause: when a gate counts as having run its files
+  text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.3): A gate counts as having run its files only when it did not time out and its record holds a positive number of tests run. Where the full tier is the `gate_record` command, whose record counts no tests, a pass counts and nothing else does.'
+written_by: seldon decision 0.1.0
+provisional_id: 654312bf5d2f61ad1dcef21b965d1b6a845bd1068730a25d36d2a54915ba003c

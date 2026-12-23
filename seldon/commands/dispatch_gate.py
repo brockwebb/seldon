@@ -154,7 +154,9 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     if current.is_file():
         try:
             previous = GR.read_table(current)
-            recorded_on = previous.commit
+            # SEL-274 (REVIEW-016 F-14): another recorder's table is never `current`, or the run that came due for it
+            # would leave it stale.
+            recorded_on = None if GR.recorder_mismatch(previous, cmap["table"]) else previous.commit
         except GR.ReachTableError:
             recorded_on = None   # unreadable: re-recorded, as a missing one is, and nothing is carried from it
         # Current when main's tree is the recorded tree but for the table itself: the run after a record commit (whose

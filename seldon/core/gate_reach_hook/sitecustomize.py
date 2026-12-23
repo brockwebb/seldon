@@ -36,14 +36,17 @@ What is recorded, one JSON line per distinct (kind, path) per process:
   through `posix.stat` and are not seen; its opens and directory listings are;
 - `a`: a `subprocess.Popen` argument that names an existing path under the root;
 - `c`: a `subprocess.Popen` whose working directory is under the root, with the command's first words (a `git` child is
-  not Python and its reads are not seen: the command is the record).
+  not Python and its reads are not seen: the command is the record);
+- `src` / `ls` (SEL-274, REVIEW-016 F-18): beside `r` and `l`, a `.py` file opened, or a directory listed, by the
+  process's own code. An import opens and lists the same paths, and the call's frames tell the two apart (`_own_call`).
 
 A child started with an explicit `env` mapping that lacks the recorder gets it added (the mapping is mutated before
 the child is spawned; one `inject` line records it), since otherwise such a child's reads would be invisible.
 
 Known limits, stated in `docs/evidence/fac312/reads.md`: non-Python children; a child started with `-I`, `-S` or `-E`;
 `dir_fd`-relative paths (`os.open` is wrapped so that such a call is left out, not misread); `os.access` and
-`os.readlink`; paths reached through a symlink outside the root.
+`os.readlink`; paths reached through a symlink outside the root; source named to a child that is not Python (`grep`), and
+source copied by `shutil` and read in the copy (what a copy of a `copy_roots` package executes is measured).
 
 An exception inside an audit hook would reach the code under measurement, so every failure of the recorder is caught
 and written to the log as a `hook_error` line, which the table counts. It is never silent.
@@ -53,6 +56,33 @@ import sys
 
 _LOG = os.environ.get("SELDON_REACH_READS_LOG")
 _ROOT = os.environ.get("SELDON_REACH_ROOT")
+
+
+#: Modules between a test and the file it reads: the call is their caller's (SEL-274).
+_PLUMBING = frozenset(("io", "_pyio", "codecs", "encodings", "tokenize", "linecache", "inspect", "ast", "pathlib", "os",
+                       "posixpath", "genericpath", "glob", "fnmatch", "pkgutil", "contextlib", "functools"))
+#: Modules that open or list source for a purpose of their own, never the test's: the import system and what runs a
+#: file as code, the test runner (it rewrites and collects test files), coverage.py, what prints a traceback or a
+#: warning, and copying (a copy is measured where it runs).
+_TOOLS = frozenset(("importlib", "_frozen_importlib", "_frozen_importlib_external", "zipimport", "runpy", "_pytest",
+                    "pytest", "pluggy", "coverage", "traceback", "warnings", "shutil"))
+#: The import system's functions that hand a caller a module's source (`pkgutil.get_data`, `linecache`): plumbing there.
+_LOADER_READS = frozenset(("get_data", "get_source"))
+
+
+def _own_call(frame):
+    """Whether the open or listing made from `frame` is the process's own code reading, and not an import: walk out past
+    the plumbing to the first module with a purpose. No such frame (the interpreter opening its main script): not."""
+    while frame is not None:
+        if frame.f_code.co_filename != __file__:
+            name = (frame.f_globals.get("__name__") or "").split(".", 1)[0]
+            frozen = frame.f_code.co_filename.startswith("<frozen importlib")
+            if (frozen or name in _TOOLS) and frame.f_code.co_name not in _LOADER_READS:
+                return False
+            if not frozen and name not in _PLUMBING:
+                return True
+        frame = frame.f_back
+    return False
 
 
 def _install(log_path, root_arg):
@@ -186,8 +216,13 @@ def _install(log_path, root_arg):
             else:
                 writing = bool(isinstance(flags, int) and flags & write_flags)
             note("w" if writing else "r", path)
+            if not writing and isinstance(path, (str, bytes)) and os.fsdecode(path).endswith(".py") \
+                    and _own_call(sys._getframe()):
+                note("src", path)
         elif event in ("os.listdir", "os.scandir"):
             note("l", args[0] if args else None)
+            if _own_call(sys._getframe()):
+                note("ls", args[0] if args else None)
         elif event == "subprocess.Popen":
             on_popen(*args[:4])
 

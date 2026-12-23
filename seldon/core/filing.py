@@ -580,10 +580,29 @@ def resolve_ref(ref: str, rows: list) -> str:
 # landing task to the blocked task, carrying the branch: the launch order (Part A), the held notice and a consumer read
 # it from the graph.
 
+#
+# SEL-274 (REVIEW-016 F-20): only the header writes it. SEL-142 also wrote one for a kept branch the text merely named
+# (SEL-138's rule for a second filing of one piece of work), so a read-only diagnosis that quoted the branch was ordered
+# as finished work, and the held notice told the coordinator to supersede the task it diagnosed. Prose cannot tell "land
+# X" from "do not land X" or "why was X kept", so registration says how to declare a landing and writes nothing.
+
 def lands_targets(text: str, project_dir: Path, config: Optional[dict], driver, database: str) -> list:
-    """`[{"task_id", "branch", "via"}]`: the blocked tasks a task file lands, each once. `via` is `header` for a
-    `**Lands:**` ref (already checked blocked by `work_refusal`), `branch` for a kept branch the text names whose own
-    task (its `worktree_kept` record's) is blocked. `branch` is the task's newest kept branch, or None."""
+    """`[{"task_id", "branch", "via"}]`: the blocked tasks a task file's `**Lands:**` header names (already checked
+    blocked by `work_refusal`), each once, `via` always `header`. `branch` is the task's newest kept branch, or None."""
+    return [t for t in _kept_work_named(text, project_dir, config, driver, database) if t["via"] == "header"]
+
+
+def undeclared_landings(text: str, project_dir: Path, config: Optional[dict], driver, database: str) -> list:
+    """SEL-274: one line per blocked task whose kept branch the text names without a `**Lands:**` header for it, saying
+    how to declare the landing if this task is one. A line, never an edge."""
+    return [f"  names kept branch {t['branch']} of blocked task {t['task_id'][:8]}, and declares no landing: if this "
+            f"task lands it, write `**{LANDS_HEADER}:** {t['task_id'][:8]}` in the header block"
+            for t in _kept_work_named(text, project_dir, config, driver, database) if t["via"] == "branch"]
+
+
+def _kept_work_named(text: str, project_dir: Path, config: Optional[dict], driver, database: str) -> list:
+    """The blocked tasks a task file names, by its `**Lands:**` header (`via` `header`) or by the kept branch of the
+    task's own `worktree_kept` record (`via` `branch`), each task once, the header first."""
     refs = lands_refs(text)
     named = branches_named(text, config)
     if not refs and not named:

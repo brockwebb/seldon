@@ -18,11 +18,11 @@ import json
 
 import pytest
 import yaml
-from click.testing import CliRunner
 
 from seldon.commands import prior_art as cmd
 from seldon.core import filing_look as FL
 from seldon.core import prior_art as pa
+from seldon.core.sessions_port import split_runner
 from tests.test_prior_art import LIB_SHA, StubLibrary, _note, proj  # noqa: F401  (proj is a fixture)
 
 
@@ -62,24 +62,24 @@ def fake_graphs(proj, monkeypatch):
 
 def test_graphs_flag_searches_what_library_searched_and_graph_still_picks_one(proj, fake_graphs, monkeypatch):
     monkeypatch.chdir(proj["dir"])
-    r = CliRunner(mix_stderr=False).invoke(cmd.search_command, ["unit of extraction", "--graphs", "--json"])
+    r = split_runner().invoke(cmd.search_command, ["unit of extraction", "--graphs", "--json"])
     assert r.exit_code == 0, r.output + r.stderr
     out = json.loads(r.stdout)
     assert out["arm"] == "graphs" and fake_graphs.asked == [None]
-    r = CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--graphs", "--graph", "seldon-biblio"])
+    r = split_runner().invoke(cmd.search_command, ["q", "--graphs", "--graph", "seldon-biblio"])
     assert r.exit_code == 0, r.output + r.stderr
     assert fake_graphs.asked[-1] == ("seldon-biblio",)
 
 
 def test_graph_without_graphs_is_refused_naming_graphs(proj, monkeypatch):
     monkeypatch.chdir(proj["dir"])
-    r = CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--internal", "--graph", "x"])
+    r = split_runner().invoke(cmd.search_command, ["q", "--internal", "--graph", "x"])
     assert r.exit_code != 0 and "--graphs" in r.stderr
 
 
 def test_library_flag_is_refused_with_one_line_naming_graphs_and_the_addendum(proj, fake_graphs, monkeypatch):
     monkeypatch.chdir(proj["dir"])
-    r = CliRunner(mix_stderr=False).invoke(cmd.search_command, ["q", "--library"])
+    r = split_runner().invoke(cmd.search_command, ["q", "--library"])
     assert r.exit_code != 0
     err = [x for x in r.stderr.splitlines() if "--library" in x]
     assert len(err) == 1, r.stderr

@@ -12,18 +12,19 @@ import pytest
 
 from seldon.core import controls as C
 
-RESOURCE_TOOLS = (C.READ_MCP_RESOURCE, C.LIST_MCP_RESOURCES)
+RESOURCE_TOOLS = C.MCP_RESOURCE_TOOLS
 
 
 def _input(tool: str, server: str | None) -> dict:
     out = {"server": server} if server is not None else {}
-    if tool == C.READ_MCP_RESOURCE:
+    if tool in (C.READ_MCP_RESOURCE, C.READ_MCP_RESOURCE_DIR):
         out["uri"] = "planted://resource"
     return out
 
 
 def test_the_resource_tool_names_are_claude_codes():
     assert C.READ_MCP_RESOURCE == "ReadMcpResourceTool"
+    assert C.READ_MCP_RESOURCE_DIR == "ReadMcpResourceDirTool"
     assert C.LIST_MCP_RESOURCES == "ListMcpResourcesTool"
 
 

@@ -176,8 +176,9 @@ def run_verify(note: str, record: bool = True, project_dir: Path | None = None,
 
 def saved_lines(out: dict, arm: str | None = None) -> list[str]:
     """What a search prints after its receipts (AD-036-R62, R63): the one line a note cites in their place, and, for a
-    graph search that returned rows, the read-none form to write when every row was read and none was on topic.
-    Shared by the CLI and the MCP tool."""
+    graph search that returned rows, the read-none form to write when every row was read and none was on topic. That
+    form is a template, not a receipt: its reader and its rows are the reader's to write, and it fails verify as
+    printed (SEL-274, REVIEW-016 F-21). Shared by the CLI and the MCP tool."""
     saved = out.get("saved")
     if not saved:
         return []
@@ -187,7 +188,7 @@ def saved_lines(out: dict, arm: str | None = None) -> list[str]:
             if g.get("total_hits"):
                 lines.append(f"If its rows were read and none is on topic, write instead: - {pa.READ_NONE_KIND} "
                              f"receipt: saved {saved['id']} | graph {g['graph']} | reader <who read them> | "
-                             f"rows all {g['total_hits']}")
+                             f"rows all <how many you read>")
     return lines
 
 
