@@ -1,0 +1,71 @@
+FF.FFFFFFFFFFFFFFFF.                                                     [100%]
+=================================== FAILURES ===================================
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:128: KeyError: 'no_coverage_ran'
+E   AssertionError: {'attempt': 1, 'commit': '5209cbfeaf7b4b6c406dccbcfd6b53e0227f233b', 'drift_files': [], 'error': None, ...}
+    assert (['/opt/anaco...ython'], 0, 1) == ([], 0, 0)
+      
+      At index 0 diff: ['/opt/anaconda3/bin/python'] != []
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:85: AssertionError: {'attempt': 1, 'commit': '5209cbfeaf7b4b6c406dccbcfd6b53e0227f233b', 'drift_files': [], 'error': None, ...}
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:152: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:152: KeyError: 'no_coverage_ran'
+E   AssertionError: {'attempt': 1, 'commit': '425f524a96346599a3891721aa05d3d1ecef3219', 'drift_files': [], 'error': None, ...}
+    assert (['/opt/anaco...ython'], 0, 1) == ([], 0, 0)
+      
+      At index 0 diff: ['/opt/anaconda3/bin/python'] != []
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:85: AssertionError: {'attempt': 1, 'commit': '425f524a96346599a3891721aa05d3d1ecef3219', 'drift_files': [], 'error': None, ...}
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:134: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:104: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:141: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:164: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:121: KeyError: 'no_coverage_ran'
+E   AssertionError: {'attempt': 1, 'commit': 'a4ca8c350b7df168fdd1da175fd2e01506ab4b91', 'drift_files': [], 'error': None, ...}
+    assert (['/opt/anaco...ython'], 0, 1) == ([], 0, 0)
+      
+      At index 0 diff: ['/opt/anaconda3/bin/python'] != []
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:85: AssertionError: {'attempt': 1, 'commit': 'a4ca8c350b7df168fdd1da175fd2e01506ab4b91', 'drift_files': [], 'error': None, ...}
+E   TypeError: _reads() takes 3 positional arguments but 5 were given
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:179: TypeError: _reads() takes 3 positional arguments but 5 were given
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:109: KeyError: 'no_coverage_ran'
+E   KeyError: 'helpers'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:97: KeyError: 'helpers'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:152: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:121: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:164: KeyError: 'no_coverage_ran'
+E   KeyError: 'no_coverage_ran'
+/Users/brock/GitHub/seldon/.claude/worktrees/bright-rolling-hanrahan/tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py:164: KeyError: 'no_coverage_ran'
+=========================== short test summary info ============================
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_project_module_reached_through_a_symlink_outside_the_tree_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_runs_only_code_outside_the_tree_is_accepted[starts_another_helper]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_second_process_without_coverage_that_runs_project_code_is_refused[exec]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_second_process_without_coverage_that_runs_project_code_is_refused[explicit_environment]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_runs_only_code_outside_the_tree_is_accepted[script_outside_the_tree]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_copy_named_in_copies_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_project_file_run_as_a_script_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_copy_of_a_copy_roots_package_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_starts_a_process_the_recorder_cannot_watch_is_refused[own_environment_cleared]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_an_imported_project_module_is_refused[from_a_cached_pyc]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_runs_only_code_outside_the_tree_is_accepted[one_line]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_no_coverage_line_that_does_not_say_what_ran_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_project_module_run_with_dash_m_is_refused
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_unit_with_no_such_process_names_no_helper
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_second_process_without_coverage_that_runs_project_code_is_refused[inherited_environment]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_an_imported_project_module_is_refused[from_source]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_starts_a_process_the_recorder_cannot_watch_is_refused[execve]
+FAILED tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py::test_a_helper_that_starts_a_process_the_recorder_cannot_watch_is_refused[posix_spawn]
+18 failed, 2 passed in 53.63s
+python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env PYTHONPATH=.    44.53s user 8.41s system 95% cpu 55.287 total

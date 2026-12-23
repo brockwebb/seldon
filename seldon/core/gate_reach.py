@@ -780,7 +780,8 @@ HOOK_DIR = Path(__file__).resolve().parent / "gate_reach_hook"
 ROW_FORMAT = "3"
 #: SEL-267 (filing 38940c97): the reason a recording fails, or a row makes no table, when a unit's interpreter cannot
 #: import coverage.py. Such a unit's row would hold no executed functions, and a table holding it under-selects. Not a
-#: new row format: a unit run with coverage.py measures what it did, and its row's `no_coverage` is empty.
+#: new row format: a unit run with coverage.py measures what it did, and its row's `no_coverage` is empty. SEL-280: nor
+#: is a row short for a process without coverage.py that ran none of the project's code (its `helpers`).
 NO_COVERAGE = "coverage_unavailable"
 #: SEL-274 (REVIEW-016 F-22): the first coverage.py whose `patch` setting the rc file uses (`subprocess`, `_exit`, `execv`,
 #: coverage.py 7.10's change notes): an older one does not measure the children those cover, and says nothing.
@@ -904,17 +905,22 @@ def _collect(covdir: Path, roots: list, fmap: FunctionMap, tree: Path, rcfg: dic
             "primary_files": sorted(primary_files), "drift_files": sorted(drift)}
 
 
-def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
+def _reads(log: Path, tree: Path, rcfg: dict, roots: list, copies: dict) -> dict:
     """The unit's raw hook log by kind (reads_rebuild.py's rule): `reads` = opened for reading (`r`) or named to a
     child (`a`), `.py`/`.pyc` dropped, and the `.py` files a process read as text (`src`, SEL-274); `lists` = listed
     directories that are not package directories (`l`), and the package directories a process listed itself (`ls`,
     SEL-274), neither the root, a test root nor `scripts`; `.claude/` paths dropped; `primary:` taken off. Counts
-    `hook_error` and `inject` lines; `no_coverage` lists the interpreters a process of the unit ran under without
-    coverage.py (SEL-267)."""
-    reads, lists, bare = set(), set(), set()
+    `hook_error` and `inject` lines.
+
+    A process without coverage.py (SEL-267, SEL-280): `no_coverage` lists the interpreters one of the unit's processes
+    ran the project's code under, or ran something that cannot be told, and `no_coverage_ran` that code and those
+    reasons; the project's code is what `_relname` would put in the row had coverage.py measured it (the unit's own
+    test files too, which coverage leaves out). `helpers` lists the interpreters whose processes ran none of it."""
+    reads, lists, bare, helpers, ran = set(), set(), set(), set(), set()
     errors = injects = 0
     if not log.exists():
-        return {"reads": [], "lists": [], "hook_errors": 0, "injects": 0, "no_coverage": [], "reads_log": False}
+        return {"reads": [], "lists": [], "hook_errors": 0, "injects": 0, "no_coverage": [],
+                "no_coverage_ran": [], "helpers": [], "reads_log": False}
     skip = _LIST_SKIP | set(rcfg["test_roots"])
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
@@ -929,8 +935,18 @@ def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
         if k == "inject":
             injects += 1
             continue
+        if k == "bare":
+            helpers.add(p)   # a process of this unit ran under `p`, which has no coverage.py
+            continue
+        if k == "bare_ran":
+            hit = _relname(str(row.get("ran") or ""), roots, rcfg, copies, tree)
+            if hit is not None:
+                bare.add(p)
+                ran.add(hit[0])
+            continue
         if k == "no_coverage":
-            bare.add(p)   # SEL-267: a process of this unit ran under `p`, which has no coverage.py
+            bare.add(p)
+            ran.add(row.get("why") or "it did not say what it ran")
             continue
         p = p.removeprefix("primary:")
         if p.startswith(".claude/"):
@@ -949,7 +965,8 @@ def _reads(log: Path, tree: Path, rcfg: dict) -> dict:
         elif k == "l" and p not in skip and "__path_hook__" not in p and not (tree / p / "__init__.py").exists():
             lists.add(p)
     return {"reads": sorted(reads), "lists": sorted(lists), "hook_errors": errors, "injects": injects,
-            "no_coverage": sorted(bare), "reads_log": True}
+            "no_coverage": sorted(bare), "no_coverage_ran": sorted(ran), "helpers": sorted(helpers - bare),
+            "reads_log": True}
 
 
 def _junit_counts(path: Path) -> dict:
@@ -1010,7 +1027,7 @@ def coverage_probe(tree: Path, python: str, timeout_s: float) -> None:
     """SEL-267 (filing 38940c97): raise RecordError naming NO_COVERAGE when `python`, started as a unit starts it,
     cannot import coverage.py, or (SEL-274) imports one older than COVERAGE_MIN or whose version cannot be read. Run
     once before any unit, so a recording that could only make short rows stops before it spends its wall time; the
-    hook's `no_coverage` line is the check for a process the probe does not start.
+    hook's `bare_ran` and `no_coverage` lines are the check for a process the probe does not start.
 
     SEL-277: the probe is not part of what an outer recording measures. An interpreter it finds without coverage.py is
     its own finding, so its process runs with no MEASURE_ENV and writes nothing to an outer unit's log."""
@@ -1079,7 +1096,8 @@ def _run_unit(unit: str, tree: Path, out: Path, rcfg: dict, roots: list, fmap: F
             rc_exit, error = None, f"timeout after {rcfg['unit_timeout_s']} s"
     seconds = round(time.monotonic() - t0, 1)
     row = {"unit": unit, "exit": rc_exit, "error": error, "seconds": seconds,
-           **_collect(covdir, roots, fmap, tree, rcfg, copies), **_reads(covdir / "reads.jsonl", tree, rcfg),
+           **_collect(covdir, roots, fmap, tree, rcfg, copies),
+           **_reads(covdir / "reads.jsonl", tree, rcfg, roots, copies),
            "junit": _junit_counts(junit)}
     tail = log.read_text(errors="replace").strip().splitlines()[-1:] if log.exists() else []
     row["summary"] = tail[0][:300] if tail else ""
@@ -1334,8 +1352,8 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
                           source: str, previous: Table | None = None, tree: Path | None = None) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
     attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error, hook
-    errors, a process run without coverage.py (NO_COVERAGE, SEL-267) or nothing measured (`unmeasured`, SEL-274): a
-    table with a hole would say a test reaches nothing.
+    errors, a process that ran the project's code without coverage.py (NO_COVERAGE, SEL-267, SEL-280) or nothing
+    measured (`unmeasured`, SEL-274): a table with a hole would say a test reaches nothing.
 
     SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
     commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the
@@ -1357,7 +1375,10 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
         if row.get("hook_errors"):
             return f"{row['hook_errors']} hook error(s)"
         if row.get("no_coverage"):
-            return f"{NO_COVERAGE}: ran under {row['no_coverage']} without coverage.py"
+            what = row.get("no_coverage_ran") or []
+            more = f" and {len(what) - 3} more" if len(what) > 3 else ""
+            return (f"{NO_COVERAGE}: ran under {row['no_coverage']} without coverage.py: "
+                    f"{', '.join(what[:3]) or 'not said what'}{more}")
         return unmeasured(row)
 
     bad = {u: why for u in units if (why := hole(latest[u]))}

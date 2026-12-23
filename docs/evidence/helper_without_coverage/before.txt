@@ -1,0 +1,50 @@
+# SEL-280 step 1: two of factory's seven Hive test files, recorded in a scratch clone of factory eafd1669, before the fix.
+# The recorder's hook was a COPY that also logged, for each process without coverage.py, sys.orig_argv, every module file
+# loaded when its watch began, the file of every code object it executed (the `exec` audit event), and every process it
+# started. "project code" is decided by gate_reach._relname, the rule the table itself uses.
+# record_units.sh <instrumented seldon> <clone> <out> tests/test_hive.py tests/test_fac60.py
+code_roots ['scripts', 'tests', 'experiments', 'graphs'] copy_roots ['scripts'] copies {}
+
+== tests__test_fac60.py: 2 no_coverage lines, 2 processes
+1 x /Users/brock/.factory/hive/venv/bin/python -m msgboard init --data-dir /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/factory-pytest-zznbojut/basetemp/...
+    code files run: 161; project code files run: none; processes started: none
+1 x /Users/brock/.factory/hive/venv/bin/python -m msgboard serve --data-dir /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/factory-pytest-zznbojut/basetemp/... --host 127.0.0.1 --port 56958 --log-level warning
+    code files run: 512; project code files run: none; processes started: none
+
+== tests__test_hive.py: 2 no_coverage lines, 2 processes
+1 x /Users/brock/.factory/hive/venv/bin/python -m msgboard init --data-dir /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/factory-pytest-wmtg3f3b/basetemp/...
+    code files run: 161; project code files run: none; processes started: none
+1 x /Users/brock/.factory/hive/venv/bin/python -m msgboard serve --data-dir /private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/factory-pytest-wmtg3f3b/basetemp/... --host 127.0.0.1 --port 56897 --log-level warning
+    code files run: 512; project code files run: none; processes started: none
+
+== the two rows against every refusal of table_from_checkpoint (docs/evidence/nested_recording/tools/rows.py)
+| unit | exit | tests | error | hook_errors | no_coverage | unmeasured | processes | (file, function) pairs | s |
+|---|---:|---|---|---:|---|---|---:|---:|---:|
+| `tests/test_fac60.py` | 0 | 15 passed in 6.26s | None | 0 | ['/Users/brock/.factory/hive/venv/bin/python'] | None | 12 | 88 | 9.0 |
+| `tests/test_hive.py` | 0 | 24 passed in 2.22s | None | 0 | ['/Users/brock/.factory/hive/venv/bin/python'] | None | 2 | 87 | 4.9 |
+
+2 rows, 2 refused by table_from_checkpoint, 0 with failing tests
+
+== the lines added to the hook's copy
+292a293,313
+>             _seen = set()
+>             _log2 = open(_LOG + ".ran", "a", encoding="utf-8", buffering=1)
+>             _me = os.getpid()
+> 
+>             def _say(**kw):
+>                 _log2.write(json.dumps({"pid": os.getpid(), **kw}, sort_keys=True) + "\n")
+> 
+>             _say(argv=sys.orig_argv, cwd=os.getcwd())
+>             for _m in list(sys.modules.values()):
+>                 if getattr(_m, "__file__", None):
+>                     _say(ran=_m.__file__, by="sys.modules at start")
+> 
+>             def _hook(event, args):
+>                 if event == "exec":
+>                     f = getattr(args[0], "co_filename", None)
+>                     if f not in _seen:
+>                         _seen.add(f)
+>                         _say(ran=f, by="exec")
+>                 elif event in ("os.exec", "os.posix_spawn", "subprocess.Popen", "os.system"):
+>                     _say(started=[str(a)[:300] for a in args[:2]], by=event)
+>             sys.addaudithook(_hook)

@@ -1,0 +1,21 @@
+# SEL-280: the test files that touch the recorder, on the fixed code, run in four groups side by side
+
+$ pytest tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py tests/test_a_nested_recording_does_not_spoil_the_outer_one.py
+................................                                         [100%]
+32 passed in 109.94s (0:01:49)
+EXIT 0
+
+$ pytest tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py
+..................                                                       [100%]
+18 passed in 138.27s (0:02:18)
+EXIT 0
+
+$ pytest tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py tests/test_a_reach_re_record_does_not_hold_a_consumer.py tests/test_sel172_a_tests_child_imports_the_tree_under_test.py
+...............                                                          [100%]
+15 passed in 154.79s (0:02:34)
+EXIT 0
+
+$ pytest tests/test_sel274_a_gate_counts_only_what_ran.py tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py tests/test_sel208_the_scheduled_run_comes_due_by_the_tables_age.py
+........................................................                 [100%]
+128 passed in 88.63s (0:01:28)
+EXIT 0

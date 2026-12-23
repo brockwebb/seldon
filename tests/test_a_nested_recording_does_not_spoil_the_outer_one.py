@@ -115,10 +115,11 @@ def test_a_unit_whose_own_process_ran_without_coverage_is_still_refused(tmp_path
 
 
 def test_a_child_a_unit_starts_without_coverage_itself_is_still_refused(tmp_path):
-    # Not a nested recorder's probe: the unit's own child, which nothing measured.
+    # Not a nested recorder's probe: the unit's own child, which ran the project's code and which nothing measured
+    # (SEL-280: a child that runs none of it is accepted, so this one runs `pkg.child`).
     py = wrapper(tmp_path, "bare", block_coverage=True)
     outer = _outer(tmp_path, ("def test_nested():\n    import subprocess\n"
-                              "    subprocess.run([{py!r}, '-c', 'pass'], check=True)\n"), py=str(py))
+                              "    subprocess.run([{py!r}, '-m', 'pkg.child'], check=True)\n"), py=str(py))
     got, row, cfg = _record(outer, tmp_path)
     assert row["exit"] == 0 and len(row["no_coverage"]) == 1, row
     with pytest.raises(GR.RecordError, match=GR.NO_COVERAGE):

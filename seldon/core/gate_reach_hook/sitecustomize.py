@@ -38,7 +38,9 @@ What is recorded, one JSON line per distinct (kind, path) per process:
 - `c`: a `subprocess.Popen` whose working directory is under the root, with the command's first words (a `git` child is
   not Python and its reads are not seen: the command is the record);
 - `src` / `ls` (SEL-274, REVIEW-016 F-18): beside `r` and `l`, a `.py` file opened, or a directory listed, by the
-  process's own code. An import opens and lists the same paths, and the call's frames tell the two apart (`_own_call`).
+  process's own code. An import opens and lists the same paths, and the call's frames tell the two apart (`_own_call`);
+- `bare` / `bare_ran` / `no_coverage` (SEL-280): a process without coverage.py, each code file it ran, and a reason what
+  it ran cannot be told (`_watch_unmeasured`).
 
 A child started with an explicit `env` mapping that lacks the recorder gets it added (the mapping is mutated before
 the child is spawned; one `inject` line records it), since otherwise such a child's reads would be invisible.
@@ -276,6 +278,84 @@ if _LOG and _ROOT:
             pass   # the log cannot be written: nothing is left to report to
 
 
+def _watch_unmeasured():
+    """SEL-280: this process has no coverage.py, so nothing measures the code it runs. Whether the unit's row lacks
+    anything depends on whether that code is the project's, so it is written down and the driver decides by the rule
+    the table itself uses (`gate_reach._relname`): a `bare` line for the process, then a `bare_ran` line for each file
+    whose code it runs, as it runs it (a killed process has written what it ran).
+
+    The `exec` audit event names the code object of every import (from source or a cached `.pyc`), script, `-m` module
+    and `exec` call; modules loaded before this watch began are read from `sys.modules`. Code compiled under a name
+    that is no file (`<string>`) is not a file coverage.py would measure either. A child started without the
+    recorder's environment would run unseen, so that is a `no_coverage` line with its `why`, which refuses the row.
+
+    It is an audit hook of its own because `_install`'s drops an event that arrives while it handles another thread's.
+    The log is opened for each line: a helper that closes every descriptor (a daemon) must not lose or misplace one."""
+    import json
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    own = os.path.abspath(__file__)
+    needed = {k: os.environ.get(k) for k in ("SELDON_REACH_READS_LOG", "SELDON_REACH_ROOT", "COVERAGE_PROCESS_START")}
+    seen = set()
+
+    def emit(row):
+        fd = os.open(_LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(fd, (json.dumps({"p": sys.executable, **row}, sort_keys=True) + "\n").encode("utf-8"))
+        finally:
+            os.close(fd)
+
+    def unknown(why):
+        if why not in seen:
+            seen.add(why)
+            emit({"k": "no_coverage", "why": why})
+
+    def ran(name):
+        if name in seen:
+            return
+        seen.add(name)
+        if name.startswith("<"):
+            return
+        # Both spellings: the tree can be reached through a symlink, and coverage.py measures the real path.
+        for path in {os.path.abspath(name), os.path.realpath(name)}:
+            if path != own:
+                emit({"k": "bare_ran", "ran": path})
+
+    def started(event, env):
+        # `_install`'s hook runs first, and has given a `subprocess` child with an explicit environment the recorder's.
+        env = os.environ if env is None else env
+        if any(env.get(k) != v for k, v in needed.items()) or \
+                here not in str(env.get("PYTHONPATH") or "").split(os.pathsep):
+            unknown(f"it started a process that is not watched ({event} without the recorder's environment)")
+
+    def on_event(event, args):
+        try:
+            if event == "exec":
+                name = getattr(args[0], "co_filename", None)
+                if isinstance(name, str):
+                    ran(name)
+                else:
+                    unknown("it ran code that names no file")
+            elif event == "subprocess.Popen":
+                started(event, args[3])
+            elif event in ("os.exec", "os.posix_spawn"):
+                started(event, args[2])
+            elif event == "os.system":
+                started(event, None)
+        except Exception as exc:  # noqa: BLE001 -- written as a hook_error, which refuses the row; never raised into the program
+            try:
+                emit({"k": "hook_error", "p": f"unmeasured: {type(exc).__name__}: {exc}"[:300]})
+            except OSError:
+                pass   # the log cannot be written: nothing is left to report to
+
+    emit({"k": "bare"})
+    sys.addaudithook(on_event)
+    for module in list(sys.modules.values()):
+        name = getattr(module, "__file__", None)
+        if isinstance(name, str):
+            ran(name)
+
+
 def _start_coverage():
     """Start coverage.py in this process when the driver asked for it and no `.pth` already did."""
     if not os.environ.get("COVERAGE_PROCESS_START"):
@@ -284,12 +364,10 @@ def _start_coverage():
         import coverage
     except ImportError:
         # SEL-267 (filing 38940c97): an interpreter without coverage.py measures nothing here, and a row without this
-        # process's functions under-selects. It is written to the unit's log as a `no_coverage` line naming the
-        # interpreter; the driver puts it in the row, and no table is made from such a row.
+        # process's functions under-selects. SEL-280: it lacks them only when this process runs the project's code, so
+        # what it runs is written to the unit's log, and no table is made from a row it leaves short.
         if _LOG:
-            import json
-            with open(_LOG, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"k": "no_coverage", "p": sys.executable}, sort_keys=True) + "\n")
+            _watch_unmeasured()
         return
     if getattr(coverage.process_startup, "coverage", None) is None and coverage.Coverage.current() is None:
         coverage.process_startup()

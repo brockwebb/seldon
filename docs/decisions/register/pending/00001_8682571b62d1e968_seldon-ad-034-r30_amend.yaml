@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R30
+date: '2026-12-23'
+decided_by: cc:bc4396c7
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_47_a_process_without_coverage_spoils_a_row_only_when_it_runs_the_projects_code.md#AD-034-R30-SEL-280
+reason: 'factory OODA-541: three scheduled re-records of factory''s table (2026-12-21 to 12-23) were refused for seven test files whose helper runs a third-party package and none of factory''s code.'
+amendment:
+  clause: which process without coverage.py leaves a unit's row short
+  text: 'SEL-280 (AD-034 ADDENDUM 47, Amendment 47.1): A unit makes no table when one of its processes ran the project''s code without coverage.py. The project''s code is what the row would name had coverage.py measured that process: a file under the recorded roots'' `code_roots` (the unit''s own test files too), a copy named in `copies`, or a copy of a `copy_roots` package. When the recorder cannot tell what such a process ran, or it started another process the recorder does not watch, the unit makes no table either. A process without coverage.py that ran none of the project''s code does not spoil the row, which names its interpreter in `helpers`.'
+written_by: seldon decision 0.1.0
+provisional_id: 8682571b62d1e96856026719365e9778681645d551dc5bbefa7efb5961349a69
