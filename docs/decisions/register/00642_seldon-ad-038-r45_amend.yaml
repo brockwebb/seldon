@@ -1,3 +1,4 @@
+seq: 642
 event: amend
 id: seldon:AD-038-R45
 date: '2026-12-23'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-279 (AD-038 ADDENDUM 31, Amendment 31.2): The network''s planted controls include each of these forms and its harmless twin. Refused: a `Monitor` WebSocket under `none` and to an unlisted host, a remote `Agent` under `none` and under an allowlist, a remote `Task`, and a `Workflow` script that asks for a remote agent. Admitted: a `Monitor` WebSocket to the listed host, a plain `Monitor` command, a worktree `Agent`, and a `Workflow` script that asks for a worktree.'
 written_by: seldon decision 0.1.0
 provisional_id: ed0bcd4a9d51eb8611693ab4a5279d0e0e7122c157e4353564ff66eb67312960
+prev_hash: 229cb393f60f66013fd2da446177068b221981de9b9deaf5abec0b32f051cc18
+record_hash: e78e52fef41767e8d9a8bf7efce306dd1afed10d6428cdf4d1ca1ca90f84a3bf

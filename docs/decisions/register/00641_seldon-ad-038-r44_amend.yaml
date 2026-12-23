@@ -1,3 +1,4 @@
+seq: 641
 event: amend
 id: seldon:AD-038-R44
 date: '2026-12-23'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-279 (AD-038 ADDENDUM 31, Amendment 31.1): Under a held Network header a call of a tool that stays on the machine is judged by its input as well as its name. A `Monitor` call with `ws` is admitted only when its URL''s host is on the list, as a WebFetch is. An `Agent` or `Task` call that gives an `isolation` other than `worktree` is refused under any header. A `Workflow` call is refused under any header when its script gives `isolation` any value but the literal `worktree`, or when the gate cannot read the script (a saved workflow''s name, an unreadable `scriptPath`). The session''s log is read for the hosts of `Monitor` commands as it is for Bash commands, and `network_outside_header` names the tool.'
 written_by: seldon decision 0.1.0
 provisional_id: 5bfb538eeae2383261d90df3b74dc1626843df49aaa1c292746f466f75786c4d
+prev_hash: ce5b44efcd38468f6ff20e77fade52665773014632f6d015db5d8d969b84d3a7
+record_hash: 229cb393f60f66013fd2da446177068b221981de9b9deaf5abec0b32f051cc18
