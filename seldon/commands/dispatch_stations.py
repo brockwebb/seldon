@@ -35,7 +35,8 @@ from seldon.config import get_current_session, load_project_config, resolve_cli_
 from seldon.core import dispatch as D
 from seldon.core import stations as S
 from seldon.core.events import append_event, make_event, read_events
-from seldon.commands.dispatch import ACTOR, dispatch_group, _now
+# Not from `seldon.commands.dispatch`, which imports `dispatch_worktree`, which reads this module (SEL-281).
+from seldon.commands.dispatch_root import ACTOR, dispatch_group
 
 #: The lease body's field naming a holder that inspects while it waits. Absent on a holder from before QC-002.
 LEASE_STATIONS_FIELD = "stations"
@@ -195,6 +196,7 @@ def premise_review(project_dir: Path, config: dict, cfg: dict, row: dict, run=S.
     text = (Path(project_dir) / row["source_file"]).read_text(encoding="utf-8", errors="surrogateescape")
     own = S.review_premises(project_dir, text, scfg, run=run) if env["outcome"] == "true" else \
         {"declared": None, "premises": [], "false": [], "judgment": [], "ok": True, "skipped": "environment_in_flight"}
+    from seldon.commands.dispatch import _now  # the pass's clock; imported here to keep the module free of the cycle
     review = {"task_id": row["task_id"], "source_file": row["source_file"], "at": _now(), "environment": env,
               **own, "ok": env["outcome"] == "true" and own["ok"]}
     path = _lease_dir(project_dir, cfg) / PREMISE_REVIEW_FILE

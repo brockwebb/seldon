@@ -44,6 +44,7 @@ import click
 import yaml
 
 from seldon import models
+from seldon.commands.dispatch_root import ACTOR, dispatch_group
 from seldon.config import (
     bind_process_session, get_current_session, get_neo4j_driver, load_project_config,
 )
@@ -58,11 +59,6 @@ from seldon.core.artifacts import transition_task
 from seldon.core.events import append_event, make_event
 from seldon.core.moving import is_future
 from seldon.domain.loader import load_domain_config
-
-#: Actor on every event this module writes. Not `human` and not `cc`: a dispatch is an
-#: assertion the MACHINE made, and a log that attributed it to a person would misdescribe the
-#: one thing the dispatcher exists to change.
-ACTOR = "dispatcher"
 
 #: The CC dispatch line `CLAUDE.md` prescribes, verbatim. The prompt is not composed here for
 #: taste; it is the protocol's own sentence, and a dispatcher that paraphrased it would be
@@ -1142,11 +1138,6 @@ def _push_unless_tried(project_dir, cfg) -> dict | None:
         _push_store_ref(project_dir)
         return None
     return _push(project_dir, cfg)
-
-
-@click.group("dispatch")
-def dispatch_group():
-    """The standing dispatcher: a registered task with a clean gate no longer waits."""
 
 
 @dispatch_group.command("status")
@@ -4657,7 +4648,7 @@ def lease_show():
 # The worktree supervisor (`seldon dispatch supervise`, SEL-004) registers itself on
 # `dispatch_group` when its module is imported; imported last because it imports this module.
 from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
-# The stations' commands (QC-002, AD-037-R6), for the same reason.
+# The stations' commands (QC-002, AD-037-R6), so that the group holds them whenever this module is loaded.
 from seldon.commands import dispatch_stations as _dispatch_stations  # noqa: E402,F401
 
 

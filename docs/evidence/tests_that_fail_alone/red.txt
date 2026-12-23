@@ -1,0 +1,80 @@
+# Each file alone in a fresh process, before the change (2443d49c, 2026-12-23).
+## tests/test_a_false_shell_check_is_a_failure.py
+.............F....F.....................                                 [100%]
+=================================== FAILURES ===================================
+________ test_a_false_first_article_check_under_a_shell_stops_the_line _________
+tests/test_a_false_shell_check_is_a_failure.py:172: in test_a_false_first_article_check_under_a_shell_stops_the_line
+    got = _first_article(tmp_path, monkeypatch, f"sh -c \"! grep -q '{WAITS}' {{output}}\"")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_a_false_shell_check_is_a_failure.py:151: in _first_article
+    from seldon.commands import dispatch_stations as ST
+seldon/commands/dispatch_stations.py:38: in <module>
+    from seldon.commands.dispatch import ACTOR, dispatch_group, _now
+seldon/commands/dispatch.py:4659: in <module>
+    from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch_worktree.py:103: in <module>
+    SUPERVISOR_INSPECTOR = ST.holder_inspector
+                           ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+_________ test_a_first_article_check_naming_an_absent_file_is_a_huddle _________
+tests/test_a_false_shell_check_is_a_failure.py:178: in test_a_first_article_check_naming_an_absent_file_is_a_huddle
+    got = _first_article(tmp_path, monkeypatch, 'sh -c "grep -q -f docs/gone.txt {output}"')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_a_false_shell_check_is_a_failure.py:151: in _first_article
+    from seldon.commands import dispatch_stations as ST
+seldon/commands/dispatch_stations.py:38: in <module>
+    from seldon.commands.dispatch import ACTOR, dispatch_group, _now
+seldon/commands/dispatch.py:4659: in <module>
+    from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch_worktree.py:103: in <module>
+    SUPERVISOR_INSPECTOR = ST.holder_inspector
+                           ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+=========================== short test summary info ============================
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_false_first_article_check_under_a_shell_stops_the_line
+FAILED tests/test_a_false_shell_check_is_a_failure.py::test_a_first_article_check_naming_an_absent_file_is_a_huddle
+2 failed, 38 passed in 5.86s
+exit 1
+
+## tests/test_dispatch_first_article.py
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_plant_a_first_article_fail_stops_the_loop ________________
+/Users/brock/GitHub/seldon/.claude/worktrees/shiny-napping-crescent/tests/test_dispatch_first_article.py:67: in test_plant_a_first_article_fail_stops_the_loop
+    assert stop["payload"]["station"] == "first_article" and stop["payload"]["reason"] == "first_article_fail"
+E   AssertionError: assert ('first_article' == 'first_article'
+E     
+E       first_article and 'first_article_unanswered' == 'first_article_fail'
+E     
+E     - first_article_fail
+E     + first_article_unanswered)
+=========================== short test summary info ============================
+FAILED tests/test_dispatch_first_article.py::test_plant_a_first_article_fail_stops_the_loop
+1 failed, 4 passed in 5.24s
+exit 1
+
+## tests/test_each_command_module_can_be_imported_first.py (new)
+.............................F...........                                [100%]
+=================================== FAILURES ===================================
+_ test_a_command_module_can_be_imported_first[seldon.commands.dispatch_stations] _
+tests/test_each_command_module_can_be_imported_first.py:45: in test_a_command_module_can_be_imported_first
+    assert code == 0, f"{module} cannot be the first module imported:\n{output}"
+E   AssertionError: seldon.commands.dispatch_stations cannot be the first module imported:
+E     Traceback (most recent call last):
+E       File "<string>", line 1, in <module>
+E       File "/Users/brock/GitHub/seldon/.claude/worktrees/shiny-napping-crescent/seldon/commands/dispatch_stations.py", line 38, in <module>
+E         from seldon.commands.dispatch import ACTOR, dispatch_group, _now
+E       File "/Users/brock/GitHub/seldon/.claude/worktrees/shiny-napping-crescent/seldon/commands/dispatch.py", line 4659, in <module>
+E         from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
+E         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/Users/brock/GitHub/seldon/.claude/worktrees/shiny-napping-crescent/seldon/commands/dispatch_worktree.py", line 103, in <module>
+E         SUPERVISOR_INSPECTOR = ST.holder_inspector
+E                                ^^^^^^^^^^^^^^^^^^^
+E     AttributeError: partially initialized module 'seldon.commands.dispatch_stations' has no attribute 'holder_inspector' (most likely due to a circular import)
+E     
+E   assert 1 == 0
+=========================== short test summary info ============================
+FAILED tests/test_each_command_module_can_be_imported_first.py::test_a_command_module_can_be_imported_first[seldon.commands.dispatch_stations]
+1 failed, 40 passed in 11.08s

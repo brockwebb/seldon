@@ -1,0 +1,15 @@
+# Each file alone, a fresh process per run, after the change (2026-12-23). The two files' runs overlapped in time.
+## tests/test_a_false_shell_check_is_a_failure.py
+run 1: exit 0; 40 passed in 6.91s
+run 2: exit 0; 40 passed in 7.09s
+run 3: exit 0; 40 passed in 7.22s
+run 4: exit 0; 40 passed in 6.98s
+run 5: exit 0; 40 passed in 6.17s
+## tests/test_dispatch_first_article.py
+run 1: exit 0; 5 passed in 2.74s
+run 2: exit 0; 5 passed in 2.37s
+run 3: exit 0; 5 passed in 2.63s
+run 4: exit 0; 5 passed in 2.79s
+run 5: exit 0; 5 passed in 2.66s
+## tests/test_each_command_module_can_be_imported_first.py (one run)
+42 passed in 11.98s

@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 import threading
 import time
+import types
 
 from click.testing import CliRunner
 
@@ -27,16 +28,41 @@ def _session(p, monkeypatch, argv, result):
     result["r"] = CliRunner().invoke(main, ["dispatch", *argv])
 
 
-def _run_with_inspector(p, monkeypatch, argv, inspect_after_s=0.3):
-    """The session's command in a thread; the dispatcher's inspection from this one, as the holder's loop would."""
+#: A bound on each wait below, so a command that never gets there fails by name. Neither wait takes a second.
+WAIT_LIMIT_S = 60
+
+
+def _wait_for_first_article(p, session, result):
+    """Until the session's `first_article` record is in the store; SEL-281: a fixed sleep lost to a cold process."""
+    from seldon.core import stations as S
+    end = time.monotonic() + WAIT_LIMIT_S
+    while not F.events(p, S.EVENT_FIRST_ARTICLE):
+        said = getattr(result.get("r"), "output", None)
+        assert session.is_alive(), f"the session's command ended with no {S.EVENT_FIRST_ARTICLE} record: {said}"
+        assert time.monotonic() < end, f"no {S.EVENT_FIRST_ARTICLE} record within {WAIT_LIMIT_S} s"
+        time.sleep(0.02)
+
+
+def _run_with_inspector(p, monkeypatch, argv):
+    """The session's command in a thread; the dispatcher's inspection from this one, as the holder's loop would.
+
+    Each side waits for the other's act and not for a time: the inspection starts once the `first_article` record is
+    written, and the session's pause between two polls lasts until the inspection has ended."""
+    from seldon.commands import dispatch_stations as ST
     from seldon.core import stations as S
     result = {}
+    inspected = threading.Event()
+    monkeypatch.setattr(ST, "time", types.SimpleNamespace(sleep=lambda _s: inspected.wait(WAIT_LIMIT_S)))
     t = threading.Thread(target=_session, args=(p, monkeypatch, argv, result))
     t.start()
-    time.sleep(inspect_after_s)
-    scfg = S.load_stations_config(F.config(p)["dispatch"])
-    S.inspect(p, F.TASK_ID, F.events(p), scfg, 300, F.emitter(p))
-    t.join(timeout=30)
+    try:
+        _wait_for_first_article(p, t, result)
+        scfg = S.load_stations_config(F.config(p)["dispatch"])
+        S.inspect(p, F.TASK_ID, F.events(p), scfg, 300, F.emitter(p))
+    finally:
+        inspected.set()
+        t.join(timeout=WAIT_LIMIT_S)
+    assert not t.is_alive(), f"the session's command did not end within {WAIT_LIMIT_S} s of the inspection"
     return result["r"]
 
 
