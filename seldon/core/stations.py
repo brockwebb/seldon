@@ -2097,8 +2097,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     SEL-170 (SEL-158 ADDENDUM 02 item 1): the gate fails no session for spend and has no token ceiling. Until SEL-158
     a failing session at 1.2 times its estimate could end with a `spend_ceiling` hard stop, and SEL-158 moved that to
     the band; both are gone. The estimate times `spend_ceiling_factor` is still recorded as `look_at`, and the tokens
-    as `tokens`, for the chart. A session past the one spend stop (`spend_kill_multiple`) is stopped by the inspector
-    and halted at its next tool boundary, not here.
+    as `tokens`, for the chart. The one spend stop, `spend_kill_multiple`, is off until it is set (AD-037 ADDENDUM
+    18); a session past it is stopped by the inspector and halted at its next tool boundary, not here.
 
     * a check fails and this round's checks produced exactly what the previous refused round's
       did (`round_fingerprint`): the session may end (`verdict: no_progress`, with `no_progress: {rounds: [n-1,
@@ -2114,11 +2114,11 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
 
     SEL-041 (AD-034-R35): `gate` is the project's scoped gate for the session's tree, when the project declares
     slices (`dispatch_stations._stop_gate_plan`): a red or timed-out one is a failure like a failing check, under the
-    same ceiling and no-progress rules, and the record carries it as `gate`. A full plan is not run here (`deferred`).
+    same no-progress rule, and the record carries it as `gate`. A full plan is not run here (`deferred`).
 
     SEL-052: `dirt` is what the merge round would refuse as `uncommitted_changes` in the session's tree
-    (`dispatch_stations._session_dirt`); a non-empty one is a failure like a failing check, under the same ceiling and
-    no-progress rules, so the session that left a stray path removes or commits it instead of a person after the
+    (`dispatch_stations._session_dirt`); a non-empty one is a failure like a failing check, under the same no-progress
+    rule, so the session that left a stray path removes or commits it instead of a person after the
     merge refused it. Judged whether or not a Part was declared: the merge refuses dirt either way. None: not judged.
 
     SEL-134 (factory filing bc29d19c): `dirt` is the reading taken before the gate and the checks ran; `read_dirt`,
@@ -2131,12 +2131,12 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
 
     SEL-124 (AD-036 ADDENDUM 25): a task carrying `**Answers:**` whose RESULT, in the session's tree, has no `## For
     <consumer>` section the merged finish could file its return from is a failure like a failing check, under the
-    same ceiling and no-progress rules (`answers_section_reading`; recorded as `answers_section`). Five answering
+    same no-progress rule (`answers_section_reading`; recorded as `answers_section`). Five answering
     sessions ended without one in two days, and each merge was then blocked `return_unfiled (merged)`.
 
     SEL-143 (AD-037-R31, factory filing a9104ae4): `merges` is `worktree.branch_merge_commits` of the session's
     tree against `main`, the merge round's own range. A non-empty one is a failure like a failing check, under the
-    same ceiling and no-progress rules, judged whether or not a Part was declared: the round's plain `git rebase`
+    same no-progress rule, judged whether or not a Part was declared: the round's plain `git rebase`
     drops a merge commit and meets the conflict it resolved again, so the session is told while it can still replay
     or squash (`merge_commit_refusal`). Recorded as `merge_commits`. None: not judged (no dispatched worktree).
 

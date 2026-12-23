@@ -343,6 +343,8 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     # AD-038-R20: the queue is evaluated; a filer may write now, before any launch.
     S._release_filing(filing)
     if inplace_claim is None and not dry_run:
+        # SEL-273 (AD-034-R18, R42): the serial pass's re-gate of work main's red blocked, at the same point.
+        S._main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg)
         # AD-034-R18: a declared gate command runs only here, outside the filing lock.
         S._record_pending(project_dir, config, driver, database, session_id, cfg)
     if inplace_claim is None:
@@ -437,6 +439,11 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         # SEL-237: the hold's trial is one launch; the rest wait for its answer, on a later pass.
         click.echo(f"usage limit: the trial is {chosen[0]['task_id'][:8]}; {len(chosen) - 1} more wait for its answer")
         chosen = chosen[:1]
+    # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
+    if not S._usage_limit_claimed(project_dir, cfg):
+        if inplace_claim is None:
+            S._record_and_push(project_dir, config, cfg)    # the premise review may have written records
+        return
     # SEL-137: before the launches, since an exclusive task's in-place launch runs its session for as long as it takes.
     S._record_outcome(project_dir, cfg, "launched", waited=S._waited(refusals))
     for n, r in enumerate(chosen):
@@ -951,6 +958,29 @@ def _emit_supervisor_lost(project_dir, session_id, cfg, r: dict, body: dict, lan
                f"{_last_line(sup_log)}", err=True)
 
 
+def merge_extra(project_dir, task_id: str, finish: dict, stem: str) -> dict:
+    """What `_merge` reads of a kept branch the pass merges itself, built here alone for its four callers (R30's landing,
+    the breaker's re-merge, the regate and R42's re-gate).
+
+    SEL-273 (REVIEW-016 F-05): `lane` is read from the task's `dispatch_launched` record (the launch `finish` answers,
+    else the task's newest). Each caller built its own dictionary and all four left it out, so a coordination-lane
+    branch re-merged by any of them skipped AD-038-R41's outside-writes check, which AD-034 ADDENDUM 38 section 4 says
+    the re-merge applies."""
+    from seldon.core.events import read_events
+    launched, answered = {}, None
+    for e in read_events(project_dir):
+        p = e.get("payload") or {}
+        if e.get("event_type") == D.EVENT_LAUNCHED and p.get("task_id") == task_id:
+            launched = p
+            if p.get("child_session_id") and p.get("child_session_id") == finish.get("child_session_id"):
+                answered = p
+    extra = {"stem": stem, "branch": finish["branch"], "source_file": finish["source_file"],
+             "worktree": finish["worktree"], "linked": finish.get("linked") or []}
+    if (answered or launched).get("lane"):
+        extra["lane"] = True
+    return extra
+
+
 def land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id: str, name: str,
               landing: dict, under_lock: bool, finish_extra: dict | None = None) -> bool:
     """Hand a dead supervisor's green branch to the merge round, under the caller's pass lease (AD-037-R30).
@@ -978,8 +1008,7 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
               "branch": landing["branch"], "base": landing["base"], "linked": landing["linked"],
               "stop_gate": landing["stop_gate"], "model_receipt": landing["model_receipt"],
               "finished_by": FINISHED_BY_PASS, **(finish_extra or {})}
-    extra = {"stem": landing["stem"], "branch": landing["branch"], "source_file": landing["source_file"],
-             "worktree": landing["worktree"], "linked": landing["linked"]}
+    extra = merge_extra(project_dir, task_id, finish, landing["stem"])
     _merge(project_dir, load_project_config(project_dir), driver, database, domain_config, session_id, cfg, finish,
            name, extra, lease_cm=nullcontext, run_record=not under_lock, pass_made=True)
     return True
@@ -4318,8 +4347,7 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
                           artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
                           authority="accepted", session_id=session_id)
         finish = {**fin, "breaker": {**breaker_record(fin.get("classifier_blocks"), reasons), "remerged": True}}
-        extra = {"stem": wt.name, "branch": fin["branch"], "source_file": fin["source_file"],
-                 "worktree": fin["worktree"], "linked": fin.get("linked") or []}
+        extra = merge_extra(project_dir, task_id, fin, wt.name)
         name = _task_name(driver, database, task_id) or wt.name
         click.echo(f"remerge: {task_id[:8]} blocked by the classifier breaker with green work; merging "
                    f"{fin['branch']} (AD-034 ADDENDUM 02)")
@@ -4485,8 +4513,7 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
                           authority="accepted", session_id=session_id)
         finish = {**fin, "regate": {"regate_id": record["regate_id"],
                                     "checks": [r["command"] for r in record["checks"]]}}
-        extra = {"stem": wt.name, "branch": branch, "source_file": fin["source_file"], "worktree": fin["worktree"],
-                 "linked": fin.get("linked") or []}
+        extra = merge_extra(project_dir, tid, fin, wt.name)
         name = _task_name(driver, database, tid) or wt.name
         click.echo(f"regate: {tid[:8]} blocked stop_gate_unpassed; its {len(record['checks'])} check(s) pass in "
                    f"{fin['worktree']}; merging {branch} (AD-034 ADDENDUM 03)")
@@ -4503,8 +4530,9 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
     Each due task gets one `dispatch_main_red_regated` record (the block it answers, the green reading, why), is walked
     `blocked -> in_progress`, and is handed to `_merge`, which rebases onto main and merges only on a gate it runs
     itself (`gate_plan.R42_FINISH_KEY`), or blocks again with a classed red. The record is written first, so a second
-    red is never redriven by this rule (factory F-027 item 2). Called as `regate` is: the pass lease held, no session
-    in flight, `run_record` False under the filing lock. Returns the records written."""
+    red is never redriven by this rule (factory F-027 item 2). Called with the pass lease held and, since SEL-273, the filing
+    lock released (`dispatch._main_red_regate`, `run_record` True): this re-merge always runs a gate. `run_record` False
+    is a caller under the lock, as `regate`'s. Returns the records written."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -4546,8 +4574,7 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
                           authority="accepted", session_id=session_id)
         finish = {**fin, GP.R42_FINISH_KEY: {"answers": record["answers"], "green": record["green"]}}
         finish.pop("regate", None)          # a kept regate's checks are not evidence for this re-gate
-        extra = {"stem": wt.name, "branch": fin["branch"], "source_file": fin["source_file"],
-                 "worktree": fin["worktree"], "linked": fin.get("linked") or []}
+        extra = merge_extra(project_dir, tid, fin, wt.name)
         name = _task_name(driver, database, tid) or wt.name
         click.echo(f"regate: {tid[:8]} blocked regate_red on main's red; {due['why']}; merging {fin['branch']}")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,

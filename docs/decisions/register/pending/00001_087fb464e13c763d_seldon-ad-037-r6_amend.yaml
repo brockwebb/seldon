@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-037-R6
+date: '2026-12-22'
+decided_by: cc:3dac52f4
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_18_spend_is_recorded_and_stops_no_session_until_the_kill_multiple_is_set.md#AD-037-R6-SEL-273
+- cc_tasks/2026-12-06_SEL-158_a_session_that_passes_its_spend_estimate_is_recorded_and_looked_at_and_is_not_stopped_only_a_runaway_is_ADDENDUM_02_monitoring_only_no_session_is_stopped_for_spend_at_any_point.md
+- cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_01_one_kill_point_at_ten_times_the_estimate_as_a_parameter_and_a_kill_launches_an_investigation.md
+reason: 'REVIEW-016 F-12: SEL-158 and SEL-170 removed the spend ceiling on the operator''s recorded words of 2026-12-06 and 2026-12-07, and the ruling was not amended to it.'
+amendment:
+  clause: (d) the hard stops the dispatcher enforces
+  text: 'SEL-273 (AD-037 ADDENDUM 18, Amendment 18.1): the dispatcher enforces a hard stop for FC-32''s toxic class and for the disk ceiling. Spend is recorded and stops no session, except past dispatch.stations.spend_kill_multiple times the larger of the task''s estimate and the measured floor; that one spend stop is off until it is set, and only the operator sets it.'
+written_by: seldon decision 0.1.0
+provisional_id: 087fb464e13c763d6f28fb8e21d1d54568df3f0f87b0cfb2a99f4b4af049f4d3

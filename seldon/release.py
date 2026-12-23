@@ -79,6 +79,8 @@ EVENT_RELEASE_ROLLED_BACK = "release_rolled_back"
 EVENT_RELEASE_REMOVED = "release_removed"
 #: SEL-161 (AD-037-R33): a consumer's own link moved (`by`: first, trial, command, config_unreadable).
 EVENT_RELEASE_PINNED = "release_pinned"
+#: SEL-273 (AD-037-R33): a promotion met a consumer's link that points at no release; it went on without it.
+EVENT_RELEASE_LINK_BROKEN = "release_link_broken"
 #: SEL-161 (AD-037-R34): a consumer's gate run on the candidate at a stated time, in a scratch checkout of its main.
 EVENT_RELEASE_TRIAL = "release_trial"
 
@@ -289,8 +291,18 @@ def _consumers(home_dir) -> Path:
 
 def consumer_release(home_dir, repo) -> Path | None:
     """The release `repo` is pinned to, or None when it has no link (it runs `current`: seldon itself, or a consumer
-    left on promotion at merge)."""
+    left on promotion at merge). Raises when the link points at no release (`readable_consumer_release` does not)."""
     return _link(_consumers(home_dir), consumer_key(repo))
+
+
+def readable_consumer_release(home_dir, repo) -> Path | None:
+    """SEL-273 (REVIEW-016 F-11): `consumer_release`, with a link to a deleted release read as no link. Such a consumer
+    runs `current` (`resolve`), and a command that moves its link replaces the broken one: read strictly, neither
+    `pin_consumer` nor `rollback_consumer` could repair it."""
+    try:
+        return consumer_release(home_dir, repo)
+    except ReleaseError:
+        return None
 
 
 def consumer_previous(home_dir, repo) -> Path | None:
@@ -298,7 +310,8 @@ def consumer_previous(home_dir, repo) -> Path | None:
 
 
 def pin_consumer(home_dir, repo, sha: str) -> dict:
-    """Point `repo`'s link at the built release `sha`, keeping the one it replaced as its previous. `{from, to}`."""
+    """Point `repo`'s link at the built release `sha`, keeping the one it replaced as its previous. `{from, to}`. A
+    link to a release that is gone is replaced and not kept (`from` None)."""
     home_dir = Path(home_dir)
     target = home_dir / sha
     if not (target / MANIFEST).is_file():
@@ -306,7 +319,7 @@ def pin_consumer(home_dir, repo, sha: str) -> dict:
     where = _consumers(home_dir)
     where.mkdir(parents=True, exist_ok=True)
     key = consumer_key(repo)
-    was = consumer_release(home_dir, repo)
+    was = readable_consumer_release(home_dir, repo)
     if was is not None and was.name == target.name:
         return {"from": was.name, "to": target.name}
     if was is not None:
@@ -317,7 +330,7 @@ def pin_consumer(home_dir, repo, sha: str) -> dict:
 
 def rollback_consumer(home_dir, repo) -> dict:
     """Point `repo`'s link back at its previous release (and its previous at what it ran). `{from, to}`."""
-    was, back = consumer_release(home_dir, repo), consumer_previous(home_dir, repo)
+    was, back = readable_consumer_release(home_dir, repo), consumer_previous(home_dir, repo)
     if back is None:
         raise ReleaseError(f"{repo} has no previous release under {_consumers(home_dir)} to roll back to")
     where, key = _consumers(home_dir), consumer_key(repo)
@@ -417,7 +430,10 @@ def newest_package_commit(checkout, branch: str) -> str | None:
 def resolve(env, home_dir, cwd=None) -> dict:
     """The release a starting process runs: `{root, sha, why, note, consumer}`. `root` None means the live checkout,
     `why` says why. `SELDON_RELEASE` naming a release that exists wins; then the link of the nearest consumer
-    repository at or above `cwd` (SEL-161, AD-037-R33; `consumer` names it); otherwise `current`."""
+    repository at or above `cwd` (SEL-161, AD-037-R33; `consumer` names it); otherwise `current`.
+
+    SEL-273: a consumer link that points at no release falls through to `current` with a `note` naming the link. It
+    raised, and `repin()` then ran the consumer on the live, unpromoted checkout while `current` was good."""
     named = env.get(RELEASE_ENV)
     if named == LIVE:
         return {"root": None, "sha": None, "why": f"{RELEASE_ENV}={LIVE}", "note": None, "consumer": None}
@@ -427,7 +443,11 @@ def resolve(env, home_dir, cwd=None) -> dict:
         if (root / MANIFEST).is_file():
             return {"root": root, "sha": named, "why": None, "note": None, "consumer": None}
         note = f"{RELEASE_ENV}={named} names no release under {home_dir}"
-    repo, root = _consumer_for(home_dir, cwd)
+    try:
+        repo, root = _consumer_for(home_dir, cwd)
+    except ReleaseError as exc:
+        repo, root = None, None
+        note = "; ".join(n for n in (note, f"the consumer link {exc}") if n)
     if root is not None:
         return {"root": root, "sha": root.name, "why": None, "note": note, "consumer": str(repo)}
     root = current(home_dir)

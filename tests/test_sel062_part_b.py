@@ -31,6 +31,7 @@ from seldon.core import gate_plan as GP
 from seldon.core import lane as LN
 from seldon.core.artifacts import transition_task
 from seldon.core.events import append_event, make_event
+from tests.dispatch_scaffold import make_project
 from tests.test_dispatch_stuck_and_journal import (  # noqa: F401  (fixtures)
     NEO4J_DB, _events, _notifications, _register, _run, domain_config, project)
 
@@ -188,17 +189,20 @@ def test_part_b_no_scheduled_gate_starts_while_a_lane_session_is_in_flight(proje
 # ============================================================================ F-12: maybe_run never raises
 
 def test_part_b_maybe_run_records_an_unexpected_error_and_does_not_raise(tmp_path, monkeypatch, capsys):
-    (tmp_path / "seldon_events.jsonl").write_text("", encoding="utf-8")
+    # SEL-273 (REVIEW-016 F-08): the failure is also counted in the stuck streak, whose file sits beside the lease, so
+    # the config is a loaded one, not a dictionary of the two keys the run reads.
+    p = make_project(tmp_path)
+    cfg = {**D.load_dispatch_config(p), "gate_command": "true"}
     monkeypatch.setattr(GP, "declared", lambda g: True)
     monkeypatch.setattr(GP, "scheduled_due", lambda events, g, idle: "due: test")
 
     def boom(*a, **k):
         raise OSError("disk full")
     monkeypatch.setattr(GATE, "run_scheduled", boom)
-    out = GATE.maybe_run(tmp_path, {"gates": {"slices": []}, "gate_command": "true"}, idle=True, session_id="s")
+    out = GATE.maybe_run(p, cfg, idle=True, session_id="s")
     assert out is None
     assert "disk full" in capsys.readouterr().err
-    (ev,) = [e for e in EV.read_events(tmp_path) if e["event_type"] == GATE.EVENT_SCHEDULED_ERROR]
+    (ev,) = [e for e in EV.read_events(p) if e["event_type"] == GATE.EVENT_SCHEDULED_ERROR]
     assert "OSError: disk full" in ev["payload"]["error"] and ev["payload"]["why"] == "due: test"
 
 

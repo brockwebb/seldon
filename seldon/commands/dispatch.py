@@ -827,17 +827,16 @@ def _breaker_and_stale(project_dir, config, driver, database, domain_config, ses
     """DISP-002 (AD-034 ADDENDUM 02), run by a pass with no session in flight: merge each task blocked by the
     classifier breaker whose work was green (`remerge_breaker_green`), then remove each kept worktree that holds
     nothing (`sweep_stale_kept`). A failure of either is reported, not raised, as `_auto_redrive`'s is: the pass that
-    launches the queue must not die on a housekeeping step, and the next pass tries again."""
+    launches the queue must not die on a housekeeping step, and the next pass tries again.
+
+    It runs under the filing lock. R42's re-gate, which always runs the project's gate, is not here but in
+    `_main_red_regate`, after the lock is released (SEL-273)."""
     from seldon.commands import dispatch_worktree as W
     for step, call in (("remerge", lambda: W.remerge_breaker_green(project_dir, config, driver, database,
                                                                     domain_config, session_id, cfg)),
                        # DISP-003R (AD-034 ADDENDUM 03): kept work blocked `stop_gate_unpassed` is re-gated in place.
                        ("regate", lambda: W.regate(project_dir, config, driver, database, domain_config,
                                                    session_id, cfg)),
-                       # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): kept work blocked `regate_red` on a red
-                       # that was main's is re-gated once main is green.
-                       ("main_red_regate", lambda: W.regate_main_red(project_dir, config, driver, database,
-                                                                     domain_config, session_id, cfg)),
                        # SEL-114 (AD-037-R30): a dead supervisor's green work its stale path left on the gate record.
                        ("supervisor_lost", lambda: W.land_lost_pending(project_dir, config, driver, database,
                                                                        domain_config, session_id, cfg)),
@@ -849,6 +848,26 @@ def _breaker_and_stale(project_dir, config, driver, database, domain_config, ses
             raise
         except Exception as exc:                                        # noqa: BLE001
             click.echo(f"{step}: NOT done: {type(exc).__name__}: {exc}", err=True)
+
+
+def _main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
+    """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate kept work blocked `regate_red` on a red that was main's,
+    once main is green (`dispatch_worktree.regate_main_red`).
+
+    SEL-273 (REVIEW-016 F-06, AD-034-R18): both passes call it after `_release_filing`, before `_record_pending`. An R42
+    re-merge always runs a gate (old evidence is never used for it), a gate may take two hours, and a filer waits two
+    minutes; run in `_breaker_and_stale`, under the lock, it timed every filing out for the length of the gate. With
+    the lock released the round may also run a declared gate record itself (`run_record`). Its lines are committed now,
+    as `_record_pending`'s are, so the launch below starts clean. Reported, not raised, as `_breaker_and_stale` is,
+    except `OwnCodeMerged`, which ends the pass (AD-037-R29)."""
+    from seldon.commands import dispatch_worktree as W
+    try:
+        if W.regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg, run_record=True):
+            _record_own_lines(project_dir, config, cfg)
+    except OwnCodeMerged:
+        raise
+    except Exception as exc:                                            # noqa: BLE001
+        click.echo(f"main_red_regate: NOT done: {type(exc).__name__}: {exc}", err=True)
 
 
 def _record_pending(project_dir, config, driver, database, session_id, cfg) -> None:
@@ -2590,6 +2609,8 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # AD-038-R20: the queue is evaluated; a filer may write now. Nothing below reads the tree for candidacy.
     _release_filing(filing)
     if claim is None and not dry_run:
+        # SEL-273 (AD-034-R18, R42): the re-gate of work main's red blocked, outside the filing lock.
+        _main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg)
         # AD-034-R18: a declared gate command runs only here, outside the filing lock.
         _record_pending(project_dir, config, driver, database, session_id, cfg)
     if claim is None:
@@ -2683,6 +2704,10 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
                                "criteria": chosen["criteria"],
                                "premises": chosen["premises"]}, indent=1, default=str))
         return
+    # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
+    if not _usage_limit_claimed(project_dir, cfg):
+        _record_and_push(project_dir, config, cfg)          # the premise review may have written records
+        return
     # SEL-137: before the launch, which runs an in-place session for as long as it takes.
     _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
     if chosen.get("lane"):
@@ -2741,6 +2766,8 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
     if not reviewed:
         click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: every eligible build has a false premise")
         _record_and_push(project_dir, config, cfg)
+        return None
+    if not _usage_limit_claimed(project_dir, cfg):
         return None
     click.echo(f"lane: launching {reviewed[0]['task_id'][:8]} in place beside {lane_task['task_id'][:8]} "
                f"(AD-038-R40, SEL-217)")
@@ -4717,15 +4744,33 @@ def _usage_limit_holds(project_dir, cfg, dry_run) -> dict | None:
     could stop dispatch for good.
 
     SEL-237 (AD-038 ADDENDUM 28): once every `refresh.usage_limit_trial_every_s` the hold lets this pass's first launch
-    through as its trial (:func:`_usage_limit_gate`); then this returns None and the pass launches as it would."""
+    through as its trial (:func:`_usage_limit_gate`); then this returns None and the pass goes on to its other gates,
+    and claims the trial just before it launches (:func:`_usage_limit_claimed`, SEL-273)."""
     return _usage_limit_gate(project_dir, cfg, dry_run)["held"]
 
 
 def _usage_limit_gate(project_dir, cfg, dry_run) -> dict:
-    """SEL-237: ``{held, trial}``: the record that holds this pass, or None; and whether this pass's first launch is
-    the hold's trial (claimed for this repository under the record's lock, so it is the one trial on the machine this
-    interval; a dry run claims nothing). An interval that cannot be read holds with no trial and says so, as before
-    SEL-237: the trial is a release of R54's hold, never a default."""
+    """SEL-237: ``{held, trial}``: the record that holds this pass, or None; and whether this pass's first launch would
+    be the hold's trial. An interval that cannot be read holds with no trial and says so, as before SEL-237: the trial
+    is a release of R54's hold, never a default.
+
+    SEL-273 (REVIEW-016 F-07): this only reads. It claimed the trial, and a repository whose launch gates or premises
+    then refused used the machine's one trial each interval and launched nothing, so a stale limit held every
+    repository past the bound AD-038-R56 states. The claim is :func:`_usage_limit_claimed`, at the launch."""
+    return _usage_limit_read(project_dir, cfg, dry_run, claim=False)
+
+
+def _usage_limit_claimed(project_dir, cfg) -> bool:
+    """SEL-273 (AD-038-R56): may this pass launch now? The hold is read again and, when its trial is due, claimed for
+    this repository, in one step under the record's lock (check-then-act in one locked step, MITRE CWE-367): the last
+    thing each launching path does before its launch. False when the hold now stands, because another repository took
+    the trial or a limit was refused since this pass's gate: the pass launches nothing, and says and records it as the
+    gate does. A record that cannot be read holds nothing, as at the gate."""
+    return _usage_limit_read(project_dir, cfg, dry_run=False, claim=True)["held"] is None
+
+
+def _usage_limit_read(project_dir, cfg, dry_run, claim: bool) -> dict:
+    """One reading of the hold for :func:`_usage_limit_gate` (`claim` False) and :func:`_usage_limit_claimed`."""
     from seldon.core import usage_limit as UL
     project = _trial_project(project_dir)
     try:
@@ -4734,7 +4779,7 @@ def _usage_limit_gate(project_dir, cfg, dry_run) -> dict:
         every = None
         click.echo(f"usage limit: no trial ({exc})", err=True)
     try:
-        got = (UL.hold(project=project, every_s=every, claim=not dry_run) if every
+        got = (UL.hold(project=project, every_s=every, claim=claim) if every
                else _no_trial(UL.in_force()))
     except UL.UsageLimitError as exc:
         click.echo(f"usage limit: the machine's record could not be read ({exc}); launches are not held", err=True)
@@ -4746,6 +4791,8 @@ def _usage_limit_gate(project_dir, cfg, dry_run) -> dict:
     head = (f"usage limit: {held.get('rate_limit_type')} refused until {held.get('resets_at')} (read by "
             f"{Path(str(src.get('project') or '?')).name} {str(src.get('task_id') or '')[:8]})")
     if got["trial"]:
+        if claim:
+            return {"held": None, "trial": True}                        # said at the gate
         click.echo(f"{head}; this pass's first launch is the hold's trial {int(held.get('trials') or 0) + 1} "
                    f"(AD-038 ADDENDUM 28): served, it retires the record; refused, the hold stands")
         return {"held": None, "trial": True}
@@ -4838,8 +4885,9 @@ def _scheduled_hold_gate(project_dir, config, session_id, cfg, dry_run) -> bool:
     flight. While `dispatch_gate.launch_hold` holds, this pass launches nothing new: the lanes empty, and the first pass
     with none in flight starts the run (`dispatch_gate.maybe_run`, earlier in the pass). The reason is printed on every
     held pass and recorded as one `dispatch_refused` per episode (the same recorded table, no scheduled run since the
-    last such record), as `_project_premise_gate` records its own. No alarm and no Issue: the hold ends by itself when
-    the run is made, red or green, and the run's own records (`gate_run`, `gate_reach_recorded`) say how it went."""
+    last such record), as `_project_premise_gate` records its own. No alarm and no Issue here: the hold ends by itself
+    when the run is made, red or green, and the run's own records (`gate_run`, `gate_reach_recorded`) say how it went.
+    A run that cannot be made rings from `dispatch_gate.maybe_run`'s streak (SEL-273)."""
     from seldon.commands import dispatch_gate as GATE
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events

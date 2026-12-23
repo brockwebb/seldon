@@ -1,0 +1,17 @@
+event: amend
+id: seldon:AD-037-R11
+date: '2026-12-22'
+decided_by: cc:3dac52f4
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_18_spend_is_recorded_and_stops_no_session_until_the_kill_multiple_is_set.md#AD-037-R11-SEL-273
+- cc_tasks/2026-12-06_SEL-158_a_session_that_passes_its_spend_estimate_is_recorded_and_looked_at_and_is_not_stopped_only_a_runaway_is_ADDENDUM_02_monitoring_only_no_session_is_stopped_for_spend_at_any_point.md
+- cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_01_one_kill_point_at_ten_times_the_estimate_as_a_parameter_and_a_kill_launches_an_investigation.md
+reason: 'REVIEW-016 F-12: the code has written a record and no stop at this point since SEL-158; the ruling still named a ceiling.'
+amendment:
+  clause: What the estimate, the floor and spend_ceiling_factor set
+  text: 'SEL-273 (AD-037 ADDENDUM 18, Amendment 18.2): max(estimate, floor) x spend_ceiling_factor is the look point, not a ceiling; the first time a session passes it one spend_estimate_passed record is written with the binding term and the floor, and the session runs on. The same base is the kill point''s when spend_kill_multiple is set.'
+changes:
+  statement: The point at which a dispatched session's spend is looked at shall be the larger of the task's estimate and the measured floor, multiplied by spend_ceiling_factor, where the floor is the median token reading at the first inspection over the repository's last floor_launches finished launches; passing it shall write one record naming the binding term and the floor and shall stop nothing.
+written_by: seldon decision 0.1.0
+provisional_id: a2fa94706c8edab46abf6880e8834b1582496fcbefc85a88b97cba464cfab3f6

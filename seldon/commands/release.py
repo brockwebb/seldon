@@ -242,13 +242,24 @@ def gated(repo: Path) -> bool:
 def pin_newcomers(checkout, home_dir, repos: dict, was, record) -> set:
     """The names of every registered repository with a consumer link after this call. A gated repository (not
     seldon's own checkout) with no link yet is pinned to `was`, the release it runs now, with one `release_pinned`
-    (`by: first`); with no release promoted yet (`was` None) nothing is pinned, and the first promotion reaches all."""
+    (`by: first`); with no release promoted yet (`was` None) nothing is pinned, and the first promotion reaches all.
+
+    SEL-273 (REVIEW-016 F-11): a link that points at no release is recorded (`release_link_broken`) and passed over.
+    That repository runs `current`, so it is not in the returned set, and this promotion is smoked in it. It raised,
+    and one broken link held every later promotion for everyone. The link is left for `seldon release promote <sha>
+    --repository <name>` or `rollback --repository <name>`: which release it should run is not this pass's to say."""
     own = Path(checkout).resolve()
     out = set()
     for name, repo in sorted(repos.items()):
         if Path(repo).resolve() == own:
             continue
-        if REL.consumer_release(home_dir, repo) is not None:
+        try:
+            linked = REL.consumer_release(home_dir, repo) is not None
+        except REL.ReleaseError as exc:
+            record(REL.EVENT_RELEASE_LINK_BROKEN, {"repository": name, "path": str(Path(repo).resolve()),
+                                                   "error": _said(exc)})
+            continue
+        if linked:
             out.add(name)
             continue
         if was is None or not Path(repo).is_dir() or not gated(repo):
@@ -264,7 +275,7 @@ def follow_current(home_dir, repo, record, why: str) -> dict | None:
     """SEL-161 (AD-037-R35): a pinned consumer whose own `seldon.yaml` its release cannot read (AD-037-R32's other
     side) moves to `current`: its main already asks for a newer seldon, and every pass it stays refuses. `{from, to}`
     and one `release_pinned` (`by: config_unreadable`), or None when it has no link or already runs `current`."""
-    pinned, cur = REL.consumer_release(home_dir, repo), REL.current(home_dir)
+    pinned, cur = REL.readable_consumer_release(home_dir, repo), REL.current(home_dir)
     if pinned is None or cur is None or pinned.name == cur.name:
         return None
     moved = REL.pin_consumer(home_dir, repo, cur.name)
@@ -344,7 +355,7 @@ def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: date
     next pass tries again; any other failure is recorded as outcome `error` for the slot, and notified."""
     from seldon.commands import dispatch_gate as GATE
     project_dir, home_dir = Path(project_dir).resolve(), Path(home_dir)
-    pinned = REL.consumer_release(home_dir, project_dir)
+    pinned = REL.readable_consumer_release(home_dir, project_dir)     # a broken link runs `current` already (SEL-273)
     if pinned is None:
         return None
     cand = REL.current(home_dir)
@@ -506,18 +517,22 @@ def release_status(checkout, branch, as_json):
     held = [e["payload"] for e in read_events(checkout) if e.get("event_type") == REL.EVENT_RELEASE_HELD]
     newest = REL.newest_package_commit(checkout, branch)
     held_now = [h for h in held if h.get("sha") == newest and (cur is None or cur.name != newest)]
-    repos, pinned = {}, {}
+    repos, pinned, broken = {}, {}, {}
     try:
         for name, repo in registered_repositories(checkout).items():
             repos[name] = _leases(repo) if _dispatches(repo) else []
-            link = REL.consumer_release(home_dir, repo)
+            try:
+                link = REL.consumer_release(home_dir, repo)
+            except REL.ReleaseError as exc:
+                broken[name] = str(exc)                 # SEL-273: said on its own line; the others are still shown
+                continue
             if link is not None:
                 pinned[name] = link.name
     except REL.ReleaseError as exc:
         repos = {"error": str(exc)}
     out = {"home": str(home_dir), "current": cur.name if cur else None, "previous": prev.name if prev else None,
            "newest_package_commit": newest, "held": held_now[-1] if held_now else None, "repositories": repos,
-           "pinned": pinned, "running": REL.running()}
+           "pinned": pinned, "broken_links": broken, "running": REL.running()}
     if as_json:
         click.echo(json.dumps(out, indent=1, default=str))
         return
@@ -533,6 +548,10 @@ def release_status(checkout, branch, as_json):
         return
     for name in sorted(repos):
         # SEL-161 (AD-037-R33): a pinned repository runs its own link; the rest follow `current` at every promotion.
+        if name in broken:
+            click.echo(f"  {name}: LINK BROKEN: {broken[name]}; it runs current. Repair it with `seldon release promote "
+                       f"<sha> --repository {name}`")
+            continue
         click.echo(f"  {name}: " + (f"pinned to {pinned[name]}" if name in pinned
                                     else "follows current (promoted at each seldon merge)"))
     for name, leases in sorted(repos.items()):

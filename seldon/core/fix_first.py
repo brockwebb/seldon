@@ -105,6 +105,11 @@ def read_register(path: Path | None) -> dict:
     is an expedite, not a gate, so a pass goes on and every claim it would have admitted is recorded as unreadable.
     `path` None is no register configured.
 
+    SEL-273 (REVIEW-016 F-10): a register of any other shape than the one read here is unreadable too: the whole body
+    is parsed once into typed entries (`_classes`; King 2019, Parse, don't validate) before anything is offered, so a
+    wrong one offers no key at all. The entries were built outside the `try`, and one null in another repository's
+    file stopped every pass here.
+
     SEL-213 (AD-034 ADDENDUM 36): `classes` is every failure class once, `{id, keys, instances, in_place}`, for the
     recurring-class hold's window: each instance's `{repo, code, at}` (factory's `instance_list`, `at` ISO UTC) and
     `cause.in_place`, when the cause's fix took effect. Candidate groups are left out here too (FAC-272)."""
@@ -113,23 +118,44 @@ def read_register(path: Path | None) -> dict:
         return out
     try:
         body = json.loads(Path(path).read_text(encoding="utf-8"))
-        classes = body["classes"]
+        classes = _classes(_shaped(body, dict, "the register")["classes"])
     except (OSError, ValueError, KeyError, TypeError) as exc:
         out["error"] = f"{path}: {type(exc).__name__}: {exc}"
         return out
     out["generated"] = body.get("generated")
     for c in classes:
-        if not isinstance(c, dict) or c.get("candidate"):
-            continue     # FAC-272: a candidate group is not a failure class; the lookup offers no key from it.
-        entry = {"id": c.get("id"), "tasks": int(c.get("instance_tasks") or 0)}
-        keys = [k for k in [c.get("id"), *(c.get("keys") or [])] if isinstance(k, str) and k]
-        for k in keys:
+        entry = {"id": c["id"], "tasks": c.pop("tasks")}
+        for k in c["keys"]:
             out["keys"].setdefault(k, entry)
-        cause = c.get("cause") if isinstance(c.get("cause"), dict) else {}
-        out["classes"].append({
-            "id": c.get("id"), "keys": list(dict.fromkeys(keys)), "in_place": cause.get("in_place"),
-            "instances": [{"repo": i.get("repo"), "code": i.get("code"), "at": i.get("at")}
-                          for i in c.get("instance_list") or [] if isinstance(i, dict) and i.get("at")]})
+        out["classes"].append(c)
+    return out
+
+
+def _shaped(value, kind: type, what: str):
+    """`value` when it is a `kind`, else a TypeError naming `what`. A bool is not a count."""
+    if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+        raise TypeError(f"{what} is {type(value).__name__}, not {kind.__name__}")
+    return value
+
+
+def _classes(value) -> list:
+    """The register's failure classes as `{id, keys, tasks, in_place, instances}`, candidate groups left out (FAC-272).
+    Raises TypeError on any other shape. A field that is absent or null is empty; `classes` itself is not optional."""
+    out = []
+    for n, c in enumerate(_shaped(value, list, "classes")):
+        at = f"classes[{n}]"
+        if _shaped(c, dict, at).get("candidate"):
+            continue     # FAC-272: a candidate group is not a failure class; the lookup offers no key from it.
+
+        def field(name: str, kind: type, empty):
+            got = c.get(name)
+            return empty if got is None else _shaped(got, kind, f"{at}.{name}")
+        cid = _shaped(c.get("id"), str, f"{at}.id")
+        keys = [_shaped(k, str, f"{at}.keys[]") for k in field("keys", list, [])]
+        instances = [_shaped(i, dict, f"{at}.instance_list[]") for i in field("instance_list", list, [])]
+        out.append({"id": cid, "keys": [k for k in dict.fromkeys([cid, *keys]) if k],
+                    "tasks": field("instance_tasks", int, 0), "in_place": field("cause", dict, {}).get("in_place"),
+                    "instances": [{k: i.get(k) for k in ("repo", "code", "at")} for i in instances if i.get("at")]})
     return out
 
 

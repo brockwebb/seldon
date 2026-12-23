@@ -561,9 +561,10 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
         # from the checkout or a bug in the run used to crash every pass that found the schedule due.
         err = f"{type(exc).__name__}: {exc}"
         click.echo(f"scheduled gate: FAILED to run ({why}): {err}", err=True)
-        from seldon.core.events import append_event, make_event
-        append_event(project_dir, make_event(EVENT_SCHEDULED_ERROR, ACTOR, "accepted",
-                                             {"why": why, "error": err[:500]}, session_id=session_id))
+        # SEL-273 (REVIEW-016 F-08): counted as the refusal above is. While the reach table is stale every new launch is
+        # held until this run is made (`launch_hold`), so a run that keeps failing is a standing condition. The type
+        # is the episode's identity: a message can carry a temporary path or a time that differs on every try.
+        _refused_streak(project_dir, cfg, session_id, why, err, identity=type(exc).__name__, refused=False)
         return None
     from seldon.commands import dispatch as S
     S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
@@ -587,20 +588,25 @@ def launch_hold(project_dir: Path, cfg: dict) -> dict | None:
                                      "untrusted": reach.get("untrusted")}
 
 
-def _refused_streak(project_dir: Path, cfg: dict, session_id: str | None, why: str, error: str) -> None:
+def _refused_streak(project_dir: Path, cfg: dict, session_id: str | None, why: str, error: str, *,
+                    identity: str | None = None, refused: bool = True) -> None:
     """SEL-070 (REVIEW-002 F-06): a scheduled run the configuration refuses is a standing condition of the project. One
     leftover `.seldon/gate_main` with no ownership marker stops every scheduled run, and with stderr alone nothing
     told a person, while R41 completions failed for want of a full gate far from the cause. One `gate_scheduled_error`
     (`refused: true`) per episode of the same error, and one pass of the stuck streak per pass, so it rings once at its
-    threshold (`_standing_streak`, as `api_key_present` and `lease_held` do)."""
+    threshold (`_standing_streak`, as `api_key_present` and `lease_held` do).
+
+    SEL-273: also a run that was tried and raised (`refused` False, no `refused` on its record). `identity` is what
+    makes two passes one episode, the error's own text when it is not given."""
     from seldon.commands import dispatch as S
     from seldon.core.events import append_event, make_event
+    identity = identity or error
     key = D.standing_key(REFUSED_SCHEDULED_CHECKOUT)
-    if (D.read_stuck_state(project_dir, cfg).get(key) or {}).get("identity") != error:
+    if (D.read_stuck_state(project_dir, cfg).get(key) or {}).get("identity") != identity:
         append_event(project_dir, make_event(EVENT_SCHEDULED_ERROR, ACTOR, "accepted",
-                                             {"why": why, "error": error[:500], "refused": True},
+                                             {"why": why, "error": error[:500], **({"refused": True} if refused else {})},
                                              session_id=session_id))
-    S._standing_streak(project_dir, session_id, cfg, REFUSED_SCHEDULED_CHECKOUT, identity=error,
+    S._standing_streak(project_dir, session_id, cfg, REFUSED_SCHEDULED_CHECKOUT, identity=identity,
                        detail={"error": error[:500]},
                        remedy=f"the scheduled full gate cannot start: {error[:300]}. Until it runs, R41 completions "
                               f"lack a full gate of main (AD-034-R38)")

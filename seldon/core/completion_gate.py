@@ -123,6 +123,11 @@ def branch_on_main(primary: Path, main: str, branch: str) -> tuple:
 #: or rename detection, so neither side's text depends on a user's git config, and both sides are printed alike.
 PATCH_LOG_ARGS = ("log", "-p", "--no-merges", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
                   "--src-prefix=a/", "--dst-prefix=b/", "--format=commit %H")
+#: SEL-273 (REVIEW-016 F-09): how a patch is decoded and handed back to git. A patch holds the bytes of the files it
+#: changes, and a repository may hold text that is not UTF-8: read strictly, one Latin-1 file raised out of
+#: `branch_on_main`, which promises a reason. A byte that is not UTF-8 is carried through as itself, so two patches
+#: that differ in one still differ.
+PATCH_TEXT = {"encoding": "utf-8", "errors": "surrogateescape"}
 _HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$")
 
 
@@ -185,7 +190,7 @@ def _patch_ids(primary: Path, patches: dict) -> tuple[dict, str | None]:
     """`({sha: patch id}, why)`: `git patch-id --stable` over `{sha: patch}`; a patch with no diff gets no id."""
     text = "".join(f"commit {sha}\n{body}" for sha, body in patches.items())
     out = subprocess.run(["git", "-C", str(primary), "patch-id", "--stable"], input=text, capture_output=True,
-                         text=True)
+                         **PATCH_TEXT)
     if out.returncode != 0:
         return {}, f"`git patch-id` failed: {(out.stderr or '').strip()[-200:]}"
     ids = {}
@@ -220,7 +225,7 @@ def reconciled_patch_on_main(primary: Path, main: str, branch: str, unmerged: li
     marker = f"diff --git a/{store_rel} b/{store_rel}\n"
 
     shown = subprocess.run(["git", "-C", str(primary), *PATCH_LOG_ARGS, "--no-walk", *unmerged],
-                           capture_output=True, text=True)
+                           capture_output=True, **PATCH_TEXT)
     if shown.returncode != 0:
         return unmerged, f"`git log -p` of {branch}'s commits failed: {(shown.stderr or '').strip()[-200:]}"
     if marker not in shown.stdout:
@@ -251,7 +256,7 @@ def reconciled_patch_on_main(primary: Path, main: str, branch: str, unmerged: li
         shas = cand.stdout.split()
         if shas:
             theirs = subprocess.run(["git", "-C", str(primary), *PATCH_LOG_ARGS, "--no-walk", "--stdin"],
-                                    input="\n".join(shas) + "\n", capture_output=True, text=True)
+                                    input="\n".join(shas) + "\n", capture_output=True, **PATCH_TEXT)
             if theirs.returncode != 0:
                 return unmerged, f"`git log -p` of {main}'s commits failed: {(theirs.stderr or '').strip()[-200:]}"
             main_ids, why = _patch_ids(primary, {sha: without_lines(body, store_rel, drop)[0]

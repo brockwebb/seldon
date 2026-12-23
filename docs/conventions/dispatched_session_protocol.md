@@ -50,8 +50,9 @@ huddle (QC-002 Part A, the first one recorded).
   this project's environment names (`dispatch.stations.environment_ref`, else `decisions.repositories`). From SQ-015's
   kit pass, where seldon's MODEL-003 merged under a running squiddy session.
 - **Stops** (`session_stop`): a failed check at a milestone or first article (`line`), the operator's
-  `seldon dispatch stop <task>` (`andon`), and the dispatcher's own spend or disk ceiling, or an operator's `--hard`
-  for FC-32's toxic tier (`hard`). Nothing is killed by hand. A hard stop not answered by `andon_halted` within
+  `seldon dispatch stop <task>` (`andon`), and the dispatcher's own disk ceiling, or an operator's `--hard` for FC-32's
+  toxic tier (`hard`). Spend is recorded and stops no session: the one spend stop, `spend_kill_multiple`, is off until
+  it is set (AD-037 ADDENDUM 18). Nothing is killed by hand. A hard stop not answered by `andon_halted` within
   `reap_after_intervals` poll intervals is reaped by the lease holder (`andon_reaped`).
 - **Milestones** (`milestone`, AD-037-R36, SEL-204): a Part's CPI earns every Part whose `part_complete` carries a
   token count no higher than its own, so Parts recorded together get one reading. The dispatcher takes the reading
@@ -71,9 +72,9 @@ huddle (QC-002 Part A, the first one recorded).
   on green and completes the task (AD-034-R5, R6). An unmerged task keeps its worktree and branch
   (`worktree_kept`); a merged one's worktree is removed by the sweep and its branch kept.
 - **The Stop hook.** `seldon dispatch stop-gate`, installed per launch, runs the declared Parts' checks in the
-  session's tree when it tries to end. While one fails and the session is under its token ceiling (the `**Spend:**`
-  estimate times `spend_ceiling_factor`), the end is refused and the failing commands come back as the next
-  instruction. At the ceiling the session may end and a hard stop is written. The milestone station runs no check of
+  session's tree when it tries to end. While one fails, the end is refused and the failing commands come back as the next
+  instruction. A round whose checks fail exactly as the round before did may end (`no_progress`), and its branch is not
+  merged. No token count ends it. The milestone station runs no check of
   its own, so a failed check is a defect on the record, not a line stop.
 - **Auto mode** (seldon). Sessions run with `--permission-mode auto`. Each classifier block is a `classifier_block`
   record (the `PermissionDenied` hook). The CLI's breaker (3 consecutive or 20 total) aborts the session, and the

@@ -124,8 +124,9 @@ What ships, as of the code in this repository (`seldon go` lists every command a
   one path for a Desktop session's governed writes.
 - **The standing dispatcher.** `seldon dispatch` runs under launchd. It reconciles the system's own uncommitted
   writes, judges each registered task against its candidacy criteria, and launches it headless in its own git
-  worktree. It runs the project's gate, merges on green and completes the task. It also runs the stations: spend
-  ceilings, Part checks, the stop gate and the session guard. Parallel dispatch is built, but every project holds
+  worktree. It runs the project's gate, merges on green and completes the task. It also runs the stations: Part
+  checks, the stop gate and the session guard. Spend is recorded and stops no session: the one spend stop,
+  `dispatch.stations.spend_kill_multiple`, is off until it is set. Parallel dispatch is built, but every project holds
   `max_parallel: 1` until AD-037-R9's conditions are met. A coordination lane for small tasks is opt-in (factory
   uses it).
 - **Consumers.** `seldon project new` makes a consumer project in one command. squiddy, factory, hazbrief-mcp,

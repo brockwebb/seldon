@@ -354,7 +354,11 @@ def hold(path: Path | None = None, *, project: str, every_s: int, at: datetime |
 
     Otherwise ``{record, trial, next_trial_at}``. ``trial`` is True when the trial is due (:func:`next_trial_at`); with
     ``claim`` the trial is then claimed for `project` (``record.trial``, ``last_trial_at``) under the lock, so a
-    second dispatcher finding it due in the same second reads it claimed and holds. A dry run passes ``claim=False``.
+    second dispatcher finding it due in the same second reads it claimed and holds.
+
+    SEL-273 (REVIEW-016 F-07): a pass asks twice. At its gate it only reads (``claim=False``, as a dry run does): its
+    other gates and the premise review come after and may refuse every launch, and a trial claimed there and never
+    launched held every repository for another interval. It claims as the last step before a launch.
 
     Raises:
         UsageLimitError: the record cannot be read.

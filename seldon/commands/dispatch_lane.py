@@ -116,6 +116,9 @@ def launch_beside(project_dir, config, driver, database, domain_config, session_
             return {"launched": None, "why": "environment_in_flight"}
         if not reviewed:
             return {"launched": None, "why": "every eligible lane task has a false premise"}
+        if not S._usage_limit_claimed(project_dir, cfg):
+            # SEL-273 (AD-038-R56): the hold's trial went to another repository since the look's gate read it due.
+            return {"launched": None, "why": S.USAGE_LIMIT_DETAIL}
         row = reviewed[0]
         click.echo(f"lane: launching {row['task_id'][:8]} beside {str(holder_task)[:8]} (AD-038-R40)")
         launch(project_dir, config, driver, database, domain_config, session_id, cfg, row)
