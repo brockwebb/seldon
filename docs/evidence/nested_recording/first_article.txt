@@ -1,0 +1,8 @@
+# test_dispatch_first_article.py::test_plant_a_first_article_pass_continues_the_loop, run alone in a cold process,
+# by the inspector's head start (inspect_after_s; the committed value is 0.3). Poll 2 s, four runs at once.
+head start 0.3 s: 1 failed in 8.53s; events when inspected: EVENTS_AT_INSPECT ['dispatch_launched']
+head start 1 s: 1 failed in 8.81s; events when inspected: EVENTS_AT_INSPECT ['dispatch_launched']
+head start 2 s: 1 passed in 4.48s; events when inspected: 
+head start 5 s: 1 passed in 6.57s; events when inspected: 
+# Recorded with a 5 s head start: 5 passed, 227 (file, function) pairs, the same 227 as the failing row.
+# Plain runs in this worktree (no recorder): fails alone; under random order the file's first test failed instead.

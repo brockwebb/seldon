@@ -1,0 +1,32 @@
+# SEL-277 step 1: one unit recorded in a scratch clone of 9f6f123f, before the fix.
+# The hook in the RECORDER's copy also wrote sys.orig_argv and the cwd, so the line names its process.
+# record_units.sh /tmp/s277/instr /tmp/s277/tree /tmp/s277/out_instr tests/test_sel267_...
+
+(five-unit run) 2026-12-23T01:58:58 reach record: start: 5 units, 0 already done, 5 to run; commit 9f6f123f59 recorder 82ac04201892 workers 5
+(five-unit run) 2026-12-23T02:02:34 reach record: retry: 5 unit(s) failed or errored, run again: ['tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py', 'tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py', 'tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py', 'tests/test_sel274_a_gate_counts_only_what_ran.py', 'tests/test_dispatch_first_article.py']
+(five-unit run) 2026-12-23T02:06:04 reach record: end: 10 run this time in 426 s, failures 4, ceiling no
+(five-unit run) EXIT 0
+
+== no_coverage lines in the OUTER unit's reads.jsonl (last attempt): both are coverage_probe's own process
+{"argv": ["/opt/anaconda3/bin/python", "-c", "import coverage; print(coverage.__version__)"], "cwd": "/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-wdvibbxx/basetemp/test_an_interpreter_without_co0/proj", "k": "no_coverage", "p": "/opt/anaconda3/bin/python"}
+{"argv": ["/opt/anaconda3/bin/python", "-c", "import coverage; print(coverage.__version__)"], "cwd": "/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-wdvibbxx/basetemp/test_the_scheduled_run_under_a0/proj/.seldon/gate_main", "k": "no_coverage", "p": "/opt/anaconda3/bin/python"}
+
+== hook_error lines in test_sel274's reads.jsonl: coverage_probe under a stand-in coverage package
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+{"k": "hook_error", "p": "coverage: AttributeError"}
+
+== rows, uninstrumented recorder at 9f6f123f
+| unit | exit | tests | error | hook_errors | no_coverage | unmeasured | processes | (file, function) pairs | s |
+|---|---:|---|---|---:|---|---|---:|---:|---:|
+| `tests/test_dispatch_first_article.py` | 1 | 1 failed, 4 passed in 5.95s | None | 0 | [] | None | 4 | 227 | 10.0 |
+| `tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py` | 1 | 8 failed, 10 passed in 205.76s (0:03:25) | None | 0 | [] | None | 69 | 232 | 209.8 |
+| `tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py` | 1 | 3 failed, 3 passed in 88.57s (0:01:28) | None | 0 | ['/opt/anaconda3/bin/python'] | None | 28 | 214 | 92.5 |
+| `tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py` | 1 | 5 failed in 122.20s (0:02:02) | None | 0 | [] | None | 43 | 210 | 126.1 |
+| `tests/test_sel274_a_gate_counts_only_what_ran.py` | 1 | 2 failed, 81 passed, 2 errors in 106.11s (0:01:46) | None | 7 | [] | None | 45 | 512 | 111.2 |
+
+5 rows, 2 refused by table_from_checkpoint, 5 with failing tests
