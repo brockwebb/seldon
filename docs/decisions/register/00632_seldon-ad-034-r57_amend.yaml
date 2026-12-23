@@ -1,3 +1,4 @@
+seq: 632
 event: amend
 id: seldon:AD-034-R57
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.3): A gate counts as having run its files only when it did not time out and its record holds a positive number of tests run. Where the full tier is the `gate_record` command, whose record counts no tests, a pass counts and nothing else does.'
 written_by: seldon decision 0.1.0
 provisional_id: 654312bf5d2f61ad1dcef21b965d1b6a845bd1068730a25d36d2a54915ba003c
+prev_hash: b82703d05abd913c261664f225e1fbdd0a641fcf5dc24e768e99b13ac68e4fdd
+record_hash: 43af925755e458bd1ff1a651877a9e648c3c6166c049c84f28c498ec5740af6b

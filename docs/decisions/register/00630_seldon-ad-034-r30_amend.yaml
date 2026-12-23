@@ -1,3 +1,4 @@
+seq: 630
 event: amend
 id: seldon:AD-034-R30
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.1): A blank or comment line is one that Python''s tokenizer says holds no code, so a line inside a string is code. The recorder also records the `.py` files a process of a test file opened itself and the package directories it listed itself, told apart from an import by the frames that made the call; a changed code file selects the test files that read its source, and an added or deleted one also those that listed its directory. `source_readers` stays for what the recorder cannot see. A unit with no reads log, no measured process or unreadable coverage data is run again, and after its retries makes no table.'
 written_by: seldon decision 0.1.0
 provisional_id: b398f14470786d2f7c368c6594a0bafeb255a3117e0a0bec302370912a1d4823
+prev_hash: 50645155a7acd38b08694a0f65982ae5a230c0576adaf8e8854aa33b8f3f06bb
+record_hash: 137df416fbed81547a062ccb66e056c7b6bcb86b66facbdc78d65dfc257298ee

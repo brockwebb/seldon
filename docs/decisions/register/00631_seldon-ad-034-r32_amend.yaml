@@ -1,3 +1,4 @@
+seq: 631
 event: amend
 id: seldon:AD-034-R32
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.2): A reach table made by another version of the recorder than the one reading it cannot be trusted, as a table past `max_age_s` cannot. The scheduled run comes due for it (AD-034-R38) and re-records it even when main has not changed since it was recorded.'
 written_by: seldon decision 0.1.0
 provisional_id: ed3a75d19c0c4769ae90926b6038cb7aab23c90dcb1194d9ea7cf3cc150b908e
+prev_hash: 137df416fbed81547a062ccb66e056c7b6bcb86b66facbdc78d65dfc257298ee
+record_hash: b82703d05abd913c261664f225e1fbdd0a641fcf5dc24e768e99b13ac68e4fdd

@@ -1,3 +1,4 @@
+seq: 635
 event: amend
 id: seldon:AD-036-R63
 date: '2026-12-22'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-274 (AD-034 ADDENDUM 44, Amendment 44.6): A read-none line whose reader holds `<` or `>` is `malformed`. The search prints the form with its reader and its row count left for the reader to write.'
 written_by: seldon decision 0.1.0
 provisional_id: 1d5ed3fe7787e31cf2ac73119a822c0d4d427aa44ce86c78ddf1aeda0cb2d45f
+prev_hash: ac3d5f1f2a701b04098ad2128d6fb3b8d6fce66d5c7eb4ce0e8e03ad5202e571
+record_hash: 2fa0b709bd85c3a2caaabc5ea6d4e66779bea6d3e14400f2bf52e63a4008d981
