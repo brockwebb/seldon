@@ -7,7 +7,7 @@ Recall used: squiddy:2026-12-24_SQ-260_filings_fb2498b3_and_f4264d8e_are_answere
 
 **Failure class:** id_not_returned | seen before: 2 (seldon:SEL-282, squiddy:SQ-260) | cause: `release_segments` opened a rebuilt release under the installed segment rule, not the one the release recorded (record: seldon ae6f6c1d seldon/core/prior_art.py:1599) | change: removes the cause | sfv: unclassed
 
-**Addenda read:** none exist. **Model calls from code:** zero. **Network:** none.
+**Addenda read:** 01 and 02 (both filed after the first session; see Landed). **Model calls from code:** zero. **Network:** none.
 **Not done, per the launch instructions:** merge, push, `seldon cc complete`.
 
 ## squiddy's three steps
@@ -43,6 +43,24 @@ Three of the five new tests also pass on the old code: they pin squiddy's side a
 run here; the merge gate selects its own tests.
 
 **Files outside Touches:** `seldon/core/prior_art.py` and the SEL-282 test file. The change squiddy asked for is there.
+
+## Landed (ADDENDUM 01)
+
+`git cherry` showed the work was not on main, so `0030f31e` was cherry-picked here as `5c2eaf84`. There was no conflict.
+These ran side by side on the combined branch, 2026-12-24:
+
+| Run | Result |
+|---|---|
+| `tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py` | 20 passed |
+| `tests/test_sel098_optimistic_launch.py` (red in the first merge gate) | 18 passed |
+| SEL-293's first pytest check (the bounded-set file) | 47 passed |
+| SEL-293's second pytest check (four planner files) | 78 passed |
+
+**This merge also carries SEL-293**, nine commits, picked in order without a conflict: `496921a9`, `702bc818`, `da851021`,
+`483e0282`, `830475d9`, `3d55ec01`, `408ef598`, `4033fa07`, `563e8661` (on its own branch, `56f71523` to `f3eb921f`).
+SEL-293's own merge gate ended with 6 failed and 7,117 passed. All six are in the receipt file above, which this task repairs.
+
+The whole suite was not run here. The merge gate runs next.
 
 ## Filed
 
