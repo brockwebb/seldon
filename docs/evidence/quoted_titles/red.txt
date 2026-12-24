@@ -1,0 +1,46 @@
+..F................F.F.........F...F.................................... [ 69%]
+.......F..................F....                                          [100%]
+=================================== FAILURES ===================================
+E   assert 'no hit' not in 'Graphs: no ...ct" (0.0 s).'
+      
+      'no hit' is contained here:
+        Graphs: no hit for "a subject" (0.0 s).
+      ?         ++++++
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:114: assert 'no hit' not in 'Graphs: no ...ct" (0.0 s).'
+E   AssertionError: {'error': 'a query may not contain a double quote (the receipt grammar quotes it)', 'graph': 'g1', 'origin': 'own'}
+    assert 'error' not in {'error': 'a query may not contain a double quote (the receipt grammar quotes it)', 'graph': 'g1', 'origin': 'own'}
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:52: AssertionError: {'error': 'a query may not contain a double quote (the receipt grammar quotes it)', 'graph': 'g1', 'origin': 'own'}
+E   KeyError: 'graphs_refused'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:99: KeyError: 'graphs_refused'
+E   assert 'say"hello"now' == 'say hello now'
+      
+      - say hello now
+      ?    ^     ^
+      + say"hello"now
+      ?    ^     ^
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:80: assert 'say"hello"now' == 'say hello now'
+E   assert 'no hit' not in 'Graphs: no ...double quote'
+      
+      'no hit' is contained here:
+        Graphs: no hit for "a subject" (0.3 s).
+      ?         ++++++
+          graphs that could not answer: own-graph: a query may not contain a double quote; shared-graph: a query may not contain a double quote
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:106: assert 'no hit' not in 'Graphs: no ...double quote'
+E   assert '""' == ''
+      
+      + ""
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:89: assert '""' == ''
+E   AssertionError: Graphs: no hit for "a subject" (0.3 s).
+        graphs that could not answer: shared-graph: a query may not contain a double quote
+    assert 'no hit for "a subject" in own-graph' in 'Graphs: no hit for "a subject" (0.3 s).\n  graphs that could not answer: shared-graph: a query may not contain a double quote'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_title_with_a_double_quote_is_searched_at_filing.py:119: AssertionError: Graphs: no hit for "a subject" (0.3 s).
+=========================== short test summary info ============================
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_a_child_that_ended_with_no_graphs_line_is_not_a_search_with_no_hit
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_a_title_with_a_double_quote_returns_the_hits_its_words_would_without_it
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_a_graph_that_refuses_is_named_with_its_error_in_the_events_payload
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_two_words_a_quote_stood_between_are_never_joined
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_when_no_graph_searched_the_block_does_not_say_no_hit
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_a_title_that_is_only_quotes_has_nothing_to_search_for
+FAILED tests/test_a_title_with_a_double_quote_is_searched_at_filing.py::test_one_graph_with_no_hit_and_another_that_refused_are_both_said
+7 failed, 96 passed in 1.59s
+EXIT 1

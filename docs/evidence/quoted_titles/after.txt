@@ -1,0 +1,55 @@
+title: # FAC-534: the context manager delivers "unconfirmed is a label, not a stop" at the moments a session files, fetches or stops, and the task-writing skill carries it
+query: the context manager delivers unconfirmed is a label, not a stop at the moments a session files, fetches or stops, and the task-writing skill carries it 
+
+Graphs: 6 hit(s) for "the context manager delivers unconfirmed is a label, not a stop at the moments a session files, fetches or stops, and the task-writing skill carries it" from factory-kg, library (52.6 s):
+  - factory-kg rec_claude_ai_export_a77ba566e26a#b142:47403-47675: Understood. Two deliverables, nothing else. Writing the task files first so the dispatch text points at something real. Now the handoff, rewritten to match (it 
+  - factory-kg rec_seldon_9b0431e28e4b#b4:852-1438: - **AD-034-R25. A session that ended after a dispatcher hard stop of its launch is never merged or completed: the task is blocked `hard_stopped: <reason>` whate
+  - factory-kg rec_seldon_678e8dd2e68a#b17:7893-8456: - **AD-034-R25. A session that ended after a dispatcher hard stop of its launch is never merged or completed: the task is blocked `hard_stopped: <reason>` whate
+  - library lesson:2026-05-09_arXiv_2604_08224#p22:148:3127-4087: Context-dependent degradation. A further difficulty is that skill execution can degrade over extended interaction. Even when a skill file has been updated, the 
+  - library lesson:2026-03-17_arXiv_2601_21557#p20:356:2202-2848: **Important Data Context:** In the training data, you may observe some samples where ‘prompt_label‘ is "safe" but ‘ violated_categories‘ is non−empty. This is N
+  - library lesson:2026-02-21_arXiv_2305_16291#p19:277:1292-1382: skill_manager . add_skill ( code ) curriculum_agent . add_completed_task ( task ) else :
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line. 
+
+event payload: {
+ "task_id": "(none: not registered)",
+ "source_file": "2026-12-22_FAC-534_the_context_manager_delivers_unconfirmed_is_a_label_at_the_moments_a_session_files_fetches_or_stops.md",
+ "query": "the context manager delivers unconfirmed is a label, not a stop at the moments a session files, fetches or stops, and the task-writing skill carries it",
+ "hits": [
+  {
+   "graph": "factory-kg",
+   "row": "rec_claude_ai_export_a77ba566e26a#b142:47403-47675"
+  },
+  {
+   "graph": "factory-kg",
+   "row": "rec_seldon_9b0431e28e4b#b4:852-1438"
+  },
+  {
+   "graph": "factory-kg",
+   "row": "rec_seldon_678e8dd2e68a#b17:7893-8456"
+  },
+  {
+   "graph": "library",
+   "row": "lesson:2026-05-09_arXiv_2604_08224#p22:148:3127-4087"
+  },
+  {
+   "graph": "library",
+   "row": "lesson:2026-03-17_arXiv_2601_21557#p20:356:2202-2848"
+  },
+  {
+   "graph": "library",
+   "row": "lesson:2026-02-21_arXiv_2305_16291#p19:277:1292-1382"
+  }
+ ],
+ "graphs_answered": [
+  "factory-kg",
+  "library"
+ ],
+ "graphs_refused": [],
+ "dropped": [],
+ "timed_out": false,
+ "error": null,
+ "not_searched": null,
+ "seconds": 52.6,
+ "said_why": true
+}

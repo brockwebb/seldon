@@ -109,10 +109,16 @@ def settings(config: dict) -> Optional[dict]:
 
 
 def subject(task_text: str) -> str:
-    """The task's subject: its title, less a leading task code. The query a filer would type."""
+    """The task's subject: its title, less a leading task code. The query a filer would type.
+
+    SEL-285 (factory filing ba876cad): a title is free text, and the arm refuses a query holding a double quote because
+    a receipt quotes its query (`prior_art.terms_of`). The look writes no receipt, so it puts a space where each quote
+    was, which never joins two words. The double quote is the only character that rule refuses; any other title is
+    sent as it was written."""
     m = _H1_RE.search(task_text or "")
     title = m.group(1).strip() if m else ""
-    return _TITLE_CODE_RE.sub("", title).strip()
+    query = _TITLE_CODE_RE.sub("", title).strip()
+    return " ".join(query.replace('"', " ").split()) if '"' in query else query
 
 
 def says_why(task_text: str) -> bool:
@@ -185,6 +191,16 @@ def hits(res: dict) -> list:
     return [{"graph": a["graph"], **h} for a in res.get("answered") or [] for h in a.get("hits") or []]
 
 
+def searched(res: dict) -> list:
+    """The names of the graphs that searched: each printed a line, and the line is not an error."""
+    return [a["graph"] for a in res.get("answered") or [] if not a.get("error")]
+
+
+def refused(res: dict) -> list:
+    """`[{graph, error}]`: the graphs that answered with an error instead of searching (SEL-285)."""
+    return [{"graph": a["graph"], "error": a["error"]} for a in res.get("answered") or [] if a.get("error")]
+
+
 def render(res: dict, look: dict) -> str:
     """The registration output's `Graphs:` block (`Library:` before AD-036-R59)."""
     found = hits(res)
@@ -196,7 +212,7 @@ def render(res: dict, look: dict) -> str:
         lines.append(f"Graphs: not searched ({res['not_searched']}; AD-036-R47).")
     if res.get("error"):
         lines.append(f"Graphs: the look failed ({res['error']}); registration goes on (AD-036-R47).")
-    errors = [f"{a['graph']}: {a['error']}" for a in res.get("answered") or [] if a.get("error")]
+    errors = [f"{g['graph']}: {g['error']}" for g in refused(res)]
     if found:
         graphs = sorted({h["graph"] for h in found})
         lines.append(f"Graphs: {len(found)} hit(s) for \"{res['query']}\" from {', '.join(graphs)} "
@@ -208,7 +224,14 @@ def render(res: dict, look: dict) -> str:
                      f"refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).")
         lines.append(f"  {ADD_LATER}")
     elif not res.get("timed_out") and not res.get("error") and not res.get("not_searched"):
-        lines.append(f"Graphs: no hit for \"{res['query']}\" ({res['seconds']} s).")
+        # SEL-285: `no hit` is said only of a graph that searched, and names it when another one refused.
+        names = searched(res)
+        if names:
+            where = f" in {', '.join(names)}" if errors else ""
+            lines.append(f"Graphs: no hit for \"{res['query']}\"{where} ({res['seconds']} s).")
+        else:
+            lines.append(f"Graphs: not searched: no graph answered \"{res['query']}\" ({res['seconds']} s; "
+                         f"AD-036-R47).")
     if errors:
         lines.append("  graphs that could not answer: " + "; ".join(errors))
     return "\n".join(lines)
@@ -218,7 +241,7 @@ def payload(res: dict, *, task_id: str, source_file: str, said_why: bool) -> dic
     """The `filing_look_listed` event's payload: what was shown, so `seldon go` can list a task filed against it."""
     return {"task_id": task_id, "source_file": source_file, "query": res["query"],
             "hits": [{"graph": h["graph"], "row": h["row"]} for h in hits(res)],
-            "graphs_answered": [a["graph"] for a in res.get("answered") or [] if not a.get("error")],
+            "graphs_answered": searched(res), "graphs_refused": refused(res),
             "dropped": res.get("dropped") or [], "timed_out": bool(res.get("timed_out")),
             "error": res.get("error"), "not_searched": res.get("not_searched"), "seconds": res.get("seconds"),
             "said_why": said_why}
