@@ -1,3 +1,4 @@
+seq: 655
 event: accept
 id: seldon:AD-038-R59
 date: '2026-12-24'
@@ -33,3 +34,5 @@ consumer:
 - tests/test_a_late_addendum_is_said_to_be_late.py
 written_by: seldon decision 0.1.0
 provisional_id: b66de69a77d2b03fea682aa6e51c4a47aa14e73493c97a193a01a87166920dd9
+prev_hash: 69620e0694109fdfaa04517bf18ec55e132e28aafb0dfa6bb251a057b62cf147
+record_hash: 07e0212642d4870e1e088e11bbf63d289ec6e63caff08bf53e91082c22d7396f

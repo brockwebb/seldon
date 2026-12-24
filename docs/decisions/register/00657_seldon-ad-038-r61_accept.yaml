@@ -1,3 +1,4 @@
+seq: 657
 event: accept
 id: seldon:AD-038-R61
 date: '2026-12-24'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_a_finish_names_the_addenda_its_session_was_not_given.py
 written_by: seldon decision 0.1.0
 provisional_id: 87748d09bf8f84a016b14ab706c2ef6a087809ee4f40b6941c904c6d9db3bc88
+prev_hash: 05318f9b2c26efb0afb2171731a49c5ba8ce03fb454ee73e5ad8d75c54d581ea
+record_hash: 2f0ec2077287d53bd93e26784cf9985b0ffc109a5236285facaaa2dc621a1bd4
