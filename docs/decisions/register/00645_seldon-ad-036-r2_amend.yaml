@@ -1,3 +1,4 @@
+seq: 645
 event: amend
 id: seldon:AD-036-R2
 date: '2026-12-23'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-282 (AD-036 ADDENDUM 33, Amendment 33.1): A graph receipt with a row that today''s search of its release leaves out is searched again on the same release under each earlier default segment rule of squiddy''s that seldon records, when squiddy''s default decided the answer. It passes, as `pass (earlier segment rule)` naming the rule, only when one of those searches returned every row it cites. Otherwise it is `id_not_returned`, naming the rules tried. Every such search is logged with its rule.'
 written_by: seldon decision 0.1.0
 provisional_id: 07c56860b1f8459933c0d6016d2703b7ade78fd67138a0eaac6cf080ab751e12
+prev_hash: 0415bcf583a3ef7b4702ecdebf5de7b8e8bfe2c88b69d730dcf20a317e7bf2f2
+record_hash: 447f4526ba1126e285d2e32bac9e03191656f65aedc0b0461f8da29c15b221a5
