@@ -1,0 +1,30 @@
+$ pytest tests/test_each_test_gets_its_own_scratch_home.py -p no:randomly   (home shared, before the change)
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_a_test_starts_with_no_scratch_home_whatever_ran_before[2222bbbb] _____
+
+child = '2222bbbb'
+
+    @pytest.mark.parametrize("child", ["1111aaaa", "2222bbbb"])
+    def test_a_test_starts_with_no_scratch_home_whatever_ran_before(child):
+>       assert not D.scratch_home().exists(), "an earlier test's launch folders are in this test's scratch home"
+E       AssertionError: an earlier test's launch folders are in this test's scratch home
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1ifggd3n/basetemp/scratch_home').exists
+E        +      where PosixPath('/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-1ifggd3n/basetemp/scratch_home') = <function scratch_home at 0x1063e7600>()
+E        +        where <function scratch_home at 0x1063e7600> = D.scratch_home
+
+tests/test_each_test_gets_its_own_scratch_home.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_each_test_gets_its_own_scratch_home.py::test_a_test_starts_with_no_scratch_home_whatever_ran_before[2222bbbb]
+1 failed, 1 passed in 0.20s
+$ make_scratch test, then the gate-red test, in one process
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/s1/yqb3d76d7053f7dyy9fwtkzw0000gp/T/seldon-pytest-z2gn3g1u/basetemp/test_sel086_the_unfiled_block_0/seldon.yaml'
+
+/opt/anaconda3/lib/python3.12/pathlib.py:1013: FileNotFoundError
+----------------------------- Captured stderr call -----------------------------
+MERGED t1 but its return is not filed, so it is blocked, not completed: return_unfiled: no task in other/cc_tasks/ answers it. Fix: `seldon cc return cc_tasks/a.md`, then `seldon cc complete cc_tasks/a.md`
+=========================== short test summary info ============================
+FAILED tests/test_sel086_part_a.py::test_sel086_the_unfiled_block_reason_stored_starts_with_the_prefix_and_return_unfiled
+1 failed, 1 passed in 1.19s

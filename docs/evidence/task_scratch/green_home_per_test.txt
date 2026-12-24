@@ -1,0 +1,15 @@
+$ pytest -p no:randomly tests/test_each_test_gets_its_own_scratch_home.py
+..                                                                       [100%]
+2 passed in 0.13s
+$ pytest -p no:randomly tests/test_each_test_gets_its_own_scratch_home.py::test_a_test_starts_with_no_scratch_home_whatever_ran_before[1111aaaa] tests/test_sel086_part_a.py::test_sel086_the_unfiled_block_reason_stored_starts_with_the_prefix_and_return_unfiled
+..                                                                       [100%]
+2 passed in 0.86s
+$ pytest -p no:randomly tests/test_each_test_gets_its_own_scratch_home.py tests/test_sel086_part_a.py tests/test_dispatch_serial_transcript.py tests/test_a_tasks_scratch_goes_when_its_task_ends.py
+.............................................                            [100%]
+45 passed in 307.79s (0:05:07)
+$ pytest -p no:randomly tests/test_a_tasks_scratch_goes_when_its_task_ends.py tests/test_dispatch_serial_transcript.py tests/test_sel086_part_a.py tests/test_each_test_gets_its_own_scratch_home.py
+.............................................                            [100%]
+45 passed in 287.66s (0:04:47)
+$ pytest tests/test_a_tasks_scratch_goes_when_its_task_ends.py tests/test_sel112_sweep_keeps_the_branch.py tests/test_sel135_landed_sweep_and_finish_path.py
+................................................................         [100%]
+64 passed in 200.01s (0:03:20)

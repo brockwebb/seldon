@@ -13,6 +13,7 @@ Neo4j fixtures:
   resolution order and the sweeper's safety argument.
 - Clear the test database before each test that uses it.
 """
+import itertools
 import os
 import uuid
 from pathlib import Path
@@ -122,11 +123,19 @@ def _isolated_models_home(monkeypatch, _fixture_models_home):
 
 # ── Scratch isolation (SEL-283) ───────────────────────────────────────────────
 
+_scratch_homes = itertools.count()
+
+
 @pytest.fixture(autouse=True)
 def _isolated_scratch_home(monkeypatch, tmp_path_factory):
     """A launch a test drives makes its session's `TMPDIR` under the test session's own folder, never in the machine's
-    `~/.seldon/tmp`. Set through the environment, so a supervisor or a pass a test starts makes its folders there too."""
-    monkeypatch.setenv("SELDON_SCRATCH_HOME", str(tmp_path_factory.getbasetemp() / "scratch_home"))
+    `~/.seldon/tmp`. Set through the environment, so a supervisor or a pass a test starts makes its folders there too.
+
+    One home per test, not per worker (ADDENDUM 01): `sweep_scratch` reads a home that exists, so with a shared one a
+    test's result depended on whether an earlier test had made a launch folder. Numbered, not named for the test,
+    because a Unix socket path holds about 104 bytes; not made here, because a new machine has none."""
+    home = tmp_path_factory.getbasetemp() / f"_h{next(_scratch_homes)}" / "scratch_home"
+    monkeypatch.setenv("SELDON_SCRATCH_HOME", str(home))
 
 
 # ── Event store fixtures ──────────────────────────────────────────────────────

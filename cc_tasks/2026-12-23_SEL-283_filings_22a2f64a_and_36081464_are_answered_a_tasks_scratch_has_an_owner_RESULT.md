@@ -8,7 +8,7 @@ Recall used: seldon:2026-12-14_SEL-254_filing_531b869c_is_answered_a_key_under_a
 
 **Failure class:** kind:session_stop:disk_ceiling | seen before: 9 (hazbrief-mcp:HB-197, hazbrief-mcp:HB-198, hazbrief-mcp:HB-199, factory:FAC-271, squiddy:SQ-219, squiddy:SQ-219R, factory:FAC-459, squiddy:SQ-245, ...) | cause: the dispatcher names no scratch folder for a launch and its sweeps read only worktrees with a finish or a kept record, so a session's copies outlive its task and the volume runs low (record: seldon cc_tasks/2026-12-05_filing_from_factory_a_dispatched_session_s_copies_in_the_temporary_fol.md, "What factory saw", item 4) | change: removes the cause | sfv: none (a resource guard stopped a session on a nearly full volume: no state of the pipe)
 
-**Addenda read:** none exist for this task; the filing's ADDENDUM 01 was read. **Model calls from code:** zero.
+**Addenda read:** this task's ADDENDUM 01 and 02, filed after the first launch (see "Landed"), and the filing's ADDENDUM 01. **Model calls from code:** zero.
 **Not done, per the launch instructions:** merge, push, `seldon cc complete`.
 
 ## What changed
@@ -60,6 +60,39 @@ the old one once exactly those additions are removed (`docs/evidence/task_scratc
 `seldon decision check` is clean. `seldon prior-art verify` reports problems only in ADDENDA 14, 19 and 22, none in
 this one. The two external sources, systemd's `PrivateTmp=` and Bazel's `TEST_TMPDIR`, are cited from memory and marked
 as needing verification: no held copy exists and this task had no network.
+
+## Landed (ADDENDUM 02)
+
+**This launch lands the kept branch, with one change: each test now has its own scratch home.** The work was not on
+main (`git cherry` showed all seven commits missing). All seven were cherry-picked in order with no conflict. AD-034
+ADDENDUM 48 was still unused, and the serial transcript passes as it was recorded, so nothing was renumbered or
+re-recorded.
+
+**Failure class:** test:seldon:tests/test_sel086_part_a.py | seen before: 1 (seldon:SEL-283) | cause: the branch's `_isolated_scratch_home` fixture gives every test of a worker one scratch home, so a test whose project has no `seldon.yaml` fails when an earlier test made a launch folder (record: logs/dispatch/twinkling-leaping-adleman.gate.log:126) | change: removes the cause | sfv: none (a test fixture shared between tests)
+
+**The two gate reds classed `flake` were an order dependence, not chance in the code under test.** The failing test's
+project has no `seldon.yaml`. The folder sweep reads that file only when the scratch home exists, and any earlier test
+on the same worker that made a launch folder left it there. Run alone, the test always passed, which is why the class
+read `flake`.
+
+**The change** is in `tests/conftest.py`, already named above as outside Touches: the home is numbered per test
+(`_h12/scratch_home`). The new test is in its own file, `tests/test_each_test_gets_its_own_scratch_home.py`, also
+outside Touches, because this task's test file sets a home of its own and would hide the shared one.
+`tests/test_sel086_part_a.py` and `sweep_scratch` are unchanged.
+
+| Run, random order off unless said | Before the change | After it |
+|---|---|---|
+| The new test, two cases in one process | 1 failed, 1 passed | 2 passed |
+| A test that makes a launch folder, then the test the gate failed on | 1 failed, 1 passed (the gate's error) | 2 passed |
+| The new file and ADDENDUM 01's three, in that order | not run | 45 passed |
+| The same four files in reverse | not run | 45 passed |
+| The acceptance check (random order on) | not run | 64 passed |
+
+The runs are in `docs/evidence/task_scratch/red_shared_home.txt` and `green_home_per_test.txt`.
+
+**Other tests that depend on the home:** none found. I ran the ten test files that name the merge finish or the sweep
+with every test's home made beforehand. One of 175 tests failed, and it is the one the gate failed on. It now always
+starts with no home. The full suite was not run here; the merge gate runs it.
 
 ## What stays uncovered
 
