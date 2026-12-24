@@ -1,0 +1,3 @@
+The new tests with the change (SEL-289), the same command as red.txt.
+...................                                                      [100%]
+19 passed in 75.70s (0:01:15)

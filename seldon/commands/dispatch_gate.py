@@ -130,8 +130,12 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     main's head and commit it on the primary as its own record commit. None when the project's coverage map declares
     no `record`. Otherwise `{outcome, commit, table, ...}`: `current` when the table on the checkout already records
     this commit, `recorded` (with `table_commit`, the record commit's sha, or `committed: False` and the reason) or
-    `not_recorded` with `reason` (a ceiling, a unit that failed after its retries, a recorder that cannot start). Never
-    raises for what the recording finds: the gate's record is already made, and the plans name a stale table.
+    `not_recorded` with `reason` (a ceiling, no unit with a good row, a recorder that cannot start). Never raises for
+    what the recording finds: the gate's record is already made, and the plans name a stale table.
+
+    SEL-289 (AD-034 ADDENDUM 50): `recorded` and `current` carry `refused_rows`, the table's own `{test file: reason}`
+    of the test files left out of it because their row was refused; empty when it lacks none. The outcome is `recorded`
+    all the same, since a table was, so a reader that raises only another outcome must read this field too.
 
     SEL-218 (AD-037 ADDENDUM 16): `phase(log)` is a context manager the recording and the table's build run inside
     (`run_scheduled` passes the gate phase's mark, with the recorder's progress log); the copy into the primary and the
@@ -163,7 +167,8 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
         # head is that commit) has nothing new to record.
         if recorded_on and (recorded_on == main_sha or WT.git(
                 wt, "diff", "--quiet", recorded_on, main_sha, "--", ".", f":(exclude){cmap['table']}").returncode == 0):
-            out.update({"outcome": REACH_CURRENT, "recorded_on": recorded_on})
+            out.update({"outcome": REACH_CURRENT, "recorded_on": recorded_on,
+                        "refused_rows": previous.refused_rows})
             return out
     scratch = D.config_path(project_dir, rcfg["scratch"])
     run_dir = scratch / main_sha[:12]
@@ -213,8 +218,11 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     if table.carried_pairs:
         message += (f"; {table.carried_pairs} (file, function) pair(s) carried from unchanged code (AD-034 "
                     f"ADDENDUM 43)")
+    if table.refused_rows:
+        message += f"; {len(table.refused_rows)} test file(s) left out, their rows refused (AD-034 ADDENDUM 50)"
     done = D.commit_paths(project_dir, [cmap["table"]], message)
-    out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "committed": bool(done.get("committed")),
+    out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "refused_rows": table.refused_rows,
+                "committed": bool(done.get("committed")),
                 "table_commit": WT.rev(project_dir, "HEAD") if done.get("committed") else None})
     if not done.get("committed"):
         out["reason"] = f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"
@@ -486,6 +494,7 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                                                  {**reach, "gate_run": ev["event_id"]}, session_id=session_id))
             click.echo(f"scheduled gate: reach table {reach['outcome']} on {main_sha[:12]}"
                        + (f" (commit {str(reach.get('table_commit'))[:12]})" if reach.get("table_commit") else "")
+                       + (f"; left out, rows refused: {reach['refused_rows']}" if reach.get("refused_rows") else "")
                        + (f": {reach['reason']}" if reach.get("reason") else ""),
                        err=bool(reach.get("reason")))
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],

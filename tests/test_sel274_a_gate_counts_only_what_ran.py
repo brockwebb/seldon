@@ -165,17 +165,22 @@ def test_the_scheduled_run_re_records_a_table_another_recorder_made_on_the_same_
 
 # ================================================================================================ F-15: an unseen unit
 
+UNSEEN, SEEN = "tests/test_a.py", "tests/test_b.py"
+
+
 def _checkpoint(tmp_path: Path, **over) -> Path:
+    """Two units' rows: test_a's with `over`, and test_b's good one (SEL-289: a table needs one)."""
     row = {"unit": "tests/test_a.py", "exit": 0, "error": None, "hook_errors": 0, "no_coverage": [], "seconds": 1.0,
            "reach": {"pkg/core.py": ["used"]}, "reads": [], "lists": [], "reads_log": True, "n_proc": 1,
-           "commit": "c1", "recorder": GR.recorder_version(), "key": "k1", **over}
+           "commit": "c1", "recorder": GR.recorder_version(), "key": "k1"}
     p = tmp_path / GR.CHECKPOINT
-    p.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    p.write_text("".join(json.dumps(r) + "\n" for r in ({**row, **over}, {**row, "unit": SEEN, "key": "k2"})),
+                 encoding="utf-8")
     return p
 
 
 def _table(tmp_path: Path, ckpt: Path) -> GR.Table:
-    return GR.table_from_checkpoint(ckpt, tmp_path / "t.json.gz", units=["tests/test_a.py"], commit="c1",
+    return GR.table_from_checkpoint(ckpt, tmp_path / "t.json.gz", units=[UNSEEN, SEEN], commit="c1",
                                     rcfg=S175.rcfg(), copies={}, source="test")
 
 
@@ -184,16 +189,16 @@ def _table(tmp_path: Path, ckpt: Path) -> GR.Table:
     ({"n_proc": 0, "reach": {}}, "no process"),
     ({"reach": {"<unreadable>": ["DataError"], "pkg/core.py": ["used"]}}, "unreadable"),
 ], ids=["no_reads_log", "no_process", "unreadable_data"])
-def test_a_unit_the_recorder_did_not_see_makes_no_table_and_is_named(tmp_path, over, word):
+def test_a_unit_the_recorder_did_not_see_is_left_out_of_the_table_and_is_named(tmp_path, over, word):
     assert GR.needs_retry({"exit": 0, "error": None, "reads_log": True, "n_proc": 1, "reach": {}, **over})
-    with pytest.raises(GR.RecordError, match="tests/test_a.py") as exc:
-        _table(tmp_path, _checkpoint(tmp_path, **over))
-    assert word in str(exc.value)
-    assert not (tmp_path / "t.json.gz").exists()
+    t = _table(tmp_path, _checkpoint(tmp_path, **over))
+    assert list(t.refused_rows) == [UNSEEN] and word in t.refused_rows[UNSEEN]
+    assert list(t.units) == [SEEN]
 
 
-def test_a_unit_seen_whole_still_makes_a_table(tmp_path):
-    assert _table(tmp_path, _checkpoint(tmp_path)).by_func[("pkg/core.py", "used")] == {"tests/test_a.py"}
+def test_a_unit_seen_whole_is_in_the_table(tmp_path):
+    t = _table(tmp_path, _checkpoint(tmp_path))
+    assert t.by_func[("pkg/core.py", "used")] == {UNSEEN, SEEN} and t.refused_rows == {}
 
 
 def test_a_unit_whose_command_hides_the_recorder_is_retried_and_blocks_the_table(tmp_path, monkeypatch):

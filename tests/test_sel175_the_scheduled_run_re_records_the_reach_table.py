@@ -10,7 +10,7 @@ scaffold project (pytest processes under coverage.py, a child process, a file re
 - a row records the functions a test file ran in its own process and in a child, and the files it read;
 - CLAUDE.md section 15: a SIGKILLed recording resumes by the same command, runs no landed unit again, and ends equal
   to an uninterrupted one; a failed unit is a row, retried a bounded number of times; the wall ceiling stops new
-  units and keeps the rows; a table is written only from a whole, error-free checkpoint;
+  units and keeps the rows; a table is written only from a whole checkpoint, without its refused rows (SEL-289);
 - the scheduled run re-records after a passing gate and commits the table on main as its own commit; a red run writes
   no table; a run whose main holds nothing new since the table records nothing;
 - seldon declares the block and forces the recorder's new paths.
@@ -36,11 +36,9 @@ from seldon.core.events import read_events
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = "reach/table.json.gz"
 RAN_LOG_ENV = "SEL175_TEST_RAN_LOG"
-#: The unit timeout of the test that makes a unit time out (the scheduled run's). A unit's pytest under coverage took
-#: over 2 s to start on a loaded machine (the first version of this test timed every unit out), so 15 s, with the slow
-#: test sleeping 120 s. That test's assertions name only test_c and the run's outcome, which hold whether or not the
-#: passing units also miss it; the retry test no longer uses it (SEL-221).
-SLOW_S = 15
+#: The unit timeout test_c alone is given in the test that makes it time out (the scheduled run's), with test_c sleeping
+#: 120 s. The other units keep the scaffold's 60 s, so a loaded machine does not time them out too (SEL-221, SEL-289).
+SLOW_S = 5
 
 #: The scaffold's recorder settings. One worker so the kill lands between units; a short progress interval so the
 #: progress line is seen.
@@ -204,7 +202,7 @@ def test_the_same_call_resumes_and_runs_nothing_that_landed(tmp_path):
     assert (third["done_before"], third["ran"]) == (0, 3), f"retried: {retried}"
 
 
-def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_blocks_the_table(
+def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_of_times_and_is_left_out(
         tmp_path, monkeypatch):
     # SEL-221 (AD-034 ADDENDUM 39 draft D3): test_c errors by a crash the test raises, not by a timeout. The timeout
     # this test used to share among all three units failed it when test_a and test_b, meant to pass, missed it on a
@@ -226,13 +224,13 @@ def test_a_unit_that_errors_is_a_row_retried_in_the_same_call_a_bounded_number_o
     assert [(r["error"], r["attempt"]) for r in got] == [("RuntimeError: test_c crashed", 1),
                                                           ("RuntimeError: test_c crashed", 2)]
     assert first["ran"] == 4 and first["failures"] == 2, "a failed unit does not take the others down"
-    assert first["failing_tests"] == [], "a unit in error is not a failing-tests row: it blocks the table"
+    assert first["failing_tests"] == [], "a unit in error is not a failing-tests row: its row is refused"
     second = GR.record(repo, out, cfg, {}, primary=None, env_primary=repo, say=lambda s: None)
     assert second["ran"] == 0, "retries: 1 is two attempts, then the row stands"
-    with pytest.raises(GR.RecordError, match="tests/test_c.py"):
-        GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=second["units"],
+    t = GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=second["units"],
                                  commit=second["commit"], rcfg=cfg, copies={}, source="test")
-    assert not (tmp_path / "t.json.gz").exists()
+    assert t.refused_rows == {"tests/test_c.py": "RuntimeError: test_c crashed"}
+    assert sorted(t.units) == ["tests/test_a.py", "tests/test_b.py"]
 
 
 def test_a_unit_whose_test_failed_once_is_run_again_and_its_passing_row_is_kept(tmp_path, monkeypatch):
@@ -408,17 +406,26 @@ def test_a_red_scheduled_run_writes_no_table(tmp_path):
     assert not (repo / ".seldon" / "reach_record").exists()
 
 
-def test_a_recording_that_cannot_make_a_whole_table_commits_nothing_and_says_why(tmp_path, monkeypatch):
-    repo = make_repo(tmp_path, record={**RECORD, "unit_timeout_s": SLOW_S})
+def test_a_recording_with_a_unit_that_timed_out_commits_a_table_without_it_and_says_why(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
     monkeypatch.setenv("SEL175_TEST_SLEEP", "120")
+    real = GR._run_unit
+
+    def run_unit(unit, tree, out, cfg, *a, **k):
+        return real(unit, tree, out, {**cfg, "unit_timeout_s": SLOW_S} if unit == "tests/test_c.py" else cfg, *a, **k)
+
+    monkeypatch.setattr(GR, "_run_unit", run_unit)
     before = git(repo, "rev-parse", "main")
     out = GATE.run_scheduled(repo, _cfg(repo, "true"), "due: test")
     assert out["ok"], "the gate's own outcome stands"
-    assert out["reach"]["outcome"] == GATE.REACH_NOT_RECORDED and "tests/test_c.py" in out["reach"]["reason"]
-    assert git(repo, "rev-parse", "main") == before and not (repo / TABLE).exists()
+    refused = {"tests/test_c.py": f"timeout after {SLOW_S} s"}
+    assert out["reach"]["outcome"] == GATE.REACH_RECORDED and out["reach"]["refused_rows"] == refused
+    assert git(repo, "rev-parse", "main^") == before
+    t = GR.read_table(repo / TABLE)
+    assert sorted(t.units) == ["tests/test_a.py", "tests/test_b.py"] and t.refused_rows == refused
     (ev,) = _reach_events(repo)
-    assert ev["outcome"] == "not_recorded" and ev["reason"].startswith("table:")
-    # The scratch is kept for the next run of the same commit (it resumes; the failed unit has one attempt left).
+    assert ev["outcome"] == "recorded" and ev["refused_rows"] == refused
+    # The scratch is kept until the next recording of another commit.
     assert (repo / ".seldon" / "reach_record" / before[:12] / GR.CHECKPOINT).is_file()
 
 

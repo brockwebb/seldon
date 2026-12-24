@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-24'
+decided_by: cc:05ac83d3
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_50_a_refused_row_is_left_out_of_the_table_and_its_test_file_always_runs.md#AD-034-R38-SEL-289
+reason: 'factory OODA-554: seldon''s four recordings of 2026-12-20 to 12-23 were each thrown away for one refused row among about 400, and 19 of 20 merge gates ran the whole suite.'
+amendment:
+  clause: what the scheduled run writes when a test file's row is refused
+  text: 'SEL-289 (AD-034 ADDENDUM 50, Amendment 50.1): A test file whose row is refused after its retries is left out of the reach table, and the table is written from the other rows and committed. The table and the `gate_reach_recorded` event name each left-out file with its reason in `refused_rows`, a mapping of test file to reason, which the event carries, empty or not, whenever its outcome is `recorded` or `current`. The outcome is `recorded`. A left-out file runs in every scoped plan made from that table. The pairs Amendment 43.1 would have kept for it are held in the table''s `held_reach`, which selects nothing, until a recording brings its row back or their code changes. No table is written when a test file has no row, when the recording crossed its wall ceiling, or when no row is good. No limit is set on how many files may be left out.'
+written_by: seldon decision 0.1.0
+provisional_id: 40581c4c8eef491842ed47db9550cbdf0be98aa8a27b5fdf35a29e1abe925159

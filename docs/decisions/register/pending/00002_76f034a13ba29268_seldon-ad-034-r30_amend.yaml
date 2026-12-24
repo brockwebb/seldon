@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R30
+date: '2026-12-24'
+decided_by: cc:05ac83d3
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_50_a_refused_row_is_left_out_of_the_table_and_its_test_file_always_runs.md#AD-034-R30-SEL-289
+reason: 'factory OODA-554: seldon''s four recordings of 2026-12-20 to 12-23 were each thrown away for one refused row among about 400, and 19 of 20 merge gates ran the whole suite.'
+amendment:
+  clause: what 'makes no table' means for a unit whose row is refused
+  text: 'SEL-289 (AD-034 ADDENDUM 50, Amendment 50.2): Where Amendments 44.1 and 47.1 say a unit makes no table, its row is refused: the unit is left out of the table as Amendment 50.1 says. What refuses a row is unchanged.'
+written_by: seldon decision 0.1.0
+provisional_id: 76f034a13ba2926854c080032201dcb5f93f62cefc3602d5cabf85f92e9bed9c

@@ -1286,7 +1286,10 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     own = bool(selected or markers or commands)
     if table is not None:
         # R31 as amended: a test file the table does not hold yet (new since it was recorded) always runs.
-        new = [f for f in test_files if table.in_test_roots(f) and f not in table.units]
+        # SEL-289: so does one left out of it because its row was refused, by name: it was recorded by `unit_glob`,
+        # which `test_globs` need not match.
+        new = sorted({f for f in test_files if table.in_test_roots(f) and f not in table.units}
+                     | {f for f in table.refused_rows if (tree / f).is_file()})
         out["always"]["not_in_table"] = new
         selected |= set(new)
     for f in last_failed_files(events):

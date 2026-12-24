@@ -207,7 +207,8 @@ def _row_doc(r: dict) -> dict:
 
 
 def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_roots: list, test_roots: list,
-                units: dict, source: str, carry: dict | None = None) -> None:
+                units: dict, source: str, carry: dict | None = None, refused_rows: dict | None = None,
+                held_reach: dict | None = None) -> None:
     """Write a reach table. `units` is `{test file: {"reach": {file: [qualname]}, "reads": [path], "lists": [dir],
     "seconds": float}}`; `commit` is the commit the tests ran on; `code_roots` the top directories coverage measured;
     `test_roots` the directories whose test files the table recorded (a test file under them that the table does not
@@ -216,12 +217,21 @@ def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_ro
     SEL-268 (AD-034 ADDENDUM 43): a row may also hold `carried`, `{file: [qualname]}`, the pairs of its `reach` kept
     from the previous table because this recording did not reach them while their file and the unit's test file were
     unchanged; `carry` (`{from, pairs, units, reason}`) is the re-record's count, present when a previous table was
-    considered."""
+    considered.
+
+    SEL-289 (AD-034 ADDENDUM 50): `refused_rows` is `{test file: reason}`, the test files left out of `units` because
+    their row was refused, and `held_reach` is `{test file: {file: [qualname]}}`, what `carry_forward` would have kept
+    for them, held for the recording that brings them back; nothing selects by it. Each is written only when it is not
+    empty, so a table that lacks no row has the bytes it had before."""
     doc = {"format": TABLE_FORMAT, "commit": commit, "recorder": recorder, "copies": dict(sorted(copies.items())),
            "code_roots": sorted(code_roots), "test_roots": sorted(test_roots), "source": source,
            "units": {u: _row_doc(r) for u, r in sorted(units.items())}}
     if carry is not None:
         doc["carry"] = dict(carry)
+    if refused_rows:
+        doc["refused_rows"] = dict(sorted(refused_rows.items()))
+    if held_reach:
+        doc["held_reach"] = {u: {f: sorted(q) for f, q in sorted(r.items())} for u, r in sorted(held_reach.items())}
     path.parent.mkdir(parents=True, exist_ok=True)
     # mtime=0: the same rows give the same bytes, so a re-written unchanged table is no change to commit.
     with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as fh:
@@ -243,6 +253,10 @@ class Table:
         # SEL-268: the pairs the last re-record carried (already in each row's `reach`), counted for the record.
         self.carry = doc.get("carry")
         self.carried_pairs = sum(len(q) for r in self.units.values() for q in (r.get("carried") or {}).values())
+        # SEL-289: the test files whose row was refused (`{test file: reason}`; none of them is in `units`, so the
+        # planner always runs them), and the pairs held for their return.
+        self.refused_rows = dict(doc.get("refused_rows") or {})
+        self.held_reach = dict(doc.get("held_reach") or {})
         self.by_func: dict = {}
         self.reads: dict = {}
         self.lists: dict = {}
@@ -1184,7 +1198,8 @@ def record(tree: Path, out: Path, rcfg: dict, copies: dict, *, primary: Path | N
     A unit that timed out or crashed (`error`) or whose pytest exited non-zero (a failing test ends that test early, so
     its row holds less than the file reaches; SEL-175's recording of 38a53fb0 lost 18 functions of test_dispatch_disk
     that way) is run again in the same call, and on a later call, until it has had `1 + retries` attempts. A unit whose
-    tests still fail keeps its newest row and is named in `failing_tests`; one still in error blocks the table.
+    tests still fail keeps its newest row and is named in `failing_tests`; one still in error is left out of the table
+    (`table_from_checkpoint`, SEL-289).
 
     SEL-267 (filing 38940c97): `interpreter` is the project's declared `dispatch.stations.interpreter`, which `{python}`
     names and whose `bin` leads each unit's `PATH`; None is the interpreter running seldon, as before. Before any unit
@@ -1344,7 +1359,10 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
     their nested run outlives the first 60 s beat) loses those rows on a faster host though no code changed, and the
     table then under-selects. Every pair kept was executed by this unit on a recording of the same bytes of that file
     and of the test, so keeping it widens selection and never narrows it (AD-034 ADDENDUM 32 Amendment 32.3); a
-    change to the file or the test drops it, and the next recording observes afresh (Ekstazi's rule, Gligoric 2015)."""
+    change to the file or the test drops it, and the next recording observes afresh (Ekstazi's rule, Gligoric 2015).
+
+    SEL-289: a unit the previous table left out is read from its `held_reach`, or one refused row would lose the pairs
+    this rule keeps."""
     carry = {"from": previous.commit, "pairs": 0, "units": 0, "reason": None}
     if previous.recorder != version:
         carry["reason"] = (f"{CARRY_RECORDER_CHANGED}: the previous table was made by recorder {previous.recorder}, "
@@ -1361,11 +1379,11 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
 
     carried: dict = {}
     for unit, row in rows.items():
-        prev_row = previous.units.get(unit)
-        if not prev_row or not same(unit):
+        before = (previous.units.get(unit) or {}).get("reach") or previous.held_reach.get(unit)
+        if not before or not same(unit):
             continue
         now = row.get("reach") or {}
-        for f, quals in (prev_row.get("reach") or {}).items():
+        for f, quals in before.items():
             lost = sorted(set(quals) - set(now.get(f) or []))
             if lost and same(f):
                 carried.setdefault(unit, {})[f] = lost
@@ -1377,9 +1395,14 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
                           source: str, previous: Table | None = None, tree: Path | None = None) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
-    attempt on `commit` by this recorder. Refuses (RecordError) a unit with no row, and a row with an error, hook
-    errors, a process that ran the project's code without coverage.py (NO_COVERAGE, SEL-267, SEL-280) or nothing
-    measured (`unmeasured`, SEL-274): a table with a hole would say a test reaches nothing.
+    attempt on `commit` by this recorder. Refuses a row with an error, hook errors, a process that ran the project's
+    code without coverage.py (NO_COVERAGE, SEL-267, SEL-280) or nothing measured (`unmeasured`, SEL-274): kept, it would
+    say its test reaches nothing.
+
+    SEL-289 (AD-034 ADDENDUM 50): a refused row is left out and named with its reason in the table's `refused_rows`, and
+    the table is written from the others. The planner runs every test file the table does not hold, so each costs one
+    test file's run per gate and hides nothing; that is why no limit is set on how many. RecordError, and no table, when
+    a unit has no row at all (the recording did not finish) or when no row is good.
 
     SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
     commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the
@@ -1395,6 +1418,7 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     if missing:
         raise RecordError(f"{len(missing)} unit(s) have no row on {commit[:10]} with recorder {version}, not written: "
                           f"{missing[:10]}")
+
     def hole(row: dict) -> str | None:
         if row.get("error"):
             return row["error"]
@@ -1408,12 +1432,12 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
         return unmeasured(row)
 
     bad = {u: why for u in units if (why := hole(latest[u]))}
-    if bad:
-        raise RecordError(f"{len(bad)} row(s) with errors, not written: {dict(sorted(bad.items())[:10])}")
+    if len(bad) == len(units):
+        raise RecordError(f"no good row: {len(bad)} row(s) refused, not written: {dict(sorted(bad.items())[:10])}")
     rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},
                 "reads": latest[u].get("reads") or [], "lists": latest[u].get("lists") or [],
-                "seconds": latest[u].get("seconds") or 0.0} for u in units}
-    carry = None
+                "seconds": latest[u].get("seconds") or 0.0} for u in units if u not in bad}
+    carry, held = None, {}
     if previous is not None:
         carried, carry = carry_forward(previous, rows, tree=Path(tree), commit=commit, version=version)
         for u, pairs in carried.items():
@@ -1421,8 +1445,12 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
             for f, quals in pairs.items():
                 reach[f] = sorted(set(reach.get(f) or []) | set(quals))
             rows[u]["carried"] = pairs
+        if bad:
+            # What an empty row would have been given: every pair last recorded for it whose code is unchanged.
+            held, _ = carry_forward(previous, {u: {} for u in bad}, tree=Path(tree), commit=commit, version=version)
     write_table(Path(out_path), commit=commit, recorder=version, copies=copies, code_roots=rcfg["code_roots"],
-                test_roots=rcfg["test_roots"], units=rows, source=source, carry=carry)
+                test_roots=rcfg["test_roots"], units=rows, source=source, carry=carry, refused_rows=bad,
+                held_reach=held)
     return read_table(Path(out_path))
 
 
@@ -1432,8 +1460,9 @@ def _main(argv: list | None = None) -> int:
 
     By hand, the scheduled run's recorder over a checkout, settings from that checkout's `seldon.yaml`
     (`dispatch.gate.coverage_map.record`) or `--config`. Re-running the same line resumes. Exit 0 recorded (and the
-    table written when `--table` is given), 3 the wall ceiling was hit (the partial checkpoint is kept), 2 the recording
-    could not start or the table could not be written (the reason is printed)."""
+    table written when `--table` is given; a test file left out of it is named on stderr), 3 the wall ceiling was hit
+    (the partial checkpoint is kept), 2 the recording could not start or the table could not be written (the reason is
+    printed)."""
     import argparse
 
     import yaml
@@ -1489,6 +1518,8 @@ def _main(argv: list | None = None) -> int:
             return 2
         print(f"reach record: {len(t.units)} units, {len(t.by_func)} (file, function) rows, commit {t.commit[:10]}; "
               f"{t.carried_pairs} pair(s) carried; written {a.table}")
+        for u, why in t.refused_rows.items():
+            print(f"reach record: left out of the table, its row was refused: {u}: {why}", file=sys.stderr)
     return 0
 
 

@@ -78,6 +78,7 @@ class _Table:
     by_func = {("pkg/core.py", "<module>"): {"tests/test_a.py"}}
     carry = None          # the real Table's carry block (SEL-268): None, a re-record with nothing to compare
     carried_pairs = 0     # SEL-268: no (file, function) pair carried from unchanged code
+    refused_rows: dict = {}   # SEL-289: no test file left out
 
 
 @pytest.fixture
