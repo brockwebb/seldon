@@ -66,6 +66,8 @@ critical-thinking-ai. 15 are open. The file gives the command or header for each
 
 The tests that passed before the change are the cases that had to stay as they were. The full suite was not run here.
 
+**Return filed:** factory FAC-589 (`be29be71`). Both filings close when this task merges.
+
 ## Outside the task's Touches
 
 - `seldon/core/dispatch.py`: the `Kind` grammar's text and one comment.
