@@ -1,3 +1,4 @@
+seq: 659
 event: amend
 id: seldon:AD-034-R30
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-289 (AD-034 ADDENDUM 50, Amendment 50.2): Where Amendments 44.1 and 47.1 say a unit makes no table, its row is refused: the unit is left out of the table as Amendment 50.1 says. What refuses a row is unchanged.'
 written_by: seldon decision 0.1.0
 provisional_id: 76f034a13ba2926854c080032201dcb5f93f62cefc3602d5cabf85f92e9bed9c
+prev_hash: 7b044fafae02b420711fc26b97e37d94a6f786bc9c3e2783857a37d8b1b6debe
+record_hash: 2baa49ba9b652cf8893116da4ee67b0a5e84957e44ec3e740ac2013dfd807fcf
