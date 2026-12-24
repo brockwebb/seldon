@@ -1,0 +1,22 @@
+SEL-288 step 1: the file as it is on the base (6151caec), recorded alone.
+
+Made by tools/record_one.sh on a scratch clone, 2026-12-24; the table is printed by
+docs/evidence/helper_without_coverage/tools/rows.py.
+
+| unit | exit | tests | error | hook_errors | no_coverage | unmeasured | helpers that ran no project code | (file, function) pairs | s |
+|---|---:|---|---|---:|---|---|---|---:|---:|
+| `tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py` | 0 | 20 passed in 107.12s (0:01:47) | None | 0 | ['/opt/anaconda3/bin/python'] | None | [] | 112 | 112.6 |
+
+1 rows, 1 refused, 0 with failing tests
+
+no_coverage_ran, every attempt:
+ attempt 1 exit 0 no_coverage_ran ['tests/sel172_child_tree/sitecustomize.py']
+
+The recorder's output:
+
+reach record: table NOT written: 1 row(s) with errors, not written: {'tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py': "coverage_unavailable: ran under ['/opt/anaconda3/bin/python'] without coverage.py: tests/sel172_child_tree/sitecustomize.py"}
+2026-12-24T04:46:04 reach record: start: 1 units, 0 already done, 1 to run; commit 6151caec4e recorder df64e9c52664 workers 5
+2026-12-24T04:47:04 reach record: progress 0/1 rate 0.00/min eta nan min failures 0 tokens 0
+2026-12-24T04:47:57 reach record: pilot: 1 units in 113 s wall (113.2 s/unit at 5 workers); projected for 0 more: 0 min; tokens 0
+2026-12-24T04:47:57 reach record: end: 1 run this time in 113 s, failures 1, ceiling no
+EXIT 2

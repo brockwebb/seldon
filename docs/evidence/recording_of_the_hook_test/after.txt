@@ -1,0 +1,22 @@
+SEL-288 step 5: the fix, committed (e9b55769), recorded alone. The table was written, so every refusal was passed.
+
+Made by tools/record_one.sh on a scratch clone, 2026-12-24; the table is printed by
+docs/evidence/helper_without_coverage/tools/rows.py.
+
+| unit | exit | tests | error | hook_errors | no_coverage | unmeasured | helpers that ran no project code | (file, function) pairs | s |
+|---|---:|---|---|---:|---|---|---|---:|---:|
+| `tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py` | 0 | 20 passed in 105.90s (0:01:45) | None | 0 | [] | None | [] | 112 | 111.5 |
+
+1 rows, 0 refused, 0 with failing tests
+
+no_coverage_ran, every attempt:
+ attempt 1 exit 0 no_coverage_ran []
+
+The recorder's output:
+
+2026-12-24T04:46:04 reach record: start: 1 units, 0 already done, 1 to run; commit e9b5576910 recorder df64e9c52664 workers 5
+2026-12-24T04:47:04 reach record: progress 0/1 rate 0.00/min eta nan min failures 0 tokens 0
+2026-12-24T04:47:56 reach record: pilot: 1 units in 112 s wall (112.0 s/unit at 5 workers); projected for 0 more: 0 min; tokens 0
+2026-12-24T04:47:56 reach record: end: 1 run this time in 112 s, failures 0, ceiling no
+reach record: 1 units, 112 (file, function) rows, commit e9b5576910; 0 pair(s) carried; written /tmp/sel288/out_aftertree/table.json.gz
+EXIT 0

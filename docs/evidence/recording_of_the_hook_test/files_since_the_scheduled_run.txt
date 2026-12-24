@@ -1,0 +1,25 @@
+SEL-288 step 4: the 16 test files added or changed between the scheduled run's commit (1f193994) and this task's base
+(6151caec), recorded on e9b55769 in a scratch clone, 2026-12-24. The run of 1f193994 covers the other files: its
+checkpoint holds 409 rows and one refused, this task's file (read with GR.unmeasured and the row fields
+table_from_checkpoint reads).
+
+| unit | exit | tests | error | hook_errors | no_coverage | unmeasured | helpers that ran no project code | (file, function) pairs | s |
+|---|---:|---|---|---:|---|---|---|---:|---:|
+| `tests/test_a_declared_reader_runs_for_a_new_settings_file.py` | 0 | 8 passed in 29.09s | None | 0 | [] | None | [] | 108 | 37.1 |
+| `tests/test_a_filing_names_who_filed_it.py` | 0 | 27 passed in 175.83s (0:02:55) | None | 0 | [] | None | [] | 451 | 185.7 |
+| `tests/test_a_finish_names_the_addenda_its_session_was_not_given.py` | 0 | 13 passed in 525.67s (0:08:45) | None | 0 | [] | None | [] | 1044 | 535.7 |
+| `tests/test_a_late_addendum_is_said_to_be_late.py` | 0 | 19 passed in 259.75s (0:04:19) | None | 0 | [] | None | [] | 257 | 269.7 |
+| `tests/test_a_premise_wait_with_a_time_is_read_to_that_time.py` | 0 | 21 passed in 4.64s | None | 0 | [] | None | [] | 87 | 12.6 |
+| `tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py` | 0 | 15 passed in 65.65s (0:01:05) | None | 0 | [] | None | [] | 139 | 73.6 |
+| `tests/test_a_return_is_not_sequenced_after_a_dated_wait.py` | 0 | 2 passed in 5.19s | None | 0 | [] | None | [] | 95 | 12.9 |
+| `tests/test_a_tasks_scratch_goes_when_its_task_ends.py` | 0 | 32 passed in 533.13s (0:08:53) | None | 0 | [] | None | [] | 1045 | 542.8 |
+| `tests/test_a_title_with_a_double_quote_is_searched_at_filing.py` | 0 | 103 passed in 1.54s | None | 0 | [] | None | [] | 76 | 8.1 |
+| `tests/test_an_answer_no_one_acts_on_starts_no_session.py` | 0 | 13 passed in 179.40s (0:02:59) | None | 0 | [] | None | [] | 403 | 188.5 |
+| `tests/test_an_expired_sign_in_after_a_sleep_resumes.py` | 0 | 15 passed in 158.57s (0:02:38) | None | 0 | [] | None | [] | 1094 | 167.4 |
+| `tests/test_dispatch_serial_transcript.py` | 0 | 2 passed in 362.28s (0:06:02) | None | 0 | [] | None | [] | 1029 | 372.1 |
+| `tests/test_each_test_gets_its_own_scratch_home.py` | 0 | 2 passed in 0.93s | None | 0 | [] | None | [] | 66 | 9.3 |
+| `tests/test_sel013r_answers_files_its_return.py` | 0 | 28 passed in 284.32s (0:04:44) | None | 0 | [] | None | [] | 1137 | 293.9 |
+| `tests/test_sel052_returns.py` | 0 | 5 passed in 73.37s (0:01:13) | None | 0 | [] | None | [] | 378 | 81.5 |
+| `tests/test_sel124_answering_session_stops_with_its_consumer_section.py` | 0 | 9 passed in 117.49s (0:01:57) | None | 0 | [] | None | [] | 371 | 125.9 |
+
+16 rows, 0 refused, 0 with failing tests
