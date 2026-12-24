@@ -1,3 +1,4 @@
+seq: 646
 event: accept
 id: seldon:AD-036-R64
 date: '2026-12-23'
@@ -35,3 +36,5 @@ consumer:
 - seldon/core/dispatch.py
 written_by: seldon decision 0.1.0
 provisional_id: 12175422fbb490317e7e7f4396b0d797ae23ceff19f960f329db279718991abe
+prev_hash: 447f4526ba1126e285d2e32bac9e03191656f65aedc0b0461f8da29c15b221a5
+record_hash: 93ed4a7ce58eb14ec956c4ed6a8be3f45fb2d7aa30edd77d4f56d043e42d5d6d

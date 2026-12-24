@@ -1,3 +1,4 @@
+seq: 647
 event: accept
 id: seldon:AD-036-R65
 date: '2026-12-23'
@@ -30,3 +31,5 @@ consumer:
 - tests/test_an_answer_no_one_acts_on_starts_no_session.py
 written_by: seldon decision 0.1.0
 provisional_id: f1ca0f6a54f5d90608d85a690267661774b9b3d413452b1d94cd48e6602040d1
+prev_hash: 93ed4a7ce58eb14ec956c4ed6a8be3f45fb2d7aa30edd77d4f56d043e42d5d6d
+record_hash: f11c2e04f0fcc9b16014fe38c2842b4e3917dadc226dc0f70a25498cf0a96ce1
