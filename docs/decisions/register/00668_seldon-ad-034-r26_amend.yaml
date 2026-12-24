@@ -1,3 +1,4 @@
+seq: 668
 event: amend
 id: seldon:AD-034-R26
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.9): The Stop gate defers a plan to the merge round only when the task''s header asked for the full tier, or when the plan could not be made. Amendment 28.1''s demand for a passing full gate holds for the first. For the second, and for a deferral recorded before this ruling for any other cause, the round makes its own bounded plan, and the Stop gate''s own checks are not evidence. R26 is not widened: a gate that ran nothing where a cause was owed is not a pass.'
 written_by: seldon decision 0.1.0
 provisional_id: b5cf54c0e7818a70c56601520a7a03b8a323145b0dd76fe1345f337b1e9714b0
+prev_hash: fc1e49cfac0534e52e79f8d28b6d76bd95c58cfae6c345c93f38c7ef06d8fde7
+record_hash: d1be9dddc77852ecc53c5921d7338c47e1ed18e278ef019c57a86d9ddcd6f78f

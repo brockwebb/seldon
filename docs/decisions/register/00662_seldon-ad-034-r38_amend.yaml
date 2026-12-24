@@ -1,3 +1,4 @@
+seq: 662
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.3): The scheduled run on main is also due when a change has landed on a gate whose record carries `owed`, and no scheduled run has started since the landing: on the first pass with nothing eligible to launch, and on any pass with no session in flight once the oldest such landing is older than `full_every_s`. One run covers every change that landed before it started, whatever its outcome; a red one is R39''s. The hold on new launches while the reach table is past `max_age_s` (Amendment 35.1) ends. The rest of R38 stands.'
 written_by: seldon decision 0.1.0
 provisional_id: b3f662225bca02026927b87034a94220116029ed9d212527fbd78ee337464ec1
+prev_hash: 216cb45e012c58e147a0e0fbb794bbf5fc212f15f7e18c2e323e889e008085e8
+record_hash: 4667d3092a5557965eb28f628f2c32dbe3332d0eee42880790e34e1923f2117b

@@ -1,3 +1,4 @@
+seq: 664
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.5): Every plan is held to `dispatch.gate.budget`, with or without a reach table. Candidate test files are taken in this order: (1) test files the change added, changed, or left importing or reading a test file it deleted; (2) files that failed, in the last gate, within `failure_window_s`, or in main''s red run; (3) `must_run`; (4) files outside the reach table; (5) files not run within `execution_window_s`; (6) the other files the slices and the table selected; (7) the rest of the suite, where Amendment 51.1 makes it a candidate. The first two run whatever they cost. Each of the others is taken only while the total stays within `seconds`, in an order shuffled within its class by a seed from the change set. A file''s cost is its unit seconds in the reach table; without a row there, its seconds in the newest whole run on record that kept its per-test record; without either, the mean of the known costs; and with none known, `file_cost_s`. When files of classes 3 to 5 are left out, that too is a cause in `owed`. A plan that has candidates always runs at least one. Markers and commands a slice declares run as declared.'
 written_by: seldon decision 0.1.0
 provisional_id: 526a8f8f6259213424c01cec1b1dd73e97c25fbc6e1008f2dc2b1fb747007cb3
+prev_hash: 42d52d245dc686546bbed83504b2fb8e88de3f9106ad5cb1b3ae23d0b393c250
+record_hash: 6c5bdfeca606c651bdb926de26197df6e73d593b42b398049ee366f226616912

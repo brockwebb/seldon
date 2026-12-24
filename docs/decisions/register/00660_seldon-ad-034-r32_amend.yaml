@@ -1,3 +1,4 @@
+seq: 660
 event: amend
 id: seldon:AD-034-R32
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.1): A merge gate runs a bounded set, always. When the planner cannot judge a change, the gate runs the bounded set, its plan and its `gate_run` record name each cause in `owed`, and main owes a whole run (Amendment 51.3). The whole suite runs before a merge only when the task''s own header asks for it (`**Gate:** full`). The causes are: the project declares neither slices nor a reach table; a changed path matches no slice and no reach table is named; the change alters the gate''s own configuration, a dependency lock or project file (`dispatch.gate.full_paths`), any `conftest.py`, the reach table itself, a path in the map''s `forced` globs, or the root''s listing; a slice''s tests match no file; a deleted test file is imported by a `conftest.py`; a changed path is planned from a reach table that is missing, unreadable, older than the branch''s fork by more than `max_age_s`, off the branch''s history, or made by another recorder or with another `copies` list; main''s scheduled run is red and named no failed file; or the plan could not be made. A table that is stale in any of those ways but can be read still chooses the tests and still gives their costs. For every other cause the candidates are what the slices and the table select and then the rest of the suite''s test files, or, for a `conftest.py`, the test files under its directory. A cause in `owed` is never in `reasons`, which sets the tier.'
 written_by: seldon decision 0.1.0
 provisional_id: edd6092f57b27fa326b3cc8bdef5f963b43bf366da15e932ce94db590b3d327e
+prev_hash: 2baa49ba9b652cf8893116da4ee67b0a5e84957e44ec3e740ac2013dfd807fcf
+record_hash: e7770fbcdef81ed997522d3832df718352beccd3c33ed6c45fdb29e86122ff59

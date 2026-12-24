@@ -1,3 +1,4 @@
+seq: 663
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.4): Under closure, a red scheduled run that named no failed file no longer makes the merge round''s plans full. It is a cause under Amendment 51.1: the plan is bounded over the whole suite''s test files and the record carries `owed` and `main_red`. A plan that selects nothing because every path is declared `tests: none` is still not closed. The closure ends as before: when a later scheduled run passes, or when a branch merges on a passing full gate of its tip, which now happens only when a task''s header asked for one.'
 written_by: seldon decision 0.1.0
 provisional_id: 887172ee335ed45ca8d22e23701f3cc5b25d974a687b289c2ffd9057e1d0b738
+prev_hash: 4667d3092a5557965eb28f628f2c32dbe3332d0eee42880790e34e1923f2117b
+record_hash: 42d52d245dc686546bbed83504b2fb8e88de3f9106ad5cb1b3ae23d0b393c250
