@@ -687,7 +687,8 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
 
 def source_readers_of(path: str, cmap: dict) -> set:
     """The declared `source_readers` test files whose globs match `path`, whatever kind of file `path` is: a code path
-    (`select_code`) or a test file the branch added or changed (the planner, SEL-259). A declared read set, as Bazel's
+    (`select_code`), a test file the branch added or changed (the planner, SEL-259), or a path that is neither, a
+    settings file say (the planner, beside the table's own readers, SEL-284). A declared read set, as Bazel's
     `data` and Ekstazi's file dependencies are: its reader runs when any file it names changes."""
     return {t for t, globs in cmap["source_readers"].items() if any(_match(path, g) for g in globs)}
 

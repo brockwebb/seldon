@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R35
+date: '2026-12-23'
+decided_by: cc:48f38ed1
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md#AD-036-R65
+reason: 'SEL-284: 136 of 175 returns waited behind a task their text never names, 1,865 hours in all (docs/evidence/returns_wanted/replay.md)'
+amendment:
+  clause: beside the consumer's latest open task
+  text: 'The wait on the answering task stands beside what the section''s After: names, if anything (AD-036-R65).'
+  by: seldon:AD-036-R65
+written_by: seldon decision 0.1.0
+provisional_id: 2751d82fc25cfdef26b86e8abe20ecfb97b70f9aa3ae22dc5bf1a2f47a1e816d

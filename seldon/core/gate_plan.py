@@ -1242,8 +1242,12 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
                 info = {"by": got["by"], "skipped": got["skipped"]}
                 got = got["tests"]
             else:
-                got = table.readers(p)
-                info = {"by": ["reads"] if got else ["unread"]}
+                # SEL-284 (filing b7971d42): the table has no row for a file the branch adds, and none for a listing of
+                # `scripts`, so a declared reader is asked for this path too, as for code and test files (SEL-259).
+                read, declared_by = table.readers(p), GR.source_readers_of(p, cmap)
+                got = read | declared_by
+                info = {"by": ((["reads"] if read else []) + (["source_reader"] if declared_by else [])
+                               or ["unread"])}
             info["tests"] = len(got)
             out["reach"]["paths"][p] = info
             reach_sel |= got

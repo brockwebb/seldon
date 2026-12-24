@@ -1,0 +1,20 @@
+..F.FF..                                                                 [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['tests/test_alpha.py'] == ['tests/test_...xt_reader.py']
+      
+      Right contains one more item: 'tests/test_text_reader.py'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_a_declared_reader_runs_for_a_new_settings_file.py:61: AssertionError: assert ['tests/test_alpha.py'] == ['tests/test_...xt_reader.py']
+E   AssertionError: assert [] == ['tests/test_text_reader.py']
+      
+      Right contains one more item: 'tests/test_text_reader.py'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_a_declared_reader_runs_for_a_new_settings_file.py:54: AssertionError: assert [] == ['tests/test_text_reader.py']
+E   AssertionError: assert 'tests/test_text_reader.py' in ['tests/test_alpha.py']
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_a_declared_reader_runs_for_a_new_settings_file.py:68: AssertionError: assert 'tests/test_text_reader.py' in ['tests/test_alpha.py']
+=========================== short test summary info ============================
+FAILED tests/test_a_declared_reader_runs_for_a_new_settings_file.py::test_the_tables_own_readers_are_still_added
+FAILED tests/test_a_declared_reader_runs_for_a_new_settings_file.py::test_a_new_settings_file_selects_the_reader_whose_glob_names_it
+FAILED tests/test_a_declared_reader_runs_for_a_new_settings_file.py::test_a_deleted_settings_file_selects_its_declared_reader
+3 failed, 5 passed in 6.46s
+EXIT 1

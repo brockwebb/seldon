@@ -1,0 +1,36 @@
+.F..FF..FF.FF                                                            [100%]
+=================================== FAILURES ===================================
+E   assert '`## Filed`' in "# HB-1: t\n\n**Status:** proposed\n**Author:** `seldon cc return`, d, for p bbbbbbbb (bbbbbbbb), which answered consu...nd what was not. The merge's evidence is this project's own gate (AD-034-R26), not a check of the RESULT's presence.\n"
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:179: assert '`## Filed`' in "# HB-1: t\n\n**Status:** proposed\n**Author:** `seldon cc return`, d, for p bbbbbbbb (bbbbbbbb), which answered consu...nd what was not. The merge's evidence is this project's own gate (AD-034-R26), not a check of the RESULT's presence.\n"
+E   AssertionError: assert 'proposed' == 'completed'
+      
+      - completed
+      + proposed
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:72: AssertionError: assert 'proposed' == 'completed'
+E   assert (None)
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:126: assert (None)
+E   assert ("has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)" and 'After' in "has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)" and 'after_unresolved' in "has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)")
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:161: assert ("has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)" and 'After' in "has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)" and 'after_unresolved' in "has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)")
+E   AssertionError: the consumer's open HB-37 is not named; the unfinished producer is
+    assert '2026-10-27_H...ucer:3e94d6f7' == 'producer:3e94d6f7'
+      
+      - producer:3e94d6f7
+      + 2026-10-27_HB-37_a_filing_into_the_producer, producer:3e94d6f7
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:137: AssertionError: the consumer's open HB-37 is not named; the unfinished producer is
+E   AssertionError: ERROR: cc_tasks/2026-10-28_SEL-900_answer_the_consumers_filing_RESULT.md has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)
+      
+    assert 1 == 0
+     +  where 1 = <Result SystemExit(1)>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:51: AssertionError: ERROR: cc_tasks/2026-10-28_SEL-900_answer_the_consumers_filing_RESULT.md has a `For consumer` section that sets After, which the writer owns (who wrote the return, what it returns, and the consumer's own order)
+E   AttributeError: module 'seldon.core.dispatch' has no attribute 'parse_reply'
+/Users/brock/GitHub/seldon/.claude/worktrees/stateful-spinning-crescent/tests/test_an_answer_no_one_acts_on_starts_no_session.py:108: AttributeError: module 'seldon.core.dispatch' has no attribute 'parse_reply'
+=========================== short test summary info ============================
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_a_returns_part_asks_for_the_task_that_carries_a_finding
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_no_reply_wanted_closes_the_return_at_filing_and_closes_the_filing
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_a_section_cannot_say_both_and_an_edit_names_itself
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_the_stop_gates_reading_refuses_an_after_that_names_no_task
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_a_return_does_not_wait_behind_an_unrelated_open_task_and_still_waits_on_its_producer
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_a_section_that_names_a_predecessor_is_waited_on_with_the_producer
+FAILED tests/test_an_answer_no_one_acts_on_starts_no_session.py::test_the_header_is_yes_or_no_and_a_filing_with_another_value_is_refused
+7 failed, 6 passed in 58.88s
+EXIT 1

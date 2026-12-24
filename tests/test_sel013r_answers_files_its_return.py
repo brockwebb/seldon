@@ -234,7 +234,7 @@ def test_the_retired_paste_heading_still_reads_as_the_section():
 def test_fixture_an_answering_task_is_refused_then_returned_then_completed(
         neo4j_driver, producer, consumer, domain_config):
     """Part C's fixture: the answering task cannot complete with no return; `cc return` files one, numbered by the
-    consumer's allocator, after its latest open task, registered there and committed there; then it completes."""
+    consumer's allocator, after its unfinished producer, registered there and committed there; then it completes."""
     filing = _file_filing(consumer, neo4j_driver, domain_config)
     task, out = _answering_task(producer, neo4j_driver, domain_config)
     _result(producer)
@@ -250,7 +250,7 @@ def test_fixture_an_answering_task_is_refused_then_returned_then_completed(
     assert f"return filed: {consumer}/{ret_rel}" in filed.output
     text = (consumer / ret_rel).read_text(encoding="utf-8")
     assert f"**Returns:** producer:{out['artifact_id']} (SEL-900)" in text
-    assert f"**After:** {FILING_STEM}" in text
+    assert f"**After:** producer:{out['artifact_id'][:8]}\n" in text        # AD-036-R65 (SEL-284)
     assert "**Spend:** est. 0.05M tokens." in text and "**Network:** none beyond git." in text
     assert "1. Re-pin `producer.pin`" in text and f"producer/cc_tasks/{TASK_STEM}_RESULT.md" in text
     assert _git(consumer, "status", "--porcelain", "--", ret_rel).stdout == ""
@@ -260,7 +260,7 @@ def test_fixture_an_answering_task_is_refused_then_returned_then_completed(
                     f=ret_rel).single()
         edge = s.run("MATCH (a:ResearchTask {artifact_id: $a})-[:PRECEDES]->(b:ResearchTask {artifact_id: $b}) "
                      "RETURN count(*) AS n", a=filing, b=row["id"]).single()["n"]
-    assert row["st"] == "proposed" and edge == 1, "registered there, after the consumer's latest open task"
+    assert row["st"] == "proposed" and edge == 0, "registered there, behind none of the consumer's open tasks"
 
     done = _invoke("complete", rel)
     assert done.exit_code == 0, done.output

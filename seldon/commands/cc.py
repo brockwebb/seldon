@@ -2189,7 +2189,10 @@ def cc_return(task, to, prefix, dry_run, answers):
 
     TASK is the answering task's file (relative to the project root, or absolute) or its artifact id prefix. The
     return is written from the RESULT's `## For <consumer>` section, numbered by that repository's allocator
-    (AD-038-R13), sequenced after its latest open task, and registered there, which commits it (AD-036-R12).
+    (AD-038-R13), and registered there, which commits it (AD-036-R12). It waits on TASK until TASK finishes, and on
+    what the section's `**After:**` names (AD-036-R65). It is closed at once, with no session, when the section says
+    `**Nothing to build:**`, or when the filing says `**Reply wanted:** no` and the section names no `**Edit needed:**`
+    (AD-036-R64).
     `seldon cc complete` refuses an answering task until this has run; re-running it reports the return it filed.
     """
     from seldon.core import returns as returns_mod

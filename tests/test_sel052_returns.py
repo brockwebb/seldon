@@ -1,8 +1,9 @@
 """SEL-052 Part B: the returns factory reported (2026-11-26 filing items 1 and the CTAI-008 observation).
 
 1. `seldon cc return` wrote squiddy SQ-143 `**After:**` a consumer filing, which never runs, so the return waited two
-   days with nothing saying it would; registration turned the header into a PRECEDES edge. A return now waits on the
-   latest open task that can run, and registration refuses an After naming a filing (`after_unrunnable`).
+   days with nothing saying it would; registration turned the header into a PRECEDES edge. Registration refuses an After
+   naming a filing (`after_unrunnable`). Since SEL-284 (AD-036-R65) a return waits on no open task of the consumer's
+   that its section does not name.
 2. critical-thinking-ai CTAI-008, a return, finished green and was `merge_blocked: ungated`: its Part had no check and
    the project declares no gate command. The return template now carries one.
 3. A return whose answer says the consumer has nothing to build is completed at filing, with no session.
@@ -46,14 +47,16 @@ def _return_rel(out_text: str) -> str:
 
 @neo4j_tests
 def test_a_return_never_waits_on_a_filing(neo4j_driver, producer, consumer, domain_config):
-    _file_filing(consumer, neo4j_driver, domain_config)            # an ordinary open task: the one to wait on
+    _file_filing(consumer, neo4j_driver, domain_config)            # an ordinary open task
     _kind_filing(consumer, neo4j_driver, domain_config)            # registered later, and never runs
     _answering_task(producer, neo4j_driver, domain_config)
     _result(producer)
     filed = _invoke("return", f"cc_tasks/{TASK_STEM}.md", "--to", "consumer")
     assert filed.exit_code == 0, filed.output
     text = (consumer / _return_rel(filed.output)).read_text(encoding="utf-8")
-    assert f"**After:** {FILING_STEM}" in text and KIND_FILING_STEM not in text
+    after = next(x for x in text.splitlines() if x.startswith("**After:**"))
+    assert FILING_STEM not in after and KIND_FILING_STEM not in text       # SEL-284: neither open task is waited on
+    assert after.startswith("**After:** producer:")                        # only its unfinished producer (R35)
     # SEL-062 (AD-034-R26 as amended by ADDENDUM 15, REVIEW-001 F-08): no check of the return's own RESULT, which
     # the finish already requires; a return is gated by the consumer's own gate like any task.
     stem = _return_rel(filed.output)[len("cc_tasks/"):-len(".md")]

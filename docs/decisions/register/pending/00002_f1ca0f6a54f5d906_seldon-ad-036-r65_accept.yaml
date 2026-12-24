@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-036-R65
+date: '2026-12-23'
+decided_by: cc:48f38ed1
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md#AD-036-R65
+- docs/evidence/returns_wanted/replay.md
+reason: 'SEL-284 Part A, answering factory filing fae0daba (DIAG-033): 41 of 150 finished returns checked and found nothing or only acknowledged, and 136 of 175 waited behind a task their text never names'
+kind: decision
+status: accepted
+statement: A return waits on its answering task until that task finishes (AD-036-R35), and on what its section's `**After:**` names; it is never put behind another open task of the consumer's.
+source:
+  path: docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md
+  lines:
+  - 52
+  - 54
+  sha256: 504da591f457226178c7c1fde07b26b51611a7c923360affe7974babab25bc60
+  text: |-
+    - <a id="AD-036-R65"></a>**AD-036-R65. A return waits on its answering task until that task finishes (R35), and on what its section's `**After:**` names; it is never put behind another open task of the consumer's.**
+      The section may now set `**After:**`. The Stop gate resolves it in the consumer's graph, so a name that resolves to no task,
+      or to a filing, is refused while the session can still correct it.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md
+  anchor: AD-036-R65
+consumer:
+- seldon/core/returns.py
+- tests/test_an_answer_no_one_acts_on_starts_no_session.py
+written_by: seldon decision 0.1.0
+provisional_id: f1ca0f6a54f5d90608d85a690267661774b9b3d413452b1d94cd48e6602040d1

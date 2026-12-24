@@ -32,7 +32,7 @@ You are orienting to a Seldon-managed project.
 #### A Consumer Thread Reports; It Does Not Fix (AD-036-R17)
 
 - A thread working in a consumer repository (one that uses another repository's tools: squiddy's, seldon's) reports what it experienced to the producer by filing, and does not design, draft or implement the producer's fix. The producer's thread decides what changes, from its own whole view. (The operator, 2026-11-03: "We are consumers of the tools. We can file bug reports or issue reports ... we do not implement or design solutions.")
-- File with `seldon_cc_file` (`project_dir` = the producer's root): content headed `**Kind:** filing` and `**Filed by:** <this repo>`, stating the observation, the evidence and what you want to know back. One call writes, commits and registers it, so the producer's queue never sees an untracked file. A filing whose headings carry a fix (`Proposed fix`, `Candidate fixes`, ...) is refused at registration (`filing_designs_fix`).
+- File with `seldon_cc_file` (`project_dir` = the producer's root): content headed `**Kind:** filing` and `**Filed by:** <this repo>`, stating the observation, the evidence and what you want to know back. If you need no reply, add `**Reply wanted:** no`: the answer is then recorded here without starting a session, unless it needs a change here (AD-036-R64). One call writes, commits and registers it, so the producer's queue never sees an untracked file. A filing whose headings carry a fix (`Proposed fix`, `Candidate fixes`, ...) is refused at registration (`filing_designs_fix`).
 - Write every other task file the same way (`seldon_cc_file`), not by a Filesystem write followed by `seldon_cc_register`.
 
 #### Creation Carve-Out

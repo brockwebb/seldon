@@ -5,7 +5,7 @@ hazbrief: paste these steps". The answer went back through the operator's clipbo
 hazbrief HB-63 and HB-64 and ai-readiness-kg's re-pin task by hand. The dispatcher already crossed repositories
 (AD-034-R12 pushes there; AD-036-R12 registers a filing there). The return path did not exist as a rule.
 
-**The rule, in three parts.**
+**The rule, in three parts, and when a return is a session.**
 
 1. A task that answers a filing from another repository carries ``**Answers:** <repo>:<ref>``. Registration resolves
    the ref in that repository's graph and refuses one that does not resolve (``answers_unresolved``), and records the
@@ -16,6 +16,10 @@ hazbrief HB-63 and HB-64 and ai-readiness-kg's re-pin task by hand. The dispatch
 3. ``seldon cc return`` writes that file from the RESULT's ``For <consumer>`` section and registers it there through
    the one registrar (``register_task_file``, AD-036-R12), numbered by the consumer's own allocator (AD-038-R13).
    The dispatcher's finish step runs the same writer when the session did not.
+
+SEL-284 (AD-036-R64, R65): a return whose consumer has nothing to do is closed at filing and starts no session (the
+section says `Nothing to build`, or every filing answered says `Reply wanted: no` and the section names no `Edit
+needed`). A return waits on its producer and on what its section names, never on the consumer's latest open task.
 
 **Prior art.** This is Request-Reply with a Return Address and a Correlation Identifier (Hohpe and Woolf, *Enterprise
 Integration Patterns*, 2003, chapters "Request-Reply", "Return Address", "Correlation Identifier"): the request says
@@ -31,13 +35,14 @@ from __future__ import annotations
 import re
 import subprocess
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional
 
 # The answering task's header is parsed by the dispatcher's static checks; one grammar, read by both.
 from seldon.core.dispatch import (
-    ANSWERS_GRAMMAR, ANSWERS_UNRESOLVED, HEADER_ANSWERS, _header_value, parse_answers,
+    ANSWERS_GRAMMAR, ANSWERS_UNRESOLVED, HEADER_AFTER, HEADER_ANSWERS, HEADER_REPLY, _header_value, parse_after,
+    parse_answers, parse_reply,
 )
 
 #: The return task's header naming the answering task: `<producer>:<artifact_id> (<token>)`.
@@ -56,11 +61,6 @@ CLOSED_BY_TASK = "closed_by_task"
 
 #: `cc complete`'s refusal code, and the dispatcher's block reason, when no return is filed.
 RETURN_UNFILED = "return_unfiled"
-
-#: The consumer's open states, of which the latest registered task becomes the return's `After:` (AD-029). `blocked`
-#: is open, but SEL-262 (`latest_open`, `block_moves_itself`) chooses a blocked task only when the machine lifts its
-#: block itself: a return queued behind a block only a hand lifts waited with nothing saying it would (FAC-462).
-OPEN_STATES = ("proposed", "accepted", "in_progress", "blocked")
 
 #: Candidacy headers a return carries when neither the RESULT's section nor `returns.headers` in the producer's
 #: seldon.yaml sets one. Each is the value most returns need: applying a landed change is a small, local task. The
@@ -126,6 +126,10 @@ def _with_default_touches(headers: dict, token: str) -> dict:
 #: is still written and registered (it is the record that the answer reached the consumer), then walked to
 #: `completed` at filing, so no session is launched to read it and say so (critical-thinking-ai CTAI-008's class).
 HEADER_NOTHING = "Nothing to build"
+
+#: SEL-284 (AD-036-R64): a `For <consumer>` section header naming the change the consumer must make. It keeps the return
+#: a task when every filing it answers says `**Reply wanted:** no`: the filer declined a reply, not work it has to do.
+HEADER_EDIT = "Edit needed"
 
 #: Headers the writer owns. A section that sets one is refused: these say who wrote the return and what it answers.
 OWNED_HEADERS = ("Status", "Author", HEADER_RETURNS, HEADER_ANSWERS)
@@ -490,14 +494,65 @@ def section_refusal(section: Optional[dict], consumer: str) -> Optional[str]:
     if section is None or not section["body"]:
         return (f"has no `## For {consumer}` section with a body; it states what {consumer} does with what landed, "
                 f"and the return is written from it")
-    owned = [k for k in section["headers"] if k in OWNED_HEADERS or k == "After"]
+    owned = [k for k in section["headers"] if k in OWNED_HEADERS]
     if owned:
         return (f"has a `For {consumer}` section that sets {', '.join(owned)}, which the writer owns (who wrote the "
-                f"return, what it returns, and the consumer's own order)")
+                f"return, and what it returns)")
+    after = parse_after(section["headers"].get(HEADER_AFTER))
+    if after["error"]:
+        return f"has a `For {consumer}` section whose `**{HEADER_AFTER}:**` header does not parse: {after['error']}"
+    if HEADER_EDIT in section["headers"]:
+        if HEADER_NOTHING in section["headers"]:
+            return (f"has a `For {consumer}` section that sets both `**{HEADER_EDIT}:**` and `**{HEADER_NOTHING}:**`; "
+                    f"keep the one that is true")
+        if not str(section["headers"][HEADER_EDIT]).strip():
+            return (f"has a `For {consumer}` section whose `**{HEADER_EDIT}:**` header names no edit; say what "
+                    f"{consumer} changes")
     if HEADER_NOTHING in section["headers"] and not str(section["headers"][HEADER_NOTHING]).strip():
         return (f"has a `For {consumer}` section whose `**{HEADER_NOTHING}:**` header has no reason; say why "
                 f"{consumer} has nothing to build")
     return None
+
+
+def after_refusal(section: dict, answered: Answered) -> Optional[str]:
+    """SEL-284: why the predecessors a section's `**After:**` names cannot be waited on, or None. They are resolved in
+    the consumer's graph by the resolver its registration uses, so a session hears the refusal before it ends rather
+    than its merged finish. A cross-project ref is left to that registration."""
+    local = [r for r in parse_after(section["headers"].get(HEADER_AFTER))["refs"] if ":" not in r]
+    if not local:
+        return None
+    from seldon.commands.cc import resolve_after_refs
+    from seldon.config import get_neo4j_driver, load_project_config
+    ccfg = load_project_config(Path(answered.root))
+    driver = get_neo4j_driver(ccfg)
+    try:
+        resolve_after_refs(driver, ccfg["neo4j"]["database"], local, refuse_filings=True)
+    except ValueError as exc:
+        return (f"has a `For {answered.project}` section whose `**{HEADER_AFTER}:**` header cannot be used in "
+                f"{answered.project}: {exc}")
+    finally:
+        driver.close()
+    return None
+
+
+def reply_unwanted(project_dir: Path, every: list) -> Optional[str]:
+    """SEL-284 (AD-036-R64): the reason a return is closed at filing when every filing it answers says
+    `**Reply wanted:** no`, else None. One filing that wants a reply keeps the return a task.
+
+    The header is read from the filing's own file: in this repository for a filing in its graph, else in the
+    consumer's. A filing whose file cannot be read, or whose header does not parse (registration refuses that, so it
+    was edited since), wants a reply: a session too many costs less than a reply lost."""
+    for a in every:
+        path = (Path(project_dir) if a.local else Path(a.root)) / (a.source_file or "")
+        if not path.is_file():
+            return None
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if parse_reply(_header_value(text, HEADER_REPLY))["wanted"] is not False:
+            return None
+    if not every:
+        return None
+    return (f"the filer wants no reply (`**{HEADER_REPLY}:** no` in {' and '.join(a.label for a in every)}), and the "
+            f"answer names no edit here (AD-036-R64).")
 
 
 def answering_section(project_dir: Path, config: Optional[dict], task_text: str, result_path: Path) -> Optional[dict]:
@@ -521,7 +576,8 @@ def answering_section(project_dir: Path, config: Optional[dict], task_text: str,
     answered = every[0]
     section = consumer_section(Path(result_path).read_text(encoding="utf-8", errors="replace"),
                                consumer_names(answered))
-    return {"consumer": answered.project, "refusal": section_refusal(section, answered.project)}
+    return {"consumer": answered.project,
+            "refusal": section_refusal(section, answered.project) or after_refusal(section, answered)}
 
 
 # ---------------------------------------------------------------- writing one
@@ -540,114 +596,6 @@ def _title_of(task_text: str) -> str:
 def slug(title: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")
     return s[:SLUG_MAX].rstrip("_") or "return"
-
-
-def dated_wait_until(root: Path, source_file: str, now: Union[datetime, date]) -> Optional[str]:
-    """The date or moment (`premise_until`'s answer) a task's `at: launch` premise waits for, when it is after `now`;
-    else None.
-
-    SEL-258 (factory filing 6321c318, DIAG-028): a task filed early whose launch premise tests a later date cannot
-    launch before then (SEL-137, AD-038-R27), so a return sequenced after it waits until that date. The premises are
-    read from the task file with station (a)'s parser (`parse_premises`) and the date with `premise_until`, the same
-    reading `dispatch status` shows and SEL-070's timeout counts from. Only a `check:` premise marked `at: launch`
-    waits (AD-038-R47); a value at or before `now`, or none, is a live wait and returns None, so a return still queues
-    behind it. A file that cannot be read returns None: the task is kept as a predecessor, as before SEL-258.
-
-    SEL-261 (DIAG-012): `premise_until` answers a moment for a check that compares a time (factory FAC-468,
-    `2026-12-16T18:03:00Z`), so `now` is the moment of the return and each answer is compared as a moment
-    (`stations.until_moment`: a bare date is the machine's midnight), and a wait later the same day still counts. A
-    `date` for `now` (SEL-258's form, `latest_open(today=)`) is read as the end of that local day, so a bare date
-    waits exactly when it is after that day. With several, the latest moment is returned."""
-    from seldon.core.stations import parse_premises, premise_until, until_moment
-    if not isinstance(now, datetime):
-        now = datetime.combine(now, datetime.max.time()).astimezone()
-    elif now.tzinfo is None:
-        raise ValueError(f"dated_wait_until needs an aware moment for now, got {now.isoformat()}")
-    path = Path(root) / source_file
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except FileNotFoundError:
-        return None
-    later = [(m, u) for p in parse_premises(text)["premises"]
-             if p.get("at") == "launch" and p["kind"] == "check"
-             for u in [premise_until(p)] for m in [until_moment(u)] if m is not None and m > now]
-    return max(later, key=lambda x: x[0])[1] if later else None
-
-
-def block_outcome(reason: Optional[str]) -> Optional[str]:
-    """The dispatcher's outcome a stored `block_reason` (AD-038-R7) leads with, or None for a block it did not write.
-
-    Every reason the dispatcher stores is `BLOCK_REASON_PREFIX` then the outcome (`commands.dispatch.block_reason`,
-    `dispatch_worktree.unfiled_block_reason`), the outcome ending at its first character outside `[a-z_]` (`usage_limit:
-    seven_day ...`, `session_failed (exit 1; ...)`). This is the reading `dispatch.held_remedy` makes, kept to the
-    writer's grammar, not a reading of a block's prose."""
-    from seldon.core.dispatch import BLOCK_REASON_PREFIX
-    if not reason or not reason.startswith(BLOCK_REASON_PREFIX):
-        return None
-    m = re.match(r"[a-z_]+", reason[len(BLOCK_REASON_PREFIX):])
-    return m.group(0) if m else None
-
-
-def block_moves_itself(reason: Optional[str], claimed_by: Optional[str], waits: Optional[list]) -> bool:
-    """Will the machine lift this block with no hand on it? SEL-262 (factory filing 79ef7fd2,
-    `docs/evidence/return_after_blocked/decision.md`).
-
-    True for two blocks only, each the rule that lifts it:
-
-    - a dispatcher block whose outcome the dispatcher redrives on its own (`redrive.AUTO_REDRIVE_REASONS`, AD-038-R2,
-      R53; SEL-040's `interrupted`), read by :func:`block_outcome`;
-    - a declared block (no `dispatcher:` claim) with cross-project waits whose stored reason opens "waits on"
-      (`redrive.WAIT_BLOCK_OPENING`): AD-038-R9 lifts it when the waits are met, as R55 reads it.
-
-    Everything else, `session_failed`, `merge_blocked`, `stop_gate_unpassed`, a hold in a person's words, a block with
-    no reason, waits for a hand (`dispatch.held_remedy` names it), so a return written `After:` it waits with nothing
-    saying it would."""
-    from seldon.core.redrive import AUTO_REDRIVE_REASONS, WAIT_BLOCK_OPENING
-    outcome = block_outcome(reason)
-    if outcome is not None:
-        return outcome in AUTO_REDRIVE_REASONS
-    declared = not str(claimed_by or "").startswith("dispatcher:")
-    return bool(declared and waits and reason and WAIT_BLOCK_OPENING.match(reason))
-
-
-def latest_open(driver, database: str, root: Path, *, today: Optional[date] = None,
-                now: Optional[datetime] = None) -> Optional[str]:
-    """The stem of the consumer's most recently registered open task with a file that the dispatcher can run, or None.
-
-    SEL-052 (factory's 2026-11-26 filing, item 1): a filing (`task_kind` filing) and a parked FUTURE task are open but
-    never run, so a return written `After:` one waited with nothing saying it would (squiddy SQ-143 behind consumer
-    filing 750348cb, 2026-11-24 to 26). Neither is a predecessor a return can wait on; registration now refuses an
-    After that names a filing (`after_unrunnable`).
-
-    SEL-258 (factory filing 6321c318): nor is a task whose `at: launch` premise waits for a date after `today`
-    (`dated_wait_until`, read from the task file under the consumer's `root`): factory FAC-433 and FAC-434 were held
-    behind FAC-415's 2026-12-20 wait.
-
-    SEL-261: `now` is the return's own moment, given by `write_return`, so a wait for a time later the same day
-    (factory FAC-468) is passed over too. `today` (SEL-258's form, a whole day) is still read when `now` is not
-    given; with neither, the moment is the present.
-
-    SEL-262 (factory filing 79ef7fd2): nor is a `blocked` task whose block nothing but a hand lifts
-    (:func:`block_moves_itself`): factory FAC-462 waited behind OODA-381, blocked `session_failed` three days before.
-    The block is read from what the graph stores (`block_reason`, `claimed_by`, `waits_on_external`). `OPEN_STATES`
-    is unchanged; only the choice of predecessor reads the block."""
-    from seldon.core.moving import is_future
-    if now is not None and today is not None:
-        raise ValueError("latest_open takes now or today, not both")
-    when = now if now is not None else (today or datetime.now(timezone.utc))
-    with driver.session(database=database) as s:
-        rows = s.run("MATCH (t:Artifact:ResearchTask) WHERE t.state IN $open AND t.source_file IS NOT NULL "
-                     "AND t.source_file STARTS WITH 'cc_tasks/' AND coalesce(t.task_kind, 'task') <> 'filing' "
-                     "RETURN t.source_file AS f, t.description AS d, t.state AS s, t.block_reason AS r, "
-                     "t.claimed_by AS c, t.waits_on_external AS w ORDER BY t.created_at DESC",
-                     open=list(OPEN_STATES)).data()
-    for row in rows:
-        if row.get("s") == "blocked" and not block_moves_itself(row.get("r"), row.get("c"), row.get("w")):
-            continue
-        if is_future(row.get("d")) or dated_wait_until(root, row["f"], when):
-            continue
-        return Path(row["f"]).stem
-    return None
 
 
 def producer_state(project_dir: Path, config: Optional[dict], task_id: str) -> Optional[str]:
@@ -835,7 +783,10 @@ def render(*, token: str, title: str, producer: str, task_id: str, task_token: O
         # own `dispatch.gate_command`, or blocked `ungated` where there is none.
         out += ["## Part A: apply it", "",
                 "The RESULT says what was applied, and what was not. The merge's evidence is this project's own gate "
-                "(AD-034-R26), not a check of the RESULT's presence.", ""]
+                "(AD-034-R26), not a check of the RESULT's presence.", "",
+                "If applying it shows something wrong, missing or not as the answer says, file the task or issue that "
+                "carries the finding, or name the one that already does, under a `## Filed` heading in the RESULT. A "
+                "finding left only in a RESULT is read by no one (SEL-284).", ""]
     return "\n".join(out)
 
 
@@ -937,6 +888,13 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     if refused:
         raise ReturnError(f"{_rel(project_dir, result_path)} {refused}")
     title = section["headers"].pop("Title", None) or _title_of(text) or f"the return of {answered.label}"
+    # SEL-284 (AD-036-R65): the section's own predecessors, or none. Never the consumer's latest open task.
+    named = parse_after(section["headers"].pop(HEADER_AFTER, None))
+    after = ", ".join(f"{r} ({named['edge_kinds'][r]})" if named["edge_kinds"][r] else r for r in named["refs"]) or None
+    if HEADER_EDIT not in section["headers"] and HEADER_NOTHING not in section["headers"]:
+        unwanted = reply_unwanted(project_dir, every)
+        if unwanted:
+            section["headers"][HEADER_NOTHING] = unwanted
     # SEL-225: the default Spend is the `return` class's stored median (`default_spend`); a `returns.headers` Spend or
     # the section's own still overrides it, as they override every default.
     headers = {**DEFAULT_HEADERS, "Spend": default_spend(config),
@@ -959,11 +917,7 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         token = alloc["token"]
         # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
         headers = _with_default_touches(headers, token)
-        now = datetime.now(timezone.utc)
-        today = now.date()
-        # SEL-261: the return's moment, so a wait for a time later today is passed over as a later date is.
-        after = latest_open(driver, database, answered.root, now=now)
-        date = today.isoformat()
+        date = datetime.now(timezone.utc).date().isoformat()
         rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
         nothing = str(headers.get(HEADER_NOTHING) or "").strip() or None
         if HEADER_NOTHING in headers and not nothing:

@@ -1,0 +1,7 @@
+factory main 069e47dab8
+as declared: tier full, coverage_map_stale: state/reach_table.json.gz was recorded by recorder edc2b555eda8, this recorder is df64e9c52664
+  scripts/new_extract.toml: {'by': ['unread'], 'tests': 0}
+  of the two readers, selected: none
+with the two entries: tier full, coverage_map_stale: state/reach_table.json.gz was recorded by recorder edc2b555eda8, this recorder is df64e9c52664
+  scripts/new_extract.toml: {'by': ['source_reader'], 'tests': 2}
+  of the two readers, selected: ['tests/test_extract_settings_say_the_kit_settles_its_own_spend.py', 'tests/test_fac120.py']

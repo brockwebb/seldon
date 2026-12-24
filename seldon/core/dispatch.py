@@ -443,6 +443,14 @@ FILING_MESSAGE = ("a consumer filing (`**Kind:** filing`, AD-036-R17): a report,
                   "the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`")
 #: The OPTIONAL header of a filing naming the consumer repository that filed it, which is where its return goes.
 HEADER_FILED_BY = "Filed by"
+#: SEL-284 (AD-036-R64, filing fae0daba): the OPTIONAL header of a filing saying whether its filer wants a reply. `no`
+#: writes the answer's return closed at filing (`seldon.core.returns.reply_unwanted`), unless the answer needs an edit
+#: in the consumer. Absent means yes. Any other value is refused at registration: read as yes it would make the session
+#: the filer declined, and read as no it would drop a reply the filer may want.
+HEADER_REPLY = "Reply wanted"
+REPLY_UNPARSABLE = "reply_unparsable"
+REPLY_GRAMMAR = ("`**Reply wanted:** yes` (the default) or `**Reply wanted:** no` (the answer's return is closed at "
+                 "filing and starts no session, unless the answer needs an edit in the filer's repository, AD-036-R64)")
 
 #: SEL-023 Part B (AD-038-R19): the OPTIONAL header that says who launches a task. `dispatcher` (the default) lets the
 #: standing dispatcher launch it; `hand` means a person or a session launches it, never the dispatcher. squiddy
@@ -467,6 +475,18 @@ def parse_kind(value: str | None) -> dict:
     if word not in (KIND_TASK, KIND_FILING):
         return {"kind": None, "error": f"Kind header {value.strip()!r} is not a kind; expected {KIND_GRAMMAR}"}
     return {"kind": word, "error": None}
+
+
+def parse_reply(value: str | None) -> dict:
+    """The Reply wanted header against :data:`REPLY_GRAMMAR`: `{wanted, error}`; `wanted` is None when it does not parse."""
+    if value is None:
+        return {"wanted": True, "error": None}
+    m = _WORD_HEAD_RE.match(value)
+    word = m.group("word").lower() if m else None
+    if word not in ("yes", "no"):
+        return {"wanted": None,
+                "error": f"Reply wanted header {value.strip()!r} is not yes or no; expected {REPLY_GRAMMAR}"}
+    return {"wanted": word == "yes", "error": None}
 
 
 def parse_dispatch(value: str | None) -> dict:
@@ -2169,11 +2189,15 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
                 "failures": [{"code": "source_file_missing", "message": msg}]}
     text = task_file.read_text(encoding="utf-8", errors="surrogateescape")
     out["kind"], out["dispatch"] = KIND_TASK, parse_dispatch(None)
-    # SEL-023 Part A (AD-036-R17): a filing is a report, not a task. It is never a candidate, and no other header it
-    # sets is read (ignored, not refused): a report of an experience has no Spend, Parts or Model to check.
+    # SEL-023 Part A (AD-036-R17): a filing is a report, not a task. It is never a candidate, and of the other headers
+    # it sets only `Reply wanted` is read (SEL-284); the rest are ignored, not refused: a report of an experience has
+    # no Spend, Parts or Model to check.
     kind = parse_kind(_header_value(text, HEADER_KIND))
     if kind["kind"] == KIND_FILING:
-        failures = repeated_headers(text, (HEADER_KIND,))
+        failures = repeated_headers(text, (HEADER_KIND, HEADER_REPLY))
+        reply = parse_reply(_header_value(text, HEADER_REPLY))
+        if reply["error"]:
+            failures.append({"code": REPLY_UNPARSABLE, "message": reply["error"]})
         return {**out, "kind": KIND_FILING, "candidate": False, "reason": FILING_REASON, "message": FILING_MESSAGE,
                 "failures": failures}
     criteria_codes = set()

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R33
+date: '2026-12-23'
+decided_by: cc:48f38ed1
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md#AD-036-R65
+reason: 'SEL-284: 136 of 175 returns waited behind a task their text never names, 1,865 hours in all (docs/evidence/returns_wanted/replay.md)'
+amendment:
+  clause: 'the return writer''s After: is the consumer''s latest open task that can run'
+  text: 'The return writer chooses no open task of the consumer''s (AD-036-R65). Registration still refuses an After: that names a filing.'
+  by: seldon:AD-036-R65
+written_by: seldon decision 0.1.0
+provisional_id: 2f2c6c6644333a928eb0ed8190fc9092106096931e5ec13a70d3784669c2a46a

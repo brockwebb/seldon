@@ -2983,7 +2983,7 @@ def premise_until(premise: dict) -> str | None:
 
     Whether the wait is over is the check's to say, run every pass, not this reading's. But this value is not display
     only: SEL-070's `premise_wait_expired` counts a wait's timeout from it, `dispatch status` shows it under
-    `premise_waits`, `seldon cc return` passes over a dated wait (`returns.dated_wait_until`, SEL-258), and factory
+    `premise_waits`, and factory
     reads it to tell a dated wait from live queue work (FAC-189, FAC-422R, FAC-429, FAC-465's `premise_until_time`,
     which takes both forms). `until_moment` reads either answer back."""
     for text, is_command in ((premise.get("command") or "", True), (premise.get("statement") or "", False)):

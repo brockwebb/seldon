@@ -7,17 +7,17 @@ could launch, and `seldon cc return` could write a return `After:` it. SEL-247's
 `tests/test_a_premise_wait_date_is_its_checks_date.py` and repeated here unchanged.
 
 The machine's zone is fixed in each test (`TZ`, `time.tzset`), so a local reading is the same on every machine.
-No database: the return reader is driven on real task files in a scratch consumer.
+No database. SEL-261's return reader went with SEL-284: a return is sequenced after no open task its section does not
+name (AD-036-R65), so it reads no wait.
 """
 from __future__ import annotations
 
 import inspect
 import time
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 import pytest
 
-from seldon.core import returns as RT
 from seldon.core import stations as Q
 
 #: factory FAC-468's and FAC-341's launch premises as they are on disk (docs/evidence/diag012/forms.txt).
@@ -147,49 +147,10 @@ def test_the_timeout_reads_a_z_moment_on_python_310():
                                   datetime(2026, 12, 16, 19, 4, tzinfo=timezone.utc))
 
 
-# -- the return's reader (SEL-258) -------------------------------------------------------------------------------------
-
-def _task(root, stem: str, premises: list) -> str:
-    (root / "cc_tasks").mkdir(parents=True, exist_ok=True)
-    text = "\n".join([f"# {stem}", "", "**Status:** proposed", "**Premises:**", *premises, "", "## Part A", "", "x"])
-    (root / "cc_tasks" / f"{stem}.md").write_text(text + "\n", encoding="utf-8")
-    return f"cc_tasks/{stem}.md"
-
+# -- the line at registration ------------------------------------------------------------------------------------------
 
 FAC_468_LINE = ('- premise: it is 2026-12-16T18:03Z or later | check: sh -c "test $(date -u +%Y%m%d%H%M) -ge '
                 '202612161803" | at: launch')
-
-
-def test_a_return_reads_fac468s_wait_as_a_wait_until_its_moment(tmp_path):
-    f = _task(tmp_path, "2026-12-16_FAC-468_waits", [FAC_468_LINE])
-    assert RT.dated_wait_until(tmp_path, f, datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)) \
-        == "2026-12-16T18:03:00Z"
-    assert RT.dated_wait_until(tmp_path, f, datetime(2026, 12, 16, 18, 4, tzinfo=timezone.utc)) is None
-
-
-def test_a_return_still_reads_a_whole_day_wait_on_the_day_before_and_not_on_the_day(tmp_path):
-    f = _task(tmp_path, "2026-12-13_FAC-415_waits",
-              ['- premise: it is 2026-12-20 | check: sh -c "test $(date +%Y%m%d) -ge 20261220" | at: launch'])
-    assert RT.dated_wait_until(tmp_path, f, datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)) == "2026-12-20"
-    assert RT.dated_wait_until(tmp_path, f, datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)) is None
-    # SEL-258's day form is kept for `latest_open(today=)`.
-    assert RT.dated_wait_until(tmp_path, f, date(2026, 12, 19)) == "2026-12-20"
-    assert RT.dated_wait_until(tmp_path, f, date(2026, 12, 20)) is None
-
-
-def test_the_latest_of_a_day_and_a_moment_is_the_wait(tmp_path):
-    f = _task(tmp_path, "2026-12-16_FAC-9_two", [
-        FAC_468_LINE,
-        '- premise: it is 2026-12-17 | check: sh -c "test $(date +%Y%m%d) -ge 20261217" | at: launch'])
-    assert RT.dated_wait_until(tmp_path, f, datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)) == "2026-12-17"
-
-
-def test_write_return_hands_latest_open_the_moment_of_the_return():
-    src = inspect.getsource(RT.write_return)
-    assert "latest_open(driver, database, answered.root, now=" in src
-
-
-# -- the line at registration ------------------------------------------------------------------------------------------
 
 def _text(*premises: str) -> str:
     return "\n".join(["# T", "", "**Premises:**", *premises, "", "## Part A"])

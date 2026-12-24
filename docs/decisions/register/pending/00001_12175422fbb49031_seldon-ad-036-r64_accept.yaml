@@ -1,0 +1,37 @@
+event: accept
+id: seldon:AD-036-R64
+date: '2026-12-23'
+decided_by: cc:48f38ed1
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md#AD-036-R64
+- docs/evidence/returns_wanted/replay.md
+reason: 'SEL-284 Part A, answering factory filing fae0daba (DIAG-033): 41 of 150 finished returns checked and found nothing or only acknowledged, and 136 of 175 waited behind a task their text never names'
+kind: decision
+status: accepted
+statement: A filing may say `**Reply wanted:** no`, and the return that answers it is then closed at filing and starts no session, unless the answering section says `**Edit needed:** <what changes>`; the header is yes or no, absent means yes, and registration refuses any other value; a return that answers several filings is closed only when every one says no.
+source:
+  path: docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md
+  lines:
+  - 45
+  - 51
+  sha256: 504da591f457226178c7c1fde07b26b51611a7c923360affe7974babab25bc60
+  text: |-
+    - <a id="AD-036-R64"></a>**AD-036-R64. A filing may say `**Reply wanted:** no`, and the return that answers it is then closed at filing and starts no session, unless the answering section says `**Edit needed:** <what changes>`.**
+      1. The header is `yes` or `no`, and absent means yes. Registration refuses a filing with any other value (`reply_unparsable`).
+      2. The return is still written and registered in the consumer, with the answer in it, and is completed at once, as a
+         `**Nothing to build:**` return is. The filing closes as before.
+      3. A return that answers several filings is closed at filing only when every one of them says no.
+      4. `**Edit needed:**` makes the return a task whatever the filing says: the filer declined a reply, not work it has to do.
+         `**Nothing to build:**` closes it whatever the filing says. A section with both is refused.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_32_a_filing_says_whether_it_wants_a_reply.md
+  anchor: AD-036-R64
+consumer:
+- seldon/core/returns.py
+- tests/test_an_answer_no_one_acts_on_starts_no_session.py
+- seldon/core/dispatch.py
+written_by: seldon decision 0.1.0
+provisional_id: 12175422fbb490317e7e7f4396b0d797ae23ceff19f960f329db279718991abe

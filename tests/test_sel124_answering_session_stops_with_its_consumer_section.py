@@ -177,4 +177,4 @@ def test_the_gate_and_the_finish_refuse_with_one_reader():
     assert "has no reason" in RT.section_refusal(
         RT.consumer_section("## For consumer\n\n**Nothing to build:**\n\nx\n", {"consumer"}), "consumer")
     assert "writer owns" in RT.section_refusal(
-        RT.consumer_section("## For consumer\n\n**After:** none\n\nx\n", {"consumer"}), "consumer")
+        RT.consumer_section("## For consumer\n\n**Status:** done\n\nx\n", {"consumer"}), "consumer")

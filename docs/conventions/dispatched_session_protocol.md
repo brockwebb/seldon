@@ -97,17 +97,26 @@ huddle (QC-002 Part A, the first one recorded).
 - **The header.** A task that answers a filing from another repository carries `**Answers:** <repo>:<ref>`, where
   the ref is the filing's task number (`hazbrief-mcp:HB-37`), stem or id prefix. Registration resolves it in that
   repository's graph and refuses one that does not resolve (`answers_unresolved`).
+- **The filing's header.** A filing may carry `**Reply wanted:** no`: its filer reads the answer from the record. The
+  answer's return is then written closed, with no session (AD-036-R64). Absent, or `yes`, a return is a task.
 - **The RESULT's section.** The RESULT holds a `## For <repo>` section: optional header lines at its top
   (`**Title:**`, `**Spend:**`, `**Network:**`, `**Parts:**`, or any candidacy header the consumer requires), then
-  what the consumer does with what landed, in steps. A section may not set `Status`, `Author`, `Returns`, `Answers`
-  or `After`: the writer sets those. The Stop gate refuses a session's end while its RESULT exists without this
-  section, or with one the return could not be written from (SEL-124, AD-036 ADDENDUM 25).
+  what the consumer does with what landed, in steps. A section may not set `Status`, `Author`, `Returns` or
+  `Answers`: the writer sets those. The Stop gate refuses a session's end while its RESULT exists without this
+  section, or with one the return could not be written from (SEL-124, AD-036 ADDENDUM 25). Three header lines decide
+  whether the return starts a session, and when:
+  - `**Nothing to build:** <reason>`: the consumer has nothing to do. The return is closed at filing. Use it whenever
+    that is so, whatever the filing says.
+  - `**Edit needed:** <what changes>`: the consumer must change something. The return is a task even when the filing
+    says `**Reply wanted:** no`. Without this line such a filing's return is closed and nobody makes the change.
+  - `**After:** <task>`: the return waits on that task of the consumer's. Write it only when the work needs it.
 - **The return.** Run `seldon cc return cc_tasks/<task>.md` from the session's worktree once the RESULT is written. It
-  writes the return task into the consumer's `cc_tasks/`, numbered by that repository's allocator, `After:` its
-  latest open task, and registers it there, which commits it (AD-036-R12). `seldon cc complete` refuses the answering
-  task (`return_unfiled`) until the return is registered and committed. When the session did not run it, the
-  dispatcher's merged finish does, from the merged RESULT, and pushes the consumer. A finish that cannot file the
-  return blocks the task with the reason instead of completing it.
+  writes the return task into the consumer's `cc_tasks/`, numbered by that repository's allocator, and registers it
+  there, which commits it (AD-036-R12). The return waits on the answering task until that finishes (AD-036-R35) and on
+  what the section's `**After:**` names, never on the consumer's other open tasks (AD-036-R65).
+  `seldon cc complete` refuses the answering task (`return_unfiled`) until the return is registered and committed. When
+  the session did not run it, the dispatcher's merged finish does, from the merged RESULT, and pushes the consumer. A
+  finish that cannot file the return blocks the task with the reason instead of completing it.
 - **Retired:** a RESULT's "For <consumer>: paste these steps" section, which the operator carried to the consumer
   by hand. The steps now go in the `## For <repo>` section, and the return task carries them. In a repository with
   no dispatcher, or one that is off, the return is registered and waits for someone to launch it by hand. That is
