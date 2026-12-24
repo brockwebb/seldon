@@ -1,3 +1,4 @@
+seq: 643
 event: accept
 id: seldon:AD-034-R69
 date: '2026-12-23'
@@ -34,3 +35,5 @@ consumer:
 - tests/test_an_expired_sign_in_after_a_sleep_resumes.py
 written_by: seldon decision 0.1.0
 provisional_id: f31ea1843bb87ca82269d3e18845919e2d7369005553da3760756471df8bb542
+prev_hash: e78e52fef41767e8d9a8bf7efce306dd1afed10d6428cdf4d1ca1ca90f84a3bf
+record_hash: 575a15385c30233382c5238ba5b3977b138cc448a30769c6fcc0cb1a612dfec9
