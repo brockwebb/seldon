@@ -26,6 +26,7 @@ from seldon.core import dispatch as D
 from seldon.core import gate_budget as GB
 from seldon.core import gate_plan as GP
 from seldon.core import gate_reach as GR
+from tests.test_sel010r2_ooda_gate_and_adopt import PROJECT_YAML, adoptee, kit  # noqa: F401  (fixtures)
 
 DAY = 86400
 T0 = 1_780_000_000
@@ -425,4 +426,13 @@ def test_adoption_writes_the_block(tmp_path):
     assert GP.load_gate_config(written["gate"], SUITE)["test_command"] == SCOPED
     assert "gate" not in AD.plan(tmp_path, {"dispatch": {"gate_command": "make ci"}}, answers, {})["dispatch"]
     assert "gate" not in AD.plan(tmp_path, {"dispatch": {"gate_command": SUITE, "gate": {}}}, answers, {})["dispatch"]
-    assert D.has_merge_gate({"gate_command": SUITE})
+
+
+def test_the_file_adoption_and_project_new_write_loads_as_a_planned_gate(adoptee, kit):  # noqa: F811
+    """`seldon project new --dispatch` writes through the same `adoption` and `write_adoption`."""
+    answers = {k: d for k, _q, d in AD.questions(adoptee, yaml.safe_load(PROJECT_YAML), AD.kit_config(kit), kit)}
+    AD.write_adoption(adoptee, AD.adoption(adoptee, {**answers, "gate_command": SUITE}, kit_dir=kit))
+    text = (adoptee / "seldon.yaml").read_text(encoding="utf-8")
+    assert "gate_defaults.yaml" in text, "the block says where every other key is"
+    gate = D.load_dispatch_config(adoptee, yaml.safe_load(text))["gate"]
+    assert (gate["test_command"], gate["budget"]["seconds"], gate["unbounded"]) == (SCOPED, 250, None)

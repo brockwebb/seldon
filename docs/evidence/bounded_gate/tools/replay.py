@@ -44,8 +44,10 @@ for n, e in enumerate(gates):
     d = yaml.safe_load((clone / "seldon.yaml").read_text())["dispatch"]
     now = ts(P["started_at"] or e["timestamp"])
     before = [x for x in events if ts(x["timestamp"]) < now]
-    cfg = GP.load_gate_config(d.get("gate"), d["gate_command"])
-    p = GP.plan(clone, cfg, base=P["base"], gate_command=d["gate_command"], events=before, branch=P.get("branch"),
+    record = d.get("gate_record")          # squiddy: its pass record is its full tier (SEL-266)
+    cfg = GP.load_gate_config(d.get("gate"), d.get("gate_command"),
+                              record_full=isinstance(record, dict) and record.get("at") == "scheduled")
+    p = GP.plan(clone, cfg, base=P["base"], gate_command=d.get("gate_command"), events=before, branch=P.get("branch"),
                 now=now, primary=GITHUB / repo)
     b = p.get("budget") or {}
     costs = GB.whole_run_costs(before, GITHUB / repo)
