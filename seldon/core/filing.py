@@ -908,6 +908,61 @@ def addendum_base_stem(name: str) -> Optional[str]:
     return m.group("stem") if m else None
 
 
+#: SEL-287: the trailer an addendum's commit carries when a dispatched session filed it (`SELDON_SESSION_ID`). The
+#: finish reads it, so a session's own addendum is not named as one it was never given (`dispatch.addenda_not_given`).
+FILED_BY_SESSION = "Filed-by-session"
+#: The states of a task no session will be launched for again.
+_NO_LAUNCH_TO_COME = ("completed", "verified", "superseded", "withdrawn", "rejected")
+
+
+def addendum_delivery(project_dir: Path, driver, database: str, task_id: str) -> dict:
+    """SEL-287 (AD-038-R59): will a session read an addendum filed on this task now? `{reads, state, notice}`.
+
+    A session reads its task's addenda once, before it starts, so the answer is whether a launch is still to come: the
+    task's state in the graph, and, for a blocked task, whether its newest finish already merged (`return_unfiled`,
+    whose remedy is `cc return`, not a launch). `notice` is what `cc file` and `seldon_cc_file` both print, None when
+    the launch is to come and today's reply is true. Nothing here refuses: a late addendum may be written for a
+    stopped task's next launch. A record that cannot be read is said, and no reading is promised.
+    """
+    from seldon.core import events as E
+    from seldon.core.completion_gate import MERGED_FINISH_OUTCOMES
+    try:
+        with driver.session(database=database) as s:
+            row = s.run("MATCH (t:Artifact {artifact_id: $i}) RETURN t.state AS st", i=task_id).single()
+        state = row["st"] if row else None
+        launch = finish = None
+        for e in E.read_events(Path(project_dir)):
+            p = e.get("payload") or {}
+            if p.get("task_id") != task_id:
+                continue
+            if e.get("event_type") == D.EVENT_LAUNCHED:
+                launch, finish = p, None
+            elif e.get("event_type") == D.EVENT_FINISHED:
+                finish = p
+    except Exception as exc:                                        # noqa: BLE001 - said in the reply; it is filed
+        return {"reads": "unknown", "state": None, "notice":
+                f"whether a session will read it is not known: the task's launch record could not be read "
+                f"({type(exc).__name__}: {str(exc)[:200]})"}
+    if state in _NO_LAUNCH_TO_COME or (state == BLOCKED_STATE
+                                       and (finish or {}).get("outcome") in MERGED_FINISH_OUTCOMES):
+        said = state if state in _NO_LAUNCH_TO_COME else "merged"
+        return {"reads": "no_session", "state": state, "notice":
+                f"LATE: this task is {said}, so no session is due to read it. File a new task for what it asks"}
+    if state == "in_progress":
+        me = os.environ.get("SELDON_SESSION_ID")
+        if me and me == (launch or {}).get("child_session_id"):
+            return {"reads": "own", "state": state, "notice":
+                    "OWN: this session wrote it, and no other session is due to read it. Say in the RESULT what it "
+                    "changes"}
+        return {"reads": "if_relaunched", "state": state, "notice":
+                "LATE: this task is running, and its session read its addenda before it started, so it is not due to "
+                "read this one. A relaunch would, if the task stops before it merges; otherwise file a new task"}
+    if state == BLOCKED_STATE:
+        return {"reads": "next_launch", "state": state, "notice":
+                "this task is blocked: its next launch reads it, if there is one"}
+    return {"reads": "next_launch", "state": state, "notice": None}
+
+
 def file_addendum(project_dir: Path, config: dict, driver, database: str, content: str, name: str) -> dict:
     """Write an addendum into cc_tasks/ and commit it, under the filing lock; register nothing (AD-038-R26).
 
@@ -917,8 +972,9 @@ def file_addendum(project_dir: Path, config: dict, driver, database: str, conten
     task: the base file must exist and be registered (`addendum_without_task` otherwise). A refused or uncommittable
     addendum is removed again, so the tree is left as it was (AD-038-R20's contract).
 
-    Returns ``{artifact_id, base_task, base_file, rel_path, path, addendum, existing, source_commit}``; `artifact_id`
-    is the base task's id, the task the addendum amends.
+    Returns ``{artifact_id, base_task, base_file, rel_path, path, addendum, existing, source_commit, delivery}``;
+    `artifact_id` is the base task's id, the task the addendum amends, and `delivery` says whether a session is due to
+    read it (:func:`addendum_delivery`, SEL-287), read after the commit so a launch that came first is seen.
     """
     from seldon.commands.cc import _find_existing
 
@@ -948,14 +1004,17 @@ def file_addendum(project_dir: Path, config: dict, driver, database: str, conten
         # SEL-149: each git write waits `filings.index_lock_wait_s` for an index another writer holds.
         wait = settings(config)["index_lock_wait_s"]
         added = git_index_waiting(project_dir, "add", "--", rel, wait_s=wait)
+        session = os.environ.get("SELDON_SESSION_ID")
         done = None if added.returncode else git_index_waiting(
             project_dir, "commit", "-q", "-m",
-            f"addendum: {rel} to task {base_id[:8]} ({stem}), filed in one call (AD-038-R26)", "--", rel, wait_s=wait)
+            f"addendum: {rel} to task {base_id[:8]} ({stem}), filed in one call (AD-038-R26)",
+            *(["-m", f"{FILED_BY_SESSION}: {session}"] if session else []), "--", rel, wait_s=wait)
         if added.returncode or done.returncode:
             failed = added if added.returncode else done
             leftover = _remove_unborn(project_dir, rel, path, wait)
             raise FilingError(f"{rel} could not be committed and was removed{_waited(failed)}: "
                               f"{(failed.stderr or failed.stdout).strip()[-500:]}{leftover}")
         sha = D.git(project_dir, "rev-parse", "HEAD").stdout.strip()
+        delivery = addendum_delivery(project_dir, driver, database, base_id)
     return {"artifact_id": base_id, "base_task": base_id, "base_file": base_rel, "rel_path": rel,
-            "path": str(path), "addendum": True, "existing": False, "source_commit": sha}
+            "path": str(path), "addendum": True, "existing": False, "source_commit": sha, "delivery": delivery}

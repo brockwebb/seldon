@@ -1,0 +1,35 @@
+seldon: 399 finishes, 98 of tasks with an addendum, 4 named, 0 unreadable
+factory: 1236 finishes, 92 of tasks with an addendum, 3 named, 0 unreadable
+hazbrief-mcp: 198 finishes, 96 of tasks with an addendum, 3 named, 0 unreadable
+squiddy: 229 finishes, 29 of tasks with an addendum, 1 named, 0 unreadable
+ai-readiness-kg: 94 finishes, 4 of tasks with an addendum, 1 named, 0 unreadable
+critical-thinking-ai: 217 finishes, 32 of tasks with an addendum, 1 named, 0 unreadable
+icsp_notebook: 30 finishes, 9 of tasks with an addendum, 0 named, 0 unreadable
+arnold: 0 finishes, 0 of tasks with an addendum, 0 named, 0 unreadable
+aacps-ai-policy: 11 finishes, 0 of tasks with an addendum, 0 named, 0 unreadable
+
+FAC-546's 20 late addenda with a log:
+  at the last finish    none   ai-readiness-kg fcsm_concern_edges_and_sixtee A3 filed 2026-11-02T08:18:32-05:00 last finish ['2026-11-02T14:20:21.545961Z', 'merged']
+  at the last finish    none   critical-thinking-ai CTAI-043R_ctai_043_lands_from A1 filed 2026-11-30T14:35:27-05:00 last finish ['2026-11-30T22:13:50.131732Z', 'stop_gate_unpassed']
+  at the last finish    none   factory FAC-19_the_hugging_face_swarm A1 filed 2026-11-26T10:14:29-05:00 last finish ['2026-11-26T15:27:10.407209Z', 'merged']
+  at the last finish    none   factory FAC-19_the_hugging_face_swarm A2 filed 2026-11-26T10:25:38-05:00 last finish ['2026-11-26T15:27:10.407209Z', 'merged']
+  at the last finish    none   factory FAC-278_the_ender_of_a_filing A1 filed 2026-12-05T04:15:31-05:00 last finish ['2026-12-05T09:48:05.724919Z', 'merged']
+  NOT NAMED             none   factory FAC-427_fac_422r_s_document_l A1 filed 2026-12-13T11:56:00-05:00 last finish ['2026-12-13T16:53:08.148164Z', 'merged']
+  NOT NAMED             whole  factory FAC-482_what_a_knowledge_grap A1 filed 2026-12-18T15:09:28-05:00 last finish ['2026-12-18T20:47:52.854429Z', 'merged']
+  at the last finish    none   hazbrief-mcp HB-115_the_display_review_is_ A2 filed 2026-11-07T14:15:44-05:00 last finish ['2026-11-07T21:57:44.592260Z', 'merged']
+  at the last finish    none   hazbrief-mcp HB-195_the_eight_browser_list A1 filed 2026-11-17T11:59:52-05:00 last finish ['2026-11-17T21:44:17.200983Z', 'merged']
+  at the last finish    none   hazbrief-mcp HB-212_benchmark_status_by_si A1 filed 2026-11-20T15:18:11-05:00 last finish ['2026-11-20T22:54:33.865845Z', 'merged']
+  NOT NAMED             none   icsp_notebook ICSP-019_the_conflict_stage_r A2 filed 2026-12-13T22:07:52-05:00 last finish ['2026-12-14T00:56:48.571849Z', 'session_stopped']
+  NOT NAMED             none   seldon DESK-002_desktop_rulings_comm A1 filed 2026-10-16T20:44:34-04:00 last finish None
+  NOT NAMED             none   seldon DISP-001_worktree_name_capped A1 filed 2026-10-19T09:51:16-04:00 last finish ['2026-10-19T12:27:34.475770Z', 'session_failed']
+  NOT NAMED             none   seldon SEL-067_seldon_declares_its_g A1 filed 2026-11-29T06:13:59-05:00 last finish ['2026-11-29T11:14:04.716029Z', 'merged']
+  NOT NAMED             none   seldon SEL-076_merge_evidence_is_an_ A2 filed 2026-12-01T01:56:57-05:00 last finish ['2026-12-01T06:55:33.091484Z', 'merge_blocked']
+  at the last finish    none   seldon SEL-158_a_session_that_passes A1 filed 2026-12-06T10:56:38-05:00 last finish ['2026-12-06T17:40:14.539273Z', 'merged']
+  at the last finish    none   seldon SEL-158_a_session_that_passes A2 filed 2026-12-06T11:01:33-05:00 last finish ['2026-12-06T17:40:14.539273Z', 'merged']
+  NOT NAMED             none   seldon SEL-223_a_lesson_is_a_record_ A1 filed 2026-12-10T06:04:00-05:00 last finish ['2026-12-10T10:33:15.467941Z', 'merge_blocked']
+  NOT NAMED             none   squiddy SQ-200_a_fetched_copy_is_chec A1 filed 2026-12-05T18:14:31-05:00 last finish ['2026-12-05T23:15:22.315250Z', 'merged']
+  at the last finish    none   squiddy SQ-212_a_process_that_loads_a A1 filed 2026-12-10T03:27:24-05:00 last finish ['2026-12-10T10:51:53.487002Z', 'merged']
+
+Named at a task's last finish and not among them:
+
+named at some finish: 13 addenda; at the task's last finish: 11; 167 s

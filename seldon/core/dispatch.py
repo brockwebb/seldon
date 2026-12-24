@@ -2315,6 +2315,56 @@ def addenda_for(task_file: Path) -> list[Path]:
     return sorted(task_file.parent.glob(f"{task_file.stem}_ADDENDUM*.md"))
 
 
+def addenda_on(project_dir: Path, ref: str, source_file: str) -> list[str]:
+    """The addenda of the task at `source_file` in the commit `ref`, as project-relative paths: `addenda_for`, read
+    from git rather than from a working tree. Raises `RuntimeError` when git cannot read the ref."""
+    folder, stem = Path(source_file).parent.as_posix(), Path(source_file).stem
+    r = git(project_dir, "ls-tree", "--name-only", "-z", ref, f"{folder}/")
+    if r.returncode != 0:
+        raise RuntimeError(f"git ls-tree {ref}: {r.stderr.strip()[:200]}")
+    return sorted(p for p in r.stdout.split("\0")
+                  if Path(p).name.startswith(f"{stem}_ADDENDUM") and p.endswith(".md"))
+
+
+def addenda_not_given(project_dir: Path, events: list, finish: dict, main: str) -> list[str]:
+    """SEL-287 (AD-038-R60): the task's addenda on `main` that the launch this finish ends never gave its session.
+
+    Given is what `dispatch_launched` listed (`criteria.c3.addenda`), and what the commit its worktree was cut from
+    held: an addendum filed between the pass's look and the cut is in the session's tree (factory FAC-482's was read).
+    A session's own addendum is left out: one its branch wrote (`merge.addenda_written`), or one it filed on main,
+    whose commit names it (`filing.FILED_BY_SESSION`). Raises when the launch or git cannot be read.
+    """
+    on_main = addenda_on(project_dir, main, finish["source_file"])
+    if not on_main:
+        return []
+    child = finish.get("child_session_id")
+    launch, base = None, finish.get("base")
+    for e in events:
+        p = e.get("payload") or {}
+        if not child or p.get("child_session_id") != child:
+            continue
+        if e.get("event_type") == EVENT_LAUNCHED:
+            launch = p
+        elif e.get("event_type") == "dispatch_worktree_named":
+            base = p.get("base") or base
+    if launch is None:
+        raise LookupError(f"no dispatch_launched on record for session {child}")
+    given = set((launch.get("criteria") or {}).get("c3", {}).get("addenda") or [])
+    if base:
+        given |= {Path(p).name for p in addenda_on(project_dir, base, finish["source_file"])}
+    own = set((finish.get("merge") or {}).get("addenda_written") or [])
+    return [p for p in on_main if Path(p).name not in given and p not in own
+            and _filed_by_session(project_dir, main, p) != child]
+
+
+def _filed_by_session(project_dir: Path, ref: str, path: str) -> str | None:
+    """The session the commit that added `path` says filed it (its `filing.FILED_BY_SESSION` trailer), or None."""
+    from seldon.core.filing import FILED_BY_SESSION
+    r = git(project_dir, "log", "-1", "--diff-filter=A",
+            f"--format=%(trailers:key={FILED_BY_SESSION},valueonly)", ref, "--", path)
+    return r.stdout.strip() or None
+
+
 def superseding_addendum(task_file: Path) -> Path | None:
     """The first sibling addendum carrying the supersession marker in its first ten lines."""
     for path in addenda_for(task_file):

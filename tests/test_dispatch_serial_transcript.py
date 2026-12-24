@@ -159,6 +159,10 @@ carries the record names it. Re-recorded on the
 SEL-283 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly those are removed and HEX and
 UUID tokens are read without their numbers (`docs/evidence/task_scratch/tools/transcript_check.py`, `True`; its
 planted control reads unequal).
+
+**Erratum, SEL-287 (AD-038 ADDENDUM 32, 2026-12-24).** Every `dispatch_finished` carries `addenda_not_given`, empty in both
+finishes here. Re-recorded on the SEL-287 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly
+those two keys are removed (`docs/evidence/late_addenda/transcript_check.py`, `True`; its planted control reads unequal).
 """
 from __future__ import annotations
 

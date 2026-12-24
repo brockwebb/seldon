@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-038-R60
+date: '2026-12-24'
+decided_by: cc:d1079e4b
+operator_stated: false
+receipts:
+- docs/evidence/late_addenda/replay.md
+reason: 'SEL-287 answers factory filing 0a2d2765: 17 of 20 late addenda were never received and nobody was told (factory docs/evidence/fac546/opened.csv)'
+kind: decision
+status: accepted
+statement: Every `dispatch_finished` shall carry `addenda_not_given`, the paths of the task's addenda on main that its launch did not give its session, and the field shall change no outcome
+source:
+  path: docs/design/AD-038_ADDENDUM_32_a_late_addendum_is_named_at_filing_and_at_the_finish.md
+  lines:
+  - 58
+  - 61
+  sha256: b2200a2835f26cffef1ac2dc6b2f55d8c4acab62c9c4f89972acbda92fd38288
+  text: |
+    - <a id="AD-038-R60"></a>**AD-038-R60. Every `dispatch_finished` shall carry `addenda_not_given`, the paths of the task's addenda on main that its launch did not give its session, and the field shall change no outcome.**
+      `[]` means none. `null`, with the reason in `addenda_not_given_error`, means that it could not be read. Given means
+      listed by `dispatch_launched` (`criteria.c3.addenda`) or held by the commit the session's worktree was cut from. The
+      session's own addenda are left out.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_32_a_late_addendum_is_named_at_filing_and_at_the_finish.md
+  anchor: AD-038-R60
+consumer:
+- cc_tasks/2026-12-23_SEL-287_filing_0a2d2765_is_answered_a_late_addendum_is_said_to_be_late_and_a_finish_names_what_its_session_was_not_given.md
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_a_finish_names_the_addenda_its_session_was_not_given.py
+written_by: seldon decision 0.1.0
+provisional_id: d4fcc9c82f68246fe8af727b421b4162d028e01406afa81e2853c18d9c2a16c4

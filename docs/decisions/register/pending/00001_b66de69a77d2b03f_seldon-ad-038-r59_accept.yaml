@@ -1,0 +1,35 @@
+event: accept
+id: seldon:AD-038-R59
+date: '2026-12-24'
+decided_by: cc:d1079e4b
+operator_stated: false
+receipts:
+- docs/evidence/late_addenda/replay.md
+reason: 'SEL-287 answers factory filing 0a2d2765: 17 of 20 late addenda were never received and nobody was told (factory docs/evidence/fac546/opened.csv)'
+kind: decision
+status: accepted
+statement: When an addendum is filed, the reply of `seldon cc file` and of `seldon_cc_file` shall say whether a session is due to read it, from the task's state in the graph and its launch record, and the addendum shall be filed in every case
+source:
+  path: docs/design/AD-038_ADDENDUM_32_a_late_addendum_is_named_at_filing_and_at_the_finish.md
+  lines:
+  - 54
+  - 57
+  sha256: b2200a2835f26cffef1ac2dc6b2f55d8c4acab62c9c4f89972acbda92fd38288
+  text: |
+    - <a id="AD-038-R59"></a>**AD-038-R59. When an addendum is filed, the reply of `seldon cc file` and of `seldon_cc_file` shall say whether a session is due to read it, from the task's state in the graph and its launch record, and the addendum shall be filed in every case.**
+      A task still to be launched keeps the reply it had. A running one: its session is not due to read this, and a relaunch
+      or a new task would carry it. An ended or merged one: no session is due, and a new task is the way. A blocked one: the
+      next launch reads it, if there is one. If the record cannot be read, the reply says so and promises nothing.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-038_ADDENDUM_32_a_late_addendum_is_named_at_filing_and_at_the_finish.md
+  anchor: AD-038-R59
+consumer:
+- cc_tasks/2026-12-23_SEL-287_filing_0a2d2765_is_answered_a_late_addendum_is_said_to_be_late_and_a_finish_names_what_its_session_was_not_given.md
+- seldon/core/filing.py
+- seldon/commands/cc.py
+- seldon/mcp_server.py
+- tests/test_a_late_addendum_is_said_to_be_late.py
+written_by: seldon decision 0.1.0
+provisional_id: b66de69a77d2b03fea682aa6e51c4a47aa14e73493c97a193a01a87166920dd9

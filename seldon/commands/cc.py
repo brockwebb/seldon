@@ -2171,6 +2171,8 @@ def cc_file(project, content_file, name, actor):
         # SEL-040 Part C (AD-038-R26): an addendum is its base task's; nothing new is registered.
         click.echo(f"filed addendum: {project_dir.name}/{out['rel_path']} to task {out['base_task'][:8]} "
                    f"({out['base_file']}), commit {out['source_commit'][:12]}; registers nothing")
+        if out["delivery"]["notice"]:
+            click.echo(f"  {out['delivery']['notice']}")          # SEL-287: whether a session is due to read it
         return
     if out.get("existing"):
         click.echo(f"already registered: {out['rel_path']} ({out['artifact_id'][:8]})")

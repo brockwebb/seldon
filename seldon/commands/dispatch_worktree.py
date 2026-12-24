@@ -1186,7 +1186,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     refresh_note = S.models.ensure_fresh("dispatch")
     spec = S._session_spec(project_dir, rel)
     # SEL-040 (AD-034-R21): an interrupted task the dispatcher redrove reopens its kept worktree.
-    plan = resume_for(project_dir, tid)
+    plan = resume_for(project_dir, tid, rel)
     hook_limit = S._stop_hook_limit(project_dir, cfg, rel)
     S._emit_hook_limit(project_dir, session_id, tid, hook_limit)
     # SEL-246: the context manager is called once per launch, here; the supervisor reads its answer from the lease.
@@ -2217,15 +2217,31 @@ def _interruption_fact(project_dir: Path, cfg: dict, task_id: str, child_session
     return reading, INT.worth_recording(reading)
 
 
-def resume_for(project_dir: Path, task_id: str) -> dict | None:
-    """SEL-040 Part B: the kept worktree this launch resumes in (`interruption.resume_plan`), or None."""
+def resume_for(project_dir: Path, task_id: str, source_file: str) -> dict | None:
+    """SEL-040 Part B: the kept worktree this launch resumes in (`interruption.resume_plan`), or None.
+
+    SEL-287: with `addenda_not_in_tree`, the task's addenda on main that the kept branch does not hold, when there are
+    any. The tree was cut before they were filed, so a session that looks beside its task file cannot see them, though
+    the launch lists them (`criteria.c3.addenda`, read from the primary)."""
     from seldon.core.events import read_events
-    return INT.resume_plan(project_dir, read_events(project_dir), task_id)
+    plan = INT.resume_plan(project_dir, read_events(project_dir), task_id)
+    if plan is None:
+        return None
+    main = D.load_dispatch_config(project_dir)["branch"]
+    held = set(D.addenda_on(project_dir, plan["branch"], source_file))
+    later = [p for p in D.addenda_on(project_dir, main, source_file) if p not in held]
+    return {**plan, "addenda_not_in_tree": later, "main": main} if later else plan
 
 
 def resume_prompt(prompt: str, plan: dict | None) -> str:
-    """The launch prompt, with the interruption stated when the launch resumes a kept worktree (AD-034-R21)."""
-    return prompt if not plan else prompt + " " + INT.resume_clause(plan)
+    """The launch prompt, with the interruption stated when the launch resumes a kept worktree (AD-034-R21), and the
+    addenda that worktree does not hold (SEL-287)."""
+    if not plan:
+        return prompt
+    later = plan.get("addenda_not_in_tree")
+    return prompt + " " + INT.resume_clause(plan) + (
+        " This task has addenda filed after that tree was cut, which it does not hold. Read each before you continue: "
+        + "; ".join(f"`git show {plan['main']}:{p}`" for p in later) + "." if later else "")
 
 
 def last_launch_failure(events: list, task_id: str) -> dict | None:
@@ -2934,6 +2950,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if record is not None or full_record is not None:
                 merge["gate_record"] = record if record is not None else full_record
             merge["gate_evidence"] = evidence
+            # SEL-287: this task's addenda the branch itself wrote, so the finish does not name them as never given.
+            own = [w for w in writes if Path(w).name.startswith(f"{Path(rel).stem}_ADDENDUM") and w.endswith(".md")]
+            if own:
+                merge["addenda_written"] = own
             if red is not None:
                 merge["main_red"] = red.get("event_id")
             if is_lane:

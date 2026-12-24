@@ -1815,7 +1815,8 @@ def seldon_cc_file(
 
     An ADDENDUM files here too: name it `<task stem>_ADDENDUM_<NN>_<slug>.md`. It is written and committed in the same
     call and registers nothing; its task must be registered, and it may not carry Spend, Network, Framework layer or
-    Exclusive (AD-038-R24, R26).
+    Exclusive (AD-038-R24, R26). A session reads its addenda once, before it starts, so the reply says when no session
+    is due to read this one (the task is running or finished) and what would carry it (AD-038-R59).
 
     Args:
         content: The task file's full text, starting with its `# <title>` line.
@@ -1830,10 +1831,13 @@ def seldon_cc_file(
         return f"Error: {exc}"
     if out.get("addendum"):
         # SEL-040 Part C (AD-038-R26): `<stem>_ADDENDUM_NN_<slug>.md` is written and committed; nothing is registered.
+        # SEL-287: a launch still to come is the only case where "read beside it at launch" is a promise that holds.
+        late = out["delivery"]["notice"]
         return "\n".join([f"Filed addendum: {out['rel_path']}",
                           f"  to task: {out['base_task'][:8]}... ({out['base_file']})",
                           f"  source_commit: {out['source_commit']}",
-                          "  registers nothing: an addendum is its task's, read beside it at launch (AD-038-R26)"])
+                          *(["  registers nothing", f"  {late}"] if late else
+                            ["  registers nothing: an addendum is its task's, read beside it at launch (AD-038-R26)"])])
     lines = [f"Filed: {out['rel_path']}", f"  id: {out['artifact_id'][:8]}...", "  state: proposed"]
     if out.get("source_commit"):
         lines.append(f"  source_commit: {out['source_commit']}")

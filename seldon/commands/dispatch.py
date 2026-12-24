@@ -663,6 +663,28 @@ def _with_load(project_dir, event_type, payload):
     return payload
 
 
+#: SEL-287 (AD-038-R60): the task's addenda on main that this finish's session was never given, by path.
+ADDENDA_NOT_GIVEN = "addenda_not_given"
+
+
+def _addenda_reading(project_dir, payload) -> dict:
+    """SEL-287: `{addenda_not_given: [path]}` for every finish, by whichever of its writers; `[]` when there are none.
+    It changes no outcome. A reading that fails is None with its error beside it, never raised: the finish must still
+    be written, and an empty list would say that nothing was missed."""
+    from seldon.core.events import read_events
+    try:
+        late = D.addenda_not_given(Path(project_dir), read_events(project_dir), payload,
+                                   D.load_dispatch_config(Path(project_dir))["branch"])
+    except Exception as exc:                                        # noqa: BLE001 - recorded on the finish, and said
+        error = f"{type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"addenda: could not read which addenda the session was not given: {error}", err=True)
+        return {ADDENDA_NOT_GIVEN: None, f"{ADDENDA_NOT_GIVEN}_error": error}
+    if late:
+        click.echo(f"addenda: the session of {str(payload.get('task_id'))[:8]} was never given: {', '.join(late)}",
+                   err=True)
+    return {ADDENDA_NOT_GIVEN: late}
+
+
 def _emit(project_dir, session_id, event_type, payload):
     payload = _with_load(project_dir, event_type, payload)
     reading = None
@@ -670,7 +692,8 @@ def _emit(project_dir, session_id, event_type, payload):
         # SEL-167: every finish, by whichever of its writers, carries what the launch's last Stop gate could not run.
         reading = _unrunnable_reading(project_dir, payload.get("child_session_id"))
         payload = {"checks_unrunnable": reading["checks_unrunnable"],
-                   "parts_with_no_check_run": reading["parts_with_no_check_run"], **payload}
+                   "parts_with_no_check_run": reading["parts_with_no_check_run"],
+                   **_addenda_reading(project_dir, payload), **payload}
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
                                          authority="accepted", payload=payload,
                                          session_id=session_id))
@@ -2853,7 +2876,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     refresh_note = models.ensure_fresh("dispatch")
     spec = _session_spec(project_dir, rel)
     # SEL-040 (AD-034-R21): an interrupted task the dispatcher redrove reopens its kept worktree.
-    plan = W.resume_for(project_dir, chosen["task_id"])
+    plan = W.resume_for(project_dir, chosen["task_id"], rel)
     hook_limit = _stop_hook_limit(project_dir, cfg, rel)
     _emit_hook_limit(project_dir, session_id, chosen["task_id"], hook_limit)
     # The child's root session id, minted here and handed down through the environment, so a

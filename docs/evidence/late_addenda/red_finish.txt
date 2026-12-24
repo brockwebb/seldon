@@ -1,0 +1,43 @@
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:115: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:107: KeyError: 'addenda_not_given'
+E   TypeError: resume_for() takes 2 positional arguments but 3 were given
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:186: TypeError: resume_for() takes 2 positional arguments but 3 were given
+E   TypeError: resume_for() takes 2 positional arguments but 3 were given
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:176: TypeError: resume_for() takes 2 positional arguments but 3 were given
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:75: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:82: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:100: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:159: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:88: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:121: KeyError: 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:159: KeyError: 'addenda_not_given'
+E   AttributeError: <module 'seldon.core.dispatch' from '/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/seldon/core/dispatch.py'> has no attribute 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:126: AttributeError: <module 'seldon.core.dispatch' from '/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/seldon/core/dispatch.py'> has no attribute 'addenda_not_given'
+E   KeyError: 'addenda_not_given'
+/Users/brock/GitHub/seldon/.claude/worktrees/sleepy-weaving-tide/tests/test_a_finish_names_the_addenda_its_session_was_not_given.py:68: KeyError: 'addenda_not_given'
+=========================== short test summary info ============================
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_an_addendum_the_session_filed_on_main_is_its_own
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_an_addendum_only_on_the_sessions_branch_is_not_on_main
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_resume_with_nothing_new_says_what_it_said
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_resumed_session_is_told_of_the_addenda_its_kept_tree_does_not_hold
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_finish_names_each_addendum_the_launch_did_not_list_by_path
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_another_tasks_addendum_is_not_this_ones
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_an_addendum_filed_between_the_look_and_the_cut_was_in_the_sessions_tree
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_green_merge_still_merges_and_names_the_late_addendum_and_not_the_sessions_own[serial]
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_the_last_launch_is_the_one_that_counts
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_finish_whose_launch_is_not_on_record_says_so_and_is_still_written
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_green_merge_still_merges_and_names_the_late_addendum_and_not_the_sessions_own[parallel]
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_reading_that_fails_never_stops_the_finish
+FAILED tests/test_a_finish_names_the_addenda_its_session_was_not_given.py::test_a_finish_with_no_late_addendum_carries_none
+13 failed in 99.56s (0:01:39)
