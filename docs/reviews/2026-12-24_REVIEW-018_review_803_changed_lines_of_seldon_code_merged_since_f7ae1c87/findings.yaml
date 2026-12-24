@@ -1,0 +1,198 @@
+review:
+  repo: seldon
+  task: 2026-12-24_REVIEW-018_review_803_changed_lines_of_seldon_code_merged_since_f7ae1c87
+  review_file: docs/reviews/2026-12-24_REVIEW-018_review_803_changed_lines_of_seldon_code_merged_since_f7ae1c87/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/artifacts.py:99
+  summary: The dispatcher read a task's state and then wrote it in two steps, and the write first waits for the event store's
+    lock, up to 300 s while a merge round holds it. An operator's withdrawal granted that lock first was written over with
+    in_progress, and the work was launched or merged. The check and the append are now one step under the lock, for the
+    claim, the four re-merges and the redrive.
+  sources:
+  - L7-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-24_REVIEW-018_review_803_changed_lines_of_seldon_code_merged_since_f7ae1c87
+  test: tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_withdrawn_after_the_claims_last_read_is_not_launched
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4052
+  summary: An inspection callback whose own error record cannot be written (a store-lock timeout, a full disk) raises out
+    of _run's wait, and since REVIEW-017 F-04 _run then ends the session. A healthy paid session is killed because a line
+    about it could not be written.
+  sources:
+  - L2-1
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+- id: F-03
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:2760
+  summary: The machine's one usage-limit trial is taken, and the pass recorded as launched, before the claim, which can
+    now refuse for a stop file or a changed state. Nothing launches and every repository is held for another interval (3,600
+    s). The parallel pass and the lane have the same order.
+  sources:
+  - L2-2
+  class: other
+  disposition: queued
+  task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:835
+  summary: A parallel or lane supervisor that dies never wrote dispatch_worktree_named, and _end_dead_holder writes no worktree_kept,
+    so no sweep ever reads the tree and its scratch folder stays with it. Two such trees are on disk in seldon. The tests
+    plant the record that path never writes.
+  sources:
+  - L1-1
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+- id: F-05
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_stations.py:773
+  summary: tool-gate exits 1 on any exception in the session guard or the network gate, and the CLI lets a call through
+    on any non-zero exit but 2. A Workflow call with scriptPath ~nosuchuser/x.js raises RuntimeError there and is neither
+    refused nor recorded.
+  sources:
+  - L3-1
+  class: other
+  disposition: queued
+  task: 2026-12-24_SEL-291_the_tool_gate_refuses_when_it_fails_and_an_unwatched_child_refuses_its_reach_row
+- id: F-06
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/gate_reach_hook/sitecustomize.py:324
+  summary: In a process without coverage.py the hook checks a child's environment but not its flags. A Python child started
+    with -E or -I ignores PYTHONPATH and runs unseen, and the reach row the old rule refused is accepted, so a scoped merge
+    gate can leave out a test that reaches the code.
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-24_SEL-291_the_tool_gate_refuses_when_it_fails_and_an_unwatched_child_refuses_its_reach_row
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:881
+  summary: The stop files are read at the start of a pass and at each claim, not between the merges and gates a pass runs
+    in between, so one placed during the first merge does not stop the next.
+  sources:
+  - L1-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test shows a ruling broken. The stop file holds launches (AD-034 ADDENDUM
+    36, line 24), and a supervisor''s own merge has never read it.'
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4188
+  summary: _claim's re-read of the graph sits outside the try that turns a failed claim into a record, so a brief database
+    fault there raises out of the pass.
+  sources:
+  - L2-3
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): read, not shown by a test. Nothing is written or launched, and the next
+    pass tries again.'
+- id: F-09
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1017
+  summary: The Workflow script reader misses an isolation option split from its colon by a comment, written with an escaped
+    key, or set by a method on the next line, and a workflow run by name or path from inside a script.
+  sources:
+  - L3-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a limit of reading text. AD-038 ADDENDUM 31 section 4 states it for names
+    built at run time and for a workflow run by name; the other spellings are recorded here.'
+- id: F-10
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4116
+  summary: When _run ends a session whose holder failed, it says so on stderr only. No event names the pid, the signal or
+    the error, and the session log gets no EXIT line, so the store shows holder_gone.
+  sources:
+  - L5-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): read, not shown by a test. SEL-290 removes the ordinary way to reach
+    this path.'
+- id: F-11
+  severity: note
+  verdict: CONFIRMED
+  location: docs/design/AD-034_ADDENDUM_49_an_expired_sign_in_after_a_sleep_is_an_interruption.md:11
+  summary: The addendum says ADDENDUM 48 and AD-034-R68 are on a branch that has not merged. Both are on main.
+  sources:
+  - L5-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a dated note on numbering that was true when written; no ruling rests
+    on it.'
+- id: F-12
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md:130
+  summary: The README does not say that each launch gets a folder under ~/.seldon/tmp, when it goes, or that SELDON_SCRATCH_HOME
+    moves it. Only the session protocol names the folder.
+  sources:
+  - L6-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): documentation, which no test shows. AD-034 ADDENDUM 48 and docs/conventions/dispatched_session_protocol.md
+    describe the folder.'
+- id: F-13
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:1
+  summary: README's Install goes from pip install to the full suite, with no first project and no expected output.
+  sources:
+  - L6-2
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-016 F-58 records the same claim at the same place (docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/findings.yaml).
+- id: F-14
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/core/controls.py:919
+  summary: The network gate has been short four times (SEL-136, SEL-274, SEL-279, this review) because it reads what a call
+    says, not where its traffic goes. The known pattern is an egress proxy or sandbox with a default-deny list.
+  sources:
+  - L7-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a design question no test shows. It needs its own decision note; the
+    Issue keeps it for that.'
+- id: F-15
+  severity: minor
+  verdict: PLAUSIBLE
+  location: seldon/commands/dispatch_worktree.py:4399
+  summary: What a launch left behind is worked out from four event types, leases, process groups and lsof; no single record
+    owns a launch's resources and their end.
+  sources:
+  - L7-3
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): structural, not shown by a test. The one combination known to be missed
+    is F-04, which is queued.'
+- id: F-16
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:964
+  summary: The scratch home and the lsof timeout are set in code; only an environment variable moves the first, so a launchd
+    job and a shell that set it differently refuse each other's folders.
+  sources:
+  - L8-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test shows a wrong result, and nothing on this machine sets the variable.
+    The timeout is a named constant with its basis.'
