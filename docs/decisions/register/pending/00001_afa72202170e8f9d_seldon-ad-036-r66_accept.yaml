@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R66
+date: '2026-12-24'
+decided_by: cc:030d261f
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md#AD-036-R66
+- docs/evidence/filed_by/open_without.md
+reason: 'SEL-285 Part B, answering factory filing faa4e17e: 34 of 358 filings had no Filed by line, 4 of them were answered and their filer never told (docs/evidence/filed_by/open_without.md)'
+kind: decision
+status: accepted
+statement: Registration refuses a `**Kind:** filing` with no readable `**Filed by:** <repository>` line (`filing_unaddressed`), and the refusal shows the line to add; the name is not looked up; a filing registered before this rule stays registered and its file is not edited.
+source:
+  path: docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md
+  lines:
+  - 43
+  - 46
+  sha256: 6ca45de6856b3a0dbe5ff3ced4d220b1d9de93d75eade90a10fe1b2b78bc4bbd
+  text: |-
+    - <a id="AD-036-R66"></a>**AD-036-R66. Registration refuses a `**Kind:** filing` with no readable `**Filed by:** <repository>` line (`filing_unaddressed`), and the refusal shows the line to add.**
+      1. The repository is the first name on the line, without markup or trailing punctuation. A `<placeholder>` is not a name.
+      2. The name is not looked up. None of the 324 recorded names was wrong, apart from a comma two of them kept, which the reading now drops.
+      3. A filing registered before this rule stays registered, and its file is not edited.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md
+  anchor: AD-036-R66
+consumer:
+- seldon/core/filing.py
+- seldon/commands/cc.py
+- tests/test_a_filing_names_who_filed_it.py
+written_by: seldon decision 0.1.0
+provisional_id: afa72202170e8f9d9194ffc44f0dbf99413d03fea585b122b524825944ae875b

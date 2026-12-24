@@ -1,0 +1,34 @@
+event: accept
+id: seldon:AD-036-R67
+date: '2026-12-24'
+decided_by: cc:030d261f
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md#AD-036-R67
+- docs/evidence/filed_by/open_without.md
+reason: 'SEL-285 Part B, answering factory filing faa4e17e: 34 of 358 filings had no Filed by line, 4 of them were answered and their filer never told (docs/evidence/filed_by/open_without.md)'
+kind: decision
+status: accepted
+statement: A task that answers a filing with no `**Filed by:**` line names the consumer in its own header, `**Return to:** <repository>`, and every reader of its `**Answers:**` header uses it; it never overrides a filing's own address; a task already registered without the header is returned by `seldon cc return <task> --answers <repo>:<ref> --to <consumer>` once it is merged.
+source:
+  path: docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md
+  lines:
+  - 47
+  - 51
+  sha256: 6ca45de6856b3a0dbe5ff3ced4d220b1d9de93d75eade90a10fe1b2b78bc4bbd
+  text: |-
+    - <a id="AD-036-R67"></a>**AD-036-R67. A task that answers a filing with no `**Filed by:**` line names the consumer in its own header, `**Return to:** <repository>`, and every reader of its `**Answers:**` header uses it.**
+      1. It is `--to` written in the task. One line stands for every filing the task answers, because a task has one consumer (R16).
+      2. It never overrides a filing's own address. Where the two differ, the task is refused.
+      3. A task already registered without the header is returned by `seldon cc return <task> --answers <repo>:<ref> --to <consumer>`,
+         run once the task is merged. The refusal gives both forms.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md
+  anchor: AD-036-R67
+consumer:
+- seldon/core/returns.py
+- tests/test_a_filing_names_who_filed_it.py
+written_by: seldon decision 0.1.0
+provisional_id: 84c337ed0ab61c0ae02aa1acb39492f7fe11d6cbc53e078dc3df9491117a4c5b

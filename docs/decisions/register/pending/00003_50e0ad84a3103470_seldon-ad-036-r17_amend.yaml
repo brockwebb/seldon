@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R17
+date: '2026-12-24'
+decided_by: cc:030d261f
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md#AD-036-R66
+reason: 'SEL-285 Part B, answering factory filing faa4e17e: 34 of 358 filings had no Filed by line, 4 of them were answered and their filer never told (docs/evidence/filed_by/open_without.md)'
+amendment:
+  clause: register without candidacy headers or the gates a task to be executed owes
+  text: A filing also carries `**Filed by:** <repository>`; registration refuses one without it (filing_unaddressed, AD-036-R66).
+  by: seldon:AD-036-R66
+written_by: seldon decision 0.1.0
+provisional_id: 50e0ad84a3103470ba21c5a8e248596b8ea00b35da12e957f87290e6c02f5a26

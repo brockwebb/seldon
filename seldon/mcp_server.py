@@ -1808,9 +1808,10 @@ def seldon_cc_file(
     hold the project's filing lock, which the dispatcher's pass takes before it reads the tree. A refused
     registration deletes the file again, so a refusal leaves the tree as it was.
 
-    A consumer's report into a producer carries `**Kind:** filing` (and `**Filed by:** <your repo>`): it registers
+    A consumer's report into a producer carries `**Kind:** filing` and `**Filed by:** <your repo>`: it registers
     without candidacy headers and is never a candidate (AD-036-R17). It reports what you experienced; a filing whose
-    headings carry the producer's fix is refused (`filing_designs_fix`).
+    headings carry the producer's fix is refused (`filing_designs_fix`), and so is one with no `**Filed by:**` line
+    (`filing_unaddressed`, AD-036-R66): the answer goes to the repository it names.
 
     An ADDENDUM files here too: name it `<task stem>_ADDENDUM_<NN>_<slug>.md`. It is written and committed in the same
     call and registers nothing; its task must be registered, and it may not carry Spend, Network, Framework layer or

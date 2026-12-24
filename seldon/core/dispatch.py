@@ -435,13 +435,14 @@ HEADER_KIND = "Kind"
 KIND_TASK = "task"
 KIND_FILING = "filing"
 KIND_UNPARSABLE = "kind_unparsable"
-KIND_GRAMMAR = ("`**Kind:** task` (the default) or `**Kind:** filing` (a consumer's report: registers without "
-                "candidacy headers and is never a candidate, AD-036-R17)")
+KIND_GRAMMAR = ("`**Kind:** task` (the default) or `**Kind:** filing` (a consumer's report, with `**Filed by:** "
+                "<repository>`: registers without candidacy headers and is never a candidate, AD-036-R17, R66)")
 #: The not-a-candidate reason a filing is listed under, by the pass and `seldon dispatch status`.
 FILING_REASON = "filing"
 FILING_MESSAGE = ("a consumer filing (`**Kind:** filing`, AD-036-R17): a report, never a candidate; it closes when "
                   "the task that answers it files its return (`seldon cc return`) or by `seldon task withdraw`")
-#: The OPTIONAL header of a filing naming the consumer repository that filed it, which is where its return goes.
+#: The header of a filing naming the consumer repository that filed it, which is where its return goes. Registration
+#: refuses a filing without it (`filing.unaddressed_refusal`, AD-036-R66); one registered before that may lack it.
 HEADER_FILED_BY = "Filed by"
 #: SEL-284 (AD-036-R64, filing fae0daba): the OPTIONAL header of a filing saying whether its filer wants a reply. `no`
 #: writes the answer's return closed at filing (`seldon.core.returns.reply_unwanted`), unless the answer needs an edit

@@ -97,6 +97,9 @@ huddle (QC-002 Part A, the first one recorded).
 - **The header.** A task that answers a filing from another repository carries `**Answers:** <repo>:<ref>`, where
   the ref is the filing's task number (`hazbrief-mcp:HB-37`), stem or id prefix. Registration resolves it in that
   repository's graph and refuses one that does not resolve (`answers_unresolved`).
+- **Who filed it.** A filing carries `**Filed by:** <repo>`, where its answer goes, and registration refuses one that
+  does not (`filing_unaddressed`, AD-036-R66). For a filing registered before that rule without the line, the answering
+  task adds `**Return to:** <repo>` under its `**Answers:**` header (AD-036-R67).
 - **The filing's header.** A filing may carry `**Reply wanted:** no`: its filer reads the answer from the record. The
   answer's return is then written closed, with no session (AD-036-R64). Absent, or `yes`, a return is a task.
 - **The RESULT's section.** The RESULT holds a `## For <repo>` section: optional header lines at its top

@@ -1,0 +1,95 @@
+.FFFFFFFFFFFFF.F.FFFFFFFF                                                [100%]
+=================================== FAILURES ===================================
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:99: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   Failed: DID NOT RAISE <class 'ValueError'>
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:210: Failed: DID NOT RAISE <class 'ValueError'>
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:92: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AssertionError: assert {'filed_by': ...nd': 'filing'} == {'filed_by': ...nd': 'filing'}
+      
+      Omitting 1 identical items, use -vv to show
+      Differing items:
+      {'filed_by': 'factory,'} != {'filed_by': 'factory'}
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:84: AssertionError: assert {'filed_by': ...nd': 'filing'} == {'filed_by': ...nd': 'filing'}
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:92: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AttributeError: module 'seldon.core.returns' has no attribute 'HEADER_RETURN_TO'. Did you mean: 'HEADER_RETURNS'?
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:162: AttributeError: module 'seldon.core.returns' has no attribute 'HEADER_RETURN_TO'. Did you mean: 'HEADER_RETURNS'?
+E   AssertionError: Write a task file into a repository's cc_tasks/, commit it and register it, in one call (AD-038-R20).
+      
+          The write, the commit (through the hooks) and the registration hold the project's filing lock
+    assert ('**Kind:** filing' in "Write a task file into a repository's cc_tasks/, commit it and register it, in one call (AD-038-R20).\n\n    The writ...again. A consumer's report carries `**Kind:** filing` and registers without candidacy headers\n    (AD-036-R17).\n    " and '**Filed by:**' in "Write a task file into a repository's cc_tasks/, commit it and register it, in one call (AD-038-R20).\n\n    The writ...again. A consumer's report carries `**Kind:** filing` and registers without candidacy headers\n    (AD-036-R17).\n    ")
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:226: AssertionError: Write a task file into a repository's cc_tasks/, commit it and register it, in one call (AD-038-R20).
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:92: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   assert 0 == 1
+     +  where 0 = <Result okay>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:118: assert 0 == 1
+E   AttributeError: module 'seldon.core.filing' has no attribute 'FILING_UNADDRESSED'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:124: AttributeError: module 'seldon.core.filing' has no attribute 'FILING_UNADDRESSED'
+E   AssertionError: ERROR: cc_tasks/2026-12-24_SEL-906_answer_the_filing.md was refused and removed: answers_unresolved: the filing 7f03e001 names no `**Filed by:**` repository, so its return has no address; pass --to <consumer>
+      
+    assert 1 == 0
+     +  where 1 = <Result SystemExit(1)>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:188: AssertionError: ERROR: cc_tasks/2026-12-24_SEL-906_answer_the_filing.md was refused and removed: answers_unresolved: the filing 7f03e001 names no `**Filed by:**` repository, so its return has no address; pass --to <consumer>
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   AssertionError: ERROR: cc_tasks/2026-12-24_SEL-906_answer_the_filing.md was refused and removed: answers_unresolved: the filing 7c8125cc names no `**Filed by:**` repository, so its return has no address; pass --to <consumer>
+      
+    assert 1 == 0
+     +  where 1 = <Result SystemExit(1)>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:188: AssertionError: ERROR: cc_tasks/2026-12-24_SEL-906_answer_the_filing.md was refused and removed: answers_unresolved: the filing 7c8125cc names no `**Filed by:**` repository, so its return has no address; pass --to <consumer>
+E   AttributeError: module 'seldon.core.filing' has no attribute 'FILING_UNADDRESSED'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:124: AttributeError: module 'seldon.core.filing' has no attribute 'FILING_UNADDRESSED'
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:92: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   ValueError: project 'producer' resolves to no Seldon project: no seldon.yaml at /Users/brock/.seldon/tmp/SEL-285-5297f16d/seldon-pytest-w8cvv9uk/basetemp/producer (the side-by-side convention). Name it under tasks.projects in this project's seldon.yaml.
+
+The above exception was the direct cause of the following exception:
+E   ValueError: answers_unresolved: Answers producer:F-1: project 'producer' resolves to no Seldon project: no seldon.yaml at /Users/brock/.seldon/tmp/SEL-285-5297f16d/seldon-pytest-w8cvv9uk/basetemp/producer (the side-by-side convention). Name it under tasks.projects in this project's seldon.yaml.
+
+During handling of the above exception, another exception occurred:
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'Return to'
+      Actual message: "answers_unresolved: Answers producer:F-1: project 'producer' resolves to no Seldon project: no seldon.yaml at /Users/brock/.seldon/tmp/SEL-285-5297f16d/seldon-pytest-w8cvv9uk/basetemp/producer (the side-by-side convention). Name it under tasks.projects in this project's seldon.yaml."
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:215: AssertionError: Regex pattern did not match.
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+E   assert 0 == 1
+     +  where 0 = <Result okay>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:110: assert 0 == 1
+E   AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+/Users/brock/GitHub/seldon/.claude/worktrees/mellow-stargazing-noodle/tests/test_a_filing_names_who_filed_it.py:85: AttributeError: module 'seldon.core.filing' has no attribute 'unaddressed_refusal'
+=========================== short test summary info ============================
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_task_that_is_not_a_filing_is_untouched
+FAILED tests/test_a_filing_names_who_filed_it.py::test_return_to_never_overrides_the_filings_own_line
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[`consumer`.-consumer]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_filing_with_no_readable_line_is_refused_and_shown_the_line[from]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[factory, scripts/quiet_window.py (FAC-198), by code at zero tokens-factory]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[consumer-consumer]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_filing_with_no_readable_line_is_refused_and_shown_the_line[placeholder]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_refusal_names_no_option_its_command_lacks
+FAILED tests/test_a_filing_names_who_filed_it.py::test_every_place_that_tells_a_session_to_write_a_filing_names_the_line
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[consumer CTAI-141 (a dispatched session)-consumer]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_filing_with_no_readable_line_is_refused_and_shown_the_line[empty]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_an_unaddressed_filing_is_refused_at_every_door_and_creates_nothing[cli register]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_an_unaddressed_filing_is_refused_at_every_door_and_creates_nothing[mcp register]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_answering_task_names_the_consumer_and_its_filing_closes_at_the_merge[id]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[critical-thinking-ai-critical-thinking-ai]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_answering_task_names_the_consumer_and_its_filing_closes_at_the_merge[stem]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_an_unaddressed_filing_is_refused_at_every_door_and_creates_nothing[mcp file]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_filing_with_no_readable_line_is_refused_and_shown_the_line[absent]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_a_return_to_line_that_names_no_repository_is_refused
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[icsp_notebook-icsp_notebook]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_an_unaddressed_filing_is_refused_at_every_door_and_creates_nothing[cli file]
+FAILED tests/test_a_filing_names_who_filed_it.py::test_the_repository_is_the_first_name_on_the_line[**consumer**-consumer]
+22 failed, 3 passed in 43.29s
+EXIT 1

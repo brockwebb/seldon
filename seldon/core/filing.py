@@ -11,6 +11,7 @@ untracked file failed c7 for the producer's whole queue (squiddy twice on 2026-1
 - :func:`designs_fix_refusal`: the consumer rule's registration half. A filing reports what the consumer experienced;
   one whose headings or labels carry a fix for the producer is refused (`filing_designs_fix`). The operator's rule,
   2026-11-03: consumers report and never design or implement the producer's fix.
+- :func:`unaddressed_refusal`: a filing that does not say who filed it is refused (`filing_unaddressed`, AD-036-R66).
 - :func:`registration_properties`: what registration records from the `Kind`, `Filed by` and `Dispatch` headers.
 - :func:`filing_lock`: an `fcntl.flock` the filer holds over write, commit and register, and the dispatcher's pass
   holds while it reads the tree (reconcile, c7, candidacy). Neither sees the other's half-state, so no pass can see an
@@ -72,6 +73,8 @@ FIX_HEADINGS_DEFAULT = (
     r"^(?:how\s+to\s+fix|remedy|remedies|patch|implementation\s+plan)\b",
 )
 FILING_DESIGNS_FIX = "filing_designs_fix"
+#: SEL-285 (AD-036-R66): a filing with no readable `**Filed by:**` line, so its answer has nowhere to go.
+FILING_UNADDRESSED = "filing_unaddressed"
 LOCK_TIMEOUT = "filing_lock_timeout"
 FILE_EXISTS = "file_exists"
 #: SEL-040 Part C (AD-038-R26): an addendum whose base task file is absent or unregistered.
@@ -200,6 +203,29 @@ def designs_fix_refusal(task_path: Path, config: Optional[dict]) -> Optional[str
             f"consumer wants to know back.")
 
 
+#: A repository's name at the head of a header's value, past any markup: `consumer`, `` `consumer`. ``, `consumer CTAI-1`.
+_REPOSITORY_RE = re.compile(r"^[\s`*_]*(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)")
+
+
+def repository_named(value: Optional[str]) -> Optional[str]:
+    """The repository a header's value names first, or None when it names none (absent, empty, or a `<placeholder>`)."""
+    m = _REPOSITORY_RE.match(value or "")
+    return (m.group("name").rstrip("._-") or None) if m else None
+
+
+def unaddressed_refusal(text: str) -> Optional[str]:
+    """None, or the `filing_unaddressed` refusal for a filing with no readable `**Filed by:**` line (AD-036-R66).
+
+    SEL-285 (factory filing faa4e17e): the answer's return goes to the repository that line names (AD-036-R18), and a
+    registered file's header is never edited, so an absent line is refused while its author can still add it. The
+    line's name is not looked up: whether it is a repository this machine holds is the answering task's to find."""
+    if D.kind_of_text(text) != D.KIND_FILING or repository_named(D._header_value(text, D.HEADER_FILED_BY)):
+        return None
+    return (f"{FILING_UNADDRESSED}: this filing does not say which repository filed it, so its answer has nowhere to "
+            f"go. Add this line to its header block, under `**{D.HEADER_KIND}:** {D.KIND_FILING}`, with your "
+            f"repository's directory name, and file it again: `**{D.HEADER_FILED_BY}:** <repository>` (AD-036-R66).")
+
+
 def registration_properties(text: str) -> dict:
     """The properties registration records from a task file's `Kind`, `Filed by` and `Dispatch` headers.
 
@@ -208,8 +234,7 @@ def registration_properties(text: str) -> dict:
     out = {}
     if D.kind_of_text(text) == D.KIND_FILING:
         out["task_kind"] = D.KIND_FILING
-        filed_by = D._header_value(text, D.HEADER_FILED_BY)
-        name = (filed_by or "").strip().strip("`*_ .").split()[0] if (filed_by or "").strip() else None
+        name = repository_named(D._header_value(text, D.HEADER_FILED_BY))
         if name:
             out["filed_by"] = name
         return out

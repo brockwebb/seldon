@@ -131,6 +131,13 @@ HEADER_NOTHING = "Nothing to build"
 #: a task when every filing it answers says `**Reply wanted:** no`: the filer declined a reply, not work it has to do.
 HEADER_EDIT = "Edit needed"
 
+#: SEL-285 (AD-036-R67): the OPTIONAL header of an answering task naming the consumer its return goes to, for a filing
+#: registered before AD-036-R66 with no `**Filed by:**` line. It is `--to` written in the task, so every reader of the
+#: Answers header (registration, the Stop gate, the merge) finds the same address. A filing's own line always stands.
+HEADER_RETURN_TO = "Return to"
+#: What the refusal of an answer with no address says first; `seldon cc register` reads it to print no other remedy.
+NO_ADDRESS = "names no `**Filed by:**` repository, so its return has no address"
+
 #: Headers the writer owns. A section that sets one is refused: these say who wrote the return and what it answers.
 OWNED_HEADERS = ("Status", "Author", HEADER_RETURNS, HEADER_ANSWERS)
 
@@ -217,7 +224,8 @@ def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, val
 
     AD-036-R18 (SEL-023): when `<repo>` is this repository itself, the ref names a filing a consumer filed INTO this
     repository (`**Kind:** filing`, AD-036-R17), registered in this graph. The return then goes to the filing's
-    `**Filed by:**` repository, or to `to` when it names none.
+    `**Filed by:**` repository, or, when it names none, to `to` or the answering task's `**Return to:**` header
+    (AD-036-R67).
 
     Args:
         value: Answers values (`seldon cc return --answers`), a string or a list, for an answering task written
@@ -246,7 +254,8 @@ def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=
     string or a list) ADDS to the header and never replaces it: the header still stands, so R18's reason for refusing
     a value that differs from it (an override) no longer arises. The filings must share one consumer, because a task
     has one return (`find_return` keys it on the answering task) written from one `For <consumer>` section; two
-    consumers are refused with `answers_unresolved`.
+    consumers are refused with `answers_unresolved`. For the same reason the one `**Return to:**` header (AD-036-R67),
+    read where `to` is not given, stands for every filing the task answers.
 
     Returns:
         `[Answered, ...]`, the header's first; empty when the task carries no header and no value is given.
@@ -255,12 +264,23 @@ def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=
     if parsed["kind"] is None:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: {parsed['error']}")
     refs = list(parsed["refs"])
+    stated = _header_value(text, HEADER_RETURN_TO)
+    if to is None and stated is not None:
+        from seldon.core.filing import repository_named
+        to = repository_named(stated)
+        if to is None:
+            raise ValueError(f"{ANSWERS_UNRESOLVED}: the `**{HEADER_RETURN_TO}:**` header {stated.strip()!r} names no "
+                             f"repository; expected `**{HEADER_RETURN_TO}:** <repository>` (AD-036-R67)")
     for v in ([values] if isinstance(values, str) else list(values or [])):
         given = parse_answers(v)
         if given["kind"] != "ref":
             raise ValueError(f"{ANSWERS_UNRESOLVED}: --answers {v!r}: {given['error'] or 'empty'}")
         refs += [r for r in given["refs"] if r not in refs]
     every = [_resolve_one(project, ref, project_dir, config, to) for project, ref in refs]
+    wrong = next((a for a in every if stated is not None and to not in (a.project, Path(a.root).name)), None)
+    if wrong is not None:
+        raise ValueError(f"{ANSWERS_UNRESOLVED}: `**{HEADER_RETURN_TO}:** {to}` is not the repository the answer to "
+                         f"{wrong.label} goes to ({wrong.project})")
     roots = {Path(a.root).resolve() for a in every}
     if len(roots) > 1:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: the filings this task answers ({', '.join(a.label for a in every)}) "
@@ -301,11 +321,13 @@ def _resolve_one(project: str, ref: str, project_dir: Path, config: Optional[dic
                          f"never another task of its own repository")
     consumer = to or filed_by
     if not consumer:
-        raise ValueError(f"{ANSWERS_UNRESOLVED}: the filing {aid[:8]} names no `**Filed by:**` repository, so its "
-                         f"return has no address; pass --to <consumer>")
+        raise ValueError(f"{ANSWERS_UNRESOLVED}: the filing {aid[:8]} {NO_ADDRESS}. Name the repository that filed it: "
+                         f"in a task not yet registered, by the line `**{HEADER_RETURN_TO}:** <consumer>` under its "
+                         f"**{HEADER_ANSWERS}:** header; for a registered task, once it is merged, by "
+                         f"`seldon cc return <task file> --answers {project}:{ref} --to <consumer>` (AD-036-R67)")
     if filed_by and to and to != filed_by:
-        raise ValueError(f"{ANSWERS_UNRESOLVED}: --to {to} is not the repository the filing {aid[:8]} was filed by "
-                         f"({filed_by})")
+        raise ValueError(f"{ANSWERS_UNRESOLVED}: {to} (`--to`, or the task's `**{HEADER_RETURN_TO}:**` header) is not "
+                         f"the repository the filing {aid[:8]} was filed by ({filed_by})")
     try:
         consumer_root = X.project_root(consumer, project_dir, config)
     except ValueError as exc:

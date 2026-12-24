@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R18
+date: '2026-12-24'
+decided_by: cc:030d261f
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md#AD-036-R67
+reason: 'SEL-285 Part B, answering factory filing faa4e17e: 34 of 358 filings had no Filed by line, 4 of them were answered and their filer never told (docs/evidence/filed_by/open_without.md)'
+amendment:
+  clause: a filing with no consumer (Filed by, or --to)
+  text: When it names none, the answering task may name the consumer in its own header, `**Return to:** <repository>` (AD-036-R67).
+  by: seldon:AD-036-R67
+written_by: seldon decision 0.1.0
+provisional_id: a5d0468594cee1116dc38c44bf1066db2550c6289f40f1b53a73d4a61a1f2f37

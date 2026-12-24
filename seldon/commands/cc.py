@@ -26,6 +26,8 @@ from seldon.core.dispatch import (
     parse_after,
     _header_value,
 )
+from seldon.core.filing import FILING_UNADDRESSED
+from seldon.core.returns import NO_ADDRESS
 from seldon.domain.loader import load_domain_config
 
 
@@ -1549,6 +1551,11 @@ def _register_task_file(*, project_dir: Path, config: dict, driver, database: st
         fix_refusal = filing_mod.designs_fix_refusal(task_path, config)
         if fix_refusal:
             raise ValueError(f"{fix_refusal} File: {rel_path}")
+        # SEL-285 (AD-036-R66, factory filing faa4e17e): nor may it leave out who filed it. One registered before the
+        # rule is reported as registered, below: its header is not edited.
+        unaddressed = filing_mod.unaddressed_refusal(task_path.read_text(encoding="utf-8", errors="surrogateescape"))
+        if unaddressed and not _find_existing(driver, database, rel_path):
+            raise ValueError(f"{unaddressed} File: {rel_path}")
     refusal = None if is_filing else enforce_design_reference(task_path, config, actor)
     if refusal and not refusal.startswith("WARNING"):
         raise ValueError(f"{refusal} File: {rel_path}")
@@ -2108,6 +2115,9 @@ def cc_register(filepath, description, actor, allow_untracked, project):
         elif str(exc).startswith(_D_ADDENDUM_CARRIES_HEADER):
             # AD-038-R24: the refusal is the rule and the remedy in one line; the design-note fix below would mislead.
             click.echo(f"ERROR: {exc}", err=True)
+        elif str(exc).startswith(FILING_UNADDRESSED) or NO_ADDRESS in str(exc):
+            # SEL-285: each refusal shows the line to add; the remedies below are other refusals'.
+            click.echo(f"ERROR: {exc}", err=True)
         elif str(exc).startswith(_D_ANSWERS_UNRESOLVED):
             click.echo(f"ERROR: {exc}\n"
                        f"  Fix: name the filing as `<repo>:<task number>` of a task registered in that "
@@ -2143,8 +2153,9 @@ def cc_file(project, content_file, name, actor):
 
     The write, the commit (through the hooks) and the registration hold the project's filing lock, which the
     dispatcher's pass takes before it reads the tree, so no pass sees an untracked task file. A refused registration
-    deletes the file again. A consumer's report carries `**Kind:** filing` and registers without candidacy headers
-    (AD-036-R17).
+    deletes the file again. A consumer's report carries `**Kind:** filing` and `**Filed by:** <repository>`, the
+    repository that filed it, and registers without candidacy headers (AD-036-R17). Without the second line it is
+    refused (`filing_unaddressed`, AD-036-R66).
     """
     from seldon.core import filing as F
     project_dir = Path(project).expanduser().resolve() if project else Path.cwd()
