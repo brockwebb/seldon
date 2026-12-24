@@ -69,6 +69,9 @@ The 6 and 5 that passed before the change are the cases that had to stay as they
 
 The full suite was not run here. This branch's merge gate plans full, because the reach table is stale and `gate_reach.py` changed.
 
+**Return filed:** factory FAC-587 (`917ef790`). It waits on this task alone, not on factory's open work, which is the new rule at work.
+Both filings close when this task merges.
+
 ## Outside the task's Touches
 
 - `seldon/core/dispatch.py`: the header's grammar, beside the filing's other headers.
