@@ -11,6 +11,9 @@ heading, paragraph, text, and a document has two places, so the three ways to se
     today's rule            the first heading and the `paragraph` block
     the rule before SQ-240  the first heading and the `text` block
     no fill at all          the two headings (what a rebuilt release answered before SEL-282)
+
+Since squiddy SQ-260 a build records the rule it was made with and every search of that release uses it. `biblio` is a
+release from before that, with the record taken out, as seldon-biblio's `076422bb` has none; `recorded` keeps it (SEL-292).
 """
 from __future__ import annotations
 
@@ -44,8 +47,17 @@ def _parse(source_sha256: str) -> dict:
             "source_sha256": source_sha256}
 
 
-def _parsed_graph(root: Path, segments: dict | None = None):
-    """A graph whose index is cut from the parse, with one release built, registered, committed and served."""
+def _forget_the_rule(graph, ix) -> None:
+    """Make the served release one built before squiddy recorded the segment rule: its index manifest without the key."""
+    path = Path(ix.work_dir(graph, ix.load_config(graph))) / ix.INDEX_MANIFEST
+    man = json.loads(path.read_text(encoding="utf-8"))
+    assert man.pop("segment_rule", None), "the installed squiddy records the rule (SQ-260)"
+    path.write_text(json.dumps(man), encoding="utf-8")
+
+
+def _parsed_graph(root: Path, segments: dict | None = None, recorded: bool = False):
+    """A graph whose index is cut from the parse, with one release built, registered, committed and served; `recorded`
+    keeps the segment rule the build recorded."""
     require("squiddy.index")
     from squiddy import index as ix
     from squiddy import init as ini
@@ -105,6 +117,8 @@ def _parsed_graph(root: Path, segments: dict | None = None):
     _git(root, "add", "-A")
     _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "release v1")
     ix.build(graph, encoder=_stub_encoder, release=release, repo=root, reader={"reader": "stub"})
+    if not recorded:
+        _forget_the_rule(graph, ix)
     return {"root": root, "release": release.name, "sha256": digest, "parsed": parsed}
 
 
@@ -232,3 +246,52 @@ def test_a_rebuilt_release_whose_parse_has_moved_is_unavailable_by_name(biblio):
     biblio["parsed"].write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(pa.PriorArtError, match=pa.RELEASE_UNAVAILABLE):
         biblio["lib"].search_release(QUERY, biblio["release"], biblio["sha256"])
+
+
+# ------------------------------------------------------------------ a release that recorded its rule (SEL-292)
+
+@pytest.fixture
+def recorded(proj, tmp_path):
+    g = _parsed_graph(tmp_path / "recorded", recorded=True)
+    lib = _library(proj, g)
+    yield {**g, "lib": lib, "s": lib.s}
+    lib.close()
+
+
+@pytest.fixture
+def the_default_moves(recorded, monkeypatch):
+    """After the release was built, the installed kit's default becomes the one from before SQ-240."""
+    from squiddy import extract
+    monkeypatch.setattr(extract, "DEFAULT_BLOCK_KINDS", ("text", "table", "list"))
+
+
+def test_a_recorded_release_answers_the_same_after_the_default_moves(recorded, the_default_moves):
+    assert set(recorded["lib"].search(QUERY)["rows"]) == {BEST, PARAGRAPH_ROW}
+
+
+def test_a_rebuilt_recorded_release_answers_the_same_after_the_default_moves(recorded, the_default_moves):
+    again = recorded["lib"].search_release(QUERY, recorded["release"], recorded["sha256"])
+    assert again["index"] == "rebuilt" and set(again["rows"]) == {BEST, PARAGRAPH_ROW}
+
+
+def test_a_rebuilt_release_with_no_record_takes_the_installed_rule(biblio, monkeypatch):
+    from squiddy import extract
+    monkeypatch.setattr(extract, "DEFAULT_BLOCK_KINDS", ("text", "table", "list"))
+    again = biblio["lib"].search_release(QUERY, biblio["release"], biblio["sha256"])
+    assert set(again["rows"]) == {BEST, TEXT_ROW}
+
+
+def test_no_other_rule_is_tried_on_a_recorded_release(recorded, proj):
+    r, _v = _judged(proj, recorded, [BEST, TEXT_ROW])
+    assert r.status == pa.ID_NOT_RETURNED and "SQ-240" not in r.detail and "KIT_BLOCK_KINDS" not in r.detail
+    assert all("segment_rule" not in x for x in _logged(recorded["s"]))
+
+
+def test_a_refusal_to_name_the_recorded_rule_is_the_release_being_unavailable(recorded, monkeypatch):
+    from squiddy import index as ix
+
+    def refuse(graph, *, commit, version=None):
+        raise SystemExit("release_rows refused: two parity records")
+    monkeypatch.setattr(ix, pa.KIT_RELEASE_SEGMENT_RULE, refuse)
+    with pytest.raises(pa.PriorArtError, match=f"{pa.RELEASE_UNAVAILABLE}.*two parity records"):
+        recorded["lib"].search_release(QUERY, recorded["release"], recorded["sha256"])

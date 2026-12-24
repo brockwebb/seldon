@@ -1,0 +1,6 @@
+# Before any change (main ae6f6c1d with squiddy fd8b9e87): 6 failed, 25 passed, 1 skipped over this file, test_pa002_release_resolve.py and test_sel043_release_rows.py
+# After
+20 passed in 21.23s
+# judge_all.py served, rebuilt
+served 137 {'pass (earlier segment rule)': 56, 'pass': 81} runs under an earlier rule 56 89 s
+rebuilt 137 {'pass (earlier segment rule)': 56, 'pass': 81} runs under an earlier rule 56 90 s

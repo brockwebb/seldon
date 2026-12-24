@@ -1,0 +1,4 @@
+# Old seldon/core/prior_art.py, new tests
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_rebuilt_recorded_release_answers_the_same_after_the_default_moves
+FAILED tests/test_a_receipt_that_passed_on_a_release_passes_on_it_again.py::test_a_refusal_to_name_the_recorded_rule_is_the_release_being_unavailable
+2 failed, 18 passed in 22.46s

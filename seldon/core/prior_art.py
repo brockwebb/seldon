@@ -97,9 +97,10 @@ NOT_FAILING = (PASS, SELF_CITATION, SUPERSEDED, EARLIER_RULE)
 
 #: Every default `block_kinds` squiddy has searched under (`squiddy.extract.DEFAULT_BLOCK_KINDS`), oldest first; the
 #: last is the one in force (AD-036 ADDENDUM 33). squiddy fills a `parsed` index's places with rows whose block the
-#: segment rule admits (its DN-050 R-229), and reads the rule when it searches, not from the release, so a change of
-#: the default changes what an unchanged release returns. A fact about squiddy's history, not a setting: when squiddy changes its
-#: default again, add a line. Until then a receipt that fails says the default is one this list does not hold.
+#: segment rule admits (its DN-050 R-229). Since SQ-260 a release records its rule and every search of it uses that one;
+#: this list is only for a release that recorded none (seldon-biblio's `076422bb`), which is searched under the default
+#: installed when the search runs. A fact about squiddy's history, not a setting: while a note cites such a release, a
+#: change of squiddy's default needs a line here, and a receipt that fails says when one is missing.
 KIT_BLOCK_KINDS = (
     ("squiddy's default before SQ-240 (b60a3829, 2026-12-20)", ("text", "table", "list")),
     ("squiddy's default since SQ-240 (b60a3829, 2026-12-20)", ("text", "table", "list", "page", "paragraph")),
@@ -1213,7 +1214,8 @@ class Library:
         its rule.
 
         Nothing is yielded when the installed squiddy's default had no part in `res`: an index not cut from the parse
-        (it has no segment rule), or a graph that names its own `block_kinds`.
+        (it has no segment rule), a release that recorded its rule (SEL-292), or a graph that names its own
+        `block_kinds`.
 
         Raises:
             PriorArtError: when the index cannot be searched, as the search that gave `res` raises it.
@@ -1386,7 +1388,8 @@ def _arm_error() -> type:
 
 def _default_kinds_searched(idx) -> set | None:
     """The block kinds squiddy's DEFAULT admitted when `idx` was searched, or None when its default had no part: no
-    index, an index with no segment rule (not cut from the parse), or a graph that names its own `block_kinds`."""
+    index, an index with no segment rule (not cut from the parse), or a rule that names its own `block_kinds`: the
+    graph's choice, or the rule the release recorded, which squiddy writes out in full."""
     segments = getattr(idx, "segments", None)
     if segments is None or segments.rule.get("block_kinds"):
         return None
@@ -1593,17 +1596,38 @@ def rebuild_release(graph, sha256: str, work: Path) -> dict:
         shards.append({**rec, "row_ids": want})
     return {"commit": commit, "db": str(db), "dense_dir": str(ddir), "shards": shards, "rows": built["rows"],
             "row_fingerprint": ix.row_fingerprint(db), "shard_set_sha256": ix.shard_set_sha256(shards),
-            "cfg": cfg, "release_sha256": sha256, "segments": release_segments(ix, graph, cfg, manifest)}
+            "cfg": cfg, "release_sha256": sha256,
+            "segments": release_segments(ix, graph, cfg, manifest, commit, unavailable)}
 
 
-def release_segments(ix, graph, cfg: dict, manifest: list):
+#: The kit call that returns the segment rule a release recorded (squiddy SQ-260, its DN-063 ADDENDUM 03 R-459).
+KIT_RELEASE_SEGMENT_RULE = "release_segment_rule"
+
+
+def release_segments(ix, graph, cfg: dict, manifest: list, commit: str, unavailable: str):
     """The segment rule a `parsed` release is searched under (squiddy DN-050 R-229), over the manifest entries of that
     release, or None for an index not cut from the parse: what `squiddy.index.Index.open` gives the served index.
-    Until SEL-282 a rebuilt release was opened without it and returned other rows than it did when served."""
+    Until SEL-282 a rebuilt release was opened without it and returned other rows than it did when served.
+
+    The rule is the one the release recorded at `commit` (SEL-292). A release that recorded none, or a kit from before
+    SQ-260 (feature-checked by name, as `checkpoint_rows` does), is searched under the installed kit's rule, and
+    `Library.earlier_searches` then tries the earlier defaults.
+
+    Raises:
+        PriorArtError: prefixed `unavailable`, when the kit refuses to say which rule the release recorded.
+    """
     from squiddy import text_of_record as tor
     if cfg.get("_text_of_record") != tor.PARSED:
         return None
-    return ix.SegmentRows(graph, {e["id"]: e for e in manifest})
+    entries = {e["id"]: e for e in manifest}
+    call = getattr(ix, KIT_RELEASE_SEGMENT_RULE, None)
+    if not callable(call):
+        return ix.SegmentRows(graph, entries)
+    try:
+        rule = call(graph, commit=commit)
+    except SystemExit as exc:          # squiddy's refusal convention, as in `_release_rows`
+        raise PriorArtError(f"{unavailable}: {exc}") from exc
+    return ix.SegmentRows(graph, entries, rule)
 
 
 def release_row_ids(graph, sha256: str) -> frozenset:
