@@ -183,7 +183,10 @@ def test_a_no_coverage_line_that_does_not_say_what_ran_is_refused(tmp_path):
 def test_the_hook_does_nothing_new_when_it_is_not_recording(tmp_path):
     # The hook on PYTHONPATH with none of the recorder's variables set, and no coverage.py: it starts and says nothing.
     py = wrapper(tmp_path, "bare", block_coverage=True)
-    env = {k: v for k, v in os.environ.items() if k not in GR.MEASURE_ENV}
-    r = subprocess.run([str(py), "-c", "print('ran')"], env={**env, "PYTHONPATH": str(GR.HOOK_DIR)},
-                       capture_output=True, text=True, timeout=60)
-    assert (r.returncode, r.stdout.strip(), r.stderr) == (0, "ran", "")
+    # The child names the recorder's variables it was started with: with any set, this is not the case under test.
+    say = "import os, sys; print('ran', [k for k in sys.argv[1:] if k in os.environ])"
+    # Taken off inside the child's own process, as `GR.coverage_probe` does (SEL-277): while this file is itself recorded,
+    # the outer hook gives them back to a child whose `env` leaves them out, and that child spoils this file's row.
+    r = subprocess.run(["/bin/sh", "-c", GR._UNMEASURED_SH, str(py), "-c", say, *GR.MEASURE_ENV],
+                       env={**os.environ, "PYTHONPATH": str(GR.HOOK_DIR)}, capture_output=True, text=True, timeout=60)
+    assert (r.returncode, r.stdout.strip(), r.stderr) == (0, "ran []", "")
