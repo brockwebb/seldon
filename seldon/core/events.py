@@ -661,6 +661,40 @@ def store_lock(path: Path):
         release()
 
 
+#: The events that set an artifact's state, each with it in `payload.to_state`.
+STATE_EVENTS = ("artifact_created", "artifact_state_changed")
+
+
+def last_state(store: Path, artifact_id: str) -> Optional[str]:
+    """The state the newest `STATE_EVENTS` line for `artifact_id` in `store` set, or None when the store holds none.
+
+    REVIEW-018 F-01: read while the store's lock is held, so from the end of the file backwards, parsing only lines that
+    name the artifact, rather than through `read_events`, which parses every line."""
+    import mmap
+
+    needle = artifact_id.encode("utf-8")
+    with open(store, "rb") as fh:
+        if not os.fstat(fh.fileno()).st_size:
+            return None                                     # an empty file cannot be mapped
+        with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as log:
+            end = len(log)
+            while (at := log.rfind(needle, 0, end)) >= 0:
+                start = log.rfind(b"\n", 0, at) + 1
+                stop = log.find(b"\n", at)
+                line = log[start:stop if stop >= 0 else len(log)]
+                end = start
+                if not any(kind.encode() in line for kind in STATE_EVENTS):
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:                          # `read_events` skips and reports a malformed line
+                    continue
+                payload = event.get("payload") or {}
+                if event.get("event_type") in STATE_EVENTS and payload.get("artifact_id") == artifact_id:
+                    return payload.get("to_state")
+    return None
+
+
 def read_events(project_path: Path) -> List[Dict[str, Any]]:
     """
     Read all events from the JSONL event log.

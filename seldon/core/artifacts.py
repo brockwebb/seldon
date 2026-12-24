@@ -15,7 +15,7 @@ from seldon.domain.loader import (
     validate_relationship_properties,
 )
 from seldon.core.state import validate_transition
-from seldon.core.events import append_events, make_event
+from seldon.core.events import _events_path, append_events, last_state, make_event, store_lock
 from seldon.core import graph, precedence
 
 # AD-028 — ResearchTask lifecycle semantics.
@@ -47,6 +47,11 @@ class R41Refused(ValueError):
     move into `completed` without gate evidence of main's tree and its own branch on main. The guard is on the
     transition (`plan_task_transition`), so every path that walks a task to `completed` meets it. A ValueError, so a
     caller that already reports a refused walk ("Nothing was written") reports this one the same way."""
+
+
+class StateMoved(ValueError):
+    """REVIEW-018 F-01: another writer changed the artifact's state after the caller read it, so the caller's transition
+    was refused and nothing was written. A ValueError, as every other refused transition is."""
 
 
 def _now_iso() -> str:
@@ -93,6 +98,7 @@ class PlannedWrite:
 
 def commit_writes(
     project_dir: Path, driver: Driver, database: str, writes: Sequence[PlannedWrite],
+    expect: Optional[Dict[str, str]] = None,
 ) -> None:
     """Append every planned event in one ledger write, then project them in order.
 
@@ -100,8 +106,27 @@ def commit_writes(
     and the graph is its projection, so the all-or-nothing boundary is the
     single :func:`append_events` call. A graph failure after it is a projection
     fault that `seldon rebuild` repairs from the log, not a partial command.
+
+    ``expect`` (REVIEW-018 F-01) maps an artifact id to the state the caller read. The check and the append are then one
+    step under the store's lock, which every writer takes: when the log's last state for that artifact is another one,
+    nothing is written. The log is read, not the graph, because another writer projects only after it releases the
+    lock. An artifact the log holds no state for is not checked. Prior art: compare-and-set, the validation step of
+    optimistic concurrency control (Kung and Robinson 1981) made atomic with its write.
+
+    Raises:
+        StateMoved: An artifact in ``expect`` is no longer in the state named.
     """
-    append_events(project_dir, [w.event for w in writes])
+    store = _events_path(project_dir)
+    if expect and store.exists():       # a missing store is `append_events`' refusal; taking its lock would create it
+        with store_lock(store):
+            for artifact_id, state in expect.items():
+                now = last_state(store, artifact_id)
+                if now is not None and now != state:
+                    raise StateMoved(f"{artifact_id[:8]} is {now}; it was {state} when it was read. Nothing was "
+                                     f"written.")
+            append_events(project_dir, [w.event for w in writes])
+    else:
+        append_events(project_dir, [w.event for w in writes])
     with driver.session(database=database) as session:
         for w in writes:
             w.project(session)
@@ -921,6 +946,7 @@ def transition_task(
     superseded_by: Optional[str] = None,
     block_reason: Optional[str] = None,
     completion: Optional[Dict[str, Any]] = None,
+    compare: bool = False,
 ) -> List[str]:
     """Transition a ResearchTask and append its events in one ledger write.
 
@@ -928,6 +954,10 @@ def transition_task(
     arguments and the refusals) plus :func:`commit_writes`. A transition writes
     up to three lines: the reason or claim properties, the state change, and the
     ``superseded_by`` edge. SEL-007: they go down together or not at all.
+
+    ``compare`` (REVIEW-018 F-01): refuse with :class:`StateMoved` when the task has left ``current_state`` since the
+    caller read it. For a caller that would otherwise write over a person's act: every walk the dispatcher makes
+    towards work (`in_progress`, `accepted`).
 
     Returns:
         The advisory warning lines from :func:`plan_task_transition`.
@@ -940,7 +970,7 @@ def transition_task(
         terminal_reason=terminal_reason, superseded_by=superseded_by,
         block_reason=block_reason, completion=completion,
     )
-    commit_writes(project_dir, driver, database, writes)
+    commit_writes(project_dir, driver, database, writes, expect={artifact_id: current_state} if compare else None)
     if current_state == "in_progress":
         # SEL-034 Part A (AD-037-R16): a task ended while its dispatched session runs signals the dispatcher with a
         # `task_terminal` hard stop, which the session's tool gate delivers and the holder reaps if it is not.

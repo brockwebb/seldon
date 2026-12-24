@@ -144,7 +144,7 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
     Raises:
         RedriveRefused: When the task does not exist or is not `blocked`.
     """
-    from seldon.core.artifacts import commit_writes, ledger_only, plan_task_transition, plan_update_artifact
+    from seldon.core.artifacts import StateMoved, commit_writes, ledger_only, plan_task_transition, plan_update_artifact
     from seldon.core.events import make_event, read_events
 
     with driver.session(database=database) as s:
@@ -173,7 +173,10 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
                                           domain_config=domain_config, artifact_id=task_id,
                                           current_state="blocked", new_state="accepted", actor=actor,
                                           authority="accepted", session_id=session_id)
-    commit_writes(project_dir, driver, database, writes + transition)
+    try:
+        commit_writes(project_dir, driver, database, writes + transition, expect={task_id: "blocked"})
+    except StateMoved as exc:                               # REVIEW-018 F-01: withdrawn, say, since the read above
+        raise RedriveRefused(f"not redriven: {exc}") from exc
     return payload
 
 

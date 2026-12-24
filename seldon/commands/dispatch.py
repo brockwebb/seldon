@@ -4160,8 +4160,8 @@ def _claim_refusal(project_dir, driver, database, row, cfg) -> str | None:
     hours. What a person did in between is read here, at the claim: the stop files (AD-038-R57), and the task's state.
     `transition_task` checks the edge from the state it is given, not that the graph still holds it, so a task withdrawn
     or blocked meanwhile was written back to `in_progress`. Prior art: the validation step of optimistic concurrency
-    control (Kung and Robinson 1981). The read and the write are two statements, so a change in the instant between
-    them is still lost."""
+    control (Kung and Robinson 1981). A state that moves after this read is refused by the write itself (`compare`,
+    REVIEW-018 F-01)."""
     present = D.present_stop(project_dir, cfg)
     if present is not None:
         return f"the stop file {present} appeared after the queue was evaluated"
@@ -4194,7 +4194,7 @@ def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -
                             domain_config=domain_config, artifact_id=row["task_id"],
                             current_state=state, new_state=target, actor=ACTOR,
                             authority="accepted", session_id=session_id,
-                            claimed_by=who if target == "in_progress" else None)
+                            claimed_by=who if target == "in_progress" else None, compare=True)
             done.append(f"{state} -> {target}")
             state = target
     except Exception as exc:                                        # noqa: BLE001

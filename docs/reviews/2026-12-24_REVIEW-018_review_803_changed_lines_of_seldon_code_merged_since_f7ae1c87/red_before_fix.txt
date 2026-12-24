@@ -1,0 +1,11 @@
+E   Failed: DID NOT RAISE <class 'seldon.core.redrive.RedriveRefused'>
+E   AssertionError: {'claimed_by': 'dispatcher:HexagonMBP.local:4888', 'error': None, 'ok': True, 'transitions': ['proposed -> accepted', 'accepted -> in_progress']}
+E   AssertionError: the pass launched work the operator had withdrawn
+E   AssertionError: the pass launched work the operator had withdrawn
+E   AssertionError: withdrawn work was merged
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_withdrawn_after_the_redrives_read_is_not_redriven
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_change_the_graph_does_not_show_yet_is_read_from_the_log
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_withdrawn_after_the_claims_last_read_is_not_launched[parallel]
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_withdrawn_after_the_claims_last_read_is_not_launched[serial]
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_kept_work_withdrawn_after_the_regates_last_read_is_not_merged
+5 failed in 34.46s

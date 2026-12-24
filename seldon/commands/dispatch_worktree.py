@@ -1004,6 +1004,20 @@ def merge_extra(project_dir, task_id: str, finish: dict, stem: str) -> dict:
     return extra
 
 
+def _reopen(project_dir, driver, database, domain_config, session_id, task_id: str) -> bool:
+    """Walk a blocked task whose kept work is about to be merged back to `in_progress`. False, and said, when it left
+    `blocked` after the caller read it (REVIEW-018 F-01): work a person has just withdrawn is not merged."""
+    from seldon.core.artifacts import StateMoved
+    try:
+        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                          artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
+                          authority="accepted", session_id=session_id, compare=True)
+    except StateMoved as exc:
+        click.echo(f"not merged: {exc}", err=True)
+        return False
+    return True
+
+
 def land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id: str, name: str,
               landing: dict, under_lock: bool, finish_extra: dict | None = None) -> bool:
     """Hand a dead supervisor's green branch to the merge round, under the caller's pass lease (AD-037-R30).
@@ -1020,9 +1034,8 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
     if under_lock and not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="supervisor_lost"):
         return False
     if landing.get("state") == "blocked":
-        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                          artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
-                          authority="accepted", session_id=session_id)
+        if not _reopen(project_dir, driver, database, domain_config, session_id, task_id):
+            return False
     finish = {"task_id": task_id, "source_file": landing["source_file"],
               "child_session_id": landing["child_session_id"], "exit_code": landing["exit_code"],
               "wall_clock_s": None, "result_present": landing["result_present"],
@@ -4512,9 +4525,8 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
                    and (e.get("payload") or {}).get("child_session_id") == fin.get("child_session_id")]
         if not run_record and not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="remerge"):
             continue
-        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                          artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
-                          authority="accepted", session_id=session_id)
+        if not _reopen(project_dir, driver, database, domain_config, session_id, task_id):
+            continue
         finish = {**fin, "breaker": {**breaker_record(fin.get("classifier_blocks"), reasons), "remerged": True}}
         extra = merge_extra(project_dir, task_id, fin, wt.name)
         name = _task_name(driver, database, task_id) or wt.name
@@ -4701,9 +4713,8 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         if state != "blocked":
             click.echo(f"regate: {tid[:8]} is {state}, not blocked, since its checks started; not merged", err=True)
             continue
-        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                          artifact_id=tid, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
-                          authority="accepted", session_id=session_id)
+        if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
+            continue
         finish = {**fin, "regate": {"regate_id": record["regate_id"],
                                     "checks": [r["command"] for r in record["checks"]]}}
         extra = merge_extra(project_dir, tid, fin, wt.name)
@@ -4762,9 +4773,8 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
                   "green": due["green"].get("event_id"), "why": due["why"]}
         S._emit(project_dir, session_id, GP.EVENT_MAIN_RED_REGATED, record)
         out.append(record)
-        S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                          artifact_id=tid, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
-                          authority="accepted", session_id=session_id)
+        if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
+            continue
         finish = {**fin, GP.R42_FINISH_KEY: {"answers": record["answers"], "green": record["green"]}}
         finish.pop("regate", None)          # a kept regate's checks are not evidence for this re-gate
         extra = merge_extra(project_dir, tid, fin, wt.name)
