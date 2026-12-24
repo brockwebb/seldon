@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R37
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R37-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: what a project that declares nothing gets
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.2): The selection mechanism is seldon''s, and a project gets it with nothing declared. Every key of `dispatch.gate` has a default in `seldon/core/gate_defaults.yaml`, the budget included, and a key the project declares wins. Where no `test_command` is declared, it is derived from `dispatch.gate_command` when that is one pytest call on one test directory. A project''s gate is planned when it declares slices or has a test command; where a ruling of AD-034 says "where a project declares slices", read "where the project''s gate is planned". Where the gate command is anything else, or no test file is found, the gate command runs as it is and its record carries `unbounded` with the reason, so that such gates can be counted. `budget: none` is the default budget, not the absence of one. `seldon dispatch adopt` and `seldon project new` write the block.'
+written_by: seldon decision 0.1.0
+provisional_id: 76c73a1b87f94e7fb3e7b4b818b2e5f1cfe275460833b71dc813b2b0ce3270f7

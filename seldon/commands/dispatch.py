@@ -629,7 +629,7 @@ def _reach_table_age(project_dir, cfg) -> dict | None:
 def _reach_table_line(rt: dict) -> str:
     """`status`'s line for `_reach_table_age`'s reading."""
     limits = (f"(the scheduled run is due after {_age(rt['full_every_s'])}; past max_age_s {_age(rt['max_age_s'])} "
-              f"every plan is full and launches are held for the run)")
+              f"each plan made from it says so in `owed`)")
     if rt.get("untrusted"):
         return f"  reach table  : {rt['table']} cannot be trusted: {rt['untrusted']} {limits}"
     return (f"  reach table  : {rt['table']} recorded on {str(rt['recorded_on'])[:10]}, {_age(rt['age_s'])} before "
@@ -4977,50 +4977,9 @@ def _trial_watch(inspector, project_dir, session_id, task_id: str, child_session
 
 
 def _launch_gates(project_dir, config, session_id, cfg, dry_run) -> bool:
-    """SEL-054: the project's own conditions on any launch, before a claim. All are standing conditions. SEL-208: the
-    scheduled run's hold first (it reads the store and two commit dates; the others may run checks and plants)."""
-    return (_scheduled_hold_gate(project_dir, config, session_id, cfg, dry_run)
-            and _project_premise_gate(project_dir, config, session_id, cfg, dry_run)
+    """SEL-054: the project's own conditions on any launch, before a claim. All are standing conditions."""
+    return (_project_premise_gate(project_dir, config, session_id, cfg, dry_run)
             and _controls_gate(project_dir, config, session_id, cfg, dry_run))
-
-
-#: SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the `dispatch_refused` reason of a pass whose launches the scheduled
-#: run on main holds (the reach table past `max_age_s`, no scheduled run newer than `full_every_s`).
-REFUSED_SCHEDULED_RUN_HELD = "scheduled_run_held"
-
-
-def _scheduled_hold_gate(project_dir, config, session_id, cfg, dry_run) -> bool:
-    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): R38's "before a launch once overdue", kept while sessions are in
-    flight. While `dispatch_gate.launch_hold` holds, this pass launches nothing new: the lanes empty, and the first pass
-    with none in flight starts the run (`dispatch_gate.maybe_run`, earlier in the pass). The reason is printed on every
-    held pass and recorded as one `dispatch_refused` per episode (the same recorded table, no scheduled run since the
-    last such record), as `_project_premise_gate` records its own. No alarm and no Issue here: the hold ends by itself
-    when the run is made, red or green, and the run's own records (`gate_run`, `gate_reach_recorded`) say how it went.
-    A run that cannot be made rings from `dispatch_gate.maybe_run`'s streak (SEL-273)."""
-    from seldon.commands import dispatch_gate as GATE
-    from seldon.core import gate_plan as GP
-    from seldon.core.events import read_events
-    hold = GATE.launch_hold(project_dir, cfg)
-    if hold is None:
-        return True
-    click.echo(f"refused: {REFUSED_SCHEDULED_RUN_HELD}: {hold['why']} (AD-034-R38 as amended by AD-034 ADDENDUM 35)",
-               err=True)
-    if dry_run:
-        return False
-    episode = None
-    for e in reversed(read_events(project_dir)):
-        if GP._scheduled(e):
-            break
-        p = e.get("payload") or {}
-        if e.get("event_type") == D.EVENT_REFUSED and p.get("reason") == REFUSED_SCHEDULED_RUN_HELD:
-            episode = p
-            break
-    if episode is None or episode.get("recorded_on") != hold["recorded_on"]:
-        _emit(project_dir, session_id, D.EVENT_REFUSED,
-              {"task_id": None, "reason": REFUSED_SCHEDULED_RUN_HELD, "why": hold["why"],
-               "recorded_on": hold["recorded_on"], "untrusted": hold["untrusted"]})
-        _record_and_push(project_dir, config, cfg)
-    return False
 
 
 def _hive_env(project_dir: Path, config: dict, cfg: dict, session_id, task_id: str, name: str | None,

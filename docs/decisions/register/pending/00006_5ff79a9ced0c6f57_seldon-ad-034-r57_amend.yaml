@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R57
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R57-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: a file not run within execution_window_s
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.6): A candidate that failed within `failure_window_s` always runs. A candidate no recorded gate ran within `execution_window_s` comes before the files that were run, inside the budget; it no longer runs whatever it costs, because once main''s run is overdue that is every file.'
+written_by: seldon decision 0.1.0
+provisional_id: 5ff79a9ced0c6f57683dd2a57be7a4ba7483271e10109472f63b3194bd041c9f

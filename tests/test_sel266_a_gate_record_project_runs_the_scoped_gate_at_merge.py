@@ -208,9 +208,10 @@ def test_a_scoped_plan_runs_the_selected_tests_and_no_record_command(tmp_path):
 def test_a_full_plan_runs_the_record_command_and_commits_its_line_on_the_branch(tmp_path):
     repo = make_repo(tmp_path)
     c = cfg(repo, tmp_path)
-    branch(repo, {"newtop/x.txt": "a new top-level entry, which plans full\n"})
+    branch(repo, {"newtop/x.txt": "asked for in full\n"})
     judged = git(repo, "rev-parse", "HEAD")
-    out = W._gate(repo, c, repo, "task", call_site="merge_gate", base="main", task_id="t1", branch="task")
+    out = W._gate(repo, c, repo, "task", call_site="merge_gate", base="main", task_id="t1", branch="task",
+                  full=True)
     assert out["tier"] == GP.TIER_FULL and out["ok"], out
     assert ran(tmp_path) == [f"record {judged}"]
     got = out["record"]
@@ -230,7 +231,8 @@ def test_a_full_plan_whose_record_fails_is_refused_with_the_records_reason(tmp_p
     c = cfg(repo, tmp_path)
     branch(repo, {"newtop/x.txt": "x\n"})
     monkeypatch.setenv("SEL266_FAIL", "1")
-    out = W._gate(repo, c, repo, "task", call_site="merge_gate", base="main", task_id="t1", branch="task")
+    out = W._gate(repo, c, repo, "task", call_site="merge_gate", base="main", task_id="t1", branch="task",
+                  full=True)
     assert not out["ok"] and out["record_block"]["reason"] == RR.PASS_UNRECORDED, out
     (run,) = [e["payload"] for e in read_events(repo) if e["event_type"] == GP.EVENT_GATE_RUN]
     assert run["tier"] == "full" and run["outcome"] == "fail"
@@ -241,7 +243,7 @@ def test_a_full_plan_under_the_filing_lock_defers_the_record_to_the_pass(tmp_pat
     c = cfg(repo, tmp_path)
     branch(repo, {"newtop/x.txt": "x\n"})
     out = W._gate(repo, c, repo, "task", call_site="merge_gate", base="main", task_id="t1", branch="task",
-                  run_record=False)
+                  run_record=False, full=True)
     assert not out["ok"] and out["record_block"]["detail"]["deferred"] == RR.FILING_LOCK
     assert ran(tmp_path) == []
     assert [e["payload"]["task_id"] for e in read_events(repo) if e["event_type"] == GRec.EVENT_PENDING] == ["t1"]

@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R38-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: when the scheduled run is due, and the hold on launches
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.3): The scheduled run on main is also due when a change has landed on a gate whose record carries `owed`, and no scheduled run has started since the landing: on the first pass with nothing eligible to launch, and on any pass with no session in flight once the oldest such landing is older than `full_every_s`. One run covers every change that landed before it started, whatever its outcome; a red one is R39''s. The hold on new launches while the reach table is past `max_age_s` (Amendment 35.1) ends. The rest of R38 stands.'
+written_by: seldon decision 0.1.0
+provisional_id: b3f662225bca02026927b87034a94220116029ed9d212527fbd78ee337464ec1

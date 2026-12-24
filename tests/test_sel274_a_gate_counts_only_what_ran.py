@@ -126,7 +126,7 @@ def _other_recorder(r: Path, rel: str) -> None:
                    test_roots=t.test_roots, units=t.units, source="another recorder")
 
 
-def test_a_table_another_recorder_made_plans_everything(repo):  # noqa: F811
+def test_a_table_another_recorder_made_is_owed(repo):  # noqa: F811
     S171.git(repo, "checkout", "-q", "main")
     _other_recorder(repo, S171.TABLE)
     S171.commit(repo, "the older recorder's table", S171.T0 + 70)
@@ -134,9 +134,9 @@ def test_a_table_another_recorder_made_plans_everything(repo):  # noqa: F811
     S171.edit(repo, "pkg/mod.py", "    return 1\n", "    return 11\n")
     S171.commit(repo, "alpha", S171.T0 + 120)
     p = S171.plan(repo)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"].startswith("coverage_map_stale: ") and "another00000" in p["reason"]
-    assert GR.recorder_version() in p["reason"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0].startswith("coverage_map_stale: ") and "another00000" in p["owed"][0]
+    assert GR.recorder_version() in p["owed"][0]
 
 
 def test_the_scheduled_run_comes_due_for_a_table_another_recorder_made(tmp_path):

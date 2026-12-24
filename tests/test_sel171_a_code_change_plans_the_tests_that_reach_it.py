@@ -184,7 +184,7 @@ def test_a_module_level_side_effect_plans_every_importer(repo):
 
 
 @pytest.mark.parametrize("path", ["reach/recorder/hook.py", TABLE])
-def test_a_path_in_the_forced_set_plans_everything(repo, path):
+def test_a_path_in_the_forced_set_plans_a_bounded_set(repo, path):
     # The declared forced globs, and the table itself: a changed table is not yet a verified one.
     f = repo / path
     f.write_bytes(f.read_bytes() + (b"\n# changed\n" if path.endswith(".py") else b""))
@@ -193,8 +193,8 @@ def test_a_path_in_the_forced_set_plans_everything(repo, path):
                        code_roots=["pkg", "tests"], test_roots=["tests"], units=UNITS, source="re-recorded")
     commit(repo, "forced", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL
-    assert f"coverage_forced: {path}" in p["reasons"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert f"coverage_forced: {path}" in p["owed"]
 
 
 def test_a_test_file_the_table_does_not_hold_is_always_planned(repo):
@@ -221,7 +221,7 @@ def test_the_tests_that_failed_last_time_are_always_planned(repo):
     assert p["always"]["last_failed"] == ["tests/test_beta.py"]
 
 
-def test_a_table_older_than_the_code_it_describes_plans_everything(repo):
+def test_a_table_older_than_the_code_it_describes_still_selects(repo):
     # main moves on three days past the table's commit; max_age_s is two days.
     git(repo, "checkout", "-q", "main")
     write(repo, {"docs/later.md": "# later\n"})
@@ -231,14 +231,14 @@ def test_a_table_older_than_the_code_it_describes_plans_everything(repo):
     edit(repo, "pkg/mod.py", "    return 1\n", "    return 11\n")
     commit(repo, "alpha", T0 + 3 * DAY + 60)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"].startswith("coverage_map_stale: ")
-    assert "max_age_s" in p["reason"]
+    assert p["tier"] == GP.TIER_SCOPED and p["tests"] == ["tests/test_alpha.py"]
+    assert p["owed"][0].startswith("coverage_map_stale: ")
+    assert "max_age_s" in p["owed"][0]
 
 
 # ======================================================================== the edges the addendum rules on
 
-def test_a_table_recorded_on_a_commit_outside_the_branchs_history_plans_everything(repo):
+def test_a_table_recorded_on_a_commit_outside_the_branchs_history_plans_a_bounded_set(repo):
     git(repo, "checkout", "-q", "-b", "elsewhere", "main~1")
     write(repo, {"docs/x.md": "# x\n"})
     other = commit(repo, "elsewhere", T0 + 30)
@@ -246,13 +246,13 @@ def test_a_table_recorded_on_a_commit_outside_the_branchs_history_plans_everythi
     GR.write_table(repo / TABLE, commit=other, recorder=GR.recorder_version(), copies=COPIES, code_roots=["pkg", "tests"],
                    test_roots=["tests"], units=UNITS, source="recorded on another branch")
     # The table change itself is forced. SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1 of R32): no other path reaches
-    # the table, so its staleness is recorded as the plan's `reach.untrusted` field, not as a reason for the tier.
+    # the table, so its staleness is recorded as the plan's `reach.untrusted` field, not as a cause in `owed`.
     # tests/test_sel209_an_untrusted_table_makes_whole_only_a_change_it_plans.py holds the off-history table with a code
-    # path, where the reason still makes the plan full.
+    # path, where it is a cause in `owed` too.
     commit(repo, "foreign table", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reasons"] == [f"coverage_forced: {TABLE}"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"] == [f"coverage_forced: {TABLE}"]
     assert any(r.startswith("coverage_map_stale: ") and "not in the branch's history" in r
                for r in p["reach"]["untrusted"])
 
@@ -317,31 +317,31 @@ def test_a_non_code_path_no_slice_names_selects_the_test_files_that_read_it(repo
     assert p["reach"]["paths"]["data/unread.txt"]["by"] == ["unread"]
 
 
-def test_without_a_coverage_map_an_unmatched_code_path_is_still_full(repo):
+def test_without_a_coverage_map_an_unmatched_code_path_is_bounded_and_owed(repo):
     edit(repo, "pkg/mod.py", "    return 1\n", "    return 11\n")
     commit(repo, "alpha", T0 + 120)
     cfg = GP.load_gate_config({"slices": [{"name": "documents", "paths": ["docs/**"], "tests": "none"}],
                                "test_command": f"{PYTEST} {{tests}}"}, f"{PYTEST} tests")
     p = plan(repo, cfg)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"] == "unmatched: pkg/mod.py"
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"] == ["unmatched: pkg/mod.py"]
     assert "selection" not in p and "reach" not in p
 
 
-def test_a_missing_table_plans_everything(repo):
+def test_a_missing_table_plans_a_bounded_set(repo):
     edit(repo, "pkg/mod.py", "    return 1\n", "    return 11\n")
     commit(repo, "alpha", T0 + 120)
     p = plan(repo, gcfg(table="reach/absent.json.gz"))
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"] == "coverage_map_missing: reach/absent.json.gz"
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0] == "coverage_map_missing: reach/absent.json.gz"
 
 
-def test_a_table_recorded_with_other_copies_plans_everything(repo):
+def test_a_table_recorded_with_other_copies_still_selects(repo):
     edit(repo, "pkg/mod.py", "    return 1\n", "    return 11\n")
     commit(repo, "alpha", T0 + 120)
     p = plan(repo, gcfg(copies={}))
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"].startswith("coverage_map_stale: ") and "copies" in p["reason"]
+    assert p["tier"] == GP.TIER_SCOPED and p["tests"] == ["tests/test_alpha.py"]
+    assert p["owed"][0].startswith("coverage_map_stale: ") and "copies" in p["owed"][0]
 
 
 def test_the_record_names_the_selection_and_the_table(repo):
@@ -368,9 +368,9 @@ def test_a_mis_declared_coverage_map_is_refused_at_load(bad, word):
                              "test_command": f"{PYTEST} {{tests}}", "coverage_map": bad}, f"{PYTEST} tests")
 
 
-def test_a_coverage_map_without_slices_is_refused_at_load():
-    with pytest.raises(GP.GateConfigError, match="slices"):
-        GP.load_gate_config({"test_command": f"{PYTEST} {{tests}}", "coverage_map": cmap()}, f"{PYTEST} tests")
+def test_a_coverage_map_without_slices_is_planned():
+    cfg = GP.load_gate_config({"test_command": f"{PYTEST} {{tests}}", "coverage_map": cmap()}, f"{PYTEST} tests")
+    assert cfg["slices"] == [] and GP.declared(cfg)
 
 
 # ======================================================================== Part B: seldon's own switch-on

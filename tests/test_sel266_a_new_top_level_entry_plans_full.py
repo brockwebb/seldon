@@ -1,10 +1,11 @@
-"""SEL-266 Part A (filing 12f7057b, squiddy SQ-230 seed S12): a new top-level entry makes the plan full.
+"""SEL-266 Part A (filing 12f7057b, squiddy SQ-230 seed S12): a new top-level entry is what no selection can judge
+(SEL-293: the plan is bounded and the entry is owed to main's whole run; it was full before).
 
 A test that lists the repository root or the tracked tree (squiddy's `tests/test_sq124_gate_record.py` runs `git
 ls-files`) reads the root's listing, which neither the reach table's recorder sees (a non-Python child given no path)
 nor `gate_reach.Table.readers` asks for (it adds the listings of the directories above a path, never the root's). So a
-branch that adds or removes a top-level entry changes an input no selection can vouch for, and R32 sends that to the
-full tier: `coverage_forced: new top-level entry <name>`. An edit under an existing top-level entry changes no listing
+branch that adds or removes a top-level entry changes an input no selection can vouch for, and R32 records that in
+`owed`: `coverage_forced: new top-level entry <name>`. An edit under an existing top-level entry changes no listing
 of the root and plans as before.
 """
 from __future__ import annotations
@@ -87,33 +88,33 @@ def plan(r: Path, cfg: dict | None = None) -> dict:
     return GP.plan(r, cfg or gcfg(), base="main", gate_command=f"{PYTEST} tests", events=[], branch="feat")
 
 
-def test_a_branch_that_adds_a_new_top_level_directory_plans_full_with_the_reason(repo):
+def test_a_branch_that_adds_a_new_top_level_directory_is_owed_with_the_reason(repo):
     # Seed S12's shape: a README under a directory main does not have. `**/*.md` is declared `tests: none`, and before
     # SEL-266 the plan was `declared_none` (or, under the table alone, `reach_none`), selecting nothing.
     write(repo, {"newdir/README.md": "# new\n"})
     commit(repo, "new top-level directory", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL, p
-    assert p["reason"] == "coverage_forced: new top-level entry newdir"
-    assert "coverage_forced: new top-level entry newdir" in p["reasons"]
+    assert p["tier"] == GP.TIER_SCOPED, p
+    assert p["owed"][0] == "coverage_forced: new top-level entry newdir"
+    assert "coverage_forced: new top-level entry newdir" in p["owed"]
 
 
-def test_a_new_top_level_file_plans_full(repo):
+def test_a_new_top_level_file_is_owed(repo):
     write(repo, {"NEWS.txt": "a new top-level file\n"})
     commit(repo, "new top-level file", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL, p
-    assert p["reason"] == "coverage_forced: new top-level entry NEWS.txt"
+    assert p["tier"] == GP.TIER_SCOPED, p
+    assert p["owed"][0] == "coverage_forced: new top-level entry NEWS.txt"
 
 
-def test_a_new_top_level_entry_plans_full_without_a_reach_table_too(repo):
+def test_a_new_top_level_entry_is_owed_without_a_reach_table_too(repo):
     # The listing is an input of every test that lists the root whatever selects the tests: a slice's declaration
     # vouches for the paths it names, not for the root's listing.
     write(repo, {"newdir/README.md": "# new\n"})
     commit(repo, "new top-level directory", T0 + 120)
     p = plan(repo, gcfg(with_table=False))
-    assert p["tier"] == GP.TIER_FULL, p
-    assert p["reason"] == "coverage_forced: new top-level entry newdir"
+    assert p["tier"] == GP.TIER_SCOPED, p
+    assert p["owed"][0] == "coverage_forced: new top-level entry newdir"
 
 
 def test_an_edit_under_an_existing_top_level_directory_plans_as_before(repo):
@@ -122,23 +123,23 @@ def test_an_edit_under_an_existing_top_level_directory_plans_as_before(repo):
     p = plan(repo)
     assert p["tier"] == GP.TIER_SCOPED, p["reasons"]
     assert p["tests"] == ["tests/test_tree.py"]
-    assert not any("new top-level entry" in r for r in p["reasons"])
+    assert not any("new top-level entry" in r for r in p["owed"])
 
 
-def test_a_branch_that_removes_a_whole_top_level_entry_plans_full(repo):
+def test_a_branch_that_removes_a_whole_top_level_entry_is_owed(repo):
     git(repo, "rm", "-q", "-r", "old")
     commit(repo, "remove a top-level directory", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL, p
-    assert p["reason"] == "coverage_forced: new top-level entry old"
+    assert p["tier"] == GP.TIER_SCOPED, p
+    assert p["owed"][0] == "coverage_forced: new top-level entry old"
 
 
-def test_a_removed_top_level_file_plans_full(repo):
+def test_a_removed_top_level_file_is_owed(repo):
     git(repo, "rm", "-q", "TOP.txt")
     commit(repo, "remove a top-level file", T0 + 120)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL, p
-    assert p["reason"] == "coverage_forced: new top-level entry TOP.txt"
+    assert p["tier"] == GP.TIER_SCOPED, p
+    assert p["owed"][0] == "coverage_forced: new top-level entry TOP.txt"
 
 
 def test_removing_one_file_of_an_entry_that_stays_plans_as_before(repo):
@@ -150,7 +151,7 @@ def test_removing_one_file_of_an_entry_that_stays_plans_as_before(repo):
     git(repo, "rm", "-q", "old/notes.txt")
     commit(repo, "remove one file of old/", T0 + 120)
     p = plan(repo)
-    assert not any("new top-level entry" in r for r in p["reasons"]), p["reasons"]
+    assert not any("new top-level entry" in r for r in p["owed"]), p["owed"]
 
 
 def test_an_entry_main_gained_after_the_fork_is_not_new(repo):
@@ -163,11 +164,11 @@ def test_an_entry_main_gained_after_the_fork_is_not_new(repo):
     write(repo, {"later/file.txt": "the branch edits it\n"})
     commit(repo, "edit under later/", T0 + 120)
     p = plan(repo)
-    assert not any("new top-level entry" in r for r in p["reasons"]), p["reasons"]
+    assert not any("new top-level entry" in r for r in p["owed"]), p["owed"]
 
 
 def test_the_rule_names_each_new_entry_once(repo):
     write(repo, {"newdir/a.txt": "a\n", "newdir/b.txt": "b\n"})
     commit(repo, "two files under one new entry", T0 + 120)
     p = plan(repo)
-    assert [r for r in p["reasons"] if "new top-level entry" in r] == ["coverage_forced: new top-level entry newdir"]
+    assert [r for r in p["owed"] if "new top-level entry" in r] == ["coverage_forced: new top-level entry newdir"]

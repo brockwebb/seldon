@@ -522,8 +522,8 @@ def _stop_gate_plan(project_dir: Path, cfg: dict, scfg: dict, tree: dict, lp: di
     """SEL-041 (AD-034-R35): the scoped gate the Stop hook runs before a session may end, or None when the project
     declares no slices (the Stop gate then runs only the Parts' checks, as before, R37).
 
-    A full plan is not run in the hook: it is recorded as `deferred` to the merge round, which runs it under the
-    gate's own timeout (AD-034-R26's merge gate). A tree that already has a passing `gate_run` is not gated again
+    A full plan (SEL-293: one the task's header asked for, or one that could not be made) is not run in the hook: it is
+    recorded as `deferred` to the merge round, which runs it under the gate's own timeout (AD-034-R26's merge gate). A tree that already has a passing `gate_run` is not gated again
     (`reused`). Otherwise the scoped plan runs in the session's tree and is recorded (`call_site: stop_gate`); its
     record is the merge evidence (R34) when it passes on a clean tree."""
     from seldon.core import gate_plan as GP
@@ -536,7 +536,8 @@ def _stop_gate_plan(project_dir: Path, cfg: dict, scfg: dict, tree: dict, lp: di
     text = (cwd / rel).read_text(encoding="utf-8", errors="surrogateescape") if rel and (cwd / rel).is_file() else None
     try:
         plan = GP.plan(cwd, gcfg, base=cfg["branch"], gate_command=cfg["gate_command"], events=events,
-                       task_text=text, branch=tree["branch"], exclude=cfg.get("worktree_links") or ())
+                       task_text=text, branch=tree["branch"], exclude=cfg.get("worktree_links") or (),
+                       primary=project_dir)
     except GP.GateConfigError as exc:
         return {"tier": GP.TIER_FULL, "reason": f"plan_failed: {exc}", "deferred": "merge_round"}
     if plan["tier"] == GP.TIER_FULL:

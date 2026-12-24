@@ -43,5 +43,6 @@ where = ["."]
 include = ["seldon*"]
 
 [tool.setuptools.package-data]
+"seldon.core" = ["*.yaml"]
 "seldon.domain" = ["*.yaml"]
 "seldon.templates" = ["*.yaml", "graph_spec/*.yaml"]

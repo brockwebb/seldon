@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R26
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R26-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: when the Stop gate defers to the merge round, and what is then evidence
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.9): The Stop gate defers a plan to the merge round only when the task''s header asked for the full tier, or when the plan could not be made. Amendment 28.1''s demand for a passing full gate holds for the first. For the second, and for a deferral recorded before this ruling for any other cause, the round makes its own bounded plan, and the Stop gate''s own checks are not evidence. R26 is not widened: a gate that ran nothing where a cause was owed is not a pass.'
+written_by: seldon decision 0.1.0
+provisional_id: b5cf54c0e7818a70c56601520a7a03b8a323145b0dd76fe1345f337b1e9714b0

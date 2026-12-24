@@ -226,12 +226,12 @@ def test_a_test_that_imports_the_deleted_module_through_a_helper_or_another_test
     assert "tests/helpers.py" not in p["tests"]
 
 
-def test_a_conftest_that_imports_the_deleted_module_makes_the_plan_full(repo):
+def test_a_conftest_that_imports_the_deleted_module_is_owed(repo):
     on_main(repo, {"tests/sub/conftest.py": "from tests.test_b import X\n"})
     delete(repo, DELETED)
     p = plan(repo)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"] == f"conftest_imports_deleted: tests/sub/conftest.py imports {DELETED}"
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0] == f"conftest_imports_deleted: tests/sub/conftest.py imports {DELETED}"
 
 
 def test_the_files_a_deletion_selects_are_always_run_under_a_binding_budget(repo):

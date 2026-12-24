@@ -424,8 +424,8 @@ def check_own_graphs(project_dir: Path, config: dict) -> CheckResult:
 
 
 def check_gate(project_dir: Path, config: dict) -> CheckResult:
-    """SEL-041 (AD-034-R36): warn, never fail, when the project declares a `gate_command` and no slices (every task
-    runs the whole suite), and when the median of its last ten scoped gates exceeds `dispatch.gate.warn_seconds`. A
+    """SEL-041 (AD-034-R36): warn, never fail, when the project declares a `gate_command` the planner cannot choose tests
+    from, so every merge gate runs it whole (SEL-293, `unbounded`), and when the median of its last ten scoped gates exceeds `dispatch.gate.warn_seconds`. A
     project with no `dispatch:` block has no gate and passes. A dispatch block that does not load is another check's
     to fail; here it is a warning that the gate was not read."""
     from seldon.core import dispatch as D
@@ -446,7 +446,9 @@ def check_gate(project_dir: Path, config: dict) -> CheckResult:
                                                              f"{warns[0][:200]}", details=warns)
     gcfg = cfg[GP.CONFIG_KEY]
     return CheckResult(name=name, symbol="pass",
-                       summary=(f"{len(gcfg['slices'])} slice(s) declared" if GP.declared(gcfg) else
+                       summary=((f"{len(gcfg['slices'])} slice(s) declared" if gcfg["slices"] else
+                                 f"no slices; bounded at {gcfg['budget']['seconds']:g} test-seconds")
+                                if GP.declared(gcfg) else
                                 "no gate command declared") + "; no gate warning (AD-034-R36)")
 
 

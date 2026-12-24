@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R32
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R32-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: what a gate runs when the planner cannot judge a change
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.1): A merge gate runs a bounded set, always. When the planner cannot judge a change, the gate runs the bounded set, its plan and its `gate_run` record name each cause in `owed`, and main owes a whole run (Amendment 51.3). The whole suite runs before a merge only when the task''s own header asks for it (`**Gate:** full`). The causes are: the project declares neither slices nor a reach table; a changed path matches no slice and no reach table is named; the change alters the gate''s own configuration, a dependency lock or project file (`dispatch.gate.full_paths`), any `conftest.py`, the reach table itself, a path in the map''s `forced` globs, or the root''s listing; a slice''s tests match no file; a deleted test file is imported by a `conftest.py`; a changed path is planned from a reach table that is missing, unreadable, older than the branch''s fork by more than `max_age_s`, off the branch''s history, or made by another recorder or with another `copies` list; main''s scheduled run is red and named no failed file; or the plan could not be made. A table that is stale in any of those ways but can be read still chooses the tests and still gives their costs. For every other cause the candidates are what the slices and the table select and then the rest of the suite''s test files, or, for a `conftest.py`, the test files under its directory. A cause in `owed` is never in `reasons`, which sets the tier.'
+written_by: seldon decision 0.1.0
+provisional_id: edd6092f57b27fa326b3cc8bdef5f963b43bf366da15e932ce94db590b3d327e

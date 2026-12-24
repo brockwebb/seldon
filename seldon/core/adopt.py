@@ -167,10 +167,24 @@ def plan(project_dir: Path, project_config: dict, answers: dict, kit: dict) -> d
             no_gate = not D.has_merge_gate(have)
         else:
             add["gate_command"] = gate_answer
+    if "gate" not in have:
+        block = gate_block(add.get("gate_command") or have.get("gate_command"))
+        if block:
+            add["gate"] = block
     have_jobs = ((project_config.get("jobs") or {}).get("dispatch") or {})
     kit_jobs = ((kit.get("jobs") or {}).get("dispatch") or {})
     jobs = {k: kit_jobs[k] for k in JOB_KEYS if k not in have_jobs and k in kit_jobs}
     return {"dispatch": add, "jobs_dispatch": jobs, "no_gate": no_gate}
+
+
+def gate_block(gate_command: str | None) -> dict | None:
+    """SEL-293 (AD-034-R37 as amended by ADDENDUM 51): the `dispatch.gate` block adoption writes, or None where no test
+    command can be derived from the gate command (the merge gate then runs that command whole and its record says
+    `unbounded`). Only what is the project's own is written: every other key, the budget included, is
+    `gate_defaults.yaml`'s, so a later default reaches the project."""
+    from seldon.core import gate_plan as GP
+    test_command, test_root, _why = GP.derive_test_command(gate_command)
+    return {"test_command": test_command, "test_root": test_root} if test_command else None
 
 
 #: One comment per key the block is written with, so the file an operator reads carries each reason (the rule every
@@ -183,6 +197,8 @@ _COMMENTS = {
     "max_parallel": "One task at a time (AD-037-R9 holds every project at 1 until it opts in by a register record).",
     "candidacy_headers": "AD-038-R11: the headers a task file must carry; Spend and Network are the kit-wide minimum.",
     "ooda_grace_s": "AD-038-R17: the OODA knowledge source's session timeout in seconds (it holds nothing); 0 is off.",
+    "gate": "The merge gate runs a bounded set of tests, never the whole suite (AD-034-R32, R37, ADDENDUM 51). Derived "
+            "from gate_command; every other key and its reason is in seldon/core/gate_defaults.yaml, and one set here wins.",
     "gate_command": "The re-gate run in the task's worktree when main changed a file it changed (AD-034 decision 3).",
 }
 

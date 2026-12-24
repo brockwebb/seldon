@@ -289,7 +289,7 @@ dispatch:
   # closure is the whole package, and 75 of its 112 modules import more than 80% of it, so a code change selects the
   # whole suite at every static granularity (Part A section 3), and testmon misses code run through git hooks
   # (docs/evidence/sel041/testmon/). A change under `seldon/`, `tests/` helpers, `scripts/`, `ontology/`, `.githooks/`,
-  # this file's gate keys or the root documents is unmatched and goes full (R32). The slices below cover the records
+  # this file's gate keys or the root documents is unmatched and is planned from the reach table (R32). The slices below cover the records
   # and documents every task writes. Each slice's tests are the test files that read the real files under its paths
   # (a literal scan and a grep of repository-root joins, docs/evidence/sel041/tools/real_reads.py and Part D of the
   # RESULT); the cadence's full gate and R33's escapes measure whether they are enough.
@@ -422,7 +422,8 @@ dispatch:
       # committed on main as its own record commit. SEL-171's table (5c86077) stays in docs/evidence/sel171/ as evidence.
       table: state/reach_table.json.gz
       # Code the tests run from a copy under another name, mapped back to the file it copies (note 7 (d); S25 was a miss
-      # without it). Must equal the list the table was recorded with (reach.toml [copies]), or every plan is full.
+      # without it). Must equal the list the table was recorded with (reach.toml [copies]), or every plan made
+      # from it names it in `owed` (SEL-293).
       copies:
         seldon_gate_recorder.py: seldon/core/gate_recorder_plugin.py
       # What the table cannot see, beyond R32's own: the recorder and the converter (a changed instrument makes the

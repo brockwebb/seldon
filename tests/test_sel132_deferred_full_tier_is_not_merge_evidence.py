@@ -37,8 +37,8 @@ from tests.testdb import TEST_DATABASE
 
 neo4j_tests = pytest.mark.usefixtures("neo4j_available", "clean_test_db")
 
-DEFERRED = {"tier": GP.TIER_FULL, "reason": "unmatched: scripts/sel112_sweep_dry_run.py",
-            "deferred": "merge_round"}   # as `dispatch_stations._stop_gate_plan` records it
+DEFERRED = {"tier": GP.TIER_FULL, "reason": "requested: **Gate:** full",
+            "deferred": "merge_round"}   # as `dispatch_stations._stop_gate_plan` records it (SEL-293: the one cause)
 
 
 @pytest.fixture

@@ -331,7 +331,6 @@ def test_a_scheduled_run_that_keeps_failing_is_one_record_per_episode_and_rings(
     monkeypatch.setattr(GP, "reach_age", lambda *a: {"recorded_on": "2026-12-01", "untrusted": None})
     monkeypatch.setattr(GP, "scheduled_due", lambda events, g, idle: None)
     monkeypatch.setattr(GP, "table_age_due", lambda events, g, reach: "table_age: stale")
-    monkeypatch.setattr(GP, "scheduled_hold", lambda events, g, reach: "table_age_held: stale")
     tries = []
 
     def boom(*a, **k):
@@ -341,7 +340,6 @@ def test_a_scheduled_run_that_keeps_failing_is_one_record_per_episode_and_rings(
     threshold = D.stuck_threshold(cfg, GATE.REFUSED_SCHEDULED_CHECKOUT)
     for _ in range(threshold + 2):
         assert GATE.maybe_run(p, cfg, idle=True, session_id="s") is None
-        assert GATE.launch_hold(p, cfg), "the stale table holds every new launch meanwhile"
     errors = _events(p, GATE.EVENT_SCHEDULED_ERROR)
     assert len(errors) == 1 and "OSError: disk full" in errors[0]["error"], errors
     assert "refused" not in errors[0], "the run was tried and failed; the configuration did not refuse it"

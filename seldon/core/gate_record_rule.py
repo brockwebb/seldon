@@ -53,7 +53,7 @@ FILING_LOCK = "filing_lock"
 
 #: SEL-266 Part B (filing e4bb351d): `dispatch.gate_record.at`, where the declared pass record is made. `merge` (the
 #: default, the behaviour before SEL-266): the merge round asks for a record of every tip it merges. `scheduled`: the
-#: record is the project's full tier, run by the merge round only when the plan is full and by R38's scheduled run on
+#: record is the project's full tier, run by the merge round only when the task's header asks for the whole (SEL-293) and by R38's scheduled run on
 #: main; a scoped plan runs the selected tests (Memon et al. 2017: selection before merge, everything in batches after).
 AT_MERGE, AT_SCHEDULED = "merge", "scheduled"
 AT = (AT_MERGE, AT_SCHEDULED)

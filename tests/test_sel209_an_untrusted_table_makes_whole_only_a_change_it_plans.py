@@ -161,12 +161,12 @@ def test_a_stale_table_leaves_a_change_of_slice_named_paths_scoped_by_its_slices
     assert p["reason"] == "scoped: documents, fixtures"
 
 
-def test_b_a_stale_table_makes_a_change_with_one_code_path_no_slice_names_full(stale):
+def test_b_a_stale_table_makes_a_change_with_one_code_path_no_slice_names_owed(stale):
     r, _ = stale
     one_code_path(r, T0 + 3 * DAY + 60)
     p = plan(r)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"].startswith("coverage_map_stale: ") and "max_age_s" in p["reason"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0].startswith("coverage_map_stale: ") and "max_age_s" in p["owed"][0]
     assert list(p["reach"]["paths"]) == ["pkg/mod.py"]
 
 
@@ -179,11 +179,11 @@ def test_c_a_missing_table_leaves_a_change_of_slice_named_paths_scoped(fresh):
     assert p["tests"] == ["tests/test_data.py"]
 
 
-def test_c_a_missing_table_makes_a_change_with_a_code_path_no_slice_names_full(fresh):
+def test_c_a_missing_table_makes_a_change_with_a_code_path_no_slice_names_owed(fresh):
     one_code_path(fresh, T0 + 120)
     p = plan(fresh, gcfg(table="reach/absent.json.gz"))
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"] == "coverage_map_missing: reach/absent.json.gz"
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0] == "coverage_map_missing: reach/absent.json.gz"
 
 
 def test_c_a_table_off_the_branchs_history_leaves_a_change_of_slice_named_paths_scoped(off_history):
@@ -194,12 +194,12 @@ def test_c_a_table_off_the_branchs_history_leaves_a_change_of_slice_named_paths_
     assert p["tests"] == ["tests/test_data.py"]
 
 
-def test_c_a_table_off_the_branchs_history_makes_a_change_with_a_code_path_full(off_history):
+def test_c_a_table_off_the_branchs_history_makes_a_change_with_a_code_path_owed(off_history):
     r, _ = off_history
     one_code_path(r, T0 + 120)
     p = plan(r)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reason"].startswith("coverage_map_stale: ") and "not in the branch's history" in p["reason"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"][0].startswith("coverage_map_stale: ") and "not in the branch's history" in p["owed"][0]
 
 
 # ============================================================================ (d): a changed test file (R31)
@@ -237,19 +237,19 @@ def test_a_trusted_tables_record_has_no_untrusted_field(fresh):
     assert "untrusted" not in rec["reach"]
 
 
-def test_a_plan_full_by_conftest_does_not_gain_the_tables_reason(stale):
+def test_a_plan_owed_by_conftest_does_not_gain_the_tables_reason(stale):
     r, _ = stale
     write(r, {"docs/guide.md": "# guide, revised\n", "tests/conftest.py": "# shared fixtures\n"})
     commit(r, "a document and a conftest", T0 + 3 * DAY + 60)
     p = plan(r)
-    assert p["tier"] == GP.TIER_FULL
-    assert p["reasons"] == ["conftest: tests/conftest.py"]
+    assert p["tier"] == GP.TIER_SCOPED
+    assert p["owed"] == ["conftest: tests/conftest.py"]
     assert p["reach"]["untrusted"][0].startswith("coverage_map_stale: ")
 
 
-def test_a_plan_that_never_reads_the_untrusted_table_adds_no_not_held_files_and_no_budget(stale):
+def test_a_plan_that_never_reads_the_untrusted_table_adds_no_not_held_files(stale):
     # Planned as before ADDENDUM 32: a test file the stale table does not hold is not added (R31's third clause reads
-    # the table), and the budget (R56), which costs each file by the table's unit seconds, is not applied.
+    # the table). The budget (R56 as amended by SEL-293) is on every plan, and trims nothing here.
     r, _ = stale
     git(r, "checkout", "-q", "main")
     write(r, {"tests/test_new.py": "def test_new():\n    assert True\n"})
@@ -261,7 +261,7 @@ def test_a_plan_that_never_reads_the_untrusted_table_adds_no_not_held_files_and_
     assert p["tier"] == GP.TIER_SCOPED, p["reasons"]
     assert p["tests"] == ["tests/test_data.py"]
     assert "not_in_table" not in p["always"]
-    assert "budget" not in p
+    assert p["budget"]["left_out"] == []
 
 
 def test_a_trusted_table_still_adds_not_held_files_and_the_budget(fresh):

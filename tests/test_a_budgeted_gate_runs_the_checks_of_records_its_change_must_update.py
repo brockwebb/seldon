@@ -36,10 +36,11 @@ def must(**entries) -> dict:
 
 def test_a_selected_must_run_file_runs_under_a_binding_budget_outside_wf_and_recently_run(repo):
     """The two files had last failed 84.6 h and 200 h before their gates and had run green 2.3 h before (`cause.md`):
-    Elbaum's windows had no signal. A declared record check runs whatever its history."""
+    Elbaum's windows had no signal. A declared record check is taken before any
+    other candidate (SEL-293: inside the budget, which test_f alone fills here)."""
     change(repo)
-    # test_f is the dearest file; at 10 s of budget only the shuffle could take it, and it never fits.
-    cfg = gcfg(budget(seconds=10, must_run=must(f={"record": "the fixture test_f compares"})))
+    # test_f is the dearest file (60 s): only a place before the shuffle makes sure of it.
+    cfg = gcfg(budget(seconds=60, must_run=must(f={"record": "the fixture test_f compares"})))
     p = plan(repo, cfg, events=full_recent())
     b = p["budget"]
     assert b["binding"] is True

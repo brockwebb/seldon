@@ -7,15 +7,15 @@ while the schedule's anchor is reset by any task's passing whole-suite gate, whi
 launch path read the schedule, so a due run never found a pass with the lanes empty.
 
 In process, on the rule where it lives (AD-041): small git repositories whose commit times are set, the planner's
-`scheduled_due` / `scheduled_hold`, `dispatch_gate.maybe_run` and `launch_hold` with the run itself replaced, and the
+`scheduled_due`, `dispatch_gate.maybe_run` with the run itself replaced, and the
 dispatcher's launch gate (`dispatch._launch_gates`, which both passes read). No Neo4j.
 
 (a) task whole-suite gates passing less than `full_every_s` apart, the table older than `full_every_s` against main's
     head, no session in flight: the run is due, whether or not a task is eligible;
-(b) the table older than `max_age_s`: no new launch (the reason printed and recorded once per episode), and the run
-    starts on the first pass with none in flight;
+(b) the table older than `max_age_s`: the run starts on the first pass with none in flight. Launches are not held
+    meanwhile (SEL-293 ended ADDENDUM 35's hold);
 (c) a scheduled run of any outcome inside `full_every_s` (a `not_recorded` re-record, a red gate): not due again by the
-    table's age, and no hold;
+    table's age;
 (d) a project with no `record` in its map, or no map: exactly as before.
 """
 from __future__ import annotations
@@ -175,7 +175,6 @@ def test_a_a_table_younger_than_full_every_s_is_not_due_by_its_age(tmp_path, mon
     _events(monkeypatch, _shape_of_2026_12_09(now))
     assert GATE.maybe_run(repo, _cfg(repo), idle=True) is None
     assert captured == []
-    assert GATE.launch_hold(repo, _cfg(repo)) is None
 
 
 def test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_wall_clock(tmp_path):
@@ -187,33 +186,16 @@ def test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_w
     assert reach["head"] == _git(repo, "rev-parse", "HEAD")
 
 
-# ================================================================ (b) past max_age_s: launches held, the run starts
+# ================================================================ (b) past max_age_s: launches go on, the run starts
 
-def test_b_past_max_age_s_no_new_launch_is_made_and_the_hold_is_said_once_per_episode(tmp_path, monkeypatch,
-                                                                                     capsys):
+def test_b_past_max_age_s_launches_go_on(tmp_path, monkeypatch):
+    """SEL-293 (AD-034 ADDENDUM 51, Amendment 51.3) ended the hold: a stale table still chooses a bounded set."""
     repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
-    cfg = _cfg(repo)
-    now = datetime.now(timezone.utc)
-    _events(monkeypatch, _shape_of_2026_12_09(now))
-    hold = GATE.launch_hold(repo, cfg)
-    assert hold is not None and hold["why"].startswith(GP.HOLD_TABLE_AGE) and "max_age_s" in hold["why"]
-    monkeypatch.setattr(S, "_record_and_push", lambda *a, **k: None)
-    # The launch gate both passes read refuses, with the other two conditions on a launch holding.
+    _events(monkeypatch, _shape_of_2026_12_09(datetime.now(timezone.utc)))
     monkeypatch.setattr(S, "_project_premise_gate", lambda *a, **k: True)
     monkeypatch.setattr(S, "_controls_gate", lambda *a, **k: True)
-    assert S._launch_gates(repo, {}, "sess", cfg, False) is False
-    err = capsys.readouterr().err
-    assert f"refused: {S.REFUSED_SCHEDULED_RUN_HELD}" in err and "max_age_s" in err
-    held = [e for e in read_events(repo) if e.get("event_type") == D.EVENT_REFUSED]
-    assert len(held) == 1
-    assert held[0]["payload"]["reason"] == S.REFUSED_SCHEDULED_RUN_HELD
-    assert held[0]["payload"]["recorded_on"] == GR.read_table(repo / TABLE).commit
-    # A second held pass of the same episode prints again and records nothing new.
-    assert S._launch_gates(repo, {}, "sess", cfg, False) is False
-    assert len([e for e in read_events(repo) if e.get("event_type") == D.EVENT_REFUSED]) == 1
-    # A dry run observes: it says the hold and records nothing.
-    assert S._launch_gates(repo, {}, "sess", cfg, True) is False
-    assert len([e for e in read_events(repo) if e.get("event_type") == D.EVENT_REFUSED]) == 1
+    assert S._launch_gates(repo, {}, "sess", _cfg(repo), False) is True
+    assert [e for e in read_events(repo) if e.get("event_type") == D.EVENT_REFUSED] == []
 
 
 def test_b_the_run_starts_on_the_first_pass_with_none_in_flight(tmp_path, monkeypatch, captured):
@@ -225,26 +207,14 @@ def test_b_the_run_starts_on_the_first_pass_with_none_in_flight(tmp_path, monkey
     assert len(captured) == 1 and captured[0].startswith(GP.DUE_TABLE_AGE) and "max_age_s" in captured[0]
 
 
-def test_b_launches_resume_once_the_scheduled_run_is_on_record(tmp_path, monkeypatch):
-    repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
-    now = datetime.now(timezone.utc)
-    _events(monkeypatch, _shape_of_2026_12_09(now) + [_gate(now - timedelta(minutes=5), "s2",
-                                                            site=GP.CALL_SITE_SCHEDULED)])
-    assert GATE.launch_hold(repo, _cfg(repo)) is None
-    monkeypatch.setattr(S, "_project_premise_gate", lambda *a, **k: True)
-    monkeypatch.setattr(S, "_controls_gate", lambda *a, **k: True)
-    assert S._launch_gates(repo, {}, "sess", _cfg(repo), False) is True
-
-
-def test_b_a_table_the_planner_cannot_read_holds_as_a_stale_one(tmp_path, monkeypatch):
-    # coverage_map_missing makes every plan full, as coverage_map_stale does; the run records a missing table.
+def test_b_a_table_the_planner_cannot_read_is_due_as_a_stale_one(tmp_path, monkeypatch):
+    # coverage_map_missing is owed, as coverage_map_stale is; the run records a missing table.
     repo = make_repo(tmp_path, age_s=None)
     gcfg = _gcfg(repo)
     reach = GP.reach_age(repo, gcfg, "main")
     assert reach["age_s"] is None and reach["untrusted"]
     now = datetime.now(timezone.utc)
     events = _shape_of_2026_12_09(now)
-    assert GP.scheduled_hold(events, gcfg, reach, now=now).startswith(GP.HOLD_TABLE_AGE)
     assert _due(events, gcfg, idle=False, now=now, reach=reach).startswith(GP.DUE_TABLE_AGE)
 
 
@@ -265,10 +235,8 @@ def test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_b
     reach = GP.reach_age(repo, gcfg, "main")
     for idle in (True, False):
         assert _due(events, gcfg, idle=idle, now=now, reach=reach) is None, (outcome, idle)
-    assert GP.scheduled_hold(events, gcfg, reach, now=now) is None
     _events(monkeypatch, events)
     assert GATE.maybe_run(repo, _cfg(repo), idle=True) is None
-    assert GATE.launch_hold(repo, _cfg(repo)) is None
     assert captured == []
 
 
@@ -280,7 +248,6 @@ def test_c_past_full_every_s_since_that_run_the_tables_age_makes_it_due_again(tm
                     outcome="pass"), _gate(now - timedelta(hours=1), "m3")]
     reach = GP.reach_age(repo, gcfg, "main")
     assert _due(events, gcfg, idle=False, now=now, reach=reach).startswith(GP.DUE_TABLE_AGE)
-    assert GP.scheduled_hold(events, gcfg, reach, now=now).startswith(GP.HOLD_TABLE_AGE)
 
 
 # ======================================================================== (d) no record, or no map: as before
@@ -299,10 +266,8 @@ def test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before(tmp
         for idle in (True, False):
             assert (_due(events, gcfg, idle=idle, now=now, reach=None)
                     == GP.scheduled_due(events, gcfg, idle=idle, now=now))
-        assert GP.scheduled_hold(events, gcfg, None, now=now) is None
     _events(monkeypatch, _shape_of_2026_12_09(now))
     assert GATE.maybe_run(repo, _cfg(repo), idle=False) is None
-    assert GATE.launch_hold(repo, _cfg(repo)) is None
     assert captured == []
 
 

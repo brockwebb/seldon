@@ -130,13 +130,14 @@ def test_a_change_in_one_slice_selects_that_slice_only(repo, tmp_path):
     ({"uv.lock": "lock 2\n"}, "full_path: uv.lock"),
     ({"tests/conftest.py": "import os\n"}, "conftest: tests/conftest.py"),
 ])
-def test_what_selection_cannot_vouch_for_goes_full_with_the_reason(repo, files, reason):
+def test_what_selection_cannot_vouch_for_is_bounded_and_owed_with_the_reason(repo, files, reason):
     change(repo, files)
     p = plan(repo)
-    assert p["tier"] == "full" and p["reason"] == reason, p
+    assert p["tier"] == "scoped" and p["owed"] == [reason], p
+    assert p["reason"] == f"bounded: {reason}" and p["tests"], p
 
 
-def test_a_change_to_the_gates_own_configuration_goes_full(repo):
+def test_a_change_to_the_gates_own_configuration_is_bounded_and_owed(repo):
     write(repo, {"seldon.yaml": yaml.safe_dump({"dispatch": {"gate_command": "a"}})})
     git(repo, "checkout", "-q", "main")
     git(repo, "add", "-A")
@@ -145,10 +146,10 @@ def test_a_change_to_the_gates_own_configuration_goes_full(repo):
     cfg = GP.load_gate_config({"slices": SLICES + [{"name": "config", "paths": ["seldon.yaml"], "tests": "none"}],
                                "test_command": f"{PYTEST} {{tests}}"}, GATE_FULL)
     change(repo, {"seldon.yaml": yaml.safe_dump({"dispatch": {"gate_command": "a", "notify": "n"}})})
-    assert plan(repo, cfg=cfg)["tier"] == "scoped", "a seldon.yaml change outside the gate keys is a declared path"
+    assert plan(repo, cfg=cfg)["owed"] == [], "a seldon.yaml change outside the gate keys is a declared path"
     change(repo, {"seldon.yaml": yaml.safe_dump({"dispatch": {"gate_command": "b", "notify": "n"}})})
     p = plan(repo, cfg=cfg)
-    assert p["tier"] == "full" and p["reason"] == "gate_config_changed: seldon.yaml", p
+    assert p["tier"] == "scoped" and p["owed"] == ["gate_config_changed: seldon.yaml"], p
 
 
 def test_tests_the_branch_added_or_changed_always_run(repo):
@@ -172,12 +173,12 @@ def test_tests_that_failed_in_the_last_recorded_gate_always_run(repo):
     assert p["tests"] == ["tests/test_b.py"] and p["always"]["last_failed"] == ["tests/test_b.py"]
 
 
-def test_a_slice_whose_tests_match_nothing_goes_full(repo):
+def test_a_slice_whose_tests_match_nothing_is_bounded_and_owed(repo):
     cfg = GP.load_gate_config({"slices": [{"name": "a", "paths": ["src/a.py"], "tests": ["tests/test_zzz*.py"]}],
                                "test_command": f"{PYTEST} {{tests}}"}, GATE_FULL)
     change(repo, {"src/a.py": "def a():\n    return 9\n"})
     p = plan(repo, cfg=cfg)
-    assert p["tier"] == "full" and p["reason"] == "slice_tests_missing: a: tests/test_zzz*.py"
+    assert p["tier"] == "scoped" and p["owed"] == ["slice_tests_missing: a: tests/test_zzz*.py"]
 
 
 def test_markers_and_commands_run_as_declared(repo, tmp_path):
@@ -218,11 +219,15 @@ def test_a_requested_full_gate(repo):
     assert p["tier"] == "full" and p["reason"] == "requested: **Gate:** full"
 
 
-def test_a_project_without_slices_plans_full_as_before(repo, tmp_path):
+def test_a_project_without_slices_plans_a_bounded_set(repo, tmp_path):
     change(repo, {"docs/guide.md": "# g\n"})
     cfg = GP.load_gate_config(None, GATE_FULL)
     p = GP.plan(repo, cfg, base="main", gate_command=GATE_FULL, events=[], branch="feat")
-    assert p["tier"] == "full" and p["reasons"] == ["no_slices"] and p["unmatched"] == []
+    assert p["tier"] == "scoped" and p["owed"] == ["no_slices"] and p["unmatched"] == []
+    res = run(repo, p, tmp_path, cfg)
+    assert res["ok"] and res["tests_run"] == 2
+    p = GP.plan(repo, cfg, base="main", gate_command=GATE_FULL, events=[], branch="feat", full=True)
+    (tmp_path / "gate.log").unlink()
     res = run(repo, p, tmp_path, cfg)
     assert res["ok"] and res["tests_run"] == 2
     log = (tmp_path / "gate.log").read_text()
@@ -342,7 +347,7 @@ def test_a_red_scoped_gate_blocks_the_session_like_a_failing_check(tmp_path):
 # ======================================================================================= config (R30, R37)
 
 @pytest.mark.parametrize("block,gate_command,needle", [
-    ({"slices": SLICES}, GATE_FULL, "test_command"),
+    ({"slices": SLICES}, "make ci", "test_command"),
     ({"slices": SLICES, "test_command": "pytest {tests}"}, None, "gate_command"),
     ({"slices": [{"name": "a", "paths": ["x"]}], "test_command": "p {tests}"}, GATE_FULL, "tests must be"),
     ({"slices": [{"name": "a", "paths": ["x"], "tests": "none"}, {"name": "a", "paths": ["y"], "tests": "none"}],
@@ -386,8 +391,8 @@ def test_globs():
 # ======================================================================================= telling (R36)
 
 def test_the_warnings(repo):
-    no_slices = GP.load_gate_config(None, GATE_FULL)
-    assert any("no slices" in w or "slices is not" in w for w in GP.warnings(no_slices, GATE_FULL, []))
+    no_slices = GP.load_gate_config(None, "make ci")
+    assert any("whole of dispatch.gate_command" in w for w in GP.warnings(no_slices, "make ci", []))
     assert GP.warnings(no_slices, None, []) == [], "no gate command, nothing to warn of"
     cfg = gcfg(warn_seconds=60)
     slow = [make_event(GP.EVENT_GATE_RUN, "t", "accepted", {"tier": "scoped", "seconds": s, "outcome": "pass"})

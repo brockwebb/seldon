@@ -11,7 +11,7 @@
 
 Run from the checkout to gate (a task's worktree, or the primary). The record goes to the primary checkout's event
 store, where the merge round reads it as evidence (R34). The full tier is `dispatch.gate_command`; `--full` asks for it
-(R29). A project with no `dispatch.gate.slices` plans full (`no_slices`), as every gate ran before this addendum.
+(R29). A project that declares nothing is planned with `seldon/core/gate_defaults.yaml` (SEL-293, R37).
 
 SEL-055 (AD-034-R39): while main's newest scheduled run is red, `plan` and `run` apply the closure the merge round
 applies (the red run's failed files run too), so a record a session makes with `seldon gate run` stands as evidence.
@@ -69,7 +69,7 @@ def _context(base: str | None, task: str | None, full: bool) -> dict:
     try:
         plan = GP.plan(tree, gcfg, base=base or cfg["branch"], gate_command=cfg["gate_command"], events=events,
                        full=full, task_text=text, branch=branch, exclude=cfg.get("worktree_links") or (),
-                       closure=GP.main_red(events) if GP.declared(gcfg) else None)
+                       closure=GP.main_red(events) if GP.declared(gcfg) else None, primary=primary)
     except GP.GateConfigError as exc:
         raise click.ClickException(str(exc)) from exc
     stem = Path(source).stem if source else (branch or "gate").replace("/", "_")

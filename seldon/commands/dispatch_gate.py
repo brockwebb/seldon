@@ -22,9 +22,10 @@ stays `gate_command`, which R39 and R41 read) and commits it on main as its own 
 
 SEL-208 (AD-034-R38 as amended by AD-034 ADDENDUM 35): where `record` is declared, the run is ALSO due by the reach
 table's age on main's head (`gate_plan.table_age_due`), on a pass with no session in flight whether or not a task is
-eligible; past `max_age_s`, `launch_hold` holds new launches in both passes (`dispatch._launch_gates`) until the run is
-made, so the lanes empty and it starts. A task's whole-suite gate moves R38's anchor and re-records nothing, so before
-this the run never came due in the table's life (DIAG-008).
+eligible. A task's whole-suite gate moves R38's anchor and re-records nothing, so before
+this the run never came due in the table's life (DIAG-008). The hold on launches it set beside this ended with AD-034
+ADDENDUM 51 (SEL-293): a stale table makes no plan full. Since then the run is also due when a change landed on a gate
+that named what it could not judge (`gate_plan.owed_landings`).
 
 SEL-174R (AD-034 ADDENDUM 34, R58, R59): after its own record, every scheduled run writes one `gate_budget_escape` per
 test file it failed that a landed change's budgeted gate left out since the last green run, and, where
@@ -587,31 +588,13 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
         # from the checkout or a bug in the run used to crash every pass that found the schedule due.
         err = f"{type(exc).__name__}: {exc}"
         click.echo(f"scheduled gate: FAILED to run ({why}): {err}", err=True)
-        # SEL-273 (REVIEW-016 F-08): counted as the refusal above is. While the reach table is stale every new launch is
-        # held until this run is made (`launch_hold`), so a run that keeps failing is a standing condition. The type
-        # is the episode's identity: a message can carry a temporary path or a time that differs on every try.
+        # SEL-273 (REVIEW-016 F-08): counted as the refusal above is. Main's whole run is what finds the faults a bounded
+        # gate left out, so a run that keeps failing is a standing condition. The type is the episode's identity: a message can carry a temporary path or a time that differs on every try.
         _refused_streak(project_dir, cfg, session_id, why, err, identity=type(exc).__name__, refused=False)
         return None
     from seldon.commands import dispatch as S
     S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
     return out
-
-
-def launch_hold(project_dir: Path, cfg: dict) -> dict | None:
-    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the one hold on new launches, read by both passes through
-    `dispatch._launch_gates`. `{why, recorded_on}` while the reach table is past `max_age_s` (or cannot be trusted)
-    and no scheduled run of any outcome is newer than `full_every_s`, else None. Only where the scheduled run can be
-    made (slices, a gate command and a coverage map that declares `record`): a hold on a run that cannot start would
-    never end."""
-    gcfg = cfg.get(GP.CONFIG_KEY)
-    if not GP.declared(gcfg) or RR.full_tier(cfg.get("gate_command"), cfg.get(GRec.CONFIG_KEY)) is None:
-        return None
-    reach = GP.reach_age(project_dir, gcfg, cfg["branch"])
-    if reach is None:
-        return None   # no `record`: no table schedule, and the store is not read on every launch for nothing
-    why = GP.scheduled_hold(read_events(project_dir), gcfg, reach)
-    return None if why is None else {"why": why, "recorded_on": reach.get("recorded_on"),
-                                     "untrusted": reach.get("untrusted")}
 
 
 def _refused_streak(project_dir: Path, cfg: dict, session_id: str | None, why: str, error: str, *,

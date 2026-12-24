@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-24'
+decided_by: cc:efb39cbe
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_51_no_merge_gate_falls_back_to_the_whole_suite.md#AD-034-R39-SEL-293
+reason: From 2026-12-06 to 12-24, 263 merge gates ran the whole suite (108.6 h) because the planner could not judge the change; docs/evidence/bounded_gate/paths.md lists the ways.
+amendment:
+  clause: what a merge round plans while main is red and names no file
+  text: 'SEL-293 (AD-034 ADDENDUM 51, Amendment 51.4): Under closure, a red scheduled run that named no failed file no longer makes the merge round''s plans full. It is a cause under Amendment 51.1: the plan is bounded over the whole suite''s test files and the record carries `owed` and `main_red`. A plan that selects nothing because every path is declared `tests: none` is still not closed. The closure ends as before: when a later scheduled run passes, or when a branch merges on a passing full gate of its tip, which now happens only when a task''s header asked for one.'
+written_by: seldon decision 0.1.0
+provisional_id: 887172ee335ed45ca8d22e23701f3cc5b25d974a687b289c2ffd9057e1d0b738

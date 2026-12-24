@@ -169,12 +169,12 @@ def test_under_the_closure_an_inert_plan_is_not_closed(tmp_path):
     assert p["main_red"]["applied"] == "inert"
 
 
-def test_a_red_run_that_named_no_failed_file_closes_a_selecting_plan_in_full(tmp_path):
+def test_a_red_run_that_named_no_failed_file_bounds_a_selecting_plan_and_is_owed(tmp_path):
     repo = _repo(tmp_path)
     _change(repo, {"src/a.py": "a = 3\n"})
     p = GP.plan(repo, CODE_GCFG, base="main", gate_command="true", events=[],
                 closure=_sched("timeout", NOW, "r1"))
-    assert p["tier"] == "full" and p["reason"].startswith("main_red: the scheduled run r1"), p
+    assert p["tier"] == "scoped" and p["owed"][0].startswith("main_red: the scheduled run r1"), p
 
 
 def test_evidence_made_without_the_closure_does_not_stand_while_it_holds():

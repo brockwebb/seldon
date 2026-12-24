@@ -325,7 +325,7 @@ def recorder_mismatch(table: Table, rel: str) -> str | None:
 
 def load(tree: Path, cmap: dict, fork: str) -> tuple:
     """`(table, stale)`: the table `cmap` names in `tree`, and the reasons it cannot be trusted for a branch forked at
-    `fork` (empty when it can). Any reason makes the plan full (AD-034-R32 as amended): a missing or unreadable table;
+    `fork` (empty when it can). Any reason is a cause in the plan's `owed` (AD-034-R32 as amended): a missing or unreadable table;
     a table recorded on a commit that is not in the branch's history (it describes code the branch does not hold); a
     table older than the fork by more than `max_age_s`; a table recorded with another `copies` list; a table another
     recorder made (SEL-274)."""
@@ -628,7 +628,7 @@ def _defined_at(tree: Path, rev: str, path: str, cache: dict) -> set:
 def _listed_dirs(tree: Path, table: Table, path: str, state: dict) -> list:
     """SEL-279 (REVIEW-017 F-07): the directory whose listing an added or deleted `path` changes, as the table can know
     it: the nearest one above it that existed at the table's commit. Empty when none below the root did (`gate_plan`
-    plans full for a new top-level entry, SEL-266); every directory above it when git cannot say.
+    puts a new top-level entry in `owed`, SEL-266 and SEL-293); every directory above it when git cannot say.
 
     The table holds no listing of a directory that did not exist when it was recorded. What an added file in one changes
     is the listing of the directory its new branch hangs from, so that is the one asked: a test that lists only a

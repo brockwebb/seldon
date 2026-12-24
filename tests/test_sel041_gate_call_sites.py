@@ -118,7 +118,7 @@ def test_a_sliced_command_runs_and_a_red_one_keeps_the_branch_off_main(tmp_path,
 
 
 @pytest.mark.usefixtures("neo4j_available")
-def test_an_unmatched_path_makes_the_merge_gate_full_and_says_why(tmp_path, neo4j_driver, dc):
+def test_an_unmatched_path_with_no_test_file_to_choose_runs_the_gate_command_and_says_why(tmp_path, neo4j_driver, dc):
     p = _sliced_project(tmp_path)
     add_task(p, "a")
     register(p, neo4j_driver, dc, "a", "2026-11-21T00:00:01Z")
@@ -126,7 +126,9 @@ def test_an_unmatched_path_makes_the_merge_gate_full_and_says_why(tmp_path, neo4
     _once(p)
     fin = _finished(p, "a")[-1]
     assert fin["outcome"] == "merge_blocked" and fin["merge"]["reason"] == "regate_red", fin
-    assert fin["merge"]["gate"]["tier"] == "full" and fin["merge"]["gate"]["reason"] == "unmatched: out/a.txt"
+    # The fixture project holds no test file to choose from, so its gate command runs as it is (SEL-293, R37).
+    gate = fin["merge"]["gate"]
+    assert gate["reason"].startswith("unbounded: ") and "unmatched: out/a.txt" in gate["reason"], gate
     assert not _on_main(p, "out/a.txt")
 
 
@@ -140,8 +142,8 @@ def test_a_project_without_slices_runs_its_gate_command_and_records_it(tmp_path,
     fin = _finished(p, "a")[-1]
     assert fin["outcome"] == "merged" and fin["merge"]["gate_evidence"]["source"] == "merge_gate"
     (run,) = _gate_runs(p)
-    assert (run["tier"], run["reason"], run["call_site"], run["outcome"]) == ("full", "no_slices", "merge_gate",
-                                                                              "pass")
+    assert (run["tier"], run["call_site"], run["outcome"]) == ("full", "merge_gate", "pass")
+    assert run["reason"].startswith("unbounded: ") and run["unbounded"], "`true` is no pytest call (SEL-293, R37)"
     log = (p / "logs" / "dispatch" / "a.gate.log").read_text()
     assert log.splitlines()[0].endswith("| gate | true"), "the pre-addendum gate log, unchanged"
 

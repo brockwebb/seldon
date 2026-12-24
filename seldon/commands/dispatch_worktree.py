@@ -2101,7 +2101,16 @@ DEFERRED_TO_MERGE_ROUND = "merge_round"
 
 def deferred_full_tier(stop_gate_record: dict | None) -> bool:
     """SEL-132: whether a `stop_gate` event's payload records that its plan was full and deferred to the merge round
-    (`gate: {tier: full, deferred: merge_round}`). None, or a record with no plan, deferred nothing."""
+    (`gate: {tier: full, deferred: merge_round}`). None, or a record with no plan, deferred nothing.
+
+    SEL-293 (AD-034-R26 as amended by Amendment 51.9): only a tier the task's header asked for (`requested: ...`) is
+    owed in full. A deferral recorded for any other cause (`deferred_plan`) is planned by the round itself, bounded."""
+    return deferred_plan(stop_gate_record) and str(stop_gate_record["gate"].get("reason") or "").startswith("requested")
+
+
+def deferred_plan(stop_gate_record: dict | None) -> bool:
+    """SEL-293: whether the Stop gate handed its plan to the merge round, whatever the cause: the gate it stood for did
+    not run, so the session's own checks are no evidence for the merge (Amendment 51.9)."""
     from seldon.core import gate_plan as GP
     plan = (stop_gate_record or {}).get("gate") or {}
     return plan.get("tier") == GP.TIER_FULL and plan.get("deferred") == DEFERRED_TO_MERGE_ROUND
@@ -2142,6 +2151,8 @@ def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
     if ev is not None and deferred_full_tier(stop_gate_record):
         from seldon.core import gate_plan as GP
         return ev if GP.full_pass_evidence(ev) else None
+    if ev is not None and deferred_plan(stop_gate_record) and ev["source"] in ("stop_gate", "kept_regate"):
+        return None   # SEL-293 (Amendment 51.9): checks, not the gate that was deferred; the round runs its own
     return ev
 
 
@@ -2352,9 +2363,9 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
     seconds, gate_run}`.
 
     SEL-041 (AD-034-R35): the plan comes from the planner (`gate_plan.plan`) against `base`: with slices declared it
-    is scoped or full by R29 to R32; without, it is full (`no_slices`) and runs `dispatch.gate_command` exactly as
-    before. Either way the run is one `gate_run` record (R33), which the merge record's `gate_evidence` names by
-    `gate_run`. A tree the planner cannot read is gated in full (`plan_failed`), never skipped.
+    is scoped or full by R29 to R32; without, it is bounded too (SEL-293, AD-034-R37 as amended), and only a gate
+    command the planner cannot choose from runs as it is (`unbounded`). Either way the run is one `gate_run` record
+    (R33), which the merge record's `gate_evidence` names by `gate_run`. A tree the planner cannot read is gated on a bounded set (`plan_failed` in `owed`), never skipped.
 
     SEL-055: `closure` (AD-034-R39) is the red scheduled run the plan must answer to (`gate_plan.main_red`); `lane`
     (R40) marks the record of a coordination-lane branch.
@@ -2377,9 +2388,9 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
         text = (wt / task_rel).read_text(encoding="utf-8", errors="surrogateescape")
     try:
         plan = GP.plan(wt, gcfg, base=base, gate_command=cfg["gate_command"], events=events, task_text=text,
-                       branch=branch, exclude=linked, closure=closure, full=full)
+                       branch=branch, exclude=linked, closure=closure, full=full, primary=project_dir)
     except GP.GateConfigError as exc:
-        plan = GP.unplanned(wt, base, str(exc), branch)
+        plan = GP.unplanned(wt, base, str(exc), branch, gcfg=gcfg, events=events, primary=project_dir)
     if RR.gate_step(plan["tier"], cfg.get("gate_command"), cfg.get(GR.CONFIG_KEY)) == RR.FULL_BY_RECORD:
         return _gate_by_record(project_dir, cfg, wt, stem, plan, events, log, call_site=call_site, task_id=task_id,
                                branch=branch, linked=linked, lane=lane, run_record=run_record, session_id=session_id)

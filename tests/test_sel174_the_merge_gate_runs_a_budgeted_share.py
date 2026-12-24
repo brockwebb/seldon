@@ -211,25 +211,25 @@ def test_a_failure_in_the_scheduled_run_counts_for_wf(repo):
     assert "failed_within_wf" in b["always"]["tests/test_d.py"]
 
 
-def test_a_selected_file_no_gate_ran_within_we_always_runs(repo):
+def test_a_selected_file_no_gate_ran_within_we_comes_first_inside_the_budget(repo):
     change(repo)
     events = [run_event(hours_before=48),                               # the last full gate: outside We (24 h)
               run_event(hours_before=2, tier="scoped", tests=["tests/test_a.py", "tests/test_b.py"])]
     b = plan(repo, gcfg(budget(seconds=10)), events=events)["budget"]
-    assert set(b["always"]) == {"tests/test_c.py", "tests/test_d.py", "tests/test_e.py", "tests/test_f.py"}
-    assert all(v == ["not_run_within_we"] for v in b["always"].values())
-    # Only the files a gate ran within We can be left out, and here they are: the always-run set took the budget.
-    assert set(b["left_out"]) == {"tests/test_a.py", "tests/test_b.py"}
+    late = {"tests/test_c.py", "tests/test_d.py", "tests/test_e.py", "tests/test_f.py"}
+    assert set(b["always_left_out"]) == late, "SEL-293 (R57 as amended): they stop at the budget, and are owed"
+    # Inside the budget they come before the files a gate ran within We.
     b2 = plan(repo, gcfg(budget(seconds=200)), events=events)["budget"]
     assert len(b2["left_out"]) == 1 and b2["left_out"][0] in ("tests/test_a.py", "tests/test_b.py")
     assert 180.0 < b2["planned_s"] <= 200.0
 
 
-def test_with_no_record_every_selected_file_is_unrun_and_runs(repo):
-    """An empty record is the fail-safe case: nothing is known to have run, so nothing is left out."""
+def test_with_no_record_every_selected_file_is_unrun_and_stops_at_the_budget(repo):
+    """SEL-293 (R57 as amended): with nothing known to have run, every file is late. One runs, the rest are owed."""
     change(repo)
     p = plan(repo, gcfg(budget(seconds=1)), events=[])
-    assert p["tests"] == SHARED and p["budget"]["left_out"] == []
+    assert len(p["tests"]) == 1 and p["budget"]["always_left_out"] == p["budget"]["left_out"]
+    assert p["owed"][0].startswith(f"budget: {len(SHARED) - 1} file(s)")
 
 
 def test_a_changed_test_file_always_runs_under_the_budget(repo):
@@ -248,14 +248,14 @@ def test_the_order_is_the_same_for_the_same_change(repo):
 
 # ======================================================================================== the configuration
 
-def test_no_budget_leaves_the_plan_as_sel171_made_it(repo):
+def test_no_budget_declared_is_the_default_budget(repo):
     change(repo)
     p = plan(repo, gcfg(), events=full_recent())
-    assert "budget" not in p and p["tests"] == SHARED
+    assert p["budget"]["seconds"] == 250 and p["tests"] == SHARED
 
 
-def test_the_budget_is_off_unless_set_and_every_key_is_required():
-    assert GP.load_gate_config(None, "x")["budget"] is None
+def test_the_budget_has_a_default_and_a_declared_one_needs_every_key():
+    assert GP.load_gate_config(None, "x")["budget"]["seconds"] == 250
     assert GB.load_config("none") is None and GB.load_config(None) is None
     with pytest.raises(GB.BudgetConfigError, match="missing key"):
         GB.load_config({"seconds": 10})
@@ -268,10 +268,10 @@ def test_the_budget_is_off_unless_set_and_every_key_is_required():
     assert GB.load_config(budget(failure_window_s=0))["failure_window_s"] == 0
 
 
-def test_a_budget_needs_the_reach_table():
-    with pytest.raises(GP.GateConfigError, match="coverage_map"):
-        GP.load_gate_config({"slices": [{"name": "d", "paths": ["docs/**"], "tests": "none"}],
-                             "test_command": "pytest {tests}", "budget": budget()}, "pytest")
+def test_a_budget_needs_no_reach_table():
+    cfg = GP.load_gate_config({"slices": [{"name": "d", "paths": ["docs/**"], "tests": "none"}],
+                               "test_command": "pytest {tests}", "budget": budget()}, "pytest")
+    assert cfg["budget"]["seconds"] == 100 and cfg["coverage_map"] is None
 
 
 def test_the_hypothesis_block_is_checked():

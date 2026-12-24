@@ -1,0 +1,45 @@
+# The default of every key of `dispatch.gate` (SEL-293, AD-034 ADDENDUM 51, Amendment 51.2 of AD-034-R37), each with its
+# basis. A project gets these with nothing declared; a key it declares in its own `dispatch.gate` wins. The keys' meaning
+# is in `seldon/core/gate_plan.py` (`load_gate_config`), `gate_budget.py` and `gate_reach.py`.
+
+# No declaration can be guessed for a project. Without slices or a reach table the planner names `no_slices` in `owed`
+# and chooses by Elbaum 2014's signals.
+slices: []
+# Derived from `dispatch.gate_command` when that is one pytest call on one test directory (`derive_test_command`).
+test_command: null
+# The test directory: derived with the command, else pytest's own usual name for it. Where a `marker:` selection runs,
+# and the root the candidates of an unjudged change come from.
+test_root: tests
+# pytest's own default `python_files`. Narrowed to the derived directory when the command is derived.
+test_globs: ["**/test_*.py", "**/*_test.py"]
+# The dependency locks and project files that change every test's environment. `conftest.py` is a cause of its own.
+full_paths: [pyproject.toml, uv.lock, poetry.lock, Pipfile, Pipfile.lock, "requirements*.txt", setup.py, setup.cfg,
+             pytest.ini, tox.ini, package.json, package-lock.json]
+# Nightly, SEL-041's own default: how long after the newest full gate the whole suite is due on main (R38).
+full_every_s: 86400
+# NO MEASURED BASIS: two cadences, so a queue that is never empty still gets one whole run on main every two days.
+full_overdue_s: 172800
+# Where that run checks out main's head: under the ignored `.seldon/`, made fresh for each run and removed after it.
+scheduled_worktree: .seldon/gate_main
+# No time warning until a project states its threshold (R36).
+warn_seconds: null
+# A table is recorded by a project that names one (AD-034 ADDENDA 32 and 33).
+coverage_map: none
+# Off until a project states the ceiling of the two extra runs (AD-034 ADDENDUM 40).
+red_alone: none
+# The seconds taken for a test file when nothing in the project has been timed. critical-thinking-ai's mean test file,
+# 2,217 s over 129 files on 2026-12-24. It is the larger of the two serial suites read (factory's is 4.4 s), so an
+# untimed suite runs fewer files until main's first whole run has timed it.
+file_cost_s: 17.2
+budget:
+  # Test-seconds. squiddy's sweep caught every seeded fault at 250, and in FCT-38's replay of 105 gates 250 and 1,000
+  # stopped the same 10 red ones (../factory/docs/evidence/fct38_bounded_gate/README.md).
+  seconds: 250
+  # Elbaum 2014's Wf. 24 h, the value of FCT-38's replay and of squiddy's own block; Elbaum studied 0.25 to 96 h.
+  failure_window_s: 86400
+  # Elbaum 2014's We. 48 h, the largest value Elbaum studied, and `full_overdue_s`: main's run keeps every file inside it.
+  execution_window_s: 172800
+  # A week, the recent window beside the long run in the scheduled run's reading (AD-034-R59).
+  recent_window_s: 604800
+  # Ten points before a chart's limits are drawn, as seldon and squiddy declare.
+  min_points: 10

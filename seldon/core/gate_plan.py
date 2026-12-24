@@ -1,13 +1,18 @@
 """SEL-041 (AD-034 ADDENDUM 12, AD-034-R29 to R37): the gate runs what a change touched, and the whole suite only at
 declared points.
 
+SEL-293 (AD-034 ADDENDUM 51): no merge gate falls back to the whole suite. Where R32 below made the gate full because
+the planner could not judge a change, the plan is now bounded (`gate_budget.apply`), names each cause in `owed`, and
+brings main's scheduled whole run forward (`scheduled_due`). The full tier runs before a merge only when the task's
+header asks for it, or when the gate command gives the planner nothing to choose from (`unbounded`).
+
 A project's gate has two tiers (R29). The **full** tier is `dispatch.gate_command`, as before. The **scoped** tier is
 planned here from what the branch changed against main: the slices a project declares in `dispatch.gate.slices`
 (R30) name, for each set of paths, the tests and commands those paths require, or `tests: none`; the test files the
 branch added or changed and the files that failed in the last recorded gate always run (R31); and anything selection
-cannot vouch for makes the gate full, with the reason on the record (R32): a path no slice names, a change to the
-gate's own configuration, a lock or project file, a `conftest.py`, a slice whose tests match nothing, a request
-(`--full`, `**Gate:** full`) or the project's cadence.
+cannot vouch for is on the record in `owed` (R32): a path no slice names, a change to the
+gate's own configuration, a lock or project file, a `conftest.py`, or a slice whose tests match
+nothing. A request (`--full`, `**Gate:** full`) makes the gate full.
 
 Every run is one `gate_run` record (R33): tier, reason, call site, commit and tree, test files selected of the total,
 tests run, wall seconds, outcome, the files that failed, and the escapes a full gate found against the last scoped
@@ -17,7 +22,7 @@ verify`, `seldon go` and `seldon qc chart` read the same records (R36).
 SEL-055 (AD-034 ADDENDUM 13, R38 to R40). The cadence no longer promotes a task's gate: the full suite runs on main on
 a schedule (`scheduled_due`, run by `seldon.commands.dispatch_gate`, call site `scheduled`). While the newest scheduled
 run is red (`main_red`), the merge round's plans are closed (`plan(..., closure=...)`): a plan that selects anything
-also runs the red run's failed files, or goes full when it named none; a plan whose every path is declared
+also runs the red run's failed files, or is owed (`main_red`) when it named none; a plan whose every path is declared
 `tests: none` is inert and is not closed. A lane branch is planned like any other (R40); its record says `lane`.
 
 Prior art (the addendum's section 2): test impact analysis as Fowler's page reports it (new and previously failing
@@ -29,6 +34,7 @@ This module imports no dispatcher module at load, so `seldon.core.dispatch` can 
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -77,40 +83,12 @@ HEADER_GATE = "Gate"
 #: makes the gate full (R32).
 CONFIG_FILE = "seldon.yaml"
 
-#: Every key of `dispatch.gate` and its default. Each default is the conservative one: no slices (the gate is full, as
-#: before this addendum), no time warning until a project states its threshold.
-DEFAULTS = {
-    "slices": [],
-    # How the scoped tier runs selected tests: `{tests}` is replaced by the selected paths, shell-quoted. Required when
-    # a slice requires tests or a branch can change a test file (always, so required whenever slices are declared).
-    "test_command": None,
-    # Where a `marker:` selection is run: `{tests}` becomes `<test_root> -m '<expr>'`.
-    "test_root": "tests",
-    # What a test file is, for R31's "tests added or changed on the branch" and for the total a record counts.
-    "test_globs": ["**/test_*.py", "**/*_test.py"],
-    # Paths whose change makes the gate full (R32): the dependency locks and project files that change every test's
-    # environment. A project adds its own here; `conftest.py` anywhere is always full and not listed.
-    "full_paths": ["pyproject.toml", "uv.lock", "poetry.lock", "Pipfile", "Pipfile.lock", "requirements*.txt",
-                   "setup.py", "setup.cfg", "pytest.ini", "tox.ini", "package.json", "package-lock.json"],
-    # R29's cadence, R38's schedule. Fowler's page: the map (here, the slices) is checked against a periodic full run.
-    # Nightly is SEL-041's own default ("nightly by default where a dispatcher runs"). Since SEL-055 (R38) it is how long
-    # after the newest full gate the dispatcher's idle pass runs the full suite on main; it never promotes a task's gate.
-    "full_every_s": 86400,
-    # R38's starvation bound: past this age the scheduled run goes before a launch, not only on an idle pass. NO
-    # MEASURED BASIS: two cadences, so a queue that is never empty still gets one full run on main every two days.
-    "full_overdue_s": 172800,
-    # R38: where the scheduled run checks out main's head (repository-relative, under the ignored `.seldon/`), made fresh
-    # for each run and removed after it.
-    "scheduled_worktree": ".seldon/gate_main",
-    # R36: warn when the median of the last ten scoped gates exceeds this. None: no time warning.
-    "warn_seconds": None,
-    "coverage_map": "none",
-    # SEL-174R (AD-034 ADDENDUM 34, R56): `none`, or the mapping `gate_budget.load_config` checks. Off unless set.
-    "budget": "none",
-    # SEL-214 (AD-034 ADDENDUM 40): `none`, or `{timeout_s, test_command}` (`load_red_alone`): a red merge gate's failed
-    # files run alone on the merged tip and on main's base before the block, each run under `timeout_s`. Off unless set.
-    "red_alone": "none",
-}
+#: Every key of `dispatch.gate` and its default, each with its basis in the file (SEL-293, AD-034-R37 as amended). A
+#: project gets them with nothing declared; a key it declares wins.
+DEFAULTS_FILE = Path(__file__).with_name("gate_defaults.yaml")
+DEFAULTS = yaml.safe_load(DEFAULTS_FILE.read_text(encoding="utf-8"))
+#: The plan's and the record's field for a gate that runs the gate command because there was nothing to choose from.
+UNBOUNDED = "unbounded"
 #: R36's window: "the median scoped gate over its last ten runs".
 WARN_WINDOW = 10
 #: How many unmatched paths and reasons a record lists (the counts are recorded whole): hazbrief HB-186 changed
@@ -146,8 +124,58 @@ def _relative(globs: list, where: str) -> list:
     return globs
 
 
+#: pytest's short options whose value is the next word when the option ends its cluster (`-p no:x`, `-n 6`, `-qk expr`).
+_PYTEST_VALUE_SHORTS = "kmrWcpon"
+_SHELL_OPERATOR_RE = re.compile(r"^[;&|<>()]+$")
+
+
+def derive_test_command(gate_command: str | None) -> tuple:
+    """SEL-293 (AD-034-R37 as amended by Amendment 51.2): `(test_command, test_root, None)` when `gate_command` is one
+    pytest call on one test directory, that directory replaced by `{tests}`; else `(None, None, why)`.
+
+    Read as words, never run. Anything that leaves a doubt is not derived: a second command, a redirection, no `pytest`
+    word, no directory or more than one, a test file or a node id, or a word after a long option written without `=`
+    (it may be that option's value)."""
+    if not gate_command or not gate_command.strip():
+        return None, None, "no gate command is declared"
+    try:
+        lex = shlex.shlex(gate_command, posix=True, punctuation_chars=";&|<>()")
+        lex.whitespace_split = True
+        lex.commenters = ""
+        words = list(lex)
+    except ValueError as exc:
+        return None, None, f"the gate command cannot be read as words ({exc})"
+    if "\n" in gate_command.strip() or any(_SHELL_OPERATOR_RE.match(w) for w in words):
+        return None, None, "the gate command is more than one command"
+    at = [i for i, w in enumerate(words) if posixpath.basename(w) == "pytest"]
+    if len(at) != 1:
+        return None, None, "the gate command is not one pytest call"
+    dirs, prev = [], ""
+    for w in words[at[0] + 1:]:
+        takes = re.match(r"^-[A-Za-z]+$", prev) and prev[-1] in _PYTEST_VALUE_SHORTS \
+            and not set(prev[1:-1]) & set(_PYTEST_VALUE_SHORTS)
+        if not w.startswith("-") and not takes:
+            if prev.startswith("--") and "=" not in prev:
+                return None, None, f"`{w}` may be the value of `{prev}` or the test directory"
+            dirs.append(w)
+        prev = w
+    if len(dirs) != 1:
+        return None, None, f"the pytest call names {len(dirs)} test paths, not one directory"
+    root = dirs[0]
+    if not re.match(r"^[A-Za-z0-9_./-]+$", root) or root.startswith("/") or ".." in root.split("/") \
+            or root.endswith(".py"):
+        return None, None, f"the pytest call's `{root}` is not a test directory of the repository"
+    head, tail = re.split(r"(?<=pytest)(?=\s)", gate_command, maxsplit=1)
+    tail, n = re.subn(rf"(?<=\s){re.escape(root)}(?=\s|$)", "{tests}", tail)
+    if n != 1:
+        return None, None, f"the pytest call's `{root}` cannot be replaced once in the gate command"
+    return head + tail, posixpath.normpath(root), None
+
+
 def load_gate_config(block, gate_command: str | None, record_full: bool = False) -> dict:
-    """`dispatch.gate`, validated, with every default filled in. Absent is the defaults: no slices.
+    """`dispatch.gate`, validated, with every default filled in (`gate_defaults.yaml`). Absent is the defaults: no
+    slices, the budget, and a test command derived from `gate_command` where it can be (SEL-293, AD-034-R37 as amended).
+    The result also carries `unbounded`: None where the gate is planned (`declared`), else why it cannot be.
 
     SEL-266 Part B (filing e4bb351d): `record_full` is True when the project's full tier is its declared pass record
     (`dispatch.gate_record.at: scheduled`, `gate_record_rule.full_tier`), which stands for `gate_command` below.
@@ -163,7 +191,16 @@ def load_gate_config(block, gate_command: str | None, record_full: bool = False)
     unknown = sorted(set(block) - set(DEFAULTS))
     if unknown:
         raise GateConfigError(f"dispatch.gate has unknown key(s) {unknown}; the keys are {sorted(DEFAULTS)}")
-    out = {**DEFAULTS, **block}
+    out = {**copy.deepcopy(DEFAULTS), **block}
+    derived_why = None
+    if out["test_command"] is None:
+        out["test_command"], root, derived_why = derive_test_command(gate_command)
+        if root is not None:
+            if "test_root" not in block:
+                out["test_root"] = root
+            if "test_globs" not in block and root != ".":
+                # What the gate command collects is under the directory it names.
+                out["test_globs"] = [f"{root}/{g}" for g in DEFAULTS["test_globs"]]
     slices = out["slices"] if out["slices"] is not None else []
     if not isinstance(slices, list):
         raise GateConfigError(f"dispatch.gate.slices must be a list, got {slices!r}")
@@ -219,6 +256,9 @@ def load_gate_config(block, gate_command: str | None, record_full: bool = False)
         # own marker does not claim; this refuses the one value no project can mean.
         raise GateConfigError(f"dispatch.gate.scheduled_worktree {sw!r} names the checkout itself; it must name a "
                               f"scratch path inside it, such as the default {DEFAULTS['scheduled_worktree']!r}")
+    fc = out["file_cost_s"]
+    if isinstance(fc, bool) or not isinstance(fc, (int, float)) or fc <= 0:
+        raise GateConfigError(f"dispatch.gate.file_cost_s must be a positive number of seconds, got {fc!r}")
     w = out["warn_seconds"]
     if w is not None and (isinstance(w, bool) or not isinstance(w, (int, float)) or w <= 0):
         raise GateConfigError(f"dispatch.gate.warn_seconds must be a positive number of seconds or absent, got {w!r}")
@@ -228,30 +268,33 @@ def load_gate_config(block, gate_command: str | None, record_full: bool = False)
     except GR.ReachConfigError as exc:
         raise GateConfigError(str(exc)) from exc
     try:
-        out["budget"] = GB.load_config(out["budget"])
+        # AD-034-R37 as amended: `none` is the default budget, not the absence of one, since every plan is bounded.
+        out["budget"] = GB.load_config(out["budget"]) or GB.load_config(DEFAULTS["budget"])
     except GB.BudgetConfigError as exc:
         raise GateConfigError(str(exc)) from exc
     out["red_alone"] = load_red_alone(out["red_alone"], tc)
-    if out["budget"] is not None and out["coverage_map"] is None:
-        raise GateConfigError("dispatch.gate.budget needs dispatch.gate.coverage_map: a file's cost is its unit seconds "
-                              "in the reach table, and the budget trims what the table selected (AD-034-R56)")
-    if out["coverage_map"] is not None and not parsed:
-        raise GateConfigError("dispatch.gate.coverage_map needs dispatch.gate.slices: without slices every gate is "
-                              "full (AD-034-R37), so a table would never be read")
     if parsed:
         if not gate_command and not record_full:
             raise GateConfigError("dispatch.gate.slices needs dispatch.gate_command, or dispatch.gate_record with `at: "
                                   "scheduled`: it is the full tier, which every change selection cannot vouch for "
                                   "runs (AD-034-R29, R32; SEL-266)")
         if tc is None:
-            raise GateConfigError("dispatch.gate.slices needs dispatch.gate.test_command (with `{tests}`): a "
-                                  "branch's added or changed test files always run (AD-034-R31)")
+            raise GateConfigError(f"dispatch.gate.slices needs dispatch.gate.test_command (with `{{tests}}`): a "
+                                  f"branch's added or changed test files always run (AD-034-R31), and none can be "
+                                  f"derived: {derived_why}")
+    out[UNBOUNDED] = None
+    if out["test_command"] is None:
+        out[UNBOUNDED] = f"no test command can be derived: {derived_why}"
+    elif not gate_command and not record_full:
+        out[UNBOUNDED] = "no full tier is declared"
     return out
 
 
 def declared(gcfg: dict | None) -> bool:
-    """Whether the project declares slices, the condition for the scoped tier and the planner's call sites (R35)."""
-    return bool((gcfg or {}).get("slices"))
+    """Whether the project's gate is planned, the condition for the scoped tier and the planner's call sites (R35). It
+    is where slices are declared or a test command is known (SEL-293, AD-034-R37 as amended); before, slices alone."""
+    gcfg = gcfg or {}
+    return bool(gcfg.get("slices") or (gcfg.get("test_command") and not gcfg.get(UNBOUNDED)))
 
 
 # ================================================================================================ the planner
@@ -436,6 +479,28 @@ def merged_after(events: list, event: dict) -> bool:
     return False
 
 
+def owed_landings(events: list) -> list:
+    """SEL-293 (AD-034-R38 as amended by Amendment 51.3): the changes that landed on main on a gate that named what it
+    could not judge (`owed`) and that no scheduled run has covered, oldest first: `{at, task_id, owed}`. A scheduled run
+    covers every change that landed before it started, whatever its outcome (a red one is R39's)."""
+    gates, out = {}, []
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") == EVENT_GATE_RUN:
+            if p.get("owed"):
+                gates[e.get("event_id")] = p["owed"]
+            if _scheduled(e):
+                began = _ts({"timestamp": p.get("started_at")}) or _ts(e)
+                out = [x for x in out if began is None or x["at"] >= began]
+        elif e.get("event_type") == _EVENT_FINISHED and finish_landed(p):
+            ev = (p.get("merge") or {}).get("gate_evidence") or {}
+            owed = gates.get(ev.get("event_id") or (ev.get("gate") or {}).get("gate_run"))
+            at = _ts(e)
+            if owed and at is not None:
+                out.append({"at": at, "task_id": p.get("task_id"), "owed": owed})
+    return out
+
+
 def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime | None = None) -> str | None:
     """R38: why the scheduled run on main is due on this pass, or None.
 
@@ -443,8 +508,10 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     on record: the newest scheduled run, whatever its outcome, or the newest passing full gate at any call site (a
     task's full gate tested main with the task's change on top). Due on an idle pass (nothing eligible to launch) once
     `full_every_s` has passed since the anchor, or when no full gate is recorded at all; due on any pass once
-    `full_overdue_s` has passed, or when main is red and a task's branch landed on main after the red run (R39; landed
-    is `stations.finish_landed`, SEL-141). The reason code stays `main_red_merged`, the word records already hold.
+    `full_overdue_s` has passed. SEL-293 (Amendment 51.3): also due where a change landed on a gate with `owed` causes
+    and no scheduled run has started since (`owed_landings`), on an idle pass, or on any pass once the oldest such
+    landing is older than `full_every_s`. Also due when main is red and a task's branch
+    landed on main after the red run (R39; landed is `stations.finish_landed`, SEL-141). The reason code stays `main_red_merged`, the word records already hold.
 
     SEL-208 (AD-034-R38 as amended by ADDENDUM 35): this anchor is moved by a task's whole-suite gate, which re-records
     nothing, so where the coverage map declares `record` the run is ALSO due by the table's age (`table_age_due`);
@@ -456,6 +523,10 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     if red is not None and merged_after(events, red):
         return (f"main_red_merged: a task's branch landed on main after the red scheduled run "
                 f"{str(red.get('event_id'))[:8]} ({red.get('timestamp')})")
+    owed = owed_landings(events)
+    if owed and (idle or (now - owed[0]["at"]).total_seconds() > gcfg["full_every_s"]):
+        return (f"owed: {len(owed)} change(s) landed on a gate that named what it could not judge, the first "
+                f"{str(owed[0]['task_id'])[:8]} ({owed[0]['owed'][0]})")
     stamps = [x for x in (_ts(last_scheduled(events) or {}), _ts(last_full_pass(events) or {})) if x is not None]
     if not stamps:
         return "never: no full gate is recorded" if idle else None
@@ -878,10 +949,9 @@ def emit_flakes(primary: Path, payloads: list, actor: str) -> list:
 
 # ========================================================== SEL-208: the schedule is also due by the reach table's age
 
-#: SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reason code of a scheduled run due by the reach table's age, and
-#: of the hold on new launches while the table is past `max_age_s` and no scheduled run has been made.
+#: SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reason code of a scheduled run due by the reach table's age. The
+#: hold on new launches that ADDENDUM 35 set beside it ended with ADDENDUM 51: a stale table makes no plan full.
 DUE_TABLE_AGE = "table_age"
-HOLD_TABLE_AGE = "table_age_held"
 
 
 def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
@@ -892,8 +962,8 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
     commit time of the commit the table was recorded on. On a day main does not move the age does not grow, and no
     fork can meet an older table than that head does. `{table, recorded_on, head, age_s, full_every_s, max_age_s,
     untrusted}`: `untrusted` is None, or why the table has no age (missing, unreadable, a commit date that cannot be
-    read) or was made by another recorder (SEL-274); the planner makes every plan full on each of those, as on a stale
-    table, so the rule treats them as past `max_age_s`."""
+    read) or was made by another recorder (SEL-274); the planner names each of those in `owed` as it does a
+    stale table, so the rule treats them as past `max_age_s`."""
     if not declared(gcfg):
         return None
     cmap = (gcfg or {}).get("coverage_map")
@@ -945,8 +1015,7 @@ def table_age_due(events: list, gcfg: dict | None, reach: dict | None, *,
                   now: datetime | None = None) -> str | None:
     """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): why the scheduled run is due by the reach table's age, or None.
     Past `full_every_s` it is due on a pass with no session in flight, whether or not a task is eligible (the run
-    re-records the table a day before the planner stops trusting it); past `max_age_s` likewise, and `scheduled_hold`
-    holds new launches until it is made. Never while a scheduled run of any outcome is newer than `full_every_s`."""
+    re-records the table a day before the planner calls it stale); past `max_age_s` likewise. Never while a scheduled run of any outcome is newer than `full_every_s`."""
     if reach is None or not declared(gcfg):
         return None
     now = now or datetime.now(timezone.utc)
@@ -954,29 +1023,10 @@ def table_age_due(events: list, gcfg: dict | None, reach: dict | None, *,
         return None
     every, stale, words = _table_age_reason(reach)
     if stale:
-        return f"{DUE_TABLE_AGE}: {words}; past max_age_s {reach['max_age_s']:g}, and new launches are held"
+        return f"{DUE_TABLE_AGE}: {words}; past max_age_s {reach['max_age_s']:g}"
     if every:
         return f"{DUE_TABLE_AGE}: {words}; past full_every_s {reach['full_every_s']:g}"
     return None
-
-
-def scheduled_hold(events: list, gcfg: dict | None, reach: dict | None, *,
-                   now: datetime | None = None) -> str | None:
-    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): why the pass launches nothing new, or None. R38's "before a
-    launch once overdue", kept where sessions are in flight: while the table is past `max_age_s` (or cannot be trusted)
-    and no scheduled run of any outcome is newer than `full_every_s`, no new session is launched, so the lanes empty
-    and the run starts on the first pass with none in flight (`table_age_due`). Writer preference (Courtois, Heymans
-    and Parnas 1971): once the run that needs the lanes empty waits, no new session is admitted."""
-    if reach is None or not declared(gcfg):
-        return None
-    now = now or datetime.now(timezone.utc)
-    if _scheduled_recently(events, gcfg, now):
-        return None
-    _every, stale, words = _table_age_reason(reach)
-    if not stale:
-        return None
-    return (f"{HOLD_TABLE_AGE}: {words}; past max_age_s {reach['max_age_s']:g}, so every plan is full until the "
-            f"scheduled run on main re-records it, and no new session launches before that run")
 
 
 def full_gate_age(events: list, gcfg: dict | None, *, now: datetime | None = None) -> dict:
@@ -1045,7 +1095,7 @@ DELETED_TESTS = "deleted_tests"
 
 
 def _deleted_tests(tree: Path, deleted: list, files: list, test_files: list, cmap: dict | None, table, out: dict,
-                   reasons: list) -> set:
+                   unjudged) -> set:
     """SEL-264 (filing 6dc2072b; R31 as amended): what a branch that deletes the test files `deleted` must run. For each
     deleted path: the declared `source_readers` entries whose globs name it (SEL-259's matcher, from the declaration
     alone, never the table), and the test files that import its module, directly or through other modules
@@ -1055,7 +1105,7 @@ def _deleted_tests(tree: Path, deleted: list, files: list, test_files: list, cma
     where there is no table; only test files are selected. A reader or importer the branch also deleted has nothing to
     run. A file that cannot be parsed is selected (where it is a test file) and recorded, since running it is the one
     way to learn whether it imported the deleted module. A `conftest.py` that reaches the deleted module fails every
-    test under it, so the plan is full (R32's conftest rule, `reasons`). Records `out["deleted_tests"]`,
+    test under it, so it is a cause the planner cannot judge (R32's conftest rule, `unjudged`). Records `out["deleted_tests"]`,
     `out["always"]["deleted_tests"]` and, with a coverage map, `reach.paths[<deleted>]`.
     Decision: `docs/evidence/deleted_test_file_readers/decision.md`."""
     tests = {f for f in test_files if (tree / f).is_file()}
@@ -1080,7 +1130,7 @@ def _deleted_tests(tree: Path, deleted: list, files: list, test_files: list, cma
                     frontier.append(f)
         for f in sorted(reached):
             if Path(f).name == "conftest.py":
-                reasons.append(f"conftest_imports_deleted: {f} imports {p}")
+                unjudged(f"conftest_imports_deleted: {f} imports {p}", f)
         importers = sorted((reached - unparsed) & tests)
         unparsed = sorted(unparsed)
         out[DELETED_TESTS][p] = {"readers": readers, "importers": importers, "unparsed": unparsed}
@@ -1118,7 +1168,7 @@ def new_top_level_entries(changed, main_top, branch_top) -> list:
 
 
 def _top_level(tree: Path, rev: str) -> set:
-    """The names in `rev`'s root tree. Raises GateConfigError when git cannot list it (the caller plans full)."""
+    """The names in `rev`'s root tree. Raises GateConfigError when git cannot list it (the caller's plan is `unplanned`)."""
     r = WT.git(tree, "ls-tree", "--name-only", rev)
     if r.returncode != 0:
         raise GateConfigError(f"git ls-tree {rev} failed in {tree}: {r.stderr.strip()}")
@@ -1127,7 +1177,7 @@ def _top_level(tree: Path, rev: str) -> set:
 
 def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events: list, full: bool = False,
          task_text: str | None = None, branch: str | None = None, exclude=(), now: datetime | None = None,
-         closure: dict | None = None) -> dict:
+         closure: dict | None = None, primary: Path | None = None) -> dict:
     """What the gate runs for `tree` (a checkout of the branch) against `base` (main), and why.
 
     `closure` (SEL-055, AD-034-R39) is `main_red(events)` where the caller applies it (the merge round and `seldon gate
@@ -1137,7 +1187,12 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     The changed paths are the branch's commits since its fork from `base` plus the tree's uncommitted paths (`dirty`
     is recorded, and a dirty run is never merge evidence, R34). Returns the plan the runner and the record read:
     `tier`, `reason` (the first cause) and `reasons` (all), the slices matched with their paths, the paths no slice
-    matched, the selected test files, marker expressions and commands, R31's always-run files, and the counts."""
+    matched, the selected test files, marker expressions and commands, R31's always-run files, and the counts.
+
+    SEL-293 (AD-034-R32 as amended by Amendment 51.1): `reasons` holds only what makes the tier full, a request; what
+    the planner cannot judge goes into `owed`, and the plan is bounded over the test files the cause makes candidates
+    (`gate_budget.apply`). `primary` is the checkout whose gate logs hold the newest whole run's per-test times (the
+    costs without a table); None reads `tree`."""
     tree = Path(tree)
     now = now or datetime.now(timezone.utc)
     fork = WT.git(tree, "merge-base", "HEAD", base).stdout.strip()
@@ -1153,17 +1208,24 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
            # checkout's store, must not make two gates of the same commits two change sets.
            "change_set": _change_set(branch, committed), "slices": {}, "unmatched": [], "tests": [], "markers": [],
            "commands": [], "always": {"changed_tests": [], "last_failed": []}, "files_total": 0,
-           "files_selected": 0, "reasons": []}
+           "files_selected": 0, "reasons": [], "owed": []}
     files = _files(tree)
     test_files = [f for f in files if _any(f, gcfg["test_globs"])]
     out["files_total"] = len(test_files)
     reasons = out["reasons"]
     if not declared(gcfg):
-        # No slices: the gate is full, as every gate was before the addendum (R37). Nothing is matched, so a record
-        # does not list every changed path as unmatched.
-        out.update({"tier": TIER_FULL, "reason": "no_slices", "files_selected": out["files_total"]})
-        reasons.append("no_slices")
-        return out
+        # AD-034-R37 as amended: nothing to choose from, so the gate command runs as it is, and the record says why.
+        return _unbounded(out, gcfg.get(UNBOUNDED) or "the gate is not planned")
+    suite = _suite(gcfg, test_files)
+    owed, pool = out["owed"], set()
+
+    def unjudged(cause: str, conftest: str | None = None) -> None:
+        """One cause the planner cannot judge: named in `owed`, with the test files it makes candidates (those under a
+        `conftest.py`'s directory, else the whole suite)."""
+        owed.append(cause)
+        under = posixpath.dirname(conftest) if conftest else ""
+        pool.update(f for f in suite if not under or f.startswith(under + "/"))
+
     if full:
         reasons.append("requested: --full")
     if task_requests_full(task_text):
@@ -1173,22 +1235,23 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         after_path = tree / CONFIG_FILE
         after = after_path.read_text(encoding="utf-8") if after_path.is_file() else None
         if _gate_conf(before.decode("utf-8", "replace") if before else None) != _gate_conf(after):
-            reasons.append(f"gate_config_changed: {CONFIG_FILE}")
+            unjudged(f"gate_config_changed: {CONFIG_FILE}")
     # SEL-266 Part A (R32 as amended): a change to the root's listing is forced, whatever a slice or the table says of
     # the path itself. Compared with `base` (main), not the fork: an entry main gained since the fork is not new.
     new_top = new_top_level_entries(changed, _top_level(tree, base), {f.split("/", 1)[0] for f in files})
-    reasons.extend(f"{NEW_TOP_LEVEL} {name}" for name in new_top)
+    for name in new_top:
+        unjudged(f"{NEW_TOP_LEVEL} {name}")
     selected, markers, commands = set(), [], []
     # SEL-171 (AD-034 ADDENDUM 32, R30 to R32 as amended): where the project names a reach table, a path no slice
     # names is planned from the table (code by the functions and names its lines touch, anything else by the test
-    # files that read it) instead of making the plan full. SEL-209R2 (AD-034 ADDENDUM 37, Amendment 37.1 of R32): a
-    # table that cannot be trusted makes the plan full only when a changed path would be planned from it (`to_table`
-    # below); its reasons go in at `untrusted_at`, where they always stood, so `reason` names the table first as before.
+    # files that read it) instead of leaving it unjudged. SEL-209R2 (AD-034 ADDENDUM 37): a table that cannot be
+    # trusted is a cause only when a changed path would be planned from it (`to_table` below); its causes go in at
+    # `untrusted_at`, before those of the paths. SEL-293: it still chooses and still gives the costs when it can be read.
     cmap = gcfg.get("coverage_map")
     table, reach_sel, rstate, untrusted, to_table = None, set(), {}, [], []
     if cmap is not None:
         table, untrusted = GR.load(tree, cmap, fork)
-        untrusted_at = len(reasons)
+        untrusted_at = len(owed)
         out["selection"] = GR.KIND
         out["reach"] = {"table": cmap["table"], "table_commit": table.commit if table else None, "paths": {},
                         "widened": []}
@@ -1198,16 +1261,18 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     deleted = []
     for p in changed:
         if Path(p).name == "conftest.py":
-            reasons.append(f"conftest: {p}")
+            unjudged(f"conftest: {p}", p)
             continue
+        known = False
         if _any(p, gcfg["full_paths"]):
-            reasons.append(f"full_path: {p}")
-            continue
-        if cmap is not None and (p == cmap["table"] or _any(p, cmap["forced"])):
+            unjudged(f"full_path: {p}")
+            known = True
+        elif cmap is not None and (p == cmap["table"] or _any(p, cmap["forced"])):
             # R32 as amended: what the table cannot see (its recorder, the table itself, code run by no Python
             # process) is in the named forced set.
-            reasons.append(f"coverage_forced: {p}")
-            continue
+            unjudged(f"coverage_forced: {p}")
+            known = True
+        # A path already named in `owed` is still asked of the slices and of the table: what they do say comes first.
         hit = False
         for s in gcfg["slices"]:
             if _any(p, s["paths"]):
@@ -1230,11 +1295,11 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
                     if readers:
                         out["reach"]["paths"][p] = {"by": ["source_reader"], "tests": len(readers)}
                         reach_sel |= readers
-        if not hit and cmap is not None:
+        if not hit and not known and cmap is not None:
             # R30 as amended sends this path to the table: no slice names it, it is no test file, and nothing above
             # made the plan full for it.
             to_table.append(p)
-        if not hit and table is not None:
+        if not hit and table is not None and p != cmap["table"]:
             hit = True
             if table.is_code(p):
                 got = GR.select_code(tree, fork, p, table, cmap, rstate)
@@ -1251,19 +1316,21 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
             info["tests"] = len(got)
             out["reach"]["paths"][p] = info
             reach_sel |= got
-        if not hit:
+        if not hit and not known and (gcfg["slices"] or cmap is not None):
             out["unmatched"].append(p)
+    if not gcfg["slices"] and cmap is None:
+        # Nothing is declared, so nothing is matched: one cause, not one per path.
+        unjudged("no_slices")
     for p in out["unmatched"]:
-        reasons.append(f"unmatched: {p}")
+        unjudged(f"unmatched: {p}")
     if deleted:
-        selected |= _deleted_tests(tree, deleted, files, test_files, cmap, table, out, reasons)
+        selected |= _deleted_tests(tree, deleted, files, test_files, cmap, table, out, unjudged)
     if untrusted and to_table:
-        # R32 as amended: a path the table plans, under a table that cannot be trusted, makes the plan full.
-        reasons[untrusted_at:untrusted_at] = untrusted
-    elif untrusted:
-        # No path reaches the table: the plan is made as before ADDENDUM 32, so nothing below reads the table it
-        # does not trust (R31's not-held files, R56's budget, which costs each file by the table's unit seconds).
-        table = None
+        # R32 as amended: a path was planned from a table that cannot be trusted. One that can be read still chose the
+        # tests (it is old, not empty); with none, the path is `unmatched` too and the whole suite is the candidate set.
+        owed[untrusted_at:untrusted_at] = untrusted
+    # SEL-209R2: a table nothing was planned from adds no test files of its own (those it does not hold).
+    unheld = table is not None and not (untrusted and not to_table)
     for s in gcfg["slices"]:
         if s["name"] not in out["slices"]:
             continue
@@ -1275,7 +1342,7 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
                 continue
             got = [f for f in test_files if glob_match(f, t)]
             if not got:
-                reasons.append(f"slice_tests_missing: {s['name']}: {t}")
+                unjudged(f"slice_tests_missing: {s['name']}: {t}")
             selected |= set(got)
         for c in s["commands"]:
             if c not in commands:
@@ -1283,9 +1350,9 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     selected |= {f for f in reach_sel if (tree / f).is_file()}
     # R39: whether the branch's own paths select anything, before R31's last-failed files are added: a branch whose
     # every path is declared `tests: none` is inert, whatever another branch's gate left failing.
-    own = bool(selected or markers or commands)
-    if table is not None:
-        # R31 as amended: a test file the table does not hold yet (new since it was recorded) always runs.
+    own = bool(selected or markers or commands or owed)
+    if unheld:
+        # R31 as amended: a test file the table does not hold yet (new since it was recorded) is a candidate too.
         # SEL-289: so does one left out of it because its row was refused, by name: it was recorded by `unit_glob`,
         # which `test_globs` need not match.
         new = sorted({f for f in test_files if table.in_test_roots(f) and f not in table.units}
@@ -1300,7 +1367,7 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     # is never promoted to full by the day it happens to merge on (SEL-051 paid two full gates for one RESULT file).
     if closure is not None and not reasons:
         # R39: main's newest scheduled run is red. A plan that selects anything also runs the files that run failed,
-        # so only a change that leaves them passing merges; a red run that named none closes such a plan in full. A
+        # so only a change that leaves them passing merges; a red run that named none is a cause in `owed`. A
         # plan that selects nothing (every path declared `tests: none`) is inert by the project's declarations and is
         # not closed.
         rp = closure.get("payload") or {}
@@ -1309,9 +1376,9 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         if not own:
             red["applied"] = "inert"
         elif not rp.get("failed_files"):
-            red["applied"] = "full"
-            reasons.append(f"main_red: the scheduled run {str(closure.get('event_id'))[:8]} on main is "
-                           f"{rp.get('outcome')} and named no failed file")
+            red["applied"] = "bounded"
+            unjudged(f"main_red: the scheduled run {str(closure.get('event_id'))[:8]} on main is "
+                     f"{rp.get('outcome')} and named no failed file")
         else:
             red["applied"] = "failed_files"
             out["always"]["main_red"] = []
@@ -1324,13 +1391,23 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     out["files_selected"] = len(out["tests"])
     if reasons:
         out["tier"], out["reason"] = TIER_FULL, reasons[0]
-        out["files_selected"] = out["files_total"]
+        out["files_selected"], out["owed"] = out["files_total"], []   # the whole suite runs, so nothing is owed
+        return out
+    if owed and not (selected or pool or markers or commands):
+        # R26: a gate that ran nothing is not evidence, and the planner found no test file to run for what it cannot
+        # judge. The gate command is what is left.
+        return _unbounded(out, f"no test file is found for what the plan cannot judge ({owed[0]})")
+    out["tier"] = TIER_SCOPED
+    if out["tests"] or pool:
+        # R56 (SEL-174R, Amendment 51.5): what the budget leaves out is named in the plan and runs in main's whole run.
+        costs = GB.Costs(table, GB.whole_run_costs(events, primary or tree), gcfg["file_cost_s"])
+        block = GB.apply(out, table, events, gcfg["budget"], now=now, pool=pool, costs=costs)
+        if block["always_left_out"]:
+            owed.append(f"budget: {len(block['always_left_out'])} file(s) with a claim to run did not fit "
+                        f"{block['seconds']:g} test-seconds")
+    if owed:
+        out["reason"] = f"bounded: {owed[0]}"
     else:
-        out["tier"] = TIER_SCOPED
-        if gcfg.get("budget") is not None and table is not None and out["tests"]:
-            # SEL-174R (AD-034-R56): the merge gate runs the always-run set and the rest up to the budget; what it
-            # leaves out is named in the plan and runs in R38's scheduled whole suite on main.
-            GB.apply(out, table, events, gcfg["budget"], now=now)
         by = (sorted(out["slices"]) + ([GR.KIND] if out.get("reach", {}).get("paths") else [])
               + ([DELETED_TESTS] if out["always"].get(DELETED_TESTS) else []))
         if out["tests"] or out["markers"] or out["commands"]:
@@ -1343,16 +1420,50 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     return out
 
 
-def unplanned(tree: Path, base: str, why: str, branch: str | None = None) -> dict:
-    """A full plan for a tree the planner could not read (no merge base, git refused): the fail-safe answer to a
-    selection that cannot be made is the whole suite (R32), with the cause as the reason."""
-    tree = Path(tree)
+def _suite(gcfg: dict, test_files: list) -> list:
+    """The test files the whole suite is taken to hold: those under `test_root`, or all of them when none is there."""
+    root = posixpath.normpath(gcfg["test_root"])
+    under = [f for f in test_files if root == "." or f.startswith(root + "/")]
+    return under or list(test_files)
+
+
+def _unbounded(out: dict, why: str) -> dict:
+    """AD-034-R37 as amended: the gate command run as it is, because there is nothing to choose from. The record's
+    `unbounded` says why, so that such gates are counted."""
+    out.update({UNBOUNDED: why, "tier": TIER_FULL, "reason": f"{UNBOUNDED}: {why}",
+                "files_selected": out["files_total"], "owed": []})
+    out["reasons"].append(out["reason"])
+    return out
+
+
+def unplanned(tree: Path, base: str, why: str, branch: str | None = None, *, gcfg: dict | None = None,
+              events: list = (), now: datetime | None = None, primary: Path | None = None) -> dict:
+    """The plan for a tree the planner could not read (no merge base, git refused). SEL-293 (AD-034-R32 as amended): it
+    is a cause like the others, `plan_failed` in `owed`, and the plan is bounded over the whole suite by the record
+    alone. The gate command runs (`unbounded`) only where the gate is not planned or no test file is found."""
+    tree, events = Path(tree), list(events)
     tree_hash = WT.git(tree, "rev-parse", "HEAD^{tree}").stdout.strip() or None
-    return {"base": base, "fork": None, "commit": WT.rev(tree, "HEAD"), "tree": tree_hash, "dirty": True,
-            "changed": [], "change_set": _change_set(branch, []), "slices": {}, "unmatched": [], "tests": [],
-            "markers": [], "commands": [], "always": {"changed_tests": [], "last_failed": []}, "files_total": 0,
-            "files_selected": 0, "reasons": [f"plan_failed: {why}"], "tier": TIER_FULL,
-            "reason": f"plan_failed: {why}"}
+    cause = f"plan_failed: {why}"
+    out = {"base": base, "fork": None, "commit": WT.rev(tree, "HEAD"), "tree": tree_hash, "dirty": True,
+           "changed": [], "change_set": _change_set(branch, []), "slices": {}, "unmatched": [], "tests": [],
+           "markers": [], "commands": [], "always": {"changed_tests": [], "last_failed": []}, "files_total": 0,
+           "files_selected": 0, "reasons": [], "owed": [cause]}
+    if not declared(gcfg):
+        return _unbounded(out, (gcfg or {}).get(UNBOUNDED) or cause)
+    try:
+        test_files = [f for f in _files(tree) if _any(f, gcfg["test_globs"])]
+    except GateConfigError as exc:
+        return _unbounded(out, f"{cause}; {exc}")
+    suite = _suite(gcfg, test_files)
+    out["files_total"] = len(test_files)
+    if not suite:
+        return _unbounded(out, f"no test file is found for what the plan cannot judge ({cause})")
+    out["tests"] = [f for f in last_failed_files(events) if (tree / f).is_file()]
+    out["always"]["last_failed"] = list(out["tests"])
+    GB.apply(out, None, events, gcfg["budget"], now=now, pool=suite,
+             costs=GB.Costs(None, GB.whole_run_costs(events, primary or tree), gcfg["file_cost_s"]))
+    out.update({"tier": TIER_SCOPED, "reason": f"bounded: {cause}"})
+    return out
 
 
 # ================================================================================================ the runner
@@ -1626,6 +1737,11 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         if r.get("untrusted"):
             # SEL-209R2 (Amendment 37.1 of R32): why the table was not trusted, whether or not it made the plan full.
             extra["reach"]["untrusted"] = r["untrusted"]
+    if p.get("owed"):
+        # SEL-293 (Amendment 51.1): what the plan could not judge. Main's whole run is owed for it (`owed_landings`).
+        extra["owed"] = p["owed"][:RECORD_LIST_CAP]
+    if p.get(UNBOUNDED):
+        extra[UNBOUNDED] = p[UNBOUNDED]
     if p.get("budget"):
         # SEL-174R (AD-034-R56, R58): the budget and every file it left out, by name (not capped: the escape sensor
         # reads the whole list, and it is bounded by the suite's test files).
@@ -1742,7 +1858,7 @@ def _sample_path(glob: str) -> str:
 
 
 def lane_uncovered(gcfg: dict | None, lane: dict | None) -> list:
-    """R40: the lane's `writes` globs no declared slice covers (a merge of a lane branch that writes there is full)."""
+    """R40: the lane's `writes` globs no declared slice covers (what a lane branch writes there is a cause in `owed`)."""
     if not lane:
         return []
     slices = (gcfg or {}).get("slices") or []
@@ -1758,12 +1874,12 @@ def warnings(gcfg: dict | None, gate_command: str | None, events: list, lane: di
     uncovered = lane_uncovered(gcfg, lane) if gate_command else []
     if uncovered:
         out.append(f"dispatch.coordination_lane.writes {uncovered} match no dispatch.gate.slices entry: a lane branch "
-                   f"that writes there is gated in full at merge. Declare a slice for them (`tests: none`, or the "
+                   f"that writes there is gated on tests chosen from the whole suite, inside the budget. Declare a slice for them (`tests: none`, or the "
                    f"tests that read them) (AD-034-R40).")
     if gate_command and not declared(gcfg):
-        out.append("dispatch.gate_command is declared and dispatch.gate.slices is not: every task runs the whole "
-                   "suite. Declare `dispatch.gate.slices` and `dispatch.gate.test_command` (AD-034-R30, AD-034 "
-                   "ADDENDUM 12; `seldon gate plan` shows what a branch would run).")
+        out.append(f"every merge gate runs the whole of dispatch.gate_command: {gcfg.get(UNBOUNDED) or 'not planned'}. "
+                   f"Declare `dispatch.gate.test_command` with `{{tests}}` (AD-034-R37 as amended by ADDENDUM 51; "
+                   f"`seldon gate plan` shows what a branch would run).")
     w = gcfg.get("warn_seconds")
     secs = scoped_seconds(events)
     if w and secs:

@@ -44,14 +44,22 @@ outside the limits "looking for an assignable cause is worth while" (p. 148). Th
 values is estimated from the mean moving range (Wheeler's individuals chart, which `stations.xmr_limits` already
 computes): requires verification, no held copy.
 
+SEL-293 (AD-034 ADDENDUM 51, Amendments 51.5 to 51.7) holds every plan to the budget, with or without a reach table.
+Only changed and recently failed test files run whatever they cost; `must_run`, the files outside the table and the
+files not run within We come next, inside the budget, then what the plan selected, then (where the planner could not
+judge the change) the rest of the suite. Without a table a file's cost is read from the newest whole run's per-test
+record (`whole_run_costs`).
+
 This module imports no dispatcher module at load, as `gate_plan` does not.
 """
 from __future__ import annotations
 
 import hashlib
+import json
 import random
 import statistics
 from datetime import datetime, timezone
+from pathlib import Path
 
 CONFIG_KEY = "budget"
 #: The kind a plan names when the budget trimmed it.
@@ -237,6 +245,58 @@ def _last_ran(h: dict, f: str):
     return max(xs) if xs else None
 
 
+# ================================================================================================ the costs
+
+#: How many whole runs back `whole_run_costs` looks for one whose per-test files are still on disk (gate logs are
+#: runtime state and may be cleared). NO MEASURED BASIS: it bounds the reading, and a miss costs only an estimate.
+WHOLE_RUNS_READ = 10
+
+
+def whole_run_costs(events: list, primary) -> dict:
+    """SEL-293 (AD-034-R56 as amended by Amendment 51.5): `{test file: seconds}` from the newest full gate whose
+    per-test order files (SEL-094's `per_test`) can be read under `primary`, the sum of each file's tests; `{}` with
+    none. A run that did not finish timed only part of the suite and is not read."""
+    read = 0
+    for e in reversed(events):
+        q = e.get("payload") or {}
+        if e.get("event_type") != _EVENT_GATE_RUN or q.get("tier") != "full" or not ran_tests(q):
+            continue
+        out: dict = {}
+        for proc in (q.get("per_test") or {}).get("processes") or []:
+            rel = (proc.get("order") or {}).get("path")
+            path = Path(primary) / rel if rel else None
+            if path is None or not path.is_file():
+                continue
+            for line in path.read_text(encoding="utf-8").splitlines():
+                try:
+                    row = json.loads(line)
+                    f, s = str(row["nodeid"]).split("::")[0], float(row["duration"])
+                except (ValueError, KeyError, TypeError):
+                    continue   # a line cut short by a killed run: the other tests' times still stand
+                out[f] = out.get(f, 0.0) + s
+        if out:
+            return out
+        read += 1
+        if read >= WHOLE_RUNS_READ:
+            break
+    return {}
+
+
+class Costs:
+    """What each test file costs: its unit seconds in the reach table, else its seconds in the newest whole run, else
+    the mean of the known costs, else `default` (`dispatch.gate.file_cost_s`)."""
+
+    def __init__(self, table, whole_run: dict, default: float):
+        self.known = {**whole_run, **(table.seconds if table is not None else {})}
+        self.mean = statistics.mean(self.known.values()) if self.known else float(default)
+
+    def __call__(self, f: str) -> float:
+        return self.known.get(f, self.mean)
+
+    def total(self, files) -> float:
+        return sum(self(f) for f in files)
+
+
 # ================================================================================================ the plan step
 
 def _order(files: list, seed_text: str) -> list:
@@ -267,7 +327,7 @@ def _wall_per_test_second(events: list, seconds: dict) -> float | None:
 
 
 def _must_run(tests: list, changed: list, must: dict) -> list:
-    """SEL-260 (AD-034-R56 as amended): the selected files `must_run` keeps. A file the selection did not hold is never
+    """SEL-260 (AD-034-R56 as amended): the candidate files `must_run` keeps. A file that is no candidate is never
     added (`must_run` is a priority among what the change reaches, not a slice); one with `when_changed` is kept only
     when a changed path matches one of its globs, in the planner's own glob grammar."""
     if not must:
@@ -285,19 +345,29 @@ def _must_run(tests: list, changed: list, must: dict) -> list:
     return out
 
 
-def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = None) -> dict:
-    """Trim a scoped plan `p` to the budget, in place, and return its `budget` block (also set as `p["budget"]`).
+#: AD-034-R56's classes 1 and 2 (Amendment 51.5): `always` keys whose files run whatever they cost, with
+#: `failed_within_wf`. Everything else is taken inside the budget.
+WHATEVER_IT_COSTS = ("changed_tests", "deleted_tests", "last_failed", "main_red", "failed_within_wf")
+#: Classes 3 to 5, in their order: what is left out of them is a cause main's whole run is owed for.
+FIRST_IN_BUDGET = ((MUST_RUN,), ("not_in_table", "new"), ("not_run_within_we",))
 
-    The always-run set: R31's and R39's files the plan already holds (`p["always"]`), the selected files `must_run`
-    keeps (SEL-260: a test that checks a record the change must update), every selected file the table does
-    not hold (new: no cost on record either), and Elbaum's priority 1 among the selected files (failed within
-    `failure_window_s`, not run within `execution_window_s`). A plan whose selection costs no more than `seconds` is
-    unchanged. Otherwise it runs the always-run set whatever it costs and then the rest in `_order`, each file taken
-    while the total stays within `seconds`; the files left out are named in the block, all of them."""
+
+def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = None, pool=(),
+          costs: Costs | None = None) -> dict:
+    """Hold a scoped plan `p` to the budget, in place, and return its `budget` block (also set as `p["budget"]`).
+
+    The candidates are the plan's selected test files and `pool`, the rest of the suite where the planner could not
+    judge the change (SEL-293, AD-034-R32 as amended). Candidates that cost no more than `seconds` all run. Otherwise
+    they are taken in R56's order as Amendment 51.5 states it: the change's own test files and recent failures whatever
+    they cost; then `must_run` (SEL-260), files outside the table, files not run within `execution_window_s`, the other
+    selected files and the pool, each class in `_order`, each file while the total stays within `seconds`. A plan with
+    candidates runs at least one, the cheapest, so no gate passes having run nothing (R26). The files left out are named
+    in the block, all of them; those of the three first classes also under `always_left_out`."""
     now = now or datetime.now(timezone.utc)
-    secs = table.seconds
-    tests = list(p.get("tests") or [])
-    selected_s = round(sum(secs.get(f, 0.0) for f in tests), 3)
+    costs = costs or Costs(table, {}, 0.0)   # a caller that gives none is costed by the table alone
+    selected = list(p.get("tests") or [])
+    tests = sorted(set(selected) | set(pool))
+    selected_s = round(costs.total(selected), 3)
     h = history(events)
     wf, we = bcfg["failure_window_s"], bcfg["execution_window_s"]
     always = p.get("always") or {}
@@ -307,47 +377,53 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
         why.setdefault(f, []).append(reason)
 
     # SEL-264: `deleted_tests`, the readers and importers of a test file the branch deleted, run as a changed test does.
+    here = set(tests)
     for key in ("changed_tests", "deleted_tests", "last_failed", "not_in_table", "main_red"):
         for f in always.get(key) or []:
-            if f in tests:
+            if f in here:
                 mark(f, key)
     for f in _must_run(tests, p.get("changed") or [], bcfg.get("must_run") or {}):
         mark(f, MUST_RUN)
     for f in tests:
-        if f not in table.units:
+        if table is not None and f not in table.units and f in selected:
             mark(f, "new")
-            continue
         at = h["failed"].get(f)
         if at is not None and (now - at).total_seconds() <= wf:
             mark(f, "failed_within_wf")
         ran = _last_ran(h, f)
         if ran is None or (now - ran).total_seconds() > we:
             mark(f, "not_run_within_we")
+    total = round(costs.total(tests), 3)
     block = {"seconds": bcfg["seconds"], "failure_window_s": wf, "execution_window_s": we,
-             "selected_s": selected_s, "selected_files": len(tests)}
-    if selected_s <= bcfg["seconds"]:
-        planned, left_out, order_seed = tests, [], None
-        block.update({"binding": False, "planned_s": selected_s})
+             "selected_s": selected_s, "selected_files": len(selected)}
+    if pool:
+        block.update({"candidates_s": total, "candidate_files": len(tests)})
+    if total <= bcfg["seconds"]:
+        planned, left_out = tests, []
+        block.update({"binding": False, "planned_s": total})
     else:
-        must = sorted(why)
-        used = sum(secs.get(f, 0.0) for f in must)
         order_seed = str(p.get("change_set") or p.get("commit") or "")
-        planned, left_out = list(must), []
-        for f in _order([f for f in tests if f not in why], order_seed):
-            c = secs.get(f, 0.0)
-            if used + c <= bcfg["seconds"]:
-                planned.append(f)
-                used += c
-            else:
-                left_out.append(f)
-        planned, left_out = sorted(planned), sorted(left_out)
+        must = {f for f, rs in why.items() if set(rs) & set(WHATEVER_IT_COSTS)}
+        chosen, used = set(must), costs.total(must)
+        classes = [{f for f, rs in why.items() if set(rs) & set(keys)} for keys in FIRST_IN_BUDGET]
+        for cls in classes + [set(selected), set(tests)]:
+            for f in _order(sorted(cls - chosen), order_seed):
+                if used + costs(f) <= bcfg["seconds"]:
+                    chosen.add(f)
+                    used += costs(f)
+        if not chosen:
+            f = min(tests, key=lambda x: (costs(x), x))
+            chosen, used = {f}, costs(f)
+        planned, left_out = sorted(chosen), sorted(here - chosen)
         block.update({"binding": True, "planned_s": round(used, 3),
                       "order": "shuffled by the change set (Elbaum 2014 p. 6; ADDENDUM 34 marks it)",
                       "order_seed": order_seed})
-    ratio = _wall_per_test_second(events, secs)
-    block.update({"always_s": round(sum(secs.get(f, 0.0) for f in why), 3),
+    ratio = _wall_per_test_second(events, costs.known)
+    out = set(left_out)
+    block.update({"always_s": round(costs.total(why), 3),
                   "always": {f: why[f] for f in sorted(why)}, "planned_files": len(planned),
-                  "left_out": left_out, "left_out_s": round(sum(secs.get(f, 0.0) for f in left_out), 3),
+                  "left_out": left_out, "left_out_s": round(costs.total(left_out), 3),
+                  "always_left_out": sorted(f for f in why if f in out),
                   "wall_per_test_s": ratio,
                   "predicted_wall_s": round(block["planned_s"] * ratio, 1) if ratio else None})
     p["tests"] = planned
@@ -402,7 +478,10 @@ def escapes(events: list, scheduled: dict) -> list:
         if e.get("event_type") != _EVENT_GATE_RUN or p.get("call_site") not in CHANGE_CALL_SITES:
             continue
         b = p.get("budget")
-        if not isinstance(b, dict) or not b.get("left_out"):
+        # SEL-293 (AD-034-R58 as amended): a gate that said it could not judge its change is charged with any file it
+        # did not run, listed as left out or not.
+        owed = bool(p.get("owed")) and p.get("tier") != "full"
+        if not isinstance(b, dict) or not (b.get("left_out") or owed):
             continue
         landing = next((j for j in landed_after.get(p.get("branch"), []) if j > i), None)
         if landing is None:
@@ -413,7 +492,8 @@ def escapes(events: list, scheduled: dict) -> list:
         for f in failed:
             if any(r.get("tier") == "full" or f in (r.get("tests") or []) for r in later):
                 continue
-            if f in b["left_out"] and (f, p.get("branch")) not in seen:
+            missed = f in (b.get("left_out") or []) or (owed and f not in (p.get("tests") or []))
+            if missed and (f, p.get("branch")) not in seen:
                 seen.add((f, p.get("branch")))
                 out.append({"test": f, "task_id": p.get("task_id"), "branch": p.get("branch"),
                             "change_set": p.get("change_set"), "budgeted_gate": e.get("event_id"),
