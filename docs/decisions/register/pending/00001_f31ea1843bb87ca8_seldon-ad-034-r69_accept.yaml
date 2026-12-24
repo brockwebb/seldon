@@ -1,0 +1,36 @@
+event: accept
+id: seldon:AD-034-R69
+date: '2026-12-23'
+decided_by: cc:57fe2c2c
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_49_an_expired_sign_in_after_a_sleep_is_an_interruption.md
+- docs/evidence/expired_sign_in/before.md
+- docs/evidence/expired_sign_in/replay.md
+reason: 'SEL-286 answers factory filing a4a4b3e1: CTAI-134 slept 40 min, woke to a 401 expired token and finished session_failed, 60 edited files left for a person; replay over 2,569 kept sessions changes that one finish and no other'
+kind: decision
+status: accepted
+statement: A session whose stream ends on the CLI's own authentication failure with HTTP status 401 is `interrupted`, as AD-034-R21 means it, when it had made at least one real model turn and the host's power log shows a sleep between its last real model turn and that 401
+source:
+  path: docs/design/AD-034_ADDENDUM_49_an_expired_sign_in_after_a_sleep_is_an_interruption.md
+  lines:
+  - 50
+  - 53
+  sha256: 7ba00ad497e1fcc3e7e491f75726c19e63996c629e61b92ecb59bd9c696d1144
+  text: |
+    - <a id="AD-034-R69"></a>**AD-034-R69. A session whose stream ends on the CLI's own authentication failure with HTTP status 401 is `interrupted`, as AD-034-R21 means it, when it had made at least one real model turn and the host's power log shows a sleep between its last real model turn and that 401.**
+      The evidence is `sign_in_refused`, beside `host_slept`. The 401 alone does not decide: with no sleep on record, or a
+      power log that cannot be read, the finish is what it was and `interruption.undecided` says what was seen. A 401
+      before any real model turn is never an interruption. R21's exclusions and R22's limit of two apply unchanged.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_49_an_expired_sign_in_after_a_sleep_is_an_interruption.md
+  anchor: AD-034-R69
+consumer:
+- cc_tasks/2026-12-23_SEL-286_filing_a4a4b3e1_is_answered_a_session_cut_off_by_sleep_that_wakes_to_an_expired_sign_in_resumes.md
+- seldon/core/interruption.py
+- seldon/core/finish_rule.py
+- tests/test_an_expired_sign_in_after_a_sleep_resumes.py
+written_by: seldon decision 0.1.0
+provisional_id: f31ea1843bb87ca82269d3e18845919e2d7369005553da3760756471df8bb542
