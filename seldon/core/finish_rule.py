@@ -22,7 +22,8 @@ The cascade, in its order (the first that holds decides):
    ADDENDUM 29). Not when the interruption reading excludes the session (a station stopped it, or its Stop gate let it
    go): then the cascade goes on as before;
 6. the Stop gate did not pass or the exit was not 0, and the session was cut off by its transport: `interrupted`,
-   or `interrupted_thrice` once two redrives came before it (SEL-040, AD-034-R21, R22);
+   or `interrupted_thrice` once two redrives came before it (SEL-040, AD-034-R21, R22). SEL-286 (AD-034-R69): so is a
+   session that had worked, whose host slept and which woke to a 401 on its sign-in; the interruption reading decides;
 7. the Stop gate did not pass: `stop_gate_unpassed` (FRICTION-002 Part C);
 8. the exit was not 0, the RESULT is not committed, or the task is neither `in_progress` nor `completed`:
    `session_failed` (DN-006 decision 4, AD-034-R6);

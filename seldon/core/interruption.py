@@ -33,7 +33,16 @@ no dispatcher stop) is ambiguous: the operating system, an out-of-memory kill an
 ``host_slept`` beside it, it is classed ``interrupted``; without, the dispatcher cannot tell, and the finish is
 recorded as it always was (blocked for a person) with the ambiguity named in ``interruption.undecided``.
 
-SEL-252 (AD-038 ADDENDUM 29) adds a fourth cut-off this module does not read itself: the account's usage limit
+SEL-286 (AD-034-R69, ADDENDUM 49) adds a reading that is not decisive alone. ``sign_in_refused``: the stream ends on
+the CLI's own synthetic authentication failure with HTTP status 401. critical-thinking-ai CTAI-134 (2026-12-22) slept
+40 minutes after its last model turn and woke with an access token that had expired; the API answered, so nothing above
+matched. It is an interruption only when the session had made a real model turn and the host's power log shows a Sleep
+between that turn and the 401. Without the sleep, or with a power log that cannot be read, the finish stays as it was
+and ``undecided`` says what was seen. A sign-in that is really gone is not probed for: its relaunch ends on the 401
+before any model turn, which is not an interruption, and blocks for a person. A failure the CLI reports with no status
+("this login ... cannot be renewed", hazbrief HB-165) is never this reading.
+
+SEL-252 (AD-038 ADDENDUM 29) adds another cut-off this module does not read itself: the account's usage limit
 refusing the next turn of a session that had worked (`usage_limit.classify_after_work`). The finish rule marks this
 reading `interrupted` with the evidence ``usage_limit`` (`finish_rule.classify_finish` 5b), so it is resumed here like
 a transport cut-off, under the same exclusions below and the same count (AD-034-R22).
@@ -89,6 +98,13 @@ DEFAULTS = {
 
 #: The power-log lines that mean the host went to sleep (`pmset -g log`'s event column).
 _SLEEP_RE = re.compile(r"^(?P<ts>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{4}) +Sleep +\t?(?P<what>.*)$")
+
+#: SEL-286 (AD-034-R69): the evidence name of a stream that ends on a 401, and the CLI's own marks of one (CLI
+#: 2.1.354: `error` and `api_error_status` on its synthetic assistant record). The CLI's words are not matched, so a
+#: reworded message still reads.
+SIGN_IN_REFUSED = "sign_in_refused"
+_AUTH_ERROR = "authentication_failed"
+_AUTH_STATUS = 401
 
 #: Statuses that say the API answered and refused the request itself: not a transport failure.
 _CLIENT_ERRORS_TRANSIENT = (408, 429)
@@ -149,10 +165,22 @@ def _text_of(obj: dict) -> str:
     return " ".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and p.get("type") == "text")
 
 
+def _sign_in_refused(tail: list) -> dict | None:
+    """The CLI's synthetic 401 a stream ends on, `{at, status, text}`, or None. Its `result` record may follow it; a
+    later turn or tool result means the session went on, so the 401 was not its end."""
+    last = next((o for o in reversed(tail) if o.get("type") in ("assistant", "user")), None)
+    if last is None or (last.get("message") or {}).get("model") != "<synthetic>":
+        return None
+    if last.get("error") != _AUTH_ERROR or last.get("api_error_status") != _AUTH_STATUS:
+        return None
+    return {"at": last.get("timestamp"), "status": _AUTH_STATUS, "text": _text_of(last)[:300]}
+
+
 def read_tail(lines: list, settings: dict) -> dict:
     """What the session's own stream says about how it ended. `lines` are the session's log lines (one segment).
 
-    Returns ``{last_model_at, transport_error, retries, retries_exhausted, result_record, synthetic_text}``:
+    Returns ``{last_model_at, transport_error, retries, retries_exhausted, sign_in_refused, result_record,
+    synthetic_text}``:
     ``last_model_at`` is the timestamp of the last record the API produced (an assistant record not marked
     ``<synthetic>``); a tool result after it is local work and does not move it. Everything else is read from the
     records after that assistant record.
@@ -182,7 +210,8 @@ def read_tail(lines: list, settings: dict) -> dict:
                      and not client_refusal)
     return {"last_model_at": last_model_at, "transport_error": transport,
             "retries": [{k: r.get(k) for k in ("attempt", "max_retries", "error_status", "error")} for r in retries],
-            "retries_exhausted": exhausted, "result_record": any(o.get("type") == "result" for o in recs),
+            "retries_exhausted": exhausted, "sign_in_refused": _sign_in_refused(tail),
+            "result_record": any(o.get("type") == "result" for o in recs),
             "synthetic_text": synthetic[-1][:300] if synthetic else None}
 
 
@@ -216,7 +245,8 @@ def host_sleeps(settings: dict, start: datetime | None, end: datetime, run=subpr
 
 def classify(*, lines: list, exit_code, result_committed: bool, gate: dict, stopped: list, settings: dict,
              ended_at: datetime | None = None, sleeps=None) -> dict:
-    """Was this session interrupted by its transport? ``{interrupted, evidence, undecided, tail, host}``.
+    """Was this session cut off by its transport or its host's sleep? Returns ``{interrupted, evidence, undecided,
+    tail, host, excluded}``.
 
     Args:
         lines: The session's log segment.
@@ -236,6 +266,10 @@ def classify(*, lines: list, exit_code, result_committed: bool, gate: dict, stop
         out["evidence"].append("transport_error")
     if tail["retries_exhausted"]:
         out["evidence"].append("retries_exhausted")
+    decisive = bool(out["evidence"])
+    refused = tail["sign_in_refused"]
+    if refused:
+        out["evidence"].append(SIGN_IN_REFUSED)
     if result_committed:
         out["excluded"] = "result_committed"
     elif stopped:
@@ -246,8 +280,11 @@ def classify(*, lines: list, exit_code, result_committed: bool, gate: dict, stop
         return out
     killed = isinstance(exit_code, int) and exit_code < 0 and not tail["result_record"]
     end = ended_at or datetime.now(timezone.utc)
-    if out["evidence"] or killed:
-        start = _parse_ts(tail["last_model_at"])
+    start = _parse_ts(tail["last_model_at"])
+    if refused and not decisive and not killed:
+        # SEL-286: only a sleep before the 401 can explain it; one after it (the lid closed on a stopped session) not.
+        end = _parse_ts(refused["at"]) or end
+    if decisive or killed or (refused and start):
         host = (sleeps or (lambda s, e: host_sleeps(settings, s, e)))(start, end)
         out["host"] = host
         if host.get("sleeps"):
@@ -259,8 +296,24 @@ def classify(*, lines: list, exit_code, result_committed: bool, gate: dict, stop
             out["undecided"] = (f"the session was killed (exit {exit_code}) with no result record and no dispatcher "
                                 f"stop, and the host log shows no sleep: an operating-system kill, an out-of-memory "
                                 f"kill and an operator's kill look alike, so it is blocked for a person as before")
-    out["interrupted"] = bool({"transport_error", "retries_exhausted", "killed_no_result"} & set(out["evidence"]))
+    slept_to_401 = bool(refused and start and "host_slept" in out["evidence"])
+    if refused and not decisive and not slept_to_401 and not out["undecided"]:
+        out["undecided"] = _sign_in_undecided(start, out["host"])
+    out["interrupted"] = decisive or slept_to_401 or "killed_no_result" in out["evidence"]
     return out
+
+
+def _sign_in_undecided(start: datetime | None, host: dict | None) -> str:
+    """Why a stream that ends on a 401 is not read as an interruption (AD-034-R69), for the finish and the person."""
+    seen = "the API refused the session's sign-in (401)"
+    if start is None:
+        return f"{seen} before any model turn: the sign-in may be gone, so it is blocked for a person"
+    if not (host or {}).get("read"):
+        return (f"{seen} after it had worked, and the host's power log could not be read "
+                f"({(host or {}).get('error')}): a sleep that outlasted the token and a sign-in that is gone look "
+                f"alike, so it is blocked for a person")
+    return (f"{seen} after it had worked, and the host's power log shows no sleep before it: nothing explains the "
+            f"refusal but the sign-in itself, so it is blocked for a person")
 
 
 def worth_recording(reading: dict) -> bool:
@@ -357,10 +410,20 @@ RESUME_CLAUSE = (
 #: `usage_limit.USAGE_LIMIT` (pinned in the tests; this module does not import it at load).
 CAUSE_USAGE_LIMIT = "the account's usage limit refused its next turn"
 CAUSE_TRANSPORT = "its transport failed"
+#: SEL-286: the 401 names the cause only when nothing decisive stands beside it.
+CAUSE_SIGN_IN = "the host slept, and when it woke the API refused the sign-in the session held (401)"
+
+
+def _cause(evidence: list) -> str:
+    if "usage_limit" in evidence:
+        return CAUSE_USAGE_LIMIT
+    if SIGN_IN_REFUSED in evidence and not {"transport_error", "retries_exhausted"} & set(evidence):
+        return CAUSE_SIGN_IN
+    return CAUSE_TRANSPORT
 
 
 def resume_clause(plan: dict) -> str:
-    cause = CAUSE_USAGE_LIMIT if "usage_limit" in (plan.get("evidence") or []) else CAUSE_TRANSPORT
+    cause = _cause(plan.get("evidence") or [])
     return RESUME_CLAUSE.format(**{**plan, "cause": cause, "evidence": ", ".join(plan["evidence"]) or "unrecorded",
                                    "last_commit": (plan["last_commit"] or "none")[:12],
                                    "last_subject": plan["last_subject"] or ""})

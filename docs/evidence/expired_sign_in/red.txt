@@ -1,0 +1,57 @@
+Red first: tests/test_an_expired_sign_in_after_a_sleep_resumes.py on the unchanged seldon/ (HEAD aab37aa6).
+The 3 that pass are the streams that do not end on the 401, which must stay as they were.
+
+.FEFF.FFFFFF.FE                                                          [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_a_sign_in_that_is_really_gone_blocks_after_one_relaunch _
+E   AssertionError: {'base': '6a8d9a64e1e4f0556bbcabcf1fec1498974692f5', 'branch': 'worktree-a', 'checks_unrunnable': [], 'child_session_id': '7e6008c2-20b3-43ce-9d63-dcac188d4e2c', ...}
+    assert 'session_failed' == 'interrupted'
+      
+      - interrupted
+      + session_failed
+________ ERROR at setup of test_it_resumes_in_its_kept_tree_and_merges _________
+E   AssertionError: {'base': '11f3759804b8d4305236edee4e304fa37bebf67c', 'branch': 'worktree-a', 'checks_unrunnable': [], 'child_session_id': 'ad0aee80-128a-49a1-a24e-5a2c90e3acff', ...}
+    assert 'session_failed' == 'interrupted'
+      
+      - interrupted
+      + session_failed
+=================================== FAILURES ===================================
+E   AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:146: AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+E   TypeError: argument of type 'NoneType' is not iterable
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:105: TypeError: argument of type 'NoneType' is not iterable
+E   AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:146: AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+E   AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:146: AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+E   TypeError: argument of type 'NoneType' is not iterable
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:94: TypeError: argument of type 'NoneType' is not iterable
+E   AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:146: AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+E   AssertionError: {'evidence': [], 'excluded': None, 'host': None, 'interrupted': False, ...}
+    assert False is True
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:73: AssertionError: {'evidence': [], 'excluded': None, 'host': None, 'interrupted': False, ...}
+E   TypeError: argument of type 'NoneType' is not iterable
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:94: TypeError: argument of type 'NoneType' is not iterable
+E   AssertionError: assert 'session_failed' == 'interrupted_thrice'
+      
+      - interrupted_thrice
+      + session_failed
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:86: AssertionError: assert 'session_failed' == 'interrupted_thrice'
+E   AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+tests/test_an_expired_sign_in_after_a_sleep_resumes.py:150: AttributeError: module 'seldon.core.interruption' has no attribute 'SIGN_IN_REFUSED'
+=========================== short test summary info ============================
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_exclusions_hold[result]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_a_401_before_any_model_turn_is_a_sign_in_that_is_gone
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_exclusions_hold[gate_ceiling]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_exclusions_hold[gate_no_progress]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_a_401_without_a_sleep_on_record_stays_failed_and_says_what_was_seen[power_log_unreadable]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_exclusions_hold[station_stop]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_ctai134s_tail_after_a_sleep_is_interrupted
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_a_401_without_a_sleep_on_record_stays_failed_and_says_what_was_seen[no_sleep]
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_third_such_cut_waits_for_a_person
+FAILED tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_the_resumed_session_is_told_the_true_cause
+ERROR tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_a_sign_in_that_is_really_gone_blocks_after_one_relaunch
+ERROR tests/test_an_expired_sign_in_after_a_sleep_resumes.py::test_it_resumes_in_its_kept_tree_and_merges
+10 failed, 3 passed, 2 errors in 16.44s
+EXIT=1
