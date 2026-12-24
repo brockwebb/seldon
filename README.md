@@ -40,7 +40,7 @@ Some tests need a checkout or an install beside this one:
 
 | Needs | Test files | Without it |
 |---|---|---|
-| squiddy installed in this environment | `test_pa002_release_resolve.py` | fails; `SELDON_TESTS_ALLOW_NO_SQUIDDY=1` excuses it on purpose (`tests/squiddy_premise.py`) |
+| squiddy installed in this environment | `test_pa002_release_resolve.py`, `test_a_receipt_that_passed_on_a_release_passes_on_it_again.py` | fails; `SELDON_TESTS_ALLOW_NO_SQUIDDY=1` excuses it on purpose (`tests/squiddy_premise.py`) |
 | a squiddy new enough for its module | `test_sel038_journals_and_held_releases.py`, `test_sel043_release_rows.py` | the dependent tests skip (`importorskip`) |
 | `../squiddy` with its `.venv` (the kit's `squiddy_command`) | `test_sel019_project_new.py` | its real-kit test skips |
 | `../factory` | `test_sel052_prior_art_reach.py` | its live-portfolio test skips |

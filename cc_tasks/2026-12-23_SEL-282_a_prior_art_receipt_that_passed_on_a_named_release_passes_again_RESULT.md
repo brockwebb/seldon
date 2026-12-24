@@ -7,7 +7,7 @@ Recall used: seldon:AD-036-R2, seldon:AD-036-R7, seldon:2026-12-01_SEL-082_ad034
 
 **Failure class:** id_not_returned | seen before: first | cause: squiddy `b60a3829` (SQ-240, 2026-12-20) added `page` and `paragraph` to its default segment rule, which `search` reads when it runs and no release records, so an unchanged release returned other rows (record: docs/evidence/receipts_on_a_named_release/before.md) | change: removes the cause in seldon's check; the search itself is squiddy's, filed as fb2498b3 | sfv: unclassed
 
-**Addenda read:** none exist. **Model calls from code:** zero. **Network:** none.
+**Addenda read:** ADDENDUM 01 (this landing; none existed at the first launch). **Model calls from code:** zero. **Network:** none.
 **Not done, per the launch instructions:** merge, push, `seldon cc complete`.
 
 ## What was found
@@ -64,3 +64,18 @@ returned by a real search of that release.
 ## What to watch
 
 An `id_not_returned` that names `KIT_BLOCK_KINDS` means squiddy's default moved again. A family that passes should keep exiting 0.
+
+## Landed (ADDENDUM 01)
+
+The first launch's merge gate went red on one test: the new test file needs squiddy and the README's table did not name it.
+
+- **README line.** `test_a_receipt_that_passed_on_a_release_passes_on_it_again.py` is now in the row "squiddy installed in this
+  environment", beside `test_pa002_release_resolve.py`. The row's third column is true of it: `require` fails without squiddy, and
+  skips only when `SELDON_TESTS_ALLOW_NO_SQUIDDY=1`.
+- **Departure from Touches.** `README.md` is not in the task's Touches; the addendum asks for it.
+- **Conflicts: none.** The work was not on main (`git cherry` gave `+` for all ten commits). All ten were picked in order from
+  `worktree-mossy-splashing-hippo`; the ledgers merged by themselves.
+- **AD-036 ADDENDUM 33 keeps its number.** Nothing on main has taken it, so the note was not verified again.
+- **Tests.** `tests/test_sel071_part_b.py`, the new test file and `tests/test_prior_art.py`: 58 passed, 0 failed.
+
+**Failure class:** test:seldon:tests/test_sel071_part_b.py | seen before: 1 (seldon:SEL-282) | cause: a new test file that needs squiddy was not added to the README's table, and its session did not run the test that compares them (record: logs/dispatch/2026-12-23_SEL-282_a_prior_art_receipt_that_passed_on_a_named_release_passes_again.gate.log:112) | change: removes the cause | sfv: none (an omitted document line)
