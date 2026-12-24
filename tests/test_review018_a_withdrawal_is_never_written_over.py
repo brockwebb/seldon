@@ -18,7 +18,7 @@ from seldon.commands.dispatch import dispatch_group
 from seldon.core import artifacts as A
 from seldon.core import dispatch as D
 from seldon.core import redrive as RD
-from seldon.core.events import append_event, make_event, read_events
+from seldon.core.events import append_event, last_state, make_event, read_events
 from tests.dispatch_scaffold import NEO4J_DB, git, run_cli
 from tests.test_a_serial_pass_blocks_a_claim_whose_supervisor_is_gone import _payloads, _state, dc  # noqa: F401
 from tests.test_no_gate_runs_under_the_filing_lock import Case, _unpassed
@@ -91,3 +91,19 @@ def test_a_change_the_graph_does_not_show_yet_is_read_from_the_log(tmp_path, neo
     out = S._claim(p, neo4j_driver, NEO4J_DB, dc, None, row, D.load_dispatch_config(p))
     assert not out["ok"] and "withdrawn" in out["error"], out
     assert len(read_events(p)) == n, "a refused claim wrote to the log"
+
+
+def test_every_event_that_sets_a_state_is_read(tmp_path):
+    """The three a rebuild applies: a creation, a transition, and an update that carries `state` (how a repair sets it)."""
+    store = tmp_path / "seldon_events.jsonl"
+    store.write_text("", encoding="utf-8")
+    assert last_state(store, "t-1") is None
+    for kind, payload, now in (
+            ("artifact_created", {"artifact_id": "t-1", "to_state": "proposed"}, "proposed"),
+            ("artifact_state_changed", {"artifact_id": "t-1", "to_state": "accepted"}, "accepted"),
+            ("artifact_state_changed", {"artifact_id": "t-2", "to_state": "completed", "why": "t-1"}, "accepted"),
+            ("artifact_updated", {"artifact_id": "t-1", "properties": {"note": "the state is fine"}}, "accepted"),
+            ("artifact_updated", {"artifact_id": "t-1", "properties": {"state": "blocked"}}, "blocked"),
+            ("dispatch_redrive", {"task_id": "t-1", "to_state": "accepted"}, "blocked")):
+        append_event(tmp_path, make_event(kind, "human", "accepted", payload))
+        assert last_state(store, "t-1") == now, kind

@@ -661,12 +661,14 @@ def store_lock(path: Path):
         release()
 
 
-#: The events that set an artifact's state, each with it in `payload.to_state`.
+#: The events that set an artifact's state in `payload.to_state`. An `artifact_updated` sets it too when its
+#: `payload.properties` carry `state` (how a repair of the graph sets one); `seldon rebuild` applies all three.
 STATE_EVENTS = ("artifact_created", "artifact_state_changed")
+UPDATE_EVENT = "artifact_updated"
 
 
 def last_state(store: Path, artifact_id: str) -> Optional[str]:
-    """The state the newest `STATE_EVENTS` line for `artifact_id` in `store` set, or None when the store holds none.
+    """The state the newest line of `store` that sets one for `artifact_id` set, or None when the store holds none.
 
     REVIEW-018 F-01: read while the store's lock is held, so from the end of the file backwards, parsing only lines that
     name the artifact, rather than through `read_events`, which parses every line."""
@@ -683,15 +685,19 @@ def last_state(store: Path, artifact_id: str) -> Optional[str]:
                 stop = log.find(b"\n", at)
                 line = log[start:stop if stop >= 0 else len(log)]
                 end = start
-                if not any(kind.encode() in line for kind in STATE_EVENTS):
+                if not any(kind.encode() in line for kind in (*STATE_EVENTS, UPDATE_EVENT)):
                     continue
                 try:
                     event = json.loads(line)
                 except ValueError:                          # `read_events` skips and reports a malformed line
                     continue
                 payload = event.get("payload") or {}
-                if event.get("event_type") in STATE_EVENTS and payload.get("artifact_id") == artifact_id:
+                if payload.get("artifact_id") != artifact_id:
+                    continue
+                if event.get("event_type") in STATE_EVENTS:
                     return payload.get("to_state")
+                if event.get("event_type") == UPDATE_EVENT and "state" in (payload.get("properties") or {}):
+                    return payload["properties"]["state"]
     return None
 
 

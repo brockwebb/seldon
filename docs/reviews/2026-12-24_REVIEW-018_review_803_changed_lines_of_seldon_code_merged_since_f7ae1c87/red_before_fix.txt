@@ -9,3 +9,7 @@ FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_w
 FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_a_task_withdrawn_after_the_claims_last_read_is_not_launched[serial]
 FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_kept_work_withdrawn_after_the_regates_last_read_is_not_merged
 5 failed in 34.46s
+
+The case the full suite found (tests/test_no_write_defaults_to_human.py::test_a_redrive_with_no_actor_stamps_the_sessions_actor), on this task's first fix (7d947d69):
+FAILED tests/test_review018_a_withdrawal_is_never_written_over.py::test_every_event_that_sets_a_state_is_read
+E   AssertionError: artifact_updated
