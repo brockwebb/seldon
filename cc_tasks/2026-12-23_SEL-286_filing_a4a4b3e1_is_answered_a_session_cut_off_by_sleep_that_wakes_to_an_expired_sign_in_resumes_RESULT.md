@@ -16,6 +16,9 @@ Recall used: seldon:2026-12-14_SEL-252_filing_bfd97bf0_is_answered_a_session_the
 **Addenda read:** none exist. **Model calls from code:** zero. **Network:** none.
 **Not done, per the launch instructions:** merge, push, `seldon cc complete`.
 
+Returned to factory as FAC-577 (`a7035f1b`), completed at filing because there is nothing to build. The filing closes
+when this task merges.
+
 ## The rule (AD-034-R69, AD-034 ADDENDUM 49)
 
 It is the task's recommended rule, kept. A finish is `interrupted` when all three hold:
