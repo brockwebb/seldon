@@ -36,7 +36,8 @@ def test_the_record_opts_seldon_in_with_the_baseline_the_status_command_printed(
     config = _config()
     assert config["dispatch"]["max_parallel"] == 2
     readings = qc.parallel_readings(qc.parallel_records(REPO, config))
-    (mine,) = [r for r in readings["seldon"] if r["id"] == RECORD]
+    # In seldon the project's register and seldon's own are one, so `parallel_records` lists each record twice.
+    mine = next(r for r in readings["seldon"] if r["id"] == RECORD)
     assert mine["problem"] is None
     assert mine["baseline"] == qc.parse_baseline_words(STATUS.read_text(encoding="utf-8"))
     # The record is enough by itself: the earlier opt-in and return are not what lets seldon run two.
