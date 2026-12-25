@@ -1,0 +1,11 @@
+# DIAG-015 acceptance checks, run 2026-12-25T21:04:11Z on commit 3482d0b9
+## check 1: sh -c "ls cc_tasks/*DIAG-015_*_RESULT.md"
+cc_tasks/2026-12-25_DIAG-015_why_the_failure_class_kind_refused_database_unavailable_recurs_diagnosed_read_only_RESULT.md
+exit 0
+## check 2: changed paths
+exit 0
+## check 3: verify-diag
+verify-diag /Users/brock/GitHub/seldon/.claude/worktrees/structured-questing-popcorn/cc_tasks/2026-12-25_DIAG-015_why_the_failure_class_kind_refused_database_unavailable_recurs_diagnosed_read_only_RESULT.md: 0 new task(s): OK
+  seldon: cc_tasks/2026-12-25_SEL-302_a_dispatched_session_stops_only_what_it_started_so_one_pkill_no_longer_takes_down_the_machine.md (filed by another session: not counted)
+spec-edits /Users/brock/GitHub/seldon/.claude/worktrees/structured-questing-popcorn against main: 1 cc_tasks/ file(s) changed: OK
+exit 0
