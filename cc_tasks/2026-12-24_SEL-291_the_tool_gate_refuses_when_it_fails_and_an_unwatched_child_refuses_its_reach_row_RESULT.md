@@ -57,7 +57,7 @@ Two notes on other repositories, from the same scan (nothing there was changed o
 ## What a failure after both checks does today (unchanged)
 
 It still lets the call through. With the event store unreadable, an ordinary call made `tool-gate` exit 1 with no refusal. The
-same holds for the later steps: reading the store, the check on the task's own spec, and recording a halt. In those cases a
+same holds, by reading the code and not by a run, for the later steps: the check on the task's own spec, and recording a halt. In those cases a
 hard stop is not delivered at the tool, and the dispatcher ending the session is the backstop. For the spec check the backstop
 is the merge's `spec_modified` refusal.
 
