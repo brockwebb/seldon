@@ -1,3 +1,4 @@
+seq: 681
 event: accept
 id: seldon:AD-037-R38
 date: '2026-12-25'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_a_session_is_told_of_a_part_it_did_not_record.py
 written_by: seldon decision 0.1.0
 provisional_id: be6090700c77390f6f44d6d4b364160f89aacf6c95d2a2c009d93d467a0c5636
+prev_hash: b69401177f3a64f79017661886ff591c0870a0a46823cf7cec83d02db4c23c3c
+record_hash: 773de5076355ee26a78efa7754d42339f2e096f24fcee19c4e1fbc7aeeee4912
