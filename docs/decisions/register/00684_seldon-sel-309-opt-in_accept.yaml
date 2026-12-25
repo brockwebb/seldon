@@ -1,3 +1,4 @@
+seq: 684
 event: accept
 id: seldon:SEL-309-OPT-IN
 date: '2026-12-25'
@@ -27,3 +28,5 @@ consumer:
 - seldon.yaml
 written_by: seldon decision 0.1.0
 provisional_id: e4b95566f3e694afd2de8a84a283e9a5154ed59443ee316b67dbc508a224fb1d
+prev_hash: 2ce616784e71f9c68c13d599dc48989eab448cf896fb583cf829bdc3ed34ce07
+record_hash: 68c911dba6e82b5db4cf2ae7a4f98e56d8ada75037ff41befd78538707b1a46b
