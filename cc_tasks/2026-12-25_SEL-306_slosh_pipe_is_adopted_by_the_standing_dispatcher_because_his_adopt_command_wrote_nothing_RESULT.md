@@ -14,10 +14,10 @@ Recall used: seldon:AD-034-R67, seldon:2026-12-13_SEL-248_seldon_go_and_adoption
 - **No task has launched yet.** The first pass chose `a687bec6` and then waited, because this session may write in
   slosh-pipe. `seldon dispatch status` reads it ELIGIBLE. The launch ADDENDUM 01 asks to be quoted can only come after
   this session ends, so it is not quoted.
-- **The chain will stop after its first task unless `8334b38d` is filed again.** Its Touches header has words in
-  brackets, `sims/output/ (ignored by git)`, which the dispatcher cannot read as a path. A registered header is not
-  edited, and the task is the Desktop thread's, so the defect and the corrected line are filed in slosh-pipe as
-  `b98322c8`, for that thread.
+- **The chain's second task could not have launched, and has since been filed again.** `8334b38d` had words in brackets in
+  its Touches header, `sims/output/ (ignored by git)`, which the dispatcher cannot read as a path. This session filed the
+  defect and the corrected line in slosh-pipe (`b98322c8`). By 18:47Z the pass read a new chain: `a687bec6`, `62600a84`,
+  `7e137228`, `5d122e2a`. The dispatcher's own reader finds the three new headers clean.
 - **slosh-pipe's main is red on two tests, and the adoption did not cause it.** One passes or fails by rounding; the other lacks four
   display values. They are Issues `19bd78f8` and `b72a1823`, and the first task (`a687bec6`) has an addendum with both
   causes, because its own acceptance needs a green suite.
