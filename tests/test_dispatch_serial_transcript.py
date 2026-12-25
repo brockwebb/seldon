@@ -163,6 +163,10 @@ planted control reads unequal).
 **Erratum, SEL-287 (AD-038 ADDENDUM 32, 2026-12-24).** Every `dispatch_finished` carries `addenda_not_given`, empty in both
 finishes here. Re-recorded on the SEL-287 code with an absolute `PYTHONPATH`; it equals the pre-change fixture once exactly
 those two keys are removed (`docs/evidence/late_addenda/transcript_check.py`, `True`; its planted control reads unequal).
+
+**Erratum, SEL-295 (AD-034 ADDENDUM 52, 2026-12-24).** Each launch is followed by a line naming the class that put the task
+where it is, `  order: first_filed` for both launches here. Re-recorded on the SEL-295 code; `diff` against the pre-change
+fixture shows exactly those two added lines.
 """
 from __future__ import annotations
 

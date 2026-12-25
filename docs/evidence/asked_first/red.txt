@@ -1,0 +1,15 @@
+SEL-295 Part B, tests/test_an_order_written_during_a_pass_is_kept.py on the code before the change
+(main 236adb40 and this branch's tests), 2026-12-24. The summary as pytest printed it:
+
+FAILED ...::test_a_slot_the_new_order_frees_is_filled_beside_what_launched
+FAILED ...::test_a_check_in_put_behind_another_task_is_not_launched_and_the_pass_goes_on
+FAILED ...::test_the_task_put_first_is_launched_by_the_same_pass[serial]
+FAILED ...::test_a_pass_with_nothing_else_to_launch_ends[parallel]
+FAILED ...::test_a_pass_with_nothing_else_to_launch_ends[serial]
+FAILED ...::test_a_build_beside_a_check_in_keeps_the_new_order_too
+FAILED ...::test_the_task_put_first_is_launched_by_the_same_pass[parallel]
+FAILED ...::test_the_lanes_look_does_not_say_it_launched_what_it_held
+8 failed, 1 passed in 115.90s
+
+Each failed because the task put behind another was launched. The one that passed is the control: a `writes` edge orders
+nothing (AD-034-R48), so it holds nothing before or after the change.

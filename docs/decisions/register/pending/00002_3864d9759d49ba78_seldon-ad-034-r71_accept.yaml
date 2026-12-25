@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-034-R71
+date: '2026-12-24'
+decided_by: cc:52a5aa2a
+operator_stated: false
+receipts:
+- docs/evidence/asked_first/replay.md
+reason: 'SEL-295: CTAI-151 launched 2026-12-24T15:07:21Z though a precedes edge of 15:04:13Z put CTAI-154 before it; the claim read the state and not the predecessors'
+kind: decision
+status: accepted
+statement: An order written during a pass is kept by that pass. The claim reads the chosen task's unfinished predecessors again, by c2's own rule. If one has appeared, the pass does not claim the task, says so in one line, and evaluates the queue again in the same pass. The serial pass, the build launched beside a check-in and the parallel pass all do this; the lane's look makes the same check and looks again at its next tick.
+source:
+  path: docs/design/AD-034_ADDENDUM_52_work_he_asked_for_launches_before_work_the_factory_files_for_itself.md
+  lines:
+  - 52
+  - 52
+  sha256: 070754e3b83c5b7c9c2e806e33a8dde307354e0fbdcf991b09baec6cbe86cb99
+  text: '- <a id="AD-034-R71"></a>**AD-034-R71. An order written during a pass is kept by that pass.** The claim reads the chosen task''s unfinished predecessors again, by c2''s own rule. If one has appeared, the pass does not claim the task, says so in one line, and evaluates the queue again in the same pass. The serial pass, the build launched beside a check-in and the parallel pass all do this; the lane''s look makes the same check and looks again at its next tick.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_52_work_he_asked_for_launches_before_work_the_factory_files_for_itself.md
+  anchor: AD-034-R71
+consumer:
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/commands/dispatch_lane.py
+- tests/test_an_order_written_during_a_pass_is_kept.py
+written_by: seldon decision 0.1.0
+provisional_id: 3864d9759d49ba7857f477c991c98dea6ece2f99acbe74a36b8347151e4531d7

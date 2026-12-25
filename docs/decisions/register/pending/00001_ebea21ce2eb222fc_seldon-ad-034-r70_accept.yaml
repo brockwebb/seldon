@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-034-R70
+date: '2026-12-24'
+decided_by: cc:52a5aa2a
+operator_stated: false
+receipts:
+- docs/evidence/asked_first/replay.md
+reason: 'SEL-295: FAC-595, asked for 2026-12-24, waited 4.2 h; docs/evidence/asked_first/replay.md: factory''s asked 80th percentile 3.2 h to 2.0 h, the rest''s 12.8 h to 13.1 h'
+kind: decision
+status: accepted
+statement: 'Work he asked for launches before work the factory files for itself. The order is: the coordination lane, finished work waiting to land, a fix for a fault that has recurred, work he asked for, everything else; first filed first within each. A task he asked for is one whose author line (`**Authored by:**` or `**Author:**`) opens with a thread he speaks in, as `dispatch.asked_first.authors` names them; the default names a Desktop thread and a Claude app thread. A line that opens with a check-in, a review, a diagnosis, a return, a dispatched session or the tick is never one, whatever it quotes. This class and the recurring-fault class (Amendment 35.1, with factory''s register) are on in every repository, and `false` under either''s key turns it off. No task file sets a priority. `seldon dispatch status`, the pass''s `order:` line and each launch name the class that put a task where it is.'
+source:
+  path: docs/design/AD-034_ADDENDUM_52_work_he_asked_for_launches_before_work_the_factory_files_for_itself.md
+  lines:
+  - 51
+  - 51
+  sha256: 070754e3b83c5b7c9c2e806e33a8dde307354e0fbdcf991b09baec6cbe86cb99
+  text: '- <a id="AD-034-R70"></a>**AD-034-R70. Work he asked for launches before work the factory files for itself.** The order is: the coordination lane, finished work waiting to land, a fix for a fault that has recurred, work he asked for, everything else; first filed first within each. A task he asked for is one whose author line (`**Authored by:**` or `**Author:**`) opens with a thread he speaks in, as `dispatch.asked_first.authors` names them; the default names a Desktop thread and a Claude app thread. A line that opens with a check-in, a review, a diagnosis, a return, a dispatched session or the tick is never one, whatever it quotes. This class and the recurring-fault class (Amendment 35.1, with factory''s register) are on in every repository, and `false` under either''s key turns it off. No task file sets a priority. `seldon dispatch status`, the pass''s `order:` line and each launch name the class that put a task where it is.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_52_work_he_asked_for_launches_before_work_the_factory_files_for_itself.md
+  anchor: AD-034-R70
+consumer:
+- seldon/core/asked_first.py
+- seldon/core/fix_first.py
+- seldon/core/dispatch.py
+- tests/test_work_he_asked_for_launches_first.py
+written_by: seldon decision 0.1.0
+provisional_id: ebea21ce2eb222fc8fa9bd99747201fef54d775fa8e0923c4ada068fd584e446
