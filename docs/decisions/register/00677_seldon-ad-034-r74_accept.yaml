@@ -1,3 +1,4 @@
+seq: 677
 event: accept
 id: seldon:AD-034-R74
 date: '2026-12-25'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_the_map_is_redrawn_only_where_it_is_out_of_date.py
 written_by: seldon decision 0.1.0
 provisional_id: 2ed39df3685b0bd09507794bcb7ba65907dbdd9b9c0e3faf256e8aafde381a6e
+prev_hash: f3853c2fb74be2eb2446c5a3e612709f100e7c9deaec53d5147928e76a1b452c
+record_hash: a38a106d7771c6f8d254b6118c8a042d3e047af628954eb8e62bb0ab95b1226f

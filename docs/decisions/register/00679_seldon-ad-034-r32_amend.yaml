@@ -1,3 +1,4 @@
+seq: 679
 event: amend
 id: seldon:AD-034-R32
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-297 (AD-034 ADDENDUM 54, Amendment 54.2): A table''s age is no cause in `owed`, and neither is a changed recorder. Only another row format voids a row: a row keeps the recorder that made it and is used until its test file is next recorded. A table that is missing, unreadable, off the branch''s history, of another row format or recorded with another `copies` list is a cause as before. In a table with newer rows, a function that did not exist at the last whole drawing selects every test file that ran its module''s import block, even where a newer row names it.'
 written_by: seldon decision 0.1.0
 provisional_id: 60ef762968f6c8549ae45aeca62f427d144b679c07776c04e0dc48f4c1d048ca
+prev_hash: b3b7ecea761da0939e2dc1c1c4bc46b945a734567de7e5e3cc88c950f3661827
+record_hash: e0c6548e43112ac7f414d6381b598177f8413773897287ba1a18add0a1059c87
