@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R44
+date: '2026-12-25'
+decided_by: cc:d9900c1f
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_33_a_dispatched_session_stops_only_what_it_started.md#AD-038-R44-SEL-302
+reason: factory filing ec971277; the 2026-12-04 and 2026-12-25 pkill calls; docs/evidence/guard_signals/replay.md (185 of 193 calls not held to the session's own processes)
+amendment:
+  clause: what a session may signal by name, pattern or search
+  text: 'SEL-302 (AD-038 ADDENDUM 33, Amendment 33.1): The session guard also refuses a Bash or Monitor command that signals processes by name, pattern or search unless the command itself is held to the session''s own processes. It does so with no `deny_paths` configured. Refused: `killall`; `kill` of -1; a `pkill`, or a `kill` fed by `pgrep` or `ps`, that is not so held. Held means `-P`, `-g` or `-F` before any pattern, or `-f` with exactly one pattern that holds the session''s own `TMPDIR` or worktree path. A `kill` of a pid or a group goes through. The refusal prints a line that starts a run in its own group with its pid kept, and the line that stops it.'
+written_by: seldon decision 0.1.0
+provisional_id: ae78e688b7e93bc118b7afeb012e57353967b934d1fbb7f3a50f03f7a33b8fca

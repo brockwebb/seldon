@@ -77,7 +77,10 @@ WORKTREE_CLAUSE = (
     "says: the dispatcher rebases onto main, re-runs the gate if main changed a file this task "
     "changed, merges on green and completes the task. For each Part you finish, run "
     "`seldon dispatch part-complete --part <name>` from here, also when the task has only one: "
-    "a task merged with a Part unrecorded is blocked, not completed. Gitignored files are not in "
+    "a task merged with a Part unrecorded is blocked, not completed. "
+    # SEL-302 (AD-038-R44 as amended by ADDENDUM 33): the way that works, before the guard has to refuse the other.
+    "Stop only what you started: keep each run's pid and `kill` that pid or its group; `pkill`, `killall` and a `kill` "
+    "fed by `pgrep` or `ps` are refused unless held to this session's own processes. Gitignored files are not in "
     "this worktree unless linked; the primary checkout's path is in $" + WT.PRIMARY_CHECKOUT_ENV + "."
 )
 

@@ -837,6 +837,9 @@ def tool_gate_command(project, deny_paths, network_held):
     SEL-115 (AD-038-R44 as amended by ADDENDUM 24): then, with `--network-held`, the Network header. Also decided
     before the store is read; the store is read only to record a refusal against the session's launch.
 
+    SEL-302 (AD-038-R44 as amended by ADDENDUM 33): the guard also refuses a `pkill`, a `killall` or a searched `kill`
+    that is not held to the session's own processes, with or without a `--deny-path`.
+
     SEL-291 (REVIEW-018 F-05): a failure to read the call, or in either of those two checks, refuses it."""
     try:
         hook = _tool_call()
@@ -845,7 +848,7 @@ def tool_gate_command(project, deny_paths, network_held):
         return
     try:
         from seldon.core import controls as CT
-        why = CT.refusal(hook, list(deny_paths))
+        why = CT.refusal(hook, list(deny_paths)) or CT.signal_refusal(hook)
     except Exception as exc:                                         # noqa: BLE001 - said, and the call is refused
         _deny_undecided("the session guard", exc)
         return

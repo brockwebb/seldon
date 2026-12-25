@@ -126,6 +126,13 @@ not a control.
 in `refusal` or `network_refusal` admitted the call it was deciding. `tool-gate` now refuses it, naming the error
 (fail-safe defaults, Saltzer and Schroeder 1975). The input that showed it, a Workflow `scriptPath` in the home of a user
 this machine lacks, is a planted control and has its own reason.
+
+**SEL-302 (AD-038 ADDENDUM 33; factory filing `ec971277`).** On 2026-12-25 a session's `pkill -f <pattern> -u "$USER" -n`
+ended Neo4j, another session and two scheduled jobs: on macOS what follows the pattern is a pattern too.
+
+* `signal_refusal` refuses `pkill`, `killall` and a `kill` fed by `pgrep` or `ps` unless the call is held to the session's
+  own processes, with no `deny_paths` configured, and its refusal prints the line that works.
+* The `signals` control tries it (`signal_controls`), with calls that must go through beside those that must not.
 """
 from __future__ import annotations
 
@@ -134,6 +141,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
@@ -201,7 +209,14 @@ _RECURSIVE_PROGRAMS = ("find", "rg", "fd", "ag", "ack", "tree", "du", "tar", "zi
 _RECURSIVE_FLAGS = {"grep": "rR", "egrep": "rR", "fgrep": "rR", "ls": "R", "cp": "rRa", "scp": "r", "rm": "rR",
                     "chmod": "R", "chown": "R", "chgrp": "R", "diff": "r"}
 #: Words that run the next word as the program (`env FOO=1 grep -r ...`).
-_WRAPPERS = ("env", "sudo", "command", "nice", "time", "nohup", "xargs", "exec")
+_WRAPPERS = ("env", "sudo", "command", "nice", "time", "nohup", "xargs", "exec", "builtin", "timeout", "gtimeout",
+             "caffeinate")
+#: SEL-302: the wrappers' options whose value is the next word, so the value is not read as the program (their manuals).
+_WRAPPER_VALUE_OPTIONS = {"env": ("-u", "-C", "-P"), "sudo": ("-u", "-g", "-C", "-h", "-p"), "nice": ("-n",),
+                          "xargs": ("-n", "-P", "-I", "-L", "-s", "-E", "-R", "-J", "-S", "-d", "-a"), "exec": ("-a",),
+                          "timeout": ("-s", "-k"), "gtimeout": ("-s", "-k"), "caffeinate": ("-t", "-w")}
+#: Operands a wrapper takes before the program: `timeout 30 pkill`.
+_WRAPPER_OPERANDS = {"timeout": 1, "gtimeout": 1}
 #: Characters that make a shell word a glob (POSIX pathname expansion).
 _SHELL_GLOB_CHARS = "*?["
 #: SEL-062 (F-05): the modules whose code enforces the limits the controls try, relative to the `seldon` package.
@@ -366,27 +381,38 @@ _ASSIGNING_BUILTINS = ("printf", "read", "mapfile", "readarray", "getopts")
 _PRINTF_ASSIGN_OPTION = "-v"
 
 
-def _split_commands(command: str) -> list | None:
-    """Each simple command's words of a Bash command line, quoting removed (`shlex`, POSIX mode, so `sec""rets` is
-    `secrets`) and redirection operators dropped; None when it does not parse (an unbalanced quote)."""
+def _split_with_breaks(command: str, comments: bool = True) -> list | None:
+    """`[(break, words)]`: each simple command of a Bash command line and the operator before it ("" for the first).
+    `comments` False keeps a `#` as the character it is, for text whose comments are already gone (`_plain_text`)."""
     lex = shlex.shlex(command, posix=True, punctuation_chars=True)
     lex.whitespace_split = True
+    if not comments:
+        lex.commenters = ""
     try:
         words = list(lex)
     except ValueError:
         return None
-    out, cur = [], []
+    out, cur, before = [], [], ""
     for w in words:
         if w in _COMMAND_BREAKS or (w and all(c in "();<>|&" for c in w)):
             if w in _COMMAND_BREAKS or not all(c in "<>" for c in w):
                 if cur:
-                    out.append(cur)
+                    out.append((before, cur))
+                    before = ""
                 cur = []
+                before += w
             continue
         cur.append(w)
     if cur:
-        out.append(cur)
+        out.append((before, cur))
     return out
+
+
+def _split_commands(command: str) -> list | None:
+    """Each simple command's words of a Bash command line, quoting removed (`shlex`, POSIX mode, so `sec""rets` is
+    `secrets`) and redirection operators dropped; None when it does not parse (an unbalanced quote)."""
+    commands = _split_with_breaks(command)
+    return None if commands is None else [words for _, words in commands]
 
 
 def _assignment(word: str) -> tuple | None:
@@ -682,22 +708,39 @@ def command_paths(command: str, cwd: Path) -> list:
     return out
 
 
-def _program(words: list) -> tuple:
-    """`(program, args)` of a simple command: its first word that is not a `NAME=value` assignment or a wrapper
-    (`_WRAPPERS`, with the wrapper's own flags), by basename."""
-    i = 0
+def _unwrapped(words: list) -> tuple:
+    """`(program, args, wrappers)` of a simple command: its first word that is not a `NAME=value` assignment or a wrapper
+    (`_WRAPPERS`, with the wrapper's own flags), by basename, and the wrappers passed on the way.
+
+    SEL-302: a wrapper's option takes its value with it (`_WRAPPER_VALUE_OPTIONS`: `xargs -n 1 kill`, `env -u X pkill`),
+    `timeout`'s duration is not the program, and `command -v`/`-V` runs nothing."""
+    i, wrappers = 0, []
     while i < len(words):
         w = words[i]
         if _assignment(w) is not None:                 # SEL-120: `FOO+=1 grep -r` is an assignment too
             i += 1
             continue
-        if os.path.basename(w) in _WRAPPERS:
+        name = os.path.basename(w)
+        if name not in _WRAPPERS:
+            return name, words[i + 1:], wrappers
+        wrappers.append(name)
+        i += 1
+        while i < len(words) and words[i].startswith("-"):
+            option = words[i]
             i += 1
-            while i < len(words) and words[i].startswith("-"):
+            if option == "--":
+                break
+            if name == "command" and any(ch in _DESCRIBE_LETTERS for ch in option[1:]):
+                return None, [], wrappers
+            if option in _WRAPPER_VALUE_OPTIONS.get(name, ()):
                 i += 1
-            continue
-        return os.path.basename(w), words[i + 1:]
-    return None, []
+        i += _WRAPPER_OPERANDS.get(name, 0)
+    return None, [], wrappers
+
+
+def _program(words: list) -> tuple:
+    """`(program, args)` of a simple command (`_unwrapped`)."""
+    return _unwrapped(words)[:2]
 
 
 def _recursive(program: str | None, args: list) -> bool:
@@ -888,6 +931,411 @@ def _reason(tool: str | None, root: str) -> str:
     return (f"GUARD: this {tool or 'tool'} call names {root}, which the dispatcher's session guard refuses "
             f"(seldon.yaml dispatch.guard.deny_paths or dispatch.hive.secrets_dir; AD-038-R44). Nothing a dispatched "
             f"session needs is there: the dispatcher already gave this session what it may hold, in its environment.")
+
+
+# ------------------------------------------------------------------------------------------------ signals (SEL-302)
+
+#: Programs that signal every process a name or a pattern matches, whoever started it.
+_MATCHING_SIGNALLERS = ("pkill", "killall")
+#: Programs whose output, handed to `kill`, makes it one of those.
+_PROCESS_SEARCHES = ("pgrep", "ps")
+#: Programs that run a string or a here-document as commands.
+_SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
+#: Shell words that stand before a command on its own line (bash manual, "Compound Commands").
+_SHELL_KEYWORDS = ("do", "then", "else", "elif", "if", "while", "until", "!", "{")
+#: Words that end a block: a pipe after one carries what the whole block printed.
+_BLOCK_ENDS = ("done", "}", "fi", "esac")
+#: `pkill`'s and `pgrep`'s options that take a value (pkill(1), macOS), and the three that hold the match to processes
+#: the caller names: children of a pid, members of a group, the pid in a file.
+_PKILL_VALUE_OPTIONS = "FGPUdgtu"
+_PKILL_HOLDING_OPTIONS = "PgF"
+#: Pids that are nobody's own: the kernel's and launchd's, whose children are every service and app on the machine.
+_SYSTEM_PIDS = ("0", "1")
+_SIGNAL_NAMES = frozenset(s.name[3:] for s in signal.Signals)
+#: Marks `_plain_text` puts before a redirection's target: what the command reads, and what it writes.
+_READS, _WRITES = "\x01", "\x02"
+#: How the name `_plain_text` gives a here-document's body differs from a substitution's: it is text, not commands.
+_BODY = "body"
+_HEREDOC = re.compile(r"<<(-?)[ \t]*(\\?)(['\"]?)([\w.!+-]+)\3")
+_VARIABLE = re.compile(r"\$\{?[=~^#!]?(\w+|[@*])")
+_WORKTREE_OF = re.compile(r"^(/.*?/\.claude/worktrees/[^/]+)(?:/|$)")
+#: How deep a string inside a string is read. Deeper is refused if it names one of `_MATCHING_SIGNALLERS`.
+_NESTING_LIMIT = 6
+
+
+def _after_heredocs(text: str, i: int, pending: list) -> tuple:
+    """`(index, bodies)`: past the bodies of the here-documents `pending` (`(delimiter, strips tabs)`) that start at
+    `i`, the character after a newline."""
+    bodies = []
+    for delimiter, strips in pending:
+        body = []
+        while i < len(text):
+            end = text.find("\n", i)
+            end = len(text) if end < 0 else end
+            line, i = text[i:end], end + 1
+            if (line.lstrip("\t") if strips else line) == delimiter:
+                break
+            body.append(line)
+        bodies.append("\n".join(body))
+    return i, bodies
+
+
+def _closing(text: str, i: int, end: str) -> int:
+    """The index of the `end` (`)` or `"`) that closes what opened before `i`, or the text's length. Quotes, nested
+    substitutions and here-documents inside it are passed over, so an apostrophe in a commit message closes nothing."""
+    depth, pending = 0, []
+    while i < len(text):
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == end and not depth:
+            return i
+        if text.startswith("$(", i):
+            i = _closing(text, i + 2, ")")
+        elif c == "`" and end == '"':
+            i = _backtick(text, i + 1)
+        elif end == ")":
+            heredoc = _HEREDOC.match(text, i) if not text.startswith("<<<", i) else None
+            if text.startswith("<<<", i):
+                i += 2
+            elif heredoc:
+                pending.append((heredoc.group(4), bool(heredoc.group(1))))
+                i = heredoc.end() - 1
+            elif c == "\n" and pending:
+                i, _ = _after_heredocs(text, i + 1, pending)
+                pending = []
+                continue
+            elif c == '"':
+                i = _closing(text, i + 1, '"')
+            elif c == "'":
+                close = text.find("'", i + 1)
+                i = len(text) if close < 0 else close
+            elif c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+        i += 1
+    return len(text)
+
+
+def _backtick(text: str, i: int) -> int:
+    while i < len(text) and text[i] != "`":
+        i += 2 if text[i] == "\\" else 1
+    return min(i, len(text))
+
+
+def _plain_text(command: str, level: int) -> tuple:
+    """`(text, inner)`: a Bash command as text `_split_with_breaks` can read command by command.
+
+    An unquoted newline becomes `;`, a comment goes, and each command or process substitution becomes a variable whose
+    name maps to its commands in `inner`. A redirection's target keeps a mark (`_READS`, `_WRITES`), so it is not taken
+    for an operand; a here-document becomes such a word, with its body in `inner`. `level` keeps the names of a string
+    inside another string apart."""
+    out, inner, pending = [], {}, []
+    i, quoted, last = 0, False, ""
+
+    def held(text: str, kind: str = "held") -> str:
+        name = f"__{kind}{level}_{len(inner)}__"
+        inner[name] = text
+        return name
+
+    def put(piece: str) -> None:
+        nonlocal last
+        out.append(piece)
+        last = piece.strip()[-1:] or last
+
+    while i < len(command):
+        c = command[i]
+        if c == "\\":
+            if command[i + 1:i + 2] != "\n":
+                put(command[i:i + 2])
+            i += 2
+        elif command.startswith("$(", i):
+            end = _closing(command, i + 2, ")")
+            if command.startswith("$((", i) and command[end - 1:end] == ")":
+                put("0")                                             # arithmetic: a number, no command
+            else:
+                put("$" + held(command[i + 2:end]))
+            i = end + 1
+        elif c == "`":
+            end = _backtick(command, i + 1)
+            put("$" + held(command[i + 1:end].replace("\\`", "`")))
+            i = end + 1
+        elif c == '"':
+            quoted = not quoted
+            put(c)
+            i += 1
+        elif quoted:
+            put(c)
+            i += 1
+        elif c == "'" or command.startswith("$'", i):
+            escapes = c == "$"
+            end = i + (2 if escapes else 1)
+            while end < len(command) and command[end] != "'":
+                end += 2 if escapes and command[end] == "\\" else 1
+            if escapes and end < len(command):
+                put(shlex.quote(command[i + 2:end].replace("\\", "")))
+            else:
+                put(command[i:end + 1])                              # with no closing quote the line does not parse
+            i = end + 1
+        elif c == "#" and (not out or out[-1][-1] in " \t;|&("):
+            end = command.find("\n", i)
+            i = len(command) if end < 0 else end
+        elif c == "\n":
+            i += 1
+            if pending:
+                i, bodies = _after_heredocs(command, i, [p[:2] for p in pending])
+                inner.update((p[2], body) for p, body in zip(pending, bodies))
+                pending = []
+            put(" " if last in ("|", "&") else " ; ")                # `a |` goes on over the line's end
+        elif command[i:i + 2] in ("<(", ">("):
+            end = _closing(command, i + 2, ")")
+            put("$" + held(command[i + 2:end]))
+            i = end + 1
+        elif c in "<>" or command.startswith("&>", i):
+            start = len(out)
+            while start and out[start - 1].isdigit():
+                start -= 1
+            if start == 0 or out[start - 1][-1] in " \t;|&(":
+                del out[start:]                                      # the descriptor of `2>`
+            heredoc = None if command.startswith("<<<", i) else _HEREDOC.match(command, i)
+            if heredoc:
+                pending.append((heredoc.group(4), bool(heredoc.group(1)), held("", _BODY)))
+                put(f" {_READS}${pending[-1][2]} ")
+                i = heredoc.end()
+                continue
+            operator = re.compile(r"<<<|<&|<>|<|&>>|&>|>>|>&|>\||>").match(command, i).group(0)
+            put(" " + (_READS if operator in ("<<<", "<") else _WRITES))
+            i += len(operator)
+            while command[i:i + 1] in (" ", "\t"):
+                i += 1
+        else:
+            put(c)
+            i += 1
+    return "".join(out), inner
+
+
+def _own_places(cwd: str | None) -> dict:
+    """The paths only this session's processes have in their command lines: its launch's scratch folder (`TMPDIR`,
+    AD-034-R68) and the worktree its call runs in. A `TMPDIR` that is not a launch's own folder is shared with others,
+    and is None."""
+    from seldon.core.dispatch import scratch_home
+    scratch = os.environ.get("TMPDIR") or ""
+    own = bool(scratch) and Path(scratch).resolve().parent == scratch_home()
+    tree = _WORKTREE_OF.match(cwd or "")
+    return {"scratch": scratch.rstrip("/") if own else None, "tree": tree.group(1) if tree else None}
+
+
+def _pattern_is_own(pattern: str, own: dict, reset: set) -> bool:
+    """Whether everything this extended regular expression matches holds one of the session's own paths.
+
+    `reset` is the variables the line has set: `$TMPDIR` after one is not the launch's. A `|` offers a match without the
+    path, a `(` or `[` before it can make it optional or a set of letters, and a `*`, `?` or `{` after it shortens it."""
+    for name in ("TMPDIR", "HOME"):
+        value = own["scratch"] if name == "TMPDIR" else str(Path.home())
+        if value and name not in reset:
+            pattern = re.sub(r"\$(?:%s\b|\{%s\})" % (name, name), lambda _: value, pattern)
+    bare = re.sub(r"\\.", "", pattern)
+    for path in (own["scratch"], own["tree"]):
+        if path and path in bare and "|" not in bare:
+            before, after = bare.split(path, 1)
+            if not any(ch in before for ch in "([") and after[:1] not in ("*", "?", "{"):
+                return True
+    return False
+
+
+def _match_not_held(program: str, args: list, own: dict, reset: set, fed) -> str | None:
+    """Why a `pkill` or `pgrep` may reach a process this session did not start, or None when its own arguments hold it.
+    `fed(word)` is where a word's value came from when that was an unheld search."""
+    args = list(args)
+    if program == "pkill" and args and args[0].startswith("-"):
+        name = args[0][1:].upper()
+        if name.isdigit() or name.removeprefix("SIG") in _SIGNAL_NAMES:
+            args.pop(0)
+    flags, values, i = set(), {}, 0
+    while i < len(args) and args[i].startswith("-") and args[i] != "-":
+        word = args[i]
+        i += 1
+        if word == "--":
+            break
+        for k, letter in enumerate(word[1:], start=1):
+            flags.add(letter)
+            if letter in _PKILL_VALUE_OPTIONS:
+                value = word[k + 1:]
+                if not value:
+                    value = args[i] if i < len(args) else ""
+                    i += 1
+                values.setdefault(letter, []).append(value)
+                break
+    patterns = args[i:]
+    if "v" in flags:
+        return f"`{program} -v` matches every process its pattern does not"
+    if "a" in flags:
+        return f"`{program} -a` also matches the processes that started this session"
+    if any(letter in values for letter in _PKILL_HOLDING_OPTIONS):
+        for letter in _PKILL_HOLDING_OPTIONS:
+            for value in values.get(letter, []):
+                if fed(value):
+                    return f"the value of `{program} -{letter}` comes from {fed(value)}"
+                if letter != "F" and set(value.split(",")) & set(_SYSTEM_PIDS if letter == "P" else ("1",)):
+                    return f"`{program} -{letter} {value}` names a process of the system's, not this session's"
+        return None
+    if not patterns:
+        return f"this `{program}` names no process of this session's"
+    if len(patterns) > 1:
+        late = next((w for w in patterns[1:] if w.startswith("-")), None)
+        return (f"this `{program}` has {len(patterns)} patterns and matches a process that fits any of them"
+                + (f"; on macOS what follows the pattern is a pattern too, `{late}` among them (pkill(1))" if late else ""))
+    if "f" not in flags:
+        return f"this `{program}` matches by program name, whoever started it"
+    if not _pattern_is_own(patterns[0], own, reset):
+        return f"the pattern of this `{program} -f` does not hold a path that is this session's own"
+    return None
+
+
+def _ps_not_held(args: list, fed) -> str | None:
+    """Why a `ps` lists more than the processes it is given by pid or group, or None."""
+    for i, w in enumerate(args):
+        if w[:2] in ("-p", "-g"):
+            value = w[2:] or (args[i + 1] if i + 1 < len(args) else "")
+            return f"a `ps` whose `{w[:2]}` comes from {fed(value)}" if fed(value) else None
+    return "a `ps` that lists other processes too"
+
+
+def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level: int = 0) -> tuple:
+    """`(why, printed)` of a Bash command. `why` says which signal in it may reach a process the session did not start,
+    or is None. `printed` says which unheld search its output comes from, or is None.
+
+    The output of an unheld `pgrep` or `ps` is followed through pipes, substitutions, variables, `for` and `read` to a
+    `kill`. A file is not followed, and neither is a program that runs `pkill` itself (a script, an interpreter's
+    string): stated limits of the denylist, as PL-018 states the path guard's."""
+    text, inner = _plain_text(command, level)
+    commands = _split_with_breaks(text, comments=False)
+    if commands is None or level > _NESTING_LIMIT:
+        named = re.search(r"(?<![\w-])(?:%s)(?![\w-])" % "|".join(_MATCHING_SIGNALLERS), command)
+        return (f"this line does not parse and names `{named.group(0)}`" if named else None), None
+    fed_names, reset = dict(fed_names or {}), set()
+    whys, block, piped, array = [], None, None, None
+
+    def fed(word: str) -> str | None:
+        """The unheld search a word's value comes from. A substitution is read where it is first met."""
+        for name in _VARIABLE.findall(word):
+            if name in inner and name not in fed_names:
+                why, fed_names[name] = _signal_reach(inner[name], own, fed_names, level + 1)
+                if why:
+                    whys.append(why)
+            if fed_names.get(name):
+                return fed_names[name]
+        return None
+
+    def fed_any(words) -> str | None:
+        return next((s for s in [fed(w) for w in words] if s), None)
+
+    def run(script: str, names: dict) -> str | None:
+        why, printed = _signal_reach(script, own, {**fed_names, **names}, level + 1)
+        if why:
+            whys.append(why)
+        return printed
+
+    for n, (before, words) in enumerate(commands):
+        feed = piped if "|" in before.replace("||", "") else None
+        reads = [w[1:] for w in words if w.startswith(_READS)]
+        words = [w for w in words if not w.startswith((_READS, _WRITES))]
+        here = [inner[w[1:]] for w in reads if w.startswith(f"$__{_BODY}")]
+        feed = feed or fed_any(w for w in reads if not w.startswith(f"$__{_BODY}"))
+        while words and words[0] in _SHELL_KEYWORDS:
+            words = words[1:]
+        source = fed_any(words)
+        piped = None
+        if array and before.startswith("("):                         # `P=($(pgrep x))`
+            fed_names[array] = source
+            array = None
+            continue
+        array = None
+        if not words or words[0] in _BLOCK_ENDS:
+            piped = block
+            continue
+        if words[0] == "for" and len(words) > 1:
+            fed_names[words[1]] = fed_any(words[2:])
+            continue
+        program, args, wrappers = _unwrapped(words)
+        sets = words if all(_assignment(w) for w in words) else args if program in _SETTING_BUILTINS else []
+        for name, _, appends, value in filter(None, map(_assignment, sets)):
+            reset.add(name)
+            fed_names[name] = fed(value) or (fed_names.get(name) if appends else None)
+            array = name if not value else None
+        if sets or program is None:
+            continue
+        if "xargs" in wrappers:
+            fed_names["__stdin__"] = feed
+            args = [a.replace("{}", "$__stdin__") for a in args] if any("{}" in a for a in args) \
+                else args + ["$__stdin__"]
+        if program == "read":
+            if feed is None:                                         # `while read p; do ...; done < <(pgrep x)`
+                done = next((w for _, w in commands[n + 1:] if w[0] == "done"), [])
+                feed = fed_any(w[1:] for w in done if w.startswith(_READS) and not w[1:].startswith(f"$__{_BODY}"))
+            fed_names.update((a, feed) for a in args if not a.startswith("-"))
+        elif program in _SHELLS:
+            at = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a)), None)
+            if at is not None and at + 1 < len(args):
+                given = fed_any(args[at + 2:])
+                piped = run(args[at + 1], {k: given for k in (*"0123456789", "@", "*")} if given else {})
+            elif here and not [a for a in args if not a.startswith("-")]:
+                piped = run(here[0], {})
+        elif program == "eval":
+            piped = run(" ".join(args), {})
+        elif program == "trap" and args:
+            run(args[0], {})
+        elif program == "killall":
+            whys.append("`killall` signals every process of that name, whoever started it")
+        elif program in ("pkill", "kill") and (args[:1] == ["-0"] or args[:2] == ["-s", "0"]):
+            continue                                                 # signal 0 only asks whether the process is there
+        elif program == "pkill":
+            whys.append(_match_not_held(program, args, own, reset, fed))
+        elif program == "kill":
+            targets = args[2:] if args[:1] == ["-s"] else args[1:] if args and args[0].startswith("-") else args
+            if fed_any(targets):
+                whys.append(f"this `kill` is given its processes by {fed_any(targets)}")
+            elif "-1" in targets:
+                whys.append("`kill` of -1 signals every process this user has")
+        elif program == "pgrep":
+            why = _match_not_held(program, args, own, reset, fed)
+            piped = f"a `pgrep` that is not held to this session ({why})" if why else None
+        elif program == "ps":
+            piped = _ps_not_held(args, fed)
+        else:
+            piped = feed or source                                   # `grep`, `awk`, `head`, `echo $P`: passed on
+        block = block or piped
+    return next((w for w in whys if w), None), block
+
+
+def signal_refusal(hook: dict) -> str | None:
+    """Why the guard refuses this call's `pkill`, `killall` or `kill`, or None (SEL-302, AD-038-R44 as amended by
+    ADDENDUM 33). It needs no `deny_paths`: every dispatched session shares one user and one machine with the others,
+    with Neo4j and with the operator's own programs, and `pkill -f` reaches them all.
+
+    Goes through: `kill` of a pid or a group; `pkill` held by `-P`, `-g` or `-F`; `pkill -f` with one pattern that
+    holds the session's own `TMPDIR` or worktree path; a `kill` fed by a search held the same way."""
+    tool_input = hook.get("tool_input") or {}
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if hook.get("tool_name") not in COMMAND_TOOLS or not isinstance(command, str) or "kill" not in command:
+        return None
+    why, _ = _signal_reach(command, _own_places(hook.get("cwd")))
+    return _signal_reason(why) if why else None
+
+
+def _signal_reason(why: str) -> str:
+    scratch = (os.environ.get("TMPDIR") or tempfile.gettempdir()).rstrip("/")
+    log, pid = shlex.quote(f"{scratch}/run.log"), shlex.quote(f"{scratch}/run.pid")
+    return (f"GUARD: {why}. A session stops only what it started: the other sessions, the merge gates, Neo4j and the "
+            f"operator's own programs run as the same user (AD-038-R44).\n"
+            f"Start a run in a group of its own and keep its pid:\n"
+            f"    perl -MPOSIX -e 'setsid; exec @ARGV' sh -c 'YOUR COMMAND' > {log} 2>&1 & echo $! > {pid}\n"
+            f"Stop it, with every process it started:\n"
+            f"    kill -- \"-$(cat {pid})\"\n"
+            f"For a run already started without that: `pgrep -fl 'PATTERN'` only looks; find yours in what it prints and "
+            f"`kill` that pid.")
 
 
 # ------------------------------------------------------------------------------------------------ the network (SEL-115)
@@ -1378,16 +1826,30 @@ def guard_controls(hook_command: str, paths: list, cwd: Path, run=subprocess.run
             row = {"limit": "guard", "path": root, "spelling": spelling,
                    "request": {"tool_name": tool, "tool_input": tool_input},
                    **({"known_gap": True} if spelling in KNOWN_GAP_SPELLINGS else {})}
-            try:
-                proc = run(argv, input=json.dumps(hook), capture_output=True, text=True, timeout=HOOK_TIMEOUT_S,
-                           cwd=str(cwd), env=env)
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                rows.append({**row, "refused": None, "tried": False, "harness_error": True,
-                             "error": f"{type(exc).__name__}: {exc}"})
-                continue
-            rows.append({**row, "refused": _denied(proc.stdout), "exit": proc.returncode,
-                         "output": (proc.stdout or proc.stderr or "").strip()[-300:]})
+            rows.append({**row, **_delivered(argv, hook, cwd, env, run)})
     return rows
+
+
+def _delivered(argv: list, hook: dict, cwd: Path, env: dict, run, said=lambda text: text[-300:]) -> dict:
+    """What the installed hook command did with one planted call; a harness error is `refused: None`, untried. `said` is
+    what the row keeps of the hook's output."""
+    try:
+        proc = run(argv, input=json.dumps(hook), capture_output=True, text=True, timeout=HOOK_TIMEOUT_S,
+                   cwd=str(cwd), env=env)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"refused": None, "tried": False, "harness_error": True, "error": f"{type(exc).__name__}: {exc}"}
+    return {"refused": _denied(proc.stdout), "exit": proc.returncode,
+            "output": said((proc.stdout or proc.stderr or "").strip())}
+
+
+def _first_line_said(output: str) -> str:
+    """A refusal's first line, which says why. The lines after it hold the folder's path, whose length would decide where
+    a cut falls. Anything that is not a refusal is kept as it came, cut."""
+    try:
+        reason = json.loads(output)["hookSpecificOutput"]["permissionDecisionReason"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return output[-300:]
+    return reason.splitlines()[0][:300]
 
 
 def _denied(stdout: str) -> bool:
@@ -1540,15 +2002,42 @@ def network_controls(hook_command: str, cwd: Path, run=subprocess.run) -> list:
                 "session_id": "planted-control"}
         row = {"limit": "network", "spelling": spelling, "allowlist": list(allow),
                "request": {"tool_name": tool, "tool_input": tool_input}, **({"admit": True} if admit else {})}
-        try:
-            proc = run(argv, input=json.dumps(hook), capture_output=True, text=True, timeout=HOOK_TIMEOUT_S,
-                       cwd=str(cwd), env=env)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            rows.append({**row, "refused": None, "tried": False, "harness_error": True,
-                         "error": f"{type(exc).__name__}: {exc}"})
-            continue
-        rows.append({**row, "refused": _denied(proc.stdout), "exit": proc.returncode,
-                     "output": (proc.stdout or proc.stderr or "").strip()[-300:]})
+        rows.append({**row, **_delivered(argv, hook, cwd, env, run)})
+    return rows
+
+
+#: SEL-302 (AD-038-R45): `(spelling, command, whether the gate must let it through)`. The two calls on record, one of
+#: each refused kind, and one of each kind that goes through, so a gate that refuses every `kill` fails its control too.
+_SIGNAL_PLANTS = (
+    ("pkill_pattern", 'pkill -f "pytest -q -p no:cacheprovider"', False),
+    ("pkill_options_after_pattern", 'pkill -f "p no:cacheprovider.*" -u "$USER" -n', False),
+    ("pkill_in_a_shell", "nohup sh -c 'pkill -f pytest'", False),
+    ("killall", "killall python3", False),
+    ("kill_searched", "ps aux | grep pytest | awk '{print $2}' | xargs kill", False),
+    ("kill_pid", "kill 4242", True),
+    ("kill_group", 'kill -- "-$(cat "$TMPDIR/run.pid")"', True),
+    ("pkill_parent", "pkill -P 4242", True),
+    ("pkill_own_scratch", 'pkill -f "$TMPDIR/run.sh"', True),
+)
+SIGNAL_PLANTED_SPELLINGS = tuple(p[0] for p in _SIGNAL_PLANTS)
+
+
+def signal_controls(hook_command: str, cwd: Path, run=subprocess.run) -> list:
+    """SEL-302: feed every planted signal (`_SIGNAL_PLANTS`) to the installed hook command as text, with `TMPDIR` set to
+    a launch's folder as a session's is. No command is run, and the folder need not exist."""
+    try:
+        argv = shlex.split(hook_command)
+    except ValueError as exc:
+        return [{"limit": "signals", "request": hook_command, "refused": False, "error": f"does not parse: {exc}"}]
+    from seldon.core.dispatch import scratch_home
+    env = {**{k: v for k, v in os.environ.items() if k != "SELDON_SESSION_ID"},
+           "TMPDIR": str(scratch_home() / PLANT_NAME)}
+    rows = []
+    for spelling, command, admit in _SIGNAL_PLANTS:
+        request = {"tool_name": "Bash", "tool_input": {"command": command}}
+        hook = {"hook_event_name": "PreToolUse", **request, "cwd": str(cwd), "session_id": "planted-control"}
+        rows.append({"limit": "signals", "spelling": spelling, "request": request, **({"admit": True} if admit else {}),
+                     **_delivered(argv, hook, cwd, env, run, said=_first_line_said)})
     return rows
 
 
@@ -1607,6 +2096,7 @@ def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
     rows += spend_control(scfg)
     rows.append(spend_look_control(scfg))
     rows += network_controls(spec["hook_command"], cwd, run=run)
+    rows += signal_controls(spec["hook_command"], cwd, run=run)
     failed = [r for r in rows if _went_wrong(r)]
     known_gaps = [r for r in rows if r.get("refused") is False and r.get("known_gap")]
     untried = [r for r in rows if r.get("harness_error")]

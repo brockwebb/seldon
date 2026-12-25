@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R45
+date: '2026-12-25'
+decided_by: cc:d9900c1f
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_33_a_dispatched_session_stops_only_what_it_started.md#AD-038-R45-SEL-302
+reason: a limit nobody has tried is not known to hold (AD-038-R45), and the signal limit is new
+amendment:
+  clause: the signals control
+  text: 'SEL-302 (AD-038 ADDENDUM 33, Amendment 33.2): The `signals` control tries that limit with the others before a launch. It plants the two calls on record, one nested in a shell, a `killall` and a searched `kill`, which must be refused, and a `kill` of a pid, a `kill` of a group, a `pkill -P` and a `pkill -f` on the session''s own `TMPDIR`, which must go through.'
+written_by: seldon decision 0.1.0
+provisional_id: 2db8ae83bc230226997e5ab081521256f67cc6979768d71429fb350c80b5067a

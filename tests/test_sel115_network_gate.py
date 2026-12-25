@@ -190,7 +190,9 @@ def test_a_gate_that_refuses_every_fetch_fails_its_admitted_plant(tmp_path, monk
         return s
     monkeypatch.setattr(S, "_session_settings", swapped)
     out = S.try_limits(p, D.load_dispatch_config(p))
-    assert not out["ok"] and out["failed"] and all(r.get("admit") for r in out["failed"]), out["failed"]
+    # SEL-302: this stand-in admits every Bash call, so the `signals` control fails it as well; the header's rows are read.
+    failed = [r for r in out["failed"] if r["limit"] == "network"]
+    assert not out["ok"] and failed and all(r.get("admit") for r in failed), failed
 
 
 # ============================================================================ Part B: the egress reader

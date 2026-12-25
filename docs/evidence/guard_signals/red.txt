@@ -1,0 +1,842 @@
+bringing up nodes...
+bringing up nodes...
+
+FF.FFF..FF.FF.FF.F....FFFFFFFF.F.FF...FFF.F.FFFFFF.FFFF..FFFFFF...F.F..F [ 85%]
+FFFF..F.FFFF                                                             [100%]
+=================================== FAILURES ===================================
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_or_anything] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_or_anything'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "$TMPDIR|pytest"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "$TMPDIR|pytest"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[trap] _____
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'trap'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: trap 'pkill -f pytest' EXIT
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, "trap 'pkill -f pytest' EXIT")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[option_after_the_pattern] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'option_after_the_pattern'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f pytest -P 4242
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f pytest -P 4242')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[xargs_with_a_count] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'xargs_with_a_count'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pgrep -f pytest | xargs -n 1 kill -9
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pgrep -f pytest | xargs -n 1 kill -9')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[by_name] ___
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'by_name'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill python3
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill python3')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[every_process] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'every_process'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: kill -9 -1
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, 'kill -9 -1')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_quoted_substitution] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'kill_quoted_substitution'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: kill "$(pgrep -f squiddy_kit)"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, 'kill "$(pgrep -f squiddy_kit)"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_shells_heredoc] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'in_a_shells_heredoc'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: bash <<'E'
+E         pkill -f pytest
+E         E
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, "bash <<'E'\npkill -f pytest\nE")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+__ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[for_loop] ___
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'for_loop'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: for p in $(pgrep -f "Python"); do echo "$p"; kill "$p"; done
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, 'for p in $(pgrep -f "Python"); do echo "$p"; kill "$p"; done')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[no_pattern] __
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'no_pattern'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -9
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -9')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_is_launchd] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'parent_is_launchd'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -P 1 python
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -P 1 python')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+__ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[variable] ___
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'variable'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: P=$(pgrep -f "squiddy.parse"); echo $P; kill -TERM $P
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, 'P=$(pgrep -f "squiddy.parse"); echo $P; kill -TERM $P')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_from_a_pattern] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'parent_from_a_pattern'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -P $(pgrep -f pytest)
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -P $(pgrep -f pytest)')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[line_that_does_not_parse] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'line_that_does_not_parse'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f pytest
+E         echo 'open
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, "pkill -f pytest\necho 'open")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+__ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_loop] __
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'in_a_loop'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: for i in 1 2; do pkill -f pytest; done
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, 'for i in 1 2; do pkill -f pytest; done')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_without_f] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_without_f'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill "$TMPDIR/run.sh"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill "$TMPDIR/run.sh"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_condition] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'in_a_condition'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: if pkill -f pytest; then echo stopped; fi
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_1/repo/.claude/worktrees/calm-sorting-otter'}, 'if pkill -f pytest; then echo stopped; fi')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[timeout] ___
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'timeout'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: timeout -k 5 30 pkill -f "p no:cacheprovider.*" -u "$USER" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, 'timeout -k 5 30 pkill -f "p no:cacheprovider.*" -u "$USER" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[bash_lc] ___
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'bash_lc'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: bash -lc 'pkill -f "p no:cacheprovider.*" -u "$USER" -n'
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, 'bash -lc \'pkill -f "p no:cacheprovider.*" -u "$USER" -n\'')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[while_read_from_a_process_substitution] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'while_read_from_a_process_substitution'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: while read p; do kill $p; done < <(pgrep -f pytest)
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, 'while read p; do kill $p; done < <(pgrep -f pytest)')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_inside_a_character_class] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_inside_a_character_class'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "[$TMPDIR]"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "[$TMPDIR]"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_newline] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'after_a_newline'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: echo stopping
+E         pkill -f pytest
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, 'echo stopping\npkill -f pytest')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_substitution] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'kill_substitution'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: kill $(pgrep -f squiddy_kit | head -1)
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_2/repo/.claude/worktrees/calm-sorting-otter'}, 'kill $(pgrep -f squiddy_kit | head -1)')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_heredoc] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'after_a_heredoc'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: cat > x.txt <<'E'
+E         it's text
+E         E
+E         pkill -f pytest
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, "cat > x.txt <<'E'\nit's text\nE\npkill -f pytest")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_then_more_patterns] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_then_more_patterns'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "$TMPDIR/run.sh" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "$TMPDIR/run.sh" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_substitution] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'in_a_substitution'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: echo "$(pkill -f pytest)"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, 'echo "$(pkill -f pytest)"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___ test_the_sessions_own_paths_spelled_out_are_its_own_and_anothers_are_not ___
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_se...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0/repo/.claude/worktrees/calm-sorting-otter'}
+
+    def test_the_sessions_own_paths_spelled_out_are_its_own_and_anothers_are_not(session):
+        assert _why(session, f"pkill -f {session['scratch']}/run.sh") is None
+        assert _why(session, f"pkill -f {session['tree']}/scripts/run.sh") is None
+        assert _why(session, f"pkill -f {session['tree']}", cwd=session["tree"] + "/docs") is None
+>       assert _why(session, f"pkill -f {session['tree']}", cwd=str(session["project"])), "not this call's worktree"
+E       AssertionError: not this call's worktree
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_se...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f /Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0/repo/.claude/worktrees/calm-sorting-otter', cwd='/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0')
+E        +    where '/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0' = str(PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_the_sessions_own_paths_sp0'))
+
+tests/test_a_session_stops_only_what_it_started.py:158: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_inverted] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'parent_inverted'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -v -P 4242 python
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -v -P 4242 python')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[variable_of_a_variable] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'variable_of_a_variable'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: P=$(pgrep -f x); Q="$P"; kill ${Q}
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, 'P=$(pgrep -f x); Q="$P"; kill ${Q}')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_____________________ test_a_shared_tmpdir_is_nobodys_own ______________________
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_shar...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_shared_tmpdir_is_nobody0/repo/.claude/worktrees/calm-sorting-otter'}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x158a12300>
+
+    def test_a_shared_tmpdir_is_nobodys_own(session, monkeypatch):
+        """A launch whose folder could not be made inherits the dispatcher's `TMPDIR` (AD-034-R68), which others share."""
+        monkeypatch.setenv("TMPDIR", str(session["project"]))
+>       assert _why(session, 'pkill -f "$TMPDIR/run.sh"')
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_shar...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_shared_tmpdir_is_nobody0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "$TMPDIR/run.sh"')
+
+tests/test_a_session_stops_only_what_it_started.py:166: AssertionError
+__ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[user_only] __
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'user_only'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -u "$USER" -f pytest
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -u "$USER" -f pytest')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[eval] _____
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'eval'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: eval 'pkill -f pytest'
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_3/repo/.claude/worktrees/calm-sorting-otter'}, "eval 'pkill -f pytest'")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[sh_c] _____
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'sh_c'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: sh -c 'pkill -f "p no:cacheprovider.*" -u "$USER" -n'
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, 'sh -c \'pkill -f "p no:cacheprovider.*" -u "$USER" -n\'')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[record_2026_12_25] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'record_2026_12_25'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "p no:cacheprovider.*" -u "$USER" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_4/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "p no:cacheprovider.*" -u "$USER" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_comment] _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'after_a_comment'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: ls  # what's running
+E         pkill -f pytest
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, "ls  # what's running\npkill -f pytest")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_backticks] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'kill_backticks'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: kill -9 `pgrep -f squiddy_kit`
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, 'kill -9 `pgrep -f squiddy_kit`')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[while_read] __
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'while_read'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: ps -ax -o pid,command | grep x | while read -r pid rest; do kill $pid; done
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}, 'ps -ax -o pid,command | grep x | while read -r pid rest; do kill $pid; done')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_with_ancestors] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_with_ancestors'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -a -f "$TMPDIR/run.sh"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -a -f "$TMPDIR/run.sh"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[absolute_path] _
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'absolute_path'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: /usr/bin/pkill -f pytest
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}, '/usr/bin/pkill -f pytest')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[every_process_after_dashes] _
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'every_process_after_dashes'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: kill -- -1
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}, 'kill -- -1')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_the_refusal_says_what_was_wrong_and_prints_lines_the_gate_lets_through __
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_the_re...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_the_refusal_says_what_was0/repo/.claude/worktrees/calm-sorting-otter'}
+
+    def test_the_refusal_says_what_was_wrong_and_prints_lines_the_gate_lets_through(session):
+        why = _why(session, RECORD_2026_12_25)
+>       assert "3 patterns" in why and "`-u`" in why, why
+               ^^^^^^^^^^^^^^^^^^^
+E       TypeError: argument of type 'NoneType' is not iterable
+
+tests/test_a_session_stops_only_what_it_started.py:175: TypeError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[env_option_with_a_value] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'env_option_with_a_value'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: env -u FOO pkill -f "p no:cacheprovider.*" -u "$USER" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}, 'env -u FOO pkill -f "p no:cacheprovider.*" -u "$USER" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_______________________ test_monitor_runs_a_command_too ________________________
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_monito...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_monitor_runs_a_command_to0/repo/.claude/worktrees/calm-sorting-otter'}
+
+    def test_monitor_runs_a_command_too(session):
+>       assert _why(session, RECORD_2026_12_04, tool="Monitor")
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_monito...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_monitor_runs_a_command_to0/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "pytest -q -p no:cacheprovider"', tool='Monitor')
+
+tests/test_a_session_stops_only_what_it_started.py:170: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_inverted] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_inverted'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -v -f "$TMPDIR/run.sh"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -v -f "$TMPDIR/run.sh"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[record_2026_12_04] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'record_2026_12_04'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "pytest -q -p no:cacheprovider"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_5/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "pytest -q -p no:cacheprovider"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[xargs] ____
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'xargs'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pgrep -f "squiddy extract" | xargs -r kill
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}, 'pgrep -f "squiddy extract" | xargs -r kill')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[ps_grep_awk] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'ps_grep_awk'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: ps aux | grep pytest | grep -v grep | awk '{print $2}' | xargs kill -TERM
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_7/repo/.claude/worktrees/calm-sorting-otter'}, "ps aux | grep pytest | grep -v grep | awk '{print $2}' | xargs kill -TERM")
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_reassigned] _
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_reassigned'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: TMPDIR=/; pkill -f "$TMPDIR"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw1/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}, 'TMPDIR=/; pkill -f "$TMPDIR"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[env] _____
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_9/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'env'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: env FOO=1 pkill -f "p no:cacheprovider.*" -u "$USER" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_9/repo/.claude/worktrees/calm-sorting-otter'}, 'env FOO=1 pkill -f "p no:cacheprovider.*" -u "$USER" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_optional] _
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'scratch_optional'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pkill -f "($TMPDIR)?"
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw0/test_a_signal_not_held_to_the_6/repo/.claude/worktrees/calm-sorting-otter'}, 'pkill -f "($TMPDIR)?"')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+_ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[pipe_over_a_newline] _
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'pipe_over_a_newline'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: pgrep -f pytest |
+E           xargs kill
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw5/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}, 'pgrep -f pytest |\n  xargs kill')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[killall] ___
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign.../seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_10/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'killall'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: killall python3
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_sign.../seldon-pytest-nx7thxie/basetemp/popen-gw3/test_a_signal_not_held_to_the_10/repo/.claude/worktrees/calm-sorting-otter'}, 'killall python3')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+____ test_a_signal_not_held_to_the_sessions_own_processes_is_refused[nohup] ____
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}
+name = 'nohup'
+
+    @pytest.mark.parametrize("name", REFUSED)
+    def test_a_signal_not_held_to_the_sessions_own_processes_is_refused(session, name):
+>       assert _why(session, REFUSED[name]), REFUSED[name]
+E       AssertionError: nohup pkill -f "p no:cacheprovider.*" -u "$USER" -n
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_sign...2/seldon-pytest-nx7thxie/basetemp/popen-gw2/test_a_signal_not_held_to_the_8/repo/.claude/worktrees/calm-sorting-otter'}, 'nohup pkill -f "p no:cacheprovider.*" -u "$USER" -n')
+
+tests/test_a_session_stops_only_what_it_started.py:146: AssertionError
+___________ test_a_gate_that_lets_a_signal_through_fails_its_control ___________
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_a_gate_that_lets_a_signal0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70082a8a70>
+
+    def test_a_gate_that_lets_a_signal_through_fails_its_control(tmp_path, monkeypatch):
+        p = make_project(tmp_path)
+>       monkeypatch.setattr(C, "signal_refusal", lambda hook: None)
+E       AttributeError: <module 'seldon.core.controls' from '/Users/brock/GitHub/seldon/.claude/worktrees/noble-nibbling-balloon/seldon/core/controls.py'> has no attribute 'signal_refusal'
+
+tests/test_a_session_stops_only_what_it_started.py:198: AttributeError
+_ test_the_limit_is_tried_by_plants_before_a_launch_with_no_deny_path_configured _
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-302-efcd01c2/seldon-pytest-nx7thxie/basetemp/popen-gw4/test_the_limit_is_tried_by_pla0')
+
+    def test_the_limit_is_tried_by_plants_before_a_launch_with_no_deny_path_configured(tmp_path):
+        p = make_project(tmp_path)
+        cfg = D.load_dispatch_config(p)
+        assert not C.guard_paths(cfg)
+        spec, scfg = S._limits_spec(p, cfg)
+        from seldon.core import sessions_port as SP
+        out = SP.STAND_IN.try_limits(spec, scfg, p)
+        rows = [r for r in out["rows"] if r["limit"] == "signals"]
+        assert out["ok"], out["failed"]
+>       assert {r["spelling"] for r in rows} == set(C.SIGNAL_PLANTED_SPELLINGS)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.controls' has no attribute 'SIGNAL_PLANTED_SPELLINGS'. Did you mean: 'NETWORK_PLANTED_SPELLINGS'?
+
+tests/test_a_session_stops_only_what_it_started.py:191: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_or_anything]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[trap]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[option_after_the_pattern]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[xargs_with_a_count]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[by_name]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[every_process]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_quoted_substitution]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_shells_heredoc]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[for_loop]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[no_pattern]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_is_launchd]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[variable]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_from_a_pattern]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[line_that_does_not_parse]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_loop]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_without_f]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_condition]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[timeout]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[bash_lc]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[while_read_from_a_process_substitution]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_inside_a_character_class]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_newline]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_substitution]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_heredoc]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_then_more_patterns]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[in_a_substitution]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_the_sessions_own_paths_spelled_out_are_its_own_and_anothers_are_not
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[parent_inverted]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[variable_of_a_variable]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_shared_tmpdir_is_nobodys_own
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[user_only]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[eval]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[sh_c]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[record_2026_12_25]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[after_a_comment]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[kill_backticks]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[while_read]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_with_ancestors]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[absolute_path]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[every_process_after_dashes]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_the_refusal_says_what_was_wrong_and_prints_lines_the_gate_lets_through
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[env_option_with_a_value]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_monitor_runs_a_command_too
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_inverted]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[record_2026_12_04]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[xargs]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[ps_grep_awk]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_reassigned]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[env]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[scratch_optional]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[pipe_over_a_newline]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[killall]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_signal_not_held_to_the_sessions_own_processes_is_refused[nohup]
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_a_gate_that_lets_a_signal_through_fails_its_control
+FAILED tests/test_a_session_stops_only_what_it_started.py::test_the_limit_is_tried_by_plants_before_a_launch_with_no_deny_path_configured
+55 failed, 29 passed in 15.85s

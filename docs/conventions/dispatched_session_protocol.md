@@ -77,6 +77,12 @@ huddle (QC-002 Part A, the first one recorded).
   or `/var/folders/...` is outside it, and nothing removes what is there; remove such a copy before the RESULT. On
   macOS `mktemp` ignores `$TMPDIR` unless the template names it: write `mktemp -d "$TMPDIR/x.XXXXXX"`. Python's
   `tempfile` and pytest follow it. What a later task needs goes in the repository, never in scratch.
+- **A session stops only what it started** (AD-038-R44, ADDENDUM 33). Keep each run's pid and `kill` that pid or its
+  group. The tool gate refuses `killall`, a `pkill` and a `kill` fed by `pgrep` or `ps`, unless the call is held to the
+  session's own processes: `pkill` with `-P`, `-g` or `-F` before any pattern, or `pkill -f` with one pattern that holds
+  `$TMPDIR` or the worktree's path. The refusal prints a start line and a stop line that work. On macOS an option after
+  the pattern is one more pattern, which is how one `pkill` ended Neo4j on 2026-12-25. The gate does not read a script
+  file, so do not put a `pkill` in one.
 - **A worktree whose launch left no finish** is read once its task has ended (AD-034-R68). It is removed only when it
   holds nothing: a modified or untracked file, a commit not on main, or a process working in it keeps it, and each pass
   says which.
