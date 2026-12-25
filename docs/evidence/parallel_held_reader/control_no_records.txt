@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ["/Users/brock/GitHub/seldon/.claude/worktrees/async-frolicking-squid/seldon.yaml: dispatch.max_parallel is 2 with no ...anchored at AD-037-R9 naming 'seldon' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"]
+    assert ['/Users/broc... stays at 1)'] == []
+      
+      Left contains one more item: "/Users/brock/GitHub/seldon/.claude/worktrees/async-frolicking-squid/seldon.yaml: dispatch.max_parallel is 2 with no a... anchored at AD-037-R9 naming 'seldon' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/async-frolicking-squid/tests/test_dispatch_parallel_held.py:66: AssertionError: ["/Users/brock/GitHub/seldon/.claude/worktrees/async-frolicking-squid/seldon.yaml: dispatch.max_parallel is 2 with no ...anchored at AD-037-R9 naming 'seldon' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"]
+E   assert ['/Users/broc... stays at 1)'] == []
+      
+      Left contains one more item: "/Users/brock/.seldon/tmp/SEL-300-f5d26ffc/seldon-pytest-v_izata6/basetemp/test_a_project_is_opted_in_by_0/recorded/se...nchored at AD-037-R9 naming 'recorded' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/async-frolicking-squid/tests/test_dispatch_parallel_held.py:95: assert ['/Users/broc... stays at 1)'] == []
+=========================== short test summary info ============================
+FAILED tests/test_dispatch_parallel_held.py::test_seldons_own_max_parallel_is_held_by_its_own_record
+FAILED tests/test_dispatch_parallel_held.py::test_a_project_is_opted_in_by_the_record_in_its_own_register
+2 failed, 8 deselected in 5.61s
+exit 1

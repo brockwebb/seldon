@@ -2,8 +2,11 @@
 the dispatcher's disk preflight are live; a project opts in only by an accepted register record anchored at
 AD-037-R9 that names it in its scope.
 
-The portfolio test reads every `seldon.yaml` with a `dispatch:` block beside this repository (the operator's GitHub
-root): it is the check that fails when one is raised above 1 without the record.
+SEL-300: this file reads seldon's own `seldon.yaml` and made-up repositories, never another project's live settings. A
+project's record is in its own register, and the dispatcher reads it there (`qc.parallel_records`) at every pass: an
+opt-in that does not count runs at one lane and is recorded `parallel_held_to_one` in that project's store (SEL-113).
+Until SEL-300 a test here read every project beside this one against seldon's register alone, so a setting another
+project had rightly recorded turned seldon's gate red.
 """
 from __future__ import annotations
 
@@ -47,35 +50,51 @@ def test_above_one_without_an_opt_in_record_is_a_finding_and_with_one_is_not(tmp
     assert qc.parallel_findings(_yaml(tmp_path, "one", {"enabled": True}), {}) == [], "absent means 1"
 
 
-def _portfolio_files():
-    """Every `seldon.yaml` with a `dispatch:` block beside the primary checkout (the operator's GitHub root), with
-    this tree's own file in place of the primary's (SEL-181).
-
-    From a worktree `SELDON.parent` is `.claude/worktrees/`, so globbing it read every sibling worktree, not the
-    portfolio; and the branch's own value is the one a gate must check, not main's."""
-    from seldon.core.worktree import WorktreeError, primary_checkout
-    try:
-        primary = primary_checkout(SELDON)
-    except WorktreeError:
-        primary = SELDON
-    files = [p for p in sorted(primary.parent.glob("*/seldon.yaml")) if p != primary / "seldon.yaml"]
-    files = [SELDON / "seldon.yaml", *files]
-    return [p for p in files
-            if isinstance((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("dispatch"), dict)]
+def _findings(project_dir):
+    """`parallel_findings` over one project, from the records the dispatcher reads for it (`qc.parallel_records`)."""
+    config = yaml.safe_load((project_dir / "seldon.yaml").read_text(encoding="utf-8"))
+    readings = qc.parallel_readings(qc.parallel_records(project_dir, config))
+    return qc.parallel_findings(project_dir / "seldon.yaml", readings)
 
 
-def test_every_dispatch_block_in_the_portfolio_is_held_at_one(tmp_path):
+def test_seldons_own_max_parallel_is_held_by_its_own_record(tmp_path, monkeypatch):
+    # This tree's register stands for seldon's, so the branch's own records decide, not main's.
+    monkeypatch.setattr(qc, "SELDON_ROOT", SELDON)
     config = yaml.safe_load((SELDON / "seldon.yaml").read_text(encoding="utf-8"))
-    u = decisions.universe(SELDON, config)
-    readings = qc.parallel_readings([r for repo in u.scope_repos() for r in u.records(repo).values()])
-    files = _portfolio_files()
-    assert files[0] == SELDON / "seldon.yaml"
-    assert not any(".claude" in p.parts for p in files[1:]), "sibling worktrees are not the portfolio"
-    findings = [f for p in files for f in qc.parallel_findings(p, readings)]
+    readings = qc.parallel_readings(qc.parallel_records(SELDON, config))
+    findings = qc.parallel_findings(SELDON / "seldon.yaml", readings)
     assert findings == [], findings
     # The check still finds what it exists for: a `max_parallel: 2` with no record naming its repository.
     planted = _yaml(tmp_path, "no-record-names-this", {"enabled": True, "max_parallel": 2})
     assert qc.parallel_findings(planted, readings), "a planted max_parallel 2 with no record must be a finding"
+
+
+def _register_project(tmp_path, name, max_parallel):
+    """A made-up project with a decision register of its own, empty, and a `dispatch:` block."""
+    root = tmp_path / name
+    (root / "docs").mkdir(parents=True)
+    (root / "docs" / "opt_in.md").write_text(f"AD-037-R9\n{BASELINE_LINE}\n", encoding="utf-8")
+    (root / "seldon.yaml").write_text(yaml.safe_dump({"decisions": {"repository": name},
+                                                      "dispatch": {"enabled": True, "max_parallel": max_parallel}}),
+                                      encoding="utf-8")
+    return root
+
+
+def test_a_project_is_opted_in_by_the_record_in_its_own_register(tmp_path, monkeypatch):
+    """SEL-300: two made-up projects at `max_parallel: 2` beside a made-up seldon whose register names neither. The
+    one whose own register holds the opt-in is no finding; the same project without the record is."""
+    monkeypatch.setattr(qc, "SELDON_ROOT", _register_project(tmp_path, "seldon", 1))
+    recorded, bare = (_register_project(tmp_path, n, 2) for n in ("recorded", "bare"))
+    assert _findings(recorded), "before its record is written it is a finding"
+    config = yaml.safe_load((recorded / "seldon.yaml").read_text(encoding="utf-8"))
+    decisions.create(decisions.universe(recorded, config), "accept",
+                     {"id": "recorded:OPT-IN", "kind": "decision", "statement": BASELINE_LINE, "scope": ["recorded"],
+                      "source": {"path": "docs/opt_in.md", "lines": [2, 2], "text": BASELINE_LINE},
+                      "rationale": {"path": "docs/opt_in.md", "anchor": "AD-037-R9"}, "review_only": "none"},
+                     date="2026-12-01", decided_by="test")
+    assert _findings(recorded) == []
+    (finding,) = _findings(bare)
+    assert "'bare'" in finding and "no accepted record" in finding, finding
 
 
 # --------------------------------------------------------------------------------- SEL-181: the name from a worktree

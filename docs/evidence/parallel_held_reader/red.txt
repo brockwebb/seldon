@@ -1,0 +1,25 @@
+....F....                                                                [100%]
+=================================== FAILURES ===================================
+__________ test_every_dispatch_block_in_the_portfolio_is_held_at_one ___________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-300-f5d26ffc/seldon-pytest-wfzjo_od/basetemp/test_every_dispatch_block_in_t0')
+
+    def test_every_dispatch_block_in_the_portfolio_is_held_at_one(tmp_path):
+        config = yaml.safe_load((SELDON / "seldon.yaml").read_text(encoding="utf-8"))
+        u = decisions.universe(SELDON, config)
+        readings = qc.parallel_readings([r for repo in u.scope_repos() for r in u.records(repo).values()])
+        files = _portfolio_files()
+        assert files[0] == SELDON / "seldon.yaml"
+        assert not any(".claude" in p.parts for p in files[1:]), "sibling worktrees are not the portfolio"
+        findings = [f for p in files for f in qc.parallel_findings(p, readings)]
+>       assert findings == [], findings
+E       AssertionError: ["/Users/brock/GitHub/arnold/seldon.yaml: dispatch.max_parallel is 2 with no accepted record anchored at AD-037-R9 nam...nchored at AD-037-R9 naming 'factory' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"]
+E       assert ['/Users/broc... stays at 1)'] == []
+E         
+E         Left contains 3 more items, first extra item: "/Users/brock/GitHub/arnold/seldon.yaml: dispatch.max_parallel is 2 with no accepted record anchored at AD-037-R9 naming 'arnold' in its scope and stating its baseline (AD-037-R9: parallel dispatch stays at 1)"
+E         Use -v to get more diff
+
+tests/test_dispatch_parallel_held.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dispatch_parallel_held.py::test_every_dispatch_block_in_the_portfolio_is_held_at_one
+1 failed, 8 passed in 74.89s (0:01:14)

@@ -1,0 +1,4 @@
+critical-thinking-ai: max_parallel 2, opted in True, records ['critical-thinking-ai:CTAI-179-OPT-IN'], findings [], read in 10.2 s
+factory: max_parallel 2, opted in True, records ['factory:F-083'], findings [], read in 12.3 s
+seldon: max_parallel 2, opted in True, records ['seldon:SEL-181-OPT-IN', 'seldon:SEL-181-OPT-IN', 'seldon:SEL-265-RETURN', 'seldon:SEL-265-RETURN', 'seldon:SEL-309-OPT-IN', 'seldon:SEL-309-OPT-IN'], findings [], read in 15.8 s
+arnold: max_parallel 2, opted in True, records ['arnold:TWO-AT-ONCE'], findings [], read in 23.7 s
