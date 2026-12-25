@@ -1,0 +1,161 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_citation_that_left_is_counted_and_the_children_after_it_are_still_retired _
+
+project = PosixPath('/Users/brock/.seldon/tmp/SEL-299-d78df649/seldon-pytest-9jnhuihn/basetemp/test_a_citation_that_left_is_c0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x70040b19a0>
+domain_config = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @neo4j_tests
+    def test_a_citation_that_left_is_counted_and_the_children_after_it_are_still_retired(
+        project, neo4j_driver, domain_config
+    ):
+        """arnold, 2026-12-25: `proposed -> retired` is no move for a Citation, and the refusal ended
+        the sync with every child sorted after it unretired (SEL-299)."""
+        assert CITATION_ID < LATE_SECTION_ID, "the fixture must put the citation first"
+        ledger = project / "governed" / "ledger" / "events.jsonl"
+        ledger.write_text("\n".join(_ledger_with_a_citation_and_a_late_section()) + "\n")
+        _sync(project, neo4j_driver, domain_config)
+        assert _state_of(neo4j_driver, CITATION_ID) == "proposed"
+    
+        ledger.write_text("\n".join(ledger_lines()) + "\n")
+>       report = _sync(project, neo4j_driver, domain_config)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/tests/test_governed.py:1013: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/tests/test_governed.py:119: in _sync
+    return governed.sync(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/governed.py:955: in sync
+    report.nodes_retired = retire_absent_children(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/governed.py:993: in retire_absent_children
+    transition_state(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/artifacts.py:391: in transition_state
+    write = plan_state_change(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/artifacts.py:355: in plan_state_change
+    validate_transition(domain_config, artifact_type, current_state, new_state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+domain_config = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+artifact_type = 'Citation', current_state = 'proposed', new_state = 'retired'
+
+    def validate_transition(
+        domain_config: DomainConfig,
+        artifact_type: str,
+        current_state: str,
+        new_state: str,
+    ) -> None:
+        """
+        Validate that transitioning artifact_type from current_state to new_state
+        is permitted by the domain's state machine.
+    
+        Raises:
+            ValueError: if the artifact_type has no state machine or current_state is unknown.
+            InvalidStateTransition: if the transition is not permitted.
+        """
+        state_machines = domain_config.state_machines
+        if artifact_type not in state_machines:
+            raise ValueError(
+                f"No state machine defined for artifact type: '{artifact_type}'. "
+                f"Types with state machines: {sorted(state_machines.keys())}"
+            )
+    
+        sm = state_machines[artifact_type]
+        if current_state not in sm:
+            raise ValueError(
+                f"Unknown state '{current_state}' for artifact type '{artifact_type}'. "
+                f"Known states: {sorted(sm.keys())}"
+            )
+    
+        valid_transitions = sm[current_state]
+        if new_state not in valid_transitions:
+>           raise InvalidStateTransition(
+                artifact_type=artifact_type,
+                current_state=current_state,
+                attempted_state=new_state,
+                valid_transitions=valid_transitions,
+            )
+E           seldon.core.state.InvalidStateTransition: Invalid transition for 'Citation': 'proposed' → 'retired'. Valid transitions from 'proposed': ['verified']
+
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/state.py:67: InvalidStateTransition
+________ test_a_superseded_ruling_that_left_is_counted_under_its_state _________
+
+project = PosixPath('/Users/brock/.seldon/tmp/SEL-299-d78df649/seldon-pytest-9jnhuihn/basetemp/test_a_superseded_ruling_that_0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x70040b19a0>
+domain_config = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+
+    @neo4j_tests
+    def test_a_superseded_ruling_that_left_is_counted_under_its_state(
+        project, neo4j_driver, domain_config
+    ):
+        """A Ruling has a `retired` state; `superseded` is terminal, so it cannot reach it. The same
+        refusal, and the count must not say the type has no such state."""
+        _sync(project, neo4j_driver, domain_config)
+        with neo4j_driver.session(database=NEO4J_DB) as session:
+            session.run("MATCH (r:Artifact:Ruling) SET r.state = 'superseded'")
+        ledger = project / "governed" / "ledger" / "events.jsonl"
+        ledger.write_text("\n".join(l for l in ledger_lines() if '"Ruling"' not in l) + "\n")
+    
+>       report = _sync(project, neo4j_driver, domain_config)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/tests/test_governed.py:1032: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/tests/test_governed.py:119: in _sync
+    return governed.sync(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/governed.py:955: in sync
+    report.nodes_retired = retire_absent_children(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/governed.py:993: in retire_absent_children
+    transition_state(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/artifacts.py:391: in transition_state
+    write = plan_state_change(
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/artifacts.py:355: in plan_state_change
+    validate_transition(domain_config, artifact_type, current_state, new_state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+domain_config = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+artifact_type = 'Ruling', current_state = 'superseded', new_state = 'retired'
+
+    def validate_transition(
+        domain_config: DomainConfig,
+        artifact_type: str,
+        current_state: str,
+        new_state: str,
+    ) -> None:
+        """
+        Validate that transitioning artifact_type from current_state to new_state
+        is permitted by the domain's state machine.
+    
+        Raises:
+            ValueError: if the artifact_type has no state machine or current_state is unknown.
+            InvalidStateTransition: if the transition is not permitted.
+        """
+        state_machines = domain_config.state_machines
+        if artifact_type not in state_machines:
+            raise ValueError(
+                f"No state machine defined for artifact type: '{artifact_type}'. "
+                f"Types with state machines: {sorted(state_machines.keys())}"
+            )
+    
+        sm = state_machines[artifact_type]
+        if current_state not in sm:
+            raise ValueError(
+                f"Unknown state '{current_state}' for artifact type '{artifact_type}'. "
+                f"Known states: {sorted(sm.keys())}"
+            )
+    
+        valid_transitions = sm[current_state]
+        if new_state not in valid_transitions:
+>           raise InvalidStateTransition(
+                artifact_type=artifact_type,
+                current_state=current_state,
+                attempted_state=new_state,
+                valid_transitions=valid_transitions,
+            )
+E           seldon.core.state.InvalidStateTransition: Cannot transition 'Ruling' from 'superseded': this is a terminal state with no valid transitions.
+
+/Users/brock/GitHub/seldon/.claude/worktrees/piped-gathering-creek/seldon/core/state.py:67: InvalidStateTransition
+=========================== short test summary info ============================
+FAILED tests/test_governed.py::test_a_citation_that_left_is_counted_and_the_children_after_it_are_still_retired
+FAILED tests/test_governed.py::test_a_superseded_ruling_that_left_is_counted_under_its_state
+2 failed, 195 deselected in 15.03s

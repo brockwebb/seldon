@@ -29,6 +29,7 @@ from typing import Any, Iterable, Mapping, Optional
 
 from seldon.core import graph
 from seldon.core.artifacts import create_artifact, transition_state, update_artifact
+from seldon.core.state import InvalidStateTransition
 
 #: Where the governed graph lives, relative to the project root, when `seldon.yaml` says nothing.
 DEFAULT_GRAPH_DIR = "governed"
@@ -980,7 +981,8 @@ def retire_absent_children(
         session_id: Session id stamped on the events.
 
     Returns:
-        Count retired, by artifact type.
+        Count retired, by artifact type, plus a count of the absent children the domain does not
+        let retire, under a label that says why.
     """
     live = {node_id for (cls, node_id) in view.nodes if cls != "Document"}
     have = existing_children(driver, database)
@@ -997,12 +999,17 @@ def retire_absent_children(
                 new_state="retired", actor=ACTOR, authority="accepted",
                 session_id=session_id,
             )
-        except ValueError:
-            # A type whose state machine has no `retired` (Citation: proposed/verified/stale).
-            # Left alone and counted, rather than forced through a transition the domain refuses.
-            retired[f"{artifact_type} (no retired state)"] = (
-                retired.get(f"{artifact_type} (no retired state)", 0) + 1
-            )
+        except (InvalidStateTransition, ValueError):
+            # A type whose state machine has no `retired` (Citation: proposed/verified/stale), or a
+            # state that is terminal already (a superseded Ruling). Left alone and counted, rather
+            # than forced through a transition the domain refuses, and the children sorted after it
+            # are still retired. InvalidStateTransition is not a ValueError (SEL-299);
+            # `validate_transition` raises ValueError for a type with no state machine at all.
+            if "retired" in domain_config.state_machines.get(artifact_type, {}):
+                label = f"{artifact_type} ({record['state']}, cannot be retired)"
+            else:
+                label = f"{artifact_type} (no retired state)"
+            retired[label] = retired.get(label, 0) + 1
             continue
         retired[artifact_type] = retired.get(artifact_type, 0) + 1
     return retired

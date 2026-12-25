@@ -970,6 +970,69 @@ def test_a_child_the_ledger_no_longer_holds_is_retired_not_deleted(
     assert row["state"] == "retired" and row["n"] == 1
 
 
+CITATION_ID = "docs_design_ad_900_fixture!citation_aaaa"
+LATE_SECTION_ID = "docs_design_ad_900_fixture#zz_a_section_sorted_after_the_citation"
+
+
+def _ledger_with_a_citation_and_a_late_section() -> list[str]:
+    """`ledger_lines()` plus a Citation and a Section whose governed id sorts after it."""
+    return ledger_lines() + [
+        _node("Citation", {
+            "id": CITATION_ID, "doc_id": "docs_design_ad_900_fixture",
+            "raw": "- Fixture, A. (2020). A fixture work.", "authors": "Fixture, A.", "year": 2020,
+        }),
+        _node("Section", {
+            "id": LATE_SECTION_ID, "doc_id": "docs_design_ad_900_fixture", "heading": "ZZ",
+            "level": 2, "ordinal": 1, "section_path": "AD-900: A Fixture Decision > ZZ",
+            "text": "## ZZ\n", "span_start": 0, "span_end": 6,
+            "content_hash": hashlib.sha256(b"## ZZ\n").hexdigest(),
+        }),
+    ]
+
+
+def _state_of(driver, governed_id: str) -> str:
+    with driver.session(database=NEO4J_DB) as session:
+        return session.run(
+            "MATCH (n:Artifact {governed_id: $gid}) RETURN n.state AS state", gid=governed_id
+        ).single()["state"]
+
+
+@neo4j_tests
+def test_a_citation_that_left_is_counted_and_the_children_after_it_are_still_retired(
+    project, neo4j_driver, domain_config
+):
+    """arnold, 2026-12-25: `proposed -> retired` is no move for a Citation, and the refusal ended
+    the sync with every child sorted after it unretired (SEL-299)."""
+    assert CITATION_ID < LATE_SECTION_ID, "the fixture must put the citation first"
+    ledger = project / "governed" / "ledger" / "events.jsonl"
+    ledger.write_text("\n".join(_ledger_with_a_citation_and_a_late_section()) + "\n")
+    _sync(project, neo4j_driver, domain_config)
+    assert _state_of(neo4j_driver, CITATION_ID) == "proposed"
+
+    ledger.write_text("\n".join(ledger_lines()) + "\n")
+    report = _sync(project, neo4j_driver, domain_config)
+
+    assert report.nodes_retired == {"Citation (no retired state)": 1, "Section": 1}
+    assert _state_of(neo4j_driver, CITATION_ID) == "proposed"
+    assert _state_of(neo4j_driver, LATE_SECTION_ID) == "retired"
+
+
+@neo4j_tests
+def test_a_superseded_ruling_that_left_is_counted_under_its_state(
+    project, neo4j_driver, domain_config
+):
+    """A Ruling has a `retired` state; `superseded` is terminal, so it cannot reach it. The same
+    refusal, and the count must not say the type has no such state."""
+    _sync(project, neo4j_driver, domain_config)
+    with neo4j_driver.session(database=NEO4J_DB) as session:
+        session.run("MATCH (r:Artifact:Ruling) SET r.state = 'superseded'")
+    ledger = project / "governed" / "ledger" / "events.jsonl"
+    ledger.write_text("\n".join(l for l in ledger_lines() if '"Ruling"' not in l) + "\n")
+
+    report = _sync(project, neo4j_driver, domain_config)
+    assert report.nodes_retired == {"Ruling (superseded, cannot be retired)": 1}
+
+
 @neo4j_tests
 def test_a_retired_ruling_cannot_constrain_a_new_task(
     project, neo4j_driver, domain_config
