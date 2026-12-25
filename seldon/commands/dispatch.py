@@ -4374,13 +4374,16 @@ def block_reason(outcome: str, code, log_rel) -> str:
 
 def _block(project_dir, driver, database, domain_config, session_id, task_id, state, code,
            log_rel, *, reason: str):
+    """Block the task a finish read as `in_progress`. REVIEW-019 F-01: only while it still is. The finish's own records
+    wait for the store's lock before this, and `blocked` is what the redrive and the regate take work up from, so a
+    withdrawal that landed in between is kept, and said."""
     if state != "in_progress":
         return
     try:
         transition_task(project_dir=project_dir, driver=driver, database=database,
                         domain_config=domain_config, artifact_id=task_id,
                         current_state="in_progress", new_state="blocked", actor=ACTOR,
-                        authority="accepted", session_id=session_id, block_reason=reason)
+                        authority="accepted", session_id=session_id, block_reason=reason, compare=True)
     except Exception as exc:                                        # noqa: BLE001
         click.echo(f"could not block {task_id[:8]}: {exc}", err=True)
 

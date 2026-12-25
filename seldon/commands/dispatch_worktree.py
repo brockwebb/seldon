@@ -61,7 +61,8 @@ from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
 from seldon.core import usage_limit as UL
 from seldon.core import worktree as WT
-from seldon.core.artifacts import create_artifact, create_link, update_artifact, walk_to_completed
+from seldon.core.artifacts import (StateMoved, create_artifact, create_link, plan_update_artifact, update_artifact,
+                                   walk_to_completed)
 
 #: Appended to the CC dispatch line for a worktree session. The protocol's own sentence stays
 #: verbatim (`S.DISPATCH_LINE`); this says what differs when the session is not alone. It is
@@ -1050,7 +1051,6 @@ def merge_extra(project_dir, task_id: str, finish: dict, stem: str) -> dict:
 def _reopen(project_dir, driver, database, domain_config, session_id, task_id: str) -> bool:
     """Walk a blocked task whose kept work is about to be merged back to `in_progress`. False, and said, when it left
     `blocked` after the caller read it (REVIEW-018 F-01): work a person has just withdrawn is not merged."""
-    from seldon.core.artifacts import StateMoved
     try:
         S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                           artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
@@ -3452,16 +3452,20 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
             return _finish_merged_unreturned(project_dir, config, driver, database, domain_config, session_id, cfg,
                                              finish, name, merge, state, returned["refusal"])
     if state == "in_progress":
-        update_artifact(project_dir=project_dir, driver=driver, database=database,
-                        artifact_id=task_id,
-                        properties={"completed_at": S._now(), MERGE_PROPERTY: "merged"},
-                        actor=S.ACTOR, authority="accepted", session_id=session_id)
+        stamp = plan_update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
+                                     properties={"completed_at": S._now(), MERGE_PROPERTY: "merged"},
+                                     actor=S.ACTOR, authority="accepted", session_id=session_id)
         # AD-034-R41 as amended (SEL-062): the dispatcher's own completion passes the guard on the merge it made on R26's
         # evidence, which the merge record carries.
-        walk_to_completed(project_dir=project_dir, driver=driver, database=database,
-                          domain_config=domain_config, artifact_id=task_id,
-                          current_state="in_progress", actor=S.ACTOR, session_id=session_id,
-                          completion={"by": "merge", "evidence": (merge or {}).get("gate_evidence")})
+        # REVIEW-019 F-01: in one append with its time, and only while the task is still `in_progress`. The merge is on
+        # main and is recorded below; a task withdrawn since the read above stays withdrawn.
+        try:
+            walk_to_completed(project_dir=project_dir, driver=driver, database=database,
+                              domain_config=domain_config, artifact_id=task_id,
+                              current_state="in_progress", actor=S.ACTOR, session_id=session_id, before=[stamp],
+                              completion={"by": "merge", "evidence": (merge or {}).get("gate_evidence")}, compare=True)
+        except StateMoved as exc:
+            click.echo(f"merged, not completed: {exc}", err=True)
     # RECALL-001 Part B: the dispatcher completes a worktree task, so it reads the merged RESULT's `Recall used:`
     # line for the chart. Recorded, never a merge refusal: a missing or refused line is counted as such.
     from seldon.core import recall as RC
@@ -3784,7 +3788,7 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
         _file_spend_investigation(project_dir, config, cfg, driver, database, session_id, record)
     _reconcile_at_finish(project_dir, config, driver, database, domain_config, session_id, finish, outcome)
     after = S._state_of(driver, database, task_id)
-    if state == "in_progress" and after != "blocked":
+    if state == after == "in_progress":        # moved by another hand meanwhile is not a failed block (`S._block`)
         click.echo(f"BLOCK FAILED for {task_id[:8]}: the task is still {after}; the next "
                    f"pass will find its lease released and try again", err=True)
     if record.get("graph_completed_unmerged"):
@@ -3805,7 +3809,7 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
                    f"issue {issue[:8]}", err=True)
     else:
         click.echo(f"finished {task_id[:8]} {outcome} exit={finish.get('exit_code')} "
-                   f"result={finish.get('result_present')} -> blocked; worktree "
+                   f"result={finish.get('result_present')} -> {after}; worktree "
                    f"{finish['worktree']} {'kept' if kept else 'never created'}", err=True)
     S._notify(project_dir, session_id, cfg, {**record, "wall_clock_s": record["wall_clock_s"]
                                              or 0}, name, outcome=outcome)

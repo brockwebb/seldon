@@ -956,8 +956,8 @@ def transition_task(
     ``superseded_by`` edge. SEL-007: they go down together or not at all.
 
     ``compare`` (REVIEW-018 F-01): refuse with :class:`StateMoved` when the task has left ``current_state`` since the
-    caller read it. For a caller that would otherwise write over a person's act: every walk the dispatcher makes
-    towards work (`in_progress`, `accepted`).
+    caller read it. For a caller that would otherwise write over a person's act: every move the dispatcher makes of a
+    task it launches (towards work, and since REVIEW-019 F-01 its finish's `blocked` and `completed`).
 
     Returns:
         The advisory warning lines from :func:`plan_task_transition`.
@@ -994,6 +994,7 @@ def walk_to_completed(
     before: Sequence[PlannedWrite] = (),
     after: Sequence[PlannedWrite] = (),
     completion: Optional[Dict[str, Any]] = None,
+    compare: bool = False,
 ) -> list[str]:
     """Walk a ResearchTask from current_state to completed.
 
@@ -1025,6 +1026,8 @@ def walk_to_completed(
             ``recall_used`` record).
         completion: Passed to the walk's last step, the move into 'completed', for
             AD-034-R41's guard (see :func:`plan_task_transition`).
+        compare: As :func:`transition_task`'s: raise :class:`StateMoved`, with nothing written, when the task has
+            left ``current_state`` since the caller read it (REVIEW-019 F-01).
 
     Returns:
         List of 'from → to' transition strings performed.
@@ -1073,7 +1076,8 @@ def walk_to_completed(
         transitions.append(f"{state} → {next_state}")
         state = next_state
 
-    commit_writes(project_dir, driver, database, writes + list(after))
+    commit_writes(project_dir, driver, database, writes + list(after),
+                  expect={artifact_id: current_state} if compare else None)
     if on_warning is not None:
         for line in warnings:
             on_warning(line)
