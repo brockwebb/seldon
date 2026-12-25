@@ -68,8 +68,9 @@ findings:
   sources:
   - L3-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-24_SEL-291_the_tool_gate_refuses_when_it_fails_and_an_unwatched_child_refuses_its_reach_row
+  test: tests/test_sel291_a_gate_that_fails_refuses.py::test_a_workflow_script_in_an_unknown_users_home_is_refused_by_the_command_itself
 - id: F-06
   severity: major
   verdict: CONFIRMED
@@ -80,8 +81,9 @@ findings:
   sources:
   - L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-24_SEL-291_the_tool_gate_refuses_when_it_fails_and_an_unwatched_child_refuses_its_reach_row
+  test: tests/test_sel291_a_gate_that_fails_refuses.py::test_a_child_that_ignores_the_recorder_refuses_the_row
 - id: F-07
   severity: minor
   verdict: CONFIRMED
