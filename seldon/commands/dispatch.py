@@ -2755,9 +2755,10 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
                   claim, again: dict | None) -> dict | None:
     """The serial pass from its evaluated rows to its launch. None when the pass is over; else what the next round
     needs, because the claim found an order written since the evaluation (SEL-295): `refusals`, the rows this pass
-    refused on their premises, which are not reviewed twice, and `trial`, whether it holds the usage limit's trial."""
+    refused on their premises, which are not reviewed twice. SEL-290: not the usage limit's trial, which a claim that
+    launched nothing gives back (`_unclaimed`), so each round asks for it again."""
     from seldon.commands import dispatch_lane as LANE
-    refusals, trial = (again["refusals"], again["trial"]) if again else ([], False)
+    refusals = again["refusals"] if again else []
     eligible = [r for r in rows if r["eligible"]]
     if not eligible:
         # DN-006 decision 7, taken literally: **a pass in which nothing is eligible writes NO
@@ -2793,13 +2794,10 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
     # refuses that task (an Issue names it) and the next eligible task is reviewed; a sibling's lease on this
     # project's environment refuses the pass, since it holds for every task here alike.
     # SEL-155 (AD-038-R54): first, nothing is launched into the account's refused usage limit.
-    # SEL-295: a round that already holds the trial does not ask for it again: its own claim would read as a hold.
-    if not trial:
-        limit = _usage_limit_gate(project_dir, cfg, dry_run)
-        if limit["held"]:
-            if not dry_run:
-                _push(project_dir, cfg)
-            return
+    if _usage_limit_holds(project_dir, cfg, dry_run):
+        if not dry_run:
+            _push(project_dir, cfg)
+        return
     # SEL-054 (AD-038-R42, R45): then the project's own conditions, which hold for every task here alike.
     if not _launch_gates(project_dir, config, session_id, cfg, dry_run):
         _record_outcome(project_dir, cfg, "refused", detail=LAUNCH_GATES_DETAIL, dry_run=dry_run)
@@ -2830,37 +2828,45 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
                                "premises": chosen["premises"]}, indent=1, default=str))
         return
     # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
-    if not trial:
-        if not _usage_limit_claimed(project_dir, cfg):
-            _record_and_push(project_dir, config, cfg)      # the premise review may have written records
-            return
-        trial = limit["trial"]
-    # SEL-137: before the launch, which runs an in-place session for as long as it takes.
-    _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
+    if not _usage_limit_claimed(project_dir, cfg):
+        _record_and_push(project_dir, config, cfg)          # the premise review may have written records
+        return
+    waited = _waited(refusals)
     if chosen.get("lane"):
         # AD-038-R40: a lane task runs under its own supervisor and takes no build's place, so this pass launches it
         # and then the first eligible build beside it, in place (SEL-217). Before SEL-217 the pass ended here and the
         # build waited one StartInterval: factory, 2026-12-08T22:56Z to 2026-12-10T03:32Z, 19 such passes, median
         # 386 s to the next fire (docs/evidence/diag007/checkins_since_lift.md).
         lane_task = chosen
-        if LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg,
-                       lane_task) == HELD_BY_ORDER:
-            return {"refusals": refusals, "trial": trial}
+        got = LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg, lane_task)
+        if got == HELD_BY_ORDER:
+            return {"refusals": refusals}
+        # SEL-290: a lane task whose claim was refused is no launch, and the pass goes on to the build.
+        lane_outcome = NOTHING_LAUNCHED if got else "launched"
+        _record_outcome(project_dir, cfg, lane_outcome, waited=waited)
         while True:
             chosen = _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg,
                                         lane_task, refusals)
-            # The pass launched its lane task whatever became of the build; a gate that refused the build below wrote
-            # `refused`, so the outcome is written again.
-            _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
             if chosen is None:
+                if not got:
+                    # The pass launched its lane task whatever became of the build; a gate that refused the build wrote
+                    # `refused`, so the outcome is written again.
+                    _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
                 return
-            if _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
-                               chosen) != HELD_BY_ORDER:
+            built = _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
+                                    chosen, waited=_waited(refusals))
+            if not built:
+                return
+            _record_outcome(project_dir, cfg, lane_outcome, waited=_waited(refusals))
+            if built != HELD_BY_ORDER:
                 return
             _record_and_push(project_dir, config, cfg)
-    if _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
-                       chosen) == HELD_BY_ORDER:
-        return {"refusals": refusals, "trial": trial}
+    got = _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease, chosen,
+                          waited=waited)
+    if got == HELD_BY_ORDER:
+        return {"refusals": refusals}
+    if got:
+        _record_outcome(project_dir, cfg, got, waited=waited)
 
 
 def _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg, lane_task,
@@ -2912,7 +2918,7 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
 
 
 def _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
-                    lease, chosen) -> str | None:
+                    lease, chosen, waited=()) -> str | None:
     """Claim, cut the task's worktree, launch the CLI into it, wait, merge on green: DN-006 decisions 4 and 5
     with AD-034-R5/R6's finish, under the pass lease held for the whole run.
 
@@ -2926,7 +2932,9 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     where the session's LEASE is held (in place, by this pass, for the whole run), not where it works; the
     parallel mode's exclusive tasks use it too.
 
-    Returns `HELD_BY_ORDER` when the claim found a new order (SEL-295) and nothing was launched, else None.
+    Returns None for a launch, else what `_unclaimed` says of the claim that was not made. The pass's outcome
+    `launched` is written here, once the claim is made (SEL-290) and before the session, which may run for hours
+    (SEL-137); `waited` is that record's.
 
     The finish is the worktree supervisor's (`dispatch_worktree.finish_session`): a session that exited 0 with its
     RESULT committed on its branch, on the requested model, is rebased, checked and fast-forwarded into main and
@@ -2947,6 +2955,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     claimed = _claim(project_dir, driver, database, domain_config, session_id, chosen, cfg)
     if not claimed["ok"]:
         return _unclaimed(project_dir, config, session_id, cfg, chosen, claimed)
+    _record_outcome(project_dir, cfg, "launched", waited=waited)
 
     lease.heartbeat(task=chosen["task_id"])
     # QC-002: this holder inspects the session while it waits (`_run`), so a later pass need not.
@@ -3347,14 +3356,15 @@ def _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run) -> None:
         "lines": _refusal_lines(rows, tree)})
 
 
-#: SEL-137 (factory filings 0cb59fb7 question 3, de4c18d2 item 4): what a pass did, as one closed field of the last-pass
-#: record, so a reader needs none of the nine line forms DIAG-004 counted. `launched`: the pass reached a launch;
-#: `nothing_eligible`: no task was eligible; `nothing_launched`: eligible tasks all waited on the plan (overlap,
-#: exclusivity, slots); `premise_waiting` / `premise_false`: every task the pass reviewed was refused on its premises
-#: (`premise_false` when at least one was false, so an Issue names it); `stopped`: the STOP file, or a merge of seldon's
-#: own code ended the pass (AD-037-R29); `disabled`: `dispatch.enabled` is false; `lease_held`: another pass holds the
-#: lease; `refused`: a condition on every launch refused the pass (`outcome_detail` names it). Structured logging's
-#: practice: one event with a closed `outcome` field, not free-form lines.
+#: SEL-137 (factory filings 0cb59fb7 question 3, de4c18d2 item 4): what a pass did, as one closed field of the
+#: last-pass record, so a reader needs none of the nine line forms DIAG-004 counted. `launched`: the pass reached a
+#: launch; `nothing_eligible`: no task was eligible; `nothing_launched`: eligible tasks all waited on the plan
+#: (overlap, exclusivity, slots), or every claim the pass made was refused (SEL-290); `premise_waiting` /
+#: `premise_false`: every task the pass reviewed was refused on its premises (`premise_false` when at least one was
+#: false, so an Issue names it); `stopped`: the STOP file, or a merge of seldon's own code ended the pass (AD-037-R29);
+#: `disabled`: `dispatch.enabled` is false; `lease_held`: another pass holds the lease; `refused`: a condition on every
+#: launch refused the pass (`outcome_detail` names it). Structured logging's practice: one event with a closed
+#: `outcome` field, not free-form lines.
 PASS_OUTCOMES = ("launched", "nothing_eligible", "nothing_launched", "premise_waiting", "premise_false",
                  "stopped", "disabled", "lease_held", "refused")
 #: SEL-137: `outcome_detail` of a pass `refused` by SEL-054's conditions on any launch (the project's own premises or
@@ -4132,11 +4142,12 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
                     returncode = proc.wait(timeout=inspect_every_s if inspector else None)
                     break
                 except subprocess.TimeoutExpired:
-                    reap = (inspector() or {}).get("reap")
+                    # SEL-290: neither what reads the session nor what records its reap may end the wait.
+                    reap = (_in_the_wait("the inspection", inspector) or {}).get("reap")
                     if reap:
                         sig = _reap_group(proc)
                         if on_reap:
-                            on_reap(reap, proc.pid, sig)
+                            _in_the_wait("the reap's record", on_reap, reap, proc.pid, sig)
         except BaseException:
             _end_unwaited(proc, own_group=inspector is not None)
             raise
@@ -4194,6 +4205,24 @@ def _read_egress_of(project_dir: Path, log_path: Path, offset: int, child_sessio
     for f in found:
         _emit(project_dir, None, CT.EVENT_NETWORK_OUTSIDE_HEADER, {**base, **f})
     return found
+
+
+def _in_the_wait(what: str, step, *args):
+    """SEL-290 (REVIEW-018 F-02): `step(*args)` from inside `_run`'s wait, total. A failure is said on stderr and is
+    None; the wait goes on and the next tick inspects again.
+
+    The holder's inspection, the supervisor's and the lane's look each write a record, and a write can fail (a
+    `StoreLockTimeout` while a merge round holds the store, a full disk). Raised out of the wait, that ended the
+    session (`_end_unwaited`): paid work lost because a line about it could not be written. Prior art: a supervisor
+    whose bookkeeping cannot fail its child (Armstrong 2003)."""
+    try:
+        return step(*args)
+    except Exception as exc:                                        # noqa: BLE001 - said; the wait goes on
+        try:
+            click.echo(f"{what} failed ({type(exc).__name__}: {str(exc)[:300]}); the session goes on", err=True)
+        except OSError:
+            pass        # stderr is a file on the same full disk: nowhere is left to say it, and the session outranks it
+        return None
 
 
 def _end_unwaited(proc, own_group: bool) -> None:
@@ -4259,6 +4288,9 @@ def _claim_refusal(project_dir, driver, database, row, cfg) -> str | None:
 
 #: SEL-295 (AD-034 ADDENDUM 52): what a launch returns when its claim found that the task now waits on another.
 HELD_BY_ORDER = "held_by_order"
+#: SEL-290: what a launch returns when it launched nothing for any other reason, and the pass's outcome then. A launch
+#: that was made returns None.
+NOTHING_LAUNCHED = "nothing_launched"
 
 
 def _new_predecessors(driver, database, task_id) -> list:
@@ -4269,9 +4301,11 @@ def _new_predecessors(driver, database, task_id) -> list:
     return D.predecessors_unfinished(preds, D.c2_criterion(preds))
 
 
-def _unclaimed(project_dir, config, session_id, cfg, chosen, claimed) -> str | None:
+def _unclaimed(project_dir, config, session_id, cfg, chosen, claimed) -> str:
     """What both launchers do with a claim that was not made. A new order (SEL-295) is not a failure: one line, no
-    `dispatch_refused`, and `HELD_BY_ORDER` tells the pass to evaluate the queue again."""
+    `dispatch_refused`, and `HELD_BY_ORDER` tells the pass to evaluate the queue again. Any other refusal is recorded
+    and is `NOTHING_LAUNCHED`. SEL-290: either way the usage limit's trial claimed for this launch is given back."""
+    _give_back_usage_limit_trial(project_dir)
     if claimed.get("held_by"):
         waits = ", ".join(f"{p['id'][:8]}{' ' + p['code'] if p['code'] else ''} ({p['state']})"
                           for p in claimed["held_by"])
@@ -4283,7 +4317,7 @@ def _unclaimed(project_dir, config, session_id, cfg, chosen, claimed) -> str | N
            "from_state": chosen["state"]})
     click.echo(f"claim failed for {chosen['task_id'][:8]}: {claimed['error']}", err=True)
     _record_and_push(project_dir, config, cfg)
-    return None
+    return NOTHING_LAUNCHED
 
 
 def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -> dict:
@@ -4297,10 +4331,14 @@ def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -
     who = D.holder_id()
     state = row["state"]
     done = []
-    stale = _claim_refusal(project_dir, driver, database, row, cfg)
+    try:
+        stale = _claim_refusal(project_dir, driver, database, row, cfg)
+        held_by = [] if stale else _new_predecessors(driver, database, row["task_id"])
+    except Exception:
+        _give_back_usage_limit_trial(project_dir)       # SEL-290: a fault here leaves the pass, and nothing launched
+        raise
     if stale:
         return {"ok": False, "error": stale, "transitions": done, "claimed_by": who}
-    held_by = _new_predecessors(driver, database, row["task_id"])
     if held_by:
         return {"ok": False, "error": HELD_BY_ORDER, "held_by": held_by, "transitions": done, "claimed_by": who}
     try:
@@ -5038,6 +5076,18 @@ def _no_trial(rec: dict | None) -> dict | None:
 def _trial_project(project_dir) -> str:
     """The repository a trial is claimed and bound for: one spelling in both places."""
     return str(Path(project_dir).resolve())
+
+
+def _give_back_usage_limit_trial(project_dir) -> None:
+    """SEL-290 (AD-038-R56): the claim this process made of the hold's trial launched nothing, so the trial is due again
+    (`usage_limit.give_back_trial`; nothing when there was none). Said, never raised: the refusal it follows must still
+    be recorded, and a trial that is not given back costs one interval, as before."""
+    from seldon.core import usage_limit as UL
+    try:
+        if UL.give_back_trial(project=_trial_project(project_dir)):
+            click.echo("usage limit: the hold's trial is given back: the claim it was taken for launched nothing")
+    except (UL.UsageLimitError, OSError) as exc:
+        click.echo(f"usage limit: the trial could not be given back ({type(exc).__name__}: {exc})", err=True)
 
 
 def _bind_usage_limit_trial(project_dir, task_id: str, child_session_id: str) -> dict | None:

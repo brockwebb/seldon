@@ -70,7 +70,7 @@ def mark_lane_rows(rows: list, lane_running: list, lane: dict | None) -> list:
 
 def launch(project_dir, config, driver, database, domain_config, session_id, cfg, chosen) -> str | None:
     """A lane task's launch: always a worktree under its own supervisor, flagged `lane` for its finish. Returns what
-    `_launch_worktree` does: `HELD_BY_ORDER` when its claim found a new order (SEL-295)."""
+    `_launch_worktree` does: None for a launch, else why there was none (SEL-290)."""
     from seldon.commands import dispatch_worktree as W
     chosen["lane"] = True
     return W._launch_worktree(project_dir, config, driver, database, domain_config, session_id, cfg, chosen)
@@ -122,9 +122,10 @@ def launch_beside(project_dir, config, driver, database, domain_config, session_
             return {"launched": None, "why": S.USAGE_LIMIT_DETAIL}
         row = reviewed[0]
         click.echo(f"lane: launching {row['task_id'][:8]} beside {str(holder_task)[:8]} (AD-038-R40)")
-        if launch(project_dir, config, driver, database, domain_config, session_id, cfg, row) == S.HELD_BY_ORDER:
-            # SEL-295: this holder looks again at its next tick, which evaluates the lane's queue afresh.
-            return {"launched": None, "why": S.HELD_BY_ORDER}
+        why = launch(project_dir, config, driver, database, domain_config, session_id, cfg, row)
+        if why:
+            # SEL-295, SEL-290: this holder looks again at its next tick, which evaluates the lane's queue afresh.
+            return {"launched": None, "why": why}
         return {"launched": row["task_id"]}
     finally:
         D.mark_phase(lease.path, D.PHASE_SESSION)

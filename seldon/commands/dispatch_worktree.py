@@ -378,12 +378,17 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
             S._record_and_push(project_dir, config, cfg)
     # SEL-295 (AD-034 ADDENDUM 52): the serial pass's round, for this pass: a claim that found a new order gives its
     # slot back, and the queue is evaluated and planned again beside whatever this pass launched.
-    again = None
+    again, earlier = None, None
     while True:
         again = _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
                                 rows, running, lane, tree, inplace_claim, again)
         if again is None:
+            if earlier and (D.read_last_pass(project_dir, cfg) or {}).get("outcome") != "launched":
+                # SEL-290: a round that launched nothing does not undo what an earlier round of this pass launched.
+                S._record_outcome(project_dir, cfg, "launched", waited=S._waited(earlier["refusals"]))
             return
+        if again["launched"]:
+            earlier = again
         S._record_and_push(project_dir, config, cfg)
         look = _look(project_dir, cfg, driver, database, D.read_lease(D.config_path(project_dir, cfg["lease_file"])))
         rows, running, lane, tree, inplace_claim = (look[k] for k in ("rows", "running", "lane", "tree", "claim"))
@@ -392,10 +397,10 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
 def _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run, rows,
                     running: list, lane, tree, inplace_claim, again: dict | None) -> dict | None:
     """The parallel pass from its evaluated rows to its launches. None when the pass is over; else what the next round
-    needs, because a claim found an order written since the evaluation (SEL-295): `refusals` and `trial`, as
-    `dispatch._launch_first` keeps them."""
+    needs, because a claim found an order written since the evaluation (SEL-295): `refusals`, as
+    `dispatch._launch_first` keeps them, and `launched`, whether this round launched any."""
     from seldon.core import stations as QS
-    refusals, trial = (again["refusals"], again["trial"]) if again else ([], False)
+    refusals, trial = again["refusals"] if again else [], False
     past = {r["task_id"] for r, _kind in refusals}         # refused in an earlier round: not reviewed twice
     ready = [r for r in rows if r["eligible"] and r["task_id"] not in past]
     ids = [r["task_id"] for r in running]
@@ -403,10 +408,9 @@ def _launch_planned(project_dir, config, driver, database, domain_config, sessio
     plan = _plan(ready, running, cfg, lane)
     chosen = [r for r in ready if r["eligible"]]
     # SEL-155 (AD-038-R54): nothing is launched into the account's refused usage limit, before a claim. SEL-237 (AD-038
-    # ADDENDUM 28): except the hold's trial, which is this pass's first launch and its only one.
-    # SEL-295: a round that already holds the trial does not ask for it again: its own claim would read as a hold.
-    claimed = trial
-    if chosen and not claimed:
+    # ADDENDUM 28): except the hold's trial, which is this pass's first launch and its only one. SEL-290: asked in every
+    # round, since a claim that launched nothing gave the trial back.
+    if chosen:
         limit = S._usage_limit_gate(project_dir, cfg, dry_run)
         if limit["held"]:
             if not dry_run and inplace_claim is None:
@@ -478,19 +482,19 @@ def _launch_planned(project_dir, config, driver, database, domain_config, sessio
         click.echo(f"usage limit: the trial is {chosen[0]['task_id'][:8]}; {len(chosen) - 1} more wait for its answer")
         chosen = chosen[:1]
     # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
-    if not claimed and not S._usage_limit_claimed(project_dir, cfg):
+    if not S._usage_limit_claimed(project_dir, cfg):
         if inplace_claim is None:
             S._record_and_push(project_dir, config, cfg)    # the premise review may have written records
         return
-    # SEL-137: before the launches, since an exclusive task's in-place launch runs its session for as long as it takes.
-    S._record_outcome(project_dir, cfg, "launched", waited=S._waited(refusals))
-    held = False
+    # SEL-290: `launched` is written once a claim is made: an in-place launch writes its own before its session.
+    waited, launched, held = S._waited(refusals), False, False
     for n, r in enumerate(chosen):
         if r["concurrency"]["exclusive"] and not r.get("lane"):
             # `plan_launches` launches an exclusive task only when no other non-lane task runs, and alone. A lane task
             # may run beside it (AD-038-R40): its own supervisor, its own worktree, its lane's declared writes.
-            held |= S._launch_inplace(project_dir, config, driver, database, domain_config,
-                                      session_id, cfg, lease, r) == S.HELD_BY_ORDER
+            got = S._launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease, r,
+                                    waited=waited)
+            launched, held = launched or not got, held or got == S.HELD_BY_ORDER
             continue
         if n:
             # SQ-010 ADDENDUM 02 D3.4: c12 was measured before this pass launched anything, and every worktree
@@ -504,9 +508,13 @@ def _launch_planned(project_dir, config, driver, database, domain_config, sessio
                 click.echo("  not launched after the launches before it in this pass:")
                 S._echo_refusals([r], tree)
                 continue
-        held |= _launch_worktree(project_dir, config, driver, database, domain_config, session_id,
-                                 cfg, r) == S.HELD_BY_ORDER
-    return {"refusals": refusals, "trial": trial} if held else None
+        got = _launch_worktree(project_dir, config, driver, database, domain_config, session_id, cfg, r)
+        if not got and not launched:
+            S._record_outcome(project_dir, cfg, "launched", waited=waited)
+        launched, held = launched or not got, held or got == S.HELD_BY_ORDER
+    if not launched:
+        S._record_outcome(project_dir, cfg, S.NOTHING_LAUNCHED, waited=waited)
+    return {"refusals": refusals, "launched": launched} if held else None
 
 
 def _as_evaluated(ready: list) -> dict:
@@ -866,6 +874,9 @@ def _end_dead_holder(project_dir, driver, database, domain_config, session_id, c
     S._emit(project_dir, session_id, D.EVENT_FINISHED, finish)
     S._block(project_dir, driver, database, domain_config, session_id, r["task_id"],
              "in_progress", None, log_rel, reason=S.block_reason(outcome, None, log_rel))
+    # SEL-290 (REVIEW-018 F-04): as every other unmerged finish does. A supervisor holds `dispatch_worktree_named` in
+    # memory until its finish, so without this no record a sweep reads named the tree a dead one left.
+    _record_kept(project_dir, session_id, finish, outcome, outcome)
     # SEL-034 Part B: a holder that died leaves a kept tree like any unmerged finish.
     from seldon.config import load_project_config
     _reconcile_at_finish(project_dir, load_project_config(project_dir), driver, database, domain_config,
@@ -1184,8 +1195,10 @@ def _commit_shared(project_dir: Path, cfg: dict) -> None:
 
 def _launch_worktree(project_dir, config, driver, database, domain_config, session_id, cfg,
                      chosen) -> str | None:
-    """Claim, record, start its supervisor, which launches the CLI into a worktree the CLI names. Returns at once:
-    `HELD_BY_ORDER` when the claim found a new order (SEL-295) and nothing was launched, else None."""
+    """Claim, record, start its supervisor, which launches the CLI into a worktree the CLI names. Returns at once: None
+    for a launch, what `dispatch._unclaimed` says of a claim that was not made, or `NOTHING_LAUNCHED` for a launch that
+    failed after its claim. That last one keeps the usage limit's trial as a void one does: due again one interval
+    after its claim, so a launch that always fails is not tried on every pass (AD-038-R56)."""
     rel, tid = chosen["source_file"], chosen["task_id"]
     stem = Path(rel).stem
     log_dir = D.config_path(project_dir, cfg["log_dir"])
@@ -1214,6 +1227,7 @@ def _launch_worktree(project_dir, config, driver, database, domain_config, sessi
                                "mode": "worktree", "worktree": None, "branch": None,
                                "error": error},
                          chosen.get("name") or stem, "launch_failed")
+        return S.NOTHING_LAUNCHED
 
 
 def _start_claimed(project_dir, config, driver, database, domain_config, session_id, cfg,
@@ -4422,6 +4436,11 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     it and nobody recorded what its session left, so it goes only when it holds nothing: a modified tracked file, an
     untracked file, a commit not on main, or a process working in it keeps it, and says so.
 
+    SEL-290 (REVIEW-018 F-04): so is a tree that only an unlanded `dispatch_finished` names. A supervisor that died
+    before SEL-290 left that one record: the name was in its memory, and its finish wrote no `worktree_kept`. A tree
+    that has the record because its holder died (`LOST_OUTCOMES`) goes in the same states as any kept one, but it too
+    must hold nothing, since no session's end was read before it was kept.
+
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove, delete and record
     nothing; `branch_kept` is then what `git branch -d` would do, read as ancestry of main.
     """
@@ -4429,19 +4448,24 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
     from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
-    kept, merged, named = {}, set(), {}
+    kept, merged, named, finished = {}, set(), {}, {}
     events = read_events(project_dir)
     for e in events:
         p = e.get("payload") or {}
         if e.get("event_type") == D.EVENT_WORKTREE_KEPT and p.get("worktree"):
             kept[p["worktree"]] = p
         # SEL-135: a tree whose finish landed is the merged sweep's, which never deletes a branch.
-        elif e.get("event_type") == D.EVENT_FINISHED and QS.finish_landed(p) and p.get("worktree"):
-            merged.add(p["worktree"])
+        elif e.get("event_type") == D.EVENT_FINISHED and p.get("worktree"):
+            if QS.finish_landed(p):
+                merged.add(p["worktree"])
+            finished[p["worktree"]] = p
         elif e.get("event_type") == EVENT_WORKTREE_NAMED and p.get("worktree") and not p.get("error"):
             named[p["worktree"]] = p
-    unfinished = {rel for rel in named if rel not in kept}
-    kept.update({rel: named[rel] for rel in unfinished})
+    # The trees nobody recorded as kept, each with the reason its removal gives.
+    unrecorded = {**{rel: "kept_unrecorded" for rel in finished}, **{rel: "no_finish" for rel in named}}
+    unrecorded = {rel: why for rel, why in unrecorded.items() if rel not in kept}
+    lost = {rel for rel, p in kept.items() if p.get("outcome") in LOST_OUTCOMES}
+    kept.update({rel: named.get(rel) or finished[rel] for rel in unrecorded})
     cfg = D.load_dispatch_config(project_dir)
     main = cfg["branch"]
     live = None
@@ -4451,7 +4475,8 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         if rel in merged or not wt.exists() or not branch or not p.get("task_id"):
             continue
         state = S._state_of(driver, database, p["task_id"])
-        orphan = rel in unfinished
+        orphan = rel in unrecorded
+        unread = orphan or rel in lost              # its session's end was read by nobody: it goes only when empty
         if state not in (TERMINAL_KEPT_STATES if orphan else STALE_KEPT_STATES):
             continue
         if SI.investigation_open(events, p["task_id"]):
@@ -4463,7 +4488,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         if wt.resolve() in live:
             click.echo(f"sweep: kept {rel} stays ({state}; a live lease or process names it)", err=True)
             continue
-        ended = state in TERMINAL_KEPT_STATES and not orphan
+        ended = state in TERMINAL_KEPT_STATES and not unread
         ahead = WT.git(project_dir, "rev-list", "--count", f"{main}..{branch}")
         if ahead.returncode != 0 or (not ended and ahead.stdout.strip() != "0"):
             click.echo(f"sweep: kept {rel} stays ({state}; branch {branch} "
@@ -4474,14 +4499,14 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
         why = _why_it_stays(reading, branch)
         if not why and reading["untracked"] and not ended:
             why = "untracked: " + ", ".join(reading["untracked"][:5])
-        if not why and orphan:
+        if not why and unread:
             why = _worked_in(wt)
         if why:
             click.echo(f"sweep: kept {rel} stays ({state}; {why})", err=True)
             continue
         untracked, ignored = reading["untracked"], WT.ignored_paths(wt)
         record = {"task_id": p["task_id"], "worktree": rel, "branch": branch,
-                  "reason": "no_finish" if orphan else "stale_kept",
+                  "reason": unrecorded.get(rel, "stale_kept"),
                   "task_state": state, "commits_beyond_main": int(ahead.stdout.strip()),
                   "discarded_untracked": untracked, "discarded_ignored": ignored}
         if dry_run:

@@ -363,6 +363,8 @@ def hold(path: Path | None = None, *, project: str, every_s: int, at: datetime |
     other gates and the premise review come after and may refuse every launch, and a trial claimed there and never
     launched held every repository for another interval. It claims as the last step before a launch.
 
+    SEL-290: the claim keeps what it replaced (``trial.before``), so :func:`give_back_trial` can undo it.
+
     Raises:
         UsageLimitError: the record cannot be read.
     """
@@ -376,10 +378,34 @@ def hold(path: Path | None = None, *, project: str, every_s: int, at: datetime |
         if at < nxt:
             return {"record": rec, "trial": False, "next_trial_at": _stamp(nxt)}
         if claim:
-            rec = {**rec, "trial": {"claimed_at": _stamp(at), "project": project, "pid": os.getpid()},
+            before = {k: rec[k] for k in ("trial", "last_trial_at") if k in rec}
+            if before.get("trial"):
+                before["trial"] = {k: v for k, v in before["trial"].items() if k != "before"}
+            rec = {**rec, "trial": {"claimed_at": _stamp(at), "project": project, "pid": os.getpid(), "before": before},
                    "last_trial_at": _stamp(at)}
             _write(path, rec)
         return {"record": rec, "trial": True, "next_trial_at": _stamp(at + timedelta(seconds=every_s))}
+
+
+def give_back_trial(path: Path | None = None, *, project: str) -> bool:
+    """SEL-290 (REVIEW-018 F-03): undo this process's claim of the trial, because the launch it was claimed for was not
+    made. True when it was undone.
+
+    The trial is claimed just before the task is, and the task's claim can still refuse (a stop file, a state that
+    moved, a new order). Nothing was asked of the provider, so nothing was learned, and the trial is due again at once
+    for whichever repository asks next: `last_trial_at` is put back too, since :func:`next_trial_at` counts from it.
+    Prior art: a reservation is released on every path that does not use it. Only a claim this process made for
+    `project` and no session is bound to: a bound one is answered by its session (:func:`observe_trial`,
+    :func:`remember`, :func:`void_trial`)."""
+    path = path or record_path()
+    with _locked(path):
+        rec = read_record(path)
+        trial = (rec or {}).get("trial") or {}
+        if trial.get("pid") != os.getpid() or trial.get("project") != project or trial.get("child_session_id"):
+            return False
+        body = {k: v for k, v in rec.items() if k not in ("trial", "last_trial_at")}
+        _write(path, {**body, **(trial.get("before") or {})})
+        return True
 
 
 def bind_trial(path: Path | None = None, *, project: str, task_id: str, child_session_id: str,
@@ -395,7 +421,8 @@ def bind_trial(path: Path | None = None, *, project: str, task_id: str, child_se
         trial = (rec or {}).get("trial")
         if not trial or trial.get("child_session_id") or trial.get("project") != project:
             return None
-        trial = {**trial, "task_id": task_id, "child_session_id": child_session_id, "bound_at": _stamp(at or now())}
+        trial = {**{k: v for k, v in trial.items() if k != "before"}, "task_id": task_id,
+                 "child_session_id": child_session_id, "bound_at": _stamp(at or now())}
         _write(path, {**rec, "trial": trial, "trials": int(rec.get("trials") or 0) + 1})
         return trial
 
