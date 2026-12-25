@@ -1,3 +1,4 @@
+seq: 670
 event: accept
 id: seldon:AD-034-R71
 date: '2026-12-24'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_an_order_written_during_a_pass_is_kept.py
 written_by: seldon decision 0.1.0
 provisional_id: 3864d9759d49ba7857f477c991c98dea6ece2f99acbe74a36b8347151e4531d7
+prev_hash: 31b24835ee86b186addc2b463519d2f8313a1140df4d94baf3f3657b7eef359e
+record_hash: 04f328240d33b294a7f3c657524700e574ea07bbc2b518454521436e8fcf4036

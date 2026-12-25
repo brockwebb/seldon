@@ -1,3 +1,4 @@
+seq: 669
 event: accept
 id: seldon:AD-034-R70
 date: '2026-12-24'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_work_he_asked_for_launches_first.py
 written_by: seldon decision 0.1.0
 provisional_id: ebea21ce2eb222fc8fa9bd99747201fef54d775fa8e0923c4ada068fd584e446
+prev_hash: d1be9dddc77852ecc53c5921d7338c47e1ed18e278ef019c57a86d9ddcd6f78f
+record_hash: 31b24835ee86b186addc2b463519d2f8313a1140df4d94baf3f3657b7eef359e
