@@ -1,3 +1,4 @@
+seq: 683
 event: amend
 id: seldon:AD-038-R45
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-302 (AD-038 ADDENDUM 33, Amendment 33.2): The `signals` control tries that limit with the others before a launch. It plants the two calls on record, one nested in a shell, a `killall` and a searched `kill`, which must be refused, and a `kill` of a pid, a `kill` of a group, a `pkill -P` and a `pkill -f` on the session''s own `TMPDIR`, which must go through.'
 written_by: seldon decision 0.1.0
 provisional_id: 2db8ae83bc230226997e5ab081521256f67cc6979768d71429fb350c80b5067a
+prev_hash: 0efa9604994119401949a7566e0fed25a416c913003407a919e13cb4b50a8e77
+record_hash: 2ce616784e71f9c68c13d599dc48989eab448cf896fb583cf829bdc3ed34ce07
