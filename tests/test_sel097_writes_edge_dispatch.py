@@ -39,7 +39,9 @@ NONEXCL = "**Exclusive:** no\n**Touches:** {touches}\n"
 #: How long a stub held by a rendezvous waits for this test's release before going on (the scaffold's `rendezvous`).
 RENDEZVOUS_CEILING_S = 60
 #: How long a test waits for its tasks to settle (leave `in_progress`, release their leases).
-SETTLE_S = 90
+#: SEL-309: a ceiling, not a window (a met wait returns at once). It was 90 s, and SEL-309's stop gate failed on it with
+#: both tasks merged and completed, at a one-minute load of about 100 on 10 cores; 300 s is over three times that.
+SETTLE_S = 300
 
 
 # ════════════════════════════════════════════════════════════════════════ the planner, pure
