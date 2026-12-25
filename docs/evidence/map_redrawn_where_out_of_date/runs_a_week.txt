@@ -1,0 +1,4 @@
+{"owed_landings": "low", "daily": false, "runs": {"seldon": 9, "factory": 8, "squiddy": 8, "critical-thinking-ai": 7}, "longest_gap_h": {"seldon": 25, "factory": 27, "squiddy": 31, "critical-thinking-ai": 28}, "slot_used": 0.6}
+{"owed_landings": "low", "daily": true, "runs": {"seldon": 9, "factory": 8, "squiddy": 8, "critical-thinking-ai": 7}, "longest_gap_h": {"seldon": 25, "factory": 27, "squiddy": 31, "critical-thinking-ai": 28}, "slot_used": 0.6}
+{"owed_landings": "high", "daily": false, "runs": {"seldon": 11, "factory": 12, "squiddy": 12, "critical-thinking-ai": 11}, "longest_gap_h": {"seldon": 24, "factory": 27, "squiddy": 31, "critical-thinking-ai": 28}, "slot_used": 0.76}
+{"owed_landings": "high", "daily": true, "runs": {"seldon": 11, "factory": 12, "squiddy": 12, "critical-thinking-ai": 11}, "longest_gap_h": {"seldon": 24, "factory": 27, "squiddy": 31, "critical-thinking-ai": 28}, "slot_used": 0.76}

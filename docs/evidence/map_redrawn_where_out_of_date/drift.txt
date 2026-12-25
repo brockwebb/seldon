@@ -1,0 +1,24 @@
+repo      age, days  commits with a loss  chosen  lost  share
+seldon       1 to 2        2           2     420     2  0.005
+seldon       2 to 3       10           3    1364     3  0.002
+seldon       3 to 4       12           6    1729     9  0.005
+seldon       4 to 5        2           0     120     0  0.000
+seldon       5 to 7       13           5    1710     6  0.004
+seldon       7 to 14      37          13    5882   206  0.035
+factory      1 to 2       14           0     797     0  0.000
+factory      2 to 3        6           0     262     0  0.000
+factory      3 to 4        5           1     243     1  0.004
+factory      4 to 5        7           2     422     2  0.005
+factory      5 to 7       16           2     662     2  0.003
+factory      7 to 14      24           4    1110    24  0.022
+squiddy      1 to 2        2           1     125     1  0.008
+squiddy      2 to 3       10           1     324     1  0.003
+squiddy      3 to 4       11           3     647     3  0.005
+squiddy      4 to 5        7           2     967     2  0.002
+squiddy      5 to 7        5           1     678     1  0.001
+all          1 to 2       18           3    1342     3  0.002
+all          2 to 3       26           4    1950     4  0.002
+all          3 to 4       28          10    2619    13  0.005
+all          4 to 5       16           4    1509     4  0.003
+all          5 to 7       34           8    3050     9  0.003
+all          7 to 14      61          17    6992   230  0.033
