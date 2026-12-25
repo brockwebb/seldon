@@ -1,0 +1,33 @@
+aacps-ai-policy:191 2026-12-09T14:06:55Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+aacps-ai-policy: 1 event(s) from 2026-12-09T14:06:55 to 2026-12-09T14:06:55; by type: {'dispatch_refused': 1}; 0 line(s) of those days did not parse
+ai-readiness-kg: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+arnold: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+critical-thinking-ai:5052 2026-12-09T14:06:57Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+critical-thinking-ai: 1 event(s) from 2026-12-09T14:06:57 to 2026-12-09T14:06:57; by type: {'dispatch_refused': 1}; 0 line(s) of those days did not parse
+factory:23213 2026-12-09T14:03:19Z dispatch_refused actor=dispatcher {"task_id": "1efcc4ec-fd9e-4803-ba9e-69465b099334", "reason": "environment_in_flight"}
+factory:23214 2026-12-09T14:16:24Z dispatch_refused actor=dispatcher {"task_id": "1efcc4ec-fd9e-4803-ba9e-69465b099334", "reason": "environment_in_flight"}
+factory: 2 event(s) from 2026-12-09T14:03:19 to 2026-12-09T14:16:24; by type: {'dispatch_refused': 2}; 0 line(s) of those days did not parse
+hazbrief-mcp: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+icsp_notebook: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+seldon:22770 2026-12-09T14:03:07Z part_complete actor=cc {"task_id": "44fbc98e-5589-426c-8c1c-d87cbbfe22c0"}
+seldon:22771 2026-12-09T14:07:46Z part_complete actor=cc {"task_id": "0c6c975e-712a-4f4e-a53a-3f01933ec9f6"}
+seldon:22772 2026-12-09T14:16:04Z dispatch_finished actor=dispatcher {"task_id": "0c6c975e-712a-4f4e-a53a-3f01933ec9f6", "outcome": "holder_gone"}
+seldon:22773 2026-12-09T14:16:04Z artifact_updated actor=dispatcher {}
+seldon:22774 2026-12-09T14:16:04Z artifact_state_changed actor=dispatcher {"from_state": "in_progress", "to_state": "blocked"}
+seldon:22775 2026-12-09T14:16:05Z dispatch_finished actor=dispatcher {"task_id": "44fbc98e-5589-426c-8c1c-d87cbbfe22c0", "outcome": "holder_gone"}
+seldon:22776 2026-12-09T14:16:05Z artifact_updated actor=dispatcher {}
+seldon:22777 2026-12-09T14:16:05Z artifact_state_changed actor=dispatcher {"from_state": "in_progress", "to_state": "blocked"}
+seldon:22778 2026-12-09T14:16:14Z dispatch_held actor=dispatcher {"task_id": "e51134eb-211e-4601-945d-10ce8b44e069", "reason": "dispatcher: merge_blocked (exit 0; log logs/dispatch/2026-12-09_DIAG-008_why_every_merge_gate_since_sel199_runs_the_whole_suite_diagnosed_read_only.log)", "name": "DIAG-008 why every merge gate sin
+seldon:22779 2026-12-09T14:16:24Z artifact_state_changed actor=dispatcher {"from_state": "proposed", "to_state": "accepted"}
+seldon:22780 2026-12-09T14:16:24Z artifact_updated actor=dispatcher {}
+seldon:22781 2026-12-09T14:16:24Z artifact_state_changed actor=dispatcher {"from_state": "accepted", "to_state": "in_progress"}
+seldon:22782 2026-12-09T14:16:25Z stop_hook_limit_raised actor=dispatcher {"task_id": "6a3b2a0e-54d9-45c9-8ba4-228b816e541d", "reason": "stop_gate_timeout_s 3600 s is below the sum of the stops of the 2 check(s) and the scoped gate the Stop hook runs (4885.476 s); raised to 4886 s (DN-013 4.4, AD-034 ADDENDUM 23)"}
+seldon:22783 2026-12-09T14:16:25Z dispatch_launched actor=dispatcher {"task_id": "6a3b2a0e-54d9-45c9-8ba4-228b816e541d"}
+seldon:22784 2026-12-09T14:16:34Z session_identity actor=dispatcher {"task_id": "6a3b2a0e-54d9-45c9-8ba4-228b816e541d"}
+seldon:22785 2026-12-09T14:16:38Z artifact_state_changed actor=dispatcher {"from_state": "proposed", "to_state": "accepted"}
+seldon:22786 2026-12-09T14:16:38Z artifact_updated actor=dispatcher {}
+seldon:22787 2026-12-09T14:16:38Z artifact_state_changed actor=dispatcher {"from_state": "accepted", "to_state": "in_progress"}
+seldon:22788 2026-12-09T14:16:38Z dispatch_launched actor=dispatcher {"task_id": "a49cef90-64a7-480a-83ab-87b15d916991"}
+seldon:22789 2026-12-09T14:16:46Z session_identity actor=dispatcher {"task_id": "a49cef90-64a7-480a-83ab-87b15d916991"}
+seldon: 20 event(s) from 2026-12-09T14:03:07 to 2026-12-09T14:16:46; by type: {'artifact_state_changed': 6, 'artifact_updated': 4, 'part_complete': 2, 'dispatch_finished': 2, 'dispatch_launched': 2, 'session_identity': 2, 'dispatch_held': 1, 'stop_hook_limit_raised': 1}; 0 line(s) of those days did not parse
+squiddy: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse

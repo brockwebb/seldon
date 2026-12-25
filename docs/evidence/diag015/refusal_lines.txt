@@ -1,0 +1,16 @@
+aacps-ai-policy:seldon_events.jsonl:191 2026-12-09T14:06:55.956968Z task=None session=354fa950-761d-427d-823d-f76e7ce245f1 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-09T14:06:55.945204Z
+aacps-ai-policy: 1 refusal(s) in /Users/brock/GitHub/aacps-ai-policy/seldon_events.jsonl; 0 matching line(s) did not parse
+ai-readiness-kg: 0 refusal(s) in /Users/brock/GitHub/ai-readiness-kg/seldon_events.jsonl; 0 matching line(s) did not parse
+arnold:seldon_events.jsonl:18097 2026-12-25T10:17:33.921808Z task=None session=b5c95323-20ec-4695-999e-bc1a020e2c95 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-25T10:17:33.921548Z
+arnold: 1 refusal(s) in /Users/brock/GitHub/arnold/seldon_events.jsonl; 0 matching line(s) did not parse
+critical-thinking-ai:seldon_events.jsonl:5052 2026-12-09T14:06:57.730290Z task=None session=24dead9b-1ff6-431b-8bff-6830334d2f19 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-09T14:06:57.692991Z
+critical-thinking-ai:seldon_events.jsonl:8159 2026-12-25T10:17:44.461215Z task=None session=3edf2c06-a366-405e-b3fd-b4efcd9d2e57 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-25T10:17:44.460838Z
+critical-thinking-ai: 2 refusal(s) in /Users/brock/GitHub/critical-thinking-ai/seldon_events.jsonl; 0 matching line(s) did not parse
+factory:events.jsonl:40174 2026-12-25T10:14:24.859226Z task=None session=be9ccab5-972b-4742-ade1-566822b4e799 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-25T10:14:24.858439Z
+factory: 1 refusal(s) in /Users/brock/GitHub/factory/.git/seldon/events.jsonl; 0 matching line(s) did not parse
+hazbrief-mcp: 0 refusal(s) in /Users/brock/GitHub/hazbrief-mcp/seldon_events.jsonl; 0 matching line(s) did not parse
+icsp_notebook:seldon_events.jsonl:3833 2026-12-25T10:12:49.067374Z task=None session=7e256384-9030-4378-a640-a37585b94dd4 error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-25T10:12:49.067050Z
+icsp_notebook: 1 refusal(s) in /Users/brock/GitHub/icsp_notebook/seldon_events.jsonl; 0 matching line(s) did not parse
+seldon: 0 refusal(s) in /Users/brock/GitHub/seldon/.git/seldon/events.jsonl; 0 matching line(s) did not parse
+squiddy:seldon_events.jsonl:18282 2026-12-25T10:17:41.425920Z task=None session=5727f6b5-c3b7-4168-abee-23439c2a4e6c error="ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):" first_seen=2026-12-25T10:17:41.425379Z
+squiddy: 1 refusal(s) in /Users/brock/GitHub/squiddy/seldon_events.jsonl; 0 matching line(s) did not parse

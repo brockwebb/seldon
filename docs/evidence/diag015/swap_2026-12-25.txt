@@ -1,0 +1,6 @@
+2026-12-25T09:35:33Z swap used 31.2 of 32.2 GB; largest: python3.12 10.7 GB
+2026-12-25T09:48:12Z swap used 21.7 of 22.5 GB; largest: com.apple.Virtua 6.3 GB
+2026-12-25T10:02:05Z swap used 21.2 of 22.5 GB; largest: com.apple.Virtua 6.3 GB
+2026-12-25T10:17:58Z swap used 7.5 of 8.6 GB; largest: com.apple.Virtua 6.3 GB
+2026-12-25T10:25:43Z swap used 7.4 of 8.6 GB; largest: com.apple.Virtua 6.3 GB
+# 5 reading(s) from 2026-12-25T09:25:00Z to 2026-12-25T10:30:00Z; 0 line(s) did not parse

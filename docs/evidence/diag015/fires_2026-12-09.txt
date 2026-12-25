@@ -1,0 +1,28 @@
+aacps-ai-policy 2026-12-09T13:58:35Z other: nothing eligible (0 open, 0 candidate(s))
+aacps-ai-policy 2026-12-09T14:06:53Z refused: refused: database_unavailable (ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):); pass 1 of this
+aacps-ai-policy 2026-12-09T14:15:56Z again: record: record: dispatch_refused - — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 086b4b1
+aacps-ai-policy: 3 fire(s), 2026-12-09T13:58:35Z to 2026-12-09T14:15:56Z; {'other': 1, 'refused': 1, 'again': 1}; refused at ['2026-12-09T14:06:53']
+ai-readiness-kg: no dispatcher log on disk
+arnold 2026-12-09T13:55:42Z disabled: dispatch is disabled; nothing evaluated
+arnold 2026-12-09T14:00:46Z disabled: dispatch is disabled; nothing evaluated
+arnold 2026-12-09T14:06:53Z disabled: dispatch is disabled; nothing evaluated
+arnold 2026-12-09T14:15:56Z disabled: dispatch is disabled; nothing evaluated
+arnold: 4 fire(s), 2026-12-09T13:55:42Z to 2026-12-09T14:15:56Z; {'disabled': 4}; refused at no fire
+critical-thinking-ai 2026-12-09T13:59:20Z other: sweep: kept .claude/worktrees/federated-enchanting-volcano stays (superseded; modified: docs/evidence/ctai033/logs/reparse_absent.log, docs/evidence/c
+critical-thinking-ai 2026-12-09T14:06:54Z refused: refused: database_unavailable (ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):); pass 1 of this
+critical-thinking-ai 2026-12-09T14:15:56Z again: sweep: kept .claude/worktrees/federated-enchanting-volcano stays (superseded; modified: docs/evidence/ctai033/logs/reparse_absent.log, docs/evidence/c
+critical-thinking-ai: 3 fire(s), 2026-12-09T13:59:20Z to 2026-12-09T14:15:56Z; {'other': 1, 'refused': 1, 'again': 1}; refused at ['2026-12-09T14:06:54']
+factory 2026-12-09T13:56:22Z other: seal: 11 line(s) -> refs/seldon/events c69ca9bdd30f
+factory 2026-12-09T14:02:25Z other: seal: 1 line(s) -> refs/seldon/events eda5bab1da2c
+factory 2026-12-09T14:15:56Z other: seal: 1 line(s) -> refs/seldon/events 4dd76d6331da
+factory: 3 fire(s), 2026-12-09T13:56:22Z to 2026-12-09T14:15:56Z; {'other': 3}; refused at no fire
+hazbrief-mcp 2026-12-09T13:58:31Z stopped: dispatch is stop_file; nothing evaluated
+hazbrief-mcp 2026-12-09T14:06:55Z stopped: dispatch is stop_file; nothing evaluated
+hazbrief-mcp 2026-12-09T14:15:56Z stopped: dispatch is stop_file; nothing evaluated
+hazbrief-mcp: 3 fire(s), 2026-12-09T13:58:31Z to 2026-12-09T14:15:56Z; {'stopped': 3}; refused at no fire
+icsp_notebook: 0 fire(s), none; {}; refused at no fire
+seldon 2026-12-09T13:56:20Z other: release: 182c1a4f9307 was held; current stays (`seldon release status`)
+seldon 2026-12-09T14:02:35Z other: release: 182c1a4f9307 was held; current stays (`seldon release status`)
+seldon 2026-12-09T14:15:56Z other: release: 182c1a4f9307 was held; current stays (`seldon release status`)
+seldon: 3 fire(s), 2026-12-09T13:56:20Z to 2026-12-09T14:15:56Z; {'other': 3}; refused at no fire
+squiddy: no dispatcher log on disk

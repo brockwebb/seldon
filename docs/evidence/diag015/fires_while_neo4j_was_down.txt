@@ -1,0 +1,40 @@
+##### Neo4j stopping to started: 2026-12-09T14:06:53Z to 2026-12-09T14:13:42Z
+aacps-ai-policy: 1 fire(s), 2026-12-09T14:06:53Z to 2026-12-09T14:06:53Z; {'refused': 1}; refused at ['2026-12-09T14:06:53']
+ai-readiness-kg: no dispatcher log on disk
+arnold: 1 fire(s), 2026-12-09T14:06:53Z to 2026-12-09T14:06:53Z; {'disabled': 1}; refused at no fire
+critical-thinking-ai: 1 fire(s), 2026-12-09T14:06:54Z to 2026-12-09T14:06:54Z; {'refused': 1}; refused at ['2026-12-09T14:06:54']
+factory: 0 fire(s), none; {}; refused at no fire
+hazbrief-mcp: 1 fire(s), 2026-12-09T14:06:55Z to 2026-12-09T14:06:55Z; {'stopped': 1}; refused at no fire
+icsp_notebook: 0 fire(s), none; {}; refused at no fire
+seldon: 0 fire(s), none; {}; refused at no fire
+squiddy: no dispatcher log on disk
+##### Neo4j stopping to started: 2026-12-11T03:40:48Z to 2026-12-11T11:39:52Z
+aacps-ai-policy: 84 fire(s), 2026-12-11T03:45:01Z to 2026-12-11T11:35:50Z; {'stopped': 84}; refused at no fire
+ai-readiness-kg: no dispatcher log on disk
+arnold: 84 fire(s), 2026-12-11T03:44:40Z to 2026-12-11T11:35:50Z; {'disabled': 84}; refused at no fire
+critical-thinking-ai: 85 fire(s), 2026-12-11T03:42:52Z to 2026-12-11T11:35:50Z; {'stopped': 85}; refused at no fire
+factory: 84 fire(s), 2026-12-11T03:43:25Z to 2026-12-11T11:36:14Z; {'stopped': 84}; refused at no fire
+hazbrief-mcp: 84 fire(s), 2026-12-11T03:44:20Z to 2026-12-11T11:36:14Z; {'stopped': 84}; refused at no fire
+icsp_notebook: 0 fire(s), none; {}; refused at no fire
+seldon: 85 fire(s), 2026-12-11T03:42:42Z to 2026-12-11T11:36:14Z; {'stopped': 85}; refused at no fire
+squiddy: no dispatcher log on disk
+##### Neo4j stopping to started: 2026-12-11T11:40:29Z to 2026-12-11T11:42:19Z
+aacps-ai-policy: 1 fire(s), 2026-12-11T11:40:52Z to 2026-12-11T11:40:52Z; {'stopped': 1}; refused at no fire
+ai-readiness-kg: no dispatcher log on disk
+arnold: 1 fire(s), 2026-12-11T11:40:51Z to 2026-12-11T11:40:51Z; {'disabled': 1}; refused at no fire
+critical-thinking-ai: 1 fire(s), 2026-12-11T11:40:52Z to 2026-12-11T11:40:52Z; {'stopped': 1}; refused at no fire
+factory: 1 fire(s), 2026-12-11T11:41:16Z to 2026-12-11T11:41:16Z; {'stopped': 1}; refused at no fire
+hazbrief-mcp: 1 fire(s), 2026-12-11T11:41:16Z to 2026-12-11T11:41:16Z; {'stopped': 1}; refused at no fire
+icsp_notebook: 0 fire(s), none; {}; refused at no fire
+seldon: 1 fire(s), 2026-12-11T11:41:16Z to 2026-12-11T11:41:16Z; {'stopped': 1}; refused at no fire
+squiddy: no dispatcher log on disk
+##### Neo4j stopping to started: 2026-12-25T10:12:40Z to 2026-12-25T10:21:44Z
+aacps-ai-policy: 2 fire(s), 2026-12-25T10:14:21Z to 2026-12-25T10:19:24Z; {'stopped': 2}; refused at no fire
+ai-readiness-kg: no dispatcher log on disk
+arnold: 1 fire(s), 2026-12-25T10:17:32Z to 2026-12-25T10:17:32Z; {'refused': 1}; refused at ['2026-12-25T10:17:32']
+critical-thinking-ai: 1 fire(s), 2026-12-25T10:17:39Z to 2026-12-25T10:17:39Z; {'refused': 1}; refused at ['2026-12-25T10:17:39']
+factory: 1 fire(s), 2026-12-25T10:17:39Z to 2026-12-25T10:17:39Z; {'refused': 1}; refused at ['2026-12-25T10:17:39']
+hazbrief-mcp: 1 fire(s), 2026-12-25T10:17:36Z to 2026-12-25T10:17:36Z; {'stopped': 1}; refused at no fire
+icsp_notebook: 2 fire(s), 2026-12-25T10:12:46Z to 2026-12-25T10:17:49Z; {'refused': 2}; refused at ['2026-12-25T10:12:46', '2026-12-25T10:17:49']
+seldon: 0 fire(s), none; {}; refused at no fire
+squiddy: no dispatcher log on disk

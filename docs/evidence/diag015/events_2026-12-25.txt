@@ -1,0 +1,28 @@
+aacps-ai-policy: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+ai-readiness-kg: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+arnold:18097 2026-12-25T10:17:33Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+arnold:18116 2026-12-25T10:40:38Z network_refused actor=cc {"task_id": "6a74e872-00aa-46a9-9fd1-16822d8e9b79"}
+arnold: 38 event(s) from 2026-12-25T10:17:33 to 2026-12-25T10:53:32; by type: {'link_created': 16, 'part_complete': 3, 'artifact_created': 2, 'recall_listed': 2, 'filing_look_listed': 2, 'artifact_state_changed': 2, 'gate_run': 2, 'dispatch_refused': 1}; 0 line(s) of those days did not parse
+critical-thinking-ai:8158 2026-12-25T10:12:39Z dispatch_refused actor=dispatcher {"reason": "project_premise_false"}
+critical-thinking-ai:8159 2026-12-25T10:17:44Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+critical-thinking-ai:8160 2026-12-25T10:22:52Z dispatch_finished actor=dispatcher {"task_id": "1ad5c875-f408-49ea-9aeb-1e8d723f813f", "outcome": "holder_gone"}
+critical-thinking-ai:8163 2026-12-25T10:23:45Z dispatch_refused actor=dispatcher {"task_id": "d3d7e86d-6045-4352-87c5-370d775a322f", "reason": "environment_in_flight"}
+critical-thinking-ai:8226 2026-12-25T10:50:17Z network_refused actor=cc {"task_id": "e6ff802c-157a-42b0-8f1a-8ecd5a60c76e"}
+critical-thinking-ai: 81 event(s) from 2026-12-25T10:12:39 to 2026-12-25T10:53:01; by type: {'link_created': 15, 'artifact_updated': 14, 'artifact_state_changed': 9, 'artifact_created': 6, 'dispatch_refused': 3, 'dispatch_finished': 3, 'dispatch_launched': 3, 'session_identity': 3}; 0 line(s) of those days did not parse
+factory:40174 2026-12-25T10:14:24Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+factory:40175 2026-12-25T10:24:13Z dispatch_refused actor=dispatcher {"task_id": "d513dfe5-99df-4855-82d2-a1c381c5a8bd", "reason": "environment_in_flight"}
+factory: 109 event(s) from 2026-12-25T10:13:21 to 2026-12-25T10:58:37; by type: {'link_created': 25, 'artifact_state_changed': 16, 'artifact_updated': 11, 'gate_run': 6, 'part_complete': 6, 'artifact_created': 4, 'dispatch_launched': 4, 'session_identity': 4}; 0 line(s) of those days did not parse
+hazbrief-mcp: 0 event(s) from None to None; by type: {}; 0 line(s) of those days did not parse
+icsp_notebook:3833 2026-12-25T10:12:49Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+icsp_notebook: 1 event(s) from 2026-12-25T10:12:49 to 2026-12-25T10:12:49; by type: {'dispatch_refused': 1}; 0 line(s) of those days did not parse
+seldon:28303 2026-12-25T10:53:03Z dispatch_finished actor=dispatcher {"task_id": "b693f691-793f-43e3-9764-d04329abf4fd", "outcome": "database_unavailable"}
+seldon:28306 2026-12-25T10:53:03Z worktree_kept actor=dispatcher {"task_id": "b693f691-793f-43e3-9764-d04329abf4fd", "reason": "database_unavailable", "outcome": "database_unavailable"}
+seldon: 24 event(s) from 2026-12-25T10:27:32 to 2026-12-25T10:58:22; by type: {'link_created': 8, 'artifact_updated': 3, 'artifact_state_changed': 2, 'artifact_created': 1, 'recall_listed': 1, 'filing_look_listed': 1, 'part_complete': 1, 'gate_run': 1}; 0 line(s) of those days did not parse
+squiddy:18279 2026-12-25T10:12:45Z dispatch_finished actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "outcome": "database_unavailable"}
+squiddy:18280 2026-12-25T10:12:45Z worktree_kept actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "reason": "database_unavailable", "outcome": "database_unavailable"}
+squiddy:18281 2026-12-25T10:12:46Z kept_events_unreconciled actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "outcome": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):\
+squiddy:18282 2026-12-25T10:17:41Z dispatch_refused actor=dispatcher {"reason": "database_unavailable", "error": "ServiceUnavailable: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):"}
+squiddy:18283 2026-12-25T10:22:46Z dispatch_finished actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "outcome": "holder_gone"}
+squiddy:18286 2026-12-25T10:22:46Z worktree_kept actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "reason": "holder_gone", "outcome": "holder_gone"}
+squiddy:18303 2026-12-25T10:22:47Z kept_events_reconciled actor=dispatcher {"task_id": "146af92e-66a3-42b7-aa43-8b96b5fcd7fd", "outcome": "holder_gone"}
+squiddy: 75 event(s) from 2026-12-25T10:12:44 to 2026-12-25T10:34:52; by type: {'artifact_state_changed': 27, 'artifact_updated': 21, 'dispatch_finished': 3, 'recall_pushed': 2, 'worktree_kept': 2, 'stop_hook_limit_raised': 2, 'dispatch_launched': 2, 'session_identity': 2}; 0 line(s) of those days did not parse
