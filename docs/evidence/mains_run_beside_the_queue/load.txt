@@ -1,0 +1,12 @@
+seldon 0 12 14 median 1716 max 1982
+seldon 12 25 14 median 1989 max 3105
+seldon 25 40 14 median 2656 max 4306
+seldon 40 999 13 median 3399 max 4975
+factory 0 12 16 median 597 max 750
+factory 12 25 18 median 782 max 1110
+factory 25 40 23 median 1250 max 1538
+factory 40 999 22 median 1376 max 1567
+ctai 0 12 24 median 1024 max 1207
+ctai 12 25 8 median 1190 max 1559
+ctai 25 40 16 median 1879 max 2285
+ctai 40 999 12 median 2193 max 3014
