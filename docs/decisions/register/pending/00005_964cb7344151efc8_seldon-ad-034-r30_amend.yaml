@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R30
+date: '2026-12-25'
+decided_by: cc:bab392a9
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md#AD-034-R30-SEL-297
+reason: 'SEL-297: every passing whole run on main redrew the whole reach table, 1,347 minutes in three repositories from 2026-12-11 to 12-25; redrawing only the stale rows saves 11%, a five-day cadence 71%'
+amendment:
+  clause: coverage_map.max_age_s
+  text: 'SEL-297 (AD-034 ADDENDUM 54, Amendment 54.3): `coverage_map.max_age_s` is optional and nothing reads it. It is accepted because a release before this one refuses a map without it.'
+written_by: seldon decision 0.1.0
+provisional_id: 964cb7344151efc84a0e4670eb40c06544e95d3eb36ddef5c2f62966da4336ca

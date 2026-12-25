@@ -246,6 +246,9 @@ def load_gate_config(block, gate_command: str | None, record_full: bool = False)
         v = out[key]
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
             raise GateConfigError(f"dispatch.gate.{key} must be a positive number of seconds, got {v!r}")
+    redraw = out["reach_redraw_s"]
+    if isinstance(redraw, bool) or not isinstance(redraw, (int, float)) or redraw < 0:
+        raise GateConfigError(f"dispatch.gate.reach_redraw_s must be a number of seconds, 0 or more, got {redraw!r}")
     nice, factor = out["main_nice"], out["main_limit_factor"]
     if isinstance(nice, bool) or not isinstance(nice, int) or not 0 <= nice <= 20:
         raise GateConfigError(f"dispatch.gate.main_nice must be an integer from 0 to 20, got {nice!r}")
@@ -553,9 +556,7 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     task's branch
     landed on main after the red run (R39; landed is `stations.finish_landed`, SEL-141). The reason code stays `main_red_merged`, the word records already hold.
 
-    SEL-208 (AD-034-R38 as amended by ADDENDUM 35): this anchor is moved by a task's whole-suite gate, which re-records
-    nothing, so where the coverage map declares `record` the run is ALSO due by the table's age (`table_age_due`);
-    `main_due` asks both."""
+    The reach table's age is not asked (SEL-297, AD-034 ADDENDUM 54, which ends ADDENDUM 35's rule)."""
     if not declared(gcfg):
         return None
     now = now or datetime.now(timezone.utc)
@@ -582,13 +583,6 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
         return (f"due: the newest full gate was at {anchor.isoformat()}, {age:.0f} s ago, past "
                 f"full_every_s {gcfg['full_every_s']:g}")
     return None
-
-
-def main_due(project_dir: Path, events: list, gcfg: dict, branch: str, *, idle: bool) -> str | None:
-    """Why main's run is due, by R38's two questions: the newest full gate and the landings (`scheduled_due`), and the
-    reach table's age (`table_age_due`)."""
-    return (scheduled_due(events, gcfg, idle=idle)
-            or table_age_due(events, gcfg, reach_age(project_dir, gcfg, branch)))
 
 
 # ================================================= SEL-163: a red shared with main is main's, and R42 re-gates by code
@@ -997,11 +991,7 @@ def emit_flakes(primary: Path, payloads: list, actor: str) -> list:
     return out
 
 
-# ========================================================== SEL-208: the schedule is also due by the reach table's age
-
-#: SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reason code of a scheduled run due by the reach table's age. The
-#: hold on new launches that ADDENDUM 35 set beside it ended with ADDENDUM 51: a stale table makes no plan full.
-DUE_TABLE_AGE = "table_age"
+# ================================================================== the reach table's age, for `seldon dispatch status`
 
 
 def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
@@ -1010,10 +1000,10 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
 
     The age is `gate_reach.load`'s, with main's head standing for the fork: the commit time of `branch`'s head less the
     commit time of the commit the table was recorded on. On a day main does not move the age does not grow, and no
-    fork can meet an older table than that head does. `{table, recorded_on, head, age_s, full_every_s, max_age_s,
-    untrusted}`: `untrusted` is None, or why the table has no age (missing, unreadable, a commit date that cannot be
-    read) or was made by another recorder (SEL-274); the planner names each of those in `owed` as it does a
-    stale table, so the rule treats them as past `max_age_s`."""
+    fork can meet an older table than that head does. `{table, recorded_on, recorded_to, later, head, age_s, redraw_s,
+    untrusted}`: `recorded_on` is the last whole drawing's commit, `recorded_to` the last recording's, `later` how many
+    rows were made since that drawing, and `untrusted` None, or why the table has no age or its rows cannot be read. The
+    age makes no run due (SEL-297, AD-034 ADDENDUM 54); a passing run past `redraw_s` draws the whole map."""
     if not declared(gcfg):
         return None
     cmap = (gcfg or {}).get("coverage_map")
@@ -1021,7 +1011,7 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
         return None
     tree = Path(tree)
     out = {"table": cmap["table"], "recorded_on": None, "head": WT.rev(tree, branch), "age_s": None,
-           "full_every_s": gcfg["full_every_s"], "max_age_s": cmap["max_age_s"], "untrusted": None}
+           "recorded_to": None, "later": 0, "redraw_s": gcfg["reach_redraw_s"], "untrusted": None}
     path = tree / cmap["table"]
     if not path.is_file():
         out["untrusted"] = f"coverage_map_missing: {cmap['table']}"
@@ -1031,7 +1021,7 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
     except GR.ReachTableError as exc:
         out["untrusted"] = f"coverage_map_unreadable: {exc}"[:300]
         return out
-    out["recorded_on"] = table.commit
+    out.update({"recorded_on": table.commit, "recorded_to": table.recorded_to, "later": len(table.later)})
     t_table = GR._commit_time(tree, table.commit)
     t_head = GR._commit_time(tree, out["head"]) if out["head"] else None
     if t_table is None or t_head is None:
@@ -1039,44 +1029,8 @@ def reach_age(tree: Path, gcfg: dict | None, branch: str) -> dict | None:
                             f"{str(out['head'])[:10]} cannot be read")
         return out
     out["age_s"] = t_head - t_table
-    # SEL-274 (REVIEW-016 F-14): another recorder's table is stale to the planner, so the schedule is due for it too.
-    out["untrusted"] = GR.recorder_mismatch(table, cmap["table"])
+    out["untrusted"] = GR.row_format_mismatch(table, cmap["table"])
     return out
-
-
-def _table_age_reason(reach: dict) -> tuple:
-    """`(past full_every_s, past max_age_s, words)` for a `reach_age` reading."""
-    if reach.get("untrusted"):
-        return True, True, f"the reach table cannot be trusted ({reach['untrusted']})"
-    age = reach["age_s"]
-    words = (f"{reach['table']} was recorded on {str(reach['recorded_on'])[:10]}, {age} s before main's head "
-             f"{str(reach['head'])[:10]}")
-    return age > reach["full_every_s"], age > reach["max_age_s"], words
-
-
-def _scheduled_recently(events: list, gcfg: dict, now: datetime) -> bool:
-    """Whether a scheduled run of any outcome is newer than `full_every_s`: a run that was made, red or with a
-    re-record that failed, is not made again by the table's age before then (it would run on every pass)."""
-    last = _ts(last_scheduled(events) or {})
-    return last is not None and (now - last).total_seconds() <= gcfg["full_every_s"]
-
-
-def table_age_due(events: list, gcfg: dict | None, reach: dict | None, *,
-                  now: datetime | None = None) -> str | None:
-    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): why the scheduled run is due by the reach table's age, or None.
-    Past `full_every_s` it is due on any pass, whether or not a task is eligible (the run
-    re-records the table a day before the planner calls it stale); past `max_age_s` likewise. Never while a scheduled run of any outcome is newer than `full_every_s`."""
-    if reach is None or not declared(gcfg):
-        return None
-    now = now or datetime.now(timezone.utc)
-    if _scheduled_recently(events, gcfg, now):
-        return None
-    every, stale, words = _table_age_reason(reach)
-    if stale:
-        return f"{DUE_TABLE_AGE}: {words}; past max_age_s {reach['max_age_s']:g}"
-    if every:
-        return f"{DUE_TABLE_AGE}: {words}; past full_every_s {reach['full_every_s']:g}"
-    return None
 
 
 def full_gate_age(events: list, gcfg: dict | None, *, now: datetime | None = None) -> dict:

@@ -222,7 +222,7 @@ def test_the_tests_that_failed_last_time_are_always_planned(repo):
 
 
 def test_a_table_older_than_the_code_it_describes_still_selects(repo):
-    # main moves on three days past the table's commit; max_age_s is two days.
+    # SEL-297, Amendment 54.2 of AD-034-R32: "A table's age is no cause." main moves on three days past its commit.
     git(repo, "checkout", "-q", "main")
     write(repo, {"docs/later.md": "# later\n"})
     commit(repo, "main moves on", T0 + 3 * DAY)
@@ -232,8 +232,7 @@ def test_a_table_older_than_the_code_it_describes_still_selects(repo):
     commit(repo, "alpha", T0 + 3 * DAY + 60)
     p = plan(repo)
     assert p["tier"] == GP.TIER_SCOPED and p["tests"] == ["tests/test_alpha.py"]
-    assert p["owed"][0].startswith("coverage_map_stale: ")
-    assert "max_age_s" in p["owed"][0]
+    assert p["owed"] == []
 
 
 # ======================================================================== the edges the addendum rules on

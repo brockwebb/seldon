@@ -20,12 +20,10 @@ whose gate passed re-records the reach table in the same checkout (`record_reach
 stays `gate_command`, which R39 and R41 read) and commits it on main as its own record commit, with one
 `gate_reach_recorded` record.
 
-SEL-208 (AD-034-R38 as amended by AD-034 ADDENDUM 35): where `record` is declared, the run is ALSO due by the reach
-table's age on main's head (`gate_plan.table_age_due`), on any pass whether or not a task is
-eligible. A task's whole-suite gate moves R38's anchor and re-records nothing, so before
-this the run never came due in the table's life (DIAG-008). The hold on launches it set beside this ended with AD-034
-ADDENDUM 51 (SEL-293): a stale table makes no plan full. Since then the run is also due when a change landed on a gate
-that named what it could not judge (`gate_plan.owed_landings`).
+SEL-293 (AD-034 ADDENDUM 51): the run is also due when a change landed on a gate that named what it could not judge
+(`gate_plan.owed_landings`). SEL-297 (AD-034 ADDENDUM 54): the reach table's age makes no run due, as SEL-208 had it do.
+A passing run draws the whole map again once it is `dispatch.gate.reach_redraw_s` old, and until then records only the
+test files the map cannot speak for (`gate_reach.to_draw`).
 
 SEL-174R (AD-034 ADDENDUM 34, R58, R59): after its own record, every scheduled run writes one `gate_budget_escape` per
 test file it failed that a landed change's budgeted gate left out since the last green run, and, where
@@ -48,6 +46,7 @@ from __future__ import annotations
 import fcntl
 import shutil
 import sys
+from collections import Counter
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
@@ -193,6 +192,10 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     each unit under it, as `run_record` runs the record command, and a recording whose interpreter cannot import
     coverage.py is `not_recorded` with a reason naming `gate_reach.NO_COVERAGE`, so no short table is committed.
 
+    SEL-297 (AD-034 ADDENDUM 54, AD-034-R73): which test files run is `gate_reach.to_draw`'s answer. `drawn` is `whole`
+    or `part`, `why` its reason or the count of each reason, `rows_run` and `rows_kept` the test files recorded and
+    those whose row was kept. A saving is real only where `committed` is true.
+
     SEL-294 (AD-034-R72): with `pending` (the child's), a built table is not committed here: `pending["table"]` names it
     for the pass (`commit_table`)."""
     from seldon.core import gate_reach as GR
@@ -211,18 +214,28 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     if current.is_file():
         try:
             previous = GR.read_table(current)
-            # SEL-274 (REVIEW-016 F-14): another recorder's table is never `current`, or the run that came due for it
-            # would leave it stale.
-            recorded_on = None if GR.recorder_mismatch(previous, cmap["table"]) else previous.commit
         except GR.ReachTableError:
-            recorded_on = None   # unreadable: re-recorded, as a missing one is, and nothing is carried from it
-        # Current when main's tree is the recorded tree but for the table itself: the run after a record commit (whose
-        # head is that commit) has nothing new to record.
-        if recorded_on and (recorded_on == main_sha or WT.git(
-                wt, "diff", "--quiet", recorded_on, main_sha, "--", ".", f":(exclude){cmap['table']}").returncode == 0):
-            out.update({"outcome": REACH_CURRENT, "recorded_on": recorded_on,
-                        "refused_rows": previous.refused_rows})
+            pass   # unreadable: drawn whole, as a missing one is, and nothing is carried from it
+    units = GR.units_of(wt, rcfg)
+    # SEL-297 (AD-034 ADDENDUM 54): the whole map only when it is old enough or cannot be used; else what it lacks.
+    whole, run = GR.to_draw(wt, previous, cmap["table"], cmap, units, main_sha, gcfg["reach_redraw_s"])
+    if whole is None:
+        # Current when it lacks nothing, or when main's tree is the last recorded one but for the table itself: a refused
+        # or failing test file is not tried again on the tree that gave that answer.
+        last = previous.recorded_to
+        if not run or last == main_sha or WT.git(
+                wt, "diff", "--quiet", last, main_sha, "--", ".", f":(exclude){cmap['table']}").returncode == 0:
+            out.update({"outcome": REACH_CURRENT, "recorded_on": previous.commit, "refused_rows": previous.refused_rows,
+                        "rows_run": 0, "rows_kept": len(previous.units)})
             return out
+        out.update({"drawn": "part", "why": dict(Counter(run.values())), "rows_run": len(run),
+                    "rows_kept": len(units) - len(run)})
+        why = f"{len(run)} of {len(units)} test files"
+    else:
+        run = None
+        out.update({"drawn": "whole", "why": whole, "rows_run": len(units), "rows_kept": 0})
+        why = "the whole map"
+    click.echo(f"scheduled gate: drawing {why} of the reach table: {out['why']} (AD-034-R73)")
     scratch = D.config_path(project_dir, rcfg["scratch"])
     run_dir = scratch / main_sha[:12]
     if scratch.is_dir():
@@ -236,11 +249,11 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     with phase(run_dir / REACH_PROGRESS_LOG):
         try:
             got = GR.record(wt, run_dir, rcfg, cmap["copies"], primary=project_dir, env_primary=project_dir,
-                            say=click.echo, interpreter=interpreter)
+                            say=click.echo, interpreter=interpreter, only=None if run is None else sorted(run))
         except GR.RecordError as exc:
             out["reason"] = f"recorder: {exc}"[:500]
             return out
-        out.update({"units": len(got["units"]), "ran": got["ran"], "failures": got["failures"],
+        out.update({"units": len(units), "ran": got["ran"], "failures": got["failures"],
                     "wall_s": got["wall_s"], "recorder": got["recorder"], "pilot": got["pilot"],
                     # Test files whose tests still failed after the retries: their rows stand (a failing test records
                     # less than its file reaches), named here so a person can see which rows are short.
@@ -250,13 +263,13 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
                              f"checkpoint is kept")
             return out
         try:
-            table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=got["units"], commit=got["commit"],
+            table = GR.table_from_checkpoint(run_dir / GR.CHECKPOINT, built, units=units, commit=got["commit"],
                                              rcfg=rcfg, copies=cmap["copies"],
                                              source=f"R38's scheduled run (seldon.core.gate_reach.record, row format "
                                                     f"{GR.ROW_FORMAT}) on {main_sha[:12]}",
                                              # SEL-268 (AD-034 ADDENDUM 43): the table this one replaces, so a pair
                                              # a faster run dropped from unchanged code is kept, and counted.
-                                             previous=previous, tree=wt)
+                                             previous=previous, tree=wt, run=run, why=whole)
         except GR.RecordError as exc:
             out["reason"] = f"table: {exc}"[:500]
             return out
@@ -265,6 +278,8 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
         out["carry_reason"] = table.carry["reason"]   # a previous table was there but nothing could be compared
     message = (f"record: reach table re-recorded on {main_sha[:12]} by the scheduled run, {len(table.units)} test "
                f"files (AD-034-R38, AD-034 ADDENDUM 33)")
+    if run is not None:
+        message += f"; {len(run)} recorded, the other rows kept from {previous.commit[:12]} (AD-034 ADDENDUM 54)"
     if table.carried_pairs:
         message += (f"; {table.carried_pairs} (file, function) pair(s) carried from unchanged code (AD-034 "
                     f"ADDENDUM 43)")
@@ -660,11 +675,11 @@ def _open_issue(project_dir, driver, database, domain_config, session_id, cfg, e
 
 
 def due(project_dir: Path, cfg: dict, *, idle: bool) -> str | None:
-    """Why main's run is due now (R38: `gate_plan.main_due`), or None. None too for a project with no schedule."""
+    """Why main's run is due now (R38: `gate_plan.scheduled_due`), or None. None too for a project with no schedule."""
     gcfg = cfg.get(GP.CONFIG_KEY)
     if not GP.declared(gcfg) or RR.full_tier(cfg.get("gate_command"), cfg.get(GRec.CONFIG_KEY)) is None:
         return None
-    return GP.main_due(project_dir, read_events(project_dir), gcfg, cfg["branch"], idle=idle)
+    return GP.scheduled_due(read_events(project_dir), gcfg, idle=idle)
 
 
 def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | None = None, driver=None,

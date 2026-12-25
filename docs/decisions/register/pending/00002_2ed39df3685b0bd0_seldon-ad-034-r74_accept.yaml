@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-034-R74
+date: '2026-12-25'
+decided_by: cc:bab392a9
+operator_stated: false
+receipts:
+- docs/evidence/map_redrawn_where_out_of_date/prediction.md
+reason: 'SEL-297: every passing whole run on main redrew the whole reach table, 1,347 minutes in three repositories from 2026-12-11 to 12-25; redrawing only the stale rows saves 11%, a five-day cadence 71%'
+kind: decision
+status: accepted
+statement: 'A change to the recorder is tried on its own tree before it merges. A change to the recorder, its hook or the table''s rules runs, in its merge gate, `python -m seldon.core.gate_reach try .`: the branch''s added and changed test files are recorded with the branch''s own recorder, and a row it refuses makes the gate red. The check is the slice `reach_recorder` in seldon''s `seldon.yaml`, since only seldon holds the recorder.'
+source:
+  path: docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md
+  lines:
+  - 58
+  - 58
+  sha256: 6789c9c2690fc0f4269dfc701ffb18efe29f09da6114f295736e3006cafb6248
+  text: '- <a id="AD-034-R74"></a>**AD-034-R74. A change to the recorder is tried on its own tree before it merges.** A change to the recorder, its hook or the table''s rules runs, in its merge gate, `python -m seldon.core.gate_reach try .`: the branch''s added and changed test files are recorded with the branch''s own recorder, and a row it refuses makes the gate red. The check is the slice `reach_recorder` in seldon''s `seldon.yaml`, since only seldon holds the recorder.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md
+  anchor: AD-034-R74
+consumer:
+- seldon/core/gate_reach.py
+- seldon.yaml
+- tests/test_the_map_is_redrawn_only_where_it_is_out_of_date.py
+written_by: seldon decision 0.1.0
+provisional_id: 2ed39df3685b0bd09507794bcb7ba65907dbdd9b9c0e3faf256e8aafde381a6e

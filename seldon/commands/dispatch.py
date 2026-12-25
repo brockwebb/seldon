@@ -631,7 +631,7 @@ def _main_run(project_dir, cfg) -> dict | None:
 
 
 def _reach_table_age(project_dir, cfg) -> dict | None:
-    """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reach table's recorded commit and its age on main's head,
+    """SEL-208: the reach table's recorded commit and its age on main's head,
     for `status`, beside the full gate's; None where the coverage map declares no `record`."""
     from seldon.core import gate_plan as GP
     return GP.reach_age(project_dir, cfg.get(GP.CONFIG_KEY), cfg["branch"])
@@ -639,12 +639,12 @@ def _reach_table_age(project_dir, cfg) -> dict | None:
 
 def _reach_table_line(rt: dict) -> str:
     """`status`'s line for `_reach_table_age`'s reading."""
-    limits = (f"(the scheduled run is due after {_age(rt['full_every_s'])}; past max_age_s {_age(rt['max_age_s'])} "
-              f"each plan made from it says so in `owed`)")
+    limits = f"(a passing run on main draws it whole again after {_age(rt['redraw_s'])})"
     if rt.get("untrusted"):
         return f"  reach table  : {rt['table']} cannot be trusted: {rt['untrusted']} {limits}"
-    return (f"  reach table  : {rt['table']} recorded on {str(rt['recorded_on'])[:10]}, {_age(rt['age_s'])} before "
-            f"main's head {str(rt['head'])[:10]} {limits}")
+    since = f", {rt['later']} row(s) recorded since, the last on {str(rt['recorded_to'])[:10]}" if rt["later"] else ""
+    return (f"  reach table  : {rt['table']} drawn whole on {str(rt['recorded_on'])[:10]}, {_age(rt['age_s'])} before "
+            f"main's head {str(rt['head'])[:10]}{since} {limits}")
 
 
 def _launch_load(project_dir, payload: dict) -> float | None:

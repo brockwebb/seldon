@@ -328,9 +328,7 @@ def test_a_scheduled_run_that_keeps_failing_is_one_record_per_episode_and_rings(
     cfg = D.load_dispatch_config(p)
     monkeypatch.setattr(GP, "declared", lambda g: True)
     monkeypatch.setattr(GATE.RR, "full_tier", lambda *a: "gate_command")
-    monkeypatch.setattr(GP, "reach_age", lambda *a: {"recorded_on": "2026-12-01", "untrusted": None})
-    monkeypatch.setattr(GP, "scheduled_due", lambda events, g, idle: None)
-    monkeypatch.setattr(GP, "table_age_due", lambda events, g, reach: "table_age: stale")
+    monkeypatch.setattr(GP, "scheduled_due", lambda events, g, idle: "due: test")
     tries = []
 
     def boom(*a, **k):

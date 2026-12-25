@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-25'
+decided_by: cc:bab392a9
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md#AD-034-R38-SEL-297
+reason: 'SEL-297: every passing whole run on main redrew the whole reach table, 1,347 minutes in three repositories from 2026-12-11 to 12-25; redrawing only the stale rows saves 11%, a five-day cadence 71%'
+amendment:
+  clause: what makes main's whole run due, and what a passing run records
+  text: 'SEL-297 (AD-034 ADDENDUM 54, Amendment 54.1): The reach table''s age makes no run due. The clause of Amendment 53.1 "once the reach table is past `full_every_s`" ends, and so does what is left of Amendment 35.1. Nothing replaces it. Main''s run is due by the age of the newest full gate, by a landing with `owed` causes, and after a change that landed under a red main, as Amendment 53.1 says. In a queue that is never idle the longest gap between two runs is therefore `full_overdue_s` (two days), not one. A passing run re-records the table as AD-034-R73 says, and no longer draws it whole each time (ADDENDUM 33).'
+written_by: seldon decision 0.1.0
+provisional_id: 3373fb26551278b5274ba4f75d69e095a0eb6d50c03c68c657a6d874587bb1b0

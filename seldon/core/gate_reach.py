@@ -46,11 +46,11 @@ from seldon.core import worktree as WT
 TABLE_FORMAT = "seldon-reach-table/1"
 #: The keys of `dispatch.gate.coverage_map` when it names a table. Every one is required: each is a statement the
 #: project makes on the record (R30), and an absent one would be a silent default.
-MAP_KEYS = ("table", "copies", "forced", "source_readers", "max_age_s")
-#: SEL-175 (AD-034 ADDENDUM 33): the one optional key. `record` says how R38's scheduled run re-records the table; a
-#: map without it is never re-recorded by the machine, and its plans go full `max_age_s` after the table's commit
-#: (each plan names `coverage_map_stale`), so its absence is visible where it costs.
-MAP_OPTIONAL_KEYS = ("record",)
+MAP_KEYS = ("table", "copies", "forced", "source_readers")
+#: SEL-175 (AD-034 ADDENDUM 33): `record` says how R38's scheduled run re-records the table; a map without it is never
+#: re-recorded by the machine. SEL-297 (AD-034 ADDENDUM 54): nothing reads `max_age_s` any more. It is still accepted,
+#: and checked, because a release before that one refuses a map without it.
+MAP_OPTIONAL_KEYS = ("record", "max_age_s")
 #: The keys of `coverage_map.record`. Every one is required when the block is present, for MAP_KEYS' reason.
 #: - `code_roots`: top directories under the tree whose Python files coverage measures (SEL-169's `CODE_DIRS`);
 #: - `copy_roots`: package directories whose COPIES elsewhere (a test's tmp_path) are measured and mapped back by their
@@ -97,7 +97,7 @@ def load_map_config(value) -> dict | None:
     - `forced`: path globs whose change makes the gate full, beyond R32's own (code the recorder cannot see);
     - `source_readers`: `{test file: [source path globs]}`, test files that read code as text (`inspect.getsource`)
       and so must run when that code changes;
-    - `max_age_s`: how much older than the branch's fork the table's recorded commit may be (committer dates)."""
+    - `max_age_s` (optional): read by releases before SEL-297 only."""
     if value is None or value == "none":
         return None
     if not isinstance(value, dict):
@@ -108,7 +108,7 @@ def load_map_config(value) -> dict | None:
     if unknown or missing:
         raise ReachConfigError(f"dispatch.gate.coverage_map: unknown key(s) {unknown}, missing key(s) {missing}; "
                                f"the keys are {list(MAP_KEYS)} and each is required (AD-034-R30 as amended), and "
-                               f"{list(MAP_OPTIONAL_KEYS)} may be added (AD-034 ADDENDUM 33)")
+                               f"{list(MAP_OPTIONAL_KEYS)} may be added (AD-034 ADDENDA 33 and 54)")
     out = {"table": _rel(value["table"], "dispatch.gate.coverage_map.table")}
     copies = value["copies"] if value["copies"] is not None else {}
     if not isinstance(copies, dict):
@@ -134,10 +134,8 @@ def load_map_config(value) -> dict | None:
             raise ReachConfigError(f"dispatch.gate.coverage_map.source_readers[{t!r}] must be a non-empty list of "
                                    f"source path globs, got {globs!r}")
         out["source_readers"][t] = [_rel(g, f"dispatch.gate.coverage_map.source_readers[{t!r}] entry") for g in globs]
-    age = value["max_age_s"]
-    if isinstance(age, bool) or not isinstance(age, (int, float)) or age <= 0:
-        raise ReachConfigError(f"dispatch.gate.coverage_map.max_age_s must be a positive number of seconds, got {age!r}")
-    out["max_age_s"] = age
+    if "max_age_s" in value:
+        out["max_age_s"] = _pos(value["max_age_s"], "dispatch.gate.coverage_map.max_age_s")
     if "record" in value:
         out["record"] = load_record_config(value["record"])
     return out
@@ -208,7 +206,8 @@ def _row_doc(r: dict) -> dict:
 
 def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_roots: list, test_roots: list,
                 units: dict, source: str, carry: dict | None = None, refused_rows: dict | None = None,
-                held_reach: dict | None = None) -> None:
+                held_reach: dict | None = None, row_format: str | None = None, later: dict | None = None,
+                failing: list | None = None, drawn: dict | None = None) -> None:
     """Write a reach table. `units` is `{test file: {"reach": {file: [qualname]}, "reads": [path], "lists": [dir],
     "seconds": float}}`; `commit` is the commit the tests ran on; `code_roots` the top directories coverage measured;
     `test_roots` the directories whose test files the table recorded (a test file under them that the table does not
@@ -222,8 +221,15 @@ def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_ro
     SEL-289 (AD-034 ADDENDUM 50): `refused_rows` is `{test file: reason}`, the test files left out of `units` because
     their row was refused, and `held_reach` is `{test file: {file: [qualname]}}`, what `carry_forward` would have kept
     for them, held for the recording that brings them back; nothing selects by it. Each is written only when it is not
-    empty, so a table that lacks no row has the bytes it had before."""
-    doc = {"format": TABLE_FORMAT, "commit": commit, "recorder": recorder, "copies": dict(sorted(copies.items())),
+    empty, so a table that lacks no row has the bytes it had before.
+
+    SEL-297 (AD-034 ADDENDUM 54): `commit` and `recorder` are those of the last WHOLE drawing. `row_format` is what the
+    rows measure (this recorder's when not given), the one thing that voids them. `later` is
+    `{test file: {"commit", "recorder"}}` for the rows made since that drawing; `failing` the test files whose tests did
+    not all pass, so their row may be short; `drawn` what the last recording did (`{commit, whole, why, kept, run}`,
+    `run` being `{test file: reason}` when it was not whole)."""
+    doc = {"format": TABLE_FORMAT, "row_format": row_format or ROW_FORMAT, "commit": commit, "recorder": recorder,
+           "copies": dict(sorted(copies.items())),
            "code_roots": sorted(code_roots), "test_roots": sorted(test_roots), "source": source,
            "units": {u: _row_doc(r) for u, r in sorted(units.items())}}
     if carry is not None:
@@ -232,6 +238,9 @@ def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_ro
         doc["refused_rows"] = dict(sorted(refused_rows.items()))
     if held_reach:
         doc["held_reach"] = {u: {f: sorted(q) for f, q in sorted(r.items())} for u, r in sorted(held_reach.items())}
+    for key, value in (("later", later), ("failing", sorted(failing or [])), ("drawn", drawn)):
+        if value:
+            doc[key] = value
     path.parent.mkdir(parents=True, exist_ok=True)
     # mtime=0: the same rows give the same bytes, so a re-written unchanged table is no change to commit.
     with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as fh:
@@ -257,6 +266,11 @@ class Table:
         # planner always runs them), and the pairs held for their return.
         self.refused_rows = dict(doc.get("refused_rows") or {})
         self.held_reach = dict(doc.get("held_reach") or {})
+        # SEL-297: a table written before the key is of the format its recorder made, when that is known.
+        self.row_format = doc.get("row_format") or _FORMAT_OF_RECORDER.get(self.recorder)
+        self.later = dict(doc.get("later") or {})
+        self.failing = list(doc.get("failing") or [])
+        self.drawn = dict(doc.get("drawn") or {})
         self.by_func: dict = {}
         self.reads: dict = {}
         self.lists: dict = {}
@@ -269,6 +283,16 @@ class Table:
             for p in row.get("lists") or []:
                 self.lists.setdefault(p, set()).add(u)
         self.files = {f for f, _ in self.by_func}
+
+    def made_on(self, unit: str) -> tuple:
+        """`(commit, recorder)` of `unit`'s row: its own when it was recorded after the last whole drawing."""
+        own = self.later.get(unit) or {}
+        return own.get("commit") or self.commit, own.get("recorder") or self.recorder
+
+    @property
+    def recorded_to(self) -> str:
+        """The commit the last recording ran on, whole or not."""
+        return self.drawn.get("commit") or self.commit
 
     def is_code(self, path: str) -> bool:
         """A Python file under a root the recorder measured: what the table can say executed."""
@@ -312,23 +336,22 @@ def _commit_time(tree: Path, rev: str) -> int | None:
         return None
 
 
-def recorder_mismatch(table: Table, rel: str) -> str | None:
-    """SEL-274 (REVIEW-016 F-14): why `table` cannot be trusted for the recorder that made it, or None when that is this
-    one. AD-034 ADDENDUM 32's "a changed instrument makes the table stale", read in one place by the planner (`load`),
-    the schedule (`gate_plan.reach_age`) and the re-record (`dispatch_gate.record_reach`). A table that names no
-    recorder is another's."""
-    here = recorder_version()
-    if table.recorder == here:
+def row_format_mismatch(table: Table, rel: str) -> str | None:
+    """Why `table`'s rows cannot be read as this recorder's, or None when they can. SEL-297 (AD-034 ADDENDUM 54,
+    amending SEL-274's REVIEW-016 F-14): only another row format voids a row. A recorder changed in any other way keeps
+    every row, each used until its test file is next recorded."""
+    if table.row_format == ROW_FORMAT:
         return None
-    return f"coverage_map_stale: {rel} was recorded by recorder {table.recorder}, this recorder is {here}"
+    return (f"coverage_map_stale: {rel} holds rows of format {table.row_format or 'unknown'} (recorder "
+            f"{table.recorder}), this recorder makes format {ROW_FORMAT}")
 
 
 def load(tree: Path, cmap: dict, fork: str) -> tuple:
     """`(table, stale)`: the table `cmap` names in `tree`, and the reasons it cannot be trusted for a branch forked at
     `fork` (empty when it can). Any reason is a cause in the plan's `owed` (AD-034-R32 as amended): a missing or unreadable table;
     a table recorded on a commit that is not in the branch's history (it describes code the branch does not hold); a
-    table older than the fork by more than `max_age_s`; a table recorded with another `copies` list; a table another
-    recorder made (SEL-274)."""
+    table recorded with another `copies` list; a table of another row format. Its age is not one (SEL-297, AD-034
+    ADDENDUM 54): up to a week it costs a gate 0.3% of the test files it would have chosen."""
     tree = Path(tree)
     rel = cmap["table"]
     path = tree / rel
@@ -339,20 +362,13 @@ def load(tree: Path, cmap: dict, fork: str) -> tuple:
     except ReachTableError as exc:
         return None, [f"coverage_map_unreadable: {exc}"]
     stale = []
-    other = recorder_mismatch(table, rel)
+    other = row_format_mismatch(table, rel)
     if other:
         stale.append(other)
     anc = WT.git(tree, "merge-base", "--is-ancestor", table.commit, fork)
     if anc.returncode != 0:
         stale.append(f"coverage_map_stale: {rel} was recorded on {table.commit[:10]}, which is not in the branch's "
                      f"history at {fork[:10]}")
-    else:
-        t_table, t_fork = _commit_time(tree, table.commit), _commit_time(tree, fork)
-        if t_table is None or t_fork is None:
-            stale.append(f"coverage_map_stale: the commit dates of {table.commit[:10]} and {fork[:10]} cannot be read")
-        elif t_fork - t_table > cmap["max_age_s"]:
-            stale.append(f"coverage_map_stale: {rel} was recorded on {table.commit[:10]}, {t_fork - t_table} s before "
-                         f"the fork {fork[:10]}; max_age_s is {cmap['max_age_s']}")
     if table.copies != cmap["copies"]:
         stale.append(f"coverage_map_stale: {rel} was recorded with copies {table.copies}, the project declares "
                      f"{cmap['copies']}")
@@ -659,8 +675,10 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
         if got:
             tests |= got
             by.append("functions")
-        elif (q in _defined_at(tree, fork, path, state.setdefault("defined", {}))
-              and q not in _defined_at(tree, table.commit, path, state["defined"])):
+        # SEL-297: a row made since the last whole drawing can hold a function the other rows are too old to know, so
+        # holding it no longer says who else reaches it.
+        if (not got or got <= set(table.later)) and (q in _defined_at(tree, fork, path, state.setdefault("defined", {}))
+                and q not in _defined_at(tree, table.commit, path, state["defined"])):
             # The function came to main after the table was recorded: callers changed on main since then were never
             # recorded, so the table cannot say what reaches it. Every test file that ran the module's import-time
             # block is the widest answer the table holds. (A function new on the branch itself needs nothing: its
@@ -689,6 +707,10 @@ def select_code(tree: Path, fork: str, path: str, table: Table, cmap: dict, stat
         by.append("source_read")
     listed = set().union(*(table.lists.get(d, set()) for d in _listed_dirs(tree, table, path, state))) \
         if det["whole"] else None
+    if det["whole"] and table.later:
+        # SEL-297: the nearest directory is read at the last whole drawing's commit. A row made since may list a newer one.
+        above = ["/".join(path.split("/")[:i]) for i in range(1, path.count("/") + 1)]
+        listed |= set(table.later) & set().union(*(table.lists.get(d, set()) for d in above))
     if listed:
         tests |= listed
         by.append("source_listing")
@@ -818,6 +840,9 @@ HOOK_DIR = Path(__file__).resolve().parent / "gate_reach_hook"
 #: REVIEW-016 F-18): `reads` holds the `.py` files a process of the unit opened itself (Ekstazi's file dependency,
 #: Gligoric 2015), and `lists` the package directories it listed itself; an import's opens and listings are neither.
 ROW_FORMAT = "3"
+#: SEL-297: the row format of the tables written before they named it, by the recorder that made them (`git log -S` over
+#: this file and the hook). Any other recorder's made format 2 or 1.
+_FORMAT_OF_RECORDER = {"82ac04201892": "3", "df64e9c52664": "3"}
 #: SEL-267 (filing 38940c97): the reason a recording fails, or a row makes no table, when a unit's interpreter cannot
 #: import coverage.py. Such a unit's row would hold no executed functions, and a table holding it under-selects. Not a
 #: new row format: a unit run with coverage.py measures what it did, and its row's `no_coverage` is empty. SEL-280: nor
@@ -1347,6 +1372,53 @@ def _blobs(tree: Path, rev: str) -> dict | None:
     return out
 
 
+#: SEL-297: why one test file is recorded again between two whole drawings.
+ROW_NEW, ROW_CHANGED, ROW_REFUSED, ROW_FAILING = "new", "test_file_changed", "refused_last_time", "failing_last_time"
+
+
+def to_draw(tree: Path, table: Table | None, rel: str, cmap: dict, units: list, commit: str,
+            redraw_s: float) -> tuple:
+    """SEL-297 (AD-034 ADDENDUM 54): `(whole, run)`, what a recording of `commit` must run. `whole` says why the whole map
+    is drawn again: there is no table, its rows cannot be read or compared, or main's head is `redraw_s` past the commit
+    of its last whole drawing (committer dates; 0 draws it on every run). Otherwise it is None, and `run` is
+    `{test file: reason}`: those the table does not hold, those whose own file is not the one their row was made from,
+    and those refused or failing last time. Every other row is kept.
+
+    Why not also the rows whose reached code changed: nearly all are, every day, in a suite where most test files run
+    the same few modules. The replay saved 11% (`docs/evidence/map_redrawn_where_out_of_date/prediction.md`)."""
+    tree = Path(tree)
+    if table is None:
+        return f"no readable table at {rel}", {}
+    other = row_format_mismatch(table, rel)
+    if other:
+        return other, {}
+    if table.copies != cmap["copies"]:
+        return "the declared copies changed", {}
+    rcfg = cmap["record"]
+    if sorted(table.code_roots) != sorted(rcfg["code_roots"]) or sorted(table.test_roots) != sorted(rcfg["test_roots"]):
+        return "the declared code or test roots changed", {}
+    if WT.git(tree, "merge-base", "--is-ancestor", table.commit, commit).returncode != 0:
+        return f"{table.commit[:12]}, its last whole drawing, is not in this history", {}
+    drawn_at, now = _commit_time(tree, table.commit), _commit_time(tree, commit)
+    if drawn_at is None or now is None:
+        return f"the commit dates of {table.commit[:12]} and {commit[:12]} cannot be read", {}
+    if now - drawn_at >= redraw_s:
+        return f"its last whole drawing, {table.commit[:12]}, is {now - drawn_at} s old, past {redraw_s:g} s", {}
+    trees = {rev: _blobs(tree, rev) for rev in {table.made_on(u)[0] for u in units} | {commit}}
+    unread = sorted(rev[:12] for rev, blobs in trees.items() if blobs is None)
+    if unread:
+        return f"the files of {', '.join(unread)} cannot be read", {}
+    run = {}
+    for u in units:
+        if u not in table.units:
+            run[u] = ROW_REFUSED if u in table.refused_rows else ROW_NEW
+        elif trees[table.made_on(u)[0]].get(u) != trees[commit].get(u):
+            run[u] = ROW_CHANGED
+        elif u in table.failing:
+            run[u] = ROW_FAILING
+    return None, run
+
+
 def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, version: str) -> tuple:
     """SEL-268 (AD-034 ADDENDUM 43, filing 499060fd): `(carried, carry)`. `carried` is `{unit: {file: [qualname]}}`,
     the (file, function) pairs of a unit's previous row that its new row in `rows` lacks and that are kept: the
@@ -1362,14 +1434,17 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
     change to the file or the test drops it, and the next recording observes afresh (Ekstazi's rule, Gligoric 2015).
 
     SEL-289: a unit the previous table left out is read from its `held_reach`, or one refused row would lose the pairs
-    this rule keeps."""
+    this rule keeps.
+
+    SEL-297: the previous rows were not all made on one commit by one recorder, so each is compared from its own."""
     carry = {"from": previous.commit, "pairs": 0, "units": 0, "reason": None}
-    if previous.recorder != version:
+    if version not in {previous.recorder} | {previous.made_on(u)[1] for u in rows}:
         carry["reason"] = (f"{CARRY_RECORDER_CHANGED}: the previous table was made by recorder {previous.recorder}, "
                            f"this one is {version}; a changed instrument reuses no old row")
         return {}, carry
-    old, new = _blobs(tree, previous.commit), _blobs(tree, commit)
-    if old is None or new is None:
+    made = {rev: _blobs(tree, rev) for rev in {previous.commit} | {previous.made_on(u)[0] for u in rows}}
+    new = _blobs(tree, commit)
+    if new is None or None in made.values():
         carry["reason"] = (f"{CARRY_COMMIT_UNREADABLE}: the blobs of {previous.commit[:10]} or {commit[:10]} cannot "
                            f"be read in {tree}")
         return {}, carry
@@ -1379,8 +1454,10 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
 
     carried: dict = {}
     for unit, row in rows.items():
+        rev, recorder = previous.made_on(unit)
+        old = made[rev]
         before = (previous.units.get(unit) or {}).get("reach") or previous.held_reach.get(unit)
-        if not before or not same(unit):
+        if not before or recorder != version or not same(unit):
             continue
         now = row.get("reach") or {}
         for f, quals in before.items():
@@ -1393,7 +1470,8 @@ def carry_forward(previous: Table, rows: dict, *, tree: Path, commit: str, versi
 
 
 def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: str, rcfg: dict, copies: dict,
-                          source: str, previous: Table | None = None, tree: Path | None = None) -> Table:
+                          source: str, previous: Table | None = None, tree: Path | None = None,
+                          run: dict | None = None, why: str | None = None) -> Table:
     """Write the reach table from a recorder checkpoint (SEL-171's make_table.py, moved): for each unit, its newest
     attempt on `commit` by this recorder. Refuses a row with an error, hook errors, a process that ran the project's
     code without coverage.py (NO_COVERAGE, SEL-267, SEL-280) or nothing measured (`unmeasured`, SEL-274): kept, it would
@@ -1406,7 +1484,11 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
 
     SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
     commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the
-    table's `carry`."""
+    table's `carry`.
+
+    SEL-297 (AD-034 ADDENDUM 54): with `run` (`to_draw`'s `{test file: reason}`) only those test files were recorded.
+    Every other of `units` keeps its row from `previous`, and the table keeps the commit and the recorder of its last
+    whole drawing, with those of each newer row in `later`. `why` is why the whole map was drawn, when it was."""
     if previous is not None and tree is None:
         raise RecordError("table_from_checkpoint: a previous table was given without the tree to compare its files in")
     version = recorder_version()
@@ -1414,29 +1496,20 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     for row in read_checkpoint(Path(ckpt)).values():
         if row.get("commit") == commit and row.get("recorder") == version:
             latest[row["unit"]] = row   # one key per unit: the newest line for it
-    missing = sorted(set(units) - set(latest))
+    ran = list(units) if run is None else [u for u in units if u in run]
+    if run is not None and previous is None:
+        raise RecordError("table_from_checkpoint: a part of the map was recorded without the table to keep the rest from")
+    missing = sorted(set(ran) - set(latest))
     if missing:
         raise RecordError(f"{len(missing)} unit(s) have no row on {commit[:10]} with recorder {version}, not written: "
                           f"{missing[:10]}")
-
-    def hole(row: dict) -> str | None:
-        if row.get("error"):
-            return row["error"]
-        if row.get("hook_errors"):
-            return f"{row['hook_errors']} hook error(s)"
-        if row.get("no_coverage"):
-            what = row.get("no_coverage_ran") or []
-            more = f" and {len(what) - 3} more" if len(what) > 3 else ""
-            return (f"{NO_COVERAGE}: ran under {row['no_coverage']} without coverage.py: "
-                    f"{', '.join(what[:3]) or 'not said what'}{more}")
-        return unmeasured(row)
-
-    bad = {u: why for u in units if (why := hole(latest[u]))}
-    if len(bad) == len(units):
+    bad = {u: said for u in ran if (said := refusal(latest[u]))}
+    kept = {} if run is None else {u: previous.units[u] for u in units if u not in run}
+    if not kept and len(bad) == len(ran):
         raise RecordError(f"no good row: {len(bad)} row(s) refused, not written: {dict(sorted(bad.items())[:10])}")
     rows = {u: {"reach": {f: q for f, q in (latest[u].get("reach") or {}).items() if f.endswith(".py")},
                 "reads": latest[u].get("reads") or [], "lists": latest[u].get("lists") or [],
-                "seconds": latest[u].get("seconds") or 0.0} for u in units if u not in bad}
+                "seconds": latest[u].get("seconds") or 0.0} for u in ran if u not in bad}
     carry, held = None, {}
     if previous is not None:
         carried, carry = carry_forward(previous, rows, tree=Path(tree), commit=commit, version=version)
@@ -1448,21 +1521,69 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
         if bad:
             # What an empty row would have been given: every pair last recorded for it whose code is unchanged.
             held, _ = carry_forward(previous, {u: {} for u in bad}, tree=Path(tree), commit=commit, version=version)
-    write_table(Path(out_path), commit=commit, recorder=version, copies=copies, code_roots=rcfg["code_roots"],
-                test_roots=rcfg["test_roots"], units=rows, source=source, carry=carry, refused_rows=bad,
-                held_reach=held)
+    failing = [u for u in rows if latest[u].get("exit") not in _EXIT_WHOLE]
+    drawn = {"commit": commit, "whole": run is None, "why": why, "kept": len(kept), "run": run or {}}
+    made = {"commit": commit, "recorder": version}
+    if run is not None:
+        later = {**{u: at for u, at in previous.later.items() if u in kept}, **{u: made for u in rows}}
+        made = {"commit": previous.commit, "recorder": previous.recorder}
+    write_table(Path(out_path), **made, copies=copies, code_roots=rcfg["code_roots"], test_roots=rcfg["test_roots"],
+                units={**kept, **rows}, source=source, carry=carry, refused_rows=bad, held_reach=held,
+                later=None if run is None else later, failing=failing, drawn=drawn)
     return read_table(Path(out_path))
+
+
+def refusal(row: dict) -> str | None:
+    """Why a unit's row makes no table row, or None: an error, a hook error, a process that ran the project's code without
+    coverage.py, or nothing measured."""
+    if row.get("error"):
+        return row["error"]
+    if row.get("hook_errors"):
+        return f"{row['hook_errors']} hook error(s)"
+    if row.get("no_coverage"):
+        what = row.get("no_coverage_ran") or []
+        more = f" and {len(what) - 3} more" if len(what) > 3 else ""
+        return (f"{NO_COVERAGE}: ran under {row['no_coverage']} without coverage.py: "
+                f"{', '.join(what[:3]) or 'not said what'}{more}")
+    return unmeasured(row)
+
+
+def try_changed(tree: Path, cmap: dict, base: str, *, primary: Path | None, env_primary: Path,
+                interpreter: str | None = None, say=None) -> dict:
+    """SEL-297 (AD-034 ADDENDUM 54): the test files the branch adds or changes (against its merge base with `base`, the
+    working tree's own among them), recorded with this tree's recorder: `{tried, refused, failing_tests, ceiling}`.
+
+    A change to the recorder is tried on its own tree before it merges. SEL-267's and SEL-280's own test files were each
+    a row the recorder they changed then refused, night after night, and nobody saw it before the merge."""
+    import tempfile
+
+    from seldon.core import gate_plan as GP
+    fork = WT.git(tree, "merge-base", "HEAD", base).stdout.strip()
+    if not fork:
+        raise RecordError(f"{tree}: no merge base between HEAD and {base!r}")
+    changed = set(WT.changed_files(tree, fork, "HEAD")) | {p.rstrip("/") for p in WT.dirty_paths(tree)}
+    units = [u for u in units_of(tree, cmap["record"]) if any(u == p or GP.glob_match(u, f"{p}/**") for p in changed)]
+    if not units:
+        return {"tried": [], "refused": {}, "failing_tests": [], "ceiling": False}
+    with tempfile.TemporaryDirectory(prefix="seldon_reach_try_") as out:
+        got = record(tree, Path(out), cmap["record"], cmap["copies"], primary=primary, env_primary=env_primary,
+                     only=units, say=say, interpreter=interpreter)
+        newest = {r["unit"]: r for r in read_checkpoint(Path(out) / CHECKPOINT).values()}
+    return {"tried": units, "refused": {u: said for u, r in sorted(newest.items()) if (said := refusal(r))},
+            "failing_tests": got["failing_tests"], "ceiling": got["ceiling"]}
 
 
 def _main(argv: list | None = None) -> int:
     """`python -m seldon.core.gate_reach record <tree> <out> [--table <path>] [--primary <dir>] [--env-primary <dir>]
-    [--config <seldon.yaml>] [--interpreter <python>] [--only <unit> ...]`.
+    [--config <seldon.yaml>] [--interpreter <python>] [--only <unit> ...]`, and
+    `python -m seldon.core.gate_reach try <tree> [--base <branch>]` (`try_changed`).
 
     By hand, the scheduled run's recorder over a checkout, settings from that checkout's `seldon.yaml`
     (`dispatch.gate.coverage_map.record`) or `--config`. Re-running the same line resumes. Exit 0 recorded (and the
     table written when `--table` is given; a test file left out of it is named on stderr), 3 the wall ceiling was hit
     (the partial checkpoint is kept), 2 the recording could not start or the table could not be written (the reason is
-    printed)."""
+    printed). `try` exits 0 when every test file the branch adds or changes was recorded whole, or there is none, 1 when
+    a row was refused, 3 and 2 as above."""
     import argparse
 
     import yaml
@@ -1483,6 +1604,11 @@ def _main(argv: list | None = None) -> int:
                     help="SEL-268: the table this one replaces, whose pairs a faster run dropped from unchanged code "
                          "are carried; default the checkout's committed table, as the scheduled run does")
     rp.add_argument("--no-carry", action="store_true", help="SEL-268: carry nothing from a previous table")
+    tp = sub.add_parser("try")
+    tp.add_argument("tree", type=Path)
+    tp.add_argument("--base", default="main")
+    tp.add_argument("--primary", type=Path, default=None, help="default $SELDON_PRIMARY_CHECKOUT")
+    tp.set_defaults(config=None, interpreter=None)
     a = ap.parse_args(argv)
     tree = a.tree.resolve()
     conf = yaml.safe_load((a.config or tree / "seldon.yaml").read_text(encoding="utf-8")) or {}
@@ -1492,6 +1618,18 @@ def _main(argv: list | None = None) -> int:
     from seldon.core import stations as Q
     interpreter = Q.resolve_interpreter(
         a.interpreter or ((conf.get("dispatch") or {}).get("stations") or {}).get("interpreter"), tree)
+    if a.cmd == "try":
+        primary = a.primary or (Path(p) if (p := os.environ.get(WT.PRIMARY_CHECKOUT_ENV)) else None)
+        try:
+            tried = try_changed(tree, cmap, a.base, primary=primary, env_primary=primary or tree, interpreter=interpreter)
+        except RecordError as exc:
+            print(f"reach try: NOT tried: {exc}", file=sys.stderr)
+            return 2
+        for u, said in tried["refused"].items():
+            print(f"reach try: REFUSED {u}: {said}", file=sys.stderr)
+        print(f"reach try: {len(tried['tried'])} added or changed test file(s) recorded, {len(tried['refused'])} refused"
+              + (f"; their tests did not all pass alone: {tried['failing_tests']}" if tried["failing_tests"] else ""))
+        return 1 if tried["refused"] else (3 if tried["ceiling"] else 0)
     try:
         got = record(tree, a.out, cmap["record"], cmap["copies"], primary=a.primary,
                      env_primary=(a.env_primary or tree), only=a.only, interpreter=interpreter)

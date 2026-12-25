@@ -123,15 +123,6 @@ CODE = {"pkg/mod.py": MOD.replace("return 1", "return 11")}
 
 # ==================================================================== one case for each path of paths.md, rows 1 to 13
 
-def _stale(r):
-    edit(r, CODE)
-    git(r, "checkout", "-q", "main")
-    write(r, {"docs/later.md": "x\n"})
-    commit(r, "main moves on", T0 + 3 * DAY)
-    git(r, "checkout", "-q", "-B", "feat")
-    edit(r, CODE, T0 + 3 * DAY + 60)
-
-
 def _retable(**over):
     def make(r):
         git(r, "checkout", "-q", "main")
@@ -173,9 +164,8 @@ def _conftest_imports_deleted(r):
 NOTHING = {"slices": None, "coverage_map": None, "test_command": None}
 CASES = {
     "no_slices": (lambda r: edit(r, CODE), NOTHING, "no_slices"),
-    "table_too_old": (_stale, {}, "coverage_map_stale: "),
     "table_off_history": (_off_history, {}, "coverage_map_stale: "),
-    "table_of_another_recorder": (_retable(recorder="another"), {}, "coverage_map_stale: "),
+    "table_of_another_row_format": (_retable(row_format="0"), {}, "coverage_map_stale: "),
     "table_with_other_copies": (_retable(copies={"a.py": "pkg/mod.py"}), {}, "coverage_map_stale: "),
     "table_missing": (lambda r: edit(r, CODE), {"coverage_map": {
         "table": "reach/absent.gz", "copies": {}, "forced": [], "source_readers": {}, "max_age_s": DAY}},
@@ -247,7 +237,7 @@ def test_the_header_still_asks_for_the_whole_suite(repo):
 # ======================================================================== the choice: the table's, else Elbaum's
 
 def test_a_stale_table_still_chooses_and_still_gives_the_costs(repo):
-    _stale(repo)
+    _retable(row_format="0")(repo)
     p = plan(repo)
     assert p["tests"] == [TESTS[0]], "alpha's reader, by the old table, and nothing else"
     assert p["budget"]["planned_s"] == 100.0

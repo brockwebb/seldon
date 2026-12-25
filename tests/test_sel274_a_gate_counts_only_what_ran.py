@@ -120,13 +120,14 @@ def test_a_real_comment_and_a_real_blank_line_still_select_nothing(repo):  # noq
 
 # ================================================================================================ F-14: the recorder
 
-def _other_recorder(r: Path, rel: str) -> None:
+def _other_recorder(r: Path, rel: str, row_format: str = "0") -> None:
+    """SEL-297, Amendment 54.2 of AD-034-R32: "Only another row format voids a row"; another recorder alone does not."""
     t = GR.read_table(r / rel)
     GR.write_table(r / rel, commit=t.commit, recorder="another00000", copies=t.copies, code_roots=t.code_roots,
-                   test_roots=t.test_roots, units=t.units, source="another recorder")
+                   test_roots=t.test_roots, units=t.units, source="another recorder", row_format=row_format)
 
 
-def test_a_table_another_recorder_made_is_owed(repo):  # noqa: F811
+def test_a_table_of_another_row_format_is_owed_and_of_another_recorder_alone_is_not(repo):  # noqa: F811
     S171.git(repo, "checkout", "-q", "main")
     _other_recorder(repo, S171.TABLE)
     S171.commit(repo, "the older recorder's table", S171.T0 + 70)
@@ -136,21 +137,22 @@ def test_a_table_another_recorder_made_is_owed(repo):  # noqa: F811
     p = S171.plan(repo)
     assert p["tier"] == GP.TIER_SCOPED
     assert p["owed"][0].startswith("coverage_map_stale: ") and "another00000" in p["owed"][0]
-    assert GR.recorder_version() in p["owed"][0]
+    assert f"makes format {GR.ROW_FORMAT}" in p["owed"][0]
+    _other_recorder(repo, S171.TABLE, GR.ROW_FORMAT)
+    cmap = S171.gcfg()["coverage_map"]
+    assert GR.load(repo, cmap, S171.git(repo, "merge-base", "HEAD", "main"))[1] == []
 
 
-def test_the_scheduled_run_comes_due_for_a_table_another_recorder_made(tmp_path):
+def test_status_says_why_a_table_of_another_row_format_cannot_be_trusted(tmp_path):
     young = S208.make_repo(tmp_path, age_s=60)
     gcfg = S208._gcfg(young)
-    assert GP.table_age_due([], gcfg, GP.reach_age(young, gcfg, "main")) is None
+    assert GP.reach_age(young, gcfg, "main")["untrusted"] is None
     _other_recorder(young, S208.TABLE)
     S208._git(young, "commit", "-qam", "the older recorder's table")
-    reach = GP.reach_age(young, gcfg, "main")
-    assert "another00000" in reach["untrusted"]
-    assert GP.table_age_due([], gcfg, reach).startswith(GP.DUE_TABLE_AGE)
+    assert "another00000" in GP.reach_age(young, gcfg, "main")["untrusted"]
 
 
-def test_the_scheduled_run_re_records_a_table_another_recorder_made_on_the_same_tree(tmp_path, monkeypatch):
+def test_the_scheduled_run_re_records_a_table_of_another_row_format_on_the_same_tree(tmp_path, monkeypatch):
     # Without this the run comes due, finds the tree unchanged, answers `current`, and the table stays stale.
     _plain_units(monkeypatch)
     r = S175.make_repo(tmp_path)

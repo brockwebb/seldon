@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from seldon.commands import dispatch_gate as GATE
+from seldon.core import gate_plan as GP
 from seldon.core import gate_reach as GR
 
 from tests import test_sel175_the_scheduled_run_re_records_the_reach_table as S175
@@ -77,6 +78,8 @@ def doc_of(table: GR.Table) -> dict:
 
 def test_the_scheduled_run_keeps_a_pair_a_faster_run_dropped_from_unchanged_code_and_says_so(tmp_path, monkeypatch):
     repo = make_repo(tmp_path)
+    # SEL-297 (AD-034-R73): each run here draws the whole map, as every run did before.
+    monkeypatch.setitem(GP.DEFAULTS, "reach_redraw_s", 0)
     first = GATE.run_scheduled(repo, S175._cfg(repo, "true"), "due: slow host")
     assert first["reach"]["outcome"] == GATE.REACH_RECORDED and first["reach"]["committed"]
     assert GR.read_table(repo / S175.TABLE).by_func[PAIR] == {"tests/test_d.py"}

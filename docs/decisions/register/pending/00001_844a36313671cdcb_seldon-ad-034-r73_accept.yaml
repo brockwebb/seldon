@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R73
+date: '2026-12-25'
+decided_by: cc:bab392a9
+operator_stated: false
+receipts:
+- docs/evidence/map_redrawn_where_out_of_date/prediction.md
+reason: 'SEL-297: every passing whole run on main redrew the whole reach table, 1,347 minutes in three repositories from 2026-12-11 to 12-25; redrawing only the stale rows saves 11%, a five-day cadence 71%'
+kind: decision
+status: accepted
+statement: 'The whole reach table is drawn again only when it is old enough; between two drawings a recording runs only the test files the table cannot speak for. After a passing run on main the whole table is drawn when there is no readable table, its rows are of another format, the declared copies or roots changed, its last whole drawing is not in main''s history, or main''s head is `dispatch.gate.reach_redraw_s` (five days by default, 0 for every run) past that drawing''s commit. Otherwise only these test files are recorded: those the table does not hold, those whose own file changed since their row was made, and those whose row was refused or whose tests failed last time, once main has moved. Every other row is kept as it is. The table keeps the commit of its last whole drawing, names the commit and the recorder of each newer row in `later`, and says in `drawn` how many rows were kept and why each of the others was run. What to run is read from the committed table, so a recording that was lost leaves its rows out of date. The `gate_reach_recorded` event carries `drawn`, `why`, `rows_run` and `rows_kept`; a saving counts only where `committed` is true.'
+source:
+  path: docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md
+  lines:
+  - 57
+  - 57
+  sha256: 6789c9c2690fc0f4269dfc701ffb18efe29f09da6114f295736e3006cafb6248
+  text: '- <a id="AD-034-R73"></a>**AD-034-R73. The whole reach table is drawn again only when it is old enough; between two drawings a recording runs only the test files the table cannot speak for.** After a passing run on main the whole table is drawn when there is no readable table, its rows are of another format, the declared copies or roots changed, its last whole drawing is not in main''s history, or main''s head is `dispatch.gate.reach_redraw_s` (five days by default, 0 for every run) past that drawing''s commit. Otherwise only these test files are recorded: those the table does not hold, those whose own file changed since their row was made, and those whose row was refused or whose tests failed last time, once main has moved. Every other row is kept as it is. The table keeps the commit of its last whole drawing, names the commit and the recorder of each newer row in `later`, and says in `drawn` how many rows were kept and why each of the others was run. What to run is read from the committed table, so a recording that was lost leaves its rows out of date. The `gate_reach_recorded` event carries `drawn`, `why`, `rows_run` and `rows_kept`; a saving counts only where `committed` is true.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_54_the_map_is_drawn_whole_every_five_days_and_its_age_starts_nothing.md
+  anchor: AD-034-R73
+consumer:
+- seldon/core/gate_reach.py
+- seldon/commands/dispatch_gate.py
+- seldon/commands/dispatch.py
+- seldon/core/gate_defaults.yaml
+- tests/test_the_map_is_redrawn_only_where_it_is_out_of_date.py
+written_by: seldon decision 0.1.0
+provisional_id: 844a36313671cdcb704dd7cc6e71f2e3f7f722a978efd35960cfc4a64aae24fd

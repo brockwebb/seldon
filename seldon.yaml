@@ -295,6 +295,26 @@ dispatch:
   # RESULT); the cadence's full gate and R33's escapes measure whether they are enough.
   gate:
     slices:
+      # SEL-297 (AD-034 ADDENDUM 54, AD-034-R74): a change to the recorder or the table's rules is tried on its own tree
+      # before it merges. The command records the branch's added and changed test files with the branch's recorder; a row
+      # it refuses makes the gate red. SEL-267's and SEL-280's own test files were each such a row, found only by main's
+      # nightly recording. Both paths stay in `coverage_map.forced`, so the rest of the budget is chosen as before.
+      - name: reach_recorder
+        paths: ["seldon/core/gate_reach_hook/**", seldon/core/gate_reach.py]
+        tests:
+          - tests/test_a_helper_that_runs_no_project_code_does_not_spoil_a_recording.py
+          - tests/test_a_nested_recording_does_not_spoil_the_outer_one.py
+          - tests/test_a_refused_row_is_left_out_of_the_reach_table.py
+          - tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py
+          - tests/test_sel175_the_scheduled_run_re_records_the_reach_table.py
+          - tests/test_sel267_the_recorder_runs_under_the_declared_interpreter.py
+          - tests/test_sel268_a_re_record_keeps_reach_a_faster_run_dropped.py
+          - tests/test_sel274_a_gate_counts_only_what_ran.py
+          - tests/test_the_map_is_redrawn_only_where_it_is_out_of_date.py
+        commands:
+          - >-
+            python -m dotenv -f "$SELDON_PRIMARY_CHECKOUT/.env" run -- env
+            PYTHONPATH="$(pwd -P)${PYTHONPATH:+:$PYTHONPATH}" python -m seldon.core.gate_reach try .
       - name: event_store
         # No test reads the real store (grep of repository-root joins, 2026-11-21).
         paths: [seldon_events.jsonl]
@@ -417,9 +437,10 @@ dispatch:
     # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on
     # after the built planner caught SEL-169's 22 real seeds with 0 misses (docs/evidence/sel171/seed_check.md).
     coverage_map:
-      # SEL-175 (AD-034 ADDENDUM 33): recorded on 38a53fb0 by the packaged recorder (seldon.core.gate_reach.record, row
-      # format 2; docs/evidence/sel175/), and rewritten by R38's scheduled run after each passing gate (`record` below),
-      # committed on main as its own record commit. SEL-171's table (5c86077) stays in docs/evidence/sel171/ as evidence.
+      # SEL-175 (AD-034 ADDENDUM 33): recorded by the packaged recorder (seldon.core.gate_reach.record) and rewritten by
+      # R38's scheduled run after each passing gate (`record` below), committed on main as its own record commit. Since
+      # SEL-297 all of it is drawn again every `reach_redraw_s` (five days, gate_defaults.yaml); between two, only the
+      # test files it lacks. SEL-171's table (5c86077) stays in docs/evidence/sel171/ as evidence.
       table: state/reach_table.json.gz
       # Code the tests run from a copy under another name, mapped back to the file it copies (note 7 (d); S25 was a miss
       # without it). Must equal the list the table was recorded with (reach.toml [copies]), or every plan made
@@ -467,8 +488,8 @@ dispatch:
         tests/test_a_premise_wait_with_a_time_is_read_to_that_time.py: [seldon/core/returns.py, seldon/commands/cc.py]
         # SEL-259: the declaration check reads every test file as text; it runs when one is added or changed.
         tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py: [tests/test_*.py]
-      # NO MEASURED BASIS: R38's starvation bound (`full_overdue_s`), two days. The table is rebuilt by the scheduled
-      # run once a day; past two days without a rebuild every code change is full again, as before SEL-171.
+      # Read by no code since SEL-297 (AD-034 ADDENDUM 54): the table's age makes no plan and no run. It stays while a
+      # release before that one, which refuses a map without it, can still be rolled back to.
       max_age_s: 172800
       # SEL-175 (AD-034 ADDENDUM 33): how R38's scheduled run re-records the table, after its whole gate passes, in the
       # same checkout of main, and commits it on main as its own record commit (`dispatch_gate.run_scheduled`). The

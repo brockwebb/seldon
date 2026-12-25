@@ -1,22 +1,11 @@
-"""SEL-208 (AD-034-R38 as amended by AD-034 ADDENDUM 35): the scheduled run on main comes due by the reach table's age,
-and a due run is not starved by sessions in flight.
+"""SEL-208 (AD-034-R38), as AD-034 ADDENDUM 54 (SEL-297) left it: the reach table's age is read and shown, and makes no
+run on main due.
 
-`cc_tasks/2026-12-09_SEL-208_the_scheduled_run_on_main_comes_due_by_the_reach_tables_age_and_a_due_run_is_not_starved_by_sessions_in_flight.md`.
-DIAG-008 read the fault: the table's age runs from the commit it was recorded on and only a scheduled run resets it,
-while the schedule's anchor is reset by any task's passing whole-suite gate, which records nothing; and nothing in the
-launch path read the schedule, so a due run never found a pass with the lanes empty.
+SEL-208 had made it due, since DIAG-008 found a table no run ever re-recorded: a task's whole-suite gate moved the
+schedule's anchor and recorded nothing. Merge gates are bounded now (ADDENDUM 51), so nothing but main's own run moves it.
 
-In process, on the rule where it lives (AD-041): small git repositories whose commit times are set, the planner's
-`scheduled_due`, `dispatch_gate.maybe_run` with the run itself replaced, and the
-dispatcher's launch gate (`dispatch._launch_gates`, which both passes read). No Neo4j.
-
-(a) task whole-suite gates passing less than `full_every_s` apart, the table older than `full_every_s` against main's
-    head, no session in flight: the run is due, whether or not a task is eligible;
-(b) the table older than `max_age_s`: the run starts on the first pass with none in flight. Launches are not held
-    meanwhile (SEL-293 ended ADDENDUM 35's hold);
-(c) a scheduled run of any outcome inside `full_every_s` (a `not_recorded` re-record, a red gate): not due again by the
-    table's age;
-(d) a project with no `record` in its map, or no map: exactly as before.
+In process, on the rule where it lives (AD-041): small git repositories whose commit times are set, and
+`dispatch_gate.due` and `maybe_run` with the run itself replaced. No Neo4j.
 """
 from __future__ import annotations
 
@@ -124,12 +113,6 @@ def _shape_of_2026_12_09(now: datetime) -> list:
             _gate(now - timedelta(hours=2), "m2")]
 
 
-def _due(events: list, gcfg: dict, *, idle: bool, now: datetime, reach: dict | None) -> str | None:
-    """The question `dispatch_gate.maybe_run` asks on a pass with no session in flight: R38's anchor, then the table's
-    age."""
-    return GP.scheduled_due(events, gcfg, idle=idle, now=now) or GP.table_age_due(events, gcfg, reach, now=now)
-
-
 @pytest.fixture
 def captured(monkeypatch):
     """`run_scheduled` replaced: the reasons `maybe_run` would have run it for."""
@@ -148,33 +131,29 @@ def _events(monkeypatch, events: list) -> None:
     monkeypatch.setattr(GATE, "read_events", lambda project_dir: list(events))
 
 
-# ================================================================================= (a) due by the table's age
+# ======================================================================= the table's age makes no run due (SEL-297)
 
-def test_a_the_table_past_full_every_s_makes_the_run_due_on_a_pass_with_none_in_flight(tmp_path, monkeypatch,
-                                                                                         captured):
-    repo = make_repo(tmp_path, age_s=DAY + 3600)
-    gcfg = _gcfg(repo)
-    now = datetime.now(timezone.utc)
-    events = _shape_of_2026_12_09(now)
-    # Today's anchor (the newest passing full gate, 2 h old) says not due, idle or not: the defect DIAG-008 read.
-    assert GP.scheduled_due(events, gcfg, idle=True, now=now) is None
-    reach = GP.reach_age(repo, gcfg, "main")
-    assert reach["age_s"] == DAY + 3600 and reach["untrusted"] is None
-    for idle in (True, False):
-        why = _due(events, gcfg, idle=idle, now=now, reach=reach)
-        assert why is not None and why.startswith(GP.DUE_TABLE_AGE), (idle, why)
-    # And through the pass's own call, with a task eligible (not idle).
-    _events(monkeypatch, events)
-    assert GATE.maybe_run(repo, _cfg(repo), idle=False) is not None
-    assert len(captured) == 1 and captured[0].startswith(GP.DUE_TABLE_AGE) and "full_every_s" in captured[0]
-
-
-def test_a_a_table_younger_than_full_every_s_is_not_due_by_its_age(tmp_path, monkeypatch, captured):
-    repo = make_repo(tmp_path, age_s=DAY - 3600)
+@pytest.mark.parametrize("age_s", [DAY + 3600, MAX_AGE_S + 3600, 30 * DAY, None])
+def test_the_tables_age_makes_no_run_due(tmp_path, monkeypatch, captured, age_s):
+    """Amendment 54.1 of AD-034-R38: "The reach table's age makes no run due." Nor does a table that is not there: a
+    gate that needed it says so in `owed`, and that landing does."""
+    repo = make_repo(tmp_path, age_s=age_s)
     now = datetime.now(timezone.utc)
     _events(monkeypatch, _shape_of_2026_12_09(now))
-    assert GATE.maybe_run(repo, _cfg(repo), idle=True) is None
+    for idle in (True, False):
+        assert GATE.due(repo, _cfg(repo), idle=idle) is None
+        assert GATE.maybe_run(repo, _cfg(repo), idle=idle) is None
     assert captured == []
+
+
+def test_what_still_makes_it_due_is_the_newest_full_gates_age(tmp_path, monkeypatch, captured):
+    repo = make_repo(tmp_path, age_s=60)
+    gcfg = _gcfg(repo)
+    now = datetime.now(timezone.utc)
+    for past, idle, why in (("full_every_s", True, "due: "), ("full_overdue_s", False, "overdue: ")):
+        _events(monkeypatch, [_gate(now - timedelta(seconds=gcfg[past] + 60), "s1", site=GP.CALL_SITE_SCHEDULED)])
+        assert GATE.maybe_run(repo, _cfg(repo), idle=idle) is not None
+        assert captured[-1].startswith(why)
 
 
 def test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_wall_clock(tmp_path):
@@ -186,7 +165,7 @@ def test_a_the_age_is_main_heads_commit_time_less_the_recorded_commits_not_the_w
     assert reach["head"] == _git(repo, "rev-parse", "HEAD")
 
 
-# ================================================================ (b) past max_age_s: launches go on, the run starts
+# ==================================================================================== an old table holds no launch
 
 def test_b_past_max_age_s_launches_go_on(tmp_path, monkeypatch):
     """SEL-293 (AD-034 ADDENDUM 51, Amendment 51.3) ended the hold: a stale table still chooses a bounded set."""
@@ -198,79 +177,6 @@ def test_b_past_max_age_s_launches_go_on(tmp_path, monkeypatch):
     assert [e for e in read_events(repo) if e.get("event_type") == D.EVENT_REFUSED] == []
 
 
-def test_b_the_run_starts_on_the_first_pass_with_none_in_flight(tmp_path, monkeypatch, captured):
-    repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
-    now = datetime.now(timezone.utc)
-    _events(monkeypatch, _shape_of_2026_12_09(now))
-    # A task is eligible: the run still starts (past max_age_s, as past full_overdue_s).
-    assert GATE.maybe_run(repo, _cfg(repo), idle=False) is not None
-    assert len(captured) == 1 and captured[0].startswith(GP.DUE_TABLE_AGE) and "max_age_s" in captured[0]
-
-
-def test_b_a_table_the_planner_cannot_read_is_due_as_a_stale_one(tmp_path, monkeypatch):
-    # coverage_map_missing is owed, as coverage_map_stale is; the run records a missing table.
-    repo = make_repo(tmp_path, age_s=None)
-    gcfg = _gcfg(repo)
-    reach = GP.reach_age(repo, gcfg, "main")
-    assert reach["age_s"] is None and reach["untrusted"]
-    now = datetime.now(timezone.utc)
-    events = _shape_of_2026_12_09(now)
-    assert _due(events, gcfg, idle=False, now=now, reach=reach).startswith(GP.DUE_TABLE_AGE)
-
-
-# ================================================== (c) a scheduled run of any outcome inside full_every_s
-
-@pytest.mark.parametrize("outcome, extra", [
-    ("pass", {}),                                   # the gate passed and the re-record was `not_recorded`
-    ("fail", {}),                                   # the gate was red: no table is written
-    ("timeout", {}),
-])
-def test_c_a_scheduled_run_of_any_outcome_inside_full_every_s_is_not_due_again_by_the_tables_age(
-        tmp_path, monkeypatch, captured, outcome, extra):
-    repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
-    now = datetime.now(timezone.utc)
-    events = _shape_of_2026_12_09(now) + [_gate(now - timedelta(hours=1), "s2", site=GP.CALL_SITE_SCHEDULED,
-                                                 outcome=outcome, **extra)]
-    gcfg = _gcfg(repo)
-    reach = GP.reach_age(repo, gcfg, "main")
-    for idle in (True, False):
-        assert _due(events, gcfg, idle=idle, now=now, reach=reach) is None, (outcome, idle)
-    _events(monkeypatch, events)
-    assert GATE.maybe_run(repo, _cfg(repo), idle=True) is None
-    assert captured == []
-
-
-def test_c_past_full_every_s_since_that_run_the_tables_age_makes_it_due_again(tmp_path):
-    repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600)
-    now = datetime.now(timezone.utc)
-    gcfg = _gcfg(repo)
-    events = [_gate(now - timedelta(seconds=gcfg["full_every_s"] + 60), "s2", site=GP.CALL_SITE_SCHEDULED,
-                    outcome="pass"), _gate(now - timedelta(hours=1), "m3")]
-    reach = GP.reach_age(repo, gcfg, "main")
-    assert _due(events, gcfg, idle=False, now=now, reach=reach).startswith(GP.DUE_TABLE_AGE)
-
-
-# ======================================================================== (d) no record, or no map: as before
-
-@pytest.mark.parametrize("record, cmap", [(False, True), (False, False)])
-def test_d_a_project_with_no_record_or_no_map_is_scheduled_exactly_as_before(tmp_path, monkeypatch, captured,
-                                                                             record, cmap):
-    repo = make_repo(tmp_path, age_s=MAX_AGE_S + 3600 if cmap else None, record=record, cmap=cmap)
-    gcfg = _gcfg(repo)
-    assert GP.reach_age(repo, gcfg, "main") is None
-    now = datetime.now(timezone.utc)
-    shapes = [[], _shape_of_2026_12_09(now),
-              [_gate(now - timedelta(seconds=gcfg["full_every_s"] + 60), "s1", site=GP.CALL_SITE_SCHEDULED)],
-              [_gate(now - timedelta(seconds=gcfg["full_overdue_s"] + 60), "s1", site=GP.CALL_SITE_SCHEDULED)]]
-    for events in shapes:
-        for idle in (True, False):
-            assert (_due(events, gcfg, idle=idle, now=now, reach=None)
-                    == GP.scheduled_due(events, gcfg, idle=idle, now=now))
-    _events(monkeypatch, _shape_of_2026_12_09(now))
-    assert GATE.maybe_run(repo, _cfg(repo), idle=False) is None
-    assert captured == []
-
-
 # ===================================================================================== status shows the table's age
 
 def test_status_shows_the_tables_recorded_commit_and_age_beside_the_full_gate(tmp_path):
@@ -278,8 +184,8 @@ def test_status_shows_the_tables_recorded_commit_and_age_beside_the_full_gate(tm
     got = S._reach_table_age(repo, _cfg(repo))
     assert got["recorded_on"] == GR.read_table(repo / TABLE).commit
     assert got["age_s"] == DAY + 3600
-    assert got["full_every_s"] == _gcfg(repo)["full_every_s"] and got["max_age_s"] == MAX_AGE_S
+    assert got["redraw_s"] == _gcfg(repo)["reach_redraw_s"]
     line = S._reach_table_line(got)
-    assert got["recorded_on"][:10] in line and "max_age_s" in line
+    assert got["recorded_on"][:10] in line and "draws it whole again after" in line
     no_record = make_repo(tmp_path / "b", age_s=DAY, record=False)
     assert S._reach_table_age(no_record, _cfg(no_record)) is None

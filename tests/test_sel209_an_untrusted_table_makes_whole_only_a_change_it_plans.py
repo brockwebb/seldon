@@ -3,7 +3,7 @@ plans (AD-034 ADDENDUM 37, Amendment 37.1 of AD-034-R32).
 
 `cc_tasks/2026-12-09_SEL-209R2_a_reach_table_that_cannot_be_trusted_makes_whole_only_a_change_that_has_a_path_the_table_plans.md`
 Part A step 2 names the behaviours, each a test below, written before the rule and shown red on the base code:
-(a) under a table older than `max_age_s`, a change of slice-named paths only is scoped by its slices; (b) a change
+(a) under a table of another row format, a change of slice-named paths only is scoped by its slices; (b) a change
 with one code path no slice names is still full and names `coverage_map_stale`; (c) the same two for a missing table
 and for a table recorded off the branch's history; (d) a changed test file beside slice-named paths is scoped and the
 test file runs (R31). The rest pin what step 3 rules on: the record carries the table's state as a field, a plan
@@ -104,8 +104,10 @@ def _repo(tmp_path: Path) -> tuple:
 
 @pytest.fixture
 def stale(tmp_path) -> tuple:
-    """main moves on three days past the table's commit (max_age_s is two); `feat` forks from there."""
+    """The table holds rows of another format (SEL-297: its age alone is no cause); `feat` forks three days on."""
     r, recorded = _repo(tmp_path)
+    GR.write_table(r / TABLE, commit=recorded, recorder="an older one", copies={}, code_roots=["pkg", "tests"],
+                   test_roots=["tests"], units=UNITS, source="the test fixture", row_format="0")
     write(r, {"docs/later.md": "# later\n"})
     commit(r, "main moves on", T0 + 3 * DAY)
     git(r, "checkout", "-q", "-b", "feat")
@@ -149,7 +151,7 @@ def _table_reasons(p: dict) -> list:
                                                      "coverage_map_unreadable"))]
 
 
-# ============================================================================ (a) and (b): a table past max_age_s
+# ============================================================================ (a) and (b): a table of another row format
 
 def test_a_stale_table_leaves_a_change_of_slice_named_paths_scoped_by_its_slices(stale):
     r, recorded = stale
@@ -166,7 +168,7 @@ def test_b_a_stale_table_makes_a_change_with_one_code_path_no_slice_names_owed(s
     one_code_path(r, T0 + 3 * DAY + 60)
     p = plan(r)
     assert p["tier"] == GP.TIER_SCOPED
-    assert p["owed"][0].startswith("coverage_map_stale: ") and "max_age_s" in p["owed"][0]
+    assert p["owed"][0].startswith("coverage_map_stale: ") and "rows of format 0" in p["owed"][0]
     assert list(p["reach"]["paths"]) == ["pkg/mod.py"]
 
 

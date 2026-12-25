@@ -23,6 +23,12 @@ full_overdue_s: 172800
 # AD-034 ADDENDUM 53). Two a day at most for that cause. In the replay of 2026-12-17 to 12-24 it takes the machine's slot
 # from 0.91 to 0.70 of the week and the median wait from 3.2 h to 0.5 h (docs/evidence/mains_run_beside_the_queue/).
 owed_every_s: 43200
+# How old the reach table's last whole drawing may be before a passing run on main draws all of it again (SEL-297, AD-034
+# ADDENDUM 54). Five days. Over 72 commits an older table lost 0.2 to 0.5% of the test files a fresh one chose up to
+# seven days, and 3.3% past seven (docs/evidence/map_redrawn_where_out_of_date/drift.txt). Two days are left for a red or
+# failed run. Until then a run records only the test files the table does not hold, those changed, and those refused or
+# failing last time. 0 draws it whole on every run.
+reach_redraw_s: 432000
 # What the run on main, its recording and a release trial add to their scheduling priority. 10 is what POSIX `nice` adds
 # when no number is given.
 main_nice: 10
