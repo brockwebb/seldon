@@ -1,0 +1,31 @@
+Selected lines, cut at 190 characters. A `waits (max_parallel) on a, b` line names the two sessions running.
+
+factory pass 2026-12-25T16:52:23Z | seldon-dispatch fire
+  main's run: started beside the queue (pid 66002); output logs/dispatch/main_run.log (AD-034-R72)
+  nothing launched (38 open, 18 candidate(s), 3 running)
+    b094f47b waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-22_FAC-539_a_reading_on_2027_01_05_how_large_the_notes_and_the_delivered_guidance_have_grown_and_whether_size_moved_wi
+    a98dffbc waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+    79944a27 waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+    dcf9a801 waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+    f899a66b waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+    39f6bdac waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  === rc=0
+
+factory pass 2026-12-25T16:59:39Z | seldon-dispatch fire
+  main's run: the whole suite on bc541131b305 for 0m; not started again (AD-034-R72)
+  nothing launched (38 open, 18 candidate(s), 3 running)
+    b094f47b waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-22_FAC-539_a_reading_on_2027_01_05_how_large_the_notes_and_the_delivered_guidance_have_grown_and_whether_size_moved_wi
+    a98dffbc waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+    79944a27 waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+    dcf9a801 waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+    f899a66b waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+    39f6bdac waits (max_parallel) on 61cfbac2, 3f63300e  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  === rc=0
+
+critical-thinking-ai pass 2026-12-25T16:59:47Z | seldon-dispatch fire
+  nothing launched (13 open, 7 candidate(s), 1 running)
+  === rc=0
+
+factory logs/dispatch/main_run.log:
+  main's run: waiting for the machine's slot, held by /Users/brock/GitHub/critical-thinking-ai
+  scheduled gate: running the full gate on main bc541131b305 (main_red_merged: a task's branch landed on main after the red scheduled run 70806616 (2026-12-25T10:13:21.302074Z)); output logs/dispatch/scheduled.gate.log (AD-034-R38)

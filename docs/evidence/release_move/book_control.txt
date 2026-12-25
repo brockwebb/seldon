@@ -1,0 +1,8 @@
+0c288196 FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_2_review.html]
+0c288196 FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_12_review.html]
+0c288196 FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_10_review.html]
+0c288196 3 failed, 16 passed in 0.88s
+13a4c86b FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_2_review.html]
+13a4c86b FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_10_review.html]
+13a4c86b FAILED tests/test_review010f1.py::test_f03_every_chapter_page_names_every_status_not_counted[chapter_12_review.html]
+13a4c86b 3 failed, 16 passed in 0.93s
