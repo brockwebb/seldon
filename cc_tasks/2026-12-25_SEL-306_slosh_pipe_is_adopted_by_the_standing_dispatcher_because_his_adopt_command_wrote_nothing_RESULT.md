@@ -47,5 +47,9 @@ The gate, timed once as it runs: 1,264 s wall, about 440 s of CPU, on a heavily 
 
 ## Not done
 
-- No line of seldon's code changed, and no seldon test was run: this branch adds two documents.
+- No line of seldon's code changed: this branch adds two documents.
+- **The first Stop gate was red on three tests, by time and not by this branch** (355 passed, 3 failed, 2,687 s). All three
+  are in `tests/test_sel291_a_gate_that_fails_refuses.py` and failed `assert None == 0`: the recorder writes no exit code
+  for a unit it cut off at the fixture's 60 s limit. On the same commit, run by themselves, they passed (19 passed in
+  72.60 s, load average 203). The limit is left as it is and filed as Issue `beb38871`; the gate runs again on this commit.
 - The two red tests were not mended here. They are slosh-pipe's own code and data.
