@@ -94,7 +94,7 @@ def load_map_config(value) -> dict | None:
     - `table`: the reach table, a tracked repository-relative file (gzip JSON of `TABLE_FORMAT`);
     - `copies`: `{copy's file name: tracked file it copies}`, the code the tests run from a copy under another name
       (note section 7 (d)). It must equal the list the table was recorded with, or the table is stale;
-    - `forced`: path globs whose change makes the gate full, beyond R32's own (code the recorder cannot see);
+    - `forced`: path globs whose change is a cause in `owed`, beyond R32's own (code the recorder cannot see);
     - `source_readers`: `{test file: [source path globs]}`, test files that read code as text (`inspect.getsource`)
       and so must run when that code changes;
     - `max_age_s` (optional): read by releases before SEL-297 only."""
@@ -211,7 +211,7 @@ def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_ro
     """Write a reach table. `units` is `{test file: {"reach": {file: [qualname]}, "reads": [path], "lists": [dir],
     "seconds": float}}`; `commit` is the commit the tests ran on; `code_roots` the top directories coverage measured;
     `test_roots` the directories whose test files the table recorded (a test file under them that the table does not
-    hold is new, and always runs); `source` says where the rows came from.
+    hold is new, and is taken early in the gate's budget); `source` says where the rows came from.
 
     SEL-268 (AD-034 ADDENDUM 43): a row may also hold `carried`, `{file: [qualname]}`, the pairs of its `reach` kept
     from the previous table because this recording did not reach them while their file and the unit's test file were
@@ -220,8 +220,8 @@ def write_table(path: Path, *, commit: str, recorder: str, copies: dict, code_ro
 
     SEL-289 (AD-034 ADDENDUM 50): `refused_rows` is `{test file: reason}`, the test files left out of `units` because
     their row was refused, and `held_reach` is `{test file: {file: [qualname]}}`, what `carry_forward` would have kept
-    for them, held for the recording that brings them back; nothing selects by it. Each is written only when it is not
-    empty, so a table that lacks no row has the bytes it had before.
+    for them, held for the recording that brings them back; the planner selects such a file by it (SEL-303, AD-034
+    ADDENDUM 55). Each is written only when it is not empty, so a table that lacks no row has the bytes it had before.
 
     SEL-297 (AD-034 ADDENDUM 54): `commit` and `recorder` are those of the last WHOLE drawing. `row_format` is what the
     rows measure (this recorder's when not given), the one thing that voids them. `later` is
@@ -262,10 +262,15 @@ class Table:
         # SEL-268: the pairs the last re-record carried (already in each row's `reach`), counted for the record.
         self.carry = doc.get("carry")
         self.carried_pairs = sum(len(q) for r in self.units.values() for q in (r.get("carried") or {}).values())
-        # SEL-289: the test files whose row was refused (`{test file: reason}`; none of them is in `units`, so the
-        # planner always runs them), and the pairs held for their return.
+        # SEL-289: the test files whose row was refused (`{test file: reason}`; none of them is in `units`, so each is
+        # a candidate of every plan, inside the budget), and the pairs held for their return.
         self.refused_rows = dict(doc.get("refused_rows") or {})
         self.held_reach = dict(doc.get("held_reach") or {})
+        # SEL-303 (Amendment 55.2): the held pairs as a table of their own, which `select_code` reads as it reads this
+        # one, or None. They stay out of `by_func`: they are no row, and a recording must not take them for one.
+        self.held = Table({"commit": doc["commit"], "code_roots": self.code_roots, "test_roots": self.test_roots,
+                           "units": {u: {"reach": r} for u, r in self.held_reach.items()}}, path) \
+            if self.held_reach else None
         # SEL-297: a table written before the key is of the format its recorder made, when that is known.
         self.row_format = doc.get("row_format") or _FORMAT_OF_RECORDER.get(self.recorder)
         self.later = dict(doc.get("later") or {})
@@ -304,8 +309,8 @@ class Table:
     def readers(self, path: str) -> set:
         """Test files whose process trees opened `path` (or named it to a child), or listed a directory above it.
 
-        The root's listing is never asked for here: a change to it (a new or removed top-level entry) makes the plan
-        full in `gate_plan.plan` instead (SEL-266 Part A, `gate_plan.new_top_level_entries`)."""
+        The root's listing is never asked for here: a change to it (a new or removed top-level entry) is a cause in
+        `owed` in `gate_plan.plan` instead (SEL-266 Part A, `gate_plan.new_top_level_entries`)."""
         out = set(self.reads.get(path, set()))
         parts = path.split("/")
         for i in range(1, len(parts)):
@@ -552,7 +557,8 @@ def name_index(table: Table, tree: Path) -> dict:
     classes: dict = {}
     stmts: dict = {}
     imports: dict = {}
-    for f in sorted(table.files):
+    # SEL-303: the held pairs' files too, so that one index serves both of a plan's lookups (it takes seconds to build).
+    for f in sorted(table.files | (table.held.files if table.held else set())):
         try:
             mod = ast.parse((Path(tree) / f).read_text(encoding="utf-8"))
         except (OSError, SyntaxError, UnicodeDecodeError):
@@ -1478,9 +1484,13 @@ def table_from_checkpoint(ckpt: Path, out_path: Path, *, units: list, commit: st
     say its test reaches nothing.
 
     SEL-289 (AD-034 ADDENDUM 50): a refused row is left out and named with its reason in the table's `refused_rows`, and
-    the table is written from the others. The planner runs every test file the table does not hold, so each costs one
-    test file's run per gate and hides nothing; that is why no limit is set on how many. RecordError, and no table, when
-    a unit has no row at all (the recording did not finish) or when no row is good.
+    the table is written from the others. RecordError, and no table, when a unit has no row at all (the recording did not
+    finish) or when no row is good.
+
+    SEL-303 (AD-034 ADDENDUM 55): no limit is set on how many rows may be refused, though a left-out file no longer always
+    runs: since ADDENDUM 51 it runs inside the budget. The planner chooses a refused file by its `held_reach` as it
+    chooses the others by their rows, takes the refused files nothing connects to the change after those, and names in
+    `owed` that some did not fit, so main's whole run is owed for them.
 
     SEL-268 (AD-034 ADDENDUM 43): with `previous` (the table this one replaces) and `tree` (a checkout holding both
     commits), each row also keeps the pairs `carry_forward` carries, named in the row's `carried` and counted in the

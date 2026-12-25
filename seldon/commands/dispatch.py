@@ -625,6 +625,17 @@ def _full_gate_age(project_dir, cfg) -> dict:
     return GP.full_gate_age(read_events(project_dir), cfg.get(GP.CONFIG_KEY))
 
 
+def _full_gate_line(fg: dict) -> str:
+    """The status line of `_full_gate_age`'s reading."""
+    if fg["state"] == "no_schedule":
+        # SEL-303 (REVIEW-019 F-06): the cause is the gate command, not missing slices (AD-034-R37 as amended).
+        return f"  full gate    : no schedule (every gate this project runs is the whole gate command: {fg['unbounded']})"
+    if fg["state"] == "never":
+        return "  full gate    : NEVER on record (the next idle pass runs it; `seldon gate main` runs it now)"
+    return (f"  full gate    : {fg['anchor']} ({fg['outcome']}), {_age(fg['age_s'])} ago, {fg['state']}"
+            f" (due after {_age(fg['full_every_s'])}, overdue after {_age(fg['full_overdue_s'])})")
+
+
 def _main_run(project_dir, cfg) -> dict | None:
     from seldon.commands import dispatch_main_run as MAIN
     return MAIN.state(project_dir, cfg)
@@ -1291,14 +1302,7 @@ def dispatch_status(as_json):
                 if wl["held"] else f"released {b.get('released_at')}")
         click.echo(f"  worktree     : {wl['stem']}  {b.get('worktree')} on {b.get('branch')}  "
                    f"lease {held}")
-    fg = payload["full_gate"]
-    if fg["state"] == "no_schedule":
-        click.echo("  full gate    : no schedule (no slices declared; every gate this project runs is full)")
-    elif fg["state"] == "never":
-        click.echo("  full gate    : NEVER on record (the next idle pass runs it; `seldon gate main` runs it now)")
-    else:
-        click.echo(f"  full gate    : {fg['anchor']} ({fg['outcome']}), {_age(fg['age_s'])} ago, {fg['state']}"
-                   f" (due after {_age(fg['full_every_s'])}, overdue after {_age(fg['full_overdue_s'])})")
+    click.echo(_full_gate_line(payload["full_gate"]))
     if payload["main_run"] is not None:
         from seldon.commands import dispatch_main_run as MAIN
         click.echo(f"  main's run   : {MAIN._line(payload['main_run'])}")

@@ -29,9 +29,9 @@ findings:
   - L2-4
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-303_a_bounded_gate_keeps_what_the_whole_one_held_when_its_command_its_plan_or_its_table_is_short
-  test: docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it
+  test: tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -43,9 +43,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-303_a_bounded_gate_keeps_what_the_whole_one_held_when_its_command_its_plan_or_its_table_is_short
-  test: docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f03_a_plan_that_could_not_be_made_still_runs_what_main_failed
+  test: tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py::test_f03_a_plan_that_could_not_be_made_still_runs_what_main_failed
 - id: F-04
   severity: minor
   verdict: CONFIRMED
@@ -57,9 +57,9 @@ findings:
   sources:
   - L2-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-303_a_bounded_gate_keeps_what_the_whole_one_held_when_its_command_its_plan_or_its_table_is_short
-  test: docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f04_a_refused_file_known_to_reach_the_change_is_not_dropped_for_ones_that_do_not
+  test: tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py::test_f04_a_refused_file_known_to_reach_the_change_is_not_dropped_for_ones_that_do_not
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -69,9 +69,9 @@ findings:
   sources:
   - L8-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-303_a_bounded_gate_keeps_what_the_whole_one_held_when_its_command_its_plan_or_its_table_is_short
-  test: docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f05_a_budget_that_changes_one_value_keeps_the_defaults_of_the_rest
+  test: tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py::test_f05_a_budget_that_changes_one_value_keeps_the_defaults_of_the_rest
 - id: F-06
   severity: minor
   verdict: CONFIRMED
@@ -82,9 +82,9 @@ findings:
   sources:
   - L6-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-303_a_bounded_gate_keeps_what_the_whole_one_held_when_its_command_its_plan_or_its_table_is_short
-  test: docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f06_the_status_says_why_a_gate_is_not_planned
+  test: tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py::test_f06_the_status_says_why_a_gate_is_not_planned
 - id: F-07
   severity: minor
   verdict: CONFIRMED

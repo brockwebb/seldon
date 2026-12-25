@@ -1,0 +1,15 @@
+# Seldon's reach table with half its rows refused (210 of 421) and their pairs held; five newest code commits, budget 1,000.
+# before: seldon at 560a1eac
+{"commit": "43c81164", "known": 240, "ran_whole_table": 3, "ran": 5, "ran_new": 0, "ran_refused_unknown": 3, "budget_s": 1000}
+{"commit": "6ba9de62", "known": 144, "ran_whole_table": 4, "ran": 5, "ran_new": 0, "ran_refused_unknown": 4, "budget_s": 1000}
+{"commit": "848f9622", "known": 224, "ran_whole_table": 9, "ran": 6, "ran_new": 0, "ran_refused_unknown": 1, "budget_s": 1000}
+{"commit": "0c288196", "known": 135, "ran_whole_table": 5, "ran": 2, "ran_new": 0, "ran_refused_unknown": 3, "budget_s": 1000}
+{"commit": "d130e151", "known": 247, "ran_whole_table": 8, "ran": 5, "ran_new": 0, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commits": 5, "refused": 210, "of": 421, "known": 990, "ran_whole_table": 29, "ran": 23, "ran_new": 0, "ran_refused_unknown": 11}
+# after: SEL-303
+{"commit": "43c81164", "known": 240, "ran_whole_table": 3, "ran": 4, "ran_new": 4, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commit": "6ba9de62", "known": 144, "ran_whole_table": 4, "ran": 6, "ran_new": 3, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commit": "848f9622", "known": 224, "ran_whole_table": 9, "ran": 7, "ran_new": 0, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commit": "0c288196", "known": 135, "ran_whole_table": 5, "ran": 5, "ran_new": 0, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commit": "d130e151", "known": 247, "ran_whole_table": 8, "ran": 8, "ran_new": 0, "ran_refused_unknown": 0, "budget_s": 1000}
+{"commits": 5, "refused": 210, "of": 421, "known": 990, "ran_whole_table": 29, "ran": 30, "ran_new": 7, "ran_refused_unknown": 0}

@@ -2452,7 +2452,8 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
         plan = GP.plan(wt, gcfg, base=base, gate_command=cfg["gate_command"], events=events, task_text=text,
                        branch=branch, exclude=linked, closure=closure, full=full, primary=project_dir)
     except GP.GateConfigError as exc:
-        plan = GP.unplanned(wt, base, str(exc), branch, gcfg=gcfg, events=events, primary=project_dir)
+        plan = GP.unplanned(wt, base, str(exc), branch, gcfg=gcfg, events=events, primary=project_dir, full=full,
+                            task_text=text, closure=closure)
     if RR.gate_step(plan["tier"], cfg.get("gate_command"), cfg.get(GR.CONFIG_KEY)) == RR.FULL_BY_RECORD:
         return _gate_by_record(project_dir, cfg, wt, stem, plan, events, log, call_site=call_site, task_id=task_id,
                                branch=branch, linked=linked, lane=lane, run_record=run_record, session_id=session_id)

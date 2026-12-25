@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-25'
+decided_by: cc:9af0f0d4
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_55_a_bounded_gate_keeps_what_the_whole_one_held.md#AD-034-R38-SEL-303
+reason: 'REVIEW-019 F-02 to F-06: five places still assumed the whole suite after ADDENDUM 51'
+amendment:
+  clause: what a left-out file's held pairs select, and that it runs inside the budget
+  text: 'SEL-303 (AD-034 ADDENDUM 55, Amendment 55.2): Where Amendment 50.1 says `held_reach` "selects nothing", read: the planner asks `held_reach` for a changed code file as it asks the table''s rows, and a left-out file whose held pairs name what changed is selected as a file the table selected. Where it says "a left-out file runs in every scoped plan made from that table", read: it is a candidate of every such plan, inside the budget. The held pairs stay out of the table''s rows and of its next recording''s, as before. There is still no limit on how many files may be left out, for the reason in section 4.'
+written_by: seldon decision 0.1.0
+provisional_id: 9751aabc535574dcb95f0a7b3b39c4c65502e61c642757b5ffdd420c8ad379e4

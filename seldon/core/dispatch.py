@@ -1590,7 +1590,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     except OP.OptimisticConfigError as exc:
         raise DispatchConfigError(str(exc)) from exc
     # SEL-041 (AD-034-R29 to R37): the gate's two tiers. Validated at load, after `gate_command` (the full tier), so a
-    # malformed slice refuses here and not at the first gate. Absent is no slices: every gate is full, as before.
+    # malformed slice refuses here and not at the first gate. Absent is `gate_defaults.yaml`: a bounded gate (SEL-293).
     from seldon.core import gate_plan as GP
     from seldon.core import gate_record_rule as RR
     # SEL-266 Part B (filing e4bb351d): under `gate_record.at: scheduled` the declared pass record is the full tier, so

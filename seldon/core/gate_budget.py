@@ -7,9 +7,9 @@ merge. Elbaum, Rothermel and Penix 2014 (`elbaum2014cirts`, held) give the pre-m
 - **What always runs (priority 1).** Algorithm 1, SelectPRETests (p. 5): a test suite runs before submit when it "(1)
   ha[s] been observed to fail within window Wf, (2) ha[s] not been executed within window We, or (3) [is] new", with
   "failure and execution windows ... assessed relative to both prior pre-submit and prior post-submit testing results".
-  Here: among the test files the gate selected, those that failed in any recorded gate within `failure_window_s`, those
-  no recorded gate ran within `execution_window_s`, and those the reach table does not hold; with AD-034-R31's own
-  always-run files (changed tests, the last gate's failures, the table's unheld files) and R39's closure files.
+  Here, since SEL-293: the changed tests, the last gate's failures, R39's closure files and what failed in any recorded
+  gate within `failure_window_s` run whatever they cost; the files the reach table does not hold and those no recorded
+  gate ran within `execution_window_s` come next, inside the budget.
 - **The rest (priority 2), up to the budget.** Algorithm 2's two levels (p. 6) order the rest after priority 1. Within
   a level Elbaum used no secondary criterion; it names random ordering of equal priorities as what "traditional
   coverage-based prioritization techniques" do (p. 6). The rest is taken in an order shuffled by a seed derived from
@@ -68,8 +68,8 @@ KIND = "budget"
 EVENT_ESCAPE = "gate_budget_escape"
 #: ADDENDUM 01 sections 1.4 and 3: the scheduled run's reading of the parameter's range, its drift, and the monitor.
 EVENT_READING = "gate_budget_reading"
-#: Every key of `dispatch.gate.budget` when it is a mapping. Each is required: a budget states its own windows and its
-#: own reading, so no value is buried here (CLAUDE.md section 2).
+#: Every key of `dispatch.gate.budget` when it is a mapping. Each is required here, so no value is buried in code
+#: (CLAUDE.md section 2); `gate_plan.load_gate_config` lays a project's own over `gate_defaults.yaml`'s first (SEL-303).
 KEYS = ("seconds", "failure_window_s", "execution_window_s", "recent_window_s", "min_points")
 #: Optional: the hypothesis ADDENDUM 34 states, which the scheduled run compares the record against once `after_merges`
 #: budgeted merges are recorded; and SEL-260's `must_run`, the record checks.
@@ -102,18 +102,18 @@ def _positive(value, where: str, allow_zero: bool = False) -> float:
 def load_config(value) -> dict | None:
     """`dispatch.gate.budget`, validated: None for `none` (absent is `none`: the plan is what SEL-171 made it).
 
-    - `seconds`: the test-seconds (reach-table unit seconds) a scoped plan may run; the always-run set runs whatever
-      it costs, and the rest fills up to this;
+    - `seconds`: the test-seconds (reach-table unit seconds) a scoped plan may run; the files of `WHATEVER_IT_COSTS`
+      run whatever they cost, and the rest fills up to this;
     - `failure_window_s` (Elbaum's Wf): a selected test file that failed in any recorded gate this recently always runs;
       0 keeps only R31's last gate;
-    - `execution_window_s` (Elbaum's We): a selected test file no recorded gate ran this recently always runs;
+    - `execution_window_s` (Elbaum's We): a test file no recorded gate ran this recently comes early in the budget;
     - `recent_window_s`: the recent window the scheduled run's reading sets beside the long run, for drift;
     - `min_points`: how many points a chart needs before its limits are drawn (fewer: reported, not drawn);
     - `hypothesis` (optional): `{after_merges, gate_s_centre, gate_s_lnpl, gate_s_unpl}`, ADDENDUM 34's prediction,
       which the reading compares the record against once that many budgeted merges are recorded;
     - `must_run` (optional, SEL-260): `{test file: {record, when_changed?}}`, the test files that compare the code with
-      a record a change must update by hand. A selected one always runs, when any changed path matches one of its
-      `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
+      a record a change must update by hand. A selected one comes first inside the budget, when any changed path matches
+      one of its `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
     if value is None or value == "none":
         return None
     if not isinstance(value, dict):
@@ -350,6 +350,11 @@ def _must_run(tests: list, changed: list, must: dict) -> list:
 WHATEVER_IT_COSTS = ("changed_tests", "deleted_tests", "last_failed", "main_red", "failed_within_wf")
 #: Classes 3 to 5, in their order: what is left out of them is a cause main's whole run is owed for.
 FIRST_IN_BUDGET = ((MUST_RUN,), ("not_in_table", "new"), ("not_run_within_we",))
+#: SEL-303 (Amendment 55.3): the reason a file whose reach row was refused carries. It is not new, so it has no place in
+#: class 4, but leaving it out is still a cause in `owed`.
+ROW_REFUSED = "row_refused"
+#: The plan's `always` key for the refused files that nothing connects to the change: taken after what was selected.
+REFUSED_UNCONNECTED = "refused_unconnected"
 
 
 def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = None, pool=(),
@@ -360,9 +365,10 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
     judge the change (SEL-293, AD-034-R32 as amended). Candidates that cost no more than `seconds` all run. Otherwise
     they are taken in R56's order as Amendment 51.5 states it: the change's own test files and recent failures whatever
     they cost; then `must_run` (SEL-260), files outside the table, files not run within `execution_window_s`, the other
-    selected files and the pool, each class in `_order`, each file while the total stays within `seconds`. A plan with
+    selected files, the refused files nothing connects to the change (SEL-303, Amendment 55.3) and the pool, each class
+    in `_order`, each file while the total stays within `seconds`. A plan with
     candidates runs at least one, the cheapest, so no gate passes having run nothing (R26). The files left out are named
-    in the block, all of them; those of the three first classes also under `always_left_out`."""
+    in the block, all of them; those of the three first classes, and every refused file, also under `always_left_out`."""
     now = now or datetime.now(timezone.utc)
     costs = costs or Costs(table, {}, 0.0)   # a caller that gives none is costed by the table alone
     selected = list(p.get("tests") or [])
@@ -378,14 +384,17 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
 
     # SEL-264: `deleted_tests`, the readers and importers of a test file the branch deleted, run as a changed test does.
     here = set(tests)
+    refused = set(table.refused_rows) if table is not None else set()
+    for f in sorted(refused & set(selected)):
+        mark(f, ROW_REFUSED)
     for key in ("changed_tests", "deleted_tests", "last_failed", "not_in_table", "main_red"):
         for f in always.get(key) or []:
-            if f in here:
+            if f in here and not (key == "not_in_table" and f in refused):
                 mark(f, key)
     for f in _must_run(tests, p.get("changed") or [], bcfg.get("must_run") or {}):
         mark(f, MUST_RUN)
     for f in tests:
-        if table is not None and f not in table.units and f in selected:
+        if table is not None and f not in table.units and f in selected and f not in refused:
             mark(f, "new")
         at = h["failed"].get(f)
         if at is not None and (now - at).total_seconds() <= wf:
@@ -406,7 +415,8 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
         must = {f for f, rs in why.items() if set(rs) & set(WHATEVER_IT_COSTS)}
         chosen, used = set(must), costs.total(must)
         classes = [{f for f, rs in why.items() if set(rs) & set(keys)} for keys in FIRST_IN_BUDGET]
-        for cls in classes + [set(selected), set(tests)]:
+        unconnected = set(always.get(REFUSED_UNCONNECTED) or []) & here
+        for cls in classes + [set(selected) - unconnected, unconnected, set(tests)]:
             for f in _order(sorted(cls - chosen), order_seed):
                 if used + costs(f) <= bcfg["seconds"]:
                     chosen.add(f)
