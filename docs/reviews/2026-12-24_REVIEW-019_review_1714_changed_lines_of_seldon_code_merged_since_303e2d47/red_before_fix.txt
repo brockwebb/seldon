@@ -1,0 +1,20 @@
+E         launching f403d689 cc_tasks/r19_failed.md in a worktree the CLI names -> logs/dispatch/r19_failed.log
+E         session exit=1 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+E         finished f403d689 session_failed exit=1 result=True -> blocked; worktree .claude/worktrees/r19_failed kept
+E         
+E       assert 'blocked' == 'withdrawn'
+E         
+E         - withdrawn
+E         + blocked
+E         launching 2b7d112d cc_tasks/r19_merged.md in a worktree the CLI names -> logs/dispatch/r19_merged.log
+E         session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+E         undeclared writes by 2b7d112d: notes/shared.txt, out/work.txt
+E         merged 2b7d112d worktree-r19_merged at 24d6b02a (attempt 1, regated=False)
+E         
+E       assert 'completed' == 'withdrawn'
+E         
+E         - withdrawn
+E         + completed
+FAILED tests/test_review019_a_finish_never_writes_over_a_withdrawal.py::test_a_task_withdrawn_while_its_failed_finish_is_written_stays_withdrawn
+FAILED tests/test_review019_a_finish_never_writes_over_a_withdrawal.py::test_a_task_withdrawn_while_its_merge_is_recorded_stays_withdrawn
+2 failed in 148.03s (0:02:28)

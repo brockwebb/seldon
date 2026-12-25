@@ -1,0 +1,37 @@
+E       AssertionError: assert (not True)
+E        +  where True = <function declared at 0x1111036a0>({'budget': {'execution_window_s': 172800, 'failure_window_s': 86400, 'min_points': 10, 'must_run': {}, ...}, 'coverage_map': None, 'file_cost_s': 17.2, 'full_every_s': 86400, ...})
+E        +    where <function declared at 0x1111036a0> = GP.declared
+E       AssertionError: assert (not True)
+E        +  where True = <function declared at 0x1111036a0>({'budget': {'execution_window_s': 172800, 'failure_window_s': 86400, 'min_points': 10, 'must_run': {}, ...}, 'coverage_map': None, 'file_cost_s': 17.2, 'full_every_s': 86400, ...})
+E        +    where <function declared at 0x1111036a0> = GP.declared
+E       AssertionError: assert (not True)
+E        +  where True = <function declared at 0x1111036a0>({'budget': {'execution_window_s': 172800, 'failure_window_s': 86400, 'min_points': 10, 'must_run': {}, ...}, 'coverage_map': None, 'file_cost_s': 17.2, 'full_every_s': 86400, ...})
+E        +    where <function declared at 0x1111036a0> = GP.declared
+E       AssertionError: assert (not True)
+E        +  where True = <function declared at 0x1111036a0>({'budget': {'execution_window_s': 172800, 'failure_window_s': 86400, 'min_points': 10, 'must_run': {}, ...}, 'coverage_map': None, 'file_cost_s': 17.2, 'full_every_s': 86400, ...})
+E        +    where <function declared at 0x1111036a0> = GP.declared
+E       AssertionError: the header asked for the whole suite
+E       assert 'scoped' == 'full'
+E         
+E         - full
+E         + scoped
+E       AssertionError: the one file known to reach the change was left out
+E       assert [0, 5, 6] == []
+E         
+E         Left contains 3 more items, first extra item: 0
+E         Use -v to get more diff
+        - `failure_window_s` (Elbaum's Wf): a selected test file that failed in any recorded gate this recently always runs;
+E           seldon.core.gate_budget.BudgetConfigError: dispatch.gate.budget: unknown key(s) [], missing key(s) ['failure_window_s', 'execution_window_s', 'recent_window_s', 'min_points']; the keys are ['seconds', 'failure_window_s', 'execution_window_s', 'recent_window_s', 'min_points'], each requir
+E           seldon.core.gate_plan.GateConfigError: dispatch.gate.budget: unknown key(s) [], missing key(s) ['failure_window_s', 'execution_window_s', 'recent_window_s', 'min_points']; the keys are ['seconds', 'failure_window_s', 'execution_window_s', 'recent_window_s', 'min_points'], each required, 
+E       AssertionError: {'age_s': None, 'anchor': None, 'state': 'no_schedule'}
+E       assert 'not one pytest call' in "{'state': 'no_schedule', 'anchor': None, 'age_s': None}"
+E        +  where "{'state': 'no_schedule', 'anchor': None, 'age_s': None}" = str({'age_s': None, 'anchor': None, 'state': 'no_schedule'})
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it[--ignore=tests/live]
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it[--ignore-glob=tests/live*]
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it[--deselect=tests/test_a.py::test_x]
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f02_an_option_that_only_means_something_for_the_whole_suite_is_not_carried_to_a_part_of_it[--cov=pkg --cov-fail-under=80]
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f03_a_plan_that_could_not_be_made_still_runs_what_main_failed
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f04_a_refused_file_known_to_reach_the_change_is_not_dropped_for_ones_that_do_not
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f05_a_budget_that_changes_one_value_keeps_the_defaults_of_the_rest
+FAILED docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/red_tests_queued.py::test_f06_the_status_says_why_a_gate_is_not_planned
+8 failed in 92.44s (0:01:32)
