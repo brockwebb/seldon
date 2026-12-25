@@ -1,3 +1,4 @@
+seq: 674
 event: amend
 id: seldon:AD-034-R58
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.3): A red run on main charges the changes its commit held that the last green run''s commit did not. A change that landed during the red run is not charged by it. One that landed during the green run, or whose gate ran before the green run ended, is charged by the next red one.'
 written_by: seldon decision 0.1.0
 provisional_id: f5587925e3ffa2ad8d864518cb39e20ce2e03f0a89718e3b500db19d9d9ffdae
+prev_hash: 7615d7385b1e88cbded58e8b624503297fa82c2dc19d013798f7d09098b86117
+record_hash: 747e8afd90697a24b449a37b353d5676219c78c6beb4f4c2fccdf38e12ff7cbb

@@ -1,3 +1,4 @@
+seq: 671
 event: accept
 id: seldon:AD-034-R72
 date: '2026-12-24'
@@ -31,3 +32,5 @@ consumer:
 - tests/test_mains_whole_run_does_not_hold_the_queue.py
 written_by: seldon decision 0.1.0
 provisional_id: aa95071e93e898e28b17632115a9346db95e8670ab27e621144917c426da6af8
+prev_hash: 04f328240d33b294a7f3c657524700e574ea07bbc2b518454521436e8fcf4036
+record_hash: 5f274b453ced67dce4de945d1b7dce3baf532ab74077259491ad51f44ee60c3a

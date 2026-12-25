@@ -1,3 +1,4 @@
+seq: 672
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.1): The run on main no longer needs a pass with no session in flight. It is due on any pass once `full_overdue_s` has passed, once the reach table is past `full_every_s`, once a landing with `owed` causes is older than `full_every_s`, or at once when a change landed under a red main. On a pass with nothing eligible to launch it is also due once `full_every_s` has passed, and for a landing with `owed` causes once `owed_every_s` (12 hours by default) has passed since the last run started. A run covers the changes its commit held: its record names in `landed_during` the finishes, up to that record, whose merge commit is not in the commit it tested, and those are not covered. When the pass comes to commit the ledger''s new lines and main''s ledger has grown meanwhile, they are appended after what is there; if it changed in any other way, or the reach table is no longer the one the run started from, nothing is committed and the record says why.'
 written_by: seldon decision 0.1.0
 provisional_id: fb68fda2479358df97ba23d78227a286d953cdad1c032e130eadf8087eaa6f2f
+prev_hash: 5f274b453ced67dce4de945d1b7dce3baf532ab74077259491ad51f44ee60c3a
+record_hash: 4da2dcbd3985e95af3b69c109fc87206a7fcc7486c0a6354c1859ac7b2d92be9

@@ -1,3 +1,4 @@
+seq: 675
 event: amend
 id: seldon:AD-037-R34
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.4): The trial is made by the child of AD-034-R72, for a repository at any `max_parallel`, and it moves the link while sessions may be in flight. A session keeps the release it was launched with. The trial stays whole.'
 written_by: seldon decision 0.1.0
 provisional_id: df0fc397999b4ebd755cd926c6340fc8c65e32f4e65ae33946ab194cd3ceff1f
+prev_hash: 747e8afd90697a24b449a37b353d5676219c78c6beb4f4c2fccdf38e12ff7cbb
+record_hash: 7c5ce987a5f356eeb05e810d4e158a25aeb816bee8bfc53de807420a8acfef83

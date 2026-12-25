@@ -1,3 +1,4 @@
+seq: 673
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-24'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.2): A change that landed during a red run landed under that closure: main''s next run is due at once, as after any merge under closure.'
 written_by: seldon decision 0.1.0
 provisional_id: db97e436be1b05e72d05c19433fe09b3b32f4628ad01682556cc9a16980997fb
+prev_hash: 4da2dcbd3985e95af3b69c109fc87206a7fcc7486c0a6354c1859ac7b2d92be9
+record_hash: 7615d7385b1e88cbded58e8b624503297fa82c2dc19d013798f7d09098b86117
