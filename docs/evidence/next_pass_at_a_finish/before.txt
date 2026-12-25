@@ -1,0 +1,14 @@
+factory: 77 gaps, median 6.4 min, 80th percentile 8.1 min, total 9.1 h
+  finished by the job: 33 gaps, median 6.1 min, 80th percentile 7.5 min, total 4.0 h
+  finished by the supervisor: 44 gaps, median 6.4 min, 80th percentile 8.2 min, total 5.1 h
+  72 with a fire in the log: median wait for the pass 4.9 min, median work before its launch 1.4 min; launched by the first pass after the finish: 66
+critical-thinking-ai: 41 gaps, median 5.9 min, 80th percentile 7.0 min, total 4.8 h
+  finished by the job: 41 gaps, median 5.9 min, 80th percentile 7.0 min, total 4.8 h
+  39 with a fire in the log: median wait for the pass 5.2 min, median work before its launch 0.7 min; launched by the first pass after the finish: 37
+seldon: 28 gaps, median 8.1 min, 80th percentile 9.1 min, total 4.0 h
+  finished by the job: 26 gaps, median 8.3 min, 80th percentile 9.2 min, total 3.8 h
+  finished by the supervisor: 2 gaps, median 6.1 min, 80th percentile 6.5 min, total 0.2 h
+  27 with a fire in the log: median wait for the pass 5.3 min, median work before its launch 2.9 min; launched by the first pass after the finish: 26
+squiddy: 28 gaps, median 6.5 min, 80th percentile 7.9 min, total 11.1 h
+  finished by the job: 28 gaps, median 6.5 min, 80th percentile 7.9 min, total 11.1 h
+  12 with a fire in the log: median wait for the pass 5.3 min, median work before its launch 1.9 min; launched by the first pass after the finish: 12

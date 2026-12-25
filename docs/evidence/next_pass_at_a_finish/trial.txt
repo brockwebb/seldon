@@ -1,0 +1,41 @@
+=== 2026-12-25T05:49:55Z | seldon-dispatch fire
+record: record: artifact_created a1a49fa6, b55e8741 — 2 line(s) written by desktop; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 9ec47b1
+record: record: limits_tried, artifact_state_changed, artifact_updated, dispatch_launched a1a49fa6 — 5 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> fd3e594
+push: pushed 2 commit(s)
+launching a1a49fa6 cc_tasks/first.md in a worktree the CLI names -> logs/dispatch/first.log
+  order: first_filed
+session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+record: record: dispatch_worktree_named, gate_run a1a49fa6 — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 11057c0
+merged a1a49fa6 worktree-first at 7a21b1ec (attempt 1, regated=False)
+sweep: removed .claude/worktrees/first (branch worktree-first kept)
+sweep: removed scratch /Users/brock/.seldon/tmp/first-d7679b7f
+record: record: artifact_updated, artifact_state_changed, dispatch_finished, worktree_removed, scratch_removed a1a49fa6 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> cec51ca
+push: pushed 3 commit(s)
+next pass: asked for, since a task finished (SEL-296)
+=== rc=0
+=== 2026-12-25T05:53:07Z | seldon-dispatch fire
+record: record: artifact_state_changed, artifact_updated, dispatch_launched b55e8741 — 4 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 72f6430
+push: pushed 1 commit(s)
+launching b55e8741 cc_tasks/second.md in a worktree the CLI names -> logs/dispatch/second.log
+  order: first_filed
+session exit=0 result_committed=True graph=in_progress model=claude-opus-5-5 (requested claude-opus-5-5) classifier_blocks=0
+record: record: dispatch_worktree_named, gate_run b55e8741 — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> b9752c4
+merged b55e8741 worktree-second at acc1c8b2 (attempt 1, regated=False)
+sweep: removed .claude/worktrees/second (branch worktree-second kept)
+sweep: removed scratch /Users/brock/.seldon/tmp/second-5b3fc1cb
+record: record: artifact_updated, artifact_state_changed, dispatch_finished, worktree_removed, scratch_removed b55e8741 — 6 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 319170e
+push: pushed 3 commit(s)
+next pass: asked for, since a task finished (SEL-296)
+=== rc=0
+=== 2026-12-25T05:53:49Z | seldon-dispatch fire
+nothing eligible (0 open, 0 candidate(s))
+=== rc=0
+
+2026-12-25T05:53:06+00:00 local.sel296-trial: started, pid 3595
+2026-12-25T05:53:48+00:00 local.sel296-trial: started, pid 4916
+
+["dispatch_launched", "cc_tasks/first.md", "2026-12-25T05:52:41.335683Z"]
+["dispatch_finished", "cc_tasks/first.md", "2026-12-25T05:52:54.520332Z"]
+["dispatch_launched", "cc_tasks/second.md", "2026-12-25T05:53:25.865909Z"]
+["dispatch_finished", "cc_tasks/second.md", "2026-12-25T05:53:38.397206Z"]
+finish to the next launch: 31.3 s at load 152

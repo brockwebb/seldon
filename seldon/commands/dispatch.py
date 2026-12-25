@@ -709,6 +709,8 @@ def _emit(project_dir, session_id, event_type, payload):
                                          authority="accepted", payload=payload,
                                          session_id=session_id))
     if reading is not None:
+        from seldon.commands import dispatch_next_pass as NEXT
+        NEXT.note_finish(payload)
         _announce_unrunnable(project_dir, session_id, payload, reading)
 
 
@@ -1361,6 +1363,8 @@ def dispatch_once(dry_run):
 
 def _dispatch_once(dry_run):
     """The body of `dispatch once`, run inside `workspace_port.pass_scope()`."""
+    from seldon.commands import dispatch_next_pass as NEXT
+    NEXT.forget()
     project_dir, config, driver, database, domain_config, session_id = _open_project()
     try:
         # SEL-176 (AD-037-R32): a value only a newer release reads is recorded, and seldon's own pass promotes that
@@ -1523,6 +1527,8 @@ def _dispatch_once(dry_run):
             if not dry_run:
                 _push_unless_tried(project_dir, cfg)
             lease.__exit__(None, None, None)
+        # SEL-296: a pass that finished a task asks launchd for the next one; any other waits for the tick.
+        NEXT.request(project_dir, cfg)
     finally:
         driver.close()
 
@@ -4792,6 +4798,7 @@ def lease_show():
 # `dispatch_group` when its module is imported; imported last because it imports this module.
 from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
 from seldon.commands import dispatch_main_run as _dispatch_main_run  # noqa: E402,F401
+from seldon.commands import dispatch_next_pass as _dispatch_next_pass  # noqa: E402,F401
 # The stations' commands (QC-002, AD-037-R6), so that the group holds them whenever this module is loaded.
 from seldon.commands import dispatch_stations as _dispatch_stations  # noqa: E402,F401
 

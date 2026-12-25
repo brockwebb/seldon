@@ -1,0 +1,9 @@
+# main's code (9f844bc9) with this task's test: the second task never launches without a tick (the wait was cut to 120 s here)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: not within 120 s: the second task finished with no tick
+/private/tmp/s296/base/tests/test_the_next_task_launches_when_one_finishes.py:100: AssertionError: not within 120 s: the second task finished with no tick
+=========================== short test summary info ============================
+FAILED tests/test_the_next_task_launches_when_one_finishes.py::test_the_second_task_launches_when_the_first_finishes
+1 failed, 25 deselected in 469.07s (0:07:49)
+EXIT=1

@@ -1357,6 +1357,9 @@ def dispatch_supervise(task_id, extra_json):
                        task_id, extra)
         finally:
             lease.__exit__(None, None, None)
+        # SEL-296: no pass waits for a supervisor, so its finish asks launchd for the next one itself.
+        from seldon.commands import dispatch_next_pass as NEXT
+        NEXT.request(project_dir, cfg)
     finally:
         driver.close()
 
