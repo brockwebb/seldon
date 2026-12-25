@@ -39,7 +39,7 @@ frequently as possible given the available compute resources", while commits go 
 Whole gates since 2026-12-12, by the mean of the one-minute load at start and end (`load.txt`): the median on a busy
 machine (load 40 and more) is 2.0 times the quiet one (under 12) in seldon, 2.3 in factory and 2.1 in
 critical-thinking-ai. `nice.txt` runs the same 53 tests at nice 0 and 10 in turn, beside a load of 20 to 30: the pairs
-are far apart (0.9 to 1.9 times), so low priority costs something under load and three pairs do not say how much.
+are far apart (0.9 to 1.9 times), so low priority costs something under load and these pairs do not say how much.
 
 critical-thinking-ai's trial took 3,356 s on 2026-12-24 against a limit of 3,600 s. Slower runs would time out, and a
 timed-out run of main closes main. The limit now protects only against a hang, since nobody waits. Main's run gets three
@@ -52,7 +52,7 @@ times the project's own limits: 2.3 for load, and room for low priority.
 | | Before | Predicted | Refuted when |
 |---|---|---|---|
 | Hours a week a queue is held by a whole run, recording or trial | 33.9 (before SEL-293) | 0 | any launch of an eligible task waits for one |
-| seldon: main's whole runs a week | 6 | 9 to 11 | over 14, which is two a day |
+| seldon: main's whole runs a week | 7 | 9 to 11 | over 14, which is two a day |
 | factory | 7 | 8 to 12 | over 14 |
 | squiddy | 6 | 8 to 12 | over 14 |
 | critical-thinking-ai | 0 | 7 to 11 | over 14 |
@@ -68,7 +68,7 @@ times the project's own limits: 2.3 for load, and room for low priority.
 - **Why 12 hours.** With no such rule and every landing owing, the slot is in use 0.91 of the week and the median wait is
   3.2 h. At 12 hours it is 0.70 and 0.5 h. The price is that a fault a gate left out is found up to 12 hours later.
 - **Red main by load.** Tests that fail only on a busy machine will fail main's run too. Main's runs since 12-10 were red
-  in 6 of 26 with more or less load; more than one red in three would refute "a run beside sessions is as good a reading".
+  in 7 of 32, at any load; more than one red in three would refute "a run beside sessions is as good a reading".
 
 ## 5. What this does not show
 
