@@ -74,9 +74,10 @@ WORKTREE_CLAUSE = (
     "and testing here and commit everything on this branch, including the RESULT. Do not merge, "
     "push, switch branches, or run `seldon cc complete` for this task, whatever the task file "
     "says: the dispatcher rebases onto main, re-runs the gate if main changed a file this task "
-    "changed, merges on green and completes the task. Run `seldon dispatch part-complete` from "
-    "here. Gitignored files are not in this worktree unless linked; the primary checkout's path "
-    "is in $" + WT.PRIMARY_CHECKOUT_ENV + "."
+    "changed, merges on green and completes the task. For each Part you finish, run "
+    "`seldon dispatch part-complete --part <name>` from here, also when the task has only one: "
+    "a task merged with a Part unrecorded is blocked, not completed. Gitignored files are not in "
+    "this worktree unless linked; the primary checkout's path is in $" + WT.PRIMARY_CHECKOUT_ENV + "."
 )
 
 #: The per-worktree lease's persistent fields (`D.Lease.extra`): what a released or orphaned
@@ -3508,7 +3509,8 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
 PARTS_NOT_IN_MERGE = "parts_not_in_merge"
 
 
-def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
+def parts_reading(project_dir: Path, cfg: dict, finish: dict, events: list | None = None,
+                  session_head: str | None = None) -> dict | None:
     """SEL-111 Part A: `stations.parts_in_merge` for the task the merge just landed, read after the fast-forward from
     the primary's task file and store. None when the task declares no `**Parts:**` header, or one that does not parse
     (registration refuses that since SEL-011; the rule does not guess at it), so nothing changes for such a task.
@@ -3517,7 +3519,11 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
     (AD-034 ADDENDUM 42, answering factory filing b155487f), when every commit of it has its patch on main by
     `completion_gate.branch_on_main` (`git cherry`): a resume that cherry-picked a cut-off launch's commits landed that
     launch's Part, as R41 already reads it (SEL-135: one "landed on main" definition). A branch the sweep deleted is
-    read by its launch's finish outcome instead (`stations.LANDED_OUTCOMES`)."""
+    read by its launch's finish outcome instead (`stations.LANDED_OUTCOMES`).
+
+    SEL-298 (AD-037-R38): the Stop gate asks for the same reading before the merge, with the `events` it already read,
+    so the session is told of exactly what this would block on. `session_head` is that session's HEAD: the merge will
+    put its commits on main, so a branch it already carries (merged in, or cherry-picked) counts as landed there."""
     from seldon.core import stations as QS
     from seldon.core.completion_gate import branch_on_main
     from seldon.core.events import read_events
@@ -3527,19 +3533,19 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict) -> dict | None:
     parsed = QS.parse_parts(task_path.read_text(encoding="utf-8", errors="surrogateescape"))
     if not parsed["declared"] or not parsed["parts"]:
         return None
-    main = cfg["branch"]
+    landed_on = [cfg["branch"], *([session_head] if session_head else [])]
 
     def contained(branch: str) -> bool:
         if WT.git(project_dir, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode != 0:
             return False
-        if WT.git(project_dir, "merge-base", "--is-ancestor", f"refs/heads/{branch}", main).returncode == 0:
+        if any(WT.git(project_dir, "merge-base", "--is-ancestor", f"refs/heads/{branch}", tip).returncode == 0
+               for tip in landed_on):
             return True
         # SEL-233: not an ancestor, so read patch equivalence; any `+` commit (no patch on main) keeps the Part out.
-        on_main, _unmerged, _why = branch_on_main(Path(project_dir), main, branch)
-        return on_main
+        return any(branch_on_main(Path(project_dir), tip, branch)[0] for tip in landed_on)
 
-    return QS.parts_in_merge(read_events(project_dir), finish["task_id"], finish.get("child_session_id"),
-                             parsed["parts"], contained, branch=finish.get("branch"))
+    return QS.parts_in_merge(read_events(project_dir) if events is None else events, finish["task_id"],
+                             finish.get("child_session_id"), parsed["parts"], contained, branch=finish.get("branch"))
 
 
 def _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,

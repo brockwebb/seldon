@@ -167,6 +167,10 @@ those two keys are removed (`docs/evidence/late_addenda/transcript_check.py`, `T
 **Erratum, SEL-295 (AD-034 ADDENDUM 52, 2026-12-24).** Each launch is followed by a line naming the class that put the task
 where it is, `  order: first_filed` for both launches here. Re-recorded on the SEL-295 code; `diff` against the pre-change
 fixture shows exactly those two added lines.
+
+**Erratum, SEL-298 (AD-037 ADDENDUM 19, 2026-12-25).** The launch line names `part-complete`'s `--part` option and says every
+Part is owed a record. Not re-recorded: that one sentence was replaced in the fixture, in each of its six places, and the
+SEL-298 code reproduces the edited fixture byte for byte.
 """
 from __future__ import annotations
 

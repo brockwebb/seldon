@@ -1,0 +1,166 @@
+FFFF.FFFFFF..                                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_the_ask_alone_does_not_keep_the_branch_off_main _____________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_the_ask_alone_does_not_ke0')
+
+    def test_the_ask_alone_does_not_keep_the_branch_off_main(tmp_path):
+        """The ask is not a failed check: a session that ends on it reads to the finish as it did before, and the finish's
+        own Parts rule (SEL-111) judges what is missing."""
+        p = _project(tmp_path)
+>       assert _stop(p) is not None
+E       AssertionError: assert None is not None
+E        +  where None = _stop(PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_the_ask_alone_does_not_ke0/proj'))
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:139: AssertionError
+___________________ test_only_the_part_not_recorded_is_named ___________________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_only_the_part_not_recorde0')
+
+    def test_only_the_part_not_recorded_is_named(tmp_path):
+        p = _project(tmp_path)
+        _record_part(p, "A")
+        decision = _stop(p)
+>       assert decision is not None and _command("B") in decision["reason"], decision
+E       AssertionError: None
+E       assert (None is not None)
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:108: AssertionError
+_ test_a_result_and_no_part_recorded_is_refused_once_naming_each_part_and_its_command _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_result_and_no_part_reco0')
+
+    def test_a_result_and_no_part_recorded_is_refused_once_naming_each_part_and_its_command(tmp_path):
+        p = _project(tmp_path)
+        decision = _stop(p)
+>       assert decision is not None and decision["decision"] == "block", decision
+E       AssertionError: None
+E       assert (None is not None)
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:98: AssertionError
+______________ test_the_launch_line_names_the_option_and_the_rule ______________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_the_launch_line_names_the0')
+
+    def test_the_launch_line_names_the_option_and_the_rule(tmp_path):
+        line = W.worktree_prompt("cc_tasks/t.md", tmp_path)
+>       assert "for each Part you finish" in line.replace("For each", "for each")
+E       assert 'for each Part you finish' in "Read CLAUDE.md, then execute cc_tasks/t.md. Glob and read all sibling t_ADDENDUM*.md files before starting; an addend.... Gitignored files are not in this worktree unless linked; the primary checkout's path is in $SELDON_PRIMARY_CHECKOUT."
+E        +  where "Read CLAUDE.md, then execute cc_tasks/t.md. Glob and read all sibling t_ADDENDUM*.md files before starting; an addend.... Gitignored files are not in this worktree unless linked; the primary checkout's path is in $SELDON_PRIMARY_CHECKOUT." = <built-in method replace of str object at 0x10690c400>('For each', 'for each')
+E        +    where <built-in method replace of str object at 0x10690c400> = "Read CLAUDE.md, then execute cc_tasks/t.md. Glob and read all sibling t_ADDENDUM*.md files before starting; an addend.... Gitignored files are not in this worktree unless linked; the primary checkout's path is in $SELDON_PRIMARY_CHECKOUT.".replace
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:198: AssertionError
+_____ test_a_session_that_records_its_parts_has_their_checks_run_and_ends ______
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_session_that_records_it0')
+
+    def test_a_session_that_records_its_parts_has_their_checks_run_and_ends(tmp_path):
+        p = _project(tmp_path)
+>       assert _stop(p) is not None
+E       AssertionError: assert None is not None
+E        +  where None = _stop(PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_session_that_records_it0/proj'))
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:114: AssertionError
+_ test_a_failing_check_and_an_unrecorded_part_are_told_together_and_no_progress_still_ends _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_failing_check_and_an_un0')
+
+    def test_a_failing_check_and_an_unrecorded_part_are_told_together_and_no_progress_still_ends(tmp_path):
+        p = _project(tmp_path)
+        (p / "done_a.txt").unlink()
+        _record_part(p, "A")
+        first = _stop(p)
+>       assert "test -f done_a.txt" in first["reason"] and _command("B") in first["reason"], first
+E       AssertionError: {'decision': 'block', 'reason': "FRICTION-002 stop gate: this session may not end while a declared Part's check fails....end: a round whose check output repeats this one's lets the session go (`no_progress`), and its branch is NOT merged."}
+E       assert ('test -f done_a.txt' in "FRICTION-002 stop gate: this session may not end while a declared Part's check fails. Part A: `test -f done_a.txt` ex... end: a round whose check output repeats this one's lets the session go (`no_progress`), and its branch is NOT merged." and '`seldon dispatch part-complete --part B`' in "FRICTION-002 stop gate: this session may not end while a declared Part's check fails. Part A: `test -f done_a.txt` ex... end: a round whose check output repeats this one's lets the session go (`no_progress`), and its branch is NOT merged.")
+E        +  where '`seldon dispatch part-complete --part B`' = _command('B')
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:148: AssertionError
+_ test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main[kept] _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_part_an_earlier_launch_0')
+landed = False
+
+    @pytest.mark.parametrize("landed", [True, False], ids=["on_main", "kept"])
+    def test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main(tmp_path, landed):
+        """The finish's own reading (`parts_reading`, SEL-111 and SEL-233), so the gate asks for exactly what would block."""
+        p = _project(tmp_path, launch=False)
+        git(p, "checkout", "-q", "-b", "worktree-earlier")
+        if not landed:
+            (p / "work.txt").write_text("not on main\n", encoding="utf-8")
+            git(p, "add", "work.txt")
+            git(p, "commit", "-q", "-m", "work")
+        git(p, "checkout", "-q", "main")
+        _launch(p, EARLIER)
+        append_event(p, make_event(Q.EVENT_PART_COMPLETE, "cc", "accepted",
+                                   {"task_id": TASK_ID, "part": "A", "branch": "worktree-earlier"}))
+        _launch(p)
+>       reason = _stop(p)["reason"]
+                 ^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:188: TypeError
+_ test_a_session_that_stops_again_without_recording_ends_and_the_record_names_what_was_left _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_session_that_stops_agai0')
+
+    def test_a_session_that_stops_again_without_recording_ends_and_the_record_names_what_was_left(tmp_path):
+        """The second Stop passes: a session told to stop after Part A ends, and its branch merges as it does today."""
+        p = _project(tmp_path)
+        _record_part(p, "A")
+>       assert _stop(p) is not None
+E       AssertionError: assert None is not None
+E        +  where None = _stop(PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_session_that_stops_agai0/proj'))
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:128: AssertionError
+_________ test_an_andon_of_an_earlier_launch_does_not_silence_the_ask __________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_an_andon_of_an_earlier_la0')
+
+    def test_an_andon_of_an_earlier_launch_does_not_silence_the_ask(tmp_path):
+        p = _project(tmp_path, launch=False)
+        _launch(p, EARLIER)
+        append_event(p, make_event(Q.EVENT_SESSION_STOP, "cc", "accepted",
+                                   {"task_id": TASK_ID, "kind": "andon", "reason": "stop the line", "by": "session"}))
+        _launch(p)
+>       assert _stop(p) is not None
+E       AssertionError: assert None is not None
+E        +  where None = _stop(PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_an_andon_of_an_earlier_la0/proj'))
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:171: AssertionError
+_ test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main[on_main] _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-298-7bc941eb/seldon-pytest-su1vi__d/basetemp/test_a_part_an_earlier_launch_1')
+landed = True
+
+    @pytest.mark.parametrize("landed", [True, False], ids=["on_main", "kept"])
+    def test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main(tmp_path, landed):
+        """The finish's own reading (`parts_reading`, SEL-111 and SEL-233), so the gate asks for exactly what would block."""
+        p = _project(tmp_path, launch=False)
+        git(p, "checkout", "-q", "-b", "worktree-earlier")
+        if not landed:
+            (p / "work.txt").write_text("not on main\n", encoding="utf-8")
+            git(p, "add", "work.txt")
+            git(p, "commit", "-q", "-m", "work")
+        git(p, "checkout", "-q", "main")
+        _launch(p, EARLIER)
+        append_event(p, make_event(Q.EVENT_PART_COMPLETE, "cc", "accepted",
+                                   {"task_id": TASK_ID, "part": "A", "branch": "worktree-earlier"}))
+        _launch(p)
+>       reason = _stop(p)["reason"]
+                 ^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_a_session_is_told_of_a_part_it_did_not_record.py:188: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_the_ask_alone_does_not_keep_the_branch_off_main
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_only_the_part_not_recorded_is_named
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_result_and_no_part_recorded_is_refused_once_naming_each_part_and_its_command
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_the_launch_line_names_the_option_and_the_rule
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_session_that_records_its_parts_has_their_checks_run_and_ends
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_failing_check_and_an_unrecorded_part_are_told_together_and_no_progress_still_ends
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main[kept]
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_session_that_stops_again_without_recording_ends_and_the_record_names_what_was_left
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_an_andon_of_an_earlier_launch_does_not_silence_the_ask
+FAILED tests/test_a_session_is_told_of_a_part_it_did_not_record.py::test_a_part_an_earlier_launch_recorded_is_owed_only_when_its_branch_is_not_on_main[on_main]
+10 failed, 3 passed in 33.10s

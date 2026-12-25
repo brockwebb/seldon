@@ -83,8 +83,9 @@ huddle (QC-002 Part A, the first one recorded).
 - **The Stop hook.** `seldon dispatch stop-gate`, installed per launch, runs the declared Parts' checks in the
   session's tree when it tries to end. While one fails, the end is refused and the failing commands come back as the next
   instruction. A round whose checks fail exactly as the round before did may end (`no_progress`), and its branch is not
-  merged. No token count ends it. The milestone station runs no check of
-  its own, so a failed check is a defect on the record, not a line stop.
+  merged. A session ending with a RESULT and a declared Part it has not recorded is told once, with each Part's
+  command (SEL-298, AD-037-R38); its next Stop does not ask again. No token count ends it. The
+  milestone station runs no check of its own, so a failed check is a defect on the record, not a line stop.
 - **Auto mode** (seldon). Sessions run with `--permission-mode auto`. Each classifier block is a `classifier_block`
   record (the `PermissionDenied` hook). The CLI's breaker (3 consecutive or 20 total) aborts the session, and the
   dispatcher records a `line` stop of station `classifier` with the classifier's reason. Answer it with

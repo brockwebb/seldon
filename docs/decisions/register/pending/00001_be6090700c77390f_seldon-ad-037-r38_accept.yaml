@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-037-R38
+date: '2026-12-25'
+decided_by: cc:b693f691
+operator_stated: false
+receipts:
+- docs/evidence/unrecorded_parts/replay.md
+reason: 'SEL-298, filing ad943b1d: 19 of 2,083 sessions ended with a RESULT and a declared Part unrecorded; 10 had finished it'
+kind: decision
+status: accepted
+statement: 'A session that ends with a RESULT and a declared Part unrecorded is told so once. When a dispatched session tries to end, its RESULT is at the path the finish reads, and the finish would find a Part of its `**Parts:**` header missing, the Stop gate refuses that end once per launch and names each missing Part with its `seldon dispatch part-complete --part <name>` command. The message says that a Part not finished is not to be recorded, and that the RESULT says why. The next Stop does not ask again. Which Parts are missing is the finish''s own reading, taken as if the session''s HEAD were on main. The ask is a reminder, not a failed check: it does not change the gate''s verdict, it is not a round of the no-progress rule, and it keeps no branch off main. It is not made without a RESULT, after a stop written since the launch, for a task with no `**Parts:**` header, or on the round that ends a session for no progress. The `stop_gate` record carries `parts_unrecorded`, with the Parts missing and whether they were asked for. Neither the gate nor the finish writes a `part_complete` for a session.'
+source:
+  path: docs/design/AD-037_ADDENDUM_19_a_session_is_told_of_a_part_it_did_not_record.md
+  lines:
+  - 47
+  - 47
+  sha256: 94e412e80c0b283582ad9979bbcdabe5f4fdf2ee64a55fbe6568c72dca740686
+  text: '- <a id="AD-037-R38"></a>**AD-037-R38. A session that ends with a RESULT and a declared Part unrecorded is told so once.** When a dispatched session tries to end, its RESULT is at the path the finish reads, and the finish would find a Part of its `**Parts:**` header missing, the Stop gate refuses that end once per launch and names each missing Part with its `seldon dispatch part-complete --part <name>` command. The message says that a Part not finished is not to be recorded, and that the RESULT says why. The next Stop does not ask again. Which Parts are missing is the finish''s own reading, taken as if the session''s HEAD were on main. The ask is a reminder, not a failed check: it does not change the gate''s verdict, it is not a round of the no-progress rule, and it keeps no branch off main. It is not made without a RESULT, after a stop written since the launch, for a task with no `**Parts:**` header, or on the round that ends a session for no progress. The `stop_gate` record carries `parts_unrecorded`, with the Parts missing and whether they were asked for. Neither the gate nor the finish writes a `part_complete` for a session.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_19_a_session_is_told_of_a_part_it_did_not_record.md
+  anchor: AD-037-R38
+consumer:
+- seldon/core/stations.py
+- seldon/commands/dispatch_stations.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_a_session_is_told_of_a_part_it_did_not_record.py
+written_by: seldon decision 0.1.0
+provisional_id: be6090700c77390f6f44d6d4b364160f89aacf6c95d2a2c009d93d467a0c5636

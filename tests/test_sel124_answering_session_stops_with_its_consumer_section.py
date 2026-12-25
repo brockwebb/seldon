@@ -121,6 +121,7 @@ def test_an_answering_session_with_no_consumer_section_is_held_to_write_it(answe
 def test_an_answering_session_with_its_section_passes_this_check(answering, text):
     p, wt = answering
     _result(wt, text)
+    _part_complete(p)          # SEL-298: a RESULT with a Part unrecorded is asked about; this one is recorded
     assert _stop(p, wt) is None
     gate = _gate(p)
     assert gate["verdict"] == "pass" and gate["answers_section"]["outcome"] == "pass", gate
@@ -140,6 +141,7 @@ def test_a_task_with_no_answers_header_is_not_judged_by_this_check(answering):
     p, wt = answering
     _write_task(p, "")
     _result(wt, "")
+    _part_complete(p)          # SEL-298: a RESULT with a Part unrecorded is asked about; this one is recorded
     assert _stop(p, wt) is None
     gate = _gate(p)
     assert gate["verdict"] == "pass" and "answers_section" not in gate, gate
@@ -164,6 +166,7 @@ def test_an_answers_ref_that_does_not_resolve_is_unrunnable_and_never_holds_the_
     p, wt = answering
     _write_task(p, "**Answers:** no-such-repository:2026-12-03_nothing\n")
     _result(wt, "")
+    _part_complete(p)          # SEL-298: a RESULT with a Part unrecorded is asked about; this one is recorded
     assert _stop(p, wt) is None
     section = _gate(p)["answers_section"]
     assert section["outcome"] == "unrunnable" and "answers_unresolved" in section["error"], section

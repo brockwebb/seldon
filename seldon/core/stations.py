@@ -2222,18 +2222,29 @@ def merge_commit_refusal(merges: list, main: str) -> str:
             f"<branch>` and commit), resolving any conflict once in those commits")
 
 
+def unrecorded_parts_message(missing: list) -> str:
+    """SEL-298 (AD-037-R38): what the Stop gate says once to a session ending with a RESULT and unrecorded Parts."""
+    commands = ", ".join(f"`seldon dispatch part-complete --part {name}`" for name in missing)
+    return (f"SEL-298 stop gate: this session has a RESULT, and Part(s) {', '.join(missing)} of the task's **Parts:** "
+            f"header have no `part_complete` record. Every declared Part is owed one, also when there is only one; "
+            f"without it the task is blocked `parts_not_in_merge` after the merge (SEL-111). For each Part that is "
+            f"finished, run its command from here: {commands}. If a Part is not finished, or this session was to stop "
+            f"before it, do not record it: say why in the RESULT, commit that, and end again. This is asked once; the "
+            f"next Stop does not ask again.")
+
+
 def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Path, branch: str | None, *,
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
               floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
               read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None,
-              merges: list | None = None, main: str | None = None) -> dict:
+              merges: list | None = None, main: str | None = None, unrecorded: list | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
     in the session's own tree (`cwd`, its worktree), and decides:
 
-    * every check passes, or no Part is declared: the session may end (`verdict: pass`). The negative control
-      (AD-038-R6): a correct session ends on its first Stop.
+    * every check of every recorded Part passes, and no owed Part is left to ask for: the session may end
+      (`verdict: pass`). The negative control (AD-038-R6): a correct session ends on its first Stop.
     * a check fails: the end is refused (`verdict: block`) with the failing commands in `reason`, which the CLI hands
       back to the model as the next instruction.
 
@@ -2282,6 +2293,13 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     same no-progress rule, judged whether or not a Part was declared: the round's plain `git rebase`
     drops a merge commit and meets the conflict it resolved again, so the session is told while it can still replay
     or squash (`merge_commit_refusal`). Recorded as `merge_commits`. None: not judged (no dispatched worktree).
+
+    SEL-298 (AD-037-R38, factory filing ad943b1d): `unrecorded` is the declared Parts the finish would find missing
+    (`dispatch_stations._unrecorded_parts`, the finish's own reading). When it names any, and no Stop of this launch
+    has asked yet, the end is refused once with each Part's command (`unrecorded_parts_message`). It is a reminder,
+    not a failed check: it leaves `verdict` alone, so it is not a no-progress round and never makes the finish read
+    `stop_gate_unpassed`, and the next Stop does not repeat it, so a session told to stop after Part A can end.
+    Recorded as `parts_unrecorded` (`missing`, `asked`). None: not judged.
 
     SEL-095 (AD-034 ADDENDUM 23, factory DN-013): each check runs under its computed limit (`check_limits`), not
     `check_timeout_s` alone; `emit`, when given, appends each `limit_look` and `limit_outcome` row as it happens.
@@ -2414,6 +2432,11 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         record["merge_commits"] = merges[:20]
     if no_progress:
         record["no_progress"] = no_progress
+    # SEL-298: asked once per launch, and not on the round that lets a stuck session go.
+    ask = bool(unrecorded) and verdict != "no_progress" and not any(
+        (g.get("parts_unrecorded") or {}).get("asked") for g in prior)
+    if unrecorded is not None:
+        record["parts_unrecorded"] = {"missing": list(unrecorded), "asked": ask}
     reason, hard = None, None
     if verdict == "block":
         reason = ("FRICTION-002 stop gate: this session may not end while a declared Part's check fails"
@@ -2429,7 +2452,9 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                     f"used). If it cannot be made to pass, write the RESULT saying why and end: a "
                     f"round whose check output repeats this one's lets the session go (`no_progress`), and its "
                     f"branch is NOT merged.")
-    return {"record": record, "block": verdict == "block", "reason": reason, "hard_stop": hard}
+    if ask:
+        reason = " ".join(filter(None, (reason, unrecorded_parts_message(unrecorded))))
+    return {"record": record, "block": verdict == "block" or ask, "reason": reason, "hard_stop": hard}
 
 
 def gate_reading(records: list, part_event_id: str) -> dict | None:

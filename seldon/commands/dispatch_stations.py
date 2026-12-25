@@ -606,6 +606,38 @@ def _session_merges(project_dir: Path, cfg: dict, tree: dict) -> list | None:
         return None
 
 
+def _unrecorded_parts(project_dir: Path, cfg: dict, tree: dict, launch: dict, events: list) -> list | None:
+    """SEL-298 (AD-037-R38): the declared Parts the finish would find missing if this session's branch merged now.
+
+    Read with the finish's own reading (`dispatch_worktree.parts_reading`), so the gate asks for what would block
+    `parts_not_in_merge` and nothing else: a Part an earlier launch landed is not owed again (SEL-111, SEL-233), nor is
+    one whose branch this session's own HEAD carries, which the merge is about to land.
+
+    None (not judged) when the session has no RESULT at the path the finish reads (it is not claiming to be done),
+    when a stop was written for it since its launch (the andon, AD-037-R25: it is ending on purpose), and when the task
+    has no `**Parts:**` header. A failed read is said aloud and not judged: the finish still judges it."""
+    # In the function: both modules import this one.
+    from seldon.commands import dispatch as C
+    from seldon.commands import dispatch_worktree as W
+    from seldon.core import worktree as WT
+
+    lp = launch["payload"]
+    if not (Path(tree["cwd"]) / C.finish_result_rel(Path(lp["source_file"]).stem)).is_file():
+        return None
+    if any(e.get("event_type") == S.EVENT_SESSION_STOP
+           for e in S.task_records(events, lp["task_id"], launch["timestamp"])):
+        return None
+    try:
+        reading = W.parts_reading(project_dir, cfg, {"task_id": lp["task_id"], "source_file": lp["source_file"],
+                                                     "child_session_id": lp.get("child_session_id")}, events=events,
+                                  session_head=WT.rev(Path(tree["cwd"]), "HEAD"))
+    except Exception as exc:                                        # noqa: BLE001
+        click.echo(f"stop gate: the recorded Parts were not read ({type(exc).__name__}: {exc}); the finish still "
+                   f"judges them", err=True)
+        return None
+    return None if reading is None else reading["missing"]
+
+
 @dispatch_group.command("stop-gate", hidden=True)
 @click.option("--project", "project", required=True, type=click.Path(exists=True, file_okay=False),
               help="the primary checkout, whose event store the dispatcher reads")
@@ -614,8 +646,9 @@ def stop_gate_command(project):
 
     Runs the `check:` criteria of every Part the session declared complete, in the session's tree, and records
     `stop_gate`. While a check fails it prints the CLI's block decision (`{"decision": "block", "reason": ...}`), so
-    the session keeps working; two rounds with the same output let it end (`no_progress`). It has no token ceiling
-    (SEL-170: no session is failed for spend). A session the dispatcher did not launch ends untouched."""
+    the session keeps working; two rounds with the same output let it end (`no_progress`). A session ending with a RESULT
+    and a declared Part unrecorded is told so once (SEL-298). It has no token ceiling (SEL-170: no session is failed
+    for spend). A session the dispatcher did not launch ends untouched."""
     hook = _hook_input()
     project_dir = Path(project).resolve()
     events = read_events(project_dir)
@@ -643,7 +676,8 @@ def stop_gate_command(project):
                       read_dirt=(lambda: _session_dirt(project_dir, cfg, tree, lp, events)) if dirt is not None
                       else None,
                       emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()),
-                      merges=_session_merges(project_dir, cfg, tree), main=cfg["branch"])
+                      merges=_session_merges(project_dir, cfg, tree), main=cfg["branch"],
+                      unrecorded=_unrecorded_parts(project_dir, cfg, tree, launch, events))
     gate = _emit(project_dir, S.EVENT_STOP_GATE, out["record"], actor=resolve_cli_actor())
     if out["hard_stop"]:
         stop = _emit(project_dir, S.EVENT_SESSION_STOP, {**out["hard_stop"], "stop_gate_event_id": gate["event_id"]})
