@@ -107,7 +107,7 @@ def test_a_launch_later_in_the_same_parallel_pass_reserves_the_ones_before_it(mo
     again = W.disk_recheck(tmp_path, {"branch": "main", "disk_need_factor": 2, "lease_file": ".seldon/dispatch.lock"},
                            None, None)
     assert again["reserved_bytes"] == 4_000 and again["ok"] is False, again
-    assert "disk_recheck(" in inspect.getsource(W.pass_parallel)
+    assert "disk_recheck(" in inspect.getsource(W._launch_planned)
 
 
 # ============================================================ the opt-in record's baseline, shown by status

@@ -227,7 +227,7 @@ def test_the_dispatcher_re_checks_every_premise_at_launch_today():
     import inspect
     from seldon.commands import dispatch as S
     from seldon.commands import dispatch_stations as ST
-    assert "review_launches(" in inspect.getsource(S._pass)
+    assert "review_launches(" in inspect.getsource(S._launch_first)
     assert "_premise_review(" in inspect.getsource(S.review_launches)
     assert "review_premises(" in inspect.getsource(ST.premise_review)
     assert "stage=" not in inspect.getsource(ST.premise_review), "station (a) evaluates every premise"
