@@ -1,0 +1,98 @@
+.......F.....F.F.F.F.                                                    [100%]
+=================================== FAILURES ===================================
+____ test_a_closed_task_without_a_time_is_named_and_the_other_counts_stand _____
+
+    def test_a_closed_task_without_a_time_is_named_and_the_other_counts_stand():
+        """SEL-301: it stops no count, is not counted as closed this week, and the line says it was left out."""
+>       counts = M.moving_counts(UNDATED[:1] + ROWS + UNDATED[1:], OPEN, NOW, 7)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_moving.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seldon/core/moving.py:126: in moving_counts
+    closed = _parse_ts(r.get("completed_at") or r.get("updated_at"), r.get("artifact_id"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None, artifact_id = 't98'
+
+    def _parse_ts(value, artifact_id) -> datetime:
+        """An ISO-8601 timestamp as an aware UTC datetime; a naive one is read as UTC."""
+        if not value:
+>           raise ValueError(f"closed ResearchTask {artifact_id} has neither completed_at nor updated_at")
+E           ValueError: closed ResearchTask t98 has neither completed_at nor updated_at
+
+seldon/core/moving.py:85: ValueError
+_________________ test_a_future_task_is_counted_only_as_future _________________
+
+    def test_a_future_task_is_counted_only_as_future():
+        """A FUTURE task with a source file is still a parked idea, not moving work."""
+        only = [r for r in ROWS if r["artifact_id"] == "t05"]
+>       assert M.moving_counts(only, OPEN, NOW, 7) == {
+            "in_progress": 0, "proposed_with_source": 0, "future": 1, "closed_this_week": 0,
+            "closed_without_time": 0}
+E       AssertionError: assert {'closed_this...th_source': 0} == {'closed_this...ress': 0, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'closed_without_time': 0}
+E         Use -v to get more diff
+
+tests/test_moving.py:102: AssertionError
+____ test_go_prints_the_counts_of_a_graph_that_holds_an_undated_closed_task ____
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-301-af81d2fc/seldon-pytest-efn4sr3a/basetemp/test_go_prints_the_counts_of_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70056d9310>
+
+    def test_go_prints_the_counts_of_a_graph_that_holds_an_undated_closed_task(tmp_path, monkeypatch):
+        (tmp_path / "seldon.yaml").write_text(
+            "project:\n  name: t\n  domain: research\nneo4j:\n  database: fake\n  uri: bolt://x\n")
+        import seldon.config
+        monkeypatch.setattr(seldon.config, "get_neo4j_driver", lambda cfg: _FakeDriver(ROWS + UNDATED))
+        from seldon.commands import go as G
+        line = G._get_moving_line(str(tmp_path))
+>       assert line.startswith("Moving: 1 in progress, ") and "2 closed tasks have no closing time" in line
+E       AssertionError: assert (False)
+E        +  where False = <built-in method startswith of str object at 0x7005c357d0>('Moving: 1 in progress, ')
+E        +    where <built-in method startswith of str object at 0x7005c357d0> = 'Moving: unavailable (ValueError: closed ResearchTask t98 has neither completed_at nor updated_at).'.startswith
+
+tests/test_moving.py:139: AssertionError
+__________________ test_the_line_numbers_match_the_hand_count __________________
+
+    def test_the_line_numbers_match_the_hand_count():
+        counts = M.moving_counts(ROWS, OPEN, NOW, 7)
+>       assert counts == EXPECTED
+E       AssertionError: assert {'closed_this...th_source': 2} == {'closed_this...ress': 1, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'closed_without_time': 0}
+E         Use -v to get more diff
+
+tests/test_moving.py:94: AssertionError
+___________________ test_project_moving_reads_the_fake_graph ___________________
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-301-af81d2fc/seldon-pytest-efn4sr3a/basetemp/test_project_moving_reads_the_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70092cf080>
+
+    def test_project_moving_reads_the_fake_graph(tmp_path, monkeypatch):
+        (tmp_path / "seldon.yaml").write_text(
+            "project:\n  name: t\n  domain: research\nneo4j:\n  database: fake\n  uri: bolt://x\n")
+        import seldon.config
+        monkeypatch.setattr(seldon.config, "get_neo4j_driver", lambda cfg: _FakeDriver(ROWS))
+>       assert M.project_moving(str(tmp_path), now=NOW) == EXPECTED
+E       AssertionError: assert {'closed_this...th_source': 2} == {'closed_this...ress': 1, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'closed_without_time': 0}
+E         Use -v to get more diff
+
+tests/test_moving.py:153: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_moving.py::test_a_closed_task_without_a_time_is_named_and_the_other_counts_stand
+FAILED tests/test_moving.py::test_a_future_task_is_counted_only_as_future - A...
+FAILED tests/test_moving.py::test_go_prints_the_counts_of_a_graph_that_holds_an_undated_closed_task
+FAILED tests/test_moving.py::test_the_line_numbers_match_the_hand_count - Ass...
+FAILED tests/test_moving.py::test_project_moving_reads_the_fake_graph - Asser...
+5 failed, 16 passed in 6.50s

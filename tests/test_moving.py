@@ -39,7 +39,8 @@ ROWS = [
     {"artifact_id": "t12", "state": "completed", "completed_at": "2026-09-30T00:00:00Z",
      "updated_at": "2026-10-15T00:00:00Z", "description": "x"},                                           # completed_at wins: old
 ]
-EXPECTED = {"in_progress": 1, "proposed_with_source": 2, "future": 3, "closed_this_week": 2}
+EXPECTED = {"in_progress": 1, "proposed_with_source": 2, "future": 3, "closed_this_week": 2,
+            "closed_without_time": 0}
 
 
 class _FakeResult(list):
@@ -99,7 +100,8 @@ def test_a_future_task_is_counted_only_as_future():
     """A FUTURE task with a source file is still a parked idea, not moving work."""
     only = [r for r in ROWS if r["artifact_id"] == "t05"]
     assert M.moving_counts(only, OPEN, NOW, 7) == {
-        "in_progress": 0, "proposed_with_source": 0, "future": 1, "closed_this_week": 0}
+        "in_progress": 0, "proposed_with_source": 0, "future": 1, "closed_this_week": 0,
+        "closed_without_time": 0}
 
 
 def test_the_window_is_configured_and_validated():
@@ -111,9 +113,36 @@ def test_the_window_is_configured_and_validated():
             M.closed_window_days({"status": {"closed_window_days": bad}})
 
 
-def test_a_closed_task_without_a_timestamp_fails_loud():
-    with pytest.raises(ValueError, match="t99"):
-        M.moving_counts([{"artifact_id": "t99", "state": "completed"}], OPEN, NOW, 7)
+#: SEL-301: what a replayed graph holds for a task closed without a `completed_at` (arnold's 14a1d5ae).
+UNDATED = [{"artifact_id": "t98", "state": "completed", "completed_at": None, "updated_at": None},
+           {"artifact_id": "t99", "state": "withdrawn"}]
+
+
+def test_a_closed_task_without_a_time_is_named_and_the_other_counts_stand():
+    """SEL-301: it stops no count, is not counted as closed this week, and the line says it was left out."""
+    counts = M.moving_counts(UNDATED[:1] + ROWS + UNDATED[1:], OPEN, NOW, 7)
+    assert counts == {**EXPECTED, "closed_without_time": 2}
+    assert M.moving_line(counts) == (
+        "Moving: 1 in progress, 2 proposed with a source file; 3 future ideas; 2 closed this week "
+        "(not counted: 2 closed tasks have no closing time).")
+    one = M.moving_line({**EXPECTED, "closed_without_time": 1})
+    assert one.endswith("2 closed this week (not counted: 1 closed task has no closing time).")
+
+
+def test_go_prints_the_counts_of_a_graph_that_holds_an_undated_closed_task(tmp_path, monkeypatch):
+    (tmp_path / "seldon.yaml").write_text(
+        "project:\n  name: t\n  domain: research\nneo4j:\n  database: fake\n  uri: bolt://x\n")
+    import seldon.config
+    monkeypatch.setattr(seldon.config, "get_neo4j_driver", lambda cfg: _FakeDriver(ROWS + UNDATED))
+    from seldon.commands import go as G
+    line = G._get_moving_line(str(tmp_path))
+    assert line.startswith("Moving: 1 in progress, ") and "2 closed tasks have no closing time" in line
+
+
+@pytest.mark.parametrize("field", ["completed_at", "updated_at"])
+def test_a_closed_task_with_an_unreadable_time_still_fails_loud(field):
+    with pytest.raises(ValueError, match="t99.*unreadable timestamp 'last June'"):
+        M.moving_counts([{"artifact_id": "t99", "state": "completed", field: "last June"}], OPEN, NOW, 7)
 
 
 def test_project_moving_reads_the_fake_graph(tmp_path, monkeypatch):

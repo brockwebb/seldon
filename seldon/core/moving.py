@@ -26,6 +26,10 @@ leaves such tasks out of its candidates and its log (`seldon.core.dispatch.evalu
   rejected) whose closing time, `completed_at` else `updated_at`, falls inside the window.
   The window is `status.closed_window_days` in `seldon.yaml`, default
   `CLOSED_WINDOW_DAYS_DEFAULT`.
+- *no closing time* (SEL-301): a closed task with neither time. A graph rebuilt from the event store holds
+  such nodes, because a replay sets the state and carries no time. It is not counted as closed this week,
+  and the line then ends `(not counted: <n> closed tasks have no closing time)`. A time that is there and
+  does not parse is a damaged value, which no replay produces, and still raises.
 """
 
 from __future__ import annotations
@@ -81,8 +85,6 @@ def closed_window_days(config: dict) -> int:
 
 def _parse_ts(value, artifact_id) -> datetime:
     """An ISO-8601 timestamp as an aware UTC datetime; a naive one is read as UTC."""
-    if not value:
-        raise ValueError(f"closed ResearchTask {artifact_id} has neither completed_at nor updated_at")
     try:
         ts = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError as exc:
@@ -92,7 +94,7 @@ def _parse_ts(value, artifact_id) -> datetime:
 
 def moving_counts(rows: Iterable[dict], open_set: Iterable[str], now: datetime,
                   window_days: int) -> dict:
-    """The four numbers of the status line, from task rows.
+    """The numbers of the status line, from task rows.
 
     Args:
         rows: One dict per ResearchTask with `state`, `source_file`, `description`,
@@ -102,17 +104,19 @@ def moving_counts(rows: Iterable[dict], open_set: Iterable[str], now: datetime,
         window_days: The closed-this-week window in days.
 
     Returns:
-        `{in_progress, proposed_with_source, future, closed_this_week}`.
+        `{in_progress, proposed_with_source, future, closed_this_week, closed_without_time}`; the last is
+        the closed tasks with neither time, which are in none of the others.
 
     Raises:
-        ValueError: If a closed task carries no readable closing timestamp.
+        ValueError: If a closed task's closing timestamp is present and does not parse.
     """
     # Imported here, not at module top: `seldon.core.dispatch` imports `is_future` from this module.
     from seldon.core.dispatch import DISPATCHABLE_STATES
 
     open_set = set(open_set)
     since = now - timedelta(days=window_days)
-    counts = {"in_progress": 0, "proposed_with_source": 0, "future": 0, "closed_this_week": 0}
+    counts = {"in_progress": 0, "proposed_with_source": 0, "future": 0, "closed_this_week": 0,
+              "closed_without_time": 0}
     for r in rows:
         state = r.get("state")
         if state in open_set:
@@ -123,17 +127,22 @@ def moving_counts(rows: Iterable[dict], open_set: Iterable[str], now: datetime,
             elif state in DISPATCHABLE_STATES and r.get("source_file"):
                 counts["proposed_with_source"] += 1
         else:
-            closed = _parse_ts(r.get("completed_at") or r.get("updated_at"), r.get("artifact_id"))
-            if closed >= since:
+            value = r.get("completed_at") or r.get("updated_at")
+            if not value:
+                counts["closed_without_time"] += 1
+            elif _parse_ts(value, r.get("artifact_id")) >= since:
                 counts["closed_this_week"] += 1
     return counts
 
 
 def moving_line(counts: dict) -> str:
     """Render the counts as the line `seldon go` and `seldon status` print first."""
+    undated = counts["closed_without_time"]
+    left_out = "" if not undated else (
+        f" (not counted: {undated} closed {'task has' if undated == 1 else 'tasks have'} no closing time)")
     return (f"Moving: {counts['in_progress']} in progress, {counts['proposed_with_source']} "
             f"proposed with a source file; {counts['future']} future ideas; "
-            f"{counts['closed_this_week']} closed this week.")
+            f"{counts['closed_this_week']} closed this week{left_out}.")
 
 
 def project_moving(project_dir: str, now: Optional[datetime] = None) -> dict:

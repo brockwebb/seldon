@@ -1,0 +1,12 @@
+# The line for each registered repository, printed by this branch's `_get_moving_line` against the live graphs, 2026-12-25
+code: /Users/brock/GitHub/seldon/.claude/worktrees/shimmying-fluttering-fog/seldon/core/moving.py
+seldon: Moving: 2 in progress, 48 proposed with a source file; 0 future ideas; 70 closed this week.
+squiddy: Moving: 1 in progress, 38 proposed with a source file; 0 future ideas; 85 closed this week.
+hazbrief-mcp: Moving: 0 in progress, 3 proposed with a source file; 0 future ideas; 0 closed this week.
+ai-readiness-kg: Moving: 0 in progress, 5 proposed with a source file; 9 future ideas; 4 closed this week.
+icsp_notebook: Moving: 0 in progress, 3 proposed with a source file; 0 future ideas; 3 closed this week (not counted: 48 closed tasks have no closing time).
+arnold: Moving: 0 in progress, 9 proposed with a source file; 0 future ideas; 104 closed this week (not counted: 19 closed tasks have no closing time).
+aacps-ai-policy: Moving: 0 in progress, 1 proposed with a source file; 0 future ideas; 0 closed this week.
+critical-thinking-ai: Moving: 1 in progress, 10 proposed with a source file; 0 future ideas; 93 closed this week.
+red-green-button: Moving: 1 in progress, 0 proposed with a source file; 0 future ideas; 4 closed this week.
+factory: Moving: 2 in progress, 17 proposed with a source file; 0 future ideas; 301 closed this week.
