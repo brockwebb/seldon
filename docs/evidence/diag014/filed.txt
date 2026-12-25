@@ -1,0 +1,96 @@
+##### draft a
+touches_lint findings: 0
+failure_classes.parse_line: {"cause": "the live watch's `last_build_move` reads a build's finish only from its `dispatch_finished` event, which seldon writes seconds after the task's move out of `in_progress`; a tick that reads the store between the two sees the slot free and no finish, so it dates the wait from the last build launch; the count reads the first closing event since FAC-205 (record: factory scripts/age_watch.py `last_build_move` and `queue_episodes`; scripts/silent_intervals.py `queue_history` docstring, \"its first closing event\"; factory event store lines 39537 and 39539; seld
+52  2026-11-29  A recurring problem is answered by fixing its root cause first. A check or gate is built only where it is required; t...
+      why: the task cites F-052
+  - result  factory:2026-12-03_FAC-205_the_counts_queue_replay_stops_recording_a_builds_own_run_as_a_wait_and_a_queues_repeat_is_a_wait_something_had_to_end_RESULT  2026-12-03  FAC-205 RESULT: the count's queue replay reads each moment as it was, and a queue's repeat is a wait something had to...
+      why: the task cites FAC-205
+  - result  factory:2026-12-10_FAC-373_a_queue_that_waits_while_its_repository_s_pass_runs_a_scheduled_gate_o_RESULT  2026-12-10  RESULT: FAC-373, a queue under a pass running a scheduled gate or a release trial's gate is named for that gate from...
+      why: the task cites FAC-373
+  - result  factory:2026-12-12_FAC-397_sel_218_s_prediction_is_read_on_factory_s_first_whole_day_under_the_re_RESULT  2026-12-12  RESULT: FAC-397. SEL-218's rule held on its first whole day: no release-stretch refusal. The remaining refusals are a...
+      why: the task cites FAC-397
+  - result  factory:2026-12-13_FAC-407_a_queue_held_by_the_machine_s_usage_limit_record_is_not_aged_as_waitin_RESULT  2026-12-13  RESULT: FAC-407. A queue held by the machine's usage-limit record is no longer aged as waiting. The hold is named, an...
+      why: the task cites FAC-407
+  (note: cited by more than 30% of this repository's tasks, so not a reason: DN-005)
+Graphs: timed out after 60 s (prior_art.filing_look.timeout_s); not searched: library; registration goes on (AD-036-R47).
+Graphs: 3 hit(s) for "the live watch dates a queue's wait from a build's first closing event, as the count does" from factory-kg (60.4 s):
+  - factory-kg rec_claude_ai_export_b2e7fa84e99a#b133:35976-36588: **First — the 10-minute read-only check still matters before you build**, because it changes the spec's assumptions. The spec assumes the producer is live and r
+  - factory-kg rec_claude_ai_export_50ac20f6c340#b138:43897-44503: First — the 10-minute read-only check still matters before you build, because it changes the spec's assumptions. The spec assumes the producer is live and refil
+  - factory-kg rec_claude_ai_export_6006a2e9180a#b481:125151-125279: 1. `MATCH (w:Work) RETURN count(w)` — confirm live is also 110, so we know this is a corpus/build property, not a port artifact.
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  FAC-650 the live watch dates a queue's wait from a build's first closing event, as the count does: class build (rule {"class": "build"}); actuals as of 2026-12-25T00:08:13Z
+    reference class: 1024 task(s); actual median 176k; actual over estimate median 0.357 (spread 0.241 to 0.562)
+    a template's Spend from it (the class median 176k, rounded up): 200k
+    own estimate 400k, 2.27 x the class's median actual
+filed: factory/cc_tasks/2026-12-25_FAC-650_the_live_watch_dates_a_queue_s_wait_from_a_build_s_first_closing_event.md (task 48a5be6f, commit eef60defd71f)
+
+EXIT 0
+
+##### draft b
+touches_lint findings: 0
+failure_classes.parse_line: {"cause": "a finish removes the merged tree and its scratch folder while it still holds the one lock every pass needs, so the slot it has just freed cannot be filled until the deletions end; from 2026-12-20 to 12-22 the one deletion then made took 16 to 17 s at the median, on 2026-12-25 the two took 112 s of the 126 s between the finish record and the release, and one hold lasted 519 s (record: seldon/commands/dispatch_worktree.py `_finish_merged`, the lines after the `dispatch_finished` record: `sweep_after_merge` and `_record_and_push`; factory .seldon/lock_journa
+s an owner and goes when its task ends
+      why: the task cites SEL-283
+  - result  seldon:2026-12-23_SEL-276_filing_cee8e866_is_answered_no_merge_gate_runs_while_a_pass_holds_the_RESULT  2026-12-23  RESULT: SEL-276, filing cee8e866 is answered: no gate runs while a pass holds the filing lock
+      why: the task cites SEL-276
+  - result  seldon:2026-12-24_SEL-296_the_next_task_launches_when_one_finishes_not_at_the_next_five_minute_tick_RESULT  2026-12-24  RESULT: SEL-296, the next task launches when one finishes
+      why: the task cites SEL-296
+  - result  seldon:2026-12-10_SEL-217_a_serial_pass_that_launches_a_check_in_in_the_coordination_lane_launch_RESULT  2026-12-10  RESULT: SEL-217, a serial pass that launches a check-in in the coordination lane launches the first eligible build in...
+      why: the task cites SEL-217
+  (note: cited by more than 30% of this repository's tasks, so not a reason: DN-005)
+Graphs: 6 hit(s) for "a finish gives the dispatch lock back before it removes the merged tree and its scratch folder" from library, seldon-biblio (40.2 s):
+  - seldon-biblio doc_omg_kerml_1#b6264:916305-917458: behavior Manufacture { /* Before decision. */ step admit : Admit [1]; succession a_before_i first [1] admit then [1] inspect; /* Decision. */ step inspect : Dec
+  - seldon-biblio doc_rfc9162_1#b360:64949-65618: +=================+=====================================+ | type | detail | +=================+=====================================+ | hashUnknown | hash is no
+  - seldon-biblio zhang2026rlm#b30:11130-11454: Input: prompt P Output: response Y actions ←{ Finish , Exec , Search , sub_LLM M } hist ← [ Metadata(actions) , P ] Flaw #1 while True do ( action , val ) ← LLM
+  - library lesson:2026-04-05_arXiv_2603_28052#p16:261:1501-1779: This second candidate removes the pending-completion mechanism entirely, while also carrying over the marker stripping and the new prompt. It still regresses, w
+  - library lesson:2026-02-22_arXiv_2504_07079#p33:512:737-887: await page . get_by_role (" dialog ", name =" Delete all merged branches ?") . get_by_role (" button ", name =" Delete merged branches ") . click ()
+  - library lesson:2026-02-22_arXiv_2506_01391#p19:315:919-1054: press_back() - {"PRESS":BACK} press_home() - {"PRESS":HOME} wait() - {"duration":200} finished() - {"STATUS":"finish"} B.3 OS-ATLAS
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  SEL-313 a finish gives the dispatch lock back before it removes the merged tree and its scratch folder: class build (rule {"class": "build"}); actuals as of 2026-12-25T00:08:13Z
+    reference class: 1024 task(s); actual median 176k; actual over estimate median 0.357 (spread 0.241 to 0.562)
+    a template's Spend from it (the class median 176k, rounded up): 200k
+    own estimate 900k, 5.11 x the class's median actual
+filed: seldon/cc_tasks/2026-12-25_SEL-313_a_finish_gives_the_dispatch_lock_back_before_it_removes_the_merged_tre.md (task b1ce4084, commit 05e15b197462)
+
+EXIT 0
+
+##### draft c
+touches_lint findings: 0
+failure_classes.parse_line: {"cause": "not established: a pass that launches holds the lease for minutes before it claims its task (median 199 s on 2026-12-25 against 19 to 28 s from 2026-12-20 to 12-22; 618 s in the pass of 19:57:14Z), and no record says which of its steps took the time, because the pass log's lines carry no times and the lease's phase is overwritten (record: factory .seldon/lock_journal.jsonl `pass_lease` and factory event store `dispatch_launched` `claimed_by`, as read in seldon docs/evidence/diag014/segments_per_day.txt and passes_2026-12-25_1929Z_to_2017Z.txt)", "cause_re
+cause: not established, with a numbered step that states the line again in the RESULT
+  2026-12-01  RESULT: SEL-094, the design notes and addenda whose prior-art verdict is FAIL (3) get a passing one
+      why: the task cites SEL-094
+  - decision [accepted]  seldon:AD-034-R5  2026-10-07  A worktree task merges on green and is never resolved by the dispatcher.
+      why: the task cites AD-034-R5
+  - result  seldon:2026-12-07_SEL-183_the_dispatcher_gets_a_modular_architecture_rules_ports_and_a_thin_pass_decided_on_record_with_the_first_seam_measured_RESULT  2026-12-07  RESULT: SEL-183, the dispatcher gets a modular architecture (rules, ports and a thin pass), decided on record, with t...
+      why: the task cites SEL-183
+  - result  seldon:2026-12-10_SEL-217_a_serial_pass_that_launches_a_check_in_in_the_coordination_lane_launch_RESULT  2026-12-10  RESULT: SEL-217, a serial pass that launches a check-in in the coordination lane launches the first eligible build in...
+      why: the task cites SEL-217
+  - result  seldon:2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer_RESULT  2026-12-10  RESULT: SEL-218, filing d59d94e1 is answered: a consumer pinned to a release is not held by seldon's release step, no...
+      why: the task cites SEL-218
+  - result  seldon:2026-12-13_SEL-237_a_usage_limit_hold_is_tried_at_an_interval_and_retired_when_a_launch_i_RESULT  2026-12-13  RESULT: SEL-237. A usage-limit hold now lets one launch through each hour and is retired when that launch is served....
+      why: the task cites SEL-237
+  (note: cited by more than 30% of this repository's tasks, so not a reason: DN-005)
+Graphs: timed out after 60 s (prior_art.filing_look.timeout_s); not searched: library; registration goes on (AD-036-R47).
+Graphs: 3 hit(s) for "a pass and a finish record how long each of their steps took" from seldon-biblio (60.2 s):
+  - seldon-biblio zhuge2024agentjudge#b79:21267-21628: After the initial round of human evaluations (which totaled an estimated total of 58 human hours), we asked our evaluators to discuss and reach a consensus on t
+  - seldon-biblio doc_omg_sysml_v2_1#b1310:456189-456284: Pass indicates that the subject has been determined to satisfy the requirements to be verified.
+  - seldon-biblio xiong2026alma#b324:103465-104264: Active rules: ball is win wall is stop baba is you Objects on the map: wall 4 steps to the right and 2 step up rule `ball` 7 steps to the right and 2 step up ru
+  Going ahead against these? Say why in one `**Prior art:**` line of the task. Nothing is refused without it; a task with hits and no line is listed in `seldon go` (AD-036-R47).
+  Once the task is registered, never add the `**Prior art:**` line by editing its file (its merge refuses `foreign_spec_modified`/`spec_modified`, AD-038-R48): write it in an ADDENDUM file to the task (`<stem>_ADDENDUM_NN_<slug>.md`), or supersede the task and re-file it with the line.
+
+Reference class (printed beside the task's own Spend; the estimate stays the author's, nothing is refused):
+  SEL-314 a pass and a finish record how long each of their steps took: class build (rule {"class": "build"}); actuals as of 2026-12-25T00:08:13Z
+    reference class: 1024 task(s); actual median 176k; actual over estimate median 0.357 (spread 0.241 to 0.562)
+    a template's Spend from it (the class median 176k, rounded up): 200k
+    own estimate 600k, 3.4 x the class's median actual
+filed: seldon/cc_tasks/2026-12-25_SEL-314_a_pass_and_a_finish_record_how_long_each_of_their_steps_took.md (task 50fcaf0c, commit 2b4f7f74c4de)
+
+EXIT 0
+

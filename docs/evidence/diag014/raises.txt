@@ -1,0 +1,77 @@
+9 raise(s) of queue_not_moving for factory on record since 2026-12-22
+
+{
+ "at": "2026-12-22T04:04:40Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-22T03:52:15Z",
+ "repo": "factory",
+ "start": "2026-12-22T03:52:15Z"
+}
+
+{
+ "at": "2026-12-23T21:18:21Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-23T20:56:45Z",
+ "repo": "factory",
+ "start": "2026-12-23T20:56:45Z"
+}
+
+{
+ "at": "2026-12-24T15:07:30Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-24T14:54:27Z",
+ "repo": "factory",
+ "start": "2026-12-24T14:54:27Z"
+}
+
+{
+ "at": "2026-12-25T06:48:26Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T05:29:54Z",
+ "repo": "factory",
+ "start": "2026-12-25T05:29:54Z"
+}
+
+{
+ "at": "2026-12-25T10:25:43Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T10:04:59Z",
+ "repo": "factory",
+ "start": "2026-12-25T10:04:59Z"
+}
+
+{
+ "at": "2026-12-25T12:22:38Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T11:52:32Z",
+ "repo": "factory",
+ "start": "2026-12-25T11:52:32Z"
+}
+
+{
+ "at": "2026-12-25T13:47:36Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T13:34:36Z",
+ "repo": "factory",
+ "start": "2026-12-25T13:34:36Z"
+}
+
+{
+ "at": "2026-12-25T14:02:22Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T13:49:22Z",
+ "repo": "factory",
+ "start": "2026-12-25T13:49:22Z"
+}
+
+{
+ "at": "2026-12-25T20:03:05Z",
+ "key": "factory|queue|aged|queue_not_moving|2026-12-25T19:49:41Z",
+ "repo": "factory",
+ "start": "2026-12-25T19:49:41Z"
+}
+
+tick log lines that first held each raise:
+  tick 2026-12-22T04:04:40Z: factory|queue|aged|queue_not_moving|2026-12-22T03:52:15Z judgment=True; filed=null; held=the group wait holds 1 change(s) that can wait (aged): the oldest has waited 0 min 0 s of group_wait_s 1200 s; filed at 2026-12-22T04:24:40Z, or sooner when an urgent kind arrives or 8 changes wait (F
+  tick 2026-12-23T21:18:21Z: factory|queue|aged|queue_not_moving|2026-12-23T20:56:45Z judgment=True; filed={"at": "2026-12-23T21:18:21Z", "changes": ["seldon|a4a4b3e1-a89e-4def-b416-57e79b269523|aged|filing_unanswered|2026-12-22T21:05:04Z", "critical-thinking-ai|release_trial|3aa0d9ec0a10|b16e4b8b57cf", "factory|8e35a7e9-473f-4906-9b80-c74b8d94000c|finished|2026-12-23T20:56:45Z", "factory|3c5ebf5f-21d8-4; held=
+  tick 2026-12-24T15:07:30Z: factory|queue|aged|queue_not_moving|2026-12-24T14:54:27Z judgment=True; filed=null; held=an OODA is open (OODA-567); the changes wait for the next
+  tick 2026-12-25T06:48:26Z: factory|queue|aged|queue_not_moving|2026-12-25T05:29:54Z judgment=True; filed=null; held=the coordinator's grant (G-2026-12-26-013, G-2026-12-26-043, G-2026-12-26-044, 15,500,000 tokens) is spent: 15,703,356 spent (scripts/cost_manager.py; F-045 item 4)
+  tick 2026-12-25T10:25:43Z: factory|queue|aged|queue_not_moving|2026-12-25T10:04:59Z judgment=True; filed={"at": "2026-12-25T10:25:43Z", "changes": ["arnold|5b0aca66-874e-4094-9e64-ff0cb7a7ce0b|finished|2026-12-25T07:09:27Z", "arnold|be59897f-7648-43bf-8d04-ab15b544856e|finished|2026-12-25T07:07:53Z", "arnold|93cede39-138f-4079-8227-08cac772c66f|finished|2026-12-25T07:07:58Z", "arnold|b425dbeb-1832-4fd8; held=
+  tick 2026-12-25T12:22:38Z: factory|queue|aged|queue_not_moving|2026-12-25T11:52:32Z judgment=True; filed=null; held=an OODA is open (OODA-587); the changes wait for the next
+  tick 2026-12-25T13:47:36Z: factory|queue|aged|queue_not_moving|2026-12-25T13:34:36Z judgment=True; filed={"at": "2026-12-25T13:47:36Z", "changes": ["factory|df31e0ca-e98a-4e86-8203-3b736c3961a0|finished|2026-12-25T10:44:49Z", "critical-thinking-ai|e6ff802c-157a-42b0-8f1a-8ecd5a60c76e|finished|2026-12-25T10:52:57Z", "arnold|6a74e872-00aa-46a9-9fd1-16822d8e9b79|failed|2026-12-25T11:01:56Z", "factory|694c; held=
+  tick 2026-12-25T14:02:22Z: factory|queue|aged|queue_not_moving|2026-12-25T13:49:22Z judgment=True; filed=null; held=an OODA is open (OODA-589); the changes wait for the next
+  tick 2026-12-25T20:03:05Z: factory|queue|aged|queue_not_moving|2026-12-25T19:49:41Z judgment=True; filed=null; held=an OODA is open (OODA-594); the changes wait for the next
+
+0 line(s) of the tick log did not parse

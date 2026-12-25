@@ -1,0 +1,107 @@
+=== 2026-12-25T19:29:52Z | seldon-dispatch fire
+lease held by dispatcher:HexagonMBP.local:6728; exiting
+push: pushed 4 commit(s)
+push: refs/seldon/events ff6955fcdb18
+inspected 097d2c09 for its holder: 0 milestone(s), 0 first article(s), 0 stop(s), 0 huddle(s)
+=== rc=0
+=== 2026-12-25T19:32:36Z | seldon-dispatch fire
+sweep: kept .claude/worktrees/jiggly-knitting-thacker stays (superseded; branch worktree-jiggly-knitting-thacker 1 commit(s) beyond main)
+order: coordination_lane bcf36b56; asked_for b094f47b, 074573ef, 9b524eca, 214562c6; then 11 by when they were filed (AD-034 ADDENDUM 52)
+waiting b094f47b: premise_waiting: line 16: two weeks have passed since 2026-12-22 (2027-01-05 or later) (until 2027-01-05); run again next pass (AD-038-R47, no Issue)
+  9b524eca waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-25_FAC-642_the_retired_github_server_in_his_desktop_app_is_ready_to_be_replaced_by_githubs_own.md
+  214562c6 waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-25_FAC-643_two_outside_review_prompts_are_scored_beside_our_own_on_the_14_real_defects_before_either_is_borrowed.md
+  d513dfe5 waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-20_FAC-489_f_069_item_6_s_second_reading_due_2026_12_30_queue_not_moving_raises_a.md
+  a98dffbc waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+  79944a27 waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+  dcf9a801 waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+  af7c2e57 waits (overlap) on 32377839, d513dfe5: scripts/coordinator_tick.yaml ~ scripts/coordinator_tick.yaml, decisions.md ~ decisions.md  cc_tasks/2026-12-25_FAC-618_the_week_at_two_build_lanes_is_read_beside_its_baseline_and_factory_ru.md
+  f899a66b waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+  b89c6d93 waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-25_FAC-636_review_021_s_queued_findings_in_the_review_runner_the_library_and_the_inbox_router.md
+  5316e311 waits (overlap) on d513dfe5, af7c2e57: decisions.md ~ decisions.md, docs/decisions/register/pending/** ~ docs/decisions/register/pending/  cc_tasks/2026-12-25_FAC-637_a_wait_that_changes_its_name_has_not_ended_and_a_task_waiting_for_a_da.md
+  7d95ed47 waits (overlap) on af7c2e57: docs/se/strs.md ~ docs/se/strs.md  cc_tasks/2026-12-25_FAC-638_his_ideas_on_shared_settings_and_prompts_for_each_model_are_recorded_a.md
+  39f6bdac waits (max_parallel) on 32377839, bcf36b56, 074573ef  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  507cf755 waits (overlap) on 5316e311: scripts/anti_patterns.yaml ~ scripts/anti_patterns.yaml  cc_tasks/2026-12-25_FAC-640_ap_25_takes_its_second_instance_and_its_new_state.md
+seal: 4 line(s) -> refs/seldon/events 9afc60e01cca
+push: refs/seldon/events 9afc60e01cca
+launching bcf36b56 cc_tasks/2026-12-25_OODA-594_the_coordinators_check_in_found_8_changes_that_need_judgment.md in a worktree the CLI names -> logs/dispatch/2026-12-25_OODA-594_the_coordinators_check_in_found_8_changes_that_need_judgment.log (supervisor pid 61336)
+  order: coordination_lane
+context manager gave no section for cc_tasks/2026-12-25_FAC-641_every_repositorys_whole_history_is_scanned_once_for_secrets_by_gitleaks_beside_our_own_scanner.md: timed out after 30 s (recall.context_timeout_s)
+seal: 5 line(s) -> refs/seldon/events 7162782cc1c5
+push: refs/seldon/events 7162782cc1c5
+launching 074573ef cc_tasks/2026-12-25_FAC-641_every_repositorys_whole_history_is_scanned_once_for_secrets_by_gitleaks_beside_our_own_scanner.md in a worktree the CLI names -> logs/dispatch/2026-12-25_FAC-641_every_repositorys_whole_history_is_scanned_once_for_secrets_by_gitleaks_beside_our_own_scanner.log (supervisor pid 65119)
+  order: asked_for
+=== rc=0
+=== 2026-12-25T19:44:14Z | seldon-dispatch fire
+sweep: kept .claude/worktrees/jiggly-knitting-thacker stays (superseded; branch worktree-jiggly-knitting-thacker 1 commit(s) beyond main)
+seal: 8 line(s) -> refs/seldon/events 5f883a476c44
+order: asked_for b094f47b, 9b524eca, 214562c6; then 11 by when they were filed (AD-034 ADDENDUM 52)
+nothing launched (34 open, 14 candidate(s), 3 running)
+  b094f47b waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-22_FAC-539_a_reading_on_2027_01_05_how_large_the_notes_and_the_delivered_guidance_have_grown_and_whether_size_moved_with_what_he_had_to_repeat.md
+  9b524eca waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-25_FAC-642_the_retired_github_server_in_his_desktop_app_is_ready_to_be_replaced_by_githubs_own.md
+  214562c6 waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-25_FAC-643_two_outside_review_prompts_are_scored_beside_our_own_on_the_14_real_defects_before_either_is_borrowed.md
+  d513dfe5 waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-20_FAC-489_f_069_item_6_s_second_reading_due_2026_12_30_queue_not_moving_raises_a.md
+  a98dffbc waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+  79944a27 waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+  dcf9a801 waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+  af7c2e57 waits (overlap) on 32377839, d513dfe5: scripts/coordinator_tick.yaml ~ scripts/coordinator_tick.yaml, decisions.md ~ decisions.md  cc_tasks/2026-12-25_FAC-618_the_week_at_two_build_lanes_is_read_beside_its_baseline_and_factory_ru.md
+  f899a66b waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+  b89c6d93 waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-25_FAC-636_review_021_s_queued_findings_in_the_review_runner_the_library_and_the_inbox_router.md
+  5316e311 waits (overlap) on d513dfe5, af7c2e57: decisions.md ~ decisions.md, docs/decisions/register/pending/** ~ docs/decisions/register/pending/  cc_tasks/2026-12-25_FAC-637_a_wait_that_changes_its_name_has_not_ended_and_a_task_waiting_for_a_da.md
+  7d95ed47 waits (overlap) on af7c2e57: docs/se/strs.md ~ docs/se/strs.md  cc_tasks/2026-12-25_FAC-638_his_ideas_on_shared_settings_and_prompts_for_each_model_are_recorded_a.md
+  39f6bdac waits (max_parallel) on 32377839, 074573ef  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  507cf755 waits (overlap) on 5316e311: scripts/anti_patterns.yaml ~ scripts/anti_patterns.yaml  cc_tasks/2026-12-25_FAC-640_ap_25_takes_its_second_instance_and_its_new_state.md
+push: pushed 1 commit(s)
+push: refs/seldon/events 5f883a476c44
+=== rc=0
+=== 2026-12-25T19:53:14Z | seldon-dispatch fire
+lease held by dispatcher:HexagonMBP.local:11068; exiting
+push: pushed 3 commit(s)
+push: refs/seldon/events 69d075d78558
+inspected 32377839 for its holder: 0 milestone(s), 0 first article(s), 0 stop(s), 0 huddle(s)
+=== rc=0
+=== 2026-12-25T19:57:05Z | seldon-dispatch fire
+sweep: kept .claude/worktrees/jiggly-knitting-thacker stays (superseded; branch worktree-jiggly-knitting-thacker 1 commit(s) beyond main)
+order: asked_for b094f47b, 9b524eca, 214562c6; then 11 by when they were filed (AD-034 ADDENDUM 52)
+waiting b094f47b: premise_waiting: line 16: two weeks have passed since 2026-12-22 (2027-01-05 or later) (until 2027-01-05); run again next pass (AD-038-R47, no Issue)
+  214562c6 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-643_two_outside_review_prompts_are_scored_beside_our_own_on_the_14_real_defects_before_either_is_borrowed.md
+  d513dfe5 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-20_FAC-489_f_069_item_6_s_second_reading_due_2026_12_30_queue_not_moving_raises_a.md
+  a98dffbc waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+  79944a27 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+  dcf9a801 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+  af7c2e57 waits (overlap) on d513dfe5: decisions.md ~ decisions.md  cc_tasks/2026-12-25_FAC-618_the_week_at_two_build_lanes_is_read_beside_its_baseline_and_factory_ru.md
+  f899a66b waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+  b89c6d93 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-636_review_021_s_queued_findings_in_the_review_runner_the_library_and_the_inbox_router.md
+  5316e311 waits (overlap) on d513dfe5, af7c2e57: decisions.md ~ decisions.md, docs/decisions/register/pending/** ~ docs/decisions/register/pending/  cc_tasks/2026-12-25_FAC-637_a_wait_that_changes_its_name_has_not_ended_and_a_task_waiting_for_a_da.md
+  7d95ed47 waits (overlap) on af7c2e57: docs/se/strs.md ~ docs/se/strs.md  cc_tasks/2026-12-25_FAC-638_his_ideas_on_shared_settings_and_prompts_for_each_model_are_recorded_a.md
+  39f6bdac waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  507cf755 waits (overlap) on 5316e311: scripts/anti_patterns.yaml ~ scripts/anti_patterns.yaml  cc_tasks/2026-12-25_FAC-640_ap_25_takes_its_second_instance_and_its_new_state.md
+context manager gave no section for cc_tasks/2026-12-25_FAC-642_the_retired_github_server_in_his_desktop_app_is_ready_to_be_replaced_by_githubs_own.md: timed out after 30 s (recall.context_timeout_s)
+seal: 20 line(s) -> refs/seldon/events 9575bcd7a8c2
+push: pushed 2 commit(s)
+push: refs/seldon/events 9575bcd7a8c2
+launching 9b524eca cc_tasks/2026-12-25_FAC-642_the_retired_github_server_in_his_desktop_app_is_ready_to_be_replaced_by_githubs_own.md in a worktree the CLI names -> logs/dispatch/2026-12-25_FAC-642_the_retired_github_server_in_his_desktop_app_is_ready_to_be_replaced_by_githubs_own.log (supervisor pid 18285)
+  order: asked_for
+=== rc=0
+=== 2026-12-25T20:17:12Z | seldon-dispatch fire
+sweep: kept .claude/worktrees/peppy-swimming-thimble stays (accepted; branch worktree-peppy-swimming-thimble 1 commit(s) beyond main)
+sweep: kept .claude/worktrees/jiggly-knitting-thacker stays (superseded; branch worktree-jiggly-knitting-thacker 1 commit(s) beyond main)
+seal: 10 line(s) -> refs/seldon/events 1730e5555ef5
+order: finished_work 3f63300e; asked_for b094f47b, 214562c6; then 12 by when they were filed (AD-034 ADDENDUM 52)
+nothing launched (35 open, 15 candidate(s), 3 running)
+  3f63300e waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-626_a_filing_that_names_a_kept_branch_is_a_report_not_a_task_that_lands_it.md
+  b094f47b waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-22_FAC-539_a_reading_on_2027_01_05_how_large_the_notes_and_the_delivered_guidance_have_grown_and_whether_size_moved_with_what_he_had_to_repeat.md
+  214562c6 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-643_two_outside_review_prompts_are_scored_beside_our_own_on_the_14_real_defects_before_either_is_borrowed.md
+  d513dfe5 waits (overlap) on 3f63300e: decisions.md ~ decisions.md  cc_tasks/2026-12-20_FAC-489_f_069_item_6_s_second_reading_due_2026_12_30_queue_not_moving_raises_a.md
+  a98dffbc waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-20_FAC-497_seven_days_after_fac_495_merged_the_filing_point_on_whole_waits_is_read_day_by_day.md
+  79944a27 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-22_FAC-551_factory_s_and_critical_thinking_ai_s_held_code_reviews_are_released_af.md
+  dcf9a801 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-23_FAC-561_the_context_manager_s_first_reading_whether_a_coordinator_thread_calls.md
+  af7c2e57 waits (overlap) on 3f63300e, d513dfe5: decisions.md ~ decisions.md, docs/decisions/register/pending/** ~ docs/decisions/register/pending/  cc_tasks/2026-12-25_FAC-618_the_week_at_two_build_lanes_is_read_beside_its_baseline_and_factory_ru.md
+  f899a66b waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_names_expl.md
+  b89c6d93 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-636_review_021_s_queued_findings_in_the_review_runner_the_library_and_the_inbox_router.md
+  5316e311 waits (overlap) on 3f63300e, d513dfe5, af7c2e57: scripts/silent_intervals.py ~ scripts/silent_intervals.py, decisions.md ~ decisions.md, docs/decisions/register/pending/** ~ docs/decisions/register/pending/  cc_tasks/2026-12-25_FAC-637_a_wait_that_changes_its_name_has_not_ended_and_a_task_waiting_for_a_da.md
+  7d95ed47 waits (overlap) on af7c2e57: docs/se/strs.md ~ docs/se/strs.md  cc_tasks/2026-12-25_FAC-638_his_ideas_on_shared_settings_and_prompts_for_each_model_are_recorded_a.md
+  39f6bdac waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-639_two_weeks_after_the_watch_began_to_read_an_owed_re_gate_each_one_is_co.md
+  507cf755 waits (overlap) on 5316e311: scripts/anti_patterns.yaml ~ scripts/anti_patterns.yaml  cc_tasks/2026-12-25_FAC-640_ap_25_takes_its_second_instance_and_its_new_state.md
+  ff4d0ac9 waits (max_parallel) on 074573ef, 9b524eca  cc_tasks/2026-12-25_FAC-646_a_session_that_tests_another_projects_clone_is_not_read_as_running_factorys_whole_suite.md
+push: refs/seldon/events 1730e5555ef5
+=== rc=0

@@ -1,0 +1,103 @@
+=== find: Thrashing: its causes and prevention
+[library index] 2 new or changed file(s) read in 1.8 s before this answer
+[library find] title 'thrashing its causes and prevention': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Handling Overload
+[library find] title 'handling overload': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Addressing Cascading Failures
+The index, every shelf by identifier, title, author and year (FAC-483; not a join):
+possible match (6):
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/beyer2016sre_postmortem_culture.html 'Google SRE - Blameless Postmortem for System Resilience'; matched by title in its first pages
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/sre2016monitoring.html 'Google SRE: SRE Responsibilities and Management Frameworks'; matched by title in its first pages
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/wilkinson2016sre_practical_alerting.html 'Google SRE: Time Series Database for Monitoring and Alerting'; matched by title in its first pages
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:beyer2016sre_postmortem_culture); matched by title in its first pages
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:wilkinson2016sre_practical_alerting); matched by title in its first pages
+  possible match: on shelf kg_archive: /Users/brock/kg-archive/ctai-http-cache/ctai119_official/sre-book_table-of-contents.html 'Google SRE - Site reliability engineering book Google index'; matched by title in its first pages
+[library find] title 'addressing cascading failures': 0 work(s), 0 shelf copy(ies), 6 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Managing Load
+[library find] title 'managing load': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: load shedding
+[library find] title 'load shedding': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: admission control
+sha256:0e45c90316112d554a5a25030d33ae4a580e09c0147aa3ceed87daa5aa79875e: 'RESULT — CC Task: Implement Inbox Triage Exemption in Admission Control'; in 1 graph(s)
+  squiddy/biblio:wintermute:cc_tasks/2026-06-15_implement_inbox_triage_exemption_RESULT.md held
+    md (local_path): /Users/brock/.wintermute/cc_tasks/2026-06-15_implement_inbox_triage_exemption_RESULT.md, 1297 bytes, sha256 0e45c9031611, on this machine
+  on a shelf, joined by sha256 (DN-021 s.4; FAC-292):
+    on shelf wintermute_home: /Users/brock/.wintermute/cc_tasks/2026-06-15_implement_inbox_triage_exemption_RESULT.md, 1297 bytes, sha256 0e45c9031611
+sha256:174b6d553ab257a8272cb481aca0463c3acac1a37ded17b720b711163cc54470: 'CC Task: Implement Inbox Triage Exemption in Admission Control'; in 1 graph(s)
+  squiddy/biblio:wintermute:cc_tasks/2026-06-15_implement_inbox_triage_exemption.md excluded (excluded:out_of_scope; notes: NOT ADMITTED (excluded:out_of_scope). read in full and states no decision with an identifier or heading, no defect with the test that catches it, and no measured result with a number. Assessed mechanically by squiddy.assess on 2026-09-14.)
+    md (local_path): /Users/brock/.wintermute/cc_tasks/2026-06-15_implement_inbox_triage_exemption.md, 4235 bytes, sha256 174b6d553ab2, on this machine
+  on a shelf, joined by sha256 (DN-021 s.4; FAC-292):
+    on shelf wintermute_home: /Users/brock/.wintermute/cc_tasks/2026-06-15_implement_inbox_triage_exemption.md, 4235 bytes, sha256 174b6d553ab2
+sha256:1f9672708061e7bdf0f887078c144750ee6f8291549e9c29677b24e0eec74a28: 'RESULT — CC Task: Backlog Admission Control — Extraction Queue Policy'; in 1 graph(s)
+  squiddy/biblio:wintermute:cc_tasks/2026-05-23_backlog_admission_control_RESULT.md held
+    md (local_path): /Users/brock/.wintermute/cc_tasks/2026-05-23_backlog_admission_control_RESULT.md, 1290 bytes, sha256 1f9672708061, on this machine
+  on a shelf, joined by sha256 (DN-021 s.4; FAC-292):
+=== find: The Tail at Scale
+[library find] title 'the tail at scale': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Practical Alerting from Time-Series Data
+sha256:d0cc8657cae3db2682960687c12f57c9a8f26434ff29a7e6f3a5b98496c090a1: 'Practical Alerting from Time-Series Data'; in 1 graph(s)
+  factory/factory_kg:wilkinson2016sre_practical_alerting held
+    html (local_path): /Users/brock/GitHub/factory/graphs/factory-kg/../../corpus/inbox/wilkinson2016sre_practical_alerting.html, 81063 bytes, sha256 d0cc8657cae3, on this machine
+  on a shelf, joined by sha256 (DN-021 s.4; FAC-292):
+    on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/wilkinson2016sre_practical_alerting.html, 81063 bytes, sha256 d0cc8657cae3
+The index, every shelf by identifier, title, author and year (FAC-483; not a join):
+likely match (1):
+  likely match: catalog record factory_kg:wilkinson2016sre_practical_alerting (held, bytes on this machine); matched by title in its title
+possible match (2):
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/wilkinson2016sre_practical_alerting.html 'Google SRE: Time Series Database for Monitoring and Alerting'; matched by title in its first pages
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:wilkinson2016sre_practical_alerting); matched by title in its first pages
+[library find] title 'practical alerting from time series data': 1 work(s), 1 shelf copy(ies), 3 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: work in process limit
+The index, every shelf by identifier, title, author and year (FAC-483; not a join):
+possible match (1):
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:rec_factory_df80c287ec1d); matched by title in its first pages
+[library find] title 'work in process limit': 0 work(s), 0 shelf copy(ies), 1 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Monitoring Distributed Systems
+sha256:3117d94aca6d7422db18b210a4142718388523a4ea2082df539ffe9a8c4c2a75: 'Monitoring Distributed Systems (Site Reliability Engineering, chapter 6)'; in 1 graph(s)
+  factory/factory_kg:sre2016monitoring held
+    html (local_path): /Users/brock/GitHub/factory/corpus/inbox/sre2016monitoring.html, 73467 bytes, sha256 3117d94aca6d, on this machine
+  on a shelf, joined by sha256 (DN-021 s.4; FAC-292):
+    on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/sre2016monitoring.html, 73467 bytes, sha256 3117d94aca6d
+The index, every shelf by identifier, title, author and year (FAC-483; not a join):
+likely match (1):
+  likely match: catalog record factory_kg:sre2016monitoring (held, bytes on this machine); matched by title in its title
+possible match (8):
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/beyer2016sre_postmortem_culture.html 'Google SRE - Blameless Postmortem for System Resilience'; matched by title at the head of its first pages
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/sre2016monitoring.html 'Google SRE: SRE Responsibilities and Management Frameworks'; matched by title at the head of its first pages
+  possible match: on shelf factory_corpus_inbox: /Users/brock/GitHub/factory/corpus/inbox/wilkinson2016sre_practical_alerting.html 'Google SRE: Time Series Database for Monitoring and Alerting'; matched by title at the head of its first pages
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:beyer2016sre_postmortem_culture); matched by title at the head of its first pages
+  possible match: on shelf graph_texts: (private: its path is not printed; held by factory_kg:wilkinson2016sre_practical_alerting); matched by title at the head of its first pages
+=== find: Denning
+[library find] title 'the working set model for program behavior': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: The USE Method
+[library index] 1 new or changed file(s) read in 2.2 s before this answer
+[library find] title 'the use method': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Thinking Methodically about Performance
+[library index] 1 new or changed file(s) read in 0.8 s before this answer
+[library find] title 'thinking methodically about performance': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Dapper, a Large-Scale Distributed Systems Tracing Infrastructure
+[library find] title 'dapper a large scale distributed systems tracing infrastructure': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: lock contention
+[library find] title 'lock contention': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: critical section
+[library find] title 'critical section': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: The Art of Multiprocessor Programming
+[library find] title 'the art of multiprocessor programming': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)
+=== find: Systems Performance
+[library find] title 'systems performance': 0 work(s), 0 shelf copy(ies), 0 index match(es); catalog built 2026-12-25T19:33:09+00:00
+[library index] refreshed for this answer: central_library, documents_kg_archive, downloads, factory_corpus_inbox, factory_library, kg_archive, wintermute_library; not refreshed by a lookup, last read: wintermute_home 2026-12-19T13:22:27+00:00, graph_texts 2026-12-19T13:22:27+00:00 (`library.py index build` reads every shelf)

@@ -1,0 +1,97 @@
+##### store cut before the gap (06:48:26Z)
+factory read as the tick of 2026-12-25T06:48:26Z read it: store cut at 2026-12-25T06:48:26Z (39534 events kept, 0 unparsed); code /Users/brock/GitHub/factory/scripts; slots 2 from seldon.yaml history (be29dfac at 2026-12-25T05:12:39Z); lease and last pass record not read
+
+running on the board:
+  FAC-594 (a36381ee) in_progress since 2026-12-25T05:26:35Z, last launch 2026-12-25T05:27:15Z, finishes on record 0
+  FAC-597 (73158840) in_progress since 2026-12-25T05:28:54Z, last launch 2026-12-25T05:29:54Z, finishes on record 0
+  OODA-579 (14f32e1d) in_progress since 2026-12-25T05:53:10Z, last launch 2026-12-25T05:54:32Z, finishes on record 0
+last build launch 2026-12-25T05:29:54Z; last build finish on record 2026-12-25T05:13:18Z
+
+queue reading: none (no build work waits with a slot free)
+
+queue episode(s) of factory: 0
+
+##### store cut inside the gap (06:48:30Z)
+factory read as the tick of 2026-12-25T06:48:26Z read it: store cut at 2026-12-25T06:48:30Z (39538 events kept, 0 unparsed); code /Users/brock/GitHub/factory/scripts; slots 2 from seldon.yaml history (be29dfac at 2026-12-25T05:12:39Z); lease and last pass record not read
+
+running on the board:
+  FAC-597 (73158840) in_progress since 2026-12-25T05:28:54Z, last launch 2026-12-25T05:29:54Z, finishes on record 0
+  OODA-579 (14f32e1d) in_progress since 2026-12-25T05:53:10Z, last launch 2026-12-25T05:54:32Z, finishes on record 0
+last build launch 2026-12-25T05:29:54Z; last build finish on record 2026-12-25T05:13:18Z
+  a build that left running with no finish event in the cut store: FAC-594 -> completed at 2026-12-25T06:48:27Z
+
+queue reading: 7 waiting, 1 of 2 slot(s) running; start 2026-12-25T05:29:54Z (last move 2026-12-25T05:29:54Z); wall age at the clock reading 4712 s (1.309 h)
+  waiting FAC-619: ready 2026-12-25T04:55:44Z, last refused -
+  waiting FAC-601: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-603: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-609: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-613: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-614: ready 2026-12-25T05:13:08Z, last refused -
+  waiting REVIEW-019: ready 2026-12-25T05:13:08Z, last refused -
+  behind (not counted) FAC-600: behind the running FAC-597
+  behind (not counted) FAC-602: behind the running FAC-597
+  behind (not counted) FAC-611: behind the running FAC-597
+  behind (not counted) FAC-617: behind the running FAC-597
+  held FAC-489: its premise waits until 2026-12-30
+  held FAC-497: its premise waits until 2026-12-27
+  held FAC-539: its premise waits until 2027-01-05
+  held FAC-551: its premise waits until 2026-12-26T06:00:00Z
+  held FAC-561: its premise waits until 2026-12-26
+  held FAC-618: its premise waits until 2027-01-01
+  held FAC-620: its premise waits until 2027-01-08
+
+queue episode(s) of factory: 1
+  category: "queue_not_moving"
+  code: "queue"
+  holders: []
+  kind: "queue_not_moving"
+  label: "factory's build queue"
+  reason: "7 build task(s) wait, 1 of 2 slot(s) running, no build launched; 4 more ready behind the files of the running FAC-597 (FAC-600, FAC-602, FAC-611, FAC-617); no reason was read: no finished pass in its pass log; oldest: FAC-619, FAC-601, FAC-603; FAC-489 cannot launch: its premise waits until 2026-12-30; FAC-497 cannot launch: its premise waits until 2026-12-27; 0.72 h of it with no pass run (the dispatcher not firing) not counted"
+  repo: "factory"
+  source_file: ""
+  start: "2026-12-25T05:29:54Z"
+  task_id: ""
+  waited_h: 0.588
+  waiting: 7
+
+##### store cut after the gap (06:48:33Z)
+factory read as the tick of 2026-12-25T06:48:26Z read it: store cut at 2026-12-25T06:48:33Z (39539 events kept, 0 unparsed); code /Users/brock/GitHub/factory/scripts; slots 2 from seldon.yaml history (be29dfac at 2026-12-25T05:12:39Z); lease and last pass record not read
+
+running on the board:
+  FAC-597 (73158840) in_progress since 2026-12-25T05:28:54Z, last launch 2026-12-25T05:29:54Z, finishes on record 0
+  OODA-579 (14f32e1d) in_progress since 2026-12-25T05:53:10Z, last launch 2026-12-25T05:54:32Z, finishes on record 0
+last build launch 2026-12-25T05:29:54Z; last build finish on record 2026-12-25T06:48:32Z
+
+queue reading: 7 waiting, 1 of 2 slot(s) running; start 2026-12-25T06:48:32Z (last move 2026-12-25T06:48:32Z); wall age at the clock reading -7 s (-0.002 h)
+  waiting FAC-619: ready 2026-12-25T04:55:44Z, last refused -
+  waiting FAC-601: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-603: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-609: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-613: ready 2026-12-25T05:13:08Z, last refused -
+  waiting FAC-614: ready 2026-12-25T05:13:08Z, last refused -
+  waiting REVIEW-019: ready 2026-12-25T05:13:08Z, last refused -
+  behind (not counted) FAC-600: behind the running FAC-597
+  behind (not counted) FAC-602: behind the running FAC-597
+  behind (not counted) FAC-611: behind the running FAC-597
+  behind (not counted) FAC-617: behind the running FAC-597
+  held FAC-489: its premise waits until 2026-12-30
+  held FAC-497: its premise waits until 2026-12-27
+  held FAC-539: its premise waits until 2027-01-05
+  held FAC-551: its premise waits until 2026-12-26T06:00:00Z
+  held FAC-561: its premise waits until 2026-12-26
+  held FAC-618: its premise waits until 2027-01-01
+  held FAC-620: its premise waits until 2027-01-08
+
+queue episode(s) of factory: 1
+  category: "queue_not_moving"
+  code: "queue"
+  holders: []
+  kind: "queue_not_moving"
+  label: "factory's build queue"
+  reason: "7 build task(s) wait, 1 of 2 slot(s) running, no build launched; 4 more ready behind the files of the running FAC-597 (FAC-600, FAC-602, FAC-611, FAC-617); no reason was read: no finished pass in its pass log; oldest: FAC-619, FAC-601, FAC-603; FAC-489 cannot launch: its premise waits until 2026-12-30; FAC-497 cannot launch: its premise waits until 2026-12-27"
+  repo: "factory"
+  source_file: ""
+  start: "2026-12-25T06:48:32Z"
+  task_id: ""
+  waited_h: 0.0
+  waiting: 7

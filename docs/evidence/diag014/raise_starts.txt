@@ -1,0 +1,23 @@
+factory: 21 raise(s) of queue_not_moving on record
+raised at (the tick's clock) | wait from | the start is | nearest task leaving in_progress to the clock reading, and its finish event
+2026-12-11T22:23:50Z | 2026-12-10T11:33:11Z | the finish event of FAC-372 | none within 180 s
+2026-12-12T08:42:25Z | 2026-12-12T08:25:28Z | the finish event of FAC-388 | OODA-382 left -109 s, finish event +79208 s
+2026-12-12T23:34:49Z | 2026-12-12T23:14:56Z | the finish event of FAC-385R | none within 180 s
+2026-12-13T01:28:36Z | 2026-12-13T00:35:07Z | the finish event of FAC-391 | none within 180 s
+2026-12-13T03:30:01Z | 2026-12-13T03:16:40Z | the finish event of DIAG-025 | none within 180 s
+2026-12-13T12:24:13Z | 2026-12-13T12:09:11Z | the finish event of FAC-413 | none within 180 s
+2026-12-13T17:12:26Z | 2026-12-13T17:02:01Z | the finish event of FAC-428 | none within 180 s
+2026-12-13T19:27:54Z | 2026-12-13T19:13:27Z | the finish event of FAC-432 | none within 180 s
+2026-12-15T12:19:34Z | 2026-12-15T11:57:04Z | neither a launch nor a finish | none within 180 s
+2026-12-16T00:03:12Z | 2026-12-15T17:09:30Z | the finish event of FAC-464 | none within 180 s
+2026-12-16T06:27:33Z | 2026-12-16T06:19:55Z | the finish event of FAC-470 | none within 180 s
+2026-12-16T06:48:47Z | 2026-12-16T06:36:22Z | the finish event of FAC-471 | none within 180 s
+2026-12-22T04:04:40Z | 2026-12-22T03:52:15Z | the finish event of FAC-528 | none within 180 s
+2026-12-23T21:18:21Z | 2026-12-23T20:56:45Z | the finish event of FAC-572 | none within 180 s
+2026-12-24T15:07:30Z | 2026-12-24T14:54:27Z | the finish event of FAC-586 | none within 180 s
+2026-12-25T06:48:26Z | 2026-12-25T05:29:54Z | the launch of FAC-597 | FAC-594 left +1 s, finish event +7 s
+2026-12-25T10:25:43Z | 2026-12-25T10:04:59Z | the finish event of FAC-612 | none within 180 s
+2026-12-25T12:22:38Z | 2026-12-25T11:52:32Z | the finish event of DIAG-042 | none within 180 s
+2026-12-25T13:47:36Z | 2026-12-25T13:34:36Z | the finish event of FAC-621 | FAC-632 left +99 s, finish event +106 s
+2026-12-25T14:02:22Z | 2026-12-25T13:49:22Z | the finish event of FAC-632 | none within 180 s
+2026-12-25T20:03:05Z | 2026-12-25T19:49:41Z | the finish event of FAC-635 | none within 180 s

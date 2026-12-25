@@ -1,0 +1,10 @@
+factory, 2026-12-25: every finish under the merge lock
+  finishes with a removal under the lock: 51 (4 without one, left out)
+  lock held, as recorded:          median 147 s, 80th percentile 257 s, longest 1280 s, 10441 s in all
+  lock held, removals taken out:   median 33 s, 80th percentile 58 s, longest 129 s, 2092 s in all
+  finish event -> release, removals taken out: median 14 s, 80th percentile 23 s
+factory, 2026-12-21: every finish under the merge lock
+  finishes with a removal under the lock: 17 (0 without one, left out)
+  lock held, as recorded:          median 27 s, 80th percentile 30 s, longest 42 s, 475 s in all
+  lock held, removals taken out:   median 10 s, 80th percentile 11 s, longest 14 s, 180 s in all
+  finish event -> release, removals taken out: median 7 s, 80th percentile 7 s

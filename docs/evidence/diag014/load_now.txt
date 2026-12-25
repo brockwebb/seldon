@@ -1,0 +1,13 @@
+2026-12-25T21:11:04Z
+load averages (1, 5, 15 min): 138.1, 98.4, 106.5; cores: 10; summed %CPU of all processes: 738
+
+group | processes | summed %CPU | runnable now | what their command lines name
+squiddy | 15 | 234 | 2 | squiddy 11, critical-thinking-ai 2, CTAI-189R 1
+pytest | 7 | 232 | 2 | DIAG-015 3, RGB-004 1
+other python | 92 | 98 | 3 | arnold 36, factory 16, seldon 12, ai-readiness-kg 4, census-mcp-server 2, census-web-concept-inventory 2, FAC-626 1, FAC-641 1
+a dispatcher pass or supervisor (seldon dispatch) | 13 | 92 | 1 | FAC-626 1, seldon 1, arnold 1, CTAI-189R 1, FAC-641 1, DIAG-014 1, DIAG-015 1, slosh-pipe 1
+everything else | 558 | 61 | 73 | seldon 5, census-web-concept-inventory 2, factory 1, arnold 1, SQ-270 1, red-green-button 1
+neo4j or java | 11 | 11 | 1 | seldon 2, arnold 2
+git | 6 | 5 | 3 | factory 2
+a session's CLI (claude -p) | 9 | 5 | 2 | factory 6, seldon 2, arnold 1, DIAG-015 1, critical-thinking-ai 1, squiddy 1, red-green-button 1
+other seldon command | 7 | 0 | 0 | seldon 6

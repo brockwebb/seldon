@@ -1,0 +1,157 @@
+=== raise 1: wait from 2026-12-22T03:52:15Z, raised by the tick of 2026-12-22T04:04:40Z
+34595 2026-12-22T03:51:57Z gate_run                 FAC-528      call_site=cli tier=scoped passed=None seconds=148.035 branch=worktree-cozy-herding-thacker
+34601 2026-12-22T03:52:13Z artifact_state_changed   FAC-528      in_progress -> completed
+34603 2026-12-22T03:52:15Z dispatch_finished        FAC-528      outcome=merged exit=0 wall=1395.269 merge= observed=completed
+34605 2026-12-22T03:52:26Z dispatch_finished        OODA-518     outcome=stop_gate_unpassed exit=0 wall=456.371 merge= observed=in_progress
+34607 2026-12-22T03:52:26Z artifact_state_changed   OODA-518     in_progress -> blocked
+34611 2026-12-22T03:57:34Z artifact_state_changed   OODA-518     blocked -> in_progress
+34614 2026-12-22T03:57:39Z artifact_state_changed   OODA-518     in_progress -> completed
+34616 2026-12-22T03:57:41Z dispatch_finished        OODA-518     outcome=merged exit=0 wall=456.371 merge= observed=completed
+34619 2026-12-22T03:58:11Z dispatch_refused         FAC-529      reason=premise_false holder= in_flight=
+34620 2026-12-22T04:09:09Z dispatch_refused         FAC-489      reason=environment_in_flight holder= in_flight=
+
+0 line(s) of the store did not parse
+=== raise 2: wait from 2026-12-23T20:56:45Z, raised by the tick of 2026-12-23T21:18:21Z
+37005 2026-12-23T20:55:41Z artifact_created         FAC-574      filed
+37015 2026-12-23T20:56:36Z gate_run                 FAC-572      call_site=merge_gate tier=full passed=None seconds=1482.593 branch=worktree-zesty-napping-umbrella
+37018 2026-12-23T20:56:43Z artifact_state_changed   FAC-572      in_progress -> completed
+37021 2026-12-23T20:56:44Z artifact_state_changed   FAC-574      proposed -> accepted
+37023 2026-12-23T20:56:44Z artifact_state_changed   FAC-574      accepted -> in_progress
+37024 2026-12-23T20:56:44Z artifact_state_changed   FAC-574      in_progress -> completed
+37025 2026-12-23T20:56:45Z dispatch_finished        FAC-572      outcome=merged exit=0 wall=925.453 merge= observed=completed
+37029 2026-12-23T20:57:01Z artifact_state_changed   OODA-550     in_progress -> completed
+37031 2026-12-23T20:57:03Z dispatch_finished        OODA-550     outcome=merged exit=0 wall=479.788 merge= observed=completed
+37033 2026-12-23T21:02:23Z dispatch_stuck           FAC-571      reason=
+37035 2026-12-23T21:05:10Z artifact_state_changed   OODA-551     proposed -> accepted
+37037 2026-12-23T21:05:10Z artifact_state_changed   OODA-551     accepted -> in_progress
+37038 2026-12-23T21:05:32Z dispatch_launched        OODA-551     reason=
+37040 2026-12-23T21:07:05Z dispatch_refused         FAC-573      reason=premise_waiting holder= in_flight=
+37044 2026-12-23T21:12:37Z gate_run                 OODA-551     call_site=stop_gate tier=scoped passed=None seconds=64.628 branch=worktree-velvety-beaming-cookie
+37051 2026-12-23T21:14:02Z artifact_state_changed   OODA-551     in_progress -> completed
+37053 2026-12-23T21:14:05Z dispatch_finished        OODA-551     outcome=merged exit=0 wall=424.166 merge= observed=completed
+37055 2026-12-23T21:20:00Z artifact_created         OODA-552     filed
+
+0 line(s) of the store did not parse
+=== raise 3: wait from 2026-12-24T14:54:27Z, raised by the tick of 2026-12-24T15:07:30Z
+38236 2026-12-24T14:53:17Z gate_run                 FAC-586      call_site=stop_gate tier=scoped passed=None seconds=427.665 branch=worktree-pure-hugging-brook
+38243 2026-12-24T14:54:23Z artifact_state_changed   FAC-586      in_progress -> completed
+38245 2026-12-24T14:54:27Z dispatch_finished        FAC-586      outcome=merged exit=0 wall=2588.987 merge= observed=completed
+38250 2026-12-24T14:54:57Z artifact_state_changed   OODA-566     in_progress -> completed
+38252 2026-12-24T14:55:01Z dispatch_finished        OODA-566     outcome=merged exit=0 wall=889.636 merge= observed=completed
+38255 2026-12-24T14:58:33Z artifact_created         OODA-567     filed
+38266 2026-12-24T15:01:26Z artifact_state_changed   OODA-567     proposed -> accepted
+38268 2026-12-24T15:01:27Z artifact_state_changed   OODA-567     accepted -> in_progress
+38269 2026-12-24T15:02:05Z dispatch_launched        OODA-567     reason=
+38272 2026-12-24T15:07:55Z artifact_state_changed   REVIEW-018   proposed -> accepted
+38274 2026-12-24T15:07:56Z artifact_state_changed   REVIEW-018   accepted -> in_progress
+38276 2026-12-24T15:08:47Z dispatch_launched        REVIEW-018   reason=
+38280 2026-12-24T15:11:15Z artifact_created         FAC-600      filed
+38292 2026-12-24T15:13:51Z artifact_created         FAC-601      filed
+
+0 line(s) of the store did not parse
+=== raise 4: wait from 2026-12-25T05:29:54Z, raised by the tick of 2026-12-25T06:48:26Z
+39484 2026-12-25T05:26:35Z artifact_state_changed   FAC-594      proposed -> accepted
+39486 2026-12-25T05:26:35Z artifact_state_changed   FAC-594      accepted -> in_progress
+39488 2026-12-25T05:27:15Z dispatch_launched        FAC-594      reason=
+39490 2026-12-25T05:28:04Z artifact_created         OODA-579     filed
+39500 2026-12-25T05:28:53Z artifact_state_changed   FAC-597      proposed -> accepted
+39502 2026-12-25T05:28:54Z artifact_state_changed   FAC-597      accepted -> in_progress
+39504 2026-12-25T05:29:54Z dispatch_launched        FAC-597      reason=
+39508 2026-12-25T05:53:08Z artifact_state_changed   OODA-579     proposed -> accepted
+39510 2026-12-25T05:53:10Z artifact_state_changed   OODA-579     accepted -> in_progress
+39511 2026-12-25T05:54:32Z dispatch_launched        OODA-579     reason=
+39518 2026-12-25T06:42:23Z gate_run                 FAC-594      call_site=stop_gate tier=scoped passed=None seconds=1501.259 branch=worktree-moonlit-soaring-taco
+39531 2026-12-25T06:47:26Z gate_run                 FAC-597      call_site=stop_gate tier=scoped passed=None seconds=219.167 branch=worktree-kind-snuggling-glacier
+39537 2026-12-25T06:48:27Z artifact_state_changed   FAC-594      in_progress -> completed
+39539 2026-12-25T06:48:32Z dispatch_finished        FAC-594      outcome=merged exit=0 wall=4708.574 merge= observed=completed
+39541 2026-12-25T06:49:36Z gate_run                 OODA-579     call_site=stop_gate tier=scoped passed=None seconds=160.466 branch=worktree-snazzy-popping-ember
+39548 2026-12-25T06:50:53Z artifact_state_changed   OODA-579     in_progress -> completed
+39550 2026-12-25T06:50:58Z dispatch_finished        OODA-579     outcome=merged exit=0 wall=3152.786 merge= observed=completed
+39555 2026-12-25T06:53:32Z artifact_state_changed   FAC-597      in_progress -> completed
+39556 2026-12-25T06:53:36Z dispatch_refused                      reason=lease_held holder=dispatcher:HexagonMBP.local:51059 in_flight=73158840
+39558 2026-12-25T06:53:54Z dispatch_finished        FAC-597      outcome=merged exit=0 wall=4607.636 merge= observed=completed
+
+0 line(s) of the store did not parse
+=== raise 5: wait from 2026-12-25T10:04:59Z, raised by the tick of 2026-12-25T10:25:43Z
+40151 2026-12-25T10:02:12Z gate_run                 FAC-612      call_site=stop_gate tier=scoped passed=None seconds=165.559 branch=worktree-prancy-wibbling-moon
+40152 2026-12-25T10:02:24Z dispatch_refused                      reason=lease_held holder=dispatcher:HexagonMBP.local:37303 in_flight=a675352a
+40156 2026-12-25T10:03:11Z artifact_state_changed   OODA-584     in_progress -> completed
+40158 2026-12-25T10:03:16Z dispatch_finished        OODA-584     outcome=merged exit=0 wall=1608.988 merge= observed=completed
+40166 2026-12-25T10:04:55Z artifact_state_changed   FAC-612      in_progress -> completed
+40168 2026-12-25T10:04:59Z dispatch_finished        FAC-612      outcome=merged exit=0 wall=1620.187 merge= observed=completed
+40171 2026-12-25T10:13:21Z gate_run                              call_site=scheduled tier=full passed=None seconds=250.86 branch=main
+40174 2026-12-25T10:14:24Z dispatch_refused                      reason=database_unavailable holder= in_flight=
+40175 2026-12-25T10:24:13Z dispatch_refused         FAC-489      reason=environment_in_flight holder= in_flight=
+40176 2026-12-25T10:28:27Z artifact_created         OODA-585     filed
+40187 2026-12-25T10:31:02Z artifact_state_changed   OODA-585     proposed -> accepted
+40189 2026-12-25T10:31:02Z artifact_state_changed   OODA-585     accepted -> in_progress
+40190 2026-12-25T10:31:17Z dispatch_launched        OODA-585     reason=
+40192 2026-12-25T10:31:40Z artifact_state_changed   FAC-614      proposed -> accepted
+40194 2026-12-25T10:31:41Z artifact_state_changed   FAC-614      accepted -> in_progress
+
+0 line(s) of the store did not parse
+=== raise 6: wait from 2026-12-25T11:52:32Z, raised by the tick of 2026-12-25T12:22:38Z
+40399 2026-12-25T11:51:03Z artifact_created         FAC-632      filed
+40411 2026-12-25T11:52:13Z artifact_state_changed   DIAG-042     in_progress -> completed
+40413 2026-12-25T11:52:32Z dispatch_finished        DIAG-042     outcome=merged exit=0 wall=2167.06 merge= observed=completed
+40416 2026-12-25T11:55:57Z dispatch_refused                      reason=lease_held holder=dispatcher:HexagonMBP.local:31263 in_flight=42f3e3cb
+40422 2026-12-25T12:08:29Z gate_run                 OODA-587     call_site=stop_gate tier=scoped passed=None seconds=639.573 branch=worktree-scalable-roaming-lecun
+40423 2026-12-25T12:08:50Z dispatch_refused         FAC-489      reason=environment_in_flight holder= in_flight=
+40431 2026-12-25T12:16:16Z gate_run                 FAC-615      call_site=stop_gate tier=scoped passed=None seconds=588.978 branch=worktree-serialized-pondering-zebra
+40439 2026-12-25T12:17:10Z gate_run                 OODA-587     call_site=merge_gate tier=scoped passed=None seconds=418.834 branch=worktree-scalable-roaming-lecun
+40440 2026-12-25T12:24:43Z artifact_state_changed   REVIEW-020   proposed -> accepted
+40442 2026-12-25T12:24:44Z artifact_state_changed   REVIEW-020   accepted -> in_progress
+40443 2026-12-25T12:25:04Z gate_run                 FAC-615      call_site=merge_gate tier=scoped passed=None seconds=473.722 branch=worktree-serialized-pondering-zebra
+40444 2026-12-25T12:25:25Z dispatch_launched        REVIEW-020   reason=
+40448 2026-12-25T12:26:55Z artifact_state_changed   OODA-587     in_progress -> completed
+40450 2026-12-25T12:27:08Z dispatch_finished        OODA-587     outcome=merged exit=0 wall=2550.099 merge= observed=completed
+
+0 line(s) of the store did not parse
+=== raise 7: wait from 2026-12-25T13:34:36Z, raised by the tick of 2026-12-25T13:47:36Z
+40590 2026-12-25T13:32:51Z gate_run                 FAC-621      call_site=merge_gate tier=scoped passed=None seconds=169.625 branch=worktree-rustling-tickling-lollipop
+40591 2026-12-25T13:33:12Z artifact_state_changed   FAC-632      proposed -> accepted
+40593 2026-12-25T13:33:13Z artifact_state_changed   FAC-632      accepted -> in_progress
+40595 2026-12-25T13:33:42Z dispatch_launched        FAC-632      reason=
+40599 2026-12-25T13:34:30Z artifact_state_changed   FAC-621      in_progress -> completed
+40600 2026-12-25T13:34:31Z gate_run                 OODA-588     call_site=merge_gate tier=scoped passed=None seconds=184.751 branch=worktree-synchronous-rolling-hollerith
+40602 2026-12-25T13:34:36Z dispatch_finished        FAC-621      outcome=merged exit=0 wall=1228.129 merge= observed=completed
+40608 2026-12-25T13:37:18Z artifact_state_changed   OODA-588     in_progress -> completed
+40610 2026-12-25T13:37:24Z dispatch_finished        OODA-588     outcome=merged exit=0 wall=1443.789 merge= observed=completed
+40613 2026-12-25T13:39:20Z dispatch_refused                      reason=lease_held holder=dispatcher:HexagonMBP.local:67852 in_flight=e48da2a9
+40615 2026-12-25T13:41:14Z gate_run                 FAC-632      call_site=stop_gate tier=scoped passed=None seconds=224.387 branch=worktree-pure-hatching-lampson
+40620 2026-12-25T13:44:50Z gate_run                 FAC-632      call_site=merge_gate tier=scoped passed=None seconds=171.522 branch=worktree-pure-hatching-lampson
+40621 2026-12-25T13:47:47Z artifact_state_changed   FAC-622      proposed -> accepted
+40623 2026-12-25T13:47:47Z artifact_state_changed   FAC-622      accepted -> in_progress
+40624 2026-12-25T13:48:18Z dispatch_launched        FAC-622      reason=
+40628 2026-12-25T13:49:14Z artifact_state_changed   FAC-632      in_progress -> completed
+40630 2026-12-25T13:49:22Z dispatch_finished        FAC-632      outcome=merged exit=0 wall=457.835 merge= observed=completed
+40633 2026-12-25T13:52:20Z artifact_created         OODA-589     filed
+
+0 line(s) of the store did not parse
+=== raise 8: wait from 2026-12-25T13:49:22Z, raised by the tick of 2026-12-25T14:02:22Z
+40621 2026-12-25T13:47:47Z artifact_state_changed   FAC-622      proposed -> accepted
+40623 2026-12-25T13:47:47Z artifact_state_changed   FAC-622      accepted -> in_progress
+40624 2026-12-25T13:48:18Z dispatch_launched        FAC-622      reason=
+40628 2026-12-25T13:49:14Z artifact_state_changed   FAC-632      in_progress -> completed
+40630 2026-12-25T13:49:22Z dispatch_finished        FAC-632      outcome=merged exit=0 wall=457.835 merge= observed=completed
+40633 2026-12-25T13:52:20Z artifact_created         OODA-589     filed
+40645 2026-12-25T13:55:49Z artifact_created         FAC-634      filed
+40656 2026-12-25T14:05:27Z artifact_state_changed   OODA-589     proposed -> accepted
+40658 2026-12-25T14:05:28Z artifact_state_changed   OODA-589     accepted -> in_progress
+40659 2026-12-25T14:06:08Z dispatch_launched        OODA-589     reason=
+40661 2026-12-25T14:07:53Z artifact_state_changed   REVIEW-021   proposed -> accepted
+40663 2026-12-25T14:07:55Z artifact_state_changed   REVIEW-021   accepted -> in_progress
+40664 2026-12-25T14:08:42Z dispatch_launched        REVIEW-021   reason=
+
+0 line(s) of the store did not parse
+=== raise 9: wait from 2026-12-25T19:49:41Z, raised by the tick of 2026-12-25T20:03:05Z
+41360 2026-12-25T19:48:52Z artifact_state_changed   FAC-635      in_progress -> completed
+41362 2026-12-25T19:49:41Z dispatch_finished        FAC-635      outcome=merged exit=0 wall=2012.966 merge= observed=completed
+41364 2026-12-25T19:53:37Z dispatch_refused                      reason=lease_held holder=dispatcher:HexagonMBP.local:11068 in_flight=32377839
+41369 2026-12-25T19:59:26Z artifact_state_changed   FAC-626      blocked -> accepted
+41370 2026-12-25T20:01:18Z artifact_created         FAC-646      filed
+41381 2026-12-25T20:07:32Z artifact_state_changed   FAC-642      proposed -> accepted
+41383 2026-12-25T20:07:33Z artifact_state_changed   FAC-642      accepted -> in_progress
+41385 2026-12-25T20:08:44Z dispatch_launched        FAC-642      reason=
+
+0 line(s) of the store did not parse
