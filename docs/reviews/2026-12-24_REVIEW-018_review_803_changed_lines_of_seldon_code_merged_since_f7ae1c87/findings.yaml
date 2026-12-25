@@ -28,8 +28,9 @@ findings:
   - L2-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+  test: tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py::test_a_session_outlives_an_inspection_that_cannot_be_recorded
 - id: F-03
   severity: major
   verdict: CONFIRMED
@@ -40,8 +41,9 @@ findings:
   sources:
   - L2-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+  test: tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py::test_a_claim_a_stop_file_refuses_spends_no_trial_and_is_no_launch
 - id: F-04
   severity: major
   verdict: CONFIRMED
@@ -53,8 +55,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-24_SEL-290_a_failed_record_ends_no_session_a_refused_claim_spends_no_trial_and_a_dead_supervisors_tree_goes
+  test: tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py::test_a_dead_supervisors_tree_goes_when_its_task_ends_unless_it_holds_something
 - id: F-05
   severity: major
   verdict: CONFIRMED
