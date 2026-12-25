@@ -11,6 +11,12 @@ squiddy session and other processes on this machine. Neo4j is back. Two schedule
 **Recall used:** seldon:2026-12-03_SEL-124_sel112s_sel113s_and_sel115s_returns_are_filed_and_an_answering_session_cannot_stop_without_its_for_consumer_section_RESULT, seldon:2026-12-04_SEL-143_filing_a9104ae4_is_answered_a_session_branch_carrying_a_merge_commit_is_refused_at_its_own_finish_RESULT, seldon:2026-12-02_SEL-111_a_task_completes_only_on_parts_its_merged_launch_recorded_and_a_return_closes_its_filings_at_the_merge_RESULT
 **Decision:** AD-037-R38 (`docs/design/AD-037_ADDENDUM_19_a_session_is_told_of_a_part_it_did_not_record.md`), register record pending.
 
+**Written by two launches.** The first did the work and wrote this file, and its merge gate passed (188 tests). Its finish then blocked the
+task `database_unavailable`: the dispatcher's log shows a broken connection to Neo4j at 05:53 local. The likely cause is the Neo4j
+stop described under "Incident", which broke the connection the dispatcher had opened earlier. The second launch found nothing to rebuild. It read the change, cherry-picked
+the first launch's five commits from `worktree-groovy-imagining-sutherland` onto main at `69b6b2c2` without a conflict, and re-ran the six
+test files nearest the change: 45 passed. "I" below is the first launch.
+
 ## The filing's three questions
 
 1. **Should the Stop gate tell the session?** Yes, once per launch. A session that stops early on purpose says why in its RESULT and
