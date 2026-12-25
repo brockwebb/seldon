@@ -222,7 +222,7 @@ def test_the_tests_that_failed_last_time_are_always_planned(repo):
 
 
 def test_a_table_older_than_the_code_it_describes_still_selects(repo):
-    # SEL-297, Amendment 54.2 of AD-034-R32: "A table's age is no cause." main moves on three days past its commit.
+    # SEL-297, Amendment 54.2 of AD-034-R32: "A table's age is no cause in `owed`". main moves on three days past its commit.
     git(repo, "checkout", "-q", "main")
     write(repo, {"docs/later.md": "# later\n"})
     commit(repo, "main moves on", T0 + 3 * DAY)
