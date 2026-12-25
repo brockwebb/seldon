@@ -1,0 +1,13 @@
+run at 2026-12-25T21:32:15Z on commit 63ac9800
+##### 1: sh -c "ls cc_tasks/*DIAG-014_*_RESULT.md"
+cc_tasks/2026-12-25_DIAG-014_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md
+exit 0
+##### 2: the changed-paths check
+exit 0
+##### 3: coordinator_tick.py verify-diag
+verify-diag /Users/brock/GitHub/seldon/.claude/worktrees/magical-hugging-cherny/cc_tasks/2026-12-25_DIAG-014_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only_RESULT.md: 3 new task(s): OK
+  factory: cc_tasks/2026-12-25_FAC-650_the_live_watch_dates_a_queue_s_wait_from_a_build_s_first_closing_event.md (400k tokens)
+  seldon: cc_tasks/2026-12-25_SEL-313_a_finish_gives_the_dispatch_lock_back_before_it_removes_the_merged_tre.md (900k tokens)
+  seldon: cc_tasks/2026-12-25_SEL-314_a_pass_and_a_finish_record_how_long_each_of_their_steps_took.md (600k tokens)
+spec-edits /Users/brock/GitHub/seldon/.claude/worktrees/magical-hugging-cherny against main: 1 cc_tasks/ file(s) changed: OK
+exit 0
