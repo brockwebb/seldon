@@ -797,6 +797,24 @@ def _record_network_refused(project_dir: Path, hit: dict) -> str:
     return reason
 
 
+def _deny_undecided(what: str, exc: Exception) -> None:
+    """SEL-291 (REVIEW-018 F-05): refuse a call the gate failed to decide, naming the error. The CLI lets a call through
+    when this hook exits with any code but 0 or 2, so an exception here was an admission. Fail-safe defaults (Saltzer
+    and Schroeder 1975): a call not shown to be allowed is refused."""
+    said = f"{type(exc).__name__}: {exc}"[:400]
+    click.echo(f"tool-gate: {what} failed ({said})", err=True)
+    _deny(f"GUARD: {what} failed on this call ({said}), so the gate cannot tell that the call is allowed, and refuses it "
+          f"(SEL-291). Make the call in another form, or say in the RESULT what was refused.")
+
+
+def _tool_call() -> dict:
+    """The tool call on stdin. Input that names none is an error here: a gate with nothing to judge has judged nothing."""
+    hook = _hook_input()
+    if not isinstance(hook, dict) or not hook:
+        raise ValueError(f"the hook input is not a tool call: {str(hook)[:80]!r}")
+    return hook
+
+
 @dispatch_group.command("tool-gate", hidden=True)
 @click.option("--project", "project", required=True, type=click.Path(exists=True, file_okay=False),
               help="the primary checkout, whose event store the dispatcher reads")
@@ -817,16 +835,30 @@ def tool_gate_command(project, deny_paths, network_held):
     the event store is read, so the guard holds whatever the store says and the planted controls can try it alone.
 
     SEL-115 (AD-038-R44 as amended by ADDENDUM 24): then, with `--network-held`, the Network header. Also decided
-    before the store is read; the store is read only to record a refusal against the session's launch."""
-    hook = _hook_input()
-    from seldon.core import controls as CT
-    why = CT.refusal(hook, list(deny_paths))
+    before the store is read; the store is read only to record a refusal against the session's launch.
+
+    SEL-291 (REVIEW-018 F-05): a failure to read the call, or in either of those two checks, refuses it."""
+    try:
+        hook = _tool_call()
+    except Exception as exc:                                         # noqa: BLE001 - said, and the call is refused
+        _deny_undecided("reading the tool call", exc)
+        return
+    try:
+        from seldon.core import controls as CT
+        why = CT.refusal(hook, list(deny_paths))
+    except Exception as exc:                                         # noqa: BLE001 - said, and the call is refused
+        _deny_undecided("the session guard", exc)
+        return
     if why:
         _deny(why)
         return
     project_dir = Path(project).resolve()
     if network_held:
-        hit = CT.network_refusal(hook, CT.allowlist_from_env(os.environ.get(D.NETWORK_ALLOWLIST_ENV)))
+        try:
+            hit = CT.network_refusal(hook, CT.allowlist_from_env(os.environ.get(D.NETWORK_ALLOWLIST_ENV)))
+        except Exception as exc:                                     # noqa: BLE001 - said, and the call is refused
+            _deny_undecided("the network gate", exc)
+            return
         if hit:
             _deny(_record_network_refused(project_dir, hit))
             return

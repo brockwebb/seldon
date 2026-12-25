@@ -40,12 +40,15 @@ What is recorded, one JSON line per distinct (kind, path) per process:
 - `src` / `ls` (SEL-274, REVIEW-016 F-18): beside `r` and `l`, a `.py` file opened, or a directory listed, by the
   process's own code. An import opens and lists the same paths, and the call's frames tell the two apart (`_own_call`);
 - `bare` / `bare_ran` / `no_coverage` (SEL-280): a process without coverage.py, each code file it ran, and a reason what
-  it ran cannot be told (`_watch_unmeasured`).
+  it ran cannot be told (`_watch_unmeasured`). SEL-291: also a Python child given `-E`, `-I` or `-S` that nothing
+  measures (`_ignores_recorder`, `_watch_isolated`).
 
 A child started with an explicit `env` mapping that lacks the recorder gets it added (the mapping is mutated before
 the child is spawned; one `inject` line records it), since otherwise such a child's reads would be invisible.
 
-Known limits, stated in `docs/evidence/fac312/reads.md`: non-Python children; a child started with `-I`, `-S` or `-E`;
+Known limits, stated in `docs/evidence/fac312/reads.md`: non-Python children; the files read (not the code run) by a
+child that a measured process starts with `-I` or `-E`; those flags where a start's arguments do not show them (a
+script's `#!` line, a shell script file, a shell variable);
 `dir_fd`-relative paths (`os.open` is wrapped so that such a call is left out, not misread); `os.access` and
 `os.readlink`; paths reached through a symlink outside the root; source named to a child that is not Python (`grep`), and
 source copied by `shutil` and read in the copy (what a copy of a `copy_roots` package executes is measured).
@@ -278,6 +281,153 @@ if _LOG and _ROOT:
             pass   # the log cannot be written: nothing is left to report to
 
 
+#: Programs whose arguments hold a command as text (`sh -c`, `env -S`): what follows one is read as words of a command.
+_TAKES_TEXT = frozenset(("sh", "bash", "dash", "zsh", "ksh", "fish", "env"))
+#: What separates or quotes words in a shell command, each read as a space. Quoted text is read as a command too: a
+#: command inside a string then counts, and the cost of a false one is a test file that is always run.
+_SHELL_MARKS = str.maketrans(dict.fromkeys("'\"`$(){};&|<>\\", " "))
+
+
+def _is_python(word):
+    """Whether `word` names a Python interpreter, by its name or by what a path to it resolves to."""
+    def named(name):
+        name = name.lower()
+        for stem in ("python", "pypy"):
+            if name.startswith(stem) and not name[len(stem):].strip("0123456789.tw"):
+                return True
+        return False
+    return named(os.path.basename(word)) or ("/" in word and named(os.path.basename(os.path.realpath(word))))
+
+
+def _flags(words):
+    """`(first word, letters)` of the `-E`, `-I` and `-S` among the options at the start of a Python's `words`, read as
+    the interpreter reads them: joined (`-IS`), and not what `-W` or `-X` takes, nor anything from `-c`, `-m` or the
+    script on."""
+    first, letters, skip = None, "", False
+    for word in words:
+        if skip:
+            skip = False
+            continue
+        if not word.startswith("-") or word in ("-", "--"):
+            break
+        if word.startswith("--"):
+            skip = word == "--check-hash-based-pycs"
+            continue
+        for i, ch in enumerate(word[1:], 1):
+            if ch in "EIS":
+                first, letters = first or word, letters + ch
+            elif ch in "WX":
+                skip = i == len(word) - 1
+                break
+            elif ch in "cm":
+                return first, letters
+    return first, letters
+
+
+def _ignores_recorder(argv):
+    """SEL-291 (REVIEW-018 F-06): `[(interpreter, flag word, letters)]` for each Python the command `argv` starts with
+    `-E` or `-I`, which ignore `PYTHONPATH` and so this file, or `-S`, which loads neither it nor coverage.py's `.pth`.
+
+    A program that is not Python may be a launcher (`env`, `nohup`, a shell), so a Python anywhere in its words counts:
+    a list of launchers would miss the next one."""
+    words = [os.fsdecode(w) for w in argv]
+    if words and _is_python(words[0]):
+        first, letters = _flags(words[1:])
+        return [(words[0], first, letters)] if first else []
+    for i, word in enumerate(words):
+        if os.path.basename(word) in _TAKES_TEXT:
+            words[i + 1:] = " ".join(words[i + 1:]).translate(_SHELL_MARKS).split()
+            break
+    out = []
+    for i, word in enumerate(words):
+        first, letters = _flags(words[i + 1:])
+        if first and _is_python(word):
+            out.append((word, first, letters))
+    return out
+
+
+def _start_of(event, args):
+    """`(argv, env)` of the process an audit event starts, `env` None when it inherits this one's; None for an event that
+    starts none. The program run is the event's own, whatever `argv[0]` calls it."""
+    if event == "subprocess.Popen":
+        program, argv, env = args[0], args[1], args[3]
+    elif event in ("os.exec", "os.posix_spawn"):
+        program, argv, env = args[0], args[1], args[2]
+    elif event == "os.system":
+        return ["sh", "-c", args[0]], None
+    else:
+        return None
+    argv = [argv] if isinstance(argv, (str, bytes)) else list(argv or [])
+    return [program if program is not None else argv[0], *argv[1:]], env
+
+
+def _not_watched(event, interpreter, flag):
+    return f"it started a process that is not watched ({event} of {interpreter} {flag}, which ignores the recorder)"
+
+
+def _watch_isolated():
+    """SEL-291 (REVIEW-018 F-06): this process is measured, and starts a Python with `-E`, `-I` or `-S`. Such a child does
+    not load this file, so when coverage.py does not start in it either, nothing says what it ran: a `no_coverage` line.
+
+    coverage.py's `.pth` starts it under `-E` and `-I` (they leave `site` on), in an interpreter that has it. This
+    interpreter is known to; another cannot be asked. So a child of this interpreter without `-S` is measured, and
+    SEL-172's session wiring starts one in every test session of seldon's suite. Any other child is not."""
+    import json
+
+    def has_pth():
+        import site
+        for d in site.getsitepackages():
+            for name in os.listdir(d) if os.path.isdir(d) else ():
+                if name.endswith(".pth"):
+                    with open(os.path.join(d, name), encoding="utf-8", errors="replace") as fh:
+                        if "coverage.process_startup" in fh.read():
+                            return True
+        return False
+
+    def is_this(word, env):
+        if "/" not in word:
+            dirs = str(env.get("PATH") or os.defpath).split(os.pathsep)
+            word = next((p for p in (os.path.join(d, word) for d in dirs) if os.access(p, os.X_OK)), word)
+        # The directory too: a virtual environment's python resolves to its base's, which has other packages.
+        return bool(sys.executable) and os.path.dirname(os.path.abspath(word)) == os.path.dirname(sys.executable) \
+            and os.path.realpath(word) == os.path.realpath(sys.executable)
+
+    pth = []
+    seen = set()
+
+    def emit(row):
+        fd = os.open(_LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))
+        finally:
+            os.close(fd)
+
+    def on_event(event, args):
+        if event not in ("subprocess.Popen", "os.exec", "os.posix_spawn", "os.system"):
+            return
+        try:
+            argv, env = _start_of(event, args)
+            env = os.environ if env is None else env
+            for interpreter, flag, letters in _ignores_recorder(argv):
+                if "S" not in letters and is_this(interpreter, env) \
+                        and (env.get("COVERAGE_PROCESS_START") or env.get("COVERAGE_PROCESS_CONFIG")):
+                    if not pth:
+                        pth.append(has_pth())
+                    if pth[0]:
+                        continue
+                why = _not_watched(event, interpreter, flag)
+                if why not in seen:
+                    seen.add(why)
+                    emit({"k": "no_coverage", "p": interpreter, "why": why})
+        except Exception as exc:  # noqa: BLE001 -- written as a hook_error, which refuses the row; never raised into the program
+            try:
+                emit({"k": "hook_error", "p": f"isolated: {type(exc).__name__}: {exc}"[:300]})
+            except OSError:
+                pass   # the log cannot be written: nothing is left to report to
+
+    sys.addaudithook(on_event)
+
+
 def _watch_unmeasured():
     """SEL-280: this process has no coverage.py, so nothing measures the code it runs. Whether the unit's row lacks
     anything depends on whether that code is the project's, so it is written down and the driver decides by the rule
@@ -287,7 +437,8 @@ def _watch_unmeasured():
     The `exec` audit event names the code object of every import (from source or a cached `.pyc`), script, `-m` module
     and `exec` call; modules loaded before this watch began are read from `sys.modules`. Code compiled under a name
     that is no file (`<string>`) is not a file coverage.py would measure either. A child started without the
-    recorder's environment would run unseen, so that is a `no_coverage` line with its `why`, which refuses the row.
+    recorder's environment, or (SEL-291) a Python started with a flag that ignores it, would run unseen, so that is a
+    `no_coverage` line with its `why`, which refuses the row.
 
     It is an audit hook of its own because `_install`'s drops an event that arrives while it handles another thread's.
     The log is opened for each line: a helper that closes every descriptor (a daemon) must not lose or misplace one."""
@@ -321,12 +472,15 @@ def _watch_unmeasured():
             if path != own:
                 emit({"k": "bare_ran", "ran": path})
 
-    def started(event, env):
+    def started(event, args):
+        argv, env = _start_of(event, args)
         # `_install`'s hook runs first, and has given a `subprocess` child with an explicit environment the recorder's.
         env = os.environ if env is None else env
         if any(env.get(k) != v for k, v in needed.items()) or \
                 here not in str(env.get("PYTHONPATH") or "").split(os.pathsep):
             unknown(f"it started a process that is not watched ({event} without the recorder's environment)")
+        for interpreter, flag, _letters in _ignores_recorder(argv):
+            unknown(_not_watched(event, interpreter, flag))
 
     def on_event(event, args):
         try:
@@ -336,12 +490,8 @@ def _watch_unmeasured():
                     ran(name)
                 else:
                     unknown("it ran code that names no file")
-            elif event == "subprocess.Popen":
-                started(event, args[3])
-            elif event in ("os.exec", "os.posix_spawn"):
-                started(event, args[2])
-            elif event == "os.system":
-                started(event, None)
+            elif event in ("subprocess.Popen", "os.exec", "os.posix_spawn", "os.system"):
+                started(event, args)
         except Exception as exc:  # noqa: BLE001 -- written as a hook_error, which refuses the row; never raised into the program
             try:
                 emit({"k": "hook_error", "p": f"unmeasured: {type(exc).__name__}: {exc}"[:300]})
@@ -369,6 +519,8 @@ def _start_coverage():
         if _LOG:
             _watch_unmeasured()
         return
+    if _LOG:
+        _watch_isolated()
     if getattr(coverage.process_startup, "coverage", None) is None and coverage.Coverage.current() is None:
         coverage.process_startup()
 

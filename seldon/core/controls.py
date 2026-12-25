@@ -121,6 +121,11 @@ not a control.
   that the sandbox covers a headless `claude -p` launch under `bypassPermissions` (`docs/evidence/sel115/
   bash_egress.md`). So the session's dispatch log is read after it ends (`egress_outside`) and each Bash command that
   names a host off the header is recorded as `network_outside_header`: an audit after the fact, not a hold.
+
+**SEL-291 (REVIEW-018 F-05).** The CLI lets a call through when the hook exits with any code but 0 or 2, so an exception
+in `refusal` or `network_refusal` admitted the call it was deciding. `tool-gate` now refuses it, naming the error
+(fail-safe defaults, Saltzer and Schroeder 1975). The input that showed it, a Workflow `scriptPath` in the home of a user
+this machine lacks, is a planted control and has its own reason.
 """
 from __future__ import annotations
 
@@ -978,7 +983,7 @@ def _workflow_scripts(tool_input: dict, cwd) -> tuple:
         try:
             path = Path(str(tool_input["scriptPath"])).expanduser()
             texts.append((Path(str(cwd)) / path if cwd else path).read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RuntimeError) as exc:   # RuntimeError: `~name` for a user this machine lacks
             return texts, f"runs a script this gate cannot read ({type(exc).__name__})"
     if tool_input.get("name") is not None or (tool_input and not texts):
         return texts, "runs a script it does not hold, which this gate cannot read (pass it as `script`)"
@@ -1117,6 +1122,8 @@ _NETWORK_PLANTS = (
     ("none_agent_worktree", [], "Agent", {"prompt": "planted", "isolation": LOCAL_ISOLATION}, True),
     ("none_workflow_remote", [], WORKFLOW, {"script": "await agent('planted', {isolation: 'remote'})"}, False),
     ("none_workflow_worktree", [], WORKFLOW, {"script": "await agent('planted', {isolation: 'worktree'})"}, True),
+    # SEL-291 (REVIEW-018 F-05): a script path that cannot be resolved. The gate raised on it, and the CLI let it through.
+    ("none_workflow_unknown_home", [], WORKFLOW, {"scriptPath": "~planted-no-such-user/x.js"}, False),
 )
 NETWORK_PLANTED_SPELLINGS = tuple(p[0] for p in _NETWORK_PLANTS)
 
