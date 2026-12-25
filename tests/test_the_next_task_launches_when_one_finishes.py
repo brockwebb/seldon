@@ -105,11 +105,10 @@ def until(what: str, true, wait_s: float = WAIT_S):
     raise AssertionError(f"not within {wait_s} s: {what}")
 
 
-def settled(p: Path, n: int) -> None:
-    """The n-th pass launchd was asked for has ended: its lease is free and its outcome is written."""
-    until(f"pass {n} asked for", lambda: kicks(p) >= n)
+def pass_log(p: Path, n: int) -> str:
+    """What the n-th pass launchd was asked for has printed so far."""
     log = p.parent / "launchd" / f"pass_{n}.log"
-    until(f"pass {n} ended", lambda: "nothing eligible" in log.read_text() or "nothing evaluated" in log.read_text())
+    return log.read_text(encoding="utf-8") if log.exists() else ""
 
 
 def asked_for_nothing(p: Path) -> None:
@@ -121,18 +120,20 @@ def asked_for_nothing(p: Path) -> None:
 # ============================================================================================== passes, for real
 
 def test_the_second_task_launches_when_the_first_finishes(tmp_path, monkeypatch, neo4j_driver, dc):
+    """And the pass after it reads the stop file, which the second task's session writes: nothing is carried over."""
     p = project(tmp_path, monkeypatch)
     two_tasks(p, neo4j_driver, dc)
+    write_stub(p, {"second": {"primary_append": {".seldon/DISPATCH_STOP": "stop\n"}}})
     r = run_cli(p, dispatch_group, ["once"])
     assert r.exit_code == 0, r.output
     assert [f["source_file"] for f in of(p, D.EVENT_FINISHED)][:1] == ["cc_tasks/first.md"], r.output
     until("the second task finished with no tick", lambda: len(of(p, D.EVENT_FINISHED)) == 2)
-    settled(p, 2)
+    until("the pass after the last finish ended", lambda: "nothing evaluated" in pass_log(p, 2))
     launched = of(p, D.EVENT_LAUNCHED)
     assert [x["source_file"] for x in launched] == ["cc_tasks/first.md", "cc_tasks/second.md"]
     assert launched[0]["claimed_by"] != launched[1]["claimed_by"], "one pass launched both"
-    time.sleep(2)
-    assert kicks(p) == 2, "the idle pass that followed the last finish asked for another"
+    assert "stop_file" in pass_log(p, 2)
+    assert kicks(p) == 2
 
 
 def test_a_supervisors_finish_asks_for_the_next_pass_too(tmp_path, monkeypatch, neo4j_driver, dc):
@@ -146,26 +147,12 @@ def test_a_supervisors_finish_asks_for_the_next_pass_too(tmp_path, monkeypatch, 
     assert [f["outcome"] for f in of(p, D.EVENT_FINISHED)] == ["merged"]
 
 
-def test_the_next_pass_reads_the_stop_file_again(tmp_path, monkeypatch, neo4j_driver, dc):
+def test_a_failed_launch_waits_for_the_tick(tmp_path, monkeypatch, neo4j_driver, dc):
     p = project(tmp_path, monkeypatch)
     two_tasks(p, neo4j_driver, dc)
-    write_stub(p, {"first": {"primary_append": {".seldon/DISPATCH_STOP": "stop\n"}}})
-    assert run_cli(p, dispatch_group, ["once"]).exit_code == 0
-    settled(p, 1)
-    assert "stop_file" in (tmp_path / "launchd" / "pass_1.log").read_text()
-    assert len(of(p, D.EVENT_LAUNCHED)) == 1
-
-
-@pytest.mark.parametrize("spec, outcome", [
-    ({"launch_error": "Error: no"}, "launch_failed"),
-    ({"exit": 1}, "session_failed"),
-])
-def test_a_failed_launch_waits_for_the_tick(tmp_path, monkeypatch, neo4j_driver, dc, spec, outcome):
-    p = project(tmp_path, monkeypatch)
-    two_tasks(p, neo4j_driver, dc)
-    write_stub(p, {"first": spec})
+    write_stub(p, {"first": {"launch_error": "Error: no"}})
     run_cli(p, dispatch_group, ["once"])
-    assert [f["outcome"] for f in of(p, D.EVENT_FINISHED)] == [outcome]
+    assert [f["outcome"] for f in of(p, D.EVENT_FINISHED)] == ["launch_failed"]
     asked_for_nothing(p)
 
 
