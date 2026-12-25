@@ -40,7 +40,7 @@ From 4,867 session logs, 2026-10-10 to 2026-12-25 (`docs/evidence/guard_signals/
 ## Tests
 
 - The new file: 55 failures before the change (`red.txt`), 85 pass now.
-- The 38 other test files that name the gate, the controls or the launch line all pass. One needed a change: a SEL-115 test's stand-in gate admits every Bash call,
+- The 37 other test files that name the gate, the controls or the launch line all pass. One needed a change: a SEL-115 test's stand-in gate admits every Bash call,
   so it now fails the new control as well, and the test reads only its own rows.
 - The serial transcript was re-recorded. It equals the one before it once this task's additions are removed (`transcript_check.py`).
 
