@@ -625,6 +625,11 @@ def _full_gate_age(project_dir, cfg) -> dict:
     return GP.full_gate_age(read_events(project_dir), cfg.get(GP.CONFIG_KEY))
 
 
+def _main_run(project_dir, cfg) -> dict | None:
+    from seldon.commands import dispatch_main_run as MAIN
+    return MAIN.state(project_dir, cfg)
+
+
 def _reach_table_age(project_dir, cfg) -> dict | None:
     """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reach table's recorded commit and its age on main's head,
     for `status`, beside the full gate's; None where the coverage map declares no `record`."""
@@ -1227,6 +1232,8 @@ def dispatch_status(as_json):
                "open_huddles": _open_huddles(project_dir),
                # SEL-062 (AD-034-R38 amended, F-18): the schedule's age is shown when no pass runs to act on it.
                "full_gate": _full_gate_age(project_dir, cfg),
+               # SEL-294 (AD-034-R72): main's whole run, recording or release trial in flight beside the queue.
+               "main_run": _main_run(project_dir, cfg),
                # SEL-208 (AD-034-R38 as amended by ADDENDUM 35): the reach table's recorded commit and age beside it.
                "reach_table": _reach_table_age(project_dir, cfg),
                # SEL-062 (AD-037 erratum 01, F-20): the thresholds this project's alarms run on, defaults included.
@@ -1290,6 +1297,12 @@ def dispatch_status(as_json):
     else:
         click.echo(f"  full gate    : {fg['anchor']} ({fg['outcome']}), {_age(fg['age_s'])} ago, {fg['state']}"
                    f" (due after {_age(fg['full_every_s'])}, overdue after {_age(fg['full_overdue_s'])})")
+    if payload["main_run"] is not None:
+        from seldon.commands import dispatch_main_run as MAIN
+        click.echo(f"  main's run   : {MAIN._line(payload['main_run'])}")
+        if payload["main_run"]["gate"]:
+            click.echo(f"                 {payload['main_run']['gate']['lines']} line(s), last: "
+                       f"{payload['main_run']['gate']['last_line']}")
     if payload["reach_table"] is not None:
         click.echo(_reach_table_line(payload["reach_table"]))
     th = payload["stuck_thresholds"]
@@ -1671,18 +1684,29 @@ def _config_readable_again(project_dir, cfg) -> None:
                f"{', '.join(prior.get('keys') or [])}); the condition is cleared")
 
 
-def _release_trial(project_dir, session_id, cfg, now=None) -> dict | None:
-    """SEL-161 (AD-037-R34): `seldon.commands.release.trial_if_due` for this project's pass, its records in this
+def _trial_tried(project_dir):
+    """Whether this project's store holds a release trial for a slot."""
+    from seldon import release as REL
+    from seldon.core.events import read_events
+    return lambda slot: any(e.get("event_type") == REL.EVENT_RELEASE_TRIAL
+                            and (e.get("payload") or {}).get("slot") == slot for e in read_events(project_dir))
+
+
+def release_trial_due(project_dir, now=None) -> dict | None:
+    """SEL-294 (AD-034-R72): `release.trial_due` for this project, which a pass asks before it starts main's child."""
+    from seldon import release as REL
+    from seldon.commands import release as RC
+    return RC.trial_due(project_dir, home_dir=REL.home(), seldon_checkout=REL.source_checkout(),
+                        now=now or datetime.now(timezone.utc), tried=_trial_tried(project_dir))
+
+
+def _release_trial(project_dir, session_id, cfg, now=None, extra=None) -> dict | None:
+    """SEL-161 (AD-037-R34): `seldon.commands.release.trial_if_due` for main's child (SEL-294), its records in this
     project's store. Returns the trial's record, or None when none ran. Never raises (a bulkhead, as the release step
     is): a trial that cannot start is said on stderr and the next pass asks again."""
     from seldon import release as REL
     from seldon.commands import dispatch_gate as GATE
     from seldon.commands import release as RC
-    from seldon.core.events import read_events
-
-    def tried(slot: str) -> bool:
-        return any(e.get("event_type") == REL.EVENT_RELEASE_TRIAL and (e.get("payload") or {}).get("slot") == slot
-                   for e in read_events(project_dir))
 
     def notify(trial: dict) -> None:
         files = trial.get("failed_files") or []
@@ -1701,7 +1725,8 @@ def _release_trial(project_dir, session_id, cfg, now=None) -> dict | None:
     try:
         out = RC.trial_if_due(project_dir, cfg, home_dir=REL.home(), seldon_checkout=REL.source_checkout(),
                               now=now or datetime.now(timezone.utc),
-                              record=lambda t, p: _emit(project_dir, session_id, t, p), tried=tried, notify=notify)
+                              record=lambda t, p: _emit(project_dir, session_id, t, p),
+                              tried=_trial_tried(project_dir), notify=notify, extra=extra)
     except GATE.ScheduledBusy as exc:
         click.echo(f"release trial: not run: {exc}", err=True)
         return None
@@ -2634,6 +2659,9 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # the `worktree_removed` lines are committed in this pass.
         from seldon.commands import dispatch_worktree as W
         W.sweep(project_dir, session_id)
+        # SEL-294 (AD-034-R72): what main's child left for a pass to commit, or that it died.
+        from seldon.commands import dispatch_main_run as MAIN
+        MAIN.take_in(project_dir, cfg, session_id)
         # DISP-002 (AD-034 ADDENDUM 02): a kept tree that holds nothing is removed with its branch, before the
         # reconcile so its lines are committed in this pass.
         _sweep_stale_kept(project_dir, driver, database, session_id)
@@ -2681,19 +2709,11 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         _verdict_work(project_dir, session_id, cfg, rows, driver, database, dry_run=dry_run)
 
     eligible = [r for r in rows if r["eligible"]]
-    if claim is None and not dry_run and not lane_running:
-        # SEL-055 (AD-034-R38): the full suite runs on main on a schedule, here, under the pass lease with no session in
-        # flight: on an idle pass once it is due, before a launch once it is overdue. A project with no slices has no
-        # schedule (every gate it runs is already full), so this is a no-op for it. SEL-062 (AD-038-R40 amended,
-        # REVIEW-001 F-11): a lane session in flight is a session in flight, as the parallel pass's `not running` says.
-        from seldon.commands import dispatch_gate as GATE
-        if GATE.maybe_run(project_dir, cfg, idle=not eligible, session_id=session_id, driver=driver,
-                          database=database, domain_config=domain_config) is not None:
-            _record_and_push(project_dir, config, cfg)
-        # SEL-161 (AD-037-R34): at a stated time, a pinned consumer runs its own gate on seldon's candidate, under the
-        # same conditions and the same scratch checkout's lock as the scheduled run, and moves only if it passes.
-        if _release_trial(project_dir, session_id, cfg) is not None:
-            _record_and_push(project_dir, config, cfg)
+    if claim is None and not dry_run:
+        # SEL-294 (AD-034-R72): the whole suite on main (R38) and a release trial (AD-037-R34), when due, in a child
+        # this pass does not wait for, whatever session is in flight.
+        from seldon.commands import dispatch_main_run as MAIN
+        MAIN.maybe_start(project_dir, cfg, idle=not eligible)
     if claim is None and not dry_run:
         # SEL-058 (AD-033-R15): an imported register's new records reach this project's graph on the pass.
         from seldon.commands import dispatch_worktree as W
@@ -4771,6 +4791,7 @@ def lease_show():
 # The worktree supervisor (`seldon dispatch supervise`, SEL-004) registers itself on
 # `dispatch_group` when its module is imported; imported last because it imports this module.
 from seldon.commands import dispatch_worktree as _dispatch_worktree  # noqa: E402,F401
+from seldon.commands import dispatch_main_run as _dispatch_main_run  # noqa: E402,F401
 # The stations' commands (QC-002, AD-037-R6), so that the group holds them whenever this module is loaded.
 from seldon.commands import dispatch_stations as _dispatch_stations  # noqa: E402,F401
 

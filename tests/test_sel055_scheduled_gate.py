@@ -358,8 +358,10 @@ def test_an_idle_pass_runs_the_scheduled_gate_and_a_red_one_opens_an_issue(tmp_p
     assert [r["g"] for r in rows].count(runs[0]["event_id"]) == 1, rows
     committed = subprocess.run(["git", "status", "--porcelain", "seldon_events.jsonl"], cwd=p, capture_output=True,
                                text=True).stdout.strip()
-    assert committed == "", "the pass committed the record"
+    # SEL-294 (AD-034-R72): "it never waits for it", so the pass that started the run does not commit its record.
+    assert committed != "", "the run's record is written after the pass went on"
     _once(p)
+    assert git(p, "status", "--porcelain", "seldon_events.jsonl").stdout.strip() == "", "the next pass commits it"
     assert len([e for e in read_events(p) if e["event_type"] == GP.EVENT_GATE_RUN]) == 1, \
         "not due again on the next pass: the red run is the anchor"
 

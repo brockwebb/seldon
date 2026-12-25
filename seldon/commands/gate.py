@@ -209,6 +209,7 @@ def main_command():
     (call site `scheduled`). The dispatcher's pass runs the same thing when it is due. A red run opens the closure of
     R39 (notify, an Issue); a pass after a red run lifts it. Exit 0 on a pass, 1 on a red or timed-out gate."""
     from seldon.commands import dispatch_gate as GATE
+    from seldon.commands import dispatch_main_run as MAIN
 
     primary = WT.anchor(Path.cwd().resolve())
     config = load_project_config()
@@ -226,8 +227,11 @@ def main_command():
         click.echo(f"gate main: the graph is not open ({type(exc).__name__}: {exc}); a red run opens no Issue",
                    err=True)
     try:
-        out = GATE.run_scheduled(primary, cfg, "requested: seldon gate main", driver=driver, database=database,
-                                 domain_config=domain_config, actor=resolve_cli_actor())
+        # SEL-294 (AD-034-R72): one whole run at a time on the machine, this one too.
+        with MAIN.machine_slot(primary) as waited:
+            out = GATE.run_scheduled(primary, cfg, "requested: seldon gate main", driver=driver, database=database,
+                                     domain_config=domain_config, actor=resolve_cli_actor(),
+                                     extra={"slot_wait_s": waited})
     except (GATE.ScheduledBusy, GP.GateConfigError) as exc:
         raise click.ClickException(str(exc)) from exc
     finally:

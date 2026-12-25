@@ -19,6 +19,17 @@ full_paths: [pyproject.toml, uv.lock, poetry.lock, Pipfile, Pipfile.lock, "requi
 full_every_s: 86400
 # NO MEASURED BASIS: two cadences, so a queue that is never empty still gets one whole run on main every two days.
 full_overdue_s: 172800
+# How long after main's last run started a landing whose gate named what it could not judge brings the next one (SEL-294,
+# AD-034 ADDENDUM 53). Two a day at most for that cause. In the replay of 2026-12-17 to 12-24 it takes the machine's slot
+# from 0.91 to 0.70 of the week and the median wait from 3.2 h to 0.5 h (docs/evidence/mains_run_beside_the_queue/).
+owed_every_s: 43200
+# What the run on main, its recording and a release trial add to their scheduling priority. 10 is what POSIX `nice` adds
+# when no number is given.
+main_nice: 10
+# Those three run under this many times the project's own limits, which then protect only against a hang. A whole gate
+# took 2.0 to 2.3 times as long on a busy machine as on a quiet one (docs/evidence/mains_run_beside_the_queue/load.txt),
+# and low priority costs something more.
+main_limit_factor: 3
 # Where that run checks out main's head: under the ignored `.seldon/`, made fresh for each run and removed after it.
 scheduled_worktree: .seldon/gate_main
 # No time warning until a project states its threshold (R36).

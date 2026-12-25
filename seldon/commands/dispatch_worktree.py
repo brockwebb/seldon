@@ -316,6 +316,9 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     done = None
     if inplace_claim is None and not dry_run:
         sweep(project_dir, session_id)
+        # SEL-294 (AD-034-R72): the serial pass's step, at the same point.
+        from seldon.commands import dispatch_main_run as MAIN
+        MAIN.take_in(project_dir, cfg, session_id)
         S._sweep_stale_kept(project_dir, driver, database, session_id)
         # AD-038-R2: the serial pass's automatic redrive, at the same point. SEL-155 found the parallel pass ran none
         # (since FRICTION-001 only `_pass` called it), so in a project above one lane, seldon since SEL-181, no stop
@@ -364,13 +367,11 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         S._verdict_work(project_dir, session_id, cfg, rows, driver, database, dry_run=dry_run)
 
     ready = [r for r in rows if r["eligible"]]
+    if inplace_claim is None and not dry_run:
+        # SEL-294 (AD-034-R72): main's whole run and a release trial, in a child, as the serial pass starts it.
+        from seldon.commands import dispatch_main_run as MAIN
+        MAIN.maybe_start(project_dir, cfg, idle=not ready)
     if inplace_claim is None and not running and not dry_run:
-        # SEL-055 (AD-034-R38): the scheduled full gate on main, as the serial pass runs it, only with no session in
-        # flight (a worktree session's merge would otherwise race the closure it opens).
-        from seldon.commands import dispatch_gate as GATE
-        if GATE.maybe_run(project_dir, cfg, idle=not ready, session_id=session_id, driver=driver, database=database,
-                          domain_config=domain_config) is not None:
-            S._record_and_push(project_dir, config, cfg)
         # SEL-058 (AD-033-R15): an imported register's new records reach this project's graph on the pass.
         if project_imports(project_dir, config, cfg, driver=driver, database=database, domain_config=domain_config,
                            session_id=session_id) is not None:

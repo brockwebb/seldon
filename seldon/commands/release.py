@@ -342,18 +342,9 @@ def _registered_name(seldon_checkout, repo: Path) -> str:
     return repo.name
 
 
-def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: datetime, record, tried, notify,
-                 smoke_fn=smoke, gate_fn=None) -> dict | None:
-    """SEL-161 (AD-037-R34), a consumer's pass's step: at the first pass at or after a stated time, a pinned consumer
-    whose release is not `current` runs `current` (the candidate) in its own repository, `dispatch status` and then
-    its declared gate in a scratch checkout of its main, under the candidate. A pass moves its link to the candidate;
-    a failure leaves it where it is, writes one `release_trial` naming the failed test files and the seldon commits
-    in the candidate, and notifies once. One trial per slot (`tried(slot)` reads this repository's records).
-
-    None when there is nothing to do: no link (seldon itself, or a follower), already on `current`, or this slot
-    already tried. A scratch checkout another run holds (`ScheduledBusy`) is raised and nothing is recorded, so the
-    next pass tries again; any other failure is recorded as outcome `error` for the slot, and notified."""
-    from seldon.commands import dispatch_gate as GATE
+def trial_due(project_dir, *, home_dir, seldon_checkout, now: datetime, tried) -> dict | None:
+    """The release trial due in this repository now, `{slot, name, candidate, pinned}`, or None (`trial_if_due` says
+    when). SEL-294 (AD-034-R72): a pass asks this before it starts main's child, and the child asks it again."""
     project_dir, home_dir = Path(project_dir).resolve(), Path(home_dir)
     pinned = REL.readable_consumer_release(home_dir, project_dir)     # a broken link runs `current` already (SEL-273)
     if pinned is None:
@@ -370,7 +361,28 @@ def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: date
                    f"{pinned.name[:12]} until a newer release or `seldon release promote {cand.name[:12]} --repository "
                    f"{name}`", err=True)
         return None
-    out = {"slot": at, "repository": name, "candidate": cand.name, "from": pinned.name,
+    return {"slot": at, "name": name, "candidate": cand, "pinned": pinned}
+
+
+def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: datetime, record, tried, notify,
+                 smoke_fn=smoke, gate_fn=None, extra: dict | None = None) -> dict | None:
+    """SEL-161 (AD-037-R34), a consumer's pass's step: at the first pass at or after a stated time, a pinned consumer
+    whose release is not `current` runs `current` (the candidate) in its own repository, `dispatch status` and then
+    its declared gate in a scratch checkout of its main, under the candidate. A pass moves its link to the candidate;
+    a failure leaves it where it is, writes one `release_trial` naming the failed test files and the seldon commits
+    in the candidate, and notifies once. One trial per slot (`tried(slot)` reads this repository's records).
+
+    None when there is nothing to do: no link (seldon itself, or a follower), already on `current`, or this slot
+    already tried. A scratch checkout another run holds (`ScheduledBusy`) is raised and nothing is recorded, so the
+    next pass tries again; any other failure is recorded as outcome `error` for the slot, and notified. `extra` is
+    added to the record (SEL-294: `slot_wait_s`)."""
+    from seldon.commands import dispatch_gate as GATE
+    project_dir, home_dir = Path(project_dir).resolve(), Path(home_dir)
+    due = trial_due(project_dir, home_dir=home_dir, seldon_checkout=seldon_checkout, now=now, tried=tried)
+    if due is None:
+        return None
+    at, name, cand, pinned = due["slot"], due["name"], due["candidate"], due["pinned"]
+    out = {**(extra or {}), "slot": at, "repository": name, "candidate": cand.name, "from": pinned.name,
            "commits": seldon_commits(seldon_checkout, pinned.name, cand.name)}
     started = time.monotonic()
     try:
@@ -497,6 +509,12 @@ def _leases(repo: Path) -> list:
     body = D.read_lease(lease_file)
     if body.get("holder") and D.flock_held(lease_file):
         out.append({"lease": "pass", "task": body.get("task"), "release": body.get("release")})
+    # SEL-294 (AD-034-R72): main's child runs the release of the pass that started it, for as long as it lives.
+    from seldon.commands.dispatch_gate import main_run_path
+    path = main_run_path(repo, cfg)
+    body = D.read_lease(path)
+    if D.worktree_holder_alive(path, body):
+        out.append({"lease": "main_run", "task": None, "release": body.get("release")})
     lease_dir = D.config_path(repo, cfg.get("lease_dir", ".seldon/leases"))
     for path in sorted(lease_dir.glob("*.lock")) if lease_dir.is_dir() else []:
         body = D.read_lease(path)

@@ -121,6 +121,30 @@ def _isolated_models_home(monkeypatch, _fixture_models_home):
     monkeypatch.setenv("SELDON_MODELS_HOME", str(_fixture_models_home))
 
 
+# ── Main's child stays in the test's process (SEL-294) ─────────────────────────
+
+@pytest.fixture(autouse=True)
+def _mains_child_is_inline(monkeypatch):
+    """A pass a test drives leaves no process behind: where it would start main's detached child
+    (`dispatch_main_run._spawn`), the child's work is done before the pass goes on. Yields the real `_spawn`, for the
+    tests that want the process."""
+    from pathlib import Path
+
+    from seldon.commands import dispatch as S
+    from seldon.commands import dispatch_main_run as MAIN
+
+    def inline(project_dir, cfg, path, idle):
+        _dir, _config, driver, database, domain_config, session_id = S._open_project()
+        try:
+            MAIN.run_child(Path(project_dir), lambda: cfg, idle=idle, session_id=session_id, driver=driver,
+                           database=database, domain_config=domain_config)
+        finally:
+            driver.close()
+    real = MAIN._spawn
+    monkeypatch.setattr(MAIN, "_spawn", inline)
+    return real
+
+
 # ── Scratch isolation (SEL-283) ───────────────────────────────────────────────
 
 _scratch_homes = itertools.count()

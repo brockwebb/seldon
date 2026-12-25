@@ -24,6 +24,7 @@ import yaml
 from seldon.commands import dispatch as dispatch_cmd
 from seldon.commands import dispatch_gate as GATE
 from seldon.commands import dispatch_lane as LANE
+from seldon.commands import dispatch_main_run as MAIN
 from seldon.commands import dispatch_worktree as W
 from seldon.core import dispatch as D
 from seldon.core import events as EV
@@ -167,23 +168,22 @@ def test_part_b_a_lane_task_still_runs_beside_an_exclusive_build():
     assert plan["launch"] == ["b"], "a lane task holds only its writes"
 
 
-# ============================================================================ F-11: no scheduled gate beside a lane
+# ============================================================================ F-11, ended by SEL-294: beside a lane too
+#
+# AD-034 ADDENDUM 53, Amendment 53.1 of R38: "The run on main no longer needs a pass with no session in flight."
 
 @pytest.mark.usefixtures("clean_test_db")
-def test_part_b_no_scheduled_gate_starts_while_a_lane_session_is_in_flight(project, neo4j_driver, domain_config,
-                                                                          monkeypatch):
+def test_part_b_the_schedule_is_asked_while_a_lane_session_is_in_flight(project, neo4j_driver, domain_config,
+                                                                        monkeypatch):
     _set_dispatch(project, coordination_lane=dict(LANE_CFG))
     calls = []
-    monkeypatch.setattr(GATE, "maybe_run", lambda *a, **k: calls.append(k) or None)
+    monkeypatch.setattr(MAIN, "maybe_start", lambda *a, **k: calls.append(k))
     running = [{"artifact_id": "lane-1", "task_id": "lane-1", "name": "OODA-9", "source_file": "cc_tasks/OODA-9.md",
                 "lane": True}]
     monkeypatch.setattr(LANE, "split_claims", lambda project_dir, cfg, claims: (list(running), []))
     monkeypatch.setattr(W, "_reap_stale", lambda *a, **k: a[-1])
     assert _run(project, ["once"]).exit_code == 0
-    assert calls == [], "a lane session is in flight: no scheduled run"
-    running.clear()
-    assert _run(project, ["once"]).exit_code == 0
-    assert len(calls) == 1, "the control: with nothing in flight the pass asks the schedule"
+    assert calls == [{"idle": True}], "a lane session is in flight, and main's run is asked for all the same"
 
 
 # ============================================================================ F-12: maybe_run never raises

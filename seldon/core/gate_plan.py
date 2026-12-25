@@ -242,10 +242,15 @@ def load_gate_config(block, gate_command: str | None, record_full: bool = False)
     tc = out["test_command"]
     if tc is not None and (not isinstance(tc, str) or "{tests}" not in tc):
         raise GateConfigError(f"dispatch.gate.test_command must be a shell command containing `{{tests}}`, got {tc!r}")
-    for key in ("full_every_s", "full_overdue_s"):
+    for key in ("full_every_s", "full_overdue_s", "owed_every_s"):
         v = out[key]
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
             raise GateConfigError(f"dispatch.gate.{key} must be a positive number of seconds, got {v!r}")
+    nice, factor = out["main_nice"], out["main_limit_factor"]
+    if isinstance(nice, bool) or not isinstance(nice, int) or not 0 <= nice <= 20:
+        raise GateConfigError(f"dispatch.gate.main_nice must be an integer from 0 to 20, got {nice!r}")
+    if isinstance(factor, bool) or not isinstance(factor, (int, float)) or factor < 1:
+        raise GateConfigError(f"dispatch.gate.main_limit_factor must be a number of at least 1, got {factor!r}")
     sw = out["scheduled_worktree"]
     if not isinstance(sw, str) or not sw.strip():
         raise GateConfigError(f"dispatch.gate.scheduled_worktree must be a non-empty repository-relative path, got {sw!r}")
@@ -465,10 +470,39 @@ def main_red(events: list) -> dict | None:
     return red
 
 
+#: SEL-294 (AD-034-R72): on a scheduled run's record, the event ids of the finishes, recorded before it, whose merge
+#: commit the tested commit does not hold: those that landed while the run was on. A record without the key was made
+#: when nothing could land during a run.
+LANDED_DURING = "landed_during"
+
+
+def landed_during(scheduled: dict) -> set:
+    """The finishes recorded before `scheduled` (a scheduled run's event) that its commit did not hold."""
+    return set((scheduled.get("payload") or {}).get(LANDED_DURING) or [])
+
+
+def landings_not_held(events: list, since: datetime, held) -> list:
+    """SEL-294: what a scheduled run about to be recorded writes under `LANDED_DURING`: the finishes recorded at or after
+    `since` (the moment before main's head was read) whose merge commit the tested commit does not hold. `held(commit)`
+    asks git. One recorded before `since` had moved main already. A finish that names no merge commit is taken as not
+    held: the cost is one more run."""
+    out = []
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") == _EVENT_FINISHED and finish_landed(p) and (_ts(e) or since) >= since:
+            sha = (p.get("merge") or {}).get("commit")
+            if e.get("event_id") and not (sha and held(sha)):
+                out.append(e["event_id"])
+    return out
+
+
 def merged_after(events: list, event: dict) -> bool:
     """Whether any task's branch landed on main after `event` (R39: after a merge under closure the schedule is due at
-    once). SEL-141 (AD-034 ADDENDUM 29): a landing is any finish `stations.finish_landed` admits, since a
+    once), or while it was on (SEL-294, Amendment 53.2: the run's record names those). SEL-141 (AD-034 ADDENDUM 29): a
+    landing is any finish `stations.finish_landed` admits, since a
     `return_unfiled` or `parts_not_in_merge` finish moved main as a `merged` one does."""
+    if landed_during(event):
+        return True
     seen = False
     for e in events:
         if e is event or (event.get("event_id") and e.get("event_id") == event.get("event_id")):
@@ -482,7 +516,8 @@ def merged_after(events: list, event: dict) -> bool:
 def owed_landings(events: list) -> list:
     """SEL-293 (AD-034-R38 as amended by Amendment 51.3): the changes that landed on main on a gate that named what it
     could not judge (`owed`) and that no scheduled run has covered, oldest first: `{at, task_id, owed}`. A scheduled run
-    covers every change that landed before it started, whatever its outcome (a red one is R39's)."""
+    covers every change that landed before it started, whatever its outcome (a red one is R39's). SEL-294 (Amendment
+    53.1): its record names the landings its commit did not hold; without that key, those after its gate started."""
     gates, out = {}, []
     for e in events:
         p = e.get("payload") or {}
@@ -490,6 +525,9 @@ def owed_landings(events: list) -> list:
             if p.get("owed"):
                 gates[e.get("event_id")] = p["owed"]
             if _scheduled(e):
+                if LANDED_DURING in p:
+                    out = [x for x in out if x["finish"] in landed_during(e)]
+                    continue
                 began = _ts({"timestamp": p.get("started_at")}) or _ts(e)
                 out = [x for x in out if began is None or x["at"] >= began]
         elif e.get("event_type") == _EVENT_FINISHED and finish_landed(p):
@@ -497,7 +535,7 @@ def owed_landings(events: list) -> list:
             owed = gates.get(ev.get("event_id") or (ev.get("gate") or {}).get("gate_run"))
             at = _ts(e)
             if owed and at is not None:
-                out.append({"at": at, "task_id": p.get("task_id"), "owed": owed})
+                out.append({"at": at, "task_id": p.get("task_id"), "owed": owed, "finish": e.get("event_id")})
     return out
 
 
@@ -510,12 +548,14 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
     `full_every_s` has passed since the anchor, or when no full gate is recorded at all; due on any pass once
     `full_overdue_s` has passed. SEL-293 (Amendment 51.3): also due where a change landed on a gate with `owed` causes
     and no scheduled run has started since (`owed_landings`), on an idle pass, or on any pass once the oldest such
-    landing is older than `full_every_s`. Also due when main is red and a task's branch
+    landing is older than `full_every_s`; on the idle pass only once `owed_every_s` has passed since the last scheduled
+    run started (SEL-294, Amendment 53.1), so a landing does not start a run each time. Also due when main is red and a
+    task's branch
     landed on main after the red run (R39; landed is `stations.finish_landed`, SEL-141). The reason code stays `main_red_merged`, the word records already hold.
 
     SEL-208 (AD-034-R38 as amended by ADDENDUM 35): this anchor is moved by a task's whole-suite gate, which re-records
     nothing, so where the coverage map declares `record` the run is ALSO due by the table's age (`table_age_due`);
-    `dispatch_gate.maybe_run` asks both."""
+    `main_due` asks both."""
     if not declared(gcfg):
         return None
     now = now or datetime.now(timezone.utc)
@@ -524,7 +564,10 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
         return (f"main_red_merged: a task's branch landed on main after the red scheduled run "
                 f"{str(red.get('event_id'))[:8]} ({red.get('timestamp')})")
     owed = owed_landings(events)
-    if owed and (idle or (now - owed[0]["at"]).total_seconds() > gcfg["full_every_s"]):
+    last = last_scheduled(events) or {}
+    began = _ts({"timestamp": (last.get("payload") or {}).get("started_at")}) or _ts(last)
+    spaced = began is None or (now - began).total_seconds() > gcfg["owed_every_s"]
+    if owed and ((idle and spaced) or (now - owed[0]["at"]).total_seconds() > gcfg["full_every_s"]):
         return (f"owed: {len(owed)} change(s) landed on a gate that named what it could not judge, the first "
                 f"{str(owed[0]['task_id'])[:8]} ({owed[0]['owed'][0]})")
     stamps = [x for x in (_ts(last_scheduled(events) or {}), _ts(last_full_pass(events) or {})) if x is not None]
@@ -539,6 +582,13 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
         return (f"due: the newest full gate was at {anchor.isoformat()}, {age:.0f} s ago, past "
                 f"full_every_s {gcfg['full_every_s']:g}")
     return None
+
+
+def main_due(project_dir: Path, events: list, gcfg: dict, branch: str, *, idle: bool) -> str | None:
+    """Why main's run is due, by R38's two questions: the newest full gate and the landings (`scheduled_due`), and the
+    reach table's age (`table_age_due`)."""
+    return (scheduled_due(events, gcfg, idle=idle)
+            or table_age_due(events, gcfg, reach_age(project_dir, gcfg, branch)))
 
 
 # ================================================= SEL-163: a red shared with main is main's, and R42 re-gates by code
@@ -1014,7 +1064,7 @@ def _scheduled_recently(events: list, gcfg: dict, now: datetime) -> bool:
 def table_age_due(events: list, gcfg: dict | None, reach: dict | None, *,
                   now: datetime | None = None) -> str | None:
     """SEL-208 (AD-034-R38 as amended by ADDENDUM 35): why the scheduled run is due by the reach table's age, or None.
-    Past `full_every_s` it is due on a pass with no session in flight, whether or not a task is eligible (the run
+    Past `full_every_s` it is due on any pass, whether or not a task is eligible (the run
     re-records the table a day before the planner calls it stale); past `max_age_s` likewise. Never while a scheduled run of any outcome is newer than `full_every_s`."""
     if reach is None or not declared(gcfg):
         return None

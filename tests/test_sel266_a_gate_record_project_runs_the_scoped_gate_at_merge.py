@@ -303,7 +303,11 @@ def test_the_scheduled_run_is_due_for_a_scheduled_record_project_and_not_for_one
 
 
 def test_a_ledger_main_moved_during_the_run_is_not_overwritten(tmp_path, monkeypatch):
+    # SEL-294 (AD-034 ADDENDUM 53, Amendment 53.1): where "main's ledger has grown meanwhile, they are appended after what
+    # is there; if it changed in any other way" nothing is committed. So the ledger here holds a line that main replaces.
     repo = make_repo(tmp_path)
+    (repo / LEDGER).write_text('{"payload": {"commit": "old", "passed": true}}\n', encoding="utf-8")
+    git(repo, "commit", "-qam", "an old line")
     real = GRec.run
 
     def run_and_move_main(wt, d, **kw):

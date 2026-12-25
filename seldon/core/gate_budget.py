@@ -450,7 +450,12 @@ def _landed(payload: dict | None) -> bool:
 def escapes(events: list, scheduled: dict) -> list:
     """Part B step 3: the `gate_budget_escape` payloads for `scheduled` (a scheduled run's `gate_run` event, already in
     `events`): one per test file it failed that a budgeted gate of a change left out, where that change landed on main
-    after its gate and the gate ran after the newest green scheduled run before `scheduled`. Empty for a green run.
+    after its gate. The changes charged are those `scheduled`'s commit held and the newest green scheduled run's before it
+    did not. Empty for a green run.
+
+    SEL-294 (AD-034-R58 as amended by Amendment 53.3): changes land while a scheduled run is on, so which commit held a
+    change is read from the runs' `landed_during`, not from the order of the records. Before, the red run charged a
+    change that landed during it, and one that landed during the green run was never charged.
 
     SEL-274 (REVIEW-016 F-17): a file is not charged to a change whose later gate, before the landing, ran it (a full
     gate, or a scoped one that lists it, with `ran_tests`): what that gate saw is what the change merged on."""
@@ -460,18 +465,22 @@ def escapes(events: list, scheduled: dict) -> list:
         return []
     idx = next((i for i, e in enumerate(events) if e is scheduled or
                 (scheduled.get("event_id") and e.get("event_id") == scheduled.get("event_id"))), len(events))
-    before = events[:idx]
-    start = 0
-    for i, e in enumerate(before):
+    from seldon.core.gate_plan import landed_during
+    window = [e for e in events[:idx] if e.get("event_type") in (_EVENT_GATE_RUN, _EVENT_FINISHED)]
+    start, held_out = 0, set()          # the newest green run's place, and the landings before it that it did not hold
+    for i, e in enumerate(window):
         p = e.get("payload") or {}
         if e.get("event_type") == _EVENT_GATE_RUN and p.get("call_site") == _SCHEDULED and p.get("outcome") == _PASS:
-            start = i + 1
-    window = before[start:]
+            start, held_out = i + 1, landed_during(e)
+    not_here = landed_during(scheduled)
     landed_after: dict = {}
+    charged = set()
     for i, e in enumerate(window):
         p = e.get("payload") or {}
         if e.get("event_type") == _EVENT_FINISHED and _landed(p):
             landed_after.setdefault(p.get("branch"), []).append(i)
+            if (i >= start or e.get("event_id") in held_out) and e.get("event_id") not in not_here:
+                charged.add(i)
     out, seen = [], set()
     for i, e in enumerate(window):
         p = e.get("payload") or {}
@@ -484,7 +493,7 @@ def escapes(events: list, scheduled: dict) -> list:
         if not isinstance(b, dict) or not (b.get("left_out") or owed):
             continue
         landing = next((j for j in landed_after.get(p.get("branch"), []) if j > i), None)
-        if landing is None:
+        if landing not in charged:
             continue
         later = [r.get("payload") or {} for r in window[i + 1:landing] if r.get("event_type") == _EVENT_GATE_RUN]
         later = [r for r in later if r.get("branch") == p.get("branch") and r.get("call_site") in CHANGE_CALL_SITES

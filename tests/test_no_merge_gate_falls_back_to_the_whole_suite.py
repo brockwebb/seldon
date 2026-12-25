@@ -339,8 +339,10 @@ def _owing(at: datetime, eid: str, owed=("no_slices",), **kw) -> dict:
 
 
 def test_a_landing_with_owed_causes_brings_mains_run_forward_once():
+    # SEL-294, AD-034 ADDENDUM 53, Amendment 53.1: due "for a landing with `owed` causes once `owed_every_s` (12 hours by
+    # default) has passed since the last run started". The last run here is 13 hours old; it was 5.
     cfg, h = config(), timedelta(hours=1)
-    ev = [gate_event(NOW - 5 * h, "s0"), _owing(NOW - 4 * h, "g1"), _landed(NOW - 4 * h, "g1"),
+    ev = [gate_event(NOW - 13 * h, "s0"), _owing(NOW - 4 * h, "g1"), _landed(NOW - 4 * h, "g1"),
           _owing(NOW - 3 * h, "g2"), _landed(NOW - 3 * h, "g2", "t2")]
     why = GP.scheduled_due(ev, cfg, idle=True, now=NOW)
     assert why and why.startswith("owed: 2 change(s)") and "no_slices" in why

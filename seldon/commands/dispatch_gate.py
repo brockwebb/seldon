@@ -1,8 +1,8 @@
 """SEL-055 (AD-034 ADDENDUM 13, R38, R39): the full suite runs on main on a schedule, and its red closes the merges that
 can change a test.
 
-`maybe_run` is called by the dispatcher's pass (`seldon.commands.dispatch._pass`) under the pass lease with no session in
-flight. It asks `gate_plan.scheduled_due` whether the scheduled run is due (on an idle pass after `full_every_s`, on any
+`maybe_run` is called by main's own child (`seldon.commands.dispatch_main_run`, which a pass starts and does not wait
+for, SEL-294, AD-034-R72). It asks `gate_plan.scheduled_due` whether the scheduled run is due (on an idle pass after `full_every_s`, on any
 pass after `full_overdue_s`, or at once after a merge under a red main) and, if so, runs `run_scheduled`. `seldon gate
 main` runs `run_scheduled` by hand.
 
@@ -21,7 +21,7 @@ stays `gate_command`, which R39 and R41 read) and commits it on main as its own 
 `gate_reach_recorded` record.
 
 SEL-208 (AD-034-R38 as amended by AD-034 ADDENDUM 35): where `record` is declared, the run is ALSO due by the reach
-table's age on main's head (`gate_plan.table_age_due`), on a pass with no session in flight whether or not a task is
+table's age on main's head (`gate_plan.table_age_due`), on any pass whether or not a task is
 eligible. A task's whole-suite gate moves R38's anchor and re-records nothing, so before
 this the run never came due in the table's life (DIAG-008). The hold on launches it set beside this ended with AD-034
 ADDENDUM 51 (SEL-293): a stale table makes no plan full. Since then the run is also due when a change landed on a gate
@@ -37,6 +37,11 @@ scheduled`, `gate_record_rule.full_tier`), the run's full gate is that record co
 (`run_record`): its line is committed on main as its own record commit, as SEL-175 commits the reach table, and the
 `gate_run` outcome R39 reads is the line's pass field (`gate_record_rule.scheduled_reading`), with the record named on
 the `gate_run` under `gate_record`.
+
+SEL-294 (AD-034 ADDENDUM 53): changes land while this run is on. Its record names those its commit did not hold
+(`landed_during`), and it is written when the gate ends, before the recording. Run by the child, nothing is written to
+the primary's tree: the reach table and the ledger's lines are left in `pending` for the next pass, which commits them
+under the pass lease (`dispatch_main_run.take_in`).
 """
 from __future__ import annotations
 
@@ -44,6 +49,7 @@ import fcntl
 import shutil
 import sys
 from contextlib import contextmanager, nullcontext
+from datetime import datetime, timezone
 from pathlib import Path
 
 import click
@@ -53,7 +59,7 @@ from seldon.core import gate_plan as GP
 from seldon.core import gate_record as GRec
 from seldon.core import gate_record_rule as RR
 from seldon.core import worktree as WT
-from seldon.core.events import read_events
+from seldon.core.events import read_events, store_lock, store_path
 
 ACTOR = "dispatcher"
 #: The notification outcomes R39 adds to `dispatch.notify`'s `SELDON_NOTIFY_OUTCOME`.
@@ -81,6 +87,47 @@ CALL_SITE_REACH_RECORD = "reach_record"
 #: The recorder's own progress log in its scratch directory (`gate_reach.record`), which `seldon dispatch status` and a
 #: consumer's refusal read for the recording's progress (AD-037-R20).
 REACH_PROGRESS_LOG = "progress.log"
+
+
+#: SEL-294 (AD-034-R72): one record per ledger line the child's run left for a pass to commit: whether it was, and if
+#: not, why. A run by hand commits its own and says so on its `gate_run`.
+EVENT_LEDGER_RECORDED = "gate_ledger_recorded"
+#: What a `gate_run`'s `gate_record.reason` says while its line waits for the pass.
+LEDGER_PENDING = "pending: the project's next pass commits the line (AD-034-R72)"
+
+
+def main_run_path(project_dir: Path, cfg: dict) -> Path:
+    """SEL-294: the lock main's child holds for its whole life, beside the pass lease."""
+    return D.config_path(project_dir, cfg["lease_file"]).with_name("main_run.lock")
+
+
+def mark_main_run(project_dir: Path, cfg: dict, **run) -> None:
+    """Record on that lock what the child is doing (`phase`, `commit`, `gate`), for `seldon dispatch status`. A process
+    that does not hold it (a run by hand, a pass) changes nothing."""
+    import os
+    if not cfg.get("lease_file"):
+        return
+    path = main_run_path(project_dir, cfg)
+    body = D.read_lease(path)
+    if body.get("holder") and body.get("pid") == os.getpid():
+        D._rewrite_lease(path, {**body, "run": {**run, "since": _iso_now()}})
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+@contextmanager
+def _phase(project_dir: Path, cfg: dict, call_site: str, log: Path, commit: str):
+    """One gate, recording or trial: marked on the pass lease when this process holds it (AD-037-R17) and on
+    `main_run.lock` when it holds that (AD-034-R72)."""
+    from seldon.commands import dispatch_worktree as W
+    log = Path(log)
+    mark_main_run(project_dir, cfg, phase=call_site, commit=commit,
+                  gate={"call_site": call_site, "log": str(log), "started_at": _iso_now(),
+                        "offset": log.stat().st_size if log.is_file() else 0})
+    with W._gate_phase(project_dir, cfg, call_site, log, None):
+        yield
 
 
 def _append(project_dir: Path, ev: dict) -> None:
@@ -126,7 +173,7 @@ def candidates_text(rows: list) -> str:
 
 
 def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phase=None,
-                 interpreter: str | None = None) -> dict | None:
+                 interpreter: str | None = None, pending: dict | None = None) -> dict | None:
     """SEL-175 (AD-034 ADDENDUM 33): after a passing scheduled gate, re-record the reach table in the same checkout of
     main's head and commit it on the primary as its own record commit. None when the project's coverage map declares
     no `record`. Otherwise `{outcome, commit, table, ...}`: `current` when the table on the checkout already records
@@ -144,14 +191,19 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
 
     SEL-267 (filing 38940c97): `interpreter` is the project's declared `dispatch.stations.interpreter`; the recorder runs
     each unit under it, as `run_record` runs the record command, and a recording whose interpreter cannot import
-    coverage.py is `not_recorded` with a reason naming `gate_reach.NO_COVERAGE`, so no short table is committed."""
+    coverage.py is `not_recorded` with a reason naming `gate_reach.NO_COVERAGE`, so no short table is committed.
+
+    SEL-294 (AD-034-R72): with `pending` (the child's), a built table is not committed here: `pending["table"]` names it
+    for the pass (`commit_table`)."""
     from seldon.core import gate_reach as GR
     phase = phase or (lambda log: nullcontext())
 
     cmap = gcfg.get("coverage_map")
     if not cmap or "record" not in cmap:
         return None
-    rcfg = cmap["record"]
+    # SEL-294: the limits protect against a hang only, since the recording runs beside the queue at low priority.
+    factor = gcfg["main_limit_factor"]
+    rcfg = {**cmap["record"], **{k: cmap["record"][k] * factor for k in ("unit_timeout_s", "wall_ceiling_s")}}
     out = {"commit": main_sha, "table": cmap["table"], "outcome": REACH_NOT_RECORDED,
            "interpreter": interpreter or sys.executable}
     current = wt / cmap["table"]
@@ -211,9 +263,6 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
     out["carried_pairs"] = table.carried_pairs
     if table.carry and table.carry.get("reason"):
         out["carry_reason"] = table.carry["reason"]   # a previous table was there but nothing could be compared
-    dest = Path(project_dir) / cmap["table"]
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(built, dest)
     message = (f"record: reach table re-recorded on {main_sha[:12]} by the scheduled run, {len(table.units)} test "
                f"files (AD-034-R38, AD-034 ADDENDUM 33)")
     if table.carried_pairs:
@@ -221,25 +270,43 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
                     f"ADDENDUM 43)")
     if table.refused_rows:
         message += f"; {len(table.refused_rows)} test file(s) left out, their rows refused (AD-034 ADDENDUM 50)"
-    done = D.commit_paths(project_dir, [cmap["table"]], message)
-    out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "refused_rows": table.refused_rows,
-                "committed": bool(done.get("committed")),
-                "table_commit": WT.rev(project_dir, "HEAD") if done.get("committed") else None})
-    if not done.get("committed"):
-        out["reason"] = f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"
-        # The primary is left as it was: an uncommitted table is c7 dirt that would hold every launch.
-        if WT.git(project_dir, "ls-files", "--error-unmatch", "--", cmap["table"]).returncode == 0:
-            WT.git(project_dir, "checkout", "--", cmap["table"])
-        else:
-            dest.unlink(missing_ok=True)
+    out.update({"outcome": REACH_RECORDED, "rows": len(table.by_func), "refused_rows": table.refused_rows})
+    if pending is not None:
+        pending["table"] = {"built": str(built), "message": message, "reach": out}
+        return out
+    out.update(commit_table(project_dir, cmap["table"], built, main_sha, message))
     return out
+
+
+def commit_table(project_dir: Path, table: str, built: Path, main_sha: str, message: str) -> dict:
+    """The built reach table committed on the primary, alone: `{committed, table_commit}`, and `reason` when it was not.
+    Only over the table the run started from (SEL-294: `table_moved` otherwise). The primary is left as it was on any
+    failure: an uncommitted table is c7 dirt that would hold every launch."""
+    out = {"committed": False, "table_commit": None}
+    dest = Path(project_dir) / table
+    if (dest.read_bytes() if dest.is_file() else None) != WT.show(project_dir, main_sha, table):
+        return {**out, "reason": f"table_moved: {table} on the primary is not main's at {main_sha[:12]}; the new one was "
+                                 f"not committed"}
+    if not Path(built).is_file():
+        return {**out, "reason": f"table_gone: {built} is not there any more"}
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(built, dest)
+    done = D.commit_paths(project_dir, [table], message)
+    if done.get("committed"):
+        return {"committed": True, "table_commit": WT.rev(project_dir, "HEAD")}
+    if WT.git(project_dir, "ls-files", "--error-unmatch", "--", table).returncode == 0:
+        WT.git(project_dir, "checkout", "--", table)
+    else:
+        dest.unlink(missing_ok=True)
+    return {**out, "reason": f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"}
 
 
 #: SEL-266 Part B: the record commit's subject on main.
 RECORD_COMMIT_SUBJECT = "gate_record: {outcome} recorded for {commit} in {ledger} by the scheduled run (AD-034-R38, SEL-266)"
 
 
-def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path) -> tuple:
+def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path, *, factor: float = 1,
+               pending: dict | None = None) -> tuple:
     """SEL-266 Part B (filing e4bb351d; AD-034-R38, R39 as amended): the scheduled run's full tier where it is the
     declared pass record (`gate_record.at: scheduled`). Runs the record command in the checkout of main's head `wt`
     as the merge round runs it (`gate_record.run`, under the computed limit, the declared interpreter and the stall
@@ -248,8 +315,10 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
     the ledger on main (squiddy DN-043 R-185, R-188) finds the pass there.
 
     A fail line is a reading and is committed too. A run that could not judge (`unrunnable`) commits nothing. When the
-    primary's ledger is no longer main's at `main_sha` (a merge moved it during the run), nothing is overwritten:
-    `committed: False`, `reason: ledger_moved`, and the reading still decides the outcome.
+    primary's ledger has only grown since `main_sha` (a change landed during the run), the line is appended after what is
+    there (SEL-294); when it changed in any other way nothing is written: `committed: False`, `reason: ledger_moved`, and
+    the reading still decides the outcome. `factor` multiplies the command's limits; with `pending` (the child's) the
+    line is left there for the pass to commit.
 
     SEL-275 (filing a857a9dd, AD-034 ADDENDUM 45): a command that passed and appended nothing is read from main's ledger
     as the merge round reads a tip (`gate_record.coverage`, the same `tree_paths` and housekeeping). The answer is on
@@ -266,7 +335,9 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
     env = {**os.environ, WT.PRIMARY_CHECKOUT_ENV: str(project_dir)}
     limit = GRec.pass_limit(project_dir, gr, check_limit=scfg["check_limit"], events=read_events(project_dir),
                             tree=wt)
-    with W._gate_phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, None):
+    limit = {**limit, **{k: limit[k] * factor for k in ("look_s", "stop_s", "gap_stop_s")
+                         if isinstance(limit.get(k), (int, float))}}
+    with _phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, main_sha):
         row = GRec.run(wt, gr, interpreter=scfg.get("interpreter"), env=env, log_path=log, limit=limit,
                        volatile=scfg["no_progress_volatile"])
     appended = GRec.appended_lines(wt, gr)
@@ -285,7 +356,17 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
     elif not appended:
         rec["reason"] = f"{RR.NO_LINE}: the command appended no line to {gr['ledger']}"
     else:
-        rec.update(_commit_ledger_on_main(project_dir, wt, gr, main_sha, reading["outcome"]))
+        at_main = WT.show(project_dir, main_sha, gr["ledger"]) or b""
+        now = (wt / gr["ledger"]).read_bytes()
+        if not now.startswith(at_main):
+            rec["reason"] = f"ledger_rewritten: the command changed lines of {gr['ledger']} that main holds"
+        elif pending is None:
+            rec.update(commit_ledger_lines(project_dir, gr["ledger"], main_sha, now[len(at_main):].decode("utf-8"),
+                                           reading["outcome"]))
+        else:
+            pending["ledger"] = {"ledger": gr["ledger"], "commit": main_sha, "outcome": reading["outcome"],
+                                 "lines": now[len(at_main):].decode("utf-8")}
+            rec["reason"] = LEDGER_PENDING
     if cov is not None:
         rec["coverage"] = cov
     ok = reading["outcome"] == RR.OUTCOME_PASS
@@ -299,24 +380,26 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path)
     return result, rec
 
 
-def _commit_ledger_on_main(project_dir: Path, wt: Path, gr: dict, main_sha: str, outcome: str) -> dict:
-    """The scratch checkout's ledger, with the lines the record command appended, committed on the primary, alone.
-    Only when the primary's ledger is still main's at `main_sha`; the primary is left as it was on any failure."""
-    ledger = gr["ledger"]
+def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: str, outcome: str) -> dict:
+    """The lines the record command appended, committed on the primary's ledger, alone: `{committed, ledger_commit}` or
+    `{reason}`. SEL-294: they go after whatever landed on the ledger since `main_sha`; a ledger that no longer begins
+    with main's text at `main_sha`, or holds uncommitted lines, is left alone. So is the primary on any failure."""
     dest = Path(project_dir) / ledger
     at_main = WT.show(project_dir, main_sha, ledger)
     now = dest.read_bytes() if dest.is_file() else None
-    if (now or b"") != (at_main or b""):
-        return {"reason": f"ledger_moved: {ledger} on the primary is not main's at {main_sha[:12]}; the line was not "
-                          f"committed"}
+    head = WT.show(project_dir, "HEAD", ledger)
+    if (now or b"") != (head or b"") or not (now or b"").startswith(at_main or b""):
+        return {"reason": f"ledger_moved: {ledger} on the primary is not main's at {main_sha[:12]} with whole lines "
+                          f"added; the line was not committed"}
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(wt / ledger, dest)
+    sep = b"" if not now or now.endswith(b"\n") or lines.startswith("\n") else b"\n"
+    dest.write_bytes((now or b"") + sep + lines.encode("utf-8"))
     done = D.commit_paths(project_dir, [ledger], RECORD_COMMIT_SUBJECT.format(
         outcome=outcome, commit=main_sha[:12], ledger=ledger))
     if done.get("committed"):
         return {"committed": True, "ledger_commit": WT.rev(project_dir, "HEAD")}
     # The primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
-    if at_main is not None:
+    if head is not None:
         WT.git(project_dir, "checkout", "--", ledger)
     else:
         dest.unlink(missing_ok=True)
@@ -376,7 +459,6 @@ def trial_gate(project_dir: Path, cfg: dict, root: Path, sha: str) -> dict:
     (`release.child_env`). `gate_plan.run`'s result plus `commit` (main's head). Writes no `gate_run` record: a red
     trial is the candidate's, not main's, so it must not open R39's closure."""
     from seldon import release as REL
-    from seldon.commands import dispatch_worktree as W
     from seldon.commands import release as RC
     project_dir = Path(project_dir)
     gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
@@ -391,8 +473,9 @@ def trial_gate(project_dir: Path, cfg: dict, root: Path, sha: str) -> dict:
             env = REL.child_env(Path(root), sha, RC._base_env())
             click.echo(f"release trial: running the full gate on {cfg['branch']} {main_sha[:12]} under seldon "
                        f"{sha[:12]}; output {D.config_rel(project_dir, log)} (AD-037-R34)")
-            with W._gate_phase(project_dir, cfg, CALL_SITE_RELEASE_TRIAL, log, None):
-                result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=cfg["gate_timeout_s"],
+            with _phase(project_dir, cfg, CALL_SITE_RELEASE_TRIAL, log, main_sha):
+                result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"],
+                                timeout_s=cfg["gate_timeout_s"] * gcfg["main_limit_factor"],
                                 log_path=log, primary=project_dir, env=env)
         finally:
             _clear(project_dir, wt)
@@ -431,12 +514,15 @@ def _clear(project_dir: Path, wt: Path) -> None:
 
 
 def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | None = None, driver=None,
-                  database=None, domain_config=None, actor: str = ACTOR) -> dict:
+                  database=None, domain_config=None, actor: str = ACTOR, pending: dict | None = None,
+                  extra: dict | None = None) -> dict:
     """Run the full gate on main's head (R38) and record it. Returns `{ok, outcome, seconds, gate_run, commit,
     failed_files, opened, closed, issue}`. Raises `ScheduledBusy` when another run holds the lock and
-    `GP.GateConfigError` when the project has no gate command or main cannot be checked out."""
+    `GP.GateConfigError` when the project has no gate command or main cannot be checked out.
+
+    SEL-294 (AD-034-R72): with `pending` (the child's dict) nothing is committed on the primary; what a pass must commit
+    is left in it. `extra` is added to the `gate_run` record (`slot_wait_s`)."""
     from seldon.commands import dispatch as S
-    from seldon.commands import dispatch_worktree as W
     from seldon.core import stations as Q
 
     project_dir = Path(project_dir)
@@ -445,8 +531,9 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     if full is None:
         raise GP.GateConfigError("the scheduled run needs a full tier: dispatch.gate_command, or dispatch.gate_record "
                                  "with `at: scheduled` (SEL-266)")
-    rec = None
+    rec, factor = None, gcfg["main_limit_factor"]
     with _main_lock(project_dir, gcfg) as wt:
+        since = datetime.now(timezone.utc)      # before main's head is read: a finish from here on may not be in it
         main_sha = _check_out_main(project_dir, cfg, wt)
         try:
             WT.link(project_dir, wt, list(cfg.get("worktree_links") or []))
@@ -457,11 +544,31 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             if full == RR.FULL_BY_RECORD:
                 # SEL-266 Part B (filing e4bb351d): the declared record is the full tier; its line is committed on
                 # main as its own record commit, and the outcome R39 reads is that line's pass field.
-                result, rec = run_record(project_dir, cfg, wt, main_sha, log)
+                result, rec = run_record(project_dir, cfg, wt, main_sha, log, factor=factor, pending=pending)
             else:
-                with W._gate_phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, None):
+                with _phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, main_sha):
                     result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"],
-                                    timeout_s=cfg["gate_timeout_s"], log_path=log, primary=project_dir)
+                                    timeout_s=cfg["gate_timeout_s"] * factor, log_path=log, primary=project_dir)
+            # SEL-294: recorded as soon as it is known, so a red run closes merges (R39) and a recording that is cut
+            # short loses no gate. Under the store's lock, so no landing falls between the reading and the record.
+            with store_lock(store_path(project_dir)):
+                events = read_events(project_dir)
+                was_red = GP.main_red(events)
+                payload = GP.record_payload(plan, result, call_site=GP.CALL_SITE_SCHEDULED, events=events,
+                                            branch=cfg["branch"], log_rel=D.config_rel(project_dir, log))
+                payload[GP.LANDED_DURING] = GP.landings_not_held(events, since, lambda sha: WT.git(
+                    project_dir, "merge-base", "--is-ancestor", sha, main_sha).returncode == 0)
+                payload.update(extra or {})
+                if rec is not None:
+                    payload["gate_record"] = rec
+                ev = GP.emit(project_dir, payload, actor=actor, session_id=session_id)
+            if pending is not None:
+                pending.update({"gate_run": ev["event_id"], "commit": main_sha})
+            try:
+                budget = budget_records(project_dir, gcfg, events + [ev], ev, session_id=session_id, actor=actor)
+            except Exception as exc:  # noqa: BLE001 -- printed, never swallowed: a sensor must not lose the gate's record
+                budget = {"error": f"{type(exc).__name__}: {exc}"[:500]}
+                click.echo(f"scheduled gate: the budget records were not written: {budget['error']}", err=True)
             # SEL-175 (AD-034 ADDENDUM 33): a passing run re-records the reach table as a second pass in the same
             # checkout; a red run writes no table (its rows would describe a main that does not pass).
             reach = None
@@ -469,35 +576,16 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                 try:
                     # SEL-218 (AD-037 ADDENDUM 16): the recording is marked as the gate is; before, the lease read
                     # `pass` for all of it (2,702.6 s on 2026-12-09) and refused every consumer's pass meanwhile.
-                    reach = record_reach(project_dir, wt, gcfg, main_sha, phase=lambda progress: W._gate_phase(
-                        project_dir, cfg, CALL_SITE_REACH_RECORD, progress, None),
+                    reach = record_reach(project_dir, wt, gcfg, main_sha, phase=lambda progress: _phase(
+                        project_dir, cfg, CALL_SITE_REACH_RECORD, progress, main_sha), pending=pending,
                         interpreter=Q.load_stations_config(cfg, project_dir).get("interpreter"))
                 except Exception as exc:  # noqa: BLE001 -- recorded below and printed: the gate's record must still land
                     reach = {"commit": main_sha, "outcome": REACH_NOT_RECORDED,
                              "reason": f"{type(exc).__name__}: {exc}"[:500]}
         finally:
             _clear(project_dir, wt)
-        events = read_events(project_dir)
-        was_red = GP.main_red(events)
-        payload = GP.record_payload(plan, result, call_site=GP.CALL_SITE_SCHEDULED, events=events,
-                                    branch=cfg["branch"], log_rel=D.config_rel(project_dir, log))
-        if rec is not None:
-            payload["gate_record"] = rec
-        ev = GP.emit(project_dir, payload, actor=actor, session_id=session_id)
-        try:
-            budget = budget_records(project_dir, gcfg, events + [ev], ev, session_id=session_id, actor=actor)
-        except Exception as exc:  # noqa: BLE001 -- printed, never swallowed: a sensor must not lose the gate's record
-            budget = {"error": f"{type(exc).__name__}: {exc}"[:500]}
-            click.echo(f"scheduled gate: the budget records were not written: {budget['error']}", err=True)
-        if reach is not None:
-            from seldon.core.events import append_event, make_event
-            append_event(project_dir, make_event(EVENT_REACH_RECORDED, actor, "accepted",
-                                                 {**reach, "gate_run": ev["event_id"]}, session_id=session_id))
-            click.echo(f"scheduled gate: reach table {reach['outcome']} on {main_sha[:12]}"
-                       + (f" (commit {str(reach.get('table_commit'))[:12]})" if reach.get("table_commit") else "")
-                       + (f"; left out, rows refused: {reach['refused_rows']}" if reach.get("refused_rows") else "")
-                       + (f": {reach['reason']}" if reach.get("reason") else ""),
-                       err=bool(reach.get("reason")))
+        if reach is not None and not (pending and pending.get("table")):
+            say_reach(project_dir, reach, ev["event_id"], actor=actor, session_id=session_id)
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
            "opened": False, "closed": False, "issue": None, "reach": reach, "budget": budget, "gate_record": rec}
@@ -539,6 +627,17 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     return out
 
 
+def say_reach(project_dir: Path, reach: dict, gate_run: str, *, actor: str = ACTOR, session_id=None) -> None:
+    """One recording's `gate_reach_recorded` record and its line."""
+    from seldon.core.events import append_event, make_event
+    append_event(project_dir, make_event(EVENT_REACH_RECORDED, actor, "accepted", {**reach, "gate_run": gate_run},
+                                         session_id=session_id))
+    click.echo(f"scheduled gate: reach table {reach['outcome']} on {reach['commit'][:12]}"
+               + (f" (commit {str(reach.get('table_commit'))[:12]})" if reach.get("table_commit") else "")
+               + (f"; left out, rows refused: {reach['refused_rows']}" if reach.get("refused_rows") else "")
+               + (f": {reach['reason']}" if reach.get("reason") else ""), err=bool(reach.get("reason")))
+
+
 def _open_issue(project_dir, driver, database, domain_config, session_id, cfg, ev, payload, message) -> str | None:
     """One `main_red` Issue per closure (R39). A graph that cannot be written is said on stderr; the record and the
     notification already carry the closure, and the merge round reads the record, not the Issue."""
@@ -560,28 +659,37 @@ def _open_issue(project_dir, driver, database, domain_config, session_id, cfg, e
         return None
 
 
-def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | None = None, driver=None,
-              database=None, domain_config=None) -> dict | None:
-    """The pass's call (R38): run the scheduled gate when `scheduled_due` says so, else None. Never raises: a run that
-    cannot start is said on stderr and the pass goes on (the next pass asks again)."""
+def due(project_dir: Path, cfg: dict, *, idle: bool) -> str | None:
+    """Why main's run is due now (R38: `gate_plan.main_due`), or None. None too for a project with no schedule."""
     gcfg = cfg.get(GP.CONFIG_KEY)
     if not GP.declared(gcfg) or RR.full_tier(cfg.get("gate_command"), cfg.get(GRec.CONFIG_KEY)) is None:
         return None
-    events = read_events(project_dir)
-    # SEL-208 (AD-034-R38 as amended by ADDENDUM 35): also due by the reach table's age where `record` is declared.
-    why = (GP.scheduled_due(events, gcfg, idle=idle)
-           or GP.table_age_due(events, gcfg, GP.reach_age(project_dir, gcfg, cfg["branch"])))
+    return GP.main_due(project_dir, read_events(project_dir), gcfg, cfg["branch"], idle=idle)
+
+
+def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | None = None, driver=None,
+              database=None, domain_config=None, pending: dict | None = None, extra: dict | None = None) -> dict | None:
+    """Run the scheduled gate when it is `due`, else None. Never raises: a run that cannot start is said on stderr and
+    the next pass asks again. SEL-294: with `pending` (the child's), what a pass must do under its lease (count the
+    refusal in the stuck streak, or end that streak) is left there, since only a pass writes the streak's file."""
+    why = due(project_dir, cfg, idle=idle)
     if why is None:
         return None
+
+    def refused(error: str, **kw) -> None:
+        if pending is None:
+            _refused_streak(project_dir, cfg, session_id, why, error, **kw)
+        else:
+            pending["refused"] = {"why": why, "error": error, **kw}
     try:
         out = run_scheduled(project_dir, cfg, why, session_id=session_id, driver=driver, database=database,
-                            domain_config=domain_config)
+                            domain_config=domain_config, pending=pending, extra=extra)
     except ScheduledBusy as exc:
         click.echo(f"scheduled gate: not run ({why}): {exc}", err=True)
         return None
     except GP.GateConfigError as exc:
         click.echo(f"scheduled gate: not run ({why}): {exc}", err=True)
-        _refused_streak(project_dir, cfg, session_id, why, str(exc))
+        refused(str(exc))
         return None
     except Exception as exc:  # noqa: BLE001 -- recorded and printed, never swallowed: the pass goes on (R38)
         # SEL-062 (AD-034-R38 as amended by ADDENDUM 15, REVIEW-001 F-12): the docstring's promise, kept. An OSError
@@ -590,10 +698,13 @@ def maybe_run(project_dir: Path, cfg: dict, *, idle: bool, session_id: str | Non
         click.echo(f"scheduled gate: FAILED to run ({why}): {err}", err=True)
         # SEL-273 (REVIEW-016 F-08): counted as the refusal above is. Main's whole run is what finds the faults a bounded
         # gate left out, so a run that keeps failing is a standing condition. The type is the episode's identity: a message can carry a temporary path or a time that differs on every try.
-        _refused_streak(project_dir, cfg, session_id, why, err, identity=type(exc).__name__, refused=False)
+        refused(err, identity=type(exc).__name__, refused=False)
         return None
-    from seldon.commands import dispatch as S
-    S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
+    if pending is None:
+        from seldon.commands import dispatch as S
+        S._standing_cleared(project_dir, cfg, REFUSED_SCHEDULED_CHECKOUT)   # a run that started ends the episode
+    else:
+        pending["cleared"] = True
     return out
 
 

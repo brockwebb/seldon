@@ -1,0 +1,29 @@
+Command: pytest tests/test_mains_whole_run_does_not_hold_the_queue.py -k '<the seven tests of behaviour>' against seldon at 6fd57875 (before the change).
+The suite's stand-in for the child is taken out of the copy (that code has none), and the held gate gives up after 5 s.
+
+E   AttributeError: 'NoneType' object has no attribute 'startswith'
+tests/test_mains_whole_run_does_not_hold_the_queue.py:476: AttributeError: 'NoneType' object has no attribute 'startswith'
+E   AssertionError: assert [] == ['t2']
+tests/test_mains_whole_run_does_not_hold_the_queue.py:456: AssertionError: assert [] == ['t2']
+E   KeyError: 'owed_every_s'
+tests/test_mains_whole_run_does_not_hold_the_queue.py:482: KeyError: 'owed_every_s'
+E   AssertionError: the whole run is still on: the pass did not wait for it
+    assert [{'call_site'... 'main', ...}] == [{'call_site'...ier': 'full'}]
+      Left contains one more item: {'always': {'changed_tests': [], 'last_failed': []}, 'asleep_s': 0.0, 'base': 'main', 'branch': 'main', ...}
+tests/test_mains_whole_run_does_not_hold_the_queue.py:124: AssertionError: the whole run is still on: the pass did not wait for it
+E   KeyError: 'landed_during'
+tests/test_mains_whole_run_does_not_hold_the_queue.py:450: KeyError: 'landed_during'
+E   AssertionError: assert [('t1', False), ('t2', False)] == [('t1', True)]
+tests/test_mains_whole_run_does_not_hold_the_queue.py:462: AssertionError: assert [('t1', False), ('t2', False)] == [('t1', True)]
+E   AssertionError: and not the one the green run held
+    assert [] == ['t2', 't3']
+tests/test_mains_whole_run_does_not_hold_the_queue.py:470: AssertionError: and not the one the green run held
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_change_that_landed_during_a_red_run_makes_the_next_one_due_at_once
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_change_that_landed_before_the_gate_started_but_after_the_checkout_is_still_owed
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_an_owing_landing_does_not_start_a_run_each_time
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_task_launches_and_lands_while_mains_whole_run_is_on
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_run_records_the_changes_its_commit_did_not_hold
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_red_run_does_not_charge_a_change_that_landed_during_it
+FAILED tests/test_mains_whole_run_does_not_hold_the_queue.py::test_a_change_that_landed_during_a_green_run_is_charged_by_the_next_red_one
+7 failed, 19 deselected in 68.01s (0:01:08)
+EXIT=1
