@@ -1,3 +1,4 @@
+seq: 687
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-303 (AD-034 ADDENDUM 55, Amendment 55.3): Class 4 of Amendment 51.5, files outside the reach table, is the files no recording has met. A file whose row was refused is not in it. One that the slices, a declared reader or its held pairs connect to the change is in class 6. One that nothing connects to the change comes after class 6 and before class 7, the rest of the suite. A refused file in class 1, 2, 3 or 5 keeps that place. Any refused file left out is a cause in `owed`, as the files of classes 3 to 5 are.'
 written_by: seldon decision 0.1.0
 provisional_id: e1bac824251c12ea61dace081d3aa02a92ddac2af65605cc5f378ea5f488efcc
+prev_hash: 6fdf7e5b7583209689abbd58a36e6710ac1072403435bed6569114d3a40742ee
+record_hash: cbdb352f820ce653afd394e8de1b638a76a67b06a33b1284448fff246cfde134

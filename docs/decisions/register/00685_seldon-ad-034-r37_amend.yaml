@@ -1,3 +1,4 @@
+seq: 685
 event: amend
 id: seldon:AD-034-R37
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-303 (AD-034 ADDENDUM 55, Amendment 55.1): No test command is derived from a gate command that carries an option whose meaning rests on the whole suite: `--ignore`, `--ignore-glob`, `--deselect`, `--cov-fail-under`, and those that read pytest''s cache of the last run (`--lf`, `--ff`, `--nf`, `--sw`, `--sw-skip`, `--sw-reset`, `--lfnf` and their long forms), written `--x=v` or `--x v`, to pytest itself or inside `PYTEST_ADDOPTS` or `-o addopts=`. The gate command runs as it is and `unbounded` names the option. The options are listed once, in `gate_plan.WHOLE_SUITE_OPTIONS`. A `test_command` the project declares is its own statement and is not read for them. Each key of a declared `budget` mapping has its own default: the mapping is laid over the default one and then checked, and an unknown key is refused. Where a project''s gate is not planned, `seldon dispatch status` gives the reason in `unbounded`.'
 written_by: seldon decision 0.1.0
 provisional_id: d18993edba8f34ff8611f148a7870483c28b527a3fb7bab5ba9474ae5e3c860c
+prev_hash: 68c911dba6e82b5db4cf2ae7a4f98e56d8ada75037ff41befd78538707b1a46b
+record_hash: 4b7e45b1d4597c0d5c8775b2fdb6df7b4c7cb9dfe546ceed4e9306a92f1b02a3

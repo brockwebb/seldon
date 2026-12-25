@@ -1,3 +1,4 @@
+seq: 686
 event: amend
 id: seldon:AD-034-R38
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-303 (AD-034 ADDENDUM 55, Amendment 55.2): Where Amendment 50.1 says `held_reach` "selects nothing", read: the planner asks `held_reach` for a changed code file as it asks the table''s rows, and a left-out file whose held pairs name what changed is selected as a file the table selected. Where it says "a left-out file runs in every scoped plan made from that table", read: it is a candidate of every such plan, inside the budget. The held pairs stay out of the table''s rows and of its next recording''s, as before. There is still no limit on how many files may be left out, for the reason in section 4.'
 written_by: seldon decision 0.1.0
 provisional_id: 9751aabc535574dcb95f0a7b3b39c4c65502e61c642757b5ffdd420c8ad379e4
+prev_hash: 4b7e45b1d4597c0d5c8775b2fdb6df7b4c7cb9dfe546ceed4e9306a92f1b02a3
+record_hash: 6fdf7e5b7583209689abbd58a36e6710ac1072403435bed6569114d3a40742ee
