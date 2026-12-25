@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.4, pytest-9.0.2, pluggy-1.6.0 -- /opt/anaconda3/bin/python
+SEL-172 child-tree sensor: on (installed seldon /Users/brock/GitHub/seldon, tree /Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek)
+Using --randomly-seed=2552489590
+rootdir: /Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek
+configfile: pyproject.toml
+plugins: randomly-3.16.0, httpx-0.36.0, anyio-4.9.0, xdist-3.8.0, Faker-40.4.0, asyncio-1.3.0, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+docs/reviews/2026-12-25_REVIEW-020_review_2342_changed_lines_of_seldon_code_merged_since_5e118bed/red_tests_queued.py::test_f05_a_dead_childs_cleanup_leaves_a_run_by_hand_alone FAILED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: the live run's gate was ended with -15
+    assert -15 is None
+----------------------------- Captured stderr call -----------------------------
+main's run (pid 4194304) ended without finishing, in phase waiting on None; stopped 1 process group(s) it left; it is asked for again
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/docs/reviews/2026-12-25_REVIEW-020_review_2342_changed_lines_of_seldon_code_merged_since_5e118bed/red_tests_queued.py:28: AssertionError: the live run's gate was ended with -15
+=========================== short test summary info ============================
+FAILED docs/reviews/2026-12-25_REVIEW-020_review_2342_changed_lines_of_seldon_code_merged_since_5e118bed/red_tests_queued.py::test_f05_a_dead_childs_cleanup_leaves_a_run_by_hand_alone
+============================== 1 failed in 14.84s ==============================
+EXIT 1

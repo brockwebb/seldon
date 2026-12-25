@@ -1,0 +1,90 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.4, pytest-9.0.2, pluggy-1.6.0 -- /opt/anaconda3/bin/python
+Using --randomly-seed=1011843241
+SEL-172 child-tree sensor: on (installed seldon /Users/brock/GitHub/seldon, tree /Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek)
+rootdir: /Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek
+configfile: pyproject.toml
+plugins: randomly-3.16.0, httpx-0.36.0, anyio-4.9.0, xdist-3.8.0, Faker-40.4.0, asyncio-1.3.0, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items
+
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.commands.dispatch_stations-_tool_gate_read] FAILED [ 10%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_withdrawn_tasks_call_is_refused_when_the_halt_cannot_be_recorded FAILED [ 20%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_file_that_cannot_be_read_is_recorded_and_does_not_stop_the_next_run PASSED [ 30%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.core.stations-pending_hard_stop] FAILED [ 40%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_line_committed_by_a_pass_that_then_died_is_not_committed_again FAILED [ 50%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_child_killed_while_it_records_the_table_leaves_the_ledgers_line FAILED [ 60%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_ledger_line_a_pass_could_not_commit_is_committed_by_the_next[refused] FAILED [ 70%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_ledger_line_a_pass_could_not_commit_is_committed_by_the_next[raised] FAILED [ 80%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.core.controls-own_task_refusal] FAILED [ 90%]
+tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_an_operators_hard_stop_is_delivered_when_the_halt_cannot_be_recorded FAILED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+    assert 1 == 0
+     +  where 1 = <Result OSError('planted fault')>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:33: AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+E   AssertionError: the CLI admits the call: exit 1, StoreLockTimeout("planted: the store's lock was not granted")
+    assert 1 == 0
+     +  where 1 = <Result StoreLockTimeout("planted: the store's lock was not granted")>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:33: AssertionError: the CLI admits the call: exit 1, StoreLockTimeout("planted: the store's lock was not granted")
+E   AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+    assert 1 == 0
+     +  where 1 = <Result OSError('planted fault')>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:33: AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+E   AssertionError: assert (['old', 'adfd...bd06f9b581ae'] == ['old', 'adfd...bd06f9b581ae']
+      
+      Left contains one more item: 'adfdfda2f5b2266ffcc5f95fb0fbbd06f9b581ae'
+      
+      Full diff:
+        [
+            'old',
+            'adfdfda2f5b2266ffcc5f95fb0fbbd06f9b581ae',
+      +     'adfdfda2f5b2266ffcc5f95fb0fbbd06f9b581ae',
+        ])
+---------------------------- Captured stdout setup -----------------------------
+scheduled gate: running the full gate on main adfdfda2f5b2 (never: no full gate is recorded); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: pass in 1 s on adfdfda2f5b2 (record 482d49d4)
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: kit/passes.jsonl committed (5ef051c52ba7)
+scheduled gate: kit/passes.jsonl committed (0fbd5257f7ff)
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:130: AssertionError: assert (['old', 'adfd...bd06f9b581ae'] == ['old', 'adfd...bd06f9b581ae']
+E   AssertionError: a kill here loses the line: nothing is on disk yet
+    assert None
+----------------------------- Captured stdout call -----------------------------
+scheduled gate: running the full gate on main 7a1d7ce7b877 (never: no full gate is recorded); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: pass in 1 s on 7a1d7ce7b877 (record dfe6ecd5)
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:159: AssertionError: a kill here loses the line: nothing is on disk yet
+E   FileNotFoundError: [Errno 2] No such file or directory: '/Users/brock/.seldon/tmp/REVIEW-020-397cb139/seldon-pytest-0y35mfze/basetemp/test_a_ledger_line_a_pass_coul0/proj/.seldon/main_run_pending.json'
+---------------------------- Captured stdout setup -----------------------------
+scheduled gate: running the full gate on main 04439e0fb3ba (never: no full gate is recorded); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: pass in 1 s on 04439e0fb3ba (record 5d96cfd7)
+----------------------------- Captured stderr call -----------------------------
+scheduled gate: kit/passes.jsonl not committed: commit: git_commit_failed: index.lock
+/opt/anaconda3/lib/python3.12/pathlib.py:1013: FileNotFoundError: [Errno 2] No such file or directory: '/Users/brock/.seldon/tmp/REVIEW-020-397cb139/seldon-pytest-0y35mfze/basetemp/test_a_ledger_line_a_pass_coul0/proj/.seldon/main_run_pending.json'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/Users/brock/.seldon/tmp/REVIEW-020-397cb139/seldon-pytest-0y35mfze/basetemp/test_a_ledger_line_a_pass_coul1/proj/.seldon/main_run_pending.json'
+---------------------------- Captured stdout setup -----------------------------
+scheduled gate: running the full gate on main 1f9f97ed0fa6 (never: no full gate is recorded); output logs/dispatch/scheduled.gate.log (AD-034-R38)
+scheduled gate: pass in 0 s on 1f9f97ed0fa6 (record 0619b138)
+----------------------------- Captured stderr call -----------------------------
+main's run: what it left was not taken in: OSError: planted: no space left on device
+/opt/anaconda3/lib/python3.12/pathlib.py:1013: FileNotFoundError: [Errno 2] No such file or directory: '/Users/brock/.seldon/tmp/REVIEW-020-397cb139/seldon-pytest-0y35mfze/basetemp/test_a_ledger_line_a_pass_coul1/proj/.seldon/main_run_pending.json'
+E   AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+    assert 1 == 0
+     +  where 1 = <Result OSError('planted fault')>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:33: AssertionError: the CLI admits the call: exit 1, OSError('planted fault')
+E   AssertionError: the CLI admits the call: exit 1, StoreLockTimeout("planted: the store's lock was not granted")
+    assert 1 == 0
+     +  where 1 = <Result StoreLockTimeout("planted: the store's lock was not granted")>.exit_code
+/Users/brock/GitHub/seldon/.claude/worktrees/wiggly-knitting-creek/tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py:33: AssertionError: the CLI admits the call: exit 1, StoreLockTimeout("planted: the store's lock was not granted")
+=========================== short test summary info ============================
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.commands.dispatch_stations-_tool_gate_read]
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_withdrawn_tasks_call_is_refused_when_the_halt_cannot_be_recorded
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.core.stations-pending_hard_stop]
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_line_committed_by_a_pass_that_then_died_is_not_committed_again
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_child_killed_while_it_records_the_table_leaves_the_ledgers_line
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_ledger_line_a_pass_could_not_commit_is_committed_by_the_next[refused]
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_ledger_line_a_pass_could_not_commit_is_committed_by_the_next[raised]
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_a_store_or_a_check_that_raises_refuses_the_call[seldon.core.controls-own_task_refusal]
+FAILED tests/test_review020_a_stop_stands_and_mains_record_is_not_lost.py::test_an_operators_hard_stop_is_delivered_when_the_halt_cannot_be_recorded
+========================= 9 failed, 1 passed in 54.51s =========================
