@@ -44,6 +44,8 @@ LOG_FILE = "main_run.log"
 PHASE_WAITING = "waiting"
 #: The standing condition of a child that keeps dying: one pass of the stuck streak for each death.
 MAIN_RUN_DIED = "main_run_died"
+#: The standing condition of what a child left and no pass could commit yet (REVIEW-020 F-02).
+NOT_TAKEN_IN = "main_run_not_taken_in"
 
 
 def pending_path(project_dir: Path, cfg: dict) -> Path:
@@ -66,7 +68,8 @@ def maybe_start(project_dir: Path, cfg: dict, *, idle: bool) -> bool:
         click.echo(f"main's run: {_line(state(project_dir, cfg))}; not started again (AD-034-R72)")
         return False
     if pending_path(project_dir, cfg).is_file():
-        # `take_in` could not take it in (the primary is on another branch): a second run would write over it.
+        # `take_in` could not take it in (the primary is on another branch, or a commit failed): a second
+        # run would write over it.
         click.echo("main's run: not started: what the last one left is not committed yet (AD-034-R72)", err=True)
         return False
     if GATE.due(project_dir, cfg, idle=idle) is None and not _trial_due(project_dir):
@@ -109,8 +112,12 @@ def _spawn(project_dir: Path, cfg: dict, path: Path, idle: bool) -> None:
 
 
 def take_in(project_dir: Path, cfg: dict, session_id) -> None:
-    """What the last child left, taken in under the pass lease, before the pass reads the tree. Never raises: a file that
-    cannot be read is said, recorded and removed, and the pass goes on."""
+    """What the last child left, taken in under the pass lease, before the pass reads the tree. A file that is not JSON
+    is said, recorded and removed, and the pass goes on.
+
+    REVIEW-020 F-02: one that could not be committed is kept for the next pass, since it can hold the only copy of the
+    pass record of a whole run. It is recorded once and counted each pass, so one that lasts rings. A store that cannot
+    be written raises, as in every step of a pass, and the file is kept then too."""
     path = GATE.main_run_path(project_dir, cfg)
     body = D.read_lease(path)
     if body.get("holder"):
@@ -121,31 +128,61 @@ def take_in(project_dir: Path, cfg: dict, session_id) -> None:
     if not pending.is_file() or D.current_branch(project_dir) != cfg["branch"]:
         return
     try:
-        _commit_pending(project_dir, cfg, session_id, json.loads(pending.read_text(encoding="utf-8")))
-    except Exception as exc:                                    # noqa: BLE001  (recorded and printed)
+        got = json.loads(pending.read_text(encoding="utf-8"))
+    except ValueError as exc:
         err = f"{type(exc).__name__}: {exc}"[:500]
-        click.echo(f"main's run: what it left was not taken in: {err}", err=True)
+        click.echo(f"main's run: what it left cannot be read, and is removed: {err}", err=True)
         S._emit(project_dir, session_id, GATE.EVENT_SCHEDULED_ERROR, {"why": "take_in", "error": err})
+        pending.unlink()
+        return
+    try:
+        _commit_pending(project_dir, cfg, session_id, got, pending)
+    except Exception as exc:                                    # noqa: BLE001  (recorded, counted and printed)
+        _not_taken_in(project_dir, cfg, session_id, pending, exc)
+        return
     pending.unlink()
+    S._standing_cleared(project_dir, cfg, NOT_TAKEN_IN)
 
 
-def _commit_pending(project_dir: Path, cfg: dict, session_id, got: dict) -> None:
+class NotCommitted(RuntimeError):
+    """Git refused the commit of a line the child left; the next pass tries it again."""
+
+
+def _not_taken_in(project_dir: Path, cfg: dict, session_id, pending: Path, exc: Exception) -> None:
+    err, identity = f"{type(exc).__name__}: {exc}"[:500], type(exc).__name__
+    click.echo(f"main's run: what it left was not taken in and is kept for the next pass: {err}", err=True)
+    prior = D.read_stuck_state(project_dir, cfg).get(D.standing_key(NOT_TAKEN_IN)) or {}
+    if prior.get("identity") != identity:
+        S._emit(project_dir, session_id, GATE.EVENT_SCHEDULED_ERROR, {"why": "take_in", "error": err, "kept": True})
+    S._standing_streak(project_dir, session_id, cfg, NOT_TAKEN_IN, identity=identity, detail={"error": err},
+                       remedy=f"main's next whole run waits until a pass commits what the last one left in {pending}: "
+                              f"{err[:300]}")
+
+
+def _commit_pending(project_dir: Path, cfg: dict, session_id, got: dict, pending: Path) -> None:
+    """Each part is dropped from the file once it is done, so a later part that fails repeats only itself."""
     ledger, table, refused = got.get("ledger"), got.get("table"), got.get("refused")
     if ledger:
         done = {"committed": False, "ledger_commit": None, "reason": None,
                 **GATE.commit_ledger_lines(project_dir, ledger["ledger"], ledger["commit"], ledger["lines"],
                                            ledger["outcome"])}
+        if not done["committed"] and str(done["reason"]).startswith(f"{GATE.COMMIT_REFUSED}:"):
+            raise NotCommitted(f"{ledger['ledger']}: {done['reason']}")
         S._emit(project_dir, session_id, GATE.EVENT_LEDGER_RECORDED,
                 {"gate_run": got.get("gate_run"), "commit": ledger["commit"], "ledger": ledger["ledger"], **done})
         click.echo(f"scheduled gate: {ledger['ledger']} "
                    + (f"committed ({done['ledger_commit'][:12]})" if done["committed"] else f"not committed: "
                                                                                             f"{done['reason']}"),
                    err=not done["committed"])
+        del got["ledger"]
+        leave(pending, got)
     if table:
         reach = table["reach"]
         reach.update(GATE.commit_table(project_dir, reach["table"], Path(table["built"]), reach["commit"],
                                        table["message"]))
         GATE.say_reach(project_dir, reach, got.get("gate_run"), session_id=session_id)
+        del got["table"]
+        leave(pending, got)
     if refused:
         GATE._refused_streak(project_dir, cfg, session_id, refused.pop("why"), refused.pop("error"), **refused)
     elif got.get("cleared"):
@@ -263,7 +300,7 @@ def run_child(project_dir: Path, load, *, idle: bool, session_id=None, driver=No
                                domain_config=domain_config, pending=pending, extra=extra)
             finally:
                 if pending:
-                    _leave(pending_path(project_dir, cfg), pending)
+                    leave(pending_path(project_dir, cfg), pending)
 
         def trial(cfg: dict, extra: dict) -> None:
             S._release_trial(project_dir, session_id, cfg, extra=extra)
@@ -284,7 +321,7 @@ def run_child(project_dir: Path, load, *, idle: bool, session_id=None, driver=No
         lease.__exit__(None, None, None)
 
 
-def _leave(path: Path, pending: dict) -> None:
+def leave(path: Path, pending: dict) -> None:
     """Written whole and then named, so a pass never reads half of it."""
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(pending), encoding="utf-8")

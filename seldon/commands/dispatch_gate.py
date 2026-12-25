@@ -395,10 +395,17 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path,
     return result, rec
 
 
+#: How `commit_ledger_lines` begins the reason of a commit git refused: the one refusal another try can answer.
+COMMIT_REFUSED = "commit"
+
+
 def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: str, outcome: str) -> dict:
     """The lines the record command appended, committed on the primary's ledger, alone: `{committed, ledger_commit}` or
     `{reason}`. SEL-294: they go after whatever landed on the ledger since `main_sha`; a ledger that no longer begins
-    with main's text at `main_sha`, or holds uncommitted lines, is left alone. So is the primary on any failure."""
+    with main's text at `main_sha`, or holds uncommitted lines, is left alone. So is the primary on any failure.
+
+    REVIEW-020 F-02: lines main already holds since `main_sha` are not added again (a pass that committed them and died
+    before it said so), and the primary is put back when the commit raises as when it is refused."""
     dest = Path(project_dir) / ledger
     at_main = WT.show(project_dir, main_sha, ledger)
     now = dest.read_bytes() if dest.is_file() else None
@@ -406,19 +413,29 @@ def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: st
     if (now or b"") != (head or b"") or not (now or b"").startswith(at_main or b""):
         return {"reason": f"ledger_moved: {ledger} on the primary is not main's at {main_sha[:12]} with whole lines "
                           f"added; the line was not committed"}
+    if lines and lines.encode("utf-8") in (now or b"")[len(at_main or b""):]:
+        had = WT.git(project_dir, "log", "--reverse", "--format=%H", f"-S{lines}", f"{main_sha}..HEAD", "--", ledger)
+        return {"committed": True, "ledger_commit": (had.stdout.split() or [None])[0]}
     dest.parent.mkdir(parents=True, exist_ok=True)
+
+    def put_back():
+        # The primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
+        if head is not None:
+            WT.git(project_dir, "checkout", "--", ledger)
+        else:
+            dest.unlink(missing_ok=True)
     sep = b"" if not now or now.endswith(b"\n") or lines.startswith("\n") else b"\n"
-    dest.write_bytes((now or b"") + sep + lines.encode("utf-8"))
-    done = D.commit_paths(project_dir, [ledger], RECORD_COMMIT_SUBJECT.format(
-        outcome=outcome, commit=main_sha[:12], ledger=ledger))
+    try:
+        dest.write_bytes((now or b"") + sep + lines.encode("utf-8"))
+        done = D.commit_paths(project_dir, [ledger], RECORD_COMMIT_SUBJECT.format(
+            outcome=outcome, commit=main_sha[:12], ledger=ledger))
+    except Exception:
+        put_back()
+        raise
     if done.get("committed"):
         return {"committed": True, "ledger_commit": WT.rev(project_dir, "HEAD")}
-    # The primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
-    if head is not None:
-        WT.git(project_dir, "checkout", "--", ledger)
-    else:
-        dest.unlink(missing_ok=True)
-    return {"reason": f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"}
+    put_back()
+    return {"reason": f"{COMMIT_REFUSED}: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"}
 
 
 class ScheduledBusy(RuntimeError):
@@ -579,6 +596,11 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                 ev = GP.emit(project_dir, payload, actor=actor, session_id=session_id)
             if pending is not None:
                 pending.update({"gate_run": ev["event_id"], "commit": main_sha})
+                if pending.get("ledger"):
+                    # REVIEW-020 F-03 (AD-034-R72): on disk before the recording, which can take most of an hour, so a
+                    # child killed during it loses the recording only. A pass reads it once this child is gone.
+                    from seldon.commands import dispatch_main_run as MAIN
+                    MAIN.leave(MAIN.pending_path(project_dir, cfg), pending)
             try:
                 budget = budget_records(project_dir, gcfg, events + [ev], ev, session_id=session_id, actor=actor)
             except Exception as exc:  # noqa: BLE001 -- printed, never swallowed: a sensor must not lose the gate's record

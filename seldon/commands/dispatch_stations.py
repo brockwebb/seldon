@@ -746,6 +746,19 @@ def _deny(reason: str, end: bool = False) -> None:
     click.echo(json.dumps(body))
 
 
+def _record_halt(project_dir: Path, payload: dict) -> str:
+    """REVIEW-020 F-01: write one `andon_halted` and return what the refusal says of it. Never raises: the refusal is
+    printed after this, and a hook that raised would exit 1, which admits the very call the stop refuses. A halt that
+    was not recorded leaves the stop unanswered, so the holder's reap still comes (AD-037-R6)."""
+    try:
+        _emit(project_dir, S.EVENT_ANDON_HALTED, payload, actor=resolve_cli_actor())
+    except Exception as exc:                                         # noqa: BLE001 - said, and the refusal stands
+        note = f"`andon_halted` could not be written ({type(exc).__name__}: {exc})"[:400]
+        click.echo(f"tool-gate: {note}", err=True)
+        return note
+    return "`andon_halted` is recorded"
+
+
 def _terminal_gate(project_dir: Path, hook: dict, launch: dict, events: list, state_lines: list) -> bool:
     """SEL-034 Part A (AD-037-R16): refuse the call and end the session when its task went terminal by another hand.
     Records `andon_halted` (reason `task_terminal`) once per launch, answering the `task_terminal` stop if one is
@@ -758,17 +771,17 @@ def _terminal_gate(project_dir: Path, hook: dict, launch: dict, events: list, st
     records = S.task_records(events, task_id, S._ts(launch))
     halted = [e for e in records if e.get("event_type") == S.EVENT_ANDON_HALTED
               and (e.get("payload") or {}).get("stop_reason") == S.STOP_REASON_TASK_TERMINAL]
+    said = "`andon_halted` is recorded"
     if not halted:
         stop = next((e for e in records if e.get("event_type") == S.EVENT_SESSION_STOP
                      and (e.get("payload") or {}).get("reason") == S.STOP_REASON_TASK_TERMINAL), None)
-        _emit(project_dir, S.EVENT_ANDON_HALTED,
-              {"task_id": task_id, "stop_event_id": stop["event_id"] if stop else None, "at": "tool boundary",
-               "tool_name": hook.get("tool_name"), "stop_reason": S.STOP_REASON_TASK_TERMINAL, "stop_kind": "hard",
-               "task_state": term["state"], "by": term["actor"], "transition_event_id": term["event_id"]},
-              actor=resolve_cli_actor())
+        said = _record_halt(project_dir, {
+            "task_id": task_id, "stop_event_id": stop["event_id"] if stop else None, "at": "tool boundary",
+            "tool_name": hook.get("tool_name"), "stop_reason": S.STOP_REASON_TASK_TERMINAL, "stop_kind": "hard",
+            "task_state": term["state"], "by": term["actor"], "transition_event_id": term["event_id"]})
     _deny(f"HALT: task {task_id[:8]} is {term['state']} (set by {term['actor']} at {term['at']}, event "
           f"{(term['event_id'] or '')[:8]}). Its work is no longer wanted: this tool call and every later one is "
-          f"refused, `andon_halted` is recorded with reason task_terminal, and the session ends now. Nothing on this "
+          f"refused, {said} with reason task_terminal, and the session ends now. Nothing on this "
           f"branch will be merged.", end=True)
     return True
 
@@ -840,7 +853,8 @@ def tool_gate_command(project, deny_paths, network_held):
     SEL-302 (AD-038-R44 as amended by ADDENDUM 33): the guard also refuses a `pkill`, a `killall` or a searched `kill`
     that is not held to the session's own processes, with or without a `--deny-path`.
 
-    SEL-291 (REVIEW-018 F-05): a failure to read the call, or in either of those two checks, refuses it."""
+    SEL-291 (REVIEW-018 F-05): a failure to read the call, or in either of those two checks, refuses it. REVIEW-020 F-01:
+    so does a failure in what follows them (`_session_gate`), and a stop is delivered whether or not it is recorded."""
     try:
         hook = _tool_call()
     except Exception as exc:                                         # noqa: BLE001 - said, and the call is refused
@@ -865,6 +879,16 @@ def tool_gate_command(project, deny_paths, network_held):
         if hit:
             _deny(_record_network_refused(project_dir, hit))
             return
+    try:
+        _session_gate(project_dir, hook)
+    except Exception as exc:                                         # noqa: BLE001 - said, and the call is refused
+        _deny_undecided("the check for a stop", exc)
+
+
+def _session_gate(project_dir: Path, hook: dict) -> None:
+    """The tool gate's last part, which reads the event store: the session's task went terminal, the call changes the
+    task's own spec, or a hard stop is written for it. Its caller refuses the call when this raises."""
+    from seldon.core import controls as CT
     events, state_lines = _tool_gate_read(project_dir)
     launch = _hook_launch(project_dir, events)
     if launch is None:
@@ -882,13 +906,12 @@ def tool_gate_command(project, deny_paths, network_held):
     if stop is None:
         return
     p = stop.get("payload") or {}
-    _emit(project_dir, S.EVENT_ANDON_HALTED, {"task_id": task_id, "stop_event_id": stop["event_id"],
-                                             "at": "tool boundary", "tool_name": hook.get("tool_name"),
-                                             "stop_reason": p.get("reason"), "stop_kind": p.get("kind")},
-          actor=resolve_cli_actor())
+    said = _record_halt(project_dir, {"task_id": task_id, "stop_event_id": stop["event_id"], "at": "tool boundary",
+                                      "tool_name": hook.get("tool_name"), "stop_reason": p.get("reason"),
+                                      "stop_kind": p.get("kind")})
     reason = (f"HALT: a hard stop is written for task {task_id[:8]} by {p.get('station') or p.get('by')} "
               f"({p.get('reason')}; reading {json.dumps(p.get('reading'), default=str)[:400]}). This tool call is "
-              f"refused and `andon_halted` is recorded. Write the RESULT with what stands, commit it on this "
+              f"refused and {said}. Write the RESULT with what stands, commit it on this "
               f"branch, and end the session.")
     _deny(reason)
 
