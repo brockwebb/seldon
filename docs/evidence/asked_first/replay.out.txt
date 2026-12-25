@@ -1,0 +1,70 @@
+window 2026-12-11T00:00:00Z to 2026-12-25T00:00:00Z; hours from filing to first launch; register generated 2026-12-25T01:51:28Z
+
+== seldon: 74 launched (3 asked, 10 recurring fixes); 46 not launched, left out
+   asked    today  n=  3  median   0.1  80th   1.0  longest    1.6
+            new    n=  3  median   0.1  80th   1.0  longest    1.6
+   the rest today  n= 71  median   0.6  80th   2.8  longest   63.8
+            new    n= 71  median   0.6  80th   2.8  longest   63.8
+
+== factory: 239 launched (49 asked, 6 recurring fixes); 54 not launched, left out
+   asked    today  n= 49  median   0.5  80th   3.2  longest   11.3
+            new    n= 49  median   0.3  80th   2.0  longest    5.0
+   the rest today  n=190  median   1.6  80th  12.8  longest  166.7
+            new    n=190  median   1.7  80th  13.1  longest  166.9
+      FAC-586      asked   11.3 ->    5.0
+      FAC-584      asked    9.2 ->    4.6
+      FAC-583      asked    7.3 ->    3.8
+      FAC-595      asked    4.2 ->    1.2
+      FAC-558R     asked    2.9 ->    0.3
+      FAC-581      asked    4.7 ->    2.3
+      FAC-545      rest     3.5 ->    4.5
+      REVIEW-018   rest    12.1 ->   13.2
+      FAC-585      rest    10.0 ->   12.3
+      FAC-571      rest    12.0 ->   17.7
+      FAC-578      rest     2.4 ->    9.4
+      FAC-579      rest     3.0 ->   10.2
+
+== squiddy: 58 launched (8 asked, 0 recurring fixes); 55 not launched, left out
+   asked    today  n=  8  median   0.1  80th   0.1  longest    7.8
+            new    n=  8  median   0.1  80th   0.1  longest    7.8
+   the rest today  n= 50  median   1.2  80th   5.9  longest  363.2
+            new    n= 50  median   1.2  80th   5.9  longest  363.2
+
+== critical-thinking-ai: 63 launched (22 asked, 3 recurring fixes); 18 not launched, left out
+   asked    today  n= 22  median   0.5  80th   3.2  longest    6.6
+            new    n= 22  median   0.5  80th   2.1  longest    6.0
+   the rest today  n= 41  median   1.2  80th   4.8  longest  386.1
+            new    n= 41  median   1.2  80th   5.5  longest  386.1
+      CTAI-155     asked    6.6 ->    2.1
+      CTAI-154     asked    3.6 ->    0.8
+      CTAI-145R    asked    1.7 ->    0.7
+      CTAI-147     rest     4.8 ->    5.8
+      REVIEW-016   rest     1.8 ->    4.7
+      CTAI-151     rest     2.9 ->    6.7
+
+His tasks filed in the window that 'Authored by: Desktop thread' alone would have missed: 25
+    seldon filing: Author: Desktop thread FCT-33 (the factory coordinator), from factor
+    factory FAC-475: Author: Desktop thread FCT-29 (the coordinator), 2026-12-17 23:10 ES
+    factory FAC-482: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-18 
+    factory FAC-483: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-19 
+    factory DIAG-033: Author: Desktop thread FCT-31 (the factory coordinator), 2026-12-20,
+    factory FAC-582: Authored by: a Claude app thread, on the operator's word of 2026-12-23 21
+    factory FAC-583: Authored by: a Claude app thread, on the operator's word of 2026-12-23 21
+    factory FAC-584: Authored by: a Claude app thread, on the operator's word of 2026-12-23 21
+    factory FAC-586: Authored by: a Claude app thread, on the operator's word of 2026-12-23 21
+    factory FAC-598: Authored by: a Claude app thread, from a list of 25 repositories the oper
+    squiddy SQ-230: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-17 
+    squiddy SQ-232: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-18 
+    squiddy SQ-235: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-18 
+    squiddy SQ-236: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-19 
+    squiddy SQ-237: Author: Desktop thread FCT-29 (the factory coordinator), 2026-12-19 
+    squiddy SQ-239: Author: Desktop thread FCT-30 (the factory coordinator), 2026-12-19 
+    squiddy SQ-242: Author: Desktop thread FCT-32 (the factory coordinator), 2026-12-21 
+    squiddy filing: Author: Desktop thread FCT-32 (the factory coordinator), in the turn
+    squiddy filing: Author: Desktop thread FCT-33 (the factory coordinator), from factor
+    squiddy filing: Author: Desktop thread FCT-33 (the factory coordinator).
+    squiddy SQ-253: Author: Desktop thread FCT-33 (the factory coordinator), 2026-12-22,
+    squiddy filing: Author: Desktop thread FCT-37, 2026-12-23, read-only on squiddy at `
+    critical-thinking-ai CTAI-129: Author: Desktop thread FCT-33 (the factory coordinator), 2026-12-22,
+    critical-thinking-ai CTAI-131: Author: Desktop thread FCT-34 (the factory coordinator), 2026-12-22,
+    critical-thinking-ai CTAI-132: Author: Desktop thread FCT-34 (the factory coordinator), 2026-12-22,

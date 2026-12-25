@@ -15,8 +15,8 @@ the parameter. A task that claims the class (its line reaches `min_seen` and rem
 behind it is ordered as ordinary work, and one `dispatch_fix_first_ordinary` record per task, key and reason says why.
 
 **The order** (`dispatch.fifo`): the coordination lane, then finished work waiting to land (SEL-142, AD-034 ADDENDUM 30),
-then this class, then everything else; first filed within each (DN-006 decision 9). A project without the key orders
-exactly as before.
+then this class, then work he asked for (SEL-295, AD-034 ADDENDUM 52), then everything else; first filed within each
+(DN-006 decision 9). Every project has the class (`DEFAULT`); `recurring_fix_first: false` turns it off.
 
 **Prior art.** Expediting a class ahead of first-in-first-out is the queueing discipline Reinertsen lists beside FIFO
 as "High Cost of Delay First" (QCon 2011, slide 23, held: factory_kg:reinertsen2011qcon); a recurring fault's cost of
@@ -34,6 +34,9 @@ from pathlib import Path
 
 #: The `seldon.yaml` key under `dispatch:`.
 KEY = "recurring_fix_first"
+#: The class of a project whose `seldon.yaml` does not name it (SEL-295, AD-034 ADDENDUM 52): on, with factory's
+#: register, in the checkout beside the project's own. `recurring_fix_first: false` turns it off.
+DEFAULT = {"min_seen": 2, "register": "../factory/state/failure_classes.json"}
 #: The task-file header the class is read from (factory DN-019 D3).
 HEADER = "Failure class"
 #: A class seen once is an event; seen twice it has recurred (`fixing-a-fault`: "A thing seen once is noted. A thing
@@ -67,11 +70,13 @@ class FixFirstConfigError(ValueError):
     """`dispatch.recurring_fix_first` is malformed."""
 
 
-def load(value, base: Path) -> dict | None:
-    """`dispatch.recurring_fix_first`, validated; None when absent (nothing changes). `register` resolves against
-    `base`, the primary checkout (`worktree.anchor`), because factory's register is gitignored and exists only there."""
-    if value is None:
-        return None
+def load(value, base: Path) -> dict | bool | None:
+    """`dispatch.recurring_fix_first`, validated. None is no class; so is `false`, returned as `False` so that a second
+    load of the same block (`DEFAULT` stands in for an absent key there) does not turn it back on. `register` resolves
+    against `base`, the primary checkout (`worktree.anchor`), because factory's register is gitignored and exists only
+    there."""
+    if value is None or value is False:
+        return value
     if not isinstance(value, dict):
         raise FixFirstConfigError(f"dispatch.{KEY} must be a mapping, got {value!r}")
     unknown = sorted(set(value) - {"min_seen", "register", "register_path"})

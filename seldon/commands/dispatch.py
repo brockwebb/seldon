@@ -317,6 +317,9 @@ def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, 
     from seldon.core import fix_first as FF
     fixes = FF.annotate(rows, project_dir, cfg.get(FF.KEY))
     first = _redrive_first(project_dir, cfg, driver, database)
+    # SEL-295 (AD-034 ADDENDUM 52): work he asked for goes after those and before the rest; `fifo` reads the row's mark.
+    from seldon.core import asked_first as AF
+    AF.annotate(rows, project_dir, cfg.get(AF.KEY))
     rows = D.fifo(rows, lane, first=first, fixes=fixes)
     # SEL-213 (AD-034 ADDENDUM 36): a class recurring past its count holds the ordinary builds. A filter on `fifo`'s
     # output, after the order is set, not a `fifo` argument (SEL-213 ADDENDUM 01 section 01.3: stubs pin the signature).
@@ -503,6 +506,9 @@ def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, databas
     it). REVIEW-001 F-07: the held alarm was called by the serial pass alone, so `held_alarm_after_s` never acted in
     a parallel project."""
     _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run)
+    line = D.order_line(rows)
+    if line:
+        click.echo(line)            # SEL-295: which class put a task where it is
     _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run)
     _held(project_dir, session_id, cfg, driver, database, dry_run)
     _fix_first_records(project_dir, session_id, rows, dry_run)
@@ -1173,6 +1179,7 @@ def dispatch_status(as_json):
     Writes NO event. `status` is the operator's eye; the log records assertions the dispatcher
     made, and looking is not one (DN-006 decision 7).
     """
+    from seldon.core import asked_first as AF
     project_dir, config, driver, database, _dc, _sid = _open_project()
     try:
         cfg, band, tree, lease_body, claim, rows = _survey(project_dir, config, driver, database)
@@ -1309,6 +1316,9 @@ def dispatch_status(as_json):
             continue
         verdict = "ELIGIBLE" if r["eligible"] else f"ineligible on {','.join(r['failed'])}"
         click.echo(f"{head}  {verdict}  {r['source_file']}")
+        # SEL-295 (AD-034 ADDENDUM 52): the class that put it here, and the author line that made it work he asked for.
+        said = (r.get(AF.ROW_KEY) or {}).get("value") if r.get(D.ORDER_KEY) == D.ORDER_ASKED else None
+        click.echo(f"      order: {r.get(D.ORDER_KEY)}" + (f" ({said[:80]})" if said else ""))
         for key in sorted(r["criteria"]):
             c = r["criteria"][key]
             mark = "ok " if c["ok"] else "NO "
@@ -2690,6 +2700,39 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         if W.project_imports(project_dir, config, cfg, driver=driver, database=database,
                              domain_config=domain_config, session_id=session_id) is not None:
             _record_and_push(project_dir, config, cfg)
+    # SEL-295 (AD-034 ADDENDUM 52): a claim that finds a new order launches nothing, and the queue is evaluated again
+    # here, in this pass. Each round needs an edge written since the last, so it ends.
+    again = None
+    while True:
+        again = _launch_first(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
+                              rows, tree, claim, again)
+        if again is None:
+            return
+        tree, claim, rows = _evaluated_again(project_dir, config, cfg, driver, database)
+
+
+def _evaluated_again(project_dir, config, cfg, driver, database) -> tuple:
+    """SEL-295: `(tree, claim, rows)`, the serial pass's evaluation made again after a claim found a new order. The
+    store's new lines (the edge's, this pass's own) are committed first, so c7 reads the tree the pass did."""
+    _record_and_push(project_dir, config, cfg)
+    from seldon.commands import dispatch_lane as LANE
+    lane_running, inplace = LANE.split_claims(project_dir, cfg, _claims_in_flight(driver, database))
+    claim = ({k: inplace[0].get(k) for k in ("artifact_id", "claimed_by", "claimed_at")} if inplace else None)
+    tree = D.tree_state(project_dir)
+    _band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim,
+                                 D.read_lease(D.config_path(project_dir, cfg["lease_file"])),
+                                 lane_running=lane_running)
+    return tree, claim, rows
+
+
+def _launch_first(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run, rows, tree,
+                  claim, again: dict | None) -> dict | None:
+    """The serial pass from its evaluated rows to its launch. None when the pass is over; else what the next round
+    needs, because the claim found an order written since the evaluation (SEL-295): `refusals`, the rows this pass
+    refused on their premises, which are not reviewed twice, and `trial`, whether it holds the usage limit's trial."""
+    from seldon.commands import dispatch_lane as LANE
+    refusals, trial = (again["refusals"], again["trial"]) if again else ([], False)
+    eligible = [r for r in rows if r["eligible"]]
     if not eligible:
         # DN-006 decision 7, taken literally: **a pass in which nothing is eligible writes NO
         # event.** The log records assertions, and "nothing to do" is not one.
@@ -2724,19 +2767,23 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # refuses that task (an Issue names it) and the next eligible task is reviewed; a sibling's lease on this
     # project's environment refuses the pass, since it holds for every task here alike.
     # SEL-155 (AD-038-R54): first, nothing is launched into the account's refused usage limit.
-    if _usage_limit_holds(project_dir, cfg, dry_run):
-        if not dry_run:
-            _push(project_dir, cfg)
-        return
+    # SEL-295: a round that already holds the trial does not ask for it again: its own claim would read as a hold.
+    if not trial:
+        limit = _usage_limit_gate(project_dir, cfg, dry_run)
+        if limit["held"]:
+            if not dry_run:
+                _push(project_dir, cfg)
+            return
     # SEL-054 (AD-038-R42, R45): then the project's own conditions, which hold for every task here alike.
     if not _launch_gates(project_dir, config, session_id, cfg, dry_run):
         _record_outcome(project_dir, cfg, "refused", detail=LAUNCH_GATES_DETAIL, dry_run=dry_run)
         if not dry_run:
             _push(project_dir, cfg)
         return
-    refusals = []
+    refused = {r["task_id"] for r, _kind in refusals}
     reviewed, stopped = review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                        eligible, dry_run, want=1, refusals=refusals)
+                                        [r for r in eligible if r["task_id"] not in refused], dry_run, want=1,
+                                        refusals=refusals)
     if stopped:
         _record_outcome(project_dir, cfg, "refused", detail=QS.REFUSED_ENVIRONMENT_IN_FLIGHT, dry_run=dry_run)
         if not dry_run:
@@ -2757,9 +2804,11 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
                                "premises": chosen["premises"]}, indent=1, default=str))
         return
     # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
-    if not _usage_limit_claimed(project_dir, cfg):
-        _record_and_push(project_dir, config, cfg)          # the premise review may have written records
-        return
+    if not trial:
+        if not _usage_limit_claimed(project_dir, cfg):
+            _record_and_push(project_dir, config, cfg)      # the premise review may have written records
+            return
+        trial = limit["trial"]
     # SEL-137: before the launch, which runs an in-place session for as long as it takes.
     _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
     if chosen.get("lane"):
@@ -2767,16 +2816,25 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # and then the first eligible build beside it, in place (SEL-217). Before SEL-217 the pass ended here and the
         # build waited one StartInterval: factory, 2026-12-08T22:56Z to 2026-12-10T03:32Z, 19 such passes, median
         # 386 s to the next fire (docs/evidence/diag007/checkins_since_lift.md).
-        LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg, chosen)
-        chosen = _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                    chosen, refusals)
-        # The pass launched its lane task whatever became of the build; a gate that refused the build below wrote
-        # `refused`, so the outcome is written again.
-        _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
-        if chosen is None:
-            return
-    _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
-                    lease, chosen)
+        lane_task = chosen
+        if LANE.launch(project_dir, config, driver, database, domain_config, session_id, cfg,
+                       lane_task) == HELD_BY_ORDER:
+            return {"refusals": refusals, "trial": trial}
+        while True:
+            chosen = _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                        lane_task, refusals)
+            # The pass launched its lane task whatever became of the build; a gate that refused the build below wrote
+            # `refused`, so the outcome is written again.
+            _record_outcome(project_dir, cfg, "launched", waited=_waited(refusals))
+            if chosen is None:
+                return
+            if _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
+                               chosen) != HELD_BY_ORDER:
+                return
+            _record_and_push(project_dir, config, cfg)
+    if _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
+                       chosen) == HELD_BY_ORDER:
+        return {"refusals": refusals, "trial": trial}
 
 
 def _build_beside_lane(project_dir, config, driver, database, domain_config, session_id, cfg, lane_task,
@@ -2802,7 +2860,8 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
     lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
     _band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, None, lease_body,
                                  lane_running=lane_running)
-    builds = [r for r in rows if r["eligible"] and not r.get("lane")]
+    refused = {r["task_id"] for r, _kind in refusals}      # SEL-295: refused in this pass, so not reviewed twice
+    builds = [r for r in rows if r["eligible"] and not r.get("lane") and r["task_id"] not in refused]
     if not builds:
         click.echo(f"lane: no eligible build beside {lane_task['task_id'][:8]}")
         return None
@@ -2827,7 +2886,7 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
 
 
 def _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
-                    lease, chosen):
+                    lease, chosen) -> str | None:
     """Claim, cut the task's worktree, launch the CLI into it, wait, merge on green: DN-006 decisions 4 and 5
     with AD-034-R5/R6's finish, under the pass lease held for the whole run.
 
@@ -2840,6 +2899,8 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     touched only by the dispatcher's own commits, merges on green and Desktop's governed commits. The name says
     where the session's LEASE is held (in place, by this pass, for the whole run), not where it works; the
     parallel mode's exclusive tasks use it too.
+
+    Returns `HELD_BY_ORDER` when the claim found a new order (SEL-295) and nothing was launched, else None.
 
     The finish is the worktree supervisor's (`dispatch_worktree.finish_session`): a session that exited 0 with its
     RESULT committed on its branch, on the requested model, is rebased, checked and fast-forwarded into main and
@@ -2859,12 +2920,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
     # THE CLAIM, and it is the compare-and-set: a transition that fails launches nothing.
     claimed = _claim(project_dir, driver, database, domain_config, session_id, chosen, cfg)
     if not claimed["ok"]:
-        _emit(project_dir, session_id, D.EVENT_REFUSED,
-              {"task_id": chosen["task_id"], "reason": "claim_failed",
-               "error": claimed["error"], "from_state": chosen["state"]})
-        click.echo(f"claim failed for {chosen['task_id'][:8]}: {claimed['error']}", err=True)
-        _record_and_push(project_dir, config, cfg)
-        return
+        return _unclaimed(project_dir, config, session_id, cfg, chosen, claimed)
 
     lease.heartbeat(task=chosen["task_id"])
     # QC-002: this holder inspects the session while it waits (`_run`), so a later pass need not.
@@ -2924,6 +2980,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
              "linked": [], "model_spec": spec, "push_repos": push_repos, "resume": plan, "context": context,
              "scratch": scratch["scratch"]}
     click.echo(f"launching {chosen['task_id'][:8]} {rel} in a worktree the CLI names -> {log_rel}")
+    click.echo(f"  order: {chosen.get(D.ORDER_KEY)}")
 
     # SEL-043 (AD-037-R17): while the session runs, this pass writes nothing to its primary checkout, so the lease says
     # so; another project's station (a) then holds its tasks only when this task writes, by path, a repository they
@@ -4174,9 +4231,38 @@ def _claim_refusal(project_dir, driver, database, row, cfg) -> str | None:
     return None
 
 
+#: SEL-295 (AD-034 ADDENDUM 52): what a launch returns when its claim found that the task now waits on another.
+HELD_BY_ORDER = "held_by_order"
+
+
+def _new_predecessors(driver, database, task_id) -> list:
+    """SEL-295 (AD-034 ADDENDUM 52): the predecessors c2 waits on now, read again at the claim. The task had none when
+    the queue was evaluated, or it would not have been eligible, so any here came since. Read by `_tasks` and judged by
+    `D.c2_criterion`, so the claim and the queue cannot differ on what holds a task."""
+    preds = next((t["predecessors"] for t in _tasks(driver, database) if t["artifact_id"] == task_id), [])
+    return D.predecessors_unfinished(preds, D.c2_criterion(preds))
+
+
+def _unclaimed(project_dir, config, session_id, cfg, chosen, claimed) -> str | None:
+    """What both launchers do with a claim that was not made. A new order (SEL-295) is not a failure: one line, no
+    `dispatch_refused`, and `HELD_BY_ORDER` tells the pass to evaluate the queue again."""
+    if claimed.get("held_by"):
+        waits = ", ".join(f"{p['id'][:8]}{' ' + p['code'] if p['code'] else ''} ({p['state']})"
+                          for p in claimed["held_by"])
+        click.echo(f"not claimed: {chosen['task_id'][:8]} was put behind {waits} after this pass read its queue; the "
+                   f"queue is evaluated again  {chosen['source_file']}")
+        return HELD_BY_ORDER
+    _emit(project_dir, session_id, D.EVENT_REFUSED,
+          {"task_id": chosen["task_id"], "reason": "claim_failed", "error": claimed["error"],
+           "from_state": chosen["state"]})
+    click.echo(f"claim failed for {chosen['task_id'][:8]}: {claimed['error']}", err=True)
+    _record_and_push(project_dir, config, cfg)
+    return None
+
+
 def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -> dict:
     """Walk the chosen task to `in_progress`, recording `claimed_by = dispatcher:<host>:<pid>`, unless what the pass
-    evaluated no longer holds (`_claim_refusal`).
+    evaluated no longer holds (`_claim_refusal`) or the task now waits on another (`_new_predecessors`, `held_by`).
 
     `proposed -> in_progress` is not an edge on the ResearchTask state machine, so from
     `proposed` the claim is `proposed -> accepted -> in_progress`; the claim marker lands on
@@ -4188,6 +4274,9 @@ def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -
     stale = _claim_refusal(project_dir, driver, database, row, cfg)
     if stale:
         return {"ok": False, "error": stale, "transitions": done, "claimed_by": who}
+    held_by = _new_predecessors(driver, database, row["task_id"])
+    if held_by:
+        return {"ok": False, "error": HELD_BY_ORDER, "held_by": held_by, "transitions": done, "claimed_by": who}
     try:
         for target in CLAIM_PATH[state]:
             transition_task(project_dir=project_dir, driver=driver, database=database,

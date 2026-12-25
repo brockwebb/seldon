@@ -1551,13 +1551,16 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         block[CT.GUARD_KEY] = CT.load_guard(block.get(CT.GUARD_KEY))
     except (LN.LaneConfigError, HV.HiveConfigError, CT.GuardConfigError) as exc:
         raise DispatchConfigError(str(exc)) from exc
-    # SEL-162 (AD-034 ADDENDUM 35): the recurring-fix class. Optional; absent changes nothing. Its register resolves
-    # against the primary, where factory's gitignored register lies.
+    # SEL-162 (AD-034 ADDENDUM 35): the recurring-fix class. Its register resolves against the primary, where factory's
+    # gitignored register lies. SEL-295 (AD-034 ADDENDUM 52): on where the key is absent, as is the asked-for class.
+    from seldon.core import asked_first as AF
     from seldon.core import fix_first as FF
     try:
         fx_block = block.get(FF.KEY)
+        fx_block = dict(FF.DEFAULT) if fx_block is None else fx_block
         block[FF.KEY] = FF.load(fx_block, base=WT.anchor(Path(project_dir)) if fx_block else Path(project_dir))
-    except FF.FixFirstConfigError as exc:
+        block[AF.KEY] = AF.load(block.get(AF.KEY))
+    except (FF.FixFirstConfigError, AF.AskedFirstConfigError) as exc:
         raise DispatchConfigError(str(exc)) from exc
     # SEL-213 (AD-034 ADDENDUM 36): the recurring-class hold. Optional; absent changes nothing. It counts from the
     # recurring-fix class's register and lets that class through, so it is refused at load without it.
@@ -4141,12 +4144,44 @@ def fifo(rows: list, lane: dict | None = None, first=(), fixes=()) -> list:
 
     SEL-162 (AD-034 ADDENDUM 35): `fixes` names the fixes for a fault that has recurred (`fix_first.annotate`, the
     class `dispatch.recurring_fix_first` names once), which go next after `first`, FIFO among themselves. A task in
-    both is in `first`. A project without the key passes none and orders exactly as before."""
+    both is in `first`. A project without the key passes none and orders exactly as before.
+
+    SEL-295 (AD-034 ADDENDUM 52): the rows `asked_first.annotate` marked, work he asked for, go next after `fixes`. Read
+    from the row, not an argument, because the mark is the judgement's own record and callers pin this signature.
+
+    Each row leaves with `ORDER_KEY`, the class that put it where it is (`ORDER_CLASSES`)."""
+    from seldon.core import asked_first as AF
     from seldon.core import lane as LN
     first = set(first or ())
     fixes = set(fixes or ())
-    return LN.order(sorted(rows, key=lambda r: (r.get("task_id") not in first, r.get("task_id") not in fixes,
-                                                r.get("created_at") or "", r.get("task_id") or "")), lane)
+    for r in rows:
+        tid = r.get("task_id")
+        r[ORDER_KEY] = (ORDER_LANE if LN.is_lane(r.get("name"), lane) else ORDER_FINISHED if tid in first
+                        else ORDER_FIX if tid in fixes else ORDER_ASKED if r.get(AF.ROW_KEY) else ORDER_FILED)
+    # Within the lane, finished work and the fixes still go first, as before.
+    return sorted(rows, key=lambda r: (r[ORDER_KEY] != ORDER_LANE, r.get("task_id") not in first,
+                                       r.get("task_id") not in fixes, not r.get(AF.ROW_KEY),
+                                       r.get("created_at") or "", r.get("task_id") or ""))
+
+
+#: SEL-295 (AD-034 ADDENDUM 52): the classes `fifo` orders by, first to last, as `dispatch status`, the pass's lines and
+#: a row's `ORDER_KEY` name them.
+ORDER_KEY = "order_class"
+ORDER_LANE, ORDER_FINISHED, ORDER_FIX = "coordination_lane", "finished_work", "recurring_fix"
+ORDER_ASKED, ORDER_FILED = "asked_for", "first_filed"
+ORDER_CLASSES = (ORDER_LANE, ORDER_FINISHED, ORDER_FIX, ORDER_ASKED, ORDER_FILED)
+
+
+def order_line(rows: list) -> str | None:
+    """The pass's one line on its order: each class ahead of first filed, first to last, with its candidates. None when
+    every candidate is ordered by when it was filed."""
+    ahead = [(c, [str(r.get("task_id"))[:8] for r in rows if r.get("candidate") and r.get(ORDER_KEY) == c])
+             for c in ORDER_CLASSES[:-1]]
+    said = [f"{c} {', '.join(ids)}" for c, ids in ahead if ids]
+    if not said:
+        return None
+    rest = sum(1 for r in rows if r.get("candidate") and r.get(ORDER_KEY) == ORDER_FILED)
+    return f"order: {'; '.join(said)}; then {rest} by when they were filed (AD-034 ADDENDUM 52)"
 
 
 def finished_first(events: list, landing, branch_exists) -> set:

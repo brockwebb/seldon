@@ -302,7 +302,6 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     working in this checkout" ask it of the in-place claim only, because worktree sessions do
     not work here.
     """
-    from seldon.core import stations as QS
     running, inplace = _classify(project_dir, cfg, S._claims_in_flight(driver, database))
     landings: list = []         # SEL-276: a dead supervisor's green work, landed once the filing lock is released
     if not dry_run:
@@ -376,24 +375,49 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         if project_imports(project_dir, config, cfg, driver=driver, database=database, domain_config=domain_config,
                            session_id=session_id) is not None:
             S._record_and_push(project_dir, config, cfg)
+    # SEL-295 (AD-034 ADDENDUM 52): the serial pass's round, for this pass: a claim that found a new order gives its
+    # slot back, and the queue is evaluated and planned again beside whatever this pass launched.
+    again = None
+    while True:
+        again = _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
+                                rows, running, lane, tree, inplace_claim, again)
+        if again is None:
+            return
+        S._record_and_push(project_dir, config, cfg)
+        look = _look(project_dir, cfg, driver, database, D.read_lease(D.config_path(project_dir, cfg["lease_file"])))
+        rows, running, lane, tree, inplace_claim = (look[k] for k in ("rows", "running", "lane", "tree", "claim"))
+
+
+def _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run, rows,
+                    running: list, lane, tree, inplace_claim, again: dict | None) -> dict | None:
+    """The parallel pass from its evaluated rows to its launches. None when the pass is over; else what the next round
+    needs, because a claim found an order written since the evaluation (SEL-295): `refusals` and `trial`, as
+    `dispatch._launch_first` keeps them."""
+    from seldon.core import stations as QS
+    refusals, trial = (again["refusals"], again["trial"]) if again else ([], False)
+    past = {r["task_id"] for r, _kind in refusals}         # refused in an earlier round: not reviewed twice
+    ready = [r for r in rows if r["eligible"] and r["task_id"] not in past]
+    ids = [r["task_id"] for r in running]
     any_ready, evaluated = bool(ready), _as_evaluated(ready)
     plan = _plan(ready, running, cfg, lane)
     chosen = [r for r in ready if r["eligible"]]
     # SEL-155 (AD-038-R54): nothing is launched into the account's refused usage limit, before a claim. SEL-237 (AD-038
     # ADDENDUM 28): except the hold's trial, which is this pass's first launch and its only one.
-    limit = S._usage_limit_gate(project_dir, cfg, dry_run) if chosen else {"held": None, "trial": False}
-    if limit["held"]:
-        if not dry_run and inplace_claim is None:
-            S._push(project_dir, cfg)
-        return
-    trial = limit["trial"]
+    # SEL-295: a round that already holds the trial does not ask for it again: its own claim would read as a hold.
+    claimed = trial
+    if chosen and not claimed:
+        limit = S._usage_limit_gate(project_dir, cfg, dry_run)
+        if limit["held"]:
+            if not dry_run and inplace_claim is None:
+                S._push(project_dir, cfg)
+            return
+        trial = limit["trial"]
     # SEL-054 (AD-038-R42, R45): the project's own conditions on any launch, before a claim.
     if chosen and not S._launch_gates(project_dir, config, session_id, cfg, dry_run):
         S._record_outcome(project_dir, cfg, "refused", detail=S.LAUNCH_GATES_DETAIL, dry_run=dry_run)
         if not dry_run and inplace_claim is None:
             S._push(project_dir, cfg)
         return
-    refusals = []
     if chosen:
         # AD-038-R46 (SEL-062, REVIEW-001 F-15): station (a)'s premise review, as the serial pass runs it, over what
         # this pass would launch. A task refused on a false premise is skipped (its Issue names it, and c13 holds it
@@ -453,18 +477,19 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         click.echo(f"usage limit: the trial is {chosen[0]['task_id'][:8]}; {len(chosen) - 1} more wait for its answer")
         chosen = chosen[:1]
     # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
-    if not S._usage_limit_claimed(project_dir, cfg):
+    if not claimed and not S._usage_limit_claimed(project_dir, cfg):
         if inplace_claim is None:
             S._record_and_push(project_dir, config, cfg)    # the premise review may have written records
         return
     # SEL-137: before the launches, since an exclusive task's in-place launch runs its session for as long as it takes.
     S._record_outcome(project_dir, cfg, "launched", waited=S._waited(refusals))
+    held = False
     for n, r in enumerate(chosen):
         if r["concurrency"]["exclusive"] and not r.get("lane"):
             # `plan_launches` launches an exclusive task only when no other non-lane task runs, and alone. A lane task
             # may run beside it (AD-038-R40): its own supervisor, its own worktree, its lane's declared writes.
-            S._launch_inplace(project_dir, config, driver, database, domain_config,
-                              session_id, cfg, lease, r)
+            held |= S._launch_inplace(project_dir, config, driver, database, domain_config,
+                                      session_id, cfg, lease, r) == S.HELD_BY_ORDER
             continue
         if n:
             # SQ-010 ADDENDUM 02 D3.4: c12 was measured before this pass launched anything, and every worktree
@@ -478,8 +503,9 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
                 click.echo("  not launched after the launches before it in this pass:")
                 S._echo_refusals([r], tree)
                 continue
-        _launch_worktree(project_dir, config, driver, database, domain_config, session_id,
-                         cfg, r)
+        held |= _launch_worktree(project_dir, config, driver, database, domain_config, session_id,
+                                 cfg, r) == S.HELD_BY_ORDER
+    return {"refusals": refusals, "trial": trial} if held else None
 
 
 def _as_evaluated(ready: list) -> dict:
@@ -549,6 +575,12 @@ def survey(project_dir, cfg, driver, database, lease_body) -> dict:
 
     SEL-062 (AD-038-R46, REVIEW-001 F-13): the pass's own stages, so the lane's order, its c6 and its plan are shown
     as the next pass would apply them."""
+    look = _look(project_dir, cfg, driver, database, lease_body)
+    return {**look, "plan": _plan([r for r in look["rows"] if r["eligible"]], look["running"], cfg, look["lane"])}
+
+
+def _look(project_dir, cfg, driver, database, lease_body) -> dict:
+    """The parallel pass's evaluation, before a plan: `{tree, claim, rows, running, lane, band}`. Writes nothing."""
     running, inplace = _classify(project_dir, cfg, S._claims_in_flight(driver, database))
     claim = inplace[0] if inplace else None
     tree = D.tree_state(project_dir, cfg["shared_paths"])
@@ -559,9 +591,7 @@ def survey(project_dir, cfg, driver, database, lease_body) -> dict:
         running = running + LANE.unclaimed_lane_leases(project_dir, cfg, {r["task_id"] for r in running})
     band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
                                   running_ids=ids, lane_running=[r for r in running if r["lane"]])
-    ready = [r for r in rows if r["eligible"]]
-    plan = _plan(ready, running, cfg, lane)
-    return {"tree": tree, "claim": claim, "rows": rows, "running": running, "plan": plan, "band": band}
+    return {"tree": tree, "claim": claim, "rows": rows, "running": running, "lane": lane, "band": band}
 
 
 def _mark_running_lane(project_dir, cfg, running: list):
@@ -1152,8 +1182,9 @@ def _commit_shared(project_dir: Path, cfg: dict) -> None:
 # ============================================================================== the launch
 
 def _launch_worktree(project_dir, config, driver, database, domain_config, session_id, cfg,
-                     chosen) -> None:
-    """Claim, record, start its supervisor, which launches the CLI into a worktree the CLI names. Returns at once."""
+                     chosen) -> str | None:
+    """Claim, record, start its supervisor, which launches the CLI into a worktree the CLI names. Returns at once:
+    `HELD_BY_ORDER` when the claim found a new order (SEL-295) and nothing was launched, else None."""
     rel, tid = chosen["source_file"], chosen["task_id"]
     stem = Path(rel).stem
     log_dir = D.config_path(project_dir, cfg["log_dir"])
@@ -1162,12 +1193,7 @@ def _launch_worktree(project_dir, config, driver, database, domain_config, sessi
 
     claimed = S._claim(project_dir, driver, database, domain_config, session_id, chosen, cfg)
     if not claimed["ok"]:
-        S._emit(project_dir, session_id, D.EVENT_REFUSED,
-                {"task_id": tid, "reason": "claim_failed", "error": claimed["error"],
-                 "from_state": chosen["state"]})
-        click.echo(f"claim failed for {tid[:8]}: {claimed['error']}", err=True)
-        S._record_and_push(project_dir, config, cfg)
-        return
+        return S._unclaimed(project_dir, config, session_id, cfg, chosen, claimed)
     child_session_id = str(uuid.uuid4())
     try:
         _start_claimed(project_dir, config, driver, database, domain_config, session_id, cfg,
@@ -1266,6 +1292,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
                             indent=1) + "\n")
     click.echo(f"launching {tid[:8]} {rel} in a worktree the CLI names -> {log_rel} "
                f"(supervisor pid {proc.pid})")
+    click.echo(f"  order: {chosen.get(D.ORDER_KEY)}")
     # SQ-010 ADDENDUM 02 D3.4: the pass measures free space again before each further launch, and that reading
     # must include this launch's checkout. The CLI cuts the tree after the supervisor starts it, so the pass waits
     # until the supervisor has recorded the CLI's worktree in the lease (at `init`), the supervisor has exited, or
