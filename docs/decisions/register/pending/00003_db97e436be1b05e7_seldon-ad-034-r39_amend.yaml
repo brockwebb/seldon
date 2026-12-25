@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-24'
+decided_by: cc:ac888361
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md#AD-034-R39-SEL-294
+reason: 'SEL-294: main''s whole runs, recordings and release trials held four queues for 33.9 h in the week to 2026-12-24'
+amendment:
+  clause: a change that landed during a red run
+  text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.2): A change that landed during a red run landed under that closure: main''s next run is due at once, as after any merge under closure.'
+written_by: seldon decision 0.1.0
+provisional_id: db97e436be1b05e72d05c19433fe09b3b32f4628ad01682556cc9a16980997fb

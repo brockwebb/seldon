@@ -1,0 +1,33 @@
+event: accept
+id: seldon:AD-034-R72
+date: '2026-12-24'
+decided_by: cc:ac888361
+operator_stated: false
+receipts:
+- docs/evidence/mains_run_beside_the_queue/prediction.md
+reason: 'SEL-294: main''s whole runs, recordings and release trials held four queues for 33.9 h in the week to 2026-12-24'
+kind: decision
+status: accepted
+statement: 'Main''s whole run, its recording and the release trial run beside the queue, one at a time on the machine. A pass that finds one due starts a detached child and goes on to its launches; it never waits for it. The child holds its project''s `main_run.lock` for its whole life, so a second one is not started, and then waits in line for the machine''s one slot (`main_run.slot`, beside the model registry''s `refresh.holds_dir`). With the slot it reads again what is due, whether a stop file stops it, and which commit is main''s head. It runs at the priority `dispatch.gate.main_nice` adds, under `main_limit_factor` times the project''s own limits, since the limit now protects only against a hang. `seldon gate main` takes the same slot. The gate''s record is written when the gate ends, before the recording starts. The child changes nothing in the primary''s tree: the reach table and the ledger''s lines wait in `.seldon/`, and the project''s next pass commits them, under the pass lease. A child that died is found by its lock, recorded once as `gate_scheduled_error`, and what is left of its gate is stopped. If its gate had no record yet the run is due again; if it had, only the recording is lost and the next run makes it. A stop file stops a run that has not started; one that has started ends as a session in flight does. `seldon dispatch status` shows the run, its commit and how long it has been going.'
+source:
+  path: docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md
+  lines:
+  - 69
+  - 69
+  sha256: 8602e717c7b0ad9775953aeda859bba47562c3bc33ed6f1755347d5cdbe38713
+  text: '- <a id="AD-034-R72"></a>**AD-034-R72. Main''s whole run, its recording and the release trial run beside the queue, one at a time on the machine.** A pass that finds one due starts a detached child and goes on to its launches; it never waits for it. The child holds its project''s `main_run.lock` for its whole life, so a second one is not started, and then waits in line for the machine''s one slot (`main_run.slot`, beside the model registry''s `refresh.holds_dir`). With the slot it reads again what is due, whether a stop file stops it, and which commit is main''s head. It runs at the priority `dispatch.gate.main_nice` adds, under `main_limit_factor` times the project''s own limits, since the limit now protects only against a hang. `seldon gate main` takes the same slot. The gate''s record is written when the gate ends, before the recording starts. The child changes nothing in the primary''s tree: the reach table and the ledger''s lines wait in `.seldon/`, and the project''s next pass commits them, under the pass lease. A child that died is found by its lock, recorded once as `gate_scheduled_error`, and what is left of its gate is stopped. If its gate had no record yet the run is due again; if it had, only the recording is lost and the next run makes it. A stop file stops a run that has not started; one that has started ends as a session in flight does. `seldon dispatch status` shows the run, its commit and how long it has been going.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md
+  anchor: AD-034-R72
+consumer:
+- seldon/commands/dispatch_main_run.py
+- seldon/commands/dispatch_gate.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/commands/release.py
+- seldon/commands/gate.py
+- tests/test_mains_whole_run_does_not_hold_the_queue.py
+written_by: seldon decision 0.1.0
+provisional_id: aa95071e93e898e28b17632115a9346db95e8670ab27e621144917c426da6af8

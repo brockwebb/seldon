@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-037-R34
+date: '2026-12-24'
+decided_by: cc:ac888361
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md#AD-037-R34-SEL-294
+reason: 'SEL-294: main''s whole runs, recordings and release trials held four queues for 33.9 h in the week to 2026-12-24'
+amendment:
+  clause: who runs the trial, and beside what
+  text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.4): The trial is made by the child of AD-034-R72, for a repository at any `max_parallel`, and it moves the link while sessions may be in flight. A session keeps the release it was launched with. The trial stays whole.'
+written_by: seldon decision 0.1.0
+provisional_id: df0fc397999b4ebd755cd926c6340fc8c65e32f4e65ae33946ab194cd3ceff1f

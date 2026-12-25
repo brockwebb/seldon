@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R58
+date: '2026-12-24'
+decided_by: cc:ac888361
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md#AD-034-R58-SEL-294
+reason: 'SEL-294: main''s whole runs, recordings and release trials held four queues for 33.9 h in the week to 2026-12-24'
+amendment:
+  clause: which changes a red run on main charges
+  text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.3): A red run on main charges the changes its commit held that the last green run''s commit did not. A change that landed during the red run is not charged by it. One that landed during the green run, or whose gate ran before the green run ended, is charged by the next red one.'
+written_by: seldon decision 0.1.0
+provisional_id: f5587925e3ffa2ad8d864518cb39e20ce2e03f0a89718e3b500db19d9d9ffdae

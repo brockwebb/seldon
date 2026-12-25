@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-24'
+decided_by: cc:ac888361
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_53_mains_whole_run_does_not_hold_the_queue.md#AD-034-R38-SEL-294
+reason: 'SEL-294: main''s whole runs, recordings and release trials held four queues for 33.9 h in the week to 2026-12-24'
+amendment:
+  clause: when main's whole run is due and what it covers, now that it runs beside the queue
+  text: 'SEL-294 (AD-034 ADDENDUM 53, Amendment 53.1): The run on main no longer needs a pass with no session in flight. It is due on any pass once `full_overdue_s` has passed, once the reach table is past `full_every_s`, once a landing with `owed` causes is older than `full_every_s`, or at once when a change landed under a red main. On a pass with nothing eligible to launch it is also due once `full_every_s` has passed, and for a landing with `owed` causes once `owed_every_s` (12 hours by default) has passed since the last run started. A run covers the changes its commit held: its record names in `landed_during` the finishes, up to that record, whose merge commit is not in the commit it tested, and those are not covered. When the pass comes to commit the ledger''s new lines and main''s ledger has grown meanwhile, they are appended after what is there; if it changed in any other way, or the reach table is no longer the one the run started from, nothing is committed and the record says why.'
+written_by: seldon decision 0.1.0
+provisional_id: fb68fda2479358df97ba23d78227a286d953cdad1c032e130eadf8087eaa6f2f
