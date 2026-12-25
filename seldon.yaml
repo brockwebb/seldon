@@ -563,16 +563,15 @@ dispatch:
   # FRICTION-002 (AD-034 ADDENDUM 01): every task runs in its own Claude Code worktree,
   # .claude/worktrees/<stem> on branch worktree-<stem>, at every max_parallel. The value below is
   # how many may run at once.
-  # AD-034: one task at a time until a project opts into parallel dispatch deliberately. AD-037-R9 holds it at 1 in every
-  # project until AD-037-R6's four stations and the dispatcher's disk preflight are live; after that a project opts
-  # in only on measured demand, by an accepted register record anchored at AD-037-R9 that names it in its scope
-  # (seldon tests/test_dispatch_parallel_held.py fails otherwise).
-  # SEL-181 opted seldon into 2 under seldon:SEL-181-OPT-IN (register 00554, anchored at AD-037-R9;
-  # docs/evidence/sel181/opt_in.md). SEL-265: seldon returned to one lane on 2026-12-18 by that record's return rule
-  # (above 8 merge-blocked of 107 finishes, 0.0748): its seven-day reading at two had 12 merge-blocked of 92 (0.130),
-  # ruled to apply as written in docs/evidence/filing_rulings_2026_12_18/rulings.md "Filing 2" (SEL-263). Recorded as
-  # seldon:SEL-265-RETURN; a new opt-in is a new record with a new baseline.
-  max_parallel: 1
+  # TWO, on his word of 2026-12-24 18:55 EST and 2026-12-25 14:03 EST (work that can run side by side is run side by
+  # side), by seldon:SEL-309-OPT-IN (anchored at AD-037-R9; baseline, reasons and what holds tasks apart in
+  # docs/evidence/second_lane/opt_in.md). AD-037-R9 lets a project run above 1 only while such a record names it and
+  # states its baseline; without one a pass runs at one lane and says so (tests/test_a_second_lane_is_open.py).
+  # The second slot is for work that changes no code under seldon/. Two tasks whose Touches share a path never run at
+  # once; two code tasks that share none need a `writes` edge (`seldon task precede A B --kind writes`) until SEL-310.
+  # The week is read on 2027-01-01 (SEL-311). The count does not go back to one, or up to three, without his word.
+  # Before this: two from 2026-12-08 (seldon:SEL-181-OPT-IN), one from 2026-12-18 (seldon:SEL-265-RETURN).
+  max_parallel: 2
   # SEL-162 (AD-034 ADDENDUM 35): a fix for a fault that has recurred launches after finished work waiting to land and
   # before everything else, a class named here once, not a priority an author sets. A member's `**Failure class:**` line
   # (factory DN-019 D3) says seen before >= min_seen and "change: removes the cause", and the register below holds its
