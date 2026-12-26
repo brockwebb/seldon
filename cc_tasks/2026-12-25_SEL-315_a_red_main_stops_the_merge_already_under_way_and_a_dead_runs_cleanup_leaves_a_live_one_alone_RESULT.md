@@ -33,7 +33,11 @@ Recall used: seldon:2026-12-21_SEL-271_filing_62d97b3a_is_answered_a_task_made_t
 - **Red first:** the 10 behaviour tests failed on the old code (`red_before_fix_sel315.txt`), each for its own fault. The 10 cases of `evidence_stands` failed because it did not exist.
 - **Acceptance file:** 20 passed.
 - **25 neighbouring files** (main's run, merge rounds, closures, gate records, locks, returns to a kept branch): 413 passed. `test_a_killed_run_is_recorded_once_its_gate_is_stopped_and_it_runs_again` is unedited and green.
-- **The whole suite was not run.** The merge gate selects its own. Main is red now on three dispatcher files, which SEL-321 has; I did not run those three.
+- **The whole suite was not run.** The merge gate selects its own.
+- **The first stop gate was red** (10:16Z, 2 failed, 63 passed): one test each in `test_sel098_optimistic_launch.py` and `test_sel098_kept_hold.py`. Each passed its fixed wait of 90 s or 120 s at a
+  load above 110 on 10 cores. By then every task in them had ended as it should, each merged on attempt 1. Those test projects declare no gate slices, so the new reading of main's red returns
+  at once there. Both tests pass alone on this branch (190 s and 294 s in all, load 118). Main's own run failed the same two tests at 06:48Z without this change, and passed at 09:50Z. SEL-321 owns
+  these waits and is working on them now, so I did not edit them.
 - **Review record:** F-04 and F-05 are `fixed`, their Issues updated, `red_tests_queued.py` removed. `review_findings.py check` passes.
 
 ## The number to read afterwards
