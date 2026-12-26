@@ -1,3 +1,4 @@
+seq: 694
 event: amend
 id: seldon:AD-037-R15
 date: '2026-12-26'
@@ -12,3 +13,5 @@ amendment:
   text: 'The declared interpreter is also the one the project''s gate runs under, at every place a gate is started: the Stop gate, the merge gate, the scheduled run on main, a release trial, the alone runs of a red, and `seldon gate`. Each caller of the runner passes the declaration; a step''s first word of python, python3, pytest or seldon starts as it, its bin is first on PATH, VIRTUAL_ENV is set, and the gate_run record names it. Undeclared, nothing changes.'
 written_by: seldon decision 0.1.0
 provisional_id: b3bcc5c411a42e0d1296ee6b76ab0bbac49e795a1086ba2cf2ed272cee527834
+prev_hash: f53190c8c875f92eca5989252ab8ffa9a1b78702413890d1f54051c0fab79bea
+record_hash: f599d109d05a0051ed867c2a54acd2d4dce23eb9c8fb918781d99a193458755d
