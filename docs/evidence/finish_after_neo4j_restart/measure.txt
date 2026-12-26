@@ -1,0 +1,3 @@
+before (None)            200 reads: median 0.453 s, min 0.418, max 0.547, over 10 rounds
+after (10.0 s)           200 reads: median 0.452 s, min 0.416, max 0.538, over 10 rounds
+every read tested (0)    200 reads: median 0.511 s, min 0.372, max 0.556, over 10 rounds

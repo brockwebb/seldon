@@ -1,0 +1,67 @@
+F..FF..                                                                  [100%]
+=================================== FAILURES ===================================
+____________ test_a_finish_after_a_restart_merges_the_finished_work ____________
+tests/test_a_finish_survives_a_neo4j_restart.py:182: in test_a_finish_after_a_restart_merges_the_finished_work
+    assert [f["outcome"] for f in finished] == ["merged"], (finished, res.output)
+E   AssertionError: ([{'addenda_not_given': [], 'base': '1a5128ce1988f71f1d404a48387ea2a2f2be69b6', 'branch': 'worktree-a', 'checks_unrunn... by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 9e43891
+E     push: pushed 1 commit(s)
+E     ')
+E   assert ['database_unavailable'] == ['merged']
+E     
+E     At index 0 diff: 'database_unavailable' != 'merged'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    neo4j.io:_bolt.py:918 [#CA08]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 51684)) (ResolvedIPv4Address(('127.0.0.1', 51684))): OSError('No data')
+__________ test_a_driver_that_does_not_know_the_setting_is_still_made __________
+tests/test_a_finish_survives_a_neo4j_restart.py:204: in test_a_driver_that_does_not_know_the_setting_is_still_made
+    assert C.get_neo4j_driver({"neo4j": {"uri": "bolt://127.0.0.1:1"}}) == "a driver"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/config.py:111: in get_neo4j_driver
+    return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_a_finish_survives_a_neo4j_restart.py:200: in older
+    if C.LIVENESS_SETTING in kw:
+       ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'seldon.config' has no attribute 'LIVENESS_SETTING'
+______________ test_the_state_is_read_after_the_server_came_back _______________
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_common.py:53: in _buffer_one_chunk
+    receive_into_buffer(self._socket, self._buffer, 2)
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_common.py:343: in receive_into_buffer
+    raise OSError("No data")
+E   OSError: No data
+
+The above exception was the direct cause of the following exception:
+tests/test_a_finish_survives_a_neo4j_restart.py:128: in test_the_state_is_read_after_the_server_came_back
+    assert S._state_of(relayed_driver, NEO4J_DB, tid) == "in_progress"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+seldon/commands/dispatch.py:4400: in _state_of
+    r = s.run("MATCH (t:ResearchTask {artifact_id: $id}) RETURN t.state AS state",
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/work/session.py:320: in run
+    self._auto_result._run(
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/work/result.py:237: in _run
+    self._attach()
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/work/result.py:439: in _attach
+    self._connection.fetch_message()
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_common.py:192: in inner
+    func(*args, **kwargs)
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_bolt.py:863: in fetch_message
+    tag, fields = self.inbox.pop(
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_common.py:76: in pop
+    self._buffer_one_chunk()
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_common.py:72: in _buffer_one_chunk
+    Util.callback(self.on_error, error)
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_async_compat/util.py:105: in callback
+    return cb(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_bolt.py:891: in _set_defunct_read
+    self._set_defunct(message, error=error, silent=silent)
+/opt/anaconda3/lib/python3.12/site-packages/neo4j/_sync/io/_bolt.py:970: in _set_defunct
+    raise ServiceUnavailable(message) from error
+E   neo4j.exceptions.ServiceUnavailable: Failed to read from defunct connection IPv4Address(('127.0.0.1', 51768)) (ResolvedIPv4Address(('127.0.0.1', 51768)))
+------------------------------ Captured log call -------------------------------
+ERROR    neo4j.io:_bolt.py:918 [#CA39]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 51768)) (ResolvedIPv4Address(('127.0.0.1', 51768))): OSError('No data')
+=========================== short test summary info ============================
+FAILED tests/test_a_finish_survives_a_neo4j_restart.py::test_a_finish_after_a_restart_merges_the_finished_work
+FAILED tests/test_a_finish_survives_a_neo4j_restart.py::test_a_driver_that_does_not_know_the_setting_is_still_made
+FAILED tests/test_a_finish_survives_a_neo4j_restart.py::test_the_state_is_read_after_the_server_came_back
+3 failed, 4 passed in 40.90s

@@ -88,13 +88,26 @@ def resolve_neo4j_credentials() -> tuple[Optional[str], Optional[str]]:
     return username, password
 
 
+#: The Neo4j driver's own setting for testing an idle pooled connection before handing it out. Off by default there.
+LIVENESS_SETTING = "liveness_check_timeout"
+
+#: SEL-316 (seldon DIAG-015, condition 4): a pooled connection unused for longer than this many seconds is tested (one
+#: RESET round trip) before it is used again, and replaced if it is dead. A supervisor holds its driver for a whole
+#: session, and a connection from before a Neo4j restart is dead after it. The value is below the shortest start Neo4j's
+#: log shows here (10.8 s from "Starting..." to "Started.", 2026-12-11), so a connection used more recently than this
+#: cannot be from before a restart, and reads that follow one another are not tested.
+#: Reasons and cost: `docs/evidence/finish_after_neo4j_restart/choice.md`.
+NEO4J_LIVENESS_CHECK_IDLE_S = 10.0
+
+
 def get_neo4j_driver(config: dict):
     """Create and return a Neo4j driver from project config + env variables.
 
-    Suppresses GQL notification noise via driver-level config (5.7+).
-    Falls back gracefully on older drivers.
+    Suppresses GQL notification noise via driver-level config (5.7+), and has the pool test a connection that has been
+    idle past `NEO4J_LIVENESS_CHECK_IDLE_S`. Falls back gracefully on older drivers.
     """
     from neo4j import GraphDatabase
+    from neo4j.exceptions import ConfigurationError
     uri = config["neo4j"]["uri"]
     resolved_username, resolved_password = resolve_neo4j_credentials()
     username = resolved_username or "neo4j"
@@ -108,7 +121,14 @@ def get_neo4j_driver(config: dict):
     except ImportError:
         pass  # older driver, live with the noise
 
-    return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
+    try:
+        return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs,
+                                    **{LIVENESS_SETTING: NEO4J_LIVENESS_CHECK_IDLE_S})
+    except ConfigurationError as exc:
+        if LIVENESS_SETTING not in str(exc):
+            raise
+        # A driver from before the setting refuses the unknown key: it works as it did, without the test.
+        return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
 
 
 #: Environment variables that carry a session id set by the process that started this one, in

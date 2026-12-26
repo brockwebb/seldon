@@ -1,0 +1,12 @@
+[#CB61]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52064)) (ResolvedIPv4Address(('127.0.0.1', 52064))): ConnectionResetError(54, 'Connection reset by peer')
+limit None  | restart | idle   11 s | ServiceUnavailable | 0.001 s
+[#CB72]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52081)) (ResolvedIPv4Address(('127.0.0.1', 52081))): ConnectionResetError(54, 'Connection reset by peer')
+limit None  | restart | idle    0 s | ServiceUnavailable | 0.001 s
+[#CB75]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52084)) (ResolvedIPv4Address(('127.0.0.1', 52084))): OSError('No data')
+limit None  | down    | idle   11 s | ServiceUnavailable | 0.001 s
+[#CB80]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52095)) (ResolvedIPv4Address(('127.0.0.1', 52095))): ConnectionResetError(54, 'Connection reset by peer')
+limit 10.0  | restart | idle   11 s | read               | 0.007 s
+[#CB85]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52100)) (ResolvedIPv4Address(('127.0.0.1', 52100))): OSError('No data')
+limit 10.0  | restart | idle    0 s | ServiceUnavailable | 0.001 s
+[#CB88]  _: <CONNECTION> error: Failed to read from defunct connection IPv4Address(('127.0.0.1', 52103)) (ResolvedIPv4Address(('127.0.0.1', 52103))): ConnectionResetError(54, 'Connection reset by peer')
+limit 10.0  | down    | idle   11 s | ServiceUnavailable | 0.002 s
