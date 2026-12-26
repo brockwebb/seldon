@@ -1,8 +1,8 @@
-"""REVIEW-021: the tests that show the queued findings F-04 to F-07, red on the reviewed code. Not collected by the suite:
+"""REVIEW-021: the tests that show the queued findings F-06 to F-08, red on the reviewed code. Not collected by the suite:
 
     python -m dotenv -f .env run -- python -m pytest -p tests.conftest <this file> -v
 
-No command of the guard's tests is run: each is text handed to the gate.
+F-04 and F-05 are fixed: their tests are in `tests/test_sel317_the_signal_guard_reads_a_changed_scratch_variable.py` (SEL-317).
 """
 import pytest
 
@@ -13,35 +13,6 @@ from seldon.core import gate_plan as GP
 from tests import test_a_kept_sessions_registered_task_reaches_main_with_its_file as KEPT
 from tests.dispatch_scaffold import git, make_project
 from tests.test_a_kept_sessions_registered_task_reaches_main_with_its_file import _no_api_key, dc  # noqa: F401
-from tests.test_a_session_stops_only_what_it_started import _why, session  # noqa: F401
-
-RESET = {
-    "unset": 'unset TMPDIR; pkill -f "$TMPDIR/"',
-    "read": 'read TMPDIR < f; pkill -f "$TMPDIR"',
-    "printf_v": "printf -v TMPDIR ''; pkill -f \"$TMPDIR\"",
-}
-SPELLINGS = {
-    "zsh_flags": 'kill ${(f)"$(pgrep neo4j)"}',
-    "noglob": "noglob pkill neo4j",
-    "here_string": 'bash <<< "pkill neo4j"',
-    "piped_to_a_shell": 'echo "pkill neo4j" | bash',
-    "function_keyword": "function f { pkill neo4j; }; f",
-    "repeat": "repeat 2 pkill neo4j",
-    "find_exec": "find . -maxdepth 0 -exec pkill neo4j \\;",
-    "env_s": 'env -S "pkill neo4j"',
-    "sudo_long": "sudo --user root pkill neo4j",
-    "timeout_long": "timeout --signal KILL 5 pkill neo4j",
-}
-
-
-@pytest.mark.parametrize("command", RESET.values(), ids=list(RESET))
-def test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions(session, command):  # noqa: F811
-    assert _why(session, command)
-
-
-@pytest.mark.parametrize("command", SPELLINGS.values(), ids=list(SPELLINGS))
-def test_f05_a_signal_written_out_on_the_line_is_read(session, command):  # noqa: F811
-    assert _why(session, command)
 
 
 @pytest.mark.parametrize("option", ["-m 'not live'", "-k 'not live'"])

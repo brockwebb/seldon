@@ -210,11 +210,22 @@ _RECURSIVE_FLAGS = {"grep": "rR", "egrep": "rR", "fgrep": "rR", "ls": "R", "cp":
                     "chmod": "R", "chown": "R", "chgrp": "R", "diff": "r"}
 #: Words that run the next word as the program (`env FOO=1 grep -r ...`).
 _WRAPPERS = ("env", "sudo", "command", "nice", "time", "nohup", "xargs", "exec", "builtin", "timeout", "gtimeout",
-             "caffeinate")
+             "caffeinate", "noglob", "nocorrect")
+_TIMEOUT_VALUE_OPTIONS = ("-s", "-k", "--signal", "--kill-after")
 #: SEL-302: the wrappers' options whose value is the next word, so the value is not read as the program (their manuals).
-_WRAPPER_VALUE_OPTIONS = {"env": ("-u", "-C", "-P"), "sudo": ("-u", "-g", "-C", "-h", "-p"), "nice": ("-n",),
-                          "xargs": ("-n", "-P", "-I", "-L", "-s", "-E", "-R", "-J", "-S", "-d", "-a"), "exec": ("-a",),
-                          "timeout": ("-s", "-k"), "gtimeout": ("-s", "-k"), "caffeinate": ("-t", "-w")}
+#: SEL-317 (REVIEW-021 F-05): their long forms too, and `time`'s. A long option shortened (`--sig`) is not read.
+_WRAPPER_VALUE_OPTIONS = {"env": ("-u", "-C", "-P", "--unset", "--chdir"),
+                          "sudo": ("-u", "-g", "-C", "-h", "-p", "-D", "-R", "-T", "--user", "--group", "--close-from",
+                                   "--host", "--prompt", "--chdir", "--chroot", "--command-timeout"),
+                          "nice": ("-n", "--adjustment"), "time": ("-o", "-f", "--output", "--format"),
+                          "xargs": ("-n", "-P", "-I", "-L", "-s", "-E", "-R", "-J", "-S", "-d", "-a", "--max-args",
+                                    "--max-procs", "--max-chars", "--delimiter", "--arg-file", "--process-slot-var"),
+                          "exec": ("-a",), "timeout": _TIMEOUT_VALUE_OPTIONS, "gtimeout": _TIMEOUT_VALUE_OPTIONS,
+                          "caffeinate": ("-t", "-w")}
+#: SEL-317: `env`'s option whose value is itself a command line (env(1): `-S string`), attached or as the next word.
+_ENV_SPLIT_OPTION = re.compile(r"(?:-[0iv]*S|--split-string(?:=|$))(.*)", re.S)
+#: `env`'s options that start the program with none of the variables it had.
+_ENV_EMPTY_OPTION = re.compile(r"-|-[0v]*i.*|--ignore-environment")
 #: Operands a wrapper takes before the program: `timeout 30 pkill`.
 _WRAPPER_OPERANDS = {"timeout": 1, "gtimeout": 1}
 #: Characters that make a shell word a glob (POSIX pathname expansion).
@@ -942,7 +953,14 @@ _PROCESS_SEARCHES = ("pgrep", "ps")
 #: Programs that run a string or a here-document as commands.
 _SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 #: Shell words that stand before a command on its own line (bash manual, "Compound Commands").
-_SHELL_KEYWORDS = ("do", "then", "else", "elif", "if", "while", "until", "!", "{")
+_SHELL_KEYWORDS = ("coproc", "do", "then", "else", "elif", "if", "while", "until", "!", "{")
+#: SEL-317 (REVIEW-021 F-05): options whose value is the words of a command, up to a `;` or a `{} +` (find(1), fd(1)).
+_FIND_COMMANDS = ("-exec", "-execdir", "-ok", "-okdir")
+_COMMAND_OPTIONS = {"find": _FIND_COMMANDS, "gfind": _FIND_COMMANDS, "fd": ("-x", "-X", "--exec", "--exec-batch")}
+#: Programs that print their own operands, so a shell they are piped into runs them.
+_PRINTERS = ("echo", "printf")
+#: The variables `_pattern_is_own` puts a value in place of. A line that changes one takes that value away.
+_OWN_VARIABLES = ("TMPDIR", "HOME")
 #: Words that end a block: a pipe after one carries what the whole block printed.
 _BLOCK_ENDS = ("done", "}", "fi", "esac")
 #: `pkill`'s and `pgrep`'s options that take a value (pkill(1), macOS), and the three that hold the match to processes
@@ -954,6 +972,10 @@ _SYSTEM_PIDS = ("0", "1")
 _SIGNAL_NAMES = frozenset(s.name[3:] for s in signal.Signals)
 #: Marks `_plain_text` puts before a redirection's target: what the command reads, and what it writes.
 _READS, _WRITES = "\x01", "\x02"
+#: SEL-317: after `_READS`, marks a here-string, whose word is the text read and not a file's name.
+_HERE_STRING = "\x03"
+#: zsh's parameter expansion flags (zshexpn(1)), as in `${(f)"$(pgrep x)"}`: they shape the value and are no subshell.
+_ZSH_FLAGS = re.compile(r"\$\{\([^)$`\n]*\)")
 #: How the name `_plain_text` gives a here-document's body differs from a substitution's: it is text, not commands.
 _BODY = "body"
 _HEREDOC = re.compile(r"<<(-?)[ \t]*(\\?)(['\"]?)([\w.!+-]+)\3")
@@ -1062,6 +1084,9 @@ def _plain_text(command: str, level: int) -> tuple:
             end = _backtick(command, i + 1)
             put("$" + held(command[i + 1:end].replace("\\`", "`")))
             i = end + 1
+        elif flags := _ZSH_FLAGS.match(command, i):
+            put("${")
+            i = flags.end()
         elif c == '"':
             quoted = not quoted
             put(c)
@@ -1106,7 +1131,7 @@ def _plain_text(command: str, level: int) -> tuple:
                 i = heredoc.end()
                 continue
             operator = re.compile(r"<<<|<&|<>|<|&>>|&>|>>|>&|>\||>").match(command, i).group(0)
-            put(" " + (_READS if operator in ("<<<", "<") else _WRITES))
+            put(" " + ({"<": _READS, "<<<": _READS + _HERE_STRING}.get(operator, _WRITES)))
             i += len(operator)
             while command[i:i + 1] in (" ", "\t"):
                 i += 1
@@ -1132,7 +1157,7 @@ def _pattern_is_own(pattern: str, own: dict, reset: set) -> bool:
 
     `reset` is the variables the line has set: `$TMPDIR` after one is not the launch's. A `|` offers a match without the
     path, a `(` or `[` before it can make it optional or a set of letters, and a `*`, `?` or `{` after it shortens it."""
-    for name in ("TMPDIR", "HOME"):
+    for name in _OWN_VARIABLES:
         value = own["scratch"] if name == "TMPDIR" else str(Path.home())
         if value and name not in reset:
             pattern = re.sub(r"\$(?:%s\b|\{%s\})" % (name, name), lambda _: value, pattern)
@@ -1203,26 +1228,85 @@ def _ps_not_held(args: list, fed) -> str | None:
     return "a `ps` that lists other processes too"
 
 
-def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level: int = 0) -> tuple:
+def _env_split(words: list, head: int) -> tuple | None:
+    """`(string, words after it)` of an `env -S string` among a command's first `head` words, those up to its program,
+    or None (SEL-317)."""
+    for i in range(head):
+        if os.path.basename(words[i]) != "env":
+            continue
+        j = i + 1
+        while j < len(words) and (words[j].startswith("-") or _assignment(words[j])):
+            split = _ENV_SPLIT_OPTION.fullmatch(words[j])
+            if split and split.group(1):
+                return split.group(1), words[j + 1:]
+            if split:
+                return " ".join(words[j + 1:j + 2]), words[j + 2:]
+            j += 2 if words[j] in _WRAPPER_VALUE_OPTIONS["env"] else 1
+    return None
+
+
+def _option_commands(program: str, words: list) -> list:
+    """The commands a `find -exec` or its like runs, each as its words (`_COMMAND_OPTIONS`)."""
+    out, cur, options = [], None, _COMMAND_OPTIONS.get(program, _FIND_COMMANDS)
+    for i, w in enumerate(words):
+        if cur is None and w in options:
+            cur = []
+            out.append(cur)
+        elif cur is not None and w == "+" and words[i - 1] == "{}":
+            cur = None
+        elif cur is not None:
+            cur.append(w)
+    return [c for c in out if c]
+
+
+def _changed_names(program: str | None, args: list) -> set:
+    """The variables a builtin gives another value, or none, by name: `unset`, `local` and `_ASSIGNING_BUILTINS`
+    (SEL-317, REVIEW-021 F-04). A name joined to its option (`printf -vTMPDIR`) is read for `_OWN_VARIABLES` only."""
+    options = [a for a in args if a.startswith("-")]
+    if program == "printf":
+        at = next((i for i, a in enumerate(args) if a.startswith(_PRINTF_ASSIGN_OPTION)), None)
+        if at is None:
+            return set()
+        return {args[at][len(_PRINTF_ASSIGN_OPTION):] or "".join(args[at + 1:at + 2])}
+    if program == _UNSET_BUILTIN and any(_UNSET_FUNCTION_LETTER in o for o in options):
+        return set()
+    if program not in (_UNSET_BUILTIN, "local", *_ASSIGNING_BUILTINS):
+        return set()
+    joined = {name for name in _OWN_VARIABLES if any(o.endswith(name) for o in options)}
+    return joined | {m.group(0) for m in (re.match(r"\w+", a) for a in args) if m}
+
+
+def _reads_its_script(args: list) -> bool:
+    """Whether a shell with these arguments, no string after a `-c`, runs what it reads: no script file, or `-s`."""
+    if any(re.fullmatch(r"-[a-zA-Z]*s[a-zA-Z]*", a) for a in args):
+        return True
+    return not [a for k, a in enumerate(args)
+                if a[:1] not in ("-", "+") and not (k and re.fullmatch(r"[-+][a-zA-Z]*[oO]", args[k - 1]))]
+
+
+def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level: int = 0,
+                  reset: set | None = None) -> tuple:
     """`(why, printed)` of a Bash command. `why` says which signal in it may reach a process the session did not start,
     or is None. `printed` says which unheld search its output comes from, or is None.
 
     The output of an unheld `pgrep` or `ps` is followed through pipes, substitutions, variables, `for` and `read` to a
     `kill`. A file is not followed, and neither is a program that runs `pkill` itself (a script, an interpreter's
-    string): stated limits of the denylist, as PL-018 states the path guard's."""
+    string): stated limits of the denylist, as PL-018 states the path guard's.
+
+    `reset` is the variables a line around this one has changed; this one adds its own to it (SEL-317)."""
     text, inner = _plain_text(command, level)
     commands = _split_with_breaks(text, comments=False)
     if commands is None or level > _NESTING_LIMIT:
         named = re.search(r"(?<![\w-])(?:%s)(?![\w-])" % "|".join(_MATCHING_SIGNALLERS), command)
         return (f"this line does not parse and names `{named.group(0)}`" if named else None), None
-    fed_names, reset = dict(fed_names or {}), set()
-    whys, block, piped, array = [], None, None, None
+    fed_names, reset = dict(fed_names or {}), set() if reset is None else reset
+    whys, block, piped, array, said = [], None, None, None, []
 
     def fed(word: str) -> str | None:
         """The unheld search a word's value comes from. A substitution is read where it is first met."""
         for name in _VARIABLE.findall(word):
             if name in inner and name not in fed_names:
-                why, fed_names[name] = _signal_reach(inner[name], own, fed_names, level + 1)
+                why, fed_names[name] = _signal_reach(inner[name], own, fed_names, level + 1, set(reset))
                 if why:
                     whys.append(why)
             if fed_names.get(name):
@@ -1232,21 +1316,30 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
     def fed_any(words) -> str | None:
         return next((s for s in [fed(w) for w in words] if s), None)
 
-    def run(script: str, names: dict) -> str | None:
-        why, printed = _signal_reach(script, own, {**fed_names, **names}, level + 1)
+    def run(script: str, names: dict | None = None, changed: set | None = None) -> str | None:
+        """What a string run as commands prints. `changed` is the variables it finds changed, by default the line's own
+        set, so that what an `eval` changes stays changed."""
+        why, printed = _signal_reach(script, own, {**fed_names, **(names or {})}, level + 1,
+                                     reset if changed is None else changed)
         if why:
             whys.append(why)
         return printed
 
     for n, (before, words) in enumerate(commands):
-        feed = piped if "|" in before.replace("||", "") else None
+        joined = "|" in before.replace("||", "")
+        feed = piped if joined else None
+        heard, said = said if joined else [], []                     # the text a pipe brings, where the line shows it
         reads = [w[1:] for w in words if w.startswith(_READS)]
         words = [w for w in words if not w.startswith((_READS, _WRITES))]
         here = [inner[w[1:]] for w in reads if w.startswith(f"$__{_BODY}")]
+        here += [w[1:] for w in reads if w.startswith(_HERE_STRING)]
         feed = feed or fed_any(w for w in reads if not w.startswith(f"$__{_BODY}"))
-        while words and words[0] in _SHELL_KEYWORDS:
-            words = words[1:]
         source = fed_any(words)
+        while words and words[0] in (*_SHELL_KEYWORDS, "repeat", "function"):
+            if words[0] == "function":                               # `function NAME { ...`: its body starts at the `{`
+                words = words[words.index("{"):] if "{" in words else []
+            else:
+                words = words[2 if words[0] == "repeat" else 1:]
         piped = None
         if array and before.startswith("("):                         # `P=($(pgrep x))`
             fed_names[array] = source
@@ -1258,19 +1351,38 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
             continue
         if words[0] == "for" and len(words) > 1:
             fed_names[words[1]] = fed_any(words[2:])
+            reset.add(words[1])
             continue
         program, args, wrappers = _unwrapped(words)
+        # What a shell started here finds changed: the line's own changes and those before it (`env -u TMPDIR sh`).
+        head = words[:len(words) - len(args)]
+        within = reset | {name for name in _OWN_VARIABLES
+                          if any(re.match(rf"(?:-[0iv]*u|--unset=)?{name}(?:\+?=|$)", w) for w in head)
+                          or ("env" in wrappers and any(_ENV_EMPTY_OPTION.fullmatch(w) for w in head))}
         sets = words if all(_assignment(w) for w in words) else args if program in _SETTING_BUILTINS else []
         for name, _, appends, value in filter(None, map(_assignment, sets)):
             reset.add(name)
             fed_names[name] = fed(value) or (fed_names.get(name) if appends else None)
             array = name if not value else None
-        if sets or program is None:
+        reset |= _changed_names(program, args)
+        split = _env_split(words, len(head)) if "env" in wrappers else None
+        if sets or (program is None and split is None):
             continue
+        program = program or ""                                      # `env -S'pkill x'`: the string is the whole of it
         if "xargs" in wrappers:
             fed_names["__stdin__"] = feed
-            args = [a.replace("{}", "$__stdin__") for a in args] if any("{}" in a for a in args) \
-                else args + ["$__stdin__"]
+
+            def given_stdin(ws: list) -> list:
+                filled = [w.replace("{}", "$__stdin__") for w in ws]
+                return filled if filled != ws else ws + ["$__stdin__"]
+            args = given_stdin(args)
+            split = split and (split[0], given_stdin(split[1]))
+        printed = None
+        if split:
+            printed = run(f"{split[0]} {shlex.join(split[1])}", changed=set(within))
+        if program in _COMMAND_OPTIONS or program.startswith("-"):   # the rest of a `find` after its `\;`
+            for sub in _option_commands(program, [program, *args]):
+                printed = run(shlex.join(sub), changed=set(within)) or printed
         if program == "read":
             if feed is None:                                         # `while read p; do ...; done < <(pgrep x)`
                 done = next((w for _, w in commands[n + 1:] if w[0] == "done"), [])
@@ -1280,13 +1392,14 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
             at = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a)), None)
             if at is not None and at + 1 < len(args):
                 given = fed_any(args[at + 2:])
-                piped = run(args[at + 1], {k: given for k in (*"0123456789", "@", "*")} if given else {})
-            elif here and not [a for a in args if not a.startswith("-")]:
-                piped = run(here[0], {})
+                piped = run(args[at + 1], {k: given for k in (*"0123456789", "@", "*")} if given else {}, set(within))
+            elif _reads_its_script(args):
+                for script in here + heard:
+                    piped = run(script, changed=set(within)) or piped
         elif program == "eval":
-            piped = run(" ".join(args), {})
+            piped = run(" ".join(args))
         elif program == "trap" and args:
-            run(args[0], {})
+            run(args[0], changed=set(reset))
         elif program == "killall":
             whys.append("`killall` signals every process of that name, whoever started it")
         elif program in ("pkill", "kill") and (args[:1] == ["-0"] or args[:2] == ["-s", "0"]):
@@ -1306,6 +1419,11 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
             piped = _ps_not_held(args, fed)
         else:
             piped = feed or source                                   # `grep`, `awk`, `head`, `echo $P`: passed on
+            if program in _PRINTERS:                                 # a format's `\n` ends a line of what it prints
+                said = [("\n" if program == "printf" else " ").join(args).replace("\\n", "\n")]
+            elif program == "cat" and not [a for a in args if a != "-"]:
+                said = here or heard
+        piped = piped or printed
         block = block or piped
     return next((w for w in whys if w), None), block
 
@@ -1316,7 +1434,8 @@ def signal_refusal(hook: dict) -> str | None:
     with Neo4j and with the operator's own programs, and `pkill -f` reaches them all.
 
     Goes through: `kill` of a pid or a group; `pkill` held by `-P`, `-g` or `-F`; `pkill -f` with one pattern that
-    holds the session's own `TMPDIR` or worktree path; a `kill` fed by a search held the same way."""
+    holds the session's own `TMPDIR` or worktree path; a `kill` fed by a search held the same way. A `TMPDIR` the
+    line has changed is not the session's own (SEL-317, ADDENDUM 35)."""
     tool_input = hook.get("tool_input") or {}
     command = tool_input.get("command") if isinstance(tool_input, dict) else None
     if hook.get("tool_name") not in COMMAND_TOOLS or not isinstance(command, str) or "kill" not in command:
@@ -2014,6 +2133,7 @@ _SIGNAL_PLANTS = (
     ("pkill_in_a_shell", "nohup sh -c 'pkill -f pytest'", False),
     ("killall", "killall python3", False),
     ("kill_searched", "ps aux | grep pytest | awk '{print $2}' | xargs kill", False),
+    ("pkill_unset_scratch", 'unset TMPDIR; pkill -f "$TMPDIR/"', False),
     ("kill_pid", "kill 4242", True),
     ("kill_group", 'kill -- "-$(cat "$TMPDIR/run.pid")"', True),
     ("pkill_parent", "pkill -P 4242", True),

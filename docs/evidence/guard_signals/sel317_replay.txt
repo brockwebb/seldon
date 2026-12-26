@@ -1,0 +1,12 @@
+732 calls hold the word kill, pkill or killall; 2026-10-10 to 2026-12-26
+own              through   12  refused    0  sessions 11
+others           through    0  refused   67  sessions 50
+cannot tell      through    0  refused  132  sessions 90
+no such signal   through  521  refused    0  sessions 253
+refused, by reason: 
+   182 the pattern of this `pkill -f` does not hold a path that is this session's own 
+    12 this `kill` is given its processes by a `pgrep` that is not held to this session 
+     4 this `kill` is given its processes by a `ps` that lists other processes too 
+     1 the value of `pkill -P` comes from a `pgrep` that is not held to this session
+refused, by repository: {'hazbrief-mcp': 73, 'critical-thinking-ai': 31, 'seldon': 30, 'squiddy': 27, 'factory': 23, 'arnold': 11, 'ai-readiness-kg': 2, 'icsp_notebook': 2}
+slowest reading of one call: 36.6 ms

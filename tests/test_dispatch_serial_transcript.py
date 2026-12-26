@@ -175,6 +175,9 @@ SEL-298 code reproduces the edited fixture byte for byte.
 **Erratum, SEL-302 (AD-038 ADDENDUM 33, 2026-12-25).** The launch line gains one sentence, on stopping only what the session
 started, and `limits_tried` gains the `signals` control's nine rows. Re-recorded, and equal to the fixture before it once those
 are removed and the HEX tokens renumbered (`docs/evidence/guard_signals/transcript_check.py`, `True`).
+
+**Erratum, SEL-317 (AD-038 ADDENDUM 35, 2026-12-26).** `limits_tried` gains one `signals` row, the planted `unset TMPDIR`.
+Re-recorded, and equal to the fixture before it by the same check (`True`).
 """
 from __future__ import annotations
 

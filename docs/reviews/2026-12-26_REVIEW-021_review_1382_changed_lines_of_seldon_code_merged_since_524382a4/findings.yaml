@@ -58,9 +58,9 @@ findings:
   - L3-1
   - L4-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-317_the_signal_guard_reads_a_changed_scratch_variable_and_the_spellings_it_misses
-  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions
+  test: tests/test_sel317_the_signal_guard_reads_a_changed_scratch_variable.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -72,9 +72,9 @@ findings:
   - L3-2
   - L4-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-317_the_signal_guard_reads_a_changed_scratch_variable_and_the_spellings_it_misses
-  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read
+  test: tests/test_sel317_the_signal_guard_reads_a_changed_scratch_variable.py::test_f05_a_signal_written_out_on_the_line_is_read
 - id: F-06
   severity: minor
   verdict: CONFIRMED
