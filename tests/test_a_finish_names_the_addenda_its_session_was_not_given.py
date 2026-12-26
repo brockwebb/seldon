@@ -145,7 +145,7 @@ def test_a_green_merge_still_merges_and_names_the_late_addendum_and_not_the_sess
     for var in D.API_KEY_VARS:
         monkeypatch.setenv(var, "x")
         monkeypatch.delenv(var)
-    p = make_project(tmp_path, real_probe=True, dispatch_extra=dispatch_extra)
+    p = make_project(tmp_path, dispatch_extra=dispatch_extra)
     add_task(p, STEM)
     late, own = f"cc_tasks/{STEM}_ADDENDUM_01_late.md", f"cc_tasks/{STEM}_ADDENDUM_02_own.md"
     write_stub(p, {STEM: {"other_commit": {str(p): {late: "# late\n"}}, "write": {own: "# own\n"}}})

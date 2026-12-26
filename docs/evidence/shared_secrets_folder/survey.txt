@@ -1,0 +1,11 @@
+- seldon: loads; the default refused; its own list none; beyond the default: ['~/.factory/hive/secrets']
+- squiddy: loads; the default refused; its own list none; beyond the default: ['~/.factory/hive/secrets']
+- hazbrief-mcp: loads; the default refused; its own list none; beyond the default: none
+- ai-readiness-kg: loads; the default refused; its own list none; beyond the default: none
+- icsp_notebook: loads; the default refused; its own list none; beyond the default: none
+- arnold: loads; the default refused; its own list none; beyond the default: none
+- aacps-ai-policy: loads; the default refused; its own list none; beyond the default: ['~/.factory/hive/secrets']
+- critical-thinking-ai: loads; the default refused; its own list none; beyond the default: ['~/.factory/hive/secrets']
+- red-green-button: loads; the default refused; its own list none; beyond the default: none
+- slosh-pipe: loads; the default refused; its own list none; beyond the default: none
+- factory: loads; the default refused; its own list ['~/.config/factory']; beyond the default: ['~/.factory/hive/secrets']

@@ -349,7 +349,7 @@ def test_a_launch_gives_its_session_the_folder_it_recorded(tmp_path, neo4j_drive
                                                            dispatch_extra):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
-    p = make_project(tmp_path, real_probe=True, dispatch_extra=dispatch_extra)
+    p = make_project(tmp_path, dispatch_extra=dispatch_extra)
     add_task(p, "t1")
     dumped = tmp_path / "env.json"
     write_stub(p, {"t1": {"complete": True, "dump_env": str(dumped), "dump_env_prefix": "TMPDIR"}})
