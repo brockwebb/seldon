@@ -1,0 +1,25 @@
+The four scenarios before any step was named in a pass or a finish (only seldon/core/step_times.py and Lease.step existed):
+E       AssertionError: (21.193016, {})
+E       assert 21.193016 <= 1.0596508
+E        +  where 21.193016 = abs((0 - 21.193016))
+E        +    where 0 = sum(<generator object _adds_up.<locals>.<genexpr> at 0x16e311970>)
+E        +  and   1.0596508 = max((0.05 * 21.193016), 1.0)
+FAILED tests/test_a_pass_records_how_long_each_step_took.py::test_a_supervisor_records_its_finish_and_its_removals_after_its_release
+E       AssertionError: (1476.0, {})
+E       assert 1476.0 <= 73.8
+E        +  where 1476.0 = abs((0 - 1476.0))
+E        +    where 0 = sum(<generator object _adds_up.<locals>.<genexpr> at 0x125606330>)
+E        +  and   73.8 = max((0.05 * 1476.0), 1.0)
+FAILED tests/test_a_pass_records_how_long_each_step_took.py::test_the_slowest_step_is_the_largest_and_the_steps_add_up_to_the_hold
+E       AssertionError: (72.0, {})
+E       assert 72.0 <= 3.6
+E        +  where 72.0 = abs((0 - 72.0))
+E        +    where 0 = sum(<generator object _adds_up.<locals>.<genexpr> at 0x16fca8c70>)
+E        +  and   3.6 = max((0.05 * 72.0), 1.0)
+FAILED tests/test_a_pass_records_how_long_each_step_took.py::test_a_pass_that_dies_in_a_step_leaves_the_steps_it_finished_and_the_one_it_died_in
+E       AssertionError: (114.0, {})
+E       assert 114.0 <= 5.7
+E        +  where 114.0 = abs((0 - 114.0))
+E        +    where 0 = sum(<generator object _adds_up.<locals>.<genexpr> at 0x7006dbe8e0>)
+E        +  and   5.7 = max((0.05 * 114.0), 1.0)
+FAILED tests/test_a_pass_records_how_long_each_step_took.py::test_a_pass_that_launches_nothing_records_its_steps

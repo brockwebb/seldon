@@ -30,6 +30,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from seldon.core import merge_rule as MR
+from seldon.core import step_times as STEPS
 from seldon.core import workspace_port as WP
 
 #: The primary checkout's absolute path, set in every worktree session's environment. A
@@ -323,6 +324,7 @@ def files_named(said: str) -> list:
 KEEP_ONTO_DRIVER = "seldon-keep-onto"
 
 
+@STEPS.timed()
 def rebase(worktree: Path, onto: str, keep_onto: tuple = ()) -> dict:
     """Rebase the worktree's branch onto `onto`. `{ok, conflicts, stderr}`.
 

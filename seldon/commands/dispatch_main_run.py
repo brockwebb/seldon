@@ -34,6 +34,7 @@ from seldon.commands import dispatch as S
 from seldon.commands import dispatch_gate as GATE
 from seldon.core import dispatch as D
 from seldon.core import gate_plan as GP
+from seldon.core import step_times as STEPS
 
 #: What the child leaves for the project's next pass, beside its lock.
 PENDING_FILE = "main_run_pending.json"
@@ -59,6 +60,7 @@ def slot_path() -> Path:
 
 # =============================================================================================== the pass's half
 
+@STEPS.timed("main_run_start")
 def maybe_start(project_dir: Path, cfg: dict, *, idle: bool) -> bool:
     """Start main's child when its run or a release trial is due and none is alive. True when one was started."""
     path = GATE.main_run_path(project_dir, cfg)
@@ -111,6 +113,7 @@ def _spawn(project_dir: Path, cfg: dict, path: Path, idle: bool) -> None:
                f"(AD-034-R72)")
 
 
+@STEPS.timed("main_run_take_in")
 def take_in(project_dir: Path, cfg: dict, session_id) -> None:
     """What the last child left, taken in under the pass lease, before the pass reads the tree. A file that is not JSON
     is said, recorded and removed, and the pass goes on.

@@ -112,7 +112,8 @@ def test_lock_wait_and_lease_hold_of_one_merge_round_are_recorded_in_order(tmp_p
     TP._wait_settled(p, neo4j_driver, ["a"])
     assert TP._finished(p, "a")[0]["outcome"] == "merged"
 
-    rows = _rows(D.lock_journal_path(p, {"lease_file": ".seldon/dispatch.lock"}))
+    # The locks' own rows: SEL-314's `step` rows, which share the journal, have their own test.
+    rows = [r for r in _rows(D.lock_journal_path(p, {"lease_file": ".seldon/dispatch.lock"})) if r["event"] != "step"]
     by_request: dict = {}
     for r in rows:
         by_request.setdefault(r["request_id"], []).append(r)

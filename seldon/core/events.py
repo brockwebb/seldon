@@ -13,6 +13,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from seldon.core import step_times as STEPS
+
 logger = logging.getLogger(__name__)
 
 EVENTS_FILENAME = "seldon_events.jsonl"
@@ -576,6 +578,7 @@ def _lock_key(path: Path) -> str:
     return os.path.realpath(path)
 
 
+@STEPS.timed("store_lock_wait")
 def _open_locked(path: Path) -> int:
     """An O_APPEND descriptor on `path` holding an exclusive `flock`, re-opened until the locked inode is the one at
     the path (the file can be replaced while this waits). The wait is bounded (`_acquire`); one deadline spans every

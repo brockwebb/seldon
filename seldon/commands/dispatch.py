@@ -53,6 +53,7 @@ from seldon.core import qc
 from seldon.core import dispatch as D
 from seldon.core import instruction_context as IC
 from seldon.core import stations as QS
+from seldon.core import step_times as STEPS
 from seldon.core import workspace_port as WP
 from seldon.core import worktree as WT
 from seldon.core.artifacts import transition_task
@@ -153,6 +154,7 @@ def _open_project():
             get_current_session(project_dir))
 
 
+@STEPS.timed()
 def _tasks(driver, database, include_future: bool = False) -> list:
     """Every open ResearchTask, with its `precedes` predecessors' states.
 
@@ -192,6 +194,7 @@ def _tasks(driver, database, include_future: bool = False) -> list:
     return rows
 
 
+@STEPS.timed()
 def _cross_waits(project_dir: Path, tasks: list) -> dict:
     """c17's input (AD-038-R8): each task's unsatisfied waits on tasks in other projects' graphs, read once per pass.
 
@@ -203,6 +206,7 @@ def _cross_waits(project_dir: Path, tasks: list) -> dict:
     return X.unsatisfied_waits(project_dir, tasks, on_error=lambda line: click.echo(line, err=True))
 
 
+@STEPS.timed()
 def _ooda_waits(project_dir: Path, cfg: dict, tasks: list) -> dict:
     """c18's input (AD-038-R17): each chained task's OODA gate, from one read of the ledger per pass. Nothing is read
     when the project's knowledge source is off, so a project that has not opted in pays nothing for it."""
@@ -212,6 +216,7 @@ def _ooda_waits(project_dir: Path, cfg: dict, tasks: list) -> dict:
     return D.ooda_waits(project_dir, tasks, cfg, D.ooda_index(read_events(project_dir)), _utcnow())
 
 
+@STEPS.timed()
 def _ooda_fire(project_dir, config, cfg, driver, database, session_id) -> list:
     """AD-038-R16: run the OODAs due now (at most `dispatch.ooda.max_per_pass`) and commit their records. Callers hold
     the pass lease with no session in flight. Nothing is read when the knowledge source is off."""
@@ -224,6 +229,7 @@ def _ooda_fire(project_dir, config, cfg, driver, database, session_id) -> list:
     return records
 
 
+@STEPS.timed("claims_in_flight")
 def _claim_in_flight(driver, database) -> dict | None:
     """Any task the dispatcher already holds `in_progress`. c6's graph half.
 
@@ -241,6 +247,7 @@ def _claim_in_flight(driver, database) -> dict | None:
     return None
 
 
+@STEPS.timed()
 def _claims_in_flight(driver, database) -> list:
     """Every task a dispatcher claim holds `in_progress`, with its source file. SEL-004: in
     parallel mode several are in flight at once, one per worktree."""
@@ -270,12 +277,14 @@ def live_launches(project_dir, cfg, driver, database, running_ids=None) -> set:
     return live - {None}
 
 
+@STEPS.timed()
 def disk_reservation(project_dir, cfg, driver, database, running_ids=None) -> dict:
     """`D.disk_reserved` over this project's store, against the launches this pass sees live (SEL-083 F-05)."""
     from seldon.core.events import read_events
     return D.disk_reserved(read_events(project_dir), live_launches(project_dir, cfg, driver, database, running_ids))
 
 
+@STEPS.timed()
 def evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body, *,
                    running_ids: list | None = None, lane_running=(), tasks: list | None = None) -> tuple:
     """AD-038-R46 (SEL-062, REVIEW-001 F-15): the one evaluation stage every pass (serial and parallel), the lane's
@@ -500,6 +509,7 @@ def _redrive_first(project_dir, cfg, driver, database) -> set:
         lambda b: WT.git(project_dir, "rev-parse", "--verify", "-q", f"refs/heads/{b}").returncode == 0)
 
 
+@STEPS.timed()
 def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run) -> None:
     """AD-038-R46: the one alarm stage every pass runs over its evaluated rows: the last-pass record for `seldon go`,
     the stuck streak, and SEL-052's held alarm (a blocked task is not a candidate, so only the held alarm rings for
@@ -570,8 +580,9 @@ def review_launches(project_dir, config, driver, database, domain_config, sessio
     for row in rows:
         if len(reviewed) >= want:
             break
-        review = _premise_review(project_dir, config, driver, database, domain_config, session_id, cfg, row,
-                                 dry_run)
+        with STEPS.step("premise_review", task=row["task_id"]):
+            review = _premise_review(project_dir, config, driver, database, domain_config, session_id, cfg, row,
+                                     dry_run)
         if review["ok"]:
             row["premises"] = review
             reviewed.append(row)
@@ -707,6 +718,7 @@ def _addenda_reading(project_dir, payload) -> dict:
     return {ADDENDA_NOT_GIVEN: late}
 
 
+@STEPS.timed()
 def _emit(project_dir, session_id, event_type, payload):
     payload = _with_load(project_dir, event_type, payload)
     reading = None
@@ -763,6 +775,7 @@ def _declare_union(project_dir, config) -> None:
                    f"(AD-034 ADDENDUM 05)")
 
 
+@STEPS.timed()
 def _reconcile(project_dir, config, cfg, driver, database) -> dict:
     """AD-038-R1: commit every dirty path of machine-written governed state, one commit per class, before c7.
 
@@ -824,6 +837,7 @@ def _reconcile(project_dir, config, cfg, driver, database) -> dict:
     return out
 
 
+@STEPS.timed()
 def _unreconciled(project_dir, config, driver, database, done: dict | None) -> list:
     """What c7 names for a dirty tree: the reconciler's leftovers, or, when it did not run (a dry run, a claim in
     flight), the paths it would not commit.
@@ -866,6 +880,7 @@ def _written_after(project_dir, config, driver, database, done: dict) -> list:
             for cls, entry in now["classes"].items() for p in entry["paths"] if p not in seen]
 
 
+@STEPS.timed()
 def _sweep_stale_kept(project_dir, driver, database, session_id) -> None:
     """DISP-002 Part B (AD-034 ADDENDUM 02), run by a pass with no session in flight, under the filing lock: remove each
     kept worktree that holds nothing (`dispatch_worktree.sweep_stale_kept`), then the scratch folder of each launch that
@@ -879,6 +894,7 @@ def _sweep_stale_kept(project_dir, driver, database, session_id) -> None:
         click.echo(f"stale kept sweep: NOT done: {type(exc).__name__}: {exc}", err=True)
 
 
+@STEPS.timed()
 def _land_kept_work(project_dir, config, driver, database, domain_config, session_id, cfg, *, landings=(),
                     kept: bool = True) -> None:
     """Every merge a pass makes itself, except R42's (`_main_red_regate`, which follows it), run after `_release_filing`.
@@ -915,6 +931,7 @@ def _land_kept_work(project_dir, config, driver, database, domain_config, sessio
         _record_own_lines(project_dir, config, cfg)
 
 
+@STEPS.timed()
 def _main_red_regate(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
     """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate kept work blocked `regate_red` on a red that was main's,
     once main is green (`dispatch_worktree.regate_main_red`).
@@ -935,6 +952,7 @@ def _main_red_regate(project_dir, config, driver, database, domain_config, sessi
         click.echo(f"main_red_regate: NOT done: {type(exc).__name__}: {exc}", err=True)
 
 
+@STEPS.timed()
 def _record_pending(project_dir, config, driver, database, session_id, cfg) -> None:
     """AD-034-R18 (SEL-024): after the filing lock is released and before any launch, run the declared gate command
     for each kept worktree a caller holding the lock left `gate_record_pending`; the next pass merges on the record.
@@ -949,6 +967,7 @@ def _record_pending(project_dir, config, driver, database, session_id, cfg) -> N
         click.echo(f"gate record: NOT done: {type(exc).__name__}: {exc}", err=True)
 
 
+@STEPS.timed()
 def _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg: dict | None = None) -> list:
     """Redrive the blocked tasks whose stop was the dispatcher's own defect (AD-038-R2;
     `seldon.core.redrive.AUTO_REDRIVE_REASONS`). Each is printed; a failure is reported, not raised, since
@@ -974,6 +993,7 @@ def _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg:
     return done
 
 
+@STEPS.timed("record")
 def _record_own_lines(project_dir, config, cfg) -> dict:
     """Commit the lines appended to the tracked event store, whoever wrote them (AD-038-R1).
 
@@ -1024,6 +1044,7 @@ def _record_own_lines(project_dir, config, cfg) -> dict:
     return c
 
 
+@STEPS.timed("seal")
 def _seal_store(project_dir, config) -> dict:
     """SEL-096 (AD-040-R2): seal a `common_dir` store's new lines to `refs/seldon/events`. Never commits, so it needs no
     branch and no clean tree. A refusal (not an append, the compare-and-swap lost every attempt) is printed and
@@ -1040,6 +1061,7 @@ def _seal_store(project_dir, config) -> dict:
     return {"committed": False, "reason": "sealed" if out["sealed"] else out["reason"], "seal": out}
 
 
+@STEPS.timed("push")
 def _push_store_ref(project_dir) -> dict | None:
     """SEL-096 (AD-040-R2): push `refs/seldon/events` when the store lives in the common directory and the ref differs
     from the remote's copy as last seen. A failure is printed and retried by the next pass, as a failed push of main
@@ -1056,6 +1078,7 @@ def _push_store_ref(project_dir) -> dict | None:
     return out
 
 
+@STEPS.timed("record")
 def _record_journals(project_dir, config, cfg) -> list:
     """AD-034-R19 (SEL-038): commit every system-written append-only journal (`reconcile.JOURNAL_CLASSES`), the event
     store through `_record_own_lines` and each other journal class in one commit of its own, as a pass's reconcile
@@ -1089,6 +1112,7 @@ def _store_dirty(project_dir, store) -> bool:
     return bool(D.git(project_dir, "status", "--porcelain", "--", store).stdout.strip())
 
 
+@STEPS.timed("push")
 def _push(project_dir, cfg) -> dict:
     """Decision 2: push whatever the branch is ahead by. A failure is reported on stdout, where
     the wrapper's log carries it, and is NOT a refusal and NOT an event — the next pass under
@@ -1127,7 +1151,8 @@ def _filing_guard(project_dir, config, dry_run):
     from seldon.core import filing as F
     held = F.filing_lock(project_dir, config, holder="seldon dispatch once (the pass reads the tree)")
     try:
-        held.__enter__()
+        with STEPS.step("filing_lock_wait"):
+            held.__enter__()
     except F.FilingError as exc:
         yield {"skipped": f"filing lock: {exc}; this pass evaluated nothing (AD-038-R20)"}
         return
@@ -1174,6 +1199,7 @@ def _pushing(inspector, project_dir, cfg):
     return tick
 
 
+@STEPS.timed("push")
 def _push_unless_tried(project_dir, cfg) -> dict | None:
     """AD-038-R21: push what the branch is ahead by unless this pass already tried at this HEAD.
 
@@ -1494,6 +1520,8 @@ def _dispatch_once(dry_run):
         if not dry_run:
             _standing_cleared(project_dir, cfg, "lease_held")
         _push_reset(project_dir)
+        # SEL-314: how long each step of this pass takes, one row a step in the lock journal, from here to the release.
+        steps = STEPS.open_recording(lease.step, "pass")
         try:
             if not dry_run:
                 # SEL-114 (AD-037-R26, R27): under the pass lease and before anything is launched. SEL-127 (REVIEW-011
@@ -1534,6 +1562,7 @@ def _dispatch_once(dry_run):
             # AD-038-R21: every pass ends by pushing what the branch is ahead by, whatever it found.
             if not dry_run:
                 _push_unless_tried(project_dir, cfg)
+            STEPS.close_recording(steps)
             lease.__exit__(None, None, None)
         # SEL-296: a pass that finished a task asks launchd for the next one; any other waits for the tick.
         NEXT.request(project_dir, cfg)
@@ -1565,6 +1594,7 @@ class OwnCodeMerged(BaseException):
 RELEASE_UNPINNED_STATE_FILE = "release_unpinned.json"
 
 
+@STEPS.timed()
 def _release_step(project_dir, session_id, cfg) -> None:
     """SEL-114 (AD-037-R26, R27), a pass's two release duties.
 
@@ -2451,6 +2481,7 @@ def _cadence_rows(project_dir, cfg, now=None) -> list:
     return [C.evaluate_entry(project_dir, e, now) for e in (cfg.get("cadence") or [])]
 
 
+@STEPS.timed()
 def _cadence(project_dir, config, driver, database, domain_config, session_id, cfg, tree,
              claim, dry_run) -> list:
     """DN-006 decision 8, evaluated BEFORE candidacy: a due period with no instance on disk
@@ -2596,6 +2627,7 @@ def _create_instance(project_dir, config, driver, database, domain_config, sessi
 HELD_LANES = qc.MAX_PARALLEL_DEFAULT
 
 
+@STEPS.timed()
 def _held_to_one_lane(project_dir, config, session_id, cfg) -> dict:
     """SEL-113: write the one `parallel_held_to_one` of a held pass and say it on stderr; return the hold.
 
@@ -2932,6 +2964,7 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
     return reviewed[0]
 
 
+@STEPS.timed("launch")
 def _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg,
                     lease, chosen, waited=()) -> str | None:
     """Claim, cut the task's worktree, launch the CLI into it, wait, merge on green: DN-006 decisions 4 and 5
@@ -3387,6 +3420,7 @@ PASS_OUTCOMES = ("launched", "nothing_eligible", "nothing_launched", "premise_wa
 LAUNCH_GATES_DETAIL = "launch_gates"
 
 
+@STEPS.timed()
 def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | None = None,
                     dry_run: bool = False, unless_recorded_since: str | None = None,
                     usage_limit: dict | None = None) -> None:
@@ -3664,6 +3698,7 @@ def _landed_by(driver, database, task_ids) -> dict:
         return {}
 
 
+@STEPS.timed()
 def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_run) -> dict:
     """SEL-088 (AD-036-R38): file the verdict work for every unverified note a candidate cites, bounded per note, and
     escalate a note whose filings ran out to a person. The rule is `seldon.core.verdict_work`; this wires its side
@@ -3787,6 +3822,7 @@ def _stuck_due(project_dir, cfg, rows, tree, claim) -> list:
     return alarms
 
 
+@STEPS.timed()
 def _notify(project_dir, session_id, cfg, finish: dict, task_name: str,
             outcome: str | None = None, message: str | None = None) -> None:
     """Run `dispatch.notify`, the operator's finish signal, once per finished task.
@@ -3966,6 +4002,7 @@ def _session_settings(project_dir: Path, cfg: dict, hook_limit: dict | None = No
     return {"worktree": {"baseRef": "head"}, "hooks": hooks}
 
 
+@STEPS.timed()
 def _context_for_launch(project_dir: Path, config: dict, cfg: dict, rel: str, child_session_id: str) -> dict:
     """SEL-246 (factory DN-029 section 2, task 4): this launch's one call to `recall.context_command`.
 
@@ -4093,6 +4130,7 @@ INIT_WAIT_S = 120
 INIT_POLL_S = 0.2
 
 
+@STEPS.timed("session", whole=True)
 def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
          network_allowlist: list | None = None, extra_env: dict | None = None,
          inspector=None, inspect_every_s: float | None = None, on_reap=None, on_init=None,
@@ -4356,6 +4394,7 @@ def _unclaimed(project_dir, config, session_id, cfg, chosen, claimed) -> str:
     return NOTHING_LAUNCHED
 
 
+@STEPS.timed()
 def _claim(project_dir, driver, database, domain_config, session_id, row, cfg) -> dict:
     """Walk the chosen task to `in_progress`, recording `claimed_by = dispatcher:<host>:<pid>`, unless what the pass
     evaluated no longer holds (`_claim_refusal`) or the task now waits on another (`_new_predecessors`, `held_by`).
@@ -4457,6 +4496,7 @@ def _station_fields(project_dir: Path, cfg: dict, chosen: dict, events: list | N
     return out
 
 
+@STEPS.timed()
 def _premise_holds(project_dir: Path, driver, database) -> dict:
     """Tasks held by an open `premise_false` Issue (c13), read from the event store and the Issue's graph state."""
     from seldon.core.events import read_events
@@ -4611,6 +4651,7 @@ def launcher_fingerprint(project_dir: Path, rel: str) -> dict:
             "task_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None}
 
 
+@STEPS.timed()
 def _launch_holds(project_dir: Path) -> dict:
     """Tasks whose newest finish is `launch_failed` with the launcher unchanged since (c15, DISP-001R Part A).
 
@@ -5085,6 +5126,7 @@ def _usage_limit_claimed(project_dir, cfg) -> bool:
     return _usage_limit_read(project_dir, cfg, dry_run=False, claim=True)["held"] is None
 
 
+@STEPS.timed("usage_limit")
 def _usage_limit_read(project_dir, cfg, dry_run, claim: bool) -> dict:
     """One reading of the hold for :func:`_usage_limit_gate` (`claim` False) and :func:`_usage_limit_claimed`."""
     from seldon.core import usage_limit as UL
@@ -5195,6 +5237,7 @@ def _trial_watch(inspector, project_dir, session_id, task_id: str, child_session
     return watch
 
 
+@STEPS.timed()
 def _launch_gates(project_dir, config, session_id, cfg, dry_run) -> bool:
     """SEL-054: the project's own conditions on any launch, before a claim. All are standing conditions."""
     return (_project_premise_gate(project_dir, config, session_id, cfg, dry_run)

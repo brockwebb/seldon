@@ -45,6 +45,7 @@ from seldon import models
 from seldon.core import cadence as C
 from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 from seldon.core import review_findings as RF
+from seldon.core import step_times as STEPS
 from seldon.core import worktree as WT
 from seldon.core.moving import is_future
 
@@ -2472,6 +2473,7 @@ def current_branch(project_dir: Path) -> str:
     return _branch_read(project_dir).stdout.strip()
 
 
+@STEPS.timed()
 def tree_state(project_dir: Path, exclude=()) -> dict:
     """`{branch, dirty, dirty_paths}` — c7's raw material, recorded as values.
 
@@ -3268,9 +3270,10 @@ def in_stretch(path: Path, stretch: str):
 #: re-gate or a reconcile; the pass lease is a pass's own non-waiting take; the worktree lease is a supervisor's.
 LOCK_PASS_LEASE, LOCK_MERGE, LOCK_WORKTREE_LEASE = "pass_lease", "merge_lock", "worktree_lease"
 LOCK_KINDS = (LOCK_PASS_LEASE, LOCK_MERGE, LOCK_WORKTREE_LEASE)
-#: The lock journal: one JSON row per request, acquisition, refusal and release, appended beside the pass lease
-#: (`.seldon/`, ignored runtime state). Enough to compute each lock's wait (acquired - requested) and hold
-#: (released - acquired), which factory DN-013 section 4.6 found no record of ("SEL-079 measured holds once, by hand").
+#: The lock journal: one JSON row per request, acquisition, refusal and release, and (SEL-314) per step finished inside a
+#: pass's or a supervisor's hold, appended beside the pass lease (`.seldon/`, ignored runtime state). Enough to compute
+#: each lock's wait (acquired - requested) and hold (released - acquired), which factory DN-013 section 4.6 found no
+#: record of ("SEL-079 measured holds once, by hand").
 LOCK_JOURNAL_FILE = "lock_journal.jsonl"
 
 
@@ -3314,7 +3317,7 @@ class Lease:
         belongs to. Bookkeeping: a journal that cannot be written is said on stderr and never fails the lock."""
         if not self.kind:
             return
-        now = time.monotonic()
+        now = STEPS.clock()
         if event == "requested":
             self._request = {"id": uuid.uuid4().hex, "mono": now}
         if event == "acquired":
@@ -3323,12 +3326,32 @@ class Lease:
                "at": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
                "holder": holder_id(), "pid": os.getpid(), "path": str(self.path),
                "task": self.extra.get("worktree_task"), **fields}
+        self._append(row)
+
+    def step(self, name: str, seconds: float, **fields) -> None:
+        """SEL-314: one finished step of this lease's holder, as a `step` row (`seldon.core.step_times`): the step, its
+        own seconds (without the steps inside it), when it ended, and the task and what it raised where it has them. The
+        rows of one `request_id` up to its `released` row add up to that row's `held_s`; a supervisor's removals come
+        after it. The holder and its pid are on the `acquired` row of the same request, so they are not repeated on some
+        twenty rows a pass. Not synced: a killed process loses no line it has written, and only a crash of the machine
+        does."""
+        if not self.kind:
+            return
+        row = {"lock": self.kind, "event": "step", "request_id": (self._request or {}).get("id"),
+               "at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+               "step": name, "seconds": seconds}
+        task = self.extra.get("worktree_task")
+        self._append({**row, **({"task": task} if task else {}), **fields}, sync=False)
+
+    def _append(self, row: dict, sync: bool = True) -> None:
+        """One row on the lock journal. A journal that cannot be written is said on stderr and never fails the lock."""
         try:
             self.journal.parent.mkdir(parents=True, exist_ok=True)
             fd = os.open(self.journal, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
             try:
                 os.write(fd, (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))
-                os.fsync(fd)
+                if sync:
+                    os.fsync(fd)
             finally:
                 os.close(fd)
         except OSError as exc:
@@ -3336,7 +3359,7 @@ class Lease:
                   file=sys.stderr)
 
     def _since(self, mono: float | None) -> float | None:
-        return None if mono is None else round(time.monotonic() - mono, 6)
+        return None if mono is None else round(STEPS.clock() - mono, 6)
 
     def __enter__(self) -> "Lease":
         self._log("requested")

@@ -59,6 +59,7 @@ from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
 from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
+from seldon.core import step_times as STEPS
 from seldon.core import usage_limit as UL
 from seldon.core import worktree as WT
 from seldon.core.artifacts import (StateMoved, create_artifact, create_link, plan_update_artifact, update_artifact,
@@ -668,6 +669,7 @@ def _classify(project_dir: Path, cfg: dict, claims: list) -> tuple:
     return running, inplace
 
 
+@STEPS.timed()
 def _reap_stale(project_dir, driver, database, domain_config, session_id, cfg,
                 running, later: list | None = None) -> list:
     """Decision 7: a worktree task whose supervisor is gone is blocked; worktree and lease stay.
@@ -802,6 +804,7 @@ def left_inplace_session(project_dir, cfg, child_session_id: str | None) -> dict
     return {"supervising": True, SESSION_PGID_FIELD: pid}
 
 
+@STEPS.timed()
 def reap_dead_inplace(project_dir, driver, database, domain_config, session_id, cfg, lease, claims: list,
                       later: list | None = None) -> list:
     """SEL-211 (DN-006 decision 7, AD-037-R30 on the serial path): end every in-place claim whose holder is gone, as
@@ -1160,6 +1163,7 @@ def _terminate_orphaned_session(body: dict) -> bool:
     return delivered
 
 
+@STEPS.timed()
 def _commit_shared(project_dir: Path, cfg: dict) -> None:
     """Decision 5: commit the lines worktree sessions appended to a shared file in the primary.
 
@@ -1197,6 +1201,7 @@ def _commit_shared(project_dir: Path, cfg: dict) -> None:
 
 # ============================================================================== the launch
 
+@STEPS.timed("launch")
 def _launch_worktree(project_dir, config, driver, database, domain_config, session_id, cfg,
                      chosen) -> str | None:
     """Claim, record, start its supervisor, which launches the CLI into a worktree the CLI names. Returns at once: None
@@ -1317,8 +1322,9 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     # until the supervisor has recorded the CLI's worktree in the lease (at `init`), the supervisor has exited, or
     # `INIT_WAIT_S` has passed.
     deadline = time.monotonic() + S.INIT_WAIT_S
-    while proc.poll() is None and time.monotonic() < deadline and not D.read_lease(lease_path).get("worktree"):
-        time.sleep(S.INIT_POLL_S)
+    with STEPS.step("worktree_wait"):
+        while proc.poll() is None and time.monotonic() < deadline and not D.read_lease(lease_path).get("worktree"):
+            time.sleep(S.INIT_POLL_S)
 
 
 def supervisor_env(pkg_root, environ) -> dict:
@@ -1365,6 +1371,8 @@ def dispatch_supervise(task_id, extra_json):
         except D.LeaseHeld as held:
             # Two supervisors for one worktree is the defect the lease exists for.
             raise click.ClickException(f"worktree lease held by {held.body.get('holder')}")
+        # SEL-314: the supervisor's steps, its session one of them, on the worktree lease's rows in the lock journal.
+        steps = STEPS.open_recording(lease.step, "supervisor")
         try:
             lease.heartbeat(task=task_id)
             # From here the flock is the liveness test (`D.worktree_holder_alive`), and the
@@ -1375,12 +1383,18 @@ def dispatch_supervise(task_id, extra_json):
             _supervise(project_dir, config, driver, database, domain_config, session_id, cfg,
                        task_id, extra, removals=removals)
         finally:
+            STEPS.close_recording(steps)
             lease.__exit__(None, None, None)
-        # SEL-296: no pass waits for a supervisor, so its finish asks launchd for the next one itself.
-        from seldon.commands import dispatch_next_pass as NEXT
-        NEXT.request(project_dir, cfg)
-        # SEL-313 (AD-034-R76): last, with the pass lease, the worktree's lease and the slot all given back.
-        remove_after_release(project_dir, config, session_id, removals)
+        # SEL-314: what follows runs with every lease given back, so its rows come after the lease's `released` row.
+        steps = STEPS.open_recording(lease.step, "after_release")
+        try:
+            # SEL-296: no pass waits for a supervisor, so its finish asks launchd for the next one itself.
+            from seldon.commands import dispatch_next_pass as NEXT
+            NEXT.request(project_dir, cfg)
+            # SEL-313 (AD-034-R76): last, with the pass lease, the worktree's lease and the slot all given back.
+            remove_after_release(project_dir, config, session_id, removals)
+        finally:
+            STEPS.close_recording(steps)
     finally:
         driver.close()
 
@@ -1388,8 +1402,10 @@ def dispatch_supervise(task_id, extra_json):
 @contextmanager
 def _pass_lease(project_dir: Path, cfg: dict, timeout_s: float | None = None):
     # SEL-094 Part B: the merge lock's wait and hold go to the lock journal (`D.LOCK_MERGE`).
-    lease = D.acquire_waiting(D.config_path(project_dir, cfg["lease_file"]), timeout_s or cfg["merge_lock_timeout_s"],
-                              kind=D.LOCK_MERGE, journal=D.lock_journal_path(project_dir, cfg))
+    with STEPS.step("merge_lock_wait"):
+        lease = D.acquire_waiting(D.config_path(project_dir, cfg["lease_file"]),
+                                  timeout_s or cfg["merge_lock_timeout_s"],
+                                  kind=D.LOCK_MERGE, journal=D.lock_journal_path(project_dir, cfg))
     try:
         yield lease
     finally:
@@ -1489,6 +1505,7 @@ def _fold_context(project_dir, session_id, task_id: str, extra: dict) -> None:
         S._emit(project_dir, session_id, RC.EVENT_PUSHED, payload)
 
 
+@STEPS.timed()
 def finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
                    code, wall, log_path, offset, spec, name=None, lease_cm=None,
                    removals: list | None = None) -> None:
@@ -2424,6 +2441,7 @@ def _mark(project_dir: Path, cfg: dict, phase: str, **fields) -> str | None:
     return D.mark_phase(D.config_path(project_dir, cfg["lease_file"]), phase, **fields)
 
 
+@STEPS.timed("gate")
 def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, base: str,
           task_id: str | None = None, branch: str | None = None, task_rel: str | None = None,
           linked=(), closure: dict | None = None, lane: bool = False, full: bool = False, run_record: bool = True,
@@ -2673,6 +2691,7 @@ def evidence_stands(evidence: dict | None, red: dict | None) -> bool:
     return GP.closure_admits(evidence, red)
 
 
+@STEPS.timed()
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
            name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False,
            removals: list | None = None) -> None:
@@ -2770,6 +2789,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             out["main_red"] = cls["main_red"]
         return out
 
+    @STEPS.timed()
     def red_alone(gate, base):
         """SEL-214: `gate_plan.alone_pair` for this round's red, each run recorded as a `gate_run` at call site
         `red_alone` (never evidence: `gate_plan.runs` leaves it out), under the pass lease's gate phase."""
@@ -2845,7 +2865,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             # re-measured each poll, for at most `kept_hold_s` over the whole merge; then the round proceeds and the
             # lapse is on record. Main is read after the wait, so a holder that landed meanwhile is rebased over.
             own_fork = WT.git(wt, "merge-base", "HEAD", WT.rev(project_dir, cfg["branch"])).stdout.strip()
-            hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
+            with STEPS.step("kept_hold_wait"):
+                hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
         main_sha, red = WT.rev(project_dir, cfg["branch"]), closure()
         fork = WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip()
         writes = WT.changed_files(wt, fork, "HEAD")
@@ -3074,7 +3095,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 click.echo(f"{finish['task_id'][:8]} attempt {attempt}: not merged yet: {last[2]['why']} (AD-034-R39)",
                            err=True)
                 continue
-            ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)
+            with STEPS.step("fast_forward"):
+                ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)
             release_store()
             if ff.returncode != 0:
                 said = (ff.stderr or ff.stdout).strip()
@@ -3278,6 +3300,7 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
     return payload
 
 
+@STEPS.timed("gate_record")
 def _ensure_record(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task_id: str, session_id,
                    linked: list, run_record: bool, stem: str | None = None) -> dict:
     """The merge round's record step: `{ok, tip, record}` with the tip to merge, or `{ok: False, reason, files,
@@ -3376,6 +3399,7 @@ def _config_at(root: Path, fallback: dict) -> dict:
     return data if isinstance(data, dict) else fallback
 
 
+@STEPS.timed()
 def _register_findings(wt: Path, config: dict) -> list:
     """The decision register's findings in the worktree's tree (chain and pending), or [] with no register. The
     branch's own seldon.yaml decides whether there is a register (SEL-033)."""
@@ -3386,6 +3410,7 @@ def _register_findings(wt: Path, config: dict) -> list:
     return dr.Register(s.repository, Path(wt), s.register_dir).verify()
 
 
+@STEPS.timed()
 def number_merged_register(project_dir: Path, config: dict, session_id, task_id: str | None,
                            branch: str | None, driver=None, database: str | None = None,
                            domain_config=None) -> dict | None:
@@ -3452,6 +3477,7 @@ EVENT_REGISTER_PROJECTED = "register_projected"
 REGISTER_IMPORTS_STATE_FILE = "register_imports.json"
 
 
+@STEPS.timed()
 def project_imports(project_dir: Path, config: dict, cfg: dict, *, driver, database: str, domain_config,
                     session_id) -> dict | None:
     """SEL-058 (AD-033-R15), on the pass, in the primary, with no session in flight: project the register when an
@@ -3518,6 +3544,7 @@ def _undeclared(project_dir: Path, cfg: dict, rel: str, writes: list) -> list:
             and not any(D.globs_may_overlap(g, w) for g in globs)]
 
 
+@STEPS.timed()
 def _finish_merged(project_dir, config, driver, database, domain_config, session_id, cfg,
                    finish, name, extra, merge, removals: list | None = None) -> None:
     """Under the pass lease, after the fast-forward: complete, record, push, and remove or, for a supervisor, claim the
@@ -3548,10 +3575,12 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
         # REVIEW-019 F-01: in one append with its time, and only while the task is still `in_progress`. The merge is on
         # main and is recorded below; a task withdrawn since the read above stays withdrawn.
         try:
-            walk_to_completed(project_dir=project_dir, driver=driver, database=database,
-                              domain_config=domain_config, artifact_id=task_id,
-                              current_state="in_progress", actor=S.ACTOR, session_id=session_id, before=[stamp],
-                              completion={"by": "merge", "evidence": (merge or {}).get("gate_evidence")}, compare=True)
+            with STEPS.step("completion"):
+                walk_to_completed(project_dir=project_dir, driver=driver, database=database,
+                                  domain_config=domain_config, artifact_id=task_id,
+                                  current_state="in_progress", actor=S.ACTOR, session_id=session_id, before=[stamp],
+                                  completion={"by": "merge", "evidence": (merge or {}).get("gate_evidence")},
+                                  compare=True)
         except StateMoved as exc:
             click.echo(f"merged, not completed: {exc}", err=True)
     # RECALL-001 Part B: the dispatcher completes a worktree task, so it reads the merged RESULT's `Recall used:`
@@ -3601,6 +3630,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
 PARTS_NOT_IN_MERGE = "parts_not_in_merge"
 
 
+@STEPS.timed()
 def parts_reading(project_dir: Path, cfg: dict, finish: dict, events: list | None = None,
                   session_head: str | None = None) -> dict | None:
     """SEL-111 Part A: `stations.parts_in_merge` for the task the merge just landed, read after the fast-forward from
@@ -3716,6 +3746,7 @@ def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None 
     return swept
 
 
+@STEPS.timed("removals")
 def remove_after_release(project_dir, config, session_id, removals: list) -> None:
     """SEL-313 (AD-034-R76): what `sweep_after_merge` claimed, removed by the finish that holds no lease any more.
 
@@ -3739,6 +3770,7 @@ def remove_after_release(project_dir, config, session_id, removals: list) -> Non
             D.release_removal(claim)
 
 
+@STEPS.timed("return")
 def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
     """The merged task's return (AD-036-R16): None for a task with no `**Answers:**` header; otherwise
     `{status, rel_path, consumer}` when it is filed (by the session, or here), or `{refusal}` when it cannot be.
@@ -3829,6 +3861,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
     S._record_and_push(project_dir, config, cfg)
 
 
+@STEPS.timed()
 def push_named_repos(project_dir, session_id, cfg, finish: dict, name: str) -> list:
     """Push main in each repository the task's Repo line named whose HEAD moved during the session (AD-034-R12).
 
@@ -3875,6 +3908,7 @@ def held_cross_repo(entry: dict) -> dict:
             "push": "held_unmerged" if moved else "unmoved"}
 
 
+@STEPS.timed()
 def _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
                      finish, name, outcome, merge=None) -> None:
     """Under the pass lease: a worktree task that will not merge. Blocked, never retried
@@ -4471,6 +4505,7 @@ def _worked_in(wt: Path) -> str | None:
     return None
 
 
+@STEPS.timed()
 def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, state_of=None, going=(),
                   only: str | None = None) -> list:
     """Remove the scratch folder of each launch whose worktree is gone and whose work is over. Returns the records.
@@ -4593,6 +4628,7 @@ def _why_it_stays(reading: dict, branch: str | None) -> str | None:
     return None
 
 
+@STEPS.timed()
 def sweep(project_dir: Path, session_id=None, dry_run: bool = False, only: str | None = None) -> list:
     """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
 
@@ -4676,6 +4712,7 @@ STALE_KEPT_STATES = ("proposed", "accepted", "superseded", "withdrawn", "complet
 TERMINAL_KEPT_STATES = ("superseded", "withdrawn", "completed")
 
 
+@STEPS.timed()
 def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, dry_run: bool = False) -> list:
     """Remove a KEPT worktree whose task is redriven or ended, and delete its branch when git allows. Returns what was
     removed.
