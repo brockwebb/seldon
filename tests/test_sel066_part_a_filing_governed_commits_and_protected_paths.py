@@ -59,15 +59,61 @@ from tests.test_sel054_launch_path import LANE, _events, _no_api_key, _superviso
     ("a[/]b", "a/b", False),
     (r"a\*b", "a*b", True),
     (r"a\*b", "axb", False),
+    # Brackets as git reads them (SEL-304, factory 06eacd88); each answer is `git check-ignore`'s, core.ignorecase off.
+    ("a[[:digit:]].txt", "a1.txt", True),
+    ("a[[:digit:]].txt", "ax.txt", False),
+    ("a[![:digit:]_]b", "a1b", False),
+    ("a[![:digit:]_]b", "axb", True),
+    ("a[[:space:]]b", "a\x0bb", False),        # git's own ctype table: a vertical tab is no space
+    (r"a[\]]b", "a]b", True),
+    (r"a[!\]]b", "axb", True),
+    (r"a[\d]b", "adb", True),
+    (r"a[\d]b", "a\\b", False),
+    (r"a[\\]b", "a\\b", True),
+    (r"a[a\-f]b", "acb", False),
+    (r"a[a-\f]b", "acb", True),
+    ("a[]-a]b", "a^b", True),
+    ("a[!-a]b", "a-b", False),                 # a leading `-` is itself, negated or not
+    ("a[!-a]b", "a0b", True),
+    ("a[f-a]b", "afb", True),                  # a backward range holds its first character only
+    ("a[f-a]b", "acb", False),
+    ("a[[:digit:]-z]b", "a-b", True),          # no range starts at a class
+    ("a[[:digit]b", "a:b", True),              # not closed by `:]`: an ordinary set
+    ("a[+-0]b", "a/b", False),                 # a range across `/` still never takes it
+    # git compares bytes, so a letter outside ASCII is as many characters as it has bytes.
+    ("a?b", "aéb", False),
+    ("a??b", "aéb", True),
+    ("a[!x]b", "aéb", False),
+    ("a*b", "aéb", True),
+    ("é/*.md", "é/x.md", True),
 ])
 def test_wildmatch_follows_gits_documented_semantics(pattern, path, want):
     assert WM.match(pattern, path) is want
 
 
-@pytest.mark.parametrize("bad", ["", "/etc/x", "../x", "a/[bc", 3])
+@pytest.mark.parametrize("bad", ["", "/etc/x", "../x", "a/[bc", 3, r"a[\]b"])
 def test_a_malformed_pattern_is_refused(bad):
     with pytest.raises(WM.PatternError):
         WM.validate([bad], "dispatch.protected_paths")
+
+
+@pytest.mark.parametrize("bad,form", [
+    ("a[[:nope:]]b", "[:nope:]"),              # git: matches nothing, `an]b` included, which seldon matched
+    ("a[![:nope:]]b", "[:nope:]"),
+    ("a[[:DIGIT:]]b", "[:DIGIT:]"),
+    ("a[[::]]b", "[::]"),
+    ("a[é]b", "'é'"),                          # git: one byte of the letter, so never the letter
+    ("a[a-é]b", "'é'"),
+    (r"a[\é]b", "'é'"),
+])
+def test_a_bracket_form_that_would_protect_nothing_is_refused_by_name(bad, form):
+    """SEL-304: at every load that reads a pattern, with the pattern and the form in the message."""
+    with pytest.raises(WM.PatternError) as e:
+        WM.validate([bad], "dispatch.protected_paths")
+    assert repr(bad) in str(e.value) and form in str(e.value) and "dispatch.protected_paths" in str(e.value)
+    with pytest.raises(DC.CommitConfigError) as e:
+        DC._deletable([bad])
+    assert form in str(e.value)
 
 
 def test_protected_paths_are_absent_unless_declared_and_a_bad_one_refuses_at_load(tmp_path):
