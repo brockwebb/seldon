@@ -1458,6 +1458,11 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         alone = sorted(set(new) & set(table.refused_rows) - selected)
         if alone:
             out["always"][GB.REFUSED_UNCONNECTED] = alone
+        # SEL-329 (Amendment 60.1): the new files whose declared source this change edits. The budget takes them first.
+        readers = {f for p in changed for f in GR.source_readers_of(p, cmap)}
+        named = sorted(readers & set(new) - set(table.refused_rows))
+        if named:
+            out["always"][GB.NEW_NAMED] = named
         selected |= set(new)
     for f in last_failed_files(events):
         if (tree / f).is_file():
@@ -1478,7 +1483,7 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
     out["tier"] = TIER_SCOPED
     if out["tests"] or pool:
         # R56 (SEL-174R, Amendment 51.5): what the budget leaves out is named in the plan and runs in main's whole run.
-        costs = GB.Costs(table, GB.whole_run_costs(events, primary or tree), gcfg["file_cost_s"])
+        costs = GB.costs_of(set(out["tests"]) | pool, table, events, primary or tree, gcfg["file_cost_s"])
         block = GB.apply(out, table, events, gcfg["budget"], now=now, pool=pool, costs=costs)
         if block["always_left_out"]:
             owed.append(f"budget: {len(block['always_left_out'])} file(s) with a claim to run did not fit "
@@ -1553,7 +1558,7 @@ def unplanned(tree: Path, base: str, why: str, branch: str | None = None, *, gcf
         _close(tree, out, closure, selected, True, out["owed"].append)
     out["tests"] = sorted(selected)
     GB.apply(out, None, events, gcfg["budget"], now=now, pool=suite,
-             costs=GB.Costs(None, GB.whole_run_costs(events, primary or tree), gcfg["file_cost_s"]))
+             costs=GB.costs_of(selected | set(suite), None, events, primary or tree, gcfg["file_cost_s"]))
     out.update({"tier": TIER_SCOPED, "reason": f"bounded: {cause}"})
     return out
 

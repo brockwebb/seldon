@@ -1,0 +1,30 @@
+tests/test_a_new_test_is_charged_what_it_took.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+r = PosixPath('/Users/brock/.seldon/tmp/SEL-329-eb08c123/seldon-pytest-nhkun0ej/basetemp/test_a_run_that_was_cut_short_3/repo')
+events = [{'actor': 'test', 'authority': 'accepted', 'event_id': 'f1bcf506-8282-4e9b-9f55-6c54e4a1ee61', 'event_type': 'gate_ru...': 'test', 'authority': 'accepted', 'event_id': '5eec7d22-8545-48b4-9271-4a9dfd841ec7', 'event_type': 'gate_run', ...}]
+f = 'tests/test_new_3.py'
+
+    def cost(r: Path, events: list, f: str = GUARD) -> float:
+        """What the planner charges `f`, asked the way `gate_plan` asks it."""
+        table = GR.read_table(r / TABLE)
+>       return GB.costs_of(OLD + NEW, table, events, r, 17.2)(f)
+               ^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.gate_budget' has no attribute 'costs_of'
+
+tests/test_a_new_test_is_charged_what_it_took.py:111: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_run_whose_log_was_cleared_is_passed_over
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_the_table_then_the_whole_run_come_before_the_files_own_gates
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_with_no_table_and_no_whole_run_the_configured_seconds_stand
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_the_newest_run_is_the_one_charged
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_run_that_was_cut_short_is_not_read[cut0]
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_run_that_was_cut_short_is_not_read[cut1]
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_file_never_timed_is_charged_the_median_of_the_other_new_files
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_the_new_files_the_change_names_come_first
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_another_files_failure_does_not_spoil_the_reading
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_new_file_is_charged_what_it_took_and_so_fits
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_run_that_was_cut_short_is_not_read[cut3]
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_with_no_new_file_timed_it_is_the_median_of_the_known_costs
+FAILED tests/test_a_new_test_is_charged_what_it_took.py::test_a_run_that_was_cut_short_is_not_read[cut2]
+13 failed, 2 passed in 11.16s
