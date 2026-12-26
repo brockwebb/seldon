@@ -1,3 +1,4 @@
+seq: 695
 event: amend
 id: seldon:AD-034-R41
 date: '2026-12-26'
@@ -12,3 +13,5 @@ amendment:
   text: 'A held task passes on the merge its newest finish records, judged by the test the dispatcher''s own completion applies at a finish (`evidence_refusal`), when the record that evidence names is in the store and passed, the merge commit is on the dispatch branch, and the task''s return is filed. A scoped gate, a scoped pass record and a Stop gate that deferred nothing therefore count. Not admitted: evidence short of the gate the Stop gate deferred to the merge round (SEL-132, Amendment 51.9); a finish whose outcome is not `merged` or `return_unfiled`; a merge commit no longer on the branch; a task blocked again after that finish. On every pass with no session in place, the dispatcher completes each task that it blocked `return_unfiled (merged)` and that now passes: it closes the filing the task answered, then walks the task to `completed`, and starts no session. When it may not, it writes the present refusal as the block''s reason, once per change. It never touches a block it did not write.'
 written_by: seldon decision 0.1.0
 provisional_id: 785fcdfcdf2482c51acd5218b882021a6eec44c3140ea9e21eaf2447dbb440b9
+prev_hash: f599d109d05a0051ed867c2a54acd2d4dce23eb9c8fb918781d99a193458755d
+record_hash: e113a89b39a01749ce22d7cbc0ffbdaa562bef0ad78fefd9dee2a7bd07e1e59b
