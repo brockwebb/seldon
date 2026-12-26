@@ -62,7 +62,7 @@ def test_table_state_machine(research_config):
 
 ```bash
 cd /Users/brock/Documents/GitHub/seldon
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "table" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "table" -v 2>&1 | tail -15
 ```
 
 Expected: `KeyError: 'Table'` or `AssertionError` — confirms tests are real.
@@ -120,7 +120,7 @@ assert len(research_config.artifact_types) == 14  # Table added in AD-018
 - [ ] **Step 5: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "table or load_domain" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "table or load_domain" -v 2>&1 | tail -15
 ```
 
 Expected: `test_table_artifact_type_exists PASSED`, `test_table_required_properties PASSED`, `test_table_state_machine PASSED`, `test_load_domain_config PASSED`.
@@ -128,7 +128,7 @@ Expected: `test_table_artifact_type_exists PASSED`, `test_table_required_propert
 - [ ] **Step 6: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 349 + 3 = 352 passed, 0 failures.
@@ -179,7 +179,7 @@ def test_figure_has_caption_property(research_config):
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "sequence or depth or caption" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "sequence or depth or caption" -v 2>&1 | tail -15
 ```
 
 Expected: `AssertionError` — confirms tests are real.
@@ -244,7 +244,7 @@ In `seldon/domain/research.yaml`, replace the `Figure:` artifact type entry with
 - [ ] **Step 5: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "sequence or depth or caption" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "sequence or depth or caption" -v 2>&1 | tail -15
 ```
 
 Expected: all 3 tests PASSED.
@@ -252,7 +252,7 @@ Expected: all 3 tests PASSED.
 - [ ] **Step 6: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 352 + 3 = 355 passed, 0 failures.
@@ -332,7 +332,7 @@ def test_generated_by_includes_table(research_config):
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "contains_section or appears_in or references_figure or references_table or tabulates or generated_by_includes" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "contains_section or appears_in or references_figure or references_table or tabulates or generated_by_includes" -v 2>&1 | tail -15
 ```
 
 Expected: `AssertionError` or `KeyError` — confirms tests are real.
@@ -384,7 +384,7 @@ The `contains` relationship stays as-is (Figure→Result data relationship, not 
 - [ ] **Step 5: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_domain.py -k "contains_section or appears_in or references_figure or references_table or tabulates or generated_by_includes" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_domain.py -k "contains_section or appears_in or references_figure or references_table or tabulates or generated_by_includes" -v 2>&1 | tail -15
 ```
 
 Expected: all 6 tests PASSED.
@@ -392,7 +392,7 @@ Expected: all 6 tests PASSED.
 - [ ] **Step 6: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 355 + 6 = 361 passed, 0 failures.
@@ -804,7 +804,7 @@ def test_section_references_table_edge(neo4j_driver, project_dir, domain_config,
 - [ ] **Step 2: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_document_structure.py -v 2>&1 | tail -20
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_document_structure.py -v 2>&1 | tail -20
 ```
 
 Expected: all 7 tests PASSED.
@@ -812,7 +812,7 @@ Expected: all 7 tests PASSED.
 - [ ] **Step 3: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 361 + 7 = 368 passed, 0 failures.

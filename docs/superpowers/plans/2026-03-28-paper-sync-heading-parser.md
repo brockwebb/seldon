@@ -128,7 +128,7 @@ def test_parse_subsections_slugify_special_chars(tmp_path):
 ```bash
 cd /Users/brock/Documents/GitHub/seldon
 source .venv/bin/activate 2>/dev/null || true
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py::test_parse_subsections_empty_file -v
 ```
 
@@ -508,7 +508,7 @@ def _sync_subsections(
 - [ ] **Step 4: Run the three integration tests**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py::test_sync_subsections_creates_nodes \
   tests/test_paper_sync.py::test_sync_subsections_unchanged_is_noop \
   tests/test_paper_sync.py::test_sync_subsections_updated_content_changes_hash \
@@ -626,7 +626,7 @@ def test_sync_subsections_deprecated_not_double_deprecated(
 - [ ] **Step 2: Run tests to confirm they pass (deprecation logic is already in `_sync_subsections` from Task 2)**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest \
   tests/test_paper_sync.py::test_sync_subsections_removed_heading_deprecated \
   tests/test_paper_sync.py::test_sync_subsections_deprecated_not_double_deprecated \
@@ -736,7 +736,7 @@ def test_sync_section_with_subsections_skips_parent_cites(
 - [ ] **Step 2: Run tests to confirm failure**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py::test_sync_section_creates_subsections_on_update -v
 ```
 
@@ -909,7 +909,7 @@ The complete updated `sync_section` body (replace the entire function body after
 - [ ] **Step 4: Run new and existing tests**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py -v 2>&1 | tail -20
 ```
 
@@ -1015,7 +1015,7 @@ def test_sync_subsections_creates_references_figure_edge(
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py::test_sync_subsections_creates_cites_edges -v
 ```
 
@@ -1090,7 +1090,7 @@ For the update path, add after updating the content_hash:
 - [ ] **Step 4: Run all token-edge tests**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest \
   tests/test_paper_sync.py::test_sync_subsections_creates_cites_edges \
   tests/test_paper_sync.py::test_sync_subsections_creates_references_figure_edge \
@@ -1182,7 +1182,7 @@ def test_sync_all_with_subsections_full_lifecycle(
 - [ ] **Step 2: Run the end-to-end test**
 
 ```bash
-export NEO4J_PASSWORD="i'llbeback"
+export NEO4J_PASSWORD="$NEO4J_PASSWORD"
 python -m pytest tests/test_paper_sync.py::test_sync_all_with_subsections_full_lifecycle -v
 ```
 

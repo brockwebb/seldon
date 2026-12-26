@@ -146,7 +146,7 @@ Expected: all new abstract tests pass.
 - [ ] **Step 5: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: same pass count as before + new tests, 0 failures.
@@ -343,7 +343,7 @@ Expected: 9 new tests pass.
 - [ ] **Step 5: Run full suite to confirm no regressions**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 341 + 9 = 350 passed (or close), 0 failures.
@@ -444,7 +444,7 @@ Run a dry build from the Leibniz project directory to confirm the abstract gets 
 
 ```bash
 cd /Users/brock/Documents/GitHub/ai-demos/leibniz-pi
-NEO4J_PASSWORD="i'llbeback" seldon paper build --no-render --skip-qc 2>&1 | head -20
+NEO4J_PASSWORD="$NEO4J_PASSWORD" seldon paper build --no-render --skip-qc 2>&1 | head -20
 ```
 
 Then inspect the assembled output:

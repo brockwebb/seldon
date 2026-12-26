@@ -257,7 +257,7 @@ def test_resolve_xref_tokens_section():
 
 ```bash
 cd /Users/brock/Documents/GitHub/seldon
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_numbering.py -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_numbering.py -v 2>&1 | tail -15
 ```
 
 Expected: `ModuleNotFoundError: No module named 'seldon.paper.numbering'` — confirms tests are real.
@@ -464,7 +464,7 @@ def resolve_xref_tokens(
 - [ ] **Step 4: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_numbering.py -v 2>&1 | tail -20
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_numbering.py -v 2>&1 | tail -20
 ```
 
 Expected: all 6 tests PASSED.
@@ -472,7 +472,7 @@ Expected: all 6 tests PASSED.
 - [ ] **Step 5: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 368 + 6 = 374 passed, 0 failures.
@@ -592,7 +592,7 @@ def test_build_paper_leaves_unknown_xref_intact(tmp_path, monkeypatch):
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_paper_build.py -k "xref" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_paper_build.py -k "xref" -v 2>&1 | tail -15
 ```
 
 Expected: `AttributeError: module 'seldon.paper.build' has no attribute '_compute_xref_lookups'` — confirms tests are real.
@@ -684,7 +684,7 @@ Replace with:
 - [ ] **Step 4: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_paper_build.py -k "xref" -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_paper_build.py -k "xref" -v 2>&1 | tail -15
 ```
 
 Expected: both XREF tests PASSED.
@@ -692,7 +692,7 @@ Expected: both XREF tests PASSED.
 - [ ] **Step 5: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 374 + 2 = 376 passed, 0 failures.
@@ -824,7 +824,7 @@ def test_impact_empty_for_leaf(neo4j_driver, project_dir, domain_config, clean_t
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_impact.py -v 2>&1 | tail -10
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_impact.py -v 2>&1 | tail -10
 ```
 
 Expected: `ImportError: cannot import name '_compute_impact'`.
@@ -966,7 +966,7 @@ from typing import Optional
 - [ ] **Step 4: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_impact.py -v 2>&1 | tail -15
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_impact.py -v 2>&1 | tail -15
 ```
 
 Expected: all 3 tests PASSED.
@@ -974,7 +974,7 @@ Expected: all 3 tests PASSED.
 - [ ] **Step 5: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 376 + 3 = 379 passed, 0 failures.
@@ -1223,7 +1223,7 @@ def test_verify_exit_codes(neo4j_driver, project_dir, domain_config, clean_test_
 - [ ] **Step 2: Run tests to confirm they fail**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_verify.py -v 2>&1 | tail -10
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_verify.py -v 2>&1 | tail -10
 ```
 
 Expected: `ModuleNotFoundError: No module named 'seldon.commands.verify'`.
@@ -1569,7 +1569,7 @@ def verify_command(ctx, fix, quiet):
 - [ ] **Step 4: Run tests to confirm they pass**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/test_verify.py -v 2>&1 | tail -20
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/test_verify.py -v 2>&1 | tail -20
 ```
 
 Expected: all 9 tests PASSED.
@@ -1577,7 +1577,7 @@ Expected: all 9 tests PASSED.
 - [ ] **Step 5: Run full test suite**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 379 + 9 = 388 passed, 0 failures.
@@ -1650,7 +1650,7 @@ Also update the Session Protocol section — replace the End step:
 - [ ] **Step 5: Run full test suite to confirm no regressions**
 
 ```bash
-NEO4J_PASSWORD="i'llbeback" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
+NEO4J_PASSWORD="$NEO4J_PASSWORD" python -m pytest tests/ -q --tb=short 2>&1 | tail -5
 ```
 
 Expected: 388 passed, 0 failures.
