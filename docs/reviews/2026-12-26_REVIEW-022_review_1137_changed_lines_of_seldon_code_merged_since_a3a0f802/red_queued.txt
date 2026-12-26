@@ -1,0 +1,45 @@
+Red run of red_tests_queued.py on the reviewed code (worktree at f3d5f565; seldon/ as at 8f791504), 2026-12-26.
+
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f03_a_signal_written_out_0'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f
+E       AssertionError: what was not brought is in the one record, not on a log line alone
+E       assert [] == ['cc_tasks/se...M_01_more.md']
+E         
+E         Right contains one more item: 'cc_tasks/sel307_child_ADDENDUM_01_more.md'
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     'cc_tasks/sel307_child_ADDENDUM_01_more.md',
+E         - ]
+E       AssertionError: a file with no test at all is not a deselected one
+E       assert not True
+E       AssertionError: the tip of attempt 2 is gated once
+E       assert ['merge_gate'... 'merge_gate'] == ['merge_gate', 'regate']
+E         
+E         Left contains one more item: 'merge_gate'
+E         
+E         Full diff:
+E           [
+E               'merge_gate',
+E               'regate',
+E         +     'merge_gate',
+E           ]
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f03_a_signal_written_out_1'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f
+E       AssertionError: the evidence is the gate of the tip that merged
+E       assert 'merge_gate' == 'regate'
+E         
+E         - regate
+E         + merge_gate
+E         ? ++ + +
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f03_a_signal_written_out_2'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-022-42ad92b1/seldon-pytest-fvtbueqh/basetemp/test_f
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f03_a_signal_written_out_on_the_line_is_read[the_start_line_it_recommends]
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f04_an_addendum_left_behind_with_a_discarded_parent_is_on_the_record
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f01_a_chosen_file_that_holds_no_test_is_red_also_where_the_command_deselects
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f02_a_green_regate_is_the_rounds_evidence[main_went_red]
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f03_a_signal_written_out_on_the_line_is_read[end_of_options_after_c]
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f02_a_green_regate_is_the_rounds_evidence[main_is_green]
+FAILED docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f03_a_signal_written_out_on_the_line_is_read[sudo_cluster]
+============================== 7 failed in 41.94s ==============================
