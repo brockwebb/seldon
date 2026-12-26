@@ -1,3 +1,4 @@
+seq: 696
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-26'
@@ -13,3 +14,5 @@ amendment:
   text: 'SEL-329 (AD-034 ADDENDUM 60, Amendment 60.1): A test file''s cost is its unit seconds in the reach table; without a row there, its seconds in the newest whole run on record that kept its per-test record; without either, its seconds in the newest scoped gate that ran it to its end. A gate that timed out, whose per-test record is not whole, or whose pytest was interrupted is not read, nor is a file''s time from a gate it failed in. A file with none of the three is charged the median of the costs read from scoped gates for the plan''s other candidates, or, with none read, the median of the table''s and the whole run''s costs. Where neither a table nor a whole run has timed the suite it is charged `file_cost_s`. Within class 4 of Amendment 51.5, the files that the change itself names come first: a declared `source_readers` file whose glob matches a changed path. They are inside the budget like the rest of the class, and the shuffled order stands within each group.'
 written_by: seldon decision 0.1.0
 provisional_id: db9e97f80098cff01b435a4dd9d1f959f32295cef1ff4f7625a6ca70e79d10e4
+prev_hash: e113a89b39a01749ce22d7cbc0ffbdaa562bef0ad78fefd9dee2a7bd07e1e59b
+record_hash: 35e49c5ad982df5b6089447b79e1c79dc68896010645cbbad36c3c506a6c7572
