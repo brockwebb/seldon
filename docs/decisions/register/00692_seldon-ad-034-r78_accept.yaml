@@ -1,3 +1,4 @@
+seq: 692
 event: accept
 id: seldon:AD-034-R78
 date: '2026-12-26'
@@ -28,3 +29,5 @@ consumer:
 - tests/test_two_lanes_on_a_scheduled_record.py
 written_by: seldon decision 0.1.0
 provisional_id: 6fbfa8f6fc4d8e4d036da8de0cb0b43a30b2513de586c575f3a5cd7709af6082
+prev_hash: 5eedbd281e5ed7160f62dd669fb90641063262f1fcc84e31300cc218122b2d46
+record_hash: d847feafeb7667f94ca672d9f26109b1bc053e7e245a51faf0e81a11dd09bcc9
