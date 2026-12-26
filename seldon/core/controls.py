@@ -249,6 +249,11 @@ _ENV_SPLIT_OPTION = re.compile(r"(?:-[0iv]*S|--split-string(?:=|$))(.*)", re.S)
 _ENV_EMPTY_OPTION = re.compile(r"-|-[0v]*i.*|--ignore-environment")
 #: Operands a wrapper takes before the program: `timeout 30 pkill`.
 _WRAPPER_OPERANDS = {"timeout": 1, "gtimeout": 1}
+#: SEL-327 (REVIEW-022 F-03): how a session starts a run in a process group of its own. The guard's refusal prints this
+#: line (`_signal_reason`), so the guard reads the command after it, as after a wrapper. No other interpreter string is
+#: read: a stated limit (AD-038 ADDENDUM 33 section 5).
+START_LINE = "perl -MPOSIX -e 'setsid; exec @ARGV'"
+_START_WORDS = shlex.split(START_LINE)
 #: Characters that make a shell word a glob (POSIX pathname expansion).
 _SHELL_GLOB_CHARS = "*?["
 #: SEL-062 (F-05): the modules whose code enforces the limits the controls try, relative to the `seldon` package.
@@ -762,12 +767,23 @@ def command_paths(command: str, cwd: Path) -> list:
     return out
 
 
+def _takes_next_word(wrapper: str, option: str) -> bool:
+    """Whether a wrapper's option has the next word as its value: `-u`, or a cluster that ends in one (`sudo -nu root`,
+    SEL-327). In a cluster the first letter that takes a value ends it: what follows is the value (`-nuroot`)."""
+    values = _WRAPPER_VALUE_OPTIONS.get(wrapper, ())
+    if option in values:
+        return True
+    if not re.fullmatch(r"-[a-zA-Z0-9]+", option) or (wrapper == "env" and _ENV_SPLIT_OPTION.fullmatch(option)):
+        return False
+    return next((k for k, letter in enumerate(option) if f"-{letter}" in values), None) == len(option) - 1
+
+
 def _unwrapped(words: list) -> tuple:
     """`(program, args, wrappers)` of a simple command: its first word that is not a `NAME=value` assignment or a wrapper
     (`_WRAPPERS`, with the wrapper's own flags), by basename, and the wrappers passed on the way.
 
     SEL-302: a wrapper's option takes its value with it (`_WRAPPER_VALUE_OPTIONS`: `xargs -n 1 kill`, `env -u X pkill`),
-    `timeout`'s duration is not the program, and `command -v`/`-V` runs nothing."""
+    `timeout`'s duration is not the program, and `command -v`/`-V` runs nothing. SEL-327: `START_LINE` is a wrapper too."""
     i, wrappers = 0, []
     while i < len(words):
         w = words[i]
@@ -775,6 +791,10 @@ def _unwrapped(words: list) -> tuple:
             i += 1
             continue
         name = os.path.basename(w)
+        if [name, *words[i + 1:i + len(_START_WORDS)]] == _START_WORDS:
+            wrappers.append(START_LINE)
+            i += len(_START_WORDS)
+            continue
         if name not in _WRAPPERS:
             return name, words[i + 1:], wrappers
         wrappers.append(name)
@@ -786,7 +806,7 @@ def _unwrapped(words: list) -> tuple:
                 break
             if name == "command" and any(ch in _DESCRIBE_LETTERS for ch in option[1:]):
                 return None, [], wrappers
-            if option in _WRAPPER_VALUE_OPTIONS.get(name, ()):
+            if _takes_next_word(name, option):
                 i += 1
         i += _WRAPPER_OPERANDS.get(name, 0)
     return None, [], wrappers
@@ -1304,7 +1324,7 @@ def _env_split(words: list, head: int) -> tuple | None:
                 return split.group(1), words[j + 1:]
             if split:
                 return " ".join(words[j + 1:j + 2]), words[j + 2:]
-            j += 2 if words[j] in _WRAPPER_VALUE_OPTIONS["env"] else 1
+            j += 2 if _takes_next_word("env", words[j]) else 1
     return None
 
 
@@ -1443,6 +1463,8 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
         printed = None
         if split:
             printed = run(f"{split[0]} {shlex.join(split[1])}", changed=set(within))
+        if wrappers[-1:] == [START_LINE] and not args and re.search(r"\s", words[-1]):
+            printed = run(words[-1], changed=set(within))            # one word: perl's `exec` runs it as a line
         if program in _COMMAND_OPTIONS or program.startswith("-"):   # the rest of a `find` after its `\;`
             for sub in _option_commands(program, [program, *args]):
                 printed = run(shlex.join(sub), changed=set(within)) or printed
@@ -1453,6 +1475,8 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
             fed_names.update((a, feed) for a in args if not a.startswith("-"))
         elif program in _SHELLS:
             at = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a)), None)
+            if at is not None and args[at + 1:at + 2] == ["--"]:     # `sh -c -- 'script'` (SEL-327)
+                at += 1
             if at is not None and at + 1 < len(args):
                 given = fed_any(args[at + 2:])
                 piped = run(args[at + 1], {k: given for k in (*"0123456789", "@", "*")} if given else {}, set(within))
@@ -1513,7 +1537,7 @@ def _signal_reason(why: str) -> str:
     return (f"GUARD: {why}. A session stops only what it started: the other sessions, the merge gates, Neo4j and the "
             f"operator's own programs run as the same user (AD-038-R44).\n"
             f"Start a run in a group of its own and keep its pid:\n"
-            f"    perl -MPOSIX -e 'setsid; exec @ARGV' sh -c 'YOUR COMMAND' > {log} 2>&1 & echo $! > {pid}\n"
+            f"    {START_LINE} sh -c 'YOUR COMMAND' > {log} 2>&1 & echo $! > {pid}\n"
             f"Stop it, with every process it started:\n"
             f"    kill -- \"-$(cat {pid})\"\n"
             f"For a run already started without that: `pgrep -fl 'PATTERN'` only looks; find yours in what it prints and "

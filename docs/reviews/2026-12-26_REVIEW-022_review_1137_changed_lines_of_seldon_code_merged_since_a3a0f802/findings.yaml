@@ -42,9 +42,9 @@ findings:
   sources:
   - L3-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-327_the_signal_guard_reads_three_more_spellings_one_of_them_its_own_start_line
-  test: docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f03_a_signal_written_out_on_the_line_is_read
+  test: tests/test_sel327_the_signal_guard_reads_its_own_start_line.py::test_f03_a_signal_written_out_on_the_line_is_read
 - id: F-04
   severity: minor
   verdict: CONFIRMED
