@@ -3514,12 +3514,40 @@ def _undeclared(project_dir: Path, cfg: dict, rel: str, writes: list) -> list:
             and not any(D.globs_may_overlap(g, w) for g in globs)]
 
 
+def carry_ignored_store(project_dir: Path, session_id, task_id: str, worktree: str, branch: str | None) -> dict | None:
+    """SEL-323: a merged session's lines in a store git ignores reach main's store before its tree is removed
+    (`kept_events.carry_ignored_store`), with the record a kept branch's lines get. None when there were none.
+
+    Returns `{"carried": n}`, with `why` when a line is still only in the tree, which then stays. Never raises: the
+    merge is made, and the tree that is kept holds the lines for the next pass to try again."""
+    try:
+        out = KE.carry_ignored_store(project_dir, worktree)
+        if out is None:
+            return None
+        if out["count"]:
+            S._emit(project_dir, session_id, KE.EVENT_RECONCILED,
+                    {"task_id": task_id, "worktree": worktree, "branch": branch, "outcome": "merged", **out})
+            click.echo(f"reconcile: {out['count']} event line(s) of merged {worktree}'s ignored store -> main's store")
+    except Exception as exc:                                        # noqa: BLE001 - on the finish, and the tree stays
+        why = f"its ignored store's lines were not carried: {type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"reconcile: {worktree}: {why}", err=True)
+        return {"carried": 0, "why": why}
+    why = (f"{len(out['malformed'])} line(s) of its ignored store are not JSON and cannot be carried"
+           if out["malformed"] else None)
+    return {"carried": out["count"], **({"why": why} if why else {})}
+
+
 @STEPS.timed()
 def _finish_merged(project_dir, config, driver, database, domain_config, session_id, cfg,
                    finish, name, extra, merge, removals: list | None = None) -> None:
     """Under the pass lease, after the fast-forward: complete, record, push, and remove or, for a supervisor, claim the
     removals it makes once the lease is given back (`sweep_after_merge`)."""
     task_id = finish["task_id"]
+    # SEL-323: first, so that every way a merge can finish has the lines, and before this finish's own events, which may
+    # act on what the session created.
+    lines = carry_ignored_store(project_dir, session_id, task_id, extra["worktree"], extra.get("branch"))
+    if lines is not None:
+        merge = {**merge, "event_lines": lines}
     state = S._state_of(driver, database, task_id)
     # SEL-111 Part A (AD-034-R41 as amended by AD-034 ADDENDUM 25): a completion claims the Parts' work is on main, so
     # every declared Part must be recorded by the launch that merged or by an earlier launch whose branch landed.
@@ -4740,6 +4768,11 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False, only: str |
             click.echo(f"sweep: would remove {rel} (branch {branch} kept)")
             removed.append({**record, "dry_run": True})
             continue
+        # SEL-323: the finish carried them; this is for a finish that could not, or that ran before it did.
+        left = carry_ignored_store(project_dir, session_id, p.get("task_id"), rel, branch)
+        if left and left.get("why"):
+            click.echo(f"sweep: {rel} kept ({left['why']})", err=True)
+            continue
         out = WT.remove(project_dir, wt)
         if not out["worktree_removed"]:
             click.echo(f"sweep: {rel} NOT removed: {out['stderr']}", err=True)
@@ -4851,6 +4884,12 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
             why = "untracked: " + ", ".join(reading["untracked"][:5])
         if not why and unread:
             why = _worked_in(wt)
+        # SEL-323: the kept finish carried or discarded the lines of an ignored store; where it could not, or never ran,
+        # the tree is their only copy.
+        lines = [] if why else KE.ignored_store_lines(project_dir, rel)
+        if lines:
+            why = (f"its ignored store holds {len(lines)} line(s) main's store lacks"
+                   + ("" if orphan else f"; `seldon dispatch reconcile-kept {p['task_id'][:8]}`"))
         if why:
             click.echo(f"sweep: kept {rel} stays ({state}; {why})", err=True)
             continue

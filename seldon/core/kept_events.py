@@ -134,6 +134,39 @@ def append_raw(project_dir: Path, store_rel: str, raws: list) -> None:
     append_text(Path(project_dir) / store_rel, "".join(r + "\n" for r in raws))
 
 
+def ignored_store_lines(project_dir: Path, worktree_rel: str | None) -> list:
+    """SEL-323: `[(raw, event)]`, the lines a worktree's own store holds and main's store lacks, when git ignores that
+    store; `[]` for a tracked store, a store in the common directory, or a tree with none.
+
+    git carries a tracked store's lines with the branch. An ignored one is in no commit, so no merge carries it and
+    `git worktree remove` deletes it: arnold, whose `.gitignore` holds `*.jsonl`, lost its sessions' registrations.
+    """
+    from seldon.core import events as EV
+    project_dir = Path(project_dir)
+    if not worktree_rel or not EV.store_in_tree(project_dir):
+        return []
+    store_rel = EV.store_relpath({EV.CONFIG_BLOCK: EV.store_block(project_dir)})
+    wt = project_dir / worktree_rel
+    if not (wt / store_rel).is_file() or not WT.is_ignored(wt, store_rel):
+        return []
+    return missing_from_main(project_dir, worktree_lines(project_dir, worktree_rel, None, store_rel), store_rel)
+
+
+def carry_ignored_store(project_dir: Path, worktree_rel: str | None) -> dict | None:
+    """SEL-323 (AD-040-R4, AD-038-R25's union): append those lines to main's store byte for byte, before the merged tree
+    goes. `{"event_ids", "count", "store", "malformed"}`, or None when there is nothing to carry. A line that is not a
+    JSON object cannot be carried: it is returned in `malformed`, and the caller keeps the tree."""
+    from seldon.core import events as EV
+    missing = ignored_store_lines(project_dir, worktree_rel)
+    if not missing:
+        return None
+    store_rel = EV.store_relpath({EV.CONFIG_BLOCK: EV.store_block(project_dir)})
+    whole = [(raw, ev) for raw, ev in missing if ev is not None]
+    append_raw(project_dir, store_rel, [raw for raw, _ in whole])
+    return {"event_ids": [ev["event_id"] for _, ev in whole if ev.get("event_id")], "count": len(whole),
+            "store": store_rel, "malformed": [raw[:200] for raw, ev in missing if ev is None]}
+
+
 def touched(ev: dict) -> set:
     """The artifact ids a line acts on: its `artifact_id`, or a link's two ends."""
     p = (ev or {}).get("payload") or {}

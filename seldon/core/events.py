@@ -238,12 +238,17 @@ def _missing(project_path: Path, path: Path) -> StoreMissing:
         f"{PLACEMENT_WORKING_TREE!r} (AD-040-R3)")
 
 
+#: The first words of the commit `seldon events cut-over` makes (`event_ref`), which every clone of the branch holds.
+CUT_OVER_SUBJECT = "chore: the event store cuts over to git's common directory"
+
+
 def _history_elsewhere(project_path: Path) -> bool:
     """Under `common_dir`, with the store file missing after `_events_path`'s restore: does this repository's history
     say the store has lines somewhere else (REVIEW-010 F-01)? It does when HEAD's history ever tracked the store's file,
     as a cut-over repository's does (the cut-over removes the file from the tree, never from history), and the restore
-    found neither `refs/seldon/events` nor origin's copy: a clone that has not fetched the ref. A repository whose
-    history never held the file has no other history, and its first append creates the store.
+    found neither `refs/seldon/events` nor origin's copy: a clone that has not fetched the ref. So does the cut-over's
+    own commit, which is the only trace where git ignored the store before (SEL-323). A repository with neither has no
+    other history, and its first append creates the store.
 
     Raises:
         EventStoreConfigError: `git log` failed, so the answer is unknown; a guess either way could fork the log.
@@ -253,15 +258,18 @@ def _history_elsewhere(project_path: Path) -> bool:
     import subprocess
 
     rel = store_relpath({CONFIG_BLOCK: store_block(project_path)})
-    done = subprocess.run(["git", "log", "-1", "--format=%H", "HEAD", "--", rel], cwd=project_path,
-                          capture_output=True, text=True)
-    if done.returncode != 0:
-        if "does not have any commits" in done.stderr or "unknown revision" in done.stderr:
-            return False
-        raise EventStoreConfigError(
-            f"cannot tell whether {project_path}'s history held {rel} before creating a {PLACEMENT_COMMON_DIR!r} "
-            f"store: git log failed: {done.stderr.strip()}")
-    return bool(done.stdout.strip())
+    for asked in (["HEAD", "--", rel], ["--fixed-strings", f"--grep={CUT_OVER_SUBJECT}", "HEAD"]):
+        done = subprocess.run(["git", "log", "-1", "--format=%H", *asked], cwd=project_path, capture_output=True,
+                              text=True)
+        if done.returncode != 0:
+            if "does not have any commits" in done.stderr or "unknown revision" in done.stderr:
+                return False
+            raise EventStoreConfigError(
+                f"cannot tell whether {project_path}'s history held {rel} before creating a {PLACEMENT_COMMON_DIR!r} "
+                f"store: git log failed: {done.stderr.strip()}")
+        if done.stdout.strip():
+            return True
+    return False
 
 
 def append_event(project_path: Path, event: Dict[str, Any]) -> None:

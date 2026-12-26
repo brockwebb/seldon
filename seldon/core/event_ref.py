@@ -431,6 +431,11 @@ def kept_trees(project_dir: Path) -> list:
     (`kept_events.missing_from_main`, which counts an earlier discard as present), `touches` whether its branch changed
     the store since its merge base with HEAD (a rebase of it onto a main that removed the file stops on a
     modify/delete conflict; SEL-103, AD-040 ADDENDUM 02 section 3)."""
+    return [(t, len(missing), touches) for t, missing, touches in _kept_lines(project_dir)]
+
+
+def _kept_lines(project_dir: Path) -> list:
+    """`kept_trees` with the missing lines themselves, `[(raw, event)]`, in place of their count."""
     from seldon.core import events as EV
     from seldon.core import kept_events as K
 
@@ -454,7 +459,22 @@ def kept_trees(project_dir: Path) -> list:
         if t["branch"]:
             base = _out(_git(top, "merge-base", "HEAD", t["branch"]))
             touches = bool(base) and bool(_out(_git(top, "diff", "--name-only", base, t["branch"], "--", rel)))
-        out.append((t, len(missing), touches))
+        out.append((t, missing, touches))
+    return out
+
+
+def creations_in_worktrees(project_dir: Path) -> dict:
+    """SEL-323: `{artifact_id: worktree path}` of each `artifact_created` a linked worktree's store, or its branch,
+    holds and main's store lacks. Empty under `common_dir`, where every worktree writes the one store."""
+    from seldon.core import events as EV
+
+    if not EV.store_in_tree(project_dir):
+        return {}
+    out = {}
+    for tree, missing, _touches in _kept_lines(project_dir):
+        for _raw, ev in missing:
+            if (ev or {}).get("event_type") == "artifact_created":
+                out[(ev.get("payload") or {}).get("artifact_id")] = str(tree["path"])
     return out
 
 
@@ -496,6 +516,13 @@ def _stragglers(tracked: Path, store: Path) -> int:
     return len(data)
 
 
+def _store_ignored(project_dir: Path, rel: str) -> bool:
+    """SEL-323: does git ignore the store's path and hold no version of it? (`git check-ignore` answers no for a path
+    in the index, whatever `.gitignore` says.)"""
+    return (_git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode != 0
+            and _git(project_dir, "check-ignore", "-q", "--", rel).returncode == 0)
+
+
 def cut_over_plan(project_dir: Path, back: bool = False) -> list:
     """The steps `cut_over` makes, in order, as lines for `--dry-run`."""
     from seldon.core import events as EV
@@ -503,6 +530,14 @@ def cut_over_plan(project_dir: Path, back: bool = False) -> list:
     rel, remote = EV.store_relpath(_yaml(project_dir)), remote_of(project_dir)
     common = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
     first = "take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch"
+    ignored = _store_ignored(project_dir, rel)
+    if back and ignored:
+        return [first,
+                f"seal {common} to {REF} (append-only proof against the ref's blob)",
+                f"copy the ref's blob to {rel}, which git ignores: the file is put back and not committed",
+                f"commit: event_store.placement: working_tree in seldon.yaml; the message names {REF} and its commit; "
+                f"{REF} is kept",
+                f"push the branch to {remote}"]
     if back:
         return [first,
                 f"seal {common} to {REF} (append-only proof against the ref's blob)",
@@ -510,10 +545,14 @@ def cut_over_plan(project_dir: Path, back: bool = False) -> list:
                 f"commit: {rel} added, `{rel} merge=union` restored in .gitattributes, event_store.placement: "
                 f"working_tree in seldon.yaml; the message names {REF} and its commit; {REF} is kept",
                 f"push the branch to {remote}"]
+    removal = (f"{rel} deleted from disk (git ignores it, so there is nothing to remove from the index)" if ignored else
+               f"{rel} removed, its `merge=union` line dropped from .gitattributes")
     return [first,
+            *([f"the store {rel} is ignored by git, not tracked: its lines are in no commit today, and the push below "
+               f"sends all of them to {remote} for the first time"] if ignored else []),
             f"seal {rel} to {REF} (refused unless the file is an append to the ref's blob, when the ref exists)",
             f"copy {rel} byte for byte to {common}",
-            f"commit: {rel} removed, its `merge=union` line dropped from .gitattributes, event_store.placement: "
+            f"commit: {removal}, event_store.placement: "
             f"common_dir in seldon.yaml; the message names {REF} and its commit",
             f"carry any straggler append to {rel} into {common}, and seal again",
             f"declare the fetch refspec {FETCH_REFSPEC.format(remote=remote)}",
@@ -558,8 +597,13 @@ def _forward(project_dir: Path, cfg: dict) -> dict:
 
     rel = EV.store_relpath(_yaml(project_dir))
     tracked = project_dir / rel
-    if _git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode != 0 or not tracked.is_file():
-        raise CutOverRefused(f"{rel} is not a tracked file at HEAD: there is no tracked store to cut over")
+    if not tracked.is_file():
+        raise CutOverRefused(f"{rel} does not exist: there is no store to cut over")
+    # SEL-323: a store git ignores cuts over too, sealed from the working tree's bytes as the tracked one is.
+    ignored = _store_ignored(project_dir, rel)
+    if not ignored and _git(project_dir, "cat-file", "-e", f"HEAD:{rel}").returncode != 0:
+        raise CutOverRefused(f"{rel} is neither a tracked file at HEAD nor ignored by git: there is no tracked store "
+                             f"to cut over")
     store = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
     touching = [t["branch"] for t, _n, touches in kept_trees(project_dir) if touches]
     with EV.store_lock(tracked):
@@ -590,16 +634,20 @@ def _forward(project_dir: Path, cfg: dict) -> dict:
         if attrs.is_file():
             attrs.write_text(_attributes(attrs.read_text(encoding="utf-8"), rel, union=False), encoding="utf-8")
             paths.append(".gitattributes")
-        _git(project_dir, "rm", "-q", "--cached", "--", rel)
+        if not ignored:
+            _git(project_dir, "rm", "-q", "--cached", "--", rel)
         tracked.unlink()
         _git(project_dir, "add", "--", *[x for x in paths if x != rel])
     ref_commit = sealed["commit"]
     lines = data.count(b"\n")
-    message = (f"chore: the event store cuts over to git's common directory (AD-040-R5, SEL-103)\n\n"
-               f"{rel} leaves main's tree. Its {lines} line(s), {len(data)} byte(s), are sealed to {REF} at "
+    was = (f"{rel}, which git ignores, leaves the disk; HEAD held no version of it." if ignored else
+           f"{rel} leaves main's tree and its merge=union line is dropped. Main's history keeps every earlier version "
+           f"of the file.")
+    message = (f"{EV.CUT_OVER_SUBJECT} (AD-040-R5, SEL-103)\n\n{was} "
+               f"Its {lines} line(s), {len(data)} byte(s), are sealed to {REF} at "
                f"{ref_commit} and are the store at <git common dir>/{EV.COMMON_DIR_SUBDIR}/{EV.COMMON_DIR_FILENAME}. "
-               f"event_store.placement is common_dir; the store's merge=union line is dropped. Main's history keeps "
-               f"every earlier version of the file. Reversed by `seldon events cut-over --back` (AD-040 section 8).\n")
+               f"event_store.placement is common_dir. Reversed by `seldon events cut-over --back` (AD-040 section "
+               f"8).\n")
     commit = _commit_cut(project_dir, message, paths)
     carried = _stragglers(tracked, store)
     if carried:
@@ -638,15 +686,21 @@ def _back(project_dir: Path, cfg: dict) -> dict:
                             encoding="utf-8")
         if EV.placement(project_dir) != EV.PLACEMENT_WORKING_TREE:
             raise CutOverRefused("seldon.yaml did not read back as placement working_tree after the edit")
-        attrs = project_dir / ".gitattributes"
-        attrs.write_text(_attributes(attrs.read_text(encoding="utf-8") if attrs.is_file() else "", rel, union=True),
-                         encoding="utf-8")
-        paths = ["seldon.yaml", ".gitattributes", rel]
+        # SEL-323: a store git ignores is put back as it was, on disk and in no commit; `git add` would refuse it.
+        ignored = _store_ignored(project_dir, rel)
+        paths = ["seldon.yaml"]
+        if not ignored:
+            attrs = project_dir / ".gitattributes"
+            attrs.write_text(_attributes(attrs.read_text(encoding="utf-8") if attrs.is_file() else "", rel,
+                                         union=True), encoding="utf-8")
+            paths += [".gitattributes", rel]
         _git(project_dir, "add", "--", *paths)
     lines = data.count(b"\n")
-    message = (f"chore: the event store returns to the tracked file (AD-040 section 8, SEL-103)\n\n"
+    message = (f"chore: the event store returns to the working tree (AD-040 section 8, SEL-103)\n\n"
                f"{rel} is {REF}'s blob at {ref_commit}: {lines} line(s), {len(data)} byte(s). "
-               f"event_store.placement is working_tree; the store's merge=union line is restored. {REF} is kept as "
+               f"event_store.placement is working_tree; "
+               f"{'git ignores the file, so no commit holds it' if ignored else 'its merge=union line is restored'}. "
+               f"{REF} is kept as "
                f"history, and the common directory's file is left in place, unread.\n")
     commit = _commit_cut(project_dir, message, paths)
     # A line appended to the common store after the copy (a writer that resolved its path before the edit) is carried

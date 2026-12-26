@@ -1,0 +1,77 @@
+`seldon events uncreated --project-dir <arnold>`, 2026-12-26 about 19:05 UTC. Read only. The task file names are removed
+here: arnold is a private repository and this one is public. The command prints them.
+
+ResearchTask with no creating event, in the live graph: 33
+  13a61ad8-1c5a-4f05-b3e7-dd3ec5c9739b  ResearchTask  state=completed  events=21  launches=1
+  165c2180-40fd-4899-bb03-96856e6256a9  ResearchTask  state=completed  events=20  launches=1
+  19cc1f0a-d126-46ae-9919-04a604c8eff7  ResearchTask  state=completed  events=21  launches=1
+  1f770ad7-e928-47e2-b153-c8a55d6b98f3  ResearchTask  state=completed  events=19  launches=1
+  202204ee-d783-4641-8e91-a4f9afacc215  ResearchTask  state=completed  events=23  launches=1
+  238978a8-7d82-42af-8be7-6dc6c05a98ef  ResearchTask  state=completed  events=16  launches=1
+  24b933c3-84d3-4204-9ed1-fe094d4cee77  ResearchTask  state=completed  events=20  launches=1
+  2758311f-2d01-439b-907b-0c402e7f0044  ResearchTask  state=completed  events=19  launches=1
+  2d6f2c0a-eb06-4808-ad56-8ef4ee53c593  ResearchTask  state=completed  events=26  launches=1
+  2df73a9c-5ca4-4fb4-9b9f-7db435939b7e  ResearchTask  state=completed  events=25  launches=1
+  2ebefb69-9f4f-406f-ba43-de09e57dddc0  ResearchTask  state=completed  events=20  launches=1
+  3356390e-d8a4-4a11-aa3c-070f586b9209  ResearchTask  state=completed  events=21  launches=1
+  3a691ada-6af7-4272-9f3e-70bc66c86cec  ResearchTask  state=completed  events=23  launches=1
+  3d9b136e-2dc7-41f4-9ad1-3c1f71982c0a  ResearchTask  state=completed  events=22  launches=1
+  430407fa-2355-4f54-85da-67d1095c7d40  ResearchTask  state=completed  events=19  launches=1
+  53311c54-d694-453c-9a94-a0768b87caa2  ResearchTask  state=completed  events=21  launches=1
+  594489bc-f0ec-4b10-892f-b56bee9bfa71  ResearchTask  state=completed  events=18  launches=1
+  5daadddb-0f30-4448-89c5-5a581a029a47  ResearchTask  state=blocked  events=7  launches=0
+  60688f99-6b4c-4081-9efe-6c8f28d81f15  ResearchTask  state=completed  events=21  launches=1
+  62f92ccb-be5e-4496-bfd8-bd65660d5b3a  ResearchTask  state=blocked  events=5  launches=0
+  666a53a5-9ae7-41f9-9e88-36fe17996058  ResearchTask  state=completed  events=29  launches=1
+  68a663b2-db7c-4720-a30a-e604cb013b7c  ResearchTask  state=completed  events=22  launches=1
+  6ffd6d64-8476-43f5-bc47-d1cb61015320  ResearchTask  state=completed  events=20  launches=1
+  8626e6e2-e05a-4a34-8a65-a6382a8a1e69  ResearchTask  state=blocked  events=4  launches=0
+  8c51c7e9-d8a6-4a3d-9ca3-0660df828331  ResearchTask  state=completed  events=16  launches=1
+  a31a2374-8d50-48ac-b022-f4b1e0bb36a5  ResearchTask  state=completed  events=25  launches=1
+  ce26f015-b5ff-41b0-a9e2-f31159d99ef8  ResearchTask  state=completed  events=23  launches=1
+  dbf77670-509e-40f3-b16f-17fc4197e484  ResearchTask  state=completed  events=19  launches=1
+  e3d00ebc-5ac8-4f60-b875-5efacc7fed12  ResearchTask  state=completed  events=23  launches=1
+  e8feb160-9bac-4c47-b4c0-4c685d5f4206  ResearchTask  state=completed  events=44  launches=2
+  efd4fee8-2745-4933-9673-bcf08f163748  ResearchTask  state=completed  events=29  launches=1
+  fc2e96c8-1a23-452c-9ec9-dedd0f2682bc  ResearchTask  state=completed  events=24  launches=1
+  ffce1fca-7384-4524-b3d7-4c307e1d492a  ResearchTask  state=completed  events=31  launches=1
+  of these, launched: 30
+Needed in the same call (an edge ends there, and the store does not create it either): 0
+Its creation is still in a linked worktree's store; not to be adopted: 0
+Named by events and absent from the live graph: nothing to adopt from: 0
+An edge ends there and `adopt` cannot write it: 0
+
+seldon artifact adopt --project <arnold> --dry-run --reason 'the creating events were lost (seldon events uncreated)' \
+  13a61ad8-1c5a-4f05-b3e7-dd3ec5c9739b \
+  165c2180-40fd-4899-bb03-96856e6256a9 \
+  19cc1f0a-d126-46ae-9919-04a604c8eff7 \
+  1f770ad7-e928-47e2-b153-c8a55d6b98f3 \
+  202204ee-d783-4641-8e91-a4f9afacc215 \
+  238978a8-7d82-42af-8be7-6dc6c05a98ef \
+  24b933c3-84d3-4204-9ed1-fe094d4cee77 \
+  2758311f-2d01-439b-907b-0c402e7f0044 \
+  2d6f2c0a-eb06-4808-ad56-8ef4ee53c593 \
+  2df73a9c-5ca4-4fb4-9b9f-7db435939b7e \
+  2ebefb69-9f4f-406f-ba43-de09e57dddc0 \
+  3356390e-d8a4-4a11-aa3c-070f586b9209 \
+  3a691ada-6af7-4272-9f3e-70bc66c86cec \
+  3d9b136e-2dc7-41f4-9ad1-3c1f71982c0a \
+  430407fa-2355-4f54-85da-67d1095c7d40 \
+  53311c54-d694-453c-9a94-a0768b87caa2 \
+  594489bc-f0ec-4b10-892f-b56bee9bfa71 \
+  5daadddb-0f30-4448-89c5-5a581a029a47 \
+  60688f99-6b4c-4081-9efe-6c8f28d81f15 \
+  62f92ccb-be5e-4496-bfd8-bd65660d5b3a \
+  666a53a5-9ae7-41f9-9e88-36fe17996058 \
+  68a663b2-db7c-4720-a30a-e604cb013b7c \
+  6ffd6d64-8476-43f5-bc47-d1cb61015320 \
+  8626e6e2-e05a-4a34-8a65-a6382a8a1e69 \
+  8c51c7e9-d8a6-4a3d-9ca3-0660df828331 \
+  a31a2374-8d50-48ac-b022-f4b1e0bb36a5 \
+  ce26f015-b5ff-41b0-a9e2-f31159d99ef8 \
+  dbf77670-509e-40f3-b16f-17fc4197e484 \
+  e3d00ebc-5ac8-4f60-b875-5efacc7fed12 \
+  e8feb160-9bac-4c47-b4c0-4c685d5f4206 \
+  efd4fee8-2745-4933-9673-bcf08f163748 \
+  fc2e96c8-1a23-452c-9ec9-dedd0f2682bc \
+  ffce1fca-7384-4524-b3d7-4c307e1d492a

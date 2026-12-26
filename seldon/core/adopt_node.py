@@ -63,6 +63,74 @@ def creating_events(events: Iterable[dict]) -> Dict[str, dict]:
     return out
 
 
+def event_ids_named(event: dict) -> set:
+    """The artifact ids a line names: the one it acts on, a link's two ends, and a dispatcher record's task."""
+    p = event.get("payload") or {}
+    return {x for x in (p.get("artifact_id"), p.get("from_id"), p.get("to_id"), p.get("task_id"))
+            if isinstance(x, str) and x}
+
+
+def uncreated(events: List[dict], session, elsewhere: Dict[str, str], artifact_type: str = "ResearchTask") -> dict:
+    """SEL-323: the artifacts of one type that this store never creates, sorted into what can be done about each.
+
+    `elsewhere` is `{artifact_id: worktree}` of the creations a linked worktree's store still holds: they reach this
+    store when that session's finish carries them, so adopting them now would create the node twice.
+
+    `{"adoptable": [row], "in_worktree": [row], "gone": [row], "ends": [row], "unservable": [row]}`. A row is `{id,
+    type, name, state, source_file, events, launches}`. `gone`: dispatcher records or typed lines name it and the live
+    graph does not hold it, so there is nothing to adopt from. `ends`: what `adopt` needs in the same call, because an
+    edge of an adoptable node ends there and it too has no creating event (followed until no new one appears).
+    `unservable`: such an end that `adopt` refuses, an inherited type. Reads only."""
+    created = creating_events(events)
+    named: Dict[str, int] = {}
+    launches: Dict[str, int] = {}
+    typed: Dict[str, dict] = {}
+    for e in events:
+        p, kind = e.get("payload") or {}, e.get("event_type") or ""
+        for aid in event_ids_named(e):
+            named[aid] = named.get(aid, 0) + 1
+        if p.get("artifact_type") == artifact_type and p.get("artifact_id"):
+            typed.setdefault(p["artifact_id"], {})
+        if artifact_type == "ResearchTask" and kind.startswith("dispatch_") and isinstance(p.get("task_id"), str):
+            typed.setdefault(p["task_id"], {}).setdefault("source_file", p.get("source_file"))
+            launches[p["task_id"]] = launches.get(p["task_id"], 0) + (kind == "dispatch_launched")
+    live = {r["aid"]: r for r in session.run(
+        "MATCH (n:Artifact) WHERE n.artifact_id IS NOT NULL AND (n.artifact_type = $t OR $t IN labels(n)) "
+        "RETURN n.artifact_id AS aid, n.name AS name, n.state AS state, n.source_file AS source_file", t=artifact_type)}
+
+    def row(aid: str, atype: Optional[str], props: Any) -> dict:
+        return {"id": aid, "type": atype, "name": props.get("name"), "state": props.get("state"),
+                "source_file": props.get("source_file") or typed.get(aid, {}).get("source_file"),
+                "events": named.get(aid, 0), "launches": launches.get(aid, 0)}
+
+    out: Dict[str, list] = {"adoptable": [], "in_worktree": [], "gone": [], "ends": [], "unservable": []}
+    for aid in sorted((set(live) | set(typed)) - set(created)):
+        r = row(aid, artifact_type, live.get(aid) or {})
+        if aid in elsewhere:
+            out["in_worktree"].append({**r, "worktree": elsewhere[aid]})
+        else:
+            out["adoptable" if aid in live else "gone"].append(r)
+    have = set(created) | {r["id"] for r in out["adoptable"]}
+    todo = [r["id"] for r in out["adoptable"]]
+    while todo:
+        _nodes, edges = read_live(session, todo)
+        ends = {e[k] for e in edges for k in ("from_id", "to_id")} - have
+        nodes, _edges = read_live(session, sorted(ends))
+        todo = []
+        for aid in sorted(ends):
+            have.add(aid)
+            atype = _type_of(nodes[aid])
+            r = row(aid, atype, nodes[aid]["props"])
+            if aid in elsewhere:
+                out["unservable"].append({**r, "why": f"its creation is still in {elsewhere[aid]}"})
+            elif atype is None or atype in INHERITED_ARTIFACT_TYPES:
+                out["unservable"].append({**r, "why": "no single type" if atype is None else "an inherited type"})
+            else:
+                out["ends"].append(r)
+                todo.append(aid)
+    return out
+
+
 def json_value(value: Any, where: str) -> Any:
     """A live property value as the store can hold it: a Neo4j temporal as its ISO string, a list item by item.
     Anything else that JSON cannot carry is refused by name, never coerced with `str()`."""

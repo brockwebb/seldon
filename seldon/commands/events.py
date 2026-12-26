@@ -381,6 +381,53 @@ def events_replay_check(project_dirs, roots, depth, verbose):
     click.echo("  All checked projects reproduce from their event log.")
 
 
+@events_group.command("uncreated")
+@click.option("--project-dir", "project_dir_opt", default=None, type=click.Path(exists=True, file_okay=False),
+              help="Project root (default: the current directory).")
+@click.option("--type", "artifact_type", default="ResearchTask", show_default=True, help="The artifact type to list.")
+def events_uncreated(project_dir_opt, artifact_type):
+    """List the artifacts of a type that the store never creates, and their repair (SEL-323). Read-only.
+
+    `seldon rebuild` would lose each one. They come from lines lost with a worktree whose store git ignored, or from a
+    write past the event path. `seldon artifact adopt` writes the missing creations from the live graph; this prints the
+    full ids it takes, with the other uncreated nodes their edges need in the same call. A creation that a linked
+    worktree still holds is listed apart: its session's finish carries it.
+    """
+    import shlex
+
+    from seldon.core import event_ref as ER
+    from seldon.core.adopt_node import uncreated
+
+    project_dir = Path(project_dir_opt).resolve() if project_dir_opt else Path.cwd()
+    config = load_project_config(project_dir)
+    events = read_events(project_dir)
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database=config["neo4j"]["database"]) as session:
+            out = uncreated(events, session, ER.creations_in_worktrees(project_dir), artifact_type)
+    finally:
+        driver.close()
+
+    def show(title: str, rows: list) -> None:
+        click.echo(f"{title}: {len(rows)}")
+        for r in rows:
+            where = r.get("worktree") or r.get("why")
+            click.echo(f"  {r['id']}  {r['type'] or '-'}  state={r['state'] or '-'}  events={r['events']}  "
+                       f"launches={r['launches']}  {r['source_file'] or r['name'] or '(no name or file held)'}"
+                       + (f"  [{where}]" if where else ""))
+
+    show(f"{artifact_type} with no creating event, in the live graph", out["adoptable"])
+    click.echo(f"  of these, launched: {sum(1 for r in out['adoptable'] if r['launches'])}")
+    show("Needed in the same call (an edge ends there, and the store does not create it either)", out["ends"])
+    show("Its creation is still in a linked worktree's store; not to be adopted", out["in_worktree"])
+    show("Named by events and absent from the live graph: nothing to adopt from", out["gone"])
+    show("An edge ends there and `adopt` cannot write it", out["unservable"])
+    ids = [r["id"] for r in out["adoptable"] + out["ends"]]
+    if ids:
+        click.echo(f"\nseldon artifact adopt --project {shlex.quote(str(project_dir))} --dry-run "
+                   f"--reason 'the creating events were lost (seldon events uncreated)' \\\n  " + " \\\n  ".join(ids))
+
+
 @events_group.command("seal")
 @click.option("--project-dir", "project_dir_opt", default=None,
               help="Project root (default: the current directory).")
@@ -426,11 +473,13 @@ def events_seal(project_dir_opt, push):
 def events_cut_over(project_dir_opt, back, dry_run):
     """Move the event store to git's common directory and its ref (SEL-103, AD-040-R5), or back with `--back`.
 
-    Under the pass lease, with no dispatched session in flight and a clean tree on the configured branch: seal the
-    tracked `seldon_events.jsonl` to `refs/seldon/events`, copy it byte for byte to `<git common dir>/seldon/
-    events.jsonl`, and in ONE commit set `event_store.placement: common_dir`, remove the file from the tree and drop its
-    `merge=union` line; then declare the fetch refspec and push the branch and the ref. Refuses, naming why, on a held
-    lease, a session in flight, a dirty tree, another branch, or a store that is not an append to the existing ref.
+    Under the pass lease, with no dispatched session in flight and a clean tree on the configured branch: seal
+    `seldon_events.jsonl` (tracked, or ignored by git: SEL-323) to `refs/seldon/events`, copy it byte for byte to
+    `<git common dir>/seldon/events.jsonl`, and in ONE commit set `event_store.placement: common_dir`, remove the file
+    from the tree and drop its `merge=union` line; then declare the fetch refspec and push the branch and the ref.
+    Refuses, naming why, on a held lease, a session in flight, a dirty tree, another branch, or a store that is not an
+    append to the existing ref. An ignored store is in no commit until this pushes the ref with every line of it;
+    `--dry-run` says which case it is.
     `--back` commits the ref's blob as `seldon_events.jsonl`, restores the union line and sets the placement to
     `working_tree`; the ref is kept.
     """

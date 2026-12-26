@@ -1,0 +1,25 @@
+Two of the new tests on seldon main at 612fc1ef, 2026-12-26, before the change (step 1 and step 4).
+
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: dry run: `seldon events cut-over` would, in <tmp>/test_an_ignored_store_cuts_ove0/proj:
+        1. take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch
+        2. seal seldon_events.jsonl to refs/seldon/events (refused unless the file is an append to the ref's blob, when the ref exists)
+        3. copy seldon_events.jsonl byte for byte to <tmp>/test_an_ignored_store_cuts_ove0/proj/.git/seldon/events.jsonl
+        4. commit: seldon_events.jsonl removed, its `merge=union` line dropped from .gitattributes, event_store.placement: common_dir in seldon.yaml; the message names refs/seldon/events and its commit
+        5. carry any straggler append to seldon_events.jsonl into <tmp>/test_an_ignored_store_cuts_ove0/proj/.git/seldon/events.jsonl, and seal again
+        6. declare the fetch refspec +refs/seldon/*:refs/remotes/origin/seldon/*
+        7. push the branch and refs/seldon/events to origin
+      
+    assert ('ignored by git' in 'dry run: `seldon events cut-over` would, in <tmp>...the fetch refspec +refs/seldon/*:refs/remotes/origin/seldon/*\n  7. push the branch and refs/seldon/events to origin\n')
+<tmp>/tests/test_an_ignored_event_store_keeps_its_sessions_lines.py:198: AssertionError: dry run: `seldon events cut-over` would, in <tmp>/test_an_ignored_store_cuts_ove0/proj:
+E   AssertionError: the live graph holds the task and main's store never creates it
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x70058a66c0>('9c7162fa-7968-4922-a631-c1a8ad3a635f')
+     +    where <built-in method count of list object at 0x70058a66c0> = ['1dbd66c4-74f1-4a1a-abbc-c4717812eb52'].count
+<tmp>/tests/test_an_ignored_event_store_keeps_its_sessions_lines.py:125: AssertionError: the live graph holds the task and main's store never creates it
+=========================== short test summary info ============================
+FAILED tests/test_an_ignored_event_store_keeps_its_sessions_lines.py::test_an_ignored_store_cuts_over_and_back
+FAILED tests/test_an_ignored_event_store_keeps_its_sessions_lines.py::test_a_task_a_merged_session_registered_has_its_creating_event_on_mains_store[whole]
+2 failed, 10 deselected in 21.00s
+EXIT 1
