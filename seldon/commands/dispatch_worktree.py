@@ -2940,7 +2940,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 evidence = None
         if not evidence_stands(evidence, red):
             # R39: main is red, and this evidence was made without the closure (a session's checks, a kept regate, a
-            # scoped record or a gate of this round planned before main went red). The round runs its own evidence gate under the closure.
+            # scoped record or a gate of this round planned before main went red). The round runs its own evidence gate
+            # under the closure.
             evidence = None
         # SEL-072 (REVIEW-003 F-09, AD-034-R41 as amended by ADDENDUM 18): the completion after the fast-forward records
         # this evidence (`completion_gate.merge_completion`), and refuses evidence it cannot record. Asked here, before
