@@ -1,3 +1,4 @@
+seq: 688
 event: amend
 id: seldon:AD-038-R25
 date: '2026-12-25'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-307 (AD-038 ADDENDUM 34, Amendment 34.1): At every kept finish, in both store placements, each open task registered from the kept branch whose task file main lacks shall reach main with that file and the addenda of its stem that the branch added, byte for byte as the branch holds them, committed through main''s hooks, one commit per task; no other file of the branch is brought. When the kept task is withdrawn, superseded or rejected, a task its own session registered and whose file main lacks is withdrawn instead, with a reason that names the kept task and the branch. A path main already holds with other bytes is never overwritten. What was brought, withdrawn or could not be brought is written in one `kept_registrations` event, each with its reason, and no failure of this step undoes the finish. `seldon dispatch reconcile-kept` runs the same step. A task whose file main lacks on two passes in a row, and which no live session''s tree holds, is raised once in the dispatcher''s own record as `dispatch_stuck` with the criterion `source_file_missing`.'
 written_by: seldon decision 0.1.0
 provisional_id: e053d7987954729081f5adb7246e8a4efbc962b39b3f15c6f51ece62b657eb14
+prev_hash: cbdb352f820ce653afd394e8de1b638a76a67b06a33b1284448fff246cfde134
+record_hash: 85b2050dcc093d4657f57777d45de1b7fa8212497000a0adf3991745230982a6
