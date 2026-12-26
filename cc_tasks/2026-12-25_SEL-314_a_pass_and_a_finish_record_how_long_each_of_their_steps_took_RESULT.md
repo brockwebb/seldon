@@ -5,11 +5,11 @@
 
 **It is not known yet which step takes the time.** The first reading is from a scratch project, and it shows no step above half. Factory's own passes have to answer.
 
-**It is not running yet.** It starts with the first seldon release that holds this change. Factory will get it later than that: its last two release trials failed.
+**It is not running yet.** It starts with the first seldon release that holds this change. Factory will get it later than that: its last four release trials failed.
 
-**Date:** 2026-12-26. **Task:** `cc_tasks/2026-12-25_SEL-314_a_pass_and_a_finish_record_how_long_each_of_their_steps_took.md`. No addendum.
+**Date:** 2026-12-26. **Task:** `cc_tasks/2026-12-25_SEL-314_a_pass_and_a_finish_record_how_long_each_of_their_steps_took.md`, with ADDENDUM 01 (the finished work lands from its kept branch).
 
-**Failure class:** factory:queue | seen before: 6 (seldon:SEL-217, seldon:SEL-218, factory:FAC-373, factory:FAC-397, seldon:SEL-237, factory:FAC-407) | cause: no single step found yet: in the first reading, two launching passes over a scratch project, the largest step held 36 % and 40 % of the time between the lease and the claim; the cause on factory is read from its first 20 launching passes on a release with this change, about one day after factory moves to it, and that day is not set because its last two release trials failed (record: docs/evidence/pass_step_times/first_reading.md; factory event store `release_trial` 2026-12-25T22:54:46Z and 2026-12-26T01:08:24Z) | change: catches its effects | sfv: none (no state of the pipeline was lost, invented or superseded; a duration that no record kept)
+**Failure class:** factory:queue | seen before: 6 (seldon:SEL-217, seldon:SEL-218, factory:FAC-373, factory:FAC-397, seldon:SEL-237, factory:FAC-407) | cause: no single step found yet: in the first reading, two launching passes over a scratch project, the largest step held 36 % and 40 % of the time between the lease and the claim; the cause on factory is read from its first 20 launching passes on a release with this change, about one day after factory moves to it, and that day is not set because its last four release trials failed (record: docs/evidence/pass_step_times/first_reading.md; factory event store `release_trial` 2026-12-25T22:54:46Z, 2026-12-26T01:08:24Z, 2026-12-26T07:46:49Z and 2026-12-26T12:50:32Z) | change: catches its effects | sfv: none (no state of the pipeline was lost, invented or superseded; a duration that no record kept)
 Recall used: seldon:LESSON-004
 
 ## The number to read afterwards
@@ -49,18 +49,52 @@ trims that file, before or after this.
 - **Red first:** the four scenarios failed with no step on record (`red.txt`).
 - **Acceptance file:** 8 passed. `tests/test_sel094_lock_times.py`: 6 passed.
 - **Neighbouring files:** 24 files, 414 passed: parallel and serial passes, launches, finishes, locks, gates and the serial transcript, whose output is unchanged.
-- **The first stop gate failed one test,** `test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge`, and it failed again alone. Both tasks in it had merged
-  and completed; one supervisor was still pushing when the test's 90 s wait ran out, at a load near 150 on 10 cores. This change did not slow it: run beside the code before
-  SEL-314, three pairs took 240, 189 and 219 s before and 239, 190 and 224 s after (`docs/evidence/pass_step_times/settle.txt`). I raised that wait to 300 s, as SEL-309 did
-  for the same failure in the sibling file. It is a ceiling, so a wait that is met returns as before.
+- **The first stop gate failed one test,** `test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge`: both of its tasks had merged and
+  completed, and one supervisor was still pushing when the test's 90 s wait ran out, at a load near 150 on 10 cores. This change did not slow it: beside the code
+  before SEL-314, three pairs took 240, 189 and 219 s before and 239, 190 and 224 s after (`docs/evidence/pass_step_times/settle.txt`). The 300 s limit I had put
+  there is gone. SEL-321 replaced the fixed wait with one that ends on stillness, and main's version of that file stands.
 - **The whole suite was not run.** The merge gate selects its own.
 
 **Files outside Touches:** `seldon/core/events.py` (the wait for the store's lock), `seldon/core/worktree.py` (the rebase), `seldon/commands/dispatch_main_run.py` (its two
-steps in a pass), `tests/test_sel094_lock_times.py`, which read every row of the journal and now reads the locks' own, and
-`tests/test_sel098_optimistic_launch.py` (the 300 s wait).
+steps in a pass), `tests/test_sel094_lock_times.py`, which read every row of the journal and now reads the locks' own.
 
 ## Still open
 
-- `tests/test_sel096_store_placement.py` (90 s) and `tests/test_sel098_kept_hold.py` (120 s) have the same kind of wait and can fail the same way under load.
 - `seldon dispatch regate`, and the pass that can only promote a release, take the lease and record no steps.
-- **Factory's trials** failed on its own tests: `test_factory_code_selection_coverage_map.py` both times, `test_evaluations_register.py` once. I did not look into why.
+- **Two brief commands have no step name,** and both are older than this task. Their time shows as `pass` or `supervisor`: `disk_recheck`'s `git ls-tree` before a
+  pass's next launch, and a supervisor's one `git rev-parse` as it starts. The addendum asked for names only on what SEL-315, SEL-316 and SEL-318 added, so I left them.
+- **Factory's trials:** three failed in its own test gate, each time on one or two files (`test_factory_code_selection_coverage_map.py` twice, `test_evaluations_register.py`
+  and `test_a_repository_that_enters_needs_no_row.py` once each); the one of 07:46Z failed at its smoke step. I did not look into why.
+
+## Landed (ADDENDUM 01)
+
+The four commits of `worktree-enumerated-greeting-rabbit` are on this branch, on top of main `f326a79d`. None had landed before.
+
+**Conflicts: five, two of them not named in the addendum.** Both sides are kept in the four below. The fifth,
+`tests/test_sel098_optimistic_launch.py`, was foretold, and main's version was taken whole.
+
+| Where | Resolution |
+|---|---|
+| `dispatch_worktree.py`, above `_merge` | As the addendum says |
+| `dispatch_worktree.py`, the round's wait and its read of main | As the addendum says |
+| `dispatch_worktree.py`, the fast-forward (not named) | SEL-315's check of main's red comes first; the `git merge` after it stays inside `STEPS.step("fast_forward")` |
+| `seldon/core/worktree.py`, `rebase` (not named) | SEL-319's `keep_onto` stays; `@STEPS.timed()` goes directly above the function, so its second rebase is timed too |
+
+**No step was added.** Nothing SEL-315, SEL-316, SEL-318 or SEL-319 added runs without a name:
+
+- The merge round's new reads run in `merge`, its second rebase in `rebase`, and the kept registrations in `finish_unmerged` or `finish_session`.
+- The cleanup of a dead run, and putting back a file whose commit failed, run in `main_run_take_in`, `finish_unmerged` or `finish_session`.
+- SEL-316's test of an idle connection is part of the query that needed it.
+- **How it was checked:** the callers were read, and a temporary probe, not committed, logged each command and graph query of 95 tests in the test files of those four
+  tasks and SEL-307's. Of 3,823 logged, 25 had no step name, all from the two older commands under "Still open". The dead run's cleanup and the put-back were not reached under
+  a recording there, so for those two the reading of the callers is the only check.
+
+**Tests on the merged code:**
+
+| Files | Result |
+|---|---|
+| `test_a_pass_records_how_long_each_step_took.py`, `test_sel094_lock_times.py` | 14 passed |
+| `test_sel098_optimistic_launch.py` | 18 passed |
+| `test_sel315_a_red_main_stops_the_merge_under_way.py` | 20 passed |
+| `test_a_finish_survives_a_neo4j_restart.py` (SEL-316), `test_sel318_a_failed_commit_leaves_the_primary_clean.py` | 32 passed |
+| Not asked for: `test_two_lanes_on_a_scheduled_record.py` (SEL-319's, which met this work in a conflict), `test_dispatch_serial_transcript.py` | 19 passed |
