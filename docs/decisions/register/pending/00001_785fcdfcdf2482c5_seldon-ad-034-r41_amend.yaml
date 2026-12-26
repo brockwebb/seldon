@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R41
+date: '2026-12-26'
+decided_by: cc:229aa3ec
+operator_stated: false
+receipts:
+- docs/evidence/return_filed_completes/replay.md
+- docs/design/AD-034_ADDENDUM_59_a_merged_task_completes_when_its_return_is_filed.md
+reason: 'factory filing 454661b4 (DIAG-013): squiddy SQ-180, SQ-183 and SQ-267 merged, their returns were filed, and nothing completed them; the replay completes all three'
+amendment:
+  clause: '"carries `merge.gate_evidence` that is a passing full gate of the tip" (amendment 27.1), and who completes the task'
+  text: 'A held task passes on the merge its newest finish records, judged by the test the dispatcher''s own completion applies at a finish (`evidence_refusal`), when the record that evidence names is in the store and passed, the merge commit is on the dispatch branch, and the task''s return is filed. A scoped gate, a scoped pass record and a Stop gate that deferred nothing therefore count. Not admitted: evidence short of the gate the Stop gate deferred to the merge round (SEL-132, Amendment 51.9); a finish whose outcome is not `merged` or `return_unfiled`; a merge commit no longer on the branch; a task blocked again after that finish. On every pass with no session in place, the dispatcher completes each task that it blocked `return_unfiled (merged)` and that now passes: it closes the filing the task answered, then walks the task to `completed`, and starts no session. When it may not, it writes the present refusal as the block''s reason, once per change. It never touches a block it did not write.'
+written_by: seldon decision 0.1.0
+provisional_id: 785fcdfcdf2482c51acd5218b882021a6eec44c3140ea9e21eaf2447dbb440b9
