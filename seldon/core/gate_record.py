@@ -57,6 +57,11 @@ Without the scope, every commit main took during a long gate (a filed task file,
 a 108-minute kit pass could be outrun indefinitely. The newest line that covers the tip decides: a pass covers, a
 later failure for the same tree does not.
 
+**Two branches that each carry a line (SEL-319, AD-034-R78).** Under `at: scheduled`, the later of two such branches
+conflicts with main in the ledger. When the ledger is all that conflicts and the branch only appended to it, the round
+takes main's ledger, writes the branch's lines whole to `gate_record_lines_superseded`, and re-gates in full, so the tip
+that merges gets a line of its own after main's last. A ledger declared `merge=union` has no such conflict.
+
 **"Environmental" is a refusal, not a pass.** A gate that could not run (a declared tool absent from its PATH, the
 shell's 126/127, a usage error, python's `No module named` for its `-m` module, or one of the project's
 `unrunnable_exits`) is `gate_unrunnable`: in MSA's terms an inspection-equipment failure, which yields no reading. It
@@ -95,6 +100,8 @@ GATE_UNRUNNABLE = RR.GATE_UNRUNNABLE
 #: (`RECORDED`), whatever its outcome.
 EVENT_PENDING = "gate_record_pending"
 EVENT_RECORDED = "gate_recorded"
+#: SEL-319 (AD-034-R78): the lines a branch carried and main did not take, whole, because main's ledger had moved.
+EVENT_LINES_SUPERSEDED = "gate_record_lines_superseded"
 
 _KEYS = {"command", "ledger", "commit_field", "pass_field", "timeout_s", "requires", "unrunnable_exits", "tree_paths",
          "branch_line", "stall_s", "progress_paths", "at"}

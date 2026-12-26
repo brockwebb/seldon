@@ -1,0 +1,38 @@
+# Before the merge round's change: loader accepts two lanes, tests/test_two_lanes_on_a_scheduled_record.py
+tests/test_two_lanes_on_a_scheduled_record.py:227: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_full_gates_side_by_side_leave_both_merged_and_one_unbroken_ledger
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_sessions_that_each_committed_a_line_both_merge
+2 failed, 1 passed, 11 deselected in 61.15s (0:01:01)
+
+174:E            "outcome": "merge_blocked",
+175-E            "merge": {
+176-E             "reason": "rebase_conflict",
+177-E             "files": [
+178-E              "kit/passes.jsonl"
+179-E             ],
+180-E             "stderr": "t/passes.jsonl (AD-034-R16)\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git
+181-E             "attempt": 2
+182-E            }
+183-E           }
+184-E          ]
+185-E         }
+186-E       assert {'a': 'comple...b': 'blocked'} == {'a': 'comple...: 'completed'}
+187-E         
+188-E         Omitting 1 identical items, use -vv to show
+--
+254:E            "outcome": "merge_blocked",
+255-E            "merge": {
+256-E             "reason": "rebase_conflict",
+257-E             "files": [
+258-E              "kit/passes.jsonl"
+259-E             ],
+260-E             "stderr": "error: could not apply 17dfeef... b: result\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this me
+261-E             "attempt": 1
+262-E            }
+263-E           }
+264-E          ]
+265-E         }
+266-E       assert {'a': 'comple...b': 'blocked'} == {'a': 'comple...: 'completed'}
+267-E         
+268-E         Omitting 1 identical items, use -vv to show

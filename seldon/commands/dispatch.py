@@ -4489,7 +4489,11 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
 
     `{held_by, stations_not_live, opted_in, line}`: `stations` when a station R9 needs is not live (named), `opt_in`
     when the stations are live and no accepted record opts this project in, `None` when it is opted in. Before this, a
-    consumer found the station hold only by reading `stations_live`; an opt-in record written meanwhile is ignored."""
+    consumer found the station hold only by reading `stations_live`; an opt-in record written meanwhile is ignored.
+
+    SEL-319 (filing 247702c1): at one lane the loader is asked whether this block would load at the first opt-in's
+    count (`dispatch.lanes_refusal`). `two_lanes_refused` is its answer, and the line then carries it whatever else
+    holds the project: squiddy was told an opt-in record was all it lacked while the loader refused its count."""
     from seldon.core import qc, stations
     from seldon.core.events import read_events
     live = stations.stations_live()
@@ -4504,10 +4508,15 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
             if inspection is None else
             f"last supervisor inspection {inspection['timestamp']} ({str(inspection['task_id'] or '')[:8]}"
             + (f", error: {inspection['error']}" if inspection["error"] else "") + ")")
+    refused = (D.lanes_refusal(project_dir, config, qc.PARALLEL_FIRST_MAX)
+               if qc.configured_max_parallel(config) == HELD_LANES else None)
+    if refused:
+        said = (f"seldon's loader refuses this project's block at max_parallel: {qc.PARALLEL_FIRST_MAX}, and a refused "
+                f"block ends every pass, so do not set it yet: {refused}; {said}")
     down = [k for k, v in live.items() if k != "all" and not v]
     if down:
         return _held_line(config, {
-            "held_by": "stations", "stations_not_live": down, "opted_in": False, "supervisor_inspection": inspection,
+            "two_lanes_refused": refused, "held_by": "stations", "stations_not_live": down, "opted_in": False, "supervisor_inspection": inspection,
             "line": (f"held by the station(s) not live: {', '.join(down)} (AD-037-R9: no opt-in record takes "
                      f"effect until every station is live; `seldon.core.stations.stations_live`); {said}")})
     opted = qc.parallel_opted_in(project_dir, config)
@@ -4519,7 +4528,7 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
         # SEL-083 (REVIEW-006 F-06): opted in, but above the first opt-in's `max_parallel` with no comparison record.
         # SEL-086 (REVIEW-007 F-03): the line leads with what `_pass` then does; SEL-113: it runs at one lane.
         return _held_line(config, {
-            "held_by": "first_max", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
+            "two_lanes_refused": refused, "held_by": "first_max", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
             "baseline": base,
             "line": (f"the pass runs at one lane until max_parallel is at most {qc.PARALLEL_FIRST_MAX} or "
                      f"a comparison record exists; "
@@ -4528,16 +4537,20 @@ def parallel_hold(project_dir: Path, config: dict) -> dict:
                      f"(AD-037 ADDENDUM 10); configured {qc.configured_max_parallel(config)}; {measured}; {said}")})
     if not opted:
         return _held_line(config, {
-            "held_by": "opt_in", "stations_not_live": [], "opted_in": False, "supervisor_inspection": inspection,
-            "baseline": base,
-            "line": ("every station is live; held only by the absence of an accepted record anchored at "
-                     "AD-037-R9 naming this project (one written now takes effect; AD-037 ADDENDUM 10: the "
+            "two_lanes_refused": refused, "held_by": "opt_in", "stations_not_live": [], "opted_in": False,
+            "supervisor_inspection": inspection, "baseline": base,
+            "line": (("every station is live; held only by the absence of an accepted record anchored at "
+                      "AD-037-R9 naming this project (one written now takes effect; " if not refused else
+                      "every station is live; held by the loader's refusal below and by the absence of an accepted "
+                      "record anchored at AD-037-R9 naming this project (") +
+                     "AD-037 ADDENDUM 10: the "
                      "record's statement carries this baseline line as printed here, which SEL-083 checks, and "
                      f"sets max_parallel: {qc.PARALLEL_FIRST_MAX}); "
                      f"{measured}; {said}")})
-    return {"held_by": None, "held_to_one": False, "stations_not_live": [], "opted_in": True,
+    return {"two_lanes_refused": refused, "held_by": None, "held_to_one": False, "stations_not_live": [], "opted_in": True,
             "supervisor_inspection": inspection, "baseline": base,
-            "line": (f"opted in (AD-037-R9); max_parallel above 1 takes effect; compare with the record's baseline "
+            "line": ("opted in (AD-037-R9); " + ("max_parallel above 1 takes effect; " if not refused else "")
+                     + f"compare with the record's baseline "
                      f"(AD-037 ADDENDUM 10): {measured}; {said}")}
 
 

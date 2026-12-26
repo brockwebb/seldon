@@ -1,0 +1,11 @@
+aacps-ai-policy              loads at 1; at two: loads
+ai-readiness-kg              loads at 1; at two: loads
+arnold                       loads at 2; at two: loads
+critical-thinking-ai         loads at 2; at two: loads
+factory                      loads at 2; at two: loads
+hazbrief-mcp                 loads at 1; at two: loads
+icsp_notebook                loads at 1; at two: loads
+red-green-button             loads at 1; at two: loads
+seldon                       loads at 2; at two: loads
+slosh-pipe                   loads at 1; at two: loads
+squiddy                      loads at 1; at two: loads

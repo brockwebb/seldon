@@ -2861,9 +2861,21 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         if fork != main_sha:
             moved = WT.changed_files(wt, fork, main_sha)
             rb = WT.rebase(wt, main_sha)
+            superseded = None
+            if not rb["ok"]:
+                # SEL-319 (AD-034-R78): two branches that each carry a line of the gate's own ledger.
+                superseded = _superseded_lines(cfg, wt, fork, rb["conflicts"])
+                if superseded:
+                    rb = WT.rebase(wt, main_sha, keep_onto=(superseded["ledger"],))
             if not rb["ok"]:
                 return blocked("rebase_conflict", rb["conflicts"] or WT.files_named(rb["stderr"]),
                                stderr=rb["stderr"][-500:], attempt=attempt)
+            if superseded:
+                S._emit(project_dir, session_id, GR.EVENT_LINES_SUPERSEDED,
+                        {"task_id": finish["task_id"], "branch": branch, "onto": main_sha, **superseded})
+                click.echo(f"{finish['task_id'][:8]}: main's {superseded['ledger']} moved, so the branch's "
+                           f"{len(superseded['lines'])} line(s) are superseded and its tip is recorded again "
+                           f"(AD-034-R78)", err=True)
             # SEL-195: whether to re-gate, and on which files, is `merge_rule.regate_decision` (the union files are
             # left out of the overlap; with no gate declared an overlap is `regate_unavailable`).
             # SEL-266: a gate is declared when the project has a full tier, its `gate_command` or, under
@@ -2876,14 +2888,16 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if decision["action"] == MR.REGATE:
                 regated, gate = True, _gate(project_dir, cfg, wt, stem, call_site="regate", base=main_sha,
                                             task_id=finish["task_id"], branch=branch, task_rel=rel, linked=linked,
-                                            closure=red, lane=is_lane, full=owes_full, run_record=run_record,
-                                            session_id=session_id)
+                                            closure=red, lane=is_lane, full=owes_full or bool(superseded),
+                                            run_record=run_record, session_id=session_id)
                 if gate.get("record_block"):
                     rb_ = gate["record_block"]
                     return blocked(rb_["reason"], rb_["files"], attempt=attempt, gate=gate, **rb_["detail"])
                 if not gate["ok"]:
                     return blocked("regate_red", overlap, gate=gate, attempt=attempt,
                                    **red_shared(gate, main_sha, writes))
+                if superseded:
+                    writes = [w for w in writes if w != superseded["ledger"]]
                 if gate.get("record"):
                     # SEL-266: the full tier was the declared record; its line is committed on the branch.
                     full_record = gate["record"]["record"]
@@ -3101,6 +3115,24 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             return
     reason, files, detail = last
     return blocked(reason, files, **detail)
+
+
+def _superseded_lines(cfg: dict, wt: Path, fork: str, conflicts: list) -> dict | None:
+    """SEL-319 (AD-034-R78): what the branch appended to the gate record's ledger since `fork`, when that ledger is all
+    the rebase conflicts in and the record is the project's full tier; None otherwise, and the conflict blocks.
+
+    `{ledger, lines, tip}`: the lines whole, and the tip they stood on. A line certifies the tree the branch had, which
+    the rebase replaces, and one that is chained (squiddy DN-057 R-252) is valid only after the line it was written
+    after. So it is not merged beside main's: the tip gets its own. A branch that changed older lines is not appending,
+    and its conflict is somebody's to read."""
+    gr = cfg.get(GR.CONFIG_KEY)
+    if RR.full_tier(cfg.get("gate_command"), gr) != RR.FULL_BY_RECORD or conflicts != [gr["ledger"]]:
+        return None
+    before, now = WT.show(wt, fork, gr["ledger"]) or b"", WT.show(wt, "HEAD", gr["ledger"]) or b""
+    if not now.startswith(before):
+        return None
+    return {"ledger": gr["ledger"], "tip": WT.rev(wt, "HEAD"),
+            "lines": now[len(before):].decode("utf-8", errors="replace").splitlines()}
 
 
 def _kept_hold(project_dir: Path, cfg: dict, driver, database, session_id, task_id: str, wt: Path):

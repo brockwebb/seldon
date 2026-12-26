@@ -1727,7 +1727,7 @@ RETIRED_WORKTREE_KEYS = ("worktree_dir", "branch_prefix")
 
 #: The worktree keys and their defaults (SEL-004, AD-034). Since FRICTION-002 every task runs in
 #: a worktree, so they are filled in at every `max_parallel` and `status` shows the values in
-#: force; only `gate_command` stays required for `max_parallel > 1` alone.
+#: force; only a full tier (`gate_command`, or `gate_record` at `scheduled`) is required for `max_parallel > 1` alone.
 PARALLEL_DEFAULTS = {
     # One lease per worktree (decision 2): `<lease_dir>/<stem>.lock`, holder = supervisor.
     "lease_dir": ".seldon/leases",
@@ -1779,8 +1779,10 @@ def _load_parallel_config(block: dict) -> None:
     """Validate `max_parallel` always, and the parallel keys when it is above one.
 
     A parallel config that cannot be honoured refuses at load, never at the first merge: the
-    re-gate needs a `gate_command` (decision 3), and a resource with no readable paths would
-    be a lock that collides with nothing.
+    re-gate needs a full tier (decision 3; SEL-319, AD-034-R77: `gate_record_rule.full_tier`, the one reading of what
+    runs a full plan), and a resource with no readable paths would be a lock that collides with nothing.
+    `block["gate_record"]` is read as `gate_record.parse` left it: the caller validates it first, so a malformed one
+    gives its own error.
     """
     n = block.get("max_parallel", MAX_PARALLEL_DEFAULT)
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
@@ -1809,11 +1811,13 @@ def _load_parallel_config(block: dict) -> None:
     if gate is not None and (not isinstance(gate, str) or not gate.strip()):
         raise DispatchConfigError(f"dispatch.gate_command must be a non-empty shell command, got {gate!r}")
     block["gate_command"] = gate
-    if n > 1 and gate is None:
+    from seldon.core import gate_record as GR
+    from seldon.core import gate_record_rule as RR
+    if n > 1 and RR.full_tier(gate, block.get(GR.CONFIG_KEY)) is None:
         raise DispatchConfigError(
-            "dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a "
-            "rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot "
-            "be re-gated would be a merge on faith")
+            f"dispatch.max_parallel > 1 needs a full tier: dispatch.gate_command, or dispatch.{GR.CONFIG_KEY} with "
+            f"`at: {RR.AT_SCHEDULED}` (AD-034-R77). The re-gate after a rebase (SEL-004 decision 3) has nothing to run "
+            f"otherwise, and a merge that cannot be re-gated would be a merge on faith")
     for key, default in PARALLEL_DEFAULTS.items():
         if key in ("shared_paths", "worktree_links", "one_at_a_time"):
             block[key] = _relative_glob_list(block, key)
@@ -1831,6 +1835,21 @@ def _load_parallel_config(block: dict) -> None:
                 raise DispatchConfigError(f"dispatch.{key} must be a non-empty string, got "
                                           f"{v!r}")
             block[key] = v
+
+
+def lanes_refusal(project_dir: Path, config: dict, lanes: int) -> str | None:
+    """SEL-319 (filing 247702c1): why the loader would refuse this project's own `dispatch` block at `max_parallel:
+    lanes`, in the loader's words, or None when it would load. The loader is asked, so this holds no rule of its own.
+    A block that does not load at the count it has is refused for something else, and is None here."""
+    def refused(block: dict) -> str | None:
+        try:
+            load_dispatch_config(project_dir, {**config, "dispatch": block})
+        except DispatchConfigError as exc:
+            return str(exc)
+        return None
+    block = (config or {}).get("dispatch") or {}
+    why = refused({**block, "max_parallel": lanes})
+    return why if why is not None and refused(block) is None else None
 
 
 def launchd_loaded(label: str) -> bool:

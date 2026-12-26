@@ -1,0 +1,40 @@
+FFFF..FFF                                                                [100%]
+=================================== FAILURES ===================================
+E   seldon.core.dispatch.DispatchConfigError: dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/seldon/core/dispatch.py:1813: seldon.core.dispatch.DispatchConfigError: dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith
+E   seldon.core.dispatch.DispatchConfigError: dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith
+
+During handling of the above exception, another exception occurred:
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'max_parallel > 1 needs a full tier'
+      Actual message: 'dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:81: AssertionError: Regex pattern did not match.
+E   seldon.core.dispatch.DispatchConfigError: dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith
+
+During handling of the above exception, another exception occurred:
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'max_parallel > 1 needs a full tier'
+      Actual message: 'dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:81: AssertionError: Regex pattern did not match.
+E   seldon.core.dispatch.DispatchConfigError: dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith
+
+During handling of the above exception, another exception occurred:
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'max_parallel > 1 needs a full tier'
+      Actual message: 'dispatch.max_parallel > 1 requires dispatch.gate_command: the re-gate after a rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot be re-gated would be a merge on faith'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:81: AssertionError: Regex pattern did not match.
+E   KeyError: 'two_lanes_refused'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:111: KeyError: 'two_lanes_refused'
+E   KeyError: 'two_lanes_refused'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:111: KeyError: 'two_lanes_refused'
+E   KeyError: 'two_lanes_refused'
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-brewing-ocean/tests/test_two_lanes_on_a_scheduled_record.py:120: KeyError: 'two_lanes_refused'
+=========================== short test summary info ============================
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_lanes_load_where_the_scheduled_record_is_the_full_tier
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_lanes_are_refused_with_no_full_tier[None]
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_lanes_are_refused_with_no_full_tier[none]
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_two_lanes_are_refused_with_no_full_tier[merge]
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_status_names_the_loaders_refusal_of_two_lanes[False]
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_status_names_the_loaders_refusal_of_two_lanes[True]
+FAILED tests/test_two_lanes_on_a_scheduled_record.py::test_status_says_nothing_more_where_two_lanes_would_load
+7 failed, 2 passed, 3 deselected in 3.46s

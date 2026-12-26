@@ -25,6 +25,7 @@ import fcntl
 import os
 import re
 import subprocess
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -318,14 +319,29 @@ def files_named(said: str) -> list:
     return sorted(out)
 
 
-def rebase(worktree: Path, onto: str) -> dict:
+#: SEL-319: the merge driver of `rebase`'s `keep_onto`. It is `true`, which leaves the version already in place.
+KEEP_ONTO_DRIVER = "seldon-keep-onto"
+
+
+def rebase(worktree: Path, onto: str, keep_onto: tuple = ()) -> dict:
     """Rebase the worktree's branch onto `onto`. `{ok, conflicts, stderr}`.
 
     A conflict is never resolved here (decision 3): the unmerged paths are read, the rebase is
     aborted so the branch is exactly as the session left it, and the caller reports the files.
     `merge=union` paths merge by git's own union driver during the rebase (decision 4).
+
+    SEL-319 (AD-034-R78): a path in `keep_onto` that both sides changed keeps `onto`'s version, commit by commit, by a
+    merge driver this one command is given; the caller holds what the branch had there. Every other path conflicts as
+    before. An attribute the tree itself declares for such a path (`merge=union`) still wins.
     """
-    r = git(worktree, "rebase", "-q", onto)
+    if keep_onto:
+        with tempfile.NamedTemporaryFile("w", prefix="seldon_attributes_", encoding="utf-8") as attributes:
+            attributes.writelines(f'"/{path}" merge={KEEP_ONTO_DRIVER}\n' for path in keep_onto)
+            attributes.flush()
+            r = git(worktree, "-c", f"core.attributesFile={attributes.name}",
+                    "-c", f"merge.{KEEP_ONTO_DRIVER}.driver=true", "rebase", "-q", onto)
+    else:
+        r = git(worktree, "rebase", "-q", onto)
     if r.returncode == 0:
         return {"ok": True, "conflicts": [], "stderr": ""}
     conflicts = sorted(p for p in git(worktree, "diff", "--name-only",
