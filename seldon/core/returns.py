@@ -1012,8 +1012,8 @@ def work_on_main(project_dir: Path, config: Optional[dict], task_id: str) -> boo
     finish in the primary checkout after the fast-forward), when the task is `completed` or `verified`
     (`cross_project.SATISFIED_STATES`), or when it is `in_progress` and its last `dispatch_finished` says `merged` (the
     merge landed and the walk has not run yet), or, SEL-328, `blocked` by a finish that merged and owed only this return
-    (`return_unfiled`): no later merge would close its filings. No otherwise: a worktree session's `seldon cc return` runs on its own
-    branch, which may be kept and never merged (hazbrief-mcp HB-246 round one)."""
+    (`return_unfiled`): no later merge would close its filings. No otherwise: a worktree session's `seldon cc return`
+    runs on its own branch, which may be kept and never merged (hazbrief-mcp HB-246 round one)."""
     from seldon.core.cross_project import SATISFIED_STATES
     from seldon.core.events import read_events
     main = ((config or {}).get("dispatch") or {}).get("branch", "main")
