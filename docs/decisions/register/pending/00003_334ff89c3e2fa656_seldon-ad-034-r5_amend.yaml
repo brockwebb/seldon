@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R5
+date: '2026-12-26'
+decided_by: cc:SEL-319
+operator_stated: false
+receipts:
+- docs/evidence/two_lanes_on_a_record/replay.md
+reason: 'SEL-319: the ledger is what the gate wrote, not the task''s work, and the replay blocked finished work on it'
+amendment:
+  clause: '"never resolved by the dispatcher"; "a rebase conflict ... is merge_blocked"'
+  text: 'A rebase conflict in the gate record''s ledger alone, on a branch that only appended to it, in a project whose full tier is that record, does not block: main''s ledger stands and the tip is recorded again (AD-034-R78). Every other conflict is merge_blocked as before.'
+  by: seldon:AD-034-R78
+written_by: seldon decision 0.1.0
+provisional_id: 334ff89c3e2fa656123c82a6e9c4709c61b722f4dc48d713841d5863586f8e16

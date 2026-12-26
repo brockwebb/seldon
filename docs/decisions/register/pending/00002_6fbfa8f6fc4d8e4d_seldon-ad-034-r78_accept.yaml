@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-034-R78
+date: '2026-12-26'
+decided_by: cc:SEL-319
+operator_stated: false
+receipts:
+- docs/evidence/two_lanes_on_a_record/replay.md
+reason: 'SEL-319: two branches that each carry a line of the record''s ledger blocked the later one rebase_conflict in the replay'
+kind: decision
+status: accepted
+statement: A branch's line in the gate record's ledger gives way to main's, and its tip is recorded again. Where the record is the full tier, and a rebase conflicts in the ledger and in no other file, and the branch only appended to it, the merge round keeps main's ledger. It writes the branch's lines whole, with the tip they stood on, to a `gate_record_lines_superseded` event, and it re-gates the rebased tip in full, so the tip gets a line of its own after main's last. A conflict in any other file, or a branch that changed older lines, blocks as AD-034-R5 says. The ledger is what the gate wrote and not the task's work, so nothing of the task's is resolved.
+source:
+  path: docs/design/AD-034_ADDENDUM_58_two_lanes_need_a_full_tier_not_a_gate_command.md
+  lines:
+  - 51
+  - 51
+  sha256: 2780215afd0066d34216c9a57968f3d5c589d5c5241a8b6ec1b06f781fd6a66c
+  text: '- <a id="AD-034-R78"></a>**AD-034-R78. A branch''s line in the gate record''s ledger gives way to main''s, and its tip is recorded again.** Where the record is the full tier, and a rebase conflicts in the ledger and in no other file, and the branch only appended to it, the merge round keeps main''s ledger. It writes the branch''s lines whole, with the tip they stood on, to a `gate_record_lines_superseded` event, and it re-gates the rebased tip in full, so the tip gets a line of its own after main''s last. A conflict in any other file, or a branch that changed older lines, blocks as AD-034-R5 says. The ledger is what the gate wrote and not the task''s work, so nothing of the task''s is resolved.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_58_two_lanes_need_a_full_tier_not_a_gate_command.md
+  anchor: AD-034-R78
+consumer:
+- seldon/commands/dispatch_worktree.py
+- seldon/core/worktree.py
+- seldon/core/gate_record.py
+- tests/test_two_lanes_on_a_scheduled_record.py
+written_by: seldon decision 0.1.0
+provisional_id: 6fbfa8f6fc4d8e4d036da8de0cb0b43a30b2513de586c575f3a5cd7709af6082

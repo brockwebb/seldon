@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-034-R77
+date: '2026-12-26'
+decided_by: cc:SEL-319
+operator_stated: false
+receipts:
+- docs/evidence/two_lanes_on_a_record/replay.md
+reason: 'SEL-319: the loader''s check was not moved to full_tier when SEL-266 made the scheduled record a full tier; the replay gated every tip'
+kind: decision
+status: accepted
+statement: 'Above one lane a project needs a full tier, not a gate command. The loader refuses `dispatch.max_parallel` above 1 only where nothing runs a full plan: no `gate_command`, and no `gate_record` with `at: scheduled` (`gate_record_rule.full_tier`). A record with `at: merge` and no gate command is not a full tier. Two full tiers are refused as before. At one lane, `seldon dispatch status` asks the loader whether the project''s own block would load at two, and names the refusal beside whatever else holds the project.'
+source:
+  path: docs/design/AD-034_ADDENDUM_58_two_lanes_need_a_full_tier_not_a_gate_command.md
+  lines:
+  - 50
+  - 50
+  sha256: 2780215afd0066d34216c9a57968f3d5c589d5c5241a8b6ec1b06f781fd6a66c
+  text: '- <a id="AD-034-R77"></a>**AD-034-R77. Above one lane a project needs a full tier, not a gate command.** The loader refuses `dispatch.max_parallel` above 1 only where nothing runs a full plan: no `gate_command`, and no `gate_record` with `at: scheduled` (`gate_record_rule.full_tier`). A record with `at: merge` and no gate command is not a full tier. Two full tiers are refused as before. At one lane, `seldon dispatch status` asks the loader whether the project''s own block would load at two, and names the refusal beside whatever else holds the project.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_58_two_lanes_need_a_full_tier_not_a_gate_command.md
+  anchor: AD-034-R77
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- tests/test_two_lanes_on_a_scheduled_record.py
+written_by: seldon decision 0.1.0
+provisional_id: 867c8e19bca7ca84237e63cd377f0ff33e15f7b1a96333fc1e3cd19c2a087dae
