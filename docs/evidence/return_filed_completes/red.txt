@@ -1,0 +1,30 @@
+# The tests before the change: 13 failed, 0 passed (SEL-328, 2026-12-26, on a0340f6b's code)
+
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+E           seldon.core.artifacts.R41Refused: blocked_ungated: its finish records a merge (commit c1bf65d1dfca) on `gate_run` evidence (gate_run `793e4f26-8a59-423d-8eb9-1a89806d2d3d`), which is not a passing full gate of the tip (AD-034-R41 asks one; ADDENDUM
+E         Actual message: 'blocked_ungated: its finish records a merge (commit c1bf65d1dfca) on `gate_run` evidence (gate_run `793e4f26-8a59-423d-8eb9-1a89806d2d3d`), which is not a passing full gate of the tip (AD-034-R41 asks one; ADDENDUM 27); R41 does not 
+E       assert ([] == ['abf598e8-87...bb2fa6d19b5d']
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+E       AttributeError: <module 'seldon.commands.dispatch_worktree' from '/Users/brock/GitHub/seldon/.claude/worktrees/linked-sniffing-peach/seldon/commands/dispatch_worktree.py'> has no attribute 'complete_returned'
+E       assert 'blocked' == 'completed'
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+E       AttributeError: module 'seldon.core.completion_gate' has no attribute 'ruled_short'
+E       assert 'blocked' == 'completed'
+E         ERROR: blocked_ungated: its finish records a merge (commit c37495aaa271) on `gate_run` evidence (gate_run `c0cee2b8-bd08-4daa-b4b4-c59fac1be4b2`), which is not a passing full gate of the tip (AD-034-R41 asks one; ADDENDUM 27); R41 does not read that 
+E       AttributeError: module 'seldon.commands.dispatch_worktree' has no attribute 'complete_returned'
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_block_a_person_wrote_is_never_touched[a new reason]
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_the_guard_asks_for_the_return_on_every_way_to_completed
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_return_filed_late_from_a_branch_closes_its_filing_at_once
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_merge_on_evidence_since_ruled_short_stays_held_and_says_so
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_an_unreadable_consumer_changes_nothing_and_does_not_stop_the_next_task
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_an_unfiled_return_keeps_the_block_and_the_reason_says_todays_refusal_once
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_failure_of_the_step_is_said_and_the_pass_goes_on
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_pass_completes_the_task_and_closes_its_filing_with_no_session[1]
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_block_a_person_wrote_is_never_touched[a new block]
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_one_definition_says_what_evidence_was_ruled_short
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_pass_completes_the_task_and_closes_its_filing_with_no_session[2]
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_cc_complete_admits_the_same_merge
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_filing_that_will_not_close_keeps_the_task_for_the_next_pass
+13 failed in 101.22s (0:01:41)

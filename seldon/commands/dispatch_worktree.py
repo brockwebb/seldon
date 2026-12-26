@@ -62,8 +62,12 @@ from seldon.core import optimistic as OP
 from seldon.core import step_times as STEPS
 from seldon.core import usage_limit as UL
 from seldon.core import worktree as WT
-from seldon.core.artifacts import (StateMoved, create_artifact, create_link, plan_update_artifact, update_artifact,
-                                   walk_to_completed)
+from seldon.core.artifacts import (StateMoved, create_artifact, create_link, plan_update_artifact, set_block_reason,
+                                   update_artifact, walk_to_completed)
+# SEL-328: the reading of a deferred Stop gate is `completion_gate`'s, so that R41 judges a recorded merge by the round's
+# own definition.
+from seldon.core.completion_gate import (DEFERRED_TO_MERGE_ROUND, deferred_full_tier, ruled_short,  # noqa: F401
+                                         stop_gate_record)
 
 #: Appended to the CC dispatch line for a worktree session. The protocol's own sentence stays
 #: verbatim (`S.DISPATCH_LINE`); this says what differs when the session is not alone. It is
@@ -331,6 +335,7 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         # the dispatcher answers itself (an interruption, an outage, a usage limit's reset, a satisfied wait) was
         # answered.
         S._auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
+        S._complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
         # AD-038-R1: the serial pass's reconcile, before the shared files and before the tree is read.
         done = S._reconcile(project_dir, config, cfg, driver, database)
         _commit_shared(project_dir, cfg)
@@ -2180,41 +2185,6 @@ def _shell_chain_evidential(inner: str, templates, cwd: Path | None = None, env_
     return True
 
 
-#: SEL-132: what `dispatch_stations._stop_gate_plan` records as a full plan's `deferred` (the Stop hook does not run a
-#: full gate; it hands it to the merge round, which runs it under the gate's own timeout).
-DEFERRED_TO_MERGE_ROUND = "merge_round"
-
-
-def deferred_full_tier(stop_gate_record: dict | None) -> bool:
-    """SEL-132: whether a `stop_gate` event's payload records that its plan was full and deferred to the merge round
-    (`gate: {tier: full, deferred: merge_round}`). None, or a record with no plan, deferred nothing.
-
-    SEL-293 (AD-034-R26 as amended by Amendment 51.9): only a tier the task's header asked for (`requested: ...`) is
-    owed in full. A deferral recorded for any other cause (`deferred_plan`) is planned by the round itself, bounded."""
-    return deferred_plan(stop_gate_record) and str(stop_gate_record["gate"].get("reason") or "").startswith("requested")
-
-
-def deferred_plan(stop_gate_record: dict | None) -> bool:
-    """SEL-293: whether the Stop gate handed its plan to the merge round, whatever the cause: the gate it stood for did
-    not run, so the session's own checks are no evidence for the merge (Amendment 51.9)."""
-    from seldon.core import gate_plan as GP
-    plan = (stop_gate_record or {}).get("gate") or {}
-    return plan.get("tier") == GP.TIER_FULL and plan.get("deferred") == DEFERRED_TO_MERGE_ROUND
-
-
-def stop_gate_record(events: list, finish: dict) -> dict | None:
-    """SEL-132: the payload of the `stop_gate` event the finish's Stop gate reading names (`stop_gate.event_id`,
-    SEL-072), or None when the reading names none (recorded before SEL-072, or no Stop gate ran) or the store does not
-    hold it. The reading copies the verdict and the check counts, not the plan; the plan is on the event."""
-    eid = (finish.get("stop_gate") or {}).get("event_id")
-    if not eid:
-        return None
-    for e in reversed(events):
-        if e.get("event_id") == eid:
-            return e.get("payload") or {}
-    return None
-
-
 def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
                   gate_run: dict | None = None, gate_record_decl: dict | None = None,
                   stop_gate_record: dict | None = None) -> dict | None:
@@ -2234,12 +2204,9 @@ def gate_evidence(finish: dict, regate: dict | None, record: dict | None,
     evidence: fail-safe defaults, an absent check denies. A `tests: none` slice is not an absent check: it is a
     declaration on the record that permits the skip, and the cadence's full gate measures it (R33)."""
     ev = _r26_evidence(finish, regate, record, gate_run, gate_record_decl)
-    if ev is not None and deferred_full_tier(stop_gate_record):
-        from seldon.core import gate_plan as GP
-        return ev if GP.full_pass_evidence(ev) else None
-    if ev is not None and deferred_plan(stop_gate_record) and ev["source"] in ("stop_gate", "kept_regate"):
-        return None   # SEL-293 (Amendment 51.9): checks, not the gate that was deferred; the round runs its own
-    return ev
+    # SEL-293 (Amendment 51.9): a deferral of any other cause refuses only the session's own checks; the round runs its
+    # own gate.
+    return None if ev is not None and ruled_short(ev, stop_gate_record) else ev
 
 
 def _r26_evidence(finish: dict, regate: dict | None, record: dict | None, gate_run: dict | None,
@@ -3845,7 +3812,8 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
 
     The merge stands (main holds it). What is missing is the consumer's half, and `completed` would tell the
     consumer's dispatcher nothing; a blocked task with the reason is what the operator and `seldon go` read. The fix
-    is `seldon cc return <task>`, then `seldon cc complete <task>` (blocked walks to completed)."""
+    is `seldon cc return <task>`; the next pass then completes it (`complete_returned`, SEL-328), or
+    `seldon cc complete <task>` does at once (blocked walks to completed)."""
     task_id = finish["task_id"]
     update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
                     properties={MERGE_PROPERTY: "merged"}, actor=S.ACTOR, authority="accepted",
@@ -3856,12 +3824,89 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
         driver, database, task_id), "merge": {k: v for k, v in merge.items() if k != "writes"}}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
     click.echo(f"MERGED {task_id[:8]} but its return is not filed, so it is blocked, not completed: {refusal}. Fix: "
-               f"`seldon cc return {finish['source_file']}`, then `seldon cc complete {finish['source_file']}`",
-               err=True)
+               f"`seldon cc return {finish['source_file']}`; the next pass then completes it, or `seldon cc complete "
+               f"{finish['source_file']}` does at once", err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome="return_unfiled")
     sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
     S._record_and_push(project_dir, config, cfg)
+
+
+def complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg) -> list:
+    """SEL-328 (AD-034-R41 as amended by ADDENDUM 59; factory filing 454661b4): complete each task this dispatcher
+    merged and then blocked `return_unfiled (merged)`, once its return is filed.
+
+    What the finish would have done, by code and with no session: its filings are closed (`returns.close_at_merge`), it
+    is walked to `completed` through R41's guard, which records the merge its finish names, and its RESULT's
+    `Recall used:` line is read. The filings first: a closing that fails leaves the task held, so the next pass tries
+    both again, where a completed task is never looked at again.
+
+    Only the dispatcher's own block is read: its reason is the one `_finish_merged_unreturned` writes, the dispatcher
+    made the newest move into `blocked`, and that move is the finish's. When the act is refused, the reason becomes the
+    present refusal, written only when it differs. A consumer that cannot be read says nothing new, so nothing is written.
+
+    Returns `{task_id, completed, refusal | error}` for each task read. Called with the pass lease held."""
+    from seldon.core import recall as RC
+    from seldon.core import returns as RT
+    from seldon.core.completion_gate import blocked_after, newest_finish, r41_completion
+    from seldon.core.events import read_events
+    from seldon.core.redrive import _last_block_event
+
+    with driver.session(database=database) as s:
+        rows = [dict(r) for r in s.run(
+            "MATCH (t:ResearchTask {state: 'blocked'}) WHERE any(p IN $openings WHERE t.block_reason STARTS WITH p) "
+            "RETURN t.artifact_id AS id, t.block_reason AS reason ORDER BY t.created_at",
+            openings=[f"{D.BLOCK_REASON_PREFIX}{RT.RETURN_UNFILED} (merged)",
+                      f"{D.BLOCK_REASON_PREFIX}{D.BLOCK_REASON_MERGED_LEGACY}{RT.RETURN_UNFILED}"])]
+    out = []
+    for row in rows:
+        task_id, events = row["id"], read_events(project_dir)
+        event = newest_finish(events, task_id)
+        finish = (event or {}).get("payload") or {}
+        if finish.get("outcome") != RT.RETURN_UNFILED or blocked_after(events, task_id, event) \
+                or (_last_block_event(events, task_id) or {}).get("actor") != S.ACTOR:
+            continue
+        task_path = Path(project_dir) / finish["source_file"]
+        refusal = None
+        try:
+            owed = RT.completion_refusal(project_dir, config, task_path, task_id)
+            if owed:
+                refusal = unfiled_block_reason(owed)
+            else:
+                why = r41_completion(project_dir, config, task_id, "blocked", None)[1]
+                if why is None:
+                    try:
+                        RT.close_at_merge(project_dir, config, task_path, task_id, actor=S.ACTOR, emit=click.echo)
+                    except RT.ReturnError as exc:
+                        why = f"the filing it answers did not close: {exc}"
+                if why:
+                    refusal = unfiled_block_reason(f"{D.RETURN_IS_FILED}{why}")
+            if refusal:
+                if refusal != row["reason"]:
+                    set_block_reason(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
+                                     current_state="blocked", block_reason=refusal, actor=S.ACTOR,
+                                     session_id=session_id)
+                    click.echo(f"{task_id[:8]} stays blocked: {refusal}", err=True)
+                out.append({"task_id": task_id, "completed": False, "refusal": refusal})
+                continue
+            stamp = plan_update_artifact(project_dir=project_dir, driver=driver, database=database,
+                                         artifact_id=task_id, properties={"completed_at": S._now()}, actor=S.ACTOR,
+                                         authority="accepted", session_id=session_id)
+            walk_to_completed(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                              artifact_id=task_id, current_state="blocked", actor=S.ACTOR, session_id=session_id,
+                              before=[stamp], compare=True)
+        except Exception as exc:                                    # noqa: BLE001  (said; the next pass reads it again)
+            out.append({"task_id": task_id, "completed": False, "error": f"{type(exc).__name__}: {exc}"})
+            click.echo(f"{task_id[:8]} is merged and held for its return; not completed on this pass: "
+                       f"{type(exc).__name__}: {str(exc)[:300]}", err=True)
+            continue
+        out.append({"task_id": task_id, "completed": True})
+        click.echo(f"completed {task_id[:8]}: its return is filed, and its finish merged it at "
+                   f"{finish['merge']['commit'][:8]} (AD-034-R41 as amended by ADDENDUM 59)")
+        used = RC.used_at_merge(project_dir, task_id, finish["result_path"])
+        if used is not None:
+            RC.record_used(project_dir, used, actor=S.ACTOR, session_id=session_id)
+    return out
 
 
 @STEPS.timed()

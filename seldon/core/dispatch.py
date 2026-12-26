@@ -2948,6 +2948,9 @@ def advance_held(previous: dict, blocked: dict, now: datetime, after_s: float, r
 #: the merge first (`dispatcher: merged, return_unfiled: ...`). Blocks written then are still in graphs; `held_remedy`
 #: reads them as `return_unfiled` too.
 BLOCK_REASON_MERGED_LEGACY = "merged, "
+#: SEL-328 (AD-034 ADDENDUM 59): what opens the detail of a `return_unfiled` block whose return is now filed and whose
+#: completion is refused for another reason (`dispatch_worktree.complete_returned`).
+RETURN_IS_FILED = "its return is filed; "
 
 
 #: SEL-232 (AD-034-R67, factory filing `c9b931e4`): the first words of the line that says a project dispatches with no
@@ -3039,11 +3042,15 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
                 f"`seldon dispatch redrive {short}`")
     if r.startswith("stop_gate_unpassed"):
         return f"make the RESULT and its checks pass in the kept worktree, then `seldon dispatch regate {short}`"
+    if r.startswith(f"{RETURN_UNFILED} (merged): {RETURN_IS_FILED}"):
+        return (f"its merge stands and its return is filed; what is left is what the reason says. When that is evidence, "
+                f"`seldon gate main`, then `seldon cc complete {source_file or '<its task file>'}` while main has not "
+                f"moved")
     if r.startswith(RETURN_UNFILED) or r.startswith(BLOCK_REASON_MERGED_LEGACY):
         # SEL-083 (REVIEW-006 F-07): merged, its return not filed. A redrive would launch merged work again; the fix
-        # is the return, then the completion (`_finish_merged_unreturned`'s own words).
-        return (f"its merge stands; file its return with `seldon cc return {short}`, then "
-                f"`seldon cc complete {source_file or '<its task file>'}`")
+        # is the return, then the completion (`_finish_merged_unreturned`'s own words), which the next pass makes.
+        return (f"its merge stands; file its return with `seldon cc return {short}`; the next pass then completes it, "
+                f"or `seldon cc complete {source_file or '<its task file>'}` does at once")
     return f"clear the cause, then `seldon dispatch redrive {short}` (`seldon dispatch status` shows the block)"
 
 

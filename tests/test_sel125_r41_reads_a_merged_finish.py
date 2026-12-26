@@ -10,6 +10,10 @@ dispatcher's merge; every other held task is refused as before.
 
 Synthetic event logs in a scaffold project (`tests.dispatch_scaffold.make_project`, a git repository in `tmp_path`).
 No Neo4j: `r41_completion` reads the event store and git only.
+
+SEL-328 (ADDENDUM 59) widened the evidence: such a merge is judged as the dispatcher's own completion judged it at the
+finish, so a scoped gate, a scoped pass record and a Stop gate that deferred nothing count too. Four cases here that
+asserted the old refusal now assert the completion, or the exclusion that is still ruled.
 """
 from __future__ import annotations
 
@@ -46,8 +50,15 @@ def _gate_run(p, *, outcome=GP.OUTCOME_PASS, tier=GP.TIER_FULL, dirty=False) -> 
 
 def _finish(p, commit, evidence, *, outcome="return_unfiled"):
     merge = {"commit": commit, "attempts": 1, "gate_evidence": evidence} if commit else None
+    # A task that answers nothing: its return is not owed (`completion_gate.return_owed`, SEL-328).
+    (p / "cc_tasks" / "t.md").write_text("# t\n", encoding="utf-8")
+    if (evidence or {}).get("source") == "stop_gate":
+        merge_extra = {"stop_gate": {"verdict": "pass", "event_id": evidence["event_id"]}}
+    else:
+        merge_extra = {}
     append_event(p, make_event(D.EVENT_FINISHED, "dispatcher", "accepted",
                                {"task_id": TID, "branch": "worktree-t", "outcome": outcome, "ok": False,
+                                "source_file": "cc_tasks/t.md", **merge_extra,
                                 **({"merge": merge} if merge else {})}))
 
 
@@ -130,15 +141,27 @@ def test_a_declared_pass_record_covering_the_whole_tree_counts_as_r39_reads_it(t
     assert props["completion_gate_kind"] == "ledger_commit" and props["completion_gate"] == "f" * 40
 
 
-def test_a_pass_record_scoped_by_tree_paths_is_not_a_full_gate_and_is_refused(tmp_path):
-    """squiddy SQ-180's shape: R26 admitted the merge on a declared pass record scoped by `tree_paths`."""
+def test_a_pass_record_scoped_by_tree_paths_counts_as_it_did_at_the_finish(tmp_path):
+    """squiddy SQ-180's shape: R26 admitted the merge on a declared pass record scoped by `tree_paths` (SEL-328)."""
     p = make_project(tmp_path)
     _launch(p)
     sha = _commit_on(p, "main", "merged")
     _blocked(p)
     _finish(p, sha, _gate_record(scoped=["squiddy", "tests"]))
-    _, refusal = _complete(p)
-    assert refusal and refusal.startswith(CG.REFUSED_UNGATED) and "gate_record" in refusal, refusal
+    props, refusal = _complete(p)
+    assert refusal is None and props["completion_evidence"] == "gate_record", refusal
+
+
+def test_a_merge_gate_that_ran_scoped_counts_as_it_did_at_the_finish(tmp_path):
+    """squiddy SQ-267's shape (SEL-328): since SEL-293 a merge gate runs a bounded set."""
+    p = make_project(tmp_path)
+    _launch(p)
+    run_id = _gate_run(p, tier=GP.TIER_SCOPED)
+    sha = _commit_on(p, "main", "merged")
+    _blocked(p)
+    _finish(p, sha, _merge_gate(run_id, tier=GP.TIER_SCOPED))
+    props, refusal = _complete(p)
+    assert refusal is None and props["completion_gate"] == run_id, refusal
 
 
 # ======================================================== still refused
@@ -166,8 +189,8 @@ def test_a_finish_with_no_merge_is_refused_as_before(tmp_path):
     assert refusal and refusal.startswith(CG.REFUSED_UNGATED) and "did not merge it" in refusal, refusal
 
 
-@pytest.mark.parametrize("ok, tier", [(False, GP.TIER_FULL), (True, GP.TIER_SCOPED)])
-def test_a_merge_gate_that_is_not_ok_or_not_full_is_refused(tmp_path, ok, tier):
+@pytest.mark.parametrize("ok, tier", [(False, GP.TIER_FULL), (False, GP.TIER_SCOPED)])
+def test_a_merge_gate_that_is_not_ok_is_refused(tmp_path, ok, tier):
     p = make_project(tmp_path)
     _launch(p)
     run_id = _gate_run(p, tier=tier)
@@ -179,13 +202,15 @@ def test_a_merge_gate_that_is_not_ok_or_not_full_is_refused(tmp_path, ok, tier):
     assert sha[:12] in refusal and "did not merge it" not in refusal
 
 
-def test_a_gate_run_record_that_failed_or_ran_dirty_is_refused_whatever_the_summary_says(tmp_path):
+@pytest.mark.parametrize("tier", [GP.TIER_FULL, GP.TIER_SCOPED])
+@pytest.mark.parametrize("bad", [{"dirty": True}, {"outcome": "fail"}])
+def test_a_gate_run_record_that_failed_or_ran_dirty_is_refused_whatever_the_summary_says(tmp_path, tier, bad):
     p = make_project(tmp_path)
     _launch(p)
-    run_id = _gate_run(p, dirty=True)
+    run_id = _gate_run(p, tier=tier, **bad)
     sha = _commit_on(p, "main", "merged")
     _blocked(p)
-    _finish(p, sha, _merge_gate(run_id))
+    _finish(p, sha, _merge_gate(run_id, tier=tier))
     _, refusal = _complete(p)
     assert refusal and refusal.startswith(CG.REFUSED_UNGATED), refusal
 
@@ -212,16 +237,43 @@ def test_a_merge_blocked_parts_not_in_merge_is_still_refused(tmp_path):
     assert refusal and refusal.startswith(CG.REFUSED_UNGATED) and "parts_not_in_merge" in refusal, refusal
 
 
-def test_a_merge_on_stop_gate_evidence_is_not_a_full_gate_and_is_refused(tmp_path):
-    """SEL-112, SEL-113, SEL-115 and SEL-116 merged on a passing Stop gate's checks, not on a full gate: R26 admitted
-    the merge, but R41 asks a full gate, so they still need a full gate of main (or the operator's override)."""
+@pytest.mark.parametrize("record, admitted", [
+    ({"verdict": "pass"}, True),                                    # nothing was deferred: R26 evidence still
+    ({"verdict": "pass", "gate": {"tier": "full", "reason": "no_slices", "deferred": "merge_round"}}, False),
+    ({"verdict": "block"}, False),
+    (None, False),                                                  # the finish names an event the store lacks
+])
+def test_a_merge_on_stop_gate_evidence_counts_unless_its_gate_was_deferred(tmp_path, record, admitted):
+    """SEL-112, SEL-113, SEL-115 and SEL-116 merged on a Stop gate that had deferred its full tier: SEL-132 ruled that
+    short of the gate that was due, so they still need a full gate of main (or the operator's override)."""
     p = make_project(tmp_path)
     _launch(p)
+    eid = "sg-none"
+    if record is not None:
+        ev = make_event("stop_gate", "dispatcher", "accepted", {"task_id": TID, **record})
+        append_event(p, ev)
+        eid = ev["event_id"]
     sha = _commit_on(p, "main", "merged")
     _blocked(p)
-    _finish(p, sha, {"source": "stop_gate", "checks_run": 2, "checks_evidential": 1, "event_id": "sg-1"})
+    _finish(p, sha, {"source": "stop_gate", "checks_run": 2, "checks_evidential": 1, "event_id": eid})
+    props, refusal = _complete(p)
+    if admitted:
+        assert refusal is None and props["completion_gate"] == eid, refusal
+    else:
+        assert refusal and refusal.startswith(CG.REFUSED_UNGATED) and "stop_gate" in refusal, refusal
+
+
+def test_a_task_blocked_again_after_that_finish_is_refused(tmp_path):
+    """The dispatcher's block is written before its finish; a later one has another reason (SEL-328)."""
+    p = make_project(tmp_path)
+    _launch(p)
+    run_id = _gate_run(p)
+    sha = _commit_on(p, "main", "merged")
+    _blocked(p)
+    _finish(p, sha, _merge_gate(run_id))
+    _blocked(p)
     _, refusal = _complete(p)
-    assert refusal and refusal.startswith(CG.REFUSED_UNGATED) and "stop_gate" in refusal, refusal
+    assert refusal and "blocked again after that finish" in refusal, refusal
 
 
 # ======================================================== a redrive is read by its own launch's finish

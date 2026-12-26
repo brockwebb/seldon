@@ -159,6 +159,7 @@ def _unpassed(c: Case, monkeypatch, mode) -> None:
     # The regate's own checks are merge evidence, so its round gates only a session whose Stop gate deferred the full
     # tier to the round (SEL-132). This session is made one: a project with slices is the only other way to it.
     monkeypatch.setattr(W, "deferred_full_tier", lambda record: True)
+    monkeypatch.setattr("seldon.core.completion_gate.deferred_full_tier", lambda record: True)   # SEL-328: its home
 
 
 def _died(c: Case, monkeypatch, mode) -> None:

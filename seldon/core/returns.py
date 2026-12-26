@@ -1011,7 +1011,8 @@ def work_on_main(project_dir: Path, config: Optional[dict], task_id: str) -> boo
     Yes when the return is written from the producer's main branch itself (an in-place task, or the dispatcher's own
     finish in the primary checkout after the fast-forward), when the task is `completed` or `verified`
     (`cross_project.SATISFIED_STATES`), or when it is `in_progress` and its last `dispatch_finished` says `merged` (the
-    merge landed and the walk has not run yet). No otherwise: a worktree session's `seldon cc return` runs on its own
+    merge landed and the walk has not run yet), or, SEL-328, `blocked` by a finish that merged and owed only this return
+    (`return_unfiled`): no later merge would close its filings. No otherwise: a worktree session's `seldon cc return` runs on its own
     branch, which may be kept and never merged (hazbrief-mcp HB-246 round one)."""
     from seldon.core.cross_project import SATISFIED_STATES
     from seldon.core.events import read_events
@@ -1021,11 +1022,12 @@ def work_on_main(project_dir: Path, config: Optional[dict], task_id: str) -> boo
     state = producer_state(project_dir, config, task_id)
     if state in SATISFIED_STATES:
         return True
-    if state != "in_progress":
+    landed = {"in_progress": "merged", "blocked": RETURN_UNFILED}.get(state)
+    if landed is None:
         return False
     finishes = [(e.get("payload") or {}) for e in read_events(project_dir)
                 if e.get("event_type") == "dispatch_finished" and (e.get("payload") or {}).get("task_id") == task_id]
-    return bool(finishes) and finishes[-1].get("outcome") == "merged"
+    return bool(finishes) and finishes[-1].get("outcome") == landed
 
 
 def _close_or_defer(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say,

@@ -993,6 +993,19 @@ def _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg:
     return done
 
 
+@STEPS.timed()
+def _complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
+    """SEL-328 (AD-034-R41 as amended by ADDENDUM 59): end the hold of each task merged and blocked for its unfiled
+    return, once the return is filed (`dispatch_worktree.complete_returned`). Both passes call it beside the automatic
+    redrive, before the reconcile, so its lines are committed and the queue is evaluated with those tasks completed.
+    Reported, not raised, as the steps beside it are."""
+    from seldon.commands import dispatch_worktree as W
+    try:
+        W.complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
+    except Exception as exc:                                            # noqa: BLE001
+        click.echo(f"complete returned: NOT done: {type(exc).__name__}: {exc}", err=True)
+
+
 @STEPS.timed("record")
 def _record_own_lines(project_dir, config, cfg) -> dict:
     """Commit the lines appended to the tracked event store, whoever wrote them (AD-038-R1).
@@ -2721,6 +2734,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # AD-038-R2: a task blocked by one of the dispatcher's own recorded defects goes back on the
         # queue by itself, before the reconcile so its lines are committed in this pass.
         _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
+        _complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
         done = _reconcile(project_dir, config, cfg, driver, database)
         # AD-038-R16 (SEL-014R): the OODA knowledge source fires on the board's state, under this pass's lease and
         # before candidacy, so no successor is evaluated ahead of its predecessor's OODA; its records and any

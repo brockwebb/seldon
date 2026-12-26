@@ -18,10 +18,12 @@ planner every ResearchTask move goes through, calls `guard` for every move into 
   its own dispatch branch on record has every commit's patch on that branch (`git cherry`: a rebased or cherry-picked
   commit is recognised by its patch id, the way work reaches main by hand). The record's id is stored on the task as
   `completion_gate`.
-* SEL-125 (ADDENDUM 27): a held task whose newest finish after its newest launch records a merge, made on a passing,
-  clean, full `gate_run` and with its commit on the dispatch branch, passes on that merge (`merged_finish`): the
-  dispatcher merged it and blocked it at the same finish (`return_unfiled (merged)`), so only its return was owed.
-  The completion records the merge commit as `completion_merge` beside the gate run.
+* SEL-125 (ADDENDUM 27), SEL-328 (ADDENDUM 59): a held task whose newest finish after its newest launch records a
+  merge, with its commit on the dispatch branch, passes on that merge (`merged_finish`): the dispatcher merged it and
+  blocked it at the same finish (`return_unfiled (merged)`), so only its return was owed. The merge is judged as
+  `merge_completion` judges it at the finish, save evidence since ruled short (`ruled_short`), and on evidence narrower
+  than a full gate the guard also asks that the return is filed. The completion records the merge commit as
+  `completion_merge` beside the gate.
 * The dispatcher's own completion after a merge passes `completion={"by": "merge", ...}`: that merge was made on R26's
   evidence. The operator's `seldon cc complete --ungated "<reason>"` passes `{"by": "ungated", "reason": ...}`, and
   the reason is stored as `completed_ungated`.
@@ -295,63 +297,170 @@ def commit_on_branch(primary: Path, branch: str, commit: str) -> bool:
     return out.returncode == 0
 
 
-def merged_finish(primary: Path, branch: str, events: list, artifact_id: str) -> tuple[dict | None, str | None]:
-    """SEL-125 (AD-034-R41 as amended by ADDENDUM 27): the dispatcher's merge its own finish records, as R41 evidence.
+#: SEL-132: what `dispatch_stations._stop_gate_plan` records as a full plan's `deferred` (the Stop hook does not run a
+#: full gate; it hands it to the merge round, which runs it under the gate's own timeout).
+DEFERRED_TO_MERGE_ROUND = "merge_round"
 
-    `(properties, None)` when the task's newest finish after its newest launch (`newest_finish`) records a merge whose
-    R26 evidence is a passing full gate of the tip by the definition R39 already reads of a merged finish
-    (`gate_plan.full_pass_evidence`: a full `merge_gate` or `regate` that read ok, a full `gate_run`, or a declared pass
-    record covering the whole tree), a named `gate_run` is in the store as a passing, clean, full gate, and the merge
-    commit is on `branch`. A task blocked at that finish (`return_unfiled (merged)`) was merged on the same evidence a
-    `by: merge` completion records; only its return was owed. `(None, why)` names why a recorded merge does not count;
-    `(None, None)` when the finish records no merge, so the caller's refusal is the one it always was.
 
-    A merge on a Stop gate's checks (`stop_gate`), a kept branch's regate of its declared checks (`kept_regate`), a
-    scoped gate or a pass record scoped by `tree_paths` is R26 evidence for the merge but not a full gate of the tip,
-    which R41 asks (F-03)."""
+def deferred_full_tier(stop_gate_record: dict | None) -> bool:
+    """SEL-132: whether a `stop_gate` event's payload records that its plan was full and deferred to the merge round
+    (`gate: {tier: full, deferred: merge_round}`). None, or a record with no plan, deferred nothing.
+
+    SEL-293 (AD-034-R26 as amended by Amendment 51.9): only a tier the task's header asked for (`requested: ...`) is
+    owed in full. A deferral recorded for any other cause (`deferred_plan`) is planned by the round itself, bounded."""
+    return deferred_plan(stop_gate_record) and str(stop_gate_record["gate"].get("reason") or "").startswith("requested")
+
+
+def deferred_plan(stop_gate_record: dict | None) -> bool:
+    """SEL-293: whether the Stop gate handed its plan to the merge round, whatever the cause: the gate it stood for did
+    not run, so the session's own checks are no evidence for the merge (Amendment 51.9)."""
+    from seldon.core import gate_plan as GP
+    plan = (stop_gate_record or {}).get("gate") or {}
+    return plan.get("tier") == GP.TIER_FULL and plan.get("deferred") == DEFERRED_TO_MERGE_ROUND
+
+
+def stop_gate_record(events: list, finish: dict) -> dict | None:
+    """SEL-132: the payload of the `stop_gate` event the finish's Stop gate reading names (`stop_gate.event_id`,
+    SEL-072), or None when the reading names none (recorded before SEL-072, or no Stop gate ran) or the store does not
+    hold it. The reading copies the verdict and the check counts, not the plan; the plan is on the event."""
+    eid = (finish.get("stop_gate") or {}).get("event_id")
+    if not eid:
+        return None
+    for e in reversed(events):
+        if e.get("event_id") == eid:
+            return e.get("payload") or {}
+    return None
+
+
+def ruled_short(evidence: dict, stop_gate_record: dict | None) -> bool:
+    """Whether a merge's evidence is less than the gate its session's Stop gate deferred to the merge round: the one
+    definition the round (`dispatch_worktree.gate_evidence`) and R41 (`merged_finish`, SEL-328) both read.
+
+    SEL-132: where the task asked for the full tier, anything but a passing full gate of the tip. SEL-293 (Amendment
+    51.9): for a deferral of any other cause, the session's own checks (`stop_gate`, `kept_regate`)."""
+    from seldon.core import gate_plan as GP
+    if deferred_full_tier(stop_gate_record):
+        return not GP.full_pass_evidence(evidence)
+    return deferred_plan(stop_gate_record) and evidence.get("source") in ("stop_gate", "kept_regate")
+
+
+def blocked_after(events: list, artifact_id: str, finish: dict) -> bool:
+    """SEL-328: whether the task moved into `blocked` after `finish` was recorded. The dispatcher blocks a task before
+    it records the finish, so a later block is another one, written for another reason."""
+    after = False
+    for e in events:
+        q = e.get("payload") or {}
+        if e is finish:
+            after = True
+        elif after and e.get("event_type") == "artifact_state_changed" and q.get("artifact_id") == artifact_id \
+                and q.get("to_state") == "blocked":
+            return True
+    return False
+
+
+def _record_refusal(events: list, evidence: dict, kind: str, ref: str) -> str | None:
+    """Why the record a merge's evidence names does not bear it out, or None. The finish carries a summary; the record
+    in the store is what ran. A pass ledger's line is in the project's repository, not in the store, and is not read."""
     from seldon.core import gate_plan as GP
 
+    if kind == "gate_run":
+        q = next((e.get("payload") or {} for e in GP.runs(events) if e.get("event_id") == ref), None)
+        if q is None:
+            return f"its gate_run `{ref}` is not in the store"
+        full = GP.full_pass_evidence(evidence)
+        if q.get("outcome") != GP.OUTCOME_PASS or q.get("dirty") or (full and q.get("tier") != GP.TIER_FULL):
+            return (f"its gate_run `{ref}` is not a passing, clean{', full' if full else ''} gate (tier "
+                    f"{q.get('tier')!r}, outcome {q.get('outcome')!r}, dirty {bool(q.get('dirty'))})")
+    elif kind == "stop_gate":
+        q = next((e.get("payload") or {} for e in events if e.get("event_id") == ref), None)
+        if q is None or q.get("verdict") != "pass":
+            return f"its stop_gate `{ref}` is " + ("not in the store" if q is None else f"{q.get('verdict')!r}")
+    elif kind == "regate":
+        q = next((e["payload"] for e in events if _dict(e.get("payload")).get("regate_id") == ref), None)
+        if q is None or q.get("outcome") != "pass":
+            return f"its regate `{ref}` is " + ("not in the store" if q is None else f"{q.get('outcome')!r}")
+    return None
+
+
+def merged_finish(primary: Path, branch: str, events: list, artifact_id: str) -> tuple[dict | None, str | None]:
+    """The dispatcher's merge its own finish records, as R41 evidence (SEL-125, ADDENDUM 27; SEL-328, ADDENDUM 59).
+
+    `(properties, None)` when the task's newest finish after its newest launch (`newest_finish`) records a merge that
+    the dispatcher's own completion would have been made on: evidence `evidence_refusal` accepts, the test
+    `merge_completion` applies at the finish, whose record in the store passed, and the merge commit is on `branch`.
+    A task blocked at that finish (`return_unfiled (merged)`) owed only its return. SEL-125 asked a passing full gate
+    here, for REVIEW-001 F-03: a scoped gate of main's own tree has no change to select tests by and passes having run
+    nothing. That is `completion_evidence`'s case, which keeps it. A merge's gate was planned from the branch's change.
+
+    Still refused, each for its own ruling: evidence since ruled short of the gate that was due (`ruled_short`,
+    SEL-132 and SEL-293), a finish that is not one whose merge carries the task's work (`parts_not_in_merge`), a commit
+    the branch no longer holds, and a task blocked again after that finish (`blocked_after`).
+
+    `(None, why)` names why a recorded merge does not count; `(None, None)` when the finish records no merge, so the
+    caller's refusal is the one it always was. Whether the return is filed is the caller's to ask (`return_owed`)."""
     finish = newest_finish(events, artifact_id)
-    merge = _dict(((finish or {}).get("payload") or {}).get("merge"))
+    payload = _dict((finish or {}).get("payload"))
+    merge = _dict(payload.get("merge"))
     commit = merge.get("commit")
     if not commit:
         return None, None
     evidence = merge.get("gate_evidence")
     where = f"its finish records a merge (commit {commit[:12]})"
-    outcome = (finish.get("payload") or {}).get("outcome")
+    outcome = payload.get("outcome")
     if outcome not in MERGED_FINISH_OUTCOMES:
         # AD-034 ADDENDUM 25: a `parts_not_in_merge` merge does not carry the task's Parts; its remedy is a redrive.
         return None, (f"{where}, but the finish's outcome is `{outcome}`, not one whose merge carries the task's work "
                       f"({', '.join(MERGED_FINISH_OUTCOMES)})")
+    if blocked_after(events, artifact_id, finish):
+        return None, f"{where}, but the task was blocked again after that finish"
     why = evidence_refusal(evidence)
     if why:
         return None, f"{where}, but {why}"
     source, kind = evidence["source"], evidence_kind(evidence)
     ref = EVIDENCE_SOURCES[source][1](evidence)
-    if not GP.full_pass_evidence(evidence):
-        return None, (f"{where} on `{source}` evidence ({kind} `{ref}`), which is not a passing full gate of the tip "
-                      f"(AD-034-R41 asks one; ADDENDUM 27)")
-    if kind == "gate_run":
-        # The summary the finish carries is checked against the record it names: a passing, clean, full gate_run.
-        record = next((e for e in GP.runs(events) if e.get("event_id") == ref), None)
-        if record is None:
-            return None, f"{where}, but its gate_run `{ref}` is not in the store"
-        q = record.get("payload") or {}
-        if q.get("tier") != GP.TIER_FULL or q.get("outcome") != GP.OUTCOME_PASS or q.get("dirty"):
-            return None, (f"{where}, but its gate_run `{ref}` is not a passing, clean, full gate (tier "
-                          f"{q.get('tier')!r}, outcome {q.get('outcome')!r}, dirty {bool(q.get('dirty'))})")
+    on = f"{where} on `{source}` evidence ({kind} `{ref}`)"
+    if ruled_short(evidence, stop_gate_record(events, payload)):
+        return None, (f"{on}, and its Stop gate had deferred the gate to the merge round, so that evidence is short of "
+                      f"the gate that was due (SEL-132, AD-034-R26 as amended)")
+    if source in ("merge_gate", "regate") and not _dict(evidence.get("gate")).get("ok"):
+        return None, f"{on}, which did not pass"
+    why = _record_refusal(events, evidence, kind, ref)
+    if why:
+        return None, f"{where}, but {why}"
     if not commit_on_branch(primary, branch, commit):
         return None, f"{where}, but that commit is not on `{branch}`"
     return {"completion_evidence": source, "completion_gate": ref, "completion_gate_kind": kind,
             "completion_merge": commit}, None
 
 
+def return_owed(primary: Path, config: dict, finish: dict) -> str | None:
+    """SEL-328: why a merge held `return_unfiled`, on evidence narrower than a full gate, is not yet complete: its
+    return is still not filed, or cannot be read. None when it is filed, and for every other finish.
+
+    Asked in the guard because `seldon task close` and `seldon task update` never asked it, and before ADDENDUM 59 were
+    stopped by the full gate instead. A merge on a full gate is admitted as it was."""
+    from seldon.core import gate_plan as GP
+    from seldon.core import returns as RT
+
+    payload = _dict(finish.get("payload"))
+    if payload.get("outcome") != RT.RETURN_UNFILED \
+            or GP.full_pass_evidence(_dict(payload.get("merge")).get("gate_evidence")):
+        return None
+    task_path = Path(primary) / str(payload.get("source_file") or "")
+    if not task_path.is_file():
+        return f"its task file ({payload.get('source_file')}) is not there to say whether its return is filed"
+    try:
+        return RT.completion_refusal(primary, config, task_path, payload.get("task_id"))
+    except Exception as exc:                                        # noqa: BLE001  (refused with the error, not passed)
+        return f"whether its return is filed could not be read ({type(exc).__name__}: {str(exc)[:200]})"
+
+
 def blocked_completion(project_dir: Path, config: dict, artifact_id: str | None,
                        ungated: str | None) -> tuple[dict, str | None]:
     """AD-034-R41 for one held task: `(properties to record, refusal or None)`.
 
-    Evidence is, first (SEL-125, ADDENDUM 27), the merge the task's own newest finish records, on a passing full
-    `gate_run`, with its commit on the dispatch branch (`merged_finish`); otherwise a passing, clean, full `gate_run`
+    Evidence is, first (SEL-125, ADDENDUM 27; SEL-328, ADDENDUM 59), the merge the task's own newest finish records,
+    with its commit on the dispatch branch (`merged_finish`) and its return filed (`return_owed`); otherwise a passing, clean, full `gate_run`
     of the dispatch branch's tip tree in the primary checkout's store (`gate_plan.completion_evidence`), and the task's
     own branch on that branch (`branch_on_main`). A project that
     declares no dispatch block has no gate to require. The operator's `--ungated REASON` completes it anyway, and the
@@ -376,7 +485,10 @@ def blocked_completion(project_dir: Path, config: dict, artifact_id: str | None,
     events = read_events(primary)
     merged, merge_why = merged_finish(primary, cfg["branch"], events, artifact_id) if artifact_id else (None, None)
     if merged is not None:
-        return merged, None
+        owed = return_owed(primary, config, newest_finish(events, artifact_id))
+        if owed is None:
+            return merged, None
+        merge_why = f"its finish records a merge (commit {merged['completion_merge'][:12]}), but {owed}"
     found = GP.completion_evidence(primary, cfg["branch"], events)
     if found is None:
         # SEL-125: a task whose finish records a merge is not one "the dispatcher did not merge"; say why that merge
