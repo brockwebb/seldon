@@ -49,12 +49,18 @@ trims that file, before or after this.
 - **Red first:** the four scenarios failed with no step on record (`red.txt`).
 - **Acceptance file:** 8 passed. `tests/test_sel094_lock_times.py`: 6 passed.
 - **Neighbouring files:** 24 files, 414 passed: parallel and serial passes, launches, finishes, locks, gates and the serial transcript, whose output is unchanged.
+- **The first stop gate failed one test,** `test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge`, and it failed again alone. Both tasks in it had merged
+  and completed; one supervisor was still pushing when the test's 90 s wait ran out, at a load near 150 on 10 cores. This change did not slow it: run beside the code before
+  SEL-314, three pairs took 240, 189 and 219 s before and 239, 190 and 224 s after (`docs/evidence/pass_step_times/settle.txt`). I raised that wait to 300 s, as SEL-309 did
+  for the same failure in the sibling file. It is a ceiling, so a wait that is met returns as before.
 - **The whole suite was not run.** The merge gate selects its own.
 
 **Files outside Touches:** `seldon/core/events.py` (the wait for the store's lock), `seldon/core/worktree.py` (the rebase), `seldon/commands/dispatch_main_run.py` (its two
-steps in a pass), and `tests/test_sel094_lock_times.py`, which read every row of the journal and now reads the locks' own.
+steps in a pass), `tests/test_sel094_lock_times.py`, which read every row of the journal and now reads the locks' own, and
+`tests/test_sel098_optimistic_launch.py` (the 300 s wait).
 
 ## Still open
 
+- `tests/test_sel096_store_placement.py` (90 s) and `tests/test_sel098_kept_hold.py` (120 s) have the same kind of wait and can fail the same way under load.
 - `seldon dispatch regate`, and the pass that can only promote a release, take the lease and record no steps.
 - **Factory's trials** failed on its own tests: `test_factory_code_selection_coverage_map.py` both times, `test_evaluations_register.py` once. I did not look into why.
