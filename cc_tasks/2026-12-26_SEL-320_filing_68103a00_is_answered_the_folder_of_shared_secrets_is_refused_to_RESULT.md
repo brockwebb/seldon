@@ -82,7 +82,7 @@ This answers filing `68103a00`.
 
 - **Red first:** 5 failures and 13 errors on the old code (`docs/evidence/shared_secrets_folder/red.txt`).
 - **The acceptance check:** 39 passed. It took 15 minutes with the machine's load between 30 and 70; four real-probe tests are nearly all of it.
-- **The other files that touch the guard, its controls or the launch line,** the ones the gate plan selects among them: all pass, in the 20 files
+- **The other files that touch the guard, its controls or the launch line,** the ones the gate plan selects among them: all pass, in the 22 files
   I ran. One failed at first, the test that asserted an empty guard, and is corrected.
-- **Not run:** the whole suite, and the nine other files the gate plan names as over its budget. That is the merge gate's.
+- **Not run:** the whole suite, and the eight other files the gate plan names as over its budget. That is the merge gate's.
 - `seldon decision check` is clean, and the prior-art check of the addendum passes.
