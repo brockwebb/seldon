@@ -1,0 +1,57 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+E   AssertionError: {'attempts': 1, 'commit': 'e992e49c748a6bcb7560317a2f8dd72336a8a2a4', 'discarded_ignored': [], 'gate': {'exit_code': 0...iled_files': [], 'gate_run': '45b898af-50d1-4cb1-8f64-4415a4e12de2', 'log_path': 'logs/dispatch/a.gate.log', ...}, ...}
+    assert 'merged' == 'merge_blocked'
+      
+      - merge_blocked
+      + merged
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:132: AssertionError: {'attempts': 1, 'commit': 'e992e49c748a6bcb7560317a2f8dd72336a8a2a4', 'discarded_ignored': [], 'gate': {'exit_code': 0...iled_files': [], 'gate_run': '45b898af-50d1-4cb1-8f64-4415a4e12de2', 'log_path': 'logs/dispatch/a.gate.log', ...}, ...}
+E   AssertionError: the live run's gate was ended with -15
+    assert -15 is None
+----------------------------- Captured stderr call -----------------------------
+main's run (pid 4194304) ended without finishing, in phase waiting on None; stopped 1 process group(s) it left; it is asked for again
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:244: AssertionError: the live run's gate was ended with -15
+E   KeyError: 'main_red'
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:172: KeyError: 'main_red'
+E   AssertionError: the live run's gate was ended with -15
+    assert -15 is None
+----------------------------- Captured stderr call -----------------------------
+main's run (pid 4194304) ended without finishing, in phase scheduled on None; stopped 1 process group(s) it left; it is asked for again
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:244: AssertionError: the live run's gate was ended with -15
+E   AssertionError: {'attempts': 1, 'commit': 'cbf11aaf88e108427442642fd711ce370ec7ea14', 'discarded_ignored': [], 'gate': {'exit_code': 0...iled_files': [], 'gate_run': '12842f10-9da0-47c0-a303-7bd9e45c5aa0', 'log_path': 'logs/dispatch/a.gate.log', ...}, ...}
+    assert ('merged' == 'merge_blocked'
+      
+      - merge_blocked
+      + merged)
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:155: AssertionError: {'attempts': 1, 'commit': 'cbf11aaf88e108427442642fd711ce370ec7ea14', 'discarded_ignored': [], 'gate': {'exit_code': 0...iled_files': [], 'gate_run': '12842f10-9da0-47c0-a303-7bd9e45c5aa0', 'log_path': 'logs/dispatch/a.gate.log', ...}, ...}
+E   AssertionError: {'attempt': 1, 'base': '3a00da3cc929bee19d47546b3a5f0a33e8bc845c', 'evidence_gate': True, 'files': [], ...}
+    assert ('unshared' == 'main'
+      
+      - main
+      + unshared)
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:191: AssertionError: {'attempt': 1, 'base': '3a00da3cc929bee19d47546b3a5f0a33e8bc845c', 'evidence_gate': True, 'files': [], ...}
+E   assert (1 == 2)
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:145: assert (1 == 2)
+E   AssertionError: main was green when it landed
+    assert 'main_red' not in {'attempts': 1, 'commit': 'aa2a58c7f94ff2bdb0e85c5d49b1e1898eeb13da', 'discarded_ignored': [], 'gate': {'exit_code': 0...iled_files': [], 'gate_run': 'b94ffec7-4189-4bbf-9939-d05d97c5a71f', 'log_path': 'logs/dispatch/a.gate.log', ...}, ...}
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:182: AssertionError: main was green when it landed
+E   Failed: DID NOT RAISE <class 'seldon.commands.dispatch_gate.ScheduledBusy'>
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:271: Failed: DID NOT RAISE <class 'seldon.commands.dispatch_gate.ScheduledBusy'>
+E   AssertionError: assert (-15 is None)
+     +  where -15 = ended(<Popen: returncode: -15 args: ['/opt/anaconda3/bin/python', '-c', 'import ti...>, 2)
+----------------------------- Captured stderr call -----------------------------
+main's run (pid 4194304) ended without finishing, in phase waiting on None; stopped 1 process group(s) it left; it is asked for again
+/Users/brock/GitHub/seldon/.claude/worktrees/precious-wibbling-moore/tests/test_sel315_a_red_main_stops_the_merge_under_way.py:258: AssertionError: assert (-15 is None)
+=========================== short test summary info ============================
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_red_main_recorded_while_the_round_gates_stops_its_merge
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_dead_childs_cleanup_leaves_a_run_by_hand_alone[waiting]
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_change_no_test_can_see_lands_at_once_under_the_new_red
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_dead_childs_cleanup_leaves_a_run_by_hand_alone[scheduled]
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_new_red_in_every_attempt_blocks_the_task_and_names_the_last_one
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_gate_that_fails_as_main_is_found_red_is_classed_with_that_red
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_branch_that_mends_main_lands_on_the_gate_made_under_the_closure
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_closure_lifted_while_the_round_gates_needs_no_new_attempt
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_no_run_by_hand_starts_while_a_dead_childs_gate_is_being_stopped
+FAILED tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_child_that_died_waiting_for_the_slot_started_nothing_to_stop
+10 failed, 10 deselected in 268.56s (0:04:28)
+EXIT 1

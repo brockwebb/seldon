@@ -56,8 +56,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-315_a_red_main_stops_the_merge_already_under_way_and_a_dead_runs_cleanup_leaves_a_live_one_alone
+  test: tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_red_main_recorded_while_the_round_gates_stops_its_merge
 - id: F-05
   severity: major
   verdict: CONFIRMED
@@ -69,9 +70,9 @@ findings:
   - L2-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-25_SEL-315_a_red_main_stops_the_merge_already_under_way_and_a_dead_runs_cleanup_leaves_a_live_one_alone
-  test: docs/reviews/2026-12-25_REVIEW-020_review_2342_changed_lines_of_seldon_code_merged_since_5e118bed/red_tests_queued.py::test_f05_a_dead_childs_cleanup_leaves_a_run_by_hand_alone
+  test: tests/test_sel315_a_red_main_stops_the_merge_under_way.py::test_a_dead_childs_cleanup_leaves_a_run_by_hand_alone
 - id: F-06
   severity: minor
   verdict: CONFIRMED

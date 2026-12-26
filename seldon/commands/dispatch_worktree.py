@@ -2653,6 +2653,26 @@ def _terminal_before_fast_forward(driver, database, task_id: str, attempt: int) 
                       "attempt": attempt}}
 
 
+#: SEL-315 (REVIEW-020 F-04): the merge record's reason when every attempt was spent and the last one found main red in a
+#: run its gate had not answered to. The record's `main_red` and `why` name that run.
+MAIN_RED_BEFORE_FAST_FORWARD = "main_red_before_fast_forward"
+
+
+def evidence_stands(evidence: dict | None, red: dict | None) -> bool:
+    """R39: whether the round's merge evidence stands under the closure `red` (a `gate_plan.main_red` event).
+
+    `gate_plan.closure_admits` takes a gate of the round's own (`regate`, `merge_gate`) as made under the closure. Since
+    main's run goes on beside the round (AD-034-R72) the closure can open after that gate was planned, so such a gate is
+    judged here as the `gate_run` it left: it stands when it was full, when it selected nothing, or when it was planned
+    under this same red."""
+    from seldon.core import gate_plan as GP
+    if evidence is not None and evidence.get("source") in ("regate", "merge_gate"):
+        gate = evidence.get("gate") or {}
+        evidence = {"source": "gate_run", "tier": gate.get("tier"), "reason": gate.get("reason"),
+                    "main_red": (gate.get("main_red") or {}).get("event_id")}
+    return GP.closure_admits(evidence, red)
+
+
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
            name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False,
            removals: list | None = None) -> None:
@@ -2684,11 +2704,16 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     # SEL-266 Part B: the declared record a full plan ran under `gate_record.at: scheduled` (`_gate_by_record`), kept
     # with the evidence it made, for the merge record.
     full_record = None
-    # SEL-055 (AD-034-R39, R40): the closure a red scheduled run on main holds, read once for the round (only a pass
-    # writes scheduled runs, and no pass runs one while a session is in flight), and whether this is a lane branch.
+    # SEL-055 (AD-034-R39, R40): the closure a red scheduled run on main holds, and whether this is a lane branch.
+    # SEL-315: main's run goes on beside this round (AD-034-R72), so a red can be recorded at any moment of it. The
+    # closure is read with main's head at each attempt, and again under the pass lease before the fast-forward.
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events as _read_events
-    red = GP.main_red(_read_events(project_dir)) if GP.declared(cfg.get(GP.CONFIG_KEY)) else None
+
+    def closure():
+        return GP.main_red(_read_events(project_dir)) if GP.declared(cfg.get(GP.CONFIG_KEY)) else None
+
+    red = None
     is_lane = bool(extra.get("lane") and cfg.get("coordination_lane"))
     # SEL-132: the session's `stop_gate` event, read once. When its plan was full and deferred to this round, the round
     # owes that full gate: its re-gate and its evidence gate are planned full, and only a passing full gate of the tip
@@ -2720,11 +2745,13 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     def red_shared(gate, base, writes):
         """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): what a red gate's block records besides the gate: the
         base it ran on, the red's class (`gate_plan.red_class`), and `main_red` when the class is main's, so R42's
-        re-gate reads it in a project with no schedule as well."""
+        re-gate reads it in a project with no schedule as well. SEL-315: the closure is read now, as the other records
+        are, so a red main recorded while this gate ran explains its failures too; one lifted meanwhile still does."""
         from datetime import datetime, timezone
         window_s = cfg.get("red_shared_window_s", D.PARALLEL_DEFAULTS["red_shared_window_s"])
         cls = GP.red_class(_read_events(project_dir), task_id=finish["task_id"], failed_files=gate.get("failed_files"),
-                           writes=writes, base=base, at=datetime.now(timezone.utc), window_s=window_s, closure=red)
+                           writes=writes, base=base, at=datetime.now(timezone.utc), window_s=window_s,
+                           closure=closure() or red)
         out = {"base": base, "red_class": cls}
         ra = (cfg.get(GP.CONFIG_KEY) or {}).get("red_alone")
         if ra and gate.get("failed_files"):
@@ -2819,7 +2846,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             # lapse is on record. Main is read after the wait, so a holder that landed meanwhile is rebased over.
             own_fork = WT.git(wt, "merge-base", "HEAD", WT.rev(project_dir, cfg["branch"])).stdout.strip()
             hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
-        main_sha = WT.rev(project_dir, cfg["branch"])
+        main_sha, red = WT.rev(project_dir, cfg["branch"]), closure()
         fork = WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip()
         writes = WT.changed_files(wt, fork, "HEAD")
         protected = cfg.get("protected_paths")
@@ -2911,9 +2938,9 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 # merges only on a gate this round runs; the session's checks or a pass of the old tree stood
                 # before that red and are not evidence now.
                 evidence = None
-        if not GP.closure_admits(evidence, red):
+        if not evidence_stands(evidence, red):
             # R39: main is red, and this evidence was made without the closure (a session's checks, a kept regate, a
-            # scoped record planned before main went red). The round runs its own evidence gate under the closure.
+            # scoped record or a gate of this round planned before main went red). The round runs its own evidence gate under the closure.
             evidence = None
         # SEL-072 (REVIEW-003 F-09, AD-034-R41 as amended by ADDENDUM 18): the completion after the fast-forward records
         # this evidence (`completion_gate.merge_completion`), and refuses evidence it cannot record. Asked here, before
@@ -3017,6 +3044,21 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 return _finish_unmerged(project_dir, config, driver, database, domain_config, session_id, cfg,
                                         {**finish, "graph_state_observed": refused["state"],
                                          **refused["record"]}, name, refused["outcome"], merge=refused["merge"])
+            # SEL-315 (REVIEW-020 F-04; AD-034-R39, R72): the closure, validated in the same place for the same reason
+            # (Kung and Robinson 1981). Main's run records beside this round, so a red the attempt did not start from may
+            # stand now. Evidence that never answered to it is not evidence: the locks are given back and the next
+            # attempt gates under it. Evidence it would not have changed (a full gate, a plan that selects nothing)
+            # stands, and a closure lifted meanwhile asks nothing.
+            red = closure()
+            if not evidence_stands(evidence, red):
+                rp, eid = red.get("payload") or {}, red.get("event_id")
+                last = (MAIN_RED_BEFORE_FAST_FORWARD, list(rp.get("failed_files") or []),
+                        {"attempts": attempt, "main_red": eid,
+                         "why": f"main's whole run {eid} ({rp.get('outcome')} on {str(rp.get('commit'))[:12]}) was "
+                                f"recorded at {red.get('timestamp')}, while this round gated without it"})
+                click.echo(f"{finish['task_id'][:8]} attempt {attempt}: not merged yet: {last[2]['why']} (AD-034-R39)",
+                           err=True)
+                continue
             ff = WT.git(project_dir, "merge", "--ff-only", "-q", branch)
             release_store()
             if ff.returncode != 0:
@@ -3934,7 +3976,8 @@ def _merge_issue(project_dir, driver, database, domain_config, session_id, task_
         f"Files: {', '.join(files) or 'none named'}. "
         # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): a red gate says whose red it is.
         + (f"The red is classed {merge['red_class'].get('class')}: {merge['red_class'].get('why')}. "
-           if isinstance(merge.get("red_class"), dict) else "") +
+           if isinstance(merge.get("red_class"), dict) else "")
+        + (f"Why: {merge['why']}. " if merge.get("why") else "") +
         f"The branch {finish['branch']} and the "
         f"worktree {finish['worktree']} are kept as the session left them; the dispatcher "
         f"resolves nothing (SEL-004 decision 3). To finish by hand: resolve in the worktree, "

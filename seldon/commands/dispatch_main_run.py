@@ -194,9 +194,19 @@ def _commit_pending(project_dir: Path, cfg: dict, session_id, got: dict, pending
 
 
 def _died(project_dir: Path, cfg: dict, session_id, path: Path, body: dict) -> None:
-    """A child that ended without releasing its lock: recorded once, what is left of its gate stopped, the lock freed."""
+    """A child that ended without releasing its lock: recorded once, what is left of its gate stopped, the lock freed.
+
+    SEL-315 (REVIEW-020 F-05): only what the child started is stopped. A child that waited for the slot had started
+    nothing. Otherwise the scratch checkout's lock is held from the look to the signal; when another run holds it
+    (`seldon gate main` by hand), what works there is that run's, and nothing is signalled."""
     run = body.get("run") or {}
-    stopped = _stop_leftovers(D.config_path(project_dir, cfg[GP.CONFIG_KEY]["scheduled_worktree"]))
+    stopped = []
+    if run.get("phase") != PHASE_WAITING:
+        try:
+            with GATE._main_lock(project_dir, cfg[GP.CONFIG_KEY]) as checkout:
+                stopped = _stop_leftovers(checkout)
+        except GATE.ScheduledBusy as exc:
+            click.echo(f"main's run: nothing it left is stopped: {exc}", err=True)
     said = (f"main's run (pid {body.get('pid')}) ended without finishing, in phase {run.get('phase')} on "
             f"{str(run.get('commit'))[:12]}")
     S._emit(project_dir, session_id, GATE.EVENT_SCHEDULED_ERROR,
