@@ -127,6 +127,11 @@ in `refusal` or `network_refusal` admitted the call it was deciding. `tool-gate`
 (fail-safe defaults, Saltzer and Schroeder 1975). The input that showed it, a Workflow `scriptPath` in the home of a user
 this machine lacks, is a planted control and has its own reason.
 
+**SEL-322 (factory OODA-601).** A Bash word whose wildcard a later `..` removes (`d*/../x`) made `_command_reach` raise,
+so the gate refused the call as its own failure (SEL-291). The shortened path is now judged as a plain one, by the parent
+rule the function already has. A wildcard that expands to a symbolic link before a `..` is a known gap, stated there and
+not planted: the shell goes to the parent of the link's target, which only the file system can name (PL-018).
+
 **SEL-302 (AD-038 ADDENDUM 33; factory filing `ec971277`).** On 2026-12-25 a session's `pkill -f <pattern> -u "$USER" -n`
 ended Neo4j, another session and two scheduled jobs: on macOS what follows the pattern is a pattern too.
 
@@ -810,13 +815,14 @@ def _recursive(program: str | None, args: list) -> bool:
 def _glob_hit(pattern: str, paths: list, *, parent_too: bool) -> str | None:
     """The guarded root a shell glob (already made absolute) can expand to, or under; with `parent_too`, also one it
     can expand to a parent of. Component by component with `fnmatch`, case-folded (the default macOS file system is
-    case-insensitive), so it errs toward refusing."""
+    case-insensitive), so it errs toward refusing. A component equal to the root's matches as it stands (SEL-322): the
+    working directory's own name, or a quoted one, may hold a `[`, and `a[1]` as a pattern does not match `a[1]`."""
     import fnmatch
     pat = [p.lower() for p in Path(pattern).parts]
     for root in paths:
         parts = [p.lower() for p in Path(root).parts]
         n = min(len(pat), len(parts))
-        if not all(fnmatch.fnmatchcase(parts[i], pat[i]) for i in range(n)):
+        if not all(parts[i] == pat[i] or fnmatch.fnmatchcase(parts[i], pat[i]) for i in range(n)):
             continue
         if len(pat) >= len(parts) or parent_too:
             return root
@@ -853,7 +859,16 @@ def _command_reach(command: str, cwd: Path, paths: list) -> str | None:
             absolute = os.path.normpath(expanded if os.path.isabs(expanded) else str(Path(here) / expanded))
             # The roots are resolved (macOS's `/tmp` is `/private/tmp`), so the glob's literal leading directory is
             # resolved too; what follows it, the part holding the glob, is matched as written.
-            cut = min(i for i, ch in enumerate(absolute) if ch in _SHELL_GLOB_CHARS)
+            cut = min((i for i, ch in enumerate(absolute) if ch in _SHELL_GLOB_CHARS), default=None)
+            if cut is None:
+                # SEL-322: a `..` after the wildcard removed it, so what is left is a plain path. The shell still goes
+                # there, so it is judged as one. Known gap (PL-018): the wildcard may expand to a symbolic link, whose
+                # `..` is the parent of the link's target and not the directory read here. That is so whether or not
+                # another wildcard is left in the word.
+                root = _hit(_resolve_literal(absolute, here), paths, parent_too=recursive)
+                if root:
+                    return root
+                continue
             base = os.path.dirname(absolute[:cut]) or "/"
             real = _resolve(base, here) or base
             root = _glob_hit(os.path.normpath(real + absolute[len(base):]), paths, parent_too=recursive)
@@ -898,7 +913,9 @@ def refusal(hook: dict, paths: list) -> str | None:
         root = _hit(None if named else _resolve(".", cwd), paths, parent_too=True)
         pattern = tool_input.get("pattern") if tool == "Glob" else None
         if not root and isinstance(pattern, str) and pattern:
-            root = _hit(_glob_root(pattern, cwd), paths, parent_too=True)
+            # SEL-322: a `..` after the wildcard leaves the directory the pattern was cut to, so it is read shortened too.
+            for p in (pattern, os.path.normpath(os.path.expanduser(pattern))):
+                root = root or _hit(_glob_root(p, cwd), paths, parent_too=True)
         if root:
             return _reason(tool, root)
     command = tool_input.get("command")

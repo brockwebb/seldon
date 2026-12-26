@@ -1,0 +1,11 @@
+random 27061 calls
+        34  failed (min() iterable argument is empty) -> refused
+       781  failed (min() iterable argument is empty) -> through
+     13807  refused -> refused
+       584  through -> refused
+     11855  through -> through
+recorded (2214 transcripts, 4 days) 42341 calls
+         1  failed (min() iterable argument is empty) -> refused
+        14  failed (min() iterable argument is empty) -> through
+        93  refused -> refused
+     42233  through -> through
