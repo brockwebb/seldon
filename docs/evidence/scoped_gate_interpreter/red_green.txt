@@ -1,0 +1,7 @@
+tests/test_the_scoped_gate_runs_under_the_declared_interpreter.py
+
+Before the change (runner and callers as on main 8f791504): 15 failed, 1 passed. The eight tests of a caller failed (merge
+gate, merge round with its two alone runs, Stop gate, scheduled run, release trial, `gate run`, `gate run --full`,
+`gate alone`), each reading the caller's python where the declared one was expected. The seven first-word cases failed
+because the function did not exist. The one that passed is the undeclared control.
+After the change: 16 passed.

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-037-R15
+date: '2026-12-26'
+decided_by: cc:SEL-324
+operator_stated: false
+receipts:
+- docs/evidence/scoped_gate_interpreter/replay.md
+- docs/design/AD-037_ADDENDUM_20_the_gates_own_test_command_runs_under_the_declared_interpreter.md
+reason: 'SEL-324: squiddy''s four scoped merge gates of 2026-12-26 ran under the dispatcher''s python (factory DIAG-044)'
+amendment:
+  clause: '"a project''s checks and dispatched sessions"'
+  text: 'The declared interpreter is also the one the project''s gate runs under, at every place a gate is started: the Stop gate, the merge gate, the scheduled run on main, a release trial, the alone runs of a red, and `seldon gate`. Each caller of the runner passes the declaration; a step''s first word of python, python3, pytest or seldon starts as it, its bin is first on PATH, VIRTUAL_ENV is set, and the gate_run record names it. Undeclared, nothing changes.'
+written_by: seldon decision 0.1.0
+provisional_id: b3bcc5c411a42e0d1296ee6b76ab0bbac49e795a1086ba2cf2ed272cee527834

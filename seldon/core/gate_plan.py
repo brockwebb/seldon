@@ -915,7 +915,7 @@ def _drop_checkout(primary: Path, root: Path, tree: Path) -> None:
 
 
 def run_alone(primary: Path, *, commit: str, files, ra: dict, gcfg: dict, base: str | None, why: str,
-              log_path: Path, links=(), env: dict | None = None) -> dict:
+              log_path: Path, links=(), env: dict | None = None, interpreter: str | None = None) -> dict:
     """Run `files` alone at `commit` in a throwaway checkout made and removed here (`git worktree add --detach` under a
     fresh temp directory, `links` linked in from `primary`), under `ra["timeout_s"]`. `{plan, result}`, or `{error}`
     when git will not check the commit out. Writes no record: the caller records it (`record_payload`, call site
@@ -930,7 +930,7 @@ def run_alone(primary: Path, *, commit: str, files, ra: dict, gcfg: dict, base: 
         WT.link(primary, tree, list(links))
         plan = alone_plan(tree, commit, files, base, why)
         result = run(tree, plan, {**gcfg, "test_command": ra["test_command"]}, gate_command=None,
-                     timeout_s=ra["timeout_s"], log_path=log_path, primary=primary, env=env)
+                     timeout_s=ra["timeout_s"], log_path=log_path, primary=primary, env=env, interpreter=interpreter)
         return {"plan": plan, "result": result}
     finally:
         _drop_checkout(primary, root, tree)
@@ -954,14 +954,15 @@ def absent_at(primary: Path, commit: str, files) -> list:
 
 
 def alone_pair(primary: Path, *, tip: str, base: str, files, ra: dict, gcfg: dict, log_path: Path, links=(),
-               record=None, env: dict | None = None) -> dict:
+               record=None, env: dict | None = None, interpreter: str | None = None) -> dict:
     """The two alone runs of a red's failed `files`: at `tip`, then at `base` (skipped when the tip's run gave no
     reading, or the base holds none of the files). `record(plan, result)` writes a run's record and returns its event
     (the round), or is None (a replay). `{tip, base, absent_on_base, timeout_s, seconds, why}`."""
     files = sorted(set(files))
     t0 = time.monotonic()
     tip_out = run_alone(primary, commit=tip, files=files, ra=ra, gcfg=gcfg, base=base, log_path=log_path,
-                        links=links, env=env, why=f"the red's failed files alone on the merged tip {tip[:12]}")
+                        links=links, env=env, interpreter=interpreter,
+                        why=f"the red's failed files alone on the merged tip {tip[:12]}")
     tip_ev = record(tip_out["plan"], tip_out["result"]) if record and not tip_out.get("error") else None
     tip_s = _summary(tip, tip_out, (tip_ev or {}).get("event_id"))
     absent = absent_at(primary, base, files)
@@ -975,7 +976,8 @@ def alone_pair(primary: Path, *, tip: str, base: str, files, ra: dict, gcfg: dic
     else:
         on_base = [f for f in files if f not in absent]
         base_out = run_alone(primary, commit=base, files=on_base, ra=ra, gcfg=gcfg, base=base, log_path=log_path,
-                             links=links, env=env, why=f"the red's failed files alone on main's base {base[:12]}")
+                             links=links, env=env, interpreter=interpreter,
+                             why=f"the red's failed files alone on main's base {base[:12]}")
         base_ev = record(base_out["plan"], base_out["result"]) if record and not base_out.get("error") else None
         base_s = _summary(base, base_out, (base_ev or {}).get("event_id"))
         if base_s.get("timed_out"):
@@ -1575,6 +1577,18 @@ def _steps(p: dict, gcfg: dict, gate_command: str | None) -> list:
     return steps
 
 
+def under_interpreter(command: str, interpreter: str | None) -> str:
+    """A step's shell command under the project's declared interpreter (AD-037-R15, SEL-324): the first word as
+    `stations.check_argv` gives it, the rest as written, since a step is a shell line (`$NAME`, `&&`) and not an argv.
+    A first word that rule does not name (an assignment, a launcher, a path) is the shell's to resolve, on the PATH
+    `stations.interpreter_env` leads with the interpreter's `bin`. Undeclared, the command unchanged."""
+    from seldon.core import stations as Q
+    m = re.match(r"\s*(\S+)", command)
+    if not interpreter or m is None or m[1] not in (*Q.MODULE_COMMANDS, *Q.PYTHON_COMMANDS):
+        return command
+    return shlex.join(Q.check_argv(m[1], interpreter)) + command[m.end():]
+
+
 def _read_from(path: Path, offset: int) -> str:
     with path.open("rb") as fh:
         fh.seek(offset)
@@ -1703,7 +1717,7 @@ def seed_record(per_test: dict, chosen: int) -> dict:
 
 
 def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s: float, log_path: Path,
-        primary: Path, env: dict | None = None) -> dict:
+        primary: Path, env: dict | None = None, interpreter: str | None = None) -> dict:
     """Run a plan's steps in `tree`, appending their output to `log_path`. Every step runs, in order, until one fails
     or the shared deadline passes: `{ok, outcome, exit_code, timed_out, seconds, steps, tests_run, failed_files,
     tail, log_path}`. A scoped plan with nothing to run passes at once (R34's `declared_none`). pytest's exit 5 (no
@@ -1717,11 +1731,18 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     and `cpu_count` are the machine's load around the run.
 
     SEL-161 (AD-037-R34): `env` replaces this process's environment as the steps' base (a release trial gives the
-    candidate's); None, every other caller, is this process's, as before."""
+    candidate's); None, every other caller, is this process's, as before.
+
+    SEL-324 (AD-037-R15): `interpreter` is the project's declared python (`stations.interpreter_kw`), which every caller
+    passes: the steps run under it as a check does (`under_interpreter`, `stations.interpreter_env`), whatever PATH
+    the caller has, and the result names it. None is a project that declares none: the caller's PATH, as before."""
+    from seldon.core import stations as Q
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env = {**(os.environ if env is None else env), WT.PRIMARY_CHECKOUT_ENV: str(primary)}
-    steps = _steps(p, gcfg, gate_command)
+    if interpreter:
+        env.update(Q.interpreter_env(interpreter, env))
+    steps = [(kind, under_interpreter(cmd, interpreter)) for kind, cmd in _steps(p, gcfg, gate_command)]
     load = host_load.start()
     start = time.monotonic()
     deadline = start + timeout_s
@@ -1751,13 +1772,13 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     per_test = collect_per_test(prefix, len(done))
     # SEL-043 (AD-037-R21): `seconds` is monotonic and leaves out sleep; the wall clock and the power log's sleep are
     # recorded beside it, and wall time is what a person is shown.
-    from seldon.core import stations as Q
     wall = Q.wall_fields(stamp, Q._iso_now(), seconds)
     return {"ok": ok, "outcome": OUTCOME_PASS if ok else (OUTCOME_TIMEOUT if timed_out else OUTCOME_FAIL),
             "exit_code": code, "timed_out": timed_out, "seconds": seconds, **wall, "steps": done,
             "tests_run": parsed["tests_run"], "failed_files": parsed["failed_files"],
             "tail": "" if ok else text[-TAIL_BYTES:], "log_path": str(log_path), "run_id": run_id,
-            "log_offset": offset, "per_test": per_test, "randomly_seed": seed_record(per_test, seed), **load}
+            "log_offset": offset, "per_test": per_test, "randomly_seed": seed_record(per_test, seed), **load,
+            **({"interpreter": interpreter} if interpreter else {})}
 
 
 def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done, *,
@@ -1821,6 +1842,9 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         extra["main_red"] = p["main_red"]
     if lane:
         extra["lane"] = True
+    if result.get("interpreter"):
+        # SEL-324 (AD-037-R15): the declared interpreter the steps ran under, as a check's row names its own.
+        extra["interpreter"] = result["interpreter"]
     if p.get("selection"):
         # SEL-171: the selection kind and the table it read, with what each path selected (capped like the lists).
         r = p.get("reach") or {}

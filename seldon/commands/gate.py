@@ -27,6 +27,7 @@ import click
 from seldon.config import load_project_config, resolve_cli_actor
 from seldon.core import dispatch as D
 from seldon.core import gate_plan as GP
+from seldon.core import stations as Q
 from seldon.core import worktree as WT
 from seldon.core.events import read_events
 
@@ -133,7 +134,8 @@ def run_command(base, full, task):
     log = D.config_path(ctx["primary"], cfg["log_dir"]) / f"{ctx['stem']}.gate.log"
     try:
         result = GP.run(ctx["tree"], plan, ctx["gcfg"], gate_command=cfg["gate_command"],
-                        timeout_s=cfg["gate_timeout_s"], log_path=log, primary=ctx["primary"])
+                        timeout_s=cfg["gate_timeout_s"], log_path=log, primary=ctx["primary"],
+                        **Q.interpreter_kw(Q.load_stations_config(cfg, ctx["primary"])))
     except GP.GateConfigError as exc:
         raise click.ClickException(str(exc)) from exc
     payload = GP.record_payload(plan, result, call_site="cli", events=ctx["events"], task_id=ctx["task_id"],
@@ -184,7 +186,8 @@ def alone_command(files, tip, base, timeout_s, as_json):
         raise click.ClickException(f"git holds no commit for --tip {tip!r} or --base {base or cfg['branch']!r}")
     log = D.config_path(primary, cfg["log_dir"]) / "gate_alone.log"
     pair = GP.alone_pair(primary, tip=tip_sha, base=base_sha, files=list(files), ra=ra, gcfg=gcfg, log_path=log,
-                         links=list(cfg.get("worktree_links") or []))
+                         links=list(cfg.get("worktree_links") or []),
+                         **Q.interpreter_kw(Q.load_stations_config(cfg, primary)))
     ac = GP.alone_class(list(files), tip=pair["tip"], base=pair["base"], absent_on_base=pair["absent_on_base"])
     if as_json:
         import json

@@ -1,0 +1,31 @@
+{
+ "run": "declared",
+ "commit": "f1c1a88db6a9c1365af1e8034cfc810a916014c6",
+ "tree": "bbdd0e56f25e36afb7dee563287e5693d636bb8f",
+ "interpreter": "/Users/brock/GitHub/squiddy/.venv/bin/python",
+ "outcome": "pass",
+ "tests_run": 95,
+ "seconds": 125.688,
+ "failed_files": [],
+ "recorded_failed_files": [
+  "tests/test_a_served_work_carries_its_notices.py",
+  "tests/test_a_silent_agency_takes_no_doi_off_an_entry.py",
+  "tests/test_l001_openalex_admin.py",
+  "tests/test_serve.py",
+  "tests/test_sq269_a_batch_build_writes_the_authors_openalex_gave.py"
+ ],
+ "anaconda_named": 0,
+ "linkml_missing": 0,
+ "summary": [
+  "95 passed, 180 warnings in 124.12s (0:02:04)"
+ ],
+ "load1": 12.85,
+ "steps": [
+  {
+   "kind": "tests",
+   "command": "/Users/brock/GitHub/squiddy/.venv/bin/python -m pytest -q -p no:cacheprovider -rfE -m \"not integrity\" tests/test_a_served_work_carries_its_notices.py tests/test_a_silent_agency_takes_no_doi_off_an_entry.py tests/test_l001_openalex_admin.py tests/test_serve.py tests/test_sq011_intake_pick.py tests/test_sq258_a_closed_scope_admits_what_asks_no_host.py tests/test_sq269_a_batch_build_writes_the_authors_openalex_gave.py",
+   "exit": 0,
+   "seconds": 125.685
+  }
+ ]
+}

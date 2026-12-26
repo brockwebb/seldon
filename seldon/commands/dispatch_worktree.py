@@ -2465,6 +2465,7 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
     branch's ledger commit) or `record_block` (its refusal, which the caller blocks on). `run_record` and `session_id`
     are the record step's (AD-034-R18)."""
     from seldon.core import gate_plan as GP
+    from seldon.core import stations as Q
     from seldon.core.events import read_events
 
     gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
@@ -2484,7 +2485,8 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
                                branch=branch, linked=linked, lane=lane, run_record=run_record, session_id=session_id)
     with _gate_phase(project_dir, cfg, call_site, log, task_id):
         result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=cfg["gate_timeout_s"],
-                        log_path=log, primary=project_dir)
+                        log_path=log, primary=project_dir,
+                        **Q.interpreter_kw(Q.load_stations_config(cfg, project_dir)))
     rel = D.config_rel(project_dir, log)
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site=call_site, events=events, task_id=task_id,
                                                 branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
@@ -2804,7 +2806,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         with _gate_phase(project_dir, cfg, GP.CALL_SITE_RED_ALONE, log, finish["task_id"]):
             return GP.alone_pair(project_dir, tip=WT.rev(wt, "HEAD"), base=base, files=gate["failed_files"],
                                  ra=gcfg["red_alone"], gcfg=gcfg, log_path=log,
-                                 links=list(cfg.get("worktree_links") or []), record=record)
+                                 links=list(cfg.get("worktree_links") or []), record=record,
+                                 **S.QS.interpreter_kw(S.QS.load_stations_config(cfg, project_dir)))
 
     def union_bad(tip, base_sha, writes):
         # SEL-195: the round reads each union file at the tip and on main; the verdict is the rule's.

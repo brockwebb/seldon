@@ -1,0 +1,37 @@
+{
+ "run": "undeclared",
+ "commit": "f1c1a88db6a9c1365af1e8034cfc810a916014c6",
+ "tree": "bbdd0e56f25e36afb7dee563287e5693d636bb8f",
+ "interpreter": null,
+ "outcome": "fail",
+ "tests_run": 95,
+ "seconds": 70.272,
+ "failed_files": [
+  "tests/test_a_served_work_carries_its_notices.py",
+  "tests/test_a_silent_agency_takes_no_doi_off_an_entry.py",
+  "tests/test_l001_openalex_admin.py",
+  "tests/test_serve.py",
+  "tests/test_sq269_a_batch_build_writes_the_authors_openalex_gave.py"
+ ],
+ "recorded_failed_files": [
+  "tests/test_a_served_work_carries_its_notices.py",
+  "tests/test_a_silent_agency_takes_no_doi_off_an_entry.py",
+  "tests/test_l001_openalex_admin.py",
+  "tests/test_serve.py",
+  "tests/test_sq269_a_batch_build_writes_the_authors_openalex_gave.py"
+ ],
+ "anaconda_named": 23,
+ "linkml_missing": 23,
+ "summary": [
+  "46 failed, 49 passed, 10 warnings in 68.06s (0:01:08)"
+ ],
+ "load1": 11.11,
+ "steps": [
+  {
+   "kind": "tests",
+   "command": "python -m pytest -q -p no:cacheprovider -rfE -m \"not integrity\" tests/test_a_served_work_carries_its_notices.py tests/test_a_silent_agency_takes_no_doi_off_an_entry.py tests/test_l001_openalex_admin.py tests/test_serve.py tests/test_sq011_intake_pick.py tests/test_sq258_a_closed_scope_admits_what_asks_no_host.py tests/test_sq269_a_batch_build_writes_the_authors_openalex_gave.py",
+   "exit": 1,
+   "seconds": 70.27
+  }
+ ]
+}

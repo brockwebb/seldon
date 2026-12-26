@@ -500,6 +500,7 @@ def trial_gate(project_dir: Path, cfg: dict, root: Path, sha: str) -> dict:
     trial is the candidate's, not main's, so it must not open R39's closure."""
     from seldon import release as REL
     from seldon.commands import release as RC
+    from seldon.core import stations as Q
     project_dir = Path(project_dir)
     gcfg = cfg.get(GP.CONFIG_KEY) or GP.load_gate_config(None, cfg.get("gate_command"))
     if not cfg.get("gate_command"):
@@ -516,7 +517,8 @@ def trial_gate(project_dir: Path, cfg: dict, root: Path, sha: str) -> dict:
             with _phase(project_dir, cfg, CALL_SITE_RELEASE_TRIAL, log, main_sha):
                 result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"],
                                 timeout_s=cfg["gate_timeout_s"] * gcfg["main_limit_factor"],
-                                log_path=log, primary=project_dir, env=env)
+                                log_path=log, primary=project_dir, env=env,
+                                **Q.interpreter_kw(Q.load_stations_config(cfg, project_dir)))
         finally:
             _clear(project_dir, wt)
     return {**result, "commit": main_sha}
@@ -588,7 +590,8 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             else:
                 with _phase(project_dir, cfg, GP.CALL_SITE_SCHEDULED, log, main_sha):
                     result = GP.run(wt, plan, gcfg, gate_command=cfg["gate_command"],
-                                    timeout_s=cfg["gate_timeout_s"] * factor, log_path=log, primary=project_dir)
+                                    timeout_s=cfg["gate_timeout_s"] * factor, log_path=log, primary=project_dir,
+                                    **Q.interpreter_kw(Q.load_stations_config(cfg, project_dir)))
             # SEL-294: recorded as soon as it is known, so a red run closes merges (R39) and a recording that is cut
             # short loses no gate. Under the store's lock, so no landing falls between the reading and the record.
             with store_lock(store_path(project_dir)):

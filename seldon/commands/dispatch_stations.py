@@ -550,7 +550,7 @@ def _stop_gate_plan(project_dir: Path, cfg: dict, scfg: dict, tree: dict, lp: di
     # Inside the hook's own timeout, so a slow scoped gate is recorded red (`timeout`) rather than killed unrecorded.
     timeout = S.scoped_gate_timeout(cfg["gate_timeout_s"], scfg["stop_gate_timeout_s"])
     result = GP.run(cwd, plan, gcfg, gate_command=cfg["gate_command"], timeout_s=timeout, log_path=log,
-                    primary=project_dir)
+                    primary=project_dir, **S.interpreter_kw(scfg))
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site="stop_gate", events=events,
                                                 task_id=lp["task_id"], branch=tree["branch"],
                                                 log_rel=D.config_rel(project_dir, log)),
