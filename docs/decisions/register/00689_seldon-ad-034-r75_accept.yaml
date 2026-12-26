@@ -1,3 +1,4 @@
+seq: 689
 event: accept
 id: seldon:AD-034-R75
 date: '2026-12-25'
@@ -29,3 +30,5 @@ consumer:
 - tests/test_two_code_tasks_never_run_at_once.py
 written_by: seldon decision 0.1.0
 provisional_id: 3744c4ff1c1d815b99a25d7532d946bfad6958dcfcc11fe872583b4e2c7fea10
+prev_hash: 85b2050dcc093d4657f57777d45de1b7fa8212497000a0adf3991745230982a6
+record_hash: 507ca88021724b8f1eb15b005d30a42f66658b6c105326e40c3918a0cca2b0cd
