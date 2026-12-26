@@ -1,3 +1,4 @@
+seq: 690
 event: accept
 id: seldon:AD-034-R76
 date: '2026-12-26'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py
 written_by: seldon decision 0.1.0
 provisional_id: e30b4dd21b331747d7723a13733eb70ed8fbb5363983a0e3ab399d57fe40aa4c
+prev_hash: 507ca88021724b8f1eb15b005d30a42f66658b6c105326e40c3918a0cca2b0cd
+record_hash: 5ec6a300aed046851ea516f6007a21933f82d04fba9728ccf25d3006fb2d5769
