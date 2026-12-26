@@ -387,13 +387,20 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path,
     if cov is not None:
         rec["coverage"] = cov
     ok = reading["outcome"] == RR.OUTCOME_PASS
+    failed = {"files": []}
+    if not ok:
+        # SEL-325: the names the deciding line keeps, read in the checkout the command ran in.
+        failed = GRec.failed_files(wt, gr, reading["line"][0] if reading["line"] else (cov or {}).get("recorded"))
+        if reading["line"] is None and cov is None and gr.get("failed_field"):
+            failed["reading"]["reason"] += f": {reading['reason']}"
     kind = RR.COVERED_BY_RECORD if reading["reason"] == RR.COVERED else RR.FULL_BY_RECORD
     result = {"ok": ok, "outcome": reading["outcome"], "exit_code": row.get("exit"),
               "timed_out": reading["outcome"] == RR.OUTCOME_TIMEOUT, "seconds": float(row.get("seconds") or 0.0),
               "started_at": row.get("started_at"), "ended_at": row.get("ended_at"),
               "wall_seconds": row.get("wall_seconds"), "asleep_s": row.get("asleep_s"),
               "steps": [{"kind": kind, "command": gr["command"], "ran": True}],
-              "failed_files": [], "log_path": str(log), "tail": row.get("tail") or ""}
+              "failed_files": failed["files"], "failed_reading": failed.get("reading"), "log_path": str(log),
+              "tail": row.get("tail") or ""}
     return result, rec
 
 
@@ -640,14 +647,17 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
     files = result["failed_files"]
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")
+    unnamed = (result.get("failed_reading") or {}).get("reason")
     click.echo(f"scheduled gate: {result['outcome']} in {result['seconds']:.0f} s on {main_sha[:12]} (record "
                f"{ev['event_id'][:8]}){': failed ' + named if files else ''}"
+               + (f"; no failed file named: {unnamed}" if unnamed else "")
                + (f"; {rec['reason']}" if rec and rec.get("coverage") else ""))
     if not result["ok"] and was_red is None:
         # R39: the closure opens. Once per red episode: a second red run while it holds rings nothing new.
         out["opened"] = True
         message = (f"main_red: the scheduled full gate on {cfg['branch']} {main_sha[:12]} is {result['outcome']}"
-                   + (f" ({named})" if files else " and named no failed file")
+                   + (f" ({named})" if files else " and named no failed file"
+                      + (f" ({unnamed})" if unnamed else ""))
                    + "; merges that can change a test are closed until a fix passes (AD-034-R39)")
         # SEL-260 (AD-034-R39 as amended): the changes R58 charged, so the repair filed for this names its change.
         named_changes = candidates_text((budget or {}).get("rows") or [])

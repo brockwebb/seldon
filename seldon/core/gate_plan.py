@@ -1850,6 +1850,9 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
     if result.get("interpreter"):
         # SEL-324 (AD-037-R15): the declared interpreter the steps ran under, as a check's row names its own.
         extra["interpreter"] = result["interpreter"]
+    if result.get("failed_reading"):
+        # SEL-325: a red run whose full tier is a declared record: what its ledger line named beside `failed_files`.
+        extra["failed_reading"] = result["failed_reading"]
     if p.get("selection"):
         # SEL-171: the selection kind and the table it read, with what each path selected (capped like the lists).
         r = p.get("reach") or {}

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R16
+date: '2026-12-26'
+decided_by: cc:SEL-325
+operator_stated: false
+receipts:
+- docs/evidence/red_record_names_failed_files/replay.md
+- docs/design/AD-034_ADDENDUM_61_a_red_record_names_what_failed.md
+reason: 'SEL-325, from factory DIAG-044: squiddy''s red main of 2026-12-26 named no failed file while its ledger line named the one test; the replay gives that file'
+amendment:
+  clause: '"optionally `requires`, `unrunnable_exits`, `tree_paths` and `branch_line`": the optional keys of the declaration'
+  text: 'The declaration may also name `failed_field`, where a line that is not a pass lists what failed. Each entry is a test file or a pytest summary line. Its path is taken as written when that is a `.py` file of the tree, else by its longest tail that is one. The scheduled run''s record and the merge round''s record both put those files in `failed_files`. They also carry `failed_reading`: the field, each entry that is no test file of the tree as it was written, and, when no file was named, the reason in words. A project that does not declare the key is gated as before, and its red record says that the key is not declared.'
+written_by: seldon decision 0.1.0
+provisional_id: 558ad09ae3d6842a5451fa4e04b9485f68a3fb9661b19d4b8ae81b39b29baf91

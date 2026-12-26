@@ -2499,16 +2499,31 @@ def _gate_by_record(project_dir: Path, cfg: dict, wt: Path, stem: str, plan: dic
                          "ran": bool((got.get("record") or {}).get("ran")) if got["ok"] else bool(row),
                          "reason": None if got["ok"] else got.get("reason")}],
               "failed_files": [], "log_path": str(log), "tail": row.get("tail") or ""}
+    if not got["ok"]:
+        failed = _record_failed(project_dir, wt, tip, gr, task_id, detail.get("record") or {})
+        result["failed_files"], result["failed_reading"] = failed["files"], failed["reading"]
     rel = D.config_rel(project_dir, log)
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site=call_site, events=events, task_id=task_id,
                                                 branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
     out = {"ok": got["ok"], "exit_code": result["exit_code"], "timed_out": result["timed_out"], "log_path": rel,
            "tier": plan["tier"], "reason": plan["reason"], "seconds": result["seconds"], "gate_run": ev["event_id"],
-           "failed_files": []}
+           "failed_files": result["failed_files"]}
     if plan.get("main_red"):
         out["main_red"] = plan["main_red"]
     out["record" if got["ok"] else "record_block"] = got
     return out
+
+
+def _record_failed(project_dir: Path, wt: Path, tip: str, gr: dict, task_id: str | None, cov: dict) -> dict:
+    """SEL-325: the test files a refused record names (`gate_record.failed_files`). `cov` is the refusal's coverage: its
+    `recorded` commit's line is in the worktree's ledger, or, under `branch_line: discard`, was read into the
+    `gate_recorded` event `recorded_event` and is in no ledger. With no deciding line the tip's own is asked for."""
+    from seldon.core.events import read_events
+    if cov.get("recorded_kind") == RR.FROM_EVENT:
+        for e in read_events(project_dir):
+            if e.get("event_id") == cov.get("recorded_event") and (e.get("payload") or {}).get("failed"):
+                return e["payload"]["failed"]
+    return GR.failed_files(wt, gr, cov.get("recorded") or tip)
 
 
 def _spec_modified(driver, database, task_id: str, path: Path) -> bool:
@@ -3239,6 +3254,9 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
                      volatile=scfg["no_progress_volatile"], on_look=on_look)
     payload = {"task_id": task_id, "worktree": D.config_rel(project_dir, wt), "tip": tip, "tree": _tree_of(wt, tip),
                "ledger": gr["ledger"], "gate": GR.summary(row), "outcome": row["outcome"]}
+    if gr.get("failed_field") and row["outcome"] != "unrunnable" and not all(x[1] for x in GR.appended_lines(wt, gr)):
+        # SEL-325: read before the ledger is restored; under `discard` no commit will hold the line that names them.
+        payload["failed"] = GR.failed_files(wt, gr, tip)
     if row["outcome"] == "unrunnable":
         # No reading: whatever the command wrote is not a record (AD-034-R17).
         _restore_ledger(wt, gr)

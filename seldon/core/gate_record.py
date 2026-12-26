@@ -14,6 +14,7 @@ said, so the rule held only when a session chose to honour it.
         ledger: kit/ledger/passes.jsonl              # the tracked JSONL the command appends one line to
         commit_field: payload.commit                 # where a line names the commit it judged
         pass_field: payload.passed                   # true on a pass, anything else is not one
+        failed_field: payload.failing                # optional: the list of what failed, on a line that is no pass
         timeout_s: 9000                              # the command's wall clock while it has no recorded runs
         stall_s: 600                                 # optional: stop it as `stalled` after this long without progress
         progress_paths: [kit/progress.json]          # optional: files whose change is progress (the ledger always is)
@@ -62,6 +63,13 @@ conflicts with main in the ledger. When the ledger is all that conflicts and the
 takes main's ledger, writes the branch's lines whole to `gate_record_lines_superseded`, and re-gates in full, so the tip
 that merges gets a line of its own after main's last. A ledger declared `merge=union` has no such conflict.
 
+**What a red record names (SEL-325, Amendment 61.1 of AD-034-R16).** `failed_field` is where a line lists what failed,
+each entry a test file or a pytest summary line (`FAILED <path>::<test> ...`). The scheduled run and the merge round's
+record put the test files among them in `gate_run.failed_files` (`failed_files` below), so a red main names what is red
+and R39 runs those files in the merge gates that meet it. An entry that is no test file of the tree is kept beside them
+as `failed_reading.unresolved`, and never in `failed_files`: a list that named nothing runnable would take the place of
+the bounded set R39 otherwise runs. A run that names none says why in `failed_reading.reason`.
+
 **"Environmental" is a refusal, not a pass.** A gate that could not run (a declared tool absent from its PATH, the
 shell's 126/127, a usage error, python's `No module named` for its `-m` module, or one of the project's
 `unrunnable_exits`) is `gate_unrunnable`: in MSA's terms an inspection-equipment failure, which yields no reading. It
@@ -84,7 +92,7 @@ import os
 import re
 import shutil
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Optional
 
 from seldon.core import gate_record_rule as RR
@@ -104,7 +112,7 @@ EVENT_RECORDED = "gate_recorded"
 EVENT_LINES_SUPERSEDED = "gate_record_lines_superseded"
 
 _KEYS = {"command", "ledger", "commit_field", "pass_field", "timeout_s", "requires", "unrunnable_exits", "tree_paths",
-         "branch_line", "stall_s", "progress_paths", "at"}
+         "branch_line", "stall_s", "progress_paths", "at", "failed_field"}
 #: SEL-144 (AD-034-R55): the optional keys' defaults, each with its basis.
 GATE_RECORD_DEFAULTS = {
     # The stall interval: a pass with no progress for this long is stopped as `stalled`. Basis (decision.md section
@@ -150,6 +158,9 @@ def parse(value) -> Optional[dict]:
     for k in ("command", "ledger", "commit_field", "pass_field"):
         if not isinstance(value[k], str) or not value[k].strip():
             raise GateRecordError(f"dispatch.{CONFIG_KEY}.{k} must be a non-empty string, got {value[k]!r}")
+    failed_field = value.get("failed_field")
+    if failed_field is not None and (not isinstance(failed_field, str) or not failed_field.strip()):
+        raise GateRecordError(f"dispatch.{CONFIG_KEY}.failed_field must be a non-empty string, got {failed_field!r}")
     ledger = value["ledger"]
     if ledger.startswith("/") or ".." in ledger.split("/"):
         raise GateRecordError(f"dispatch.{CONFIG_KEY}.ledger {ledger!r} is not repository-relative")
@@ -188,7 +199,8 @@ def parse(value) -> Optional[dict]:
     return {"command": value["command"], "ledger": ledger, "commit_field": value["commit_field"],
             "pass_field": value["pass_field"], "timeout_s": t, "requires": list(requires),
             "unrunnable_exits": list(exits), "tree_paths": list(paths), "branch_line": branch_line,
-            "stall_s": stall, "progress_paths": list(progress), "at": at}
+            "stall_s": stall, "progress_paths": list(progress), "at": at,
+            "failed_field": failed_field}
 
 
 # ------------------------------------------------------------------------------------------------- the ledger read
@@ -227,6 +239,11 @@ def appended_lines(wt: Path, decl: dict) -> list:
 
 def parse_lines(text: str, decl: dict) -> list:
     """`[(commit, passed)]` for each parseable JSONL line of `text` naming a commit."""
+    return [(commit, passed) for commit, passed, _ in _judged(text, decl)]
+
+
+def _judged(text: str, decl: dict) -> list:
+    """`[(commit, passed, line)]`, `line` the parsed object, for each line `parse_lines` reads."""
     out = []
     for raw in text.splitlines():
         if not raw.strip():
@@ -237,8 +254,63 @@ def parse_lines(text: str, decl: dict) -> list:
             continue
         commit = _field(line, decl["commit_field"])
         if isinstance(commit, str) and commit:
-            out.append((commit, _field(line, decl["pass_field"]) is True))
+            out.append((commit, _field(line, decl["pass_field"]) is True, line))
     return out
+
+
+#: What ends the path in an entry of `failed_field`: pytest's node id separator, or the one before its reason.
+_PATH_END_RE = re.compile(r"::| - ")
+_OUTCOME_RE = re.compile(r"^(?:FAILED|ERROR)\s+")
+
+
+def resolve_failed(tree: Path, entry: str) -> Optional[str]:
+    """SEL-325: the test file of `tree` an entry of `failed_field` names, repository-relative, or None. The path is taken
+    as written when it is a file there, else by its longest tail that is one: a command that runs its suite from outside
+    the tree writes `../<project>/tests/...`. Only a `.py` file counts, as in `gate_plan.parse_output`, since a merge
+    gate hands these to pytest."""
+    path = PurePosixPath(_PATH_END_RE.split(_OUTCOME_RE.sub("", entry.strip()), maxsplit=1)[0].strip())
+    if path.suffix != ".py":
+        return None
+    parts = [p for p in path.parts if p not in ("/", "..")]
+    for i in range(len(parts)):
+        rel = "/".join(parts[i:])
+        if (Path(tree) / rel).is_file():
+            return rel
+    return None
+
+
+def failed_files(tree: Path, decl: dict, commit: Optional[str]) -> dict:
+    """SEL-325: what the newest line for `commit` in `tree`'s working copy of the ledger says failed: `{files, reading}`.
+
+    `files` are the test files of `tree` it names, sorted. `reading` is `{field, reason, unresolved}`: `reason` says in
+    words why `files` is empty (None when it is not), and `unresolved` holds each entry that is no test file of the
+    tree, as it was written. `commit` None: no line decided the run."""
+    field, files, unresolved, reason = decl.get("failed_field"), set(), [], None
+    ledger = Path(tree) / decl["ledger"]
+    text = ledger.read_text(encoding="utf-8", errors="replace") if commit and ledger.is_file() else ""
+    line = next(((passed, obj) for c, passed, obj in reversed(_judged(text, decl)) if c == commit), None)
+    if not field:
+        reason = f"dispatch.{CONFIG_KEY} declares no failed_field, so what the line says failed is not read"
+    elif line is None or line[0]:
+        reason = f"no failing line of {decl['ledger']} decided this run" + (f" for {commit[:12]}" if commit else "")
+    else:
+        named = _field(line[1], field)
+        if named is None:
+            reason = f"the line for {commit[:12]} holds no {field}"
+        elif not isinstance(named, list):
+            reason = f"{field} of the line for {commit[:12]} is not a list"
+        elif not named:
+            reason = f"{field} of the line for {commit[:12]} names no failed test"
+        else:
+            for entry in named:
+                hit = resolve_failed(tree, entry) if isinstance(entry, str) else None
+                if hit:
+                    files.add(hit)
+                else:
+                    unresolved.append(entry if isinstance(entry, str) else json.dumps(entry))
+            if not files:
+                reason = f"nothing in {field} of the line for {commit[:12]} is a test file of the tree"
+    return {"files": sorted(files), "reading": {"field": field, "reason": reason, "unresolved": unresolved}}
 
 
 def tree_differences(repo: Path, recorded: str, tip: str, paths: Optional[list] = None) -> Optional[list]:
