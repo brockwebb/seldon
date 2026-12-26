@@ -1,0 +1,37 @@
+Three readings of arnold on 2026-12-26 between 19:00 and 19:50 UTC, by the code of this branch. Nothing was written to
+arnold's store or graph: the store was 29,221,366 bytes with the same modification time before and after the adopt dry run.
+
+== seldon artifact adopt --dry-run, with the 33 ids of arnold_uncreated.txt (its lines are not kept here: private text)
+would append 404 line(s) to arnold's store: 33 artifact_created, 371 link_created; adopted 33, already 0
+
+== seldon events replay-check (the store replayed into a throwaway database, compared with the live graph)
+  scope: 1 explicitly named project(s)
+
+  arnold  [seldon-arnold]
+      MISMATCH: artifact count: live 8081, replayed 8056
+      MISMATCH: artifact relationship count: live 8247, replayed 7876
+      MISMATCH: 33 artifact(s) in the live graph that replay does not produce — unrecoverable graph state
+      MISMATCH: 8 artifact(s) produced by replay but absent from the live graph
+      MISMATCH: 371 relationship(s) in the live graph that replay does not produce — written outside the event path
+        replay-only artifact 16bd9fec-2ccd-447f-8fd5-4945dea195f1 (BuildRun)
+        replay-only artifact 3e4b3b1b-8702-4ac5-9796-03398e8b0e64 (BuildRun)
+        replay-only artifact 8cf2e263-04b5-4e66-87af-a93f97972ebc (BuildRun)
+        replay-only artifact 94b0f50e-4bab-4195-9853-74ecf0cf88d5 (BuildRun)
+        replay-only artifact 95a27ed9-6379-4246-a190-d32047e00353 (BuildRun)
+        replay-only artifact a33d4274-bd09-4deb-965a-84d770611ad2 (BuildRun)
+        replay-only artifact afa5cadc-8739-4f7c-9959-331999e643b6 (BuildRun)
+        replay-only artifact ca97632d-6f26-440e-a15d-241360f1b616 (BuildRun)
+
+  1 project(s) did not reproduce cleanly.
+live-only artifact rows: 33; live-only edge rows: 371
+
+== seldon events cut-over --dry-run
+dry run: `seldon events cut-over` would, in <arnold>:
+  1. take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch
+  2. the store seldon_events.jsonl is ignored by git, not tracked: its lines are in no commit today, and the push below sends all of them to origin for the first time
+  3. seal seldon_events.jsonl to refs/seldon/events (refused unless the file is an append to the ref's blob, when the ref exists)
+  4. copy seldon_events.jsonl byte for byte to <arnold>/.git/seldon/events.jsonl
+  5. commit: seldon_events.jsonl deleted from disk (git ignores it, so there is nothing to remove from the index), event_store.placement: common_dir in seldon.yaml; the message names refs/seldon/events and its commit
+  6. carry any straggler append to seldon_events.jsonl into <arnold>/.git/seldon/events.jsonl, and seal again
+  7. declare the fetch refspec +refs/seldon/*:refs/remotes/origin/seldon/*
+  8. push the branch and refs/seldon/events to origin
