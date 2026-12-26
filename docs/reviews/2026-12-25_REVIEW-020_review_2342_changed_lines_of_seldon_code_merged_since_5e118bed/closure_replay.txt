@@ -1,0 +1,13 @@
+aacps-ai-policy: 11 merges with evidence, 0 on evidence that does not stand
+ai-readiness-kg: 3 merges with evidence, 0 on evidence that does not stand
+arnold: 54 merges with evidence, 0 on evidence that does not stand
+critical-thinking-ai: 234 merges with evidence, 0 on evidence that does not stand
+factory: 1252 merges with evidence, 0 on evidence that does not stand
+hazbrief-mcp: 41 merges with evidence, 0 on evidence that does not stand
+icsp_notebook: 29 merges with evidence, 0 on evidence that does not stand
+red-green-button: 6 merges with evidence, 0 on evidence that does not stand
+seldon: 293 merges with evidence, 1 on evidence that does not stand
+  landed 2026-12-26T06:51:18.837604Z on a regate without red e3af2f69 (recorded 2026-12-26T06:48:59.874156Z): cc_tasks/2026-12-25_SEL-313_a_finish_gives_the_dispatch_lock_back_before_it_removes_the_merged_tre.md
+slosh-pipe: 3 merges with evidence, 0 on evidence that does not stand
+squiddy: 168 merges with evidence, 0 on evidence that does not stand
+total 2094
