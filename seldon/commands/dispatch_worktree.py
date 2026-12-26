@@ -4196,7 +4196,13 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
         if state not in KE.OPEN_TASK_STATES:
             continue
         said = {"task_id": tid, "path": rel}
-        if parent_state in KE.DISCARD_STATES and row["own"] and row["why"] != KE.OTHER_BYTES:
+        unwanted = parent_state in KE.DISCARD_STATES and row["own"]
+        if unwanted and row["on_main"] and not row["why"]:
+            # REVIEW-021 F-02: somebody took the task up, and the addendum main lacks is the unwanted session's.
+            click.echo(f"reconcile: task {tid[:8]}, registered on kept {branch}, is left open: main holds {rel}, and "
+                       f"{', '.join(row['paths'] + row['differ'])} was not brought")
+            continue
+        if unwanted and not row["on_main"]:
             why = (f"registered by the dispatched session of {parent} ({task_id[:8]}), which is {parent_state}; its file "
                    f"{rel} is not on main and was not brought there from the kept branch {branch}. File it again if it "
                    f"is still wanted (SEL-307, AD-038-R25).")

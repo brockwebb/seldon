@@ -395,8 +395,12 @@ def run_record(project_dir: Path, cfg: dict, wt: Path, main_sha: str, log: Path,
     return result, rec
 
 
-#: How `commit_ledger_lines` begins the reason of a commit git refused: the one refusal another try can answer.
+#: How `commit_ledger_lines` begins the reason of a refusal. Only `LEDGER_MOVED` is final: main's own ledger no longer
+#: begins with what the run was given. A commit git refused and a ledger with somebody's uncommitted lines may both be
+#: answered by another try (REVIEW-021 F-01).
 COMMIT_REFUSED = "commit"
+LEDGER_DIRTY = "ledger_dirty"
+LEDGER_MOVED = "ledger_moved"
 
 
 def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: str, outcome: str) -> dict:
@@ -405,14 +409,23 @@ def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: st
     with main's text at `main_sha`, or holds uncommitted lines, is left alone. So is the primary on any failure.
 
     REVIEW-020 F-02: lines main already holds since `main_sha` are not added again (a pass that committed them and died
-    before it said so), and the primary is put back when the commit raises as when it is refused."""
+    before it said so), and the primary is put back when the commit raises as when it is refused.
+
+    REVIEW-021 F-01: it is put back by its bytes and not by `git checkout`, which needs the index another writer may
+    hold: that hold is why the commit was refused. Lines a pass wrote and died before committing are committed here."""
     dest = Path(project_dir) / ledger
     at_main = WT.show(project_dir, main_sha, ledger)
     now = dest.read_bytes() if dest.is_file() else None
     head = WT.show(project_dir, "HEAD", ledger)
-    if (now or b"") != (head or b"") or not (now or b"").startswith(at_main or b""):
-        return {"reason": f"ledger_moved: {ledger} on the primary is not main's at {main_sha[:12]} with whole lines "
+    if not (head or b"").startswith(at_main or b""):
+        return {"reason": f"{LEDGER_MOVED}: {ledger} on the primary is not main's at {main_sha[:12]} with whole lines "
                           f"added; the line was not committed"}
+    sep = b"" if not head or head.endswith(b"\n") or lines.startswith("\n") else b"\n"
+    with_lines = (head or b"") + sep + lines.encode("utf-8")
+    if now == with_lines:
+        now = head
+    if (now or b"") != (head or b""):
+        return {"reason": f"{LEDGER_DIRTY}: {ledger} on the primary holds uncommitted lines; the line was not committed"}
     if lines and lines.encode("utf-8") in (now or b"")[len(at_main or b""):]:
         had = WT.git(project_dir, "log", "--reverse", "--format=%H", f"-S{lines}", f"{main_sha}..HEAD", "--", ledger)
         return {"committed": True, "ledger_commit": (had.stdout.split() or [None])[0]}
@@ -420,13 +433,12 @@ def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: st
 
     def put_back():
         # The primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
-        if head is not None:
-            WT.git(project_dir, "checkout", "--", ledger)
+        if now is not None:
+            dest.write_bytes(now)
         else:
             dest.unlink(missing_ok=True)
-    sep = b"" if not now or now.endswith(b"\n") or lines.startswith("\n") else b"\n"
     try:
-        dest.write_bytes((now or b"") + sep + lines.encode("utf-8"))
+        dest.write_bytes(with_lines)
         done = D.commit_paths(project_dir, [ledger], RECORD_COMMIT_SUBJECT.format(
             outcome=outcome, commit=main_sha[:12], ledger=ledger))
     except Exception:

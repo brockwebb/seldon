@@ -145,7 +145,8 @@ def take_in(project_dir: Path, cfg: dict, session_id) -> None:
 
 
 class NotCommitted(RuntimeError):
-    """Git refused the commit of a line the child left; the next pass tries it again."""
+    """A line the child left could not be committed now (git refused, or the ledger holds uncommitted lines); the next
+    pass tries it again."""
 
 
 def _not_taken_in(project_dir: Path, cfg: dict, session_id, pending: Path, exc: Exception) -> None:
@@ -166,8 +167,10 @@ def _commit_pending(project_dir: Path, cfg: dict, session_id, got: dict, pending
         done = {"committed": False, "ledger_commit": None, "reason": None,
                 **GATE.commit_ledger_lines(project_dir, ledger["ledger"], ledger["commit"], ledger["lines"],
                                            ledger["outcome"])}
-        if not done["committed"] and str(done["reason"]).startswith(f"{GATE.COMMIT_REFUSED}:"):
-            raise NotCommitted(f"{ledger['ledger']}: {done['reason']}")
+        if not done["committed"]:
+            if not str(done["reason"]).startswith(f"{GATE.LEDGER_MOVED}:"):
+                raise NotCommitted(f"{ledger['ledger']}: {done['reason']}")
+            done["lines"] = ledger["lines"]         # the file is dropped, so the record holds them (REVIEW-021 F-03)
         S._emit(project_dir, session_id, GATE.EVENT_LEDGER_RECORDED,
                 {"gate_run": got.get("gate_run"), "commit": ledger["commit"], "ledger": ledger["ledger"], **done})
         click.echo(f"scheduled gate: {ledger['ledger']} "

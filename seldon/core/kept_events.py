@@ -381,8 +381,9 @@ def kept_registrations(project_dir: Path, events: list, parent_id: str, branch: 
                        child_session_id: str | None) -> list:
     """The tasks registered from a kept branch whose file main's HEAD lacks or holds with other bytes, oldest first.
 
-    `[{"task_id", "source_file", "own", "paths", "differ", "why"}]`. A task is the branch's when one of the parent's own sessions
-    registered it (`own`) or when the branch added the file it names. `paths` are the task file and the addenda of its
+    `[{"task_id", "source_file", "own", "on_main", "paths", "differ", "why"}]`. A task is the branch's when one of the
+    parent's own sessions registered it (`own`) or when the branch added the file it names. `on_main` says main holds
+    `source_file`, with whatever bytes. `paths` are the task file and the addenda of its
     stem that the branch added and main lacks: nothing else a kept branch holds is ever listed. `differ` are the addenda
     main holds with other bytes. `why` is None when the paths can be brought, else the reason they cannot, about
     `source_file`.
@@ -405,15 +406,16 @@ def kept_registrations(project_dir: Path, events: list, parent_id: str, branch: 
         if not rel or p.get("artifact_id") in seen or not (own or rel in added):
             continue
         seen.add(p.get("artifact_id"))
-        row = {"task_id": p.get("artifact_id"), "source_file": rel, "own": own, "paths": [], "differ": [],
-               "why": None}
         on_main = WT.show(project_dir, "HEAD", rel)
+        held = _held(project_dir, rel, on_main)
+        row = {"task_id": p.get("artifact_id"), "source_file": rel, "own": own, "on_main": held is not None,
+               "paths": [], "differ": [], "why": None}
         theirs = WT.show(project_dir, branch, rel) if rel in added else None
         if theirs is None:
             if on_main is None:
                 out.append({**row, "why": NOT_ON_BRANCH})
             continue
-        if _held(project_dir, rel, on_main) not in (None, theirs):
+        if held not in (None, theirs):
             out.append({**row, "why": OTHER_BYTES})
             continue
         base = rel[:-len(".md")] if rel.endswith(".md") else rel
