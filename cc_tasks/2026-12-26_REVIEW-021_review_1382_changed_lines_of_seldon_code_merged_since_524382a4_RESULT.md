@@ -71,6 +71,12 @@ once, the longest 26 minutes. One group of 37 passed and then exited 1: pytest c
 (`Directory not empty`), a known fault of tests that start sessions (SEL-217) and not a test failure. Neither the whole suite
 nor `seldon verify` was run.
 
+## The Stop gate's first round
+
+It stopped Part B's `review_findings.py check` at 4.1 s (`limit_hang`, computed limit 4.062 s) with no verdict. Run by hand
+straight after, the same command passed three times out of three (`OK`, exit 0) in 5.2, 5.3 and 6.8 s, of which about 2 s was
+processor time, at a load average near 190. The record was not changed, and neither was the limit.
+
 ## Departures
 
 - `issues` ran after the fixes were made and both tasks filed, so it already carried every final disposition and Part B's
