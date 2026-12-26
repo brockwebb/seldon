@@ -1,0 +1,36 @@
+# load_dispatch_config, three times and once under cProfile, in the scaffold project of
+# test_under_optimistic_a_writes_edge_still_holds_two_undeclared_tasks_apart; 2026-12-26T10:49:05Z, load averages: 212.33 169.99 144.75
+load_dispatch_config 0 29.34 s wall 4.66 cpu
+load_dispatch_config 1 28.69 s wall 4.68 cpu
+load_dispatch_config 2 41.15 s wall 4.93 cpu
+         24953506 function calls (24760352 primitive calls) in 101.729 seconds
+
+   Ordered by: cumulative time
+   List reduced from 530 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.002    0.002  101.729  101.729 seldon/core/dispatch.py:1434(load_dispatch_config)
+        1    0.000    0.000  101.628  101.628 seldon/core/optimistic.py:104(load_settings)
+        1    0.000    0.000  101.627  101.627 seldon/core/qc.py:415(parallel_records)
+        2    0.020    0.010   99.464   49.732 seldon/core/decisions.py:1060(records)
+        2    0.024    0.012   99.392   49.696 seldon/core/decisions.py:600(events)
+        2    0.000    0.000   66.106   33.053 seldon/core/decisions.py:455(verify)
+     1383    0.044    0.000   66.087    0.048 site-packages/yaml/__init__.py:117(safe_load)
+     1383    0.195    0.000   66.043    0.048 site-packages/yaml/__init__.py:74(load)
+     1383    0.062    0.000   65.359    0.047 site-packages/yaml/constructor.py:47(get_single_data)
+     1383    0.043    0.000   62.347    0.045 site-packages/yaml/composer.py:29(get_single_node)
+     1383    0.005    0.000   61.471    0.044 site-packages/yaml/composer.py:50(compose_document)
+67242/1383    1.369    0.000   61.429    0.044 site-packages/yaml/composer.py:63(compose_node)
+3722/1383    0.467    0.000   61.056    0.044 site-packages/yaml/composer.py:117(compose_mapping_node)
+   192778    0.967    0.000   57.476    0.000 site-packages/yaml/parser.py:94(check_event)
+   486338    3.209    0.000   48.677    0.000 site-packages/yaml/scanner.py:113(check_token)
+    98519    2.023    0.000   39.932    0.000 site-packages/yaml/scanner.py:156(fetch_more_tokens)
+        2    0.200    0.100   33.456   16.728 seldon/core/decisions.py:549(_verify_chain)
+        2    0.050    0.025   32.649   16.324 seldon/core/decisions.py:464(_read_chain)
+    28696    0.352    0.000   32.489    0.001 site-packages/yaml/parser.py:446(parse_block_mapping_value)
+      691    0.032    0.000   30.225    0.044 seldon/core/decisions.py:301(canonical_yaml)
+      691    0.050    0.000   29.889    0.043 site-packages/yaml/__init__.py:248(dump)
+      691    0.067    0.000   29.839    0.043 site-packages/yaml/__init__.py:215(dump_all)
+
+
+

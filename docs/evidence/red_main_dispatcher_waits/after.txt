@@ -1,0 +1,117 @@
+# Five runs of the three files on this branch (499407fc's tests), -n 2, 2026-12-26T09:51Z to 11:17Z
+# Runs 3 and 4 had up to 30 busy processes of this session's own beside them for 17 minutes; the rest of the load is the machine's.
+
+## run 1
+ 4:51  up  6:27, 2 users, load averages: 178.83 170.98 168.50
+49 passed in 1538.35s (0:25:38)
+EXIT=0
+ 5:17  up  6:53, 2 users, load averages: 161.81 192.44 192.86
+test_a_conflicting_rebase_ends   waits [4, 3] holds [9, 5] gave_up [] supervisors [21, 17] span 27
+test_a_duplicate_event_id_in_a   waits [0] holds [5] gave_up [] supervisors [11] span 11
+test_a_killed_supervisor_is_ma   waits [] holds [] gave_up [] supervisors [] span None
+test_a_merge_meeting_a_held_pa   waits [0, 19, 40] holds [29, 49, 53] gave_up [] supervisors [39, 83, 103] span 296
+test_a_supervisor_killed_alone   waits [] holds [] gave_up [] supervisors [] span None
+test_an_exclusive_task_waits_f   waits [0, 0] holds [11, 12] gave_up [] supervisors [29, 19] span 110
+test_main_moving_under_the_wri   waits [5, 2] holds [11, 6] gave_up [] supervisors [23, 18] span 29
+test_the_holders_redrive_goes_   waits [0] holds [28] gave_up [] supervisors [42] span 42
+test_union_merge_of_two_event_   waits [4, 2] holds [8, 9] gave_up [] supervisors [20, 19] span 29
+test_a_waiting_merge_proceeds_   waits [0, 0] holds [25, 39] gave_up [] supervisors [36, 46] span 173
+test_main_moving_under_the_wri   waits [5, 1] holds [10, 10] gave_up [] supervisors [24, 23] span 34
+test_overlapping_tasks_seriali   waits [0, 0] holds [9, 10] gave_up [] supervisors [17, 18] span 53
+test_status_shows_a_running_wo   waits [0] holds [9] gave_up [] supervisors [26] span 26
+test_two_disjoint_non_exclusiv   waits [0, 5, 0] holds [11, 1, 9] gave_up [] supervisors [18, 42] span 42
+test_two_undeclared_tasks_laun   waits [0, 57, 0] holds [64, 2, 64] gave_up [] supervisors [74, 179] span 179
+test_under_optimistic_a_writes   waits [0, 0] holds [53, 50] gave_up [] supervisors [62, 59] span 245
+longest still stretch {'test': 'test_two_undeclared_tasks_launcurrent', 'still_s': 20.7, 'load': 204, 'last': '.seldon/leases/b.lock'}
+
+## run 2
+ 5:17  up  6:53, 2 users, load averages: 161.81 192.44 192.86
+49 passed in 783.72s (0:13:03)
+EXIT=0
+ 5:30  up  7:06, 2 users, load averages: 66.60 104.98 140.52
+test_a_conflicting_rebase_ends   waits [2, 0] holds [5, 3] gave_up [] supervisors [13, 9] span 16
+test_a_duplicate_event_id_in_a   waits [0] holds [2] gave_up [] supervisors [5] span 5
+test_a_killed_supervisor_is_ma   waits [] holds [] gave_up [] supervisors [] span None
+test_a_merge_meeting_a_held_pa   waits [0, 17, 34] holds [19, 42, 39] gave_up [] supervisors [23, 66, 83] span 214
+test_a_waiting_merge_proceeds_   waits [0, 0] holds [9, 23] gave_up [] supervisors [12, 28] span 78
+test_main_moving_under_the_wri   waits [2, 0] holds [5, 3] gave_up [] supervisors [12, 10] span 16
+test_overlapping_tasks_seriali   waits [0, 0] holds [5, 6] gave_up [] supervisors [11, 11] span 31
+test_status_shows_a_running_wo   waits [0] holds [5] gave_up [] supervisors [14] span 14
+test_two_disjoint_non_exclusiv   waits [0, 2, 0] holds [5, 1, 5] gave_up [] supervisors [7, 19] span 19
+test_union_merge_of_two_event_   waits [3, 0] holds [4, 5] gave_up [] supervisors [13, 10] span 17
+test_a_supervisor_killed_alone   waits [] holds [] gave_up [] supervisors [] span None
+test_an_exclusive_task_waits_f   waits [0, 0] holds [5, 5] gave_up [] supervisors [16, 8] span 45
+test_main_moving_under_the_wri   waits [2, 0] holds [5, 6] gave_up [] supervisors [13, 13] span 19
+test_the_holders_redrive_goes_   waits [0] holds [8] gave_up [] supervisors [12] span 12
+test_two_undeclared_tasks_laun   waits [0, 23, 0] holds [26, 1, 25] gave_up [] supervisors [29, 74] span 74
+test_under_optimistic_a_writes   waits [0, 0] holds [39, 34] gave_up [] supervisors [43, 40] span 217
+longest still stretch {'test': 'test_under_optimistic_a_writescurrent', 'still_s': 19.5, 'load': 125, 'last': '.seldon/leases/b.lock'}
+
+## run 3
+ 5:30  up  7:06, 2 users, load averages: 63.35 103.67 139.85
+49 passed in 1451.47s (0:24:11)
+EXIT=0
+ 5:54  up  7:31, 2 users, load averages: 233.78 213.86 174.61
+test_a_conflicting_rebase_ends   waits [1, 0] holds [4, 2] gave_up [] supervisors [11, 9] span 14
+test_a_duplicate_event_id_in_a   waits [0] holds [4] gave_up [] supervisors [8] span 8
+test_a_merge_meeting_a_held_pa   waits [0, 40, 73] holds [52, 81, 93] gave_up [] supervisors [63, 136, 176] span 522
+test_a_supervisor_killed_alone   waits [] holds [] gave_up [] supervisors [] span None
+test_main_moving_under_the_wri   waits [2, 0] holds [5, 2] gave_up [] supervisors [12, 9] span 15
+test_overlapping_tasks_seriali   waits [0, 0] holds [6, 7] gave_up [] supervisors [12, 11] span 33
+test_the_holders_redrive_goes_   waits [0] holds [10] gave_up [] supervisors [17] span 17
+test_under_optimistic_a_writes   waits [0, 0] holds [24, 24] gave_up [] supervisors [29, 29] span 117
+test_a_killed_supervisor_is_ma   waits [] holds [] gave_up [] supervisors [] span None
+test_a_waiting_merge_proceeds_   waits [0, 0] holds [49, 107] gave_up [] supervisors [60, 119] span 426
+test_an_exclusive_task_waits_f   waits [0, 0] holds [5, 6] gave_up [] supervisors [13, 10] span 49
+test_main_moving_under_the_wri   waits [1, 0] holds [6, 5] gave_up [] supervisors [13, 12] span 18
+test_status_shows_a_running_wo   waits [0] holds [7] gave_up [] supervisors [27] span 27
+test_two_disjoint_non_exclusiv   waits [0, 4, 0] holds [8, 1, 7] gave_up [] supervisors [13, 29] span 29
+test_two_undeclared_tasks_laun   waits [0, 17, 0] holds [20, 1, 20] gave_up [] supervisors [24, 59] span 59
+test_union_merge_of_two_event_   waits [0, 0] holds [8, 7] gave_up [] supervisors [15, 16] span 22
+longest still stretch {'test': 'test_a_waiting_merge_proceeds_current', 'still_s': 45.2, 'load': 160, 'last': '.seldon/leases/m.lock'}
+
+## run 4
+ 5:55  up  7:31, 2 users, load averages: 231.39 214.01 175.12
+49 passed in 752.92s (0:12:32)
+EXIT=0
+ 6:07  up  7:43, 2 users, load averages: 116.63 122.31 139.48
+test_a_conflicting_rebase_ends   waits [2, 1] holds [6, 2] gave_up [] supervisors [14, 10] span 16
+test_a_supervisor_killed_alone   waits [] holds [] gave_up [] supervisors [] span None
+test_a_waiting_merge_proceeds_   waits [0, 0] holds [12, 27] gave_up [] supervisors [17, 33] span 100
+test_an_exclusive_task_waits_f   waits [0, 0] holds [4, 6] gave_up [] supervisors [11, 10] span 56
+test_main_moving_under_the_wri   waits [2, 0] holds [6, 7] gave_up [] supervisors [14, 15] span 21
+test_the_holders_redrive_goes_   waits [0] holds [12] gave_up [] supervisors [18] span 18
+test_two_disjoint_non_exclusiv   waits [0, 4, 0] holds [8, 1, 9] gave_up [] supervisors [14, 32] span 32
+test_two_undeclared_tasks_laun   waits [0, 16, 0] holds [19, 1, 18] gave_up [] supervisors [24, 59] span 59
+test_a_duplicate_event_id_in_a   waits [0] holds [3] gave_up [] supervisors [6] span 6
+test_a_killed_supervisor_is_ma   waits [] holds [] gave_up [] supervisors [] span None
+test_a_merge_meeting_a_held_pa   waits [0, 9, 18] holds [13, 26, 32] gave_up [] supervisors [19, 44, 61] span 144
+test_main_moving_under_the_wri   waits [1, 0] holds [7, 3] gave_up [] supervisors [14, 11] span 17
+test_overlapping_tasks_seriali   waits [0, 0] holds [7, 6] gave_up [] supervisors [12, 11] span 37
+test_status_shows_a_running_wo   waits [0] holds [6] gave_up [] supervisors [18] span 18
+test_under_optimistic_a_writes   waits [0, 0] holds [17, 24] gave_up [] supervisors [22, 30] span 116
+test_union_merge_of_two_event_   waits [2, 1] holds [10, 6] gave_up [] supervisors [20, 19] span 27
+longest still stretch {'test': 'test_a_waiting_merge_proceeds_current', 'still_s': 15.2, 'load': 111, 'last': 'logs/dispatch/m.supervisor.log'}
+
+## run 5
+ 6:07  up  7:43, 2 users, load averages: 116.63 122.31 139.48
+49 passed in 585.18s (0:09:45)
+EXIT=0
+ 6:17  up  7:53, 2 users, load averages: 35.98 57.25 96.18
+test_a_merge_meeting_a_held_pa   waits [0, 3, 12] holds [8, 16, 15] gave_up [] supervisors [11, 25, 32] span 84
+test_an_exclusive_task_waits_f   waits [0, 0] holds [5, 5] gave_up [] supervisors [14, 9] span 52
+test_main_moving_under_the_wri   waits [1, 0] holds [4, 3] gave_up [] supervisors [10, 10] span 14
+test_main_moving_under_the_wri   waits [1, 0] holds [4, 4] gave_up [] supervisors [9, 11] span 15
+test_the_holders_redrive_goes_   waits [0] holds [10] gave_up [] supervisors [17] span 17
+test_two_disjoint_non_exclusiv   waits [0, 2, 0] holds [4, 1, 5] gave_up [] supervisors [7, 18] span 18
+test_under_optimistic_a_writes   waits [0, 0] holds [22, 20] gave_up [] supervisors [28, 27] span 110
+test_a_conflicting_rebase_ends   waits [2, 1] holds [6, 3] gave_up [] supervisors [13, 10] span 16
+test_a_duplicate_event_id_in_a   waits [0] holds [2] gave_up [] supervisors [4] span 4
+test_a_killed_supervisor_is_ma   waits [] holds [] gave_up [] supervisors [] span None
+test_a_supervisor_killed_alone   waits [] holds [] gave_up [] supervisors [] span None
+test_a_waiting_merge_proceeds_   waits [0, 0] holds [10, 16] gave_up [] supervisors [15, 21] span 73
+test_overlapping_tasks_seriali   waits [0, 0] holds [4, 5] gave_up [] supervisors [9, 8] span 24
+test_status_shows_a_running_wo   waits [0] holds [4] gave_up [] supervisors [12] span 12
+test_two_undeclared_tasks_laun   waits [0, 14, 0] holds [16, 1, 18] gave_up [] supervisors [20, 53] span 53
+test_union_merge_of_two_event_   waits [1, 1] holds [5, 5] gave_up [] supervisors [11, 12] span 17
+longest still stretch {'test': 'test_under_optimistic_a_writescurrent', 'still_s': 9.2, 'load': 87, 'last': '.seldon/leases/a.lock'}

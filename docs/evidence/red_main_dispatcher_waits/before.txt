@@ -1,4 +1,4 @@
-# main e4a44058's three files, -n 2, 2026-12-26T09:08Z to 09:28Z, load 113 to 141 on 10 cores
+# main e4a44058's three files, -n 2, 2026-12-26T09:08Z to 09:28Z, load 90 to 147 on 10 cores
 
  4:08  up  5:44, 2 users, load averages: 135.50 133.76 141.25
 FAILED tests/test_sel098_optimistic_launch.py::test_two_undeclared_tasks_launch_together_under_optimistic_and_both_merge
