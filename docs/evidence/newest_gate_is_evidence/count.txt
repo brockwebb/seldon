@@ -1,0 +1,1 @@
+merged 351, of more than one attempt 29, of those naming an older gate than the newest re-gate 0; gate runs 392, with none_collected 0

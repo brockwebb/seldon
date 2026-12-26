@@ -1,0 +1,323 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_a_tip_recorded_again_merges_on_the_line_main_holds ____________
+tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:123: in test_a_tip_recorded_again_merges_on_the_line_main_holds
+    assert ev["gate"]["record"]["record"]["coverage"]["recorded"] in held, LANES._facts(two_lanes)
+E   AssertionError: {
+E      "states": {
+E       "a": "completed",
+E       "b": "completed"
+E      },
+E      "ran": [
+E       "record worktree-b 573247a79e048879055be6a603bcc91cc3a5421c",
+E       "record worktree-a afe503aa077393406a8dcffba1cfb62300ffe5f9",
+E       "record worktree-a 45614faa6bebe7968b64650121acf45c1b951047"
+E      ],
+E      "finished": [
+E       {
+E        "source_file": "cc_tasks/b.md",
+E        "outcome": "merged",
+E        "merge": {
+E         "commit": "cc4eec274acf30c01eb9fff8605d65bdb3e7c9d1",
+E         "attempts": 1,
+E         "regated": false,
+E         "gate": {
+E          "ok": true,
+E          "exit_code": 0,
+E          "timed_out": false,
+E          "log_path": "logs/dispatch/b.gate.log",
+E          "tier": "full",
+E          "reason": "requested: **Gate:** full",
+E          "seconds": 0.796,
+E          "gate_run": "ebe166ef-f548-4e5e-b340-6f38c7bdc385",
+E          "failed_files": [],
+E          "record": {
+E           "ok": true,
+E           "tip": "4e45d1edb43d95d034d20ff6adf175637dd8087c",
+E           "record": {
+E            "coverage": {
+E             "covered": true,
+E             "tip": "4e45d1edb43d95d034d20ff6adf175637dd8087c",
+E             "recorded": "573247a79e048879055be6a603bcc91cc3a5421c",
+E             "lines": 1,
+E             "reason": null,
+E             "recorded_kind": "ledger_commit"
+E            },
+E            "ran": true,
+E            "gate": {
+E             "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E             "interpreter": "/opt/anaconda3/bin/python",
+E             "outcome": "pass",
+E             "exit": 0,
+E             "seconds": 0.796,
+E             "started_at": "2026-12-26T21:39:19.187902Z",
+E             "ended_at": "2026-12-26T21:39:19.989087Z",
+E             "wall_seconds": 0.801,
+E             "asleep_s": 0.0,
+E             "tail": "",
+E             "limit": {
+E              "category": "proj|check|<path> <file.py> <file.log> 2",
+E              "n": 0,
+E              "look_s": 120.0,
+E              "stop_s": 120.0,
+E              "gap_stop_s": 600.0,
+E              "basis": "hand",
+E              "gap_basis": "dispatch.gate_record.stall_s",
+E              "hand_s": 120.0
+E             }
+E            },
+E            "ledger_commit": "4e45d1edb43d95d034d20ff6adf175637dd8087c"
+E           }
+E          }
+E         },
+E         "undeclared_writes": [
+E          "kit/passes.jsonl",
+E          "src/b.txt"
+E         ],
+E         "linked_by_session": [],
+E         "gate_record": {
+E          "coverage": {
+E           "covered": true,
+E           "tip": "4e45d1edb43d95d034d20ff6adf175637dd8087c",
+E           "recorded": "573247a79e048879055be6a603bcc91cc3a5421c",
+E           "lines": 1,
+E           "reason": null,
+E           "recorded_kind": "ledger_commit"
+E          },
+E          "ran": true,
+E          "gate": {
+E           "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E           "interpreter": "/opt/anaconda3/bin/python",
+E           "outcome": "pass",
+E           "exit": 0,
+E           "seconds": 0.796,
+E           "started_at": "2026-12-26T21:39:19.187902Z",
+E           "ended_at": "2026-12-26T21:39:19.989087Z",
+E           "wall_seconds": 0.801,
+E           "asleep_s": 0.0,
+E           "tail": "",
+E           "limit": {
+E            "category": "proj|check|<path> <file.py> <file.log> 2",
+E            "n": 0,
+E            "look_s": 120.0,
+E            "stop_s": 120.0,
+E            "gap_stop_s": 600.0,
+E            "basis": "hand",
+E            "gap_basis": "dispatch.gate_record.stall_s",
+E            "hand_s": 120.0
+E           }
+E          },
+E          "ledger_commit": "4e45d1edb43d95d034d20ff6adf175637dd8087c"
+E         },
+E         "gate_evidence": {
+E          "source": "merge_gate",
+E          "gate": {
+E           "ok": true,
+E           "exit_code": 0,
+E           "timed_out": false,
+E           "log_path": "logs/dispatch/b.gate.log",
+E           "tier": "full",
+E           "reason": "requested: **Gate:** full",
+E           "seconds": 0.796,
+E           "gate_run": "ebe166ef-f548-4e5e-b340-6f38c7bdc385",
+E           "failed_files": [],
+E           "record": {
+E            "ok": true,
+E            "tip": "4e45d1edb43d95d034d20ff6adf175637dd8087c",
+E            "record": {
+E             "coverage": {
+E              "covered": true,
+E              "tip": "4e45d1edb43d95d034d20ff6adf175637dd8087c",
+E              "recorded": "573247a79e048879055be6a603bcc91cc3a5421c",
+E              "lines": 1,
+E              "reason": null,
+E              "recorded_kind": "ledger_commit"
+E             },
+E             "ran": true,
+E             "gate": {
+E              "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E              "interpreter": "/opt/anaconda3/bin/python",
+E              "outcome": "pass",
+E              "exit": 0,
+E              "seconds": 0.796,
+E              "started_at": "2026-12-26T21:39:19.187902Z",
+E              "ended_at": "2026-12-26T21:39:19.989087Z",
+E              "wall_seconds": 0.801,
+E              "asleep_s": 0.0,
+E              "tail": "",
+E              "limit": {
+E               "category": "proj|check|<path> <file.py> <file.log> 2",
+E               "n": 0,
+E               "look_s": 120.0,
+E               "stop_s": 120.0,
+E               "gap_stop_s": 600.0,
+E               "basis": "hand",
+E               "gap_basis": "dispatch.gate_record.stall_s",
+E               "hand_s": 120.0
+E              }
+E             },
+E             "ledger_commit": "4e45d1edb43d95d034d20ff6adf175637dd8087c"
+E            }
+E           }
+E          }
+E         },
+E         "discarded_ignored": []
+E        }
+E       },
+E       {
+E        "source_file": "cc_tasks/a.md",
+E        "outcome": "merged",
+E        "merge": {
+E         "commit": "c2debd44b26e8b722464ac29ff4376cdb3b28c64",
+E         "attempts": 2,
+E         "regated": true,
+E         "gate": {
+E          "ok": true,
+E          "exit_code": 0,
+E          "timed_out": false,
+E          "log_path": "logs/dispatch/a.gate.log",
+E          "tier": "full",
+E          "reason": "requested: --full",
+E          "seconds": 0.313,
+E          "gate_run": "3211a769-bd6d-4f4d-a7e4-9eb364b2a558",
+E          "failed_files": [],
+E          "record": {
+E           "ok": true,
+E           "tip": "05b3b5d16e79add5af0540afb3bd3b45be50ef0a",
+E           "record": {
+E            "coverage": {
+E             "covered": true,
+E             "tip": "05b3b5d16e79add5af0540afb3bd3b45be50ef0a",
+E             "recorded": "45614faa6bebe7968b64650121acf45c1b951047",
+E             "lines": 2,
+E             "reason": null,
+E             "recorded_kind": "ledger_commit"
+E            },
+E            "ran": true,
+E            "gate": {
+E             "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E             "interpreter": "/opt/anaconda3/bin/python",
+E             "outcome": "pass",
+E             "exit": 0,
+E             "seconds": 0.313,
+E             "started_at": "2026-12-26T21:39:30.642385Z",
+E             "ended_at": "2026-12-26T21:39:30.956290Z",
+E             "wall_seconds": 0.314,
+E             "asleep_s": 0.0,
+E             "tail": "",
+E             "limit": {
+E              "category": "proj|check|<path> <file.py> <file.log> 2",
+E              "n": 0,
+E              "look_s": 120.0,
+E              "stop_s": 120.0,
+E              "gap_stop_s": 600.0,
+E              "basis": "hand",
+E              "gap_basis": "dispatch.gate_record.stall_s",
+E              "hand_s": 120.0
+E             }
+E            },
+E            "ledger_commit": "05b3b5d16e79add5af0540afb3bd3b45be50ef0a"
+E           }
+E          }
+E         },
+E         "undeclared_writes": [
+E          "kit/passes.jsonl",
+E          "src/a.txt"
+E         ],
+E         "linked_by_session": [],
+E         "gate_record": {
+E          "coverage": {
+E           "covered": true,
+E           "tip": "05b3b5d16e79add5af0540afb3bd3b45be50ef0a",
+E           "recorded": "45614faa6bebe7968b64650121acf45c1b951047",
+E           "lines": 2,
+E           "reason": null,
+E           "recorded_kind": "ledger_commit"
+E          },
+E          "ran": true,
+E          "gate": {
+E           "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E           "interpreter": "/opt/anaconda3/bin/python",
+E           "outcome": "pass",
+E           "exit": 0,
+E           "seconds": 0.313,
+E           "started_at": "2026-12-26T21:39:30.642385Z",
+E           "ended_at": "2026-12-26T21:39:30.956290Z",
+E           "wall_seconds": 0.314,
+E           "asleep_s": 0.0,
+E           "tail": "",
+E           "limit": {
+E            "category": "proj|check|<path> <file.py> <file.log> 2",
+E            "n": 0,
+E            "look_s": 120.0,
+E            "stop_s": 120.0,
+E            "gap_stop_s": 600.0,
+E            "basis": "hand",
+E            "gap_basis": "dispatch.gate_record.stall_s",
+E            "hand_s": 120.0
+E           }
+E          },
+E          "ledger_commit": "05b3b5d16e79add5af0540afb3bd3b45be50ef0a"
+E         },
+E         "gate_evidence": {
+E          "source": "merge_gate",
+E          "gate": {
+E           "ok": true,
+E           "exit_code": 0,
+E           "timed_out": false,
+E           "log_path": "logs/dispatch/a.gate.log",
+E           "tier": "full",
+E           "reason": "requested: **Gate:** full",
+E           "seconds": 0.253,
+E           "gate_run": "aeeea320-659c-4ea9-bb6a-a4e057f84ada",
+E           "failed_files": [],
+E           "record": {
+E            "ok": true,
+E            "tip": "2212d8ab7fa859c120ae6d10e3d62a560c6d2348",
+E            "record": {
+E             "coverage": {
+E              "covered": true,
+E              "tip": "2212d8ab7fa859c120ae6d10e3d62a560c6d2348",
+E              "recorded": "afe503aa077393406a8dcffba1cfb62300ffe5f9",
+E              "lines": 1,
+E              "reason": null,
+E              "recorded_kind": "ledger_commit"
+E             },
+E             "ran": true,
+E             "gate": {
+E              "command": "/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b393c/seldon-pytest-4sfu1sn2/basetemp/test_a_tip_recorded_again_merg0/ran.log 2",
+E              "interpreter": "/opt/anaconda3/bin/python",
+E              "outcome": "pass",
+E              "exit": 0,
+E              "seconds": 0.253,
+E              "started_at": "2026-12-26T21:39:19.759976Z",
+E              "ended_at": "2026-12-26T21:39:20.014314Z",
+E              "wall_seconds": 0.254,
+E              "asleep_s": 0.0,
+E              "tail": "",
+E              "limit": {
+E               "category": "proj|check|<path> <file.py> <file.log> 2",
+E               "n": 0,
+E               "look_s": 120.0,
+E               "stop_s": 120.0,
+E               "gap_stop_s": 600.0,
+E               "basis": "hand",
+E               "gap_basis": "dispatch.gate_record.stall_s",
+E               "hand_s": 120.0
+E              }
+E             },
+E             "ledger_commit": "2212d8ab7fa859c120ae6d10e3d62a560c6d2348"
+E            }
+E           }
+E          }
+E         },
+E         "discarded_ignored": []
+E        }
+E       }
+E      ]
+E     }
+E   assert 'afe503aa077393406a8dcffba1cfb62300ffe5f9' in {'45614faa6bebe7968b64650121acf45c1b951047', '573247a79e048879055be6a603bcc91cc3a5421c'}
+=========================== short test summary info ============================
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_a_tip_recorded_again_merges_on_the_line_main_holds
+1 failed, 12 deselected in 47.67s
+EXIT=1
