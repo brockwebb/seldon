@@ -2,6 +2,8 @@
 
 **Factory moved to seldon `13a4c86b` at 16:46Z, by its own trial. The book did not: its own main is red, with seldon old or new.**
 
+**The book moved on 2026-12-26 at 01:22Z, to `7e888c79`, once its main was green (SEL-308, the last section).** What stands above that section is as it was on 2026-12-25.
+
 | Project | Trial (UTC) | Tests | Outcome | Its release now |
 |---|---|---|---|---|
 | factory | 16:12 to 16:46 | 4,334 | pass | `13a4c86b`, the current one |
@@ -48,3 +50,32 @@ are stopped by their own `DISPATCH_STOP`, so none is tried: hazbrief-mcp (`eb7cc
 If one opened a second lane before it moved, it would get stuck the same way.
 
 arnold (`f2ded638`) and icsp_notebook (`002b8e68`) hold the repair. seldon and squiddy follow `current`.
+
+## The book's second trial, 2026-12-26 (SEL-308)
+
+**It passed, and the trial moved the link: `0c288196` to `7e888c79`, seldon's current release.** No link was moved by hand.
+
+| Project | Trial (UTC) | Waited first | Tests | Outcome | Its release now |
+|---|---|---|---|---|---|
+| critical-thinking-ai | 01:08 to 01:22 | 63 min | 1,294 | pass | `7e888c79`, the current one |
+
+- **CTAI-193 had repaired the three red tests.** The book's own whole run on main passed at 18:48Z on 2026-12-25 (1,302 tests).
+- **The command was the same:** `run.sh`, started at 00:04:53Z for the 00:00Z time. Its output is `book_trial_2.txt`.
+- **The 63 minutes were a queue.** One such run goes at a time on this machine. arnold's and factory's trials took the slot first.
+- **It tried a newer release than it started under.** `current` moved from `44a0a223` to `7e888c79` during the wait, and `trial_if_due` reads it when it starts.
+
+### Later passes (`passes_2.txt`)
+
+- **critical-thinking-ai, 01:25:29Z**, the first after the move. Its lease names the files of `7e888c79`. It printed no `main's run` line.
+- **critical-thinking-ai, 01:35:21Z**: the same release, and again no such line.
+- **No line is right here.** A pass prints one only when something is due or alive. Asked after the two passes, neither a whole run nor a trial was due.
+- Neither pass launched a task. Each stopped its launches because a sibling repository (seldon, then squiddy) was writing its own checkout.
+- **Now seen, and not seen on 2026-12-25: a pass that starts a trial with two lanes set.** Factory's passes of 22:03:33Z and 00:04:03Z each started
+  one (process 66176 is the second). So the book, now on the same code, can start its own.
+
+### Factory and arnold did not move at the 00:00Z time
+
+- **factory** stays on `13a4c86b`. One of its 4,539 tests failed under `44a0a223`, in `tests/test_factory_code_selection_coverage_map.py`: it allows 4
+  test files that list `docs/`, and there are 5. FAC-637, FAC-647 and FAC-649 each reported it and did not fix it.
+- **arnold** stays on `f2ded638`. `src/arnold-training-mcp/tests/test_set_duration.py` failed under `44a0a223`. The cause was not looked for.
+- Both hold SEL-294, so both try again by themselves at the next stated time.

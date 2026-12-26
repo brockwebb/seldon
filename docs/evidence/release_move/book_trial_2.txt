@@ -1,0 +1,10 @@
+=== 2026-12-26T00:04:53Z | /Users/brock/GitHub/critical-thinking-ai under 44a0a22380e6b7a527705af8032c6e095829aa43
+critical-thinking-ai: running 44a0a22380e6; due: {'slot': '2026-12-26T00:00:00Z', 'name': 'critical-thinking-ai', 'candidate': PosixPath('/Users/brock/.seldon/releases/44a0a22380e6b7a527705af8032c6e095829aa43'), 'pinned': PosixPath('/Users/brock/.seldon/releases/0c288196a1579304bc908c629a5c5db936a44183')}
+main's run: waiting for the machine's slot, held by /Users/brock/GitHub/red-green-button
+release trial: running the full gate on main a4e4eeac457d under seldon 7e888c7961ca; output logs/dispatch/release_trial.gate.log (AD-037-R34)
+release trial: critical-thinking-ai pass on seldon 7e888c7961ca (from 0c288196a157, slot 2026-12-26T00:00:00Z)
+trial record: {'slot_wait_s': 3809.526, 'slot': '2026-12-26T00:00:00Z', 'repository': 'critical-thinking-ai', 'candidate': '7e888c7961cae72613db542e0e9d0cee137f020f', 'from': '0c288196a1579304bc908c629a5c5db936a44183', 'commits': ['7e888c7961cae72613db542e0e9d0cee137f020f', '44a0a22380e6b7a527705af8032c6e095829aa43', 'b49efaa270a9cfbcbf8cb608be16d2b59c3ac112', 'd950b2b1a76a929d7eaa834fecc6099e1bf55c33', '9bb1a62bf881e2e13d59ed2bff602a6b16397c27', '13a4c86bb5e5c3f3530e7098bb961ad0657689f0', '15998613c4514ea6d3ad111fc474bb44fed67830', 'ab95935bb75d2f0e8263e2e20a31f2106f56a97b', '002b8e6844fb64878c6c7212f61c6de6c48585a8', 'cd4df854b2b6319a6888a09cfa80c96bd35600a9', '43c811640d9c12f0045ad52df5d25e713e81c22a', '6ba9de628d88f3966f3688749449baffb922eca3', 'f2ded6388e0337c1bb78e0479d10a8dd8981e532', '848f9622d3b91ed10050004d792ff4083bc49c79'], 'outcome': 'pass', 'step': 'gate', 'gate_outcome': 'pass', 'failed_files': [], 'exit_code': 0, 'tests_run': 1294, 'main': 'a4e4eeac457d1e17e9a0c7e0afc3847acf0a5a05', 'log_path': '/Users/brock/GitHub/critical-thinking-ai/logs/dispatch/release_trial.gate.log', 'last_line': None, 'seconds': 870.272}
+=== 2026-12-26T01:22:57Z | EXIT=0
+
+Its tests, from logs/dispatch/release_trial.gate.log in the book:
+1294 passed, 56 warnings in 803.50s (0:13:23)

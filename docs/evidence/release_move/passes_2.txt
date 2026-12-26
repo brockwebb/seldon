@@ -1,0 +1,21 @@
+The book's passes after its move of 2026-12-26T01:22:57Z (SEL-308). Log lines cut at 230 characters; sweep lines left out.
+
+=== 2026-12-26T01:25:29Z | seldon-dispatch fire
+record: record: release_trial, release_pinned - — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 4cd20844
+order: asked_for 802337b3, 340e9e8b; then 6 by when they were filed (AD-034 ADDENDUM 52)
+record: record: limits_tried, dispatch_refused d3d7e86d — 2 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 8b68d21a
+push: pushed 2 commit(s)
+refused: environment_in_flight: seldon: dispatcher:HexagonMBP.local:21283 holds it, task none, phase pass since 2026-12-26T01:26:06.310950Z; the holder is in its pass phase, in which it writes its primary checkout
+=== rc=0
+=== 2026-12-26T01:35:21Z | seldon-dispatch fire
+order: asked_for 802337b3, 340e9e8b; then 6 by when they were filed (AD-034 ADDENDUM 52)
+record: record: dispatch_refused d3d7e86d — 1 line(s) written by dispatcher; reconciled by the standing dispatcher (event_store, AD-038-R1) -> 073a7453
+push: pushed 1 commit(s)
+refused: environment_in_flight: squiddy: dispatcher:HexagonMBP.local:66408 holds it, task 677c1b9a, phase merge since 2026-12-26T01:34:46.587997Z; the holder is in its merge phase, in which it writes its primary checkout
+=== rc=0
+
+The leases the two passes held (.seldon/dispatch.lock), which name the release's files:
+{ "holder": "dispatcher:HexagonMBP.local:19776", "pid": 19776, "acquired_at": "2026-12-26T01:25:33.957364Z", "heartbeat_at": "2026-12-26T01:25:33.957364Z", "task": null, "phase": "pass", "phase_since": "2026-12-26T01:25:33.957364Z", "store_code": {  "digest": "4d97db4aefe7421a",  "files": [   "/Users/brock/.seldon/releases/7e888c7961cae72613db542e0e9d0cee137f020f/seldon/core/events.py",   "/Users/brock/.seldon/releases/7e888c7961cae72613db542e0e9d0cee137f020f/seldon/core/kept_events.py"  ] }}
+{ "holder": "dispatcher:HexagonMBP.local:44928", "pid": 44928, "acquired_at": "2026-12-26T01:35:24.582345Z", "heartbeat_at": "2026-12-26T01:35:24.582345Z", "task": null, "phase": "pass", "phase_since": "2026-12-26T01:35:24.582345Z", "store_code": {  "digest": "4d97db4aefe7421a",  "files": [   "/Users/brock/.seldon/releases/7e888c7961cae72613db542e0e9d0cee137f020f/seldon/core/events.py",   "/Users/brock/.seldon/releases/7e888c7961cae72613db542e0e9d0cee137f020f/seldon/core/kept_events.py"  ] }}
+
+What was due after them, asked read-only on 7e888c79's own code (GATE.due with idle false and true, release_trial_due): None, None, None
