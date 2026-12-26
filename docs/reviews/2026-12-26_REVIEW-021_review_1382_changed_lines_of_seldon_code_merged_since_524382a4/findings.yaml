@@ -85,9 +85,9 @@ findings:
   sources:
   - L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
-  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived
+  test: tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red
 - id: F-07
   severity: minor
   verdict: CONFIRMED
@@ -98,9 +98,9 @@ findings:
   sources:
   - L2-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
-  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary
+  test: tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary
 - id: F-08
   severity: minor
   verdict: CONFIRMED
@@ -110,9 +110,9 @@ findings:
   sources:
   - L2-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
-  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean
+  test: tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean
 - id: F-09
   severity: note
   verdict: CONFIRMED

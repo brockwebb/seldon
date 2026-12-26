@@ -1,0 +1,140 @@
+.FFFFFFFFF.FFF.FFFFFFF.FF                                                [100%]
+=================================== FAILURES ===================================
+E   AssertionError: === 2026-12-26T12:31:31.585032Z | gate scoped | red_alone: a test
+      === 2026-12-26T12:31:31.585032Z | gate run | 20261226T123131Z-cd8c0f87
+      --- tests: /opt/anaconda3/bin/python -m pytest tests/test_live.py -q -p no:cacheprovider -k 'not live'
+      
+      1 deselected in 1.18s
+      
+      EXIT=5
+      
+    assert (False)
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:64: AssertionError: === 2026-12-26T12:31:31.585032Z | gate scoped | red_alone: a test
+E   AssertionError: === 2026-12-26T12:31:34.398966Z | gate scoped | red_alone: a test
+      === 2026-12-26T12:31:34.398966Z | gate run | 20261226T123134Z-b872685f
+      --- tests: /opt/anaconda3/bin/python -m pytest tests/test_live.py -q -p no:cacheprovider -o addopts='-m "not live"'
+      
+      1 deselected in 1.10s
+      
+      EXIT=5
+      
+    assert (False)
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:64: AssertionError: === 2026-12-26T12:31:34.398966Z | gate scoped | red_alone: a test
+E   AssertionError: assert (not True)
+     +  where True = exists()
+     +    where exists = (PosixPath('/Users/brock/.seldon/tmp/SEL-318-e7305de1/seldon-pytest-h0pahlh_/basetemp/test_a_raise_after_the_file_is0/proj') / 'cc_tasks/sel307_child.md').exists
+     +      where PosixPath('/Users/brock/.seldon/tmp/SEL-318-e7305de1/seldon-pytest-h0pahlh_/basetemp/test_a_raise_after_the_file_is0/proj') = <tests.test_a_kept_sessions_registered_task_reaches_main_with_its_file.Kept object at 0x17ba02ab0>.p
+     +      and   'cc_tasks/sel307_child.md' = KEPT.CHILD
+----------------------------- Captured stdout call -----------------------------
+reconcile: 1 event line(s) of kept .claude/worktrees/kept union-merged into seldon_events.jsonl (stop_gate_unpassed; task blocked)
+----------------------------- Captured stderr call -----------------------------
+reconcile: the tasks registered on kept worktree-kept were NOT looked at: planted: no space left on device; `seldon dispatch reconcile-kept b58b1b30` retries
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:132: AssertionError: assert (not True)
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+E   AssertionError: assert 'error' not in {'branch': 'worktree-kept', 'error': 'OSError: planted: no space left on device', 'outcome': 'stop_gate_unpassed', 'task_id': '2cacb5a1-37de-40f4-9dd9-d78be7940152', ...}
+----------------------------- Captured stdout call -----------------------------
+reconcile: 0 event line(s) of kept .claude/worktrees/kept discarded to docs/evidence/sel307_parent/discarded_events.jsonl (task withdrawn); 3 carried, 0 compensation(s), 0 Issue(s) closed, 0 unreconciled
+----------------------------- Captured stderr call -----------------------------
+evidence: docs/evidence/sel307_parent/discarded_events.jsonl NOT committed: fatal: pathspec 'docs/evidence/sel307_parent/discarded_events.jsonl' did not match any files
+reconcile: the tasks registered on kept worktree-kept were NOT looked at: planted: no space left on device; `seldon dispatch reconcile-kept 2cacb5a1` retries
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:166: AssertionError: assert 'error' not in {'branch': 'worktree-kept', 'error': 'OSError: planted: no space left on device', 'outcome': 'stop_gate_unpassed', 'task_id': '2cacb5a1-37de-40f4-9dd9-d78be7940152', ...}
+E   AssertionError: assert not True
+     +  where True = exists()
+     +    where exists = (PosixPath('/Users/brock/.seldon/tmp/SEL-318-e7305de1/seldon-pytest-h0pahlh_/basetemp/test_f07_a_commit_that_raises_0/proj') / 'cc_tasks/sel307_child.md').exists
+     +      where PosixPath('/Users/brock/.seldon/tmp/SEL-318-e7305de1/seldon-pytest-h0pahlh_/basetemp/test_f07_a_commit_that_raises_0/proj') = <tests.test_a_kept_sessions_registered_task_reaches_main_with_its_file.Kept object at 0x124869460>.p
+     +      and   'cc_tasks/sel307_child.md' = KEPT.CHILD
+----------------------------- Captured stdout call -----------------------------
+reconcile: 1 event line(s) of kept .claude/worktrees/kept union-merged into seldon_events.jsonl (stop_gate_unpassed; task blocked)
+----------------------------- Captured stderr call -----------------------------
+reconcile: the tasks registered on kept worktree-kept were NOT looked at: planted: no space left on device; `seldon dispatch reconcile-kept 258c5e63` retries
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:113: AssertionError: assert not True
+E   AssertionError: === 2026-12-26T12:31:54.887595Z | gate scoped | red_alone: a test
+      === 2026-12-26T12:31:54.887595Z | gate run | 20261226T123154Z-9e807d14
+      --- tests: /opt/anaconda3/bin/python -m pytest tests/test_live.py -q -p no:cacheprovider -qm 'not live'
+      
+      
+      EXIT=5
+      
+    assert (False)
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:64: AssertionError: === 2026-12-26T12:31:54.887595Z | gate scoped | red_alone: a test
+E   AssertionError: assert 'new\n' == 'old\n'
+      
+      - old
+      + new
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:207: AssertionError: assert 'new\n' == 'old\n'
+E   AssertionError: === 2026-12-26T12:31:59.017209Z | gate scoped | red_alone: a test
+      === 2026-12-26T12:31:59.017209Z | gate run | 20261226T123159Z-bf6456f1
+      --- tests: /opt/anaconda3/bin/python -m pytest tests/test_live.py -q -p no:cacheprovider -m 'not live'
+      
+      1 deselected in 1.23s
+      
+      EXIT=5
+      
+    assert (False)
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:64: AssertionError: === 2026-12-26T12:31:59.017209Z | gate scoped | red_alone: a test
+E   AssertionError: assert 'new\n' == None
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:207: AssertionError: assert 'new\n' == None
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+E   AssertionError: assert 'new\n' == 'old\n'
+      
+      - old
+      + new
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:207: AssertionError: assert 'new\n' == 'old\n'
+E   AssertionError: assert 'new\n' == 'old\n'
+      
+      - old
+      + new
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:191: AssertionError: assert 'new\n' == 'old\n'
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+E   AssertionError: === 2026-12-26T12:32:10.196209Z | gate scoped | red_alone: a test
+      === 2026-12-26T12:32:10.196209Z | gate run | 20261226T123210Z-fb6d4521
+      --- tests: /opt/anaconda3/bin/python -m pytest tests/test_live.py -q -p no:cacheprovider -k'not live'
+      
+      1 deselected in 1.60s
+      
+      EXIT=5
+      
+    assert (False)
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:64: AssertionError: === 2026-12-26T12:32:10.196209Z | gate scoped | red_alone: a test
+E   AssertionError: assert 'new\n' == None
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:207: AssertionError: assert 'new\n' == None
+E   AssertionError: assert 'error' not in {'branch': 'worktree-kept', 'error': 'OSError: planted: no space left on device', 'outcome': 'stop_gate_unpassed', 'task_id': 'a656d261-e805-42ed-80e9-0618654c5dcd', ...}
+----------------------------- Captured stdout call -----------------------------
+reconcile: 3 event line(s) of kept .claude/worktrees/kept union-merged into seldon_events.jsonl (stop_gate_unpassed; task blocked)
+----------------------------- Captured stderr call -----------------------------
+reconcile: the tasks registered on kept worktree-kept were NOT looked at: planted: no space left on device; `seldon dispatch reconcile-kept a656d261` retries
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:166: AssertionError: assert 'error' not in {'branch': 'worktree-kept', 'error': 'OSError: planted: no space left on device', 'outcome': 'stop_gate_unpassed', 'task_id': 'a656d261-e805-42ed-80e9-0618654c5dcd', ...}
+E   assert False
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:70: assert False
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+E   AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+/Users/brock/GitHub/seldon/.claude/worktrees/expressive-jumping-flame/tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py:99: AttributeError: module 'seldon.core.gate_plan' has no attribute 'can_deselect'
+=========================== short test summary info ============================
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red[-k 'not live']
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red[-o addopts='-m "not live"']
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_raise_after_the_file_is_staged_leaves_the_index_clean
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[python -m pytest tests-False]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_later_task_that_raises_keeps_what_was_done_before_it_on_record[withdrawn]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red[-qm 'not live']
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_table_whose_commit_raises_leaves_the_primary_clean[False-replaced]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red[-m 'not live']
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_table_whose_commit_raises_leaves_the_primary_clean[True-new]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[python -m pytest tests -xk slow-True]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_table_whose_commit_raises_leaves_the_primary_clean[True-replaced]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[python -m pytest -m slow tests-True]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[python -m pytest tests --maxfail=2 --markers-False]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_f06_a_gate_whose_chosen_file_is_all_deselected_is_not_red[-k'not live']
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_table_whose_commit_raises_leaves_the_primary_clean[False-new]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_a_later_task_that_raises_keeps_what_was_done_before_it_on_record[blocked]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_the_command_adoption_writes_is_read_as_the_derived_one
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[python -m pytest tests -p no:mark -n 4 -rfE-False]
+FAILED tests/test_sel318_a_failed_commit_leaves_the_primary_clean.py::test_which_commands_can_deselect[PYTEST_ADDOPTS='-q -m slow' pytest tests-True]
+21 failed, 4 passed in 67.36s (0:01:07)

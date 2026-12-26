@@ -4264,7 +4264,8 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
     The task file and the addenda of its stem are committed on main byte for byte as the branch holds them, one commit
     per task, through main's hooks. When the parent is withdrawn, superseded or rejected, a task its own session
     registered and whose file main lacks is withdrawn instead. What cannot be brought is named with its reason, and
-    what this wrote for it is removed again, so the primary is never left dirty.
+    what this wrote for it is removed again, so the primary is never left dirty. A task whose step raises is named so too
+    (`step_raised`), and the others are still tried: the one record always says what was done (SEL-318).
 
     Run after `reconcile_kept_events`, under the same pass lease, in both store placements: under `common_dir` the
     registration is on main's store from the start and only its file is behind. Idempotent, and independent of whether
@@ -4282,40 +4283,43 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
     landed, withdrawn, not_landed = [], [], []
     for row in rows:
         tid, rel = row["task_id"], row["source_file"]
-        state = S._state_of(driver, database, tid)
-        if state not in KE.OPEN_TASK_STATES:
-            continue
         said = {"task_id": tid, "path": rel}
-        unwanted = parent_state in KE.DISCARD_STATES and row["own"]
-        if unwanted and row["on_main"] and not row["why"]:
-            # REVIEW-021 F-02: somebody took the task up, and the addendum main lacks is the unwanted session's.
-            click.echo(f"reconcile: task {tid[:8]}, registered on kept {branch}, is left open: main holds {rel}, and "
-                       f"{', '.join(row['paths'] + row['differ'])} was not brought")
-            continue
-        if unwanted and not row["on_main"]:
-            why = (f"registered by the dispatched session of {parent} ({task_id[:8]}), which is {parent_state}; its file "
-                   f"{rel} is not on main and was not brought there from the kept branch {branch}. File it again if it "
-                   f"is still wanted (SEL-307, AD-038-R25).")
-            transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
-                            artifact_id=tid, current_state=state, new_state="withdrawn", actor=RECONCILE_ACTOR,
-                            session_id=session_id, terminal_reason=why, compare=True)
-            withdrawn.append(said)
-            continue
-        if row["why"]:
-            not_landed.append({**said, "why": row["why"], "stderr": None})
-            continue
-        not_landed += [{"task_id": tid, "path": x, "why": KE.OTHER_BYTES, "stderr": None} for x in row["differ"]]
-        if row["paths"] and D.current_branch(project_dir) != configured:
-            not_landed.append({**said, "why": KE.WRONG_BRANCH, "stderr": None})
-        elif row["paths"]:
-            done = _bring_to_main(project_dir, branch, row["paths"],
-                                  f"register: {rel} — task {tid[:8]} brought to main from the kept branch {branch}\n\n"
-                                  f"The session of {parent} ({task_id[:8]}) registered it there and was not merged "
-                                  f"({outcome}); its registration is on main's store (SEL-307, AD-038-R25).")
-            if done["committed"]:
-                landed.append({"task_id": tid, "paths": row["paths"], "commit": done["commit"]})
-            else:
-                not_landed.append({**said, "why": KE.COMMIT_REFUSED, "stderr": done["stderr"]})
+        try:
+            state = S._state_of(driver, database, tid)
+            if state not in KE.OPEN_TASK_STATES:
+                continue
+            unwanted = parent_state in KE.DISCARD_STATES and row["own"]
+            if unwanted and row["on_main"] and not row["why"]:
+                # REVIEW-021 F-02: somebody took the task up, and the addendum main lacks is the unwanted session's.
+                click.echo(f"reconcile: task {tid[:8]}, registered on kept {branch}, is left open: main holds {rel}, and "
+                           f"{', '.join(row['paths'] + row['differ'])} was not brought")
+                continue
+            if unwanted and not row["on_main"]:
+                why = (f"registered by the dispatched session of {parent} ({task_id[:8]}), which is {parent_state}; its file "
+                       f"{rel} is not on main and was not brought there from the kept branch {branch}. File it again if it "
+                       f"is still wanted (SEL-307, AD-038-R25).")
+                transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                                artifact_id=tid, current_state=state, new_state="withdrawn", actor=RECONCILE_ACTOR,
+                                session_id=session_id, terminal_reason=why, compare=True)
+                withdrawn.append(said)
+                continue
+            if row["why"]:
+                not_landed.append({**said, "why": row["why"], "stderr": None})
+                continue
+            not_landed += [{"task_id": tid, "path": x, "why": KE.OTHER_BYTES, "stderr": None} for x in row["differ"]]
+            if row["paths"] and D.current_branch(project_dir) != configured:
+                not_landed.append({**said, "why": KE.WRONG_BRANCH, "stderr": None})
+            elif row["paths"]:
+                done = _bring_to_main(project_dir, branch, row["paths"],
+                                      f"register: {rel} — task {tid[:8]} brought to main from the kept branch {branch}\n\n"
+                                      f"The session of {parent} ({task_id[:8]}) registered it there and was not merged "
+                                      f"({outcome}); its registration is on main's store (SEL-307, AD-038-R25).")
+                if done["committed"]:
+                    landed.append({"task_id": tid, "paths": row["paths"], "commit": done["commit"]})
+                else:
+                    not_landed.append({**said, "why": KE.COMMIT_REFUSED, "stderr": done["stderr"]})
+        except Exception as exc:                                    # noqa: BLE001 - on the record, by task (SEL-318)
+            not_landed.append({**said, "why": KE.STEP_RAISED, "stderr": f"{type(exc).__name__}: {str(exc)[:300]}"})
     if not (landed or withdrawn or not_landed):
         return None
     record = {"task_id": task_id, "worktree": finish.get("worktree"), "branch": branch, "outcome": outcome,
@@ -4334,19 +4338,23 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
 
 
 def _bring_to_main(project_dir: Path, branch: str, paths: list, message: str) -> dict:
-    """Write `paths` as `branch` holds them and commit them alone (`commit_paths_on_main`). A refused commit removes the
-    files this call created: an untracked task file is dirt that stops the whole queue."""
-    created = []
-    for rel in paths:
-        path = project_dir / rel
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(WT.show(project_dir, branch, rel))
-            created.append(path)
-    done = commit_paths_on_main(project_dir, paths, message)
-    if not done["committed"]:
-        for path in created:
-            path.unlink()
+    """Write `paths` as `branch` holds them and commit them alone (`commit_paths_on_main`). A commit refused, or
+    one that raises, removes the files this call created: an untracked task file is dirt that stops the whole queue."""
+    created = {}
+    try:
+        for rel in paths:
+            path = project_dir / rel
+            if not path.exists():
+                created[rel] = None
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(WT.show(project_dir, branch, rel))
+        done = commit_paths_on_main(project_dir, paths, message)
+    except Exception:
+        if created:
+            WT.put_back(project_dir, created)
+        raise
+    if created and not done["committed"]:
+        WT.put_back(project_dir, created)
     return done
 
 

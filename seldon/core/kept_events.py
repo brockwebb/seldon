@@ -369,6 +369,8 @@ NOT_ON_BRANCH = "not_on_the_branch"
 OTHER_BYTES = "main_holds_other_bytes"
 WRONG_BRANCH = "main_is_not_checked_out"
 COMMIT_REFUSED = "commit_refused"
+#: SEL-318: the step raised for this task; the exception is in `stderr`.
+STEP_RAISED = "step_raised"
 
 
 def files_added(project_dir: Path, branch: str) -> set:

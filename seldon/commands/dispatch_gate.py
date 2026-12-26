@@ -296,23 +296,25 @@ def record_reach(project_dir: Path, wt: Path, gcfg: dict, main_sha: str, *, phas
 def commit_table(project_dir: Path, table: str, built: Path, main_sha: str, message: str) -> dict:
     """The built reach table committed on the primary, alone: `{committed, table_commit}`, and `reason` when it was not.
     Only over the table the run started from (SEL-294: `table_moved` otherwise). The primary is left as it was on any
-    failure: an uncommitted table is c7 dirt that would hold every launch."""
+    failure, a commit that raises too: an uncommitted table is c7 dirt that would hold every launch (`WT.put_back`)."""
     out = {"committed": False, "table_commit": None}
     dest = Path(project_dir) / table
-    if (dest.read_bytes() if dest.is_file() else None) != WT.show(project_dir, main_sha, table):
+    now = dest.read_bytes() if dest.is_file() else None
+    if now != WT.show(project_dir, main_sha, table):
         return {**out, "reason": f"table_moved: {table} on the primary is not main's at {main_sha[:12]}; the new one was "
                                  f"not committed"}
     if not Path(built).is_file():
         return {**out, "reason": f"table_gone: {built} is not there any more"}
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(built, dest)
-    done = D.commit_paths(project_dir, [table], message)
+    try:
+        shutil.copyfile(built, dest)
+        done = D.commit_paths(project_dir, [table], message)
+    except Exception:
+        WT.put_back(project_dir, {table: now})
+        raise
     if done.get("committed"):
         return {"committed": True, "table_commit": WT.rev(project_dir, "HEAD")}
-    if WT.git(project_dir, "ls-files", "--error-unmatch", "--", table).returncode == 0:
-        WT.git(project_dir, "checkout", "--", table)
-    else:
-        dest.unlink(missing_ok=True)
+    WT.put_back(project_dir, {table: now})
     return {**out, "reason": f"commit: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"}
 
 
@@ -430,23 +432,17 @@ def commit_ledger_lines(project_dir: Path, ledger: str, main_sha: str, lines: st
         had = WT.git(project_dir, "log", "--reverse", "--format=%H", f"-S{lines}", f"{main_sha}..HEAD", "--", ledger)
         return {"committed": True, "ledger_commit": (had.stdout.split() or [None])[0]}
     dest.parent.mkdir(parents=True, exist_ok=True)
-
-    def put_back():
-        # The primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
-        if now is not None:
-            dest.write_bytes(now)
-        else:
-            dest.unlink(missing_ok=True)
+    # On any failure the primary is left as it was: an uncommitted ledger is c7 dirt that would hold every launch.
     try:
         dest.write_bytes(with_lines)
         done = D.commit_paths(project_dir, [ledger], RECORD_COMMIT_SUBJECT.format(
             outcome=outcome, commit=main_sha[:12], ledger=ledger))
     except Exception:
-        put_back()
+        WT.put_back(project_dir, {ledger: now})
         raise
     if done.get("committed"):
         return {"committed": True, "ledger_commit": WT.rev(project_dir, "HEAD")}
-    put_back()
+    WT.put_back(project_dir, {ledger: now})
     return {"reason": f"{COMMIT_REFUSED}: {done.get('reason')}: {str(done.get('stderr') or '')[:300]}"}
 
 

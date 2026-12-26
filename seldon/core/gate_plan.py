@@ -192,6 +192,35 @@ def derive_test_command(gate_command: str | None) -> tuple:
     return head + tail, posixpath.normpath(root), None
 
 
+def can_deselect(command: str | None) -> bool:
+    """SEL-318 (REVIEW-021 F-06): whether the pytest call of `command` carries `-m` or `-k`, given to pytest itself, in a
+    cluster (`-qm slow`, `-k'x'`), or inside `PYTEST_ADDOPTS` or `-o addopts=`. Only words after `pytest` are its
+    options, so `python -m pytest` is not caught. What cannot be read as words is False: its exit 5 stays red."""
+    def selects(options: list) -> bool:
+        for w in options:
+            for c in (w[1:] if re.match(r"^-[A-Za-z]", w) else ""):
+                if c in "mk":
+                    return True
+                if c in _PYTEST_VALUE_SHORTS:
+                    break                       # the rest of the word is this option's value
+        return False
+    try:
+        words = shlex.split(command or "")
+        added = [x for w in words for m in [re.match(r"^(?:PYTEST_ADDOPTS|(?:-o)?addopts)=(.*)$", w, re.S)] if m
+                 for x in shlex.split(m[1])]
+    except ValueError:
+        return False
+    at = [i for i, w in enumerate(words) if posixpath.basename(w) == "pytest"]
+    return bool(at) and (selects(words[at[0] + 1:]) or selects(added))
+
+
+def _none_collected_passes(gcfg: dict, gate_command: str | None) -> bool:
+    """Whether pytest's exit 5 (no test collected) of a plan's chosen files is nothing to run and not a red. SEL-318: it
+    is when the test command is the one derived from a gate command that carries `-m` or `-k`. The whole suite would have
+    left the same tests out, and no other exit is read so. A command the project wrote itself is its own statement."""
+    return can_deselect(gate_command) and derive_test_command(gate_command)[0] == gcfg.get("test_command")
+
+
 def load_gate_config(block, gate_command: str | None, record_full: bool = False) -> dict:
     """`dispatch.gate`, validated, with every default filled in (`gate_defaults.yaml`). Absent is the defaults: no
     slices, the budget, and a test command derived from `gate_command` where it can be (SEL-293, AD-034-R37 as amended).
@@ -1678,7 +1707,8 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     """Run a plan's steps in `tree`, appending their output to `log_path`. Every step runs, in order, until one fails
     or the shared deadline passes: `{ok, outcome, exit_code, timed_out, seconds, steps, tests_run, failed_files,
     tail, log_path}`. A scoped plan with nothing to run passes at once (R34's `declared_none`). pytest's exit 5 (no
-    test collected) passes a marker step: the marker selected nothing, which is what the slice said.
+    test collected) passes a marker step: the marker selected nothing, which is what the slice said. It passes the chosen
+    files' step too where `_none_collected_passes` says so (SEL-318), and that step then says `none_collected`.
 
     SEL-094: each run has a run id, written as its second header line (`=== <time> | gate run |
     <id>`); `log_offset` is where the run's first header starts, its boundary in a log several runs share. Every pytest
@@ -1705,7 +1735,8 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     try:
         shutil.copyfile(RECORDER_SOURCE, plugdir / f"{RECORDER_MODULE}.py")
         env = _recorder_env(env, plugdir, prefix, seed)
-        code, timed_out = _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done)
+        code, timed_out = _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done,
+                                     none_collected_passes=_none_collected_passes(gcfg, gate_command))
     finally:
         try:
             shutil.rmtree(plugdir)
@@ -1729,7 +1760,8 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
             "log_offset": offset, "per_test": per_test, "randomly_seed": seed_record(per_test, seed), **load}
 
 
-def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done) -> tuple:
+def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done, *,
+               none_collected_passes: bool = False) -> tuple:
     """The steps, in order, until one fails or the deadline passes, appended to the log: `(exit code, timed_out)`.
     Each finished step is appended to `done`."""
     code, timed_out = 0, False
@@ -1753,9 +1785,11 @@ def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_comm
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
                 code, timed_out = proc.wait(), True
-            if kind == "markers" and code == 5:
+            nothing = kind == "tests" and code == 5 and none_collected_passes and not timed_out
+            if nothing or (kind == "markers" and code == 5):
                 code = 0
-            done.append({"kind": kind, "command": cmd, "exit": code, "seconds": round(time.monotonic() - t0, 3)})
+            done.append({"kind": kind, "command": cmd, "exit": code, "seconds": round(time.monotonic() - t0, 3),
+                         **({"none_collected": True} if nothing else {})})
             if code != 0 or timed_out:
                 break
         fh.write(f"\nEXIT={code}\n")

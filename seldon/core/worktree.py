@@ -381,6 +381,26 @@ def show(repo: Path, rev_: str, path: str) -> bytes | None:
     return r.stdout if r.returncode == 0 else None
 
 
+def put_back(repo: Path, before: dict) -> None:
+    """Leave each path of `before` (`{path: its bytes, or None for no file}`) as it was before a commit that failed.
+
+    SEL-318 (REVIEW-021 F-01, F-07, F-08): the bytes go back first and by hand, never by `git checkout`, which needs the
+    index whose hold may be why the commit failed. Then what the commit staged is unstaged, tried once. A commit
+    can also land and then raise (a hook printed bytes that are not UTF-8): what HEAD now holds is written instead, for
+    the old bytes would be a change of their own."""
+    for rel, data in before.items():
+        path = Path(repo) / rel
+        if data is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_bytes(data)
+    git(repo, "reset", "-q", "--", *before)
+    for rel, data in before.items():
+        landed = show(repo, "HEAD", rel)
+        if landed not in (None, data):
+            (Path(repo) / rel).write_bytes(landed)
+
+
 # Decision 4's post-merge check is a rule over a file's bytes, so it lives in the merge stage's rule module
 # (SEL-195, AD-041-R2). This name is kept for its callers.
 check_union_text = MR.check_union_text
