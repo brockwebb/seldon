@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R44
+date: '2026-12-26'
+decided_by: cc:d0b9e236
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_36_a_folder_of_shared_secrets_is_refused_in_every_project.md#AD-038-R44-SEL-320
+reason: factory filing 68103a00; docs/evidence/shared_secrets_folder/replay.md (71 calls in five days would have been refused for ~/.secrets, 13 of them reading or listing it)
+amendment:
+  clause: which folders are refused with nothing configured
+  text: 'SEL-320 (AD-038 ADDENDUM 36, Amendment 36.1): The session guard refuses the folders seldon lists in `seldon/core/guard_defaults.yaml` to every dispatched session, in every project, with nothing written in the project''s `seldon.yaml`. They are `~/.secrets` and `~/.config/factory`. A project''s own `dispatch.guard.deny_paths` and `dispatch.hive.secrets_dir` add to that list; no key shortens it. A default file that cannot be read or names no folder is refused when the configuration loads. The refusal says whether seldon''s list or the project''s named the folder, and gives the ways to write about it and to search for its name. The guard stays what R44 says it is, a stop to a session''s ordinary reach and not a wall: a program a session runs can still read the files.'
+written_by: seldon decision 0.1.0
+provisional_id: 32047c6b78bf92a9f333ce187ea2273cd83ed4f0ebc4286eb297490b1ad2d2eb

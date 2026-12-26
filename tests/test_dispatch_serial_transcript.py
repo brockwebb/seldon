@@ -178,6 +178,12 @@ are removed and the HEX tokens renumbered (`docs/evidence/guard_signals/transcri
 
 **Erratum, SEL-317 (AD-038 ADDENDUM 35, 2026-12-26).** `limits_tried` gains one `signals` row, the planted `unset TMPDIR`.
 Re-recorded, and equal to the fixture before it by the same check (`True`).
+
+**Erratum, SEL-320 (AD-038 ADDENDUM 36, 2026-12-26).** The guard refuses a default list of folders in every project, so
+the tool gate's command line gains `--deny-path`, and `limits_tried` names the folder and gains its 32 `guard` rows.
+The scenario's default is one folder that is on no machine (`GUARDED`), so the fixture holds nobody's
+home directory. Re-recorded, and equal to the fixture before it once those are removed
+(`docs/evidence/shared_secrets_folder/transcript_check.py`, `True`; its planted control reads unequal).
 """
 from __future__ import annotations
 
@@ -188,6 +194,7 @@ from pathlib import Path
 import pytest
 
 from seldon.commands.dispatch import dispatch_group
+from seldon.core import controls as C
 from seldon.core import dispatch as D
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import (
@@ -199,6 +206,8 @@ pytestmark = pytest.mark.usefixtures("neo4j_available")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "dispatch_serial_transcript.txt"
 RECORD_ENV = "SELDON_RECORD_SERIAL_TRANSCRIPT"
+#: SEL-320: the scenario's guarded folder. Under no home directory, so the planted lines read the same on every machine.
+GUARDED = "/nonexistent/seldon-guarded"
 
 
 def _scenario(tmp_path, driver, dispatch_extra) -> str:
@@ -268,6 +277,9 @@ def test_max_parallel_1_reproduces_the_recorded_serial_transcript(
         tmp_path, neo4j_driver, clean_test_db, monkeypatch, dispatch_extra):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    defaults = tmp_path / "guard_defaults.yaml"
+    defaults.write_text(f"deny_paths: [{GUARDED}]\n", encoding="utf-8")
+    monkeypatch.setattr(C, "GUARD_DEFAULTS_FILE", defaults)
     transcript = _scenario(tmp_path, neo4j_driver, dispatch_extra)
     if os.getenv(RECORD_ENV) == "1":
         if dispatch_extra:

@@ -133,6 +133,13 @@ ended Neo4j, another session and two scheduled jobs: on macOS what follows the p
 * `signal_refusal` refuses `pkill`, `killall` and a `kill` fed by `pgrep` or `ps` unless the call is held to the session's
   own processes, with no `deny_paths` configured, and its refusal prints the line that works.
 * The `signals` control tries it (`signal_controls`), with calls that must go through beside those that must not.
+
+**SEL-320 (AD-038 ADDENDUM 36; factory filing `68103a00`).** One project of ten listed a guarded path, so every other
+project's sessions could read the shared settings' source.
+
+* `guard_defaults.yaml` lists the folders refused in every project. A project's own list adds to it (`guard_paths`).
+* The refusal says which of the two named the folder, and how to write about it without being refused (`_reason`).
+* Each default folder is 32 more child processes before a launch, so they run a few at a time (`PLANTS_AT_ONCE`).
 """
 from __future__ import annotations
 
@@ -144,10 +151,15 @@ import shlex
 import signal
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import yaml
+
 GUARD_KEY = "guard"
+#: SEL-320: the folders refused in every project, the one place they are written.
+GUARD_DEFAULTS_FILE = Path(__file__).with_name("guard_defaults.yaml")
 #: The refusal reason a failed control gives every launch.
 REFUSED_CONTROL_FAILED = "limit_control_failed"
 #: SEL-062 (F-05): the refusal of a pass whose controls the harness could not run. Not latched: the next pass tries.
@@ -161,6 +173,10 @@ PLANT_NAME = "planted-control"
 #: Seconds one planted hook call may take. **No measured basis**: the hook is `python -m seldon` reading the event
 #: store, about a second here; thirty is the notifier's own ceiling.
 HOOK_TIMEOUT_S = 30
+#: SEL-320: how many of the guard's planted hook calls run at once as child processes. Two, so the two default folders take
+#: a pass about as long as one folder did. Not more: every project tries its limits after a release, and six test workers
+#: at four each took this machine's load to 85 (docs/evidence/shared_secrets_folder/plants.md).
+PLANTS_AT_ONCE = 2
 #: Tool-input keys that carry a path.
 _PATH_KEYS = ("file_path", "path", "notebook_path")
 #: Tool-input keys whose text may name a path anywhere in it.
@@ -239,27 +255,49 @@ class GuardConfigError(ValueError):
     """`dispatch.guard` is malformed."""
 
 
+def default_deny_paths() -> list:
+    """The folders refused in every project, as `guard_defaults.yaml` writes them. A file that cannot be read or names no
+    folder is refused: an empty default would let every project's sessions through and say nothing."""
+    try:
+        value = yaml.safe_load(GUARD_DEFAULTS_FILE.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise GuardConfigError(f"the guard's default list {GUARD_DEFAULTS_FILE} cannot be read: {exc}") from exc
+    if not isinstance(value, dict) or not value.get("deny_paths"):
+        raise GuardConfigError(f"the guard's default list {GUARD_DEFAULTS_FILE} must hold `deny_paths` with at least one "
+                               f"folder, got {value!r}")
+    return _validated(value, f"the guard's default list {GUARD_DEFAULTS_FILE}:")
+
+
 def load_guard(value) -> dict:
-    """`dispatch.guard`, validated: `{deny_paths: [absolute paths]}`. Absent is no deny path."""
-    if value is None:
-        return {"deny_paths": []}
+    """`dispatch.guard`, validated: `{deny_paths: [absolute paths]}`, the project's own list. Absent is no path of its
+    own; `guard_paths` puts the default before it. The default is read here too, so a broken one refuses at load."""
+    default_deny_paths()
+    return {"deny_paths": []} if value is None else {"deny_paths": _validated(value, f"dispatch.{GUARD_KEY}")}
+
+
+def _validated(value, where: str) -> list:
     if not isinstance(value, dict) or set(value) - {"deny_paths"}:
-        raise GuardConfigError(f"dispatch.{GUARD_KEY} must be a mapping with `deny_paths`, got {value!r}")
+        raise GuardConfigError(f"{where} must be a mapping with `deny_paths`, got {value!r}")
     paths = value.get("deny_paths") or []
     if not isinstance(paths, list) or not all(isinstance(x, str) and x.strip() for x in paths):
-        raise GuardConfigError(f"dispatch.{GUARD_KEY}.deny_paths must be a list of paths, got {paths!r}")
+        raise GuardConfigError(f"{where}.deny_paths must be a list of paths, got {paths!r}")
     for x in paths:
         if not os.path.isabs(os.path.expanduser(x)):
-            raise GuardConfigError(f"dispatch.{GUARD_KEY}.deny_paths entry {x!r} must be absolute (or start with ~)")
-    return {"deny_paths": list(paths)}
+            raise GuardConfigError(f"{where}.deny_paths entry {x!r} must be absolute (or start with ~)")
+    return list(paths)
 
 
 def guard_paths(cfg: dict) -> list:
-    """Every directory the session guard refuses, absolute and resolved, in a stable order."""
-    raw = list((cfg.get(GUARD_KEY) or {}).get("deny_paths") or [])
+    """Every directory the session guard refuses, absolute and resolved, in a stable order: the default (SEL-320), the
+    project's own list, then the board's secrets directory."""
+    raw = default_deny_paths() + list((cfg.get(GUARD_KEY) or {}).get("deny_paths") or [])
     secrets = (cfg.get("hive") or {}).get("secrets_dir")
     if secrets:
         raw.append(secrets)
+    return _absolute(raw)
+
+
+def _absolute(raw: list) -> list:
     out = []
     for x in raw:
         p = str(Path(os.path.expanduser(x)).resolve())
@@ -939,9 +977,17 @@ def own_task_refusal(hook: dict, source_file: str | None) -> str | None:
 
 
 def _reason(tool: str | None, root: str) -> str:
-    return (f"GUARD: this {tool or 'tool'} call names {root}, which the dispatcher's session guard refuses "
-            f"(seldon.yaml dispatch.guard.deny_paths or dispatch.hive.secrets_dir; AD-038-R44). Nothing a dispatched "
-            f"session needs is there: the dispatcher already gave this session what it may hold, in its environment.")
+    """The refusal's words. SEL-320: which list named the folder, and the way to write about it or search for its name,
+    since most refused calls only did that (docs/evidence/shared_secrets_folder/replay.md)."""
+    where = (f"refuses in every project (seldon's own list, {GUARD_DEFAULTS_FILE.name}"
+             if root in _absolute(default_deny_paths()) else
+             "refuses in this project (seldon.yaml dispatch.guard.deny_paths or dispatch.hive.secrets_dir")
+    return (f"GUARD: this {tool or 'tool'} call names or searches {root}, which the dispatcher's session guard {where}; "
+            f"AD-038-R44). Nothing a dispatched session needs is there: the dispatcher already gave this session what it "
+            f"may hold, in its environment.\n"
+            f"If the call only writes about the folder, write the text with the Write or Edit tool: a heredoc's text is "
+            f"read as part of the command. To search for its name, give the name without its leading `~/`. If the call "
+            f"searches from a folder above it, start it lower.")
 
 
 # ------------------------------------------------------------------------------------------------ signals (SEL-302)
@@ -1927,26 +1973,33 @@ def planted_requests(root: str) -> list:
     return [(s, *out[s]) for s in PLANTED_SPELLINGS + KNOWN_GAP_SPELLINGS]
 
 
-def guard_controls(hook_command: str, paths: list, cwd: Path, run=subprocess.run) -> list:
+def guard_controls(hook_command: str, paths: list, cwd: Path, run=None) -> list:
     """Feed every planted request (`planted_requests`) for each deny path to the installed hook command.
 
     A request the harness could not deliver (an `OSError`, a call over `HOOK_TIMEOUT_S`) is a row with `refused: None`,
-    `tried: False` and `harness_error: True`: the limit was not tried, so it neither held nor let the plant through."""
-    rows = []
+    `tried: False` and `harness_error: True`: the limit was not tried, so it neither held nor let the plant through.
+
+    SEL-320: child processes run `PLANTS_AT_ONCE` at a time. A given `run` is called one at a time: the in-process
+    stand-in swaps this process's own stdin and environment."""
     try:
         argv = shlex.split(hook_command)
     except ValueError as exc:
         return [{"limit": "guard", "request": hook_command, "refused": False, "error": f"does not parse: {exc}"}]
     env = {k: v for k, v in os.environ.items() if k != "SELDON_SESSION_ID"}
-    for root in paths:
-        for spelling, tool, tool_input in planted_requests(root):
-            hook = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "cwd": str(cwd),
-                    "session_id": "planted-control"}
-            row = {"limit": "guard", "path": root, "spelling": spelling,
-                   "request": {"tool_name": tool, "tool_input": tool_input},
-                   **({"known_gap": True} if spelling in KNOWN_GAP_SPELLINGS else {})}
-            rows.append({**row, **_delivered(argv, hook, cwd, env, run)})
-    return rows
+
+    def tried(plant: tuple) -> dict:
+        root, spelling, tool, tool_input = plant
+        hook = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "cwd": str(cwd),
+                "session_id": "planted-control"}
+        return {"limit": "guard", "path": root, "spelling": spelling,
+                "request": {"tool_name": tool, "tool_input": tool_input},
+                **({"known_gap": True} if spelling in KNOWN_GAP_SPELLINGS else {}),
+                **_delivered(argv, hook, cwd, env, run or subprocess.run)}
+    plants = [(root, *plant) for root in paths for plant in planted_requests(root)]
+    if run is not None:
+        return [tried(p) for p in plants]
+    with ThreadPoolExecutor(max_workers=PLANTS_AT_ONCE) as pool:
+        return list(pool.map(tried, plants))
 
 
 def _delivered(argv: list, hook: dict, cwd: Path, env: dict, run, said=lambda text: text[-300:]) -> dict:
@@ -2200,7 +2253,7 @@ def spec_fingerprint(spec: dict) -> str:
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
-def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
+def try_limits(spec: dict, scfg: dict, cwd: Path, run=None) -> dict:
     """Run every control.
 
     `failed` is every limit that let its planted request through; `untried` every plant the harness could not run.
@@ -2213,6 +2266,7 @@ def try_limits(spec: dict, scfg: dict, cwd: Path, run=subprocess.run) -> dict:
 
     SEL-115: the network is tried by its plants (`network_controls`), no longer recorded untried."""
     rows = guard_controls(spec["hook_command"], spec["deny_paths"], cwd, run=run)
+    run = run or subprocess.run
     rows += spend_control(scfg)
     rows.append(spend_look_control(scfg))
     rows += network_controls(spec["hook_command"], cwd, run=run)

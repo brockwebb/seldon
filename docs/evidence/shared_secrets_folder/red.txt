@@ -1,0 +1,30 @@
+        root = str(tmp_path / "shared")
+        one = C.guard_controls("hook", [root], tmp_path, run=run)
+        assert most[0] == 1
+        monkeypatch.setattr(C.subprocess, "run", run)
+        many = C.guard_controls("hook", [root], tmp_path)
+>       assert 1 < most[0] <= C.PLANTS_AT_ONCE
+                              ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.core.controls' has no attribute 'PLANTS_AT_ONCE'
+
+tests/test_shared_secrets_are_refused_by_default.py:196: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_shared_secrets_are_refused_by_default.py::test_the_folders_are_written_in_one_place
+FAILED tests/test_shared_secrets_are_refused_by_default.py::test_a_missing_default_file_is_refused_at_load
+FAILED tests/test_shared_secrets_are_refused_by_default.py::test_a_project_that_lists_nothing_refuses_the_shipped_folders
+FAILED tests/test_shared_secrets_are_refused_by_default.py::test_the_ways_the_refusal_gives_go_through
+FAILED tests/test_shared_secrets_are_refused_by_default.py::test_child_plants_run_a_few_at_a_time_and_keep_their_order
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_default_that_names_no_usable_folder_is_refused_at_load[deny_paths: 3\n]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_projects_own_list_adds_to_the_default
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_each_default_folder_is_tried_though_it_does_not_exist
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_default_that_names_no_usable_folder_is_refused_at_load[deny_paths: [relative/folder]\n]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_an_empty_list_does_not_switch_the_default_off[None]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_project_that_repeats_a_default_changes_nothing
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_default_that_names_no_usable_folder_is_refused_at_load[deny_path: [/a]\n]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_default_that_names_no_usable_folder_is_refused_at_load[deny_paths: []\n]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_changed_default_is_tried_before_the_next_launch
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_the_refusal_says_whether_the_default_or_the_project_named_the_folder
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_an_empty_list_does_not_switch_the_default_off[guard1]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_an_empty_list_does_not_switch_the_default_off[guard0]
+ERROR tests/test_shared_secrets_are_refused_by_default.py::test_a_default_that_names_no_usable_folder_is_refused_at_load[[]\n]
+5 failed, 13 errors in 9.04s

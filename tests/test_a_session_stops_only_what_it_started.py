@@ -180,10 +180,10 @@ def test_the_refusal_says_what_was_wrong_and_prints_lines_the_gate_lets_through(
         assert _why(session, line) is None, line
 
 
-def test_the_limit_is_tried_by_plants_before_a_launch_with_no_deny_path_configured(tmp_path):
+def test_the_limit_is_tried_by_plants_before_a_launch_with_no_deny_path_of_its_own(tmp_path):
     p = make_project(tmp_path)
     cfg = D.load_dispatch_config(p)
-    assert not C.guard_paths(cfg)
+    assert cfg["guard"] == {"deny_paths": []}
     spec, scfg = S._limits_spec(p, cfg)
     from seldon.core import sessions_port as SP
     out = SP.STAND_IN.try_limits(spec, scfg, p)

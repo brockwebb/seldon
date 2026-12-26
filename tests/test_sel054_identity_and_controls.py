@@ -33,10 +33,15 @@ from tests.dispatch_scaffold import (
 
 
 @pytest.fixture(autouse=True)
-def _worktree_code(monkeypatch):
+def _worktree_code(monkeypatch, tmp_path):
     """The launch line's hooks run `python -P -m seldon`; point that at this checkout's code, not an installed one."""
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join(
         [str(SELDON_REPO)] + [x for x in os.environ.get("PYTHONPATH", "").split(os.pathsep) if x]))
+    # SEL-320: the guard has a default in every project. Here it is the folder these tests guard anyway, so the real
+    # probe starts one set of child processes and not three; tests/test_shared_secrets_are_refused_by_default.py tries the default.
+    defaults = tmp_path / "guard_defaults.yaml"
+    defaults.write_text(json.dumps({"deny_paths": [str(tmp_path / "secrets")]}), encoding="utf-8")
+    monkeypatch.setattr(C, "GUARD_DEFAULTS_FILE", defaults)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
 
@@ -100,7 +105,7 @@ def test_no_mint_configured_mints_nothing(tmp_path):
 @pytest.mark.usefixtures("neo4j_available")
 def test_a_dispatched_session_gets_its_minted_token_in_its_environment_and_nowhere_else(tmp_path, neo4j_driver):
     dc = load_domain_config(RESEARCH_YAML)
-    p = make_project(tmp_path, real_probe=True, dispatch_extra={"hive": {"mint_command": _mint_script(tmp_path, GOOD_MINT)}})
+    p = make_project(tmp_path, dispatch_extra={"hive": {"mint_command": _mint_script(tmp_path, GOOD_MINT)}})
     add_task(p, "T-hive")
     register(p, neo4j_driver, dc, "T-hive", "2026-11-26T01:00:00Z")
     dump = tmp_path / "env.json"

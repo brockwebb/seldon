@@ -4963,10 +4963,11 @@ def _limits_spec(project_dir: Path, cfg: dict) -> tuple:
 
 
 def try_limits(project_dir: Path, cfg: dict) -> dict:
-    """Every limit this project's launch line sets, tried by its planted request (AD-038-R45)."""
-    from seldon.core import controls as CT
+    """Every limit this project's launch line sets, tried by its planted request (AD-038-R45), through the sessions port
+    as a pass tries them: the real probe, unless a test's scaffold installed the stand-in (SEL-320)."""
+    from seldon.core import sessions_port as SP
     spec, scfg = _limits_spec(project_dir, cfg)
-    return CT.try_limits(spec, scfg, Path(project_dir))
+    return SP.for_project(project_dir).try_limits(spec, scfg, Path(project_dir))
 
 
 def _controls_state_path(project_dir, cfg) -> Path:

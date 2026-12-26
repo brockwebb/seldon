@@ -1,0 +1,10 @@
+# The folders the session guard refuses to every dispatched session, in every project (AD-038-R44 as amended by
+# ADDENDUM 36, SEL-320). A project's own `dispatch.guard.deny_paths` adds to this list and cannot shorten it. This is the
+# one place the folders are written. Read by `seldon.core.controls.default_deny_paths`; a changed line changes the limits'
+# fingerprint, so every project tries the new list by planted requests before its next launch (AD-038-R45).
+deny_paths:
+  # The one source of the settings projects share (factory DN-030 section 3). Code copies named values from it into each
+  # project's own file, and a session uses its project's copy.
+  - ~/.secrets
+  # Factory's short-term API keys. No session of any project has a use for them.
+  - ~/.config/factory

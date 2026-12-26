@@ -5,8 +5,8 @@ The contract test (SWE ch. 13: a fake owned beside the real thing, both under th
 line through the real adapter (`controls.try_limits`, one `python -P -m seldon dispatch tool-gate` child per plant) and
 through the stand-in (the same plants handed to the same tool gate in process), and asserts the whole result is the
 same: every row, its refusal, its exit code and its output, the fingerprint, `ok` and `retry`. Two launch lines are
-tried: the scaffold's own (network plants only) and the scaffold with a guarded secrets directory (every guard plant as
-well), because whole-pass tests run both.
+tried: the scaffold's own (the guard's default folder, one of this file's own: SEL-320) and the scaffold with a guarded
+secrets directory beside it, because whole-pass tests run both.
 
 The other tests pin the wiring of the seam: the scaffold installs the stand-in unless a test asks for the real probe,
 a hook line the stand-in does not own goes to a real child, and nothing in production installs the stand-in (R8:
@@ -26,6 +26,13 @@ from seldon.core import sessions_port as SP
 from tests.dispatch_scaffold import SELDON_REPO, make_project
 
 
+@pytest.fixture(autouse=True)
+def _one_default_folder(tmp_path, monkeypatch):
+    defaults = tmp_path / "guard_defaults.yaml"
+    defaults.write_text(f"deny_paths: [{tmp_path / 'shared'}]\n", encoding="utf-8")
+    monkeypatch.setattr(CT, "GUARD_DEFAULTS_FILE", defaults)
+
+
 def _spec(p: Path) -> tuple:
     return S._limits_spec(p, D.load_dispatch_config(p))
 
@@ -35,7 +42,7 @@ def test_the_stand_in_gives_the_real_probes_result_for_the_scaffolds_launch_line
     extra = {"hive": {"secrets_dir": str(tmp_path / "secrets")}} if guarded else None
     p = make_project(tmp_path, dispatch_extra=extra, real_probe=True)
     spec, scfg = _spec(p)
-    assert bool(spec["deny_paths"]) is guarded, spec
+    assert len(spec["deny_paths"]) == 1 + guarded, spec
     real = SP.REAL.try_limits(spec, scfg, p)
     stand_in = SP.STAND_IN.try_limits(spec, scfg, p)
     assert real["ok"] is True and real["rows"], real
