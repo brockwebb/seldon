@@ -3440,6 +3440,43 @@ def flock_held(path: Path) -> bool:
         return False
 
 
+#: SEL-313 (AD-034-R76): beside the worktree leases, one claim for each launch whose finish is removing its tree and its
+#: scratch folder with the pass lease given back. Not `.lock`, so no reader of the leases takes it for a session.
+REMOVAL_CLAIM_SUFFIX = ".removing"
+
+
+def _removal_claim_path(project_dir: Path, cfg: dict, child_session_id: str) -> Path:
+    return config_path(project_dir, cfg.get("lease_dir", ".seldon/leases")) / f"{child_session_id}{REMOVAL_CLAIM_SUFFIX}"
+
+
+def claim_removal(project_dir: Path, cfg: dict, child_session_id: str) -> "Lease":
+    """Claim one launch's removals: a flock, so a finish that dies gives it back. Taken under the pass lease and read
+    under it (`removal_claimed`), so no pass can look between the pass lease's release and the claim."""
+    return Lease(_removal_claim_path(project_dir, cfg, child_session_id),
+                 extra={"child_session_id": child_session_id}).__enter__()
+
+
+def release_removal(claim: "Lease") -> None:
+    """Give a claim back and leave no file. Unlinked while still held: a reader that opened the file before finds the
+    flock held or, after it, the tree and the folder already gone."""
+    claim.path.unlink(missing_ok=True)
+    claim.__exit__(None, None, None)
+
+
+def removal_claimed(project_dir: Path, cfg: dict, child_session_id: str | None) -> bool:
+    """Is a live finish removing this launch's tree and folder?"""
+    return bool(child_session_id) and flock_held(_removal_claim_path(project_dir, cfg, child_session_id))
+
+
+def forget_dead_removals(project_dir: Path, cfg: dict) -> None:
+    """Remove the claim files of finishes that died before they were done. Under the pass lease only: no claim can be
+    taken meanwhile, so a file whose flock is free has no owner."""
+    d = config_path(project_dir, cfg.get("lease_dir", ".seldon/leases"))
+    for path in d.glob(f"*{REMOVAL_CLAIM_SUFFIX}") if d.is_dir() else []:
+        if not flock_held(path):
+            path.unlink(missing_ok=True)
+
+
 def worktree_holder_alive(path: Path, body: dict) -> bool:
     """A worktree lease's holder is alive (SEL-004, AD-034-R9).
 

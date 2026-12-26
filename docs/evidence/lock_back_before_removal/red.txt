@@ -1,0 +1,29 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_lock_is_back_before_the_removal_and_the_next_task_launches_beside_the_standing_tree _
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-313-f4c92fb6/seldon-pytest-59wtesei/basetemp/test_the_lock_is_back_before_t0')
+neo4j_driver = <neo4j._sync.driver.BoltDriver object at 0x70031da3c0>
+clean_test_db = None
+dc = DomainConfig(domain='research', version='0.5', artifact_types={'Script': ArtifactTypeConfig(properties={'name': Proper... 'AuditFinding': {'proposed': ['open'], 'open': ['resolved', 'wont_fix'], 'resolved': ['open'], 'wont_fix': ['open']}})
+gate = <tests.test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.Gate object at 0x10dce0050>
+
+    def test_the_lock_is_back_before_the_removal_and_the_next_task_launches_beside_the_standing_tree(
+            tmp_path, neo4j_driver, clean_test_db, dc, gate):
+        p, ta, _pid = _merged_and_removing(tmp_path, neo4j_driver, dc, gate)
+        tree_a = p / ".claude" / "worktrees" / "a"
+        scratch_a = Path(_records(p, D.EVENT_LAUNCHED)[0]["payload"]["scratch"])
+        # The finish is on record and its lock is back, the worktree's lease with it, while the tree still stands.
+        assert task_states(neo4j_driver)["a"] == "completed"
+>       assert not D.flock_held(p / ".seldon" / "dispatch.lock"), "the finish removes the tree while it holds the lock"
+E       AssertionError: the finish removes the tree while it holds the lock
+E       assert not True
+E        +  where True = <function flock_held at 0x10f116200>(((PosixPath('/Users/brock/.seldon/tmp/SEL-313-f4c92fb6/seldon-pytest-59wtesei/basetemp/test_the_lock_is_back_before_t0/proj') / '.seldon') / 'dispatch.lock'))
+E        +    where <function flock_held at 0x10f116200> = D.flock_held
+
+tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py::test_the_lock_is_back_before_the_removal_and_the_next_task_launches_beside_the_standing_tree
+1 failed, 1 passed, 6 deselected in 100.20s (0:01:40)
+
+EXIT=1

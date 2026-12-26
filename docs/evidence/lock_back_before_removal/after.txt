@@ -1,0 +1,5 @@
+each tree takes 20 s or more to remove; load 299
+cc_tasks/a.md: merged, lock held 15.5 s, finish record to release 8.2 s, tree removed 26.2 s after the release
+cc_tasks/b.md: merged, lock held 17.0 s, finish record to release 8.5 s, tree removed 25.4 s after the release
+cc_tasks/c.md: merged, lock held 13.6 s, finish record to release 7.1 s, tree removed 24.9 s after the release
+lock held: median 15.5 s, longest 17.0 s

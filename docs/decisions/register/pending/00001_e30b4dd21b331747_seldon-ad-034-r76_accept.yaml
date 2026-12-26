@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-034-R76
+date: '2026-12-26'
+decided_by: cc:SEL-313
+operator_stated: false
+receipts:
+- docs/evidence/lock_back_before_removal/trial.md
+reason: 'SEL-313: the removals were most of a finish''s hold of the one lock every launch needs, and a merged tree on disk stops no launch'
+kind: decision
+status: accepted
+statement: 'A supervisor''s finish gives the pass lease back before it removes the merged tree and the launch''s scratch folder. Under the lease it completes, records, notifies, commits and pushes as before, and it claims the two removals: a file for the launch beside the worktree leases, held by `flock`. Then it gives back the pass lease and the worktree''s lease, asks for the next pass, and removes the two by the sweeps'' own tests, its own launch''s only. A pass that meets a claimed tree or folder leaves it. When the finish dies, the kernel drops the claim, and the next pass removes what is left. A pass that merges, and the finish of a session the pass itself held, remove under their own lease as before. A merge that changed the code the finish runs still leaves both to the next pass (AD-037-R29).'
+source:
+  path: docs/design/AD-034_ADDENDUM_57_a_finish_gives_the_lock_back_before_it_removes_its_tree.md
+  lines:
+  - 43
+  - 43
+  sha256: 8ed451062a657655bc8df445bbbd324ef8a6e6e127a1db2ba9166385ac36b090
+  text: '- <a id="AD-034-R76"></a>**AD-034-R76. A supervisor''s finish gives the pass lease back before it removes the merged tree and the launch''s scratch folder.** Under the lease it completes, records, notifies, commits and pushes as before, and it claims the two removals: a file for the launch beside the worktree leases, held by `flock`. Then it gives back the pass lease and the worktree''s lease, asks for the next pass, and removes the two by the sweeps'' own tests, its own launch''s only. A pass that meets a claimed tree or folder leaves it. When the finish dies, the kernel drops the claim, and the next pass removes what is left. A pass that merges, and the finish of a session the pass itself held, remove under their own lease as before. A merge that changed the code the finish runs still leaves both to the next pass (AD-037-R29).'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_57_a_finish_gives_the_lock_back_before_it_removes_its_tree.md
+  anchor: AD-034-R76
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py
+written_by: seldon decision 0.1.0
+provisional_id: e30b4dd21b331747d7723a13733eb70ed8fbb5363983a0e3ab399d57fe40aa4c

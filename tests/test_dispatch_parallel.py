@@ -83,10 +83,12 @@ def _leases(p):
 
 
 def _settled(p, driver, names):
-    """Every named task has left `in_progress` and no worktree lease is held."""
+    """Every named task has left `in_progress`, no worktree lease is held, and no finish is still removing its tree
+    (SEL-313: it does so after both leases are back)."""
     states = task_states(driver)
     return (all(states.get(n) not in ("in_progress", None) for n in names)
-            and not any(x["held"] for x in _leases(p).values()))
+            and not any(x["held"] for x in _leases(p).values())
+            and not list((p / ".seldon" / "leases").glob(f"*{D.REMOVAL_CLAIM_SUFFIX}")))
 
 
 def _supervisor_log(p, stem):
@@ -194,8 +196,10 @@ def test_two_disjoint_non_exclusive_tasks_run_concurrently_and_both_merge(
     # FRICTION-002 Part B step 3: nothing deletes a branch; the sweep removed only the worktrees.
     assert sorted(git(p, "branch", "--list", "worktree-*", "--format=%(refname:short)").stdout.split()) == \
         ["worktree-a", "worktree-b"]
-    assert git(p, "rev-parse", "main").stdout == git(p, "rev-parse", "origin/main").stdout
-    assert git(p, "status", "--porcelain").stdout == ""
+    # SEL-313: the removals come after the finish's commit and push, so a tracked store's lines about them, and nothing
+    # else, may wait on main for the next push or, when the other finish held the lease, for the next pass's commit.
+    assert git(p, "diff", "--name-only", "origin/main", "main").stdout in ("", "seldon_events.jsonl\n")
+    assert git(p, "status", "--porcelain").stdout in ("", " M seldon_events.jsonl\n")
     fin = {e["task_id"]: e for e in _finished(p)}
     assert fin[ta]["outcome"] == "merged" and fin[tb]["outcome"] == "merged"
     assert fin[ta]["ok"] is True and fin[ta]["merge"]["undeclared_writes"] == []

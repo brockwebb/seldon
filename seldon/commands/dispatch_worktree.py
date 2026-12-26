@@ -1371,13 +1371,16 @@ def dispatch_supervise(task_id, extra_json):
             # process group is what a pass terminates if this supervisor dies under its session.
             lease.write({**D.read_lease(lease_path), "supervising": True,
                          "pgid": os.getpgrp()})
+            removals: list = []
             _supervise(project_dir, config, driver, database, domain_config, session_id, cfg,
-                       task_id, extra)
+                       task_id, extra, removals=removals)
         finally:
             lease.__exit__(None, None, None)
         # SEL-296: no pass waits for a supervisor, so its finish asks launchd for the next one itself.
         from seldon.commands import dispatch_next_pass as NEXT
         NEXT.request(project_dir, cfg)
+        # SEL-313 (AD-034-R76): last, with the pass lease, the worktree's lease and the slot all given back.
+        remove_after_release(project_dir, config, session_id, removals)
     finally:
         driver.close()
 
@@ -1394,7 +1397,7 @@ def _pass_lease(project_dir: Path, cfg: dict, timeout_s: float | None = None):
 
 
 def _supervise(project_dir, config, driver, database, domain_config, session_id, cfg,
-               task_id, extra) -> None:
+               task_id, extra, removals: list | None = None) -> None:
     stem, rel = extra["stem"], extra["source_file"]
     log_path = D.config_path(project_dir, cfg["log_dir"]) / f"{stem}.log"
     headers = D.parse_headers((project_dir / rel).read_text(encoding="utf-8",
@@ -1452,7 +1455,7 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     _lease_update(lease_path, {}, drop=(SESSION_PGID_FIELD,))
     wall = round(time.monotonic() - started, 3)
     finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
-                   code, wall, log_path, offset, spec)
+                   code, wall, log_path, offset, spec, removals=removals)
 
 
 def _lease_update(lease_path: Path, fields: dict, drop: tuple = ()) -> None:
@@ -1487,7 +1490,8 @@ def _fold_context(project_dir, session_id, task_id: str, extra: dict) -> None:
 
 
 def finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
-                   code, wall, log_path, offset, spec, name=None, lease_cm=None) -> None:
+                   code, wall, log_path, offset, spec, name=None, lease_cm=None,
+                   removals: list | None = None) -> None:
     """A worktree session has exited: merge on green, or block and keep its worktree (AD-034-R5, R6).
 
     Shared by the parallel supervisor and, since FRICTION-002, the serial pass. `lease_cm` is a zero-argument
@@ -1496,6 +1500,9 @@ def finish_session(project_dir, config, driver, database, domain_config, session
 
     SEL-043 (AD-037-R17): from here the round may write the primary checkout, so a pass lease this process holds is
     marked `merge` now and whenever the lease is taken; a gate marks `gate` for its run (`_gate_phase`).
+
+    `removals` (SEL-313): see `sweep_after_merge`. The supervisor passes a list; a serial pass passes none, since the
+    lease its finish would give back is the pass's own.
     """
     # SEL-054 (AD-038-R40): a lane task may finish while an exclusive task's holder keeps the pass lease for its whole
     # session, so it waits up to the lane's `merge_wait_s`, not a pass's `merge_lock_timeout_s`.
@@ -1608,7 +1615,7 @@ def finish_session(project_dir, config, driver, database, domain_config, session
     try:
         if decision["outcome"] == FR.MERGE:
             _merge(project_dir, config, driver, database, domain_config, session_id, cfg,
-                   finish, name, extra, lease_cm=lease_cm)
+                   finish, name, extra, lease_cm=lease_cm, removals=removals)
             return
         if refused is not None:
             # SEL-155 (AD-038-R54): the refusal is recorded for every dispatcher on this machine, which holds its
@@ -2647,7 +2654,8 @@ def _terminal_before_fast_forward(driver, database, task_id: str, attempt: int) 
 
 
 def _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish,
-           name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False) -> None:
+           name, extra, lease_cm=None, run_record: bool = True, pass_made: bool = False,
+           removals: list | None = None) -> None:
     """Decision 3: rebase onto main, re-gate if main changed the write set, check the union
     files, then fast-forward under the pass lease if main has not moved. Never resolves.
 
@@ -3043,7 +3051,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if numbered:
                 merge["register_numbered"] = numbered
             _finish_merged(project_dir, config, driver, database, domain_config, session_id,
-                           cfg, finish, name, extra, merge)
+                           cfg, finish, name, extra, merge, removals=removals)
             moved = own_code_moved(project_dir, writes) if pass_made else []
             if moved:
                 raise S.OwnCodeMerged(finish["task_id"], moved)
@@ -3436,8 +3444,9 @@ def _undeclared(project_dir: Path, cfg: dict, rel: str, writes: list) -> list:
 
 
 def _finish_merged(project_dir, config, driver, database, domain_config, session_id, cfg,
-                   finish, name, extra, merge) -> None:
-    """Under the pass lease, after the fast-forward: complete, record, push, remove."""
+                   finish, name, extra, merge, removals: list | None = None) -> None:
+    """Under the pass lease, after the fast-forward: complete, record, push, and remove or, for a supervisor, claim the
+    removals it makes once the lease is given back (`sweep_after_merge`)."""
     task_id = finish["task_id"]
     state = S._state_of(driver, database, task_id)
     # SEL-111 Part A (AD-034-R41 as amended by AD-034 ADDENDUM 25): a completion claims the Parts' work is on main, so
@@ -3446,7 +3455,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     parts = parts_reading(project_dir, cfg, finish) if state == "in_progress" else None
     if parts is not None and parts["missing"]:
         return _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                            finish, name, merge, state, parts)
+                                            finish, name, merge, state, parts, removals=removals)
     # SEL-013R (AD-036-R16): a task that answers a consumer's filing completes only with its return filed there. The
     # session should have run `seldon cc return`; when it did not, the merged RESULT is what the writer reads.
     returned = file_return_at_merge(project_dir, config, finish)
@@ -3454,7 +3463,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
         merge = {**merge, "return": returned}
         if returned.get("refusal"):
             return _finish_merged_unreturned(project_dir, config, driver, database, domain_config, session_id, cfg,
-                                             finish, name, merge, state, returned["refusal"])
+                                             finish, name, merge, state, returned["refusal"], removals=removals)
     if state == "in_progress":
         stamp = plan_update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
                                      properties={"completed_at": S._now(), MERGE_PROPERTY: "merged"},
@@ -3509,7 +3518,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     S._notify(project_dir, session_id, cfg, done, name,
               outcome=BREAKER_MERGED if finish.get("breaker") else "merged")
     # FRICTION-002 Part B: the merged task's worktree is removed by the sweep, which keeps the branch.
-    sweep_after_merge(project_dir, session_id, merge)
+    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
     S._record_and_push(project_dir, config, cfg)
 
 
@@ -3557,7 +3566,7 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict, events: list | Non
 
 
 def _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
-                                 merge, state, parts: dict) -> None:
+                                 merge, state, parts: dict, removals: list | None = None) -> None:
     """SEL-111 Part A: merged, but a declared Part has no `part_complete` in the merging launch or in an earlier launch
     whose branch landed. The merge stands (the RESULT on main is a true record of what the round did); the task is
     blocked `parts_not_in_merge` naming the missing Parts, never completed, and its return is neither filed nor closed
@@ -3582,7 +3591,7 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
                f"Fix: `seldon dispatch redrive {task_id[:8]}`", err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome=PARTS_NOT_IN_MERGE)
-    sweep_after_merge(project_dir, session_id, merge)
+    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
     S._record_and_push(project_dir, config, cfg)
 
 
@@ -3601,21 +3610,58 @@ def own_code_moved(project_dir, writes) -> list:
     return sorted(w for w in writes or [] if w.startswith(OWN_CODE_PATHS) or w in OWN_CONFIG_PATHS)
 
 
-def sweep_after_merge(project_dir, session_id, merge: dict) -> list:
+def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None = None,
+                      removals: list | None = None) -> list:
     """The sweep after a merge, unless the merge changed the code or configuration this pass runs (AD-037-R29).
 
     On 2026-11-29 and 11-30 seldon's own pass merged a task that added a `dispatch.stations` key with the code that
     reads it, then loaded the merged `seldon.yaml` here with the code it started with and exited 1 on "unknown
     key(s)". The merge is recorded and pushed by the caller; the sweep, and any further reading of the tree, is the next
-    pass's, which starts on the merged code (or, once released, on the release that includes it)."""
+    pass's, which starts on the merged code (or, once released, on the release that includes it).
+
+    SEL-313 (AD-034-R76): with `removals`, a supervisor's list, nothing is removed here. The launch's tree and folder are
+    claimed, so that a pass leaves them alone, and `remove_after_release` removes them once the pass lease is back: on
+    2026-12-25 they were most of the median 147 s a finish held the lease every launch needs. A pass that merged (`removals`
+    None) sweeps here as before: the lease is its own, and it holds it until it ends."""
     moved = own_code_moved(project_dir, merge.get("writes"))
     if moved:
         click.echo(f"sweep: not run: this merge changed what this pass runs ({', '.join(moved[:5])}"
                    f"{' ...' if len(moved) > 5 else ''}); the sweep is the next pass's (AD-037-R29)")
         return []
+    if removals is not None:
+        try:
+            removals.append(D.claim_removal(project_dir, D.load_dispatch_config(project_dir),
+                                            finish["child_session_id"]))
+        except (OSError, D.LeaseHeld) as exc:
+            click.echo(f"sweep: the merged tree is left to the next pass: its removal could not be claimed "
+                       f"({type(exc).__name__}: {exc})", err=True)
+        return []
     swept = sweep(project_dir, session_id)
     sweep_scratch(project_dir, session_id)          # SEL-283: the merged launch's folder goes with its tree
     return swept
+
+
+def remove_after_release(project_dir, config, session_id, removals: list) -> None:
+    """SEL-313 (AD-034-R76): what `sweep_after_merge` claimed, removed by the finish that holds no lease any more.
+
+    Only the claimed launch's own tree and folder, by the sweeps' own tests: outside the pass lease another launch's are
+    a pass's to judge. Reported, not raised: the merge is recorded and pushed, and the next pass sweeps what stays.
+
+    Where the store is in the tree, the removal records come after the finish's commit and would leave it modified, which
+    c7 reads as a dirty tree for the whole queue. They are committed as any line written without the lease is
+    (`D.commit_journal_append`): only while nobody holds it, and never by taking it, so the pass just asked for is not
+    turned away. A holder's own commit, or the next pass's (AD-038-R1), takes them otherwise; the next push carries them."""
+    while removals:
+        claim = removals.pop(0)
+        child = claim.extra["child_session_id"]
+        try:
+            sweep(project_dir, session_id, only=child)
+            sweep_scratch(project_dir, session_id, only=child)
+            D.commit_journal_append(project_dir, config, by="a finish that gave the pass lease back", actor=S.ACTOR)
+        except Exception as exc:                                        # noqa: BLE001
+            click.echo(f"sweep: the merged tree is left to the next pass: {type(exc).__name__}: {exc}", err=True)
+        finally:
+            D.release_removal(claim)
 
 
 def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
@@ -3684,7 +3730,7 @@ def unfiled_block_reason(refusal: str) -> str:
 
 
 def _finish_merged_unreturned(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
-                              merge, state, refusal) -> None:
+                              merge, state, refusal, removals: list | None = None) -> None:
     """Merged, but its return cannot be filed: the task is blocked with the refusal as its reason, never completed.
 
     The merge stands (main holds it). What is missing is the consumer's half, and `completed` would tell the
@@ -3704,7 +3750,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
                err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome="return_unfiled")
-    sweep_after_merge(project_dir, session_id, merge)
+    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
     S._record_and_push(project_dir, config, cfg)
 
 
@@ -4341,7 +4387,8 @@ def _worked_in(wt: Path) -> str | None:
     return None
 
 
-def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, state_of=None, going=()) -> list:
+def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, state_of=None, going=(),
+                  only: str | None = None) -> list:
     """Remove the scratch folder of each launch whose worktree is gone and whose work is over. Returns the records.
 
     SEL-283 (AD-034-R68). The folder is the launch's (`dispatch_launched.scratch`), and it goes on its worktree's tests:
@@ -4355,7 +4402,8 @@ def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, sta
 
     Only a path a launch recorded is read, never a name or an age, and `D.scratch_refusal` asks of that path whether it
     is still a plain folder of the scratch home. Run after the tree sweeps, by every pass (`S._sweep_stale_kept`) and
-    after each merge (`sweep_after_merge`)."""
+    after each merge (`sweep_after_merge`). `only` (SEL-313): this launch's folder alone, for the finish that claimed it;
+    any other caller leaves a claimed one."""
     from seldon.core import stations as QS
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -4377,7 +4425,10 @@ def sweep_scratch(project_dir: Path, session_id=None, dry_run: bool = False, sta
     live, out = None, []
     for child, x in launches.items():
         path, rel = x["scratch"], x.get("worktree")
-        if not os.path.lexists(path):
+        if (only and child != only) or not os.path.lexists(path):
+            continue
+        # The claim, then the disk again: a finish that was removing the folder may have ended since the line above.
+        if not only and (D.removal_claimed(project_dir, cfg, child) or not os.path.lexists(path)):
             continue
         state = None
         if not x.get("landed"):
@@ -4458,7 +4509,7 @@ def _why_it_stays(reading: dict, branch: str | None) -> str | None:
     return None
 
 
-def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
+def sweep(project_dir: Path, session_id=None, dry_run: bool = False, only: str | None = None) -> list:
     """Remove the worktree of every MERGED task that is still on disk; keep its branch. Returns what was removed.
 
     A worktree is removed when the dispatcher recorded its finish as landed on main (`dispatch_finished.outcome` in
@@ -4472,6 +4523,9 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
     Run by every pass with no session in flight and after each merge (FRICTION-002 Part B step 4).
 
     `dry_run`: return the records the sweep would write, each marked `dry_run`, and remove and record nothing.
+
+    `only` (SEL-313, AD-034-R76): the tree of this launch alone, for the finish that claimed its removal. Any other
+    caller holds the pass lease and leaves a claimed tree to its finish.
     """
     from seldon.core import stations as QS
     from seldon.core.events import read_events
@@ -4483,13 +4537,22 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False) -> list:
         # (`return_unfiled`, `parts_not_in_merge`) writes no `worktree_kept`, so no other sweep reaches its tree.
         if e.get("event_type") == D.EVENT_FINISHED and QS.finish_landed(p) and p.get("worktree"):
             merged[p["worktree"]] = p
+    if only:
+        merged = {rel: p for rel, p in merged.items() if p.get("child_session_id") == only}
     cfg = D.load_dispatch_config(project_dir)
+    if not only and not dry_run:
+        D.forget_dead_removals(project_dir, cfg)
     main = cfg["branch"]
     live = _live_trees(project_dir, cfg) if merged else set()
     removed = []
     for rel, p in merged.items():
         wt = project_dir / rel
         if not wt.exists():
+            continue
+        if not only and D.removal_claimed(project_dir, cfg, p.get("child_session_id")):
+            click.echo(f"sweep: {rel} kept (its finish is removing it)", err=True)
+            continue
+        if not wt.exists():                 # its finish was done between the two lines above
             continue
         if wt.resolve() in live:
             click.echo(f"sweep: {rel} kept (a live lease or process names it)", err=True)
