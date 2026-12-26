@@ -44,4 +44,7 @@ No dependency was added, and no file outside Touches was changed.
 
 ## For factory
 
-**Nothing to build:** filing `06eacd88` is answered by seldon commit `7e888c79` (its id on the task branch; a rebase at the merge gives it another, under the subject `fix(SEL-304)`): a bracket in a path pattern is read as git reads it or refused at load. Factory gets it with its next seldon release.
+**Nothing to build:** the change is in seldon's path matcher; factory gets it with its next seldon release.
+
+Filing `06eacd88` is answered by seldon commit `7e888c79` (its id on the task branch; a rebase at the merge gives it another, under the subject `fix(SEL-304)`):
+a bracket in a path pattern is read as git reads it, or refused when the configuration loads. Factory's five patterns match the same files as before.
