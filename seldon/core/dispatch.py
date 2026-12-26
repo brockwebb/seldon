@@ -713,8 +713,34 @@ def touches_overlap(a: dict, b: dict, resources: dict) -> list:
     return shared
 
 
+def _reached(conc: dict, resources: dict, named: list) -> list:
+    """The paths of `named` (`dispatch.one_at_a_time`) that this declaration reaches into."""
+    return [n for n in named if any(globs_may_overlap(n, p) for p in _all_paths(conc, resources))]
+
+
+def _held_apart(holders: list, conc: dict, resources: dict, named: list) -> tuple:
+    """What keeps `conc` from running beside `holders`: `(deferral, one)`.
+
+    `deferral` is `{reason, with, overlap}`, or None when nothing does: `overlap` where a Touches pair or a resource is
+    shared, else `one_at_a_time` where only a path of `named` is; the path is listed in `overlap` either way. `one` is
+    whether any holder shares such a path."""
+    mine, ids, pairs, paths = _reached(conc, resources, named), [], [], []
+    for h in holders:
+        # What waits for a named path holds only named paths: it is met on those, never as a file of its own.
+        shared = [] if h.get("waits_for_path") else touches_overlap(h["concurrency"], conc, resources)
+        both = [n for n in _reached(h["concurrency"], resources, named) if n in mine]
+        if shared or both:
+            ids.append(h["task_id"])
+            pairs += shared
+            paths += both
+    if not ids:
+        return None, False
+    return {"reason": "overlap" if pairs else DEFERRED_ONE_AT_A_TIME, "with": ids,
+            "overlap": list(dict.fromkeys(pairs + paths))}, bool(paths)
+
+
 def plan_launches(candidates: list, running: list, max_parallel: int, resources: dict,
-                  lane: dict | None = None) -> dict:
+                  lane: dict | None = None, one_at_a_time: list | None = None) -> dict:
     """Which of the otherwise-eligible candidates launch this pass, and why the rest wait.
 
     Args:
@@ -723,12 +749,13 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         running: `{task_id, concurrency}` for every task a dispatcher claim holds.
         max_parallel: `dispatch.max_parallel`.
         resources: `dispatch.resources`.
+        one_at_a_time: `dispatch.one_at_a_time` (SEL-310). None or empty: planned as before that key existed.
 
     Returns:
         `{"launch": [task_id, ...], "deferred": {task_id: {reason, with, overlap}}}`.
         `reason` is `exclusive_waits` (an exclusive task waiting for others to finish),
         `exclusive` (something exclusive holds or is waiting for everything), `overlap`
-        (shared Touches), `writes_edge` (SEL-097) or `max_parallel`.
+        (shared Touches), `one_at_a_time` (SEL-310), `writes_edge` (SEL-097) or `max_parallel`.
 
     **A `writes` pair is held apart, not ordered (SEL-097, AD-034-R48).** A candidate whose `writes_with` names a task
     that is running, or that this pass has already chosen to launch, waits as `writes_edge`, whatever either one
@@ -743,6 +770,12 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     writer preference, the second readers-writers problem (Courtois, Heymans and Parnas,
     CACM 1971).
 
+    **One running task per named path (SEL-310, AD-034-R75).** Two tasks whose Touches both reach into a path of
+    `one_at_a_time` are held apart as an overlap is, whatever files they name inside it. A candidate waiting for such a
+    path reserves the named paths it reaches and nothing else, so later tasks that reach in stay behind it and the free
+    slot still goes to a task that does not, also where the two share a record folder. It loses its place there only
+    while it could not have started anyway: once nobody holds the path, it reserves all it declared again.
+
     **The coordination lane (SEL-054, AD-038-R40 as amended by ADDENDUM 17).** With `lane` given, a row marked
     `lane: True` (its name matches the lane's pattern) takes one of `lane["slots"]` reserved slots and no `max_parallel`
     slot, and is exempt from exclusive holds only: it is not held by an exclusive task, running or waiting, and holds
@@ -754,6 +787,7 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     """
     from seldon.core import lane as LN
     lane_held: list = []
+    named = list(one_at_a_time or ())
     if lane:
         lane_decl = {"exclusive": False, "paths": list(lane["writes"]), "resources": []}
         lane_running = [r["task_id"] for r in running if r.get("lane")]
@@ -773,22 +807,21 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
             if lane and cand.get("lane"):
                 lane_held.append({"task_id": cand["task_id"], "concurrency": lane_decl})
             else:
-                held.append(cand)
+                _why, one = _held_apart(held + lane_held, c, resources, named)
+                held.append(_waiting_for_a_path(cand, resources, named) if one and not c["exclusive"] else cand)
             continue
         if lane and cand.get("lane"):
             # SEL-070 (REVIEW-002 F-05, AD-038-R40 as amended by ADDENDUM 20): another lane task is not an overlap.
             # Every lane task holds the same `writes`, so checking it against `lane_held` made two lane tasks always
             # overlap and `slots` above 1 never act. Lane tasks are bounded by `slots`; the merge is serial and refuses
             # a lane branch's write outside `writes` (R41), so two lane branches meet only at the rebase.
-            hits = [(h["task_id"], touches_overlap(h["concurrency"], lane_decl, resources))
-                    for h in held if not h["concurrency"]["exclusive"] and h["task_id"] != cand["task_id"]]
-            hits = [(tid, ov) for tid, ov in hits if ov]
+            why, _one = _held_apart([h for h in held if not h["concurrency"]["exclusive"]
+                                     and h["task_id"] != cand["task_id"]], lane_decl, resources, named)
             if len(lane_running) >= lane["slots"]:
                 deferred[cand["task_id"]] = {"reason": LN.DEFERRED_LANE_SLOTS, "with": list(lane_running),
                                              "overlap": []}
-            elif hits:
-                deferred[cand["task_id"]] = {"reason": "overlap", "with": [tid for tid, _ in hits],
-                                             "overlap": list(dict.fromkeys(o for _, ov in hits for o in ov))}
+            elif why:
+                deferred[cand["task_id"]] = why
             else:
                 launch.append(cand["task_id"])
                 lane_running.append(cand["task_id"])
@@ -809,13 +842,12 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         if excl:
             deferred[cand["task_id"]] = {"reason": "exclusive", "with": excl, "overlap": []}
         else:
-            hits = [(h["task_id"], touches_overlap(h["concurrency"], c, resources))
-                    for h in held + lane_held]
-            hits = [(tid, ov) for tid, ov in hits if ov]
-            if hits:
-                deferred[cand["task_id"]] = {
-                    "reason": "overlap", "with": [tid for tid, _ in hits],
-                    "overlap": list(dict.fromkeys(o for _, ov in hits for o in ov))}
+            why, one = _held_apart(held + lane_held, c, resources, named)
+            if why:
+                deferred[cand["task_id"]] = why
+                if one:
+                    held.append(_waiting_for_a_path(cand, resources, named))
+                    continue
             elif slots <= 0:
                 deferred[cand["task_id"]] = {"reason": "max_parallel",
                                              "with": [r["task_id"] for r in running]
@@ -826,6 +858,16 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         held.append(cand)
     return {"launch": launch, "deferred": deferred}
 
+
+def _waiting_for_a_path(cand: dict, resources: dict, named: list) -> dict:
+    """What a candidate waiting for a path of `named` reserves: the named paths it reaches (SEL-310, AD-034-R75)."""
+    return {"task_id": cand["task_id"], "waits_for_path": True, "concurrency": {
+        "exclusive": False, "resources": [], "paths": _reached(cand["concurrency"], resources, named)}}
+
+
+#: SEL-310 (AD-034-R75): `plan_launches`' deferral of a candidate that shares nothing with a holder but a path of
+#: `dispatch.one_at_a_time`.
+DEFERRED_ONE_AT_A_TIME = "one_at_a_time"
 
 #: SEL-097 (AD-034-R48): `plan_launches`' deferral of a candidate whose `writes` partner is running or launching.
 DEFERRED_WRITES_EDGE = "writes_edge"
@@ -1691,6 +1733,9 @@ PARALLEL_DEFAULTS = {
     "lease_dir": ".seldon/leases",
     # Named resources a Touches header may use: name -> {paths: [globs], description}.
     "resources": {},
+    # SEL-310 (AD-034-R75): paths of which only one running task may hold any part. Two tasks whose Touches both reach
+    # into one never run at once. Read at `max_parallel` above 1; empty holds nothing.
+    "one_at_a_time": [],
     # Files a worktree session writes in the PRIMARY checkout (decision 5): the pass commits
     # their appended lines under the file's own flock and c7 does not count them as dirt.
     "shared_paths": [],
@@ -1770,7 +1815,7 @@ def _load_parallel_config(block: dict) -> None:
             "rebase (SEL-004 decision 3) has nothing to run otherwise, and a merge that cannot "
             "be re-gated would be a merge on faith")
     for key, default in PARALLEL_DEFAULTS.items():
-        if key in ("shared_paths", "worktree_links"):
+        if key in ("shared_paths", "worktree_links", "one_at_a_time"):
             block[key] = _relative_glob_list(block, key)
         elif key == "resources":
             continue

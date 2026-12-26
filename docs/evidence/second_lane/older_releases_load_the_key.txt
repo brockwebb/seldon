@@ -1,0 +1,3 @@
+releases: {'current': 'fb17f643e0bb', 'previous': '7e888c7961ca'}
+fb17f643e0bb loads seldon.yaml; code from fb17f643e0bb | max_parallel 2 | one_at_a_time ['seldon/'] | the planner of this release reads it: False
+7e888c7961ca loads seldon.yaml; code from 7e888c7961ca | max_parallel 2 | one_at_a_time ['seldon/'] | the planner of this release reads it: False

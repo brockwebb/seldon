@@ -1232,6 +1232,7 @@ def dispatch_status(as_json):
                "eligible": [r["task_id"] for r in rows if r["eligible"]],
                "cadence": cadence_rows,
                "max_parallel": cfg["max_parallel"],
+               "one_at_a_time": cfg["one_at_a_time"],     # SEL-310 (AD-034-R75)
                "worktree_leases": D.worktree_leases(project_dir, cfg),
                # QC-002: station (a)'s outcome on the last pass that reviewed premises, and open huddles (d).
                "last_premise_review": _stations_mod().last_premise_review(project_dir, cfg),
@@ -1288,6 +1289,9 @@ def dispatch_status(as_json):
     click.echo(f"  claim        : {claim['artifact_id'][:8] + ' by ' + claim['claimed_by'] if claim else 'none'}")
     click.echo(f"  max_parallel : {cfg['max_parallel']}  (every task in a worktree under "
                f"{D.CLI_WORKTREE_DIR}/, gate: {cfg['gate_command']})")
+    if cfg["one_at_a_time"]:
+        click.echo(f"  one at a time: {', '.join(cfg['one_at_a_time'])} (two tasks whose Touches both reach into one "
+                   f"never run at once, AD-034-R75)")
     click.echo(f"  parallel     : {payload['parallel']['line']}")
     click.echo(f"  concurrency  : {payload['concurrency']['line']}")
     for tid, w in payload["premise_waits"].items():

@@ -22,14 +22,15 @@ def _config() -> dict:
     return yaml.safe_load((REPO / "seldon.yaml").read_text(encoding="utf-8"))
 
 
-def _row(task_id: str, *paths: str, writes_with: tuple = ()) -> dict:
-    return {"task_id": task_id, "writes_with": list(writes_with),
+def _row(task_id: str, *paths: str) -> dict:
+    return {"task_id": task_id,
             "concurrency": {"exclusive": False, "paths": list(paths), "resources": [], "declared": True}}
 
 
 def _plan(candidates: list, running: list) -> dict:
     block = D.load_dispatch_config(REPO, _config())
-    return D.plan_launches(candidates, running, block["max_parallel"], block["resources"])
+    return D.plan_launches(candidates, running, block["max_parallel"], block["resources"],
+                           one_at_a_time=block["one_at_a_time"])
 
 
 def test_the_record_opts_seldon_in_with_the_baseline_the_status_command_printed():
@@ -57,8 +58,9 @@ def test_two_code_tasks_that_share_a_file_run_one_after_the_other():
     assert p["launch"] == [] and p["deferred"]["b"]["reason"] == "overlap"
 
 
-def test_two_code_tasks_that_share_no_file_are_held_apart_by_their_writes_edge():
-    p = _plan([_row("b", "seldon/core/governed.py", writes_with=("a",)), _row("review", "docs/reviews/x/")],
+def test_two_code_tasks_that_share_no_file_are_held_apart_with_no_writes_edge():
+    """SEL-310 (AD-034-R75): by `dispatch.one_at_a_time`; until then each pair needed an edge."""
+    p = _plan([_row("b", "seldon/core/governed.py"), _row("review", "docs/reviews/x/")],
               [_row("a", "seldon/core/moving.py")])
-    assert p["deferred"]["b"]["reason"] == D.DEFERRED_WRITES_EDGE
+    assert p["deferred"]["b"]["reason"] == D.DEFERRED_ONE_AT_A_TIME
     assert p["launch"] == ["review"], "a held code task does not hold the slot from work that changes no code"

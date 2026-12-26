@@ -568,10 +568,15 @@ dispatch:
   # docs/evidence/second_lane/opt_in.md). AD-037-R9 lets a project run above 1 only while such a record names it and
   # states its baseline; without one a pass runs at one lane and says so (tests/test_a_second_lane_is_open.py).
   # The second slot is for work that changes no code under seldon/. Two tasks whose Touches share a path never run at
-  # once; two code tasks that share none need a `writes` edge (`seldon task precede A B --kind writes`) until SEL-310.
+  # once, and neither do two that both reach into a path of `one_at_a_time` below; no `writes` edge is needed.
   # The week is read on 2027-01-01 (SEL-311). The count does not go back to one, or up to three, without his word.
   # Before this: two from 2026-12-08 (seldon:SEL-181-OPT-IN), one from 2026-12-18 (seldon:SEL-265-RETURN).
   max_parallel: 2
+  # SEL-310 (AD-034-R75): of each path here only one running task may hold any part. Two tasks whose Touches both reach
+  # into it take turns, first filed first, whatever files they name; one that waits leaves the free slot to a task that
+  # does not reach in. The rule of seldon:SEL-309-OPT-IN: two tasks that both change seldon's code never run at once.
+  one_at_a_time:
+    - seldon/
   # SEL-162 (AD-034 ADDENDUM 35): a fix for a fault that has recurred launches after finished work waiting to land and
   # before everything else, a class named here once, not a priority an author sets. A member's `**Failure class:**` line
   # (factory DN-019 D3) says seen before >= min_seen and "change: removes the cause", and the register below holds its

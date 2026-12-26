@@ -1,0 +1,32 @@
+before SEL-310, two slots, seldon/core/moving.py and seldon/core/governed.py:
+{'launch': ['a', 'b'], 'deferred': {}}
+
+    def _plan(candidates: list, running: list, slots: int = 2, one=CODE, **kw) -> dict:
+>       return D.plan_launches(candidates, running, slots, {}, one_at_a_time=one, **kw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: plan_launches() got an unexpected keyword argument 'one_at_a_time'
+
+tests/test_two_code_tasks_never_run_at_once.py:33: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_project_that_names_no_path_plans_as_before
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[./seldon/core/]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_path_beside_it_does_not[seldon.yaml]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_code_task_held_only_by_a_shared_folder_keeps_its_whole_place
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_the_key_is_optional_and_a_malformed_one_is_refused_at_load
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_waiting_code_task_leaves_the_slot_to_a_record_task_that_shares_its_folder
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_so_does_one_that_an_old_writes_edge_holds
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[Seldon/core/x.py]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_waiting_code_task_still_holds_every_other_named_path_it_reaches
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[*]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_coordination_lane_whose_writes_reach_in_is_held_too
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_later_code_task_does_not_overtake_a_waiting_one
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_code_task_waits_for_a_running_one_and_the_wait_names_the_path
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_path_beside_it_does_not[docs/seldon/x.md]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_pair_that_also_shares_a_file_is_an_overlap_that_names_the_file_and_the_path
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_path_beside_it_does_not[tests/test_x.py]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_seldons_own_setting_keeps_two_tasks_that_change_its_code_apart
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_a_named_resource_reaches_in_by_its_paths
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[seldon]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[seldon/]
+FAILED tests/test_two_code_tasks_never_run_at_once.py::test_every_spelling_that_can_reach_into_the_path_counts[**/x.py]
+21 failed in 6.97s

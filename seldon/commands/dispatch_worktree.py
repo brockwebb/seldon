@@ -624,7 +624,7 @@ def _plan(ready: list, running: list, cfg: dict, lane) -> dict:
         [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane")),
           "writes_with": r.get("writes_with") or []} for r in ready],
         [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane"))} for r in running],
-        cfg["max_parallel"], cfg["resources"], lane=lane)
+        cfg["max_parallel"], cfg["resources"], lane=lane, one_at_a_time=cfg["one_at_a_time"])
     _apply_plan(ready, plan)
     return plan
 

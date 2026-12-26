@@ -1,0 +1,18 @@
+69 code tasks, 35 that change no code, 51 exclusive or with no readable header
+before: 1639 of 2346 pairs of code tasks share no path, so the planner would run them together
+after: 0 of 200 sampled pairs that share no path run together
+80933 triples where the third task meets nothing that runs; a full reservation would stop it in 1859; with the rule as built it takes the slot in 200 of 200 sampled of those
+
+writes_edges.txt, pair by pair, with no edge:
+SEL-299 SEL-301: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-299 SEL-303: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-299 SEL-304: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-299 SEL-307: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-299 SEL-310: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-301 SEL-303: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-301 SEL-304: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-301 SEL-307: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-301 SEL-310: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-303 SEL-304: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-304 SEL-307: held (one_at_a_time: seldon/); the edge is no longer needed
+SEL-304 SEL-310: held (one_at_a_time: seldon/); the edge is no longer needed
