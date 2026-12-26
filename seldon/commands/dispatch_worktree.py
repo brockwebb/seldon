@@ -4165,8 +4165,98 @@ def commit_paths_on_main(project_dir: Path, paths: list, message: str) -> dict:
     return {"committed": True, "commit": WT.rev(project_dir, "HEAD")}
 
 
+def land_kept_registrations(project_dir: Path, driver, database: str, domain_config, session_id, finish: dict,
+                            outcome: str) -> dict | None:
+    """SEL-307 (AD-038-R25 as amended by ADDENDUM 34): each open task registered from this kept branch reaches main with
+    its file, or is withdrawn with its parent. Returns the `kept_registrations` record written, or None when there was
+    nothing to do.
+
+    The task file and the addenda of its stem are committed on main byte for byte as the branch holds them, one commit
+    per task, through main's hooks. When the parent is withdrawn, superseded or rejected, a task its own session
+    registered and whose file main lacks is withdrawn instead. What cannot be brought is named with its reason, and
+    what this wrote for it is removed again, so the primary is never left dirty.
+
+    Run after `reconcile_kept_events`, under the same pass lease, in both store placements: under `common_dir` the
+    registration is on main's store from the start and only its file is behind. Idempotent, and independent of whether
+    any event line was left to carry, so `seldon dispatch reconcile-kept` retries a refused commit."""
+    from seldon.core.artifacts import transition_task
+    from seldon.core.events import read_events
+    project_dir, task_id, branch = Path(project_dir), finish["task_id"], finish.get("branch")
+    rows = KE.kept_registrations(project_dir, read_events(project_dir), task_id, branch,
+                                 finish.get("child_session_id"))
+    if not rows:
+        return None
+    parent_state = S._state_of(driver, database, task_id)
+    parent = _task_name(driver, database, task_id) or task_id[:8]
+    configured = D.load_dispatch_config(project_dir)["branch"]
+    landed, withdrawn, not_landed = [], [], []
+    for row in rows:
+        tid, rel = row["task_id"], row["source_file"]
+        state = S._state_of(driver, database, tid)
+        if state not in KE.OPEN_TASK_STATES:
+            continue
+        said = {"task_id": tid, "path": rel}
+        if parent_state in KE.DISCARD_STATES and row["own"] and row["why"] != KE.OTHER_BYTES:
+            why = (f"registered by the dispatched session of {parent} ({task_id[:8]}), which is {parent_state}; its file "
+                   f"{rel} is not on main and was not brought there from the kept branch {branch}. File it again if it "
+                   f"is still wanted (SEL-307, AD-038-R25).")
+            transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                            artifact_id=tid, current_state=state, new_state="withdrawn", actor=RECONCILE_ACTOR,
+                            session_id=session_id, terminal_reason=why, compare=True)
+            withdrawn.append(said)
+            continue
+        if row["why"]:
+            not_landed.append({**said, "why": row["why"], "stderr": None})
+            continue
+        not_landed += [{"task_id": tid, "path": x, "why": KE.OTHER_BYTES, "stderr": None} for x in row["differ"]]
+        if row["paths"] and D.current_branch(project_dir) != configured:
+            not_landed.append({**said, "why": KE.WRONG_BRANCH, "stderr": None})
+        elif row["paths"]:
+            done = _bring_to_main(project_dir, branch, row["paths"],
+                                  f"register: {rel} — task {tid[:8]} brought to main from the kept branch {branch}\n\n"
+                                  f"The session of {parent} ({task_id[:8]}) registered it there and was not merged "
+                                  f"({outcome}); its registration is on main's store (SEL-307, AD-038-R25).")
+            if done["committed"]:
+                landed.append({"task_id": tid, "paths": row["paths"], "commit": done["commit"]})
+            else:
+                not_landed.append({**said, "why": KE.COMMIT_REFUSED, "stderr": done["stderr"]})
+    if not (landed or withdrawn or not_landed):
+        return None
+    record = {"task_id": task_id, "worktree": finish.get("worktree"), "branch": branch, "outcome": outcome,
+              "task_state": parent_state, "landed": landed, "withdrawn": withdrawn, "not_landed": not_landed}
+    S._emit(project_dir, session_id, KE.EVENT_REGISTRATIONS, record)
+    for r in landed:
+        click.echo(f"reconcile: task {r['task_id'][:8]}, registered on kept {branch}, has its file on main: "
+                   f"{', '.join(r['paths'])} -> {r['commit'][:8]}")
+    for r in withdrawn:
+        click.echo(f"reconcile: task {r['task_id'][:8]}, registered on kept {branch}, withdrawn with its parent "
+                   f"(task {parent_state}): {r['path']}")
+    for r in not_landed:
+        click.echo(f"reconcile: task {r['task_id'][:8]}, registered on kept {branch}, NOT landed ({r['why']}): "
+                   f"{r['path']}", err=True)
+    return record
+
+
+def _bring_to_main(project_dir: Path, branch: str, paths: list, message: str) -> dict:
+    """Write `paths` as `branch` holds them and commit them alone (`commit_paths_on_main`). A refused commit removes the
+    files this call created: an untracked task file is dirt that stops the whole queue."""
+    created = []
+    for rel in paths:
+        path = project_dir / rel
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(WT.show(project_dir, branch, rel))
+            created.append(path)
+    done = commit_paths_on_main(project_dir, paths, message)
+    if not done["committed"]:
+        for path in created:
+            path.unlink()
+    return done
+
+
 def _reconcile_at_finish(project_dir, config, driver, database, domain_config, session_id, finish, outcome) -> None:
-    """The kept finish's call: a reconcile that cannot run is recorded and shown, never allowed to undo the finish."""
+    """The kept finish's call: a reconcile that cannot run is recorded and shown, never allowed to undo the finish. The
+    registered tasks' files are a second step, tried whether or not the first one could run (SEL-307)."""
     if driver is None:
         return
     try:
@@ -4176,6 +4266,14 @@ def _reconcile_at_finish(project_dir, config, driver, database, domain_config, s
                 {"task_id": finish["task_id"], "worktree": finish.get("worktree"), "outcome": outcome,
                  "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
         click.echo(f"reconcile: kept {finish.get('worktree')} NOT reconciled: {exc}; "
+                   f"`seldon dispatch reconcile-kept {finish['task_id'][:8]}` retries", err=True)
+    try:
+        land_kept_registrations(project_dir, driver, database, domain_config, session_id, finish, outcome)
+    except Exception as exc:                                        # noqa: BLE001 - recorded, the finish stands
+        S._emit(project_dir, session_id, KE.EVENT_REGISTRATIONS,
+                {"task_id": finish["task_id"], "worktree": finish.get("worktree"), "branch": finish.get("branch"),
+                 "outcome": outcome, "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+        click.echo(f"reconcile: the tasks registered on kept {finish.get('branch')} were NOT looked at: {exc}; "
                    f"`seldon dispatch reconcile-kept {finish['task_id'][:8]}` retries", err=True)
 
 

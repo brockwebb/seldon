@@ -2121,6 +2121,9 @@ def dispatch_reconcile_kept(task, dry_run):
     them to `docs/evidence/<task stem>/discarded_events.jsonl`, compensates their effects in the live graph and closes
     the Issues the session created. Every kept finish runs the same step; this is for a tree kept before it existed,
     or one whose reconcile failed (`kept_events_unreconciled`). Takes the pass lease.
+
+    It also brings main the file of each task registered from the kept branch, or withdraws that task with an unwanted
+    parent (SEL-307, `kept_registrations`).
     """
     from seldon.commands import dispatch_worktree as W
     from seldon.core import kept_events as K
@@ -2166,6 +2169,8 @@ def dispatch_reconcile_kept(task, dry_run):
             with W._pass_lease(project_dir, cfg):
                 out = W.reconcile_kept_events(project_dir, config, driver, database, domain_config, session_id,
                                               finish, k.get("outcome") or "kept")
+                brought = W.land_kept_registrations(project_dir, driver, database, domain_config, session_id, finish,
+                                                    k.get("outcome") or "kept")
                 _record_and_push(project_dir, config, cfg)
         except D.LeaseHeld as held:
             raise click.ClickException(f"the pass lease is held by {held.body.get('holder')}; run again when it is "
@@ -2176,6 +2181,8 @@ def dispatch_reconcile_kept(task, dry_run):
         click.echo(f"{task_id[:8]}: the kept store holds nothing main's store lacks")
     else:
         click.echo(json.dumps(out, indent=1, default=str))
+    if brought is not None:
+        click.echo(json.dumps(brought, indent=1, default=str))
 
 
 def _resolve_task(driver, database, ref: str) -> str | None:
@@ -3461,7 +3468,7 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
         # decision 3). The line is the trace; the next pass that can read decides.
         click.echo(f"stuck: not counted; the tree could not be read ({tree['read_error']})")
         return []
-    refusals = _stuck_refusals(rows)
+    refusals = _stuck_refusals(rows, _live_trees_of(project_dir, cfg))
     previous = D.read_stuck_state(project_dir, cfg)
     state, alarms = D.advance_stuck(
         previous, {k: {"criterion": v["criterion"]} for k, v in refusals.items()},
@@ -3496,6 +3503,9 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
             evidence = f"branch: {tree.get('branch') or '(none)'}, configured {cfg['branch']}"
         elif entry["criterion"] == "above_band" and c4.get("declared_tokens") is not None:
             evidence = D.above_band_message(c4["declared_tokens"], c4["standing_band"], c4["band_ref"])
+        elif entry["criterion"] == D.SOURCE_FILE_MISSING:
+            evidence = (f"{row.get('source_file')} is not on {cfg['branch']}; when a kept branch holds it, `seldon "
+                        f"dispatch reconcile-kept <the kept task>` brings it, else commit it or withdraw the task")
         else:
             evidence = f"dirty: {', '.join(dirty) or '(none)'}"
         click.echo(f"STUCK: {str(task_id)[:8]} refused as {entry['criterion']} for "
@@ -3722,11 +3732,29 @@ def _verdict_work(project_dir, session_id, cfg, rows, driver, database, *, dry_r
         return empty
 
 
-def _stuck_refusals(rows: list) -> dict:
+def _live_trees_of(project_dir, cfg):
+    """`_stuck_refusals`' `live_trees` for this project."""
+    def read():
+        from seldon.commands import dispatch_worktree as W
+        return W._live_trees(Path(project_dir), cfg)
+    return read
+
+
+def _stuck_refusals(rows: list, live_trees=tuple) -> dict:
     """`{task_id: {"criterion", "row"}}` for every refused candidate: what a pass counts, and
-    what `status` reads to say which candidates the next pass would alarm on."""
+    what `status` reads to say which candidates the next pass would alarm on.
+
+    SEL-307 (filing cb542863 ask 3): and for every task whose file main lacks, which is no candidate and which no later
+    pass can clear by itself. Not while a live session's tree holds the file: it is on its way. `live_trees` gives those
+    trees, and is called only when such a task is there."""
     refusals = {}
+    trees = None
     for row in rows:
+        if row.get("not_a_candidate_reason") == D.SOURCE_FILE_MISSING:
+            trees = live_trees() if trees is None else trees
+            if not any((t / row["source_file"]).is_file() for t in trees):
+                refusals[row["task_id"]] = {"criterion": D.SOURCE_FILE_MISSING, "row": row}
+            continue
         if not row.get("candidate"):
             continue
         reason = D.first_refusal_reason(row)
@@ -3747,7 +3775,7 @@ def _stuck_due(project_dir, cfg, rows, tree, claim) -> list:
     reader of `status` knows one is coming (decision 4 of the task above)."""
     if claim is not None or tree.get("read_error"):
         return []
-    refusals = _stuck_refusals(rows)
+    refusals = _stuck_refusals(rows, _live_trees_of(project_dir, cfg))
     _state, alarms = D.advance_stuck(
         D.read_stuck_state(project_dir, cfg),
         {k: {"criterion": v["criterion"]} for k, v in refusals.items()},

@@ -891,7 +891,10 @@ ENVIRONMENT_WAIT_PASSES_DEFAULT = 25
 #: SEL-140: `above_band` is here too, for SEL-022's reason: factory, hazbrief-mcp (HB-262's), critical-thinking-ai
 #: (CTAI-006's) and ai-readiness-kg carry the copied `{dirty_tree: 1}` map (read 2026-12-04), and without this would
 #: still alarm after three passes. squiddy (SQ-169's) names no map and gets the kit default above.
-STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1, "above_band": 1,
+#: SEL-307: `source_file_missing` rings on the second pass in a row, the number the filing cb542863 asks for (ask 3).
+#: NO MEASURED BASIS beyond that: one pass can fall between a registration and its commit; 19 did not clear (arnold).
+SOURCE_FILE_MISSING = "source_file_missing"
+STUCK_AFTER_PASSES_BY_CRITERION_UNLESS_NAMED = {"api_key_present": 1, "above_band": 1, SOURCE_FILE_MISSING: 2,
                                                 "environment_in_flight": ENVIRONMENT_WAIT_PASSES_DEFAULT}
 #: SEL-052 (factory's 2026-11-24 filing "a hold that waits on a person tells nobody"): a task in `blocked` is not a
 #: candidate, so the stuck alarm above never counts it, and the one banner its finish raised is dismissed and gone.
@@ -1470,7 +1473,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     block["stuck_after_passes"] = stuck
     by = block.get("stuck_after_passes_by_criterion", STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT)
     if not isinstance(by, dict) or any(
-            k not in REFUSAL_REASONS + ("disk_short", "disk_unmeasured")
+            k not in REFUSAL_REASONS + ("disk_short", "disk_unmeasured", SOURCE_FILE_MISSING)
             or isinstance(v, bool) or not isinstance(v, int) or v < 1 for k, v in by.items()):
         raise DispatchConfigError(
             f"dispatch.stuck_after_passes_by_criterion must map refusal reasons to positive whole "
@@ -2189,8 +2192,8 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
            "tokens": None, "network": None, "concurrency": None, "failures": []}
     if not task_file.is_file():
         msg = f"the task file {task_file} does not exist"
-        return {**out, "candidate": False, "reason": "source_file_missing", "message": msg,
-                "failures": [{"code": "source_file_missing", "message": msg}]}
+        return {**out, "candidate": False, "reason": SOURCE_FILE_MISSING, "message": msg,
+                "failures": [{"code": SOURCE_FILE_MISSING, "message": msg}]}
     text = task_file.read_text(encoding="utf-8", errors="surrogateescape")
     out["kind"], out["dispatch"] = KIND_TASK, parse_dispatch(None)
     # SEL-023 Part A (AD-036-R17): a filing is a report, not a task. It is never a candidate, and of the other headers

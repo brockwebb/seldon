@@ -81,7 +81,8 @@ def test_a_copied_project_map_still_rings_api_key_present_on_its_first_pass(tmp_
 
     # SEL-058 (AD-037-R23): `environment_in_flight` joined the keys a copied map cannot leave out, at its own default.
     # SEL-140: and `above_band`, at one pass, for api_key_present's reason (four consumers carry the copied map).
-    wait = {"environment_in_flight": D.ENVIRONMENT_WAIT_PASSES_DEFAULT, "above_band": 1}
+    # SEL-307: and `source_file_missing`, on the second pass (factory's filing cb542863, ask 3).
+    wait = {"environment_in_flight": D.ENVIRONMENT_WAIT_PASSES_DEFAULT, "above_band": 1, "source_file_missing": 2}
     assert load({"dirty_tree": 1}) == {"dirty_tree": 1, "api_key_present": 1, **wait}
     assert load({}) == {"api_key_present": 1, **wait}         # dirty_tree keeps the meaning an empty map gave it
     assert load({"api_key_present": 4}) == {"api_key_present": 4, **wait}

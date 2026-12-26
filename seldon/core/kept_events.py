@@ -35,6 +35,8 @@ from seldon.core import worktree as WT
 
 EVENT_RECONCILED = "kept_events_reconciled"
 EVENT_DISCARDED = "events_discarded"
+#: SEL-307 (AD-038 ADDENDUM 34): what became of the tasks a kept session registered, whose files its branch holds.
+EVENT_REGISTRATIONS = "kept_registrations"
 #: The task states in which a kept session's events are discarded rather than merged: the task ended without its
 #: work being wanted. `completed`/`verified` are not here: their work is done, and their lines belong in the log.
 DISCARD_STATES = ("withdrawn", "superseded", "rejected")
@@ -356,3 +358,80 @@ def drop_reconciled(wt: Path, store_rel: str, ids: set, task_label: str) -> dict
     if c.returncode != 0:
         return {"dropped": dropped, "commit": None, "stderr": (c.stderr or c.stdout).strip()[-500:]}
     return {"dropped": dropped, "commit": WT.rev(Path(wt), "HEAD"), "stderr": ""}
+
+
+# ------------------------------------------------- the tasks a kept session registered (SEL-307, AD-038 ADDENDUM 34)
+
+#: The states in which a registered task still waits to be worked on, so its missing file matters.
+OPEN_TASK_STATES = ("proposed", "accepted", "in_progress", "blocked")
+#: Why a registered task's file did not reach main (`kept_registrations.not_landed[].why`).
+NOT_ON_BRANCH = "not_on_the_branch"
+OTHER_BYTES = "main_holds_other_bytes"
+WRONG_BRANCH = "main_is_not_checked_out"
+COMMIT_REFUSED = "commit_refused"
+
+
+def files_added(project_dir: Path, branch: str) -> set:
+    """The paths the branch added since it left the primary's HEAD (empty when git cannot say: no such branch)."""
+    r = WT.git(Path(project_dir), "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", f"HEAD...{branch}")
+    return {p for p in r.stdout.split("\0") if p} if r.returncode == 0 else set()
+
+
+def kept_registrations(project_dir: Path, events: list, parent_id: str, branch: str | None,
+                       child_session_id: str | None) -> list:
+    """The tasks registered from a kept branch whose file main's HEAD lacks or holds with other bytes, oldest first.
+
+    `[{"task_id", "source_file", "own", "paths", "differ", "why"}]`. A task is the branch's when one of the parent's own sessions
+    registered it (`own`) or when the branch added the file it names. `paths` are the task file and the addenda of its
+    stem that the branch added and main lacks: nothing else a kept branch holds is ever listed. `differ` are the addenda
+    main holds with other bytes. `why` is None when the paths can be brought, else the reason they cannot, about
+    `source_file`.
+
+    Main is asked by content, so a file already brought, or landed by a hand with the same bytes, is not listed, in
+    either store placement. A file in the primary's working tree that git does not hold counts as main's: it is
+    somebody's text, and it is not overwritten."""
+    project_dir = Path(project_dir)
+    sessions = {child_session_id} | {(e.get("payload") or {}).get("child_session_id") for e in events
+                                     if e.get("event_type") == "dispatch_launched"
+                                     and (e.get("payload") or {}).get("task_id") == parent_id}
+    sessions.discard(None)
+    added = files_added(project_dir, branch) if branch else set()
+    out, seen = [], set()
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") != "artifact_created" or p.get("artifact_type") != "ResearchTask":
+            continue
+        rel, own = (p.get("properties") or {}).get("source_file"), e.get("session_id") in sessions
+        if not rel or p.get("artifact_id") in seen or not (own or rel in added):
+            continue
+        seen.add(p.get("artifact_id"))
+        row = {"task_id": p.get("artifact_id"), "source_file": rel, "own": own, "paths": [], "differ": [],
+               "why": None}
+        on_main = WT.show(project_dir, "HEAD", rel)
+        theirs = WT.show(project_dir, branch, rel) if rel in added else None
+        if theirs is None:
+            if on_main is None:
+                out.append({**row, "why": NOT_ON_BRANCH})
+            continue
+        if _held(project_dir, rel, on_main) not in (None, theirs):
+            out.append({**row, "why": OTHER_BYTES})
+            continue
+        base = rel[:-len(".md")] if rel.endswith(".md") else rel
+        addenda = sorted(a for a in added if a.startswith(f"{base}_ADDENDUM") and a.endswith(".md"))
+        for x in [rel, *addenda]:
+            head = WT.show(project_dir, "HEAD", x)
+            if _held(project_dir, x, head) not in (None, WT.show(project_dir, branch, x)):
+                row["differ"].append(x)
+            elif head is None:
+                row["paths"].append(x)
+        if row["paths"] or row["differ"]:
+            out.append(row)
+    return out
+
+
+def _held(project_dir: Path, rel: str, on_main: bytes | None) -> bytes | None:
+    """Main's bytes of a path: HEAD's, else the primary's working file, else None."""
+    if on_main is not None:
+        return on_main
+    path = project_dir / rel
+    return path.read_bytes() if path.is_file() else None
