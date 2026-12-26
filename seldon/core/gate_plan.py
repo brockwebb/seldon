@@ -215,9 +215,10 @@ def can_deselect(command: str | None) -> bool:
 
 
 def _none_collected_passes(gcfg: dict, gate_command: str | None) -> bool:
-    """Whether pytest's exit 5 (no test collected) of a plan's chosen files is nothing to run and not a red. SEL-318: it
-    is when the test command is the one derived from a gate command that carries `-m` or `-k`. The whole suite would have
-    left the same tests out, and no other exit is read so. A command the project wrote itself is its own statement."""
+    """Whether pytest's exit 5 (no test collected) of a plan's chosen files can be nothing to run and not a red. SEL-318:
+    it can when the test command is the one derived from a gate command that carries `-m` or `-k`. The whole suite would
+    have left the same tests out, and no other exit is read so. A command the project wrote itself is its own statement.
+    SEL-326: whether it is, `_without_tests` says of each run: every chosen file must have had a test deselected."""
     return can_deselect(gate_command) and derive_test_command(gate_command)[0] == gcfg.get("test_command")
 
 
@@ -1727,7 +1728,8 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
     or the shared deadline passes: `{ok, outcome, exit_code, timed_out, seconds, steps, tests_run, failed_files,
     tail, log_path}`. A scoped plan with nothing to run passes at once (R34's `declared_none`). pytest's exit 5 (no
     test collected) passes a marker step: the marker selected nothing, which is what the slice said. It passes the chosen
-    files' step too where `_none_collected_passes` says so (SEL-318), and that step then says `none_collected`.
+    files' step too where `_none_collected_passes` says so (SEL-318) and every chosen file had a test deselected
+    (SEL-326); that step then says `none_collected`, and one that stays red for it names the files in `without_tests`.
 
     SEL-094: each run has a run id, written as its second header line (`=== <time> | gate run |
     <id>`); `log_offset` is where the run's first header starts, its boundary in a log several runs share. Every pytest
@@ -1762,7 +1764,7 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
         shutil.copyfile(RECORDER_SOURCE, plugdir / f"{RECORDER_MODULE}.py")
         env = _recorder_env(env, plugdir, prefix, seed)
         code, timed_out = _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done,
-                                     none_collected_passes=_none_collected_passes(gcfg, gate_command))
+                                     none_collected_passes=_none_collected_passes(gcfg, gate_command), scratch=plugdir)
     finally:
         try:
             shutil.rmtree(plugdir)
@@ -1786,7 +1788,42 @@ def run(tree: Path, p: dict, gcfg: dict, *, gate_command: str | None, timeout_s:
             **({"interpreter": interpreter} if interpreter else {})}
 
 
-def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done, *,
+def _without_tests(tree: Path, cmd: str, chosen: list, env: dict, scratch: Path, deadline: float, fh) -> list:
+    """SEL-326 (REVIEW-022 F-01): of the `chosen` test files of a step that ended with pytest's exit 5, those of which no
+    test was deselected. pytest's exit 5 is "no tests collected" for both: a file whose every test `-m` left out, and a
+    file that holds none.
+
+    The step's command `cmd` is asked again with `--collect-only`, which runs no test, and the recorder's meta (in
+    `scratch`, not among the run's own records) says what was deselected. A second process because xdist's workers
+    collect without the recorder, and `--collect-only` is never distributed; `cmd` is one pytest call with nothing after
+    its options (`derive_test_command`), so the option can be added. An answer that does not come, in the gate's own
+    time, names no deselected file, and the step stays red."""
+    prefix = Path(scratch) / "collect"
+    fh.write("--- none collected: which files had a test deselected\n")
+    fh.flush()
+    proc = subprocess.Popen(["/bin/sh", "-c", f"{cmd} --collect-only"], cwd=tree,
+                            env={**env, REC_PREFIX_ENV: str(prefix)}, stdin=subprocess.DEVNULL, stdout=fh,
+                            stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        proc.wait(timeout=max(1.0, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+    deselected = set()
+    for path in prefix.parent.glob(f"{prefix.name}.p*.meta.json"):
+        try:
+            deselected.update(json.loads(path.read_text(encoding="utf-8")).get("deselected_files") or [])
+        except (OSError, json.JSONDecodeError) as exc:
+            fh.write(f"--- {path.name} does not read ({exc}); what was deselected is unknown\n")
+    deselected = {str(Path(f).resolve()) for f in deselected}
+    empty = [f for f in chosen if str((Path(tree) / f).resolve()) not in deselected]
+    if empty:
+        fh.write(f"--- red: no test was deselected in {', '.join(empty)}, so nothing explains that none was collected "
+                 f"there\n")
+    return empty
+
+
+def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_command, done, *, scratch: Path,
                none_collected_passes: bool = False) -> tuple:
     """The steps, in order, until one fails or the deadline passes, appended to the log: `(exit code, timed_out)`.
     Each finished step is appended to `done`."""
@@ -1811,11 +1848,15 @@ def _run_steps(tree, p, steps, env, deadline, log_path, stamp, run_id, gate_comm
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
                 code, timed_out = proc.wait(), True
-            nothing = kind == "tests" and code == 5 and none_collected_passes and not timed_out
+            seconds = round(time.monotonic() - t0, 3)
+            can_be_nothing = kind == "tests" and code == 5 and none_collected_passes and not timed_out
+            empty = (_without_tests(tree, cmd, p["tests"], env, scratch, deadline, fh) if can_be_nothing else [])
+            nothing = can_be_nothing and not empty
             if nothing or (kind == "markers" and code == 5):
                 code = 0
-            done.append({"kind": kind, "command": cmd, "exit": code, "seconds": round(time.monotonic() - t0, 3),
-                         **({"none_collected": True} if nothing else {})})
+            done.append({"kind": kind, "command": cmd, "exit": code, "seconds": seconds,
+                         **({"none_collected": True} if nothing else {}),
+                         **({"without_tests": empty} if empty else {})})
             if code != 0 or timed_out:
                 break
         fh.write(f"\nEXIT={code}\n")

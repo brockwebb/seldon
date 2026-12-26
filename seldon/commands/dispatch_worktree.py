@@ -2864,6 +2864,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if hit:
                 return blocked(LN.MERGE_PROTECTED_PATH_WRITTEN, hit, protected_paths=list(protected))
         union = set(WT.union_files(wt, writes))
+        regated_now = False
         if fork != main_sha:
             moved = WT.changed_files(wt, fork, main_sha)
             rb = WT.rebase(wt, main_sha)
@@ -2904,11 +2905,12 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                                    **red_shared(gate, main_sha, writes))
                 if superseded:
                     writes = [w for w in writes if w != superseded["ledger"]]
-                if gate.get("record"):
-                    # SEL-266: the full tier was the declared record; its line is committed on the branch.
-                    full_record = gate["record"]["record"]
-                    if full_record.get("ledger_commit"):
-                        writes = sorted(set(writes) | {cfg[GR.CONFIG_KEY]["ledger"]})
+                regated_now = True
+                # SEL-266: the full tier was the declared record; its line is committed on the branch. A re-gate that
+                # ran none leaves an earlier attempt's record behind with its evidence.
+                full_record = (gate.get("record") or {}).get("record")
+                if full_record and full_record.get("ledger_commit"):
+                    writes = sorted(set(writes) | {cfg[GR.CONFIG_KEY]["ledger"]})
         tip = dedupe() or WT.rev(wt, "HEAD")
         bad = union_bad(tip, main_sha, writes)
         if bad:
@@ -2949,7 +2951,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         # none, the round runs the project's gate command itself (the re-gate is one of the three evidences); with no
         # gate command either, the task is blocked `ungated`. Kept across attempts: an attempt that rebases over a
         # change outside the branch's write set re-gates on overlap as before, and needs nothing new here.
-        if not evidence:
+        # SEL-326 (REVIEW-022 F-02): an attempt that did gate its own tip, by a re-gate or by a record made at the merge,
+        # replaces what an earlier attempt left: the merge names the gate of the tip it merges, and the closure is asked
+        # of that gate (Kung and Robinson 1981: what is validated is the newest attempt).
+        if not evidence or regated_now or (record is not None and evidence.get("source") == "gate_record"):
             evidence = gate_evidence(finish, gate if regated else None, record,
                                      _gate_run_for(project_dir, session_tree), gate_record_decl=gr,
                                      stop_gate_record=sg_record)
@@ -4451,8 +4456,15 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
             unwanted = parent_state in KE.DISCARD_STATES and row["own"]
             if unwanted and row["on_main"] and not row["why"]:
                 # REVIEW-021 F-02: somebody took the task up, and the addendum main lacks is the unwanted session's.
-                click.echo(f"reconcile: task {tid[:8]}, registered on kept {branch}, is left open: main holds {rel}, and "
-                           f"{', '.join(row['paths'] + row['differ'])} was not brought")
+                # SEL-326 (REVIEW-022 F-04): what stays behind is on the record. `on_main` counts a file git does not
+                # track, and `paths` are those HEAD lacks, so only the others are said to be main's.
+                holds = (f"the primary's folder holds {rel}, which git does not track" if rel in row["paths"]
+                         else f"main holds {rel}")
+                click.echo(f"reconcile: task {tid[:8]}, registered on kept {branch}, is left open: {holds}")
+                for x in row["paths"] + row["differ"]:
+                    tracked = WT.show(project_dir, "HEAD", x) is not None
+                    not_landed.append({"task_id": tid, "path": x, "stderr": None,
+                                       "why": KE.OTHER_BYTES if tracked else KE.PARENT_DISCARDED})
                 continue
             if unwanted and not row["on_main"]:
                 why = (f"registered by the dispatched session of {parent} ({task_id[:8]}), which is {parent_state}; its file "

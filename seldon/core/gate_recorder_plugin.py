@@ -15,6 +15,11 @@ What it records, for each pytest process the gate starts (the controller only; a
   without xdist), `ordinal` (1-based position in that worker's run), `outcome`, `duration` (setup + call + teardown),
   each phase's seconds, and `ended_at` (epoch seconds the controller received the teardown report). JUnit XML under xdist names neither the worker nor the order, and the order is what
   replays an order-dependent red (SEL-091; Gyori et al., ISSTA 2015).
+- **What was deselected** (SEL-326): `deselected_files` in the meta, the files of which at least one test was collected
+  and then left out (`-m`, `-k`), sorted absolute paths. pytest ends with the same exit 5 for a file whose every test is
+  deselected and for a file that holds none; this tells them apart. Under xdist the workers collect and load no
+  recorder, so the list is empty there; `gate_plan._without_tests` asks with `--collect-only`, which xdist does not
+  distribute.
 - **The meta** (`<prefix>.p<pid>.meta.json`): the pytest-randomly seed and who chose it, the JUnit path and who set
   it, the worker count seen, and the exit status. Written at configure and rewritten at the end, so a killed run
   still says its seed.
@@ -53,6 +58,8 @@ UNSET = "<seldon:unset>"
 NO_XDIST_WORKER = "main"
 #: The order of a test's reports; a row is written at its last.
 _LAST_PHASE = "teardown"
+#: The meta's key for the files with a deselected test.
+DESELECTED = "deselected_files"
 
 
 def _restore(name: str, saved_name: str) -> None:
@@ -107,6 +114,7 @@ class Recorder:
         self._order = open(self.order_path, "a", encoding="utf-8")
         self._ordinals: dict = {}
         self._open: dict = {}
+        self._deselected: set = set()
         _write_json(self.meta_path, self.meta)
 
     @staticmethod
@@ -121,6 +129,9 @@ class Recorder:
             seed = getattr(self.config.option, "randomly_seed", None)
             self.meta["seed"] = seed if isinstance(seed, int) else None
         _write_json(self.meta_path, self.meta)
+
+    def pytest_deselected(self, items):
+        self._deselected.update(str(i.path) for i in items)
 
     def pytest_runtest_logreport(self, report):
         worker = self._worker(report)
@@ -150,6 +161,7 @@ class Recorder:
         self.meta["workers"] = max(1, len(self._ordinals))
         self.meta["worker_ids"] = sorted(self._ordinals)
         self.meta["tests_recorded"] = sum(self._ordinals.values())
+        self.meta[DESELECTED] = sorted(self._deselected)
         _write_json(self.meta_path, self.meta)
 
     def pytest_unconfigure(self, config):

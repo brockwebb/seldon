@@ -404,6 +404,8 @@ WRONG_BRANCH = "main_is_not_checked_out"
 COMMIT_REFUSED = "commit_refused"
 #: SEL-318: the step raised for this task; the exception is in `stderr`.
 STEP_RAISED = "step_raised"
+#: SEL-326: the parent was discarded and its task stays open as somebody's own; what the branch adds to it stays behind.
+PARENT_DISCARDED = "parent_discarded"
 
 
 def files_added(project_dir: Path, branch: str) -> set:

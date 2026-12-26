@@ -1,0 +1,75 @@
+FFFF.FFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+E   assert (not True)
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:41: assert (not True)
+E   AssertionError: assert [] == [('cc_tasks/s...other_bytes')]
+      
+      Right contains one more item: ('cc_tasks/sel307_child_ADDENDUM_01_more.md', 'main_holds_other_bytes')
+      Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+reconcile: 0 event line(s) of kept .claude/worktrees/kept discarded to docs/evidence/sel307_parent/discarded_events.jsonl (task withdrawn); 1 carried, 0 compensation(s), 0 Issue(s) closed, 0 unreconciled
+reconcile: task 33e1d952, registered on kept worktree-kept, is left open: main holds cc_tasks/sel307_child.md, and cc_tasks/sel307_child_ADDENDUM_01_more.md was not brought
+----------------------------- Captured stderr call -----------------------------
+evidence: docs/evidence/sel307_parent/discarded_events.jsonl NOT committed: fatal: pathspec 'docs/evidence/sel307_parent/discarded_events.jsonl' did not match any files
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:191: AssertionError: assert [] == [('cc_tasks/s...other_bytes')]
+E   AttributeError: module 'seldon.core.kept_events' has no attribute 'PARENT_DISCARDED'. Did you mean: 'EVENT_DISCARDED'?
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:179: AttributeError: module 'seldon.core.kept_events' has no attribute 'PARENT_DISCARDED'. Did you mean: 'EVENT_DISCARDED'?
+E   AssertionError: a file with no test at all is not a deselected one
+    assert not True
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:34: AssertionError: a file with no test at all is not a deselected one
+E   AttributeError: module 'seldon.core.kept_events' has no attribute 'PARENT_DISCARDED'. Did you mean: 'EVENT_DISCARDED'?
+----------------------------- Captured stdout call -----------------------------
+reconcile: 0 event line(s) of kept .claude/worktrees/kept discarded to docs/evidence/sel307_parent/discarded_events.jsonl (task withdrawn); 1 carried, 0 compensation(s), 0 Issue(s) closed, 0 unreconciled
+reconcile: task ea9e26d9, registered on kept worktree-kept, is left open: main holds cc_tasks/sel307_child.md, and cc_tasks/sel307_child_ADDENDUM_01_more.md was not brought
+----------------------------- Captured stderr call -----------------------------
+evidence: docs/evidence/sel307_parent/discarded_events.jsonl NOT committed: fatal: pathspec 'docs/evidence/sel307_parent/discarded_events.jsonl' did not match any files
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:167: AttributeError: module 'seldon.core.kept_events' has no attribute 'PARENT_DISCARDED'. Did you mean: 'EVENT_DISCARDED'?
+E   assert (not True)
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:54: assert (not True)
+E   AssertionError: the evidence is the gate of the tip that merged
+    assert 'merge_gate' == 'regate'
+      
+      - regate
+      + merge_gate
+      ? ++ + +
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:96: AssertionError: the evidence is the gate of the tip that merged
+E   AssertionError: assert {'coverage': ..., 'ran': True} == {'coverage': ..., 'ran': True}
+      
+      Omitting 1 identical items, use -vv to show
+      Differing items:
+      {'gate': {'asleep_s': 0.0, 'command': '/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b...wlprfg/basetemp/test_a_record_made_at_every_me0/ran.log 1', 'ended_at': '2026-12-26T21:28:51.383476Z', 'exit': 0, ...}} != {'gate': {'asleep_s': 0.0, 'command': '/opt/anaconda3/bin/python tools/record.py /Users/brock/.seldon/tmp/SEL-326-e63b...wlprfg/basetemp/test_a_record_made_at_every_me0/ran.log 1', 'ended_at': '2026-12-26T21:28:54.104103Z', 'exit': 0, ...}}
+      {'coverage': {'covered': True, 'l...
+      
+      ...Full output truncated (3 lines hidden), use '-vv' to show
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:150: AssertionError: assert {'coverage': ..., 'ran': True} == {'coverage': ..., 'ran': True}
+E   assert (not True)
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:41: assert (not True)
+E   AssertionError: assert ('merge_gate' == 'regate'
+      
+      - regate
+      + merge_gate
+      ? ++ + +)
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:112: AssertionError: assert ('merge_gate' == 'regate'
+E   KeyError: 'recorded'
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:123: KeyError: 'recorded'
+E   AssertionError: the tip of attempt 2 is gated once
+    assert ['merge_gate'... 'merge_gate'] == ['merge_gate', 'regate']
+      
+      Left contains one more item: 'merge_gate'
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/zesty-toasting-scone/tests/test_sel326_the_newest_gate_is_the_merges_evidence.py:95: AssertionError: the tip of attempt 2 is gated once
+=========================== short test summary info ============================
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_an_empty_file_beside_a_deselected_one_is_red_and_the_step_names_it[xdist]
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_an_addendum_main_holds_with_other_bytes_keeps_that_reason
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_a_file_git_does_not_track_is_not_said_to_be_mains
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f01_a_chosen_file_that_holds_no_test_is_red_also_where_the_command_deselects
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f04_an_addendum_left_behind_with_a_discarded_parent_is_on_the_record
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_a_gate_whose_deselection_was_not_recorded_is_red
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f02_a_green_regate_is_the_rounds_evidence[main_is_green]
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_a_record_made_at_every_merge_is_the_newest_attempts
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_an_empty_file_beside_a_deselected_one_is_red_and_the_step_names_it[one_process]
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_an_owed_full_gate_is_the_newest_attempts_too
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_a_tip_recorded_again_merges_on_the_line_main_holds
+FAILED tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f02_a_green_regate_is_the_rounds_evidence[main_went_red]
+12 failed, 1 passed in 97.41s (0:01:37)
+EXIT=1

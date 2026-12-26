@@ -15,9 +15,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-326_the_newest_gate_is_the_merges_evidence_an_emptied_test_file_is_red_and_a_file_left_behind_is_on_record
-  test: docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f01_a_chosen_file_that_holds_no_test_is_red_also_where_the_command_deselects
+  test: tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f01_a_chosen_file_that_holds_no_test_is_red_also_where_the_command_deselects
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -29,9 +29,9 @@ findings:
   - L2-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-326_the_newest_gate_is_the_merges_evidence_an_emptied_test_file_is_red_and_a_file_left_behind_is_on_record
-  test: docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f02_a_green_regate_is_the_rounds_evidence
+  test: tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f02_a_green_regate_is_the_rounds_evidence
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -55,9 +55,9 @@ findings:
   sources:
   - L5-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-26_SEL-326_the_newest_gate_is_the_merges_evidence_an_emptied_test_file_is_red_and_a_file_left_behind_is_on_record
-  test: docs/reviews/2026-12-26_REVIEW-022_review_1137_changed_lines_of_seldon_code_merged_since_a3a0f802/red_tests_queued.py::test_f04_an_addendum_left_behind_with_a_discarded_parent_is_on_the_record
+  test: tests/test_sel326_the_newest_gate_is_the_merges_evidence.py::test_f04_an_addendum_left_behind_with_a_discarded_parent_is_on_the_record
 - id: F-05
   severity: minor
   verdict: CONFIRMED
