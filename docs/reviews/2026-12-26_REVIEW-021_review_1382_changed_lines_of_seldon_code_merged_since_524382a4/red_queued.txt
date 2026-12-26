@@ -1,0 +1,73 @@
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[repeat] FAILED [  5%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[timeout_long] FAILED [ 11%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[noglob] FAILED [ 17%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[function_keyword] FAILED [ 23%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[sudo_long] FAILED [ 29%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean FAILED [ 35%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[piped_to_a_shell] FAILED [ 41%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[here_string] FAILED [ 47%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary FAILED [ 52%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[find_exec] FAILED [ 58%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[zsh_flags] FAILED [ 64%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived[-m 'not live'] FAILED [ 70%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[printf_v] FAILED [ 76%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived[-k 'not live'] FAILED [ 82%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[unset] FAILED [ 88%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[env_s] FAILED [ 94%]
+docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[read] FAILED [100%]
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_0'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_1'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_2'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_3'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_4'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert 'new\n' == 'old\n'
+E         
+E         - old
+E         + new
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_5'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_6'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f07_a_commit_that_raises_0/proj') / 'cc_tasks/sel307_child.md').exists
+E        +      where PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f07_a_commit_that_raises_0/proj') = <tests.test_a_kept_sessions_registered_task_reaches_main_with_its_file.Kept object at 0x1090a40b0>.p
+E        +      and   'cc_tasks/sel307_child.md' = KEPT.CHILD
+E       AssertionError: assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_7'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_8'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert "python -m pytest {tests} -q -m 'not live'" is None
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f04_a_scratch_variable_th0'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert "python -m pytest {tests} -q -k 'not live'" is None
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f04_a_scratch_variable_th1'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f05_a_signal_written_out_9'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f04_a_scratch_variable_th2'), 'scratch': '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-z6suz136/basetemp/test_f
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[repeat]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[timeout_long]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[noglob]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[function_keyword]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[sudo_long]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[piped_to_a_shell]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[here_string]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[find_exec]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[zsh_flags]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived[-m 'not live']
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[printf_v]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived[-k 'not live']
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[unset]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read[env_s]
+FAILED docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions[read]
+============================= 17 failed in 51.61s ==============================
+EXIT=1

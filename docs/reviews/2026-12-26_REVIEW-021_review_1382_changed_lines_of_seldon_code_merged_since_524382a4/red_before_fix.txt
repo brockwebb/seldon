@@ -1,0 +1,48 @@
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_task_main_holds_is_not_withdrawn_for_its_addendum[addendum_differs] FAILED [ 16%]
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_task_main_holds_is_not_withdrawn_for_its_addendum[addendum_missing] FAILED [ 33%]
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_waits_for_somebody_elses_uncommitted_one FAILED [ 50%]
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_written_by_a_pass_that_died_before_its_commit_is_committed_once FAILED [ 66%]
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_the_lines_of_a_ledger_that_moved_are_on_the_record FAILED [ 83%]
+tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_refused_by_a_held_index_is_committed_by_the_next_pass FAILED [100%]
+E       AssertionError: assert 'withdrawn' == 'proposed'
+E         
+E         - proposed
+E         + withdrawn
+E       AssertionError: assert 'withdrawn' == 'proposed'
+E         
+E         - proposed
+E         + withdrawn
+E       AssertionError: the only copy is kept
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-4r7zxzxu/basetemp/test_a_line_waits_for_somebody0/proj/.seldon/main_run_pending.json').is_file
+E        +      where PosixPath('/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-4r7zxzxu/basetemp/test_a_line_waits_for_somebody0/proj/.seldon/main_run_pending.json') = <function pending_path at 0x700433dee0>(PosixPath('/Users/brock/.seldon/tmp/REV
+E        +        where <function pending_path at 0x700433dee0> = <module 'seldon.commands.dispatch_main_run' from '/Users/brock/GitHub/seldon/.claude/worktrees/refactored-kindling-koala/seldon/commands/dispatch_main_run.py'>.pending_path
+E       AssertionError: assert (['old'] == ['old', '637e...11997c6cdde1']
+E         
+E         Right contains one more item: '637ed1781a838a383e5521f30e9d11997c6cdde1'
+E         
+E         Full diff:
+E           [
+E               'old',
+E         -     '637ed1781a838a383e5521f30e9d11997c6cdde1',
+E           ])
+E       KeyError: 'lines'
+E       AssertionError: the primary is put back without the index
+E       assert b'{"payload":...ed": true}}\n' == b'{"payload":...ed": true}}\n'
+E         
+E         Full diff:
+E         - (b'{"payload": {"commit": "old", "passed": true}}\n')
+E         ?                                                     -
+E         + (b'{"payload": {"commit": "old", "passed": true}}\n{"payload": {"commit": "0'
+E         ?                                                    +++++++++++++++++++++++++
+E         +  b'f804e5cd94b98ac567d737accd87aaca0e13859", "passed": true}}\n')
+main's run: what it left was not taken in and is kept for the next pass: NotCommitted: kit/passes.jsonl: commit: git_add_failed: fatal: Unable to create '/Users/brock/.seldon/tmp/REVIEW-021-bd72c97f/seldon-pytest-4r7zxzxu/basetemp/test_a_line_refused_by_a_held
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_task_main_holds_is_not_withdrawn_for_its_addendum[addendum_differs]
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_task_main_holds_is_not_withdrawn_for_its_addendum[addendum_missing]
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_waits_for_somebody_elses_uncommitted_one
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_written_by_a_pass_that_died_before_its_commit_is_committed_once
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_the_lines_of_a_ledger_that_moved_are_on_the_record
+FAILED tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_refused_by_a_held_index_is_committed_by_the_next_pass
+======================== 6 failed in 119.36s (0:01:59) =========================
+EXIT=1

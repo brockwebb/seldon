@@ -1,0 +1,183 @@
+review:
+  repo: seldon
+  task: 2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4
+  review_file: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_gate.py:414
+  summary: REVIEW-020 F-02's fix did not cover a held index. The commit of the line main's whole run left was refused because
+    another git writer held index.lock; the git checkout that puts the ledger back needs the same lock, failed, and was not
+    checked. The next pass read the leftover as a ledger that had moved, which it took as final, and deleted the kept line.
+    Any uncommitted line of somebody else's lost it on the first try. The earlier test put a stub in place of the commit,
+    so no lock was ever held.
+  sources:
+  - L2-1
+  - L4-1
+  - L7-2
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4
+  test: tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_line_refused_by_a_held_index_is_committed_by_the_next_pass
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:4199
+  summary: When a kept branch's task is withdrawn, the tasks its session registered are withdrawn too, unless main holds their
+    file. One that main did hold was withdrawn all the same when an addendum of it was missing on main or differed there,
+    with a reason that said its file was not on main. AD-038 ADDENDUM 34 section 4 leaves such a task alone, because somebody
+    took it up.
+  sources:
+  - L2-2
+  - L4-2
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4
+  test: tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_a_task_main_holds_is_not_withdrawn_for_its_addendum
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_main_run.py:169
+  summary: When the ledger on main had been rewritten, the line of a whole run was refused for good and its only copy deleted,
+    and the event that says so did not hold the line.
+  sources:
+  - L5-1
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4
+  test: tests/test_review021_mains_record_is_kept_and_a_task_main_holds_is_left_open.py::test_the_lines_of_a_ledger_that_moved_are_on_the_record
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1263
+  summary: The signal guard puts the launch's folder in place of $TMPDIR also after the line has changed it with unset, read
+    or printf -v. So `unset TMPDIR; pkill -f "$TMPDIR/"` goes through, and its pattern matches almost every process this user
+    runs.
+  sources:
+  - L3-1
+  - L4-3
+  class: other
+  disposition: queued
+  task: 2026-12-26_SEL-317_the_signal_guard_reads_a_changed_scratch_variable_and_the_spellings_it_misses
+  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f04_a_scratch_variable_the_line_has_changed_is_not_the_sessions
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1284
+  summary: Ten spellings whose signal is written out on the line go through the guard, among them zsh's kill ${(f)"$(pgrep
+    x)"}, noglob, a here-string to a shell, find -exec and the long options of sudo and timeout. ADDENDUM 33 states no such
+    limit.
+  sources:
+  - L3-2
+  - L4-3
+  class: other
+  disposition: queued
+  task: 2026-12-26_SEL-317_the_signal_guard_reads_a_changed_scratch_variable_and_the_spellings_it_misses
+  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f05_a_signal_written_out_on_the_line_is_read
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:138
+  summary: A gate command with -m or -k is still derived for a bounded gate, though each can deselect every test of the chosen
+    files. pytest then exits 5 and the gate is red with no test failing. That is the reason --deselect is not derived. No
+    project on this machine has such a derived command today.
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
+  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f06_a_gate_command_that_can_deselect_a_whole_file_is_not_derived
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:4248
+  summary: The task file brought from a kept branch is removed again when the commit is refused but not when it raises, and
+    an untracked task file in the primary holds the whole queue. An exception on a later task also replaces the one record
+    of what was brought and withdrawn before it.
+  sources:
+  - L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
+  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f07_a_commit_that_raises_leaves_no_task_file_in_the_primary
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_gate.py:313
+  summary: The reach table is put back with git checkout after a refused commit, which fails under the held index that refused
+    it. The new table is left uncommitted in the primary and holds every launch until a later commit or a person clears it.
+  sources:
+  - L2-1
+  class: other
+  disposition: queued
+  task: 2026-12-26_SEL-318_a_failed_commit_leaves_the_primary_clean_and_a_gate_that_deselects_a_file_is_not_red
+  test: docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/red_tests_queued.py::test_f08_a_table_refused_by_a_held_index_leaves_the_primary_clean
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1206
+  summary: The signal guard is a list of what to refuse, read from shell text, and such a list is never complete. The cause
+    is that every session, gate and service runs as one user. The known pattern is separation by the operating system.
+  sources:
+  - L7-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): structural, and no test shows it. The reviewer called it major; ADDENDUM
+    33 already names the cause and states that the guard reads text only. REVIEW-018 F-14 records the same question for the
+    network gate. It needs its own decision note; the Issue keeps it for that.'
+- id: F-10
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:1518
+  summary: When the whole suite was asked for and planning also failed, the plan's record holds the request and no longer
+    says that planning failed.
+  sources:
+  - L2-5
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the whole suite runs in that case, so nothing is left untested and no wrong
+    result follows.'
+- id: F-11
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:61
+  summary: The README states reproducibility (same input slice, same output, deterministic) as a guarantee, though agents
+    are model sessions and receive no graph slices yet.
+  sources:
+  - L1-1
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-020 F-10 records the same claim at the same place (docs/reviews/2026-12-25_REVIEW-020_review_2342_changed_lines_of_seldon_code_merged_since_5e118bed/findings.yaml).
+- id: F-12
+  severity: minor
+  verdict: CONFIRMED
+  location: README.md:132
+  summary: The README's Install goes from pip install to the whole suite, with no first project and no expected output.
+  sources:
+  - L6-1
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-016 F-58 records the same claim at the same place (docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/findings.yaml).
+- id: F-13
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:132
+  summary: The Install section does not say that the standing dispatcher needs macOS. The page names launchd only under Current
+    State.
+  sources:
+  - L6-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): documentation, which no test shows, and not in the reviewed diff. The page
+    does name launchd where it describes the dispatcher.'
+- id: F-14
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:493
+  summary: coverage_map.max_age_s is validated and read by nothing since SEL-297.
+  sources:
+  - L8-1
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-019 F-10 records the same claim at the same place (docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/findings.yaml).
