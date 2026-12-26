@@ -17,6 +17,8 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 from tests.pytest_basetemp import PRIVATE_ROOT_PREFIX
 
 REPO = Path(__file__).resolve().parents[1]
@@ -179,6 +181,52 @@ def test_under_xdist_each_workers_directory_sits_under_the_private_root(tmp_path
         assert worker_dir.parent.parent.parent == root, used
     assert not list(root.glob("pytest-of-*")), "an xdist session made pytest's shared numbered root"
     assert _private_roots(root) == [], f"the private root outlived its session: {_private_roots(root)}"
+
+
+#: a toy test that leaves a detached process writing in its tmp_path when the session ends, as a supervisor's finish does
+#: while it removes its merged tree (SEL-321)
+LEAVES_A_WRITER = (
+    "import subprocess, sys\n"
+    "def test_leaves_a_writer(tmp_path):\n"
+    "    work = tmp_path / 'tree'\n"
+    "    work.mkdir()\n"
+    "    code = ('import pathlib, time\\n'\n"
+    "            'end = time.monotonic() + 5\\n'\n"
+    "            'n = 0\\n'\n"
+    "            'while time.monotonic() < end:\\n'\n"
+    "            '    n += 1\\n'\n"
+    "            '    pathlib.Path(\"held\").mkdir(exist_ok=True)\\n'\n"
+    "            '    pathlib.Path(\"held\", str(n)).touch()\\n')\n"
+    "    subprocess.Popen([sys.executable, '-c', code], cwd=work, start_new_session=True)\n"
+)
+
+
+@pytest.mark.parametrize("workers", [(), ("-n", "2")], ids=["one process", "xdist"])
+def test_a_session_waits_for_a_process_still_at_work_in_its_root_and_names_it(tmp_path, workers):
+    """SEL-321: the removal raised `Directory not empty` and a session whose tests all passed exited 1 (SEL-314's merge
+    gate, 2026-12-26), naming neither the process nor its test."""
+    root = tmp_path / "root"
+    root.mkdir()
+    r = _run(_suite(tmp_path / "toy", LEAVES_A_WRITER), _env(tmp_path, root), *workers)
+    assert "1 passed" in r.stdout and r.returncode == 0, r.stdout + r.stderr
+    assert "still works under" in r.stderr and "import pathlib, time" in r.stderr, r.stderr
+    assert _private_roots(root) == [], f"the private root outlived its session: {_private_roots(root)}"
+
+
+def test_a_root_that_cannot_be_removed_is_still_an_error(tmp_path):
+    """SEL-166's rule stands: nothing is at work in the root, it cannot be removed, and the session says so and fails."""
+    root = tmp_path / "root"
+    root.mkdir()
+    stuck = ("def test_stuck(tmp_path):\n"
+             "    (tmp_path / 'd').mkdir()\n"
+             "    (tmp_path / 'd' / 'f').touch()\n"
+             "    (tmp_path / 'd').chmod(0o500)\n")
+    r = _run(_suite(tmp_path / "toy", stuck), _env(tmp_path, root))
+    [left] = _private_roots(root)
+    for d in left.rglob("d"):
+        d.chmod(0o700)
+    assert "1 passed" in r.stdout and r.returncode != 0, r.stdout + r.stderr
+    assert "could not be removed" in r.stderr and "still working under it: no process" in r.stderr, r.stderr
 
 
 def test_a_killed_sessions_root_is_pruned_at_the_next_start_and_a_live_ones_is_not(tmp_path):

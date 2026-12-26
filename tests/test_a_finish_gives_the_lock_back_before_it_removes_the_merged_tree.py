@@ -35,7 +35,7 @@ from tests.dispatch_scaffold import (
 )
 
 #: Two lanes, and a store outside the tree as in both projects that run two lanes on this machine's busiest queues.
-TWO_LANES = {"max_parallel": 2, "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
+TWO_LANES = {"max_parallel": 2, "gate_timeout_s": 60}
 #: A guard against a hang, not a window: at a load of 200 one real pass takes minutes (SEL-296).
 HANG_S = 600
 SAME_FILES = "**Exclusive:** no\n**Touches:** out/\n"

@@ -15,14 +15,17 @@ import itertools
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import textwrap
+import time
 from pathlib import Path
 
 import yaml
 from click.testing import CliRunner
 
+from seldon.core import dispatch as D
 from seldon.core.artifacts import create_artifact
 from tests.testdb import TEST_DATABASE
 
@@ -533,19 +536,178 @@ def write_stub(p: Path, spec: dict) -> None:
 
 
 def run_cli(p: Path, group, argv):
-    """Invoke a click group with cwd at the project, as launchd would."""
+    """Invoke a click group with cwd at the project, as launchd would. The supervisors a pass starts are remembered, so
+    that the test ends after they do (`join_supervisors`)."""
     prev = Path.cwd()
     os.chdir(p)
     try:
-        return CliRunner().invoke(group, argv, catch_exceptions=False)
+        res = CliRunner().invoke(group, argv, catch_exceptions=False)
     finally:
         os.chdir(prev)
+    _SUPERVISORS.update({int(pid): Path(p) for pid in _SUPERVISOR_RE.findall(res.output)})
+    return res
 
 
 def task_states(driver) -> dict:
     with driver.session(database=NEO4J_DB) as s:
         return {r["n"]: r["s"] for r in s.run(
             "MATCH (t:ResearchTask) RETURN t.name AS n, t.state AS s")}
+
+
+# ----------------------------------------------------------------------- waiting for detached supervisors (SEL-321)
+#
+# One wait for every test that starts one. It ends when the work is done, at once when the work can no longer be done
+# (a dead holder, a finish that gave up), and otherwise when nothing has moved for STALL_S. Before SEL-321 each file had
+# its own, ending after a fixed 90 to 300 s: at a load of 184 that failed finishes which were still going on
+# (docs/evidence/red_main_dispatcher_waits/waits.md).
+
+#: How long nothing at all may move in a project before a wait on it fails. The evidence file gives the measured
+#: longest still stretch, which this is several times.
+STALL_S = 180
+#: A guard against work that moves for ever, not a window.
+WAIT_CEILING_S = 900
+#: SEL-049: how long a stub waits at a rendezvous for its peer's `start` mark, or for the test's own, before it gives up
+#: and goes on. A ceiling: a met rendezvous takes as long as the peer's launch or the test's second pass does. Under
+#: STALL_S, so that a missed one fails as such, in the test's own assertion.
+RENDEZVOUS_CEILING_S = 150
+WAIT_POLL_S = 0.25
+
+LEASE_DIR = ".seldon/leases"
+_SUPERVISOR_RE = re.compile(r"\(supervisor pid (\d+)\)")
+#: supervisors started by the passes this process ran, by pid, each with its project
+_SUPERVISORS: dict[int, Path] = {}
+
+
+def lease_readings(p: Path) -> dict:
+    """The project's worktree leases by task stem."""
+    return {Path(x["path"]).stem: x for x in D.worktree_leases(p, {"lease_dir": LEASE_DIR})}
+
+
+def dead_holders(p: Path) -> list:
+    """The leases whose holder is gone without releasing them: a probe found the holder dead (`alive` False: the
+    flock free, or before `supervising` the PID gone), and a read of the body made AFTER that probe still names the
+    same holder. A release writes `holder: null` before it drops the flock (`D.Lease.__exit__`), so a lease released
+    between the first read and its probe reads null on the second; only a holder that died holding it does not.
+    One read alone cannot tell the two apart: SEL-079's first version of this check failed on ordinary releases."""
+    suspect = {stem: x["body"].get("holder") for stem, x in lease_readings(p).items() if x["held"] and not x["alive"]}
+    if not suspect:
+        return []
+    again = lease_readings(p)
+    return sorted(stem for stem, holder in suspect.items()
+                  if stem in again and again[stem]["body"].get("holder") == holder)
+
+
+def _unsettled(p: Path, driver, names) -> dict:
+    """What still stands between the tasks and their end; empty when they are settled. Read in this order: a finish
+    records its task's state, then claims its removals, then gives its leases back (AD-034-R76), so with no lease held
+    the claims and the states read afterwards are final."""
+    held = sorted(stem for stem, x in lease_readings(p).items() if x["held"])
+    removing = sorted(f.name for f in (p / LEASE_DIR).glob(f"*{D.REMOVAL_CLAIM_SUFFIX}"))
+    states = task_states(driver)
+    open_ = {n: states.get(n) for n in names if states.get(n) in ("in_progress", None)}
+    return {k: v for k, v in (("held", held), ("removing", removing), ("open", open_)) if v}
+
+
+def _cannot_settle(p: Path, driver, names) -> str | None:
+    """Why no more waiting can settle the tasks, or None."""
+    dead = dead_holders(p)
+    if dead:
+        return f"holder dead for {dead}"
+    left = _unsettled(p, driver, names)
+    if left.get("held"):
+        return None
+    if left.get("removing"):
+        # A finish unlinks its claim while it still holds it, so a file whose flock is free was left by a dead one.
+        gone = [n for n in left["removing"] if not D.flock_held(p / LEASE_DIR / n) and (p / LEASE_DIR / n).exists()]
+        return f"the finish died while removing its tree: {gone}" if gone else None
+    # In a real project the next pass answers this (`released_unfinished`); a test runs no pass while it waits.
+    return f"nobody works on {left['open']}: its supervisor gave its lease back without a finish" if left else None
+
+
+def _moved(p: Path) -> tuple:
+    """What a supervisor, its session or its gate changes as it goes on: logs, leases, the lock journal, the store and
+    the branches' reflogs."""
+    files = [p / "seldon_events.jsonl", p / ".git" / "seldon" / "events.jsonl"]
+    for d in (p / "logs" / "dispatch", p / ".seldon", p / ".git" / "logs", p / ".git" / "worktrees"):
+        files += d.rglob("*")
+    out = []
+    for f in files:
+        try:
+            st = f.stat()
+        except FileNotFoundError:
+            continue
+        out.append((str(f), st.st_size, st.st_mtime_ns))
+    return tuple(sorted(out))
+
+
+def _picture(p: Path) -> str:
+    leases = {stem: {"held": x["held"], "alive": x["alive"],
+                     **{k: x["body"].get(k) for k in ("holder", "pid", "acquired_at", "last_holder", "released_at")}}
+              for stem, x in lease_readings(p).items()}
+    logs = "".join(f"--- {f.name}\n{f.read_text(encoding='utf-8', errors='replace')}"
+                   for f in sorted((p / "logs" / "dispatch").glob("*.supervisor.log")))
+    return f"load {os.getloadavg()[0]:.0f}\nleases {json.dumps(leases, indent=1)}\n{logs or '(no supervisor log)'}"
+
+
+def wait_until(p: Path, pred, what: str, cannot=lambda: None, stall_s: float | None = None) -> None:
+    """Wait for `pred()` while the project `p` moves. Fails when `cannot()` says why it never will be, when nothing in the
+    project has moved for `stall_s` (STALL_S), or at WAIT_CEILING_S; the message says which, and shows the leases and the logs."""
+    stall_s = STALL_S if stall_s is None else stall_s
+    start = last = time.monotonic()
+    seen = None
+    while not pred():
+        now, state = time.monotonic(), _moved(p)
+        if state != seen:
+            seen, last = state, now
+        why = cannot()
+        if not why and now - last >= stall_s:
+            why = f"nothing moved for {now - last:.0f} s"
+        if not why and now - start >= WAIT_CEILING_S:
+            why = "still moving at the ceiling"
+        if why:
+            raise AssertionError(f"waited {now - start:.1f} s for {what}: {why}; {_picture(p)}")
+        time.sleep(WAIT_POLL_S)
+
+
+def wait_settled(p: Path, driver, names) -> None:
+    """Wait until every named task has left `in_progress`, no worktree lease is held, and no finish is still removing its
+    tree (SEL-313: it does so after both leases are back)."""
+    wait_until(p, lambda: not _unsettled(p, driver, names), f"{list(names)} to settle",
+               cannot=lambda: _cannot_settle(p, driver, names))
+
+
+def _child_runs(pid: int) -> bool:
+    """Is `pid` this process's own child, and running? One already reaped, or not ours, is not."""
+    try:
+        return os.waitpid(pid, os.WNOHANG) == (0, 0)
+    except ChildProcessError:
+        return False
+
+
+def join_supervisors() -> None:
+    """Wait for the supervisors this test's passes started to end (`tests/pytest_basetemp.py` calls it after each test).
+
+    A finish goes on writing in the test's folder after its task is settled for every reader: since AD-034-R76 it removes
+    its tree, records that and commits the records with no lock held. One that stops moving is ended here, its session
+    with it, and named, so a stuck supervisor is a red test of its own file and not an unnamed red session."""
+    from seldon.commands.dispatch_worktree import SESSION_PGID_FIELD
+    stuck = []
+    while _SUPERVISORS:
+        pid, p = _SUPERVISORS.popitem()
+        try:
+            wait_until(p, lambda: not _child_runs(pid), f"supervisor {pid}, which outlives its test, to end")
+        except AssertionError as exc:
+            groups = [pid] + [x["body"][SESSION_PGID_FIELD] for x in lease_readings(p).values()
+                              if x["body"].get("pid") == pid and x["body"].get(SESSION_PGID_FIELD)]
+            for group in groups:
+                try:
+                    os.killpg(group, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass        # it ended since the lease was read
+            os.waitpid(pid, 0)
+            stuck.append(str(exc))
+    if stuck:
+        raise AssertionError("\n".join(stuck))
 
 
 # ----------------------------------------------------------------------- normalization

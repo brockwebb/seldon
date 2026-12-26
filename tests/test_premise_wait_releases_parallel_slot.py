@@ -33,7 +33,7 @@ from tests.test_dispatch_parallel import _wait_settled
 pytestmark = pytest.mark.usefixtures("neo4j_available", "clean_test_db")
 
 PARALLEL = {"max_parallel": 2, "gate_command": "test ! -e RED",
-            "resources": {"neo4j": {"paths": []}}, "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
+            "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60}
 #: A launch premise that does not hold until a date far ahead: it waits (AD-038-R47), and its wait does not expire.
 WAITING = ("**Premises:**\n- premise: the day has come (2099-01-01 or later) | "
            "check: test -f .seldon/day_has_come | at: launch\n")

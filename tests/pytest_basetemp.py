@@ -31,6 +31,13 @@ at exit it deletes every unlocked numbered basetemp in the shared root, which in
 pytest sessions still running. Found 2026-10-11 by SQ-010 ADDENDUM 02 D3: a seldon session under "none" lost its
 live test project mid-test, and a running squiddy test (test_r160) lost its files.
 
+**What is still at work in the folder when the session ends (SEL-321).** A detached process that still writes under the
+root makes its removal fail, and a session whose tests all passed then exits 1 with no failed test: SEL-314's merge gate,
+2026-12-26, by a supervisor still removing its merged tree (AD-034-R76). So each test ends after the supervisors its
+passes started (`dispatch_scaffold.join_supervisors`), and a session that finds any other process working under its root
+names it and waits for it, up to `END_WAIT_S`, before it removes the root. A root that still cannot be removed is an
+error, as before.
+
 Registered by `tests/conftest.py` (`pytest_plugins`), and loadable on its own with `-p tests.pytest_basetemp`, which
 is how `tests/test_pytest_tmp_retention.py` and `tests/test_sel166_private_basetemp.py` run it against toy suites.
 """
@@ -38,7 +45,10 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -47,6 +57,10 @@ import pytest
 PRIVATE_ROOT_PREFIX = "seldon-pytest-"
 #: file in the private root naming the controller's pid; a root whose owner is alive is never pruned (factory FAC-230)
 OWNER_FILE = "owner.pid"
+#: how long a session waits for a process still working under its root before it removes the root anyway
+END_WAIT_S = 120
+#: a guard on the two readings of the process table
+READ_TIMEOUT_S = 60
 #: the attribute on the config recording the private root this plugin chose (absent when it chose none)
 _ROOT_ATTR = "_seldon_private_basetemp_root"
 
@@ -102,10 +116,61 @@ def pytest_configure(config):
     config.option.basetemp = str(root / "basetemp")
 
 
+@pytest.fixture(autouse=True)
+def _a_test_ends_after_its_supervisors():
+    """Set up before a test file's own fixtures and so torn down after them: what a file does to let a held supervisor
+    go on has been done. A suite that never imported the scaffold started none."""
+    yield
+    scaffold = sys.modules.get("tests.dispatch_scaffold")
+    if scaffold is not None:
+        scaffold.join_supervisors()
+
+
+def working_under(root: Path) -> dict:
+    """The processes whose working directory is under `root`: pid to how long each has run and its command line."""
+    read = subprocess.run(["lsof", "-w", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"], capture_output=True,
+                          text=True, timeout=READ_TIMEOUT_S)     # exits 1 when any process could not be read
+    pids, pid = [], None
+    for line in read.stdout.splitlines():
+        if line[:1] == "p":
+            pid = int(line[1:])
+        elif line[:1] == "n" and pid != os.getpid() and Path(line[1:]).is_relative_to(root):
+            pids.append(pid)
+    out = {}
+    for pid in pids:
+        ps = subprocess.run(["ps", "-o", "etime=,command=", "-p", str(pid)], capture_output=True, text=True,
+                            timeout=READ_TIMEOUT_S)
+        if ps.stdout.strip():                                    # empty: it ended between the two readings
+            out[pid] = ps.stdout.strip()
+    return out
+
+
+def _wait_for_the_last(root: Path) -> str:
+    """Name on stderr what still works under the root, and wait for it. Returns what is left, or why it is not known."""
+    named: set = set()
+    deadline = time.monotonic() + END_WAIT_S
+    while True:
+        try:
+            left = working_under(root)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return f"the processes under it could not be read ({type(exc).__name__}: {exc})"
+        for pid in sorted(set(left) - named):
+            print(f"pytest_basetemp: process {pid} still works under {root} at the session's end: {left[pid]}",
+                  file=sys.stderr)
+        named |= set(left)
+        if not left or time.monotonic() >= deadline:
+            return f"still working under it: {left or 'no process'}"
+        time.sleep(1)
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config):
     root = getattr(config, _ROOT_ATTR, None)
     if root is None:
         return  # a --basetemp the user gave is theirs to keep; a worker's directory goes with the controller's root
+    left = _wait_for_the_last(root)
     # No ignore_errors: a root that cannot be removed is a leak, and a leak is reported, not swallowed.
-    shutil.rmtree(root)
+    try:
+        shutil.rmtree(root)
+    except OSError as exc:
+        raise OSError(f"the session's private folder {root} could not be removed: {exc}; {left}") from exc

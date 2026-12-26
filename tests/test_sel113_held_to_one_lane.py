@@ -28,9 +28,7 @@ from seldon.core import decisions, qc
 from seldon.core import stations as Q
 
 SELDON = Path(__file__).resolve().parents[1]
-#: How long the reaping test waits for a launched supervisor to finish and release its worktree lease.
-SETTLE_CEILING_S = 120
-#: How long it waits for the launched session to write its pid and its supervisor to mark the lease `supervising`
+#: How long the reaping test waits for the launched session to write its pid and its supervisor to mark the lease `supervising`
 #: (`tests/test_dispatch_parallel.py`'s `_wait` default, which the killed-supervisor tests there use).
 SESSION_START_CEILING_S = 90
 ALL_LIVE = {"a": True, "b": True, "c": True, "d": True, "worktree": True, "all": True}
@@ -145,13 +143,13 @@ def test_a_held_pass_reaps_a_worktree_task_whose_supervisor_died(tmp_path, neo4j
     from seldon.core import dispatch as D
     from seldon.core.events import read_events
     from seldon.domain.loader import load_domain_config
-    from tests.dispatch_scaffold import (RESEARCH_YAML, add_task, make_project, register, run_cli, task_states,
-                                         write_stub)
+    from tests.dispatch_scaffold import (RESEARCH_YAML, add_task, lease_readings, make_project, register, run_cli,
+                                         task_states, wait_until, write_stub)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     dc = load_domain_config(RESEARCH_YAML)
     p = make_project(tmp_path, dispatch_extra={"max_parallel": 2, "resources": {"neo4j": {"paths": []}},
-                                               "merge_lock_timeout_s": 60, "gate_timeout_s": 60})
+                                               "gate_timeout_s": 60})
     assert not qc.parallel_opted_in(p, yaml.safe_load((p / "seldon.yaml").read_text(encoding="utf-8")))
     pidfile = tmp_path / "session.pid"
     nonexcl = "**Exclusive:** no\n**Touches:** out/{}/\n"
@@ -189,11 +187,8 @@ def test_a_held_pass_reaps_a_worktree_task_whose_supervisor_died(tmp_path, neo4j
     if D.pid_alive(session):
         os.kill(session, signal.SIGKILL)
     # a's lease is kept, naming its dead holder, for the operator's PID-gated reap (`_reap_stale`); b's must release.
-    deadline = time.monotonic() + SETTLE_CEILING_S
-    while any(x["held"] and Path(x["path"]).stem != "a"
-              for x in D.worktree_leases(p, {"lease_dir": ".seldon/leases"})):
-        assert time.monotonic() < deadline, "b's supervisor to settle"
-        time.sleep(0.25)
+    wait_until(p, lambda: not any(x["held"] for stem, x in lease_readings(p).items() if stem != "a"),
+               "b's supervisor to settle")
 
 
 # ------------------------------------------------------------- Part B: seldon's own records

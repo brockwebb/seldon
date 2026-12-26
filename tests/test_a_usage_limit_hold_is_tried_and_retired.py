@@ -31,7 +31,7 @@ T0 = datetime(2026, 12, 12, 8, 40, 27, tzinfo=timezone.utc)
 #: The model turn of a session the limit served, as the real CLI writes it (the stub's turns name no model).
 SERVED_TURN = json.dumps({"type": "assistant", "message": {"model": "claude-opus-5-5", "role": "assistant",
                                                            "content": []}})
-PARALLEL = {"max_parallel": 2, "merge_lock_timeout_s": 60, "gate_timeout_s": 60,
+PARALLEL = {"max_parallel": 2, "gate_timeout_s": 60,
             "resources": {"neo4j": {"paths": []}}}
 
 

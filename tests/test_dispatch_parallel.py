@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import os
 import signal
-import sys
+import subprocess
 import time
 from pathlib import Path
 
@@ -25,24 +25,20 @@ from seldon.commands.dispatch import dispatch_group
 from seldon.core import dispatch as D
 from seldon.core.events import read_events
 from seldon.domain.loader import load_domain_config
+from tests import dispatch_scaffold as scaffold
 from tests.dispatch_scaffold import (
-    NEO4J_DB, RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states,
+    NEO4J_DB, RENDEZVOUS_CEILING_S, RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states,
     write_stub,
 )
+from tests.dispatch_scaffold import lease_readings as _leases, wait_settled as _wait_settled
 
 pytestmark = pytest.mark.usefixtures("neo4j_available")
 
 PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED",
-            "resources": {"neo4j": {"paths": []}}, "merge_lock_timeout_s": 60,
-            "gate_timeout_s": 60}
+            "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60}
 
 NONEXCL = "**Exclusive:** no\n**Touches:** {touches}\n"
 
-# SEL-049: how long a stub waits at a rendezvous for its peer's `start` mark before it gives up and goes on (the
-# scaffold's `rendezvous`). A ceiling, not a window: a met rendezvous takes as long as the peer's launch does, and only
-# a lost peer costs the full ceiling. Under `_wait_settled`'s 90 s so a missed rendezvous fails as such, not as a
-# timeout. SEL-047 measured b's launch at up to about 8 s after a's under a 1-minute load of 99.
-RENDEZVOUS_CEILING_S = 60
 # SEL-049: how long the killed-supervisor test waits for the killed session's process to be gone.
 SESSION_GONE_CEILING_S = 20
 
@@ -77,69 +73,9 @@ def _wait(pred, what, timeout=90):
     raise AssertionError(f"timed out waiting for {what}")
 
 
-def _leases(p):
-    return {Path(x["path"]).stem: x for x in D.worktree_leases(
-        p, {"lease_dir": PARALLEL.get("lease_dir", ".seldon/leases")})}
-
-
-def _settled(p, driver, names):
-    """Every named task has left `in_progress`, no worktree lease is held, and no finish is still removing its tree
-    (SEL-313: it does so after both leases are back)."""
-    states = task_states(driver)
-    return (all(states.get(n) not in ("in_progress", None) for n in names)
-            and not any(x["held"] for x in _leases(p).values())
-            and not list((p / ".seldon" / "leases").glob(f"*{D.REMOVAL_CLAIM_SUFFIX}")))
-
-
 def _supervisor_log(p, stem):
     path = p / "logs" / "dispatch" / f"{stem}.supervisor.log"
     return path.read_text() if path.exists() else "(no supervisor log)"
-
-
-def _lease_states(p) -> dict:
-    """Each worktree lease as the timeout message prints it: held, its holder alive (the flock, `alive`), and when
-    it was taken and released."""
-    return {stem: {"held": x["held"], "alive": x["alive"],
-                   **{k: x["body"].get(k) for k in ("holder", "pid", "acquired_at", "last_holder", "released_at")}}
-            for stem, x in _leases(p).items()}
-
-
-def _dead_holders(p) -> list:
-    """The leases whose holder is gone without releasing them: a probe found the holder dead (`alive` False: the
-    flock free, or before `supervising` the PID gone), and a read of the body made AFTER that probe still names the
-    same holder. A release writes `holder: null` before it drops the flock (`D.Lease.__exit__`), so a lease released
-    between the first read and its probe reads null on the second; only a holder that died holding it does not.
-    One read alone cannot tell the two apart: SEL-079's first version of this check failed on ordinary releases."""
-    suspect = {stem: x["body"].get("holder") for stem, x in _leases(p).items() if x["held"] and not x["alive"]}
-    if not suspect:
-        return []
-    again = _leases(p)
-    return sorted(stem for stem, holder in suspect.items()
-                  if stem in again and again[stem]["body"].get("holder") == holder)
-
-
-def _wait_settled(p, driver, names, timeout=90):
-    """Wait until every named task has left `in_progress` and no worktree lease is held.
-
-    SEL-079: a lease whose holder died holding it (`_dead_holders`) can never be released by it, so the wait fails
-    at once and says so, rather than at its ceiling. On the ceiling, the message names each lease's holder, whether
-    it is alive, and the seconds waited: a live holder at the ceiling is a slow supervisor (SEL-079 measured its
-    post-merge commits), a dead one a killed or crashed supervisor. Before SEL-079 the two read alike, because the
-    lease's body keeps its holder after a SIGKILL.
-    """
-    t0 = time.monotonic()
-    deadline = t0 + timeout
-    while True:
-        if _settled(p, driver, names):
-            return
-        dead = _dead_holders(p)
-        if dead or time.monotonic() >= deadline:
-            break
-        time.sleep(0.25)
-    logs = "\n".join(f"--- {n}\n{_supervisor_log(p, n)}" for n in names)
-    why = f"holder dead for {dead}" if dead else f"timed out after {time.monotonic() - t0:.1f} s"
-    raise AssertionError(f"{why}; states {task_states(driver)}\nleases "
-                         f"{json.dumps(_lease_states(p), indent=1)}\n{logs}")
 
 
 def _marks(path: Path) -> dict:
@@ -511,14 +447,21 @@ def test_status_shows_a_running_worktree_and_why_the_next_task_waits(
     add_task(p, "a", NONEXCL.format(touches="neo4j"))
     add_task(p, "b", NONEXCL.format(touches="neo4j"))
     # DISP-001R: the pass now returns only once the CLI has cut a's worktree, so a must outlast two status calls.
-    write_stub(p, {"a": {"sleep": 12}})
+    # SEL-321: a runs until this test releases it (`checked`). Its `sleep: 12` had to cover both calls, and at a load of
+    # 184 did not: a had ended, b waited on nothing, and its row held no `deferred`.
+    marks = tmp_path / "marks.txt"
+    write_stub(p, {"a": {"mark": str(marks), "rendezvous": {"peers": ["checked"], "ceiling_s": RENDEZVOUS_CEILING_S}}})
     ta = register(p, neo4j_driver, dc, "a", "2026-10-07T00:00:01Z")
     register(p, neo4j_driver, dc, "b", "2026-10-07T00:00:02Z")
     assert _once(p).count("launching") == 1
-    text = run_cli(p, dispatch_group, ["status"]).output
+    try:
+        text = run_cli(p, dispatch_group, ["status"]).output
+        status = json.loads(run_cli(p, dispatch_group, ["status", "--json"]).output)
+    finally:
+        with open(marks, "a") as fh:
+            fh.write(f"checked start {time.time()}\n")
     assert "worktree     : a  .claude/worktrees/a on worktree-a  lease dispatcher:" in text, text
     assert "(alive)" in text
-    status = json.loads(run_cli(p, dispatch_group, ["status", "--json"]).output)
     b = next(r for r in status["tasks"] if r["name"] == "b")
     assert b["criteria"]["c6"]["deferred"] == {"reason": "overlap", "with": [ta],
                                                "overlap": ["neo4j"]}
@@ -572,7 +515,7 @@ def test_the_wait_reads_a_holder_that_died_holding_its_lease_as_dead_and_a_relea
     path.parent.mkdir(parents=True)
     held = {"holder": "dispatcher:host:1", "pid": 1, "supervising": True, "task": "t"}
     path.write_text(json.dumps(held))   # nobody holds the flock: the holder died holding the lease
-    assert _dead_holders(tmp_path) == ["a"]
+    assert scaffold.dead_holders(tmp_path) == ["a"]
 
     real = _leases
     calls = {"n": 0}
@@ -583,9 +526,67 @@ def test_the_wait_reads_a_holder_that_died_holding_its_lease_as_dead_and_a_relea
         if calls["n"] == 1:   # the holder releases after the first read and its probe
             path.write_text(json.dumps({"holder": None, "pid": None, "last_holder": held["holder"]}))
         return out
-    monkeypatch.setattr(sys.modules[__name__], "_leases", releasing_between_reads)
-    assert _dead_holders(tmp_path) == []
+    monkeypatch.setattr(scaffold, "lease_readings", releasing_between_reads)
+    assert scaffold.dead_holders(tmp_path) == []
     assert calls["n"] == 2
+
+
+# ============================================================================== the wait itself (SEL-321)
+
+def _planted(tmp_path, monkeypatch, states: dict, body: dict | None = None):
+    """A project's lease folder and task states, with no process behind them."""
+    folder = tmp_path / scaffold.LEASE_DIR
+    folder.mkdir(parents=True)
+    (folder / "a.lock").write_text(json.dumps(body or {"holder": None, "pid": None}))
+    monkeypatch.setattr(scaffold, "task_states", lambda _driver: dict(states))
+    return folder
+
+
+def test_the_wait_fails_at_once_when_a_finish_gave_up_and_nobody_works_on_the_task(tmp_path, monkeypatch):
+    """Two of main's failures of 2026-12-26: a supervisor that could not take the pass lease leaves its task to the next
+    pass, and a waiting test runs none, so its 90 and 120 s could only run out."""
+    _planted(tmp_path, monkeypatch, {"a": "in_progress"})
+    with pytest.raises(AssertionError, match="nobody works on {'a': 'in_progress'}"):
+        _wait_settled(tmp_path, None, ["a"])
+
+
+def test_the_wait_goes_on_while_a_finish_removes_its_tree_and_fails_if_that_finish_dies(tmp_path, monkeypatch):
+    folder = _planted(tmp_path, monkeypatch, {"a": "completed"})
+    claim = D.claim_removal(tmp_path, {"lease_dir": scaffold.LEASE_DIR}, "c-1")
+    assert scaffold._unsettled(tmp_path, None, ["a"]) == {"removing": [claim.path.name]}
+    assert scaffold._cannot_settle(tmp_path, None, ["a"]) is None
+    D.release_removal(claim)
+    _wait_settled(tmp_path, None, ["a"])
+    (folder / claim.path.name).touch()                  # a claim nobody holds: its finish died
+    with pytest.raises(AssertionError, match="died while removing its tree"):
+        _wait_settled(tmp_path, None, ["a"])
+
+
+def test_the_wait_lasts_while_the_project_moves_and_ends_when_it_does_not(tmp_path, monkeypatch):
+    """The limit is on stillness: work that lasts three times it is waited for, and work that stops is not."""
+    folder = _planted(tmp_path, monkeypatch, {"a": "in_progress"})
+    clock = {"t": 0.0}
+    monkeypatch.setattr(scaffold.time, "monotonic", lambda: clock["t"])
+
+    def tick(_s):
+        clock["t"] += 10
+        if clock["t"] <= 300:
+            (folder / "a.lock").write_text("x" * int(clock["t"]))
+    monkeypatch.setattr(scaffold.time, "sleep", tick)
+    scaffold.wait_until(tmp_path, lambda: clock["t"] >= 300, "the work", stall_s=100)
+    with pytest.raises(AssertionError, match="waited 100.0 s for the work: nothing moved for 100 s"):
+        scaffold.wait_until(tmp_path, lambda: False, "the work", stall_s=100)
+
+
+def test_a_supervisor_that_stops_moving_is_ended_and_named_when_its_test_ends(tmp_path, monkeypatch):
+    stuck = subprocess.Popen(["sleep", "600"], start_new_session=True)
+    ended = subprocess.Popen(["true"], start_new_session=True)
+    monkeypatch.setattr(scaffold, "STALL_S", 1)
+    monkeypatch.setattr(scaffold, "_SUPERVISORS", {stuck.pid: tmp_path, ended.pid: tmp_path})
+    with pytest.raises(AssertionError, match=f"supervisor {stuck.pid}, which outlives its test") as said:
+        scaffold.join_supervisors()
+    assert str(ended.pid) not in str(said.value) and scaffold._SUPERVISORS == {}
+    assert not D.pid_alive(stuck.pid)
 
 
 @pytest.fixture(autouse=True)

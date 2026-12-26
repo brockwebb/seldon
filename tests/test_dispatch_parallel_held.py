@@ -227,8 +227,6 @@ PARTS = "**Parts:** A 1.0.\n\n## Part A: the work\n\nAcceptance:\n- `check: test
 #: How long the stub session stays alive waiting for the supervisor's `milestone` (the scaffold's `await_event`).
 #: A ceiling, not a window: with `poll_interval_s: 1` a met wait costs about one inspection interval.
 MILESTONE_CEILING_S = 45
-#: How long the test waits for the detached supervisor to finish and release its worktree lease.
-SETTLE_CEILING_S = 120
 
 
 def _scratch_opt_in(monkeypatch):
@@ -246,20 +244,18 @@ def test_a_session_a_parallel_pass_launched_is_inspected_by_its_supervisor(tmp_p
     AD-038-R4), then stays alive until a `milestone` answers it. Only the supervisor can write that milestone: no
     pass runs while the test waits. Before SEL-068 the pass refused (the worktree station not live); with only the
     literal flipped, the session's wait ran out with no milestone."""
-    import time
     from seldon.commands.dispatch import dispatch_group
     from seldon.core import dispatch as D
     from seldon.core import stations as S
     from seldon.core.events import read_events
     from seldon.domain.loader import load_domain_config
-    from tests.dispatch_scaffold import (RESEARCH_YAML, add_task, make_project, register, run_cli, task_states,
+    from tests.dispatch_scaffold import (RESEARCH_YAML, add_task, make_project, register, run_cli, wait_settled,
                                          write_stub)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     _scratch_opt_in(monkeypatch)
     p = make_project(tmp_path, dispatch_extra={"max_parallel": 2, "poll_interval_s": 1,
-                                               "resources": {"neo4j": {"paths": []}},
-                                               "merge_lock_timeout_s": 60, "gate_timeout_s": 60})
+                                               "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60})
     marks = tmp_path / "marks.txt"
     add_task(p, "a", "**Exclusive:** no\n**Touches:** out/\n" + PARTS)
     write_stub(p, {"a": {"write": {"out/a.txt": "a\n"}, "part_complete": ["A"], "stop_hook": True,
@@ -269,12 +265,7 @@ def test_a_session_a_parallel_pass_launched_is_inspected_by_its_supervisor(tmp_p
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0 and res.output.count("launching") == 1, res.output
 
-    def busy():
-        return (task_states(neo4j_driver).get("a") == "in_progress"
-                or any(x["held"] for x in D.worktree_leases(p, {"lease_dir": ".seldon/leases"})))
-    deadline = time.monotonic() + SETTLE_CEILING_S
-    while busy() and time.monotonic() < deadline:
-        time.sleep(0.25)
+    wait_settled(p, neo4j_driver, ["a"])
     sup = p / "logs" / "dispatch" / "a.supervisor.log"
     diag = sup.read_text() if sup.exists() else "(no supervisor log)"
     events = read_events(p)

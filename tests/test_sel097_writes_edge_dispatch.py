@@ -30,18 +30,13 @@ from seldon.core.events import read_events
 from seldon.core.precedence import add_chain
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import (
-    NEO4J_DB, RESEARCH_YAML, add_task, make_project, register, run_cli, task_states, write_stub,
+    NEO4J_DB, RENDEZVOUS_CEILING_S, RESEARCH_YAML, add_task, make_project, register, run_cli, task_states,
+    wait_settled as _wait_settled, write_stub,
 )
 
 PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED",
-            "resources": {"neo4j": {"paths": []}}, "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
+            "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60}
 NONEXCL = "**Exclusive:** no\n**Touches:** {touches}\n"
-#: How long a stub held by a rendezvous waits for this test's release before going on (the scaffold's `rendezvous`).
-RENDEZVOUS_CEILING_S = 60
-#: How long a test waits for its tasks to settle (leave `in_progress`, release their leases).
-#: SEL-309: a ceiling, not a window (a met wait returns at once). It was 90 s, and SEL-309's stop gate failed on it with
-#: both tasks merged and completed, at a one-minute load of about 100 on 10 cores; 300 s is over three times that.
-SETTLE_S = 300
 
 
 # ════════════════════════════════════════════════════════════════════════ the planner, pure
@@ -154,23 +149,6 @@ def _once(p):
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
     return res.output
-
-
-def _settled(p, driver, names):
-    states = task_states(driver)
-    leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
-    return all(states.get(n) not in ("in_progress", None) for n in names) and not any(x["held"] for x in leases)
-
-
-def _wait_settled(p, driver, names):
-    deadline = time.monotonic() + SETTLE_S
-    while time.monotonic() < deadline:
-        if _settled(p, driver, names):
-            return
-        time.sleep(0.25)
-    logs = {n: (p / "logs" / "dispatch" / f"{n}.supervisor.log") for n in names}
-    raise AssertionError(f"not settled after {SETTLE_S} s: {task_states(driver)}\n"
-                         + "\n".join(f"--- {n}\n{f.read_text() if f.exists() else '(none)'}" for n, f in logs.items()))
 
 
 def _marks(path: Path) -> dict:

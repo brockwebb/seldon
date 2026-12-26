@@ -15,7 +15,6 @@ change `tests/fixtures/dispatch_serial_transcript.txt`.
 """
 from __future__ import annotations
 
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,14 +27,12 @@ from seldon.core import qc
 from seldon.core.events import read_events
 from seldon.core.precedence import add_chain
 from seldon.domain.loader import load_domain_config
-from tests.dispatch_scaffold import NEO4J_DB, RESEARCH_YAML, add_task, make_project, register, run_cli, task_states, \
-    write_stub
+from tests.dispatch_scaffold import NEO4J_DB, RENDEZVOUS_CEILING_S, RESEARCH_YAML, add_task, make_project, register, \
+    run_cli, task_states, wait_settled as _wait_settled, write_stub
 from tests.sel098_scaffold import BASELINE, opt_in, set_dispatch, statement
 
 T0 = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
-PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED", "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
-RENDEZVOUS_CEILING_S = 60
-SETTLE_S = 90
+PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED", "gate_timeout_s": 60}
 
 
 # ════════════════════════════════════════════════════════════════════════ the opt-in, at load
@@ -214,19 +211,6 @@ def _once(p, *argv):
     res = run_cli(p, dispatch_group, ["once", *argv])
     assert res.exit_code == 0, res.output
     return res.output
-
-
-def _wait_settled(p, driver, names):
-    deadline = time.monotonic() + SETTLE_S
-    while time.monotonic() < deadline:
-        states = task_states(driver)
-        leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
-        if all(states.get(n) not in ("in_progress", None) for n in names) and not any(x["held"] for x in leases):
-            return
-        time.sleep(0.25)
-    logs = {n: (p / "logs" / "dispatch" / f"{n}.supervisor.log") for n in names}
-    raise AssertionError(f"not settled after {SETTLE_S} s: {task_states(driver)}\n"
-                         + "\n".join(f"--- {n}\n{f.read_text() if f.exists() else '(none)'}" for n, f in logs.items()))
 
 
 def _marks(path: Path) -> dict:

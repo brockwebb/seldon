@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
@@ -34,11 +33,10 @@ from seldon.core import qc
 from seldon.core.events import read_events
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import NEO4J_DB, RESEARCH_YAML, add_task, make_project, register, run_cli, task_states, \
-    write_stub
+    wait_settled as _wait_settled, wait_until, write_stub
 from tests.sel098_scaffold import opt_in, set_dispatch
 
-PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED", "merge_lock_timeout_s": 60, "gate_timeout_s": 60}
-SETTLE_S = 120
+PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED", "gate_timeout_s": 60}
 
 
 # ════════════════════════════════════════════════════════════════════════ the wait, pure
@@ -207,19 +205,6 @@ def _once(p, *argv):
     return res.output
 
 
-def _wait_settled(p, driver, names):
-    deadline = time.monotonic() + SETTLE_S
-    while time.monotonic() < deadline:
-        states = task_states(driver)
-        leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
-        if all(states.get(n) not in ("in_progress", None) for n in names) and not any(x["held"] for x in leases):
-            return
-        time.sleep(0.25)
-    logs = {n: (p / "logs" / "dispatch" / f"{n}.supervisor.log") for n in names}
-    raise AssertionError(f"not settled after {SETTLE_S} s: {task_states(driver)}\n"
-                         + "\n".join(f"--- {n}\n{f.read_text() if f.exists() else '(none)'}" for n, f in logs.items()))
-
-
 def _finish(p, task_id):
     return [e["payload"] for e in read_events(p)
             if e["event_type"] == D.EVENT_FINISHED and e["payload"].get("task_id") == task_id][-1]
@@ -284,10 +269,7 @@ def test_a_waiting_merge_proceeds_as_soon_as_the_holder_ends(tmp_path, neo4j_dri
     p, tk = _kept_holder(tmp_path, neo4j_driver, dc, kept_hold_s=hold_s, kept_hold_poll_s=0.25)
     tm = register(p, neo4j_driver, dc, "m", "2026-12-02T00:00:03Z")
     _once(p)
-    deadline = time.monotonic() + SETTLE_S
-    while not _holds(p, OP.EVENT_KEPT_HOLD_WAITED) and time.monotonic() < deadline:
-        time.sleep(0.1)
-    assert _holds(p, OP.EVENT_KEPT_HOLD_WAITED), "m's merge never met k's held path"
+    wait_until(p, lambda: _holds(p, OP.EVENT_KEPT_HOLD_WAITED), "m's merge to meet k's held path")
     S.transition_task(project_dir=p, driver=neo4j_driver, database=NEO4J_DB, domain_config=dc, artifact_id=tk,
                       current_state="blocked", new_state="withdrawn", actor="human", authority="accepted",
                       terminal_reason="SEL-098 control: the holder is ended while a merge waits on it",

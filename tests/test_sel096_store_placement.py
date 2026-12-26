@@ -21,17 +21,14 @@ from seldon.core import dispatch as D
 from seldon.core.events import read_events
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states, \
-    write_stub
+    wait_settled as _wait_settled, write_stub
 
 pytestmark = pytest.mark.usefixtures("neo4j_available")
 
 #: As `tests/test_dispatch_parallel.py` runs two disjoint tasks at once.
 PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED",
-            "resources": {"neo4j": {"paths": []}}, "merge_lock_timeout_s": 60,
-            "gate_timeout_s": 60}
+            "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60}
 NONEXCL = "**Exclusive:** no\n**Touches:** {touches}\n"
-#: How long the two sessions may take to settle: `test_dispatch_parallel._wait_settled`'s ceiling.
-SETTLE_S = 90
 STORE = "seldon_events.jsonl"
 
 
@@ -57,25 +54,6 @@ def _once(p):
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
     return res.output
-
-
-def _settled(p, driver, names):
-    states = task_states(driver)
-    leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
-    return all(states.get(n) not in ("in_progress", None) for n in names) and not any(x["held"] for x in leases)
-
-
-def _wait_settled(p, driver, names):
-    import time
-    deadline = time.monotonic() + SETTLE_S
-    while time.monotonic() < deadline:
-        if _settled(p, driver, names):
-            return
-        time.sleep(0.25)
-    logs = "\n".join(f"--- {n}\n" + ((p / "logs" / "dispatch" / f"{n}.supervisor.log").read_text()
-                                     if (p / "logs" / "dispatch" / f"{n}.supervisor.log").exists() else "(none)")
-                     for n in names)
-    raise AssertionError(f"timed out after {SETTLE_S} s; states {task_states(driver)}\n{logs}")
 
 
 def test_two_parallel_tasks_append_to_the_common_dir_store_and_merge_without_the_round_naming_it(

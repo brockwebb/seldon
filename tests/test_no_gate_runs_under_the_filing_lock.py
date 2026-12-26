@@ -30,7 +30,7 @@ from tests.dispatch_scaffold import NEO4J_DB, RESEARCH_YAML, add_task, git, make
 SHARED = "notes/shared.txt"
 LINES = [f"line {i}\n" for i in range(30)]
 PARTS = "**Parts:** A 1.0.\n\n## Part A: the work\n\nAcceptance:\n- `check: sh tools/check.sh`\n"
-PARALLEL = {"max_parallel": 2, "merge_lock_timeout_s": 60, "gate_timeout_s": 60, "resources": {"neo4j": {"paths": []}}}
+PARALLEL = {"max_parallel": 2, "gate_timeout_s": 60, "resources": {"neo4j": {"paths": []}}}
 LANE = {"coordination_lane": {"name_pattern": "^OODA-", "slots": 1, "writes": ["notes/**", "out/**"],
                               "merge_wait_s": 60}}
 MODES = {"serial": {}, "parallel": PARALLEL, "serial_lane": LANE}

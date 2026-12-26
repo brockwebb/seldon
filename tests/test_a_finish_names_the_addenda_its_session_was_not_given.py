@@ -7,7 +7,6 @@ give its session. It changes no outcome. An addendum the session wrote itself is
 """
 from __future__ import annotations
 
-import time
 from pathlib import Path
 
 import pytest
@@ -20,7 +19,8 @@ from seldon.core import filing as F
 from seldon.core.events import append_event, make_event, read_events
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import (
-    RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states, write_stub,
+    RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states, wait_until,
+    write_stub,
 )
 
 STEM = "2026-12-23_SEL-900_base_task"
@@ -132,9 +132,7 @@ def test_a_reading_that_fails_never_stops_the_finish(proj, monkeypatch):
 # --------------------------------------------------------------- whole passes, with the stub CLI in place of claude
 
 def _wait(p: Path, n: int, out) -> list:
-    deadline = time.monotonic() + 90
-    while len(_finishes(p)) < n and time.monotonic() < deadline:
-        time.sleep(0.2)
+    wait_until(p, lambda: len(_finishes(p)) >= n, f"{n} finish(es)")
     got = _finishes(p)
     assert len(got) == n, out.output
     return got

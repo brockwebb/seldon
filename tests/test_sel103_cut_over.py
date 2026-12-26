@@ -24,15 +24,13 @@ from seldon.commands.events import events_group
 from seldon.core import dispatch as D
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import RESEARCH_YAML, add_task, git, make_project, register, run_cli, task_states, \
-    write_stub
+    wait_settled as _wait_settled, write_stub
 
 STORE = "seldon_events.jsonl"
 #: As `tests/test_sel096_store_placement.py` runs two disjoint tasks at once.
 PARALLEL = {"max_parallel": 3, "gate_command": "test ! -e RED",
-            "resources": {"neo4j": {"paths": []}}, "merge_lock_timeout_s": 60,
-            "gate_timeout_s": 60}
+            "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60}
 NONEXCL = "**Exclusive:** no\n**Touches:** {touches}\n"
-SETTLE_S = 90
 
 
 @pytest.fixture
@@ -91,21 +89,6 @@ def _once(p):
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
     return res.output
-
-
-def _wait_settled(p, driver, names):
-    import time
-    deadline = time.monotonic() + SETTLE_S
-    while time.monotonic() < deadline:
-        states = task_states(driver)
-        leases = D.worktree_leases(p, {"lease_dir": ".seldon/leases"})
-        if all(states.get(n) not in ("in_progress", None) for n in names) and not any(x["held"] for x in leases):
-            return
-        time.sleep(0.25)
-    logs = "\n".join(f"--- {n}\n" + ((p / "logs" / "dispatch" / f"{n}.supervisor.log").read_text()
-                                     if (p / "logs" / "dispatch" / f"{n}.supervisor.log").exists() else "(none)")
-                     for n in names)
-    raise AssertionError(f"timed out after {SETTLE_S} s; states {task_states(driver)}\n{logs}")
 
 
 @pytest.mark.usefixtures("neo4j_available")

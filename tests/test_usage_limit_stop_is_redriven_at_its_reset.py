@@ -31,7 +31,7 @@ BEFORE_RESET = datetime(2026, 12, 5, 1, 55, tzinfo=timezone.utc)
 AT_RESET = datetime(2026, 12, 5, 2, 0, tzinfo=timezone.utc)
 #: The stub's spec for a launch the limit refuses: no work, no RESULT, the fixture as its stream, exit 1.
 REFUSED_SPEC = {"result": False, "tail": str(REFUSED), "exit": 1}
-PARALLEL = {"max_parallel": 2, "merge_lock_timeout_s": 60, "gate_timeout_s": 60,
+PARALLEL = {"max_parallel": 2, "gate_timeout_s": 60,
             "resources": {"neo4j": {"paths": []}}}
 
 

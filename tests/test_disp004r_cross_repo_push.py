@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
@@ -25,7 +24,7 @@ from seldon.core import dispatch as D
 from seldon.core.events import read_events
 from seldon.domain.loader import load_domain_config
 from tests.dispatch_scaffold import (
-    RESEARCH_YAML, add_task, git, make_project, register, run_cli, write_stub,
+    RESEARCH_YAML, add_task, git, make_project, register, run_cli, wait_until, write_stub,
 )
 
 STEM = "disp004r_cross"
@@ -172,8 +171,7 @@ def test_a_parallel_supervisor_carries_the_reading_to_its_finish_and_pushes(tmp_
     from seldon.core import qc
     monkeypatch.setattr(qc, "parallel_opted_in", lambda project_dir, config: True)
     p = make_project(tmp_path, dispatch_extra={"max_parallel": 2, "gate_command": "true",
-                                               "resources": {"neo4j": {"paths": []}},
-                                               "merge_lock_timeout_s": 60, "gate_timeout_s": 60})
+                                               "resources": {"neo4j": {"paths": []}}, "gate_timeout_s": 60})
     other = _sibling(tmp_path, "other")
     add_task(p, STEM, "**Repo:** proj; other. L4: commit, merge, push in both.\n"
                       "**Exclusive:** no\n**Touches:** out/\n")
@@ -182,9 +180,7 @@ def test_a_parallel_supervisor_carries_the_reading_to_its_finish_and_pushes(tmp_
 
     res = run_cli(p, dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline and not [f for f in _payloads(p, D.EVENT_FINISHED) if f["task_id"] == tid]:
-        time.sleep(0.25)
+    wait_until(p, lambda: [f for f in _payloads(p, D.EVENT_FINISHED) if f["task_id"] == tid], "the finish")
     sup = p / "logs" / "dispatch" / f"{STEM}.supervisor.log"
     fins = [f for f in _payloads(p, D.EVENT_FINISHED) if f["task_id"] == tid]
     assert len(fins) == 1, (res.output, sup.read_text() if sup.exists() else "(no supervisor log)")
