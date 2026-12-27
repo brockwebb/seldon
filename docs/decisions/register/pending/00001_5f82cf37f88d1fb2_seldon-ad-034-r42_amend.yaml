@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R42
+date: '2026-12-27'
+decided_by: cc:SEL-339
+operator_stated: false
+receipts:
+- docs/evidence/repair_waits_for_green/replay.md
+- docs/design/AD-034_ADDENDUM_63_a_branch_that_repairs_mains_red_does_not_wait_for_a_green_main.md
+reason: 'SEL-339, filing 573449b0: SEL-292 held the repair of main''s red, was blocked by another file''s flake and waited for a green main that could not come before it landed; one block of 29 since 2026-12-10, and the replay re-gates that one and no other'
+amendment:
+  clause: amendment 38.1, when a task's block is re-gated ("once main is green")
+  text: 'A kept branch that holds the repair of main''s red gets its one re-gate at the next pass, with no green main. It holds the repair when main is recorded red on one or more test files and, for every one of them, the gate that blocked the branch ran the file and it passed, on a tree that holds a commit the file was red on, in a gate that began after that red was recorded. Main is recorded red on a file by the base run of a block''s two alone runs, or by the red scheduled run that holds R39''s closure, until something later on main answers it: a passing full gate, a base run that passed the file, or a landed branch whose gate ran and passed it. That a gate ran a file is read from the row its runner wrote for each test, whose digest the gate''s record holds, and never from the file''s absence among the failures; without those rows the block waits as before. The block''s class must be `main`, `unshared` or `flake`. The re-gate merges only on a gate it runs itself, it is still the only one, and its record names the files under `repairs`. Of two branches that hold one repair, the second is judged after the first has landed or failed. A block of these classes whose re-gate can never come, since its kept worktree is gone or main no longer holds its base, gets one `dispatch_main_red_regated` record with `refused` and the reason, and waits for a person.'
+written_by: seldon decision 0.1.0
+provisional_id: 5f82cf37f88d1fb260f39114dd1320cf9b07685436455697bf249de328a3714e

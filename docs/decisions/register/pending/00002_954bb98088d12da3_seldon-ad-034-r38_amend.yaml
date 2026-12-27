@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R38
+date: '2026-12-27'
+decided_by: cc:SEL-339
+operator_stated: false
+receipts:
+- docs/evidence/repair_waits_for_green/replay.md
+- docs/design/AD-034_ADDENDUM_63_a_branch_that_repairs_mains_red_does_not_wait_for_a_green_main.md
+reason: 'SEL-339: a repair landed on a bounded gate frees no block that waits for a full pass; under a closure amendment 53.2 already makes the run due at once'
+amendment:
+  clause: amendment 53.1, when the run on main is due
+  text: Main's whole run is also due at once, on any pass, when a branch re-gated as a repair has landed and no whole run has covered the landing.
+written_by: seldon decision 0.1.0
+provisional_id: 954bb98088d12da37350c75c132c3c6e01a39942e267df06b4c224b44a67c5a0
