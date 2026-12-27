@@ -9,10 +9,10 @@ header asks for it, or when the gate command gives the planner nothing to choose
 A project's gate has two tiers (R29). The **full** tier is `dispatch.gate_command`, as before. The **scoped** tier is
 planned here from what the branch changed against main: the slices a project declares in `dispatch.gate.slices`
 (R30) name, for each set of paths, the tests and commands those paths require, or `tests: none`; the test files the
-branch added or changed and the files that failed in the last recorded gate always run (R31); and anything selection
-cannot vouch for is on the record in `owed` (R32): a path no slice names, a change to the
-gate's own configuration, a lock or project file, a `conftest.py`, or a slice whose tests match
-nothing. A request (`--full`, `**Gate:** full`) makes the gate full.
+branch added or changed always run, and the files that failed in the last recorded gate are candidates of every plan,
+first inside the budget (R31 as amended by SEL-337); and anything selection cannot vouch for is on the record in
+`owed` (R32): a path no slice names, a change to the gate's own configuration, a lock or project file, a `conftest.py`,
+or a slice whose tests match nothing. A request (`--full`, `**Gate:** full`) makes the gate full.
 
 Every run is one `gate_run` record (R33): tier, reason, call site, commit and tree, test files selected of the total,
 tests run, wall seconds, outcome, the files that failed, and the escapes a full gate found against the last scoped

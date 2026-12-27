@@ -1,0 +1,30 @@
+
+tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py:112: AssertionError
+___ test_a_red_that_has_passed_since_does_not_take_the_gate_over_its_budget ____
+
+repo = PosixPath('/Users/brock/.seldon/tmp/SEL-337-658a8cc2/seldon-pytest-n_ouhrpw/basetemp/test_a_red_that_has_passed_sin0/repo')
+
+    def test_a_red_that_has_passed_since_does_not_take_the_gate_over_its_budget(repo):
+        p = plan(repo, [gate(3, tests=[SLOW], failed=[SLOW]), ran_all()])
+>       assert SLOW not in p["tests"], "150 test-seconds do not fit in 100"
+E       AssertionError: 150 test-seconds do not fit in 100
+E       assert 'tests/test_slow.py' not in ['tests/test_slow.py']
+
+tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py:97: AssertionError
+___________ test_a_red_that_has_not_passed_is_inside_the_budget_too ____________
+
+repo = PosixPath('/Users/brock/.seldon/tmp/SEL-337-658a8cc2/seldon-pytest-n_ouhrpw/basetemp/test_a_red_that_has_not_passed0/repo')
+
+    def test_a_red_that_has_not_passed_is_inside_the_budget_too(repo):
+        p = plan(repo, [ran_all(4), gate(3, tests=[SLOW, RED], failed=[SLOW, RED])])
+>       assert SLOW not in p["tests"] and RED in p["tests"]
+E       AssertionError: assert ('tests/test_slow.py' not in ['tests/test_red.py', 'tests/test_slow.py'])
+
+tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py:104: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py::test_the_plan_still_says_which_files_failed_lately
+FAILED tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py::test_a_recent_red_the_budget_leaves_out_is_owed_to_mains_run
+FAILED tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py::test_the_last_gates_red_is_inside_the_budget_where_the_window_is_zero
+FAILED tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py::test_a_red_that_has_passed_since_does_not_take_the_gate_over_its_budget
+FAILED tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py::test_a_red_that_has_not_passed_is_inside_the_budget_too
+5 failed, 4 passed in 18.97s

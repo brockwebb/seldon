@@ -162,14 +162,16 @@ def test_a_selection_larger_than_the_budget_plans_the_always_run_set_plus_the_hi
 
 
 def test_the_always_run_set_runs_whatever_it_costs(repo):
+    """The files the change edits. SEL-337 (Amendment 62.1) took recent failures out of this set:
+    tests/test_a_gate_does_not_pay_for_a_red_that_has_passed.py."""
     change(repo)
-    events = full_recent() + [run_event(hours_before=2, tier="scoped", tests=["tests/test_e.py", "tests/test_f.py"],
-                                        failed=["tests/test_e.py", "tests/test_f.py"], call_site="stop_gate")]
-    p = plan(repo, gcfg(budget(seconds=60)), events=events)
+    write(repo, {f: FILES[f] + "    assert 1\n" for f in ("tests/test_e.py", "tests/test_f.py")})
+    commit(repo, "edit two tests", T0 + 180)
+    p = plan(repo, gcfg(budget(seconds=60)), events=full_recent())
     b = p["budget"]
     assert {"tests/test_e.py", "tests/test_f.py"} <= set(p["tests"])
-    assert b["planned_s"] == 110.0 and b["always_s"] == 110.0     # over the budget: priority 1 is not trimmed
-    assert b["always"]["tests/test_e.py"] == ["last_failed", "failed_within_wf"]
+    assert b["planned_s"] == 110.0 and b["always_s"] == 110.0     # over the budget: a changed test is not trimmed
+    assert b["always"]["tests/test_e.py"] == ["changed_tests"]
 
 
 def test_a_selection_under_the_budget_is_unchanged(repo):
@@ -193,7 +195,7 @@ def test_the_tests_left_out_are_written_to_the_plan_record_by_name(repo):
 
 # ======================================================================================== Elbaum's priority 1
 
-def test_a_selected_file_that_failed_within_wf_always_runs_and_one_outside_wf_does_not(repo):
+def test_a_selected_file_that_failed_within_wf_is_marked_and_one_outside_wf_does_not(repo):
     change(repo)
     events = [run_event(hours_before=30, tier="scoped", tests=["tests/test_e.py"], failed=["tests/test_e.py"]),
               run_event(hours_before=3, tier="scoped", tests=["tests/test_f.py"], failed=["tests/test_f.py"]),

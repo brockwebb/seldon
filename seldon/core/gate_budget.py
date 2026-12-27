@@ -7,9 +7,9 @@ merge. Elbaum, Rothermel and Penix 2014 (`elbaum2014cirts`, held) give the pre-m
 - **What always runs (priority 1).** Algorithm 1, SelectPRETests (p. 5): a test suite runs before submit when it "(1)
   ha[s] been observed to fail within window Wf, (2) ha[s] not been executed within window We, or (3) [is] new", with
   "failure and execution windows ... assessed relative to both prior pre-submit and prior post-submit testing results".
-  Here, since SEL-293: the changed tests, the last gate's failures, R39's closure files and what failed in any recorded
-  gate within `failure_window_s` run whatever they cost; the files the reach table does not hold and those no recorded
-  gate ran within `execution_window_s` come next, inside the budget.
+  Here, since SEL-293 and SEL-337: the changed tests and R39's closure files run whatever they cost; the last gate's
+  failures and what failed in any recorded gate within `failure_window_s` come first inside the budget, then the files
+  the reach table does not hold and those no recorded gate ran within `execution_window_s`.
 - **The rest (priority 2), up to the budget.** Algorithm 2's two levels (p. 6) order the rest after priority 1. Within
   a level Elbaum used no secondary criterion; it names random ordering of equal priorities as what "traditional
   coverage-based prioritization techniques" do (p. 6). The rest is taken in an order shuffled by a seed derived from
@@ -45,14 +45,18 @@ values is estimated from the mean moving range (Wheeler's individuals chart, whi
 computes): requires verification, no held copy.
 
 SEL-293 (AD-034 ADDENDUM 51, Amendments 51.5 to 51.7) holds every plan to the budget, with or without a reach table.
-Only changed and recently failed test files run whatever they cost; `must_run`, the files outside the table and the
-files not run within We come next, inside the budget, then what the plan selected, then (where the planner could not
-judge the change) the rest of the suite. Without a table a file's cost is read from the newest whole run's per-test
-record (`whole_run_costs`).
+Only changed test files and main's red ones run whatever they cost (a recent failure did too, until SEL-337);
+`must_run`, the files outside the table and the files not run within We come next, inside the budget, then what the plan
+selected, then (where the planner could not judge the change) the rest of the suite. Without a table a file's cost is
+read from the newest whole run's per-test record (`whole_run_costs`).
 
 SEL-329 (AD-034 ADDENDUM 60, Amendment 60.1): a file neither holds is charged what its own newest scoped gate took
 (`scoped_run_costs`), and one never timed the median of those files, not the mean of all. Among the files outside the
 table, the declared readers of a changed path are taken first.
+
+SEL-337 (AD-034 ADDENDUM 62, Amendment 62.1): a file that failed lately comes first inside the budget and no longer runs
+whatever it costs. In 14 days of five projects' gates that rule cost 38,810 test-seconds and caught no red the change had
+caused that the budget would have left out (docs/evidence/gate_passed_reds/replay.md).
 
 This module imports no dispatcher module at load, as `gate_plan` does not.
 """
@@ -108,16 +112,16 @@ def load_config(value) -> dict | None:
 
     - `seconds`: the test-seconds (reach-table unit seconds) a scoped plan may run; the files of `WHATEVER_IT_COSTS`
       run whatever they cost, and the rest fills up to this;
-    - `failure_window_s` (Elbaum's Wf): a selected test file that failed in any recorded gate this recently always runs;
-      0 keeps only R31's last gate;
+    - `failure_window_s` (Elbaum's Wf): a selected test file that failed in any recorded gate this recently comes first
+      inside the budget (SEL-337); 0 keeps only R31's last gate;
     - `execution_window_s` (Elbaum's We): a test file no recorded gate ran this recently comes early in the budget;
     - `recent_window_s`: the recent window the scheduled run's reading sets beside the long run, for drift;
     - `min_points`: how many points a chart needs before its limits are drawn (fewer: reported, not drawn);
     - `hypothesis` (optional): `{after_merges, gate_s_centre, gate_s_lnpl, gate_s_unpl}`, ADDENDUM 34's prediction,
       which the reading compares the record against once that many budgeted merges are recorded;
     - `must_run` (optional, SEL-260): `{test file: {record, when_changed?}}`, the test files that compare the code with
-      a record a change must update by hand. A selected one comes first inside the budget, when any changed path matches
-      one of its `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
+      a record a change must update by hand. A selected one comes next after the recent failures, when any changed path
+      matches one of its `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
     if value is None or value == "none":
         return None
     if not isinstance(value, dict):
@@ -397,14 +401,16 @@ def _must_run(tests: list, changed: list, must: dict) -> list:
     return out
 
 
-#: AD-034-R56's classes 1 and 2 (Amendment 51.5): `always` keys whose files run whatever they cost, with
-#: `failed_within_wf`. Everything else is taken inside the budget.
-WHATEVER_IT_COSTS = ("changed_tests", "deleted_tests", "last_failed", "main_red", "failed_within_wf")
+#: AD-034-R56 as amended by Amendment 62.1 (SEL-337): `always` keys whose files run whatever they cost. Everything else is
+#: taken inside the budget.
+WHATEVER_IT_COSTS = ("changed_tests", "deleted_tests", "main_red")
+#: SEL-337: a failure of the last gate, or of any recorded gate within `failure_window_s`, whoever's it was.
+RECENT_RED = ("last_failed", "failed_within_wf")
 #: SEL-329 (Amendment 60.1): the plan's `always` key, and the reason, of a file outside the table that the change itself
 #: names: a declared `source_readers` file whose glob matches a changed path. It comes first in class 4.
 NEW_NAMED = "new_named"
-#: Classes 3 to 5, in their order: what is left out of them is a cause main's whole run is owed for.
-FIRST_IN_BUDGET = ((MUST_RUN,), (NEW_NAMED,), ("not_in_table", "new"), ("not_run_within_we",))
+#: The recent failures and classes 3 to 5, in their order: what is left out of them is a cause main's whole run is owed for.
+FIRST_IN_BUDGET = (RECENT_RED, (MUST_RUN,), (NEW_NAMED,), ("not_in_table", "new"), ("not_run_within_we",))
 #: SEL-303 (Amendment 55.3): the reason a file whose reach row was refused carries. It is not new, so it has no place in
 #: class 4, but leaving it out is still a cause in `owed`.
 ROW_REFUSED = "row_refused"
@@ -418,12 +424,13 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
 
     The candidates are the plan's selected test files and `pool`, the rest of the suite where the planner could not
     judge the change (SEL-293, AD-034-R32 as amended). Candidates that cost no more than `seconds` all run. Otherwise
-    they are taken in R56's order as Amendment 51.5 states it: the change's own test files and recent failures whatever
-    they cost; then `must_run` (SEL-260), files outside the table (those the change names first), files not run within `execution_window_s`, the other
+    they are taken in R56's order as Amendment 51.5 states it: the change's own test files and main's red ones whatever
+    they cost; then the recent failures (SEL-337, Amendment 62.1), `must_run` (SEL-260), files outside the table (those
+    the change names first), files not run within `execution_window_s`, the other
     selected files, the refused files nothing connects to the change (SEL-303, Amendment 55.3) and the pool, each class
     in `_order`, each file while the total stays within `seconds`. A plan with
     candidates runs at least one, the cheapest, so no gate passes having run nothing (R26). The files left out are named
-    in the block, all of them; those of the three first classes, and every refused file, also under `always_left_out`."""
+    in the block, all of them; those of `FIRST_IN_BUDGET`, and every refused file, also under `always_left_out`."""
     now = now or datetime.now(timezone.utc)
     costs = costs or Costs(table, {}, 0.0)   # a caller that gives none is costed by the table alone
     selected = list(p.get("tests") or [])

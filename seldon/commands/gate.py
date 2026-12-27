@@ -96,7 +96,8 @@ def _print_plan(plan: dict) -> None:
             click.echo(f"  command {c}")
         always = plan["always"]
         if always["changed_tests"] or always["last_failed"]:
-            click.echo(f"  always run (R31): changed {always['changed_tests']}, last failed {always['last_failed']}")
+            click.echo(f"  always run (R31): changed {always['changed_tests']}; first in the budget: last failed "
+                       f"{always['last_failed']}")
         if always.get("deleted_tests"):
             click.echo(f"  always run (R31, SEL-264): readers and importers of deleted test files "
                        f"{always['deleted_tests']}")
