@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-037-R37
+date: '2026-12-27'
+decided_by: cc:SEL-333
+operator_stated: false
+receipts:
+- docs/evidence/release_named_by_its_package_commit/replay.md
+- docs/design/AD-037_ADDENDUM_21_a_release_holds_a_change_when_it_holds_the_package_as_it_stood_there.md
+reason: 'SEL-333: three tasks of 2026-12-26 were held although a release built from the needed merge was current (factory DIAG-046)'
+amendment:
+  clause: '"unless the release its pass would hand its session contains every one"; ADDENDUM 17 section 4, "Containment is commit ancestry in seldon''s checkout"'
+  text: 'A release contains a needed commit when it contains the package as it stood at that commit: the newest commit reachable from the needed one that touches a package path (PACKAGE_PATHS), found by the rule that names a release, is the release''s commit or an ancestor of it. Two cases keep plain ancestry of the needed commit itself: a live checkout read at its HEAD, and a needed commit with no package commit behind it. The hold''s message names the header''s ref, the commit it resolved to, and the package commit the release lacks when that is another one.'
+written_by: seldon decision 0.1.0
+provisional_id: 670ac7fc64bce40952b20900a8ed16273a8a0aab09c8c0955e305be24cccbe03

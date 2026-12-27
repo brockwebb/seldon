@@ -500,23 +500,41 @@ def launch_release(cwd=None, env=None) -> dict:
     return {"sha": sha, "root": str(root), "source": str(root), "live": True}
 
 
-def holds(checkout, needed: str, sha: str) -> bool:
-    """SEL-236 (AD-037-R37): True when commit `sha` contains commit `needed` (it is `needed` or a descendant of it), read
-    in `checkout`. Raises `ReleaseError` when `needed` names no commit there: a hold says so, never a guess."""
+def lacking(checkout, needed: str, sha: str, *, live: bool = False) -> str | None:
+    """The commit the release `sha` lacks of what `needed` asks for, read in `checkout`; None when it lacks nothing.
+
+    SEL-333 (AD-037-R37 as amended): a release is named by the newest commit that touches the package, so `needed` is
+    named by the same rule before the two are compared: the release holds `needed` when it contains the newest package
+    commit `needed` reaches, which is the package as it stood there. A merge records its branch's tip, usually a later
+    commit that touches no package path, and comparing that tip itself refused the release built from the merge.
+    `newest_package_commit` and not `git rev-list <sha>..<needed> -- <paths>`: when `needed` is a merge commit that
+    brought the package in unchanged and the release is later than the parent it came from, the range form lists the
+    merge itself and would refuse the release.
+
+    Plain ancestry of `needed` itself where no package rule named the commit: a live checkout read at its HEAD
+    (`live`), and a `needed` with no package commit behind it. Raises `ReleaseError` when `needed` names no commit."""
     full = resolve_commit(checkout, needed)
+    if not live:
+        full = newest_package_commit(checkout, full) or full
     r = _git(Path(checkout), "merge-base", "--is-ancestor", full, sha)
     if r.returncode in (0, 1):
-        return r.returncode == 0
+        return None if r.returncode == 0 else full
     raise ReleaseError(f"git merge-base --is-ancestor {full[:12]} {sha[:12]} in {checkout}: "
                        f"{(r.stderr or r.stdout).strip()[-300:]}")
+
+
+def holds(checkout, needed: str, sha: str, *, live: bool = False) -> bool:
+    """SEL-236 (AD-037-R37): True when the release `sha` holds the package as it stood at commit `needed`
+    (`lacking`, whose arguments and errors these are)."""
+    return lacking(checkout, needed, sha, live=live) is None
 
 
 def current_holding(checkout, needed: str, running_sha: str) -> str | None:
     """SEL-236's remedy hint, read here because SEL-114's rule keeps every read of `current` in this module (a process
     moves to a new release only by ending; `tests/test_sel114_release_pin.py`): the name of the release `current`
-    points at when it is not `running_sha` and contains commit `needed`, else None. A read for a message only: nothing
-    moves. Moved from `commands/dispatch._current_hint` by SEL-237, whose scoped gate found the read outside this
-    module. Raises `ReleaseError` as `holds` does."""
+    points at when it is not `running_sha` and holds commit `needed` (`holds`), else None. A read for a message only:
+    nothing moves. Moved from `commands/dispatch._current_hint` by SEL-237, whose scoped gate found the read outside
+    this module. Raises `ReleaseError` as `holds` does."""
     cur = current(home())
     if cur is None or cur.name == running_sha or not holds(checkout, needed, cur.name):
         return None

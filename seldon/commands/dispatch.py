@@ -424,10 +424,12 @@ def release_holds_change(project_dir, rows: list, *, release: dict | None = None
                                                   f"was merged by hand, and the header then names its commit"})
                     continue
             try:
-                if REL.holds(rel["source"], commit, rel["sha"]):
+                lacks = REL.lacking(rel["source"], commit, rel["sha"], live=rel["live"])
+                if lacks is None:
                     continue
+                newest = "" if lacks.startswith(commit) else f" (its newest package commit, {lacks[:12]}, is missing)"
                 why = (f"the release this pass hands its session ({rel['sha'][:12]}"
-                       f"{', the live checkout' if rel['live'] else ''}) does not contain {commit[:12]}; a pass "
+                       f"{', the live checkout' if rel['live'] else ''}) does not contain {commit[:12]}{newest}; a pass "
                        f"started on a release that holds it launches it (AD-037-R26: a pass never changes release)"
                        f"{_current_hint(rel, commit)}")
             except REL.ReleaseError as exc:

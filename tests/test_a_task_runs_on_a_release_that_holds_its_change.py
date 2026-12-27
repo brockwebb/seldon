@@ -4,6 +4,11 @@ session release holds it, and held with a reason otherwise; a task without the h
 The filing (`a12f8f81`, factory OODA-369): aacps-ai-policy AP-13 ran `seldon project new .` on its pass's launch
 release `f0db82cb`, built before SEL-212 merged, and got `ignore ok`, exit 0 and nothing written. Here a throwaway
 "seldon checkout" has a base commit and a change after it; the session's release is built at the base, as `current`.
+
+SEL-333: a release is named by the newest commit that touches the package, and a merge records the branch's tip, which
+is usually a later commit that touches none (the task's RESULT). The checkout therefore has a third commit, `tip`,
+after the change, and the release built from that merge is named as the dispatcher names it, by
+`REL.newest_package_commit`.
 """
 from __future__ import annotations
 
@@ -22,23 +27,36 @@ def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+def _commit(repo: Path, path: str, message: str) -> str:
+    """One commit that writes `path`; its sha."""
+    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+    (repo / path).write_text(f"# {message}\n")
+    _git(repo, "add", path)
+    _git(repo, "commit", "-q", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _merged(commit: str) -> list:
+    """seldon's record of SEL-212's merge at `commit`."""
+    return [{"event_type": D.EVENT_FINISHED, "payload": {
+        "outcome": "merged", "source_file": "cc_tasks/2026-12-10_SEL-212_ignore_rule.md",
+        "merge": {"commit": commit}}}]
+
+
 @pytest.fixture
 def seldon_checkout(tmp_path):
-    """A repository with two commits: `base` (the release's) and `change` (merged after the release was built)."""
+    """A repository with three commits: `base` (the release's), `change` (the package, merged after the release was
+    built) and `tip` (the RESULT commit that ends the same branch, and the commit its merge records)."""
     repo = tmp_path / "seldon"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "config", "user.email", "t@example.invalid")
     _git(repo, "config", "user.name", "t")
     _git(repo, "config", "core.hooksPath", "/dev/null")
-    (repo / "a.txt").write_text("base\n")
-    _git(repo, "add", "a.txt")
-    _git(repo, "commit", "-q", "-m", "base")
-    base = _git(repo, "rev-parse", "HEAD")
-    (repo / "a.txt").write_text("change\n")
-    _git(repo, "commit", "-q", "-am", "feat(SEL-212): the change")
-    change = _git(repo, "rev-parse", "HEAD")
-    return {"repo": repo, "base": base, "change": change}
+    base = _commit(repo, "seldon/a.py", "base")
+    change = _commit(repo, "seldon/a.py", "feat(SEL-212): the change")
+    tip = _commit(repo, "cc_tasks/2026-12-10_SEL-212_RESULT.md", "result(SEL-212)")
+    return {"repo": repo, "base": base, "change": change, "tip": tip}
 
 
 @pytest.fixture
@@ -93,6 +111,72 @@ def test_holds_reads_ancestry_and_refuses_an_unknown_commit(seldon_checkout):
     assert REL.holds(repo, change, base) is False
     with pytest.raises(REL.ReleaseError):
         REL.holds(repo, "deadbeefdeadbeef", base)
+
+
+# ------------------------------------------------------------- SEL-333: the release built from a merge holds that merge
+
+def test_a_task_launches_on_the_release_built_from_the_merge_it_needs(tmp_path, seldon_checkout):
+    """squiddy SQ-285 on 2026-12-26: the merge recorded SEL-319's RESULT commit, the release was named by its fix."""
+    c = seldon_checkout
+    named = REL.newest_package_commit(c["repo"], "main")
+    assert named == c["change"] != c["tip"]
+    row = _task(tmp_path, "SQ-285", "SEL-212")
+    release = {**_release(c), "sha": named}
+    assert CMD.release_holds_change(tmp_path, [row], release=release, seldon_events=_merged(c["tip"])) == []
+    assert row["eligible"] is True and row["criteria"]["c20"]["ok"] is True
+
+
+def test_the_release_before_the_change_still_holds_the_task_back(tmp_path, seldon_checkout):
+    """The message names the ref, the recorded commit and the package commit the release lacks."""
+    c = seldon_checkout
+    row = _task(tmp_path, "SQ-285", "SEL-212")
+    assert CMD.release_holds_change(tmp_path, [row], release=_release(c, "base"),
+                                    seldon_events=_merged(c["tip"])) == ["SQ-285"]
+    c20 = row["criteria"]["c20"]
+    assert c20["missing"][0]["commit"] == c["tip"]
+    for named in ("SEL-212", c["tip"][:12], c["change"][:12]):
+        assert named in c20["message"]
+
+
+def test_a_later_package_commit_of_the_same_merge_is_still_needed(seldon_checkout):
+    c = seldon_checkout
+    again = _commit(c["repo"], "pyproject.toml", "fix(SEL-212): what installs it")
+    tip = _commit(c["repo"], "docs/a.md", "result(SEL-212), again")
+    assert REL.holds(c["repo"], tip, c["change"]) is False
+    assert REL.holds(c["repo"], tip, again) is True
+
+
+def test_a_merge_commit_that_brings_no_package_change_is_held(seldon_checkout):
+    """A hand merge of a docs branch cut before the change: the package at the merge is the change's own."""
+    c = seldon_checkout
+    _git(c["repo"], "checkout", "-q", "-b", "docs-only", c["base"])
+    _commit(c["repo"], "docs/b.md", "docs")
+    _git(c["repo"], "merge", "-q", "--no-ff", "-m", "merge main", "main")
+    merge = _git(c["repo"], "rev-parse", "HEAD")
+    assert REL.holds(c["repo"], merge, REL.newest_package_commit(c["repo"], merge)) is True
+    assert REL.holds(c["repo"], merge, c["base"]) is False
+    # `git rev-list <release>..<merge> -- <paths>` lists the merge for a release later than the parent it merged.
+    _git(c["repo"], "checkout", "-q", "main")
+    later = _commit(c["repo"], "seldon/a.py", "a later package change")
+    assert REL.holds(c["repo"], merge, later) is True
+
+
+def test_a_live_checkout_is_still_read_by_plain_ancestry(tmp_path, seldon_checkout):
+    """The live checkout is its HEAD, a commit no package rule named."""
+    c = seldon_checkout
+    row = _task(tmp_path, "SQ-286", "SEL-212")
+    assert CMD.release_holds_change(tmp_path, [row], release=_release(c, "change", live=True),
+                                    seldon_events=_merged(c["tip"])) == ["SQ-286"]
+    assert c["tip"][:12] in row["criteria"]["c20"]["message"]
+    assert REL.holds(c["repo"], c["tip"], c["tip"], live=True) is True
+
+
+def test_a_commit_with_no_package_history_is_read_by_plain_ancestry(seldon_checkout):
+    c = seldon_checkout
+    _git(c["repo"], "checkout", "-q", "--orphan", "elsewhere")
+    _git(c["repo"], "rm", "-rqf", ".")
+    other = _commit(c["repo"], "docs/c.md", "no package here")
+    assert REL.holds(c["repo"], other, c["change"]) is False
 
 
 # ---------------------------------------------------------------------------------------------------- the criterion

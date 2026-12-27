@@ -1,0 +1,60 @@
+__________ test_a_merge_commit_that_brings_no_package_change_is_held ___________
+
+seldon_checkout = {'base': '52b887af59e4aeb42c357f1f0d8b636fb273f601', 'change': '804b72d3e6db4801f847f464bf4a4fd006041afc', 'repo': Pos...n-pytest-hwxy1iir/basetemp/test_a_merge_commit_that_bring0/seldon'), 'tip': 'c1bb1a675633e267050cc965032649aa0439a1f5'}
+
+    def test_a_merge_commit_that_brings_no_package_change_is_held(seldon_checkout):
+        """A hand merge of a docs branch cut before the change: the package at the merge is the change's own."""
+        c = seldon_checkout
+        _git(c["repo"], "checkout", "-q", "-b", "docs-only", c["base"])
+        _commit(c["repo"], "docs/b.md", "docs")
+        _git(c["repo"], "merge", "-q", "--no-ff", "-m", "merge main", "main")
+        merge = _git(c["repo"], "rev-parse", "HEAD")
+>       assert REL.holds(c["repo"], merge, REL.newest_package_commit(c["repo"], merge)) is True
+E       AssertionError: assert False is True
+E        +  where False = <function holds at 0x11e89d9e0>(PosixPath('/Users/brock/.seldon/tmp/SEL-333-abb2174c/seldon-pytest-hwxy1iir/basetemp/test_a_merge_commit_that_bring0/seldon'), 'cba35ea7bda6b3cfb7951983589719ec4d0a2868', '804b72d3e6db4801f847f464bf4a4fd006041afc')
+E        +    where <function holds at 0x11e89d9e0> = REL.holds
+E        +    and   '804b72d3e6db4801f847f464bf4a4fd006041afc' = <function newest_package_commit at 0x11e89d6c0>(PosixPath('/Users/brock/.seldon/tmp/SEL-333-abb2174c/seldon-pytest-hwxy1iir/basetemp/test_a_merge_commit_that_bring0/seldon'), 'cba35ea7bda6b3cfb7951983589719ec4d0a2868')
+E        +      where <function newest_package_commit at 0x11e89d6c0> = REL.newest_package_commit
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:155: AssertionError
+______ test_a_task_launches_on_the_release_built_from_the_merge_it_needs _______
+
+tmp_path = PosixPath('/Users/brock/.seldon/tmp/SEL-333-abb2174c/seldon-pytest-hwxy1iir/basetemp/test_a_task_launches_on_the_re0')
+seldon_checkout = {'base': '12048017b386d936d5d549e7e8b95ef562953318', 'change': '555f089053d6a29926267239d80d4e3c34c97f6d', 'repo': Pos...n-pytest-hwxy1iir/basetemp/test_a_task_launches_on_the_re0/seldon'), 'tip': '5bd5a010e784133b2303282184698ce7d1371622'}
+
+    def test_a_task_launches_on_the_release_built_from_the_merge_it_needs(tmp_path, seldon_checkout):
+        """squiddy SQ-285 on 2026-12-26: the merge recorded SEL-319's RESULT commit, the release was named by its fix."""
+        c = seldon_checkout
+        named = REL.newest_package_commit(c["repo"], "main")
+        assert named == c["change"] != c["tip"]
+        row = _task(tmp_path, "SQ-285", "SEL-212")
+        release = {**_release(c), "sha": named}
+>       assert CMD.release_holds_change(tmp_path, [row], release=release, seldon_events=_merged(c["tip"])) == []
+E       AssertionError: assert ['SQ-285'] == []
+E         
+E         Left contains one more item: 'SQ-285'
+E         Use -v to get more diff
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:124: AssertionError
+________ test_a_later_package_commit_of_the_same_merge_is_still_needed _________
+
+seldon_checkout = {'base': 'f9f385eb64e9fda7bf4f68f004af38fed27e0a2a', 'change': 'c8050fddf3731aca1de972d8ad0d13575689433e', 'repo': Pos...n-pytest-hwxy1iir/basetemp/test_a_later_package_commit_of0/seldon'), 'tip': 'a2b7accf166b425a4bbbdd37baea3cec7a30a9b7'}
+
+    def test_a_later_package_commit_of_the_same_merge_is_still_needed(seldon_checkout):
+        c = seldon_checkout
+        again = _commit(c["repo"], "pyproject.toml", "fix(SEL-212): what installs it")
+        tip = _commit(c["repo"], "docs/a.md", "result(SEL-212), again")
+        assert REL.holds(c["repo"], tip, c["change"]) is False
+>       assert REL.holds(c["repo"], tip, again) is True
+E       AssertionError: assert False is True
+E        +  where False = <function holds at 0x11e89d9e0>(PosixPath('/Users/brock/.seldon/tmp/SEL-333-abb2174c/seldon-pytest-hwxy1iir/basetemp/test_a_later_package_commit_of0/seldon'), '6e3c11825358bc7be884aedd185f271ce0f43428', '14910f5323bcfdfdb236fc1862bfe1fe75b39a7c')
+E        +    where <function holds at 0x11e89d9e0> = REL.holds
+
+tests/test_a_task_runs_on_a_release_that_holds_its_change.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_live_checkout_is_still_read_by_plain_ancestry
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_the_release_before_the_change_still_holds_the_task_back
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_merge_commit_that_brings_no_package_change_is_held
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_task_launches_on_the_release_built_from_the_merge_it_needs
+FAILED tests/test_a_task_runs_on_a_release_that_holds_its_change.py::test_a_later_package_commit_of_the_same_merge_is_still_needed
+5 failed, 22 passed in 11.08s

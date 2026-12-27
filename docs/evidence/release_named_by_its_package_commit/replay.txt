@@ -1,0 +1,9 @@
+seldon.release read from /Users/brock/GitHub/seldon/.claude/worktrees/soft-skipping-donut/seldon/release.py
+SEL-319: merge 2273d0c4ceaa at 2026-12-26T13:40:06, next promoted 3b5d83f6c04e at 2026-12-26T13:41:33, holds=True, plain ancestry=False
+SEL-320: merge 38c9188d21dc at 2026-12-26T18:07:41, next promoted 5a0ae36b5d20 at 2026-12-26T18:10:00, holds=True, plain ancestry=False
+SEL-325: merge 6cab7b70abb6 at 2026-12-26T21:03:29, next promoted 22c3e6e31670 at 2026-12-26T21:05:16, holds=True, plain ancestry=False
+merges read since 2026-12-13: 113; releases built: 85
+the release named at the merge holds it: 113 of 113
+the release one package commit older is refused: 113 of 113
+merge and release pairs compared with the separate walk: 2093 (1102 held); disagreements and wrong answers: 0
+
