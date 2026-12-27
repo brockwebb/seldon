@@ -370,12 +370,14 @@ def _when(stamp: str) -> datetime:
 
 def _arrived(checkout, commit: str, merged_at: str | None, events: list) -> tuple:
     """`(when, shas)`: when `current` came to be a release that brings `commit`, and every release it has named since,
-    newest first; `(None, [])` while it has not. Read from seldon's promotions and by-hand rollbacks of `current`.
+    newest first; `(None, [])` while it has not. Read from seldon's promotions and by-hand moves of `current`.
 
-    A promotion after the merge was recorded is that merge's release, whatever the containment test says of it: seldon
-    promotes its branch's newest package commit, and a merge and a promotion never overlap (both hold seldon's pass
-    lease). Reading it this way lets a fault in that test still ring (squiddy SQ-285, 2026-12-26). An earlier release
-    counts when it holds `commit` (`REL.holds`), and so does any for a `commit` with no recorded merge."""
+    A pass's promotion after the merge was recorded is that merge's release, whatever the containment test says of it:
+    seldon promotes its branch's newest package commit, and a merge and a promotion never overlap (both hold seldon's
+    pass lease). Reading it this way lets a fault in that test still ring (squiddy SQ-285, 2026-12-26). Every other
+    release counts when it holds `commit` (`REL.holds`): an earlier one, any for a `commit` with no recorded merge, and
+    one a person moved `current` to (`by: command`), since `release rollback` goes back to an older release and
+    `release promote <sha>` takes any commit (SEL-340, REVIEW-024 F-03)."""
     since, shas = None, []
     for e in reversed(events):
         p = e.get("payload") or {}
@@ -383,7 +385,8 @@ def _arrived(checkout, commit: str, merged_at: str | None, events: list) -> tupl
                 or p.get("repository") is not None or not p.get("to"):
             continue
         at = _when(e["timestamp"])
-        if not (merged_at and at > _when(merged_at)) and not REL.holds(checkout, commit, p["to"]):
+        by_pass = e["event_type"] == REL.EVENT_RELEASE_PROMOTED and p.get("by") != "command"
+        if not (by_pass and merged_at and at > _when(merged_at)) and not REL.holds(checkout, commit, p["to"]):
             break
         since = at
         shas.append(p["to"])

@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from seldon import release as REL
-from seldon.commands.dispatch import _MERGED_OUTCOMES
+from seldon.core.stations import finish_landed
 from seldon.core import dispatch as D
 from seldon.core.events import read_events
 
@@ -70,7 +70,7 @@ def main():
     for e in events:
         p = e.get("payload") or {}
         commit = (p.get("merge") or {}).get("commit")
-        if e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") in _MERGED_OUTCOMES and commit:
+        if e.get("event_type") == D.EVENT_FINISHED and finish_landed(p) and commit:
             merges.append((e["timestamp"], str(p.get("source_file") or ""), commit))
     with ThreadPoolExecutor(WORKERS) as pool:
         rows = list(pool.map(lambda m: one_merge(repo, m, built, promoted, near), merges))

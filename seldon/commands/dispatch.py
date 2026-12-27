@@ -350,8 +350,6 @@ NEEDS_SELDON_GRAMMAR = ("`**Needs seldon:** <ref>[, <ref>...]`, each ref a seldo
 CRITERION_RELEASE = "c20"
 _COMMIT_REF_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _TASK_REF_RE = re.compile(r"^[A-Z][A-Z0-9]*-\d+[A-Z0-9]*$")
-#: The outcomes of a `dispatch_finished` that put the task's branch on the configured branch.
-_MERGED_OUTCOMES = ("merged", "breaker_tripped_merged")
 
 
 def parse_needs_seldon(value: str | None) -> dict:
@@ -374,16 +372,17 @@ def _task_file_re(task_ref: str):
 
 
 def merge_event_of(events: list, task_ref: str) -> dict | None:
-    """The newest `dispatch_finished` whose outcome landed the task `task_ref` (`SEL-212`) on the branch, and whose task
-    file is `<date>_<ref>_...`. None when none is recorded (a task not merged yet, or one merged by hand, whose commit
-    the header then names instead)."""
+    """The newest `dispatch_finished` that landed the task `task_ref` (`SEL-212`) on the branch, and whose task file is
+    `<date>_<ref>_...`. Landed is `stations.finish_landed`, so also a merge whose completion waits for its return or a
+    Part: the question is what the code holds, not whether the task is complete. None when none is recorded (a task not
+    merged yet, or one merged by hand, whose commit the header then names instead)."""
     pat = _task_file_re(task_ref)
     found = None
     for e in events:
         if e.get("event_type") != D.EVENT_FINISHED:
             continue
         p = e.get("payload") or {}
-        if p.get("outcome") in _MERGED_OUTCOMES and (p.get("merge") or {}).get("commit") \
+        if QS.finish_landed(p) and (p.get("merge") or {}).get("commit") \
                 and pat.search(str(p.get("source_file") or "")):
             found = e
     return found
