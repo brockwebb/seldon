@@ -1,3 +1,4 @@
+seq: 702
 event: amend
 id: seldon:AD-034-R42
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'A kept branch that holds the repair of main''s red gets its one re-gate at the next pass, with no green main. It holds the repair when main is recorded red on one or more test files and, for every one of them, the gate that blocked the branch ran the file and it passed, on a tree that holds a commit the file was red on, in a gate that began after that red was recorded. Main is recorded red on a file by the base run of a block''s two alone runs, or by the red scheduled run that holds R39''s closure, until something later on main answers it: a passing full gate, a base run that passed the file, or a landed branch whose gate ran and passed it. That a gate ran a file is read from the row its runner wrote for each test, whose digest the gate''s record holds, and never from the file''s absence among the failures; without those rows the block waits as before. The block''s class must be `main`, `unshared` or `flake`. The re-gate merges only on a gate it runs itself, it is still the only one, and its record names the files under `repairs`. Of two branches that hold one repair, the second is judged after the first has landed or failed. A block of these classes whose re-gate can never come, since its kept worktree is gone or main no longer holds its base, gets one `dispatch_main_red_regated` record with `refused` and the reason, and waits for a person.'
 written_by: seldon decision 0.1.0
 provisional_id: 5f82cf37f88d1fb260f39114dd1320cf9b07685436455697bf249de328a3714e
+prev_hash: 512f8ad2d2e011224c09a3d9e68f7b0e2b2b8ddbcf7018a0fa2ace9cca2fcc07
+record_hash: 89c8037b896973c7bea260c39bbff1f0b336b7b84321239646966dab1dfa98aa
