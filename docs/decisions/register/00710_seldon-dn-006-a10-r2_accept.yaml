@@ -1,3 +1,4 @@
+seq: 710
 event: accept
 id: seldon:DN-006-A10-R2
 date: '2026-12-27'
@@ -32,3 +33,5 @@ consumer:
 - tests/test_a_waiting_task_is_named_in_the_last_pass_record.py
 written_by: seldon decision 0.1.0
 provisional_id: 45279cf6dea18aed4298ab9ac4438fe2d4b8ef5f2a6306ae00b458b1e936b1d9
+prev_hash: 505f11890fc4656882c8b63e46d3fdbe80527689522c914c885a179b6cf1a9df
+record_hash: 57a29dc608565022bcf80f491b5f7874d3368e3b6dd2c2784338282d7238e637
