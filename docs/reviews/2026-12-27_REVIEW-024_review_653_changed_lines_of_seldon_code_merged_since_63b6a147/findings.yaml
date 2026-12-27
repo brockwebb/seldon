@@ -1,0 +1,109 @@
+review:
+  repo: seldon
+  task: 2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147
+  review_file: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:354
+  summary: Whether a needed seldon task has merged is read from a private outcome list (merged, breaker_tripped_merged), not
+    from stations.LANDED_OUTCOMES. A merge that finished return_unfiled or parts_not_in_merge is read as no merge, so a task
+    that names it under Needs seldon is held although its release has the change. While the seldon task is blocked the hold
+    is now called a wait and does not ring; once it completes no merged finish is ever written, so the hold never ends. Seldon's
+    store has eight such finishes and seven are still read as unmerged. breaker_tripped_merged is no finish outcome at all.
+  sources:
+  - L2-1
+  - L4-1
+  - L7-1
+  class: other
+  disposition: queued
+  task: 2026-12-27_SEL-340_a_seldon_merge_that_owes_a_return_is_read_as_merged_and_a_rollback_is_not_an_arrival
+  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/returns.py:144
+  summary: A For-section that sets Kind filing passes the Stop gate whatever its other headers say, because the static checks
+    stop at a filing. By reading, the consumer's registration then refuses it for its missing Filed by, the late refusal AD-036
+    ADDENDUM 35 was written to end; with Filed by set too, the return registers as a filing and is never launched. Kind is
+    not among the headers the writer owns.
+  sources:
+  - L1-1
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
+  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/release.py:386
+  summary: Every promotion or by-hand rollback of current after a merge counts as the arrival of its change, without asking
+    whether the release holds it. After a rollback to a release that lacks the change, the held task's line still says current
+    has held it, and the wait it names is a trial that would not bring it.
+  sources:
+  - L2-2
+  class: other
+  disposition: queued
+  task: 2026-12-27_SEL-340_a_seldon_merge_that_owes_a_return_is_read_as_merged_and_a_rollback_is_not_an_arrival
+  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f03_a_rollback_to_a_release_without_the_change_is_not_its_arrival
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/event_ref.py:535
+  summary: 'cut-over --back finds the cut-over''s commit by searching whole messages for its subject and takes the newest
+    match. A later commit that quotes the subject is taken for it, so a store that was tracked, and that an ignore rule also
+    matches, comes back in no commit: the fault SEL-331 fixed.'
+  sources:
+  - L2-3
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
+  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1378
+  summary: The one reading of a shell's options (SEL-332) takes every long option to have no value. The value of --rcfile,
+    --init-file or --emulate is then read as the script file, and a signal in the script the shell reads from its input goes
+    through.
+  sources:
+  - L3-1
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
+  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read
+- id: F-06
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:154
+  summary: The README calls docs/design/seldon_architectural_decisions.md the full AD registry. That file stops at AD-028;
+    the later decisions, among them all this change amends, are separate files in docs/design/.
+  sources:
+  - L6-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a sentence in the README, which no test reads. It predates this change.'
+- id: F-07
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:18
+  summary: The README's Install goes from pip install to the whole suite, with no first project and no expected output.
+  sources:
+  - L6-2
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-021 F-12 records the same claim at the same place (docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/findings.yaml).
+- id: F-08
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1366
+  summary: The signal guard is a reader of shell text that gains a rule per spelling.
+  sources:
+  - L7-2
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-021 F-09 records the same claim about the same guard (docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/findings.yaml).

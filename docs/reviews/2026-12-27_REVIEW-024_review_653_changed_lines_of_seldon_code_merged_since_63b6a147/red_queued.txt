@@ -1,0 +1,71 @@
+_ test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[completed-return_unfiled] _
+E   AssertionError: SEL-212: seldon's record holds no merge of SEL-212; it is not merged yet, or was merged by hand, and the header then names its commit
+E   assert ['SQ-285'] == []
+E
+E     Left contains one more item: 'SQ-285'
+E     Use -v to get more diff
+_ test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[blocked-return_unfiled] _
+E   AssertionError: SEL-212: seldon's record holds no merge of SEL-212; it is not merged yet, or was merged by hand, and the header then names its commit
+E   assert ['SQ-285'] == []
+E
+E     Left contains one more item: 'SQ-285'
+E     Use -v to get more diff
+____ test_f03_a_rollback_to_a_release_without_the_change_is_not_its_arrival ____
+E   AssertionError: ('SEL-300', "  SQ-285 release_lacks_change: c20  cc_tasks/2026-12-13_SQ-285.md
+E           waits for this repository's release trial (AD-037-R34): `current` has held 0a3d1a727196 since 2026-12-26T13:41:33Z (SEL-300)")
+E   assert 'has held' not in '  SQ-285 re...3Z (SEL-300)'
+E
+E     'has held' is contained here:
+E       `current` has held 0a3d1a727196 since 2026-12-26T13:41:33Z (SEL-300)
+E     ?           ++++++++
+_ test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[completed-parts_not_in_merge] _
+E   AssertionError: SEL-212: seldon's record holds no merge of SEL-212; it is not merged yet, or was merged by hand, and the header then names its commit
+E   assert ['SQ-285'] == []
+E
+E     Left contains one more item: 'SQ-285'
+E     Use -v to get more diff
+_ test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[blocked-parts_not_in_merge] _
+E   AssertionError: SEL-212: seldon's record holds no merge of SEL-212; it is not merged yet, or was merged by hand, and the header then names its commit
+E   assert ['SQ-285'] == []
+E
+E     Left contains one more item: 'SQ-285'
+E     Use -v to get more diff
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[completed-return_unfiled]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[blocked-return_unfiled]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f03_a_rollback_to_a_release_without_the_change_is_not_its_arrival
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[completed-parts_not_in_merge]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f01_a_release_that_holds_the_merge_launches_the_task_whatever_the_landed_outcome[blocked-parts_not_in_merge]
+5 failed, 2 passed, 6 deselected in 27.44s
+_ test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[rcfile] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_...24-adceaa6b/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_on_stdin_beh0/repo/.claude/worktrees/calm-sorting-otter'}, "bash --rcfile /dev/null <<< 'pkill -f pytest'")
+_ test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[init_file] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_...24-adceaa6b/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_on_stdin_beh1/repo/.claude/worktrees/calm-sorting-otter'}, "bash --init-file /dev/null <<< 'pkill -f pytest'")
+_ test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[emulate] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_...24-adceaa6b/seldon-pytest-j0xj1so5/basetemp/test_f05_a_script_on_stdin_beh2/repo/.claude/worktrees/calm-sorting-otter'}, "zsh --emulate sh <<< 'pkill -f pytest'")
+_ test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does _
+E   AssertionError: it was tracked before the cut-over
+E   assert False
+E    +  where False = _in_head(PosixPath('<scratch>/seldon-pytest-j0xj1so5/basetemp/test_f04_a_later_commit_that_q0/proj'))
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[rcfile]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[init_file]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[emulate]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does
+4 failed, 9 deselected in 35.65s
+_ test_f02_a_section_that_calls_its_return_a_filing_is_refused[never_launched] _
+E   AssertionError: {'consumer': 'consumer', 'outcome': 'pass'}
+E   assert ('pass' == 'fail'
+E
+E     - fail
+E     + pass)
+___ test_f02_a_section_that_calls_its_return_a_filing_is_refused[unchecked] ____
+E   AssertionError: {'consumer': 'consumer', 'outcome': 'pass'}
+E   assert ('pass' == 'fail'
+E
+E     - fail
+E     + pass)
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused[never_launched]
+FAILED docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused[unchecked]
+2 failed, 11 deselected in 51.74s
