@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 400 records: accepted 376, deprecated 1, proposed 20, superseded 3.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 400 records: accepted 375, deprecated 2, proposed 20, superseded 3.
 
-## Accepted (376)
+## Accepted (375)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -879,8 +879,6 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 400 records: accept
   - source `cc_tasks/2026-12-02_SEL-110_registration_refuses_a_check_that_holds_shell_syntax_it_runs_without_a_shell_RESULT.md`:29-31; decided by cc:a77e1280; consumer factory:scripts/context_manager.py
 - **seldon:LESSON-003** A dispatched session's RESULT is cc_tasks/<the task file's full stem>_RESULT.md, the stem as the file is named, not its short code; a RESULT written under a short name is not found, and the session is recorded session_failed:no_result (factory FAC-01 and FAC-02).
   - source `docs/evidence/sel185_item1/sources.md`:17-19; decided by cc:a77e1280; consumer factory:scripts/context_manager.py
-- **seldon:LESSON-004** In a session launched in a git worktree, the Claude Code CLI's worktree isolation refuses a Bash command it cannot verify stays inside the worktree, with the text 'too complex to verify': a compound command naming git, a heredoc (even one whose body only mentions git), a 'cd ... &&' chain, and a path outside the worktree in a chain. It refused 3,998 calls in 1,086 of 1,177 dispatched sessions from 2026-11-24 to 2026-12-07, and 77% of the sessions refused once were refused again. The forms that run: edit and create files with the Edit or Write tool; one plain git command per call; compound shel [...]
-  - source `docs/evidence/sel185/demand.md`:85-87; decided by cc:34ab2540; consumer factory:scripts/context_manager.py
 - **seldon:SEL-181-OPT-IN** Seldon opts into parallel dispatch under seldon AD-037-R9 as amended (ADDENDUM 10) and sets dispatch.max_parallel: 2. Its baseline, from seldon dispatch status at 2026-12-08T05:59Z: last 7 days: 110 launch(es), wait median 7.5 h, p80 10.7 h, 3 over 24 h; 99 merged, 8 merge-blocked (7% of finishes). The second slot is for tasks that change no code, whose Touches name only docs/evidence/** or docs/design/**, and for nothing else until the operator says otherwise; two tasks that change code are never run at once, kept apart by Exclusive, Touches and the writes edge as AD-034 has them (R1, R45 to  [...]
   - source `docs/evidence/sel181/opt_in.md`:22-22; decided by cc:09bb55c1; consumer seldon.yaml
 - **seldon:SEL-265-RETURN** Seldon returns to dispatch.max_parallel: 1 on 2026-12-18 by seldon:SEL-181-OPT-IN's return rule. Its reading after 7 days at two, from seldon dispatch status at 2026-12-16T05:01:38Z (factory FAC-349, filing b612fe82): last 7 days: 74 launch(es), wait median 2.1 h, p80 20.7 h, 12 over 24 h; 80 merged, 12 merge-blocked (13% of finishes). 12 merge-blocked of 92 finishes (0.130) is above the rule's 8 of 107 (0.0748), and SEL-263 ruled that the rule applies as written (docs/evidence/filing_rulings_2026_12_18/rulings.md, Filing 2). AD-037-R9 is not withdrawn and SEL-181-OPT-IN is not edited; a new o [...]
@@ -952,7 +950,9 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 400 records: accept
 - **seldon:LESSON-001** In a session launched in a git worktree, the Claude Code CLI's worktree isolation refuses a Bash command it cannot verify stays inside the worktree, with the text 'too complex to verify': a compound command naming git, a heredoc (even one whose body only mentions git), a 'cd ... &&' chain, and a path outside the worktree in a chain. It refused 3,998 calls in 1,086 of 1,177 dispatched sessions from 2026-11-24 to 2026-12-07, and 77% of the sessions refused once were refused again. The forms that run: edit and create files with the Edit or Write tool; one plain git command per call; compound shel [...] Superseded by seldon:LESSON-004.
   - source `docs/evidence/sel185/demand.md`:85-87; decided by cc:a77e1280; consumer factory:scripts/context_manager.py
 
-## Deprecated (1)
+## Deprecated (2)
 
 - **seldon:AD-023** ## Decision **Wintermute's architectural center is the sleep-function layer: offline graph cognition that runs asynchronously, operates on the accumulated graph with whole-graph visibility, and improves graph fidelity over time without user intervention at ingestion time.** Three sleep functions define this layer (full specs in CC5 deliverable): - **A. Collapse / Dedup** — nightly. Three-layer entity resolution: deterministic SemHash pre-dedup → LLM-proposed merges (auto-accept ≥ 0.90, arbitration 0.50–0.89) → human YAML review. - **B. Disambiguate** — weekly. Detects entities that should be s [...]
   - source `docs/design/AD-023_wintermute_sleep_functions.md`:17-31; decided by operator; operator-stated; review only: rationale
+- **seldon:LESSON-004** In a session launched in a git worktree, the Claude Code CLI's worktree isolation refuses a Bash command it cannot verify stays inside the worktree, with the text 'too complex to verify': a compound command naming git, a heredoc (even one whose body only mentions git), a 'cd ... &&' chain, and a path outside the worktree in a chain. It refused 3,998 calls in 1,086 of 1,177 dispatched sessions from 2026-11-24 to 2026-12-07, and 77% of the sessions refused once were refused again. The forms that run: edit and create files with the Edit or Write tool; one plain git command per call; compound shel [...]
+  - source `docs/evidence/sel185/demand.md`:85-87; decided by cc:34ab2540; consumer factory:scripts/context_manager.py
