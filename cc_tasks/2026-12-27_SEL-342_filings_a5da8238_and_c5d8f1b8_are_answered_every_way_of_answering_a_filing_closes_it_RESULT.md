@@ -47,10 +47,8 @@ what the task asked for.
 
 - `tests/test_every_way_of_answering_a_filing_closes_it.py`: 16 tests. 15 failed before the change (`red.txt`); the other holds
   that a task answering nothing does nothing.
-- 335 tests pass on the final code: these, the two files the task names, and the files on returns, filings, the Stop gate, the
-  merged finish, the MCP tools and the task lifecycle.
-- Fourteen more files, on the finish and completion, passed just before a last rearrangement inside `returns.py`. That
-  rearrangement kept two internal names `tests/test_sel135_landed_sweep_and_finish_path.py` replaces, so no older test was edited.
+- 639 tests pass on the final code: these, the two files the task names, and the files on returns, filings, the Stop gate, the
+  merged finish, completion, the MCP tools and the task lifecycle. No older test was edited.
 - The whole suite was not run; the merge gate selects for this change.
 
 ## Records
