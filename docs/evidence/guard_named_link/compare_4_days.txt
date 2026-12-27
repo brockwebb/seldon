@@ -1,0 +1,21 @@
+random: 5447 calls; where the answer changed, whether the command opens a guarded folder
+      1817  refused -> refused  
+         2  refused -> through  does not open it
+              ls out/../s?crets   (in T/vault)
+              grep -r x ../d*/[sv]*/../../link ./vault/dlink/../dlink/a[1]   (in T/other/dlink)
+        20  through -> refused  does not open it
+              ls d*/. ../*/d*   (in T/other/dlink)
+              find ../[sv]*/out/*   (in T/other/dlink)
+              ls ../s?crets/secrets   (in T/other/dlink)
+              cat ../s?crets/a[1]/..   (in T/other/dlink)
+              cat missing */../../[sv]*   (in T/other/dlink)
+              find ../secr*/secrets/out   (in T/other/dlink)
+         2  through -> refused  opens it
+              ls missing ../[sv]*   (in T/other/dlink)
+              cat ../* T/a[1]/s?crets/secr*/*   (in T/other/dlink)
+      3606  through -> through  
+recorded: 39824 calls, all of 2185 transcripts, 4 days; 398 hold a word with a `..` before its first wildcard
+     14519  no wildcard -> not judged
+       927  refused -> refused
+     24378  through -> through
+took 185 s on 10 processors
