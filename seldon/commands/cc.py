@@ -871,7 +871,18 @@ def enforce_task_models(task_path: Path) -> str | None:
 
 
 def registration_static_refusal(task_path: Path, project_dir: Path, config: dict) -> str | None:
-    """SEL-011 (AD-038-R12): None, or the refusal text for every static candidacy check the task file fails.
+    """SEL-011 (AD-038-R12): None, or the refusal text for every static candidacy check the task file fails."""
+    from seldon.core import dispatch as D
+
+    return D.static_refusal(registration_static_failures(task_path, project_dir, config))
+
+
+def registration_static_failures(task_path: Path, project_dir: Path, config: dict) -> list:
+    """Every static candidacy check the task file fails, as `static_checks` lists them: `{code, message}` each.
+
+    `seldon.core.returns` asks this about a return not yet written (SEL-335), so an answering session hears the codes
+    registration would refuse. A failure carrying `unreadable: True` is one where the check itself could not be made
+    (the project's configuration or the model lock): registration refuses on it, and it says nothing of the file.
 
     The checks are `seldon.core.dispatch.static_checks`, the function the dispatcher's `evaluate` calls, so the two
     cannot drift. A project with a `dispatch:` block is held to the dispatcher's own checks (its
@@ -889,7 +900,7 @@ def registration_static_refusal(task_path: Path, project_dir: Path, config: dict
             # A copy: the loader normalises the block in place, and the rest of registration reads `config` as written.
             cfg = D.load_dispatch_config(project_dir, copy.deepcopy(config))
         except D.DispatchConfigError as exc:
-            return f"dispatch_config_unreadable: {exc}; the static candidacy checks cannot run (SEL-011)."
+            return [_config_unreadable(exc, "SEL-011")]
     band = None
     if cfg is not None and task_path.is_file() and D.kind_of_text(
             task_path.read_text(encoding="utf-8", errors="surrogateescape")) != D.KIND_FILING:
@@ -899,9 +910,13 @@ def registration_static_refusal(task_path: Path, project_dir: Path, config: dict
         try:
             band = D.resolve_standing_band(project_dir, cfg["standing_band_ref"])
         except D.DispatchConfigError as exc:
-            return f"dispatch_config_unreadable: {exc}; the static candidacy checks cannot run (SEL-011, SEL-140)."
-    checked = D.static_checks(task_path, cfg, project_dir, config, registration=True, band=band)
-    return D.static_refusal(checked["failures"])
+            return [_config_unreadable(exc, "SEL-011, SEL-140")]
+    return D.static_checks(task_path, cfg, project_dir, config, registration=True, band=band)["failures"]
+
+
+def _config_unreadable(exc: Exception, ruled_by: str) -> dict:
+    return {"code": "dispatch_config_unreadable", "unreadable": True,
+            "message": f"{exc}; the static candidacy checks cannot run ({ruled_by})"}
 
 
 def enforce_design_reference(task_path: Path, config: dict, actor: str = "cc") -> str | None:

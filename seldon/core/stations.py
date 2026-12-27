@@ -2139,18 +2139,22 @@ def round_fingerprint(parts: list, volatile: list | tuple | None = None, tail_ch
     return hashlib.sha256(json.dumps(rows).encode("utf-8")).hexdigest()
 
 
-def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source_file: str) -> dict:
+def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source_file: str,
+                            task_id: str) -> dict:
     """SEL-124 (AD-036 ADDENDUM 25): whether an answering session's RESULT, in its own tree, holds the `## For
     <consumer>` section the merged finish writes its return from.
 
     Read with the finish's own reader and judgment (`returns.answering_section`: `resolve_all`, `consumer_names`,
-    `consumer_section`, `section_refusal`), so a session this lets go is one the finish can file. `outcome` is:
+    `consumer_section`, `judge_return`), so a session this lets go is one the finish can file. SEL-335 (AD-036
+    ADDENDUM 35): that judgment includes the consumer's own registration checks over the return as it would be
+    written, so a header the section sets that the consumer refuses is a `fail` naming it. `outcome` is:
 
     * `skip`: the check does not apply (no `**Answers:**` header, or no RESULT yet, which what requires the RESULT
       judges);
     * `pass` or `fail`, with `consumer`, and on `fail` a `message` naming the section and the protocol line;
-    * `unrunnable`, with `error`, when the Answers header does not resolve or the graph cannot be read. Like any
-      check that could not run, it never holds the session; the merged finish still judges the section.
+    * `unrunnable`, with `error`, when the Answers header does not resolve, or the graph, the consumer's checkout or
+      its configuration cannot be read. Like any check that could not run, it never holds the session; the merged
+      finish still judges the section.
     """
     from seldon.config import load_project_config
     from seldon.core import returns as RT
@@ -2159,7 +2163,7 @@ def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source
     result_path = Path(cwd) / rel.with_name(f"{rel.stem}_RESULT.md")
     try:
         reading = RT.answering_section(Path(project_dir), load_project_config(Path(project_dir)), task_text,
-                                       result_path)
+                                       result_path, task_rel=source_file, task_id=task_id)
     except Exception as exc:                                        # noqa: BLE001 - recorded as unrunnable, not lost
         return {"outcome": "unrunnable", "error": f"{type(exc).__name__}: {exc}"[:500]}
     if reading is None:
@@ -2167,8 +2171,8 @@ def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source
     if reading["refusal"] is None:
         return {"outcome": "pass", "consumer": reading["consumer"]}
     return {"outcome": "fail", "consumer": reading["consumer"],
-            "message": f"the RESULT {reading['refusal']}. Write it before ending; without it the merged finish "
-                       f"blocks the task `return_unfiled` ({RT.PROTOCOL_LINE})."}
+            "message": f"the RESULT {reading['refusal'].rstrip('.')}. Correct the section before ending; as it stands "
+                       f"the merged finish blocks the task `return_unfiled` ({RT.PROTOCOL_LINE})."}
 
 
 class DirtWatch:
@@ -2377,7 +2381,7 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                        f"write nothing, or remove what it wrote, before ending"}
         rounds.append({"part": "tree", "checks": [row]})
         failed.append({"part": "tree", **row})
-    answers = answers_section_reading(project_dir, text, Path(cwd), lp["source_file"]) if text else None
+    answers = answers_section_reading(project_dir, text, Path(cwd), lp["source_file"], task_id) if text else None
     if answers is not None and answers["outcome"] != "skip":
         row = {"command": f"the RESULT's `## For {answers.get('consumer') or '<consumer>'}` section (AD-036-R16)",
                "exit": 1 if answers["outcome"] == "fail" else (0 if answers["outcome"] == "pass" else None),
@@ -2441,11 +2445,14 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     if verdict == "block":
         reason = ("FRICTION-002 stop gate: this session may not end while a declared Part's check fails"
                   + (" or its tree holds what the merge round refuses" if dirt else "")
-                  + (" or its RESULT lacks the section its return is written from"
+                  + (" or its RESULT has no section its return can be filed from"
                      if answers is not None and answers["outcome"] == "fail" else "")
                   + (" or its branch carries a merge commit the merge round's rebase drops" if merges else "") + ". "
                   + " ".join(f"Part {f['part']}: `{f['command']}` exit {f['exit']}"
-                             + (f" ({f['tail'][-300:].strip()})" if f.get("tail") else "") + "."
+                             # SEL-335: this row's tail is a sentence naming the header first, not a command's output,
+                             # so it is carried whole.
+                             + (f" ({(f['tail'] if f['part'] == 'answers' else f['tail'][-300:]).strip()})"
+                                if f.get("tail") else "") + "."
                              for f in failed)
                   + (f" Merge commits: {merge_commit_refusal(merges, main or 'main')}." if merges else "")
                   + f" Fix the work so the check passes, then end the session again (round {rnd}; {tokens} tokens "

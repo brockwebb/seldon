@@ -40,9 +40,11 @@ from pathlib import Path
 from typing import Optional
 
 # The answering task's header is parsed by the dispatcher's static checks; one grammar, read by both.
+from seldon.core import review_findings as RF
 from seldon.core.dispatch import (
-    ANSWERS_GRAMMAR, ANSWERS_UNRESOLVED, HEADER_AFTER, HEADER_ANSWERS, HEADER_REPLY, _header_value, parse_after,
-    parse_answers, parse_reply,
+    AFTER_UNRESOLVED, ANSWERS_GRAMMAR, ANSWERS_UNRESOLVED, DISPATCH_UNPARSABLE, HEADER_AFTER, HEADER_ANSWERS,
+    HEADER_DISPATCH, HEADER_KIND, HEADER_LAYER, HEADER_REPLY, KIND_UNPARSABLE, PARTS_UNDECLARED, _header_value,
+    parse_after, parse_answers, parse_reply,
 )
 
 #: The return task's header naming the answering task: `<producer>:<artifact_id> (<token>)`.
@@ -525,8 +527,7 @@ PROTOCOL_LINE = "docs/conventions/dispatched_session_protocol.md, \"The RESULT's
 def section_refusal(section: Optional[dict], consumer: str) -> Optional[str]:
     """Why a RESULT's `For <consumer>` section (`consumer_section`'s reading) cannot be written into a return, or None.
 
-    The one judgment the merged finish (`write_return`) and the Stop gate (`stations.stop_gate`, SEL-124) both apply,
-    so a session the gate lets go has a section the finish can write. The text reads after the RESULT's path."""
+    The first step of the one judgment (`judge_return`) the merged finish and the Stop gate (SEL-124) both apply. The text reads after the RESULT's path."""
     if section is None or not section["body"]:
         return (f"has no `## For {consumer}` section with a body; it states what {consumer} does with what landed, "
                 f"and the return is written from it")
@@ -591,16 +592,19 @@ def reply_unwanted(project_dir: Path, every: list) -> Optional[str]:
             f"answer names no edit here (AD-036-R64).")
 
 
-def answering_section(project_dir: Path, config: Optional[dict], task_text: str, result_path: Path) -> Optional[dict]:
+def answering_section(project_dir: Path, config: Optional[dict], task_text: str, result_path: Path, *,
+                      task_rel: str, task_id: str) -> Optional[dict]:
     """SEL-124: the answering task's `For <consumer>` section, judged as the merged finish will judge it.
 
     None when the check does not apply: the task carries no `**Answers:**` header, or its RESULT is not written yet
     (whatever requires the RESULT fails then, not this). Otherwise `{consumer, refusal}`, `refusal` None when
-    `write_return` would accept the section. The consumer is resolved by the finish's own resolver (`resolve_all`,
-    `consumer_names`), so the two read the same heading.
+    `write_return` would file the return. The consumer is resolved by the finish's own resolver (`resolve_all`,
+    `consumer_names`) and the return judged by its own judgment (`judge_return`), so the two cannot disagree. A return
+    the session has filed already is the one the finish will report, so only its section is read, not judged again.
 
     Raises:
         ValueError: carrying `answers_unresolved`, when the Answers header does not resolve.
+        ReturnError: when the reading cannot be made (`judge_return`).
     """
     if answers_of(task_text)["kind"] == "absent":
         return None
@@ -612,8 +616,13 @@ def answering_section(project_dir: Path, config: Optional[dict], task_text: str,
     answered = every[0]
     section = consumer_section(Path(result_path).read_text(encoding="utf-8", errors="replace"),
                                consumer_names(answered))
-    return {"consumer": answered.project,
-            "refusal": section_refusal(section, answered.project) or after_refusal(section, answered)}
+    refusal = section_refusal(section, answered.project) or after_refusal(section, answered)
+    if refusal is None and find_return(answered.root, producer_name(project_dir), task_id) is None:
+        rel = Path(task_rel)
+        refusal = judge_return(project_dir, config, every, section, task_text=task_text, task_rel=task_rel,
+                               task_id=task_id,
+                               result_rel=rel.with_name(f"{rel.stem}_RESULT.md").as_posix())["refusal"]
+    return {"consumer": answered.project, "refusal": refusal}
 
 
 # ---------------------------------------------------------------- writing one
@@ -859,6 +868,146 @@ def _complete_at_filing(consumer: Path, ccfg: dict, driver, database: str, artif
     return {"completed": True, "reason": reason, "committed": bool(done.get("committed"))}
 
 
+#: SEL-335: the headers each of registration's reason codes is about, so a refusal names the line to correct. A code
+#: that carries its headers after a colon (`no_header:Spend`, `header_repeated:Model`) names them itself; one in
+#: neither place is about the section's text (`check_needs_shell`), and its words say where.
+REFUSED_HEADERS = {
+    "concurrency_undeclared": ("Exclusive", HEADER_TOUCHES),
+    "spend_unreadable": ("Spend",),
+    "above_band": ("Spend",),
+    "network_undeclared": ("Network",),
+    "framework_layer_names_no_layer": (HEADER_LAYER,),
+    "model_not_in_lock": ("Model",),
+    PARTS_UNDECLARED: ("Parts",),
+    RF.FOUND_IN_UNPARSABLE: (RF.HEADER_FOUND_IN,),
+    DISPATCH_UNPARSABLE: (HEADER_DISPATCH,),
+    KIND_UNPARSABLE: (HEADER_KIND,),
+    AFTER_UNRESOLVED: (HEADER_AFTER,),
+}
+
+
+def _refused_lines(code: str, headers: dict) -> list:
+    """The return's own lines a reason code is about, `**<header>:** <value>`: those of `headers` the code names,
+    matched as the static checks match a label (a parenthesis after the name is part of it). A missing header is
+    shown with no value."""
+    kind, _, named = code.partition(":")
+    out = []
+    for name in ([n for n in named.split(",") if n] or REFUSED_HEADERS.get(kind, ())):
+        lines = [f"`**{k}:** {v}`" for k, v in headers.items() if k == name or k.startswith(f"{name} (")]
+        out += lines or ([f"`**{name}:**`"] if named else [])
+    return out
+
+
+def consumer_refusal(answered: Answered, ccfg: dict, text: str, headers: dict) -> Optional[str]:
+    """SEL-335 (AD-036 ADDENDUM 35): why the consumer's registration would refuse a return reading `text`, or None.
+
+    The checks and the configuration are the consumer's (`cc.registration_static_failures`), over a copy in the
+    temporary directory: nothing is written there. Each failure is given as the return's line, the reason code and the
+    consumer's words. The refusal reads after the RESULT's path, as `section_refusal`'s does.
+
+    Raises:
+        ReturnError: every failure is one where a check could not be made (the consumer's configuration or the model
+            lock cannot be read), which says nothing of the section.
+    """
+    import tempfile
+
+    from seldon.commands.cc import registration_static_failures
+    with tempfile.TemporaryDirectory(prefix="seldon_return_") as tmp:
+        path = Path(tmp) / "return.md"
+        path.write_text(text, encoding="utf-8")
+        failures = registration_static_failures(path, Path(answered.root), ccfg)
+    judged = [f for f in failures if not f.get("unreadable")]
+    if failures and not judged:
+        raise ReturnError(f"{answered.project}'s registration checks cannot be read: "
+                          + "; ".join(f"{f['code']}: {f['message']}" for f in failures))
+    if not judged:
+        return None
+    said = []
+    for f in judged:
+        lines = _refused_lines(f["code"], headers)
+        said.append((f"{' and '.join(lines)}: " if lines else "") + f"{f['code']}: {f['message']}")
+    return (f"has a `For {answered.project}` section whose return {answered.project}'s registration refuses. "
+            + "; ".join(said))
+
+
+def judge_return(project_dir: Path, config: Optional[dict], every: list, section: Optional[dict], *, task_text: str,
+                 task_rel: str, task_id: str, result_rel: str, prefix: Optional[str] = None) -> dict:
+    """SEL-335 (AD-036 ADDENDUM 35): the return as it would be written now, and why it could not be filed.
+
+    The one reading the Stop gate (`answering_section`), `seldon cc return --dry-run` and the real run share: the
+    section (`section_refusal`), its After (`after_refusal`), then the rendered file under the consumer's own static
+    registration checks (`consumer_refusal`). It reads the consumer's graph and tree and writes nothing: the number is
+    the next free one, and a reading does not take it.
+
+    Returns:
+        `{refusal, rel_path, token, text, nothing}`; on a `refusal` of the section itself the rest is None.
+
+    Raises:
+        ReturnError: the return cannot be rendered or judged (no prefix, a name too long, an unreadable configuration).
+    """
+    from seldon.config import get_neo4j_driver, load_project_config
+    from seldon.core import filing as F
+    from seldon.core import numbering as N
+
+    answered = every[0]
+    out = {"refusal": section_refusal(section, answered.project) or after_refusal(section, answered),
+           "rel_path": None, "token": None, "text": None, "nothing": None}
+    if out["refusal"]:
+        return out
+    chosen = dict(section["headers"])
+    title = chosen.pop("Title", None) or _title_of(task_text) or f"the return of {answered.label}"
+    # SEL-284 (AD-036-R65): the section's own predecessors, or none. Never the consumer's latest open task.
+    named = parse_after(chosen.pop(HEADER_AFTER, None))
+    after = ", ".join(f"{r} ({named['edge_kinds'][r]})" if named["edge_kinds"][r] else r for r in named["refs"]) or None
+    if HEADER_EDIT not in chosen and HEADER_NOTHING not in chosen:
+        unwanted = reply_unwanted(project_dir, every)
+        if unwanted:
+            chosen[HEADER_NOTHING] = unwanted
+    # SEL-225: the default Spend is the `return` class's stored median (`default_spend`); a `returns.headers` Spend or
+    # the section's own still overrides it, as they override every default.
+    headers = {**DEFAULT_HEADERS, "Spend": default_spend(config),
+               **(((config or {}).get("returns") or {}).get("headers") or {}), **chosen}
+    nothing = str(headers.get(HEADER_NOTHING) or "").strip() or None
+    if HEADER_NOTHING in headers and not nothing:
+        raise ReturnError(f"the `For {answered.project}` section's `**{HEADER_NOTHING}:**` header has no reason; "
+                          f"say why {answered.project} has nothing to build")
+
+    task_token = N.file_token(task_rel)
+    head = _git(project_dir, "rev-parse", "HEAD")
+    branch = _git(project_dir, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    commit = head.stdout.strip() if head.returncode == 0 else None
+    main = ((config or {}).get("dispatch") or {}).get("branch", "main")
+    where = (f"on {main}" if branch == main
+             else f"on branch {branch}, which the dispatcher merges to {main}")
+
+    producer = producer_name(project_dir)
+    ccfg = load_project_config(answered.root)
+    driver = get_neo4j_driver(ccfg)
+    try:
+        database = ccfg["neo4j"]["database"]
+        token = N.allocate(answered.root, driver, database, _prefix_for(answered, prefix, driver, database))["token"]
+    finally:
+        driver.close()
+    # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
+    headers = _with_default_touches(headers, token)
+    date = datetime.now(timezone.utc).date().isoformat()
+    rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
+    # A return closed at filing waits on nothing.
+    after = None if nothing else _with_producer_wait(after, producer, task_id,
+                                                     producer_state(project_dir, config, task_id))
+    text = render(token=token, title=title, producer=producer, task_id=task_id,
+                  task_token=str(task_token) if task_token else None, task_rel=task_rel, result_rel=result_rel,
+                  commit=commit, where=where, answered=answered, after=after, headers=headers, body=section["body"],
+                  date=date, task_file_stem=Path(rel).stem, also=every[1:])
+    # SEL-042 Part E (AD-038-R30): refused before anything is written, the dry run included.
+    too_long = F.name_refusal(answered.root / "cc_tasks", Path(rel).name)
+    if too_long:
+        raise ReturnError(f"the return {rel} was not written: {too_long}")
+    out.update(refusal=consumer_refusal(answered, ccfg, text, headers), rel_path=rel, token=token, text=text,
+               nothing=nothing)
+    return out
+
+
 def write_return(project_dir: Path, config: Optional[dict], task_path: Path, task_id: str, *,
                  to: Optional[str] = None, prefix: Optional[str] = None, dry_run: bool = False,
                  result_path: Optional[Path] = None, actor: str = "cc", emit=None,
@@ -874,7 +1023,8 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
 
     Raises:
         ReturnError: no Answers header, `to` names another repository, no RESULT or no `For <consumer>` section in
-            it, a section that sets a header the writer owns, or a registration the consumer refused (the file is
+            it, a section that sets a header the writer owns or one the consumer's registration refuses (SEL-335; the
+            dry run refuses it too), or a registration the consumer refused for what only it reads (the file is
             removed again, so a refusal leaves the consumer's tree as it was).
 
     `answers` stands in for a task file with no Answers header (`seldon cc return --answers`, SEL-023). When the
@@ -885,7 +1035,6 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     """
     from seldon.commands.cc import _get_domain_config, register_task_file
     from seldon.config import get_neo4j_driver, load_project_config
-    from seldon.core import numbering as N
 
     say = emit or (lambda _m: None)
     project_dir = Path(project_dir)
@@ -919,64 +1068,21 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         raise ReturnError(f"no RESULT at {_rel(project_dir, result_path)}: the return is written from its "
                           f"`## For {answered.project}` section")
     section = consumer_section(result_path.read_text(encoding="utf-8", errors="replace"), consumer_names(answered))
-    # SEL-124: the judgment the Stop gate applies before the session ends (`section_refusal`), so the two agree.
-    refused = section_refusal(section, answered.project)
-    if refused:
-        raise ReturnError(f"{_rel(project_dir, result_path)} {refused}")
-    title = section["headers"].pop("Title", None) or _title_of(text) or f"the return of {answered.label}"
-    # SEL-284 (AD-036-R65): the section's own predecessors, or none. Never the consumer's latest open task.
-    named = parse_after(section["headers"].pop(HEADER_AFTER, None))
-    after = ", ".join(f"{r} ({named['edge_kinds'][r]})" if named["edge_kinds"][r] else r for r in named["refs"]) or None
-    if HEADER_EDIT not in section["headers"] and HEADER_NOTHING not in section["headers"]:
-        unwanted = reply_unwanted(project_dir, every)
-        if unwanted:
-            section["headers"][HEADER_NOTHING] = unwanted
-    # SEL-225: the default Spend is the `return` class's stored median (`default_spend`); a `returns.headers` Spend or
-    # the section's own still overrides it, as they override every default.
-    headers = {**DEFAULT_HEADERS, "Spend": default_spend(config),
-               **(((config or {}).get("returns") or {}).get("headers") or {}), **section["headers"]}
-
-    from seldon.core.numbering import file_token
-    task_token = file_token(task_rel)
-    head = _git(project_dir, "rev-parse", "HEAD")
-    branch = _git(project_dir, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    commit = head.stdout.strip() if head.returncode == 0 else None
-    main = ((config or {}).get("dispatch") or {}).get("branch", "main")
-    where = (f"on {main}" if branch == main
-             else f"on branch {branch}, which the dispatcher merges to {main}")
+    # SEL-335: the judgment the Stop gate applies before the session ends (`judge_return`), the dry run's too.
+    draft = judge_return(project_dir, config, every, section, task_text=text, task_rel=task_rel, task_id=task_id,
+                         result_rel=_rel(project_dir, result_path), prefix=prefix)
+    if draft["refusal"]:
+        raise ReturnError(f"{_rel(project_dir, result_path)} {draft['refusal']}")
+    rel, body, nothing = draft["rel_path"], draft["text"], draft["nothing"]
+    out = {"status": "dry_run", "rel_path": rel, "consumer": str(answered.root), "artifact_id": None,
+           "token": draft["token"], "text": body}
+    if dry_run:
+        return out
 
     ccfg = load_project_config(answered.root)
     driver = get_neo4j_driver(ccfg)
     database = ccfg["neo4j"]["database"]
     try:
-        alloc = N.allocate(answered.root, driver, database, _prefix_for(answered, prefix, driver, database))
-        token = alloc["token"]
-        # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
-        headers = _with_default_touches(headers, token)
-        date = datetime.now(timezone.utc).date().isoformat()
-        rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
-        nothing = str(headers.get(HEADER_NOTHING) or "").strip() or None
-        if HEADER_NOTHING in headers and not nothing:
-            raise ReturnError(f"the `For {answered.project}` section's `**{HEADER_NOTHING}:**` header has no reason; "
-                              f"say why {answered.project} has nothing to build")
-        if nothing:
-            after = None            # completed at filing: it waits on nothing
-        else:
-            after = _with_producer_wait(after, producer, task_id, producer_state(project_dir, config, task_id))
-        body = render(token=token, title=title, producer=producer, task_id=task_id,
-                      task_token=str(task_token) if task_token else None, task_rel=task_rel,
-                      result_rel=_rel(project_dir, result_path), commit=commit, where=where, answered=answered,
-                      after=after, headers=headers, body=section["body"], date=date, task_file_stem=Path(rel).stem,
-                      also=every[1:])
-        # SEL-042 Part E (AD-038-R30): refused before anything is written, the dry run included.
-        from seldon.core import filing as F
-        too_long = F.name_refusal(answered.root / "cc_tasks", Path(rel).name)
-        if too_long:
-            raise ReturnError(f"the return {rel} was not written: {too_long}")
-        out = {"status": "dry_run", "rel_path": rel, "consumer": str(answered.root), "artifact_id": None,
-               "token": token, "text": body}
-        if dry_run:
-            return out
         path = answered.root / rel
         if path.exists():
             raise ReturnError(f"{path} already exists and does not return this task; nothing was written")

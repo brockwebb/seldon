@@ -56,7 +56,10 @@ def answering(tmp_path, neo4j_driver):
     (consumer / "seldon.yaml").write_text(yaml.safe_dump({
         "neo4j": yaml.safe_load((p / "seldon.yaml").read_text(encoding="utf-8"))["neo4j"],
         "project": {"domain": "research", "name": "consumer", "slug": "consumer"}}), encoding="utf-8")
-    stem = f"2026-12-03_filing_sel124_{uuid.uuid4().hex[:8]}"
+    # SEL-335: the gate renders the return as the finish would, so the consumer is a repository (its number is read
+    # from its worktrees) and the filing carries a number (its prefix is the return's).
+    git(consumer, "init", "-q", "-b", "main")
+    stem = f"2026-12-03_CN-7_filing_sel124_{uuid.uuid4().hex[:8]}"
     register(p, neo4j_driver, load_domain_config(RESEARCH_YAML), stem, "2026-12-03T00:00:00Z")
     _write_task(p, f"**Answers:** consumer:{stem}\n")
     (p / "logs" / "dispatch").mkdir(parents=True, exist_ok=True)

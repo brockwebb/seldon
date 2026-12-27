@@ -154,13 +154,14 @@ def test_a_section_that_names_a_predecessor_is_waited_on_with_the_producer(neo4j
 def test_the_stop_gates_reading_refuses_an_after_that_names_no_task(neo4j_driver, producer, consumer, domain_config):
     """The merged finish would be refused at registration (`after_unresolved`), so the session hears it first."""
     _file_filing(consumer, neo4j_driver, domain_config)
-    task, _out = _answering_task(producer, neo4j_driver, domain_config)
+    task, out = _answering_task(producer, neo4j_driver, domain_config)
     text = task.read_text(encoding="utf-8")
+    named = {"task_rel": f"cc_tasks/{task.name}", "task_id": out["artifact_id"]}
     bad = RESULT_WITH_SECTION.replace("**Spend:**", "**After:** 2026-01-01_HB-1_never_registered\n**Spend:**", 1)
-    reading = RT.answering_section(producer, _config(producer), text, _result(producer, bad))
+    reading = RT.answering_section(producer, _config(producer), text, _result(producer, bad), **named)
     assert reading["refusal"] and "After" in reading["refusal"] and "after_unresolved" in reading["refusal"]
     good = bad.replace("2026-01-01_HB-1_never_registered", FILING_STEM)
-    assert RT.answering_section(producer, _config(producer), text, _result(producer, good))["refusal"] is None
+    assert RT.answering_section(producer, _config(producer), text, _result(producer, good), **named)["refusal"] is None
 
 
 @neo4j_tests

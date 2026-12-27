@@ -332,7 +332,7 @@ def test_a_return_filed_before_its_answer_finishes_also_waits_on_it():
 
 def test_file_return_applies_the_producer_wait():
     import inspect
-    src = inspect.getsource(R.write_return)
+    src = inspect.getsource(R.judge_return)     # SEL-335: the one rendering the gate, the dry run and the writer share
     assert "_with_producer_wait(" in src and "producer_state(" in src
 
 

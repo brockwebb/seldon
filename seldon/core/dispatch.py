@@ -2247,7 +2247,8 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
 
     Returns:
         `{candidate, reason, message, headers, model, tokens, network, concurrency, failures}`. `failures` is every
-        failed check, in the dispatcher's order, as `{code, message}`; registration refuses on any. `candidate` and
+        failed check, in the dispatcher's order, as `{code, message}`, with `unreadable: True` on one that could not be
+        made because the project's configuration or the model lock could not be read; registration refuses on any. `candidate` and
         `reason` are the dispatcher's not-a-candidate verdict, the first failure that is not one of c4, c5 or c10:
         Spend, Network and Exclusive/Touches stay criteria at the dispatcher, so a candidate refused on one of them
         keeps its refusal line and its `dispatch_stuck` alarm. `tokens`, `network` and `concurrency` are the parsed
@@ -2327,13 +2328,15 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         out["model"] = models.check_task_models(text)
     except models.ModelsError as exc:
         out["model"] = {"errors": [str(exc)]}
-        failures.append({"code": "model_lock_unreadable", "message": f"the model lock cannot be read ({exc})"})
+        failures.append({"code": "model_lock_unreadable", "message": f"the model lock cannot be read ({exc})",
+                         "unreadable": True})
     else:
         if not out["model"]["ok"]:
             failures.append({"code": "model_not_in_lock", "message": "; ".join(out["model"]["errors"])})
     # AD-037-R6 (c): the Parts gate, under the project's baseline exactly as registration has applied it since QC-002.
     if project_dir is not None:
         from seldon.core import stations as S
+        unreadable = {}
         try:
             if config is None:
                 path = Path(project_dir) / "seldon.yaml"
@@ -2342,9 +2345,10 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         except (OSError, yaml.YAMLError) as exc:
             # Fail closed, like c14: a gate that cannot be evaluated does not pass the file.
             refusal = f"{S.PARTS_REFUSAL}: the Parts gate cannot be evaluated ({exc})"
+            unreadable = {"unreadable": True}
         if refusal:
             failures.append({"code": PARTS_UNDECLARED,
-                             "message": refusal.removeprefix(f"{S.PARTS_REFUSAL}: ")})
+                             "message": refusal.removeprefix(f"{S.PARTS_REFUSAL}: "), **unreadable})
     # SEL-146 (REVIEW-013 F-02, AD-037-R24 as amended): a check that needs a shell, refused at registration in every
     # project. It is its own check, not the Parts gate's, which returns first where no `qc.parts_baseline` is named.
     if registration:
