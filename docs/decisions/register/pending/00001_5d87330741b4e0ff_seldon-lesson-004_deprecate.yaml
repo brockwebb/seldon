@@ -1,0 +1,10 @@
+event: deprecate
+id: seldon:LESSON-004
+date: '2026-12-27'
+decided_by: cc:23a54879
+operator_stated: false
+receipts:
+- docs/evidence/sel351/readings.md
+reason: 'Its statement is out of date: none of the 99 worktree refusals in the 14 days to 2026-12-27 was a compound command, heredoc or cd chain; all were git run in the task''s own primary checkout, which the launch prompt and the refusal''s own text already cover, and 4 of 93 refused sessions repeated it with no push (factory FAC-707, SEL-351).'
+written_by: seldon decision 0.1.0
+provisional_id: 5d87330741b4e0ff09a194a6bdc2ab276ac8e12495b34eb1443ea5ecb2565d6e
