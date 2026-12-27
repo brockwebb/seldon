@@ -295,6 +295,11 @@ def test_the_holders_redrive_goes_first_among_launches(tmp_path, neo4j_driver, c
     `test_a_kept_redrive_goes_ahead_of_older_work_into_the_plan_under_both_modes`."""
     p, tk = _kept_holder(tmp_path, neo4j_driver, dc)
     tz = register(p, neo4j_driver, dc, "z", "2026-12-02T00:00:01Z")
+    # AD-034 ADDENDUM 64: a redriven merge block joins the launch queue only when a session has something to do; with no
+    # unread addendum the next pass merges `k` itself and there is no launch to put in order.
+    (p / "cc_tasks" / "k_ADDENDUM_01_more.md").write_text("# k ADDENDUM 01\n\nOne more line.\n", encoding="utf-8")
+    _git(p, "add", "cc_tasks")
+    _git(p, "commit", "-q", "-m", "addendum")
     res = run_cli(p, dispatch_group, ["redrive", tk])
     assert res.exit_code == 0, res.output
     assert _dry_run(p)["would_launch"] == [tk, tz]
