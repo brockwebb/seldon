@@ -1,0 +1,25 @@
+sessions wanted 284, with a row 284; logs 280
+
+guard refusals 99 in 93 sessions
+    99  This session is isolated in the worktree <path> but this command runs git outside it, in the shared checkout or another worktree (<path> Refusing to run it — a worktree-isolated session's git commands must stay in its own worktree. Run the equivalent there, without that path.
+
+timed out 346 in 229 sessions
+   277  ('2m 0s', 'default')
+    25  ('10m 0s', 'own timeout')
+     8  ('1m 0s', 'own timeout')
+     6  ('6m 40s', 'own timeout')
+     5  ('1m 55s', 'own timeout')
+     4  ('1m 50s', 'own timeout')
+     3  ('9m 50s', 'own timeout')
+     3  ('1m 58s', 'own timeout')
+     2  ('55s', 'own timeout')
+     2  ('3m 20s', 'own timeout')
+     2  ('4m 0s', 'own timeout')
+     2  ('5m 0s', 'own timeout')
+
+calls at the default limit, by kind (277)
+    77  other
+    65  seldon command
+    62  waits (sleep, or a loop until a line appears)
+    37  tests
+    36  search (grep, find, rg)
