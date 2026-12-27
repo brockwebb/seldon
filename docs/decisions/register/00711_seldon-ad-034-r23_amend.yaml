@@ -1,3 +1,4 @@
+seq: 711
 event: amend
 id: seldon:AD-034-R23
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: A relaunch also reopens the kept worktree when the task's newest finish is `merge_blocked` and a redrive answered it. The session is told why the merge was blocked, which files failed or conflicted, and which addenda the tree lacks. A launch the usage limit refused, or that ended before its first model turn, is passed over. The finished session's tokens are not carried toward the task's cap. When the kept worktree is gone or is not on its branch, or the redrive asked for a fresh start, the launch starts in a new tree and its record says why (`not_resumed`).
 written_by: seldon decision 0.1.0
 provisional_id: 609b2ec64aa372dc7ce08f13c78f7f00a1f5693d135dbf72dccc5216541907de
+prev_hash: 57a29dc608565022bcf80f491b5f7874d3368e3b6dd2c2784338282d7238e637
+record_hash: 6d88e9142feaf6464f062edc249941ea7c94beebc0631220598f2bd2adaa62df
