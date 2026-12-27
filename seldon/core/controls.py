@@ -794,6 +794,8 @@ def _unwrapped(words: list) -> tuple:
         if [name, *words[i + 1:i + len(_START_WORDS)]] == _START_WORDS:
             wrappers.append(START_LINE)
             i += len(_START_WORDS)
+            if words[i:i + 1] == ["--"]:               # perl drops one `--` before its arguments (SEL-332)
+                i += 1
             continue
         if name not in _WRAPPERS:
             return name, words[i + 1:], wrappers
@@ -1035,6 +1037,8 @@ _MATCHING_SIGNALLERS = ("pkill", "killall")
 _PROCESS_SEARCHES = ("pgrep", "ps")
 #: Programs that run a string or a here-document as commands.
 _SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
+#: SEL-332: the shells whose `-o` takes the rest of its own word as its value (`-opipefail`), when there is any.
+_JOINED_VALUE_SHELLS = ("zsh", "ksh")
 #: Shell words that stand before a command on its own line (bash manual, "Compound Commands").
 _SHELL_KEYWORDS = ("coproc", "do", "then", "else", "elif", "if", "while", "until", "!", "{")
 #: SEL-317 (REVIEW-021 F-05): options whose value is the words of a command, up to a `;` or a `{} +` (find(1), fd(1)).
@@ -1359,12 +1363,30 @@ def _changed_names(program: str | None, args: list) -> set:
     return joined | {m.group(0) for m in (re.match(r"\w+", a) for a in args) if m}
 
 
-def _reads_its_script(args: list) -> bool:
+def _first_operand(shell: str, args: list, at: int = 0) -> int:
+    """Where a shell's options, read from `args[at]`, end: the index of its first operand, or `len(args)`. After a `-c`
+    that operand is the script, without one it is the script file (POSIX `sh`; SEL-332, REVIEW-023 F-02).
+
+    One `--` or `-` ends the options. An `o` takes a value: in zsh and ksh the rest of its word or the next word, in the
+    others the next word, wherever in the cluster it stands. bash's `O` does too; zsh's `O` is a plain option. Each was
+    tried (`docs/evidence/guard_signals/sel332.md`)."""
+    while at < len(args) and args[at][:1] in ("-", "+"):
+        word = args[at]
+        at += 1
+        if word in ("--", "-"):
+            break
+        if word.startswith("--"):
+            continue
+        if shell in _JOINED_VALUE_SHELLS:
+            at += word.find("o") == len(word) - 1
+        else:
+            at += word.count("o") + word.count("O")
+    return min(at, len(args))
+
+
+def _reads_its_script(shell: str, args: list) -> bool:
     """Whether a shell with these arguments, no string after a `-c`, runs what it reads: no script file, or `-s`."""
-    if any(re.fullmatch(r"-[a-zA-Z]*s[a-zA-Z]*", a) for a in args):
-        return True
-    return not [a for k, a in enumerate(args)
-                if a[:1] not in ("-", "+") and not (k and re.fullmatch(r"[-+][a-zA-Z]*[oO]", args[k - 1]))]
+    return any(re.fullmatch(r"-[a-zA-Z]*s[a-zA-Z]*", a) for a in args) or _first_operand(shell, args) == len(args)
 
 
 def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level: int = 0,
@@ -1475,12 +1497,11 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
             fed_names.update((a, feed) for a in args if not a.startswith("-"))
         elif program in _SHELLS:
             at = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a)), None)
-            if at is not None and args[at + 1:at + 2] == ["--"]:     # `sh -c -- 'script'` (SEL-327)
-                at += 1
-            if at is not None and at + 1 < len(args):
-                given = fed_any(args[at + 2:])
-                piped = run(args[at + 1], {k: given for k in (*"0123456789", "@", "*")} if given else {}, set(within))
-            elif _reads_its_script(args):
+            script_at = len(args) if at is None else _first_operand(program, args, at)
+            if script_at < len(args):
+                given = fed_any(args[script_at + 1:])
+                piped = run(args[script_at], {k: given for k in (*"0123456789", "@", "*")} if given else {}, set(within))
+            elif _reads_its_script(program, args):
                 for script in here + heard:
                     piped = run(script, changed=set(within)) or piped
         elif program == "eval":

@@ -29,9 +29,9 @@ findings:
   sources:
   - L3-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-332_the_signal_guard_finds_the_script_after_any_option_and_the_command_after_its_start_line
-  test: docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read
+  test: tests/test_sel332_the_signal_guard_reads_past_options.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read
 - id: F-03
   severity: minor
   verdict: CONFIRMED
