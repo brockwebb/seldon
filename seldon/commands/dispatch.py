@@ -584,9 +584,30 @@ def pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, databas
     if line:
         click.echo(line)            # SEL-295: which class put a task where it is
     _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run)
+    _unjudged_claim(project_dir, session_id, cfg, claim, dry_run)
     _held(project_dir, session_id, cfg, driver, database, dry_run)
     _fix_first_records(project_dir, session_id, rows, dry_run)
     _recurring_hold_records(project_dir, session_id, cfg, rows, dry_run)
+
+
+def _unjudged_claim(project_dir, session_id, cfg, claim, dry_run) -> None:
+    """SEL-343 (DN-006 ADDENDUM 10): the one wait nothing ends. An in-place holder keeps the pass lease from its claim to
+    its finish, so a pass that holds the lease and still finds an in-place claim, after `reap_dead_inplace`, has one it
+    may not judge: made under another host name. One Mac has claimed under two (`docs/evidence/waits_in_the_record/`), so
+    its holder may be dead here with nothing left to end it, and while a claim is in flight `_stuck` counts nothing. It
+    is counted as a standing condition: one `dispatch_stuck` per claim, cleared when the claim is gone. The pass still
+    decides as it did."""
+    if dry_run:
+        return
+    if claim is None:
+        _standing_cleared(project_dir, cfg, D.WAIT_IN_PLACE_CLAIM)
+        return
+    task_id, holder = claim.get("artifact_id"), claim.get("claimed_by")
+    _standing_streak(project_dir, session_id, cfg, D.WAIT_IN_PLACE_CLAIM, identity=f"{task_id}@{holder}",
+                     detail={"claimed_task": task_id, "holder": holder, "claimed_at": claim.get("claimed_at")},
+                     remedy=f"task {str(task_id)[:8]} is claimed in place by {holder}, which this host cannot show to be "
+                            f"dead; if no session of it runs there, `seldon task update {task_id} --state blocked "
+                            f"--reason ...`, then `seldon dispatch redrive {str(task_id)[:8]}`")
 
 
 def _recurring_hold_records(project_dir, session_id, cfg, rows, dry_run, *, repo: str | None = None,
@@ -2908,6 +2929,9 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
         click.echo(f"nothing eligible ({len(rows)} open, "
                    f"{sum(1 for r in rows if r['candidate'])} candidate(s))")
         _echo_refusals(rows, tree)
+        waits = D.concurrency_waits(rows)
+        _echo_waits(waits)
+        _record_waits(project_dir, cfg, waits, dry_run)
         _record_outcome(project_dir, cfg, "nothing_eligible", dry_run=dry_run)
         # Decision 2's retry: whatever this pass or an earlier one committed and could not
         # push is pushed now. A no-op when the branch is level with its upstream.
@@ -2942,6 +2966,9 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
     if chosen is None:
         click.echo("nothing launched: every eligible task has a false premise")
         _echo_held_behind_predecessor(rows, tree)
+        waits = D.concurrency_waits(rows)
+        _echo_waits(waits)
+        _record_waits(project_dir, cfg, waits, dry_run)
         _record_outcome(project_dir, cfg, _premise_outcome(refusals), waited=_waited(refusals), dry_run=dry_run)
         if not dry_run:
             _record_and_push(project_dir, config, cfg)
@@ -2957,6 +2984,7 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
         _record_and_push(project_dir, config, cfg)          # the premise review may have written records
         return
     waited = _waited(refusals)
+    _echo_waits(D.concurrency_waits(rows))
     if chosen.get("lane"):
         # AD-038-R40: a lane task runs under its own supervisor and takes no build's place, so this pass launches it
         # and then the first eligible build beside it, in place (SEL-217). Before SEL-217 the pass ended here and the
@@ -2986,6 +3014,7 @@ def _launch_first(project_dir, config, driver, database, domain_config, session_
             if built != HELD_BY_ORDER:
                 return
             _record_and_push(project_dir, config, cfg)
+    _record_waits(project_dir, cfg, _serial_waits(rows, chosen, {r["task_id"] for r, _kind in refusals}))
     got = _launch_inplace(project_dir, config, driver, database, domain_config, session_id, cfg, lease, chosen,
                           waited=waited)
     if got == HELD_BY_ORDER:
@@ -3017,28 +3046,35 @@ def _build_beside_lane(project_dir, config, driver, database, domain_config, ses
     lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
     _band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, None, lease_body,
                                  lane_running=lane_running)
+    waits = D.concurrency_waits(rows)       # SEL-343: a lane task now waits behind the one just launched
+    _echo_waits(waits)
+
+    def no_build() -> None:
+        _record_waits(project_dir, cfg, waits)
+
     refused = {r["task_id"] for r, _kind in refusals}      # SEL-295: refused in this pass, so not reviewed twice
     builds = [r for r in rows if r["eligible"] and not r.get("lane") and r["task_id"] not in refused]
     if not builds:
         click.echo(f"lane: no eligible build beside {lane_task['task_id'][:8]}")
-        return None
+        return no_build()
     if _usage_limit_holds(project_dir, cfg, dry_run=False):
-        return None
+        return no_build()
     if not _launch_gates(project_dir, config, session_id, cfg, dry_run=False):
-        return None
+        return no_build()
     reviewed, stopped = review_launches(project_dir, config, driver, database, domain_config, session_id, cfg,
                                         builds, False, want=1, refusals=refusals)
     if stopped:
         click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: {QS.REFUSED_ENVIRONMENT_IN_FLIGHT}")
-        return None
+        return no_build()
     if not reviewed:
         click.echo(f"lane: no build beside {lane_task['task_id'][:8]}: every eligible build has a false premise")
         _record_and_push(project_dir, config, cfg)
-        return None
+        return no_build()
     if not _usage_limit_claimed(project_dir, cfg):
-        return None
+        return no_build()
     click.echo(f"lane: launching {reviewed[0]['task_id'][:8]} in place beside {lane_task['task_id'][:8]} "
                f"(AD-038-R40, SEL-217)")
+    _record_waits(project_dir, cfg, _serial_waits(rows, reviewed[0], {r["task_id"] for r, _kind in refusals}))
     return reviewed[0]
 
 
@@ -3475,9 +3511,12 @@ def _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run) -> None:
 
     A file, not an event: the refusals are standing conditions, and DN-006 decision 7 forbids
     logging them per pass. A file overwritten each pass is the dead man's switch's display, not a
-    record. Nothing on a dry run, which observes on another's behalf."""
+    record. Nothing on a dry run, which observes on another's behalf.
+
+    SEL-343: written before the pass plans, so the last plan's waits (`_record_waits`) are carried over."""
     if dry_run:
         return
+    before = _last_pass_body(project_dir, cfg)
     refused = []
     for r in rows:
         reason = D.first_refusal_reason(r) if r.get("candidate") else None
@@ -3489,7 +3528,50 @@ def _record_last_pass(project_dir, cfg, rows, tree, claim, dry_run) -> None:
         "candidates": sum(1 for r in rows if r.get("candidate")),
         "claim_in_flight": claim is not None, "refused": refused,
         "dirty_paths": _dirty_paths(tree) if tree.get("dirty") else [],
-        "lines": _refusal_lines(rows, tree)})
+        "lines": _refusal_lines(rows, tree),
+        **{k: before[k] for k in ("deferred", "deferred_at") if k in before}})
+
+
+def _last_pass_body(project_dir, cfg) -> dict:
+    """The last-pass record to rewrite, `{}` when there is none. It is a display overwritten each pass, so an unreadable
+    one is replaced, and said."""
+    try:
+        return D.read_last_pass(project_dir, cfg) or {}
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        click.echo(f"last-pass record unreadable ({type(exc).__name__}: {exc}); rewritten with this pass's outcome",
+                   err=True)
+        return {}
+
+
+@STEPS.timed()
+def _record_waits(project_dir, cfg, waits: list, dry_run: bool = False) -> None:
+    """SEL-343 (DN-006 ADDENDUM 10): write which ready tasks this pass's plan left waiting, and on what, into the
+    last-pass record: `deferred`, a list of `{task_id, source_file, reason, with, overlap, since}` (`D.wait_entry`,
+    `D.waits_since`), and `deferred_at`, when the plan was made.
+
+    Called once per plan, when the plan is final and before any launch, because an in-place launch holds this pass for
+    its session's hours and this record is what is read meanwhile. A pass that ends before that (stopped, lease held,
+    refused as a whole) leaves the last plan's list with its own `deferred_at`. A standing condition, so a field of a
+    file overwritten each pass and never an event (DN-006 decision 7). Nothing on a dry run."""
+    if dry_run:
+        return
+    body, now = _last_pass_body(project_dir, cfg), _now()
+    body.update({"deferred": D.waits_since(waits, body.get("deferred"), now), "deferred_at": now})
+    D.write_last_pass(project_dir, cfg, body)
+
+
+def _echo_waits(waits: list) -> None:
+    for w in waits:
+        click.echo(D.wait_line(w))
+
+
+def _serial_waits(rows: list, chosen: dict, refused: set) -> list:
+    """The serial pass's waits once it has chosen what to launch: c6's, and each other eligible task, which waits for
+    the one slot (`max_parallel`, the parallel plan's word for it). A task refused on its premises is in
+    `premise_waits` or has its Issue; an eligible lane task takes no build's slot, and the holder launches it."""
+    behind = [D.wait_entry(r, "max_parallel", [chosen["task_id"]]) for r in rows
+              if r["eligible"] and not r.get("lane") and r["task_id"] not in refused | {chosen["task_id"]}]
+    return D.concurrency_waits(rows) + behind
 
 
 #: SEL-137 (factory filings 0cb59fb7 question 3, de4c18d2 item 4): what a pass did, as one closed field of the
@@ -3528,13 +3610,7 @@ def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | 
     if dry_run:
         return
     from seldon.core.events import read_events
-    try:
-        body = D.read_last_pass(project_dir, cfg) or {}
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        # The record is a display overwritten each pass (`_record_last_pass`); an unreadable one is replaced, and said.
-        click.echo(f"last-pass record unreadable ({type(exc).__name__}: {exc}); rewritten with this pass's outcome",
-                   err=True)
-        body = {}
+    body = _last_pass_body(project_dir, cfg)
     if unless_recorded_since is not None:
         from seldon.core.timestamps import parse_ts
         prior, since = parse_ts(body.get("outcome_at")), parse_ts(unless_recorded_since)
@@ -3638,6 +3714,8 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
         elif entry["criterion"] == D.SOURCE_FILE_MISSING:
             evidence = (f"{row.get('source_file')} is not on {cfg['branch']}; when a kept branch holds it, `seldon "
                         f"dispatch reconcile-kept <the kept task>` brings it, else commit it or withdraw the task")
+        elif not row.get("candidate"):
+            evidence = f"{row.get('source_file')}: {row.get('not_a_candidate_message') or 'no message'}"
         else:
             evidence = f"dirty: {', '.join(dirty) or '(none)'}"
         click.echo(f"STUCK: {str(task_id)[:8]} refused as {entry['criterion']} for "
@@ -3879,13 +3957,22 @@ def _waits_for_release(row: dict) -> bool:
             and bool(row["criteria"][CRITERION_RELEASE].get("waits_for")))
 
 
+#: SEL-343: the reasons a task is meant to be no candidate, so its waiting is nobody's fault: a report, a parked idea, a
+#: task a person launches, a task with no file. Any other reason is a file the dispatcher cannot run.
+NOT_A_CANDIDATE_BY_INTENT = (D.FILING_REASON, "future", D.DISPATCH_HAND_REASON, "no_source_file")
+
+
 def _stuck_refusals(rows: list, live_trees=tuple) -> dict:
     """`{task_id: {"criterion", "row"}}` for every refused candidate: what a pass counts, and
     what `status` reads to say which candidates the next pass would alarm on.
 
     SEL-307 (filing cb542863 ask 3): and for every task whose file main lacks, which is no candidate and which no later
     pass can clear by itself. Not while a live session's tree holds the file: it is on its way. `live_trees` gives those
-    trees, and is called only when such a task is there."""
+    trees, and is called only when such a task is there.
+
+    SEL-343 (filing 8d5a7a97 ask 2): and for every task whose file fails a static check (`no_header`, a model the lock
+    does not hold). Registration refuses such a file, but one can come to it later (the project's header list or its
+    lock changed, or it was registered before the project had a dispatcher), and no pass clears it."""
     refusals = {}
     trees = None
     for row in rows:
@@ -3895,6 +3982,10 @@ def _stuck_refusals(rows: list, live_trees=tuple) -> dict:
                 refusals[row["task_id"]] = {"criterion": D.SOURCE_FILE_MISSING, "row": row}
             continue
         if not row.get("candidate"):
+            why = row.get("not_a_candidate_reason")
+            if why and why not in NOT_A_CANDIDATE_BY_INTENT:
+                # `no_header:Spend,Network` is one criterion whichever headers are missing.
+                refusals[row["task_id"]] = {"criterion": why.partition(":")[0], "row": row}
             continue
         reason = D.first_refusal_reason(row)
         # SEL-213 (AD-034 ADDENDUM 36): a task the recurring-class hold alone holds is not stuck. The hold writes its

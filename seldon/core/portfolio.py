@@ -246,6 +246,21 @@ def _from_events(events: list, since: datetime) -> dict:
                      "without_wall": without}}
 
 
+def last_pass_reading(last: dict) -> dict:
+    """The brief's reading of a last-pass record. `waiting` (SEL-343) counts the tasks the pass's plan deferred
+    (`deferred`) and those whose premise waited (`premise_waits`); None for a record of a release without `deferred`.
+    `waiting_as_of` is set when the plan is older than the evaluation: that pass was refused before it planned."""
+    from seldon.core.timestamps import parse_ts
+    out = {"at": last.get("at"), "candidates": last.get("candidates", 0), "refused": len(last.get("refused") or []),
+           "lines": list(last.get("lines") or []), "waiting": None, "waiting_as_of": None}
+    if "deferred" in last:
+        out["waiting"] = len({w.get("task_id") for w in last["deferred"]} | set(last.get("premise_waits") or {}))
+        planned, evaluated = parse_ts(last.get("deferred_at")), parse_ts(last.get("at"))
+        if planned is not None and evaluated is not None and planned < evaluated:
+            out["waiting_as_of"] = last["deferred_at"]
+    return out
+
+
 def _dispatcher(root: Path, config: dict) -> Optional[dict]:
     """The dispatcher's readings, as `seldon dispatch status` takes them; None for a repository with no dispatch block.
     Reads only: `mark_phase` is never called (ADDENDUM 01 item 1)."""
@@ -270,9 +285,7 @@ def _dispatcher(root: Path, config: dict) -> Optional[dict]:
                         for wl in D.worktree_leases(root, cfg) if wl["held"]]
     try:
         last = D.read_last_pass(root, cfg)
-        out["last_pass"] = None if last is None else {
-            "at": last.get("at"), "candidates": last.get("candidates", 0),
-            "refused": len(last.get("refused") or []), "lines": list(last.get("lines") or [])}
+        out["last_pass"] = None if last is None else last_pass_reading(last)
     except (OSError, ValueError) as exc:
         out["errors"]["last_pass"] = _error(exc)
     # The streak file beside THIS repository's lease. `stuck_state_path` honours SELDON_DISPATCH_STUCK_STATE, which
@@ -442,7 +455,12 @@ def _pass_text(row: dict) -> str:
     lp = d.get("last_pass")
     if not lp:
         return "no pass recorded" if "dispatch.last_pass" not in (row.get("errors") or {}) else "unreadable"
-    return f"{str(lp['at'])[:16]}Z {lp['candidates']} cand, {lp['refused']} refused"
+    text = f"{str(lp['at'])[:16]}Z {lp['candidates']} cand, {lp['refused']} refused"
+    if lp["waiting"] is not None:
+        text += f", {lp['waiting']} waiting"
+        if lp["waiting_as_of"]:
+            text += f" (as of {str(lp['waiting_as_of'])[:16]}Z)"
+    return text
 
 
 def _gate_text(row: dict) -> str:

@@ -457,28 +457,29 @@ def _launch_planned(project_dir, config, driver, database, domain_config, sessio
             # `nothing launched (...)` below, which names what that task waits on.
             click.echo("nothing launched: every task this pass would launch has a false premise")
             S._echo_held_behind_predecessor(rows, tree)
+            waits = D.concurrency_waits(rows)
+            S._echo_waits(waits)
+            S._record_waits(project_dir, cfg, waits, dry_run)
             S._record_outcome(project_dir, cfg, outcome, waited=S._waited(refusals), dry_run=dry_run)
             if not dry_run and inplace_claim is None:
                 S._record_and_push(project_dir, config, cfg)
             return
 
+    # SEL-343 (DN-006 ADDENDUM 10): read from the rows, not from the plan, so a task whose holder was already running at
+    # the pass's start (a lane slot, an in-place claim: its c6 failed before the plan) is named like the plan's own.
+    waits = D.concurrency_waits(rows)
     if not chosen:
         click.echo(f"nothing launched ({len(rows)} open, "
                    f"{sum(1 for r in rows if r['candidate'])} candidate(s), "
                    f"{len(running)} running)")
         S._echo_refusals(rows, tree)
+        S._record_waits(project_dir, cfg, waits, dry_run)
         S._record_outcome(project_dir, cfg, "nothing_launched" if any_ready else "nothing_eligible",
                           waited=S._waited(refusals), dry_run=dry_run)
     # A wait is not a refusal and writes no event (DN-006 decision 7: it is a standing
     # condition, and `status` computes it live); it is printed whether or not something else
     # launched, so the wrapper's log says why a task did not start beside the others.
-    for r in ready:
-        why = plan["deferred"].get(r["task_id"])
-        if why:
-            click.echo(f"  {r['task_id'][:8]} waits ({why['reason']}) on "
-                       f"{', '.join(str(w)[:8] for w in why['with'])}"
-                       + (f": {', '.join(why['overlap'])}" if why["overlap"] else "")
-                       + f"  {r['source_file']}")
+    S._echo_waits(waits)
     if not chosen:
         if not dry_run and inplace_claim is None:
             S._push(project_dir, cfg)
@@ -491,12 +492,14 @@ def _launch_planned(project_dir, config, driver, database, domain_config, sessio
     if trial and len(chosen) > 1:
         # SEL-237: the hold's trial is one launch; the rest wait for its answer, on a later pass.
         click.echo(f"usage limit: the trial is {chosen[0]['task_id'][:8]}; {len(chosen) - 1} more wait for its answer")
+        waits += [D.wait_entry(r, D.WAIT_USAGE_LIMIT_TRIAL, [chosen[0]["task_id"]]) for r in chosen[1:]]
         chosen = chosen[:1]
     # SEL-273 (AD-038-R56): the hold's trial is claimed here, once the gates and the review have passed.
     if not S._usage_limit_claimed(project_dir, cfg):
         if inplace_claim is None:
             S._record_and_push(project_dir, config, cfg)    # the premise review may have written records
         return
+    S._record_waits(project_dir, cfg, waits)        # before a launch, which may hold this pass for its session's hours
     # SEL-290: `launched` is written once a claim is made: an in-place launch writes its own before its session.
     waited, launched, held = S._waited(refusals), False, False
     for n, r in enumerate(chosen):

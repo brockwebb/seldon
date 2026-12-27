@@ -1516,7 +1516,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     block["stuck_after_passes"] = stuck
     by = block.get("stuck_after_passes_by_criterion", STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT)
     if not isinstance(by, dict) or any(
-            k not in REFUSAL_REASONS + ("disk_short", "disk_unmeasured", SOURCE_FILE_MISSING)
+            k not in REFUSAL_REASONS + ("disk_short", "disk_unmeasured", SOURCE_FILE_MISSING, WAIT_IN_PLACE_CLAIM)
             or isinstance(v, bool) or not isinstance(v, int) or v < 1 for k, v in by.items()):
         raise DispatchConfigError(
             f"dispatch.stuck_after_passes_by_criterion must map refusal reasons to positive whole "
@@ -3103,6 +3103,55 @@ def read_last_pass(project_dir: Path, cfg: dict) -> dict | None:
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+#: SEL-343 (DN-006 ADDENDUM 10): the wait of a task behind an in-place claim this pass cannot show to be dead (one made
+#: on another host). The other reasons are `plan_launches`' and the lane's own (`lane.DEFERRED_LANE_SLOTS`).
+WAIT_IN_PLACE_CLAIM = "in_place_claim"
+#: SEL-343: a chosen task held back because the pass's one launch is a usage-limit hold's trial (SEL-237).
+WAIT_USAGE_LIMIT_TRIAL = "usage_limit_trial"
+
+
+def wait_entry(row: dict, reason: str, holders, overlap=()) -> dict:
+    """One waiting task as the last-pass record's `deferred` lists it, without its `since` (`waits_since`)."""
+    return {"task_id": row["task_id"], "source_file": row.get("source_file"), "reason": reason,
+            "with": [h for h in holders if h], "overlap": list(overlap)}
+
+
+def concurrency_waits(rows: list) -> list:
+    """SEL-343 (DN-006 ADDENDUM 10): the candidates held by c6 and nothing else, in order, as `wait_entry` rows. A task
+    another criterion also fails is a refusal, and `refused` names it by that one.
+
+    c6 fails in three ways, and only the first was ever a deferral of the plan: the plan wrote one into the row
+    (`dispatch_worktree._apply_plan`); a lane row found its lane full before the plan (`lane.lane_c6`), so it was never
+    planned (filing 3131b993); a claim is in flight in place."""
+    out = []
+    for r in rows:
+        if not r.get("candidate") or r.get("failed") != ["c6"]:
+            continue
+        c6 = r["criteria"]["c6"]
+        why = c6.get("deferred")
+        if why:
+            out.append(wait_entry(r, why["reason"], why["with"], why["overlap"]))
+        elif c6.get("lane"):
+            out.append(wait_entry(r, c6["reason"], c6["lane_running"]))
+        else:
+            claim = c6.get("in_place_claim") or c6.get("in_progress_claim") or {}
+            out.append(wait_entry(r, WAIT_IN_PLACE_CLAIM, [claim.get("artifact_id")]))
+    return out
+
+
+def waits_since(waits: list, previous, now: str) -> list:
+    """`waits` with `since`, when each was first seen: the previous record's time while the task still waits for the same
+    reason (its holders may change), else `now`."""
+    seen = {(w.get("task_id"), w.get("reason")): w.get("since") for w in previous or () if isinstance(w, dict)}
+    return [{**w, "since": seen.get((w["task_id"], w["reason"])) or now} for w in waits]
+
+
+def wait_line(wait: dict) -> str:
+    """The pass log's line for one wait. Factory's pass reader matches it by pattern, so its form is fixed."""
+    return (f"  {wait['task_id'][:8]} waits ({wait['reason']}) on {', '.join(str(w)[:8] for w in wait['with'])}"
+            + (f": {', '.join(wait['overlap'])}" if wait["overlap"] else "") + f"  {wait['source_file']}")
 
 
 def advance_stuck(previous: dict, refusals: dict, threshold, now: str) -> tuple:
