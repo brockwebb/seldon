@@ -1,3 +1,4 @@
+seq: 706
 event: amend
 id: seldon:AD-034-R31
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'SEL-337 (AD-034 ADDENDUM 62, Amendment 62.3): A scoped gate always runs the test files the branch added or changed, whatever the slices and the table say. The test files that failed in the project''s last recorded gate are candidates of every plan, first inside the budget (Amendment 62.1).'
 written_by: seldon decision 0.1.0
 provisional_id: b6d413218b9b29ca2b647c93e0d0beb584f7f51c6cd3410e6a0455b890211300
+prev_hash: 28ddc93efa0891a45871e770a66de7be8654ddd296d380cd1d7f2ca29c2ac19d
+record_hash: bde7c92c7374a6b7bf964368b290c100e837608938eea51e088d5a45f983f535

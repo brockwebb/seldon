@@ -1,3 +1,4 @@
+seq: 704
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'SEL-337 (AD-034 ADDENDUM 62, Amendment 62.1): Two kinds of test file run whatever they cost: those the change added, changed, or left importing or reading a test file it deleted, and those main''s red run failed, where the gate answers to that run (R39). A file that failed in the last gate, or in any recorded gate or scheduled run within `failure_window_s`, comes first inside the budget, before `must_run`, whether or not a later run passed it and whoever''s red it was. It is taken only while the total stays within `seconds`, in the shuffled order of its class. One that is left out is a cause in `owed`, as for classes 3 to 5 of Amendment 51.5.'
 written_by: seldon decision 0.1.0
 provisional_id: 369ba5eccd7cf30a002efa549fef124381840f7c91471d711e8822c5387991b1
+prev_hash: c4866ca7d87b33a758fb5667968c425dddf83ee440d5bf32a80912b87ff80681
+record_hash: 4ee24f77fc4d05540d48db42c298dbead7bb7ac48640924f8b8d13d4503149c8

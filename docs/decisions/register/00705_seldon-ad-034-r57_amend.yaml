@@ -1,3 +1,4 @@
+seq: 705
 event: amend
 id: seldon:AD-034-R57
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'SEL-337 (AD-034 ADDENDUM 62, Amendment 62.2): A candidate that failed within `failure_window_s` comes first inside the budget and no longer always runs.'
 written_by: seldon decision 0.1.0
 provisional_id: 2777f5b938dcf26e07b79cee9fc43da4b157ec0d16348ce550df8cf171b45f67
+prev_hash: 4ee24f77fc4d05540d48db42c298dbead7bb7ac48640924f8b8d13d4503149c8
+record_hash: 28ddc93efa0891a45871e770a66de7be8654ddd296d380cd1d7f2ca29c2ac19d
