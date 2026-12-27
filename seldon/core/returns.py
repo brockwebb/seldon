@@ -44,7 +44,7 @@ from seldon.core import review_findings as RF
 from seldon.core.dispatch import (
     AFTER_UNRESOLVED, ANSWERS_GRAMMAR, ANSWERS_UNRESOLVED, DISPATCH_UNPARSABLE, HEADER_AFTER, HEADER_ANSWERS,
     HEADER_DISPATCH, HEADER_KIND, HEADER_LAYER, HEADER_REPLY, KIND_UNPARSABLE, PARTS_UNDECLARED, _header_value,
-    parse_after, parse_answers, parse_reply,
+    header_hits, parse_after, parse_answers, parse_reply,
 )
 
 #: The return task's header naming the answering task: `<producer>:<artifact_id> (<token>)`.
@@ -140,8 +140,9 @@ HEADER_RETURN_TO = "Return to"
 #: What the refusal of an answer with no address says first; `seldon cc register` reads it to print no other remedy.
 NO_ADDRESS = "names no `**Filed by:**` repository, so its return has no address"
 
-#: Headers the writer owns. A section that sets one is refused: these say who wrote the return and what it answers.
-OWNED_HEADERS = ("Status", "Author", HEADER_RETURNS, HEADER_ANSWERS)
+#: Headers the writer owns. A section that sets one is refused: these say who wrote the return, what it answers,
+#: and that it is a task: a section that set `Kind: filing` skipped every check a task meets (SEL-341, REVIEW-024 F-02).
+OWNED_HEADERS = ("Status", "Author", HEADER_RETURNS, HEADER_ANSWERS, HEADER_KIND)
 
 #: Longest slug a return's filename carries, so a long title does not make an unwieldy path.
 SLUG_MAX = 70
@@ -531,10 +532,12 @@ def section_refusal(section: Optional[dict], consumer: str) -> Optional[str]:
     if section is None or not section["body"]:
         return (f"has no `## For {consumer}` section with a body; it states what {consumer} does with what landed, "
                 f"and the return is written from it")
-    owned = [k for k in section["headers"] if k in OWNED_HEADERS]
+    # Read as registration reads the return: `**Kind (x):**`, or a field later on another header's line, sets it too.
+    block = "\n".join(f"**{k}:** {v}" for k, v in section["headers"].items())
+    owned = [k for k in OWNED_HEADERS if header_hits(block, k)]
     if owned:
         return (f"has a `For {consumer}` section that sets {', '.join(owned)}, which the writer owns (who wrote the "
-                f"return, and what it returns)")
+                f"return, what it returns, and that it is a task)")
     after = parse_after(section["headers"].get(HEADER_AFTER))
     if after["error"]:
         return f"has a `For {consumer}` section whose `**{HEADER_AFTER}:**` header does not parse: {after['error']}"

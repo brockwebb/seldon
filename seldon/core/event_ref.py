@@ -528,14 +528,19 @@ def _back_ignored(project_dir: Path, rel: str) -> bool:
     tracked before the cut-over. HEAD cannot say what it was, because the cut-over took the file out of it, so the
     cut-over's own commit is read: a store it removed is in its parent. With no such commit (a project that began in the
     common directory) the ignore rule decides alone."""
-    from seldon.core.events import CUT_OVER_SUBJECT
+    from seldon.core.events import EventStoreConfigError, cut_over_commit
 
     if not _store_ignored(project_dir, rel):
         return False
-    done = _git(project_dir, "log", "-1", "--format=%H", "--fixed-strings", f"--grep={CUT_OVER_SUBJECT}", "HEAD")
-    if done.returncode != 0:
-        raise CutOverRefused(f"cannot tell whether {rel} was tracked before the cut-over: git log failed: {_err(done)}")
-    cut = _out(done)
+
+    def git(*args: str) -> tuple:
+        done = _git(project_dir, *args)
+        return done.returncode, done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
+
+    try:
+        cut = cut_over_commit(git)
+    except EventStoreConfigError as exc:
+        raise CutOverRefused(f"cannot tell whether {rel} was tracked before the cut-over: {exc}") from None
     return not cut or _git(project_dir, "cat-file", "-e", f"{cut}^:{rel}").returncode != 0
 
 

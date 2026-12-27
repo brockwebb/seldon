@@ -1,0 +1,40 @@
+                                        "**Touches:** docs/evidence/x/ **Kind:** filing"])
+    def test_kind_is_found_wherever_registration_would_read_it(header):
+>       assert "sets Kind, which the writer owns" in _refused(header)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argument of type 'NoneType' is not iterable
+
+tests/test_sel341_three_places_a_reading_stops_short.py:43: TypeError
+_ test_the_same_reading_met_another_way[zsh --emulate sh -f <<< 'pkill -f pytest'] _
+
+session = {'project': PosixPath('/Users/brock/.seldon/tmp/SEL-341-fc8103f1/seldon-pytest-es2vk33a/basetemp/test_the_same_reading...41-fc8103f1/seldon-pytest-es2vk33a/basetemp/test_the_same_reading_met_anot3/repo/.claude/worktrees/calm-sorting-otter'}
+command = "zsh --emulate sh -f <<< 'pkill -f pytest'"
+
+    @pytest.mark.parametrize("command", [
+        "echo 'pkill -f pytest' | sh --rcfile /dev/null",
+        "bash --norc --rcfile /dev/null -e <<< 'pkill -f pytest'",
+        "zsh --emulate sh -f <<< 'pkill -f pytest'",
+        "bash --rcfile /dev/null -c 'pkill -f pytest'",
+    ])
+    def test_the_same_reading_met_another_way(session, command):  # noqa: F811
+>       assert _why(session, command)
+E       assert None
+E        +  where None = _why({'project': PosixPath('/Users/brock/.seldon/tmp/SEL-341-fc8103f1/seldon-pytest-es2vk33a/basetemp/test_the_same_reading...41-fc8103f1/seldon-pytest-es2vk33a/basetemp/test_the_same_reading_met_anot3/repo/.claude/worktrees/calm-sorting-otter'}, "zsh --emulate sh -f <<< 'pkill -f pytest'")
+
+tests/test_sel341_three_places_a_reading_stops_short.py:109: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_the_same_reading_met_another_way[bash --norc --rcfile /dev/null -e <<< 'pkill -f pytest']
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_kind_is_found_wherever_registration_would_read_it[**Kind:** task]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused[unchecked]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused[never_launched]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f04_a_later_commit_with_the_same_subject_did_not_cut_over
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[emulate]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[init_file]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_kind_is_found_wherever_registration_would_read_it[**Touches:** docs/evidence/x/ **Kind:** filing]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f04_a_quote_is_no_history_and_the_cut_over_is
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_the_same_reading_met_another_way[echo 'pkill -f pytest' | sh --rcfile /dev/null]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read[rcfile]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_kind_is_found_wherever_registration_would_read_it[**Kind (of the return):** filing]
+FAILED tests/test_sel341_three_places_a_reading_stops_short.py::test_the_same_reading_met_another_way[zsh --emulate sh -f <<< 'pkill -f pytest']
+14 failed, 14 passed in 24.82s

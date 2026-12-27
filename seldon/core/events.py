@@ -242,6 +242,39 @@ def _missing(project_path: Path, path: Path) -> StoreMissing:
 CUT_OVER_SUBJECT = "chore: the event store cuts over to git's common directory"
 
 
+def cut_over_commit(git) -> Optional[str]:
+    """The newest commit of HEAD's history that made the cut-over, or None (SEL-341, REVIEW-024 F-04).
+
+    `git log --grep` finds the phrase anywhere in a message, so a later commit that quotes it matches too. The one meant
+    has it as its subject and set the placement: its seldon.yaml says `common_dir` and its first parent's does not.
+
+    Args:
+        git: Runs one git command in the project and returns `(exit code, stdout, stderr)`, both as text.
+
+    Raises:
+        EventStoreConfigError: `git log` failed, so the answer is unknown.
+    """
+    import yaml
+
+    def common(rev: str) -> bool:
+        code, text, _ = git("show", f"{rev}:./seldon.yaml")
+        try:
+            loaded = yaml.safe_load(text) if code == 0 else None
+        except yaml.YAMLError:                                       # a version nobody could load set no placement
+            return False
+        block = loaded.get(CONFIG_BLOCK) if isinstance(loaded, dict) else None
+        return isinstance(block, dict) and block.get(PLACEMENT_KEY) == PLACEMENT_COMMON_DIR
+
+    code, out, err = git("log", "--format=%H %s", "--fixed-strings", f"--grep={CUT_OVER_SUBJECT}", "HEAD")
+    if code != 0:
+        raise EventStoreConfigError(f"git log failed: {err.strip()}")
+    for line in out.splitlines():
+        commit, _, subject = line.partition(" ")
+        if subject.startswith(CUT_OVER_SUBJECT) and common(commit) and not common(f"{commit}^"):
+            return commit
+    return None
+
+
 def _history_elsewhere(project_path: Path) -> bool:
     """Under `common_dir`, with the store file missing after `_events_path`'s restore: does this repository's history
     say the store has lines somewhere else (REVIEW-010 F-01)? It does when HEAD's history ever tracked the store's file,
@@ -258,18 +291,24 @@ def _history_elsewhere(project_path: Path) -> bool:
     import subprocess
 
     rel = store_relpath({CONFIG_BLOCK: store_block(project_path)})
-    for asked in (["HEAD", "--", rel], ["--fixed-strings", f"--grep={CUT_OVER_SUBJECT}", "HEAD"]):
-        done = subprocess.run(["git", "log", "-1", "--format=%H", *asked], cwd=project_path, capture_output=True,
-                              text=True)
-        if done.returncode != 0:
-            if "does not have any commits" in done.stderr or "unknown revision" in done.stderr:
-                return False
-            raise EventStoreConfigError(
-                f"cannot tell whether {project_path}'s history held {rel} before creating a {PLACEMENT_COMMON_DIR!r} "
-                f"store: git log failed: {done.stderr.strip()}")
-        if done.stdout.strip():
-            return True
-    return False
+    unknown = (f"cannot tell whether {project_path}'s history held {rel} before creating a {PLACEMENT_COMMON_DIR!r} "
+               f"store")
+
+    def git(*args: str) -> tuple:
+        done = subprocess.run(["git", *args], cwd=project_path, capture_output=True, text=True)
+        return done.returncode, done.stdout, done.stderr
+
+    code, out, err = git("log", "-1", "--format=%H", "HEAD", "--", rel)
+    if code != 0:
+        if "does not have any commits" in err or "unknown revision" in err:
+            return False
+        raise EventStoreConfigError(f"{unknown}: git log failed: {err.strip()}")
+    if out.strip():
+        return True
+    try:
+        return cut_over_commit(git) is not None
+    except EventStoreConfigError as exc:
+        raise EventStoreConfigError(f"{unknown}: {exc}") from None
 
 
 def append_event(project_path: Path, event: Dict[str, Any]) -> None:

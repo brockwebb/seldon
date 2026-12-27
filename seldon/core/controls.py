@@ -1054,6 +1054,9 @@ _PROCESS_SEARCHES = ("pgrep", "ps")
 _SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 #: SEL-332: the shells whose `-o` takes the rest of its own word as its value (`-opipefail`), when there is any.
 _JOINED_VALUE_SHELLS = ("zsh", "ksh")
+#: SEL-341 (REVIEW-024 F-05): the long options whose value is the next word, by shell. macOS's `sh` is bash. dash and
+#: ksh refuse all three, and no shell here takes a `=value` (`docs/evidence/guard_signals/sel341.md`).
+_LONG_VALUE_OPTIONS = {"bash": ("--rcfile", "--init-file"), "sh": ("--rcfile", "--init-file"), "zsh": ("--emulate",)}
 #: Shell words that stand before a command on its own line (bash manual, "Compound Commands").
 _SHELL_KEYWORDS = ("coproc", "do", "then", "else", "elif", "if", "while", "until", "!", "{")
 #: SEL-317 (REVIEW-021 F-05): options whose value is the words of a command, up to a `;` or a `{} +` (find(1), fd(1)).
@@ -1383,14 +1386,15 @@ def _first_operand(shell: str, args: list, at: int = 0) -> int:
     that operand is the script, without one it is the script file (POSIX `sh`; SEL-332, REVIEW-023 F-02).
 
     One `--` or `-` ends the options. An `o` takes a value: in zsh and ksh the rest of its word or the next word, in the
-    others the next word, wherever in the cluster it stands. bash's `O` does too; zsh's `O` is a plain option. Each was
-    tried (`docs/evidence/guard_signals/sel332.md`)."""
+    others the next word, wherever in the cluster it stands. bash's `O` does too; zsh's `O` is a plain option. A long
+    option has no value but for `_LONG_VALUE_OPTIONS`. Each was tried (`docs/evidence/guard_signals/sel332.md`, `sel341.md`)."""
     while at < len(args) and args[at][:1] in ("-", "+"):
         word = args[at]
         at += 1
         if word in ("--", "-"):
             break
         if word.startswith("--"):
+            at += word in _LONG_VALUE_OPTIONS.get(shell, ())
             continue
         if shell in _JOINED_VALUE_SHELLS:
             at += word.find("o") == len(word) - 1

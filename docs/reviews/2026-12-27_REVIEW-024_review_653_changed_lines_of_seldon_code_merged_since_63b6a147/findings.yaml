@@ -32,9 +32,9 @@ findings:
   - L1-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
-  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused
+  test: tests/test_sel341_three_places_a_reading_stops_short.py::test_f02_a_section_that_calls_its_return_a_filing_is_refused
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -59,9 +59,9 @@ findings:
   - L2-3
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
-  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does
+  test: tests/test_sel341_three_places_a_reading_stops_short.py::test_f04_a_later_commit_that_quotes_the_cut_over_does_not_change_what_back_does
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -73,9 +73,9 @@ findings:
   - L3-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-341_a_return_is_never_a_filing_back_finds_the_cut_overs_own_commit_and_a_long_options_value_is_skipped
-  test: docs/reviews/2026-12-27_REVIEW-024_review_653_changed_lines_of_seldon_code_merged_since_63b6a147/red_tests_queued.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read
+  test: tests/test_sel341_three_places_a_reading_stops_short.py::test_f05_a_script_on_stdin_behind_a_long_option_with_a_value_is_read
 - id: F-06
   severity: note
   verdict: CONFIRMED

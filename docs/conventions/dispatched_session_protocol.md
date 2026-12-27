@@ -117,7 +117,8 @@ huddle (QC-002 Part A, the first one recorded).
     consumer requires. Each goes into the return as written. Before the session ends, the consumer's own registration
     checks and settings judge the return, and a refusal names the header, the reason code and the consumer's words.
     `Touches` is a list of paths and never a sentence; leave it out and the return names its own evidence directory.
-  - **Headers it may not set:** `Status`, `Author`, `Returns`, `Answers`. The writer sets those.
+  - **Headers it may not set:** `Status`, `Author`, `Returns`, `Answers`, `Kind`. The writer sets the first four, and a
+    return is always a task, never a filing.
   - `seldon cc return <task> --dry-run` gives the same judgment at any time and writes nothing.
 
   Three header lines decide whether the return starts a session, and when:
