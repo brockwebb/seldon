@@ -5208,14 +5208,20 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
 def regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg,
                     run_record: bool = False) -> list:
     """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate, once, the kept branch of each task blocked
-    `regate_red` on a red that was main's, once main is green (`gate_plan.r42_due`).
+    `regate_red` on a red that was main's, once main is green (`gate_plan.r42_due`), or at once when the branch holds the
+    repair of main's red (SEL-339, Amendment 63.1).
 
     Each due task gets one `dispatch_main_red_regated` record (the block it answers, the green reading, why), is walked
     `blocked -> in_progress`, and is handed to `_merge`, which rebases onto main and merges only on a gate it runs
     itself (`gate_plan.R42_FINISH_KEY`), or blocks again with a classed red. The record is written first, so a second
     red is never redriven by this rule (factory F-027 item 2). Called with the pass lease held and, since SEL-273, the filing
     lock released (`dispatch._main_red_regate`, `run_record` True): this re-merge always runs a gate. `run_record` False
-    is a caller under the lock, as `regate`'s. Returns the records written."""
+    is a caller under the lock, as `regate`'s. Returns the records written.
+
+    SEL-339 (Amendment 63.1): the records and main's head are read again after each merge round, so of two branches that hold
+    one repair the second is judged after the first one landed. A block whose re-gate can never come (the kept worktree
+    is gone, or main no longer holds its base) gets the same record once, with `refused`, and nothing is merged: until
+    then it was passed over on every pass without a word."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -5231,16 +5237,37 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
         if (e.get("event_type") == D.EVENT_FINISHED and p.get("outcome") == "merge_blocked"
                 and (p.get("merge") or {}).get("reason") == "regate_red" and p.get("task_id") not in tasks):
             tasks.append(p["task_id"])
+    ran: dict = {}
+
+    def passed(run: dict) -> set:
+        if run["event_id"] not in ran:
+            ran[run["event_id"]] = GP.files_passed(run, project_dir)
+        return ran[run["event_id"]]
+
     out = []
     for tid in tasks:
-        due = GP.r42_due(events, tid, is_ancestor=is_ancestor, main=main)
-        if not due["due"]:
+        due = GP.r42_due(events, tid, is_ancestor=is_ancestor, main=main, passed=passed)
+        refused, why = due.get("refused"), due["why"]
+        if not (due["due"] or due.get("waiting") or refused):
             continue
         fin = due["block"]["payload"]
         if (fin.get("mode") != "worktree" or not fin.get("worktree") or not fin.get("branch")
                 or not (project_dir / fin["worktree"]).exists()):
+            refused = GP.REFUSED_WORKTREE_GONE
+            why = f"the kept worktree {fin.get('worktree')} is gone, so there is nothing to re-gate"
+        if not due["due"] and not refused:
             continue
         if S._state_of(driver, database, tid) != "blocked":
+            continue
+        if refused:
+            merge = fin.get("merge") or {}
+            record = {"task_id": tid, "answers": due["block"].get("event_id"), "branch": fin.get("branch"),
+                      "worktree": fin.get("worktree"), "main": main, "main_red": merge.get("main_red"),
+                      "red_class": (merge.get("red_class") or {}).get("class"), "green": None, "refused": refused,
+                      "why": f"not re-gated: {why}; the block waits for a person (AD-034-R42 as amended by ADDENDUM 63)"}
+            S._emit(project_dir, session_id, GP.EVENT_MAIN_RED_REGATED, record)
+            click.echo(f"regate: {tid[:8]} {record['why']}", err=True)
+            out.append(record)
             continue
         wt = project_dir / fin["worktree"]
         if not run_record and not record_ready_under_lock(project_dir, cfg, wt, tid, session_id, by="regate"):
@@ -5249,16 +5276,19 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
         record = {"task_id": tid, "answers": due["block"].get("event_id"), "branch": fin["branch"],
                   "worktree": fin["worktree"], "main": main, "main_red": merge.get("main_red"),
                   "red_class": (merge.get("red_class") or {}).get("class"),
-                  "green": due["green"].get("event_id"), "why": due["why"]}
+                  "green": (due.get("green") or {}).get("event_id"), "why": due["why"]}
+        if due.get("repairs"):
+            record["repairs"] = due["repairs"]
         S._emit(project_dir, session_id, GP.EVENT_MAIN_RED_REGATED, record)
         out.append(record)
         if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
             continue
-        finish = {**fin, GP.R42_FINISH_KEY: {"answers": record["answers"], "green": record["green"]}}
+        finish = {**fin, GP.R42_FINISH_KEY: {k: record[k] for k in ("answers", "green", "repairs") if k in record}}
         finish.pop("regate", None)          # a kept regate's checks are not evidence for this re-gate
         extra = merge_extra(project_dir, tid, fin, wt.name)
         name = _task_name(driver, database, tid) or wt.name
         click.echo(f"regate: {tid[:8]} blocked regate_red on main's red; {due['why']}; merging {fin['branch']}")
         _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name, extra,
                lease_cm=nullcontext, run_record=run_record, pass_made=True)
+        events, main = read_events(project_dir), WT.rev(project_dir, cfg["branch"])
     return out
