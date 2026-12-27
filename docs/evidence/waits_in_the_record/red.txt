@@ -1,0 +1,30 @@
+# SEL-343: tests/test_a_waiting_task_is_named_in_the_last_pass_record.py on main 7f6e1720 (git archive), before the change.
+E   AttributeError: module 'seldon.core.dispatch' has no attribute 'concurrency_waits'
+E   AttributeError: module 'seldon.core.portfolio' has no attribute 'last_pass_reading'
+E   AssertionError: nothing eligible (0 open, 0 candidate(s))
+E   AssertionError: nothing eligible (1 open, 1 candidate(s))
+E   AssertionError: ['record: record: artifact_created 5ebb92c1 — 1 line(s) written by desktop; reconciled by the standing dispatcher (eve...om this file only: an addendum cannot supply one, so a committed file that lacks one is re-filed as
+E   AssertionError: order: coordination_lane 898b93e6; then 0 by when they were filed (AD-034 ADDENDUM 52)
+E   KeyError: 'deferred'
+E   AssertionError: nothing launched (1 open, 1 candidate(s), 0 running)
+E   AssertionError: nothing launched (0 open, 0 candidate(s), 0 running)
+E   AssertionError: order: coordination_lane 18bf87a2; then 0 by when they were filed (AD-034 ADDENDUM 52)
+E   AttributeError: module 'seldon.core.dispatch' has no attribute 'concurrency_waits'
+E   KeyError: 'deferred'
+E   KeyError: 'deferred'
+E   KeyError: 'deferred'
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_wait_for_another_reason_is_a_new_wait
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_the_brief_counts_the_waiting_beside_the_refused
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_claim_no_pass_can_judge_rings_once_and_clears[serial]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_task_behind_an_in_place_claim_is_named_with_the_claim[serial]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_registered_task_whose_file_cannot_run_is_a_stuck_streak
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_lane_task_behind_a_running_lane_task_gets_its_line_once_and_its_entry[parallel]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_pass_that_ends_before_it_plans_keeps_the_last_plans_waits
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_task_behind_an_in_place_claim_is_named_with_the_claim[parallel]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_claim_no_pass_can_judge_rings_once_and_clears[parallel]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_lane_task_behind_a_running_lane_task_gets_its_line_once_and_its_entry[serial]
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_task_with_a_defect_of_its_own_is_refused_and_not_listed_as_waiting
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_the_serial_pass_records_who_waits_for_its_one_slot
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_every_deferral_is_in_the_record_with_its_holders_paths_and_first_seen
+FAILED tests/test_a_waiting_task_is_named_in_the_last_pass_record.py::test_a_lane_task_deferred_in_the_pass_that_launches_its_holder_is_named_once
+14 failed, 5 passed in 183.29s (0:03:03)

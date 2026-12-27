@@ -1,0 +1,36 @@
+event: accept
+id: seldon:DN-006-A10-R1
+date: '2026-12-27'
+decided_by: cc:SEL-343
+operator_stated: false
+receipts:
+- docs/evidence/waits_in_the_record/answers.md
+- docs/design/DN-006_ADDENDUM_10_the_last_pass_record_names_what_waited.md
+reason: 'SEL-343 answers factory filings 8d5a7a97, daedf226 and 3131b993: a deferred task was named only in a rotated log, or nowhere; DN-006 ADDENDUM 09''s rule extended to c6'
+kind: decision
+status: accepted
+statement: 'The last-pass record (.seldon/dispatch_last_pass.json) lists every candidate that c6 alone holds in `deferred`: its task id and file, the reason, the tasks it waits on, the paths they share, and since, when that wait was first seen; `deferred_at` is when the plan was made. since is kept while the task waits for the same reason. A pass that ends before its plan is final leaves the last list with its own deferred_at, a dry run writes nothing, and a wait writes no event.'
+source:
+  path: docs/design/DN-006_ADDENDUM_10_the_last_pass_record_names_what_waited.md
+  lines:
+  - 26
+  - 29
+  sha256: a3fa11c07d6c38f747632eb8a621e83f8cb41fd77ef48f00e23b82b7a8d88858
+  text: |-
+    **DN-006-A10-R1. The last-pass record lists every candidate that c6 alone holds, in `deferred`: its task id and file, the
+    reason, the tasks it waits on, the paths they share, and `since`, when that wait was first seen. `deferred_at` is when
+    the plan was made. `since` is kept while the task waits for the same reason. A pass that ends before its plan is final
+    leaves the last list with its own `deferred_at`, and a dry run writes nothing. A wait writes no event.**
+scope:
+- seldon
+rationale:
+  path: docs/design/DN-006_ADDENDUM_10_the_last_pass_record_names_what_waited.md
+  anchor: Decision
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/core/portfolio.py
+- tests/test_a_waiting_task_is_named_in_the_last_pass_record.py
+written_by: seldon decision 0.1.0
+provisional_id: 44c81c1dc989119da43a659e493630ab32e0f7f498efdb10850bcc0883df174c
