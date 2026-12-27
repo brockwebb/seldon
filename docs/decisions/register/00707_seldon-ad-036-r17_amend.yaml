@@ -1,3 +1,4 @@
+seq: 707
 event: amend
 id: seldon:AD-036-R17
 date: '2026-12-27'
@@ -13,3 +14,5 @@ amendment:
   text: What a task answers is what its **Answers:** header names and what its answers_external record names. The merged finish, seldon cc complete, seldon cc return and the Stop gate read both. A task with neither owes nothing and its merge does nothing (AD-036 ADDENDUM 36, amendment 36.1).
 written_by: seldon decision 0.1.0
 provisional_id: 434eef9b2a88899b359f651b48ec4f178d22b6b30705dfe2bf80871f03e2038a
+prev_hash: bde7c92c7374a6b7bf964368b290c100e837608938eea51e088d5a45f983f535
+record_hash: 5135f81a3208020981da19940fec1244b7c97c1cf6954973f9b4e16ee465b56d
