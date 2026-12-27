@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-036-R16
+date: '2026-12-27'
+decided_by: cc:SEL-335
+operator_stated: false
+receipts:
+- docs/evidence/return_judged_before_stop/replay.md
+- docs/design/AD-036_ADDENDUM_35_a_return_is_judged_as_its_consumer_will_register_it_before_the_session_ends.md
+reason: 'SEL-335: squiddy SQ-267''s Touches header passed the Stop gate and was refused concurrency_undeclared by its consumer 46 seconds later; one finish of 115 since SEL-124 (factory DIAG-048)'
+amendment:
+  clause: 'amendment 25.1, what the Stop gate judges ("a ## For <consumer> section that write_return would accept")'
+  text: The Stop gate judges the return and not only the section. It renders the return as the finish would write it and asks the consumer's static registration checks about that text, with the consumer's own configuration. A return they refuse holds the session as a missing section does, and the refusal names the header, the reason code and the consumer's words. seldon cc return, its --dry-run and the merged finish use the same reading. The reading writes nothing in the consumer and takes no number there. When it cannot be made it is recorded unrunnable and never holds the session; the finish still judges the return.
+written_by: seldon decision 0.1.0
+provisional_id: cd2f6ca913814fe17b5557fe85f185ba4e75ae56fee9f6eb76287edfc8591c7c

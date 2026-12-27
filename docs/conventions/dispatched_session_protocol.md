@@ -110,11 +110,17 @@ huddle (QC-002 Part A, the first one recorded).
 - **The filing's header.** A filing may carry `**Reply wanted:** no`: its filer reads the answer from the record. The
   answer's return is then written closed, with no session (AD-036-R64). Absent, or `yes`, a return is a task.
 - **The RESULT's section.** The RESULT holds a `## For <repo>` section: optional header lines at its top
-  (`**Title:**`, `**Spend:**`, `**Network:**`, `**Parts:**`, or any candidacy header the consumer requires), then
-  what the consumer does with what landed, in steps. A section may not set `Status`, `Author`, `Returns` or
-  `Answers`: the writer sets those. The Stop gate refuses a session's end while its RESULT exists without this
-  section, or with one the return could not be written from (SEL-124, AD-036 ADDENDUM 25). Three header lines decide
-  whether the return starts a session, and when:
+  (below), then what the consumer does with what landed, in steps. The Stop gate refuses a session's end while its
+  RESULT exists without this section, or with one the return could not be filed from (AD-036 ADDENDA 25 and 35).
+  - **Headers it may set:** `Title`, `Spend`, `Network`, `Exclusive`, `Touches`, `Parts`, `Model`, `Framework layer
+    served (DN-005 §5 rule 1)` (written so, to replace the default line), `Found in`, `Dispatch`, and any other the
+    consumer requires. Each goes into the return as written. Before the session ends, the consumer's own registration
+    checks and settings judge the return, and a refusal names the header, the reason code and the consumer's words.
+    `Touches` is a list of paths and never a sentence; leave it out and the return names its own evidence directory.
+  - **Headers it may not set:** `Status`, `Author`, `Returns`, `Answers`. The writer sets those.
+  - `seldon cc return <task> --dry-run` gives the same judgment at any time and writes nothing.
+
+  Three header lines decide whether the return starts a session, and when:
   - `**Nothing to build:** <reason>`: the consumer has nothing to do. The return is closed at filing. Use it whenever
     that is so, whatever the filing says.
   - `**Edit needed:** <what changes>`: the consumer must change something. The return is a task even when the filing

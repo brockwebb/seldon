@@ -1,0 +1,23 @@
+# Before SEL-335 (seldon main at 39e24913), over the fixture of tests/test_an_answering_session_hears_what_its_consumer_would_refuse.py:
+# each header a section may set, given a value the consumer refuses. The gate and the dry run pass it; the finish is refused.
+
+Network: 'whatever it takes'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: network_undeclared: Network header 'whatever it takes' does not parse; expected `**Network:** none` (optionally f
+Model: 'no-such-model-9'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: model_not_in_lock: Model header 'no-such-model-9' does not parse; expected `**Model:** <role>` naming a role in m
+Parts: 'A 0.6, B 0.6.'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: parts_undeclared: Parts shares sum to 1.200, not 1. A task lists each Part's share of its estimate, e.g. `**Parts
+Found in: 'somewhere'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: found_in_unparsable: `**Found in:**` header: found_in 'somewhere' does not parse; expected `<repo>:<path>#<findin
+Framework layer served (DN-005 §5 rule 1): 'yes'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: framework_layer_names_no_layer: `**Framework layer served:**` 'yes' names no layer; expected `**Framework layer s
+Exclusive: 'perhaps'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: concurrency_undeclared: Exclusive header 'perhaps' is not yes or no; expected `**Exclusive:** yes` or `**Exclusiv
+Touches: 'nothing in `graphs/`; this is an answer, and it asks for no change.'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: concurrency_undeclared: Touches item: 'nothing in `graphs/`; this is an answer' is not a repository-relative path
+Dispatch: 'sometimes'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: dispatch_unparsable: Dispatch header 'sometimes' names no launcher; expected `**Dispatch:** dispatcher` (the defa
+Spend: 'est. 90M tokens. Basis: a guess.'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: above_band: Spend declares 90,000,000 tokens, above the standing band of 55,000,000 (controls.yaml#spend.daily_to
+Spend: 'a little'
+  Stop gate: pass; dry run exit 0; finish: return_unfiled: consumer refused the return cc_tasks/2026-12-27_SQ-042_t.md: spend_unreadable: Spend header 'a little' names neither `zero` nor a token count; expected `**Spend:** zero` (no 
