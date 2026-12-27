@@ -369,29 +369,88 @@ def parse_needs_seldon(value: str | None) -> dict:
     return {"refs": list(dict.fromkeys(items)), "error": None}
 
 
-def merged_commit_of(events: list, task_ref: str) -> str | None:
-    """The merge commit seldon's dispatcher recorded for the task `task_ref` (`SEL-212`): the newest `dispatch_finished`
-    whose outcome landed it on the branch and whose task file is `<date>_<ref>_...`. None when none is recorded (a task
-    not merged yet, or one merged by hand, whose commit the header then names instead)."""
-    pat = re.compile(rf"(^|/)\d{{4}}-\d{{2}}-\d{{2}}_{re.escape(task_ref)}_")
+def _task_file_re(task_ref: str):
+    return re.compile(rf"(^|/)\d{{4}}-\d{{2}}-\d{{2}}_{re.escape(task_ref)}_")
+
+
+def merge_event_of(events: list, task_ref: str) -> dict | None:
+    """The newest `dispatch_finished` whose outcome landed the task `task_ref` (`SEL-212`) on the branch, and whose task
+    file is `<date>_<ref>_...`. None when none is recorded (a task not merged yet, or one merged by hand, whose commit
+    the header then names instead)."""
+    pat = _task_file_re(task_ref)
     found = None
     for e in events:
         if e.get("event_type") != D.EVENT_FINISHED:
             continue
         p = e.get("payload") or {}
-        commit = (p.get("merge") or {}).get("commit")
-        if p.get("outcome") in _MERGED_OUTCOMES and commit and pat.search(str(p.get("source_file") or "")):
-            found = commit
+        if p.get("outcome") in _MERGED_OUTCOMES and (p.get("merge") or {}).get("commit") \
+                and pat.search(str(p.get("source_file") or "")):
+            found = e
     return found
 
 
-def release_holds_change(project_dir, rows: list, *, release: dict | None = None, seldon_events=None) -> list:
+def merged_commit_of(events: list, task_ref: str) -> str | None:
+    """The merge commit seldon's dispatcher recorded for the task `task_ref` (`merge_event_of`), or None."""
+    e = merge_event_of(events, task_ref)
+    return e["payload"]["merge"]["commit"] if e else None
+
+
+def _open_task_state(events: list, task_ref: str) -> str | None:
+    """The state of the task `task_ref` in seldon's record while it is open, else None (closed, or no such task)."""
+    from seldon.core import kept_events as KE
+    pat = _task_file_re(task_ref)
+    return next((n["state"] for n in KE.log_state(events).values()
+                 if n["type"] == "ResearchTask" and n["state"] in KE.OPEN_TASK_STATES
+                 and pat.search(str(n["props"].get("source_file") or ""))), None)
+
+
+def _release_waits(project_dir, rel: dict, c20: dict, events, own_events) -> list | None:
+    """SEL-334 (AD-037-R37 as amended): what each ref the release lacks still waits for, or None when the end of one has
+    passed: then no later pass clears the hold by itself, and `_stuck_refusals` counts it. A reading that fails is None
+    too, and said in `c20["wait_unread"]`."""
+    from seldon import release as REL
+    from seldon.commands import release as RC
+    from seldon.core.events import read_events
+    if not c20["missing"]:
+        return None                                              # the header does not parse
+    waits = []
+    try:
+        source = Path(rel["source"])
+        events = read_events(source) if events is None else events
+        for m in c20["missing"]:
+            is_task = bool(_TASK_REF_RE.match(m["ref"]))
+            if m["commit"] is None:
+                state = _open_task_state(events, m["ref"])
+                ahead = f"{m['ref']} to merge ({state})" if state else None
+            elif m.get("unknown"):
+                ahead = None
+            else:
+                merge = merge_event_of(events, m["ref"]) if is_task else None
+                ahead = RC.release_ahead(
+                    project_dir, m["commit"], merged_at=merge["timestamp"] if merge else None, running_sha=rel["sha"],
+                    home_dir=REL.home(), seldon_checkout=source, branch=D.load_dispatch_config(source)["branch"],
+                    seldon_events=events,
+                    own_events=lambda: read_events(Path(project_dir)) if own_events is None else own_events)
+                ahead = f"{ahead} ({m['ref']})" if ahead and is_task else ahead
+            if ahead is None:
+                return None
+            waits.append(ahead)
+    except Exception as exc:                                    # noqa: BLE001  (recorded on the row, and counted)
+        c20["wait_unread"] = f"{type(exc).__name__}: {exc}"
+        return None
+    return waits
+
+
+def release_holds_change(project_dir, rows: list, *, release: dict | None = None, seldon_events=None,
+                         own_events=None) -> list:
     """Set c20 (not ok) on every candidate row whose `**Needs seldon:**` names a change the session's release lacks, or
     a header that does not parse or a ref that resolves to no commit; return the held task ids (AD-037-R37).
 
     Adds a criterion and never removes one (SEL-213's `apply` shape). A row without the header is untouched, and
     nothing is read for a pass none of whose rows has one. `release` is `REL.launch_release`'s reading and
-    `seldon_events` seldon's own store, both read once and only when needed; tests pass them."""
+    `seldon_events` seldon's own store, both read once and only when needed; tests pass them, and `own_events`, this
+    project's store. SEL-334: `c20["waits_for"]` is what the hold still waits for (`_release_waits`), None when its end
+    has passed."""
     from seldon import release as REL
     held, rel, events = [], release, seldon_events
     for row in rows:
@@ -433,7 +492,10 @@ def release_holds_change(project_dir, rows: list, *, release: dict | None = None
                        f"started on a release that holds it launches it (AD-037-R26: a pass never changes release)"
                        f"{_current_hint(rel, commit)}")
             except REL.ReleaseError as exc:
-                why = f"{ref} resolves to no commit in seldon's checkout {rel['source']}: {exc}"
+                c20["missing"].append({"ref": ref, "commit": commit, "unknown": True,
+                                       "why": f"{ref} resolves to no commit in seldon's checkout {rel['source']}: "
+                                              f"{exc}"})
+                continue
             c20["missing"].append({"ref": ref, "commit": commit, "why": why})
         if c20["missing"]:
             c20["ok"] = False
@@ -442,6 +504,7 @@ def release_holds_change(project_dir, rows: list, *, release: dict | None = None
             continue
         if "message" not in c20:
             c20["message"] = "; ".join(f"{m['ref']}: {m['why']}" for m in c20["missing"])
+        c20["waits_for"] = _release_waits(project_dir, rel, c20, events, own_events)
         row.setdefault("criteria", {})[CRITERION_RELEASE] = c20
         row["eligible"] = False
         row["failed"] = [*(f for f in row.get("failed") or [] if f != CRITERION_RELEASE), CRITERION_RELEASE]
@@ -3324,6 +3387,14 @@ def _refusal_lines(rows: list, tree: dict) -> list:
                 for p in r.get("predecessors_unfinished") or []:
                     code = f" {p['code']}" if p.get("code") else ""
                     out.append(f"      waits on {(p.get('id') or '?')[:8]}{code} ({p.get('state')})")
+            if reason == "release_lacks_change":
+                # SEL-334 (AD-037-R37 as amended): what the hold waits for, or, when that has passed, c20's message.
+                c20 = r["criteria"][CRITERION_RELEASE]
+                out.extend(f"      waits for {w}" for w in c20.get("waits_for") or [])
+                if not c20.get("waits_for"):
+                    out.append(f"      {c20.get('message', '')}")
+                if c20.get("wait_unread"):
+                    out.append(f"      whether it still waits could not be read: {c20['wait_unread']}")
             if reason == "concurrency_undeclared":
                 out.append(f"      {r['criteria']['c10'].get('message', '')}")
             if reason == "worktree_unavailable":
@@ -3376,12 +3447,14 @@ def _refusal_lines(rows: list, tree: dict) -> list:
 
 
 def _held_behind_predecessor_lines(rows: list, tree: dict) -> list:
-    """`_refusal_lines` for the candidates refused `predecessor_unfinished` only, each with what it waits on.
+    """`_refusal_lines` for the candidates that only wait: refused `predecessor_unfinished`, or held for a seldon release
+    that is still on its way (SEL-334), each with what it waits on.
 
     SEL-258 (factory filing 6321c318, DIAG-028): a pass that launched nothing because every eligible task's premise
     waited printed only the `premise_waiting` lines, so factory FAC-433 and FAC-434, held behind a dated wait, went
     unnamed in the log for seven hours while the pass record listed them."""
-    held = [r for r in rows if r.get("candidate") and D.first_refusal_reason(r) == "predecessor_unfinished"]
+    held = [r for r in rows if r.get("candidate")
+            and (D.first_refusal_reason(r) == "predecessor_unfinished" or _waits_for_release(r))]
     return _refusal_lines(held, tree)
 
 
@@ -3552,11 +3625,17 @@ def _stuck(project_dir, session_id, cfg, rows, tree, claim, dry_run) -> list:
             # SEL-140 (filing b33fcbdd item 3): what c4 held, so the alarm says by how much without a second read.
             payload.update(declared_tokens=c4.get("declared_tokens"), standing_band=c4.get("standing_band"),
                            band_ref=c4.get("band_ref"))
+        c20 = (row.get("criteria") or {}).get(CRITERION_RELEASE) or {}
+        if entry["criterion"] == "release_lacks_change":
+            # SEL-334: what c20 read. No other record keeps it once the next pass has run.
+            payload.update(needs=c20.get("needs"), release=c20.get("release"), message=c20.get("message"))
         _emit(project_dir, session_id, D.EVENT_STUCK, payload)
         if entry["criterion"] == "wrong_branch":
             evidence = f"branch: {tree.get('branch') or '(none)'}, configured {cfg['branch']}"
         elif entry["criterion"] == "above_band" and c4.get("declared_tokens") is not None:
             evidence = D.above_band_message(c4["declared_tokens"], c4["standing_band"], c4["band_ref"])
+        elif entry["criterion"] == "release_lacks_change":
+            evidence = c20.get("message") or "c20 gave no message"
         elif entry["criterion"] == D.SOURCE_FILE_MISSING:
             evidence = (f"{row.get('source_file')} is not on {cfg['branch']}; when a kept branch holds it, `seldon "
                         f"dispatch reconcile-kept <the kept task>` brings it, else commit it or withdraw the task")
@@ -3795,6 +3874,12 @@ def _live_trees_of(project_dir, cfg):
     return read
 
 
+def _waits_for_release(row: dict) -> bool:
+    """SEL-334: held for a seldon release only, and the event that ends the hold is still ahead."""
+    return (D.first_refusal_reason(row) == "release_lacks_change"
+            and bool(row["criteria"][CRITERION_RELEASE].get("waits_for")))
+
+
 def _stuck_refusals(rows: list, live_trees=tuple) -> dict:
     """`{task_id: {"criterion", "row"}}` for every refused candidate: what a pass counts, and
     what `status` reads to say which candidates the next pass would alarm on.
@@ -3817,7 +3902,9 @@ def _stuck_refusals(rows: list, live_trees=tuple) -> dict:
         # own record once per change; a streak per held task would be the per-pass line again.
         # SEL-241 (DN-006 ADDENDUM 09): nor is a task waiting on its predecessor; the predecessor's own state is the
         # signal, and the refusal line names it.
-        if reason and reason not in ("recurring_class_hold", "predecessor_unfinished"):
+        # SEL-334 (AD-037-R37 as amended): nor is a task held for a seldon release that is still on its way. Once the
+        # event that ends that wait has passed, the hold counts as any other.
+        if reason and reason not in ("recurring_class_hold", "predecessor_unfinished") and not _waits_for_release(row):
             refusals[row["task_id"]] = {"criterion": reason, "row": row}
     return refusals
 

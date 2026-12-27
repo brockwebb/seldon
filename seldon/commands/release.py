@@ -364,6 +364,58 @@ def trial_due(project_dir, *, home_dir, seldon_checkout, now: datetime, tried) -
     return {"slot": at, "name": name, "candidate": cand, "pinned": pinned}
 
 
+def _when(stamp: str) -> datetime:
+    return datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+
+
+def _arrived(checkout, commit: str, merged_at: str | None, events: list) -> tuple:
+    """`(when, shas)`: when `current` came to be a release that brings `commit`, and every release it has named since,
+    newest first; `(None, [])` while it has not. Read from seldon's promotions and by-hand rollbacks of `current`.
+
+    A promotion after the merge was recorded is that merge's release, whatever the containment test says of it: seldon
+    promotes its branch's newest package commit, and a merge and a promotion never overlap (both hold seldon's pass
+    lease). Reading it this way lets a fault in that test still ring (squiddy SQ-285, 2026-12-26). An earlier release
+    counts when it holds `commit` (`REL.holds`), and so does any for a `commit` with no recorded merge."""
+    since, shas = None, []
+    for e in reversed(events):
+        p = e.get("payload") or {}
+        if e.get("event_type") not in (REL.EVENT_RELEASE_PROMOTED, REL.EVENT_RELEASE_ROLLED_BACK) \
+                or p.get("repository") is not None or not p.get("to"):
+            continue
+        at = _when(e["timestamp"])
+        if not (merged_at and at > _when(merged_at)) and not REL.holds(checkout, commit, p["to"]):
+            break
+        since = at
+        shas.append(p["to"])
+    return since, shas
+
+
+def release_ahead(project_dir, commit: str, *, merged_at: str | None, running_sha: str, home_dir, seldon_checkout,
+                  branch: str, seldon_events: list, own_events) -> str | None:
+    """SEL-334 (AD-037-R37 as amended): what a repository whose pass runs release `running_sha`, which lacks `commit`,
+    still waits for, in words; None when the event that would have brought it has passed, so the hold is not a wait.
+
+    No link: seldon's next promotion. A link: that, and then this repository's trial (AD-037-R34) of a slot that began
+    after it. `merged_at` is when seldon recorded the merge, None for a commit the header names itself. `own_events()`
+    reads this repository's store, called only for a pinned one. Whatever cannot be read raises, and the caller counts
+    the hold: not knowing is not waiting."""
+    if not REL.holds(seldon_checkout, commit, branch, live=True):
+        return None                                  # not on the branch releases come from: none will ever hold it
+    since, shas = _arrived(seldon_checkout, commit, merged_at, seldon_events)
+    if since is None:
+        return f"seldon's next release: `current` does not hold {commit[:12]} yet"
+    project_dir = Path(project_dir).resolve()
+    if REL.readable_consumer_release(home_dir, project_dir) is None or running_sha in shas:
+        return None
+    if any(e.get("event_type") == REL.EVENT_RELEASE_TRIAL and _when(e["payload"]["slot"]) > since for e in own_events()):
+        return None
+    rollout_times(seldon_checkout)                   # raises when no trial can come at all
+    if rolled_back(seldon_checkout, shas[0], _registered_name(seldon_checkout, project_dir)):
+        return None                                  # `trial_due` runs no trial of a release a person took off
+    return (f"this repository's release trial (AD-037-R34): `current` has held {commit[:12]} since "
+            f"{since.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+
+
 def trial_if_due(project_dir, cfg: dict, *, home_dir, seldon_checkout, now: datetime, record, tried, notify,
                  smoke_fn=smoke, gate_fn=None, extra: dict | None = None) -> dict | None:
     """SEL-161 (AD-037-R34), a consumer's pass's step: at the first pass at or after a stated time, a pinned consumer

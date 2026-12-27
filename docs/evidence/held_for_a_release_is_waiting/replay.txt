@@ -1,0 +1,31 @@
+## Containment: the test of 2026-12-26 (plain ancestry)
+squiddy SQ-285: rang at 13:54:09 on the day
+  from 13:43:07 on 3b5d83f6: counted
+  from 13:53:46 on 3b5d83f6: counted  ** RINGS, pass 3 of its streak **
+  from 13:59:18 on 3b5d83f6: counted
+  from 14:07:08 on 351619e7: c20 ok: it launches
+  from 14:36:27 on f4881116: c20 ok: it launches
+factory FAC-678: rang at 18:22:43 on the day
+  from 18:08:34 on 13a4c86b: waits for seldon's next release: `current` does not hold 38c9188d21dc yet (SEL-320)
+  from 18:15:29 on 13a4c86b: waits for this repository's release trial (AD-037-R34): `current` has held 38c9188d21dc since 2026-12-26T18:10:00Z (SEL-320)
+  from 19:54:09 on 612fc1ef: c20 ok: it launches
+squiddy SQ-288: rang at 20:25:43 on the day
+  from 20:11:55 on 50712b2f: waits for SEL-325 to merge (in_progress)
+  from 21:05:43 on 22c3e6e3: counted
+  from 21:19:24 on 22c3e6e3: counted  ** RINGS, pass 3 of its streak **
+  from 21:24:56 on 22c3e6e3: counted
+  from 22:04:27 on 1e7affd2: c20 ok: it launches
+
+## Containment: SEL-333's test
+squiddy SQ-285: rang at 13:54:09 on the day
+  from 13:43:07 on 3b5d83f6: c20 ok: it launches
+  from 14:07:08 on 351619e7: c20 ok: it launches
+  from 14:36:27 on f4881116: c20 ok: it launches
+factory FAC-678: rang at 18:22:43 on the day
+  from 18:08:34 on 13a4c86b: waits for seldon's next release: `current` does not hold 38c9188d21dc yet (SEL-320)
+  from 18:15:29 on 13a4c86b: waits for this repository's release trial (AD-037-R34): `current` has held 38c9188d21dc since 2026-12-26T18:10:00Z (SEL-320)
+  from 19:54:09 on 612fc1ef: c20 ok: it launches
+squiddy SQ-288: rang at 20:25:43 on the day
+  from 20:11:55 on 50712b2f: waits for SEL-325 to merge (in_progress)
+  from 21:05:43 on 22c3e6e3: c20 ok: it launches
+  from 22:04:27 on 1e7affd2: c20 ok: it launches

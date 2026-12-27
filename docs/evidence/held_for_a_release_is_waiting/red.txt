@@ -1,0 +1,179 @@
+..F.F.FFFF.F.FFF....F....                                                [100%]
+=================================== FAILURES ===================================
+________________ test_a_reading_that_fails_is_counted_and_said _________________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434c590>
+
+    def test_a_reading_that_fails_is_counted_and_said(world):
+        """Not knowing is not waiting: with seldon's configuration unreadable the hold counts, as before."""
+        (world.src / "seldon.yaml").unlink()
+        row = world.row(world.change)
+        assert not _waits(row)
+>       assert "seldon.yaml" in row["criteria"]["c20"]["wait_unread"]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'wait_unread'
+
+tests/test_a_task_held_for_a_release_is_waiting.py:217: KeyError
+_________________ test_a_pinned_repository_waits_for_its_trial _________________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434eff0>
+
+    def test_a_pinned_repository_waits_for_its_trial(world):
+        """factory FAC-678 at 18:22: `current` held the change since 18:10, and the trial that would bring it had not run."""
+        world.pin()
+        world.merge()
+        world.promote(world.change)
+        row = world.row()
+>       assert _waits(row)
+E       AssertionError: assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'SEL-212: the release this pass... (AD-037-R26: a pass never changes release)'}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:124: AssertionError
+___________ test_a_pass_that_launches_nothing_names_the_waiting_task ___________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434d040>
+
+    def test_a_pass_that_launches_nothing_names_the_waiting_task(world):
+        """Its line is the only sign of the hold now, as for a task held behind its predecessor (SEL-258)."""
+        world.events += _registered("in_progress")
+        lines = S._held_behind_predecessor_lines([world.row()], {})
+>       assert lines[0].startswith("  SQ-285 release_lacks_change: c20")
+               ^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_a_task_held_for_a_release_is_waiting.py:262: IndexError
+_ test_a_trial_of_a_slot_that_began_before_the_release_was_current_does_not_end_the_wait _
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434f260>
+
+    def test_a_trial_of_a_slot_that_began_before_the_release_was_current_does_not_end_the_wait(world):
+        world.pin()
+        world.merge()
+        world.promote(world.change)
+        world.trial("2026-12-26T12:00:00Z")
+>       assert _waits(world.row())
+E       AssertionError: assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'SEL-212: the release this pass... (AD-037-R26: a pass never changes release)'}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+E        +    where {'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'SEL-212: the release this pass... (AD-037-R26: a pass never changes release)'}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...} = row()
+E        +      where row = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434f260>.row
+
+tests/test_a_task_held_for_a_release_is_waiting.py:133: AssertionError
+_________ test_a_named_commit_on_seldons_branch_waits_for_its_release __________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434fe60>
+
+    def test_a_named_commit_on_seldons_branch_waits_for_its_release(world):
+>       assert _waits(world.row(world.change[:12]))
+E       AssertionError: assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'ea7e34ecca3f: the release this...037-R26: a pass never changes release)'}], 'needs': ['ea7e34ecca3f'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+E        +    where {'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'ea7e34ecca3f: the release this...037-R26: a pass never changes release)'}], 'needs': ['ea7e34ecca3f'], ...}}, 'eligible': False, 'failed': ['c20'], ...} = row('ea7e34ecca3f')
+E        +      where row = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434fe60>.row
+
+tests/test_a_task_held_for_a_release_is_waiting.py:137: AssertionError
+_ test_the_streak_starts_where_the_end_passes_and_the_alarm_says_what_it_waits_for _
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434fbf0>
+passes = (<function passes.<locals>.run at 0x700434a700>, [('dispatch_stuck', {'branch': 'main', 'configured_branch': 'main', '...LDON_NOTIFY_LOG_PATH': '', 'SELDON_NOTIFY_MESSAGE': 'stuck: release_lacks_change for 3 pass(es); dirty: (none)', ...}])
+capsys = <_pytest.capture.CaptureFixture object at 0x700434f6b0>
+
+    def test_the_streak_starts_where_the_end_passes_and_the_alarm_says_what_it_waits_for(world, passes, capsys):
+        run, emitted, notified = passes
+        world.pin()
+        world.merge()
+        world.promote(world.change)
+        for _ in range(6):
+>           assert run() == []
+E           AssertionError: assert ['SQ-285'] == []
+E             
+E             Left contains one more item: 'SQ-285'
+E             Use -v to get more diff
+
+tests/test_a_task_held_for_a_release_is_waiting.py:243: AssertionError
+----------------------------- Captured stderr call -----------------------------
+STUCK: SQ-285 refused as release_lacks_change for 3 consecutive passes since 2026-12-27T14:28:19.251840Z; dirty: (none)
+______ test_the_needed_task_is_merged_and_its_release_is_not_current_yet _______
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700434fd70>
+
+    def test_the_needed_task_is_merged_and_its_release_is_not_current_yet(world):
+        world.promote(world.base, "2026-12-26T12:55:50.000000Z")
+        world.merge()
+        row = world.row()
+>       assert _waits(row)
+E       AssertionError: assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': 'SEL-212: the release this pass... (AD-037-R26: a pass never changes release)'}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:113: AssertionError
+____________ test_the_needed_task_is_open_and_not_merged[proposed] _____________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700465a540>
+state = 'proposed'
+
+    @pytest.mark.parametrize("state", ["proposed", "accepted", "in_progress", "blocked"])
+    def test_the_needed_task_is_open_and_not_merged(world, state):
+        """squiddy SQ-288 at 20:25: SEL-325's session was still running."""
+        world.events += _registered(state)
+        row = world.row()
+>       assert _waits(row)
+E       assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': "SEL-212: seldon's record holds... hand, and the header then names its commit"}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:105: AssertionError
+___________ test_the_needed_task_is_open_and_not_merged[in_progress] ___________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700465af00>
+state = 'in_progress'
+
+    @pytest.mark.parametrize("state", ["proposed", "accepted", "in_progress", "blocked"])
+    def test_the_needed_task_is_open_and_not_merged(world, state):
+        """squiddy SQ-288 at 20:25: SEL-325's session was still running."""
+        world.events += _registered(state)
+        row = world.row()
+>       assert _waits(row)
+E       assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': "SEL-212: seldon's record holds... hand, and the header then names its commit"}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:105: AssertionError
+_____________ test_the_needed_task_is_open_and_not_merged[blocked] _____________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700465b920>
+state = 'blocked'
+
+    @pytest.mark.parametrize("state", ["proposed", "accepted", "in_progress", "blocked"])
+    def test_the_needed_task_is_open_and_not_merged(world, state):
+        """squiddy SQ-288 at 20:25: SEL-325's session was still running."""
+        world.events += _registered(state)
+        row = world.row()
+>       assert _waits(row)
+E       assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': "SEL-212: seldon's record holds... hand, and the header then names its commit"}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:105: AssertionError
+____________ test_the_needed_task_is_open_and_not_merged[accepted] _____________
+
+world = <tests.test_a_task_held_for_a_release_is_waiting.World object at 0x700465a240>
+state = 'accepted'
+
+    @pytest.mark.parametrize("state", ["proposed", "accepted", "in_progress", "blocked"])
+    def test_the_needed_task_is_open_and_not_merged(world, state):
+        """squiddy SQ-288 at 20:25: SEL-325's session was still running."""
+        world.events += _registered(state)
+        row = world.row()
+>       assert _waits(row)
+E       assert False
+E        +  where False = _waits({'candidate': True, 'criteria': {'c1': {'ok': True}, 'c20': {'live': False, 'message': "SEL-212: seldon's record holds... hand, and the header then names its commit"}], 'needs': ['SEL-212'], ...}}, 'eligible': False, 'failed': ['c20'], ...})
+
+tests/test_a_task_held_for_a_release_is_waiting.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_a_reading_that_fails_is_counted_and_said
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_a_pinned_repository_waits_for_its_trial
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_a_pass_that_launches_nothing_names_the_waiting_task
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_a_trial_of_a_slot_that_began_before_the_release_was_current_does_not_end_the_wait
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_a_named_commit_on_seldons_branch_waits_for_its_release
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_streak_starts_where_the_end_passes_and_the_alarm_says_what_it_waits_for
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_needed_task_is_merged_and_its_release_is_not_current_yet
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_needed_task_is_open_and_not_merged[proposed]
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_needed_task_is_open_and_not_merged[in_progress]
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_needed_task_is_open_and_not_merged[blocked]
+FAILED tests/test_a_task_held_for_a_release_is_waiting.py::test_the_needed_task_is_open_and_not_merged[accepted]
+11 failed, 14 passed in 16.93s
