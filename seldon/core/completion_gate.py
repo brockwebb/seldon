@@ -360,8 +360,12 @@ def blocked_after(events: list, artifact_id: str, finish: dict) -> bool:
 
 def _record_refusal(events: list, evidence: dict, kind: str, ref: str) -> str | None:
     """Why the record a merge's evidence names does not bear it out, or None. The finish carries a summary; the record
-    in the store is what ran. A pass ledger's line is in the project's repository, not in the store, and is not read."""
+    in the store is what ran. A pass ledger's line is in the project's repository, not in the store, and is not read.
+
+    A `gate_recorded` event (SEL-331) passed when its newest line for the commit the evidence names did: the merge
+    round decides on that line (`gate_record_rule.coverage_decision`), whatever the command's exit was."""
     from seldon.core import gate_plan as GP
+    from seldon.core import gate_record as GR
 
     if kind == "gate_run":
         q = next((e.get("payload") or {} for e in GP.runs(events) if e.get("event_id") == ref), None)
@@ -379,6 +383,16 @@ def _record_refusal(events: list, evidence: dict, kind: str, ref: str) -> str | 
         q = next((e["payload"] for e in events if _dict(e.get("payload")).get("regate_id") == ref), None)
         if q is None or q.get("outcome") != "pass":
             return f"its regate `{ref}` is " + ("not in the store" if q is None else f"{q.get('outcome')!r}")
+    elif kind == GR.EVENT_RECORDED:
+        q = next((_dict(e.get("payload")) for e in events
+                  if e.get("event_id") == ref and e.get("event_type") == GR.EVENT_RECORDED), None)
+        if q is None:
+            return f"its {kind} `{ref}` is not in the store"
+        commit = _coverage(evidence).get("recorded")
+        line = next((x for x in reversed(q.get("lines") or []) if x[0] == commit), None)
+        if line is None or line[1] is not True:
+            return (f"its {kind} `{ref}` holds " + ("no line" if line is None else "a failing line")
+                    + f" for the commit it names ({str(commit)[:12]})")
     return None
 
 

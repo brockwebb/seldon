@@ -3851,10 +3851,13 @@ def unfiled_block_reason(refusal: str) -> str:
     """SEL-083 (REVIEW-006 F-07): the block reason of a merged task whose return is not filed, written as every other
     dispatcher block reason is: the writer's `D.BLOCK_REASON_PREFIX`, then the outcome (`return_unfiled`), then its
     detail, so `D.held_remedy` reads the outcome first. Before, this site wrote `dispatcher: merged, ...` by hand and
-    the ring told the operator to redrive merged work."""
+    the ring told the operator to redrive merged work.
+
+    SEL-331 (REVIEW-023 F-01): the text returned is the text stored. Every write of a block's reason strips it
+    (`artifacts.set_block_reason`), and a cut ending in a space made `complete_returned` see a change on every pass."""
     from seldon.core import returns as RT
     detail = refusal.removeprefix(f"{RT.RETURN_UNFILED}: ")
-    return f"{D.BLOCK_REASON_PREFIX}{RT.RETURN_UNFILED} (merged): {detail[:400]}"
+    return f"{D.BLOCK_REASON_PREFIX}{RT.RETURN_UNFILED} (merged): {detail[:400]}".strip()
 
 
 def _finish_merged_unreturned(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
@@ -3894,7 +3897,8 @@ def complete_returned(project_dir, config, driver, database, domain_config, sess
 
     Only the dispatcher's own block is read: its reason is the one `_finish_merged_unreturned` writes, the dispatcher
     made the newest move into `blocked`, and that move is the finish's. When the act is refused, the reason becomes the
-    present refusal, written only when it differs. A consumer that cannot be read says nothing new, so nothing is written.
+    present refusal, written only when it differs. A consumer that cannot be read, its graph down or its checkout not
+    there (SEL-331), says nothing new, so nothing is written.
 
     Returns `{task_id, completed, refusal | error}` for each task read. Called with the pass lease held."""
     from seldon.core import recall as RC
@@ -3920,7 +3924,7 @@ def complete_returned(project_dir, config, driver, database, domain_config, sess
         task_path = Path(project_dir) / finish["source_file"]
         refusal = None
         try:
-            owed = RT.completion_refusal(project_dir, config, task_path, task_id)
+            owed = RT.completion_refusal(project_dir, config, task_path, task_id, raise_unreadable=True)
             if owed:
                 refusal = unfiled_block_reason(owed)
             else:

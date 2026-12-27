@@ -523,6 +523,22 @@ def _store_ignored(project_dir: Path, rel: str) -> bool:
             and _git(project_dir, "check-ignore", "-q", "--", rel).returncode == 0)
 
 
+def _back_ignored(project_dir: Path, rel: str) -> bool:
+    """SEL-331 (REVIEW-023 F-05): does `--back` put the store on disk only? When git ignores its path and it was not
+    tracked before the cut-over. HEAD cannot say what it was, because the cut-over took the file out of it, so the
+    cut-over's own commit is read: a store it removed is in its parent. With no such commit (a project that began in the
+    common directory) the ignore rule decides alone."""
+    from seldon.core.events import CUT_OVER_SUBJECT
+
+    if not _store_ignored(project_dir, rel):
+        return False
+    done = _git(project_dir, "log", "-1", "--format=%H", "--fixed-strings", f"--grep={CUT_OVER_SUBJECT}", "HEAD")
+    if done.returncode != 0:
+        raise CutOverRefused(f"cannot tell whether {rel} was tracked before the cut-over: git log failed: {_err(done)}")
+    cut = _out(done)
+    return not cut or _git(project_dir, "cat-file", "-e", f"{cut}^:{rel}").returncode != 0
+
+
 def cut_over_plan(project_dir: Path, back: bool = False) -> list:
     """The steps `cut_over` makes, in order, as lines for `--dry-run`."""
     from seldon.core import events as EV
@@ -530,7 +546,7 @@ def cut_over_plan(project_dir: Path, back: bool = False) -> list:
     rel, remote = EV.store_relpath(_yaml(project_dir)), remote_of(project_dir)
     common = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
     first = "take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch"
-    ignored = _store_ignored(project_dir, rel)
+    ignored = _back_ignored(project_dir, rel) if back else _store_ignored(project_dir, rel)
     if back and ignored:
         return [first,
                 f"seal {common} to {REF} (append-only proof against the ref's blob)",
@@ -680,21 +696,22 @@ def _back(project_dir: Path, cfg: dict) -> dict:
         data = blob_bytes(project_dir, ref_commit)
         if store.read_bytes() != data:
             raise CutOverRefused(f"{store} differs from {REF}'s blob after the seal; nothing was moved")
+        # SEL-323: a store git ignored is put back as it was, on disk and in no commit. Read before anything is written.
+        ignored = _back_ignored(project_dir, rel)
         tracked.write_bytes(data)
         cfg_file = project_dir / "seldon.yaml"
         cfg_file.write_text(_set_placement(cfg_file.read_text(encoding="utf-8"), EV.PLACEMENT_WORKING_TREE),
                             encoding="utf-8")
         if EV.placement(project_dir) != EV.PLACEMENT_WORKING_TREE:
             raise CutOverRefused("seldon.yaml did not read back as placement working_tree after the edit")
-        # SEL-323: a store git ignores is put back as it was, on disk and in no commit; `git add` would refuse it.
-        ignored = _store_ignored(project_dir, rel)
         paths = ["seldon.yaml"]
         if not ignored:
             attrs = project_dir / ".gitattributes"
             attrs.write_text(_attributes(attrs.read_text(encoding="utf-8") if attrs.is_file() else "", rel,
                                          union=True), encoding="utf-8")
             paths += [".gitattributes", rel]
-        _git(project_dir, "add", "--", *paths)
+        # -f: a store tracked before the cut-over is tracked again although an ignore rule matches it (SEL-331).
+        _git(project_dir, "add", "-f", "--", *paths)
     lines = data.count(b"\n")
     message = (f"chore: the event store returns to the working tree (AD-040 section 8, SEL-103)\n\n"
                f"{rel} is {REF}'s blob at {ref_commit}: {lines} line(s), {len(data)} byte(s). "

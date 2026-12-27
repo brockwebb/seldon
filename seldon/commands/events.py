@@ -468,7 +468,9 @@ def events_seal(project_dir_opt, push):
 @click.option("--project-dir", "project_dir_opt", default=None,
               help="Project root (default: the current directory).")
 @click.option("--back", is_flag=True, default=False,
-              help="Reverse it (AD-040 section 8): commit the ref's blob as the tracked store again.")
+              help="Reverse it (AD-040 section 8): the ref's blob is the store in the working tree again, as it was "
+                   "before the cut-over. A store that was tracked is committed, also where an ignore rule matches it; "
+                   "one that git ignored is put on disk and in no commit.")
 @click.option("--dry-run", is_flag=True, default=False, help="Print the steps and change nothing.")
 def events_cut_over(project_dir_opt, back, dry_run):
     """Move the event store to git's common directory and its ref (SEL-103, AD-040-R5), or back with `--back`.
@@ -480,15 +482,20 @@ def events_cut_over(project_dir_opt, back, dry_run):
     Refuses, naming why, on a held lease, a session in flight, a dirty tree, another branch, or a store that is not an
     append to the existing ref. An ignored store is in no commit until this pushes the ref with every line of it;
     `--dry-run` says which case it is.
-    `--back` commits the ref's blob as `seldon_events.jsonl`, restores the union line and sets the placement to
-    `working_tree`; the ref is kept.
+    `--back` writes the ref's blob as `seldon_events.jsonl` and commits the placement `working_tree`; the ref is kept.
+    A store that was tracked before the cut-over is in that commit with its union line restored, also where an ignore
+    rule matches it. One that git ignored is put back on disk and in no commit.
     """
     from seldon.core import event_ref as ER
 
     project_dir = Path(project_dir_opt) if project_dir_opt else Path.cwd()
     if dry_run:
+        try:
+            steps = ER.cut_over_plan(project_dir, back=back)
+        except ER.CutOverRefused as exc:
+            raise click.ClickException(f"cut-over refused: {exc}")
         click.echo(f"dry run: `seldon events cut-over{' --back' if back else ''}` would, in {project_dir}:")
-        for i, step in enumerate(ER.cut_over_plan(project_dir, back=back), 1):
+        for i, step in enumerate(steps, 1):
             click.echo(f"  {i}. {step}")
         return
     try:

@@ -15,9 +15,9 @@ findings:
   - L2-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-331_a_held_tasks_reason_is_written_once_and_its_evidence_is_looked_up_and_a_store_comes_back_as_it_was
-  test: docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f01_a_refusal_ruled_short_is_written_once
+  test: tests/test_sel331_a_held_tasks_reason_and_evidence.py::test_f01_a_refusal_ruled_short_is_written_once
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -43,9 +43,9 @@ findings:
   - L2-2
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-331_a_held_tasks_reason_is_written_once_and_its_evidence_is_looked_up_and_a_store_comes_back_as_it_was
-  test: docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f03_a_consumer_whose_checkout_is_gone_changes_nothing
+  test: tests/test_sel331_a_held_tasks_reason_and_evidence.py::test_f03_a_consumer_whose_checkout_is_gone_changes_nothing
 - id: F-04
   severity: minor
   verdict: CONFIRMED
@@ -56,9 +56,9 @@ findings:
   sources:
   - L1-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-331_a_held_tasks_reason_is_written_once_and_its_evidence_is_looked_up_and_a_store_comes_back_as_it_was
-  test: docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f04_a_gate_recorded_event_the_store_lacks_is_not_evidence
+  test: tests/test_sel331_a_held_tasks_reason_and_evidence.py::test_f04_a_gate_recorded_event_the_store_lacks_is_not_evidence
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -69,9 +69,9 @@ findings:
   sources:
   - L2-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-27_SEL-331_a_held_tasks_reason_is_written_once_and_its_evidence_is_looked_up_and_a_store_comes_back_as_it_was
-  test: docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f05_a_tracked_store_that_an_ignore_rule_also_matches_comes_back_tracked
+  test: tests/test_sel331_a_held_tasks_reason_and_evidence.py::test_f05_a_tracked_store_that_an_ignore_rule_also_matches_comes_back_tracked
 - id: F-06
   severity: minor
   verdict: CONFIRMED

@@ -60,6 +60,11 @@ _PROJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
+class ProjectUnreadable(ValueError):
+    """The other project cannot be opened from here: its checkout is not there, or its seldon.yaml names no database.
+    A ValueError, as it always was; told apart because it says nothing about the ref that was asked of it (SEL-331)."""
+
+
 @dataclass(frozen=True)
 class Target:
     """A typed or stored cross-project target, before resolution."""
@@ -139,7 +144,7 @@ def project_root(name: str, project_dir: Path, config: Optional[dict]) -> Path:
     side-by-side convention (``<anchor>/../<name>``). Relative paths resolve against the primary checkout.
 
     Raises:
-        ValueError: The resolved directory holds no seldon.yaml. The message names every place it looked.
+        ProjectUnreadable: The resolved directory holds no seldon.yaml. The message names every place it looked.
     """
     config = config or {}
     anchor = _anchor(project_dir)
@@ -157,8 +162,8 @@ def project_root(name: str, project_dir: Path, config: Optional[dict]) -> Path:
         if (path / "seldon.yaml").is_file():
             return path
         looked.append(f"{path} ({source})")
-    raise ValueError(f"project {name!r} resolves to no Seldon project: no seldon.yaml at "
-                     f"{'; '.join(looked)}. Name it under tasks.projects in this project's seldon.yaml.")
+    raise ProjectUnreadable(f"project {name!r} resolves to no Seldon project: no seldon.yaml at "
+                            f"{'; '.join(looked)}. Name it under tasks.projects in this project's seldon.yaml.")
 
 
 def _open(name: str, project_dir: Path, config: Optional[dict]):
@@ -169,7 +174,7 @@ def _open(name: str, project_dir: Path, config: Optional[dict]):
     other = load_project_config(root)
     database = (other.get("neo4j") or {}).get("database")
     if not database:
-        raise ValueError(f"project {name!r} at {root} names no neo4j.database in its seldon.yaml")
+        raise ProjectUnreadable(f"project {name!r} at {root} names no neo4j.database in its seldon.yaml")
     return get_neo4j_driver(other), database, root
 
 

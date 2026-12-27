@@ -156,6 +156,12 @@ class ReturnError(RuntimeError):
     """A return that cannot be written or registered; the message names the cause and the fix."""
 
 
+class ConsumerUnreadable(ValueError):
+    """The repository a filing's answer goes to cannot be opened (`cross_project.ProjectUnreadable`), so whether the
+    return is filed is not known. Its message carries `answers_unresolved`, as a header that does not resolve does; the
+    type tells the two apart (SEL-331, AD-034 ADDENDUM 59 section 5)."""
+
+
 @dataclass
 class Answered:
     """What a task's `Answers:` header names, resolved.
@@ -239,8 +245,8 @@ def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, val
 
     Raises:
         ValueError: carrying `answers_unresolved`, when the header does not parse, the repository is not a Seldon
-            project, the ref names no task or more than one, or names a task in this graph that is not a filing or
-            has no consumer to return to.
+            project (`ConsumerUnreadable`), the ref names no task or more than one, or names a task in this graph that
+            is not a filing or has no consumer to return to.
     """
     every = resolve_all(text, project_dir, config, values=value, to=to)
     return every[0] if every else None
@@ -302,6 +308,8 @@ def _resolve_one(project: str, ref: str, project_dir: Path, config: Optional[dic
 
     try:
         driver, database, root = X._open(project, project_dir, config)
+    except X.ProjectUnreadable as exc:
+        raise ConsumerUnreadable(f"{ANSWERS_UNRESOLVED}: Answers {project}:{ref}: {exc}") from exc
     except ValueError as exc:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: Answers {project}:{ref}: {exc}") from exc
     try:
@@ -330,8 +338,8 @@ def _resolve_one(project: str, ref: str, project_dir: Path, config: Optional[dic
                          f"the repository the filing {aid[:8]} was filed by ({filed_by})")
     try:
         consumer_root = X.project_root(consumer, project_dir, config)
-    except ValueError as exc:
-        raise ValueError(f"{ANSWERS_UNRESOLVED}: the filing {aid[:8]}'s consumer {consumer}: {exc}") from exc
+    except X.ProjectUnreadable as exc:
+        raise ConsumerUnreadable(f"{ANSWERS_UNRESOLVED}: the filing {aid[:8]}'s consumer {consumer}: {exc}") from exc
     return Answered(project=consumer, ref=ref, root=consumer_root, artifact_id=aid, source_file=src, local=True,
                     graph=project)
 
@@ -428,14 +436,20 @@ def find_return(consumer_root: Path, producer: str, task_id: str) -> Optional[Fo
     return found
 
 
-def completion_refusal(project_dir: Path, config: Optional[dict], task_path: Path,
-                       task_id: Optional[str]) -> Optional[str]:
+def completion_refusal(project_dir: Path, config: Optional[dict], task_path: Path, task_id: Optional[str], *,
+                       raise_unreadable: bool = False) -> Optional[str]:
     """`cc complete`'s gate: None for a task with no Answers header, or whose return is registered and committed in
-    the consumer's repository; otherwise the `return_unfiled` refusal naming what is missing and the one command."""
+    the consumer's repository; otherwise the `return_unfiled` refusal naming what is missing and the one command.
+
+    A consumer whose checkout is not there is a refusal too, for a command that must answer now. A caller that asks
+    again later (`dispatch_worktree.complete_returned`) passes `raise_unreadable` and gets `ConsumerUnreadable`
+    instead: that text says nothing of what the task owes, so it must not become the block's reason (SEL-331)."""
     text = Path(task_path).read_text(encoding="utf-8", errors="replace")
     try:
         answered = resolve_answers(text, project_dir, config)
     except ValueError as exc:
+        if raise_unreadable and isinstance(exc, ConsumerUnreadable):
+            raise
         return f"{RETURN_UNFILED}: {exc}"
     if answered is None:
         return None
