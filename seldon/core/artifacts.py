@@ -959,8 +959,11 @@ def transition_task(
     caller read it. For a caller that would otherwise write over a person's act: every move the dispatcher makes of a
     task it launches (towards work, and since REVIEW-019 F-01 its finish's `blocked` and `completed`).
 
+    SEL-342 (AD-036 ADDENDUM 36): a superseded task's open filings go to the task that replaces it, in the same append.
+    It is done here, so every command that supersedes does it.
+
     Returns:
-        The advisory warning lines from :func:`plan_task_transition`.
+        The advisory warning lines from :func:`plan_task_transition`, then what a supersede did with the filings.
     """
     writes, warnings = plan_task_transition(
         project_dir=project_dir, driver=driver, database=database,
@@ -970,7 +973,22 @@ def transition_task(
         terminal_reason=terminal_reason, superseded_by=superseded_by,
         block_reason=block_reason, completion=completion,
     )
+    carried, new_id = None, None
+    if new_state == "superseded":
+        from seldon.core import returns
+        with driver.session(database=database) as session:
+            old = graph.get_artifact(session, artifact_id)
+            if superseded_by is not None:
+                new_id = resolve_artifact_id(driver, database, superseded_by)
+            new = graph.get_artifact(session, new_id) if new_id else None
+        carried = returns.plan_carry(project_dir, dict(old), dict(new) if new else None)
+        if carried is not None and carried.value is not None:
+            writes.append(plan_update_artifact(
+                project_dir=project_dir, driver=driver, database=database, artifact_id=new_id,
+                properties={returns.PROPERTY: carried.value}, actor=actor, authority=authority, session_id=session_id))
     commit_writes(project_dir, driver, database, writes, expect={artifact_id: current_state} if compare else None)
+    if carried is not None:
+        warnings = [*warnings, *carried.lines, *returns.settle_carry(project_dir, new_id, carried, actor)]
     if current_state == "in_progress":
         # SEL-034 Part A (AD-037-R16): a task ended while its dispatched session runs signals the dispatcher with a
         # `task_terminal` hard stop, which the session's tool gate delivers and the holder reaps if it is not.

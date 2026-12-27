@@ -3793,7 +3793,7 @@ def remove_after_release(project_dir, config, session_id, removals: list) -> Non
 
 @STEPS.timed("return")
 def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
-    """The merged task's return (AD-036-R16): None for a task with no `**Answers:**` header; otherwise
+    """The merged task's return (AD-036-R16): None for a task that answers nothing; otherwise
     `{status, rel_path, consumer}` when it is filed (by the session, or here), or `{refusal}` when it cannot be.
 
     Read from the primary checkout after the fast-forward, so the task file and its RESULT are what main holds. An
@@ -3811,11 +3811,16 @@ def file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict 
 def _file_return_at_merge(project_dir: Path, config: dict, finish: dict) -> dict | None:
     from seldon.core import returns as RT
     task_path = project_dir / finish["source_file"]
-    if not task_path.is_file() or RT.answers_of(task_path.read_text(encoding="utf-8",
-                                                                    errors="replace"))["kind"] == "absent":
+    if not task_path.is_file():
+        return None
+    # SEL-342 (filing a5da8238): what the task answers is its header and its record, which holds a filing its session
+    # named with `seldon cc return --answers` and one carried from a task it replaced. Read before either is judged
+    # absent; a header that does not parse is `completion_refusal`'s to name.
+    text = task_path.read_text(encoding="utf-8", errors="replace")
+    if RT.answers_nothing(text, config, finish["task_id"]):
         return None
     if RT.completion_refusal(project_dir, config, task_path, finish["task_id"]) is None:
-        answered = RT.resolve_answers(task_path.read_text(encoding="utf-8", errors="replace"), project_dir, config)
+        answered = RT.resolve_answers(text, project_dir, config, task_id=finish["task_id"])
         out = {"status": "filed_by_session", "consumer": str(answered.root)}
         # SEL-111 Part B (AD-036-R17 as amended by AD-036 ADDENDUM 24): the session's return was written on its branch,
         # so the filings it answers waited for this merge; they close now. A closing that fails does not undo a filed

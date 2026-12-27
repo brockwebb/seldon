@@ -224,8 +224,13 @@ def producer_name(project_dir: Path) -> str:
     return _anchor(Path(project_dir)).name
 
 
+def answers_nothing(text: str, config: Optional[dict], task_id: str) -> bool:
+    """No `**Answers:**` header and no record of a filing answered (SEL-342). A header that does not parse is there."""
+    return answers_of(text)["kind"] == "absent" and not _recorded_answers(config, task_id)
+
+
 def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, value: Optional[str] = None,
-                    to: Optional[str] = None) -> Optional[Answered]:
+                    to: Optional[str] = None, task_id: Optional[str] = None) -> Optional[Answered]:
     """The filing the task's Answers header names, resolved (read, never written).
 
     A task number (`HB-37`) resolves to the one ResearchTask holding it, an exact token first (`HB-37R` names the
@@ -241,6 +246,7 @@ def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, val
             before its filing could be registered, or one whose header names fewer filings than it answered. Since
             SEL-074 they add to the header's filings and never replace them (`resolve_all`).
         to: The consumer, for a filing in this graph that names no `**Filed by:**`.
+        task_id: The answering task, to read what its record answers as well (`resolve_all`).
 
     Returns:
         The first filing the task answers (the header's first); None when the task carries no Answers header and
@@ -251,13 +257,18 @@ def resolve_answers(text: str, project_dir: Path, config: Optional[dict], *, val
             project (`ConsumerUnreadable`), the ref names no task or more than one, or names a task in this graph that
             is not a filing or has no consumer to return to.
     """
-    every = resolve_all(text, project_dir, config, values=value, to=to)
+    every = resolve_all(text, project_dir, config, values=value, to=to, task_id=task_id)
     return every[0] if every else None
 
 
 def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=None,
-                to: Optional[str] = None) -> list:
-    """Every filing the task answers, resolved: the header's refs, then each `values` ref it does not already name.
+                to: Optional[str] = None, task_id: Optional[str] = None) -> list:
+    """Every filing the task answers, resolved: the header's refs, then each `values` ref it does not already name,
+    then, when `task_id` is given, what the graph records that task as answering (:data:`PROPERTY`) and neither names.
+
+    SEL-342 (AD-036 ADDENDUM 36): a task answers what its header names and what its record names. The record holds a
+    filing a session named with `seldon cc return --answers`, and one carried from a task this one replaced; a reader
+    of the header alone loses both.
 
     SEL-074 (AD-036 ADDENDUM 19; AD-036-R16 and R18 amended). `values` (`seldon cc return --answers`, repeatable; a
     string or a list) ADDS to the header and never replaces it: the header still stands, so R18's reason for refusing
@@ -269,6 +280,7 @@ def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=
     Returns:
         `[Answered, ...]`, the header's first; empty when the task carries no header and no value is given.
     """
+    recorded = _recorded_answers(config, task_id) if task_id else []
     parsed = answers_of(text)
     if parsed["kind"] is None:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: {parsed['error']}")
@@ -286,6 +298,8 @@ def resolve_all(text: str, project_dir: Path, config: Optional[dict], *, values=
             raise ValueError(f"{ANSWERS_UNRESOLVED}: --answers {v!r}: {given['error'] or 'empty'}")
         refs += [r for r in given["refs"] if r not in refs]
     every = [_resolve_one(project, ref, project_dir, config, to) for project, ref in refs]
+    named = {a.qualified for a in every}
+    every += [_resolve_one(*_as_ref(q), project_dir, config, to) for q in recorded if q not in named]
     wrong = next((a for a in every if stated is not None and to not in (a.project, Path(a.root).name)), None)
     if wrong is not None:
         raise ValueError(f"{ANSWERS_UNRESOLVED}: `**{HEADER_RETURN_TO}:** {to}` is not the repository the answer to "
@@ -441,21 +455,23 @@ def find_return(consumer_root: Path, producer: str, task_id: str) -> Optional[Fo
 
 def completion_refusal(project_dir: Path, config: Optional[dict], task_path: Path, task_id: Optional[str], *,
                        raise_unreadable: bool = False) -> Optional[str]:
-    """`cc complete`'s gate: None for a task with no Answers header, or whose return is registered and committed in
-    the consumer's repository; otherwise the `return_unfiled` refusal naming what is missing and the one command.
+    """`cc complete`'s gate: None for a task that answers nothing (`resolve_all`), or whose return is registered and
+    committed in the consumer's repository; otherwise the `return_unfiled` refusal naming what is missing and the one
+    command.
 
     A consumer whose checkout is not there is a refusal too, for a command that must answer now. A caller that asks
     again later (`dispatch_worktree.complete_returned`) passes `raise_unreadable` and gets `ConsumerUnreadable`
     instead: that text says nothing of what the task owes, so it must not become the block's reason (SEL-331)."""
     text = Path(task_path).read_text(encoding="utf-8", errors="replace")
     try:
-        answered = resolve_answers(text, project_dir, config)
+        every = resolve_all(text, project_dir, config, task_id=task_id)
     except ValueError as exc:
         if raise_unreadable and isinstance(exc, ConsumerUnreadable):
             raise
         return f"{RETURN_UNFILED}: {exc}"
-    if answered is None:
+    if not every:
         return None
+    answered = every[0]
     fix = f"`seldon cc return {_rel(project_dir, task_path)} --to {answered.project}`"
     if task_id is None:
         return (f"{RETURN_UNFILED}: this task answers {answered.label} and is not registered, so no return can name "
@@ -599,7 +615,7 @@ def answering_section(project_dir: Path, config: Optional[dict], task_text: str,
                       task_rel: str, task_id: str) -> Optional[dict]:
     """SEL-124: the answering task's `For <consumer>` section, judged as the merged finish will judge it.
 
-    None when the check does not apply: the task carries no `**Answers:**` header, or its RESULT is not written yet
+    None when the check does not apply: the task answers nothing (`resolve_all`), or its RESULT is not written yet
     (whatever requires the RESULT fails then, not this). Otherwise `{consumer, refusal}`, `refusal` None when
     `write_return` would file the return. The consumer is resolved by the finish's own resolver (`resolve_all`,
     `consumer_names`) and the return judged by its own judgment (`judge_return`), so the two cannot disagree. A return
@@ -609,11 +625,9 @@ def answering_section(project_dir: Path, config: Optional[dict], task_text: str,
         ValueError: carrying `answers_unresolved`, when the Answers header does not resolve.
         ReturnError: when the reading cannot be made (`judge_return`).
     """
-    if answers_of(task_text)["kind"] == "absent":
-        return None
     if not Path(result_path).is_file():
         return None
-    every = resolve_all(task_text, project_dir, config)
+    every = resolve_all(task_text, project_dir, config, task_id=task_id)
     if not every:
         return None
     answered = every[0]
@@ -767,7 +781,7 @@ def close_filing(project_dir: Path, config: Optional[dict], answered: Answered, 
 
 def merge_answers(existing: Optional[str], qualified: list) -> tuple:
     """`answers_external`'s value with `qualified` appended, in order, none twice. Returns `(value, added)`."""
-    have = [q.strip() for q in (existing or "").split(",") if q.strip()]
+    have = _split(existing)
     added = [q for q in dict.fromkeys(qualified) if q not in have]
     return ", ".join(have + added), added
 
@@ -1025,7 +1039,7 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
         `{status, rel_path, consumer, artifact_id, token, text}`; `status` is `existing`, `written` or `dry_run`.
 
     Raises:
-        ReturnError: no Answers header, `to` names another repository, no RESULT or no `For <consumer>` section in
+        ReturnError: the task answers nothing, `to` names another repository, no RESULT or no `For <consumer>` section in
             it, a section that sets a header the writer owns or one the consumer's registration refuses (SEL-335; the
             dry run refuses it too), or a registration the consumer refused for what only it reads (the file is
             removed again, so a refusal leaves the consumer's tree as it was).
@@ -1044,12 +1058,13 @@ def write_return(project_dir: Path, config: Optional[dict], task_path: Path, tas
     task_path = Path(task_path)
     text = task_path.read_text(encoding="utf-8", errors="replace")
     try:
-        every = resolve_all(text, project_dir, config, values=answers, to=to)
+        every = resolve_all(text, project_dir, config, values=answers, to=to, task_id=task_id)
     except ValueError as exc:
         raise ReturnError(str(exc)) from exc
     if not every:
-        raise ReturnError(f"{_rel(project_dir, task_path)} carries no `**{HEADER_ANSWERS}:**` header, so it answers "
-                          f"no filing and has no consumer to return to. Grammar: {ANSWERS_GRAMMAR}.")
+        raise ReturnError(f"{_rel(project_dir, task_path)} carries no `**{HEADER_ANSWERS}:**` header and "
+                          f"nothing is recorded as its answer, so it answers no filing and has no consumer to return "
+                          f"to. Grammar: {ANSWERS_GRAMMAR}.")
     answered = every[0]
     if to and to not in (answered.project, Path(answered.root).name):
         raise ReturnError(f"--to {to} is not the repository the task answers ({answered.label})")
@@ -1182,9 +1197,8 @@ def close_at_merge(project_dir: Path, config: Optional[dict], task_path: Path, t
         ReturnError: the filings do not resolve, or no committed return answers the task."""
     say = emit or (lambda _m: None)
     text = Path(task_path).read_text(encoding="utf-8", errors="replace")
-    recorded = _recorded_answers(config, task_id)
     try:
-        every = resolve_all(text, project_dir, config, values=recorded or None)
+        every = resolve_all(text, project_dir, config, task_id=task_id)
     except ValueError as exc:
         raise ReturnError(str(exc)) from exc
     if not every:
@@ -1196,12 +1210,23 @@ def close_at_merge(project_dir: Path, config: Optional[dict], task_path: Path, t
     return _close_each(project_dir, config, every, found.rel_path, actor, say, task_id)
 
 
-def _recorded_answers(config: Optional[dict], task_id: str) -> list:
-    """The answering task's `answers_external` as Answers values, `<repo>:<id prefix>` each.
+def _split(value: Optional[str]) -> list:
+    """The qualified ids a stored :data:`PROPERTY` holds."""
+    return [q.strip() for q in (value or "").split(",") if q.strip()]
 
-    The property holds full ids (`<repo>:<uuid>`); an Answers ref is a stem, a task number or a hyphen-free id prefix
-    (`dispatch._AFTER_ID_RE`), so each id is given by its first group, eight hex digits. A prefix two tasks share is
+
+def _as_ref(qualified: str) -> tuple:
+    """A stored `<repo>:<uuid>` as `(repo, ref)`. An Answers ref is a stem, a task number or a hyphen-free id prefix
+    (`dispatch._AFTER_ID_RE`), so the id is given by its first group, eight hex digits. A prefix two tasks share is
     refused `after_unresolved` by the resolver, never guessed."""
+    repo, _, aid = qualified.partition(":")
+    return repo, aid.split("-", 1)[0]
+
+
+def _recorded_answers(config: Optional[dict], task_id: str) -> list:
+    """The task's `answers_external`, one `<repo>:<id>` each; empty when the project names no graph."""
+    if not (config or {}).get("neo4j"):
+        return []
     from seldon.config import get_neo4j_driver
     driver = get_neo4j_driver(config)
     try:
@@ -1210,12 +1235,7 @@ def _recorded_answers(config: Optional[dict], task_id: str) -> list:
                         id=task_id).single()
     finally:
         driver.close()
-    out = []
-    for q in ((row["v"] if row else None) or "").split(","):
-        repo, sep, aid = q.strip().partition(":")
-        if sep and aid:
-            out.append(f"{repo}:{aid.split('-', 1)[0]}")
-    return out
+    return _split(row["v"] if row else None)
 
 
 def _close_each(project_dir: Path, config: Optional[dict], every: list, rel_path: str, actor: str, say,
@@ -1237,3 +1257,111 @@ def _close_each(project_dir: Path, config: Optional[dict], every: list, rel_path
     if added:
         say(f"task {task_id[:8]} now answers {', '.join(added)} ({PROPERTY}, SEL-082)")
     return walked_ids
+
+
+# ---------------------------------------------------------------- a replaced task's answers (SEL-342)
+
+@dataclass
+class Carried:
+    """What a superseded task's filings become: the replacing task's new :data:`PROPERTY` (None: nothing to write),
+    the filings added, whether that task is already finished, its file, and the lines the command prints."""
+
+    value: Optional[str] = None
+    added: list = field(default_factory=list)
+    finished: bool = False
+    source_file: Optional[str] = None
+    lines: list = field(default_factory=list)
+
+
+def _short(qualified: list) -> str:
+    return ", ".join(":".join(_as_ref(q)) for q in qualified)
+
+
+def _task_text(project_dir: Path, node: dict) -> str:
+    path = Path(project_dir) / (node.get("source_file") or "")
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def plan_carry(project_dir: Path, old: dict, new: Optional[dict]) -> Optional[Carried]:
+    """What superseding `old` by `new` (graph nodes; `new` None when nothing is named) does to the filings `old` was
+    to answer. Reads, never writes: `artifacts.transition_task` writes the value in the supersede's own append.
+
+    SEL-342 (filing c5d8f1b8, AD-036 ADDENDUM 36). The filings are `old`'s record and what its file's header resolves
+    to. One already closed is answered, so it is not carried. The rest go to `new` when it can still answer them: a
+    live or finished task whose own answers, if any, go to the same repository (a task has one return). Otherwise they
+    stay open and the line says so. Nothing here refuses the supersede; what could not be read is said."""
+    from seldon.config import load_project_config
+    from seldon.core.cross_project import DEAD_END_STATES, SATISFIED_STATES, read_targets
+
+    text, recorded = _task_text(project_dir, old), _split(old.get(PROPERTY))
+    if not recorded and answers_of(text)["kind"] == "absent":
+        return None
+    config, out, old8 = load_project_config(Path(project_dir)), Carried(), old["artifact_id"][:8]
+    header = []
+    try:
+        header = resolve_all(text, project_dir, config)
+    except Exception as exc:                                        # noqa: BLE001  (said; the record is carried)
+        out.lines.append(f"what {old8}'s `**{HEADER_ANSWERS}:**` header names could not be read "
+                         f"({type(exc).__name__}: {str(exc)[:300]}); only its recorded filings are looked at")
+    named = merge_answers(", ".join(recorded), [a.qualified for a in header])[0]
+    states = read_targets(_split(named), project_dir, config)
+    waiting = [q for q, t in states.items() if t.state not in SATISFIED_STATES | DEAD_END_STATES]
+    if not waiting:
+        return out
+    left = f"still open, with no task to answer: {_short(waiting)}, which {old8} was to answer"
+    remedy = f"Answer in a task that carries `**{HEADER_ANSWERS}:** {_short(waiting)}`"
+    if new is None:
+        out.lines.append(f"{left}. {remedy}")
+        return out
+    new8, state = new["artifact_id"][:8], new.get("state")
+    if new.get("artifact_type") != "ResearchTask" or state in DEAD_END_STATES:
+        out.lines.append(f"{left}; {new8} is a {new.get('artifact_type')} in state {state}. {remedy}")
+        return out
+    out.value, out.added = merge_answers(new.get(PROPERTY), waiting)
+    if not out.added:
+        out.value = None
+        return out
+    try:
+        every = resolve_all(_task_text(project_dir, new), project_dir, config,
+                            values=[":".join(_as_ref(q)) for q in _split(out.value)])
+    except Exception as exc:                                        # noqa: BLE001  (said; the supersede stands)
+        out.value, out.added = None, []
+        out.lines.append(f"{left}; {new8} cannot carry it ({type(exc).__name__}: {str(exc)[:300]}). {remedy}")
+        return out
+    out.finished, out.source_file = state in SATISFIED_STATES, new.get("source_file")
+    out.lines.append(f"{new8} now answers {_short(out.added)}, carried from {old8}")
+    try:
+        found = find_return(every[0].root, producer_name(project_dir), old["artifact_id"])
+    except Exception as exc:                                        # noqa: BLE001  (said)
+        found = None
+        out.lines.append(f"whether {old8} had filed a return could not be read ({type(exc).__name__}: "
+                         f"{str(exc)[:200]})")
+    if found is not None:
+        out.lines.append(f"{old8} had filed the return {found.rel_path}, which waits on {old8} and is left over: "
+                         f"{new8}'s own return replaces it")
+    return out
+
+
+def settle_carry(project_dir: Path, new_id: str, carried: Carried, actor: str) -> list:
+    """After the supersede: a finished replacing task has no merge to come, so the filings it now answers close by the
+    return it has filed, or the line names the command that files one. Returns the lines to print."""
+    from seldon.config import load_project_config
+
+    if not (carried.added and carried.finished):
+        return []
+    file = carried.source_file or new_id
+    command = f"`seldon cc return {file}` on main"
+    path = Path(project_dir) / (carried.source_file or "")
+    if not path.is_file():
+        return [f"{new_id[:8]} is finished and its task file is not here, so its filings stay open; run {command}"]
+    said: list = []
+    try:
+        config = load_project_config(Path(project_dir))
+        if completion_refusal(project_dir, config, path, new_id) is None:
+            close_at_merge(project_dir, config, path, new_id, actor=actor, emit=said.append)
+            return said
+    except Exception as exc:                                        # noqa: BLE001  (said, with the command)
+        return said + [f"{new_id[:8]} is finished, but its filings did not close ({type(exc).__name__}: "
+                       f"{str(exc)[:300]}); run {command}"]
+    return [f"{new_id[:8]} is finished and has filed no return, so its filings stay open until you run {command}; its "
+            f"RESULT needs the consumer's section"]

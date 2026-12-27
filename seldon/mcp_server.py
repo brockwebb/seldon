@@ -343,7 +343,7 @@ def _mcp_terminal_transition(
         current_state = node.get("state", "")
         desc = (node.get("description") or "")[:60]
 
-        transition_task(
+        warnings = transition_task(
             project_dir=p, driver=driver, database=database,
             domain_config=domain_config, artifact_id=full_id,
             current_state=current_state, new_state=new_state,
@@ -358,6 +358,7 @@ def _mcp_terminal_transition(
         ]
         if superseded_by:
             lines.append(f"  superseded_by: {superseded_by}")
+        lines += [f"  {line}" for line in warnings]
         return "\n".join(lines)
     except (ValueError, InvalidStateTransition) as exc:
         return f"Error: {exc}"

@@ -290,7 +290,7 @@ artifact_types:
       answers_external:
         # `system`: absent on every task that answers no filing from another repository.
         category: system
-        description: "The filing (or, comma-separated, the filings with one consumer; SEL-074, AD-036 ADDENDUM 19) this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16. A filing `seldon cc return --answers` adds is appended when the return closes it (SEL-082)."
+        description: "The filing (or, comma-separated, the filings with one consumer; SEL-074, AD-036 ADDENDUM 19) this task answers, as `<project>:<artifact_id>`, from the task file's `**Answers:**` header at registration. `seldon cc complete` refuses the task until its return task is registered and committed in that project's cc_tasks/ (`seldon cc return`). See AD-036-R16. A filing `seldon cc return --answers` adds is appended when the return closes it (SEL-082), and the open filings of a task this one supersedes are appended by the supersede (SEL-342)."
       closed_by_return:
         # `system`: absent on every task no return closed.
         category: system
