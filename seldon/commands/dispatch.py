@@ -1026,15 +1026,19 @@ def _main_red_regate(project_dir, config, driver, database, domain_config, sessi
     minutes; run under the lock, it timed every filing out for the length of the gate. With
     the lock released the round may also run a declared gate record itself (`run_record`). Its lines are committed now,
     as `_record_pending`'s are, so the launch below starts clean. Reported, not raised, as `_land_kept_work` is,
-    except `OwnCodeMerged`, which ends the pass (AD-037-R29)."""
+    except `OwnCodeMerged`, which ends the pass (AD-037-R29).
+
+    SEL-344 (AD-034 ADDENDUM 64): then the kept branch of each task a person redrove for a new gate
+    (`dispatch_worktree.merge_redriven`). R42 goes first, so a block both would take is gated once."""
     from seldon.commands import dispatch_worktree as W
-    try:
-        if W.regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg, run_record=True):
-            _record_own_lines(project_dir, config, cfg)
-    except OwnCodeMerged:
-        raise
-    except Exception as exc:                                            # noqa: BLE001
-        click.echo(f"main_red_regate: NOT done: {type(exc).__name__}: {exc}", err=True)
+    for step, call in (("main_red_regate", W.regate_main_red), ("merge_redriven", W.merge_redriven)):
+        try:
+            if call(project_dir, config, driver, database, domain_config, session_id, cfg, run_record=True):
+                _record_own_lines(project_dir, config, cfg)
+        except OwnCodeMerged:
+            raise
+        except Exception as exc:                                        # noqa: BLE001
+            click.echo(f"{step}: NOT done: {type(exc).__name__}: {exc}", err=True)
 
 
 @STEPS.timed()
@@ -1073,6 +1077,9 @@ def _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg:
         click.echo(f"redrive: automatic redrive NOT done: {exc}", err=True)
         return []
     for r in done:
+        if r.get("route"):                      # SEL-344: a lifted block of a task whose merge was blocked
+            click.echo(RD.redriven_line(r["task_id"], r))
+            continue
         click.echo(f"redrive: {r['task_id'][:8]} {r['source_file']} -> accepted "
                    f"(answers {r['stop_event_type']} {r['stop_reason']})")
     return done
@@ -2002,13 +2009,22 @@ def dispatch_usage_limit(lift, reason, actor):
 @click.option("--actor", default=None,
               help="who redrives: human, cc or desktop (`seldon qc chart` counts each as an operator intervention); "
                    "default SELDON_ACTOR, else cc in a Claude Code session, else human (SEL-142)")
-def dispatch_redrive(task, actor):
+@click.option("--regate", "ask", flag_value="merge",
+              help="a merge block only: gate and merge the kept branch as it is, whatever the block's reason; for a "
+                   "cause that was fixed elsewhere")
+@click.option("--fresh", "ask", flag_value="fresh",
+              help="a merge block only: start again in a new tree off main; the kept tree and branch stay")
+def dispatch_redrive(task, actor, ask):
     """Put a blocked task back on the queue: blocked -> accepted, claim cleared (AD-038-R2).
 
     TASK is an artifact id, a unique id prefix, or the task file's stem. The task keeps its file, id
     and history; `dispatch_redrive` records the stop it answers. Refuses a task that is not blocked
     (exit 1). Like the dead-letter redrive of a message queue, this is the one way back; a new task
     file for the same work is what it replaces.
+
+    A task whose merge was blocked goes on from its kept branch (AD-034 ADDENDUM 64), and the reply says which way. With
+    no new addendum and a block a new gate can answer, it stays blocked and the next pass merges the branch; no session
+    starts. Otherwise a session goes on in the kept tree. File an addendum only when the session has something to do.
     """
     from seldon.config import resolve_cli_actor
     from seldon.core import redrive as RD
@@ -2019,13 +2035,12 @@ def dispatch_redrive(task, actor):
         if task_id is None:
             raise click.ClickException(f"no ResearchTask matches {task!r}")
         try:
-            out = RD.redrive(project_dir, driver, database, domain_config, task_id, actor, session_id)
+            out = RD.redrive(project_dir, driver, database, domain_config, task_id, actor, session_id, ask=ask)
         except RD.RedriveRefused as exc:
             raise click.ClickException(f"redrive refused: {exc}")
     finally:
         driver.close()
-    click.echo(f"redriven: {task_id[:8]} {out['source_file']} blocked -> accepted; answers "
-               f"{out['stop_event_type'] or 'no recorded stop'} {out['stop_reason'] or ''}".rstrip())
+    click.echo(RD.redriven_line(task_id, out))
     # The redrive's own lines, committed the way an MCP tool commits its append (deferred while a
     # lease is held; the next pass reconciles them, AD-038-R1).
     committed = D.commit_journal_append(project_dir, config, by="seldon dispatch redrive", actor=actor)
@@ -3161,7 +3176,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            # SEL-246: the context manager's call: its command (or `unset`), exit and the source ids it printed.
            "context": RC.context_event_fields(context),
            **({"push_repos": push_repos} if push_repos else {}),
-           **({"resume": plan} if plan else {}), **scratch,
+           **W.resume_fields(project_dir, chosen["task_id"], plan), **scratch,
            **_station_fields(project_dir, cfg, chosen),
            **_model_fields(spec, refresh_note),
            **_release_fields(),

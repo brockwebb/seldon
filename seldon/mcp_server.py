@@ -912,6 +912,10 @@ def seldon_dispatch_redrive(task: str, project_dir: str = ".") -> str:
     The task keeps its file, id and history; a `dispatch_redrive` event names the stop it answers. Use it
     instead of writing a new task file for the same work. Refuses a task that is not blocked.
 
+    A task whose merge was blocked goes on from its kept branch, and the reply says how: the next pass merges the branch
+    on a new gate and no session starts, or a session goes on in the kept tree. File an addendum first only when the
+    session has something to do; `seldon dispatch redrive --regate` or `--fresh` names the way by hand.
+
     Args:
         task: Artifact id, unique id prefix, or the task file's stem.
         project_dir: Path to the project root.
@@ -938,8 +942,7 @@ def seldon_dispatch_redrive(task: str, project_dir: str = ".") -> str:
         driver.close()
     committed = D.commit_journal_append(project_path, config, by="the seldon_dispatch_redrive MCP tool",
                                         actor=MCP_ACTOR)
-    line = (f"Redriven {ids[0][:8]} {out['source_file']}: blocked -> accepted; answers "
-            f"{out['stop_event_type'] or 'no recorded stop'} {out['stop_reason'] or ''}").rstrip()
+    line = RD.redriven_line(ids[0], out)
     return line + (f"\n  committed {committed['commit']}" if committed.get("committed")
                    else f"\n  (event store not committed: {committed.get('reason')})")
 

@@ -347,52 +347,119 @@ def probe(settings: dict, connect=socket.create_connection) -> dict:
 
 # ------------------------------------------------------------------------------------------- the resume
 
+#: SEL-344 (AD-034 ADDENDUM 64): the merge round's refusal of finished work, whose kept tree a redrive goes on from.
+MERGE_BLOCKED = "merge_blocked"
+#: The outcomes of a launch that did no work, so the finish before it still says what is kept.
+LAUNCH_FAILED = "launch_failed"
+#: `dispatch_redrive.route` of a redrive whose task starts in a new tree. With `asked`, a person named it
+#: (`seldon dispatch redrive --fresh`); without, the kept tree was gone.
+ROUTE_FRESH = "fresh"
+
+
+def kept_tree(project_dir: Path, worktree: str | None, branch: str | None, git=None) -> tuple:
+    """`(path, None)` when the kept worktree is on disk with its branch checked out, else `(None, why)`."""
+    from seldon.core import worktree as WT
+    git = git or WT.git
+    if not worktree or not branch:
+        return None, "the finish names no kept worktree and branch"
+    wt = Path(project_dir) / worktree
+    if not wt.is_dir():
+        return None, f"the kept worktree {worktree} is gone"
+    on = git(wt, "rev-parse", "--abbrev-ref", "HEAD")
+    if on.returncode != 0 or on.stdout.strip() != branch:
+        return None, (f"the kept worktree {worktree} is not on its branch {branch} "
+                      f"(it is on {on.stdout.strip() or 'nothing readable'})")
+    return wt, None
+
+
+def _redriven_finish(events: list, task_id: str) -> dict | None:
+    """`{finish, redriven, relaunched, fresh}`: the finish a relaunch of this task goes on from, whether a
+    `dispatch_redrive` came after it, whether a session ran since, and whether a redrive since asked for a fresh start.
+
+    A launch the usage limit refused, and its finish, are passed over (SEL-155, AD-038-R53). SEL-344: so is a launch the
+    CLI ended before its first model turn, when what it was to go on from is a merge block. None with no finish."""
+    from seldon.core.usage_limit import USAGE_LIMIT
+    mine = [e for e in events if (e.get("payload") or {}).get("task_id") == task_id]
+    finishes = [e for e in mine if e.get("event_type") == "dispatch_finished"]
+
+    def without(*outcomes) -> list:
+        return [e for e in finishes if e["payload"].get("outcome") not in outcomes]
+
+    passed_over, left = {USAGE_LIMIT}, without(USAGE_LIMIT)
+    past_failed = without(USAGE_LIMIT, LAUNCH_FAILED)
+    if past_failed and past_failed[-1]["payload"].get("outcome") == MERGE_BLOCKED:
+        passed_over, left = {USAGE_LIMIT, LAUNCH_FAILED}, past_failed
+    if not left:
+        return None
+    fin = left[-1]
+    no_work = {e["payload"].get("child_session_id") for e in finishes
+               if e["payload"].get("outcome") in passed_over} - {None}
+    after = [e for e in mine if str(e.get("timestamp") or "") >= str(fin.get("timestamp") or "")]
+    redrives = [e["payload"] for e in after if e.get("event_type") == "dispatch_redrive"]
+    return {"finish": fin, "redriven": bool(redrives), "fresh": any(r.get("route") == ROUTE_FRESH and r.get("asked") for r in redrives),
+            "relaunched": any(e.get("event_type") == "dispatch_launched"
+                              and e["payload"].get("child_session_id") not in no_work for e in after)}
+
+
 def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict | None:
     """The kept worktree a relaunch of this task resumes in, or None for a fresh launch.
 
-    A plan exists when the task's newest finish is `interrupted`, a `dispatch_redrive` answered it, no launch came
-    after that redrive, and the finish's worktree is still on disk on its branch. A launch the usage limit refused,
-    and its finish, are passed over (SEL-155, AD-038-R53): it did no work, so the launch after the reset resumes the
-    interrupted session's kept tree. Returns ``{worktree, name, branch, base, last_commit, last_subject,
-    interrupted_at, evidence, prior_tokens, resumes, answers}``. ``prior_tokens`` is every interrupted session's
-    tokens so far (AD-034-R22: they count toward the task's cap).
+    A plan exists when the task's newest finish is `interrupted`, or (SEL-344, AD-034 ADDENDUM 64) `merge_blocked`; a
+    `dispatch_redrive` answered it and did not ask for a fresh start; no launch that did any work came after it
+    (`_redriven_finish`); and the finish's worktree is still on disk on its branch. Returns ``{worktree, name, branch,
+    base, last_commit, last_subject, interrupted_at, evidence, prior_tokens, resumes, answers}``. ``prior_tokens`` is
+    every interrupted session's tokens so far (AD-034-R22: they count toward the task's cap).
+
+    A plan that goes on from a merge block also has ``after`` (`merge_blocked`) and ``merge``: the block's `reason`,
+    `files`, `failed_files`, `red_class`, `why` and gate log, for the session's prompt. Its ``prior_tokens`` is 0: that
+    session ended by itself with its work done, and what the next one is given is new work, as it was when it started in
+    a new tree.
     """
     from seldon.core import worktree as WT
-    from seldon.core.usage_limit import USAGE_LIMIT
     git = git or WT.git
-    finishes = [e for e in events if e.get("event_type") == "dispatch_finished"
-                and (e.get("payload") or {}).get("task_id") == task_id]
-    refused = {(e.get("payload") or {}).get("child_session_id") for e in finishes
-               if (e.get("payload") or {}).get("outcome") == USAGE_LIMIT} - {None}
-    finishes =[e for e in finishes if (e.get("payload") or {}).get("outcome") != USAGE_LIMIT]
-    if not finishes or (finishes[-1].get("payload") or {}).get("outcome") != INTERRUPTED:
+    at = _redriven_finish(events, task_id)
+    if at is None or not at["redriven"] or at["relaunched"] or at["fresh"]:
         return None
-    fin = finishes[-1]
+    fin = at["finish"]
     fp = fin["payload"]
-    after = [e for e in events if str(e.get("timestamp") or "") >= str(fin.get("timestamp") or "")]
-    redriven = any(e.get("event_type") == "dispatch_redrive" and (e.get("payload") or {}).get("task_id") == task_id
-                   for e in after)
-    relaunched = any(e.get("event_type") == "dispatch_launched" and (e.get("payload") or {}).get("task_id") == task_id
-                     and (e.get("payload") or {}).get("child_session_id") not in refused for e in after)
-    if not redriven or relaunched:
+    if fp.get("outcome") not in (INTERRUPTED, MERGE_BLOCKED):
         return None
     rel, branch = fp.get("worktree"), fp.get("branch")
-    if not rel or not branch:
-        return None
-    wt = Path(project_dir) / rel
-    if not wt.is_dir():
-        return None
-    on = git(wt, "rev-parse", "--abbrev-ref", "HEAD")
-    if on.returncode != 0 or on.stdout.strip() != branch:
+    wt, _why = kept_tree(project_dir, rel, branch, git)
+    if wt is None:
         return None
     head = git(wt, "log", "-1", "--format=%H%x00%s")
     sha, _, subject = head.stdout.strip().partition("\x00") if head.returncode == 0 else ("", "", "")
     inter = fp.get("interruption") or {}
-    return {"worktree": rel, "name": Path(rel).name, "branch": branch, "base": fp.get("base"),
+    plan = {"worktree": rel, "name": Path(rel).name, "branch": branch, "base": fp.get("base"),
             "last_commit": sha or None, "last_subject": subject or None,
             "interrupted_at": inter.get("ended_at") or fin.get("timestamp"),
             "evidence": inter.get("evidence") or [], "prior_tokens": int(inter.get("carried_tokens") or 0),
             "resumes": len(prior_interruptions(events, task_id)), "answers": fin.get("event_id")}
+    if fp["outcome"] == MERGE_BLOCKED:
+        merge = fp.get("merge") or {}
+        gate, red = merge.get("gate") or {}, merge.get("red_class") or {}
+        plan.update({"after": MERGE_BLOCKED, "prior_tokens": 0, "evidence": [], "merge": {
+            "reason": merge.get("reason"), "files": list(merge.get("files") or []),
+            "failed_files": list(gate.get("failed_files") or []), "red_class": red.get("class"),
+            "why": merge.get("why") or red.get("why"), "gate_log": gate.get("log_path")}})
+    return plan
+
+
+def not_resumed(project_dir: Path, events: list, task_id: str, git=None) -> dict | None:
+    """SEL-344: why a relaunch of a merge-blocked task starts in a new tree, for its launch record: `{worktree, branch,
+    answers, why}`. None when it does not: a resume, a first launch, or a task whose last work ended some other way."""
+    at = _redriven_finish(events, task_id)
+    if at is None or at["relaunched"] or at["finish"]["payload"].get("outcome") != MERGE_BLOCKED:
+        return None
+    fp = at["finish"]["payload"]
+    why = ("a redrive asked for a fresh start" if at["fresh"] else
+           "no redrive is on record since the block" if not at["redriven"] else
+           kept_tree(project_dir, fp.get("worktree"), fp.get("branch"), git)[1])
+    if why is None:
+        return None
+    return {"worktree": fp.get("worktree"), "branch": fp.get("branch"), "answers": at["finish"].get("event_id"),
+            "why": why}
 
 
 #: Appended to the launch prompt of a resumed session. Protocol text, as `WORKTREE_CLAUSE` is.
@@ -422,7 +489,41 @@ def _cause(evidence: list) -> str:
     return CAUSE_TRANSPORT
 
 
+#: SEL-344: the clause of a session that goes on from a merge block. `git rebase`, not a merge: the Stop gate refuses a
+#: merge commit (AD-037-R31), and the merge round would meet the same conflict again.
+MERGE_RESUME_CLAUSE = (
+    "RESUMED (AD-034-R21): this task's previous session finished and committed its work, and the merge onto main was "
+    "blocked at {interrupted_at}: {block}. The work is kept on branch `{branch}` in {worktree}; the last commit there "
+    "is {last_commit} \"{last_subject}\". Go on from that commit: read `git log` and the RESULT first, do not redo "
+    "committed work: it is already here. Do what the block or a new addendum asks, and edit "
+    "the RESULT that is there. To settle a conflict, or to work on what main has now, run `git rebase {main}` in this "
+    "tree (never `git merge`). Record each finished Part again with `seldon dispatch part-complete`, so its checks run "
+    "in this launch. If your working directory is not {worktree}, cherry-pick the commits of `{branch}` before anything "
+    "else."
+)
+
+
+def _merge_block(merge: dict) -> str:
+    said = [f"`{merge.get('reason')}`"]
+    if merge.get("red_class"):
+        said.append(f"the red is classed `{merge['red_class']}`")
+    if merge.get("failed_files"):
+        said.append(f"failed test files: {', '.join(merge['failed_files'])}")
+    if merge.get("files"):
+        said.append(f"files: {', '.join(merge['files'])}")
+    if merge.get("why"):
+        said.append(str(merge["why"]))
+    if merge.get("gate_log"):
+        said.append(f"the gate's output is {merge['gate_log']} in the primary checkout")
+    return "; ".join(said)
+
+
 def resume_clause(plan: dict) -> str:
+    """What a resumed session is told: that it was cut off, or (SEL-344) why the merge of its work was blocked."""
+    if plan.get("after") == MERGE_BLOCKED:
+        return MERGE_RESUME_CLAUSE.format(**{"main": "main", **plan, "block": _merge_block(plan["merge"]),
+                                             "last_commit": (plan["last_commit"] or "none")[:12],
+                                             "last_subject": plan["last_subject"] or ""})
     cause = _cause(plan.get("evidence") or [])
     return RESUME_CLAUSE.format(**{**plan, "cause": cause, "evidence": ", ".join(plan["evidence"]) or "unrecorded",
                                    "last_commit": (plan["last_commit"] or "none")[:12],

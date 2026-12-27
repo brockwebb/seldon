@@ -59,6 +59,7 @@ from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
 from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
+from seldon.core import redrive as RD
 from seldon.core import step_times as STEPS
 from seldon.core import usage_limit as UL
 from seldon.core import worktree as WT
@@ -1285,7 +1286,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              "context": RC.context_event_fields(context),
              "touches": {"resources": conc["resources"], "paths": conc["paths"]}, **({"push_repos": push_repos} if push_repos else {}),
              **({"lane": True} if chosen.get("lane") else {}),
-             **({"resume": plan} if plan else {}), **scratch,
+             **resume_fields(project_dir, tid, plan), **scratch,
              **S._model_fields(spec, refresh_note), **S._release_fields()})
     # Committed and pushed BEFORE the CLI cuts the worktree, so the task's branch starts from a
     # main that already carries its own claim.
@@ -2287,6 +2288,9 @@ def _interruption_fact(project_dir: Path, cfg: dict, task_id: str, child_session
 def resume_for(project_dir: Path, task_id: str, source_file: str) -> dict | None:
     """SEL-040 Part B: the kept worktree this launch resumes in (`interruption.resume_plan`), or None.
 
+    SEL-344 (AD-034 ADDENDUM 64): a plan that goes on from a merge block (`after`) has as its `base` the commit where the
+    branch leaves main now, not the one its first launch was cut from: the merge round may have rebased it.
+
     SEL-287: with `addenda_not_in_tree`, the task's addenda on main that the kept branch does not hold, when there are
     any. The tree was cut before they were filed, so a session that looks beside its task file cannot see them, though
     the launch lists them (`criteria.c3.addenda`, read from the primary)."""
@@ -2295,9 +2299,24 @@ def resume_for(project_dir: Path, task_id: str, source_file: str) -> dict | None
     if plan is None:
         return None
     main = D.load_dispatch_config(project_dir)["branch"]
+    if plan.get("after") == INT.MERGE_BLOCKED:
+        fork = WT.git(project_dir, "merge-base", main, plan["branch"])
+        plan = {**plan, "main": main, "base": fork.stdout.strip() if fork.returncode == 0 else plan["base"]}
     held = set(D.addenda_on(project_dir, plan["branch"], source_file))
     later = [p for p in D.addenda_on(project_dir, main, source_file) if p not in held]
     return {**plan, "addenda_not_in_tree": later, "main": main} if later else plan
+
+
+def resume_fields(project_dir: Path, task_id: str, plan: dict | None) -> dict:
+    """What `dispatch_launched` says of the kept tree: `resume`, the plan; or, SEL-344, `not_resumed`, why a relaunch of
+    a merge-blocked task starts in a new tree (`interruption.not_resumed`); or nothing."""
+    from seldon.core.events import read_events
+    if plan:
+        return {"resume": plan}
+    why = INT.not_resumed(project_dir, read_events(project_dir), task_id)
+    if why:
+        click.echo(f"{task_id[:8]} starts in a new tree: {why['why']}")
+    return {"not_resumed": why} if why else {}
 
 
 def resume_prompt(prompt: str, plan: dict | None) -> str:
@@ -2961,8 +2980,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             evidence = gate_evidence(finish, gate if regated else None, record,
                                      _gate_run_for(project_dir, session_tree), gate_record_decl=gr,
                                      stop_gate_record=sg_record)
-            if finish.get(GP.R42_FINISH_KEY) and not regated:
-                # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): an R42 re-merge answers a red gate, so the tip
+            if (finish.get(GP.R42_FINISH_KEY) or (finish.get(RD.FINISH_KEY) or {}).get("reason") == "regate_red") \
+                    and not regated:
+                # SEL-163 (AD-034-R42 as amended by ADDENDUM 38): an R42 re-merge answers a red gate (and so does a
+                # redriven one, SEL-344), so the tip
                 # merges only on a gate this round runs; the session's checks or a pass of the old tree stood
                 # before that red and are not evidence now.
                 evidence = None
@@ -5292,7 +5313,8 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
         if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
             continue
         finish = {**fin, GP.R42_FINISH_KEY: {k: record[k] for k in ("answers", "green", "repairs") if k in record}}
-        finish.pop("regate", None)          # a kept regate's checks are not evidence for this re-gate
+        for stale in ("regate", RD.FINISH_KEY):     # a kept regate's checks are not evidence for this re-gate
+            finish.pop(stale, None)
         extra = merge_extra(project_dir, tid, fin, wt.name)
         name = _task_name(driver, database, tid) or wt.name
         click.echo(f"regate: {tid[:8]} blocked regate_red on main's red; {due['why']}; merging {fin['branch']}")
@@ -5300,3 +5322,60 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
                lease_cm=nullcontext, run_record=run_record, pass_made=True)
         events, main = read_events(project_dir), WT.rev(project_dir, cfg["branch"])
     return out
+
+
+# ======================================= a redriven merge block goes on from its kept branch (SEL-344, AD-034 ADDENDUM 64)
+
+def merge_redriven(project_dir, config, driver, database, domain_config, session_id, cfg,
+                   run_record: bool = False) -> list:
+    """Merge the kept branch of each task whose redrive asked for a new gate and no session (`redrive.awaiting_merge`).
+    Returns the ids of the tasks taken up.
+
+    Each is walked `blocked -> in_progress` and handed to `_merge`, which rebases onto main, gates, fast-forwards and
+    completes, or blocks it again with its own reason. After a red the tip merges only on a gate this round ran
+    (`redrive.FINISH_KEY`, as `gate_plan.R42_FINISH_KEY`). Either way a new `dispatch_finished` answers the redrive, so
+    one redrive is one round.
+
+    The route is read again here: an addendum filed since the redrive, or a tree that has gone, puts the task back on
+    the queue instead, for the session the block now needs. Called with the pass lease held and the filing lock released
+    (`dispatch._main_red_regate`), after R42's own re-gate, whose finish answers the redrive too. `run_record` False is a
+    caller under the lock, as `regate`'s."""
+    from seldon.core import gate_plan as GP
+    from seldon.core.events import read_events
+    project_dir = Path(project_dir)
+    events = read_events(project_dir)
+    asked = {(e.get("payload") or {}).get("task_id") for e in events
+             if e.get("event_type") == RD.EVENT_REDRIVE and e["payload"].get("route") == RD.ROUTE_MERGE}
+    taken = []
+    for tid in sorted(asked - {None}):
+        redriven = RD.awaiting_merge(events, tid)
+        if redriven is None or S._state_of(driver, database, tid) != "blocked":
+            continue
+        named = RD.ROUTE_MERGE if redriven["payload"].get("asked") else None
+        try:
+            route = RD.route_of(project_dir, events, tid, ask=named)
+        except RD.RedriveRefused:               # `--regate`, and since then an addendum was filed or the tree has gone
+            route = RD.route_of(project_dir, events, tid)
+        if route["route"] != RD.ROUTE_MERGE:
+            out = RD.redrive(project_dir, driver, database, domain_config, tid, S.ACTOR, session_id, events=events)
+            click.echo(RD.redriven_line(tid, out))
+            taken.append(tid)
+            continue
+        fin = next(e["payload"] for e in reversed(events) if e.get("event_id") == route["answers"])
+        wt = project_dir / fin["worktree"]
+        if not run_record and not record_ready_under_lock(project_dir, cfg, wt, tid, session_id, by="redrive"):
+            continue
+        if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
+            continue
+        finish = {**fin, RD.FINISH_KEY: {"redrive": redriven.get("event_id"), "answers": route["answers"],
+                                         "reason": route["reason"], "by": redriven["payload"].get("by")}}
+        for stale in ("regate", GP.R42_FINISH_KEY):
+            finish.pop(stale, None)
+        name = _task_name(driver, database, tid) or wt.name
+        click.echo(f"redriven: {tid[:8]} blocked {route['reason']}; {route['why']}; merging {fin['branch']} "
+                   f"(AD-034 ADDENDUM 64)")
+        taken.append(tid)
+        _merge(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
+               merge_extra(project_dir, tid, fin, wt.name), lease_cm=nullcontext, run_record=run_record, pass_made=True)
+        events = read_events(project_dir)
+    return taken

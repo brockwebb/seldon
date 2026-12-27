@@ -31,13 +31,38 @@ task to `accepted`. The dispatcher redrives on its own in these cases:
   (Kubernetes' `spec.suspend`); the pass records it once as `dispatch_hold_kept`.
 
 Any other cause waits for a redrive from a Desktop or CC session.
+
+**A redriven merge block goes on from its kept branch** (SEL-344, AD-034 ADDENDUM 64; `kept_route`). The work of a
+`merge_blocked` task is finished and committed; only its merge was refused. When a new gate can answer the block and the
+task has no addendum its last session was not given, the redrive leaves the task `blocked` and asks the next pass to merge
+the kept branch on a new gate (`dispatch_worktree.merge_redriven`): no session starts. Otherwise it goes back on the
+queue as any other, and its session goes on in the kept tree (`interruption.resume_plan`). Before it, every such redrive
+started a new session in a new tree off main.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+from seldon.core import interruption as INT
+
 EVENT_REDRIVE = "dispatch_redrive"
+
+#: SEL-344: where a redrive of a `merge_blocked` task goes (`dispatch_redrive.route`): the pass merges the kept branch on
+#: a new gate; a session goes on in the kept tree; or a new launch from main, because the tree is gone or a person asked.
+ROUTE_MERGE, ROUTE_SESSION, ROUTE_FRESH = "merge", "session", INT.ROUTE_FRESH
+#: What a finish the pass made for a redrive carries: the redrive's event and the reason of the block it answers.
+FINISH_KEY = "redriven_merge"
+#: The merge blocks a new round can answer with nothing changed on the branch: main moved, the primary was on another
+#: branch or held a file, or the gate had no tool. A rule, not a setting, and a closed list: a reason that is not here
+#: goes to a session, which can read it.
+ANSWERED_BY_A_NEW_ROUND = ("main_kept_moving", "main_red_before_fast_forward", "ff_refused", "primary_wrong_branch",
+                           "gate_unrunnable")
+#: The merge blocks that say no gate vouched for the tip: a new round answers them once the project has a full tier.
+ANSWERED_BY_A_DECLARED_GATE = ("ungated", "regate_unavailable")
+#: A red a new gate can answer: main's, one that did not repeat, one nobody has explained, one with no failed file (a
+#: timeout). Not `branch`, and not a red with no class. The names are `gate_plan`'s.
+REDS_ANSWERED_BY_A_NEW_GATE = ("main", "unshared", "flake", "unclassed")
 
 #: Stops that are the dispatcher's own defects, so it answers them itself (AD-038-R2). Not a tunable: adding a reason
 #: here decides that a class of stop is never the session's fault, which is a ruling, not a setting.
@@ -121,9 +146,125 @@ def already_redriven(events: list, stop: dict | None) -> bool:
                for e in events)
 
 
+def _newest_finish(events: list, task_id: str) -> dict | None:
+    return next((e for e in reversed(events) if e.get("event_type") == "dispatch_finished"
+                 and (e.get("payload") or {}).get("task_id") == task_id), None)
+
+
+def _needs_work(merge: dict, full_tier: bool) -> str | None:
+    """Why no new gate can answer this merge block with the branch as it is, or None when one can."""
+    reason = merge.get("reason")
+    if reason == "regate_red":
+        cls = (merge.get("red_class") or {}).get("class")
+        if cls in REDS_ANSWERED_BY_A_NEW_GATE:
+            return None
+        return ("the red is the branch's own" if cls == "branch" else "the red has no class on record")
+    if reason in ANSWERED_BY_A_DECLARED_GATE:
+        return None if full_tier else f"the merge was blocked `{reason}` and the project declares no merge gate"
+    return None if reason in ANSWERED_BY_A_NEW_ROUND else f"`{reason}` is answered by a change, not by another gate"
+
+
+def kept_route(project_dir: Path, events: list, task_id: str, *, main: str, full_tier: bool,
+               ask: str | None = None) -> dict | None:
+    """Where a redrive of this task goes when its newest finish is `merge_blocked` (SEL-344, AD-034 ADDENDUM 64).
+
+    Args:
+        project_dir: The primary checkout.
+        events: The event store.
+        task_id: The full artifact id.
+        main: The project's `dispatch.branch`.
+        full_tier: Whether the project has a gate the merge round can run in full (`gate_record_rule.full_tier`).
+        ask: What the person named, over what the block says: `ROUTE_MERGE` (`--regate`) or `ROUTE_FRESH` (`--fresh`).
+
+    Returns:
+        `{route, why, reason, addenda, answers, worktree, branch}`, or None when the newest finish is no merge block.
+        `addenda` are those on main that the last session was not given (`dispatch.addenda_not_given`, SEL-287).
+
+    Raises:
+        RedriveRefused: `--regate` with nothing kept to gate, or with an addendum nobody has read.
+    """
+    from seldon.core.dispatch import addenda_not_given
+    fin = _newest_finish(events, task_id)
+    if fin is None or fin["payload"].get("outcome") != INT.MERGE_BLOCKED:
+        return None
+    fp = fin["payload"]
+    merge = fp.get("merge") or {}
+    out = {"route": ROUTE_FRESH, "why": None, "reason": merge.get("reason"), "addenda": [],
+           "answers": fin.get("event_id"), "worktree": fp.get("worktree"), "branch": fp.get("branch")}
+    if ask == ROUTE_FRESH:
+        return {**out, "why": "a fresh start was asked for"}
+    wt, gone = INT.kept_tree(project_dir, fp.get("worktree"), fp.get("branch"))
+    if wt is None:
+        if ask == ROUTE_MERGE:
+            raise RedriveRefused(f"there is nothing to gate again: {gone}")
+        return {**out, "why": gone}
+    unread = None
+    try:
+        out["addenda"] = addenda_not_given(Path(project_dir), events, fp, main)
+    except (LookupError, RuntimeError, KeyError) as exc:
+        # A session reads its addenda itself; a merge would go over one unseen.
+        unread = f"which addenda its last session was given cannot be read ({type(exc).__name__}: {str(exc)[:200]})"
+    work = (f"its last session was not given {', '.join(out['addenda'])}" if out["addenda"] else unread)
+    if ask == ROUTE_MERGE:
+        if work:
+            raise RedriveRefused(f"not gated again: {work}; redrive it without --regate")
+        return {**out, "route": ROUTE_MERGE, "why": "a new gate was asked for"}
+    work = work or _needs_work(merge, full_tier)
+    if work:
+        return {**out, "route": ROUTE_SESSION, "why": work}
+    return {**out, "route": ROUTE_MERGE, "why": f"nothing new to do, and a new gate can answer `{merge['reason']}`"}
+
+
+def route_of(project_dir: Path, events: list, task_id: str, ask: str | None = None) -> dict | None:
+    """:func:`kept_route` with the project's own branch and gate. The configuration is read only for a merge block."""
+    fin = _newest_finish(events, task_id)
+    if fin is None or fin["payload"].get("outcome") != INT.MERGE_BLOCKED:
+        if ask is not None:
+            raise RedriveRefused(f"--{'regate' if ask == ROUTE_MERGE else 'fresh'} is for a task whose merge was "
+                                 f"blocked; this one's last finish is "
+                                 f"{(fin['payload'].get('outcome') if fin else None) or 'not on record'}")
+        return None
+    from seldon.core.dispatch import load_dispatch_config
+    from seldon.core.gate_record import CONFIG_KEY
+    from seldon.core.gate_record_rule import full_tier
+    cfg = load_dispatch_config(Path(project_dir))
+    return kept_route(project_dir, events, task_id, main=cfg["branch"], ask=ask,
+                      full_tier=full_tier(cfg.get("gate_command"), cfg.get(CONFIG_KEY)) is not None)
+
+
+def awaiting_merge(events: list, task_id: str) -> dict | None:
+    """The `dispatch_redrive` that asked for this task's kept branch to be merged and that no finish has answered: what
+    the next pass takes up. A later redrive (a fresh start) replaces it."""
+    for e in reversed(events):
+        if (e.get("payload") or {}).get("task_id") != task_id:
+            continue
+        if e.get("event_type") == EVENT_REDRIVE:
+            return e if e["payload"].get("route") == ROUTE_MERGE else None
+        if e.get("event_type") == "dispatch_finished":
+            return None
+    return None
+
+
+def redriven_line(task_id: str, out: dict) -> str:
+    """What `seldon dispatch redrive` and its MCP tool say of the payload :func:`redrive` returned."""
+    answers = f"answers {out['stop_event_type'] or 'no recorded stop'} {out['stop_reason'] or ''}".rstrip()
+    route = out.get("route")
+    if route == ROUTE_MERGE:
+        return (f"redriven: {task_id[:8]} {out['source_file']} stays blocked until the next pass, which merges its kept "
+                f"branch {out['kept_branch']} on a new gate; no session starts ({out['route_why']}); {answers}")
+    line = f"redriven: {task_id[:8]} {out['source_file']} blocked -> accepted; {answers}"
+    if route == ROUTE_SESSION:
+        return f"{line}; its session goes on in {out['kept_worktree']} ({out['route_why']})"
+    return f"{line}; its session starts in a new tree ({out['route_why']})" if route == ROUTE_FRESH else line
+
+
 def redrive(project_dir: Path, driver, database: str, domain_config, task_id: str, actor: str,
-            session_id: str | None = None, events: list | None = None, stop: dict | None = None) -> dict:
+            session_id: str | None = None, events: list | None = None, stop: dict | None = None,
+            ask: str | None = None) -> dict:
     """Walk a blocked task back to `accepted`, recording the stop it answers.
+
+    SEL-344: a task whose merge was blocked, whose kept branch a new gate can answer for, is not walked: the record alone
+    is written (`route: merge`), and the next pass merges the branch from `blocked`, as it does R42's (`kept_route`).
 
     Args:
         project_dir: The project root (the event store).
@@ -137,15 +278,17 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
         events: The event store, when the caller has read it already.
         stop: The stop this redrive answers, `{event_id, event_type, reason}`, when the caller knows it better than
             :func:`answered_stop` does (a declared block has no session records to read it from).
+        ask: `ROUTE_MERGE` or `ROUTE_FRESH` when the person named the route of a merge block (`kept_route`).
 
     Returns:
         The `dispatch_redrive` payload.
 
     Raises:
-        RedriveRefused: When the task does not exist or is not `blocked`.
+        RedriveRefused: When the task does not exist, is not `blocked`, already waits for the pass to merge its kept
+            branch, or cannot take the route `ask` names.
     """
     from seldon.core.artifacts import StateMoved, commit_writes, ledger_only, plan_task_transition, plan_update_artifact
-    from seldon.core.events import make_event, read_events
+    from seldon.core.events import append_event, make_event, read_events
 
     with driver.session(database=database) as s:
         row = s.run("MATCH (t:ResearchTask {artifact_id: $id}) RETURN t.state AS state, t.claimed_by AS claimed_by, "
@@ -157,10 +300,24 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
                              f"(AD-038-R2)")
     events = read_events(Path(project_dir)) if events is None else events
     stop = stop or answered_stop(events, task_id)
+    route = route_of(Path(project_dir), events, task_id, ask)
     payload = {"task_id": task_id, "source_file": row["source_file"], "answers": stop and stop["event_id"],
                "stop_event_type": stop and stop["event_type"], "stop_reason": stop and stop["reason"],
                "cleared_claim": row["claimed_by"], "cleared_block_reason": row["block_reason"], "by": actor,
                "automatic": actor == "dispatcher"}
+    if route is not None:
+        payload.update({"route": route["route"], "route_why": route["why"], "kept_worktree": route["worktree"],
+                        "kept_branch": route["branch"], "addenda_not_given": route["addenda"],
+                        **({"asked": True} if ask else {})})
+        if route["route"] == ROUTE_MERGE:
+            if awaiting_merge(events, task_id) is not None:
+                raise RedriveRefused(f"task {task_id[:8]} is already redriven: the next pass merges its kept branch "
+                                     f"{route['branch']} on a new gate (`--fresh` starts it again in a new tree)")
+            # Nothing is cleared: the task leaves `blocked` when the pass takes its branch to the merge round.
+            payload.update({"cleared_claim": None, "cleared_block_reason": None})
+            append_event(Path(project_dir), make_event(event_type=EVENT_REDRIVE, actor=actor, authority="accepted",
+                                                       payload=payload, session_id=session_id))
+            return payload
     # The claim first: an `accepted` task still carrying `claimed_by` would read as in flight to anything that keys
     # on the marker rather than the state. All three lines are planned (the transition validated) before the first
     # is appended, and they go down in one ledger write (SEL-007).
@@ -422,6 +579,8 @@ def lift_satisfied_waits(project_dir: Path, driver, database: str, domain_config
     done = []
     for r in ready:
         tid = r["artifact_id"]
+        if awaiting_merge(events, tid) is not None:
+            continue                            # SEL-344: lifted already; a pass merges its kept branch from `blocked`
         block = _last_block_event(events, tid)
         waits = list(r[X.PROPERTY])
         if not block_for_waits(r.get("block_reason"), {q: states.get(q) for q in waits}):
