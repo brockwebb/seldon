@@ -160,7 +160,7 @@ def test_positive_control_clearing_snapshot_fails(neo4j_driver, project_dir, dom
     result = check_file_hashes(neo4j_driver, NEO4J_DB, project_dir)
     assert result.symbol == "fail"
     assert "schema.yaml" in result.details
-    assert result.fixable is True
+    assert result.fixable is False  # a DataFile: paper sync does not write its hash (SEL-338)
     assert "snapshot" not in result.summary
 
 
@@ -208,7 +208,7 @@ def test_directory_path_is_a_violation_not_a_crash(neo4j_driver, project_dir, do
 
 
 @pytestmark_db
-def test_directory_violation_plus_drift_stays_fixable(neo4j_driver, project_dir, domain_config, clean_test_db):
+def test_directory_violation_plus_a_changed_section_stays_fixable(neo4j_driver, project_dir, domain_config, clean_test_db):
     (project_dir / "d").mkdir()
     create_artifact(
         project_dir=project_dir, driver=neo4j_driver, database=NEO4J_DB,
@@ -216,8 +216,17 @@ def test_directory_violation_plus_drift_stays_fixable(neo4j_driver, project_dir,
         properties={"name": "dir", "path": "d", "content_hash": "0" * 64},
         actor="test", authority="accepted",
     )
-    _, live = _register_datafile(neo4j_driver, project_dir, domain_config, "live", "live.txt")
-    live.write_text("changed\n", encoding="utf-8")
+    section = project_dir / "paper" / "sections" / "live.md"
+    section.parent.mkdir(parents=True)
+    section.write_text("# Live\n", encoding="utf-8")
+    create_artifact(
+        project_dir=project_dir, driver=neo4j_driver, database=NEO4J_DB,
+        domain_config=domain_config, artifact_type="PaperSection",
+        properties={"name": "live", "title": "Live", "file_path": "paper/sections/live.md",
+                    "content_hash": _sha(section)},
+        actor="test", authority="accepted",
+    )
+    section.write_text("# Live\n\nchanged\n", encoding="utf-8")
     result = check_file_hashes(neo4j_driver, NEO4J_DB, project_dir)
     assert result.symbol == "fail"
     assert result.fixable is True

@@ -208,7 +208,7 @@ def test_verify_fix_syncs_files(neo4j_driver, project_dir, domain_config, clean_
 
     _make_section(
         neo4j_driver, project_dir, domain_config,
-        "chapter_03",
+        "chapter-03",   # the file's stem, which is how paper sync finds the artifact (SEL-338)
         str(file_path),
         "# Results\nOriginal.\n",
     )

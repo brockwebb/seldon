@@ -684,6 +684,8 @@ class CheckResult:
     summary: str
     details: list[str] = field(default_factory=list)
     fixable: bool = False
+    #: The files `--fix` brings up to date, when it reaches only some of the ones reported.
+    fix_files: list[str] = field(default_factory=list)
 
 
 SYMBOL_MAP = {
@@ -849,8 +851,71 @@ def _snapshot_note(n: int) -> str:
     return f"{n} snapshot artifact{'s' if n != 1 else ''}, drift not checked"
 
 
-def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
-    """Compare on-disk SHA-256 against content_hash stored in graph.
+#: Said of a changed file whose recorded hash nothing in seldon writes again.
+NO_COMMAND = "no command updates the hash recorded for these"
+
+
+def _paper_sync_targets(driver, database: str, sections_dir: Path) -> dict[str, Path]:
+    """The PaperSection each section file is synced to, as `seldon paper sync` pairs them.
+
+    `sync_all` reads `*.md` directly in the sections folder and finds a file's artifact by the file's stem, then by its
+    full path. A PaperSection outside that pairing is one the command never writes, so it is not offered to `--fix`.
+
+    Returns:
+        `artifact_id` to the file whose hash the command would write on it.
+    """
+    from seldon.paper.sync import get_paper_section_artifacts
+
+    if not sections_dir.is_dir():
+        return {}
+    sections = get_paper_section_artifacts(driver, database)
+    targets = {}
+    for path in sorted(sections_dir.glob("*.md")):
+        artifact = sections.get(path.stem) or sections.get(str(path))
+        if artifact:
+            targets[artifact["artifact_id"]] = path
+    return targets
+
+
+def _changed_document_remedy(node: dict, disk_hash: str, project_dir: Path, config: dict,
+                             ledger: dict[str, dict] | None) -> str | None:
+    """What brings a changed governed document's recorded hash level, or None when "Governed docs" reports it.
+
+    The graph takes the hash from the governed ledger, never from the file (AD-030), so `seldon governed sync` alone
+    does nothing until the ledger has read the document again.
+
+    Args:
+        node: The Document artifact.
+        disk_hash: The file's hash now.
+        project_dir: Project root.
+        config: Loaded seldon.yaml.
+        ledger: Governed id to ledger payload; None when the ledger cannot be read.
+    """
+    from seldon.core import governed
+
+    if ledger is None:
+        return "the governed ledger cannot be read, see Governed docs"
+    if not node.get("governed_id") or not governed.ledger_path(project_dir, config).is_file():
+        return NO_COMMAND
+    make = f"make -C {(config.get('governed') or {}).get('graph_dir', governed.DEFAULT_GRAPH_DIR)}"
+    payload = ledger.get(node["governed_id"])
+    if payload is None:
+        return f"run `{make} catalog && {make} sweep`, then `seldon governed sync`"
+    if payload.get("content_hash") == disk_hash:
+        return None
+    return f"run `{make} admit ID=<the id shown>` for each, then `seldon governed sync`"
+
+
+def check_file_hashes(driver, database: str, project_dir: Path, config: dict | None = None) -> CheckResult:
+    """Compare on-disk SHA-256 against content_hash stored in graph, and name what updates each changed file (SEL-338).
+
+    A changed file is listed beside the command that writes its kind of hash again, and only a file `seldon paper sync`
+    would write is offered to ``--fix``. A missing file is listed with no command: `paper sync` reads the files that
+    are there, and `governed sync` does not remove a Document whose file is gone.
+
+    One drift is one report: a governed document the ledger has read again and the graph has not is what "Governed
+    docs" compares and `seldon governed sync` fixes, so it is counted here and left to that check. A document edited
+    since the ledger read it is seen by this check alone.
 
     Two carve-outs (AD-027):
 
@@ -860,7 +925,16 @@ def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
     * An artifact whose path resolves to a directory is a schema violation for that
       artifact (a DataFile/Script path must be a file). It is reported and the check
       continues instead of raising out of the whole verify run.
+
+    Args:
+        driver: Neo4j driver.
+        database: Project database name.
+        project_dir: Project root.
+        config: Loaded seldon.yaml; without it the default sections and governed folders are used.
     """
+    from seldon.core import governed
+
+    config = config or {}
     with driver.session(database=database) as session:
         records = session.run(
             "MATCH (a:Artifact) "
@@ -868,7 +942,7 @@ def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
             "RETURN a"
         ).data()
 
-    mismatched = []
+    changed: list[tuple[dict, Path, str]] = []
     missing_files = []
     directories = []
     snapshots = 0
@@ -902,42 +976,75 @@ def check_file_hashes(driver, database: str, project_dir: Path) -> CheckResult:
 
         disk_hash = _sha256(file_path)
         if disk_hash != stored_hash:
-            mismatched.append(file_path.name)
+            changed.append((node, file_path, disk_hash))
+
+    kinds = {node.get("artifact_type") for node, _, _ in changed}
+    synced = (_paper_sync_targets(driver, database, get_sections_dir(config, project_dir))
+              if "PaperSection" in kinds else {})
+    ledger: dict[str, dict] | None = {}
+    if "Document" in kinds:
+        try:
+            view = governed.read_ledger(governed.ledger_path(project_dir, config))
+            ledger = {payload["id"]: payload for payload in view.documents()}
+        except ValueError:
+            ledger = None   # "Governed docs" reports the line that does not read
+
+    by_remedy: dict[str, list[str]] = {}
+    mismatched, fix_files = [], []
+    left_to_governed = 0
+    for node, file_path, disk_hash in changed:
+        kind = node.get("artifact_type", "Artifact")
+        target = synced.get(node.get("artifact_id"))
+        label = file_path.name
+        if target is not None and target.resolve() == file_path.resolve():
+            remedy = "run `seldon paper sync`"
+            fix_files.append(file_path.name)
+        elif kind == "Document":
+            remedy = _changed_document_remedy(node, disk_hash, project_dir, config, ledger)
+            if remedy is None:
+                left_to_governed += 1
+                continue
+            if node.get("governed_id"):
+                label += f" (ID={node['governed_id']})"
+        else:
+            remedy = NO_COMMAND
+            label += f" ({kind})"
+        mismatched.append(file_path.name)
+        by_remedy.setdefault(remedy, []).append(label)
+
+    notes = []
+    if left_to_governed:
+        notes.append(f"{left_to_governed} changed governed document{'s' if left_to_governed != 1 else ''} "
+                     f"reported by Governed docs")
+    if snapshots:
+        notes.append(_snapshot_note(snapshots))
 
     if mismatched or missing_files or directories:
-        parts = []
-        if mismatched:
-            parts.append(f"{len(mismatched)} modified: {', '.join(mismatched)}")
+        parts = [f"{len(labels)} modified: {', '.join(labels)} — {remedy}" for remedy, labels in by_remedy.items()]
         if missing_files:
-            parts.append(f"{len(missing_files)} missing: {', '.join(missing_files)}")
+            parts.append(f"{len(missing_files)} missing: {', '.join(missing_files)} — no command clears a missing file")
         if directories:
             parts.append(
                 f"{len(directories)} path{'es' if len(directories) != 1 else ''} "
                 f"resolve{'s' if len(directories) == 1 else ''} to a directory "
                 f"(schema violation): {', '.join(directories)}"
             )
-        summary = " — ".join(parts)
-        # Only drift is fixable by paper sync; a directory path is a registration error.
-        fixable = bool(mismatched or missing_files)
-        if fixable:
-            summary += " — run `seldon paper sync`"
-        if snapshots:
-            summary += f" — {_snapshot_note(snapshots)}"
+        # `; ` between groups: ` — ` stands inside each, between its files and what to do about them.
         return CheckResult(
             name="File hashes",
             symbol="fail",
-            summary=summary,
+            summary=" — ".join(["; ".join(parts), *notes]),
             details=mismatched + missing_files + directories,
-            fixable=fixable,
+            fixable=bool(fix_files),
+            fix_files=fix_files,
         )
 
-    summary = f"All {total} tracked files in sync"
-    if snapshots:
-        summary += f" — {_snapshot_note(snapshots)}"
+    in_sync = (f"{total - left_to_governed} of {total} tracked files in sync" if left_to_governed
+               else f"All {total} tracked files in sync")
     return CheckResult(
         name="File hashes",
         symbol="pass",
-        summary=summary,
+        summary=" — ".join([in_sync, *notes]),
     )
 
 
@@ -2152,7 +2259,7 @@ def check_replay(
 # ---------------------------------------------------------------------------
 
 def _fix_file_hashes(project_dir: Path, quiet: bool = False) -> None:
-    """Run seldon paper sync to update hashes."""
+    """Run seldon paper sync, which updates the changed paper sections; no other kind of file (SEL-338)."""
     kwargs = {}
     if quiet:
         kwargs["stdout"] = subprocess.DEVNULL
@@ -2317,7 +2424,7 @@ def _run_all_checks(
         One CheckResult per check, in report order.
     """
     return [
-        check_file_hashes(driver, database, project_dir),
+        check_file_hashes(driver, database, project_dir, config),
         check_evidence_receipts(driver, database, project_dir),   # SEL-071 (REVIEW-002 F-15)
         check_ontology_freshness(driver, database, config),
         check_glossary(project_dir, config=config),
@@ -2369,7 +2476,8 @@ def _apply_fixes(
     for r in results:
         if r.symbol == "fail" and r.fixable and r.name in check_names_to_fix:
             if not quiet:
-                click.echo(f"  Fixing: {r.name}...")
+                only = f" ({', '.join(r.fix_files)})" if r.fix_files else ""
+                click.echo(f"  Fixing: {r.name}{only}...")
             try:
                 check_names_to_fix[r.name](project_dir, quiet=quiet)
             except subprocess.CalledProcessError as exc:
