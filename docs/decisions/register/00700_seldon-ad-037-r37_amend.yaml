@@ -1,3 +1,4 @@
+seq: 700
 event: amend
 id: seldon:AD-037-R37
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: The hold counts toward dispatch_stuck only once the event that would end it has passed. It is still ahead, and the hold is a wait, for a needed seldon task that has no recorded merge and is open in seldon's record; and for a change on seldon's branch whose release has not reached `current`, or has reached it while the repository has a link of its own and no trial of a slot that began after that has finished. For every other hold, and when any of this cannot be read, it counts like any refusal, from the pass where the event passed. With several refs, one whose event has passed is enough. A waiting task's line says what it waits for, and the alarm's record carries the refs, the release and the hold's message.
 written_by: seldon decision 0.1.0
 provisional_id: c535ba6bfd2830ef811a9292ec6e99271398fe5bae3ab85b8fc739aa678c63de
+prev_hash: 141e1a17c0963580426f39fa0870c4bb85bf39719460b7de7cfc305198bb22c9
+record_hash: d246be71d269379342ba0edf3493b6bc0fc33fb9fe9023a8e5e04360051c2128
