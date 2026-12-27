@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R17
+date: '2026-12-27'
+decided_by: cc:SEL-342
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_36_a_filing_closes_whichever_way_its_answer_was_recorded.md
+- tests/test_every_way_of_answering_a_filing_closes_it.py
+- docs/evidence/filing_closes_every_way/left_open.md
+reason: 'SEL-342 answering factory filing a5da8238: the merge returned before reading the record when the header was absent, so arnold 7420c207''s two filings stayed open; four more filings were left open the same way.'
+amendment:
+  clause: 'close when its return is filed: which filings a task''s merge closes'
+  text: What a task answers is what its **Answers:** header names and what its answers_external record names. The merged finish, seldon cc complete, seldon cc return and the Stop gate read both. A task with neither owes nothing and its merge does nothing (AD-036 ADDENDUM 36, amendment 36.1).
+written_by: seldon decision 0.1.0
+provisional_id: 434eef9b2a88899b359f651b48ec4f178d22b6b30705dfe2bf80871f03e2038a

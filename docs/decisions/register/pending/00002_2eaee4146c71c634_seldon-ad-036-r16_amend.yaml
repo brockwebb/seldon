@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R16
+date: '2026-12-27'
+decided_by: cc:SEL-342
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_36_a_filing_closes_whichever_way_its_answer_was_recorded.md
+- tests/test_every_way_of_answering_a_filing_closes_it.py
+- docs/evidence/filing_rulings_2026_12_05/rulings.md
+reason: 'SEL-342 answering factory filing c5d8f1b8, by the design SEL-152 ruled (Filing 7): superseding SEL-110 by its replay SEL-122 dropped the return its filing was owed.'
+amendment:
+  clause: 'seldon cc complete refuses the task until its return is registered: which task owes the return after a supersede'
+  text: When a task is superseded by another, the filings it was to answer and that are still open go onto the other task's answers_external record, in the same append as the supersede; the other task then owes the return, and the command prints what moved. A filing already closed is not carried, and one the other task cannot answer stays open and is named. Nothing here refuses a supersede (AD-036 ADDENDUM 36, amendment 36.2).
+written_by: seldon decision 0.1.0
+provisional_id: 2eaee4146c71c634fffd6ece8668b19126898587e4973bb39ea739c91f80e1c8

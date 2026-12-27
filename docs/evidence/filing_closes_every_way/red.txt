@@ -1,0 +1,125 @@
+bringing up nodes...
+bringing up nodes...
+
+.FFFFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+[gw6] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: 5b5085f0...
+        state: proposed → superseded
+        reason: overtaken
+      
+    assert (0 == 0 and '58743a8c' in 'Updated Task: 5b5085f0...\n  state: proposed → superseded\n  reason: overtaken\n')
+     +  where 0 = <Result okay>.exit_code
+     +  and   'Updated Task: 5b5085f0...\n  state: proposed → superseded\n  reason: overtaken\n' = <Result okay>.output
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:252: AssertionError: Updated Task: 5b5085f0...
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: assert None == 'producer:677f85c5-8c5d-4b67-a852-37d1daf7c6be'
+     +  where None = prop('2c5c689c-732d-476f-a83f-4b9c9a4b73b9', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x700314a030>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:168: AssertionError: assert None == 'producer:677f85c5-8c5d-4b67-a852-37d1daf7c6be'
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: each named once
+    assert None == 'producer:5f5c7320-a77d-48d5-b8b1-12b1d9db1f29, producer:6b4e9288-e499-40fe-bd80-079778b2b3a5'
+     +  where None = prop('2ccb7bfe-9233-48fb-b8df-4701e5f29e86', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x70042f46b0>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:135: AssertionError: each named once
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: 10f9c476...
+        state: in_progress → superseded
+        reason: replayed
+        superseded_by: 83448d16-d06a-40ec-a3a2-7f7d9db73b7a
+      
+    assert '2026-12-27_SQ-042_apply_what_the_producer_landed.md' in 'Updated Task: 10f9c476...\n  state: in_progress → superseded\n  reason: replayed\n  superseded_by: 83448d16-d06a-40ec-a3a2-7f7d9db73b7a\n'
+     +  where 'Updated Task: 10f9c476...\n  state: in_progress → superseded\n  reason: replayed\n  superseded_by: 83448d16-d06a-40ec-a3a2-7f7d9db73b7a\n' = <Result okay>.output
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:195: AssertionError: Updated Task: 10f9c476...
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   TypeError: 'NoneType' object is not subscriptable
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:103: TypeError: 'NoneType' object is not subscriptable
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: 2dbe5267...
+        state: proposed → superseded
+        reason: replayed
+        superseded_by: c5da507e-e5cd-4ad0-96b6-ccfeb1ca61ec
+      
+    assert 'proposed' == 'completed'
+      
+      - completed
+      + proposed
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:222: AssertionError: Updated Task: 2dbe5267...
+[gw7] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: assert None == 'producer:8d60f535-a69e-4330-b3fd-45a51a2aab88'
+     +  where None = prop('90ea32e1-8e1c-482d-9524-dce8e6e0d43b', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x13904aa20>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:181: AssertionError: assert None == 'producer:8d60f535-a69e-4330-b3fd-45a51a2aab88'
+[gw5] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: assert None == 'producer:d171edd1-f32b-40b5-9eaf-fc5f85e6afc5, producer:871df006-5229-4f4a-8cc6-adca9e4a3fc3'
+     +  where None = prop('4853e109-8671-4cee-ad0b-71a80cd667fd', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x16d49d0d0>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:154: AssertionError: assert None == 'producer:d171edd1-f32b-40b5-9eaf-fc5f85e6afc5, producer:871df006-5229-4f4a-8cc6-adca9e4a3fc3'
+[gw6] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: assert None == 'producer:756354eb-fb78-4563-8c73-7df84b9773eb'
+     +  where None = prop('604edf37-ddc1-4046-bd4f-73508e9f63e9', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x70016cb170>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:265: AssertionError: assert None == 'producer:756354eb-fb78-4563-8c73-7df84b9773eb'
+[gw3] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: 61c8dfb5...
+        state: proposed → superseded
+        reason: replayed
+        superseded_by: 2bbdcc53-6d65-4153-98c2-75ad56499d01
+      
+    assert 'seldon cc return cc_tasks/2026-12-24_SEL-906_a_task.md' in 'Updated Task: 61c8dfb5...\n  state: proposed → superseded\n  reason: replayed\n  superseded_by: 2bbdcc53-6d65-4153-98c2-75ad56499d01\n'
+     +  where 'Updated Task: 61c8dfb5...\n  state: proposed → superseded\n  reason: replayed\n  superseded_by: 2bbdcc53-6d65-4153-98c2-75ad56499d01\n' = <Result okay>.output
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:235: AssertionError: Updated Task: 61c8dfb5...
+[gw1] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: 38af1f5e...
+        state: proposed → superseded
+        reason: overtaken
+        superseded_by: 56801d09-646a-4f4e-85f4-8952cf538a97
+      
+    assert (0 == 0 and '67a06387' in 'Updated Task: 38af1f5e...\n  state: proposed → superseded\n  reason: overtaken\n  superseded_by: 56801d09-646a-4f4e-85f4-8952cf538a97\n')
+     +  where 0 = <Result okay>.exit_code
+     +  and   'Updated Task: 38af1f5e...\n  state: proposed → superseded\n  reason: overtaken\n  superseded_by: 56801d09-646a-4f4e-85f4-8952cf538a97\n' = <Result okay>.output
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:252: AssertionError: Updated Task: 38af1f5e...
+[gw0] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   TypeError: 'NoneType' object is not subscriptable
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:277: TypeError: 'NoneType' object is not subscriptable
+[gw4] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: Updated Task: b01d0139...
+        state: proposed → superseded
+        reason: replayed
+        superseded_by: d1a5ac83-47ae-4ea8-b2f4-0a898b568265
+      
+    assert ('49662887' in 'Updated Task: b01d0139...\n  state: proposed → superseded\n  reason: replayed\n  superseded_by: d1a5ac83-47ae-4ea8-b2f4-0a898b568265\n')
+     +  where 'Updated Task: b01d0139...\n  state: proposed → superseded\n  reason: replayed\n  superseded_by: d1a5ac83-47ae-4ea8-b2f4-0a898b568265\n' = <Result okay>.output
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:210: AssertionError: Updated Task: b01d0139...
+[gw7] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   TypeError: 'NoneType' object is not subscriptable
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:122: TypeError: 'NoneType' object is not subscriptable
+[gw2] darwin -- Python 3.12.4 /opt/anaconda3/bin/python
+E   AssertionError: assert None == 'producer:043e5b46-23ef-4148-b4ba-6bb679aecdbd'
+     +  where None = prop('ecd2815d-e1a2-42e0-8de1-891ad28cc7e7', 'answers_external')
+     +    where prop = <tests.test_every_way_of_answering_a_filing_closes_it.Shop object at 0x7003934bf0>.prop
+     +    and   'answers_external' = RT.PROPERTY
+/Users/brock/GitHub/seldon/.claude/worktrees/wobbly-pondering-thunder/tests/test_every_way_of_answering_a_filing_closes_it.py:168: AssertionError: assert None == 'producer:043e5b46-23ef-4148-b4ba-6bb679aecdbd'
+=========================== short test summary info ============================
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_filings_nobody_will_answer_are_named[False]
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_every_command_that_supersedes_carries_them[update]
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_the_replacing_task_carries_the_filings_and_owes_the_return
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_return_the_old_task_filed_does_not_stand_for_the_new_ones
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_filings_named_only_by_the_sessions_return_close_at_the_merge
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_finished_replacement_that_filed_its_return_closes_them_at_once
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_filing_already_closed_is_not_carried
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_what_only_the_old_files_header_names_is_carried_too
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_an_unreadable_answer_never_stops_the_supersede
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_finished_replacement_with_no_return_names_the_command_that_files_it
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_filings_nobody_will_answer_are_named[True]
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_the_stop_gate_asks_the_replay_for_its_consumer_section
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_replacement_that_answers_another_repository_does_not_carry_them
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_a_closing_that_fails_there_is_recorded_and_does_not_undo_the_merge
+FAILED tests/test_every_way_of_answering_a_filing_closes_it.py::test_every_command_that_supersedes_carries_them[mcp]
+15 failed, 1 passed in 39.77s

@@ -104,6 +104,9 @@ huddle (QC-002 Part A, the first one recorded).
 - **The header.** A task that answers a filing from another repository carries `**Answers:** <repo>:<ref>`, where
   the ref is the filing's task number (`hazbrief-mcp:HB-37`), stem or id prefix. Registration resolves it in that
   repository's graph and refuses one that does not resolve (`answers_unresolved`).
+- **What a task answers** is what its header names and what its record names (AD-036 ADDENDUM 36). The record gains a filing
+  when a session names it with `seldon cc return --answers`, and when this task supersedes one that was to answer it. A
+  task with no header can therefore owe a return; the Stop gate then asks for the section below, as for any other.
 - **Who filed it.** A filing carries `**Filed by:** <repo>`, where its answer goes, and registration refuses one that
   does not (`filing_unaddressed`, AD-036-R66). For a filing registered before that rule without the line, the answering
   task adds `**Return to:** <repo>` under its `**Answers:**` header (AD-036-R67).
