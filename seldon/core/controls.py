@@ -851,6 +851,20 @@ def _glob_hit(pattern: str, paths: list, *, parent_too: bool) -> str | None:
     return None
 
 
+def _shortened(word: str, cwd: Path) -> str | None:
+    """A word that holds a wildcard as an absolute path without its `..`; None when the part before the wildcard cannot
+    be resolved (`_resolve`).
+
+    SEL-336: the directory before the first wildcard is resolved with its links followed, as the shell opens it: in
+    `link/../secr*` the `..` is the parent of the link's target (POSIX.1-2017 XBD 4.13). Shortening the whole word as
+    text dropped `link/..` and judged another directory. What follows is still shortened as text. The wildcard is
+    looked for in the word, not in the joined path, since the working directory's own name may hold a `[`."""
+    cut = min(i for i, ch in enumerate(word) if ch in _SHELL_GLOB_CHARS)
+    start = word.rfind("/", 0, cut) + 1
+    real = _resolve(word[:start], cwd)
+    return None if real is None else os.path.normpath(os.path.join(real, word[start:]))
+
+
 def _command_reach(command: str, cwd: Path, paths: list) -> str | None:
     """SEL-070 (REVIEW-002 F-04): the guarded root a Bash command reaches beyond its literal words: a recursive
     program's operand (or, with none that exists, its working directory) that is a guarded directory or a parent of
@@ -878,7 +892,7 @@ def _command_reach(command: str, cwd: Path, paths: list) -> str | None:
             expanded = _expand(w)
             if expanded is None:
                 continue                # a variable's value is the session shell's, not ours (F-10, a known gap)
-            absolute = os.path.normpath(expanded if os.path.isabs(expanded) else str(Path(here) / expanded))
+            absolute = _shortened(w, here) or os.path.normpath(os.path.join(str(here), expanded))
             # The roots are resolved (macOS's `/tmp` is `/private/tmp`), so the glob's literal leading directory is
             # resolved too; what follows it, the part holding the glob, is matched as written.
             cut = min((i for i, ch in enumerate(absolute) if ch in _SHELL_GLOB_CHARS), default=None)
@@ -886,7 +900,8 @@ def _command_reach(command: str, cwd: Path, paths: list) -> str | None:
                 # SEL-322: a `..` after the wildcard removed it, so what is left is a plain path. The shell still goes
                 # there, so it is judged as one. Known gap (PL-018): the wildcard may expand to a symbolic link, whose
                 # `..` is the parent of the link's target and not the directory read here. That is so whether or not
-                # another wildcard is left in the word.
+                # another wildcard is left in the word. So is a link named after the first wildcard, before a `..`
+                # (`d*/../link/../x`): only the part before the first wildcard has its links followed (`_shortened`).
                 root = _hit(_resolve_literal(absolute, here), paths, parent_too=recursive)
                 if root:
                     return root

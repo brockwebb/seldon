@@ -1,0 +1,25 @@
+        "cat {t}/other/dlink/../secr*/x",
+        "cat ./dlink/../secr*/x",
+        "cat plain/../dlink/../secr*/x",
+        "cat dlink/../../vault/secr*/x",
+        "cat dlink/../s*/../secrets/x",        # the wildcard goes away when the word is shortened (SEL-322)
+        "grep -r x dlink/../../v*",            # a recursive program is refused a folder above the guarded one too
+    ])
+    def test_a_link_named_before_a_parent_step_is_followed(tree, command):
+        root = str(tree / "vault" / "secrets")
+        command = command.format(t=tree)
+>       assert C._command_reach(command, tree / "other", [root]) == root
+E       AssertionError: assert None == '/Users/brock/.seldon/tmp/SEL-336-5e1d933a/seldon-pytest-mod5r2uz/basetemp/test_a_link_named_before_a_par6/vault/secrets'
+E        +  where None = <function _command_reach at 0x114386160>('cat dlink/../secr*/x', (PosixPath('/Users/brock/.seldon/tmp/SEL-336-5e1d933a/seldon-pytest-mod5r2uz/basetemp/test_a_link_named_before_a_par6') / 'other'), ['/Users/brock/.seldon/tmp/SEL-336-5e1d933a/seldon-pytest-mod5r2uz/basetemp/test_a_link_named_before_a_par6/vault/secrets'])
+E        +    where <function _command_reach at 0x114386160> = C._command_reach
+
+tests/test_a_named_link_before_a_parent_step_is_followed.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_working_directory_that_is_itself_a_link_is_followed
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_named_before_a_parent_step_is_followed[cat ./dlink/../secr*/x]
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_named_before_a_parent_step_is_followed[cat {t}/other/dlink/../secr*/x]
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_named_before_a_parent_step_is_followed[cat plain/../dlink/../secr*/x]
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_that_leads_away_from_the_guarded_folder_goes_through
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_named_before_a_parent_step_is_followed[cat dlink/../s*/../secrets/x]
+FAILED tests/test_a_named_link_before_a_parent_step_is_followed.py::test_a_link_named_before_a_parent_step_is_followed[cat dlink/../secr*/x]
+7 failed, 5 passed in 4.21s
