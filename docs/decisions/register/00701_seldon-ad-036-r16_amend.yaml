@@ -1,3 +1,4 @@
+seq: 701
 event: amend
 id: seldon:AD-036-R16
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: The Stop gate judges the return and not only the section. It renders the return as the finish would write it and asks the consumer's static registration checks about that text, with the consumer's own configuration. A return they refuse holds the session as a missing section does, and the refusal names the header, the reason code and the consumer's words. seldon cc return, its --dry-run and the merged finish use the same reading. The reading writes nothing in the consumer and takes no number there. When it cannot be made it is recorded unrunnable and never holds the session; the finish still judges the return.
 written_by: seldon decision 0.1.0
 provisional_id: cd2f6ca913814fe17b5557fe85f185ba4e75ae56fee9f6eb76287edfc8591c7c
+prev_hash: d246be71d269379342ba0edf3493b6bc0fc33fb9fe9023a8e5e04360051c2128
+record_hash: 512f8ad2d2e011224c09a3d9e68f7b0e2b2b8ddbcf7018a0fa2ace9cca2fcc07
