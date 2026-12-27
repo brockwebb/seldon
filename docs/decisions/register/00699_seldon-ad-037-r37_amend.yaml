@@ -1,3 +1,4 @@
+seq: 699
 event: amend
 id: seldon:AD-037-R37
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'A release contains a needed commit when it contains the package as it stood at that commit: the newest commit reachable from the needed one that touches a package path (PACKAGE_PATHS), found by the rule that names a release, is the release''s commit or an ancestor of it. Two cases keep plain ancestry of the needed commit itself: a live checkout read at its HEAD, and a needed commit with no package commit behind it. The hold''s message names the header''s ref, the commit it resolved to, and the package commit the release lacks when that is another one.'
 written_by: seldon decision 0.1.0
 provisional_id: 670ac7fc64bce40952b20900a8ed16273a8a0aab09c8c0955e305be24cccbe03
+prev_hash: affbe19a305a24e50c7dbcb35dcda9dae59b33c26946200fcec62fb4f49f1503
+record_hash: 141e1a17c0963580426f39fa0870c4bb85bf39719460b7de7cfc305198bb22c9
