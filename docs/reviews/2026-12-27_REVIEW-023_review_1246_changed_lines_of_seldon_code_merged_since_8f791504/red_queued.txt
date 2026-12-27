@@ -1,0 +1,51 @@
+________________ test_f01_a_refusal_ruled_short_is_written_once ________________
+E   AssertionError: a refusal that has not changed is not written again
+E   assert 13 == 12
+E    +  where 13 = len([{'actor': 'desktop', 'authority': 'accepted', 'event_id': '1b6ef044-3961-41ec-9e1f-6f7341821206', 'event_type': 'arti...thority': 'accepted', 'event_id': '0d7cfdbf-d182-436e-8470-0c0bc0e0d93b', 'event_type': 'dispatch_launched', ...}, ...])
+E    +    where [{'actor': 'desktop', 'authority': 'accepted', 'event_id': '1b6ef044-3961-41ec-9e1f-6f7341821206', 'event_type': 'arti...thority': 'accepted', 'event_id': '0d7cfdbf-d182-436e-8470-0c0bc0e0d93b', 'event_type': 'dispatch_launched', ...}, ...] = read_events(PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f
+E    +      where PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f01_a_refusal_ruled_short0/proj') = <tests.test_a_merged_task_completes_when_its_return_is_filed.Held object at 0x16e0d8650>.p
+________________ test_f01_the_reason_is_the_text_that_is_stored ________________
+E   AssertionError: assert 'dispatcher: ...xxxxxxxxxxxx ' == 'dispatcher: ...xxxxxxxxxxxxx'
+E     
+E     Skipping 425 identical leading characters in diff, use -v to show
+E     - xxxxxxxxxxx
+E     + xxxxxxxxxxx 
+E     ?            +
+_ test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[an_option_after_c] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_...23-48ebb2d9/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_behind_an_op0/repo/.claude/worktrees/calm-sorting-otter'}, "bash -c -x 'pkill -f pytest'")
+_ test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[an_option_and_the_end_of_options] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_...23-48ebb2d9/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_behind_an_op1/repo/.claude/worktrees/calm-sorting-otter'}, "bash -c -e -- 'pkill -f pytest'")
+_ test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[a_value_option_after_c] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_...23-48ebb2d9/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_behind_an_op2/repo/.claude/worktrees/calm-sorting-otter'}, "sh -c -o pipefail 'killall node'")
+_ test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[end_of_options_after_the_start_line] _
+E   assert None
+E    +  where None = _why({'project': PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_...23-48ebb2d9/seldon-pytest-lp9oe6ro/basetemp/test_f02_a_signal_behind_an_op3/repo/.claude/worktrees/calm-sorting-otter'}, "perl -MPOSIX -e 'setsid; exec @ARGV' -- pkill -f pytest")
+__________ test_f03_a_consumer_whose_checkout_is_gone_changes_nothing __________
+E   AssertionError: a consumer that cannot be read says nothing new
+E   assert 'dispatcher: ... seldon.yaml.' == 'dispatcher: ... Touches item'
+E     
+E     - dispatcher: return_unfiled (merged): consumer refused the return: concurrency_undeclared: Touches item
+E     + dispatcher: return_unfiled (merged): answers_unresolved: the filing d5784a04's consumer consumer: project 'consumer' resolves to no Seldon project: no seldon.yaml at <scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f03_a_consumer_whose_chec0/consumer (the side-by-side convention). Name it under tasks.projects in this proje
+________ test_f04_a_gate_recorded_event_the_store_lacks_is_not_evidence ________
+E   AssertionError: {'completion_evidence': 'gate_record', 'completion_gate': '00000000-0000-4000-8000-000000000000', 'completion_gate_kind': 'gate_recorded', 'completion_merge': 'ca1aa23e29bcca0caa0f4aa7083413d990e5d0d3'}
+E   assert ({'completion_evidence': 'gate_record', 'completion_gate': '00000000-0000-4000-8000-000000000000', 'completion_gate_kind': 'gate_recorded', 'completion_merge': 'ca1aa23e29bcca0caa0f4aa7083413d990e5d0d3'} is None)
+_ test_f05_a_tracked_store_that_an_ignore_rule_also_matches_comes_back_tracked _
+E   AssertionError: it was tracked before the cut-over
+E   assert 'seldon_events.jsonl' in ['.gitattributes', '.githooks/commit-msg', '.githooks/pre-commit', '.githooks/prepare-commit-msg', '.gitignore', 'controls.yaml', ...]
+E    +  where ['.gitattributes', '.githooks/commit-msg', '.githooks/pre-commit', '.githooks/prepare-commit-msg', '.gitignore', 'controls.yaml', ...] = <built-in method split of str object at 0x16e7dd420>()
+E    +    where <built-in method split of str object at 0x16e7dd420> = '.gitattributes\n.githooks/commit-msg\n.githooks/pre-commit\n.githooks/prepare-commit-msg\n.gitignore\ncontrols.yaml\nseldon.yaml\n'.split
+E    +      where '.gitattributes\n.githooks/commit-msg\n.githooks/pre-commit\n.githooks/prepare-commit-msg\n.gitignore\ncontrols.yaml\nseldon.yaml\n' = CompletedProcess(args=['git', 'ls-tree', '-r', '--name-only', 'HEAD'], returncode=0, stdout='.gitattributes\n.githooks/commit-msg\n.githooks/pre-commit\n.githooks/prepare-commit
+E    +        where CompletedProcess(args=['git', 'ls-tree', '-r', '--name-only', 'HEAD'], returncode=0, stdout='.gitattributes\n.githooks/commit-msg\n.githooks/pre-commit\n.githooks/prepare-commit-msg\n.gitignore\ncontrols.yaml\nseldon.yaml\n', stderr='') = git(PosixPath('<scratch>/seldon-pytest-lp9oe6ro/basetemp/test_f05_a_tra
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f01_a_refusal_ruled_short_is_written_once
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f01_the_reason_is_the_text_that_is_stored
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[an_option_after_c]
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[an_option_and_the_end_of_options]
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[a_value_option_after_c]
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f02_a_signal_behind_an_option_after_c_or_the_start_line_is_read[end_of_options_after_the_start_line]
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f03_a_consumer_whose_checkout_is_gone_changes_nothing
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f04_a_gate_recorded_event_the_store_lacks_is_not_evidence
+FAILED docs/reviews/2026-12-27_REVIEW-023_review_1246_changed_lines_of_seldon_code_merged_since_8f791504/red_tests_queued.py::test_f05_a_tracked_store_that_an_ignore_rule_also_matches_comes_back_tracked
+9 failed in 36.13s
