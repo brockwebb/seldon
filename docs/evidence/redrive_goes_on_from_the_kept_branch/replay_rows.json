@@ -1,0 +1,242 @@
+[
+ {
+  "repo": "factory",
+  "task_id": "6769aaf7",
+  "block_event": "93fe7248-cc55-4029-9f15-1647892f3c79",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "factory",
+  "task_id": "8cae1124",
+  "block_event": "be7593e5-6ce9-4d32-9443-ac11b24d5c18",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "seldon",
+  "task_id": "a77e1280",
+  "block_event": "9458fdce-bbef-4287-883f-ebd4aad9ffe7",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "`register_invalid` is answered by a change, not by another gate",
+  "applies_to_main": true
+ },
+ {
+  "repo": "seldon",
+  "task_id": "f50700e2",
+  "block_event": "be4f0eb1-fb57-4368-b75a-c07328190235",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "`rebase_conflict` is answered by a change, not by another gate",
+  "applies_to_main": false
+ },
+ {
+  "repo": "seldon",
+  "task_id": "cdf93031",
+  "block_event": "262cf05a-71fe-46d5-9134-895f34e22636",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": true
+ },
+ {
+  "repo": "seldon",
+  "task_id": "187f0811",
+  "block_event": "28974836-fefd-45b4-86b8-4928e343b6ae",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": true
+ },
+ {
+  "repo": "seldon",
+  "task_id": "04d62af2",
+  "block_event": "21b0deaf-9543-4f51-ad19-cb7a6654e656",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": false
+ },
+ {
+  "repo": "seldon",
+  "task_id": "8cb596fe",
+  "block_event": "38935528-53bb-48dd-bf3a-29f12ee4a4ac",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": false
+ },
+ {
+  "repo": "seldon",
+  "task_id": "d78e86a2",
+  "block_event": "fd3edc04-73f0-49ec-8770-64bb606e68e8",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "seldon",
+  "task_id": "50fcaf0c",
+  "block_event": "cdc3d584-2f10-490c-a303-595fff475d96",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": false
+ },
+ {
+  "repo": "squiddy",
+  "task_id": "7926634d",
+  "block_event": "3e1b91c9-cd58-47d9-a671-c6e4757c07e9",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": true
+ },
+ {
+  "repo": "squiddy",
+  "task_id": "6490c0e9",
+  "block_event": "09de1e02-04b1-4ebd-9ad5-476897a84705",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": true
+ },
+ {
+  "repo": "squiddy",
+  "task_id": "77acd9b1",
+  "block_event": "5d04cf65-d12e-4b31-b139-298ee9baf496",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "the red is the branch's own",
+  "applies_to_main": false
+ },
+ {
+  "repo": "squiddy",
+  "task_id": "6490c0e9",
+  "block_event": "44fdb03f-6aa9-4c64-8883-da85f4f94888",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "`rebase_conflict` is answered by a change, not by another gate",
+  "applies_to_main": false
+ },
+ {
+  "repo": "squiddy",
+  "task_id": "3babbc44",
+  "block_event": "5e8ce25b-ea0e-4ab6-8fb4-442792d9983b",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "`rebase_conflict` is answered by a change, not by another gate",
+  "applies_to_main": false
+ },
+ {
+  "repo": "critical-thinking-ai",
+  "task_id": "4ec4b797",
+  "block_event": "8fc92c8f-e85d-42ca-86af-b7812cf40e89",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "critical-thinking-ai",
+  "task_id": "51de3890",
+  "block_event": "2daa29bc-e8c6-461b-a04a-f35820cfe1c8",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "arnold",
+  "task_id": "7420c207",
+  "block_event": "9e80a4ca-85a3-4525-b8a5-2c446bde58df",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "arnold",
+  "task_id": "afd5501a",
+  "block_event": "c6713081-f468-46b6-af63-cd6484e85052",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "arnold",
+  "task_id": "8e5aefe8",
+  "block_event": "fc36af9b-06f2-4aaa-b3f4-ed291f72536b",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": false
+ },
+ {
+  "repo": "arnold",
+  "task_id": "d87cb3bb",
+  "block_event": "5cd74e4d-894a-4de7-9551-6e4839a4871a",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": false
+ },
+ {
+  "repo": "arnold",
+  "task_id": "d87cb3bb",
+  "block_event": "2ba854e7-66c5-47c2-be55-8cf7cd7c5f06",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "session",
+  "no_addendum_why": "`rebase_conflict` is answered by a change, not by another gate",
+  "applies_to_main": false
+ },
+ {
+  "repo": "arnold",
+  "task_id": "d87cb3bb",
+  "block_event": "4eee12c0-593c-442d-8698-da9a35c9e9c8",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": true
+ },
+ {
+  "repo": "arnold",
+  "task_id": "3eac87ea",
+  "block_event": "c88fb26f-10fe-46e3-9295-04ce631d6921",
+  "filed": "session",
+  "resumes_in_kept_tree": true,
+  "no_addendum": "merge",
+  "no_addendum_why": null,
+  "applies_to_main": false
+ }
+]

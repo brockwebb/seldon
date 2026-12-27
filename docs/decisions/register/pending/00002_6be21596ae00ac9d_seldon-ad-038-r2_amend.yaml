@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-038-R2
+date: '2026-12-27'
+decided_by: cc:SEL-344
+operator_stated: false
+receipts:
+- docs/evidence/redrive_goes_on_from_the_kept_branch/replay.md
+- docs/design/AD-034_ADDENDUM_64_a_redriven_merge_block_goes_on_from_its_kept_branch.md
+reason: 'SEL-344, filing 99f90f8b: a merge-blocked task has finished, so a redrive with nothing new to do needs a gate and not a session; 4 of the 24 relaunches only landed the kept commits, 307,844 tokens'
+amendment:
+  clause: the transition a redrive takes ("blocked gains the transition blocked -> accepted")
+  text: 'A redrive of a task whose merge was blocked starts no session when there is nothing new to do and a new gate can answer the block. There is nothing new to do when main holds no addendum of the task that its last session was not given. A new gate can answer a red classed `main`, `unshared`, `flake` or `unclassed`; a tip with no gate, once the project declares one; and a round that ended because main or the primary moved or the gate lacked a tool. The task then stays `blocked`, the redrive is recorded with `route: merge`, and the next pass rebases the kept branch, gates it and merges it on green. After a red it merges only on a gate that round ran. One redrive is one round: a red again blocks as before and waits for a person. The pass reads the route again before it merges, so an addendum filed meanwhile sends the task to a session. Every other block goes back on the queue. A person may name the route: `--regate` for a cause fixed elsewhere, refused while an unread addendum stands, or `--fresh` for a new tree.'
+written_by: seldon decision 0.1.0
+provisional_id: 6be21596ae00ac9d82c12b53c201637596a5cbe586580e9703956d7cf3b3c083

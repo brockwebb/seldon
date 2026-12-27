@@ -492,7 +492,7 @@ def _cause(evidence: list) -> str:
 #: SEL-344: the clause of a session that goes on from a merge block. `git rebase`, not a merge: the Stop gate refuses a
 #: merge commit (AD-037-R31), and the merge round would meet the same conflict again.
 MERGE_RESUME_CLAUSE = (
-    "RESUMED (AD-034-R21): this task's previous session finished and committed its work, and the merge onto main was "
+    "RESUMED (AD-034 ADDENDUM 64): this task's previous session finished and committed its work, and the merge onto main was "
     "blocked at {interrupted_at}: {block}. The work is kept on branch `{branch}` in {worktree}; the last commit there "
     "is {last_commit} \"{last_subject}\". Go on from that commit: read `git log` and the RESULT first, do not redo "
     "committed work: it is already here. Do what the block or a new addendum asks, and edit "

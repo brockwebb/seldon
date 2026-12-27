@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R23
+date: '2026-12-27'
+decided_by: cc:SEL-344
+operator_stated: false
+receipts:
+- docs/evidence/redrive_goes_on_from_the_kept_branch/replay.md
+- docs/design/AD-034_ADDENDUM_64_a_redriven_merge_block_goes_on_from_its_kept_branch.md
+reason: 'SEL-344, filing 99f90f8b: 24 of 24 relaunches of a merge block since 2026-12-12 started in a new tree with the finished one on disk, 1.91M tokens; the replay resumes all 24 in the kept tree'
+amendment:
+  clause: which task is relaunched in its kept worktree ("an interrupted task")
+  text: A relaunch also reopens the kept worktree when the task's newest finish is `merge_blocked` and a redrive answered it. The session is told why the merge was blocked, which files failed or conflicted, and which addenda the tree lacks. A launch the usage limit refused, or that ended before its first model turn, is passed over. The finished session's tokens are not carried toward the task's cap. When the kept worktree is gone or is not on its branch, or the redrive asked for a fresh start, the launch starts in a new tree and its record says why (`not_resumed`).
+written_by: seldon decision 0.1.0
+provisional_id: 609b2ec64aa372dc7ce08f13c78f7f00a1f5693d135dbf72dccc5216541907de

@@ -161,3 +161,14 @@ is not possible: the CLI refuses a session's git aimed at the primary.
 
 **A false stop is redriven, not re-issued (AD-038-R2).** `seldon dispatch redrive <task>` walks a blocked task back to
 `accepted` with its file, id and history; the dispatcher redrives a wrong-tree or database-outage stop by itself.
+
+**A redriven merge block goes on from its kept branch (AD-034 ADDENDUM 64).** The work is finished and only its merge was
+refused, so the redrive's reply says which of these it does:
+
+- **Merges it, with no session.** When the task has no addendum its last session was not given, and a new gate can answer the
+  block, the task stays `blocked` and the next pass rebases, gates and merges the kept branch.
+- **Goes on in the kept tree.** An addendum, a conflict or a red of the branch's own starts a session there, told why the merge was
+  blocked. So file an addendum only when the session has something to do; none is needed to land finished work.
+- **Starts in a new tree** when the kept one is gone; the launch record's `not_resumed` says why.
+
+`--regate` asks for the first when the cause was fixed elsewhere and the record cannot show it. `--fresh` asks for the last.
